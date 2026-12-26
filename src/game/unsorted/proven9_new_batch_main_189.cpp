@@ -168,35 +168,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // fills sp+4 with an object of its own, 0x089C12F4 turns that into the target, the head at sp+4 drops its count and the
 // temporary at sp+8 is destroyed. v0 = the last destroy's.
 
-// 0x216 (0x08C49A28, a0 = container with an end pointer at +4, a1 = destination, a2 = source): copies the whole range
-// [a2, word(a0+4)) in 240-byte elements (each as fifteen 4-word chunks), appends through 0x08C47014 and shrinks the
-// container's size by the copied byte count with the low four bits cleared. The count is the asm's `mult`/`mflo` by
-// 0xEEEEEEEF (the low product), so a signed `> 0` test decides. v0 = a1.
-void func_08C49A28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - source) >> 4) * 0xEEEEEEEFu);
-    u32 out = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 index = 0; index < count; ++index) {
-            for (u32 offset = 0; offset < 0xF0u; offset += 16u) {
-                put(rt, out + offset, word(rt, from + offset));
-                put(rt, out + offset + 4u, word(rt, from + offset + 4u));
-                put(rt, out + offset + 8u, word(rt, from + offset + 8u));
-                put(rt, out + offset + 0xCu, word(rt, from + offset + 0xCu));
-            }
-            from += 0xF0u;
-            out += 0xF0u;
-        }
-    }
-    call(rt, ctx, 0x08C47014u, {out, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~15u));
-    ctx.gpr[2] = destination;
-}
-
 // 0x220 (0x088692E8, a0 = object): sets a 0x1000-byte allocation up around the object's +0x74 / +0x1B0 halves through
 // the 0x0886xxxx helpers and goes on in 0x08869D58 with +0x1B0.
 
@@ -251,4 +222,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p9::name, gt::ReturnKind::kind)
-NEW189(0x08C49A28u, func_08C49A28, Word);

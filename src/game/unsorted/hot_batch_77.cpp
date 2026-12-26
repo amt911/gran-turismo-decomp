@@ -366,91 +366,10 @@ void record_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
 
 } // namespace
 
-// func_XXXXXXXX (holder apply): see holder_apply.
-void func_08A224C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8784u, 0x08AB8790u); }
-void func_08A225B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB879Cu, 0x08AB87A8u); }
-
-void func_08A22698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8738u, 0x08AB8744u); }
-void func_08A22780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87D0u, 0x08AB87D8u); }
-void func_08A22868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87E0u, 0x08AB87ECu); }
-void func_08A22950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87F8u, 0x08AB8804u); }
-void func_08A22A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8810u, 0x08AB881Cu); }
-void func_08A22B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8828u, 0x08AB8834u); }
-void func_08A22C08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8840u, 0x08AB884Cu); }
-
-// func_XXXXXXXX (guarded static object with a size): see guarded_static_sized.
-void func_08B9FC30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D75678u, 0x08D75BBCu, 0x08CA0198u, 0x08B9FBECu, 3u, 0x08CC0CE0u, 0x08B9D41Cu); }
-void func_08B9FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D75458u, 0x08D75BD0u, 0x08CA019Cu, 0x08B9FE00u, 4u, 0x08CC0BD0u, 0x08B9D648u); }
-void func_08BA1704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D75648u, 0x08D75C34u, 0x08CA01CCu, 0x08B9FFD0u, 4u, 0x08CC05A0u, 0x08B9DAB8u); }
-void func_08BBA094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D76060u, 0x08D76100u, 0x08CA0BB8u, 0x08BB976Cu, 4u, 0x08CC3D30u, 0x08BB97B0u); }
-void func_08BC5B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D76280u, 0x08D76788u, 0x08CA0E48u, 0x08BC5A9Cu, 4u, 0x08CC4918u, 0x08BC5AE0u); }
-void func_08BC624C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D76278u, 0x08D7681Cu, 0x08CA0E8Cu, 0x08BC6178u, 4u, 0x08CC4400u, 0x08BC61BCu); }
-
-void func_08BD368C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
-void func_08BD6600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
-void func_08BE0828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
-
 // func_XXXXXXXX (member-function-pointer call, then a float tail call): see ptmf_call_float.
 void func_08BEB08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
 void func_08C03BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
 void func_08C0BA00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000020u, 0x0000001Cu); }
-
-// func_XXXXXXXX (tree lower bound): see tree_lower_bound.
-void func_08BF6164(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-void func_08BF6308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-void func_08C00D14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-void func_08C2FB58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-void func_08C31D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-void func_08C31F14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_lower_bound(rt, ctx); }
-
-// func_XXXXXXXX (for each element, call a member function pointer): see for_each_ptmf.
-void func_08BB8784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_ptmf(rt, ctx, 84u); }
-void func_08BB8838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_ptmf(rt, ctx, 8u); }
-void func_08BB8D60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_ptmf(rt, ctx, 8u); }
-void func_08C3FF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_ptmf(rt, ctx, 32u); }
-void func_08C3FFD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_ptmf(rt, ctx, 12u); }
-
-// func_XXXXXXXX (init with a vtable, then tail call): see init_vtable_tail.
-void func_08BDAE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_vtable_tail(rt, ctx, 0x08CC5690u); }
-void func_08C19C20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_vtable_tail(rt, ctx, 0x08CD0E18u); }
-void func_08C1A21C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_vtable_tail(rt, ctx, 0x08CD1D88u); }
-void func_08C3CF04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_vtable_tail(rt, ctx, 0x08CD6918u); }
-
-// func_XXXXXXXX (construct each element): see construct_range.
-void func_08C406A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_range(rt, ctx, 0x08C405D4u, 0x08AF76E8u); }
-void func_08C4081C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_range(rt, ctx, 0x08C40294u, 0x08AF770Cu); }
-void func_08C41B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_range(rt, ctx, 0x08C40F3Cu, 0x08AF98B0u); }
-void func_08C41C80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_range(rt, ctx, 0x08C4123Cu, 0x08AF98D0u); }
-
-// func_XXXXXXXX (erase a subtree): see tree_erase.
-void func_08C00860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_erase(rt, ctx, 0x08C00860u, 0x08A69D68u); }
-void func_08C1D728(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_erase(rt, ctx, 0x08C1D728u, 0x08A69D68u); }
-void func_08C25BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_erase(rt, ctx, 0x08C25BFCu, 0x08A69D68u); }
-void func_08C28648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_erase(rt, ctx, 0x08C28648u, 0x08A5B9ECu); }
-
-// func_XXXXXXXX (copy four floats): see copy_four_floats.
-void func_08B9B708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_four_floats(rt, ctx); }
-void func_08B9B73C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_four_floats(rt, ctx); }
-void func_08B9B770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_four_floats(rt, ctx); }
-
-// func_XXXXXXXX (handle init): see handle_init.
-void func_08B9CC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_init(rt, ctx, 0x08B9BD70u); }
-void func_08BBD250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_init(rt, ctx, 0x08BBD0E4u); }
-void func_08BD2B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_init(rt, ctx, 0x08BD2B14u); }
-
-// func_XXXXXXXX (construct with a base): see construct_with_base.
-void func_08B88BA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_base(rt, ctx, 0x08B88B64u, 0x08CBCD30u); }
-void func_08C3C230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_base(rt, ctx, 0x08C3C1F4u, 0x08CD6090u); }
-void func_08C3DF88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_base(rt, ctx, 0x08C3DF3Cu, 0x08CD6D20u); }
-
-// func_XXXXXXXX (two-holder destructor): see two_holder_destructor.
-void func_08C1DD4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { two_holder_destructor(rt, ctx, 0x08CD1F18u); }
-void func_08C2859C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { two_holder_destructor(rt, ctx, 0x08CD4168u); }
-
-// func_XXXXXXXX (record call): see record_call.
-void func_0893628C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { record_call(rt, ctx, 0x00000014u); }
-void func_089362D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { record_call(rt, ctx, 0x00000018u); }
-void func_08936324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { record_call(rt, ctx, 0x00000004u); }
 
 // Batch 160: more members of the 0x08BEB08C family (tools.family_rows), verified by synthetic cases.
 void func_08B8CDC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
@@ -466,64 +385,9 @@ void func_08C1344C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 } // namespace gt::game
 
 #define HOT77(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_77::name, gt::ReturnKind::kind)
-HOT77(0x08A224C8u, func_08A224C8, Word);
-HOT77(0x08A225B0u, func_08A225B0, Word);
-HOT77(0x08A22698u, func_08A22698, Word);
-HOT77(0x08A22780u, func_08A22780, Word);
-HOT77(0x08A22868u, func_08A22868, Word);
-HOT77(0x08A22950u, func_08A22950, Word);
-HOT77(0x08A22A38u, func_08A22A38, Word);
-HOT77(0x08A22B20u, func_08A22B20, Word);
-HOT77(0x08A22C08u, func_08A22C08, Word);
-HOT77(0x08B9FC30u, func_08B9FC30, Word);
-HOT77(0x08B9FE44u, func_08B9FE44, Word);
-HOT77(0x08BA1704u, func_08BA1704, Word);
-HOT77(0x08BBA094u, func_08BBA094, Word);
-HOT77(0x08BC5B70u, func_08BC5B70, Word);
-HOT77(0x08BC624Cu, func_08BC624C, Word);
-HOT77(0x08BD368Cu, func_08BD368C, Word);
-HOT77(0x08BD6600u, func_08BD6600, Word);
-HOT77(0x08BE0828u, func_08BE0828, Word);
 HOT77(0x08BEB08Cu, func_08BEB08C, Word);
 HOT77(0x08C03BF4u, func_08C03BF4, Word);
 HOT77(0x08C0BA00u, func_08C0BA00, Word);
-HOT77(0x08BF6164u, func_08BF6164, Word);
-HOT77(0x08BF6308u, func_08BF6308, Word);
-HOT77(0x08C00D14u, func_08C00D14, Word);
-HOT77(0x08C2FB58u, func_08C2FB58, Word);
-HOT77(0x08C31D6Cu, func_08C31D6C, Word);
-HOT77(0x08C31F14u, func_08C31F14, Word);
-HOT77(0x08BB8784u, func_08BB8784, DoubleWord);
-HOT77(0x08BB8838u, func_08BB8838, DoubleWord);
-HOT77(0x08BB8D60u, func_08BB8D60, DoubleWord);
-HOT77(0x08C3FF20u, func_08C3FF20, DoubleWord);
-HOT77(0x08C3FFD4u, func_08C3FFD4, DoubleWord);
-HOT77(0x08BDAE2Cu, func_08BDAE2C, Word);
-HOT77(0x08C19C20u, func_08C19C20, Word);
-HOT77(0x08C1A21Cu, func_08C1A21C, Word);
-HOT77(0x08C3CF04u, func_08C3CF04, Word);
-HOT77(0x08C406A4u, func_08C406A4, Word);
-HOT77(0x08C4081Cu, func_08C4081C, Word);
-HOT77(0x08C41B64u, func_08C41B64, Word);
-HOT77(0x08C41C80u, func_08C41C80, Word);
-HOT77(0x08C00860u, func_08C00860, Word);
-HOT77(0x08C1D728u, func_08C1D728, Word);
-HOT77(0x08C25BFCu, func_08C25BFC, Word);
-HOT77(0x08C28648u, func_08C28648, Word);
-HOT77(0x08B9B708u, func_08B9B708, Word);
-HOT77(0x08B9B73Cu, func_08B9B73C, Word);
-HOT77(0x08B9B770u, func_08B9B770, Word);
-HOT77(0x08B9CC58u, func_08B9CC58, Word);
-HOT77(0x08BBD250u, func_08BBD250, Word);
-HOT77(0x08BD2B48u, func_08BD2B48, Word);
-HOT77(0x08B88BA0u, func_08B88BA0, Word);
-HOT77(0x08C3C230u, func_08C3C230, Word);
-HOT77(0x08C3DF88u, func_08C3DF88, Word);
-HOT77(0x08C1DD4Cu, func_08C1DD4C, Word);
-HOT77(0x08C2859Cu, func_08C2859C, Word);
-HOT77(0x0893628Cu, func_0893628C, Word);
-HOT77(0x089362D8u, func_089362D8, Word);
-HOT77(0x08936324u, func_08936324, Word);
 // HOT77(0x08B8CDC4u, func_08B8CDC4, Word);  // no comparable synthetic case yet
 // HOT77(0x08BF02D4u, func_08BF02D4, Word);  // no comparable synthetic case yet
 // HOT77(0x08BFC5C4u, func_08BFC5C4, Word);  // no comparable synthetic case yet

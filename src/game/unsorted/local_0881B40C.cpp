@@ -1,0 +1,189 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0882.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0899.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 load_any(Runtime &rt, u32 address) {
+    if ((address & 3u) == 0u) return word(rt, address);
+    u32 value = 0u;
+    for (u32 i = 0u; i < 4u; ++i) value |= static_cast<u32>(u8_at(rt, address + i)) << (8u * i);
+    return value;
+}
+
+void store_any(Runtime &rt, u32 address, u32 value) {
+    if ((address & 3u) == 0u) {
+        put(rt, address, value);
+        return;
+    }
+    for (u32 i = 0u; i < 4u; ++i) put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+}
+
+void copy_blocks(Runtime &rt, u32 destination, u32 source, u32 bytes) {
+    for (u32 offset = 0u; offset != bytes; offset += 0x10u) {
+        u32 group[4];
+        for (u32 i = 0u; i < 4u; ++i) group[i] = load_any(rt, source + offset + 4u * i);
+        for (u32 i = 0u; i < 4u; ++i) store_any(rt, destination + offset + 4u * i, group[i]);
+    }
+}
+
+struct WidgetSpec {
+    u32 name_slot, name_text, temp_slot, temp_text, pointer_slot, handle_slot, size, vtable;
+    u32 a3, t0;
+};
+
+u32 checked_object(Game &game, u32 handle) {
+    const u32 object = word(game, handle);
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, u32 self, u32 source)) {
+    u32 result = 0u;
+    Frame frame(game, 0x10u);
+    func_0881A774(game, self);
+    func_0881A7AC(game, self, word(game, source));
+    copy_blocks(game, self, source, 0x30u);
+
+    const u32 first = source + 0x30u;
+    result = gt_libc_memcpy(game, word(game, self + 0x30u), first, word(game, self) * 34u);
+
+    const u32 records = first + word(game, self) * 34u;
+    copy_blocks(game, self + 0x34u, records, 0x190u);
+    copy_blocks(game, self + 0x1C4u, records + 0x190u, 0x190u);
+
+    u32 cursor = records + 0x320u;
+    for (u32 i = 0u; i < 30u; ++i) cursor = (result = func_088A6DE4(game, self + 0x354u + 8u * i, cursor));
+    return result;
+}
+
+GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xB0u);
+
+    func_08A69B3C(game, frame.at(0x38u), 0x08C99750u);
+    const u32 root = func_08A5BC20(game, 0x5Cu, 4u);
+    func_08A54F3C(game, root, frame.at(0x38u), 0xA8u);
+    put(game, frame.at(0x3Cu), root);
+    func_08A52AB0(game, frame.at(0x78u), frame.at(0x3Cu));
+    func_08A69D68(game, frame.at(0x38u));
+
+    static constexpr WidgetSpec kWidgets[7] = {
+        {0x74u, 0x08C99760u, 0x30u, 0x08C99768u, 0x34u, 0x70u, 0x3Cu, 0x08CB8288u, 0xFFFFFFFFu, 0u},
+        {0x6Cu, 0x08C99774u, 0x28u, 0x08C9977Cu, 0x2Cu, 0x68u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x11u},
+        {0x64u, 0x08C99784u, 0x20u, 0x08C9977Cu, 0x24u, 0x60u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x12u},
+        {0x5Cu, 0x08C99790u, 0x18u, 0x08C9977Cu, 0x1Cu, 0x58u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x13u},
+        {0x54u, 0x08C99798u, 0x10u, 0x08C99748u, 0x14u, 0x50u, 0x38u, 0x08CB7F98u, 0xFFFFFFFFu, 0x14u},
+        {0x4Cu, 0x08C997A0u, 0x08u, 0x08C997A8u, 0x0Cu, 0x48u, 0x38u, 0x08CB7E20u, 0xFFFFFFFFu, 0x20u},
+        {0x44u, 0x08C997B0u, 0x00u, 0x08C99748u, 0x04u, 0x40u, 0x38u, 0x08CB7F98u, 0x10u, 0x28u},
+    };
+    for (unsigned item = 0u; item < 7u; ++item) {
+        const WidgetSpec &spec = kWidgets[item];
+        const u32 parent = word(game, frame.at(0x78u));
+        if (parent == 0u) (void)gt_core_null_object_check(game);
+        func_08A69B3C(game, frame.at(spec.name_slot), spec.name_text);
+        const u32 widget = func_08A5BC20(game, spec.size, 4u);
+        func_08A69B3C(game, frame.at(spec.temp_slot), spec.temp_text);
+        func_08A52660(game, widget, frame.at(spec.temp_slot));
+        func_08A69D68(game, frame.at(spec.temp_slot));
+        put(game, widget, spec.vtable);
+        if (item == 0u) put(game, widget + 0x38u, 0x10u);
+        put(game, frame.at(spec.pointer_slot), widget);
+        func_08A52AB0(game, frame.at(spec.handle_slot), frame.at(spec.pointer_slot));
+        func_08A535A4(game, parent, frame.at(spec.name_slot), frame.at(spec.handle_slot), spec.a3, spec.t0);
+        gt_core_holder_destroy(game, frame.at(spec.handle_slot));
+        func_08A69D68(game, frame.at(spec.name_slot));
+    }
+
+    const u32 target = word(game, self);
+    if (target == 0u) (void)gt_core_null_object_check(game);
+    func_08A7CE50(game, target, frame.at(0x78u));
+    const u32 built = word(game, frame.at(0x78u));
+    put(game, 0x08CE2B18u, built);
+    return gt_core_holder_destroy(game, frame.at(0x78u));
+}
+
+GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, u32 handle)) {
+    constexpr u32 kGuardFlag = 0x08CF3900u;
+    constexpr u32 kTypeTable = 0x08CF3908u;
+    Frame frame(game, 0x30u);
+    u32 object = checked_object(game, handle);
+    func_08B86FB0(game, object, 0x08CA2358u, 0x0896428Cu);
+    object = checked_object(game, handle);
+    func_08B86FB0(game, object, 0x08CA2368u, 0x08964294u);
+
+    static constexpr u32 kFirstMethods[3][2] = {
+        {0x08CA2378u, 0x0896429Cu}, {0x08CA2380u, 0x0896432Cu}, {0x08CA238Cu, 0x089643BCu}};
+    for (const auto &method : kFirstMethods) {
+        object = checked_object(game, handle);
+        func_08BE6098(game, object, method[0], method[1], method[1]);
+    }
+    object = checked_object(game, handle);
+    func_08BE6154(game, object, 0x08CA239Cu, 0u, 0x08964B48u);
+    object = checked_object(game, handle);
+    func_08BE6154(game, object, 0x08CA23ACu, 0u, 0x08964B48u);
+    static constexpr u32 kLastMethods[3][2] = {
+        {0x08CA23BCu, 0x0896444Cu}, {0x08CA23CCu, 0x089644E4u}, {0x08CA23E0u, 0x0896457Cu}};
+    for (const auto &method : kLastMethods) {
+        object = checked_object(game, handle);
+        func_08BE6098(game, object, method[0], method[1], method[1]);
+    }
+
+    // The function-local static table of type objects, behind its initialisation guard.
+    if (s8_at(game, kGuardFlag) == 0 &&
+        static_cast<u32>(func_08B6441C(game, kGuardFlag)) != 0u) {
+        static constexpr u32 kGetters[75] = {
+            0x08A1170Cu, 0x08A0F03Cu, 0x08A0E844u, 0x08A0CF80u, 0x08A0C918u, 0x08A0C4BCu, 0x08A0C060u, 0x08A0B9B8u,
+            0x08A06E14u, 0x08A04BD0u, 0x08A03A78u, 0x08A0355Cu, 0x08A003B4u, 0x089FF128u, 0x089FEDFCu, 0x089FDF80u,
+            0x089FD934u, 0x089FC8BCu, 0x089FB8D4u, 0x089F7860u, 0x089F60E4u, 0x089F5A90u, 0x089F543Cu, 0x089F16E8u,
+            0x089F0BF0u, 0x089ED9E4u, 0x089ED4C0u, 0x089ECF9Cu, 0x089E4D18u, 0x089DF9E4u, 0x089DA8B0u, 0x089D8374u,
+            0x089D5B30u, 0x089D5458u, 0x089D4FF8u, 0x089D4CA0u, 0x089CC898u, 0x089CA6C0u, 0x089C40A0u, 0x089C35F0u,
+            0x089C16E8u, 0x089BE7F0u, 0x089BA3DCu, 0x089B9E60u, 0x089B92A4u, 0x089B57E4u, 0x089B4FC4u, 0x089B47F4u,
+            0x089B3404u, 0x089A88B8u, 0x089A6920u, 0x089A2B50u, 0x089A24E4u, 0x089A06CCu, 0x0899D000u, 0x0899C210u,
+            0x0899B8ACu, 0x08999674u, 0x08995C6Cu, 0x08994488u, 0x089922DCu, 0x08991ACCu, 0x08A11E30u, 0x089915F0u,
+            0x0898D810u, 0x08988ED8u, 0x0897E284u, 0x0897D6C0u, 0x0897721Cu, 0x08976CD0u, 0x089767ACu, 0x089742A4u,
+            0x08965B18u, 0x08965418u, 0x08A141E8u};
+        for (u32 i = 0u; i < 75u; ++i) put(game, kTypeTable + 4u * i, call_address(game, kGetters[i], {}).v0);
+        func_08B64494(game, kGuardFlag);
+    }
+
+    if (word(game, kTypeTable) != 0u) {
+        u32 entry = kTypeTable;
+        u32 following;
+        do {
+            following = entry;
+            object = checked_object(game, handle);
+            func_08A7CC30(game, object, word(game, entry));
+            entry += 4u;
+        } while (word(game, following + 4u) != 0u);
+    }
+    object = checked_object(game, handle);
+    u32 extra = func_089C4100(game);
+    func_08A7CC30(game, object, extra);
+    object = checked_object(game, handle);
+    extra = func_089C40F4(game);
+    func_08A7CC30(game, object, extra);
+    object = checked_object(game, handle);
+    func_08991490(game, frame.at(0x0u));
+    func_08A7CE50(game, object, frame.at(0x0u));
+    return gt_core_holder_destroy(game, frame.at(0x0u));
+}
+
+} // namespace gt::game

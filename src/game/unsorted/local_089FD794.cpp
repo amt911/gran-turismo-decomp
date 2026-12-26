@@ -1,0 +1,43 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments = {}) {
+    return call_virtual(game, object, slot, arguments).v0;
+}
+
+} // namespace
+
+// 0x089FD794(self): destructor of a list holder at self + 4. Stores the vtable 0x08CCFD88 at +0; from the first node
+// self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
+// until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
+GT_FUNCTION(0x089FD794u, func_089FD794, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x20u);
+        put(game, self, 0x08CCFD88u);
+        const u32 end = self + 8u;
+        u32 node = word(game, self + 0x10u);
+        if (node != end) {
+            u32 extra = word(game, node + 0x14u);
+            for (;;) {
+                if (extra != 0u) call_virtual_at(game, extra, 4u, {extra});
+                node = func_08B5F100(game, node);
+                if (node == end) break;
+                extra = word(game, node + 0x14u);
+            }
+        }
+        func_08BF913C(game, self + 4u, word(game, self + 0xCu));
+    }
+    func_08B64654(game, self);
+}
+
+} // namespace gt::game

@@ -294,36 +294,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx, u32 install) {
 // 0x08B2B4D8(0x10, size) as the block, 0x088D51BC(first, block), 0x08A44D9C(&temporary, block, size, 1), then copy the
 // temporary to the factory and release it.
 
-// 0x088E58DC (a0 = a pair of object slots): 0x08B0979C, 0x08B09908 on its answer, then for each of the two objects (a0[0],
-// a0[1]): when it exists and is not marked at +0x521 and its virtual at +8 answers non-zero, 0x088ED560(object),
-// 0x088ED6F4(object, 0) and mark +0x521 = 1, +0x50C = 1. A marked object or a failing virtual goes to 0x088E57CC(self), which
-// answers 0. v0 = 1 after both.
-void func_088E58DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08B0979Cu, {self});
-    call(rt, ctx, 0x08B09908u, {ctx.gpr[2]});
-    for (u32 index = 0; index != 2u; ++index) {
-        const u32 object = word(rt, self + index * 4u);
-        if (object == 0u) continue;
-        if (load8(rt, object + 0x521u) != 0u) {
-            call(rt, ctx, 0x088E57CCu, {self});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (call_slot(rt, ctx, object, 8u, {object}).v0 == 0u) {
-            call(rt, ctx, 0x088E57CCu, {self});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call(rt, ctx, 0x088ED560u, {object});
-        call(rt, ctx, 0x088ED6F4u, {object, 0u});
-        put8(rt, object + 0x521u, 1u);
-        put(rt, object + 0x50Cu, 1u);
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x088EBBF8 (a0 = self, a1 = a flag byte): the virtual at +0x9C of self[0x538] must answer non-zero; then 0x08B08AC0(self[0xA8])
 // whose vtable slot +0x2C is the function, 0x088D4808() as the fourth argument, the call with (device, argument, answer, fourth,
 // flag) in a0-a3 and t0; a non-zero answer clears self's +0x574 and +0x560..+0x570 and makes v0 1, else 0.
@@ -334,4 +304,3 @@ void func_088E58DC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW950(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_950::name, gt::ReturnKind::kind)
 NEW950(0x088756F0u, func_088756F0, Word);
-NEW950(0x088E58DCu, func_088E58DC, Word);

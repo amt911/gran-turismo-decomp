@@ -1,0 +1,997 @@
+// Functions from 08B64000 on, in address order.
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
+
+#include <bit>
+
+namespace gt::game {
+
+using namespace structured;
+
+GT_FUNCTION(0x08B640F4u, func_08B640F4, Word, (Game &game, u32 a0)) {
+    put(game, a0, 0x08CDC070u);
+    return 0x08CDC070u;
+}
+
+GT_FUNCTION(0x08B64104u, func_08B64104, Word, (Game &game, u32 a0)) {
+    put(game, a0, 0x08CDC070u);
+    return 0x08CDC070u;
+}
+
+GT_FUNCTION(0x08B64114u, func_08B64114, Void, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC070u);
+    func_08B64654(game, self);
+}
+
+GT_FUNCTION(0x08B64124u, func_08B64124, Word, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC088u);
+    return func_08B640F4(game, self);
+}
+
+GT_FUNCTION(0x08B64134u, func_08B64134, Word, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC088u);
+    return func_08B640F4(game, self);
+}
+
+GT_FUNCTION(0x08B64144u, func_08B64144, Void, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC088u);
+    {
+        Frame frame(game, 0x10u);
+        func_08B640F4(game, self);
+    }
+    func_08B64654(game, self);
+}
+
+// func_088CE8A4 with other constants:
+GT_FUNCTION(0x08B64178u, func_08B64178, Word, (Game &game, u32 a0)) {
+    const u32 first = word(game, a0 + 0x0u);
+    const u32 second = word(game, first + 0xFFFFFFFCu);
+    return word(game, second + 0x4u);
+}
+
+// 0x08B64188: releases word(node) for every node of the list 0x08CE1F30 (next at +4), then clears the head.
+GT_FUNCTION(0x08B64188u, func_08B64188, Void, (Game &game)) {
+    Frame frame(game, 0x10u);
+    u32 node = word(game, 0x08CE1F30u);
+    while (node != 0u) {
+        call_address(game, 0x08C7AAB8u, {word(game, node)});
+        node = word(game, node + 4u);
+    }
+    put(game, 0x08CE1F30u, 0u);
+}
+
+// 0x08B641D0: 0x08C7AAD0(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
+// becomes the node (its word at +4 the old head), the head being empty first built by 0x08B77B1C(0x08B64188).
+// v0 = 0x08D721B8.
+GT_FUNCTION(0x08B641D0u, func_08B641D0, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    const u32 node = call_address(game, 0x08C7AAD0u, {0x08CB5B6Cu, 0x200u, 0u, 0u}).v0;
+    put(game, 0x08D721B8u, node);
+    u32 head = word(game, 0x08CE1F30u);
+    if (head == 0u) {
+        func_08B77B1C(game, 0x08B64188u);
+        head = word(game, 0x08CE1F30u);
+    }
+    put(game, 0x08CE1F30u, 0x08D721B8u);
+    put(game, 0x08D721B8u + 0x4u, head);
+    return 0x08D721B8u;
+}
+
+GT_FUNCTION(0x08B64354u, func_08B64354, Word, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC0D0u);
+    return func_08B640F4(game, self);
+}
+
+GT_FUNCTION(0x08B64364u, func_08B64364, Word, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC0D0u);
+    return func_08B640F4(game, self);
+}
+
+GT_FUNCTION(0x08B64374u, func_08B64374, Void, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC0D0u);
+    {
+        Frame frame(game, 0x10u);
+        func_08B640F4(game, self);
+    }
+    func_08B64654(game, self);
+}
+
+// func_08B64494(this): the byte +1 decremented, the byte +0 = 1, then func_08B64344 (tail call).
+GT_FUNCTION(0x08B64494u, func_08B64494, DoubleWord, (Game &game, u32 a0)) {
+    put8(game, a0 + 1u, static_cast<u8>(u8_at(game, a0 + 1u) - 1u));
+    put8(game, a0, 1u);
+    return func_08B64344(game);
+}
+
+GT_FUNCTION(0x08B644ACu, func_08B644AC, Word, (Game &game, u32 a0)) {
+    u32 answer = 0u;
+    answer = u8_at(game, a0 + 1u) - 1u;
+    put8(game, a0 + 1u, answer);
+    return static_cast<u32>(func_08B64344(game));
+}
+
+// ---- 0x08B645B4 ---- Calls the handler in a0, then 0x08B6459C.
+GT_FUNCTION(0x08B645B4u, func_08B645B4, Void, (Game &game, u32 handler)) {
+    Frame frame(game, 0x10u);
+    call_address(game, handler, {handler});
+    func_08B6459C(game);
+}
+
+// ---- 0x08B645CC ---- Runs 0x08B645B4 with the handler held at 0x08CE0E08.
+GT_FUNCTION(0x08B645CCu, func_08B645CC, Void, (Game &game)) {
+    Frame frame(game, 0x10u);
+    func_08B645B4(game, word(game, 0x08CE0E08u));
+}
+
+GT_FUNCTION(0x08B645E4u, func_08B645E4, Word, (Game &game, u32 a0)) {
+    u32 result = 0u;
+    result = word(game, 0x08CE0E54u);
+    put(game, 0x08CE0E54u, a0);
+    return result;
+}
+
+GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 a0)) {
+    u32 result = 0u;
+    result = word(game, 0x08CE0E08u);
+    put(game, 0x08CE0E08u, a0);
+    return result;
+}
+
+// func_08B64604(p): func_08B35254(p) (the free) unless p is null (tail call).
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null pointer (returns).
+GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 a0)) {
+    if (a0 == 0u) return;
+    gt_libc_free(game, a0);
+}
+
+GT_FUNCTION(0x08B6461Cu, func_08B6461C, DoubleWord, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    return func_08B62344(game, a0);
+}
+
+// func_08B64654(p): func_08B35254(p) (the free) unless p is null (tail call).
+// Branches the routes do not take (checked against the asm by hand): a null pointer (returns).
+GT_FUNCTION(0x08B64654u, func_08B64654, Void, (Game &game, u32 a0)) {
+    if (a0 == 0u) return;
+    gt_libc_free(game, a0);
+}
+
+GT_FUNCTION(0x08B64698u, func_08B64698, Word, (Game &)) {
+    return 1u;
+}
+
+GT_FUNCTION(0x08B646A0u, func_08B646A0, Word, (Game &)) {
+    return 1u;
+}
+
+GT_FUNCTION(0x08B646D0u, func_08B646D0, Word, (Game &)) {
+    return 1u;
+}
+
+GT_FUNCTION(0x08B646D8u, func_08B646D8, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDC110u);
+        func_08B61BC8(game, self + 8u);
+        put(game, self, 0x08CDB768u);
+        func_08B5C280(game, self);
+    }
+    func_08B64654(game, self);
+}
+
+// Empty function: returns at once.
+GT_FUNCTION(0x08B6474Cu, func_08B6474C, Void, (Game &)) {
+}
+
+GT_FUNCTION(0x08B64754u, func_08B64754, Void, (Game &)) {
+}
+
+// Constructor: the vtable at 0, whether a1 was non-zero as a flag at +4, then the value 0x08B5C230 returns at +8 (also v0).
+GT_FUNCTION(0x08B6475Cu, func_08B6475C, Word, (Game &game, u32 self, u32 a1)) {
+    u32 result = 0u;
+    const u32 flag = a1 != 0u ? 1u : 0u;
+    Frame frame(game, 0x10u);
+    put(game, self + 4u, flag);
+    put(game, self, 0x08CDC110u);
+    put(game, self + 8u, (result = func_08B5C230(game)));
+    return result;
+}
+
+// func_XXXXXXXX (init flagged): see init_flagged.
+GT_FUNCTION(0x08B647C0u, func_08B647C0, Word, (Game &game, u32 self, u32 a1)) {
+    const u32 flag = a1 != 0u ? 1u : 0u;
+    Frame frame(game, 0x10u);
+    put(game, self + 4u, flag);
+    put(game, self, 0x08CDC110u);
+    const u32 result = func_08B5C230(game);
+    put(game, self + 8u, result);
+    return result;
+}
+
+GT_FUNCTION(0x08B64824u, func_08B64824, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    u32 result = 0u;
+    Frame frame(game, 0x20u);
+    {
+        u32 slot = frame.at(0x0u);
+        const u32 self = a0;
+        put(game, self + 4u, a2 != 0u ? 1u : 0u);
+        put(game, self, 0x08CDC110u);
+        put(game, slot, a1);
+        put(game, self + 8u, (result = func_08B61BD0(game)));
+    }
+    return result;
+}
+
+GT_FUNCTION(0x08B64890u, func_08B64890, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    u32 result = 0u;
+    Frame frame(game, 0x20u);
+    {
+        u32 slot = frame.at(0x0u);
+        const u32 self = a0;
+        put(game, self + 4u, a2 != 0u ? 1u : 0u);
+        put(game, self, 0x08CDC110u);
+        put(game, slot, a1);
+        put(game, self + 8u, (result = func_08B61BD0(game)));
+    }
+    return result;
+}
+
+GT_FUNCTION(0x08B648FCu, func_08B648FC, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDC110u);
+        func_08B61BC8(game, self + 8u);
+        put(game, self, 0x08CDB768u);
+    }
+    return func_08B5C280(game, self);
+}
+
+// 0x08B64968 (a0 = an object): writes the vtable 0x08CDC110, builds the member at +8 through 0x08B61BC8, swaps the vtable for
+// 0x08CDB768 and tail-calls 0x08B5C280(object) with 0x08CDB768 left in v0.
+GT_FUNCTION(0x08B64968u, func_08B64968, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDC110u);
+        func_08B61BC8(game, self + 8u);
+        put(game, self, 0x08CDB768u);
+    }
+    return func_08B5C280(game, self);
+}
+
+GT_FUNCTION(0x08B649D4u, func_08B649D4, Word, (Game &game, u32 stream, s32 count)) {
+    Frame frame(game, 0x30u);
+
+    if (count == 1) {
+        return func_08C56CB4(game, stream);
+    }
+    put(game, stream + 4u, 0u);
+    func_08C55FDC(game, frame.at(0u), stream, 1u);
+    if (u8_at(game, frame.at(0u)) == 0u || count <= 0) {
+        return stream;
+    }
+    const u32 base = stream + word(game, word(game, stream) - 0xCu);
+    const u32 buffer = word(game, base + 0x78u);
+
+    // The byte at the get pointer, or the answer of slot 0x24 (underflow) when the window is empty.
+    const auto current_byte = [&]() -> u32 {
+        const u32 at = word(game, buffer + 8u);
+        if (at < word(game, buffer + 0xCu)) return u8_at(game, at);
+        return call_pointer(game, word(game, word(game, buffer) + 0x24u), {buffer}).v0;
+    };
+
+    u32 current = current_byte();
+    bool widened = false;
+    for (;;) {
+        const s32 skipped = static_cast<s32>(word(game, stream + 4u));
+        if (skipped < count && current != 0xFFFFFFFFu) {
+            const u32 at = word(game, buffer + 8u);
+            const u32 end = word(game, buffer + 0xCu);
+            const s32 available = static_cast<s32>(end - at);
+            const s32 wanted = count - skipped;
+            const s32 chunk = wanted < available ? wanted : available;
+            if (chunk < 2) {
+                // Count the current byte and move to the next one.
+                put(game, stream + 4u, static_cast<u32>(skipped) + 1u);
+                u32 taken;
+                if (at < end) {
+                    taken = u8_at(game, at);
+                    put(game, buffer + 8u, at + 1u);
+                } else {
+                    taken = call_pointer(game, word(game, word(game, buffer) + 0x28u), {buffer}).v0;
+                }
+                current = taken + 1u == 0u ? 0xFFFFFFFFu : current_byte();
+                continue;
+            }
+            const u32 moved = at + static_cast<u32>(chunk);
+            put(game, buffer + 8u, moved);
+            put(game, stream + 4u, static_cast<u32>(skipped + chunk));
+            if (!(moved < end)) {
+                current = call_pointer(game, word(game, word(game, buffer) + 0x24u), {buffer}).v0;
+                continue;
+            }
+            current = u8_at(game, moved);
+            if (skipped + chunk < count) continue;
+        }
+        if (count == 0x7FFFFFFF && current != 0xFFFFFFFFu) {
+            widened = true;
+            put(game, stream + 4u, 0x80000000u);
+            continue;
+        }
+        break;
+    }
+    if (widened) put(game, stream + 4u, 0x7FFFFFFFu);
+    if (current == 0xFFFFFFFFu) (void)func_08C54CFC(game, base, word(game, base + 0x14u) | 2u);
+    return stream;
+}
+
+GT_FUNCTION(0x08B64CC0u, func_08B64CC0, Word, (Game &)) {
+    return 0x08C96BD8u + 1u;
+}
+
+// Case flip by the table at +0x18: adds 0x20 to character a1 when its bit 0 is set.
+GT_FUNCTION(0x08B64E44u, func_08B64E44, Word, (Game &game, u32 a0, u32 a1)) {
+    const u32 table = word(game, a0 + 0x18u);
+    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+    const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
+    u32 result = character;
+    if ((flags & 1u) != 0u) result = static_cast<u32>(static_cast<s8>(character + 0x20u));
+    return result;
+}
+
+// Empty function: returns at once.
+GT_FUNCTION(0x08B64F84u, func_08B64F84, Void, (Game &)) {
+}
+
+GT_FUNCTION(0x08B64F8Cu, func_08B64F8C, Void, (Game &)) {
+}
+
+// func_08B64E44 with other constants:
+GT_FUNCTION(0x08B64F94u, func_08B64F94, Word, (Game &game, u32 a0, u32 a1)) {
+    const u32 table = word(game, a0 + 0x18u);
+    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+    const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
+    u32 result = character;
+    if ((flags & 2u) != 0u) result = static_cast<u32>(static_cast<s8>(character + 0xFFFFFFE0u));
+    return result;
+}
+
+// Tree lookup for key a1, root at word(a0+0x14); a node's key is at +8, its children at +0x10 (keys at or above the node's)
+// and +0x14 (below it, and the node is remembered). v0 is the node holding the key, else the last remembered node, else 0.
+// Splice node a0 out of the tree whose head slot is a1: its +0xC child takes its place under its parent (+4, or the head slot
+// when the node is the head), and the node becomes that child's +8 child.
+// Mirror of func_08B5F1F8 on the +8 / +0xC links: node a0 is spliced out of the tree whose head slot is a1, its +8 child
+// taking its place under its parent (+4, or the head slot when the node is the head); the node becomes that child's +0xC child.
+GT_FUNCTION(0x08B64FC4u, func_08B64FC4, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDC170u);
+        func_08B61BC8(game, self + 8u);
+        const u32 flag = u8_at(game, self + 0xCu);
+        if (flag != 0u) {
+            const u32 member = word(game, self + 0x18u);
+            if (member != 0u) func_08B61FC0(game, member);
+        }
+    }
+    return func_08B5C280(game, self);
+}
+
+GT_FUNCTION(0x08B65038u, func_08B65038, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDC170u);
+        func_08B61BC8(game, self + 8u);
+        const u32 flag = u8_at(game, self + 0xCu);
+        if (flag != 0u) {
+            const u32 member = word(game, self + 0x18u);
+            if (member != 0u) func_08B61FC0(game, member);
+        }
+    }
+    return func_08B5C280(game, self);
+}
+
+// 0x224 (0x08B6526C, a0 = object, a1 = the pointer, a2 = a flag byte, a3 = a boolean): a copy of 0x08B6518C whose
+// arguments are all one register lower.
+GT_FUNCTION(0x08B6526Cu, func_08B6526C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
+    u32 result = 0u;
+    bool word_at_four = a3 != 0u;
+    u32 pointer = a1;
+    bool flagged = (a2 & 0xFFu) != 0u;
+    put(game, self, 0x08CDC170u);
+    put(game, self + 4u, word_at_four ? 1u : 0u);
+    put8(game, self + 0xCu, (pointer != 0u && flagged) ? 1u : 0u);
+    put(game, self + 0x10u, 0u);
+    put(game, self + 0x14u, 0u);
+    put(game, self + 0x18u, pointer != 0u ? pointer : func_08B64CC0(game));
+    gt_libc_memset(game, self + 0x1Du, 0u, 0x100u);
+    put8(game, self + 0x1Cu, 0u);
+    result = gt_libc_memset(game, self + 0x11Du, 0u, 0x100u);
+    put8(game, self + 0x21Du, 0u);
+    return result;
+}
+
+GT_FUNCTION(0x08B6543Cu, func_08B6543C, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        {
+            put(game, self, 0x08CDC1B8u);
+            func_08B6534C(game, self, 0u);
+            func_08B653DC(game, self);
+            const u32 member = word(game, self + 0x68u);
+            if (member != self + 0x24u) {
+                if (member != 0u) func_08B61FC0(game, member);
+                put(game, self + 0x68u, 0u);
+            }
+        }
+    }
+    func_08B5D34C(game, self + 0x6Cu);
+}
+
+GT_FUNCTION(0x08B654BCu, func_08B654BC, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        {
+            put(game, self, 0x08CDC1B8u);
+            func_08B6534C(game, self, 0u);
+            func_08B653DC(game, self);
+            const u32 member = word(game, self + 0x68u);
+            if (member != self + 0x24u) {
+                if (member != 0u) func_08B61FC0(game, member);
+                put(game, self + 0x68u, 0u);
+            }
+        }
+    }
+    func_08B5D34C(game, self + 0x6Cu);
+}
+
+// func_08B65660(this): vtable 0x08CDC1B8, the words 1..8 cleared, the eight pairs at +36 cleared, this[25] = 8, this[26] = this + 36; then
+// func_08B5E0EC(this + 108) (tail call; v0 = 8 meanwhile).
+GT_FUNCTION(0x08B65660u, func_08B65660, Void, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC1B8u);
+    for (u32 offset = 4u; offset <= 32u; offset += 4u) put(game, self + offset, 0u);
+    for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
+    put(game, self + 100u, 8u);
+    put(game, self + 104u, self + 36u);
+    func_08B5E0EC(game, self + 108u);
+}
+
+// func_08B65660 with other constants:
+GT_FUNCTION(0x08B656C4u, func_08B656C4, Void, (Game &game, u32 self)) {
+    put(game, self, 0x08CDC1B8u);
+    for (u32 offset = 4u; offset <= 32u; offset += 4u) put(game, self + offset, 0u);
+    for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
+    put(game, self + 100u, 8u);
+    put(game, self + 104u, self + 36u);
+    func_08B5E0EC(game, self + 108u);
+}
+
+// 0x08B659B4: writes a printf conversion spec at a1 from the flags word at a0 + 0xC (no calls): '%', then '+' for 0x800, '#' for
+// 0x400, then '.' and '*' with the byte a2 as the precision when it is non-zero; the conversion is 'f' when flags & 0x104 == 4,
+// 'e' / 'E' when it is 0x100, and 'g' / 'G' otherwise (upper case when 0x4000 is set). The string is NUL-terminated.
+// v0 is the flags & 0x4000 (0x66 on the 'f' path) and v1 is the conversion (4 on the 'f' path), as the asm leaves them.
+GT_FUNCTION(0x08B659B4u, func_08B659B4, Void, (Game &game, u32 spec, u32 buffer, u32 a2)) {
+    const s32 precision = static_cast<s8>(a2);
+    const u32 flags = word(game, spec + 0xCu);
+    put8(game, buffer, '%');
+    u32 p = buffer + 1u;
+    if ((flags & 0x800u) != 0u) {
+        put8(game, p, '+');
+        p += 1u;
+    }
+    if ((flags & 0x400u) != 0u) {
+        put8(game, p, '#');
+        p += 1u;
+    }
+    put8(game, p, '.');
+    put8(game, p + 1u, '*');
+    u32 conversion_at = p + 2u;
+    if (precision != 0) {
+        put8(game, p + 2u, static_cast<u32>(precision));
+        conversion_at = p + 3u;
+    }
+    const u32 mask = flags & 0x104u;
+    const bool upper = (flags & 0x4000u) != 0u;
+    u32 conversion;
+    if (mask == 0x4u) {
+        conversion = 'f';
+    } else if (mask == 0x100u) {
+        conversion = upper ? 'E' : 'e';
+    } else {
+        conversion = upper ? 'G' : 'g';
+    }
+    put8(game, conversion_at, conversion);
+    put8(game, conversion_at + 1u, 0u);
+}
+
+// func_08B661E8(x): ceilf for |x| below 2^23 and the pass-through of the larger ones (infinities and NaNs double: x + x). The "inexact" guard adds the huge constant D_08CB62AC to x and rounds
+// only when the sum is positive; a fraction in (-1, 0) answers -0.0, one in (0, 1) answers 1.0, a zero stays. The result is in f0 (and f12).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything but the ceiling of a positive non-integer below 2^23: an exponent of 23 or more (pass-through; above 0x7F7FFFFF the `add.s f12, f12, f12` doubling of infinities and NaNs), a fraction that is zero (the integer returns at once), a probe sum x + D_08CB62AC that is not above 0, negative values (no 0x800000 >> e added, only the mask), and |x| < 1 (exponent below 0): -0.0 for a negative x, 1.0 for a positive one, the zero stays.
+GT_FUNCTION(0x08B661E8u, func_08B661E8, Float, (Game &game, float x)) {
+    const u32 raw = bits_of(x);
+    const u32 magnitude = raw & 0x7FFFFFFFu;
+    const s32 exponent = static_cast<s32>(magnitude >> 23) - 0x7F;
+    if (exponent >= 0x17) {
+        if (0x7F7FFFFFu < magnitude) x = x + x;
+    } else if (exponent >= 0) {
+        const u32 fraction_mask = 0x7FFFFFu >> exponent;
+        if ((raw & fraction_mask) != 0u) {
+            const float probe = x + float_at(game, 0x08CB62ACu);
+            if (0.0f < probe) {
+                u32 result = raw;
+                if (static_cast<s32>(result) > 0) result += 0x800000u >> exponent;
+                result &= ~fraction_mask;
+                x = float_of(result);
+            }
+        }
+    } else {
+        const float probe = x + float_at(game, 0x08CB62ACu);
+        if (0.0f < probe) {
+            if (static_cast<s32>(raw) < 0) x = float_of(0x80000000u);
+            else if (magnitude != 0u) x = float_of(0x3F800000u);
+        }
+    }
+    return x;
+}
+
+// func_08B662C4(x): a second range-reduced wrapper, by quadrant. |x| (bit pattern) up to 0x3F490FD8 (pi / 4): func_08B6D564(x, 0); a non-finite x answers x - x; otherwise func_08B6BAFC(&y) reduces x into
+// y0, y1 and the quadrant n (v0); n & 3 selects func_08B6D564(y0, y1) (0), -func_08B6DEF8(1, y0, y1) (1), -func_08B6D564(y0, y1) (2) or func_08B6DEF8(1, y0, y1) (3). Result in f0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-finite x (f0 = x - x) and the quadrants 0 and 3 (no negation: the fall-through into func_08B6D564 and the `bnez` into func_08B6DEF8). The compared cases have the quadrants 1 and 2 only.
+GT_FUNCTION(0x08B662C4u, func_08B662C4, Float, (Game &game, float x)) {
+    const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
+    Frame frame(game, 0x20u);
+    if (!(static_cast<s32>(0x3F490FD8u) < static_cast<s32>(magnitude))) {
+        return func_08B6D564(game, x, 0.0f);
+    }
+    if (static_cast<s32>(0x7F7FFFFFu) < static_cast<s32>(magnitude)) {
+        return x - x;
+    }
+    const u32 quadrant = func_08B6BAFC(game, frame.at(0u), x) & 3u;
+    const float y0 = float_at(game, frame.at(0u)), y1 = float_at(game, frame.at(4u));
+    if ((quadrant & 1u) != 0u) {
+        float f0 = func_08B6DEF8(game, 1u, y0, y1);
+        if (quadrant == 1u) f0 = -f0;
+        return f0;
+    } else {
+        float f0 = func_08B6D564(game, y0, y1);
+        if (quadrant == 2u) f0 = -f0;
+        return f0;
+    }
+}
+
+GT_FUNCTION(0x08B663A4u, func_08B663A4, Float, (Game &, float f0)) {
+    u32 answer = 0u;
+    answer = bits_of(f0) & 0x7FFFFFFFu;
+    return std::bit_cast<float>(answer);
+}
+
+GT_FUNCTION(0x08B664A0u, func_08B664A0, Float, (Game &, float f0)) {
+    float result = 0.0f;
+    u32 kept_v1 = 0u;
+    const u32 bits = std::bit_cast<u32>(f0);
+    const s32 a0 = static_cast<s32>(((bits >> 23) & 0xFFu) - 0x7Fu);
+    result = f0;
+    if (a0 >= 0x17) {
+        kept_v1 = 0u;
+        if (a0 == 0x80) return f0 + f0;
+        return result;
+    }
+    if (a0 < 0) {
+        const u32 sign = bits & 0x80000000u;
+        kept_v1 = a0 == -1 ? (sign | 0x3F800000u) : sign;
+        return std::bit_cast<float>(kept_v1);
+    }
+    const u32 shift = static_cast<u32>(a0);
+    const u32 fraction = 0x007FFFFFu >> shift;
+    const u32 sum = bits + (0x00400000u >> shift);
+    const u32 rounded = sum & ~fraction;
+    kept_v1 = rounded;
+    if ((bits & fraction) != 0u) return std::bit_cast<float>(rounded);
+    return result;
+}
+
+// func_08B66524(x) (f12): the sine by range: |x| (bit pattern, sign cleared) up to 0x3F490FD8 (pi / 4): func_08B6DEF8(0, x, 0) (the sine kernel: an odd polynomial, x * z); a non-finite x (above 0x7F7FFFFF) answers x - x; otherwise
+// func_08B6BAFC(&y) reduces x into y0, y1 (the stack) and the quadrant (v0 & 3): 0 -> kernel_sin(1, y0, y1) (func_08B6DEF8), 1 -> kernel_cos(y0, y1) (func_08B6D564, the 1 - z/2 polynomial), 2 -> -kernel_sin(1, y0, y1), 3 -> -kernel_cos(y0, y1).
+// The same shape as batch 81's func_08B662C4 (the cosine by range) with the quadrants swapped, as sin and cos are. f0 is compared (ReturnKind::Float).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-finite x (x - x), the quadrants 0, 2 and 3 (func_08B6DEF8(1) plain / negated, func_08B6D564 negated): the compared cases take |x| below pi / 4 and quadrant 1.
+GT_FUNCTION(0x08B66524u, func_08B66524, Float, (Game &game, float x)) {
+    const u32 magnitude = std::bit_cast<u32>(x) & 0x7FFFFFFFu;
+    Frame frame(game, 0x20u);
+    if (!(signed_of(0x3F490FD8u) < signed_of(magnitude))) {
+        return func_08B6DEF8(game, 0u, x, 0.0f);
+    }
+    if (signed_of(0x7F7FFFFFu) < signed_of(magnitude)) {
+        return x - x;
+    }
+    const u32 quadrant = func_08B6BAFC(game, frame.at(0u), x) & 3u;
+    const float y0 = float_at(game, frame.at(0u)), y1 = float_at(game, frame.at(4u));
+    if ((quadrant & 1u) == 0u) {
+        float f0 = func_08B6DEF8(game, 1u, y0, y1);
+        if (quadrant == 2u) f0 = -f0;
+        return f0;
+    } else {
+        float f0 = func_08B6D564(game, y0, y1);
+        if (quadrant == 3u) f0 = -f0;
+        return f0;
+    }
+}
+
+// func_08B66604(x): a sine / cosine of x split by range: for |x| (bit pattern) above 0x3F490FDA (pi / 4) a non-finite x answers x - x, otherwise func_08B6BAFC(&y, x, 0) reduces it into y0, y1 and the quadrant
+// n (v0), then func_08B6DFD0(1 - 2 * (n & 1), y0, y1) evaluates it; at or below pi / 4 the evaluation gets (1, x, 0). Result in f0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): |x| above pi/4: the non-finite test (f0 = x - x), func_08B6BAFC and the sign from the quadrant. The compared cases all have |x| at or below pi/4 (func_08B6DFD0(1, x, 0)).
+GT_FUNCTION(0x08B66604u, func_08B66604, Float, (Game &game, float x)) {
+    const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
+    const bool non_finite = static_cast<s32>(0x7F7FFFFFu) < static_cast<s32>(magnitude);
+    const bool reduce = static_cast<s32>(0x3F490FDAu) < static_cast<s32>(magnitude);
+    Frame frame(game, 0x20u);
+    u32 sign = 1u;
+    float y0 = x, y1 = 0.0f;
+    if (reduce) {
+        if (non_finite) {
+            return x - x;
+        }
+        const u32 quadrant = func_08B6BAFC(game, frame.at(0u), x);
+        y0 = float_at(game, frame.at(0u));
+        y1 = float_at(game, frame.at(4u));
+        sign = 1u - ((quadrant & 1u) << 1);
+    }
+    return func_08B6DFD0(game, sign, y0, y1);
+}
+
+// --- 0x08B6683C: a two-operand 64-bit soft-float core of the statically linked runtime (FINDINGS: the 0x08B6xxxx range
+// holds the "soft-float / 64-bit code", func_08B66E88 / func_08B6728C / func_08B6EF68). a0/a1 is the first 64-bit operand,
+// a2/a3 the second, and the global 0x08C96698 a mode: -1 leaves the work to 0x08B685B0 alone, 0 takes the plain rounding,
+// 2 raises the exception. 0x08B685B0 rounds the two operands and returns the pair; the frame holds the record
+// {+0 selector, +4 the constant table 0x08CB5E38, +8/+0xC operand one, +0x10/+0x14 operand two, +0x18/+0x1C the result
+// pair, +0x20 the exception word} that 0x08B6E524 finishes. What the helpers do is read off their call sites (none of them
+// is named here): 0x08B6E27C / 0x08B6E4FC test a pair (zero / equal), 0x08B71980 and 0x08B71BD0 an operand's sign,
+// 0x08B71394 / 0x08B71A08 / 0x08B6E52C round, 0x08B71720 builds a seed pair, 0x08B77D40 gives the errno location. The
+// constant pairs 0x08CB65E0 .. 0x08CB65FC are seeds and limits.
+//
+// Every exit answers the recorded pair: v0 = +0x18, v1 = +0x1C (or the initial 0x08B685B0 pair on the early returns).
+GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+    Frame frame(game, 0x60u);
+    u32 low;
+    u32 high;
+    {
+        const u64 rounded = func_08B685B0(game, first_low, first_high, second_low, second_high);
+        low = static_cast<u32>(rounded);
+        high = static_cast<u32>(rounded >> 32);
+    }
+    const u32 mode = word(game, 0x08C96698u);
+    const auto raise = [&](u32 value) {
+        const u32 where = func_08B77D40(game);
+        put(game, where, value);
+    };
+    // The record's tail: the exception word goes to errno when it is set, then the pair at +0x18 / +0x1C is the answer.
+    const auto take_record = [&]() {
+        if (word(game, frame.at(0x20u)) != 0u) raise(word(game, frame.at(0x20u)));
+        low = word(game, frame.at(0x18u));
+        high = word(game, frame.at(0x1Cu));
+    };
+    // 0x08B6E524 says whether the record already carries the answer; otherwise the exception is EDOM / EINVAL.
+    const auto finish_with_edom = [&]() {
+        if (func_08B6E524(game) == 0u) raise(0x21u);
+        take_record();
+    };
+    const auto finish_with_einval = [&]() {
+        raise(0x22u);
+        take_record();
+    };
+    const auto finish_with_check = [&]() {  // the 4-selector record re-tests the mode before the EINVAL
+        if (func_08B6E524(game) != 0u) take_record();
+        else finish_with_einval();
+    };
+    const auto finish_with_constant = [&]() {  // the seed pair at 0x08CB65E0 / 0x08CB65E4
+        put(game, frame.at(0x18u), word(game, 0x08CB65E0u));
+        put(game, frame.at(0x1Cu), word(game, 0x08CB65E4u));
+        take_record();
+    };
+    const auto zero_then_edom = [&]() {
+        put(game, frame.at(0x18u), 0u);
+        put(game, frame.at(0x1Cu), 0u);
+        finish_with_edom();
+    };
+    const auto build_record = [&](u32 selector) {
+        put(game, frame.at(0x0u), selector);
+        put(game, frame.at(0x4u), 0x08CB5E38u);
+        put(game, frame.at(0x8u), first_low);
+        put(game, frame.at(0xCu), first_high);
+        put(game, frame.at(0x10u), second_low);
+        put(game, frame.at(0x14u), second_high);
+        put(game, frame.at(0x20u), 0u);
+    };
+    // The 4-selector record (an undefined shape): when the zero test passes, a mode of 2 raises EINVAL.
+    const auto record_four = [&]() {
+        if (func_08B71980(game, low, high, 0u, 0u) != 0u) return;
+        if (func_08B6E27C(game, first_low, first_high) == 0u) return;
+        if (func_08B6E27C(game, second_low, second_high) == 0u) return;
+        build_record(4u);
+        put(game, frame.at(0x18u), 0u);
+        put(game, frame.at(0x1Cu), 0u);
+        if (mode == 2u) finish_with_einval();
+        else finish_with_check();
+    };
+    // The 3-selector record (a multiplication-like shape): the seed pair differs with the mode.
+    const auto record_three = [&]() {
+        build_record(3u);
+        if (mode == 0u) {
+            const u32 factor_low = word(game, 0x08CB65F0u);
+            const u32 factor_high = word(game, 0x08CB65F4u);
+            put(game, frame.at(0x18u), word(game, 0x08CB65E8u));
+            put(game, frame.at(0x1Cu), word(game, 0x08CB65ECu));
+            const u64 inner = func_08B71394(game, second_low, second_high, factor_low, factor_high);
+            if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+                finish_with_check();
+                return;
+            }
+            const u64 probe = func_08B6E52C(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
+            if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+                finish_with_check();
+                return;
+            }
+            put(game, frame.at(0x18u), word(game, 0x08CB65F8u));
+            put(game, frame.at(0x1Cu), word(game, 0x08CB65FCu));
+            finish_with_check();
+            return;
+        }
+        // The mode-dependent seed pair: the globals at 0x08C96690 / 0x08C96694 held on the frame at 0x30 / 0x34.
+        put(game, frame.at(0x30u), word(game, 0x08C96690u));
+        put(game, frame.at(0x34u), word(game, 0x08C96694u));
+        put(game, frame.at(0x18u), word(game, frame.at(0x30u)));
+        put(game, frame.at(0x1Cu), word(game, frame.at(0x34u)));
+        const u64 inner = func_08B71394(game, second_low, second_high, word(game, 0x08CB65F0u), word(game, 0x08CB65F4u));
+        if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+            if (mode == 2u) finish_with_einval();
+            else finish_with_check();
+            return;
+        }
+        const u64 probe = func_08B6E52C(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
+        if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+            if (mode == 2u) finish_with_einval();
+            else finish_with_check();
+            return;
+        }
+        put(game, frame.at(0x18u), word(game, frame.at(0x30u)));
+        put(game, frame.at(0x1Cu), word(game, frame.at(0x34u)) ^ 0x80000000u);
+        if (mode == 2u) finish_with_einval();
+        else finish_with_check();
+    };
+    // The 1-selector record used when the operands are ordered: a zero mode copies the first operand, mode 2 the seed.
+    const auto record_one_ordered = [&]() {
+        build_record(1u);
+        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) return;
+        put(game, frame.at(0x18u), first_low);
+        put(game, frame.at(0x1Cu), first_high);
+        if (mode == 2u) finish_with_constant();
+        else finish_with_edom();
+    };
+    const auto run = [&]() {
+        if (mode == 0xFFFFFFFFu) return;
+        if (func_08B6E4FC(game, second_low, second_high) != 0u) return;
+        if (func_08B6E4FC(game, first_low, first_high) != 0u) {
+            record_one_ordered();
+            return;
+        }
+        if (func_08B71980(game, first_low, first_high, 0u, 0u) != 0u) {
+            // The rounded pair came out non-zero: either a zero test on it, or the 1/3-selector records.
+            if (func_08B6E27C(game, low, high) != 0u) {
+                record_four();
+                return;
+            }
+            if (func_08B6E27C(game, first_low, first_high) == 0u) {
+                record_four();
+                return;
+            }
+            if (func_08B6E27C(game, second_low, second_high) == 0u) {
+                record_four();
+                return;
+            }
+            if (func_08B6E4FC(game, low, high) != 0u) {
+                build_record(1u);  // record five: a seed pair from 0x08B71720, or zeros
+                if (mode == 0u) {
+                    zero_then_edom();
+                    return;
+                }
+                const u64 seed = func_08B71720(game, 0u, 0u, 0u, 0u);
+                put(game, frame.at(0x18u), static_cast<u32>(seed));
+                put(game, frame.at(0x1Cu), static_cast<u32>(seed >> 32));
+                if (mode != 2u) finish_with_edom();
+                else finish_with_einval();
+                return;
+            }
+            record_three();
+            return;
+        }
+        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) {
+            // The second operand is not a plain zero: test its zero-ness and sign before the 1-selector record.
+            if (func_08B6E27C(game, second_low, second_high) == 0u) return;
+            if (static_cast<s32>(func_08B71BD0(game, second_low, second_high, 0u, 0u)) >= 0) return;
+            build_record(1u);  // record six
+            if (mode == 0u) {
+                zero_then_edom();
+                return;
+            }
+            put(game, frame.at(0x18u), word(game, 0x08C96690u));
+            put(game, frame.at(0x1Cu), word(game, 0x08C96694u) ^ 0x80000000u);
+            if (mode != 2u) finish_with_edom();
+            else finish_with_einval();
+            return;
+        }
+        build_record(1u);  // record two: both operands zero, the seed pair stays zero
+        put(game, frame.at(0x18u), 0u);
+        put(game, frame.at(0x1Cu), 0u);
+        if (mode == 0u) finish_with_edom();
+        else finish_with_constant();
+    };
+    run();
+    return pair(low, high);
+}
+
+// 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers f21. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
+// answering 0, 0x08B663A4(f12) is compared with the float at 0x08CB62B4: above it the 0x28-byte request at sp is built (1
+// at +0, 0x08CB5E3C at +4, 0 at +0x20, then 0x08B70F28(f12)'s answer at +8 and +0x10, 1 at +0xC and +0x14, 0 at +0x18 and
+// +0x1C) and 0x08B6E524(sp) decides, a mode of 2 skipping that call: the 0x21 case (mode 2 or a zero answer) puts 0x21 in
+// the slot 0x08B77D40 answers, a non-zero word(sp + 0x20) overwrites it with that word, and 0x08B71EC8(word(sp + 0x18),
+// word(sp + 0x1C)) finishes. f0 = f21 on the early exits, else its f0.
+GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float f20)) {
+    Frame frame(game, 0x50u);
+    const float f21 = func_08B6A1AC(game, f20);
+    const u32 mode = word(game, 0x08C96698u);
+    if (mode == 0xFFFFFFFFu) {
+        return f21;
+    }
+    if (func_08B6ECB0(game, f20) != 0u) {
+        return f21;
+    }
+    const float probe = func_08B663A4(game, f20);
+    if (!(float_at(game, 0x08CB62B4u) < probe)) {
+        return f21;
+    }
+    put(game, frame.at(0u), 1u);
+    put(game, frame.at(4u), 0x08CB5E3Cu);
+    put(game, frame.at(0x20u), 0u);
+    const u32 request = static_cast<u32>(func_08B70F28(game, f20));
+    put(game, frame.at(8u), request);
+    put(game, frame.at(0x10u), request);
+    put(game, frame.at(0xCu), 1u);
+    put(game, frame.at(0x14u), 1u);
+    put(game, frame.at(0x18u), 0u);
+    put(game, frame.at(0x1Cu), 0u);
+    bool skipped = mode == 2u;
+    if (!skipped) skipped = func_08B6E524(game) == 0u;
+    if (skipped) {
+        const u32 slot = func_08B77D40(game);
+        put(game, slot, 0x21u);
+    }
+    if (word(game, frame.at(0x20u)) != 0u) {
+        const u32 slot = func_08B77D40(game);
+        put(game, slot, word(game, frame.at(0x20u)));
+    }
+    return func_08B71EC8(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
+}
+
+// func_08B66E88(f12 = x) -> f0: the libm wrapper with SVID error handling: r = func_08B6A500(x); unless the mode word at
+// 0x08C96698 is -1 or func_08B6ECB0(x) (not finite) holds, an x above the bound 0x08CB62B8 (by func_08B663A4) raises an
+// overflow exception record {type 1, name 0x08CB5E44, arg1 = arg2 = (double) x, retval 0, err 0} (func_08B70F28); in mode
+// 2, or when func_08B6E524(&record) (matherr) does not handle it, errno (func_08B77D40) = 0x21 (ERANGE); a nonzero
+// record err is stored to errno too; the result is (float) retval (func_08B71EC8).
+GT_FUNCTION(0x08B66E88u, func_08B66E88, Float, (Game &game, float x)) {
+    Frame frame(game, 0x50u);
+    const float answer = func_08B6A500(game, x);
+    const float result = answer;
+    const u32 mode = word(game, 0x08C96698u);
+    if (mode == 0xFFFFFFFFu || func_08B6ECB0(game, x) != 0u) {
+        return result;
+    }
+    const float answer_2 = func_08B663A4(game, x);
+    if (!(float_at(game, 0x08CB62B8u) < answer_2)) {
+        return result;
+    }
+    const u32 record = frame.at(0u);
+    put(game, record, 1u);
+    put(game, record + 4u, 0x08CB5E44u);
+    put(game, record + 0x20u, 0u);
+    const u64 both = func_08B70F28(game, x);
+    const u32 low = static_cast<u32>(both);
+    const u32 high = static_cast<u32>(both >> 32);
+    put(game, record + 8u, low);
+    put(game, record + 0x10u, low);
+    put(game, record + 0xCu, high);
+    put(game, record + 0x14u, high);
+    put(game, record + 0x18u, 0u);
+    put(game, record + 0x1Cu, 0u);
+    if (mode == 2u || func_08B6E524(game) == 0u) put(game, func_08B77D40(game), 0x21u);
+    if (word(game, record + 0x20u) != 0u) {
+        const u32 error = func_08B77D40(game);
+        put(game, error, word(game, record + 0x20u));
+    }
+    return func_08B71EC8(game, word(game, record + 0x18u), word(game, record + 0x1Cu));
+}
+
+// func_08B67C24(f12 = angle, a0 = &sin, a1 = &cos): *a0 = func_08B66524(angle), *a1 = func_08B662C4(angle). f0 = the second result.
+GT_FUNCTION(0x08B67C24u, func_08B67C24, Void, (Game &game, u32 sine_out, u32 cosine_out, float angle)) {
+    const Frame original_frame(game, 0x20u);
+    const float sine = func_08B66524(game, angle);
+    put_float(game, sine_out, sine);
+    const float cosine = func_08B662C4(game, angle);
+    put_float(game, cosine_out, cosine);
+}
+
+// --- 0x08B67C70: a converted float through the state at 0x08C96698 ---------------------------------------------------------
+// f12 = the value. 0x08B6BE8C converts it and that is the answer when the state is -1; otherwise the state must pass 0x08B6EC94 for
+// the converted value and for the incoming one, and the buffer 0x08B70F28 answers goes twice into the frame. The word pair at
+// 0x08C96690 / 0x08C96694 (the low word's sign flipped when the incoming value is not positive) or, for state 0, 0x08CB6630 /
+// 0x08CB6634 and 0x08CB6638 / 0x08CB663C go to the frame's +0x18. For state 2 the error 0x22 is stored through 0x08B77D40 first.
+// 0x08B6E524 either accepts the pair or rejects it (then the frame's word +0x20 is stored through 0x08B77D40, if set) and
+// 0x08B71EC8 answers the pair as a float; f0 = that answer (or the converted value on the early returns).
+GT_FUNCTION(0x08B67C70u, func_08B67C70, Float, (Game &game, float incoming)) {
+    Frame frame(game, 0x50u);
+    const float converted = func_08B6BE8C(game, incoming);
+    const u32 state = word(game, 0x08C96698u);
+    if (state != 0xFFFFFFFFu) {
+        if (func_08B6EC94(game, converted) != 0u) {
+            return converted;
+        }
+        if (func_08B6EC94(game, incoming) == 0u) {
+            return converted;
+        }
+        put(game, frame.at(0u), 3u);
+        put(game, frame.at(4u), 0x08CB5E7Cu);
+        put(game, frame.at(0x20u), 0u);
+        const u64 pair = func_08B70F28(game, incoming);
+        put(game, frame.at(8u), static_cast<u32>(pair));
+        put(game, frame.at(0xCu), static_cast<u32>(pair >> 32));
+        put(game, frame.at(0x10u), static_cast<u32>(pair));
+        put(game, frame.at(0x14u), static_cast<u32>(pair >> 32));
+    }
+    const bool positive = incoming > 0.0f;
+    const auto answer = [&]() {
+        return func_08B71EC8(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
+    };
+    const auto store_error = [&](u32 value) { put(game, func_08B77D40(game), value); };
+    float result;
+    if (state == 0u) {
+        if (positive) {
+            put(game, frame.at(0x18u), word(game, 0x08CB6630u));
+            put(game, frame.at(0x1Cu), word(game, 0x08CB6634u));
+        } else {
+            put(game, frame.at(0x18u), word(game, 0x08CB6638u));
+            put(game, frame.at(0x1Cu), word(game, 0x08CB663Cu));
+        }
+        if (func_08B6E524(game) == 0u) {
+            store_error(0x22u);
+            if (word(game, frame.at(0x20u)) != 0u) store_error(word(game, frame.at(0x20u)));
+            result = answer();
+        } else if (word(game, frame.at(0x20u)) == 0u) {
+            result = answer();
+        } else {
+            store_error(word(game, frame.at(0x20u)));
+            result = answer();
+        }
+    } else {
+        put(game, frame.at(0x18u), word(game, 0x08C96690u));
+        put(game, frame.at(0x1Cu), positive ? word(game, 0x08C96694u) : (word(game, 0x08C96694u) ^ 0x80000000u));
+        if (state != 2u) {
+            if (func_08B6E524(game) == 0u) {
+                store_error(0x22u);
+                if (word(game, frame.at(0x20u)) != 0u) store_error(word(game, frame.at(0x20u)));
+                result = answer();
+            } else if (word(game, frame.at(0x20u)) == 0u) {
+                result = answer();
+            } else {
+                store_error(word(game, frame.at(0x20u)));
+                result = answer();
+            }
+        } else {
+            store_error(0x22u);
+            if (word(game, frame.at(0x20u)) != 0u) store_error(word(game, frame.at(0x20u)));
+            result = answer();
+        }
+    }
+    return result;
+}
+
+} // namespace gt::game

@@ -72,26 +72,6 @@ void destroy_range(Runtime &rt, AllegrexContext &ctx, u32 stride) {
     }
 }
 
-// 0x08C2B76C: uninitialised copy of 0xC-byte elements into a2: 0x08A6972C(dest, src), the word at +4, then
-// 0x08A76ABC(dest+8, src+8); v0 is the final destination.
-void func_08C2B76C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = ctx.gpr[5];
-    u32 source = ctx.gpr[4];
-    u32 dest = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    while (source != last) {
-        if (dest != 0u) {
-            call(rt, ctx, 0x08A6972Cu, {dest, source});
-            const u32 tail = word(rt, source + 4u);
-            put(rt, dest + 4u, tail);
-            call(rt, ctx, 0x08A76ABCu, {dest + 8u, source + 8u});
-        }
-        source += 0x0Cu;
-        dest += 0x0Cu;
-    }
-    ctx.gpr[2] = dest;
-}
-
 // 0x0880C0AC: releases the two-word block of this->field_30 (the small 0x0880C838 stub when the argument
 // holds a pointer, the zeroed pair otherwise), swaps the member at +0x208 and unlocks.
 
@@ -136,9 +116,6 @@ void construct_record(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call(rt, ctx, 0x08A7C5C8u, {out, local});
     call(rt, ctx, 0x08A5B9ECu, {local});
 }
-void func_08C2DA9C(Runtime &rt, AllegrexContext &ctx) { construct_record(rt, ctx, 0x08CD46E8u); }
-void func_08C37934(Runtime &rt, AllegrexContext &ctx) { construct_record(rt, ctx, 0x08CD5720u); }
-
 // 0x08C24FDC / 0x08C311E0: insert-move of the four-byte range [a2, this->field_4) over a1 with per-element
 // `element`(dest, src), then `finish`(end, this->field_4, sp); the size shrinks by (a2 - a1) & ~3 and v0 = a1.
 void insert_range(Runtime &rt, AllegrexContext &ctx, u32 element_call, u32 finish_call) {
@@ -188,34 +165,6 @@ void init_two_words(Runtime &rt, AllegrexContext &ctx, u32 derived, u32 vtable, 
 // 0x0880D564: drops the owned block at +0xE8/+0xEC (0x0896D6A4 first, then 0x0880C020 with the saved a1,
 // then the virtual slot 0, then the lazily built global at 0x08D750F8/0x08D75100).
 
-// 0x088EBAC8: 0x08B08754(device, 0x088EE14C), the device's virtual slot 0xD4, and when the flag at +0x521
-// is set the owner's slot 0x10, three device resets, slot 0xF8, the four reset words, then a tail call to
-// the device's slot 0xD8.
-void func_088EBAC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 target = 0u;
-    u32 argument = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B08754u, {word(rt, self + 0x538u), 0x088EE14Cu});
-        call(rt, ctx, word(rt, word(rt, word(rt, self + 0x538u)) + 0xD4u), {word(rt, self + 0x538u)});
-        if (byte_u(rt, self + 0x521u) != 0u) {
-            call(rt, ctx, word(rt, word(rt, self) + 0x10u), {self});
-            call(rt, ctx, 0x08B08544u, {word(rt, self + 0x538u), 0u, 0u});
-            call(rt, ctx, 0x08B0859Cu, {word(rt, self + 0x538u), 0u, 0u});
-            call(rt, ctx, 0x08B085F4u, {word(rt, self + 0x538u), 0u, 0u});
-            call(rt, ctx, word(rt, word(rt, word(rt, self + 0x538u)) + 0xF8u), {word(rt, self + 0x538u), 0u, 0u});
-            put(rt, self + 0x580u, 0xFFFFFFFFu);
-            put(rt, self + 0x578u, 0xFFFFFFFFu);
-            put(rt, self + 0x57Cu, 0xFFFFFFFFu);
-            put_byte(rt, self + 0x588u, 0u);
-        }
-        argument = word(rt, self + 0x538u);
-        target = word(rt, word(rt, argument) + 0xD8u);
-    }
-    tail_call(ctx, target, {argument});
-}
-
 // 0x08908F70: over the count (half at +4) of 0x10-byte entries at this->field_24, keeps the entry whose
 // 0x08908DD0(entry, a1) float beats the running best (starting at 0x7F7FFFFF); v0 = best entry, v1 = the
 // best float's bits, f0 = the last callee's float.
@@ -260,8 +209,4 @@ void func_08908F70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08939828u, gt::game::new_batch_main_913::func_08939828, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2B76Cu, gt::game::new_batch_main_913::func_08C2B76C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2DA9Cu, gt::game::new_batch_main_913::func_08C2DA9C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C37934u, gt::game::new_batch_main_913::func_08C37934, gt::ReturnKind::Word);
-GT_DECOMP(0x088EBAC8u, gt::game::new_batch_main_913::func_088EBAC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08908F70u, gt::game::new_batch_main_913::func_08908F70, gt::ReturnKind::DoubleWord);

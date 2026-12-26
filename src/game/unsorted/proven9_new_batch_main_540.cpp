@@ -117,34 +117,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 }
 
 
-// 0x08A06BF8 (a0 = object, a1 = pointer to a source): a 0x34-byte record at sp+4 (vtable 0x08CCE190, a static head,
-// -1, four 1.0 floats and a pointer to sp+0x20) goes to the source's virtual +8; the head is released and 0x08A05490
-// runs on the object with the record. v0 = that call's.
-void func_08A06BF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 record = frame.at(0x20u);
-    put(rt, frame.at(4u), 0x08CCE190u);
-    put(rt, frame.at(8u), 0x08D74FD0u + 0xCu);
-    put(rt, frame.at(0xCu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x30u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x10u), record);
-    put_float(rt, frame.at(0x20u), 1.0f);
-    put_float(rt, frame.at(0x24u), 1.0f);
-    put_float(rt, frame.at(0x28u), 1.0f);
-    put_float(rt, frame.at(0x2Cu), 1.0f);
-    call_indirect_result(rt, ctx, word(rt, word(rt, source) + 8u), {source, frame.at(4u)});
-    const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0xCu;
-    put(rt, frame.at(4u), 0x08CCD990u);
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08A05490u, {self, record});
-}
-
 // 0x08A21928 (a0 = output, a2 = a count, a3 = pointer to a source): a temporary at sp+4 comes from 0x08A21818; with a
 // positive count the source's virtual +0x54 (a float) lands at +0x1C of it, otherwise its own +0x1C float goes through
 // 0x08A87EEC into sp. Both temporaries are destroyed; v0 = the last destroy's.
@@ -215,4 +187,3 @@ void func_08A06BF8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p9::name, gt::ReturnKind::kind)
-NEW540(0x08A06BF8u, func_08A06BF8, Word);

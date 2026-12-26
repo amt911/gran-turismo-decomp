@@ -146,10 +146,6 @@ void read_record_argument(Runtime &rt, AllegrexContext &ctx, u32 reader_low, u32
     put(rt, out, value);
     ctx.gpr[2] = cursor;
 }
-void func_08B636A0(Runtime &rt, AllegrexContext &ctx) { read_record_argument(rt, ctx, 0x08B63614u, 0x08B63648u); }
-void func_08B72830(Runtime &rt, AllegrexContext &ctx) { read_record_argument(rt, ctx, 0x08B727A4u, 0x08B727D8u); }
-void func_08B75DA0(Runtime &rt, AllegrexContext &ctx) { read_record_argument(rt, ctx, 0x08B75D14u, 0x08B75D48u); }
-
 // --- a step of an angle interpolation ------------------------------------------------------------------
 // 0x08B2A0EC: a0/a1/a2 are three output words (the original copies a0 to a3 and a1 to t0 and stores through a3, t0 and a2),
 // f12 is a normalized phase, f13 an amount and f14 a value. f13 == 0 stores f14 three times. Otherwise the phase is
@@ -171,6 +167,3 @@ void func_08B75DA0(Runtime &rt, AllegrexContext &ctx) { read_record_argument(rt,
 } // namespace gt::game
 
 #define NEW868(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_868::name, gt::ReturnKind::kind)
-NEW868(0x08B636A0u, func_08B636A0, Word);
-NEW868(0x08B72830u, func_08B72830, Word);
-NEW868(0x08B75DA0u, func_08B75DA0, Word);

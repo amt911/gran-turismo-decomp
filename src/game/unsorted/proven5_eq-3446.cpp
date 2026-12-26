@@ -22,14 +22,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// 0x08B1A890: loop: while (0x08B1A844() == 0) 0x08B2E064(); v0 = the last 0x08B1A844 answer.
-void func_08B1A890(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    while (call(rt, ctx, 0x08B1A844u) == 0u) {
-        call(rt, ctx, 0x08B2E064u);
-    }
-}
-
 // 0x08B193CC (a0 = object): a1 = 0x08B1935C(a0); tail 0x08B18C78(a0, a1).
 
 // 0x08AA5FA8 (a0 = object, a1 = byte): 0x08AA5D90(a0, a1 & 0xFF); v0 = object.
@@ -71,4 +63,3 @@ void func_08B1A890(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3446_p5::name, gt::ReturnKind::kind)
-NEWM(0x08B1A890u, func_08B1A890, Word);

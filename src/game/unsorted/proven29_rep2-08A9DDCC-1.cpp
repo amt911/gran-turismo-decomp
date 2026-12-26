@@ -180,34 +180,6 @@ void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
     ctx.gpr[2] = word(rt, frame.at(0x50u));
 }
 
-// --- 0x08A9DDCC (a0 = this) -----------------------------------------------------------------------------------
-// The vtable word 0x08CD48C0 at +0, 0x08A9DCB0(1), then the temporaries at +0x78, +0x74 and the block at +0x4C
-// (0x08B28DC4) are released, then the shared blocks at +0x48 (sink sp + 1) and +0x44 (sink sp), the four temporaries at
-// +0x40, +0x3C, +0x38 and +0x34, the blocks at +0x2C (0x08C2F9F0) and +0x24 (0x08C2F9A4), the list at +0xC
-// (0x08C301B0 with the word at +0x14), and finally this itself goes to 0x08A5BB5C and to 0x08A5BC54(0x80, 4).
-void func_08A9DDCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;  // s0
-    put(rt, self, 0x08CD48C0u);
-    call_set(rt, ctx, 0x08A9DCB0u, {1u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x78u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x74u});
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
-    release_block_08A9DDCC(rt, ctx, self + 0x48u, frame.at(1u));
-    release_block_08A9DDCC(rt, ctx, self + 0x44u, frame.at(0u));
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x34u});
-    call_set(rt, ctx, 0x08C2F9F0u, {self + 0x2Cu});
-    call_set(rt, ctx, 0x08C2F9A4u, {self + 0x24u});
-    call_set(rt, ctx, 0x08C301B0u, {self + 0xCu, word(rt, self + 0x14u)});
-    call_set(rt, ctx, 0x08A5BB5Cu, {self});
-    call_set(rt, ctx, 0x08A5BC54u, {self, 0x80u, 4u});
-}
-
 // --- 0x08AAF720 (a0 = the output object, a1 = a described object) ----------------------------------------------
 // 0x08AAB5DC(sp + 4) opens a message, 0x08AABA8C(sp + 4, 0x08CB3A44) answers its handle; the object's virtual at +0x24
 // answers a value that 0x08A7BDB0 turns into a text, and the handle is fed 0x08CB3A48, 0x08CB3A58 and 0x08CB3A5C with the
@@ -351,4 +323,3 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p29::name, gt::ReturnKind::kind)
 
-NEW551(0x08A9DDCCu, func_08A9DDCC, Word);

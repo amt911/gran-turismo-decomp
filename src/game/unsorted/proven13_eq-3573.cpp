@@ -110,38 +110,6 @@ void add_to_keyed_list(Runtime &rt, AllegrexContext &ctx, u32 head_offset, u32 m
 // 0x08ABAA00 (a0 = object): under the lock at +0x14, copies the global text into a buffer and calls the virtual +0x28
 // for every zero byte of it; then drops the pointer at +0x40.
 
-// 0x08C2DF68 (a1, a2 = pointers to objects): v0 = 1 when the name of the first sorts before the name of the second.
-void func_08C2DF68(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 second_holder = ctx.gpr[6];
-    u32 object = word(rt, ctx.gpr[5]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2328u});
-    u32 target = word(rt, word(rt, object) + 0xCu);
-    (void)call_indirect(rt, ctx, target, {frame.at(8u), object});
-    object = word(rt, second_holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2328u});
-    target = word(rt, word(rt, object) + 0xCu);
-    (void)call_indirect(rt, ctx, target, {frame.at(4u), object});
-    u32 first_text = word(rt, frame.at(8u));
-    const u32 second_text = word(rt, frame.at(4u));
-    const u32 first_length = word(rt, first_text - 0xCu);
-    put(rt, frame.at(0xCu), first_length);
-    const u32 second_block = second_text - 0xCu;
-    const u32 second_length = word(rt, second_text - 0xCu);
-    const u32 shorter = second_length < first_length ? frame.at(0x10u) : frame.at(0xCu);
-    put(rt, frame.at(0x10u), second_length);
-    u32 difference = first_length - second_length;
-    const u32 compared = call(rt, ctx, 0x08B36170u, {first_text, second_text, word(rt, shorter)});
-    if (compared != 0u) difference = compared;
-    const u32 result = difference >> 31;
-    if (second_block != kEmptyRep) {
-        release_string(rt, ctx, second_text, kEmptyRep, 0x08B8542Cu, frame.at(1u));
-        first_text = word(rt, frame.at(8u));
-    }
-    release_string(rt, ctx, first_text, kEmptyRep, 0x08B8542Cu, frame.at(0u));
-    ctx.gpr[2] = result;
-}
-
 // 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
 
 // 0x08909038 (a0 = mesh, a1 = point, a2 = side): v0 = the plane the point is in front of (or behind, side 0) whose
@@ -156,4 +124,3 @@ void func_08C2DF68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3573_p13::name, gt::ReturnKind::Word)
-NEWM(0x08C2DF68u, func_08C2DF68);

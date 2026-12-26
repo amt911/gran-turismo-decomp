@@ -162,30 +162,6 @@ void value_from_word(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, 
 // 0x08A5BB7C(message) when null, unwrapped, destroyed, then two calls whose answer is stored in the message object
 // at frame +0, which is assigned to the target and destroyed.
 
-// 0x08A997D0(range, compare): sorts the words of range's [+0x14, +0x18) with compare — func_08C2EF40(begin, end,
-// merge_count, compare) then a tail jump to func_08C2E8F4(begin, end, compare). An empty range returns at once and
-// leaves v0 alone. merge_count is 0 for one word, otherwise twice the number of halvings that reach one.
-void func_08A997D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 compare = ctx.gpr[5];
-    const u32 begin = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 end = word(rt, ctx.gpr[4] + 0x18u);
-    if (begin == end) return;
-    s32 words = static_cast<s32>(end - begin) >> 2;
-    u32 merges = 0u;
-    if (words != 1) {
-        do {
-            ++merges;
-            words >>= 1;
-        } while (words != 1);
-        merges <<= 1;
-    }
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C2EF40u, {begin, end, merges, compare});
-    }
-    tail_call(ctx, 0x08C2E8F4u, {begin, end, compare});
-}
-
 // 0x08AAE994(self): destructor-shaped. Stores the vtable 0x08CD5618 at +0, runs func_08C2ADCC from the three words at
 // +0x3C, +0x40, +0x44 into the frame, frees the array those delimit (count = (word(+0x44) - word(+0x3C)) / 4 words,
 // when the base is not null), releases the member pair around +0x24, then the plain members, then frees self (0x48
@@ -197,45 +173,6 @@ void func_08A997D0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B10170(target, attribute, first, second, byte): builds a record at frame +0x10 with
 // func_08B100D0(frame + 0x10, attribute, &{first, second}, byte & 0xFF) and copies its 0x3C bytes to target; v0 = target.
-
-// 0x08B10DC4(self, other): runs the lock at self + 0x14, refills the two lists at self + 0x40 and self + 0x4C from
-// other's list at +0x3C, flags other->+0xA4 = 1, unlocks other + 4, releases self + 0x64, then a tail jump to the
-// unlock of self + 0x14.
-void func_08B10DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 list = other + 0x3Cu;
-        call(rt, ctx, 0x08B34888u, {self + 0x14u});
-        call(rt, ctx, 0x08B1FCD4u, {self + 0x40u, list});
-        call(rt, ctx, 0x08B34888u, {other + 4u});
-        put(rt, other + 0xA4u, 1u);
-        call(rt, ctx, 0x08B1FBECu, {self + 0x4Cu, list});
-        call(rt, ctx, 0x08B34B24u, {other + 4u});
-        call(rt, ctx, 0x08B28C74u, {self + 0x64u});
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x14u});
-}
-
-// 0x08B3433C(out): zeroes out[0..0xC], asks func_08C7A820(0x08CB5504, 0x02425818, &{out+4, 0, 0, 0, 0}, 4, 0, 0)
-// (with word(frame+0) pointing at frame+4) and, when it answers 0, copies frame +4, +8, +0x10, +0x14 into
-// out +0, +4, +8, +0xC. v0 = the call's answer.
-void func_08B3433C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, out, 0u);
-    put(rt, out + 4u, 0u);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0xCu, 0u);
-    put(rt, frame.at(0u), frame.at(4u));
-    for (u32 offset = 4u; offset <= 0x14u; offset += 4u) put(rt, frame.at(offset), 0u);
-    if (call(rt, ctx, 0x08C7A820u, {0x08CB5504u, 0x02425818u, frame.at(0u), 4u, 0u, 0u}) != 0u) return;
-    put(rt, out + 4u, word(rt, frame.at(8u)));
-    put(rt, out, word(rt, frame.at(4u)));
-    put(rt, out + 0xCu, word(rt, frame.at(0x14u)));
-    put(rt, out + 8u, word(rt, frame.at(0x10u)));
-}
 
 // The nine report-shaped functions 0x08B5AADC..0x08B5B2DC: func_08C74A68 builds a value object at frame +4 from the
 // argument, func_08B61E98(8) makes the 8-byte object, `build` fills it from the temporary, and then either the shared
@@ -324,10 +261,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), wsbw(word(rt, object + offset))});
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
-void func_08841D9C(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_member(rt, ctx, 0x14u); }
-void func_08841F80(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_member(rt, ctx, 0xD8u); }
-void func_08842908(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_member(rt, ctx, 0x6Cu); }
-
 // 0x08877CCC(self): a value object at frame +4, func_08AB856Cu's word makes func_08875584(self, word) the first
 // answer and func_0886AFA8(self->+0) + 4 with it the second; then the wide string at frame +4 is released (empty cell
 // 0x08D75298, func_08B93554). v0 stays the release's.
@@ -335,13 +268,6 @@ void func_08842908(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_membe
 // 0x088E6548(holder): locks word(holder) + 0xEC, then for index 0..3 asks that object's virtual slot 0x50 with the
 // index and sets byte object + 0x4AC + index to 1 when the answer is not 0; sets object + 0x52B to 1 and tail jumps to
 // the unlock of object + 0xEC.
-
-// 0x089C7090(target): a value object at frame +8 (message 0x08CA63A0) unwrapped by func_089C4FD4 whose word goes into
-// the argument word at frame +0, func_08977AE4 builds the value object at frame +4 from it, which the target receives;
-// then both temporaries are destroyed.
-void func_089C7090(Runtime &rt, AllegrexContext &ctx) {
-    value_from_word(rt, ctx, 0x089C5850u, 0x08CA63A0u, 0x089C4FD4u, 0x08977AE4u);
-}
 
 // 0x089C83A4(self): destroys the node at self + 0x2C (func_08C00FEC(node + 0x18, node->+0x20), func_08C012FC(node,
 // node->+8), func_08B64654(node)), then when the list sentinel self + 0x30 is not empty takes its next node
@@ -361,21 +287,6 @@ void func_089C7090(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / func_08B8542C), runs func_089B8884(self + 0xE8)
 // and func_0896BC0C(self).
-
-// 0x08A4064C(target, formatter, argument): the formatter's function at +0x14 runs with (its halfword +0x1A, argument,
-// 4), func_08B85EB8 makes a string at frame +4 from its answer, func_08A6D2D4 gives it to target, and the string is
-// released. v0 = target.
-void func_08A4064C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 formatter = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = call_indirect(rt, ctx, word(rt, formatter + 0x14u), {half_u(rt, formatter + 0x1Au), argument, 4u});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), text, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {target, frame.at(4u)});
-    release_cell(rt, ctx, word(rt, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
-    ctx.gpr[2] = target;
-}
 
 // 0x08A5767C(first, object): when object's virtual slot 0x28 answers 0, func_08A78490(first) runs and v0 = first.
 // Otherwise func_08A56884 builds a value at frame +0 (null word reported as 0x08CAF778), the object's virtual slot 0xC
@@ -413,27 +324,6 @@ void value_add_sub(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 // func_08A85B1C makes the value object at frame +0 from those integer bits, which the target receives. A null other is
 // reported as 0x08CB181C.
 
-// 0x08A8DAB4(first, second, third): the vector at first + 0x14 gets one more element: when its end (+4) differs from its
-// limit (+8) the slot is built by func_08AAE3A8(end, first + 0x20) and the end steps by 4, otherwise func_08C2B298
-// grows it; then a tail jump to func_08A8D574(first, second, third).
-void func_08A8DAB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 vector = first + 0x14u;
-        const u32 current = word(rt, vector + 4u);
-        if (current == word(rt, vector + 8u)) {
-            call(rt, ctx, 0x08C2B298u, {vector, current, first + 0x20u, first + 0x20u});  // a2 = a3 = first + 0x20, set before the branch
-        } else {
-            if (current != 0u) call(rt, ctx, 0x08AAE3A8u, {current, first + 0x20u});
-            put(rt, vector + 4u, word(rt, vector + 4u) + 4u);
-        }
-    }
-    tail_call(ctx, 0x08A8D574u, {first, second, third});
-}
-
 // 0x08A927B8(first, hole, hole, other) / 0x08A92850: func_08A92548 builds a value object at frame +4 (with the a1
 // argument) and another at frame +8 (with other); their words compared by xor ("equal" when the xor is below one, or
 // for 0x08A92850 "equal" when it is zero) go to func_08A85B1C at frame +0, which the target receives; all three are
@@ -453,8 +343,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
     call(rt, ctx, kDestroy, {second});
     call(rt, ctx, kDestroy, {first});
 }
-void func_08A927B8(Runtime &rt, AllegrexContext &ctx) { value_compare(rt, ctx, false); }
-
 // 0x08AA6908(target, source): func_08AA65E4(source, source) gives a string word; the target becomes the shared empty
 // rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
 // at word(target) - 4 first runs func_08B88FF8(target), and func_08AA61D8(source, word(target), word) finishes. v0 = target.
@@ -579,15 +467,5 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p9::name, gt::ReturnKind::Word)
-MAIN11(0x08A997D0u, func_08A997D0);
-MAIN11(0x08B10DC4u, func_08B10DC4);
-MAIN11(0x08B3433Cu, func_08B3433C);
 MAIN11(0x0882F708u, func_0882F708);
 MAIN11(0x0883916Cu, func_0883916C);
-MAIN11(0x08841D9Cu, func_08841D9C);
-MAIN11(0x08841F80u, func_08841F80);
-MAIN11(0x08842908u, func_08842908);
-MAIN11(0x089C7090u, func_089C7090);
-MAIN11(0x08A4064Cu, func_08A4064C);
-MAIN11(0x08A8DAB4u, func_08A8DAB4);
-MAIN11(0x08A927B8u, func_08A927B8);

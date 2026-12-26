@@ -61,69 +61,7 @@ void add_node(Runtime &rt, AllegrexContext &ctx, u32 position, u32 ref) {
     call_keep(rt, ctx, 0x08B5C078u, {node, position});
 }
 
-void func_0897B800(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 list_a = self + 0x184u;
-    const u32 list_b = self + 0x18Cu;
-    const u32 bits = self + 0x74u;
-    const u32 ref = frame.at(0);
-    const u32 local = frame.at(4);  // the local list's sentinel: next, prev
-    rt.memory().store32(local + 4u, local);
-    rt.memory().store32(local, local);
-
-    u32 first = word(rt, list_a);
-    if (first != list_a) {
-        for (;;) {
-            call_keep(rt, ctx, 0x08973DB0u, {ref, first + 8u});
-            drop_node(rt, ctx, word(rt, list_a));
-            add_node(rt, ctx, list_b, ref);
-            u32 object = word(rt, ref);
-            if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {kNullRefError});
-            if (call_keep(rt, ctx, 0x08973C2Cu, {object}).v0 != 0u) {
-                for (;;) {
-                    object = word(rt, ref);
-                    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {kNullRefError});
-                    const u32 table = word(rt, object);
-                    const u32 method = word(rt, table + 0x10Cu);
-                    ctx.gpr[3] = table;
-                    if (call_guest(rt, ctx, method, {object}, {}).v0 == 0u) break;
-                    call_keep(rt, ctx, 0x0897B6E4u, {self});
-                    if (word(rt, list_b) == list_b) break;
-                    if (!last_bit_set(rt, word(rt, bits + 8u), static_cast<s32>(word(rt, bits + 0xCu)))) break;
-                    if (call_keep(rt, ctx, 0x08B1A844u).v0 != 0u) break;
-                }
-            }
-            if (word(rt, list_b) != list_b) {
-                drop_node(rt, ctx, word(rt, list_b + 4u));
-                add_node(rt, ctx, local, ref);
-            }
-            if (last_bit_set(rt, word(rt, bits + 8u), static_cast<s32>(word(rt, bits + 0xCu))) &&
-                call_keep(rt, ctx, 0x08B1A844u).v0 == 0u) {
-                call_keep(rt, ctx, 0x08A5B9ECu, {ref});
-                first = word(rt, list_a);
-                if (first != list_a) continue;
-                break;
-            }
-            call_keep(rt, ctx, 0x08A5B9ECu, {ref});
-            break;
-        }
-    }
-
-    for (u32 node = word(rt, local + 0u); node != local; node = word(rt, node)) {
-        const u32 holder = node + 8u;
-        const u32 object = word(rt, holder);
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {kNullRefError});
-        if (rt.memory().load8(object + 0x14u) == 0u) add_node(rt, ctx, list_a, holder);
-    }
-    // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the
-    // local list in both cases. 0x08BEDDC4 leaves v0 alone on an empty list, so it is the return value then.
-    ctx.gpr[2] = local;
-    call_keep(rt, ctx, 0x08BEDDC4u, {local});
-}
-
 } // namespace
 } // namespace big_0897B800
 } // namespace gt::game
 
-GT_DECOMP(0x0897B800u, gt::game::big_0897B800::func_0897B800, gt::ReturnKind::Word);

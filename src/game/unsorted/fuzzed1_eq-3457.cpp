@@ -29,21 +29,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08860484: sets the busy byte at *a0+0x3FDB, calls 0x08860080, then 0x088D7DFC with the object's field at +0x5AC and a3 = *a0 + 0x3E7C,
 // clears the busy byte again and leaves *a0 in v1.
 
-// 0x08B245FC: sets *a0 = 64-bit-low sum of a1+0x10 and a1+8*a1+0x14 (mult-add, low word), calls 0x08B24AE8 for the high word; v0 = a0.
-void func_08B245FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dest = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = src + 0x1Cu;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    const u32 sum = word(rt, src + 0x10u) + word(rt, src + 0x8u) * word(rt, src + 0x14u);
-    const u32 high = call(rt, ctx, 0x08B24AE8u, {src, ctx.gpr[5]});
-    put(rt, dest + 4u, high);
-    put(rt, dest, sum);
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = dest;
-}
-
 // 0x088E5750: calls the vtable slot 0x38 of *(*a0); when true and the record at **a0 has its flag set, returns 0 for the
 // range test (v1 = the field at +0x548 when read), else 1.
 
@@ -82,4 +67,3 @@ void func_08B245FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_f1::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x08B245FCu, func_08B245FC, Word);

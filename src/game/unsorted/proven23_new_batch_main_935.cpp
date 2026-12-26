@@ -143,28 +143,6 @@ void gated_record_call(Runtime &rt, AllegrexContext &ctx, u32 type_word) {
     ctx.gpr[2] = result;
 }
 
-// 0x08B26D94 (a0 = array of 0x10-byte entries, a1 = count): for each entry of the first `count` whose first word is set,
-// 0x08B26D0C(object, previous result, index) runs and its answer becomes the next previous; v0 = the last answer, -1 when
-// none ran. The loop's `bnel` compares the count with the index it just stepped.
-void func_08B26D94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 result = 0xFFFFFFFFu;
-    if (static_cast<s32>(count) > 0) {
-        u32 index = 0u;
-        u32 entry = object;
-        for (;;) {
-            const u32 filled = word(rt, entry);
-            entry = entry + 0x10u;
-            if (filled != 0u) result = call(rt, ctx, 0x08B26D0Cu, {object, result, index});
-            index = index + 1u;
-            if (count == index) break;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08B2DBF0 (a0 = a value): picks an (a0, a2) constant pair by the value's signed range — 0x14D/0xA6 from 0x14E up,
 // 0x10A/0x85 in [0xDF, 0x10B), 0xDE/0x6F in [0xBF, 0xDF), 0xBE/0x5F below (with a1 = 1 when it is not positive) — calls
 // 0x08C7AF70(first, value, second) and answers 1 when its result was 0 (`sltiu v0, v0, 1`).
@@ -184,4 +162,3 @@ void func_08B26D94(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN935(0x08B26D94u, func_08B26D94, Word);

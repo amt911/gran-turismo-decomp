@@ -75,47 +75,6 @@ private:
 // the two header pointers at +0x48 / +0x44 (0x08B60804, then 0x08B8542C when the count ran out), +0x2C
 // (0x08C2F9F0), +0x24 (0x08C2F9A4) and +0xC with the word +0x14 (0x08C301B0) released, then 0x08A5BB5C(this).
 
-// 0x08B33790 (a0 = a parameter or zero): a guarded wait loop over 0x08C7B108(1) / 0x08C7B128(2) / 0x08C7B140(1,
-// 0x08CB54E0) / 0x08C7B128(0x20) / 0x08C7B100(sp, 8) / 0x08C7A848(a0, sp+8) / 0x08C7B120 / 0x08C7B128(4), with the
-// flag at 0x08D69210 and the counter at 0x08D6920C. A counter that was not 1 answers the relocated `lui`'s own value
-// (0x08D70000); a missing a0 when the event bit 0x10 is set answers 0x10; the end of the loop answers 0.
-void func_08B33790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 counter = word(rt, 0x08D6920Cu) + 1u;
-    put(rt, 0x08D6920Cu, counter);
-    if (counter != 1u) {
-        ctx.gpr[2] = lui_of(0x08D6920Cu);
-        ctx.gpr[3] = counter;
-        return;
-    }
-    for (;;) {
-        if (call(rt, ctx, 0x08C7B108u, {1u}).v0 == 0u && call(rt, ctx, 0x08C7B128u, {2u}).v0 != 0u) continue;
-        if (rt.memory().load8(0x08D69210u) == 0u) {
-            if (call(rt, ctx, 0x08C7B140u, {1u, 0x08CB54E0u}).v0 != 0u) continue;
-            rt.memory().store8(0x08D69210u, 1u);
-        }
-        if (call(rt, ctx, 0x08C7B128u, {0x20u}).v0 != 0u) continue;
-        put(rt, frame.at(0u), 8u);
-        if (call(rt, ctx, 0x08C7B100u, {frame.at(0u)}).v0 != 0u) continue;
-        if ((word(rt, frame.at(4u)) & 0x10u) != 0u) {
-            if (argument == 0u) {
-                ctx.gpr[2] = 0x10u;
-                return;
-            }
-            if (call(rt, ctx, 0x08C7A848u, {argument, frame.at(8u)}).v0 == 0u) {
-                if (call(rt, ctx, 0x08C7B120u, {}).v0 != 0u) continue;
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-        if (call(rt, ctx, 0x08C7B128u, {4u}).v0 != 0u) continue;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-}
-
 // 0x08BD32F8 (a0 = destination state, a1 = first halfword, a2 = end halfword, a3 = a 5-word record): for every
 // halfword of a1..a2, 0x089063A8 tests it against the record's third and second words; on a match 0x08BD32A8 looks
 // it up, the float at record[+0xC]'s +0x30 + 48 * code + 4 is read (0x08906304) and 0x08AF2978 gets it with the
@@ -175,6 +134,5 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x08B33790u, func_08B33790, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);

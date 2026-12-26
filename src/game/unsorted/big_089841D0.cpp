@@ -35,31 +35,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-void func_089841D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(4u);
-    put(rt, text, kEmptyStringRep + 0xCu);
-    ctx.gpr[2] = kEmptyStringRep + 0xCu;
-    (void)call(rt, ctx, kReadToken, {source, text});
-    u32 token = call(rt, ctx, kReadToken, {source, text});
-    while (token != kEndOfInput && token != kCloseBrace) {
-        const u32 handler = word(rt, self + 0xCu);
-        const u32 handled = call_indirect(rt, ctx, word(rt, word(rt, handler) + 8u), {handler, source, text});
-        if (handled == 0u) (void)call(rt, ctx, kSkipToken, {source, 0u});
-        token = call(rt, ctx, kReadToken, {source, text});
-    }
-    const u32 chars = word(rt, text);
-    const u32 rep = chars - 0xCu;
-    if (rep != kEmptyStringRep) {
-        const s32 before = static_cast<s32>(call(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu}));
-        if (before <= 0) (void)call(rt, ctx, kStringRepDestroy, {rep, frame.at(0u)});
-    }
-}
-
 } // namespace
 } // namespace big_089841D0
 } // namespace gt::game
 
-GT_DECOMP(0x089841D0u, gt::game::big_089841D0::func_089841D0, gt::ReturnKind::Word);

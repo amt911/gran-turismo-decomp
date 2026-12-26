@@ -200,70 +200,8 @@ void assign_built_field(Runtime &rt, AllegrexContext &ctx, u32 container_slot, u
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
 }
 
-// --- 0x0887B40C -------------------------------------------------------------------------------------------------------------
-// (self = a0, first = a1, second = a2): builds a two-position element from self (0x089626C8's v0/v1 minus first /
-// second) through 0x08962AC0, appends it to the 16-byte-element vector built at sp+0x3C (0x08B904D8(…, 1); a full
-// vector goes through 0x08B8F81C with a1 = end) with both shared members' use counts raised, destroys the temporary,
-// builds the second element and moves it into the frame element at sp+0x48 with 0x08B8F81C-free reference counting
-// (up on the new block, 0x08B8ED98-style release with the virtual slots 8/0xC on the old), then hands the vector to
-// self+0x10 (0x08B9A958), destroys the frame element and releases the vector (0x08B8FE44, 0x08B35254).
-void func_0887B40C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 across_with = self + 0x10u;
-    call_set(rt, ctx, 0x08B9AB4Cu, {frame.at(0x58u)});
-    call_set(rt, ctx, 0x08B9A958u, {across_with, frame.at(0x58u)});
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x64u)});
-    call_set(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(0x58u)), word(rt, frame.at(0x5Cu)), frame.at(1u)});
-    if (word(rt, frame.at(0x58u)) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x58u))});
-    const GuestResult position = call_keep(rt, ctx, 0x089626C8u, {self});
-    put(rt, frame.at(0x80u), position.v0);
-    put(rt, frame.at(0x14u), position.v0);
-    put(rt, frame.at(0x10u), position.v1 - second);
-    put(rt, frame.at(0xCu), position.v0 - first);
-    put(rt, frame.at(0x84u), position.v1);
-    put(rt, frame.at(0x18u), position.v1);
-    for (u32 offset = 0x3Cu; offset <= 0x54u; offset += 4u) put(rt, frame.at(offset), 0u);
-    call_set(rt, ctx, 0x08B904D8u, {frame.at(0x3Cu), 1u});
-    call_set(rt, ctx, 0x08962AC0u, {frame.at(0x2Cu), self, frame.at(0xCu)});
-    u32 end = word(rt, frame.at(0x40u));
-    if (end == word(rt, frame.at(0x44u))) {
-        call_set(rt, ctx, 0x08B8F81Cu, {frame.at(0x3Cu), end, frame.at(0x2Cu)});
-    } else {
-        if (end != 0u) {
-            put(rt, end, word(rt, frame.at(0x2Cu)));
-            const u32 first_block = word(rt, frame.at(0x30u));
-            put(rt, end + 4u, first_block);
-            if (first_block != 0u) count_up(rt, ctx, first_block + 4u);
-            put(rt, end + 8u, word(rt, frame.at(0x34u)));
-            const u32 second_block = word(rt, frame.at(0x38u));
-            put(rt, end + 0xCu, second_block);
-            if (second_block != 0u) count_up(rt, ctx, second_block + 4u);
-        }
-        end += 0x10u;
-        put(rt, frame.at(0x40u), end);
-    }
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x2Cu)});
-    const GuestResult second_position = call_keep(rt, ctx, 0x089626C8u, {self});
-    put(rt, frame.at(4u), second_position.v0);
-    put(rt, frame.at(0x80u), second_position.v0);
-    put(rt, frame.at(8u), second_position.v1);
-    put(rt, frame.at(0x84u), second_position.v1);
-    call_set(rt, ctx, 0x08962AC0u, {frame.at(0x1Cu), self, frame.at(4u)});
-    assign_shared(rt, ctx, frame.at(0x48u), frame.at(0x1Cu));
-    assign_shared(rt, ctx, frame.at(0x50u), frame.at(0x24u));
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x1Cu)});
-    call_set(rt, ctx, 0x08B9A958u, {across_with, frame.at(0x3Cu)});
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x48u)});
-    call_set(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(0x3Cu)), word(rt, frame.at(0x40u)), frame.at(0u)});
-    if (word(rt, frame.at(0x3Cu)) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x3Cu))});
-}
-
 } // namespace
 } // namespace new_batch_main_235_f1
 } // namespace gt::game
 
 #define NEWMAIN235(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_235_f1::name, gt::ReturnKind::kind)
-NEWMAIN235(0x0887B40Cu, func_0887B40C, Word);

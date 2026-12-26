@@ -119,34 +119,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // members at +0x244 and +0x240 (0x08A5B9EC), releases the strings at +0x23C and +0x238 (0x08B60804 / 0x08B8542C, the
 // shared empty representation 0x08D74FD0) and goes on in 0x089E2430(object). v0 = its answer.
 
-// 0x200 (0x08B2EBE4, a0 = a function, a1 = its argument): when 0x08C7A9E8() answers the word at 0x08D690F0 the function
-// runs directly with the argument (a zero function answers nothing). Otherwise the frame keeps the two at sp+0x30 /
-// sp+0x34 and sp itself at 0x08D690C0 between 0x08B28D34() and the 0x08D690C4 dispatches 0x08B34888, 0x08B34B24,
-// 0x08B34888, 0x08B34C1C and 0x08B34B24, then 0x08B28C44(sp + 4) and 0x08B28BE0(sp + 4) run. v0 = the last result.
-void func_08B2EBE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 function = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 current = call(rt, ctx, 0x08C7A9E8u);
-    if (current == word(rt, 0x08D690F0u)) {
-        if (function != 0u) call(rt, ctx, function, {argument});
-        return;
-    }
-    call(rt, ctx, 0x08B28D34u, {frame.at(4u)});
-    put(rt, frame.at(0x30u), function);
-    put(rt, frame.at(0x34u), argument);
-    call(rt, ctx, 0x08B34888u, {0x08D690C4u});
-    const u32 saved = word(rt, 0x08D690C0u);
-    put(rt, 0x08D690C0u, frame.at(0u));
-    put(rt, frame.at(0u), saved);
-    call(rt, ctx, 0x08B34B24u, {0x08D690C4u});
-    call(rt, ctx, 0x08B34888u, {0x08D690C4u});
-    call(rt, ctx, 0x08B34C1Cu, {0x08D690C4u});
-    call(rt, ctx, 0x08B34B24u, {0x08D690C4u});
-    call(rt, ctx, 0x08B28C44u, {frame.at(4u)});
-    call(rt, ctx, 0x08B28BE0u, {frame.at(4u)});
-}
-
 // 0x200 (0x08C65E3C, a0, a1 = a two-word source, a2 = a flags byte, a3, t0, t1): copies word(a1) and the byte at a1+4
 // into the frame at sp+8 / sp+0xC and calls 0x08C6500C (flag byte set) or 0x08C65724 (clear) with
 // (a0, &copy, a3, sign-extended byte of t0, t1, t1, word(a1), flags). v0 = the callee's v0 and v1 = the byte of its v1.
@@ -250,4 +222,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p8::name, gt::ReturnKind::kind)
-NEW189(0x08B2EBE4u, func_08B2EBE4, Word);

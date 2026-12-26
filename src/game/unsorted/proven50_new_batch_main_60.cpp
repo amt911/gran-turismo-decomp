@@ -68,53 +68,6 @@ s32 truncate(AllegrexContext &ctx, float value) { return static_cast<s32>(ctx.fp
 // kept sorted by word +0 (descending), until 0x08B76AC0 answers. The entry found gets 0x08C7A8A8(word 0x08D72CEC) and, when it
 // exists, two words go to the output and 0x08B75EDC / 0x08B75DA0 copy its data; v0 = the entry (0 when none).
 
-// 0x089275B0 (a0 = object, a1 = list): picks the next entry of the list `a1` for the object: the position is the one 0x088DA1C8 answers
-// for 0x089275A8(object), moved by the sum of two virtual answers (slot 0x28 of two members of 0x089273D8(object), arguments 1 and 2:
-// -1 / +1) and wrapped into [0, count-1], and moved on while 0x088E1ADC refuses the entry; when the position changed
-// the entry is handed to 0x08927440 and the byte at +0x1FC5 becomes 1. v0 = 1 when it changed, else 0.
-void func_089275B0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    s32 step = 0;
-    const u32 current = call(rt, ctx, 0x089275A8u, {self});
-    s32 position = static_cast<s32>(call(rt, ctx, 0x088DA1C8u, {list, current}));
-    const u32 first = call(rt, ctx, 0x089273D8u, {self});
-    call(rt, ctx, 0x08925C7Cu, {first, 0x20u});
-    const u32 second = call(rt, ctx, 0x089273D8u, {self});
-    call(rt, ctx, 0x08925BCCu, {second, 4u});
-    const u32 third = call(rt, ctx, 0x089273D8u, {self});
-    const u32 backward = call_virtual(rt, ctx, third, 0x28u, {third, 1u}).v0;
-    if (backward != 0u) step = -1;
-    const u32 fourth = call(rt, ctx, 0x089273D8u, {self});
-    const u32 forward = call_virtual(rt, ctx, fourth, 0x28u, {fourth, 2u}).v0;
-    if (forward != 0u) step = 1;
-    position = static_cast<s32>(static_cast<u32>(position) + static_cast<u32>(step));
-    if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u);
-    if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u) < position) position = 0;
-    const u32 now = call(rt, ctx, 0x089275A8u, {self});
-    if (static_cast<s32>(call(rt, ctx, 0x088DA1C8u, {list, now})) == position) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 entry = call(rt, ctx, 0x088DA170u, {list, static_cast<u32>(position)});
-        if (call(rt, ctx, 0x088E1ADCu, {list, entry}) == 0u) break;
-        position = static_cast<s32>(static_cast<u32>(position) + static_cast<u32>(step));
-        if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u);
-        if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u) < position) position = 0;
-    }
-    const u32 again = call(rt, ctx, 0x089275A8u, {self});
-    if (static_cast<s32>(call(rt, ctx, 0x088DA1C8u, {list, again})) == position) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entry = call(rt, ctx, 0x088DA170u, {list, static_cast<u32>(position)});
-    call(rt, ctx, 0x08927440u, {self, entry});
-    put_byte(rt, self + 0x1FC5u, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x0892B268 (a0 = vector of byte pairs (begin, end), a1, a2 = parameters): stores 0.1f at (a2 + 0x2C) + 4; when a pair of type 0x10
 // has a later pair with the same value class (0x0892B240) and a non-zero type, stores 0.5f there instead; then calls
 // 0x0892AE14 once per pair with a block of (2, 0x20) on the frame, the pair's index (0x08B21590) looking up a halfword in one of two
@@ -608,4 +561,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p50::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x089275B0u, func_089275B0, Word);

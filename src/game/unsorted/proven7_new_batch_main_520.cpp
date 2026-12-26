@@ -66,29 +66,6 @@ struct Saved {
 
 // --- list walks and small builders ----------------------------------------------------------------------------
 
-// 0x08AC69C0 (a0 = wanted): the six 0x1C-byte entries at 0x08CFFD90 are searched in order for a first word equal to
-// a0; on a match func_08B28C44(entry[8]) is tail-called, otherwise func_08B1B99C(a0).
-void func_08AC69C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 wanted = ctx.gpr[4];
-    u32 entry = 0x08CFFD90u;
-    for (u32 index = 0u; index < 6u; ++index) {
-        if (wanted == word(rt, entry)) {
-            tail_call(ctx, 0x08B28C44u, {word(rt, entry + 0x8u)});
-            return;
-        }
-        entry += 0x1Cu;
-    }
-    tail_call(ctx, 0x08B1B99Cu, {wanted});
-}
-// 0x08AEEE1C (a0-a3): the arguments are shifted (a2 -> a3, a1 -> a2, a1 = 0, t0 = a3, t1 = t2 = 0) and func_08AEED10
-// runs with a 0x10 frame; v0 = its result.
-void func_08AEEE1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08AEED10u, {ctx.gpr[4], 0u, second, third, ctx.gpr[7], 0u, 0u});
-}
-
 // --- a signed answer that either fails on to a handler or is zero ---------------------------------------------
 
 // --- a call through a function pointer argument ---------------------------------------------------------------
@@ -98,5 +75,3 @@ void func_08AEEE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p7::name, gt::ReturnKind::kind)
-NEW520(0x08AC69C0u, func_08AC69C0, Word);
-NEW520(0x08AEEE1Cu, func_08AEEE1C, Word);

@@ -26,45 +26,6 @@ constexpr u32 kStringAssign = 0x08B855E0u;
 constexpr u32 kExchangeAndAdd = 0x08B60804u;
 constexpr u32 kStringRepDestroy = 0x08B8542Cu;
 
-void func_0899000C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 flags = word(rt, self + 0xE0u);
-    const u32 saved_bit = (flags >> 14) & 1u;
-    put(rt, self + 0xE0u, flags & ~(1u << 14));
-    put(rt, self + 0x220u, 0u);
-    put(rt, self + 0x224u, 0u);
-    put(rt, self + 0x4A8u, 0u);
-    put(rt, self + 0x4ACu, 0u);
-    put(rt, self + 0x4B0u, 0u);
-    put(rt, self + 0x4B4u, 1u);
-    put(rt, self + 0x4B8u, 0u);
-    put(rt, self + 0x4BCu, 0u);
-    rt.memory().store8(self + 0x4C0u, 0u);
-    rt.memory().store8(self + 0x1F4u, 1u);
-    rt.memory().store8(self + 0x168u, 0u);
-    put(rt, self + 0x16Cu, 0u);
-    rt.memory().store8(self + 0x166u, 1u);
-    put(rt, self + 0x120u, 1u);
-    put(rt, self + 0xE0u, word(rt, self + 0xE0u) | 0x00040000u);
-    u32 slot = self + 0x228u;
-    for (u32 index = 0u; index < 0x80u; ++index, slot += 4u) {
-        put(rt, frame.at(4u), kEmptyStringChars);
-        ctx.gpr[2] = call_guest(rt, ctx, kStringAssign, {slot, frame.at(4u)});
-        const u32 chars = word(rt, frame.at(4u));
-        if (chars - 0xCu != kEmptyStringRep) {
-            ctx.gpr[2] = call_guest(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-                ctx.gpr[2] = call_guest(rt, ctx, kStringRepDestroy, {chars - 0xCu, frame.at(0u)});
-            }
-        }
-    }
-    const u32 final_flags = (word(rt, self + 0xE0u) & ~(1u << 14)) | (saved_bit << 14);
-    put(rt, self + 0xE0u, final_flags);
-    ctx.gpr[2] = final_flags;
-}
-
 } // namespace big_0899000C
 } // namespace gt::game
 
-GT_DECOMP(0x0899000Cu, gt::game::big_0899000C::func_0899000C, gt::ReturnKind::Word);

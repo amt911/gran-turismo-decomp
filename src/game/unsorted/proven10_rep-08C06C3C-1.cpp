@@ -217,8 +217,6 @@ void make_holder_spilled(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call_set(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-void func_08C06C3C(Runtime &rt, AllegrexContext &ctx) { make_holder_spilled(rt, ctx, 0x08CCF6A0u); }
-
 // --- list walkers (16 functions) ------------------------------------------------------------------------------------
 // a0 = self. `first_call(self)` prepares, `list_call(0)` answers the head of a singly linked list (next at +0x0C); for
 // every node, a name is built from two stack temporaries (0x08B85EB8(&text, node->word, &flag) then
@@ -633,4 +631,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p10::name, gt::ReturnKind::kind)
-NEW19(0x08C06C3Cu, func_08C06C3C, Word);

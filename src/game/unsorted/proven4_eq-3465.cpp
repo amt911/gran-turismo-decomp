@@ -45,37 +45,6 @@ u32 vslot(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, object
 
 // 089E67FC: destructor-shaped: resets the vtable, releases the tail chain and the members, then the base.
 
-// 08BCFEF8: takes a reference on the owner, calls the member through its offset, then drops the owner's references.
-void func_08BCFEF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 owner = word(rt, self + 0x2Cu);
-    if (owner != 0u) put(rt, owner + 4u, word(rt, owner + 4u) + 1u);
-    const u32 a2v = word(rt, self + 0x34u);
-    put(rt, self + 0x18u, arg);
-    rt.memory().store8(self + 0xEu, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    const u32 base = word(rt, self + 0x28u);
-    const u32 this_adj = base + static_cast<u32>(static_cast<s32>(a2v) >> 1);
-    const u32 off = word(rt, self + 0x30u);
-    const u32 target = (a2v & 1u) != 0u ? word(rt, word(rt, this_adj) + off) : off;
-    call(rt, ctx, target, {this_adj, base, a2v});
-    put(rt, self + 0x18u, 0u);
-    const u32 s0 = word(rt, self + 0x1Cu);
-    if (owner != 0u) {
-        const u32 old = word(rt, owner + 4u);
-        put(rt, owner + 4u, old - 1u);
-        if (old == 1u) {
-            call_indirect(rt, ctx, vslot(rt, owner, 8u), {owner});
-            const u32 old2 = word(rt, owner + 8u);
-            put(rt, owner + 8u, old2 - 1u);
-            if (old2 == 1u) call_indirect(rt, ctx, vslot(rt, owner, 0xCu), {owner});
-        }
-    }
-    ctx.gpr[2] = s0;
-}
-
 // 08A26F3C: updates the object's cached value at +0x34 (a float scaled to an int, clamped to 999999) and calls its helpers.
 
 } // namespace
@@ -84,4 +53,3 @@ void func_08BCFEF8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p4::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08BCFEF8u, func_08BCFEF8, Word);

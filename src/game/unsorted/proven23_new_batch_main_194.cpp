@@ -265,49 +265,6 @@ Quat load_quat(Runtime &rt, u32 base) {
 // ---------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08ACE7A8: re-initialise a table object.
-//
-// a0 = this. 08C7ADA8(this + 0x1C0) looks a list entry up (a null answer just returns v0 = 0) and
-// 08C7ADA0(this + 0x1C0, entry, entry) reports a code: a negative or zero one finishes with a tail call of
-// 08ACE768(this). Otherwise the word at +0x328 records of 0xEC bytes from +0x334 are walked with 08ACD4F0 and the
-// word at +0x32C records of 0xF0 bytes from +0x420 with 08ACD8B4 (both counts re-read per iteration, as the asm
-// does). v0 = the +0x32C word when it is not positive, else 0.
-// ---------------------------------------------------------------------------------------------------------------
-void func_08ACE7A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    bool release = false;
-    {
-        SavedRegisters saved(ctx, {16u, 17u, 18u});
-        GuestFrame frame(ctx, 0x10u);
-        const u32 entry = call(rt, ctx, 0x08C7ADA8u, {self + 0x1C0u});
-        if (entry == 0u) return;  // v0 = 0, the lookup's answer
-        const s32 code = static_cast<s32>(call(rt, ctx, 0x08C7ADA0u, {self + 0x1C0u, entry, entry}));
-        if (code <= 0) {
-            release = true;
-        } else {
-            s32 index = 0;
-            while (index < static_cast<s32>(word(rt, self + 0x328u))) {
-                call(rt, ctx, 0x08ACD4F0u, {self, self + 0x334u + static_cast<u32>(index) * 0xECu});
-                ++index;
-            }
-            const u32 count = word(rt, self + 0x32Cu);
-            if (static_cast<s32>(count) <= 0) {
-                ctx.gpr[2] = count;
-                return;
-            }
-            index = 0;
-            while (index < static_cast<s32>(word(rt, self + 0x32Cu))) {
-                call(rt, ctx, 0x08ACD8B4u, {self, self + 0x420u + static_cast<u32>(index) * 0xF0u});
-                ++index;
-            }
-            ctx.gpr[2] = 0u;  // the loop's `slt` on the last iteration
-            return;
-        }
-    }
-    if (release) tail_call(ctx, 0x08ACE768u, {self});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B2EAC8: drain the global callback list.
 //
 // The interrupts are suspended (08C7A9E8, the state kept at 0x08D690F0) and an alarm is set
@@ -373,4 +330,3 @@ u32 clone_node_list(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_c
 } // namespace gt::game
 
 #define NEW194(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_194_p23::name, gt::ReturnKind::kind)
-NEW194(0x08ACE7A8u, func_08ACE7A8, Word);

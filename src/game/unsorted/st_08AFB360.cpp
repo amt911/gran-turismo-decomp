@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AFB360 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -14,29 +16,6 @@ namespace {
 static u32 high_result(const AllegrexContext &ctx) { return given_high(ctx); }
 
 } // namespace
-
-// Initializes the object at a0: its first word is the table 0x08CD7798, the words +4..+0x20 are cleared and +0x24 is 1.0f.
-// v0 = the table address.
-void func_08AFB360(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put(rt, object, 0x08CD7798u);
-    put_float(rt, object + 0x24u, 1.0f);
-    for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(rt, object + offset, 0u);
-    give(ctx, 0x08CD7798u);
-}
-
-// Tail call to 0x08AFBD44 with arguments 1 and 0xFFFF.
-void func_08AFBD74(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08AFBD44u, {1u, 0xFFFFu});
-}
-
-// True when the word at a0 is 0x53584453 (0xACB7BBAD negated) or 0x73484453 (0x8CB7BBAD negated).
-void func_08AFC970(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tag = word(rt, argument(ctx, 0));
-    const u32 first = (tag + 0xACB7BBADu) == 0u ? 1u : 0u;
-    const u32 second = (tag + 0x8CB7BBADu) == 0u ? 1u : 0u;
-    give(ctx, first | second);
-}
 
 // Integrates one step into self: nothing when the scale self->+0xD8->+0x60 (a float) is 0 (v0 = self->+0xD8). Otherwise
 // the 64-bit 0x08C45E40(a1; f12 = scale) goes through 0x08C46718(&v, &it, high) into the vector v at frame +0x10, which
@@ -203,9 +182,34 @@ void func_08AFFCF4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AFB360
 } // namespace gt::game
 
-GT_DECOMP(0x08AFB360u, gt::game::st_08AFB360::func_08AFB360, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFBD74u, gt::game::st_08AFB360::func_08AFBD74, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFC970u, gt::game::st_08AFB360::func_08AFC970, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AFB360;
+
+// Initializes the object at a0: its first word is the table 0x08CD7798, the words +4..+0x20 are cleared and +0x24 is 1.0f.
+// v0 = the table address.
+GT_FUNCTION(0x08AFB360u, func_08AFB360, Void, (Game &game, u32 object)) {
+    put(game, object, 0x08CD7798u);
+    put_float(game, object + 0x24u, 1.0f);
+    for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);
+}
+
+// Tail call to 0x08AFBD44 with arguments 1 and 0xFFFF.
+GT_FUNCTION(0x08AFBD74u, func_08AFBD74, Word, (Game &game)) {
+    return func_08AFBD44(game, 1u, 0xFFFFu);
+}
+
+// True when the word at a0 is 0x53584453 (0xACB7BBAD negated) or 0x73484453 (0x8CB7BBAD negated).
+GT_FUNCTION(0x08AFC970u, func_08AFC970, Word, (Game &game, u32 a0)) {
+    const u32 tag = word(game, a0);
+    const u32 first = (tag + 0xACB7BBADu) == 0u ? 1u : 0u;
+    const u32 second = (tag + 0x8CB7BBADu) == 0u ? 1u : 0u;
+    return first | second;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08AFEC54u, gt::game::st_08AFB360::func_08AFEC54, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFF62Cu, gt::game::st_08AFB360::func_08AFF62C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFFCF4u, gt::game::st_08AFB360::func_08AFFCF4, gt::ReturnKind::Word);

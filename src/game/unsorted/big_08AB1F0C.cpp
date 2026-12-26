@@ -37,27 +37,7 @@ u32 trunc_w_s(float value) {
     return static_cast<u32>(static_cast<s32>(value));
 }
 
-void func_08AB1F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(0u);
-    const float base = static_cast<float>(static_cast<s32>(rt.memory().load8(self + 0x14u)));
-    const u32 value = word(rt, argv);
-    if (value == 0u) (void)call_guest(rt, ctx, kNullCheck, {kNullMessage});
-    const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, value) + kAnswerSlot), {value});
-    const float combined =
-        call_guest(rt, ctx, kCombine, {}, {base, static_cast<float>(static_cast<s32>(answer))}).f0;
-    u32 converted = trunc_w_s(combined);
-    if (kTwoPow31 <= combined) converted = trunc_w_s(combined - kTwoPow31) | 0x80000000u;
-    (void)call_guest(rt, ctx, kFormatUnsigned, {text, converted});
-    if (out != text) (void)call_guest(rt, ctx, kHolderReset, {out, word(rt, text)});
-    ctx.gpr[2] = call_guest(rt, ctx, kHolderDestroy, {text});
-}
-
 } // namespace
 } // namespace big_08AB1F0C
 } // namespace gt::game
 
-GT_DECOMP(0x08AB1F0Cu, gt::game::big_08AB1F0C::func_08AB1F0C, gt::ReturnKind::Word);

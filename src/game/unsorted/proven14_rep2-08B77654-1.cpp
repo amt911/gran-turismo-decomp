@@ -291,33 +291,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x08B617E4 (a0, a1, a2 = count, a3, t0): when a2 is non-zero, 0x08B61484(0x08B61664(a0), a1, a2) is tried first and its
 // result is the answer if it differs from a2; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
 
-// 0x08B77654 (a0 = an object): the weak-symbol guard (0x08B79E68 is always present) then 0x08B79E68 / 0x08B796C4; when they
-// differ, 0x08C7A960(0x08C96B9C, 0x08C96B94) and 0x08C7AAA8(a0) run; 0x08B7AE14 / 0x08B7A0A8 on the first result, and when
-// 0x08C7A8E0() answers something else than that, 0x08C7A8D0 (with a frame word), 0x08C7A8C8 and 0x08C7AAA8(a0); ends
-// with 0x08C7A908(1, 0, 0, 0, 0).
-void func_08B77654(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    // The guard's operands stay live at the call: a0 = %hi of the symbol, v1 = the symbol.
-    ctx.gpr[3] = 0x08B79E68u;
-    const u32 first = call(rt, ctx, 0x08B79E68u, {0x08B80000u});
-    const u32 second = call(rt, ctx, 0x08B796C4u);
-    if (first != second) {
-        ctx.gpr[3] = 0x08C90000u;
-        call(rt, ctx, 0x08C7A960u, {0x08C96B9Cu, 0x08C96B94u, 0x08C90000u});
-        call(rt, ctx, 0x08C7AAA8u, {self});
-    }
-    call(rt, ctx, 0x08B7AE14u, {first});
-    const u32 handle = call(rt, ctx, 0x08B7A0A8u, {first});
-    const u32 current = call(rt, ctx, 0x08C7A8E0u);
-    if (current != handle) {
-        call(rt, ctx, 0x08C7A8D0u, {handle, 0u, 0u, frame.at(0), 0u});
-        call(rt, ctx, 0x08C7A8C8u, {handle});
-        call(rt, ctx, 0x08C7AAA8u, {self});
-    }
-    call(rt, ctx, 0x08C7A908u, {1u, 0u, 0u, 0u, 0u});
-}
-
 // 0x08C1CE44 (a0, a1 = two tree headers: root +8, left-most +0xC, right-most +0x10, anchor +4, size +0x14): swaps their
 // contents, fixing the roots' parent links to the other header's anchor; v0 / v1 = the old sizes of a1 / a0.
 
@@ -461,4 +434,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p14::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08B77654u, func_08B77654, Word);

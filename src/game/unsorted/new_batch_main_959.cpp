@@ -191,54 +191,6 @@ u32 entry_index(Runtime &rt, u32 self, u32 value) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(product)));
 }
 
-// 0x08C48EC4 (a0 = self, a1 = a 16-byte record, a2 = a member record): copies the record onto the frame; a null word at
-// +0xC of the member record goes to 0x08C48CDC, an equal word at +8 returns as-is, and otherwise the member's words at
-// +0xC and +8 are removed from the table at word(self+4) through 0x08C46DAC (the second one as a tail call).
-void func_08C48EC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 member = ctx.gpr[6];
-    u32 slot = 0u;
-    u32 index = 0xFFFFFFFFu;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 zero = word(rt, record);
-        const u32 one = word(rt, record + 4u);
-        const u32 two = word(rt, record + 8u);
-        const u32 three = word(rt, record + 0xCu);
-        put(rt, frame.at(0), zero);
-        put(rt, frame.at(4), one);
-        put(rt, frame.at(0xCu), three);
-        put(rt, frame.at(8), two);
-        slot = word(rt, member + 0xCu);
-        if (slot == 0u) {
-            ctx.gpr[2] = call(rt, ctx, 0x08C48CDCu, {self, frame.at(0)});
-            return;
-        }
-        const u32 first = word(rt, member + 8u);
-        ctx.gpr[2] = first;  // 08C48F14: the asm leaves word(a2+8) in v0 (a callee that skips v0 answers it)
-        if (first == two) {
-            return;
-        }
-        const u32 member_slot = word(rt, self + 0xCu);
-        u32 member_index = 0xFFFFFFFFu;
-        if (member_slot != 0u) {
-            if (two != 0u) {
-                ctx.gpr[2] = 0xEEEEEEEFu;  // the multiply constant the asm leaves in v0
-                member_index = entry_index(rt, self, two);
-            }
-            call(rt, ctx, 0x08C46DACu, {member_slot, member_index, self});
-            slot = word(rt, member + 0xCu);
-        }
-        const u32 at = word(rt, self + 8u);
-        if (at != 0u) {
-            ctx.gpr[2] = 0xEEEEEEEFu;
-            index = entry_index(rt, self, at);
-        }
-    }
-    tail_call(ctx, 0x08C46DACu, {slot, index, self, self});
-}
-
 // --- 0x08C26B8C / 0x08C3A0A8 ---
 
 // --- 0x08842604 / 0x08842704 / 0x08842804 ---
@@ -252,4 +204,3 @@ void func_08C48EC4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW959(address, name) GT_DECOMP(address, gt::game::new_batch_main_959::name, gt::ReturnKind::Word)
-NEW959(0x08C48EC4u, func_08C48EC4);

@@ -102,32 +102,6 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 // 089DCD6C: fills four floats with 1.0 in the stack, then runs over the object's slot table (count from its bounds).
 
-// 08BFAD84: two list operations through a0, then a virtual call on the object at +0x1C; v0 is that call's result.
-void func_08BFAD84(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    const u32 s1 = sp + 4u;
-    const u32 s2 = sp + 8u;
-    const u32 s4 = sp + 0xCu;
-    call(rt, ctx, 0x08A76AA0u, {s2, a1});
-    put(rt, sp, a1);
-    call(rt, ctx, 0x08A76AACu, {s1, sp});
-    if (s2 != s1) call(rt, ctx, 0x08A5BAD8u, {s2, word(rt, sp + 4u)});
-    call(rt, ctx, 0x08A5B9ECu, {s1});
-    call(rt, ctx, 0x08A76AA0u, {s4});
-    const u32 obj = word(rt, self + 0x1Cu);
-    if (obj == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50BCu});
-    call(rt, ctx, vslot(rt, obj, 0xCCu), {obj, s4, 1u, s2});
-    const u32 owner = word(rt, sp + 0xCu);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50BCu});
-    const u32 ret = call_indirect(rt, ctx, vslot(rt, owner, 0x30u), {owner});
-    call(rt, ctx, 0x08A5B9ECu, {s4});
-    call(rt, ctx, 0x08A5B9ECu, {s2});
-    ctx.gpr[2] = ret;
-}
-
 // 0892A698: sets up a range of 16-byte elements from a list header and calls the element helpers.
 
 // 08A8C72C: walks the list at +0x34 and, per element, calls two helpers; then frees the tail node's block.
@@ -144,4 +118,3 @@ void func_08BFAD84(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p6::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08BFAD84u, func_08BFAD84, Word);

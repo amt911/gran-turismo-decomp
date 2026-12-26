@@ -158,8 +158,6 @@ void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
     copy_words(rt, frame.at(0x40u), frame.at(0u), 15u);
     ctx.gpr[2] = word(rt, frame.at(0x50u));
 }
-void func_08937098(Runtime &rt, AllegrexContext &ctx) { copy_built_text(rt, ctx, 0x1F4u, 0x08CA21ECu); }
-
 // --- 0x08A9DDCC (a0 = this) -----------------------------------------------------------------------------------
 // The vtable word 0x08CD48C0 at +0, 0x08A9DCB0(1), then the temporaries at +0x78, +0x74 and the block at +0x4C
 // (0x08B28DC4) are released, then the shared blocks at +0x48 (sink sp + 1) and +0x44 (sink sp), the four temporaries at
@@ -309,4 +307,3 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p5::name, gt::ReturnKind::kind)
 
-NEW551(0x08937098u, func_08937098, Word);

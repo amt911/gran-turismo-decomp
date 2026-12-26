@@ -198,14 +198,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 
 // 0x0896DB38: the same wrapper, reading through func_08968770.
 
-// 0x089BFEF0 (a0 = the destination string): func_089BEE4C fills a temporary at sp (assert at 0x08CA5EB4 when null),
-// func_089BF1B0 answers the 64-bit value v0/v1 and func_08A83160 formats it into the string at sp + 4.
-void func_089BFEF0(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    string_of_pair(rt, ctx, 0x089BEE4Cu, 0x089BF1B0u, 0x08CA5EB4u, frame, 0u, 4u);
-}
-
 // 0x089BFF7C: the same wrapper, reading through func_089BF228.
 
 // 0x089C0008: the same wrapper, reading through func_089BF2A0.
@@ -225,28 +217,6 @@ void func_089BFEF0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B14E34 (a0 = the target record, a2, a3, t0, t1 & 0xFF = the fields; a1 is not read): func_08B18534 builds a
 // 0x3C-byte record in the frame out of (a2, a3, t0, t1 & 0xFF) and it is copied to a0. v0 = a0.
-
-// 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
-// not being 0x08D74FD0) released through func_08B60804(block - 4, -1) and, unless that answered positive,
-// func_08B8542C(block - 0xC, sp); then func_08B87B60(this + 0x2C, word +0x34), func_08B87AB0(this + 0x14, word +0x1C) and
-// func_08A780B0(this), whose answer is v0.
-void func_08B87CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = word(rt, self + 0x44u);
-    put(rt, self, 0x08CB88A8u);
-    const u32 inner = block - 0xCu;
-    if (inner != 0x08D74FD0u) {
-        const u32 reference = call_set(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu});
-        if (signed_of(reference) <= 0) call_set(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-    }
-    const u32 first_member = self + 0x2Cu;
-    const u32 second_member = self + 0x14u;
-    call_set(rt, ctx, 0x08B87B60u, {first_member, word(rt, first_member + 8u)});
-    call_set(rt, ctx, 0x08B87AB0u, {second_member, word(rt, second_member + 8u)});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-}
 
 // 0x08BDA64C (a0 = first, a1 = last): a range shorter than 0x88 bytes is only handed to func_08BDA574 in a tail jump;
 // otherwise func_08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
@@ -275,5 +245,3 @@ void func_08B87CAC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p2::name, gt::ReturnKind::kind)
-NEW939(0x089BFEF0u, func_089BFEF0, Word);
-NEW939(0x08B87CACu, func_08B87CAC, Word);

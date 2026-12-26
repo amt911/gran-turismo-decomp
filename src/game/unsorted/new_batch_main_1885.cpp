@@ -65,18 +65,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-void func_08C127F0(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x08CD0110u); }
-void func_08C14B28(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x08CD0350u); }
-void func_08C29EE4(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x08CD4228u); }
-
-// 0x08B1A284 (a0 = this): 0x08B2E924(this), then the tail call 0x08B1A17C(this); its v0 is the answer.
-void func_08B1A284(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B2E924u, {self});
-    call(rt, ctx, 0x08B1A17Cu, {self});
-}
-
 // 0x08AD31E0 (a0 = this): resets the members of the object, allocates a 0xA0-byte block (its 0x80/0x18 init), stores it at
 // +0x29C, the lazily initialised table at 0x08D77268 is set once (flag byte 0x08D77260), then 0x08C3DECC and 0x08B28DCC
 // (the last one's v0 is the result).
@@ -87,7 +75,3 @@ void func_08B1A284(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1622(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1885::name, gt::ReturnKind::kind)
 
-NEW1622(0x08C127F0u, func_08C127F0, Word);
-NEW1622(0x08C14B28u, func_08C14B28, Word);
-NEW1622(0x08C29EE4u, func_08C29EE4, Word);
-NEW1622(0x08B1A284u, func_08B1A284, Word);

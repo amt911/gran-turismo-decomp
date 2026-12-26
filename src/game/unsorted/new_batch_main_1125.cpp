@@ -85,52 +85,7 @@ void set_vtable_after(Runtime &rt, AllegrexContext &ctx, u32 base_call, u32 vtab
     ctx.gpr[2] = vtable;
 }
 
-// func_08AEFABC: a call that passes the caller's arguments through; v0 is its result.
-void func_08AEFABC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AEFA5Cu);
-}
-
 // func_08AF4580: a float argument (f12) goes to a virtual on a1 (slot 0x0C), then to two calls and a virtual on a1 (slot 0x08).
-
-// func_08B1F730: the record at a0+8 is refreshed around the two calls; the old word +0 is returned, the old word +4 goes to a3.
-void func_08B1F730(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 out = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = self + 8u;
-    call(rt, ctx, 0x08B34D40u, {inner});
-    const u32 first = word(rt, self);
-    const u32 second = word(rt, self + 4u);
-    put(rt, out, second);
-    put(rt, self, a1);
-    put(rt, self + 4u, a2);
-    call(rt, ctx, 0x08B34D80u, {inner});
-    ctx.gpr[2] = first;
-}
-
-// func_08B26BFC: the object at a0 takes the vtable, the byte a3, a call with a2 and -1, the counts, then a tail call.
-void func_08B26BFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08B26A80u, {self});
-        put(rt, self, 0x08CD9648u);
-        put_byte(rt, self + 0x28u, flag);
-        call(rt, ctx, 0x08B26B28u, {self, source, 0xFFFFFFFFu});
-        put(rt, self + 0x1Cu, count - 1u);
-        put(rt, self + 0x24u, self + 0x2Au);
-        put(rt, self + 0x14u, count);
-        put(rt, self + 0x18u, count);
-        put(rt, self + 0x10u, 0u);
-    }
-    tail_call(ctx, 0x08B25968u, {self});
-}
 
 // func_08AFB39C / func_08AFB428: a base call on a0, the vtable at *a0, a call on a0+0x2C, then a tail call with the eight
 // argument registers passed on (a4 and a5 are t0 and t1).
@@ -152,114 +107,6 @@ void vtable_then_tail(Runtime &rt, AllegrexContext &ctx, u32 base_call, u32 vtab
 
 // func_08B1A4F4: a new object (0x30 bytes) is stored at *a0 with a second block (0x10 bytes) at a0+4, then a tail call.
 
-// func_08B1F0A0: the object from the call is dispatched: its vtable slot 0x08 is tail-called with the object.
-void func_08B1F0A0(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B1F028u);
-    }
-    const u32 target = word(rt, word(rt, object) + 8u);
-    ctx.gpr[2] = object;  // still there, and what an empty method gives back
-    tail_call(ctx, target, {object});
-}
-// func_08B1F0A0 with other constants:
-void func_08B1F0C8(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B1F028u);
-    }
-    const u32 target = word(rt, word(rt, object) + 12u);
-    ctx.gpr[2] = object;  // still there, and what an empty method gives back
-    tail_call(ctx, target, {object});
-}
-void func_08B1F0F0(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B1F028u);
-    }
-    const u32 target = word(rt, word(rt, object) + 16u);
-    ctx.gpr[2] = object;  // still there, and what an empty method gives back
-    tail_call(ctx, target, {object});
-}
-void func_08B20190(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B200F0u);
-    }
-    const u32 target = word(rt, word(rt, object) + 12u);
-    ctx.gpr[2] = object;  // still there, and what an empty method gives back
-    tail_call(ctx, target, {object});
-}
-void func_08B201B8(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B200F0u);
-    }
-    const u32 target = word(rt, word(rt, object) + 16u);
-    ctx.gpr[2] = object;  // still there, and what an empty method gives back
-    tail_call(ctx, target, {object});
-}
-
-// func_08C6FDE4: the record at a0 is set up (vtable, zeroed words), a base call on a0+0x1C, then its vtable and fields.
-void func_08C6FDE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CDBDF0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    call(rt, ctx, 0x08B5E0ECu, {self + 0x1Cu, a1});
-    put(rt, self + 0x24u, 0xFFFFFFFFu);
-    put(rt, self, 0x08CDBD28u);
-    put(rt, self + 0x20u, a1);
-    ctx.gpr[2] = 0x08CDBD28u;
-}
-
-// func_08B4F798: a float vector at a1 is negated into a0 (its length reciprocal scales the x/y/z part); f0 = the length.
-void func_08B4F798(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 vector = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call_indirect(rt, ctx, 0x08B4A744u, {vector});
-    const float length = ctx.fpr[0];
-    if (length != 0.0f) {
-        const float inverse = 1.0f / length;
-        put_float(rt, out, -float_at(rt, vector));
-        put_float(rt, out + 4u, -float_at(rt, vector + 4u));
-        put_float(rt, out + 8u, -float_at(rt, vector + 8u));
-        put(rt, out + 0xCu, word(rt, vector + 0xCu));
-        call_indirect(rt, ctx, 0x08B4A6A0u, {out}, {inverse});
-    }
-    ctx.fpr[0] = length;
-}
-
-// func_08AA2D90: an object of 0x18 bytes is built at a fresh block, its vtable set, then used and freed; v0 = a0.
-void func_08AA2D90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    const u32 slot = sp + 4u;
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call(rt, ctx, 0x08A76ACCu, {object});
-    put(rt, object, 0x08CB6B88u);
-    call(rt, ctx, 0x08A6972Cu, {object + 0x14u, a1});
-    put(rt, sp, object);
-    call(rt, ctx, 0x08A76AB4u, {slot, sp});
-    call(rt, ctx, 0x08A76ABCu, {result, slot});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    ctx.gpr[2] = result;
-}
-
 // The fill of a block from a global count: the count (word at 0x08D4069C) gives a stack block of 4 bytes per word, aligned to 16.
 // fill gets (block, a0, 0); the block's result is the one `after` gets as its second argument, with a1 last.
 void vla_fill(Runtime &rt, AllegrexContext &ctx, u32 fill) {
@@ -278,16 +125,6 @@ void vla_fill(Runtime &rt, AllegrexContext &ctx, u32 fill) {
 
 void func_08ADFE20(Runtime &rt, AllegrexContext &ctx) { vla_fill(rt, ctx, 0x08ADE328u); }
 void func_08ADFF74(Runtime &rt, AllegrexContext &ctx) { vla_fill(rt, ctx, 0x08ADE4ACu); }
-void func_08B0CC6C(Runtime &rt, AllegrexContext &ctx) { build_object(rt, ctx); }
-void func_08B0CCEC(Runtime &rt, AllegrexContext &ctx) { build_object(rt, ctx); }
-void func_08A7C054(Runtime &rt, AllegrexContext &ctx) { virtual_flag(rt, ctx); }
-void func_08AC4570(Runtime &rt, AllegrexContext &ctx) { set_vtable_after(rt, ctx, 0x08ABA0BCu, 0x08CD66B8u); }
-void func_08AC6AA0(Runtime &rt, AllegrexContext &ctx) { set_vtable_after(rt, ctx, 0x08ABA0BCu, 0x08CD6740u); }
-void func_08B17080(Runtime &rt, AllegrexContext &ctx) { set_vtable_after(rt, ctx, 0x08B26A80u, 0x08CD9188u); }
-void func_08AFB39C(Runtime &rt, AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08AFB360u, 0x08CD77F0u, 0x08B52B48u, 0x08AFAD8Cu); }
-void func_08AFB428(Runtime &rt, AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08AFB360u, 0x08CD77F0u, 0x08B52B48u, 0x08AFAD8Cu); }
-void func_08A7DB1C(Runtime &rt, AllegrexContext &ctx) { slot_virtual_flag(rt, ctx, 0x08A7DA34u); }
-
 }  // namespace
 }  // namespace new_batch_main_1125
 }  // namespace gt::game
@@ -295,23 +132,3 @@ void func_08A7DB1C(Runtime &rt, AllegrexContext &ctx) { slot_virtual_flag(rt, ct
 #define NEW1125(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1125::name, gt::ReturnKind::kind)
 NEW1125(0x08ADFE20u, func_08ADFE20, Word);
 NEW1125(0x08ADFF74u, func_08ADFF74, Word);
-NEW1125(0x08B0CC6Cu, func_08B0CC6C, Word);
-NEW1125(0x08B0CCECu, func_08B0CCEC, Word);
-NEW1125(0x08A7C054u, func_08A7C054, Word);
-NEW1125(0x08AC4570u, func_08AC4570, Word);
-NEW1125(0x08AC6AA0u, func_08AC6AA0, Word);
-NEW1125(0x08AEFABCu, func_08AEFABC, Word);
-NEW1125(0x08B17080u, func_08B17080, Word);
-NEW1125(0x08B1F730u, func_08B1F730, Word);
-NEW1125(0x08B26BFCu, func_08B26BFC, Word);
-NEW1125(0x08AFB39Cu, func_08AFB39C, Word);
-NEW1125(0x08AFB428u, func_08AFB428, Word);
-NEW1125(0x08B1F0A0u, func_08B1F0A0, Word);
-NEW1125(0x08B1F0C8u, func_08B1F0C8, Word);
-NEW1125(0x08B1F0F0u, func_08B1F0F0, Word);
-NEW1125(0x08B20190u, func_08B20190, Word);
-NEW1125(0x08B201B8u, func_08B201B8, Word);
-NEW1125(0x08C6FDE4u, func_08C6FDE4, Word);
-NEW1125(0x08A7DB1Cu, func_08A7DB1C, Word);
-NEW1125(0x08B4F798u, func_08B4F798, Float);
-NEW1125(0x08AA2D90u, func_08AA2D90, Word);

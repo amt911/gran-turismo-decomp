@@ -56,42 +56,7 @@ void copy_block(Runtime &rt, u32 source, u32 target) {
     put_half(rt, target, half_at(rt, source));
 }
 
-void func_088EFA1C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 block = ctx.gpr[6];
-    put_byte(rt, self + 0xC8u, 8u);
-    put_byte(rt, self + 0xC9u, 0u);
-    put_byte(rt, self + 0xCAu, 0u);
-    put_byte(rt, self + 0xCBu, 0u);
-    copy_block(rt, block != 0u ? block : kDefaultBlock, self + 0x24u);
-    const u32 state = self + 0xB6u;
-    ctx.gpr[2] = call_guest(rt, ctx, kResetState, {state});
-    const u32 flag = word(rt, self + 0x20u);
-    if (flag != 0u) ctx.gpr[2] = call_guest(rt, ctx, kApplyState, {state, flag});
-    put_byte(rt, self + 0xC9u, rt.memory().load8(self + 0xB7u));
-    const u32 records = word(rt, self + 0xCCu);
-    const u32 record_count = word(rt, records + 4u);
-    const u32 record_begin = word(rt, records);
-    put(rt, frame.at(0x10u), kRecordFunctor);
-    put(rt, frame.at(0x14u), 0u);
-    const GuestResult first = call_guest(rt, ctx, kRecordWalk, {record_begin, record_begin + record_count * 0x54u, frame.at(0x10u)}, {});
-    ctx.gpr[2] = first.v0;
-    ctx.gpr[3] = first.v1;
-    const u32 pairs = word(rt, self + 0xCCu);
-    put(rt, frame.at(0x18u), first.v0);
-    put(rt, frame.at(0x20u), first.v0);
-    put(rt, frame.at(0x1Cu), first.v1);
-    put(rt, frame.at(0x24u), first.v1);
-    const u32 pair_count = word(rt, pairs + 0xCu);
-    const u32 pair_begin = word(rt, pairs + 8u);
-    put(rt, frame.at(0u), kPairFunctor);
-    put(rt, frame.at(4u), 0u);
-    ctx.gpr[2] = call_guest(rt, ctx, kPairWalk, {pair_begin, pair_begin + (pair_count << 3), frame.at(0u)});
-}
-
 } // namespace
 } // namespace big_088EFA1C
 } // namespace gt::game
 
-GT_DECOMP(0x088EFA1Cu, gt::game::big_088EFA1C::func_088EFA1C, gt::ReturnKind::Word);

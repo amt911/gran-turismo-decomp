@@ -65,58 +65,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty, u32 
     call(rt, ctx, 0x08B8542Cu, {header, slot});
 }
 
-// 0x0880D278 (a0 = out block, a2 = count, a3 = pointer to an object pointer): with count > 0 the object's vtable slot 0xC builds a
-// string at frame+0x14 from the object; its last character picks the empty representation (a '/') or a new copy (frame+0xC, built
-// from the text 0x08C985CC); both counted strings are released and the object's member at +0xE8 is given the string. v0 = 1 then
-// (0 for count <= 0), passed to 0x08A85B1C, which fills frame+4; that block goes to a0 and is closed.
-void func_0880D278(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 pointer = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 scope = frame.at(0x10);
-    const u32 text = frame.at(0x14);
-    ctx.gpr[2] = 0u;
-    if (count > 0) {
-        call(rt, ctx, 0x0880B8F8u, {scope});
-        const u32 object = word(rt, pointer);
-        if (object == 0u) call(rt, ctx, kAssertFail, {0x08C98418u});
-        call_virtual(rt, ctx, object, 0xCu, {text, object});
-        u32 data = word(rt, text);
-        const u32 length = word(rt, data - 0xCu);
-        const u32 last = length - 1u;
-        if (!(last < length)) call(rt, ctx, 0x08B5AEDCu, {0x08C985B8u});
-        u32 character_at = data + last;
-        if (static_cast<s32>(word(rt, data - 0xCu + 8u)) >= 0) {
-            call(rt, ctx, 0x08B88FF8u, {text});
-            data = word(rt, text);
-            character_at = data + last;
-        }
-        const u32 character = signed_byte(rt, character_at);
-        u32 copy_slot = frame.at(0xC);
-        if (character == 0x2Fu) {
-            // keeps the shared empty representation in place of a copy
-        } else {
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x8), 0x08C985CCu, frame.at(0x3)});
-            call(rt, ctx, 0x08B89124u, {copy_slot, text, frame.at(0x8)});
-            call(rt, ctx, 0x08B855E0u, {text, copy_slot});
-            release_string(rt, ctx, word(rt, frame.at(0xC)), kEmpty, frame.at(0x2));
-            release_string(rt, ctx, word(rt, frame.at(0x8)), kEmpty, frame.at(0x1));
-        }
-        u32 holder = word(rt, frame.at(0x10));
-        if (holder == 0u) call(rt, ctx, kAssertFail, {0x08C9848Cu});
-        call(rt, ctx, 0x0880B774u, {word(rt, holder + 0xE8u), text});
-        release_string(rt, ctx, word(rt, text), kEmpty, frame.at(0x0));
-        call(rt, ctx, kScopeClose, {scope});
-        ctx.gpr[2] = 1u;
-    }
-    const u32 result_block = frame.at(0x4);
-    call(rt, ctx, 0x08A85B1Cu, {result_block, ctx.gpr[2]});
-    if (out != result_block) call(rt, ctx, kScopeAssign, {out, word(rt, frame.at(0x4))});
-    call(rt, ctx, kScopeClose, {result_block});
-}
-
 // 0x08830554 (a0 = out block, a2 = count, a3 = pointer to an object pointer): a scope at frame+8 yields a collection; when
 // count > 0 the object *a3 answers its vtable slot 0x30 (the key). A second scope (frame+0xC, filled by 0x08A98A70) is
 // then given, for each index below the collection's count, the new element's block at +0x14 + 4, and the result goes to a0.
@@ -333,17 +281,9 @@ void query_object(Runtime &rt, AllegrexContext &ctx, u32 text) {
     ctx.gpr[2] = answered ? result : 0u;
 }
 
-// 0x0896F1BC: the query with the text 0x08CA2B00.
-void func_0896F1BC(Runtime &rt, AllegrexContext &ctx) { query_object(rt, ctx, 0x08CA2B00u); }
-// 0x0896F3B4: the query with the text 0x08CA2B10.
-void func_0896F3B4(Runtime &rt, AllegrexContext &ctx) { query_object(rt, ctx, 0x08CA2B10u); }
-
 } // namespace
 } // namespace new_batch_main_61
 } // namespace gt::game
 
 #define NEW61(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_61::name, gt::ReturnKind::kind)
-NEW61(0x0880D278u, func_0880D278, Word);
 NEW61(0x088DEA1Cu, func_088DEA1C, Word);
-NEW61(0x0896F1BCu, func_0896F1BC, Word);
-NEW61(0x0896F3B4u, func_0896F3B4, Word);

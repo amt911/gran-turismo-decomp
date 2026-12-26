@@ -39,31 +39,6 @@ void put_byte(Runtime &rt, u32 a, u32 value) { rt.memory().store8(a, static_cast
 // 0x08A8B858: the same up to the compare, but its answer is a signed status: slti (answer < 0) then xori 1 -> answer >= 0,
 // and that byte goes to 0x08A97A6C instead of the 0x08A8B098 predicate.
 
-// ---- One-offs --------------------------------------------------------------------------------------------------------
-// 0x08AC36E0 (a0 = object, a1 = a name): when the object's handle word is not negative it is torn down (0x08AC2CDC);
-// with a non-empty name the object's +0xC area is filled (0x08B0EB48, 0x180 bytes) and the open result stored: +4 = -1,
-// +8 = 0, +0 = handle, byte +0xC cleared when the handle is negative. v0 = 1 when opened, 0 otherwise.
-void func_08AC36E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    if (static_cast<s32>(word(rt, self)) >= 0) call(rt, ctx, 0x08AC2CDCu, {self, name});
-    u32 opened = 0u;
-    if (name != 0u && signed_byte(rt, name) != 0 &&
-        call(rt, ctx, 0x08B0EB48u, {name, self + 0xCu, 0x180u}) != 0u) {
-        const u32 handle = call(rt, ctx, 0x08C7A850u, {self + 0xCu});
-        put(rt, self + 4u, 0xFFFFFFFFu);
-        put(rt, self, handle);
-        put(rt, self + 8u, 0u);
-        if (static_cast<s32>(handle) >= 0) {
-            opened = 1u;
-        } else {
-            put_byte(rt, self + 0xCu, 0u);
-        }
-    }
-    ctx.gpr[2] = opened;
-}
-
 // 0x08AC7384 (a0 = object, a1/a2/a3 = three output words): the object is locked (0x08B344E0), 0x08C7AB30 reads three
 // words for the handle at +0x2C into the frame, they are copied to the outputs on success (byte +0x28 set on failure),
 // and the object is unlocked. v0 = 1 on success, 0 otherwise.
@@ -105,8 +80,6 @@ void map_erase(Runtime &rt, AllegrexContext &ctx, u32 find, u32 release) {
     ctx.gpr[2] = result;
 }
 
-void func_08C322AC(Runtime &rt, AllegrexContext &ctx) { map_erase(rt, ctx, 0x08C318D0u, 0x08C3144Cu); }
-
 // 0x0885765C (a0 = destination, a1 = allocator): 0x088547C4 builds a handle at sp+4 (null throws at 0x08A5BB7C),
 // 0x08854678 turns it into a number, the handle is released, the number is scaled by 1e-4 (0x38D1B717 as a float, cvt.s.w
 // then mul.s) and handed to 0x08A87EEC as $f12. v0 = 0x08A5B9EC's answer.
@@ -142,5 +115,3 @@ enum class KeyKind { UnsignedHalf, UnsignedByte, SignedHalf };
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p7::name, gt::ReturnKind::kind)
-NEW536(0x08AC36E0u, func_08AC36E0, Word);
-NEW536(0x08C322ACu, func_08C322AC, Word);

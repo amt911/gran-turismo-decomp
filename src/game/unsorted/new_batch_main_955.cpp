@@ -103,79 +103,11 @@ void copy_nodes(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
 // header is reset to "empty" (half 0xFFFF, following word 0) and the 0x38 one is re-pointed at 0x08D409A4; the tail call
 // runs 0x08C49D08 on the 0x7C header with its two words.
 
-// ---- 0x08B2BB74 ----
-// a0 = an allocator: rebuilds the free list from its bucket array (+0x44, count at +0x48, eight bytes per bucket),
-// coalescing adjacent blocks whose payload word has bit 0 set, and leaves the tail at +0x38 and the break at +0x3C.
-// v0 keeps the last (block size & ~3) the walk computed, or (count << 3) when no bucket had an entry.
-void func_08B2BB74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B2BB10u, {self});
-    const u32 count = word(rt, self + 0x48u);
-    u32 bucket = word(rt, self + 0x44u);
-    u32 cursor = word(rt, self + 0x2Cu);
-    const u32 end = bucket + (count << 3);
-    u32 previous = 0u;
-    u32 result = count << 3;
-    put(rt, self + 0x38u, 0u);
-    u32 entry = word(rt, bucket + 4u);
-    for (;;) {
-        if (entry != 0u) {
-            if (cursor != entry) {
-                const u32 payload = word(rt, entry);
-                if ((payload & 1u) != 0u) {
-                    put(rt, cursor, entry - cursor - 4u);
-                    put(rt, cursor + 4u, 0u);
-                    if (previous == 0u) put(rt, self + 0x38u, cursor);
-                    else put(rt, previous + 4u, cursor);
-                    previous = cursor;
-                    cursor = entry;
-                } else {
-                    call(rt, ctx, 0x08B79BACu, {cursor, entry, payload + 4u, entry - cursor - 4u});
-                    put(rt, bucket + 4u, cursor);
-                }
-            }
-            result = word(rt, cursor) & ~3u;
-            cursor = cursor + 4u + result;
-        }
-        bucket += 8u;
-        if (bucket == end) break;
-        entry = word(rt, bucket + 4u);
-    }
-    put(rt, self + 0x3Cu, cursor);
-    ctx.gpr[2] = result;
-}
-
 // ---- 0x08B4211C ----
 // a0 = object: releases the key at +0x12C (0x08B344E0), whatever lives at +0x154 (0x08B3EAE4), the flag at vtable
 // slot 0xA4 (and slot 0x40 when it answers non-zero), the child at +0xB0 through its own vtable and the container at
 // +0xCC, then 0x08B41AF4(self, -1), the +0x8DC member, the +0x930 member and 0x08B404C8 / 0x08B3FF98; tail calls
 // 0x08B3457C with the key.
-
-// ---- 0x08BAAAE0 ----
-// (a0, a1, a2) = source begin / source end / destination: copies 0xAC-byte records (0xA4 payload bytes, 0x08CC3528 at
-// +0xA4, the source's +0xA8 word at +0xA8) until the source reaches its end; a null destination only advances. The
-// original's lwl/lwr half copies blocks, which is the same bytes as the word copy below. v0 = the final destination.
-void func_08BAAAE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source_begin = ctx.gpr[4];
-    const u32 source_end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    u32 source = source_begin;
-    if (source_begin != source_end) {
-        do {
-            if (destination != 0u) {
-                for (u32 offset = 0u; offset <= 0xA0u; offset += 4u)
-                    put(rt, destination + offset, word(rt, source + offset));
-                const u32 carried = word(rt, source + 0xA8u);
-                put(rt, destination + 0xA4u, 0x08CC3528u);
-                put(rt, destination + 0xA8u, carried);
-            }
-            source += 0xACu;
-            destination += 0xACu;
-        } while (source != source_end);
-    }
-    ctx.gpr[2] = destination;
-}
 
 // ---- 0x08BBF46C / 0x08BDEE7C ----
 // a0 = vector (its +4 word is the end), a1 = destination begin, a2 = source begin: moves the elements of 0x14 (0x1C)
@@ -212,10 +144,6 @@ void move_elements(Runtime &rt, AllegrexContext &ctx, u32 element_size, s32 divi
     put(rt, vector + 4u, word(rt, vector + 4u) - ((source - destination) & ~3u));
     ctx.gpr[2] = destination;
 }
-void func_08BDEE7C(Runtime &rt, AllegrexContext &ctx) {
-    move_elements(rt, ctx, 0x1Cu, -1227133513, 0x08BDDCC8u);
-}
-
 // ---- 0x08C19A58 ----
 // a0 = destination smart pointer, t0 = a {base, half index} pair. A two-word result is built on the stack
 // (0x08A23C8C), the virtual function at base or at word(base + index) (index = word(t0+4) >> 1, doubled word pick when
@@ -248,6 +176,3 @@ void func_08BDEE7C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN955(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_955::name, gt::ReturnKind::kind)
-MAIN955(0x08B2BB74u, func_08B2BB74, Word);
-MAIN955(0x08BAAAE0u, func_08BAAAE0, Word);
-MAIN955(0x08BDEE7Cu, func_08BDEE7C, Word);

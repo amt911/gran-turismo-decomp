@@ -24,21 +24,8 @@ using u32 = std::uint32_t;
 // the immediate shown for it (FINDINGS 2026-10-31: the base's 0x4000 hides in the pair).
 constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
-// 0x08AB994C: walks the global list at 0x08D7717C (a node: next at +0, object at +4) and calls the virtual at slot
-// +0x34 of each object's vtable with the object in a0. v0 is the last call's result; an empty list leaves the `lui`'s
-// own value, high_half(0x08D7717C) = 0x08D70000.
-void func_08AB994C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = high_half(0x08D7717Cu);
-    for (u32 node = word(rt, 0x08D7717Cu); node != 0u; node = word(rt, node)) {
-        const u32 object = word(rt, node + 4u);
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0x34u), {object});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_2184
 } // namespace gt::game
 
 #define NEW2184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2184::name, gt::ReturnKind::kind)
-NEW2184(0x08AB994Cu, func_08AB994C, Word);

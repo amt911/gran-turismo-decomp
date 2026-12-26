@@ -149,18 +149,10 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08A3AD70 (a1 = source, a2 = flag, a3 = holder): with the flag set use the holder object's +0x54 method as the scale
 // (3.0f otherwise), build a handle at sp through 0x08A3A9D0 and pass the scale to 0x08A3A480.
 
-// 0x08A6A038: the +0x5C accessor compared with a0+0x14 (value < limit).
-void func_08A6A038(Runtime &rt, AllegrexContext &ctx) { accessor_less(rt, ctx, 0x08CB044Cu); }
-
 // 0x08A72AF4 (a0 = list): reset through 0x08A728FC / 0x08A729F8, then for every entry of the array at a0 the count at
 // +0xC selects, build a temporary and assign it into the entry. v0 = the loaded count when it starts non-positive, 0
 // (the loop's slt) once the loop ends.
 
-// 0x08A8B678: v0 < 1 (unsigned).
-// 0x08A8B718: 0 < v0 (unsigned).
-void func_08A8B718(Runtime &rt, AllegrexContext &ctx) {
-    predicate_pair_compare(rt, ctx, 0x08CB1BE8u, 0x08B71A08u, PairOrder::GreaterThanZeroUnsigned);
-}
 // 0x08A8B7B8: 0 < v0 (signed).
 // 0x08A8B8FC: v0 < 0.
 
@@ -222,5 +214,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p7::name, gt::ReturnKind::kind)
-NEW535(0x08A6A038u, func_08A6A038, Word);
-NEW535(0x08A8B718u, func_08A8B718, Word);

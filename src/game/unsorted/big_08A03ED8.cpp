@@ -33,33 +33,7 @@ u32 virtual_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
     return word(rt, word(rt, object) + slot);
 }
 
-void func_08A03ED8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 slot = frame.at(0u);
-
-    put_float(rt, out, 1.0f);
-    put(rt, out + 0x10u, 0xFFFFFFFFu);
-    put_float(rt, out + 0xCu, 1.0f);
-    put_float(rt, out + 8u, 1.0f);
-    put_float(rt, out + 4u, 1.0f);
-
-    u32 array = word(rt, holder);
-    const u32 count = call_indirect(rt, ctx, virtual_slot(rt, ctx, array, kCountSlot), {array});
-    for (u32 index = 0u; index != count; ++index) {
-        array = word(rt, holder);
-        (void)call_indirect(rt, ctx, virtual_slot(rt, ctx, array, kElementSlot), {slot, array, index});
-        const u32 element = word(rt, slot);
-        const float value = call_indirect(rt, ctx, virtual_slot(rt, ctx, element, kToFloatSlot), {element}, {}).f0;
-        put_float(rt, out + 4u * index, value);
-        (void)call_guest(rt, ctx, kReleaseHolder, {slot});
-    }
-    ctx.gpr[2] = out;
-}
-
 } // namespace
 } // namespace big_08A03ED8
 } // namespace gt::game
 
-GT_DECOMP(0x08A03ED8u, gt::game::big_08A03ED8::func_08A03ED8, gt::ReturnKind::Word);

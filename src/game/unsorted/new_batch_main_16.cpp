@@ -139,25 +139,6 @@ struct Saved {
 // elements destroyed each by func_088978B4 (at +0x158/+0x128, +0xE8/+0xB8 and +0x88/+0x58), and the frame is popped for a
 // tail call of func_088A7548 on the +0x50 member.
 
-// 0x088662A8 (a0 = object, a1 = argument, a2 = argument): func_08B36018(object, 0, argument), then under the lock
-// 0x08CE2DCC (func_08B344E0 / func_08B3457C) func_08866830(argument, object, func_088666E8()) is built into a value object
-// at sp (func_088A79AC) by func_088A6AB4, and func_088975D0(func_08897B8C(sp+8) after func_08897574) is called twice on it;
-// the temporaries are destroyed (func_088978B4, func_088A7548) and v0 is the last call's.
-// 0x0886F450 (a0 = object): two shared strings (the +0x130 and +0x134 members of the object at +0x70) are released:
-// func_08B958A8 fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
-// 0x08D75298, func_08B60804 steps the count, func_08B93554 frees).
-void func_0886F450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(8u), 0x08D75298u + 0xCu);
-    (void)call_set(rt, ctx, 0x08B958A8u, {frame.at(8u), word(rt, self + 0x70u) + 0x130u});
-    release_shared_string(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    put(rt, frame.at(4u), 0x08D75298u + 0xCu);
-    (void)call_set(rt, ctx, 0x08B958A8u, {frame.at(4u), word(rt, self + 0x70u) + 0x134u});
-    release_shared_string(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-}
-
 // 0x08875A18 (a0 = object, a1 unused, a2 = argument): builds the string-like temporary at sp+4 (func_08AB85F0) and fills
 // it with func_088755E4(object, sp+0x14, temp, 4); when its count at +8 is 3 or more, func_0887C914(func_0886AFA8(*object) + 4,
 // argument, sp+0x14) runs; the temporary is released last.
@@ -178,32 +159,6 @@ void func_0886F450(Runtime &rt, AllegrexContext &ctx) {
 // 0x0889436C (a0 = out pair, a1 = pointer to the source record): allocates a 0x24-byte record, zeroes its +0x1C, stores it
 // at *out, sets the +0x4 slot to the function-local static (guard 0x08D75EC8, storage 0x08D75ED0, vtable 0x08CC1DD8), then
 // copies the source's 0x24 bytes into the record; v0 ends as the last word copied (the source's +0x20).
-
-// 0x0889D984 (a0 = out pair, a1 = count): allocates a 0x34-byte object, func_08B28DCC(object), count at +0x2C and zero at
-// +0x28 and +0x30, then under the object's own lock (func_08B344E0 / func_08B3457C) the count * 8 bytes are allocated by
-// func_08B6461C into +0x28; the object goes to *out and the +0x4 slot gets the function-local static (guard 0x08D75EF8,
-// storage 0x08D75F00, vtable 0x08CC23F0).
-void func_0889D984(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call_set(rt, ctx, 0x08B62344u, {0x34u});
-    (void)call_set(rt, ctx, 0x08B28DCCu, {object});
-    put(rt, object + 0x2Cu, count);
-    put(rt, object + 0x28u, 0u);
-    (void)call_set(rt, ctx, 0x08B344E0u, {object});
-    put(rt, object + 0x30u, 0u);
-    const u32 entries = word(rt, object + 0x2Cu);
-    if (entries != 0u) {
-        const u32 allocated = call_set(rt, ctx, 0x08B6461Cu, {entries << 3u});
-        put(rt, object + 0x28u, allocated);
-    }
-    (void)call_set(rt, ctx, 0x08B3457Cu, {object});
-    put(rt, out, object);
-    (void)singleton_once(rt, ctx, 0x08D75EF8u, 0x08D75F00u, 0x08CC23F0u);
-    put(rt, out + 4u, 0x08D75F00u);
-}
 
 // 0x088A2FA4 (a0 = object): a destructor: vtable 0x08CC27E8, frees the member at +0xC (func_08B61FC0), runs the virtual at
 // +4 of the member at +8 when set, then destroys the 0x7C-byte elements of the array at +4 (count at base - 4, each through
@@ -228,5 +183,3 @@ void func_0889D984(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_16::name, gt::ReturnKind::kind)
-MAIN16(0x0886F450u, func_0886F450, Word);
-MAIN16(0x0889D984u, func_0889D984, Word);

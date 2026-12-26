@@ -46,63 +46,7 @@ u32 object_of(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     return object;
 }
 
-void func_08C35A60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 temporary = frame.at(0x0u);
-    const u32 temporary_slot = frame.at(0x4u);
-    const u32 key_slot = frame.at(0xCu);
-    const u32 copy = frame.at(0x10u);
-    const u32 copy_byte = frame.at(0x14u);
-    if (first == end) return;
-    u32 element = first + 0xCu;
-    ctx.gpr[2] = first + 4u;
-    if (element == end) return;
-    for (;;) {
-        const u32 key = word(rt, element);
-        put(rt, key_slot, key);
-        call(rt, ctx, kCopyPointer, {copy, element + 4u});
-        put8(rt, copy_byte, byte_u(rt, element + 8u));
-        u32 rank = static_cast<u32>(word(rt, object_of(rt, ctx, copy) + 0x14u));
-        u32 head = object_of(rt, ctx, first + 4u);
-        bool to_front = static_cast<s32>(rank) < static_cast<s32>(word(rt, head + 0x14u));
-        if (!to_front) {
-            rank = word(rt, object_of(rt, ctx, copy) + 0x14u);
-            head = object_of(rt, ctx, first + 4u);
-            if (!(static_cast<s32>(word(rt, head + 0x14u)) < static_cast<s32>(rank))) {
-                to_front = static_cast<s32>(call(rt, ctx, kStrcmp, {key, word(rt, first)})) < 0;
-            }
-        }
-        if (to_front) {
-            const s32 before = static_cast<s32>(static_cast<u32>(static_cast<s32>(element - first) >> 2) * 0xAAAAAAABu);
-            u32 destination = element;
-            u32 source = element - 12u;
-            for (s32 done = 0; done < before; ++done) {
-                put(rt, destination, word(rt, source));
-                call(rt, ctx, kAssign, {destination + 4u, word(rt, source + 4u)});
-                put8(rt, destination + 8u, byte_u(rt, source + 8u));
-                source -= 12u;
-                destination -= 12u;
-            }
-            put(rt, first, word(rt, key_slot));
-            call(rt, ctx, kAssign, {first + 4u, word(rt, copy)});
-            put8(rt, first + 8u, byte_u(rt, copy_byte));
-        } else {
-            put(rt, temporary, key);
-            call(rt, ctx, kCopyPointer, {temporary_slot, copy});
-            put8(rt, temporary + 8u, byte_u(rt, copy_byte));
-            call(rt, ctx, kInsertFrom, {element, temporary, head});
-            call(rt, ctx, kRelease, {temporary_slot});
-        }
-        element += 12u;
-        call(rt, ctx, kRelease, {copy});
-        if (element == end) return;
-    }
-}
-
 } // namespace
 } // namespace big_08C35A60
 
-GT_DECOMP(0x08C35A60u, gt::game::big_08C35A60::func_08C35A60, gt::ReturnKind::Word);
 } // namespace gt::game

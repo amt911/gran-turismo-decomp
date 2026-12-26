@@ -251,30 +251,6 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 // from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through func_08A5BB7C(0x08CA638C)) and the
 // next node comes from 0x08B5F100; then 0x08C01C34(ring, ring's +8), the ring reset to empty and the lock released by tail call.
 
-// 0x08A13844 (a0 = the object): constructor-shaped - the vtable 0x08CD0418 at +0, 0x08ACF184(word(0x08CFFAAC), 0), the byte at
-// +0x41 set, then 0x08A1371C(this), the members at +0x10, +0x3C (through its word), this again, +0x240, +0x200, +0x178, +0x140,
-// +0xA0, +0x5C and +0x10 again each torn down, 0x089C16C8(this), and the tail call 0x08A5BC54(this, 0x7C0, 4).
-void func_08A13844(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CD0418u);
-    call(rt, ctx, 0x08ACF184u, {word(rt, 0x08CFFAACu), 0u});
-    put8(rt, self + 0x41u, 1u);
-    call(rt, ctx, 0x08A1371Cu, {self});
-    call(rt, ctx, 0x08B28C74u, {self + 0x10u});
-    call(rt, ctx, 0x08B1B99Cu, {word(rt, self + 0x3Cu)});
-    call(rt, ctx, 0x08A12AE0u, {self});
-    call(rt, ctx, 0x08ACEF04u, {self + 0x240u});
-    call(rt, ctx, 0x08B28BE0u, {self + 0x200u});
-    call(rt, ctx, 0x08A19DD4u, {self + 0x178u});
-    call(rt, ctx, 0x08A19DD4u, {self + 0x140u});
-    call(rt, ctx, 0x08B241A0u, {self + 0xA0u});
-    call(rt, ctx, 0x08C15D30u, {self + 0x5Cu});
-    call(rt, ctx, 0x08B28BE0u, {self + 0x10u});
-    call(rt, ctx, 0x089C16C8u, {self});
-    tail_call(ctx, 0x08A5BC54u, {self, 0x7C0u, 4u});
-}
-
 // 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): the list at a0+0x58 is walked while the key (a1+0xF0, a1+0xF4) sorts
 // after a node's range (the +0xF0 / +0xF4 of the object the node's word points at), all comparisons unsigned; then
 // 0x08B34888(a1+4), the word at +0xA4 = 2, 0x08B1FC10(list, node, a1+0x3C), 0x08B34B24(a1+4) and the tail call
@@ -289,4 +265,3 @@ void func_08A13844(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p4::name, gt::ReturnKind::kind)
-NEW949(0x08A13844u, func_08A13844, Word);

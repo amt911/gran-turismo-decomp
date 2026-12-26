@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088C41AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088C.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -46,35 +48,38 @@ static Bounds_zr445 ground_bounds_zr445(Runtime &rt, u32 box, float x, float z) 
 
 } // namespace
 
+} // namespace st_088C41AC_zr445
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088C41AC_zr445;
+
 // Swept overlap of two oriented boxes: box_a (a0), box_b (a1), index (a2), flag (a3 & 0xFF), result (t0, weight at
 // +0x44, byte +0x51). With |B.y - A.y| <= 5 and, with the flag clear, B in front of A along A's +0x40 direction,
 // clips the relative motion (B - A at +0x64 / +0x6C) on the x and z extents of both boxes; on a hit (t_enter <=
 // t_exit) raises result->+0x44 (and sets +0x51 = index unless -1) to 2, 1.5 / t_enter or 0. v0: 3 behind, -1 after.
-void func_088C41AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 box_a = argument(ctx, 0);
-    const u32 box_b = argument(ctx, 1);
-    const u32 index = argument(ctx, 2);
-    const u32 flag = argument(ctx, 3) & 0xFFu;
-    const u32 result = argument(ctx, 4);
+GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, u32 box_a, u32 box_b, u32 index, u32 a3, u32 result)) {
+    const u32 flag = a3 & 0xFFu;
     const u32 position_a = box_a + 0x28u;
     const u32 position_b = box_b + 0x28u;
-    const float dy = float_at(rt, position_b + 4u) - float_at(rt, position_a + 4u);
+    const float dy = float_at(game, position_b + 4u) - float_at(game, position_a + 4u);
     if (5.0f < std::fabs(dy)) return;
     if (flag == 0u) {
-        const float dx = float_at(rt, position_b) - float_at(rt, position_a);
-        const float dz = float_at(rt, position_b + 8u) - float_at(rt, position_a + 8u);
-        const float dot = psp_mul(dx, float_at(rt, box_a + 0x40u)) + psp_mul(dy, float_at(rt, box_a + 0x44u)) +
-                          psp_mul(dz, float_at(rt, box_a + 0x48u));
+        const float dx = float_at(game, position_b) - float_at(game, position_a);
+        const float dz = float_at(game, position_b + 8u) - float_at(game, position_a + 8u);
+        const float dot = psp_mul(dx, float_at(game, box_a + 0x40u)) + psp_mul(dy, float_at(game, box_a + 0x44u)) +
+                          psp_mul(dz, float_at(game, box_a + 0x48u));
         if (dot <= 0.0f) {
-            give(ctx, 3u);
             return;
         }
     }
-    give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);  // the two counting loops run out at -1
-    const Bounds_zr445 a = ground_bounds_zr445(rt, box_a, float_at(rt, position_a), float_at(rt, position_a + 8u));
-    const Bounds_zr445 b = ground_bounds_zr445(rt, box_b, float_at(rt, position_b), float_at(rt, position_b + 8u));
-    const float dv = float_at(rt, box_b + 0x64u) - float_at(rt, box_a + 0x64u);
-    const float dw = float_at(rt, box_b + 0x6Cu) - float_at(rt, box_a + 0x6Cu);
+      // the two counting loops run out at -1
+    const Bounds_zr445 a = ground_bounds_zr445(game, box_a, float_at(game, position_a), float_at(game, position_a + 8u));
+    const Bounds_zr445 b = ground_bounds_zr445(game, box_b, float_at(game, position_b), float_at(game, position_b + 8u));
+    const float dv = float_at(game, box_b + 0x64u) - float_at(game, box_a + 0x64u);
+    const float dw = float_at(game, box_b + 0x6Cu) - float_at(game, box_a + 0x6Cu);
     constexpr float kMax = std::bit_cast<float>(0x7F7FFFFFu);
     float t_enter = 0.0f;
     float t_exit = kMax;
@@ -128,12 +133,9 @@ void func_088C41AC(Runtime &rt, AllegrexContext &ctx) {
         weight = 2.0f;
         if (!(t_enter < 1.5f)) weight = 1.5f / t_enter;
     }
-    if (!(float_at(rt, result + 0x44u) < weight)) return;
-    if (index != 0xFFFFFFFFu) put8(rt, result + 0x51u, index);
-    put_float(rt, result + 0x44u, weight);
+    if (!(float_at(game, result + 0x44u) < weight)) return;
+    if (index != 0xFFFFFFFFu) put8(game, result + 0x51u, index);
+    put_float(game, result + 0x44u, weight);
 }
 
-} // namespace st_088C41AC_zr445
 } // namespace gt::game
-
-GT_DECOMP(0x088C41ACu, gt::game::st_088C41AC_zr445::func_088C41AC, gt::ReturnKind::Word);

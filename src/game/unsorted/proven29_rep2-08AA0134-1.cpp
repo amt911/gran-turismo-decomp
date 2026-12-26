@@ -113,42 +113,6 @@ void add_to_keyed_list(Runtime &rt, AllegrexContext &ctx, u32 head_offset, u32 m
 
 // 0x08C2DF68 (a1, a2 = pointers to objects): v0 = 1 when the name of the first sorts before the name of the second.
 
-// 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
-void func_08AA0134(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 name = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    // The original keeps `value` in $f20 across its calls and saves the caller's $f20 in the frame.
-    const float saved_f20 = ctx.fpr[20];
-    put(rt, frame.at(0x40u), std::bit_cast<u32>(saved_f20));
-    ctx.fpr[20] = value;
-    call(rt, ctx, 0x08B85EB8u, {frame.at(8u), name, frame.at(1u)});
-    const u32 accepted = call(rt, ctx, 0x08A69530u, {frame.at(8u)});
-    release_string(rt, ctx, word(rt, frame.at(8u)), kEmptyRep, 0x08B8542Cu, frame.at(0u));
-    u32 stored = 0u;
-    if (accepted != 0u) {
-        call(rt, ctx, 0x08A9DD14u, {frame.at(0xCu)});
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A87EECu, {frame.at(0x10u)}, {0.0f}).v0;
-        const u32 owner = word(rt, frame.at(0xCu));
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB277Cu});
-        const u32 found = call(rt, ctx, 0x08A9BD30u, {owner});
-        const u32 container = word(rt, found);
-        if (container == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2784u});
-        call(rt, ctx, 0x08A69B3Cu, {frame.at(4u), name});
-        call(rt, ctx, 0x08A7BFD0u, {container, frame.at(0x10u), frame.at(4u)});
-        call(rt, ctx, 0x08A69D68u, {frame.at(4u)});
-        const u32 entry = word(rt, frame.at(0x10u));
-        if (entry != 0u) {
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A87814u, {entry}, {value}).v0;
-            stored = 1u;
-        }
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    }
-    ctx.fpr[20] = saved_f20;
-    ctx.gpr[2] = stored;
-}
-
 // 0x08909038 (a0 = mesh, a1 = point, a2 = side): v0 = the plane the point is in front of (or behind, side 0) whose
 // vertices come nearest to it; 0 when none.
 
@@ -161,4 +125,3 @@ void func_08AA0134(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3573_p29::name, gt::ReturnKind::Word)
-NEWM(0x08AA0134u, func_08AA0134);

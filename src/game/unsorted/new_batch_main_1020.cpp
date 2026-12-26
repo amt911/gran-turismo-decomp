@@ -86,111 +86,6 @@ void assign_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
     put(rt, slot, value);
 }
 
-// func_088D9178(object = a0, flag = a1): when the object's deadline word pair (+0x708 low, +0x70C high) is zero, the
-// byte at +0x10 of the four 0x2F8-byte cells hanging off +0xC0 is cleared, the deadline becomes func_088D9C24(+0x90,
-// +0x94) — that helper answers a2 + 5 with the carry added to a3 — and a zero flag returns 0 right away. The current
-// time (+0x90 / +0x94) is then compared with the deadline (signed high word first): behind it the function either
-// waits (fresh deadline) or answers 0 (deadline that was already there). The wait polls func_08B1A844 (its result
-// never read as an argument) and yields through func_08B2E2B8(0x2710) until the deadline is reached.
-// The collection: the three words at +0x65C, +0x660, +0x664 are cleared and given to func_08B8FE44, the emptied list
-// head func_08B90024(object + 0x65C, stack + 0x10) is drained into the seven-word temporary at stack + 0x10, whose
-// words +0x1C / +0x20 / +0x24 / +0x28 are then swapped into the object: +0x668 (plain store), the shared pointer at
-// +0x66C, +0x670 (plain store) and the shared pointer at +0x674. The temporary's two blocks are released, the list at
-// stack + 0x10 is given back to func_08B8FE44 / func_08B35254, the deadline pair is cleared and v0 = 1.
-// The path where the list head is the stack temporary itself (object + 0x65C == stack + 0x10) skips the collection.
-void func_088D9178(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 argument1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    u32 deadline_lo = word(rt, object + 0x708u);
-    u32 deadline_hi = word(rt, object + 0x70Cu);
-    bool wait = false;
-    if ((deadline_lo | deadline_hi) == 0u) {
-        for (u32 offset = 0u;;) {
-            const u32 cell = word(rt, object + 0xC0u) + offset;
-            offset += 0x2F8u;
-            put8(rt, cell + 0x10u, 0u);
-            if (offset == 0xBE0u) break;
-        }
-        const GuestResult deadline = call(rt, ctx, 0x088D9C24u, {object, argument1, word(rt, object + 0x90u), word(rt, object + 0x94u)});
-        deadline_lo = deadline.v0;
-        deadline_hi = deadline.v1;
-        put(rt, object + 0x708u, deadline_lo);
-        put(rt, object + 0x70Cu, deadline_hi);
-        if (flag == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 current_hi = word(rt, object + 0x94u);
-        if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
-            wait = true;
-        } else if (current_hi == deadline_hi && word(rt, object + 0x90u) < deadline_lo) {
-            wait = true;
-        }
-    } else {
-        const u32 current_hi = word(rt, object + 0x94u);
-        if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
-            ctx.gpr[3] = deadline_hi;
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (current_hi == deadline_hi && word(rt, object + 0x90u) < deadline_lo) {
-            ctx.gpr[3] = deadline_hi;
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    if (wait) {
-        for (;;) {
-            const u32 ready = call(rt, ctx, 0x08B1A844u, {word(rt, object + 0x90u), word(rt, object + 0x94u), word(rt, object + 0x708u),
-                                                          word(rt, object + 0x70Cu)})
-                                  .v0;
-            if (ready != 0u) break;
-            (void)call(rt, ctx, 0x08B2E2B8u, {0x2710u});
-            deadline_hi = word(rt, object + 0x70Cu);
-            const u32 current_hi = word(rt, object + 0x94u);
-            deadline_lo = word(rt, object + 0x708u);
-            const u32 current_lo = word(rt, object + 0x90u);
-            if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) continue;
-            if (current_hi != deadline_hi) break;
-            if (current_lo < deadline_lo) continue;
-            break;
-        }
-    }
-    const u32 head = object + 0x65Cu;
-    for (u32 offset = 0x10u; offset <= 0x28u; offset += 4u) put(rt, frame.at(offset), 0u);
-    u32 temporary_block = 0u;
-    if (head != frame.at(0x10u)) {
-        const u32 first = word(rt, object + 0x65Cu);
-        const u32 second = word(rt, object + 0x660u);
-        const u32 third = word(rt, object + 0x664u);
-        put(rt, object + 0x65Cu, 0u);
-        put(rt, object + 0x660u, 0u);
-        put(rt, object + 0x664u, 0u);
-        put(rt, frame.at(0xCu), third);
-        put(rt, frame.at(4u), first);
-        put(rt, frame.at(8u), second);
-        (void)call(rt, ctx, 0x08B8FE44u, {first, second, frame.at(1u), third});
-        const u32 previous = word(rt, frame.at(4u));
-        if (previous != 0u) (void)call(rt, ctx, 0x08B35254u, {previous});
-        (void)call(rt, ctx, 0x08B90024u, {head, frame.at(0x10u)});
-        put(rt, object + 0x668u, word(rt, frame.at(0x1Cu)));
-        assign_block(rt, ctx, object + 0x66Cu, word(rt, frame.at(0x20u)));
-        put(rt, object + 0x668u + 8u, word(rt, frame.at(0x24u)));
-        assign_block(rt, ctx, object + 0x66Cu + 8u, word(rt, frame.at(0x28u)));
-        temporary_block = word(rt, frame.at(0x28u));
-    }
-    release_block(rt, ctx, temporary_block);
-    release_block(rt, ctx, word(rt, frame.at(0x20u)));
-    (void)call(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(0u)});
-    const u32 temporary = word(rt, frame.at(0x10u));
-    if (temporary != 0u) (void)call(rt, ctx, 0x08B35254u, {temporary});
-    put(rt, object + 0x708u, 0u);
-    put(rt, object + 0x70Cu, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 // func_088FCCCC(object = a0, first = a1, second = a2): builds a 0x548-byte object with func_088FCA30(new, a1, a2, 1)
 // (vtable 0x08CC4300), gives it a 0x10-byte counter block (vtable 0x08CC4370, counts 1 / 1, owner at +0xC) and installs
 // both at object + 0x28 (object word / +4 counter), releasing the counter it replaces. The member-function adaptor
@@ -280,7 +175,6 @@ void release_temp(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 argument) {
 } // namespace
 
 #define NEW1020(address, name) GT_DECOMP(address, gt::game::new_batch_main_1020::name, gt::ReturnKind::Word)
-NEW1020(0x088D9178u, func_088D9178);
 
 } // namespace new_batch_main_1020
 } // namespace gt::game

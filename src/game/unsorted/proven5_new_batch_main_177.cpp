@@ -219,11 +219,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 
 // 0x08AA3758: the same as 0x08AA3568 with 0x08B66D54 in place of 0x08B66524.
 
-// 0x08AA37D4: the same as 0x08AA3568 with 0x08B65F0C in place of 0x08B66524.
-void func_08AA37D4(Runtime &rt, AllegrexContext &ctx) {
-    report_transformed_float(rt, ctx, 0x08B65F0Cu);
-}
-
 // 0x08AA3CD8: the same as 0x08AA3568 with 0x08B6759C in place of 0x08B66524.
 
 // 0x08AA3E4C: the same as 0x08AA3568 with 0x08B664A0 in place of 0x08B66524.
@@ -251,11 +246,6 @@ void func_08AA37D4(Runtime &rt, AllegrexContext &ctx) {
 // 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
 // word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
 
-// 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
-void func_089740A4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08973EF8u, 0x08CA2BF0u, Reported::Word, 0x18u, false);
-}
-
 // 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at
 // +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
 // +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
@@ -265,56 +255,11 @@ void func_089740A4(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
 
-// 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
-// object it holds (with a1 = value), reports the pair through 0x089C160C(object, sp), releases sp; v0 = a0.
-void func_089C5680(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08A12E38u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA636Cu});
-    call_virtual(rt, ctx, object, 0x1Cu, {object, value});
-    call_set(rt, ctx, 0x089C160Cu, {self, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = self;
-}
-
 // 0x089FDC8C: the same shape as 0x0896DCD4 with 0x089FDB7C, 0x08CA8818 and the word at +0x14, but the object is
 // built at sp and the value at sp + 4 (that temporary is the one released first).
 
-// 0x089FFCDC: the same shape as 0x0896DCD4 with 0x089FF65C, 0x08CA8A30 and the word at +0x80.
-void func_089FFCDC(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089FF65Cu, 0x08CA8A30u, Reported::Word, 0x80u, false);
-}
-
-// 0x08A1369C (a0 = object, a1 = state): locks the object's +0x10 area with 0x08B34888; the state is stored into +0xC —
-// always, unless it is 2 and one of the bytes at +0x40 and +0x41 is set — and v0 = 1 only when it was stored; unlock
-// with 0x08B34B24.
-void func_08A1369C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    const u32 lock = self + 0x10u;
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08B34888u, {lock});
-    u32 result = 1u;
-    if (state != 2u) {
-        put(rt, self + 0xCu, state);
-    } else if (byte_u(rt, self + 0x40u) == 0u && byte_u(rt, self + 0x41u) == 0u) {
-        put(rt, self + 0xCu, state);
-    } else {
-        result = 0u;
-    }
-    call_set(rt, ctx, 0x08B34B24u, {lock});
-    ctx.gpr[2] = result;
-}
 } // namespace
 } // namespace new_batch_main_177_p5
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p5::name, gt::ReturnKind::kind)
-NEWMAIN177(0x089740A4u, func_089740A4, Word);
-NEWMAIN177(0x089C5680u, func_089C5680, Word);
-NEWMAIN177(0x089FFCDCu, func_089FFCDC, Word);
-NEWMAIN177(0x08A1369Cu, func_08A1369C, Word);
-NEWMAIN177(0x08AA37D4u, func_08AA37D4, Word);

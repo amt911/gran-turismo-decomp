@@ -1,0 +1,213 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base) {
+    const u32 text = word(game, slot);
+    const u32 rep = text - 0xCu;
+    if (rep == empty) return;
+    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    call_address(game, release, {rep, frame_base});
+}
+
+u32 checked(Game &game, u32 object, u32 message) {
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    low_word_before(game, word(game, object)); answer = word(game, object);
+    kept_v1 = word(game, answer + slot);
+    return call_address(game, kept_v1, arguments).v0;
+}
+
+} // namespace
+
+//REG HOT116(0x08A4AFB4u, func_08A4AFB4, Word);
+// func_08AA3F44(target, source): a path normaliser over the libstdc++ strings: `source` (a holder of a string pointer) is trimmed
+// of leading and trailing white space (form feed, space, line feed, carriage return, tab, vertical tab), copied
+// (func_08C309B4 range constructor into frame +4) with every '\' replaced by '/' (func_08C30980 with the two characters
+// in frame +3 / +2), given a trailing '/' when it is longer than one character and lacks it (func_08B864EC reserves; the
+// representation's count and length words are written by hand), then assigned to the string at target + 4 (func_08B86674(string,
+// length, 0), func_08B79BAC copies the characters). The copy-on-write strings are made unique with func_08B88FF8 where
+// their count word is not negative; the temporary is released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0).
+GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, u32 target, u32 holder)) {
+    Frame frame(game, 0x30u);
+    const auto is_space = [](u32 c) { return c == 0xCu || c == 0x20u || c == 0xAu || c == 0xDu || c == 9u || c == 0xBu; };
+    const u32 temp = frame.at(4u);
+    const u32 begin = word(game, holder);
+    const u32 length = word(game, begin - 0xCu);
+    const u32 end = begin + length;
+    u32 start = begin;
+    if (is_space(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, begin)))))) {
+        if (begin != end) {
+            u32 scan = begin + 1u;
+            for (;;) {
+                start = scan;
+                if (!is_space(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, scan)))))) break;
+                if (scan == end) break;
+                ++scan;
+            }
+        }
+    }
+    u32 stop = end;
+    if (end != start) {
+        const u32 total = end - start;
+        u32 seen = 0u;
+        for (;;) {
+            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, stop - 1u))));
+            ++seen;
+            const u32 before = stop - 1u;
+            if (!is_space(last)) break;
+            if (total == seen) break;
+            stop = before;
+        }
+    }
+    func_08C309B4(game, temp, start, stop, frame.at(1u));
+    u32 text = word(game, temp);
+    u32 kept = text;
+    if (signed_of(word(game, text - 4u)) >= 0) {
+        func_08B88FF8(game, temp);
+        text = word(game, temp);
+        kept = text;
+        if (signed_of(word(game, text - 4u)) >= 0) {
+            func_08B88FF8(game, temp);
+            text = word(game, temp);
+        }
+    }
+    put8(game, frame.at(3u), 0x5Cu);
+    put8(game, frame.at(2u), 0x2Fu);
+    func_08C30980(game, kept, text + word(game, text - 0xCu), frame.at(3u), frame.at(2u));
+    text = word(game, temp);
+    u32 size = word(game, text - 0xCu);
+    if (!(signed_of(size) < 2)) {
+        u32 last = size - 1u;
+        if (signed_of(word(game, text - 0xCu + 8u)) >= 0) {
+            func_08B88FF8(game, temp);
+            text = word(game, temp);
+        }
+        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, text + last)))) != 0x2Fu) {
+            size = word(game, text - 0xCu);
+            const u32 grown = size + 1u;
+            bool reserve = word(game, text - 0xCu + 4u) < grown;
+            if (!reserve && signed_of(word(game, text - 0xCu + 8u)) > 0) reserve = true;
+            if (reserve) {
+                func_08B864EC(game, temp, grown);
+                text = word(game, temp);
+            }
+            put8(game, text + word(game, text - 0xCu), 0x2Fu);
+            const u32 current = word(game, temp);
+            put(game, current - 4u, 0u);
+            put(game, current - 0xCu, grown);
+            put8(game, current + grown, 0u);
+            text = word(game, temp);
+        }
+    }
+    const u32 destination = target + 4u;
+    func_08B86674(game, destination, word(game, text - 0xCu), 0u);
+    text = word(game, temp);
+    u32 source_begin = text;
+    if (signed_of(word(game, text - 4u)) >= 0) {
+        func_08B88FF8(game, temp);
+        text = word(game, temp);
+        source_begin = text;
+        if (signed_of(word(game, text - 4u)) >= 0) {
+            func_08B88FF8(game, temp);
+            text = word(game, temp);
+        }
+    }
+    u32 destination_text = word(game, destination);
+    const u32 source_end = text + word(game, text - 0xCu);
+    if (signed_of(word(game, destination_text - 4u)) >= 0) {
+        func_08B88FF8(game, destination);
+        destination_text = word(game, destination);
+    }
+    gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);
+    release_string(game, temp, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+}
+
+//REG HOT116(0x08AAADC8u, func_08AAADC8, Word);
+// func_08AB398C(target, key, holder): builds a string in frame +0x1C and assigns it to `target` (func_08A6D2D4(target, string)). A
+// frame string from the literal 0x08CB3CF4 (func_08B85EB8) and func_08A6F4D8(frame +0x18, key, string) give an object whose
+// table (+0x14, begin +0x14, end +0x18, 4-byte entries; each use checked against 0x08CB3C64 / 0x08CB3CF8 / 0x08CB3D04)
+// supplies the first entry's virtual slot 0xC(string, entry) fill of the result string. For index i = 1 .. count - 1: entry
+// i is copied (func_08A6C410, frame +0x20); a second frame string from the literal 0x08CB3D00 with
+// func_08A6F4D8(frame +0x24, entry, string) gives another table; the first entry's virtual slot 0x3C picks a position j in the
+// holder's own table, whose entry's slot 0xC fills a frame string that func_08B89054 appends to the result; and when that second
+// table has at least 2 entries its second entry's slot 0xC fills one more string that is appended. Every string is
+// released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0), the value objects destroyed. Returns `target`.
+GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, u32 key, u32 holder)) {
+    Frame frame(game, 0x70u);
+    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kRelease = 0x08B8542Cu;
+    constexpr u32 kNullFirst = 0x08CB3C64u;
+    constexpr u32 kNullHolder = 0x08CB3D04u;
+    put(game, frame.at(0x30u), target);
+    const u32 first_string = frame.at(0x14u);
+    func_08B85EB8(game, first_string, 0x08CB3CF4u, frame.at(6u));
+    func_08A6F4D8(game, frame.at(0x18u), key, first_string);
+    release_string(game, first_string, kEmptyRep, kRelease, frame.at(4u));
+    const u32 result = frame.at(0x1Cu);
+    const u32 entry_copy = frame.at(0x20u);
+    const u32 second_object = frame.at(0x24u);
+    u32 object = word(game, frame.at(0x18u));
+    u32 first = checked(game, word(game, word(game, object + 0x14u)), kNullFirst);
+    call_virtual_v1(game, first, 0xCu, {result, first});
+    for (s32 index = 1;; ++index) {
+        u32 table = checked(game, word(game, frame.at(0x18u)), kNullHolder);
+        const s32 count = signed_of(word(game, table + 0x18u) - word(game, table + 0x14u)) >> 2;
+        if (!(index < count)) break;
+        object = word(game, frame.at(0x18u));
+        func_08A6C410(game, entry_copy, word(game, object + 0x14u) + static_cast<u32>(index) * 4u);
+        u32 entry = checked(game, word(game, entry_copy), 0x08CB3CF8u);
+        const u32 literal = frame.at(0x10u);
+        func_08B85EB8(game, literal, 0x08CB3D00u, frame.at(5u));
+        func_08A6F4D8(game, second_object, entry, literal);
+        release_string(game, literal, kEmptyRep, kRelease, frame.at(3u));
+        object = word(game, second_object);
+        entry = checked(game, word(game, word(game, object + 0x14u)), kNullFirst);
+        const s32 position = signed_of(call_virtual(game, entry, 0x3Cu, {entry}).v0);
+        table = checked(game, word(game, holder), kNullHolder);
+        const s32 holder_count = signed_of(word(game, table + 0x18u) - word(game, table + 0x14u)) >> 2;
+        if (position < holder_count) {
+            const u32 other = word(game, holder);
+            entry = checked(game, word(game, word(game, other + 0x14u) + static_cast<u32>(position) * 4u), kNullFirst);
+            const u32 piece = frame.at(0xCu);
+            call_virtual(game, entry, 0xCu, {piece, entry});
+            func_08B89054(game, result, piece);
+            release_string(game, piece, kEmptyRep, kRelease, frame.at(2u));
+        }
+        table = checked(game, word(game, second_object), kNullHolder);
+        const u32 second_count = (word(game, table + 0x18u) - word(game, table + 0x14u)) >> 2;
+        if (!(second_count < 2u)) {
+            object = word(game, second_object);
+            entry = checked(game, word(game, word(game, object + 0x14u) + 4u), kNullFirst);
+            const u32 piece = frame.at(8u);
+            call_virtual(game, entry, 0xCu, {piece, entry});
+            func_08B89054(game, result, piece);
+            release_string(game, piece, kEmptyRep, kRelease, frame.at(1u));
+        }
+        gt_core_holder_destroy(game, second_object);
+        gt_core_holder_destroy(game, entry_copy);
+    }
+    func_08A6D2D4(game, word(game, frame.at(0x30u)), result);
+    release_string(game, result, kEmptyRep, kRelease, frame.at(0u));
+    gt_core_holder_destroy(game, frame.at(0x18u));
+}
+
+} // namespace gt::game

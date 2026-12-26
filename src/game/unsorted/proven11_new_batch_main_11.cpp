@@ -121,9 +121,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), wsbw(word(rt, object + offset))});
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
-void func_08841E34(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_member(rt, ctx, 0x68u); }
-void func_088420B0(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_member(rt, ctx, 0x64u); }
-
 // 0x08877CCC(self): a value object at frame +4, func_08AB856Cu's word makes func_08875584(self, word) the first
 // answer and func_0886AFA8(self->+0) + 4 with it the second; then the wide string at frame +4 is released (empty cell
 // 0x08D75298, func_08B93554). v0 stays the release's.
@@ -277,5 +274,3 @@ void func_088420B0(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_membe
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p11::name, gt::ReturnKind::Word)
-MAIN11(0x08841E34u, func_08841E34);
-MAIN11(0x088420B0u, func_088420B0);

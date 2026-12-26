@@ -1,0 +1,215 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0899.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08BC.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+// `count > 0`: a scratch pair (frame +0 / +4) is built (0x089AB370), 0x...(query)(frame +0, a1) fills frame +0 with a handle, the
+// object at its address (0x08A5BB7C reports a null one) is given `receive(object, [frame + 4])`, and both frame slots are released
+// with 0x08A5B9EC. a0 is unused; a1 / a2 / a3 = key, count, extra word.
+void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32 klass, u32 receive) {
+    Frame frame(game, 0x20u);
+    if (static_cast<s32>(count) <= 0) return;
+    func_089AB370(game, frame.at(4u), extra);
+    call_address(game, query, {frame.at(0u), key});
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    call_address(game, receive, {object, word(game, frame.at(4u))});
+    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// Destructor tail of the first kind: set the vtable, release the object at +0x10 unless it is the one 0x08B5C274 names, call the
+// virtual at +4 of the object at +8, destroy the member at +0xC (0x08B61BC8), then continue into 0x08B5C280(self).
+u32 release_members_then_base(Game &game, u32 self) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CDB7F0u);
+        const u32 held = word(game, self + 0x10u);
+        const u32 shared = func_08B5C274(game);
+        if (held != shared) {
+            const u32 current = word(game, self + 0x10u);
+            if (current != 0u) func_08B61FC0(game, current);
+        }
+        const u32 owner = word(game, self + 8u);
+        if (owner != 0u) call_pointer(game, word(game, word(game, owner) + 4u), {owner});
+        func_08B61BC8(game, self + 0xCu);
+    }
+    return func_08B5C280(game, self);
+}
+
+// A destructor of an object that owns a reference-counted buffer at `self + 4` (the body starts 0xC in front of the pointer, the
+// shared empty body is `empty`): set the first vtable, drop one reference (0x08B60804(buffer - 4, -1)), release the body through
+// `release(body, frame)` when the count was not positive, set the second vtable, run 0x08B64654(self).
+void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u32 empty, u32 release) {
+    Frame frame(game, 0x20u);
+    const u32 buffer = word(game, self + 4u);
+    const u32 body = buffer - 0xCu;
+    put(game, self, vtable_before);
+    if (body != empty) {
+        const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) call_address(game, release, {body, frame.at(0u)});
+    }
+    put(game, self, 0x08CBFF70u);
+    func_08B64654(game, self);
+}
+
+// `count == 1`: `first(frame +0, a1)` and `second(frame +4, a3)` fill two scratch slots, the object at frame +0 (0x08A5BB7C reports
+// a null one) is given `receive(object, [frame + 4])`, and frame +4 then +0 are released with 0x08A5B9EC.
+u32 fill_pair_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 first, u32 second, u32 klass, u32 receive) {
+    Frame frame(game, 0x20u);
+    low_word_before(game, 1u);
+    if (count != 1u) return 1u;
+    call_address(game, first, {frame.at(0u), key});
+    call_pointer(game, second, {frame.at(4u), extra});
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    call_address(game, receive, {object, word(game, frame.at(4u))});
+    gt_core_holder_destroy(game, frame.at(4u));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Copy-constructs `count` 0x10-byte records at a0 from the one at a2 (0x08B9432C(dest, source), then the words at +4, +8, +0xC);
+// null slots are skipped.
+void construct_records(Game &game, u32 dest, u32 count, u32 source) {
+    Frame frame(game, 0x20u);
+    if (count == 0u) return;
+    u32 done = 0u;
+    do {
+        ++done;
+        if (dest != 0u) {
+            func_08B9432C(game, dest, source);
+            const u32 second = word(game, source + 4u);
+            const u32 third = word(game, source + 8u);
+            const u32 fourth = word(game, source + 0xCu);
+            put(game, dest + 4u, second);
+            put(game, dest + 8u, third);
+            put(game, dest + 0xCu, fourth);
+        }
+        dest += 0x10u;
+    } while (count != done);
+}
+
+// Walks the list whose head is the word at 0x08D4067C (node: next at +4; a node whose next has a negative word at +8 ends it) and
+// stores into a0[] every node whose flag bit 1 (+0x8B) is clear and whose half at `half_offset` (a2 != 0), or else whose byte
+// at +0xE9 is not positive and half at `half_offset`, equals a1; v0 = how many.
+u32 collect_matching(Game &game, u32 out, u32 wanted, u32 use_half, u32 half_offset) {
+    const u32 head = word(game, 0x08D4067Cu);
+    u32 node = static_cast<s32>(word(game, head + 8u)) < 0 ? 0u : head;
+    u32 found = 0u;
+    while (node != 0u) {
+        if ((u8_at(game, node + 0x8Bu) & 2u) == 0u) {
+            bool skip = false;
+            u32 value;
+            if (use_half != 0u) {
+                value = sext(u16_at(game, node + half_offset), 16u);
+            } else {
+                value = sext(u8_at(game, node + 0xE9u), 8u);
+                if (static_cast<s32>(value) > 0) skip = true;
+                else value = sext(u16_at(game, node + half_offset), 16u);
+            }
+            if (!skip && value == wanted) {
+                put(game, out, node);
+                ++found;
+                out += 4u;
+            }
+        }
+        u32 next = word(game, node + 4u);
+        if (static_cast<s32>(word(game, next + 8u)) < 0) next = 0u;
+        node = next;
+    }
+    return found;
+}
+
+} // namespace
+
+GT_FUNCTION(0x0899FCE8u, MScaleBar_openPopup, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x0899DD60u, 0x08CA496Cu, 0x0899FCC8u);
+}
+
+GT_FUNCTION(0x089A7C00u, MRootTransition_pageOut, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7A38u);
+}
+
+GT_FUNCTION(0x089A7E7Cu, MRootTransition_syncIn, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7E14u);
+}
+
+GT_FUNCTION(0x089A7EFCu, MRootTransition_syncOut, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7C80u);
+}
+
+GT_FUNCTION(0x089A8144u, MRootTransition_pageIn, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7F7Cu);
+}
+
+GT_FUNCTION(0x089AB9FCu, func_089AB9FC, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    return fill_pair_and_receive(game, key, count, extra, 0x089AB370u, 0x08969244u, 0x08CA50C4u, 0x089AB114u);
+}
+
+GT_FUNCTION(0x089B7988u, MOptionMenu_openPopup, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    query_and_receive(game, key, count, extra, 0x089B6204u, 0x08CA5920u, 0x089B796Cu);
+}
+
+GT_FUNCTION(0x089CF2B0u, MListBox_leaveDragMode, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    return fill_pair_and_receive(game, key, count, extra, 0x089CD62Cu, 0x089AB370u, 0x08CA69B8u, 0x089CF190u);
+}
+
+GT_FUNCTION(0x089E6FA0u, MIconBox_leaveDragMode, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
+    return fill_pair_and_receive(game, key, count, extra, 0x089E5E50u, 0x089AB370u, 0x08CA7A10u, 0x089E6EECu);
+}
+
+GT_FUNCTION(0x08ADE328u, func_08ADE328, Word, (Game &game, u32 out, u32 wanted, u32 use_half)) {
+    return collect_matching(game, out, wanted, use_half, 0x12u);
+}
+
+GT_FUNCTION(0x08ADE4ACu, func_08ADE4AC, Word, (Game &game, u32 out, u32 wanted, u32 use_half)) {
+    return collect_matching(game, out, wanted, use_half, 0x20u);
+}
+
+GT_FUNCTION(0x08BBE850u, func_08BBE850, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+    construct_records(game, dest, count, source);
+}
+
+GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+    construct_records(game, dest, count, source);
+}
+
+GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, u32 self)) {
+    release_counted_buffer_then_base(game, self, 0x08CC4F50u, 0x08D77498u, 0x08C74884u);
+}
+
+GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, u32 self)) {
+    release_counted_buffer_then_base(game, self, 0x08CC4F08u, 0x08D75298u, 0x08B93554u);
+}
+
+GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, u32 self)) {
+    return release_members_then_base(game, self);
+}
+
+GT_FUNCTION(0x08C5A130u, func_08C5A130, Word, (Game &game, u32 self)) {
+    return release_members_then_base(game, self);
+}
+
+} // namespace gt::game

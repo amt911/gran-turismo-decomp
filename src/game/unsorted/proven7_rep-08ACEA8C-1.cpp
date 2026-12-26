@@ -81,33 +81,6 @@ s32 trunc_w_s(float value) {
 // at +0xC cleared, func_08B1B99C on the word at +0, then func_08B28BE0 + func_08B64654 on the words at +4 and +8
 // when non-null); the function ends with a tail call of func_08B35254(func_08B2B6F4(0x08CFFD58)).
 
-// 0x08ACEA8C (a0 unused, a1 = the object at +0xD8 float / +0xE4 buffer / +0xE8 handle / +0xED byte):
-// func_08B35840(0x40, 0x2000) allocates the buffer (stored at +0xE4) that func_08B36018 clears and func_08AF0508
-// (0, 2, buffer, 0x2000) registers; func_08AF0A74(0, f12 = f13 = the float at +0xD8) starts it, the byte at +0xED
-// is set, and a four-word descriptor on the frame (0, 0x2800, 0x08ACE6D4, the object) goes to
-// func_08B1B92C(descriptor + 8, descriptor, func_08B2E134(func_08B2E314(3, -1)), 0), whose answer is the handle at
-// +0xE8. v0 = that answer.
-void func_08ACEA8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 buffer = call(rt, ctx, 0x08B35840u, {0x40u, 0x2000u});
-    put(rt, self + 0xE4u, buffer);
-    call(rt, ctx, 0x08B36018u, {buffer, 0u, 0x2000u});
-    call(rt, ctx, 0x08AF0508u, {0u, 2u, word(rt, self + 0xE4u), 0x2000u});
-    const float value = float_at(rt, self + 0xD8u);
-    callf(rt, ctx, 0x08AF0A74u, {0u}, {value, value});
-    rt.memory().store8(self + 0xEDu, 1u);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0x2800u);
-    put(rt, frame.at(8u), 0x08ACE6D4u);
-    put(rt, frame.at(0xCu), self);
-    const u32 ticket = call(rt, ctx, 0x08B2E314u, {3u, 0xFFFFFFFFu});
-    const u32 handle = call(rt, ctx, 0x08B2E134u, {ticket});
-    const u32 answer = call(rt, ctx, 0x08B1B92Cu, {frame.at(8u), frame.at(0u), handle, 0u});
-    put(rt, self + 0xE8u, answer);
-    ctx.gpr[2] = answer;
-}
-
 // 0x08B1A9E4: the shutdown walk. The byte 0x08D689E0 and (inside the lock 0x08D689E4) 0x08D68A2F are set; when
 // 0x08D68A2F was already set v0 = 0x000A0000, otherwise every node of the list at 0x08D773DC calls its entry's
 // callback at [word(node + 4) + 8] with [entry + 0xC] and the finalizer at 0x08D68A28 is a tail call when non-null.
@@ -259,4 +232,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p7::name, gt::ReturnKind::kind)
-NEW538(0x08ACEA8Cu, func_08ACEA8C, Word);

@@ -240,55 +240,6 @@ Pair call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, Pair first, Pair s
     return {result.v0, result.v1};
 }
 
-// 0x08A3B5CC (a0 = object): a registration function. Asks the object's virtual +0x108 for a string through a stack slot (0x08B85EB8 builds
-// the name 0x08CAD544), drops the string, swaps the counted object at +0x38 for the one 0x08A76A94 answers (0x08A5BA08 counts a use of the
-// new one, 0x08A5B930 drops the old), then registers handlers on the object: one 0x08B8850C call, 18 name/handler pairs through 0x08B87108
-// and four name/handler/handler triples through 0x08B878E8. v0 = the last call's result.
-void func_08A3B5CC(Runtime &rt, AllegrexContext &ctx) {
-    static const u32 pairs[][2] = {
-        {0x08CAD590u, 0x08A3BD88u},
-        {0x08CAD598u, 0x08A3ABF4u},
-        {0x08CAD5A0u, 0x08A3BCB4u},
-        {0x08CAD5A8u, 0x08A3C6B8u},
-        {0x08CAD5B0u, 0x08A3C930u},
-        {0x08CAD5BCu, 0x08A3BBE0u},
-        {0x08CAD5C4u, 0x08A3BB0Cu},
-        {0x08CAD5D0u, 0x08A3AC40u},
-        {0x08CAD5D8u, 0x08A3ACDCu},
-        {0x08CAD5E0u, 0x08A3B9E8u},
-        {0x08CAD5E8u, 0x08A3B8C4u},
-        {0x08CAD5F8u, 0x08A3AD70u},
-        {0x08CAD600u, 0x08A3B220u},
-        {0x08CAD60Cu, 0x08A3B2A8u},
-        {0x08CAD618u, 0x08A3C544u},
-        {0x08CAD624u, 0x08A3BE8Cu},
-        {0x08CAD630u, 0x08A3B4B4u},
-    };
-    static const u32 triples[][3] = {
-        {0x08CAD644u, 0x08A3B0D8u, 0x08A3AF3Cu},
-        {0x08CAD64Cu, 0x08A3B050u, 0x08A3B540u},
-        {0x08CAD654u, 0x08A3AFC8u, 0x08A3B428u},
-        {0x08CAD65Cu, 0x08A3B160u, 0x08A3AB70u},
-    };
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handler = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4), 0x08CAD544u, frame.at(1)});
-    call_indirect(rt, ctx, handler, {self, frame.at(4)});
-    const u32 text = word(rt, frame.at(4));
-    if (text - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0)});
-    }
-    const u32 replacement = call(rt, ctx, 0x08A76A94u);
-    if (replacement != 0u) call(rt, ctx, 0x08A5BA08u, {replacement});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, 0x08A5B930u, {previous});
-    put(rt, self + 0x38u, replacement);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A3B1E0u});
-    for (const auto &entry : pairs) call(rt, ctx, 0x08B87108u, {self, entry[0], entry[1]});
-    for (const auto &entry : triples) call(rt, ctx, 0x08B878E8u, {self, entry[0], entry[1], entry[2]});
-}
-
 // 0x08884788 (a0 = this, a2 = stream): reads a four-character tag (0x08AC2690) and, for 'LPRB' (0x4C505242), 'REND' (0x52454E44) or 'DISP'
 // (0x44495350), the tag's fields: 'LPRB' passes one value (0x08AC2900) to 0x08884758(this, value); 'DISP' puts one field in bit 3 of this[4]'s
 // word +0x10; 'REND' reads nine fields into bits 0..2 of the word +0x10 and builds the flag word at +0xC from the others. v0 = 0 always.
@@ -991,80 +942,6 @@ inline std::uint32_t elements24(std::uint32_t distance) { return static_cast<std
 // entries func_08B88F44(frame +8, begin + 4i) and func_08C312EC(owner, it) (the string released); then slot 0x114(owner, mode),
 // func_08C312E4(owner, old) and func_08AA97D4(self).
 
-// func_08C4BD80(vector, position, count, value): the libstdc++ vector<24-byte element>::insert(position, count, value). Nothing
-// when count == 0. The value (6 words) is copied to frame +0xC first. With room (capacity +8 - end +4, in elements): the elements
-// after the position are moved up by count (func_08C4AD94 for the tail copy, a backward word-by-word copy for the middle,
-// func_08C4AF5C fills) or, when fewer than count follow, func_08C4AEAC / func_08C4AFB4 / func_08C4AF5C. Full: a block of size
-// + max(size, count) elements (func_08B5ADDC(0x08CB4AFC) beyond the maximum 0x0AAAAAAA; func_08B35DA0 allocates) receives
-// the front (func_08C4B568), the new elements (func_08C4B50C) and the back (func_08C4B568); the old range is destroyed
-// (func_08C498C4), the old block freed (func_08B35254) and begin / end / capacity updated.
-void func_08C4BD80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t vector = ctx.gpr[4];
-    const std::uint32_t position = ctx.gpr[5];
-    const std::uint32_t count = ctx.gpr[6];
-    const std::uint32_t value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x70u);
-    put(rt, frame.at(0x30u), count);
-    if (count == 0u) return;
-    std::uint32_t end = word(rt, vector + 4u);
-    const std::uint32_t room = elements24(word(rt, vector + 8u) - end);
-    if (!(room < count)) {
-        const std::uint32_t before = static_cast<std::uint32_t>(signed_of(end - position) >> 3);
-        const std::uint32_t after = before * 0xAAAAAAABu;
-        const std::uint32_t copy = frame.at(0xCu);
-        for (std::uint32_t index = 0u; index < 6u; ++index) put(rt, copy + index * 4u, word(rt, value + index * 4u));
-        if (count < after) {
-            const std::uint32_t bytes = count * 24u;
-            call_set(rt, ctx, 0x08C4AD94u, {end - bytes, end, end, frame.at(6u)});
-            const std::uint32_t source_end = end - bytes;
-            const std::uint32_t middle = elements24(source_end - position);
-            put(rt, vector + 4u, word(rt, vector + 4u) + bytes);
-            std::uint32_t source = source_end;
-            std::uint32_t destination = end;
-            for (std::uint32_t index = 0u; signed_of(middle) > 0 && index != middle; ++index) {
-                source -= 24u;
-                destination -= 24u;
-                std::uint32_t words[6];
-                for (std::uint32_t k = 0u; k < 6u; ++k) words[k] = word(rt, source + k * 4u);
-                for (std::uint32_t k = 0u; k < 6u; ++k) put(rt, destination + k * 4u, words[k]);
-            }
-            call_set(rt, ctx, 0x08C4AF5Cu, {position, position + count * 24u, copy});
-            return;
-        }
-        call_set(rt, ctx, 0x08C4AEACu, {end, count - after, copy, frame.at(5u)});
-        const std::uint32_t new_end = word(rt, vector + 4u) + (count - after) * 24u;
-        put(rt, vector + 4u, new_end);
-        call_set(rt, ctx, 0x08C4AFB4u, {position, end, new_end, frame.at(4u)});
-        put(rt, vector + 4u, word(rt, vector + 4u) + (before << 3));
-        call_set(rt, ctx, 0x08C4AF5Cu, {position, end, copy});
-        return;
-    }
-    const std::uint32_t begin = word(rt, vector);
-    const std::uint32_t size = elements24(end - begin);
-    put(rt, frame.at(8u), size);
-    if (0x0AAAAAAAu - size < count) call_set(rt, ctx, 0x08B5ADDCu, {0x08CB4AFCu});
-    const std::uint32_t grow = size < count ? count : size;
-    const std::uint32_t total = size + grow;
-    std::uint32_t block = 0u;
-    std::uint32_t bytes = 0xFFFFFFF0u;
-    if (!(total < size)) {
-        bytes = 0u;
-        if (total != 0u) bytes = total * 24u;
-    }
-    if (total < size || total != 0u) block = call_set(rt, ctx, 0x08B35DA0u, {bytes});
-    const std::uint32_t front = call_set(rt, ctx, 0x08C4B568u, {word(rt, vector), position, block, frame.at(3u)});
-    call_set(rt, ctx, 0x08C4B50Cu, {front, count, value, frame.at(2u)});
-    const std::uint32_t back = call_set(rt, ctx, 0x08C4B568u, {position, word(rt, vector + 4u), front + count * 24u, frame.at(1u)});
-    call_set(rt, ctx, 0x08C498C4u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-    const std::uint32_t old_block = word(rt, vector);
-    ctx.gpr[2] = block + bytes;
-    if (old_block != 0u) call_set(rt, ctx, 0x08B35254u, {old_block});
-    ctx.gpr[2] = block + bytes;
-    put(rt, vector + 8u, block + bytes);
-    put(rt, vector + 4u, back);
-    put(rt, vector, block);
-}
-
 } // namespace legacy_116
 
 // ---- helpers and drafts taken from src/game/unsorted/hot_batch_97.cpp (registration was commented out there: no comparable case)
@@ -1090,9 +967,7 @@ NEW64(0x08BE1AD4u, func_08BE1AD4, Word);
 NEW64(0x08BE1DA4u, func_08BE1DA4, Word);
 NEW64(0x088FE6BCu, clear_record, Word);
 NEW64(0x0886D0CCu, destroy_deleting_subobject, Word);
-NEW64(0x08A3B5CCu, func_08A3B5CC, Word);
 NEW64(0x08A1AC08u, legacy_113::func_08A1AC08, Word);
 NEW64(0x08BAC714u, legacy_113::func_08BAC714, Word);
 NEW64(0x08A2C2B4u, legacy_113::func_08A2C2B4, Word);
 NEW64(0x08BBF0D0u, legacy_114::func_08BBF0D0, Word);
-NEW64(0x08C4BD80u, legacy_116::func_08C4BD80, Word);

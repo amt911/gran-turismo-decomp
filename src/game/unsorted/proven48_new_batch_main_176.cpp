@@ -191,8 +191,6 @@ void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
     }
     ctx.gpr[2] = destination;
 }
-void func_08C30A6C(Runtime &rt, AllegrexContext &ctx) { copy_elements(rt, ctx, 4u, 0x08B88F44u); }
-
 // --- members locked, used and released -------------------------------------------------------------------------------
 // 0x089BFB70 (a0 = this): 0x089E0288(this) first, then the block at +0x2B0 is locked (0x08B344E0); with the word at
 // +0x264 zero the record at +0x22C is moved to the stack by 0x089C5680(sp, this + 0x22C), the moved-to reference is
@@ -270,4 +268,3 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p48::name, gt::ReturnKind::kind)
-NEW176(0x08C30A6Cu, func_08C30A6C, Word);

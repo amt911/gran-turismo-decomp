@@ -65,62 +65,8 @@ u32 object_of(Runtime &rt, AllegrexContext &ctx, u32 reference, u32 name) {
     return object;
 }
 
-void func_08A5B070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 element = frame.at(0u);  // the element reference
-    const u32 view = frame.at(4u);     // the view reference
-
-    u32 object = object_of(rt, ctx, argument, kArgumentName);
-    if (virtual_call(rt, ctx, word(rt, word(rt, object) + 0x78u), {object}) != 0u) {
-        object = object_of(rt, ctx, argument, kArgumentName);
-        const u32 length = virtual_call(rt, ctx, word(rt, word(rt, object) + 0x7Cu), {object});
-        const u32 limit = word(rt, source + 0x3Cu);
-        const u32 count = limit < length ? limit : length;
-        ctx.gpr[2] = limit < length ? 1u : 0u;  // sltu v0, v1, v0 (movn leaves it)
-        if (count == 0u) return;
-        for (u32 index = 0u;;) {
-            const u32 holder = object_of(rt, ctx, source + 0x38u, kBufferName);
-            const u32 stride = virtual_call(rt, ctx, word(rt, word(rt, holder) + 0x120u), {holder});
-            const u32 offset = index * stride;
-            u32 data = word(rt, destination + 0x1Cu);
-            if (data == 0u) {
-                const u32 reference = word(rt, destination + 0x18u);
-                if (reference == 0u) call_set(rt, ctx, kNullReport, {kDataName});
-                data = word(rt, reference + 0xCu);
-            }
-            call_set(rt, ctx, kMakeView, {view, source + 0x38u, destination + 0x18u, data + offset});
-            const u32 made = word(rt, view);
-            if (made == 0u) call_set(rt, ctx, kNullReport, {kViewName});
-            const u32 store = word(rt, word(rt, made) + 0xF4u);
-            const u32 item = object_of(rt, ctx, argument, kArgumentName);
-            ctx.gpr[2] = word(rt, item);  // lw v0, 0(a1); the call is `jalr v1`, so v0 stays the vtable
-            call_set(rt, ctx, word(rt, word(rt, item) + 0x84u), {element, item, index});
-            ++index;
-            call_set(rt, ctx, store, {made, element});  // jalr s2: v0 is not the target
-            call_set(rt, ctx, kRelease, {element});
-            call_set(rt, ctx, kRelease, {view});
-            if (index == count) break;
-        }
-        return;
-    }
-
-    object = object_of(rt, ctx, argument, kArgumentName);
-    if (virtual_call(rt, ctx, word(rt, word(rt, object) + 0xD4u), {object}) == 0u) return;
-    const u32 store = word(rt, word(rt, destination) + 0xE0u);
-    object = object_of(rt, ctx, argument, kArgumentName);
-    const u32 first = virtual_call(rt, ctx, word(rt, word(rt, object) + 0xDCu), {object, 0u});
-    object = object_of(rt, ctx, argument, kArgumentName);
-    const u32 second = virtual_call(rt, ctx, word(rt, word(rt, object) + 0xD8u), {object});
-    ctx.gpr[2] = second;
-    call_set(rt, ctx, store, {destination, 0u, first, second});  // jalr s2: v0 stays the 0xD8 result
-}
-
 } // namespace
 } // namespace big_08A5B070
 } // namespace gt::game
 
 #define BIG08A5B070(address, name, kind) GT_DECOMP(address, gt::game::big_08A5B070::name, gt::ReturnKind::kind)
-BIG08A5B070(0x08A5B070u, func_08A5B070, Word);

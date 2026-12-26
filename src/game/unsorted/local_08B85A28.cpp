@@ -1,0 +1,114 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void construct_copies(Game &game, u32 dest, u32 count, u32 source, u32 construct, u32 step) {
+    if (count == 0u) return;
+    u32 done = 0u;
+    do {
+        ++done;
+        if (dest != 0u) call_address(game, construct, {dest, source});
+        dest += step;
+    } while (count != done);
+}
+
+// Shared body of 0x08C3FE50 and 0x08C40D84: a0 = table base, a1 = entry count (8-byte entries), a2 = key, which is stored at sp+0.
+// `search` finds the first entry in [base, end) for the key; if that entry is not the end and the callee 0x08B35FD8 (entry, key)
+// answers 0, the entry is the answer, else 0.
+u32 find_keyed_entry(Game &game, u32 base, u32 a1, u32 a2, u32 a3, u32 search) {
+    u32 answer_2 = 0u;
+    u32 answer = 0u;
+    const u32 end = base + (a1 << 3);
+    Frame frame(game, 0x20u);
+    put(game, frame.at(0u), a2);
+    u32 result = 0u;
+    if (base != 0u) {
+        const u32 next_a2 = frame.at(0u);
+        {
+            const u32 result = call_address(game, search, {base, end, next_a2, a3}).v0;
+            answer = result;
+        }
+        const u32 hit = answer;
+        if (hit != end) {
+            const u32 next_a0 = word(game, hit);
+            const u32 next_a1 = word(game, frame.at(0u));
+            {
+                const u32 result = gt_libc_strcmp(game, next_a0, next_a1);
+                answer_2 = result;
+            }
+            if (answer_2 == 0u) result = hit;
+        }
+    }
+    return result;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08B85A28u, func_08B85A28, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x08A76ABCu, 4u);
+}
+
+GT_FUNCTION(0x08C02760u, func_08C02760, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x08A1A718u, 4u);
+}
+
+GT_FUNCTION(0x08C0282Cu, func_08C0282C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x08A1A718u, 4u);
+}
+
+GT_FUNCTION(0x08C067F4u, func_08C067F4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x0896418Cu, 0x10u);
+}
+
+GT_FUNCTION(0x08C068C0u, func_08C068C0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x0896418Cu, 0x10u);
+}
+
+GT_FUNCTION(0x08C123F0u, func_08C123F0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x089FA280u, 0x10u);
+}
+
+GT_FUNCTION(0x08C1251Cu, func_08C1251C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x089FA280u, 0x10u);
+}
+
+GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x08A6972Cu, 4u);
+}
+
+GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    construct_copies(game, a0, a1, a2, 0x08B88F44u, 4u);
+}
+
+// 0x08C3FE50: find_keyed_entry over 0x08C3FDC4.
+GT_FUNCTION(0x08C3FE50u, func_08C3FE50, Word, (Game &game, u32 base, u32 a1, u32 a2, u32 a3)) {
+    return find_keyed_entry(game, base, a1, a2, a3, 0x08C3FDC4u);
+}
+
+// 0x08C40D84: find_keyed_entry over 0x08C40CF8.
+GT_FUNCTION(0x08C40D84u, func_08C40D84, Word, (Game &game, u32 base, u32 a1, u32 a2, u32 a3)) {
+    return find_keyed_entry(game, base, a1, a2, a3, 0x08C40CF8u);
+}
+
+} // namespace gt::game

@@ -55,8 +55,6 @@ void init_with_zero_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
     (void)call(rt, ctx, target, {self, 0u});
     ctx.gpr[2] = self;
 }
-void func_08C12194(Runtime &rt, AllegrexContext &ctx) { init_with_zero_then_self(rt, ctx, 0x089FA280u); }
-
 // --- a value taken from a pointer, then a tail call ----------------------------------------------------------
 
 // 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
@@ -151,14 +149,8 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = self;
 }
-void func_08C55594(Runtime &rt, AllegrexContext &ctx) { call_through_second(rt, ctx); }
-void func_08C6FE74(Runtime &rt, AllegrexContext &ctx) { call_through_second(rt, ctx); }
-
 } // namespace
 } // namespace new_batch_main_520_p6
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p6::name, gt::ReturnKind::kind)
-NEW520(0x08C12194u, func_08C12194, Word);
-NEW520(0x08C55594u, func_08C55594, Word);
-NEW520(0x08C6FE74u, func_08C6FE74, Word);

@@ -1126,72 +1126,6 @@ void func_0884F808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A5BE8C(initialize, priority): a translation unit's static constructor / destructor (only for priority 0xFFFF;
-// otherwise v0 = 0xFFFF and nothing happens). initialize == 1: func_08AAD5F0(0x08CFF060), func_08AAD9C4(0x08CF705C),
-// the 94 global symbols below made by func_08A69B3C(global, name), an empty tree at 0x08CFF120 (header 0x08CFF124
-// linked to itself) and the destructor 0x08A5BD90 of 0x08CFF110 registered by a tail jump to func_08B1B858(object,
-// destructor, 0). initialize == 0: func_08C1EC60(tree, its root +8), the symbols released by func_08A69D68 in reverse,
-// func_08AAD860(0x08CF705C) and a tail jump to func_08AAD510(0x08CFF060).
-void func_08A5BE8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kSymbols[][2] = {
-        {0x08CF7054u, 0x08CAFC54u}, {0x08CF7050u, 0x08CAFC5Cu}, {0x08CF704Cu, 0x08CAFC60u},
-        {0x08CF7048u, 0x08CAFC6Cu}, {0x08CF7044u, 0x08CAFC74u}, {0x08CF7040u, 0x08CAFC7Cu},
-        {0x08CF703Cu, 0x08CAFC84u}, {0x08CF7038u, 0x08CAFC8Cu}, {0x08CF7034u, 0x08CAFC94u},
-        {0x08CF7030u, 0x08CAFCA0u}, {0x08CF702Cu, 0x08CAFCB0u}, {0x08CF7028u, 0x08CAFCB8u},
-        {0x08CF7024u, 0x08CAFCBCu}, {0x08CF7020u, 0x08CAFCC4u}, {0x08CF701Cu, 0x08CAFCCCu},
-        {0x08CF7018u, 0x08CAFCD4u}, {0x08CF7014u, 0x08CAFCDCu}, {0x08CF7010u, 0x08CAFCE4u},
-        {0x08CF700Cu, 0x08CAFCE8u}, {0x08CF7008u, 0x08CAFCF0u}, {0x08CF7004u, 0x08CAFCFCu},
-        {0x08CF7000u, 0x08CAFD00u}, {0x08CF6FFCu, 0x08CAFD08u}, {0x08CF6FF8u, 0x08CAFD0Cu},
-        {0x08CF6FF4u, 0x08CAFD14u}, {0x08CF6FF0u, 0x08CAFD24u}, {0x08CF6FECu, 0x08CAFD30u},
-        {0x08CF6FE8u, 0x08CAFD38u}, {0x08CF6FE4u, 0x08CAFD40u}, {0x08CF6FE0u, 0x08CAFD48u},
-        {0x08CF6FDCu, 0x08CAFD4Cu}, {0x08CF6FD8u, 0x08CAFD50u}, {0x08CF6FD4u, 0x08CAFD5Cu},
-        {0x08CF6FD0u, 0x08CAFD64u}, {0x08CF6FCCu, 0x08CAFD6Cu}, {0x08CF6FC8u, 0x08CAFD74u},
-        {0x08CF6FC4u, 0x08CAFD7Cu}, {0x08CF6FC0u, 0x08CAFD88u}, {0x08CF6FBCu, 0x08CAFD90u},
-        {0x08CF6FB8u, 0x08CAFD98u}, {0x08CF6FB4u, 0x08CAFDA0u}, {0x08CF6FB0u, 0x08CAFDACu},
-        {0x08CF6FACu, 0x08CAFDB4u}, {0x08CF6FA8u, 0x08CAFDC0u}, {0x08CF6FA4u, 0x08CAFDC8u},
-        {0x08CF6FA0u, 0x08CAFDD0u}, {0x08CF6F9Cu, 0x08CAFDD8u}, {0x08CF6F98u, 0x08CAFDE0u},
-        {0x08CF6F94u, 0x08CAFDE8u}, {0x08CF6F90u, 0x08CAFDF0u}, {0x08CF6F8Cu, 0x08CAFE00u},
-        {0x08CF6F88u, 0x08CAFE10u}, {0x08CF6F84u, 0x08CAFE18u}, {0x08CF6F80u, 0x08CAFE28u},
-        {0x08CF6F7Cu, 0x08CAFE38u}, {0x08CF6F78u, 0x08CAFE44u}, {0x08CF6F74u, 0x08CAFE4Cu},
-        {0x08CF6F70u, 0x08CAFE58u}, {0x08CF6F6Cu, 0x08CAFE64u}, {0x08CF6F68u, 0x08CAFE6Cu},
-        {0x08CF6F64u, 0x08CAFE78u}, {0x08CF6F60u, 0x08CAFE7Cu}, {0x08CF6F5Cu, 0x08CAFE84u},
-        {0x08CF6F58u, 0x08CAFE90u}, {0x08CF6F54u, 0x08CAFE98u}, {0x08CF6F50u, 0x08CAFEA0u},
-        {0x08CF6F4Cu, 0x08CAFEA4u}, {0x08CF6F48u, 0x08CAFEACu}, {0x08CF6F44u, 0x08CAFEB4u},
-        {0x08CF6F40u, 0x08CAFEBCu}, {0x08CF6F3Cu, 0x08CAFEC4u}, {0x08CF6F38u, 0x08CAFECCu},
-        {0x08CF6F34u, 0x08CAFED4u}, {0x08CF6F30u, 0x08CAFEE0u}, {0x08CF6F2Cu, 0x08CAFEF0u},
-        {0x08CF6F28u, 0x08CAFEFCu}, {0x08CF6F24u, 0x08CAFF0Cu}, {0x08CF6F20u, 0x08CAFF18u},
-        {0x08CF6F1Cu, 0x08CAFF24u}, {0x08CF6F18u, 0x08CAFF30u}, {0x08CF6F14u, 0x08CAFF3Cu},
-        {0x08CF6F10u, 0x08CAFF44u}, {0x08CF6F0Cu, 0x08CAFF54u}, {0x08CF6F08u, 0x08CAFF64u},
-        {0x08CF6F04u, 0x08CAFF70u}, {0x08CF6F00u, 0x08CAFF80u}, {0x08CF6EFCu, 0x08CAFF88u},
-        {0x08CF6EF8u, 0x08CAFF8Cu}, {0x08CF6EF4u, 0x08CAFF94u}, {0x08CF6EF0u, 0x08CAFF9Cu},
-        {0x08CF6EECu, 0x08CAFFA8u}, {0x08CF6EE8u, 0x08CAFFACu}, {0x08CF6EE4u, 0x08CAFFB4u},
-        {0x08CF6EE0u, 0x08CAFFBCu},
-    };
-    const std::uint32_t initialize = ctx.gpr[4];
-    const std::uint32_t priority = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    constexpr std::uint32_t kTree = 0x08CFF120u;
-    ctx.gpr[2] = 0xFFFFu;
-    if (priority != 0xFFFFu || (initialize != 1u && initialize != 0u)) return;
-    if (initialize == 1u) {
-        (void)call_set(rt, ctx, 0x08AAD5F0u, {0x08CFF060u});
-        (void)call_set(rt, ctx, 0x08AAD9C4u, {0x08CF705Cu});
-        for (const auto &symbol : kSymbols) (void)call_set(rt, ctx, 0x08A69B3Cu, {symbol[0], symbol[1]});
-        put(rt, kTree + 0x10u, kTree + 4u);
-        put(rt, kTree + 0x14u, 0u);
-        put(rt, kTree + 4u, 0u);
-        put(rt, kTree + 8u, 0u);
-        put(rt, kTree + 0xCu, kTree + 4u);
-        ctx.gpr[2] = kTree;
-        ctx.gpr[3] = kTree + 4u;
-        return tail_call(ctx, 0x08B1B858u, {0x08CFF110u, 0x08A5BD90u, 0u});
-    }
-    (void)call_set(rt, ctx, 0x08C1EC60u, {kTree, word(rt, kTree + 8u)});
-    for (std::size_t index = std::size(kSymbols); index-- > 0u;) (void)call_set(rt, ctx, 0x08A69D68u, {kSymbols[index][0]});
-    (void)call_set(rt, ctx, 0x08AAD860u, {0x08CF705Cu});
-    tail_call(ctx, 0x08AAD510u, {0x08CFF060u});
-}
-
 } // namespace hot_batch_131
 } // namespace gt::game
 
@@ -1205,4 +1139,3 @@ HOT131(0x0892E51Cu, func_0892E51C, Word);  // compared in the fast gate (uncappe
 HOT131(0x08A4A3A0u, func_08A4A3A0, Word);  // compared in the fast gate (uncapped routes), 0 in the full gate
 HOT131(0x08A278B0u, func_08A278B0, Word);  // compared in the fast gate (uncapped routes), 0 in the full gate
 HOT131(0x0884F808u, func_0884F808, Word);
-HOT131(0x08A5BE8Cu, func_08A5BE8C, Word);

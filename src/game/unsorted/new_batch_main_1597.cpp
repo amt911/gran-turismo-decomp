@@ -48,47 +48,6 @@ s32 scaled_coord(u32 value) {
     return (sum >> 6) - (shifted >> 31);
 }
 
-// 0x08B82B54: seed one of the eight 0x40-byte grid cells (and its 0x08D73ED4 twin) with two scaled coordinates.
-void func_08B82B54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    const u32 x = ctx.gpr[5];
-    const u32 y = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    if (index >= 8u) { ctx.gpr[2] = (0x8044u << 16) | 5u; return; }
-    if (x >= 0x80u) { ctx.gpr[2] = (0x8044u << 16) | 0xAu; return; }
-    if (y >= 0x80u) { ctx.gpr[2] = (0x8044u << 16) | 0xAu; return; }
-    const u32 cell = 0x08D73CD4u + (index << 6);
-    if (word(rt, cell) == 0u && (word(rt, cell + 0x18u) & 0x400u) == 0u) {
-        ctx.gpr[2] = (0x8044u << 16) | 6u;
-        return;
-    }
-    if (word(rt, cell + 0x1Cu) != 0u) {
-        const u32 twin = 0x08D73ED4u + (index << 6);
-        put(rt, twin + 0x1Cu, 1u);
-        put(rt, twin + 0x2Cu, 0u);
-        put(rt, twin + 0x20u, 0u);
-        store16(rt, twin + 0x30u, 0u);
-        store16(rt, twin + 0x32u, 0u);
-        put(rt, cell + 0x18u, word(rt, cell + 0x18u) | 0x00110000u);
-        put(rt, twin + 0x8u, static_cast<u32>(scaled_coord(x)));
-        put(rt, twin + 0xCu, static_cast<u32>(scaled_coord(y)));
-        put(rt, twin + 0x28u, 0u);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 owner = word(rt, 0x08D740E8u);
-    store16(rt, cell + 0x30u, 0u);
-    put(rt, cell + 0x1Cu, 1u);
-    put(rt, cell + 0x2Cu, 0u);
-    put(rt, cell + 0x20u, 0u);
-    store16(rt, cell + 0x32u, 0u);
-    put(rt, cell + 0x8u, static_cast<u32>(scaled_coord(x)));
-    put(rt, cell + 0xCu, static_cast<u32>(scaled_coord(y)));
-    put(rt, cell + 0x28u, 0u);
-    call(rt, ctx, 0x08C7A9A0u, {owner, 1u});
-    ctx.gpr[2] = 0u;
-}
-
 // 0x088845A0: destructor — three slots at +0x40, two arrays of subobjects, then the intrusive pointer at +0x50.
 
 // 0x0890B7AC: destructor — one intrusive pointer at +0x100, five owned members at +0x28..+0x8, then +0x4.
@@ -126,63 +85,6 @@ void func_0890B7AC(Runtime &rt, AllegrexContext &ctx) {
         put(rt, self + 4u, 0u);
     }
     ctx.gpr[2] = result;
-}
-
-// 0x08982D24: constructor of the 0x240-byte object (the three tables at +0x21C/+0x228 and the F0 block included).
-void func_08982D24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CCCAB8u);
-    put(rt, self + 0x38u, 0x08CCCCF4u);
-    const u32 block = self + 0xF0u;
-    call(rt, ctx, 0x08984824u, {block});
-    const u32 sentinel = 0x08D74FD0u;
-    const u32 node = self + 0x1E4u;
-    put(rt, self + 0x1E0u, sentinel + 0xCu);
-    put(rt, self + 0x1E4u, node);
-    put(rt, node + 4u, node);
-    put(rt, frame.at(4), sentinel + 0xCu);
-    const u32 allocated = call(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-    const u32 spare = allocated + 8u;
-    if (spare != 0u) call(rt, ctx, 0x08B88F44u, {spare, frame.at(4)});
-    call(rt, ctx, 0x08B5C078u, {allocated, node});
-    const u32 block_start = word(rt, frame.at(4));
-    const u32 header = block_start - 0xCu;
-    if (header != sentinel) {
-        const u32 counted = call(rt, ctx, 0x08B60804u, {block_start - 4u, 0xFFFFFFFFu});
-        if (static_cast<std::int32_t>(counted) <= 0u) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
-    }
-    put(rt, self + 0x1ECu, 1u);
-    put(rt, self + 0x1F0u, 0u);
-    call(rt, ctx, 0x08A76AA0u, {self + 0x1F4u});
-    call(rt, ctx, 0x08A76AA0u, {self + 0x1F8u});
-    put_float(rt, self + 0x200u, 1.0f);
-    const u32 first = self + 0x21Cu;
-    const u32 second = self + 0x228u;
-    store8(rt, self + 0x1FCu, 0u);
-    store8(rt, self + 0x204u, 0u);
-    store8(rt, self + 0x205u, 0u);
-    store8(rt, self + 0x206u, 0u);
-    put(rt, self + 0x208u, 0u);
-    put(rt, self + 0x20Cu, 0u);
-    put(rt, self + 0x210u, 0u);
-    put(rt, self + 0x214u, 0u);
-    put(rt, self + 0x218u, 0u);
-    put(rt, self + 0x21Cu, 0u);
-    put(rt, first + 8u, 0u);
-    put(rt, first + 4u, 0u);
-    put(rt, second + 8u, 0u);
-    put(rt, second + 4u, 0u);
-    put(rt, self + 0x228u, 0u);
-    put_float(rt, self + 0x238u, 10.0f);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x234u, 0u);
-    store8(rt, block + 0xC4u, 1u);
-    store8(rt, block + 0x38u, 0u);
-    store8(rt, block + 0x36u, 0u);
-    store8(rt, block + 0x37u, 0u);
-    ctx.gpr[2] = self + 0x21Cu;
 }
 
 // 0x08A755B4: constructor — vtable, two temporary strings, the member at +0x14 and the tail object at +0x18.
@@ -296,48 +198,6 @@ void func_089313D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08A9C998: build a record through 0x08A9109C (or copy the one already there) and drop the temporaries.
-void func_08A9C998(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    call(rt, ctx, 0x08A6B5E0u, {frame.at(0xCu), argument});
-    call(rt, ctx, 0x08AA6740u, {frame.at(0x18u), frame.at(0xCu)});
-    call(rt, ctx, 0x08AA61D8u, {frame.at(0x18u), frame.at(0x10u), 8u});
-    if (call(rt, ctx, 0x08B7C6BCu, {frame.at(0x10u), 0x08CB2668u, 4u}) != 0u) {
-        store8(rt, frame.at(0x14u), 0u);
-    } else {
-        const u32 parsed = call(rt, ctx, 0x08B7DF7Cu, {frame.at(0x14u), 0u, 0xAu});
-        put(rt, frame.at(0x40u), parsed);
-        if (static_cast<s32>(parsed) >= 9) call(rt, ctx, 0x08AA6B80u, {frame.at(0x18u)});
-        const u32 allocated = call(rt, ctx, 0x08A5BC20u, {0x34u, 4u});
-        // The constructor's result is dropped: the delay slot saved the raw allocation into the temporary.
-        call(rt, ctx, 0x08A90FE4u, {allocated, parsed});
-        put(rt, frame.at(4), allocated);
-        call(rt, ctx, 0x08A76AB4u, {frame.at(8), frame.at(4)});
-        if (self != frame.at(8)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(8))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8)});
-        const u32 existing = word(rt, self);
-        u32 object = existing;
-        if (object == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {0x08CB2588u});
-            object = 0u;
-        }
-        call(rt, ctx, 0x08A9109Cu, {object, frame.at(0x18u)});
-    }
-    const u32 object = word(rt, frame.at(0xCu));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2670u});
-    const u32 vtable = word(rt, object);
-    call_indirect(rt, ctx, word(rt, vtable + 0x11Cu), {object});
-    call(rt, ctx, 0x08C2FBF8u, {word(rt, frame.at(0x34u)), word(rt, frame.at(0x38u)), frame.at(0)});
-    const u32 begin = word(rt, frame.at(0x34u));
-    const u32 count = static_cast<u32>(static_cast<s32>(word(rt, frame.at(0x3Cu)) - begin) >> 2);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, count << 2, 4u});
-    call(rt, ctx, 0x08C0DD50u, {frame.at(0x1Cu), word(rt, frame.at(0x24u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x089614D8: reset the shared pointer chain and re-init; always ends by handing the member at +0x18 to 0x08B3457C.
 
 } // namespace
@@ -345,11 +205,8 @@ void func_08A9C998(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1597(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1597::name, gt::ReturnKind::kind)
-NEW1597(0x08B82B54u, func_08B82B54, Word);
 NEW1597(0x0890B7ACu, func_0890B7AC, Word);
-NEW1597(0x08982D24u, func_08982D24, Word);
 NEW1597(0x08987DC0u, func_08987DC0, Word);
 NEW1597(0x08988708u, func_08988708, Word);
 NEW1597(0x08988898u, func_08988898, Word);
 NEW1597(0x089313D0u, func_089313D0, Word);
-NEW1597(0x08A9C998u, func_08A9C998, Word);

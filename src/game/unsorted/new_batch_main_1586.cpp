@@ -108,65 +108,6 @@ void move_record_range(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 shift
     ctx.gpr[2] = destination;
 }
 
-void func_08A730D8(Runtime &rt, AllegrexContext &ctx) { assign_or_insert(rt, ctx, 0x08A72CC0u, 0x08AA257Cu); }
-
-void func_08A87C28(Runtime &rt, AllegrexContext &ctx) { assign_or_insert(rt, ctx, 0x08A87690u, 0x08AA22BCu); }
-
-void func_08AB173C(Runtime &rt, AllegrexContext &ctx) { assign_or_insert(rt, ctx, 0x08AB1304u, 0x08AA25F0u); }
-
-void func_08B89338(Runtime &rt, AllegrexContext &ctx) { move_record_range(rt, ctx, 0x08B89328u, 4u, 16u, 0xFFFFFFF0u); }
-
-void func_08C49B00(Runtime &rt, AllegrexContext &ctx) { move_record_range(rt, ctx, 0x08C470F4u, 3u, 8u, 0xFFFFFFF8u); }
-
-// 0x08BC48B4: the function-local static at 0x08D765D4 with its guard byte at 0x08D76190: when the byte is set
-// the address answers at once; otherwise func_08B6441C(0x08D76190) must answer non-zero, the block's vtable
-// (0x08CC4FB0), the two vtables (0x08C8A47C at +8, 0) and its counted words are stored, func_08B64494 ends the
-// construction and v0 = 0x08D765D4 on every path.
-void func_08BC48B4(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kStatic = 0x08D765D4u;
-    GuestFrame frame(ctx, 0x10u);
-    if (signed_byte(rt, 0x08D76190u) == 0) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D76190u}) != 0u) {
-            put(rt, kStatic + 8u, 0x08C8A47Cu);
-            put(rt, kStatic + 4u, 0u);
-            put(rt, kStatic + 0xCu, 0u);
-            put(rt, kStatic + 0x14u, 0u);
-            put(rt, kStatic + 0x24u, 0u);
-            put(rt, kStatic + 0x10u, 0u);
-            put(rt, kStatic + 0x20u, 0u);
-            put(rt, kStatic + 0x1Cu, 0u);
-            put(rt, kStatic + 0x2Cu, 0u);
-            put(rt, kStatic, 0x08CC4FB0u);
-            put(rt, kStatic + 0x30u, 0u);
-            call(rt, ctx, 0x08B64494u, {0x08D76190u});
-        }
-    }
-    ctx.gpr[2] = kStatic;
-}
-
-// --- 180-byte group ---------------------------------------------------------------------------------------
-// 0x088062D0 (a0 = a pointer to the object pointer): three method registrations func_08B87108(holder, name,
-// handler) with the holder re-read (and reported through func_08A5BB7C(0x08C97DCC) when null) before each; the
-// third is a tail call.
-void func_088062D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = word(rt, self);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DCCu});
-        call(rt, ctx, 0x08B87108u, {object, 0x08C97E24u, 0x08806FA0u});
-        object = word(rt, self);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DCCu});
-        call(rt, ctx, 0x08B87108u, {object, 0x08C97E30u, 0x0880714Cu});
-        object = word(rt, self);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DCCu});
-    }
-    tail_call(ctx, 0x08B87108u, {object, 0x08C97E3Cu, 0x0880602Cu});
-}
-
-
-
 // 0x088F2678 (a0 = the outer object): vtable 0x08CC3B48 at +0, +4 cleared, a 0x9D0-byte block from func_35E344 built
 // by func_088F1BB8 and stored at +8; the member at +0xC is the guarded object 0x08D76010 (guard 0x08D76008, its
 // vtable 0x08CC3B78). v0 = 0x000A0000 unless the build ran.
@@ -176,10 +117,3 @@ void func_088062D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN1586(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1586::name, gt::ReturnKind::kind)
-MAIN1586(0x08A730D8u, func_08A730D8, Word);
-MAIN1586(0x08A87C28u, func_08A87C28, Word);
-MAIN1586(0x08AB173Cu, func_08AB173C, Word);
-MAIN1586(0x08B89338u, func_08B89338, Word);
-MAIN1586(0x08BC48B4u, func_08BC48B4, Word);
-MAIN1586(0x08C49B00u, func_08C49B00, Word);
-MAIN1586(0x088062D0u, func_088062D0, Word);

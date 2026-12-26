@@ -213,14 +213,10 @@ void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx,
 // of a1 + 1, copying the bytes at a1 + 1 + ceil(count / 8) whose bit is set, and answers 0 (or (count & 7) != 0 when
 // count <= 0); any other kind answers 2. The saved registers are restored before the tail jump.
 
-// --- holder wrappers ---------------------------------------------------------------------------------------------------------
-void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x08CCEF20u); }
-
 } // namespace
 } // namespace new_batch_main_2086
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
-NEWM(0x08BFEFACu, func_08BFEFAC, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);

@@ -119,16 +119,8 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, Field kind
     call(rt, ctx, 0x08A5B9ECu, {appended, line});
 }
 
-// --- the attribute accessors (one per field) ---
-// func_08852598 is the same 65 instructions as func_0885269C (diffed instruction by instruction: only the field turns
-// up as `sb $v0, 0x138` and `lb $a1, 0x138` here against 0x139 there), so it is the shared body with that field. Its
-// `jalr` goes through the vtable slot as `call_indirect`, which starts the callee with v0 = its own address as the
-// `lw v0, 0x3C(v1); jalr v0` does — through the plain `call` a virtual that never writes v0 returned a stale v0.
-void func_08852598(Runtime &rt, AllegrexContext &ctx) { attribute_accessor(rt, ctx, 0x138u, Field::SignedByte); }
-
 } // namespace
 } // namespace new_batch_main_960_p51
 } // namespace gt::game
 
 #define NEW960(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_960_p51::name, gt::ReturnKind::kind)
-NEW960(0x08852598u, func_08852598, Word);

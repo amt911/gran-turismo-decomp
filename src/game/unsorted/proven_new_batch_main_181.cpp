@@ -161,45 +161,7 @@ void pair_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup
 // 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, a1), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
 // 0x08A97A6C(sp, value) assigning into *a0.
 
-// 0x0882F52C: the same with the conversion 0x0885E9B8.
-void func_0882F52C(Runtime &rt, AllegrexContext &ctx) {
-    lookup_insert(rt, ctx, {0x088297A8u, 0x088294D0u, 0x0885E9B8u, 0x08A97A6Cu, 0x08C9A2F8u});
-}
-
-// 0x08843D64 (a0 = the destination): the temporary at sp, the value at sp + 4: 0x088435A8(sp, a1), 0x08843404,
-// 0x088D46B8 and 0x08A85B1C(sp + 4, value).
-void func_08843D64(Runtime &rt, AllegrexContext &ctx) {
-    pair_insert(rt, ctx, {0x088435A8u, 0x08843404u, 0x088D46B8u, 0x08A85B1Cu, 0x08C9C7CCu});
-}
-
 // 0x08851390: the same with 0x088547C4 / 0x08854678 / 0x088A5A90.
-
-// 0x08856CB0: the same call chain again; only the assert's text is this table's.
-void func_08856CB0(Runtime &rt, AllegrexContext &ctx) {
-    pair_insert(rt, ctx, {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, 0x08C9E188u});
-}
-
-// 0x088579E8: the float variant of that chain (0x088A5AE4 returns $f0, 0x08A87EEC takes it in $f12).
-void func_088579E8(Runtime &rt, AllegrexContext &ctx) {
-    pair_insert_float(rt, ctx, 0x088547C4u, 0x08854678u, 0x088A5AE4u, 0x08A87EECu, 0x08C9E188u);
-}
-
-// 0x0881F048 (a0 = the destination): a temporary at sp + 4 (0x0881BD98), the object it holds converted by
-// 0x0881B068, 0x0881C89C(sp, converted, 0) assigning into *a0 (when it is not sp), then the temporaries destroyed.
-void func_0881F048(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x0881BD98u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 converted = call_set(rt, ctx, 0x0881B068u, {object});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    call_set(rt, ctx, 0x0881C89Cu, {frame.at(0u), converted, 0u});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Destructor-shaped bodies: two vtable stores, the container block at `block_offset` released, then the body's own
@@ -214,48 +176,11 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
     }
 }
 
-// 0x089B4008 (a0 = the object): the vtables 0x08CBB320 at *this and 0x08CBB578 at +0x38, 0x08B48804(this + 0x120),
-// 0x08A5B9EC(this + 0x11C), the block at +0x118 released, then 0x08A0298C(this).
-void func_089B4008(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CBB320u);
-    put(rt, self + 0x38u, 0x08CBB578u);
-    call_set(rt, ctx, 0x08B48804u, {self + 0x120u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x11Cu});
-    release_block(rt, ctx, self, 0x118u);
-    call_set(rt, ctx, 0x08A0298Cu, {self});
-}
-
 // 0x089D8C20 (a0 = the object): the vtables 0x08CBCDE0 at *this and 0x08CBCFCC at +0x38, the block at +0x78
 // released, then 0x08A101F8(this) and 0x08A5BC54(this, 0xA8, 4).
 
 // 0x08869148 (a0 = the object): the members at +0x1BC and +0x1C0 each get their virtual at +0x30 (a1 = 0) and at +0x10;
 // the first also its virtual at +0; the last call is the +0x1C0 member's virtual at +0, as a tail call.
-
-// 0x08AA9744 (a0 = the object): the vtable 0x08CD5358 at *this, 0x08C2FBF8 over the three words at +0x38 / +0x3C /
-// +0x40 (sp is its scratch), then the vector at +0x38 freed with 0x08A5BC54 (its size from the word distance, rounded
-// down to a multiple of four), the containers at +0x20 and +8 destroyed with their words at +8, and +4 with 0x08A5B9EC.
-void func_08AA9744(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CD5358u);
-    const u32 vector = self + 0x38u;
-    call_set(rt, ctx, 0x08C2FBF8u, {word(rt, vector), word(rt, vector + 0x4u), frame.at(0u)});
-    const u32 begin = word(rt, vector);
-    if (begin != 0u) {
-        const u32 distance = word(rt, vector + 0x8u) - begin;
-        const u32 size = static_cast<u32>(static_cast<s32>(distance) >> 2) << 2;
-        call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    }
-    const u32 member = self + 0x20u;
-    call_set(rt, ctx, 0x08C32A04u, {member, word(rt, member + 0x8u)});
-    const u32 other = self + 0x8u;
-    call_set(rt, ctx, 0x08C3295Cu, {other, word(rt, other + 0x8u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x4u});
-}
 
 // 0x08B5156C (a0 = the object, a1 / a2 = two arguments): the vtable 0x08CDAC58 at *this, 0x08B51508(this) stored at
 // +0x14, a 0x28-byte node from 0x08B62344 filled by 0x08B52238(node, a1, a2, table) and stored at +0xC20, then the
@@ -270,55 +195,10 @@ void func_08AA9744(Runtime &rt, AllegrexContext &ctx) {
 // the source's word at +8 through 0x08A5BAD8(element + 8, that word). v0 is the last call's answer, or element + 8 when
 // the assign was skipped (the `addiu v0` before the branch).
 
-// 0x08875CD0 (a0 = the owner): 0x08B796C4(owner)'s word at +4 is formatted into a 0x400-byte buffer with 0x08B78180,
-// its length comes from 0x08B35F60 and, while the cursor stays inside the buffer, the trailing bytes below 0x21 are
-// zeroed walking back from the end; 0x08875AD8(owner, buffer) then gets it (v0 = its answer).
-void func_08875CD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16});
-    GuestFrame frame(ctx, 0x410u);
-    const u32 source = call_set(rt, ctx, 0x08B796C4u, {owner});
-    const u32 base = frame.at(0u);
-    call_set(rt, ctx, 0x08B78180u, {base, 0x400u, word(rt, source + 0x4u)});
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {base});
-    u32 cursor = base + length;
-    if (signed_byte(rt, cursor) < 0x21) {
-        while (base < cursor) {
-            put_byte(rt, cursor, 0u);
-            cursor -= 1u;
-            if (!(signed_byte(rt, cursor) < 0x21)) break;
-        }
-    }
-    call_set(rt, ctx, 0x08875AD8u, {owner, base});
-}
-
 // 0x088D3D10 (a0 = the object, a1 = the record): 0x088D2F9C(a0, a1), then the record's word at +0 through 0x088DA4B0;
 // a null answer returns the object. Otherwise 0x088FDD68(answer) gives the float stored at +0x18 and handed to
 // 0x088D390C(answer's object at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0); 0x088FD9D0(answer) stores its
 // answer at +0x1C and the byte 1 at +0x20. v0 = the object.
-
-// 0x089ABA7C (a1 = the key, a2 = the count, a3 = the source): with a positive count 0x089A354C(sp + 4, source, count)
-// makes a value and its word is read in the destroy call's delay slot; 0x089AB370(sp, key) then makes the record at
-// sp (asserted at 0x08CA50C4) and 0x089AAB80(record, value) gets it, then sp is destroyed.
-void func_089ABA7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    u32 value = 0u;
-    if (count > 0) {
-        call_set(rt, ctx, 0x089A354Cu, {temporary, source, static_cast<u32>(count)});
-        value = word(rt, temporary);
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    }
-    call_set(rt, ctx, 0x089AB370u, {frame.at(0u), key});
-    const u32 record = word(rt, frame.at(0u));
-    if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call_set(rt, ctx, 0x089AAB80u, {record, value});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // 0x08A13900 (a0 = the object, a2 / a3 = arguments): under 0x08B34888(object + 0x10), 0x08ACCE9C(object + 0x240, 0,
 // a2, a3); a non-null answer sets the bytes at +0x1F7 / +0x1F8 and clears the four bytes at +0x1FA; v0 = the answer,
@@ -377,12 +257,3 @@ void func_089ABA7C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181::name, gt::ReturnKind::kind)
-MAIN181(0x0881F048u, func_0881F048, Word);
-MAIN181(0x0882F52Cu, func_0882F52C, Word);
-MAIN181(0x08843D64u, func_08843D64, Word);
-MAIN181(0x08856CB0u, func_08856CB0, Word);
-MAIN181(0x088579E8u, func_088579E8, Word);
-MAIN181(0x08875CD0u, func_08875CD0, Word);
-MAIN181(0x089ABA7Cu, func_089ABA7C, Word);
-MAIN181(0x089B4008u, func_089B4008, Word);
-MAIN181(0x08AA9744u, func_08AA9744, Word);

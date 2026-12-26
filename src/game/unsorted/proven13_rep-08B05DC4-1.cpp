@@ -401,53 +401,6 @@ void format_numbers(Runtime &rt, AllegrexContext &ctx, u32 read_pair, u32 scale_
 // at +0xD4 gets 0x088F13A4(record, this + 4, index, signed byte) = n, then 0x088EFD54(this, second word, first word, index) for each of
 // the n word pairs at record + 4. v0 = 0 for the refused cases, 0x088D9CCC's answer when it is non-zero, else the end pointer word(+0xE4).
 
-// 0x08B05DC4 (a0 = this, a1, a2): four vectors resized to a size derived from a1 / a2: after 0x08C4B740(this), 0x08C4B7A0(this + 0xC),
-// 0x08C4B800(this + 0x18), 0x08C4B860(this + 0x24) and the word +0x30 = a2, the vector at +0 (0x70-byte elements) gets a1 + 6 elements, the
-// one at +0xC (24-byte) a2 + 2, the one at +0x18 (4-byte) a1 + 6 and the one at +0x24 (2-byte) a2 + 2: a larger one is cut
-// (erase calls 0x08C4B284 / 0x08C4B43C / 0x08C4B174 / 0x08C49930), a smaller one grown with the frame's fill block (0x08C4C0A0 /
-// 0x08C4BD80 / 0x08C4BB10 / 0x08C4B8C0). The element counts come from the byte differences. v0 = the last call's result.
-void func_08B05DC4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 second = self + 0xCu;
-    const u32 third = self + 0x18u;
-    const u32 fourth = self + 0x24u;
-    call(rt, ctx, 0x08C4B740u, {self});
-    call(rt, ctx, 0x08C4B7A0u, {second});
-    call(rt, ctx, 0x08C4B800u, {third});
-    call(rt, ctx, 0x08C4B860u, {fourth});
-    const u32 end = word(rt, self + 4u);
-    const u32 begin = word(rt, self);
-    const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4) * 0xB6DB6DB7u;
-    const u32 wanted = a1 + 6u;
-    put(rt, self + 0x30u, a2);
-    if (wanted < size) call(rt, ctx, 0x08C4B284u, {self, begin + wanted * 0x70u, end});
-    else call(rt, ctx, 0x08C4C0A0u, {self, end, wanted - size, frame.at(0x20u)});
-    u32 second_end = word(rt, second + 4u);
-    u32 second_begin = word(rt, second);
-    const u32 second_size = static_cast<u32>(static_cast<s32>(second_end - second_begin) >> 3) * 0xAAAAAAABu;
-    const u32 second_wanted = a2 + 2u;
-    if (second_wanted < second_size) call(rt, ctx, 0x08C4B43Cu, {second, second_begin + second_wanted * 24u, second_end});
-    else call(rt, ctx, 0x08C4BD80u, {second, second_end, second_wanted - second_size, frame.at(8u)});
-    u32 third_end = word(rt, third + 4u);
-    const u32 third_begin = word(rt, third);
-    const u32 third_size = static_cast<u32>(static_cast<s32>(third_end - third_begin) >> 2);
-    put_half(rt, frame.at(2u), 0u);
-    put_half(rt, frame.at(4u), 0u);
-    // The asm loaded a3 = the end word before this call (lw a3, 4(s3)), so a3 is passed too.
-    if (wanted < third_size) call(rt, ctx, 0x08C4B174u, {third, third_begin + wanted * 4u, third_end, third_end});
-    else call(rt, ctx, 0x08C4BB10u, {third, third_end, wanted - third_size, frame.at(2u)});
-    const u32 fourth_end = word(rt, fourth + 4u);
-    const u32 fourth_begin = word(rt, fourth);
-    const u32 fourth_size = static_cast<u32>(static_cast<s32>(fourth_end - fourth_begin) >> 1);
-    put_half(rt, frame.at(0u), 0u);
-    // The asm loaded a3 = the end word before this call (lw a3, 4(s4)), so a3 is passed too.
-    if (second_wanted < fourth_size) call(rt, ctx, 0x08C49930u, {fourth, fourth_begin + second_wanted * 2u, fourth_end, fourth_end});
-    else call(rt, ctx, 0x08C4B8C0u, {fourth, fourth_end, second_wanted - fourth_size, frame.at(0u)});
-}
-
 // 0x0880DE48 (a0 = object, a1): fills a 0x3C-byte frame record (0x08B10170(frame + 0xC0, a1, frame + 0x50, 0x38, 1), copied to frame + 0x10); a
 // non-zero first word returns it in v0. Otherwise 0x0896A35C is called twice on the object at +0x98 (with a frame word in t0 then in a3), two
 // unsigned words at frame + 0x60 / +0x64 become floats, 0x08B67C24(frame, frame + 4, 0x3C8EFA35 * the float at +0x74) gives a sine / cosine
@@ -607,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p13::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B05DC4u, func_08B05DC4, Word);

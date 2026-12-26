@@ -102,61 +102,6 @@ void string_of_field(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 // func_08843E7C(target): func_088435A8 builds an object in the frame, func_08843404(object) an entry whose byte at +0x80
 // goes into func_08A97A6C(string, byte); the string is assigned to target, then both temporaries are destroyed.
 
-// func_08843F04(target): the same wrapper reading the byte at +0x81.
-void func_08843F04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t object = produce(rt, ctx, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
-    const std::uint32_t entry = call_set(rt, ctx, 0x08843404u, {object});
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(4u), byte_u(rt, entry + 0x81u)});
-    keep_string(rt, ctx, target, frame.at(4u), frame.at(0u));
-}
-
-
-
-
-void func_0896DC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_field(rt, ctx, 0x08969244u, 0x94u, 0x08CA2880u, frame, 0u, 4u, 8u);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ---- destructors, constructors and object plumbing ------------------------------------------------------------------
 
 // func_0885C538(self): under the lock at self+8, func_0885E430(self->+4), then func_0885C3C8(self); self->+0->+0x30 and
@@ -177,24 +122,6 @@ void func_0896DC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_0888D82C(self, first, second, flag): sets bit 1 (flag 0) or bit 0 of the byte at +0x198 of the object at self->+4;
 // with flag 0 it also queues a 0x18-tagged record (second at +8, first at +0xC) to func_088936A4(self->+0x18, record).
-
-// func_088A2364(self, index): unlinks the free node `index` of the table at self->+0xC (a signed byte link per node); when
-// the node it pointed at is a real one, that node is marked -1 and func_088A2274 hands its 124-byte record (table
-// self->+4) back. Then `index` itself is marked and its record handed back — a tail jump to func_088A2274.
-void func_088A2364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    std::uint32_t links = word(rt, self + 0xCu);
-    const std::uint32_t next = sext8(byte_u(rt, links + index));
-    if (next != 0xFFFFFFFFu) {
-        put8(rt, links + next, 0xFFFFFFFFu);
-        call_set(rt, ctx, 0x088A2274u, {word(rt, self + 4u) + next * 124u});
-        links = word(rt, self + 0xCu);
-    }
-    put8(rt, links + index, 0xFFFFFFFFu);
-    tail_call(ctx, 0x088A2274u, {word(rt, self + 4u) + index * 124u});
-}
 
 // func_088A34BC(self), a destructor: both vtable stores at +0 and +4, func_088A322C(self), the release of the object at
 // +0x5C (first virtual slot, self->+0x58 as the argument) with both pointers cleared, then the +4 and +0 vtable stores
@@ -308,6 +235,3 @@ void func_088A2364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p9::name, gt::ReturnKind::kind)
-NEW9(0x08843F04u, func_08843F04, Word);
-NEW9(0x088A2364u, func_088A2364, Word);
-NEW9(0x0896DC4Cu, func_0896DC4C, Word);

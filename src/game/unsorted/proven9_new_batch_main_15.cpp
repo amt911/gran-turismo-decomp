@@ -181,8 +181,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
     callf(rt, ctx, target.function, {target.pointer, frame.at(0u)}, {});
 }
 
-void func_08BEBBF8(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BE9098u, 0x20u); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // Divide a field of a0 by a virtual getter's answer. `holder` (a3) is the object whose slot `vtable_offset` gives both the
 // dividend's source (queried twice, guarded when null) and the divisor; the field at +0x14 of a0 is loaded in the second guard
@@ -226,9 +224,6 @@ void divide_through(Runtime &rt, AllegrexContext &ctx, u32 vtable_offset, u32 gu
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08AB060C(Runtime &rt, AllegrexContext &ctx) { divide_through(rt, ctx, 0x48u, 0x08CB3A78u, Field::UnsignedHalf, false, true, 0x08A85B1Cu); }
-void func_08AB1D90(Runtime &rt, AllegrexContext &ctx) { divide_through(rt, ctx, 0x44u, 0x08CB3AF0u, Field::UnsignedByte, false, true, 0x08A85B1Cu); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08ACBDF0 / 0x08ACBEB0 (a1 = the request text, a2 = 0): take a global lock (0x08D69170), build a stack request with its mode,
 // chain it through 0x08ACBC78, release. Returns 0 when the lock or the chain refuses, else 0x08ACBC78's answer.
@@ -256,9 +251,6 @@ void copy_pair(Runtime &rt, AllegrexContext &ctx, u32 mode) {
     put(rt, frame.at(0x40u), frame.at(0u));
     ctx.gpr[2] = call(rt, ctx, 0x08ACBC78u, {self, descriptor});
 }
-void func_08ACBDF0(Runtime &rt, AllegrexContext &ctx) { copy_pair(rt, ctx, 4u); }
-void func_08ACBEB0(Runtime &rt, AllegrexContext &ctx) { copy_pair(rt, ctx, 2u); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x088D7158 (a0 = object, a1 = a byte): two precondition checks, a flag byte derived from a1 written at +0x13 of the word at
 // +0x130, then either the 0x088D6FD4 path (which sets +0x1F) or 0x088DDB6C; v0 = v1 = 1 on both, 0 when a check fails.
@@ -313,8 +305,6 @@ void exception_pair(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B60DB8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08B61BC8u, {frame.at(0u)});
 }
-void func_08C5D104(Runtime &rt, AllegrexContext &ctx) { exception_pair(rt, ctx); }
-
 // 0x08C7A064 (a0 = the destination, a1 = the source record): copy-constructor with vtable-relative field offsets - the four
 // words the source's +0, +4, +8 and +0x10 objects hold at -0xC are the destinations' offsets, +4 is zeroed, then the words at
 // source +0xC, +0x14, +0x18, +0x20 and +0x24 and the source's own first word are stored through those offsets;
@@ -473,9 +463,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p9::name, gt::ReturnKind::kind)
-NEW15(0x08AB060Cu, func_08AB060C, Word);
-NEW15(0x08AB1D90u, func_08AB1D90, Word);
-NEW15(0x08ACBDF0u, func_08ACBDF0, Word);
-NEW15(0x08ACBEB0u, func_08ACBEB0, Word);
-NEW15(0x08BEBBF8u, func_08BEBBF8, Word);
-NEW15(0x08C5D104u, func_08C5D104, Word);

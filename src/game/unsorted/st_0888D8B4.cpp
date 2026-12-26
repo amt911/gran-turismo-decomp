@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0888D8B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,36 +11,6 @@ namespace gt::game {
 namespace st_0888D8B4 {
 
 using namespace gt::game::structured;
-
-// For each of the count halfword keys, when the entry from 0x088DA788(self->+4, key) has byte +0x26 clear, the
-// value from 0x0889417C(self->+0xC, key) has bit 1 set and 0x088DB2C8(self->+4, key) finds it, clears byte
-// +0x618 of *(self->+4) and runs virtual slot 0x70 with (self, second, &key, 1, 0, 0).
-void func_0888D8B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 keys = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    if (signed_of(count) <= 0) return;
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 index = 0u; index != count; ++index) {
-        const u32 key = u16_at(rt, keys + index * 2u);
-        const u32 entry = call(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key});
-        const u32 flags = call(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
-        const u32 busy = u8_at(rt, entry + 0x26u);
-        if (busy != 0u) {
-            give(ctx, busy);
-            continue;
-        }
-        const u32 wanted = word(rt, flags) & 2u;
-        give(ctx, wanted);
-        if (wanted == 0u) continue;
-        const u32 found = call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key});
-        if (found == 0u) continue;
-        put16(rt, frame.at(0u), key);
-        put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
-        call_virtual(rt, ctx, self, 0x70u, {self, second, frame.at(0u), 1u, 0u, 0u});
-    }
-}
 
 // Stepped setup of self: two virtual calls on object (slots 0x18, 0x1C) give a source and a target; 36 steps of the source's
 // base value, wrapped into [0, period), go through 0x088CC988 (option is its seventh argument). Returns 1, or the target on early exit.
@@ -122,5 +96,35 @@ void func_088CCBCC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0888D8B4
 } // namespace gt::game
 
-GT_DECOMP(0x0888D8B4u, gt::game::st_0888D8B4::func_0888D8B4, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0888D8B4;
+
+// For each of the count halfword keys, when the entry from 0x088DA788(self->+4, key) has byte +0x26 clear, the
+// value from 0x0889417C(self->+0xC, key) has bit 1 set and 0x088DB2C8(self->+4, key) finds it, clears byte
+// +0x618 of *(self->+4) and runs virtual slot 0x70 with (self, second, &key, 1, 0, 0).
+GT_FUNCTION(0x0888D8B4u, func_0888D8B4, Void, (Game &game, u32 self, u32 second, u32 keys, u32 count)) {
+    if (signed_of(count) <= 0) return;
+    Frame frame(game, 0x30u);
+    for (u32 index = 0u; index != count; ++index) {
+        const u32 key = u16_at(game, keys + index * 2u);
+        const u32 entry = func_088DA788(game, word(game, self + 4u), key);
+        const u32 flags = func_0889417C(game, word(game, self + 0xCu));
+        const u32 busy = u8_at(game, entry + 0x26u);
+        if (busy != 0u) {
+            continue;
+        }
+        const u32 wanted = word(game, flags) & 2u;
+        if (wanted == 0u) continue;
+        const u32 found = func_088DB2C8(game, word(game, self + 4u), key);
+        if (found == 0u) continue;
+        put16(game, frame.at(0u), key);
+        put8(game, word(game, word(game, self + 4u) + 0x618u), 0u);
+        call_virtual(game, self, 0x70u, {self, second, frame.at(0u), 1u, 0u, 0u});
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088CCBCCu, gt::game::st_0888D8B4::func_088CCBCC, gt::ReturnKind::Word);

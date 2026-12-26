@@ -143,9 +143,6 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
     }
     tail_call(ctx, 0x08B34B24u, {self + 0x14u});
 }
-void func_08B10CC4(Runtime &rt, AllegrexContext &ctx) { relink_members(rt, ctx, 0x58u); }
-void func_08B11434(Runtime &rt, AllegrexContext &ctx) { relink_members(rt, ctx, 0x4Cu); }
-
 // --- 0x08B33688: creates a subsystem once (the handle sits at 0x08D69208) and starts it ---------------------------------------
 
 // --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
@@ -195,19 +192,6 @@ void apply_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u32
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     ctx.gpr[2] = self;
 }
-void func_08A733AC(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[6], 0x38u, 0x08A7334Cu, 0x08CB0BA8u);
-}
-void func_08A96120(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[6], 0x34u, 0x08A960C0u, 0x08CB21E8u);
-}
-void func_08AB028C(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[6], 0x48u, 0x08AB022Cu, 0x08CB3A78u);
-}
-void func_08AB1A10(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[6], 0x44u, 0x08AB19B0u, 0x08CB3AF0u);
-}
-
 // --- 0x08ABAB9C: links a node into the list at +0x44/+0x48 once, then finishes on the lock at +0x14 ---------------------------
 
 // --- 0x08ACB484 and 0x08ACC640: waits out a flag byte, runs the object's virtual at +0x20, answers its word at +0x90 ---------
@@ -219,9 +203,3 @@ void func_08AB1A10(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p9::name, gt::ReturnKind::kind)
-NEW15(0x08B10CC4u, func_08B10CC4, Word);
-NEW15(0x08B11434u, func_08B11434, Word);
-NEW15(0x08A733ACu, func_08A733AC, Word);
-NEW15(0x08A96120u, func_08A96120, Word);
-NEW15(0x08AB028Cu, func_08AB028C, Word);
-NEW15(0x08AB1A10u, func_08AB1A10, Word);

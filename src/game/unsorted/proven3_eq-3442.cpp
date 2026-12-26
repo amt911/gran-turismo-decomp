@@ -39,20 +39,6 @@ constexpr u32 kHi0x08D7 = 0x08D70000u;
 constexpr u32 kHi0x08D4 = 0x08D40000u;
 
 
-void func_08ABA168(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = kHi0x08D0;
-    walk_virtual_list(rt, ctx, word(rt, 0x08CFFA24u), 0x0u, 0x8u, 0x8u);
-}
-
-
-
-void func_08ABCD18(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = kHi0x08D7;
-    walk_virtual_list(rt, ctx, word(rt, 0x08D77190u), 0x4u, 0x0u, 0xCu);
-}
-
 // Copies the object's own state as a clear: when the cell still holds `self`, it is zeroed; then the object's
 // vtable slot 0 is called with (object, the cell's first word), and both words of `self` are cleared.
 
@@ -106,5 +92,3 @@ void forward_to_object(Runtime &rt, AllegrexContext &ctx, u32 slot_offset) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3442_p3::name, gt::ReturnKind::kind)
-NEWM(0x08ABA168u, func_08ABA168, Word);
-NEWM(0x08ABCD18u, func_08ABCD18, Word);

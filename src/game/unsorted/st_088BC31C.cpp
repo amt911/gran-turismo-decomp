@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 088BC31C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088B.hpp"
+#include "gt/functions/088C.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -94,162 +100,148 @@ void func_088BC31C(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, result + static_cast<float>(bonus) * float_of(0x3EAAD65Cu));
 }
 
+} // namespace st_088BC31C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088BC31C;
+
 // A float from `object` (+0x12 direction, +0x18/+0x20 tilt, +0x20 bound), `record` (+0x2C blend), `holder` (table object and
 // +4 inner), `scaling` (+0x1AC) and `term_argument`: blends the 0x0894268C(…, 0 or 2, direction) lookups with the record's
 // blend (halved when the inner +0x578 or table +0x13E2 byte is set), tilts it with 0x08B498AC, and with a positive +0x1AC
 // blends in 0x088BB4B8(direction, scaling, term_argument, f12 = sqrt).
-void func_088BD6BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    const u32 scaling = argument(ctx, 3);
-    const u32 term_argument = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 inner = word(rt, holder + 4u);
-    float weight = float_at(rt, record + 0x2Cu);
-    const bool halve = inner != 0u && s8_at(rt, inner + 0x578u) != 0;
-    const u32 table_object = word(rt, holder);
-    if (s8_at(rt, table_object + 0x13E2u) != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
-    const u32 direction = static_cast<u32>(s8_at(rt, object + 0x12u));
-    const u32 mode0 = call(rt, ctx, 0x0894268Cu, {table_object, 0u, direction});
-    const float mode0_head = float_at(rt, mode0);
-    const float mode0_element = float_at(rt, mode0 + 4u * direction + 8u);
-    const u32 mode2 = call(rt, ctx, 0x0894268Cu, {word(rt, holder), 2u, direction});
-    const float mode2_head = float_at(rt, mode2);
-    const float mode2_element = float_at(rt, mode2 + 4u * direction + 8u);
+GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, u32 object, u32 record, u32 holder, u32 scaling, u32 term_argument)) {
+    Frame frame(game, 0x40u);
+    const u32 inner = word(game, holder + 4u);
+    float weight = float_at(game, record + 0x2Cu);
+    const bool halve = inner != 0u && s8_at(game, inner + 0x578u) != 0;
+    const u32 table_object = word(game, holder);
+    if (s8_at(game, table_object + 0x13E2u) != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
+    const u32 direction = static_cast<u32>(s8_at(game, object + 0x12u));
+    const u32 mode0 = func_0894268C(game, table_object, 0u, direction);
+    const float mode0_head = float_at(game, mode0);
+    const float mode0_element = float_at(game, mode0 + 4u * direction + 8u);
+    const u32 mode2 = func_0894268C(game, word(game, holder), 2u, direction);
+    const float mode2_head = float_at(game, mode2);
+    const float mode2_element = float_at(game, mode2 + 4u * direction + 8u);
     const float first = psp_mul(mode0_element, mode0_head);
     const float second = psp_mul(mode2_element, mode2_head);
     const float inverse = 1.0f - weight;
     const float blended = psp_mul(weight, first);
     const float other = psp_mul(inverse, second);
-    const u32 table_after = word(rt, holder);
-    const float scale = float_at(rt, table_after + 0x1350u);
-    give(ctx, table_after);
+    const u32 table_after = word(game, holder);
+    const float scale = float_at(game, table_after + 0x1350u);
     float result = psp_mul(blended, scale) + psp_mul(other, scale);
     if (halve) result = psp_mul(result, float_of(0x3F666666u));
-    const float tilt = float_at(rt, object + 0x18u);
-    const float bound = float_at(rt, object + 0x20u);
+    const float tilt = float_at(game, object + 0x18u);
+    const float bound = float_at(game, object + 0x20u);
     if (0.0f <= tilt) {
         if (bound < 0.0f) {
-            call(rt, ctx, 0x08B498ACu, {frame.at(4u), frame.at(0u)}, {bound});
-            const float low = float_at(rt, frame.at(0u));
-            const float high = float_at(rt, frame.at(4u));
+            func_08B498AC(game, frame.at(4u), frame.at(0u), bound);
+            const float low = float_at(game, frame.at(0u));
+            const float high = float_at(game, frame.at(4u));
             result = psp_mul(result, low) + psp_mul(high, float_of(0xC11CCCCDu));
         }
         result = psp_mul(result, tilt);
     } else {
         if (0.0f < bound) {
-            call(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)}, {bound});
-            const float low = float_at(rt, frame.at(4u));
-            const float high = float_at(rt, frame.at(0u));
+            func_08B498AC(game, frame.at(0u), frame.at(4u), bound);
+            const float low = float_at(game, frame.at(4u));
+            const float high = float_at(game, frame.at(0u));
             result = psp_mul(result, low) + psp_mul(high, float_of(0x411CCCCDu));
         }
         result = psp_mul(result, -tilt);
     }
-    const float object_scale = float_at(rt, scaling + 0x1ACu);
+    const float object_scale = float_at(game, scaling + 0x1ACu);
     if (0.0f < object_scale) {
-        const float root = call_float(rt, ctx, 0x08B49D7Cu, {}, {result});
-        const float term = call_float(rt, ctx, 0x088BB4B8u, {direction, scaling, term_argument}, {root});
+        const float root = func_08B49D7C(game, result);
+        const float term = func_088BB4B8(game, direction, scaling, term_argument, root);
         float factor = (1.0f - object_scale) + psp_mul(object_scale, term);
         if (factor < float_of(0x3DCCCCCDu)) factor = float_of(0x3DCCCCCDu);
         result = psp_mul(result, factor);
     }
-    give_float(ctx, result);
+    return result;
 }
 
 // Sets up a probe record at frame + 0x18 from (x, y, z) (f12-f14) and the id words from the caller's stack (sp + 0xC0/+0xC4),
 // calls method +8 of `object` (a0) with it; when the probe hits (byte +0x44) writes zeros to the outputs and answers 0, else
 // writes height, flag, kind and type to a1, t2, t0, t1, the two slopes to a2 and t3, and answers 1.
-void func_088C58F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 height_out = argument(ctx, 1);
-    const u32 slope_out = argument(ctx, 2);
-    const u32 third_out = argument(ctx, 3);
-    const u32 kind_out = argument(ctx, 4);
-    const u32 type_out = argument(ctx, 5);
-    const u32 flag_out = argument(ctx, 6);
-    const float x = float_argument(ctx, 0);
-    const float y = float_argument(ctx, 1);
-    const float z = float_argument(ctx, 2);
-    const float angle = float_argument(ctx, 3);
-    GuestFrame frame(ctx, 0xC0u);
-    const Saved saved(rt, ctx, frame,
+GT_FUNCTION(0x088C58F0u, func_088C58F0, Word,
+            (Game &game, u32 object, u32 height_out, u32 slope_out, u32 third_out, u32 kind_out, u32 type_out, u32 flag_out, float x, float y, float z, float angle)) {
+    Frame frame(game, 0xC0u);
+    const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x84u}, {30u, 0x80u}, {23u, 0x7Cu}, {22u, 0x78u}, {21u, 0x74u}, {20u, 0x70u},
                        {19u, 0x6Cu}, {18u, 0x68u}, {17u, 0x64u}, {16u, 0x60u}});
-    const u32 id_low = word(rt, frame.at(0xC0u));  // the caller's stack words
-    const u32 id_high = word(rt, frame.at(0xC4u));
+    const u32 id_low = word(game, frame.at(0xC0u));  // the caller's stack words
+    const u32 id_high = word(game, frame.at(0xC4u));
     const u32 record = frame.at(0x18u);
     const u32 pair = frame.at(0x10u);
-    put(rt, frame.at(0x50u), third_out);
-    call(rt, ctx, 0x089545BCu, {record});
-    put(rt, frame.at(0x48u), id_low);
-    put(rt, frame.at(0x4Cu), id_high);
-    put_float(rt, frame.at(0x20u), -y);
-    put(rt, pair, id_low);
-    put(rt, frame.at(0x14u), id_high);
-    put_float(rt, frame.at(0x18u), x);
-    put_float(rt, frame.at(0x1Cu), z);
-    call_virtual(rt, ctx, object, 8u, {object, record});
-    const u32 probe_low = word(rt, frame.at(0x48u));
-    const u32 probe_high = word(rt, frame.at(0x4Cu));
-    const u32 hit_flag = u8_at(rt, frame.at(0x44u));
-    put(rt, word(rt, frame.at(0x50u)), 0u);
-    put(rt, pair, probe_low);
-    put(rt, frame.at(0x14u), probe_high);
-    put(rt, slope_out, 0u);
+    put(game, frame.at(0x50u), third_out);
+    func_089545BC(game, record);
+    put(game, frame.at(0x48u), id_low);
+    put(game, frame.at(0x4Cu), id_high);
+    put_float(game, frame.at(0x20u), -y);
+    put(game, pair, id_low);
+    put(game, frame.at(0x14u), id_high);
+    put_float(game, frame.at(0x18u), x);
+    put_float(game, frame.at(0x1Cu), z);
+    call_virtual(game, object, 8u, {object, record});
+    const u32 probe_low = word(game, frame.at(0x48u));
+    const u32 probe_high = word(game, frame.at(0x4Cu));
+    const u32 hit_flag = u8_at(game, frame.at(0x44u));
+    put(game, word(game, frame.at(0x50u)), 0u);
+    put(game, pair, probe_low);
+    put(game, frame.at(0x14u), probe_high);
+    put(game, slope_out, 0u);
     if (hit_flag != 0u) {
-        put(rt, height_out, 0u);
-        put(rt, flag_out, 0u);
-        put(rt, kind_out, 0u);
-        put(rt, type_out, 0u);
-        give(ctx, 0u);
-        return;
+        put(game, height_out, 0u);
+        put(game, flag_out, 0u);
+        put(game, kind_out, 0u);
+        put(game, type_out, 0u);
+        return 0u;
     }
-    const u32 low_bit = u8_at(rt, frame.at(0x47u)) & 1u;
-    const float centre = float_at(rt, frame.at(0x24u));
-    put_float(rt, height_out, centre);
+    const u32 low_bit = u8_at(game, frame.at(0x47u)) & 1u;
+    const float centre = float_at(game, frame.at(0x24u));
+    put_float(game, height_out, centre);
     constexpr float kHalf = 0.5f;
-    put(rt, flag_out, low_bit);
-    const u32 kind = call(rt, ctx, 0x08954618u, {record});
-    const u32 type_byte = u8_at(rt, frame.at(0x46u));
-    put(rt, kind_out, kind);
-    put(rt, type_out, type_byte);
-    const float sine = call_float(rt, ctx, 0x08B49CC8u, {}, {angle});
-    const float cosine = call_float(rt, ctx, 0x08B499B8u, {}, {angle});
+    put(game, flag_out, low_bit);
+    const u32 kind = func_08954618(game, record);
+    const u32 type_byte = u8_at(game, frame.at(0x46u));
+    put(game, kind_out, kind);
+    put(game, type_out, type_byte);
+    const float sine = func_08B49CC8(game, angle);
+    const float cosine = func_08B499B8(game, angle);
     const float sin_half = psp_mul(sine, kHalf);
     const float cos_half = psp_mul(cosine, kHalf);
-    const float corner1 = call_float(rt, ctx, 0x088C5834u, {object, pair, frame.at(0u)}, {x - sin_half, y + cos_half, z});
-    const float corner2 = call_float(rt, ctx, 0x088C5834u, {object, pair, frame.at(4u)}, {x + sin_half, y - cos_half, z});
-    const float corner3 = call_float(rt, ctx, 0x088C5834u, {object, pair, frame.at(8u)}, {x - cos_half, y - sin_half, z});
-    const float corner4 = call_float(rt, ctx, 0x088C5834u, {object, pair, frame.at(0xCu)}, {x + cos_half, y + sin_half, z});
-    const u32 flag1 = word(rt, frame.at(0u));
-    const u32 flag2 = word(rt, frame.at(4u));
-    const u32 flag3 = word(rt, frame.at(8u));
-    const u32 flag4 = word(rt, frame.at(0xCu));
+    const float corner1 = func_088C5834(game, object, pair, frame.at(0u), x - sin_half, y + cos_half, z);
+    const float corner2 = func_088C5834(game, object, pair, frame.at(4u), x + sin_half, y - cos_half, z);
+    const float corner3 = func_088C5834(game, object, pair, frame.at(8u), x - cos_half, y - sin_half, z);
+    const float corner4 = func_088C5834(game, object, pair, frame.at(0xCu), x + cos_half, y + sin_half, z);
+    const u32 flag1 = word(game, frame.at(0u));
+    const u32 flag2 = word(game, frame.at(4u));
+    const u32 flag3 = word(game, frame.at(8u));
+    const u32 flag4 = word(game, frame.at(0xCu));
     if (flag1 != 0u && flag2 != 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
     if (flag3 != 0u && flag4 != 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
     float first;
-    if (flag1 != 0u) first = call_float(rt, ctx, 0x08B4A430u, {}, {centre - corner2, kHalf});
-    else if (flag2 != 0u) first = call_float(rt, ctx, 0x08B4A430u, {}, {corner1 - centre, kHalf});
-    else first = call_float(rt, ctx, 0x08B4A430u, {}, {corner1 - corner2, 1.0f});
-    put_float(rt, slope_out, first);
+    if (flag1 != 0u) first = func_08B4A430(game, centre - corner2, kHalf);
+    else if (flag2 != 0u) first = func_08B4A430(game, corner1 - centre, kHalf);
+    else first = func_08B4A430(game, corner1 - corner2, 1.0f);
+    put_float(game, slope_out, first);
     float second;
-    if (word(rt, frame.at(8u)) != 0u) second = call_float(rt, ctx, 0x08B4A430u, {}, {centre - corner4, kHalf});
-    else if (word(rt, frame.at(0xCu)) != 0u) second = call_float(rt, ctx, 0x08B4A430u, {}, {corner3 - centre, kHalf});
-    else second = call_float(rt, ctx, 0x08B4A430u, {}, {corner3 - corner4, 1.0f});
-    put_float(rt, word(rt, frame.at(0x50u)), second);
-    give(ctx, 1u);
+    if (word(game, frame.at(8u)) != 0u) second = func_08B4A430(game, centre - corner4, kHalf);
+    else if (word(game, frame.at(0xCu)) != 0u) second = func_08B4A430(game, corner3 - centre, kHalf);
+    else second = func_08B4A430(game, corner3 - corner4, 1.0f);
+    put_float(game, word(game, frame.at(0x50u)), second);
+    return 1u;
 }
 
-} // namespace st_088BC31C
 } // namespace gt::game
 
 GT_DECOMP(0x088BC31Cu, gt::game::st_088BC31C::func_088BC31C, gt::ReturnKind::Float);
-GT_DECOMP(0x088BD6BCu, gt::game::st_088BC31C::func_088BD6BC, gt::ReturnKind::Float);
-GT_DECOMP(0x088C58F0u, gt::game::st_088BC31C::func_088C58F0, gt::ReturnKind::Word);

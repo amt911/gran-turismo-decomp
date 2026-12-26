@@ -130,11 +130,6 @@ void build_list_08A46598(Runtime &rt, AllegrexContext &ctx, u32 message, u32 tab
     (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
 }
 
-// func_08A46598(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
-void func_08A46598(Runtime &rt, AllegrexContext &ctx) {
-    build_list_08A46598(rt, ctx, 0x08CAE3C4u, 0x08CDEFA0u, 0x08CDEFD8u);
-}
-
 // func_08A467F0(holder = a0): the list build with 0x08CAE464 and the 4 entries at 0x08CDF018.
 
 // func_0880FEE4(this = a0): 0x0896BDF8(this), vtables 0x08CB97A8 at +0 and 0x08CB99E0 at +0x38, a 0x2E0-byte block
@@ -160,4 +155,3 @@ void func_08A46598(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_f1::name, gt::ReturnKind::kind)
-NEW3443(0x08A46598u, func_08A46598, Word);

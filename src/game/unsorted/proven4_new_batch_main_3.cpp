@@ -40,15 +40,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08B18B18: 0x08B18A98(this); 0x08B18A58(this, a1); v0 = this. ----
 
-// ---- 0x08B1A02C: 0x08B34888(this); 0x08B34B24(this); v0 = the byte at +0x2C read between the calls. ----
-void func_08B1A02C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08B34888u, {self});
-    const u32 value = rt.memory().load8(self + 0x2Cu);
-    call(rt, ctx, 0x08B34B24u, {self});
-    ctx.gpr[2] = value;
-}
-
 // ---- 0x08B1B92C: obj = 0x08B2E7DC(a0, a1, a2, a3); obj->+0xC = a3 & 0xFF; 0x08B2E214(obj); v0 = obj. ----
 
 // ---- 0x08B1F8E8: vtable 0x08CD9488; member 0x08B28DC4(this + 0xC); 0x08B1FD74(this); tail 0x08B64654(this). ----
@@ -214,4 +205,3 @@ void func_08B1A02C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p4::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08B1A02Cu, func_08B1A02C, Word);

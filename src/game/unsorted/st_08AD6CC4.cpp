@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AD6CC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,38 +26,6 @@ static void initialise_scaled_object_836(Runtime &rt, u32 object) {
 }
 
 } // namespace
-
-// Initialises the object in argument 0 (table 0x08CD6F28, scale 1.0, the rest zero); same code as 0x08AD6D28.
-void func_08AD6CC4(Runtime &rt, AllegrexContext &ctx) {
-    initialise_scaled_object_836(rt, argument(ctx, 0));
-    give(ctx, 0x08CD6F28u);
-}
-
-// Initialises the object in argument 0: table 0x08CD6F28, scale 1.0 at +0x30, every other field zero. Returns the table.
-void func_08AD6D28(Runtime &rt, AllegrexContext &ctx) {
-    initialise_scaled_object_836(rt, argument(ctx, 0));
-    give(ctx, 0x08CD6F28u);
-}
-
-// Sets the five words of the block in argument 0: 1.0 first, then four zeroes.
-void func_08AD7314(Runtime &rt, AllegrexContext &ctx) {
-    const u32 block = argument(ctx, 0);
-    put_float(rt, block, 1.0f);
-    put(rt, block + 0x10u, 0u);
-    put(rt, block + 4u, 0u);
-    put(rt, block + 8u, 0u);
-    put(rt, block + 0xCu, 0u);
-}
-
-// Resets the object in argument 0: bytes +4 and +5 to -1, 1.0 at +8, zero at +0xC. Returns -1.
-void func_08AD7CA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 5u, 0xFFu);
-    put_float(rt, object + 8u, 1.0f);
-    put(rt, object + 0xCu, 0u);
-    put8(rt, object + 4u, 0xFFu);
-    give(ctx, 0xFFFFFFFFu);
-}
 
 // Picks the pair of record indices (bytes +9 and +0x19) of the object in argument 0 for the value at +0x2C (at least 200),
 // from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
@@ -124,125 +95,142 @@ void func_08AD8094(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+} // namespace st_08AD6CC4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AD6CC4;
+
+// Initialises the object in argument 0 (table 0x08CD6F28, scale 1.0, the rest zero); same code as 0x08AD6D28.
+GT_FUNCTION(0x08AD6CC4u, func_08AD6CC4, Word, (Game &game, u32 a0)) {
+    initialise_scaled_object_836(game, a0);
+    return 0x08CD6F28u;
+}
+
+// Initialises the object in argument 0: table 0x08CD6F28, scale 1.0 at +0x30, every other field zero. Returns the table.
+GT_FUNCTION(0x08AD6D28u, func_08AD6D28, Void, (Game &game, u32 a0)) {
+    initialise_scaled_object_836(game, a0);
+}
+
+// Sets the five words of the block in argument 0: 1.0 first, then four zeroes.
+GT_FUNCTION(0x08AD7314u, func_08AD7314, Void, (Game &game, u32 block)) {
+    put_float(game, block, 1.0f);
+    put(game, block + 0x10u, 0u);
+    put(game, block + 4u, 0u);
+    put(game, block + 8u, 0u);
+    put(game, block + 0xCu, 0u);
+}
+
+// Resets the object in argument 0: bytes +4 and +5 to -1, 1.0 at +8, zero at +0xC. Returns -1.
+GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, u32 object)) {
+    put8(game, object + 5u, 0xFFu);
+    put_float(game, object + 8u, 1.0f);
+    put(game, object + 0xCu, 0u);
+    put8(game, object + 4u, 0xFFu);
+    return 0xFFFFFFFFu;
+}
+
 // Calls 0x08AD9E08 with the address 0x08CDFB48 and returns what it returns.
-void func_08AD9E2C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AD9E08u, {0x08CDFB48u});
+GT_FUNCTION(0x08AD9E2Cu, func_08AD9E2C, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return func_08AD9E08(game, 0x08CDFB48u);
 }
 
 // Looks up key 0x08C90C84 for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x38, or 0 without an entry.
-void func_08ADA968(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 entry = call(rt, ctx, 0x08AD9E74u, {argument(ctx, 0), 0x08C90C84u});
+GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    const u32 entry = func_08AD9E74(game, a0, 0x08C90C84u);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(rt, entry + 0x38u);
-        result = word(rt, entry + 0x28u) + offset;
+        const u32 offset = word(game, entry + 0x38u);
+        result = word(game, entry + 0x28u) + offset;
     }
-    give(ctx, result);
+    return result;
 }
 
 // Looks up key 0x08C90C8C for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x3C, or 0 without an entry.
-void func_08ADA9A0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 entry = call(rt, ctx, 0x08AD9E74u, {argument(ctx, 0), 0x08C90C8Cu});
+GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    const u32 entry = func_08AD9E74(game, a0, 0x08C90C8Cu);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(rt, entry + 0x3Cu);
-        result = word(rt, entry + 0x28u) + offset;
+        const u32 offset = word(game, entry + 0x3Cu);
+        result = word(game, entry + 0x28u) + offset;
     }
-    give(ctx, result);
+    return result;
 }
 
 // Looks up key 0x08C90CAC for argument 0 (0x08AD9E74): returns the entry's +0x2C minus its +0x40, or 0 without an entry.
-void func_08ADAA90(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 entry = call(rt, ctx, 0x08AD9E74u, {argument(ctx, 0), 0x08C90CACu});
+GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    const u32 entry = func_08AD9E74(game, a0, 0x08C90CACu);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(rt, entry + 0x40u);
-        result = word(rt, entry + 0x2Cu) - offset;
+        const u32 offset = word(game, entry + 0x40u);
+        result = word(game, entry + 0x2Cu) - offset;
     }
-    give(ctx, result);
+    return result;
 }
 
 // Looks up key 0x08C90CCC for argument 0 (0x08AD9E74): returns the signed minimum of (+0x2C - +0x3C) and +0x40, or 0
 // without an entry.
-void func_08ADAB3C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 entry = call(rt, ctx, 0x08AD9E74u, {argument(ctx, 0), 0x08C90CCCu});
+GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    const u32 entry = func_08AD9E74(game, a0, 0x08C90CCCu);
     if (entry == 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    const u32 start = word(rt, entry + 0x3Cu);
-    const s32 length = signed_of(word(rt, entry + 0x2Cu) - start);
-    const s32 limit = s32_at(rt, entry + 0x40u);
-    give(ctx, static_cast<u32>(length < limit ? length : limit));
+    const u32 start = word(game, entry + 0x3Cu);
+    const s32 length = signed_of(word(game, entry + 0x2Cu) - start);
+    const s32 limit = s32_at(game, entry + 0x40u);
+    return static_cast<u32>(length < limit ? length : limit);
 }
 
 // 1 when the entry of key 0x08C90CF8 for argument 0 has a non-zero byte at +0x14 and 0x08ADAB0C gives no positive value,
 // else 0.
-void func_08ADAEEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 entry = call(rt, ctx, 0x08AD9E74u, {object, 0x08C90CF8u});
+GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 entry = func_08AD9E74(game, object, 0x08C90CF8u);
     u32 result = 0u;
     if (entry != 0u) {
-        const s32 enabled = s8_at(rt, entry + 0x14u);
+        const s32 enabled = s8_at(game, entry + 0x14u);
         if (enabled != 0) {
-            result = signed_of(call(rt, ctx, 0x08ADAB0Cu, {object})) > 0 ? 0u : 1u;
+            result = signed_of(func_08ADAB0C(game, object)) > 0 ? 0u : 1u;
         }
     }
-    give(ctx, result);
+    return result;
 }
 
 // Runs the callback at +0x48 of argument 0 with (+0x50, +0x4C) once +0x54 has reached +0x40, unless the signed depth byte
 // at +0x16 shows it is already running. The byte is changed between 0x08AEB808 and 0x08AEB82C.
-void func_08ADB03C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const s32 depth = s8_at(rt, self + 0x16u);
+GT_FUNCTION(0x08ADB03Cu, func_08ADB03C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const s32 depth = s8_at(game, self + 0x16u);
     if (depth > 0) {
-        give(ctx, static_cast<u32>(depth));
-        return;
+        return static_cast<u32>(depth);
     }
-    if (word(rt, self + 0x48u) == 0u) {
-        give(ctx, 0u);
-        return;
+    if (word(game, self + 0x48u) == 0u) {
+        return 0u;
     }
-    const s32 target = s32_at(rt, self + 0x40u);
-    if (s32_at(rt, self + 0x54u) < target) {
-        give(ctx, 1u);
-        return;
+    const s32 target = s32_at(game, self + 0x40u);
+    if (s32_at(game, self + 0x54u) < target) {
+        return 1u;
     }
-    call(rt, ctx, 0x08AEB808u);
-    const u32 entered = u8_at(rt, self + 0x16u) + 1u;
-    put8(rt, self + 0x16u, entered);
-    give(ctx, entered);
-    call(rt, ctx, 0x08AEB82Cu);
-    const u32 callback = word(rt, self + 0x48u);
-    const u32 context = word(rt, self + 0x50u);
-    call_pointer(rt, ctx, callback, {context, word(rt, self + 0x4Cu)});
-    call(rt, ctx, 0x08AEB808u);
-    const u32 left = u8_at(rt, self + 0x16u) - 1u;
-    put8(rt, self + 0x16u, left);
-    give(ctx, left);
-    call(rt, ctx, 0x08AEB82Cu);
+    func_08AEB808(game);
+    const u32 entered = u8_at(game, self + 0x16u) + 1u;
+    put8(game, self + 0x16u, entered);
+    func_08AEB82C(game);
+    const u32 callback = word(game, self + 0x48u);
+    const u32 context = word(game, self + 0x50u);
+    call_pointer(game, callback, {context, word(game, self + 0x4Cu)});
+    func_08AEB808(game);
+    const u32 left = u8_at(game, self + 0x16u) - 1u;
+    put8(game, self + 0x16u, left);
+    return func_08AEB82C(game);
 }
 
-} // namespace st_08AD6CC4
 } // namespace gt::game
 
-GT_DECOMP(0x08AD6CC4u, gt::game::st_08AD6CC4::func_08AD6CC4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD6D28u, gt::game::st_08AD6CC4::func_08AD6D28, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD7314u, gt::game::st_08AD6CC4::func_08AD7314, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD7CA0u, gt::game::st_08AD6CC4::func_08AD7CA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD8094u, gt::game::st_08AD6CC4::func_08AD8094, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD9E2Cu, gt::game::st_08AD6CC4::func_08AD9E2C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADA968u, gt::game::st_08AD6CC4::func_08ADA968, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADA9A0u, gt::game::st_08AD6CC4::func_08ADA9A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADAA90u, gt::game::st_08AD6CC4::func_08ADAA90, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADAB3Cu, gt::game::st_08AD6CC4::func_08ADAB3C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADAEECu, gt::game::st_08AD6CC4::func_08ADAEEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADB03Cu, gt::game::st_08AD6CC4::func_08ADB03C, gt::ReturnKind::Word);

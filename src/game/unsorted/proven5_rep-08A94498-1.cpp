@@ -56,38 +56,6 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // assigns it to the member at +0x30 (reported through 0x08A5BB7C(0x08CB1E08) when null), whose +0x34 becomes value.
 // v0 is the assignment's answer (the report's when the member was null).
 
-// func_08A94498(this = a0, first = a1, count = a2, pointer = a3): 0x08A76ACC, vtable 0x08CBE0E0, +0x14 = 0,
-// +0x18 = +0x1C = count, +0x20 = pointer; nothing more when count is 0 (v0 = the vtable). Otherwise
-// 0x08B35840(pointer, count) copies into +0x14 and the object tail-calls 0x08B79A88(buffer, first, count) when
-// first is set, else 0x08B36018(buffer, 0, count).
-void func_08A94498(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 pointer = ctx.gpr[7];
-    u32 buffer = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call(rt, ctx, 0x08A76ACCu, {self, first, count, pointer});
-        put(rt, self, 0x08CBE0E0u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, count);
-        put(rt, self + 0x1Cu, count);
-        put(rt, self + 0x20u, pointer);
-        if (count == 0u) {
-            ctx.gpr[2] = 0x08CBE0E0u;
-            return;
-        }
-        buffer = call(rt, ctx, 0x08B35840u, {pointer, count});
-        put(rt, self + 0x14u, buffer);
-    }
-    if (first != 0u) {
-        tail_call(ctx, 0x08B79A88u, {buffer, first, count});
-        return;
-    }
-    tail_call(ctx, 0x08B36018u, {buffer, 0u, count});
-}
-
 // func_08B296C8(object = a0, start = a1, length = a2, a3 unused, key_offset = t0, word = t1): 0x08B2933C(object,
 // word << 26, (key_offset >> 6) | (word << 26), word >> 6) and 0x08B2936C(object, sp) set up a 0x40-byte keystream
 // on the stack; every byte of [start, start + length) is xored with keystream[key_offset & 0x3F], wrapping through
@@ -156,4 +124,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p5::name, gt::ReturnKind::kind)
-NEW3443(0x08A94498u, func_08A94498, Word);

@@ -66,32 +66,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x089C0450 (a0 = output, a1 ignored, a2 = selector, a3 = pointer to the source object): selector > 0 stores the
 // source's virtual slot 0x3C at +0x248 of the object at sp+8; otherwise reads +0x248 into the output.
 
-// 0x08A083F0 (a0 = output, a2 = selector, a3 = pointer to the source object): selector > 0 takes the source's
-// virtual slot 0x3C, else -1; the temporary at sp+4 then answers through its virtual slot 0x1B0 with that value and
-// the result is turned into the output by 0x08A87EEC.
-void func_08A083F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 selector = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08A08228u, {sp + 4u});
-    u32 argument = 0xFFFFFFFFu;
-    if (static_cast<s32>(selector) > 0) {
-        const u32 node = word(rt, source);
-        if (node == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA90B8u});
-        argument = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-    }
-    const u32 object = word(rt, sp + 4u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA90C0u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1B0u), {object, argument});
-    const float value = ctx.fpr[0];
-    (void)call_guest(rt, ctx, 0x08A87EECu, {sp}, {value});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-}
-
 // The float-member getter/setter family (0x08A394CC, 0x089C2AC8, 0x089C2BB0): a2 > 0 stores the source's virtual
 // slot 0x54 result at `offset` of the looked-up object; else reads `offset` into the output through 0x08A87EEC.
 void float_member(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 assert_object, u32 assert_source, u32 offset) {
@@ -171,6 +145,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p2::name, gt::ReturnKind::kind)
-NEW541(0x08A083F0u, func_08A083F0, Void);
 } // namespace new_batch_main_541_p2
 } // namespace gt::game

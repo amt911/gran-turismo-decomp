@@ -122,13 +122,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 miss
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_0884DDA8(Runtime &rt, AllegrexContext &ctx) {
-    convert_from_source(rt, ctx, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08897574u, 0x088977D4u);
-}
-void func_0884E8DC(Runtime &rt, AllegrexContext &ctx) {
-    convert_from_source(rt, ctx, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08897130u, 0x08897118u);
-}
-
 // --- a float field of a looked-up object, 6 sites ---
 
 // 0x08981620 family (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): with a count of at
@@ -244,5 +237,3 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p11::name, gt::ReturnKind::kind)
-NEW190(0x0884DDA8u, func_0884DDA8, Word);
-NEW190(0x0884E8DCu, func_0884E8DC, Word);

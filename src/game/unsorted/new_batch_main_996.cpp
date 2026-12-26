@@ -40,90 +40,6 @@ u32 wsbw(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw: the 
 // state+0x5F0 towards that target by gain*rate, setting the flag byte at state+0x512 when it lands short, and f0 =
 // the new value * 0x089491A0(a0, f12 = state+0x534).
 
-// --- 0x08AE5D60 ---
-// --- 0x088627F4 ---
-// a0 = owner. state = word(owner) + 0x3F80; two probes (0x08891608, 0x08891544) must answer non-zero. 0x088915C8
-// and 0x088915D4 answer two objects, three 8-byte temporaries are built at sp+0/8/0x10 and handed to 0x08861B20;
-// the record count is the byte-reversed word at state+0xD8 (also written to the state's +4) and the walk over it runs
-// 0x188-byte records: the two 0x30-byte temporaries at sp+0x28/0x58 are built, filled from slots 0..1 when the index
-// is below 0x0888FE78's answer, copied out through 0x0885DBF4, and destroyed. When 0x08862150 answers 0 for an index
-// the walk stops with v0 = 0; otherwise v0 = 0x088622CC(owner).
-void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 self = ctx.gpr[4];
-    u32 state = word(rt, self) + 0x3F80u;
-    if (call(rt, ctx, 0x08891608u, {state}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call(rt, ctx, 0x08891544u, {state}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 list = call(rt, ctx, 0x088915C8u, {state});
-    state = call(rt, ctx, 0x088915D4u, {state});
-    call(rt, ctx, 0x088D65DCu, {frame.at(0x0u)});
-    call(rt, ctx, 0x08890478u, {list, frame.at(0x0u)});
-    call(rt, ctx, 0x08894444u, {frame.at(0x8u)});
-    call(rt, ctx, 0x08890448u, {list, frame.at(0x8u)});
-    call(rt, ctx, 0x08893F7Cu, {frame.at(0x10u)});
-    call(rt, ctx, 0x08890418u, {list, frame.at(0x10u)});
-    call(rt, ctx, 0x08861B20u, {self, frame.at(0x0u), frame.at(0x8u), frame.at(0x10u), 0u});
-    const u32 table = word(rt, word(rt, self) + 0x3F50u);
-    const s32 count = static_cast<s32>(wsbw(word(rt, state + 0xD8u)));
-    put(rt, frame.at(0x94u), static_cast<u32>(count));
-    put(rt, table + 0x4u, static_cast<u32>(count));
-    const u32 temp = frame.at(0x18u);
-    u32 result = 0u;
-    bool stopped = false;
-    if (count > 0) {
-        u32 index = 0u;
-        u32 offset = 0u;
-        put(rt, frame.at(0x90u), 0u);
-        for (;;) {
-            call(rt, ctx, 0x088A79ACu, {temp, 0u});
-            call(rt, ctx, 0x088902ECu, {list, index, temp});
-            const u32 elements = call(rt, ctx, 0x0888FE78u, {list, index});
-            for (u32 i = 0u; i != 2u; ++i) call(rt, ctx, 0x08897B8Cu, {frame.at(0x28u + i * 0x30u)});
-            for (u32 i = 0u; i != 2u; ++i) {
-                const u32 slot = frame.at(0x28u + i * 0x30u);
-                if (static_cast<s32>(i) < static_cast<s32>(elements)) {
-                    call(rt, ctx, 0x08890330u, {list, index, i, slot});
-                    put(rt, frame.at(0x20u + i * 0x4u), slot);
-                } else {
-                    put(rt, frame.at(0x20u + i * 0x4u), 0u);
-                }
-            }
-            const u32 block = word(rt, word(rt, self) + 0x3F50u);
-            const u32 destination = word(rt, block) + offset;
-            const u32 source = call(rt, ctx, 0x088A5928u, {temp});
-            call(rt, ctx, 0x0885DBF4u, {destination, source, temp, frame.at(0x20u)});
-            const bool accepted = call(rt, ctx, 0x08862150u, {self, index}) != 0u;
-            // The two temporaries are destroyed from the top down: sp+0x88 - 0x30, then sp+0x28.
-            call(rt, ctx, 0x088978B4u, {frame.at(0x88u - 0x30u)});
-            call(rt, ctx, 0x088978B4u, {frame.at(0x28u)});
-            call(rt, ctx, 0x088A7548u, {temp});
-            if (!accepted) {
-                stopped = true;
-                result = 0u;
-                break;
-            }
-            offset += 0x188u;
-            ++index;
-            put(rt, frame.at(0x90u), offset);
-            if (index == static_cast<u32>(count)) {
-                result = call(rt, ctx, 0x088622CCu, {self});
-                break;
-            }
-        }
-    }
-    if (!stopped && count <= 0) result = call(rt, ctx, 0x088622CCu, {self});
-    call(rt, ctx, 0x08893CC0u, {frame.at(0x10u)});
-    call(rt, ctx, 0x08894028u, {frame.at(0x8u)});
-    call(rt, ctx, 0x088D5CF0u, {frame.at(0x0u)});
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08882030 ---
 // --- 0x088E06E8 ---
 // a0 = owner. 0x088DAA84(a0) must answer non-zero; when either word at the +0x130 object's +0x40/+0x44 is set the
@@ -149,7 +65,6 @@ void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace
 
 #define NEW996(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_996::name, gt::ReturnKind::kind)
-NEW996(0x088627F4u, func_088627F4, Word);
 
 } // namespace new_batch_main_996
 } // namespace gt::game

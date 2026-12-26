@@ -319,61 +319,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // both cleared), the four 0xC-byte sub-objects at +0x134..+0x158 and the four 0x1C-byte ones at +0xC4..+0x118 destroyed in reverse
 // (slot 0 of each), 0x088A7548(this + 8). v0 = 0x08CC2AE8 (the final vtable word).
 
-// 0x089CDDF8 (a0 = this, a1 = a handle, a2 = pointer to a string): under the lock 0x08CF5134 (0x08B344E0 .. 0x08B3457C) the string at
-// this + 0x188 is stored through two frame strings made by 0x08969188(string, 0x08CF6ED8); the object in the first (null reports 0x08A5BB7C)
-// is given the handle (0x089BA4D8) and 0x089BA6CC(object, 0). With a non-empty string a2 its object (0x08969178) gets 0x089BA6CC(object, this + 0xE8),
-// bit 14 of its word +0xE0 cleared and 0x089BAA60(object, handle). The string at +0x188 then takes a2 (0x08A5BAD8) and
-// 0x089AB114(handle, word +0x188) runs under the lock. v0 = the last release's result.
-void func_089CDDF8(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kLock = 0x08CF5134u;
-    constexpr u32 kEmptyText = 0x08CF6ED8u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 handle = ctx.gpr[5];
-    const u32 text = ctx.gpr[6];
-    const u32 member = self + 0x188u;
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(0u);
-    call(rt, ctx, 0x08969188u, {first, kEmptyText});
-    call(rt, ctx, 0x08B344E0u, {kLock});
-    if (first != member) call(rt, ctx, 0x08A5BAD8u, {first, word(rt, member)});
-    call(rt, ctx, 0x08969188u, {second, kEmptyText});
-    if (member != second) call(rt, ctx, 0x08A5BAD8u, {member, word(rt, second)});
-    // a1 = word [second] is set in the delay slot of the beq on both paths and still holds when 0x08A5B9EC runs
-    call(rt, ctx, 0x08A5B9ECu, {second, word(rt, second)});
-    call(rt, ctx, 0x08B3457Cu, {kLock});
-    u32 object = word(rt, first);
-    if (object != 0u) {
-        if (handle != 0u) {
-            call(rt, ctx, 0x089BA4D8u, {object, handle});
-            object = word(rt, first);
-        }
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-        call(rt, ctx, 0x089BA6CCu, {object, 0u});
-    }
-    if (word(rt, text) != 0u) {
-        const u32 holder = frame.at(8u);
-        call(rt, ctx, 0x08969178u, {holder, text});
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-        call(rt, ctx, 0x089BA6CCu, {object, self + 0xE8u});
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-        put(rt, object + 0xE0u, word(rt, object + 0xE0u) & ~(1u << 14));
-        if (handle != 0u) {
-            object = word(rt, holder);
-            if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-            call(rt, ctx, 0x089BAA60u, {object, handle});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {holder});
-    }
-    call(rt, ctx, 0x08B344E0u, {kLock});
-    if (member != text) call(rt, ctx, 0x08A5BAD8u, {member, word(rt, text)});
-    call(rt, ctx, 0x089AB114u, {handle, word(rt, member)});
-    call(rt, ctx, 0x08B3457Cu, {kLock});
-    call(rt, ctx, 0x08A5B9ECu, {first});
-}
-
 // 0x08B122C4 (a0 = directory path): the size of a directory tree. The directory is opened (0x08C7A850; a negative status is returned sign-extended
 // as a 64-bit value in v0 / v1) and every entry read (0x08C7A858 into a frame record: mode at +0x10, size low at +0x18, name at +0x68):
 // a regular entry (mode & 0xF000 == 0x2000) adds its size rounded up to 512; a directory other than "." / ".." has its path
@@ -615,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_s3::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x089CDDF8u, func_089CDDF8, Word);

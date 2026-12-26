@@ -193,23 +193,6 @@ void string_of_field(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 field,
 
 
 
-void func_089F2B20(Runtime &rt, AllegrexContext &ctx) {
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F173Cu, 0x08CA8158u);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // 0x08A406E4 (a0 = the output string, frame 0xA0): 0x08A3F684(frame+4, a1) builds the object (null trips 0x08CADA84),
 // 0x08A4064C(string at frame+0, object, frame+8, 0x80) formats it; the string is assigned to a0 unless a0 is it, and
 // both temporaries are released.
@@ -235,4 +218,3 @@ void func_089F2B20(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938_p2::name, gt::ReturnKind::kind)
-NEW938(0x089F2B20u, func_089F2B20, Word);

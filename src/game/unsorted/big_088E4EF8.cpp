@@ -47,69 +47,7 @@ constexpr u32 kApply = 0x088D5028u;         // (value, mode)
 constexpr u32 kCommit = 0x08B08D84u;        // (world, 1)
 constexpr u32 kFinish = 0x08B089DCu;        // (world)
 
-void func_088E4EF8(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 pair = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 record = ctx.gpr[6];
-    const u32 world = word(rt, word(rt, pair) + 0xA8u);
-    const u32 created = call(rt, ctx, kCreate, {value});
-    (void)call(rt, ctx, kSetMode, {world, created});
-    if (record != 0u) {
-        (void)call(rt, ctx, kSetField4, {world, word(rt, record + 0x84u)});
-        (void)call(rt, ctx, kSetByte, {world, rt.memory().load8(record + 0x80u)});
-        (void)call(rt, ctx, kSetThird, {world, 0u, word(rt, record + 0x7Cu)});
-    }
-    if (call(rt, ctx, kIsIdle, {world}) == 0u && record != 0u) {
-        (void)call(rt, ctx, kPrepare, {word(rt, pair), record});
-        const u32 second = word(rt, pair + 4u);
-        if (second != 0u) (void)call(rt, ctx, kPrepare, {second, record});
-    }
-    const u32 clock = call(rt, ctx, kClock);
-    (void)call(rt, ctx, kClockRefresh, {clock});
-    (void)call(rt, ctx, kRefresh, {word(rt, pair)});
-    if (word(rt, pair + 4u) != 0u) (void)call(rt, ctx, kRefresh, {word(rt, pair + 4u)});
-
-    const u32 first = word(rt, pair);
-    const u32 first_slot = word(rt, word(rt, first) + 0x24u);
-    const u32 first_state = call(rt, ctx, kState, {world});
-    const u32 first_size = call(rt, ctx, kSize, {world});
-    if (call_indirect(rt, ctx, first_slot, {first, first_state, first_size}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 second = word(rt, pair + 4u);
-    if (second != 0u) {
-        const u32 second_slot = word(rt, word(rt, second) + 0x24u);
-        const u32 second_state = call(rt, ctx, kState, {world});
-        const u32 second_size = call(rt, ctx, kSize, {world});
-        if (call_indirect(rt, ctx, second_slot, {second, second_state, second_size}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    const u32 mode = call(rt, ctx, kModeOf, {world});
-    (void)call(rt, ctx, kApply, {value, mode});
-    const u32 a = word(rt, pair);
-    if (call_indirect(rt, ctx, word(rt, word(rt, a) + 0x28u), {a, 1u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 b = word(rt, pair + 4u);
-    if (b != 0u && call_indirect(rt, ctx, word(rt, word(rt, b) + 0x28u), {b, 0u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, word(rt, pair) + 0x530u, 1u);
-    if (word(rt, pair + 4u) != 0u) put(rt, word(rt, pair + 4u) + 0x530u, 1u);
-    (void)call(rt, ctx, kCommit, {world, 1u});
-    (void)call(rt, ctx, kFinish, {world});
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace big_088E4EF8
 } // namespace gt::game
 
-GT_DECOMP(0x088E4EF8u, gt::game::big_088E4EF8::func_088E4EF8, gt::ReturnKind::Word);

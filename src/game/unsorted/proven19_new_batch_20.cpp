@@ -290,12 +290,6 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     put(rt, self, 0x08CBF488u);
     ctx.gpr[2] = 0x08CBF488u;
 }
-void func_08BD2378(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    release_holder(rt, ctx, 0x08CC53E0u);
-}
-
 // 0x08BE427C (a0 = a list head): each node of the circular list from word(a0) is released. Its child chain at node + 0x18
 // (next through +4) is walked: 0x08BBD1B8(node + 0x18, &child) answers a pair kept in the stack block, then the child's
 // virtual +4 runs. The pointer at node + 0x10 has its count at +8 dropped and, at zero, is released through its virtual
@@ -516,4 +510,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p19::name, gt::ReturnKind::kind)
-NEW20(0x08BD2378, func_08BD2378, Word);

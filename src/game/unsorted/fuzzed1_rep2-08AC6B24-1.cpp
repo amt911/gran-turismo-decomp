@@ -77,33 +77,6 @@ s32 trunc_w_s(float value) {
 // the word accumulator at 0x08CE9F2C and stored at 0x08CE9F28; each member goes to func_08905984 and then to
 // func_089061D8; the function ends with a tail call of func_08905EB4(a0, -1) with f12 = the incoming value.
 
-// 0x08AC6B24: six records of 0x1C bytes from 0x08CFFD90 are torn down: the word at +4 goes to func_08B28C74, the
-// byte at +0xC is cleared before that call (the asm loads $a0 at +4, stores the zero, then `jal`), the word at +0 goes
-// to func_08B1B99C, and the words at +4 and +8 (re-read after those calls) go to func_08B28BE0 + func_08B64654 when
-// non-null; the function ends with a tail call of func_08B35254(func_08B2B6F4(0x08CFFD58)).
-void func_08AC6B24(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    u32 record = 0x08CFFD90u;
-    for (u32 i = 0u; i < 6u; ++i, record += 0x1Cu) {
-        const u32 first = word(rt, record);
-        const u32 second = word(rt, record + 4u);
-        rt.memory().store8(record + 0xCu, 0u);
-        call(rt, ctx, 0x08B28C74u, {second});
-        call(rt, ctx, 0x08B1B99Cu, {first});
-        u32 member = word(rt, record + 4u);
-        if (member != 0u) {
-            call(rt, ctx, 0x08B28BE0u, {member});
-            call(rt, ctx, 0x08B64654u, {member});
-        }
-        member = word(rt, record + 8u);
-        if (member != 0u) {
-            call(rt, ctx, 0x08B28BE0u, {member});
-            call(rt, ctx, 0x08B64654u, {member});
-        }
-    }
-    tail_call(ctx, 0x08B35254u, {call(rt, ctx, 0x08B2B6F4u, {0x08CFFD58u})});
-}
-
 // 0x08ACEA8C (a0 unused, a1 = the object at +0xD8 float / +0xE4 buffer / +0xE8 handle / +0xED byte):
 // func_08B35840(0x40, 0x2000) allocates the buffer (stored at +0xE4) that func_08B36018 clears and func_08AF0508
 // (0, 2, buffer, 0x2000) registers; func_08AF0A74(0, f12 = f13 = the float at +0xD8) starts it, the byte at +0xED
@@ -262,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_f1::name, gt::ReturnKind::kind)
-NEW538(0x08AC6B24u, func_08AC6B24, Word);

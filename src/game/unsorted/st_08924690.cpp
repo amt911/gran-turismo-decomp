@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08924690 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0893.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -84,29 +86,6 @@ void func_08924690(Runtime &rt, AllegrexContext &ctx) {
     set_unit_axes_r18(rt, matrix);
     call(rt, ctx, 0x08B4E9D4u, {out, matrix});
     put(rt, out + 0x70u, word(rt, state + 0x30u));
-}
-
-// Returns the value paired with the key in argument 1 in the table of (key, value) pairs at 0x08CDDDAC (key -1 ends it);
-// when the key is not there, the first pair's value.
-void func_0893641C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = 0x08CDDDACu;
-    const u32 key = argument(ctx, 1);
-    const u32 first_key = word(rt, table);
-    const u32 fallback = word(rt, table + 4u);
-    if (first_key == 0xFFFFFFFFu) {
-        give(ctx, fallback);
-        return;
-    }
-    u32 index = 0u;
-    for (u32 entry_key = first_key; entry_key != key;) {
-        ++index;
-        entry_key = word(rt, table + index * 8u);
-        if (entry_key == 0xFFFFFFFFu) {
-            give(ctx, fallback);
-            return;
-        }
-    }
-    give(ctx, word(rt, table + index * 8u + 4u));
 }
 
 // Fills the object's three slots (+0x138, +0x13C, +0x140) with the entries of its list (+0xF4), other than `skip` (a1),
@@ -278,8 +257,34 @@ void func_089E67FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08924690
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08924690;
+
+// Returns the value paired with the key in argument 1 in the table of (key, value) pairs at 0x08CDDDAC (key -1 ends it);
+// when the key is not there, the first pair's value.
+GT_FUNCTION(0x0893641Cu, func_0893641C, Word, (Game &game, u32, u32 key)) {
+    const u32 table = 0x08CDDDACu;
+    const u32 first_key = word(game, table);
+    const u32 fallback = word(game, table + 4u);
+    if (first_key == 0xFFFFFFFFu) {
+        return fallback;
+    }
+    u32 index = 0u;
+    for (u32 entry_key = first_key; entry_key != key;) {
+        ++index;
+        entry_key = word(game, table + index * 8u);
+        if (entry_key == 0xFFFFFFFFu) {
+            return fallback;
+        }
+    }
+    return word(game, table + index * 8u + 4u);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08924690u, gt::game::st_08924690::func_08924690, gt::ReturnKind::Word);
-GT_DECOMP(0x0893641Cu, gt::game::st_08924690::func_0893641C, gt::ReturnKind::Word);
 GT_DECOMP(0x089939D4u, gt::game::st_08924690::func_089939D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08995DB0u, gt::game::st_08924690::func_08995DB0, gt::ReturnKind::Void);
 GT_DECOMP(0x089DEE70u, gt::game::st_08924690::func_089DEE70, gt::ReturnKind::Word);

@@ -52,35 +52,6 @@ constexpr u32 kElementStride = 0x690u;
 // downwards each byte of the base goes to func_08B79998(value, byte, context): the first non-zero answer returns
 // that index, and running off the start answers -1. The base pointer is re-read from the object every step.
 
-// --- the 184-byte group ------------------------------------------------------------------------------------
-// 0x0887F704 (a0 = an object): a destructor. Vtable 0x08CC11C8 at +0 and 0x08CC1204 at +0x70 (in the delay slot of
-// the first call); func_0886AA0C releases the members 5, 2, 4, 6 and 3 in that order; the member pointer at +0x78
-// goes through its virtual 0 with the word at +0x74 and both words are cleared; vtable 0x08CC1180 at +0x70,
-// func_0886A858(a0), and the work ends in a tail call of func_08B64654(a0).
-void func_0887F704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member_cell = self + 0x74u;  // the original keeps this in $s1 and reads the member at +4 of it
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC11C8u);
-        put(rt, self + 0x70u, 0x08CC1204u);
-        call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 4u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 6u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 3u});
-        const u32 member = word(rt, member_cell + 4u);
-        if (member != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, member)), {member, word(rt, member_cell)});
-            put(rt, member_cell + 4u, 0u);
-            put(rt, member_cell, 0u);
-        }
-        put(rt, self + 0x70u, 0x08CC1180u);
-        call(rt, ctx, 0x0886A858u, {self});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x0888B748 (a0 = a registry with its key table at +4 and its reporter at +0x18, a1 = a key): func_088DA588(key
 // table, key) names the entry and func_088DA788's +0x54 is its kind. When the entry's byte +8 is clear,
 // func_088DC858(key table, key) finds nothing, func_088DB2C8(key table) is non-null and the kind is 5, a kind
@@ -123,9 +94,6 @@ void release_reference_destructor(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A780B0u, {self});
 }
-
-void func_08978B04(Runtime &rt, AllegrexContext &ctx) { release_reference_destructor(rt, ctx); }
-void func_08978BBC(Runtime &rt, AllegrexContext &ctx) { release_reference_destructor(rt, ctx); }
 
 // 0x089A22EC (a0 = a destination, a1 = an object): a value object is built on the frame — vtable 0x08CCD9F0 at
 // sp + 8, the empty holder 0x08D74FDC at sp + 0xC, -1 at sp + 0x10 and a pointer to the float storage at sp + 0x14
@@ -194,6 +162,3 @@ void func_08978BBC(Runtime &rt, AllegrexContext &ctx) { release_reference_destru
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
-NEW186(0x0887F704u, func_0887F704, Word);
-NEW186(0x08978B04u, func_08978B04, Word);
-NEW186(0x08978BBCu, func_08978BBC, Word);

@@ -65,9 +65,6 @@ void name_assign(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
     if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A274A8(Runtime &rt, AllegrexContext &ctx) { name_assign(rt, ctx, 0x08B0D790u, 0x08A85B1Cu); }
-void func_08A4C7B8(Runtime &rt, AllegrexContext &ctx) { name_assign(rt, ctx, 0x08B35444u, 0x08A5FA8Cu); }
-
 // The checked forwarders: object = this->+4; a null one is reported through the empty assert at 0x08CB30B0; then the
 // original tail-calls `target` with (object, a1) after popping its frame.
 void forward_checked(Runtime &rt, AllegrexContext &ctx, u32 target) {
@@ -79,23 +76,6 @@ void forward_checked(Runtime &rt, AllegrexContext &ctx, u32 target) {
     }
     tail_call(ctx, target, {object, argument});
 }
-void func_08AA8F88(Runtime &rt, AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C313ACu); }
-
-// ---- 0x08ACB500: 0x08ACB4F8(this); when this->+4 exists, call its vtable word 0 with (object, *this) and clear both
-// words. v0 is the last call's. ----
-void func_08ACB500(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08ACB4F8u, {self});
-    const u32 object = word(rt, self + 4u);
-    if (object != 0u) {
-        const u32 vtable = word(rt, object);
-        call_indirect(rt, ctx, word(rt, vtable), {object, word(rt, self)});
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-    }
-}
-
 // ---- 0x08B590D0: resets the graphics library's state — 0x08C7AC48(0), then 0x08C7AC20(word(0x08D6CE00 + 0x34), 0)
 // when that word is set, and the word is cleared. v0 is that call's result, or 0. ----
 
@@ -127,20 +107,8 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
     call(rt, ctx, action, {object});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08979A20(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x08978000u, 0x08CA2F94u, 0x0897999Cu); }
-// func_08979A20 with other constants:
-void func_08A2505C(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x08A23C8Cu, 0x08CAACE0u, 0x08A25054u); }
-void func_08A81F34(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x08A810F4u, 0x08CB15FCu, 0x08A81EB4u); }
-
 } // namespace
 } // namespace new_batch_main_173_p5
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p5::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08979A20u, func_08979A20, Word);
-NEWMAIN173(0x08A2505Cu, func_08A2505C, Word);
-NEWMAIN173(0x08A81F34u, func_08A81F34, Word);
-NEWMAIN173(0x08A274A8u, func_08A274A8, Word);
-NEWMAIN173(0x08A4C7B8u, func_08A4C7B8, Word);
-NEWMAIN173(0x08AA8F88u, func_08AA8F88, Word);
-NEWMAIN173(0x08ACB500u, func_08ACB500, Word);

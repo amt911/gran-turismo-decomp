@@ -71,27 +71,6 @@ void callable_vs_member(Runtime &rt, AllegrexContext &ctx, bool at_least) {
 
 // 0x08A69F94: sltu (bound < answer) then xori 1 -> the bound is at least the answer (so the answer is at most it).
 
-// 0x08A6A0D8: xor of the two words, then sltu zero -> the answer differs from the bound.
-void func_08A6A0D8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 answer_block = frame.at(0u);
-    const u32 temporary = frame.at(4u);
-    const u32 callable = word(rt, ctx.gpr[7]);
-    if (callable == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB044Cu});
-    const u32 vtable = word(rt, callable);
-    const u32 slot = word(rt, vtable + 0x5Cu);
-    call_indirect(rt, ctx, slot, {answer_block, callable});
-    // The asm reloads the answer from sp+0 after the jalr (`lw $v0, 0($sp)`); the callee's v0 is overwritten.
-    const u32 answer = word(rt, answer_block);
-    const u32 differ = answer ^ word(rt, self + 0x14u);
-    call(rt, ctx, 0x08A97A6Cu, {temporary, static_cast<u32>(differ != 0u)});
-    if (destination != temporary) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {answer_block});
-}
-
 // ---- The two-argument predicate builders -----------------------------------------------------------------------------
 // Shared shape: a3's callable is invoked through vtable slot 0x58 with (a0 = the callable, a1 = the slot); the words at
 // a0-entry +0x18 / +0x1C, that answer and the v1 the virtual call left go to a comparison helper (0x08B712B0 / 0x08B71394 /
@@ -303,4 +282,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p5::name, gt::ReturnKind::kind)
-NEW536(0x08A6A0D8u, func_08A6A0D8, Word);

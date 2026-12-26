@@ -272,27 +272,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // answer and func_0886AFA8(self->+0) + 4 with it the second; then the wide string at frame +4 is released (empty cell
 // 0x08D75298, func_08B93554). v0 stays the release's.
 
-// 0x088E6548(holder): locks word(holder) + 0xEC, then for index 0..3 asks that object's virtual slot 0x50 with the
-// index and sets byte object + 0x4AC + index to 1 when the answer is not 0; sets object + 0x52B to 1 and tail jumps to
-// the unlock of object + 0xEC.
-void func_088E6548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08B344E0u, {word(rt, holder) + 0xECu});
-        for (u32 index = 0u; index != 4u; ++index) {
-            const u32 object = word(rt, holder);
-            const u32 answered = call_virtual_at(rt, ctx, object, 0x50u, {object, index});
-            if (answered != 0u) put8(rt, word(rt, holder) + 0x4ACu + index, 1u);
-        }
-        const u32 object = word(rt, holder);
-        ctx.gpr[2] = object;
-        ctx.gpr[3] = 1u;
-        put8(rt, object + 0x52Bu, 1u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {word(rt, holder) + 0xECu});
-}
-
 // 0x089C7090(target): a value object at frame +8 (message 0x08CA63A0) unwrapped by func_089C4FD4 whose word goes into
 // the argument word at frame +0, func_08977AE4 builds the value object at frame +4 from it, which the target receives;
 // then both temporaries are destroyed.
@@ -504,4 +483,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p14::name, gt::ReturnKind::Word)
-MAIN11(0x088E6548u, func_088E6548);

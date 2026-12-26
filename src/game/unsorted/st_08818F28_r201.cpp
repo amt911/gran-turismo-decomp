@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B1.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -97,22 +99,26 @@ void func_08818F28(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08818210u, {name_id, id_value, first_pair.v0, first_pair.v1, flags, argument(ctx, 5), third_pair.v0, third_pair.v1});
 }
 
-// Calls virtual slot 2 (+8) of `self`, then tail-calls virtual slot 5 (+0x14) of the same object; v0 is left as the table.
-void func_08B10598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, self, 8u, {self});
-        const u32 table = word(rt, self);
-        give(ctx, table);
-        target = word(rt, table + 0x14u);
-    }
-    tail_call(ctx, target, {self});
-}
-
 } // namespace st_08818F28_r201
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08818F28_r201;
+
+// Calls virtual slot 2 (+8) of `self`, then tail-calls virtual slot 5 (+0x14) of the same object; v0 is left as the table.
+GT_FUNCTION(0x08B10598u, func_08B10598, Void, (Game &game, u32 self)) {
+    u32 target = 0u;
+    {
+        Frame frame(game, 0x10u);
+        call_virtual(game, self, 8u, {self});
+        const u32 table = word(game, self);
+        target = word(game, table + 0x14u);
+    }
+    call_address(game, target, {self});
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08818F28u, gt::game::st_08818F28_r201::func_08818F28, gt::ReturnKind::Word);
-GT_DECOMP(0x08B10598u, gt::game::st_08818F28_r201::func_08B10598, gt::ReturnKind::Word);

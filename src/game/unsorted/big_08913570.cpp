@@ -43,40 +43,7 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 object) {
     (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
 }
 
-void func_08913570(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call(rt, ctx, 0x0891352Cu, {self});
-    // Four 0x40-byte elements, each with the four members at +0x34, +0x2C, +0x1C, +0xC.
-    const u32 last = self + 0x800u;
-    for (u32 element = self + 0x900u;;) {
-        if (element == last) break;
-        element -= 0x40u;
-        release(rt, ctx, word(rt, element + 0x34u));
-        release(rt, ctx, word(rt, element + 0x2Cu));
-        release(rt, ctx, word(rt, element + 0x1Cu));
-        release(rt, ctx, word(rt, element + 0x0Cu));
-    }
-    release(rt, ctx, word(rt, self + 0x110u));
-    release(rt, ctx, word(rt, self + 0x108u));
-    release(rt, ctx, word(rt, self + 0x100u));
-    release(rt, ctx, word(rt, self + 0xF8u));
-    release(rt, ctx, word(rt, self + 0xF0u));
-    // The two 8-byte records at self + 0xE4 and self + 0xDC: their pointer at +4.
-    release(rt, ctx, word(rt, self + 0xE4u + 4u));
-    release(rt, ctx, word(rt, self + 0xDCu + 4u));
-    release(rt, ctx, word(rt, self + 0xD8u));
-    (void)call(rt, ctx, 0x08AB9194u, {self + 0xB0u});
-    (void)call(rt, ctx, 0x08AB9194u, {self + 0x8Cu});
-    (void)call(rt, ctx, 0x08AB9194u, {self + 0x68u});
-    (void)call(rt, ctx, 0x08AB9194u, {self + 0x44u});
-    release(rt, ctx, word(rt, self + 0x40u));
-    release(rt, ctx, word(rt, self + 0x38u));
-    tail_call(ctx, 0x08B28DC4u, {self});
-}
-
 } // namespace
 } // namespace big_08913570
 } // namespace gt::game
 
-GT_DECOMP(0x08913570u, gt::game::big_08913570::func_08913570, gt::ReturnKind::Word);

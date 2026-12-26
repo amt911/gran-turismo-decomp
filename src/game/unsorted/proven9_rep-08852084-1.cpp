@@ -77,8 +77,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, bool half)
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), temporary});
 }
 
-void func_08852084(Runtime &rt, AllegrexContext &ctx) { attribute_accessor(rt, ctx, 0x141u, false); }
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -97,4 +95,3 @@ void func_08852084(Runtime &rt, AllegrexContext &ctx) { attribute_accessor(rt, c
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p9::name, gt::ReturnKind::kind)
-NEW191(0x08852084u, func_08852084, Word);

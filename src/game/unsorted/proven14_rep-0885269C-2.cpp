@@ -171,12 +171,8 @@ void attribute_accessor_keeping_a1(Runtime &rt, AllegrexContext &ctx, u32 field,
     call_keeping_a1(rt, ctx, 0x08A5B9ECu, {appended});
 }
 
-// --- the attribute accessors (one per field) ---
-void func_0885269C(Runtime &rt, AllegrexContext &ctx) { attribute_accessor_keeping_a1(rt, ctx, 0x139u, Field::SignedByte); }
-
 } // namespace
 } // namespace new_batch_main_960_p14
 } // namespace gt::game
 
 #define NEW960(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_960_p14::name, gt::ReturnKind::kind)
-NEW960(0x0885269Cu, func_0885269C, Word);

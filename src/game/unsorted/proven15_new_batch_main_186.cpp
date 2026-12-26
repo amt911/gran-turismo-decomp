@@ -95,24 +95,6 @@ constexpr u32 kElementStride = 0x690u;
 // func_08A5B9EC releases it. (tools.sp_loads flags the original's `lw $s0, 0(sp)` after func_08A337A8: it is that
 // call's frame word, not a restore — modelled by reading frame + 0 below.)
 
-// 0x08AB5620 (a0 = an object, a1 = a pointer to a holder pointer): a null holder ends the function with no work.
-// Otherwise the holder's virtual +0xDC is called with (holder, 0) while the object's +0x108 slot is fetched as the
-// tail target, the holder is re-read (reported through func_08A5BB7C(0x08CB3EC4) when null and read anyway) and its
-// virtual +0xD8 called; the object's +0x108 handler ends the function with (a0, the first answer, the second).
-void func_08AB5620(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder_pointer = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = word(rt, holder_pointer);
-    if (holder == 0u) return;
-    const u32 tail = word(rt, word(rt, self) + 0x108u);
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xDCu), {holder, 0u});
-    const u32 second_holder = word(rt, holder_pointer);
-    if (second_holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB3EC4u});
-    const u32 second = call_indirect(rt, ctx, word(rt, word(rt, second_holder) + 0xD8u), {second_holder});
-    tail_call(ctx, tail, {self, first, second});
-}
-
 // 0x08ABD034 (a0 = an object): the state word at +0x10 takes func_08B2E750(a0)'s answer; the virtual +0x2C runs,
 // then — while the virtual +8 answers non-zero — the virtual +0x34, the virtual +0x38, the virtual +8 again and,
 // when it is still non-zero, the virtual +0x3C before the loop repeats. The virtual +0x30 ends the function, which
@@ -170,14 +152,6 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
     tail_call(ctx, second_target, {second_argument, prepared});
 }
 
-void func_08C38348(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2964u); }
-void func_08C38580(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2A30u); }
-void func_08C38638(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2A74u); }
-void func_08C386F0(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2AB8u); }
-// func_08C25A3C with other constants:
-void func_08C2CDC4(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2920u); }
-void func_08C37E8C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2AFCu); }
-
 // 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, a2 = the pivot index as an s16,
 // a3 = a descriptor whose word +0 is a fixed byte offset and whose word +4 holds the record table at its word 0):
 // one partition step of a sort over 0xF0-byte records keyed by the float at +0x98. The low index advances while
@@ -191,10 +165,3 @@ void func_08C37E8C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p15::name, gt::ReturnKind::kind)
-NEW186(0x08AB5620u, func_08AB5620, Word);
-NEW186(0x08C38348u, func_08C38348, Word);
-NEW186(0x08C38580u, func_08C38580, Word);
-NEW186(0x08C38638u, func_08C38638, Word);
-NEW186(0x08C386F0u, func_08C386F0, Word);
-NEW186(0x08C2CDC4u, func_08C2CDC4, Word);
-NEW186(0x08C37E8Cu, func_08C37E8C, Word);

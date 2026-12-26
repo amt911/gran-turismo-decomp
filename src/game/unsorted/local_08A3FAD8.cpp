@@ -1,0 +1,38 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// 0x08A3FAD8 / 0x08A3FCB0 (a0 = destination): two temporaries are built (0x08A3F684/0x08A3F848 or 0x08A3F76C), each must be
+// non-null (0x08A5BB7C), the words at +0x14 of the second and +0x1C of the first go to 0x08B2171C, the destination takes the
+// second temporary's word, and both temporaries are released. v0 = the last release's answer.
+u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build) {
+    Frame frame(game, 0x30u);
+    const u32 first_slot = frame.at(0u);
+    const u32 second_slot = frame.at(4u);
+    call_address(game, first_build, {first_slot, a1});
+    func_08A3F848(game, second_slot);
+    const u32 first = word(game, first_slot);
+    if (first == 0u) gt_core_null_object_check(game);
+    const u32 second = word(game, second_slot);
+    if (second == 0u) gt_core_null_object_check(game);
+    func_08B2171C(game, second + 0x14u, first + 0x1Cu);
+    if (destination != second_slot) gt_core_holder_reset(game, destination, word(game, second_slot));
+    gt_core_holder_destroy(game, second_slot);
+    return gt_core_holder_destroy(game, first_slot);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A3FAD8u, func_08A3FAD8, Word, (Game &game, u32 destination, u32 a1)) {
+    return pair_apply(game, destination, a1, 0x08A3F684u);
+}
+
+} // namespace gt::game

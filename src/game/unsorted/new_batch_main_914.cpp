@@ -98,26 +98,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 object, u32 sc
     call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
 
-// ---- 0x089EF980 ----
-// Destructor: two vtables (0x08CBF080, then 0x08CBF2BC at +0x38), two COW strings released (the blocks at +0x23C and
-// +0x238, each with a byte of this frame as the deallocator's scratch), then the base destructor 0x089E2430(self).
-// v0 = that last call's answer.
-void func_089EF980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = frame.at(0u);
-    put(rt, self, 0x08CBF080u);
-    put(rt, self + 0x38u, 0x08CBF2BCu);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x244u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x240u});
-    release_shared_string(rt, ctx, word(rt, self + 0x23Cu), sp + 1u);
-    release_shared_string(rt, ctx, word(rt, self + 0x238u), sp);
-    call(rt, ctx, 0x089E2430u, {self});
-}
-
 // ---- 0x08A8DFC8 ----
 // a0 = the container. It drops one from the count at +0x48, takes the byte at +0x20 of the object at +0x50, and when
 // that object exists runs 0x08C2BA70(object, *(object + 8)) then 0x08B64654(object), reloading the count. With the
@@ -160,59 +140,6 @@ void func_089EF980(Runtime &rt, AllegrexContext &ctx) {
 // ---- 0x08C1370C ----
 // The same body as 0x08BF8858 with its own two constants: 0x08C0C3C4 fills the frame and 0x089F9B74 releases it.
 
-// ---- 0x08C1CE44 ----
-// Splices two intrusive list heads (a0 = the destination, a1 = the source): each is a head word at +8, a tail word at
-// +0xC, an anchor at +4 and a flag at +0x10; both layouts end by swapping the words at +0x14. Which half is moved
-// depends on which head is empty, and when both are full only the link words swap. v0 = the source's +0x14.
-void func_08C1CE44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 destination_anchor = destination + 4u;
-    const u32 source_anchor = source + 4u;
-    const u32 first = word(rt, destination + 8u);
-    if (first != 0u) {
-        const u32 second = word(rt, source + 8u);
-        if (second == 0u) {
-            put(rt, source + 8u, first);
-            put(rt, source + 0xCu, word(rt, destination + 0xCu));
-            put(rt, source + 0x10u, word(rt, destination + 0x10u));
-            put(rt, first + 4u, source_anchor);
-            put(rt, destination + 0x10u, destination_anchor);
-            put(rt, destination + 8u, 0u);
-            put(rt, destination + 0xCu, destination_anchor);
-        } else {
-            put(rt, destination + 8u, second);
-            put(rt, source + 8u, first);
-            const u32 destination_tail = word(rt, destination + 0xCu);
-            const u32 source_tail = word(rt, source + 0xCu);
-            put(rt, destination + 0xCu, source_tail);
-            put(rt, source + 0xCu, destination_tail);
-            const u32 source_end = word(rt, source + 0x10u);
-            const u32 destination_end = word(rt, destination + 0x10u);
-            put(rt, destination + 0x10u, source_end);
-            put(rt, source + 0x10u, destination_end);
-            put(rt, word(rt, destination + 8u) + 4u, destination_anchor);
-            put(rt, word(rt, source + 8u) + 4u, source_anchor);
-        }
-    } else {
-        const u32 second = word(rt, source + 8u);
-        if (second != 0u) {
-            put(rt, destination + 8u, second);
-            put(rt, destination + 0xCu, word(rt, source + 0xCu));
-            put(rt, destination + 0x10u, word(rt, source + 0x10u));
-            put(rt, second + 4u, destination_anchor);
-            put(rt, source + 0x10u, source_anchor);
-            put(rt, source + 8u, 0u);
-            put(rt, source + 0xCu, source_anchor);
-        }
-    }
-    const u32 destination_extra = word(rt, destination + 0x14u);
-    const u32 source_extra = word(rt, source + 0x14u);
-    put(rt, destination + 0x14u, source_extra);
-    put(rt, source + 0x14u, destination_extra);
-    ctx.gpr[2] = source_extra;
-}
-
 // ---- 0x08C215DC ----
 // a0 = the owner (its word at +8 becomes the factory's argument), a1 = a locator. 0x08A6158C(locator)'s first word is
 // an object; when its slot 0x30 answers zero the path builds into this frame's +4 and names it 1, otherwise it keeps
@@ -229,46 +156,6 @@ void func_08C1CE44(Runtime &rt, AllegrexContext &ctx) {
 // and fourth arguments; the thunk's own answer is the second call's. Both calls are dispatched through the
 // this-adjustment at +0x18 / +0x20 with their targets at +0x14 / +0x1C, and the second one is the tail call
 // (`jr t9`) with v0 as the loaded target.
-
-// ---- 0x08C3E628 ----
-// a0 = an array of 8-byte records (a float key at +4, a payload word at +0), a1 = the slot to fill, a2 = the heap's
-// bottom index, a3 = the record being inserted. The record walks up towards the root while its key is larger than the
-// parent's, moving each parent down; it stops at the first parent whose key is not smaller, or at the bottom index,
-// and lands at that slot. v0 = the address it was written at.
-void func_08C3E628(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const s32 start = static_cast<s32>(ctx.gpr[5]);
-    const s32 bottom = static_cast<s32>(ctx.gpr[6]);
-    const u32 record = ctx.gpr[7];
-    const u32 payload = word(rt, record);
-    const float key = float_at(rt, record + 4u);
-    s32 slot = start;
-    if (!(bottom < start)) {
-        const u32 address = base + 8u * static_cast<u32>(slot);
-        put_float(rt, address + 4u, key);
-        put(rt, address, payload);
-        ctx.gpr[2] = address;
-        return;
-    }
-    for (s32 parent = (start - 1) / 2;; parent = (parent - 1) / 2) {
-        const u32 parent_at = base + 8u * static_cast<u32>(parent);
-        if (!(key <= float_at(rt, parent_at + 4u))) {
-            const u32 parent_key = word(rt, parent_at + 4u);
-            const u32 parent_payload = word(rt, parent_at);
-            const u32 here = base + 8u * static_cast<u32>(slot);
-            put(rt, here + 4u, parent_key);
-            put(rt, here, parent_payload);
-            slot = parent;
-            if (!(bottom < parent)) break;
-            continue;
-        }
-        break;
-    }
-    const u32 address = base + 8u * static_cast<u32>(slot);
-    put_float(rt, address + 4u, key);
-    put(rt, address, payload);
-    ctx.gpr[2] = address;
-}
 
 // ---- 0x08C5F8A8 ----
 // Constructor: the flag at +4 is a2 != 0, +0 takes 0x08CDB7C0, +8 the answer of 0x08B5C230(a0) and then 0x08CDBA98.
@@ -308,27 +195,6 @@ void func_08C3E628(Runtime &rt, AllegrexContext &ctx) {
 // +0x34 cleared through 0x088BCC9C. The byte at +0xA5 picks the exit: 7 or 9 go to 0x088BD0C4 (f12 = 0), anything
 // else clears bit 0 of the word the object's +0x2C member points at and runs 0x088BFE70. v0 = that last answer.
 
-// ---- 0x0892D520 ----
-// a0 = unused, a1 = a state whose 16-bit fields are scaled by the bytes at a2 + 3..7, a2 = the byte source. Each field
-// is multiplied by its byte and divided by 100 (`0x51EB851F` magic, the 16-bit word at +0xBA unsigned, the signed
-// halves at +0x174 / +0x176 / +0x164 / +0x166 signed) and stored back truncated. v0 = the last value written (+0x164).
-void func_0892D520(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[6];
-    const u32 state = ctx.gpr[5];
-    const u32 first = (rt.memory().load16(state + 0xBAu) * rt.memory().load8(source + 3u)) / 100u;
-    rt.memory().store16(state + 0xBAu, first);
-    const s32 second = (signed_half(rt, state + 0x174u) * static_cast<s32>(rt.memory().load8(source + 4u))) / 100;
-    rt.memory().store16(state + 0x174u, static_cast<u32>(second));
-    const s32 third = (signed_half(rt, state + 0x176u) * static_cast<s32>(rt.memory().load8(source + 5u))) / 100;
-    rt.memory().store16(state + 0x176u, static_cast<u32>(third));
-    const s32 fourth = (signed_half(rt, state + 0x164u) * static_cast<s32>(rt.memory().load8(source + 6u))) / 100;
-    rt.memory().store16(state + 0x164u, static_cast<u32>(fourth));
-    rt.memory().store16(state + 0x166u,
-                        static_cast<u32>((signed_half(rt, state + 0x166u) *
-                                          static_cast<s32>(rt.memory().load8(source + 7u))) / 100));
-    ctx.gpr[2] = static_cast<u32>(fourth);
-}
-
 // ---- 0x08A50AC0 ----
 // ---- 0x08A79354 ----
 // ---- 0x08A7D418 ----
@@ -360,7 +226,3 @@ void func_0892D520(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW914(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_914::name, gt::ReturnKind::kind)
-NEW914(0x089EF980u, func_089EF980, Word);
-NEW914(0x08C1CE44u, func_08C1CE44, Word);
-NEW914(0x08C3E628u, func_08C3E628, Word);
-NEW914(0x0892D520u, func_0892D520, Word);

@@ -145,31 +145,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // 0x08AEE608: waits until 0x08C7B118's bit 0x20 is set, answering 1 then (naming the assert sites at 0x08C924C4 /
 // 0x08C924D4 with the flag at 0x08CDFB3C), and answers 0 when 0x08AD9E64 says so in between; 0x08C7A988 waits 0xC350.
 
-// 0x08B0E784 (a0 = object, a1 = a flag byte): under the 0x08B34888 lock, every node of the list at +0xFC has its
-// object's virtual +0xC called with the flag; with an empty list and a set flag the object's own virtual +0x24 runs with
-// the byte at +0x68 cleared. When that byte was set the work goes on in 0x08B0DEB0.
-void func_08B0E784(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B34888u, {self + 4u});
-    const u32 list = word(rt, self + 0xFCu);
-    u32 restored = 0u;
-    if (list != 0u) {
-        u32 node = list;
-        do {
-            call_indirect_result(rt, ctx, word(rt, word(rt, word(rt, node)) + 0xCu), {word(rt, node), flag});
-            node = word(rt, node + 8u);
-        } while (node != 0u);
-    } else if (flag != 0u) {
-        restored = rt.memory().load8(self + 0x68u);
-        put8(rt, self + 0x68u, 0u);
-        call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0x24u), {self});
-    }
-    call(rt, ctx, 0x08B34B24u, {self + 4u});
-    if (restored != 0u) tail_call(ctx, 0x08B0DEB0u, {self});
-}
-
 // 0x08B1916C (a0 = object, a1 = a begin, a2 = an end or 0): 0x08B19154 seeds a walk at sp; every node's string at +8
 // is compared byte for byte with [a1, a2) (or, with a2 == 0, checked by 0x08B35FD8), the node answers the address when
 // it matches and 0x08B18CEC moves to the next node. v0 = the node or 0.
@@ -213,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p10::name, gt::ReturnKind::kind)
-NEW539(0x08B0E784u, func_08B0E784, Word);

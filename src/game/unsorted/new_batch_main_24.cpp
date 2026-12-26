@@ -154,14 +154,6 @@ void destroy_members_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u3
     tail_call(ctx, tail, {self});
 }
 
-void func_08BC1538(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_then_tail(rt, ctx, 0x08CC5200u, 0x08CC5220u, 0x08CC3000u, 0x08B64654u);
-}
-void func_08BD045C(Runtime &rt, AllegrexContext &ctx) { destroy_members(rt, ctx, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u); }
-void func_08BD06E8(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_then_tail(rt, ctx, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u, 0x08B64654u);
-}
-
 // ---- 0x08B4A198: atanh (rational approximation), float argument in $f12 and result in $f0 ----
 // |x| <= 1 gives num/den at x. Outside it the code divides by -x, evaluates the same ratio at -1/x and takes pi/2 off
 // (x < -1) or adds it (x > 1). A NaN takes the x > 1 path. The constants are the asm's `lui`/`ori` pairs bit for bit.
@@ -190,22 +182,6 @@ float atanh_ratio(float x) {
     term_den = term_den + x8;
     return numerator / term_den;
 }
-void func_08B4A198(Runtime &, AllegrexContext &ctx) {
-    const float x = ctx.fpr[12];
-    const float pi_over_two = std::bit_cast<float>(0x3FC90FDBu);
-    float result;
-    if (x <= 1.0f) {
-        if (-1.0f <= x) {
-            result = atanh_ratio(x);
-        } else {
-            result = atanh_ratio(-1.0f / x) - pi_over_two;
-        }
-    } else {
-        result = atanh_ratio(-1.0f / x) + pi_over_two;
-    }
-    ctx.fpr[0] = result;
-}
-
 // ---- 0x089F1850: one-time registration (a0 == 1 && a1 == 0xFFFF), ten table rows ----
 // Two registry calls, then ten 0x08C0B44C(descriptor, name, {word0, word1}, this) in order; v0 ends as the last
 // result. The early exits keep the asm's v0: 1 for a0 != 1, 0xFFFF for a1 != 0xFFFF.
@@ -246,8 +222,6 @@ void destroy_members_bd(Runtime &rt, AllegrexContext &ctx, bool extra_call) {
     if (extra_call) call(rt, ctx, 0x08B64654u, {self});
 }
 void func_08BD972C(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, false); }
-void func_08BD99B4(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, true); }
-
 // ---- 0x08C789F4: read a run of bytes from a stream object into an 8-word result ----
 // ---- 0x08889628: copy-assign a container of intrusive pointers (this = a0, source = a1) ----
 // 0x08889244 prepares this from the source; the source's +0x10 element count picks the sub-container at this+0x40, whose
@@ -261,10 +235,5 @@ void func_08BD99B4(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, c
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_24::name, gt::ReturnKind::kind)
-NEW24(0x08BC1538u, func_08BC1538, Word);
-NEW24(0x08BD045Cu, func_08BD045C, Word);
-NEW24(0x08BD06E8u, func_08BD06E8, Word);
-NEW24(0x08B4A198u, func_08B4A198, Float);
 NEW24(0x08BD972Cu, func_08BD972C, Word);
-NEW24(0x08BD99B4u, func_08BD99B4, Word);
 //// END REGISTRATIONS

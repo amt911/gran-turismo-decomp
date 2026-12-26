@@ -76,26 +76,6 @@ constexpr u32 kElementStride = 0x690u;
 // `count` — base + count * 0x430 + 8 — which takes the value through func_088A5814 (flag set) or func_088A6C48,
 // and the second table's count * 0x690 element goes to func_088A6068 with that record. v0 = the record.
 
-// 0x088E7A04 (a0 = an object with the world at +0, a1 = a value): func_088D414C(sp, [world] + 0x620, value, 2)
-// fills the frame; a clear byte at sp + 0x20 takes func_088E798C(a0, value, sp), else func_088E7894(a0, value, sp,
-// sp + 0xC) with two zero floats. Then [world] + 0x14C's func_088F8D58(value) answer has its virtual +0x1C and
-// then +0x10 called with (it, 1); v0 = the last of them.
-void func_088E7A04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x088D414Cu, {frame.at(0u), word(rt, word(rt, self) + 0x620u), argument, 2u});
-    if (rt.memory().load8(frame.at(0x20u)) == 0u) {
-        // The asm's delay slot of `beqz` sets $a3 = sp + 0xC before both branches.
-        callf(rt, ctx, 0x088E798Cu, {self, argument, frame.at(0u), frame.at(0xCu)}, {0.0f, 0.0f});
-    } else {
-        callf(rt, ctx, 0x088E7894u, {self, argument, frame.at(0u), frame.at(0xCu)}, {0.0f, 0.0f});
-    }
-    const u32 object = call(rt, ctx, 0x088F8D58u, {word(rt, word(rt, self) + 0x14Cu), argument});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 1u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x10u), {object, 1u});
-}
-
 // 0x08937CA0 (a0 = the answer, a1-a3 = the descriptor, t0 is forced to 1): func_08B10170(sp + 0x40, a1, a2, a3, 1)
 // fills a 0x3C-byte record that is copied down to sp (0x30 bytes in 0x10-byte steps, then three words); a2 lands
 // at +4 and a3 at +8 of the answer; func_08937B0C(answer, the copied word at sp + 0x34) runs and a non-zero answer
@@ -169,4 +149,3 @@ void func_088E7A04(Runtime &rt, AllegrexContext &ctx) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p5::name, gt::ReturnKind::kind)
-NEW186(0x088E7A04u, func_088E7A04, Word);

@@ -83,34 +83,6 @@ private:
 
 // --- the entries of one vector released (a0 = this) ---------------------------------------------------------------------
 
-// --- 100 records copied from an array into this (a0 = this, a1 = the source) ---------------------------------------------
-// 0x08817C2C: 0x08817988(this, source) and 0x08817960(this) prepare it, the source's word 0 goes to this's, and its word +4
-// is a signed count. For each of 100 indices below that count the 0x94-byte record at source + 8 + index * 0x94 is copied to
-// the local, and to this + 0x14 + word(this + 8) * 0x94; then 0x08B89DD4(this + 4, 1) runs. v0 = source + 8 + 0x94 * 100.
-void func_08817C2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 local = frame.at(4u);
-    call_keep(rt, ctx, 0x08817988u, {self, source});
-    call_keep(rt, ctx, 0x08817960u, {self});
-    put(rt, self, word(rt, source));
-    const s32 count = static_cast<s32>(word(rt, source + 4u));
-    const u32 entries = source + 8u;
-    for (u32 index = 0u; index != 0x64u; ++index) {
-        if (static_cast<s32>(index) < count) {
-            for (u32 byte = 0u; byte < 0x94u; ++byte) {
-                put_byte(rt, local + byte, byte_at(rt, entries + index * 0x94u + byte));
-            }
-            const u32 target = self + 4u + word(rt, self + 8u) * 0x94u + 0x10u;
-            for (u32 byte = 0u; byte < 0x94u; ++byte) put_byte(rt, target + byte, byte_at(rt, local + byte));
-            call_keep(rt, ctx, 0x08B89DD4u, {self + 4u, 1u});
-        }
-    }
-    ctx.gpr[2] = entries + 0x94u * 0x64u;
-}
-
 // --- a stream object torn down (a0 = this with words +0 and +4) ---------------------------------------------------------
 // 0x088E60B4: this's two members have their +0xC4 locks released, 0x088ECA80(word 0) answers the state object (nothing more
 // happens when it is 0). A zero byte at its +8 goes to 0x088ECA54; otherwise 0x088ECA38 decides (non-zero skips the virtual)
@@ -244,5 +216,4 @@ void func_08C70FE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN977(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_977::name, gt::ReturnKind::kind)
-MAIN977(0x08817C2Cu, func_08817C2C, Word);
 MAIN977(0x08C70FE8u, func_08C70FE8, Word);

@@ -1,0 +1,105 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void build_static_once(Game &game, u32 guard, u32 storage, u32 vtable) {
+    if (u8_at(game, guard) != 0u) return;
+    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    put(game, storage, vtable);
+    func_08B64494(game, guard);
+}
+
+enum class Field { UnsignedHalf, SignedHalf, SignedByte, Word };
+
+// The four `object->slot()` then divide shapes. The object is `*a3` (a null one calls the assert), the virtual `slot` is
+// called on it twice around the read of the field at self+0x14; the field is divided by the second answer, and the quotient
+// (or remainder) goes to `callee` as an out-parameter at the frame's sp, which is then copied to `out` (a1) unless `out` is
+// the frame itself, and `release` runs on the frame. A zero divisor leaves HI/LO unspecified on the PSP; drafted as 0.
+u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guard, u32 slot, Field field, bool is_signed, bool remainder, u32 callee) {
+    Frame frame(game, 0x30u);
+    const u32 sp = frame.at(0u);
+
+    u32 object = word(game, pointer);
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    call_virtual(game, object, slot, {object});
+
+    object = word(game, pointer);
+    u32 numerator = 0u;
+    switch (field) {
+    case Field::UnsignedHalf: numerator = u16_at(game, self + 0x14u); break;
+    case Field::SignedHalf: numerator = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x14u))))); break;
+    case Field::SignedByte: numerator = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (self + 0x14u))))); break;
+    case Field::Word: numerator = word(game, self + 0x14u); break;
+    }
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    const u32 answer = call_virtual(game, object, slot, {object}).v0;
+
+    const u32 divisor = answer;
+    // Allegrex by zero: the remainder is the dividend; the quotient is -1, or 1 for a negative signed dividend.
+    u32 result = remainder ? numerator : (is_signed && static_cast<s32>(numerator) < 0 ? 1u : 0xFFFFFFFFu);
+    if (divisor != 0u) {
+        if (is_signed) {
+            const s32 n = static_cast<s32>(numerator);
+            const s32 d = static_cast<s32>(divisor);
+            if (d == -1) {
+                result = remainder ? 0u : 0u - numerator;
+            } else {
+                result = static_cast<u32>(remainder ? n % d : n / d);
+            }
+        } else {
+            result = remainder ? numerator % divisor : numerator / divisor;
+        }
+    }
+    call_address(game, callee, {sp, result});
+    if (out != sp) (void)gt_core_holder_reset(game, out, word(game, sp));
+    return gt_core_holder_destroy(game, sp);
+}
+
+} // namespace
+
+// 0x0887EA84: builds the sub-object at +0x70 of a0 from a fresh object, then the function-local static at 0x08D75DF0.
+GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+    {
+        Frame frame(game, 0x20u);
+        func_0886AD04(game, self, a1, a2);
+        put(game, self, 0x08CC10C8u);
+        const u32 obj = static_cast<u32>(func_08B62344(game, 0x14u));
+        func_08881248(game, obj);
+        put(game, self + 0x70u, obj);
+        build_static_once(game, 0x08D75DE8u, 0x08D75DF0u, 0x08CC1100u);
+        put(game, self + 0x74u, 0x08D75DF0u);
+    }
+    func_0886AAA4(game, self, word(game, self + 0x70u));
+}
+
+// 0x088844E0: builds the sub-object at +0xC of a0, then the function-local static at 0x08D75E40; tail call with 0.
+GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x20u);
+        func_0887E1E0(game, self);
+        put(game, self, 0x08CC1460u);
+        const u32 obj = static_cast<u32>(func_08B62344(game, 0x1980u));
+        func_08884314(game, obj);
+        put(game, self + 0xCu, obj);
+        build_static_once(game, 0x08D75E38u, 0x08D75E40u, 0x08CC14C0u);
+        put(game, self + 0x10u, 0x08D75E40u);
+    }
+    return func_088824F8(game, self, 0u);
+}
+
+// 0x08A5FE6C: unsigned word field over the virtual slot +0x4C; quotient to 0x08A5FA8C.
+GT_FUNCTION(0x08A5FE6Cu, func_08A5FE6C, Word, (Game &game, u32 self, u32 out, u32, u32 pointer)) {
+    return divide_field_by_virtual(game, self, out, pointer, 0x08CB00F8u, 0x4Cu, Field::Word, false, false, 0x08A5FA8Cu);
+}
+
+} // namespace gt::game

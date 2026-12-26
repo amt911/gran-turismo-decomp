@@ -198,70 +198,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // and, at zero, the object's virtual +8 runs and its count at +8 falls the same way (virtual +0xC at zero). The counts
 // are the PSP's ll/sc pair, a plain add in a single-threaded run.
 
-// 0x08C15E8C (a0 = this, a1 = a copy destination, a2 = a pointer into the vector): the 0x2C-byte records between a2 and
-// word(this + 4) are copied to a1 (words at +0 and +4, eight floats at +8..+0x24, the word at +0x28), then
-// 0x08C15E7C(the advanced copy pointer, word(this + 4), sp) runs and the vector's end word +4 drops by a2 - a1 with its
-// low 2 bits cleared. v0 = a1.
-void func_08C15E8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = third;        // s2
-    ctx.gpr[17] = self;         // s1
-    ctx.gpr[16] = destination;  // s0
-    const s32 words = static_cast<s32>(word(rt, self + 4u) - third) >> 2;
-    const s32 count = static_cast<s32>(static_cast<u32>(words) * 0xBA2E8BA3u);  // mult / mflo, not a plain divide
-    u32 call_argument = destination;  // a0 is set to s0 in the delay slot of the blez
-    if (count > 0) {
-        u32 target = destination;
-        u32 origin = third;
-        for (s32 index = 0; index < count; ++index) {
-            const u32 first = word(rt, origin);
-            const u32 second = word(rt, origin + 4u);
-            put(rt, target, first);
-            put(rt, target + 4u, second);
-            if (target != origin) {
-                // The first float block: four loads, then the stores in the original's order (0x14 first).
-                const u32 at14 = word(rt, origin + 0x14u);
-                const u32 at8 = word(rt, origin + 8u);
-                const u32 atC = word(rt, origin + 0xCu);
-                const u32 at10 = word(rt, origin + 0x10u);
-                ctx.fpr[0] = std::bit_cast<float>(at14);
-                ctx.fpr[1] = std::bit_cast<float>(at8);
-                ctx.fpr[2] = std::bit_cast<float>(atC);
-                ctx.fpr[3] = std::bit_cast<float>(at10);
-                put(rt, target + 0x14u, at14);
-                put(rt, target + 8u, at8);
-                put(rt, target + 0xCu, atC);
-                put(rt, target + 0x10u, at10);
-                // The second one, at +0x18..+0x24.
-                const u32 at24 = word(rt, origin + 0x24u);
-                const u32 at18 = word(rt, origin + 0x18u);
-                const u32 at1C = word(rt, origin + 0x1Cu);
-                const u32 at20 = word(rt, origin + 0x20u);
-                ctx.fpr[0] = std::bit_cast<float>(at24);
-                ctx.fpr[1] = std::bit_cast<float>(at18);
-                ctx.fpr[2] = std::bit_cast<float>(at1C);
-                ctx.fpr[3] = std::bit_cast<float>(at20);
-                put(rt, target + 0x24u, at24);
-                put(rt, target + 0x18u, at18);
-                put(rt, target + 0x1Cu, at1C);
-                put(rt, target + 0x20u, at20);
-            }
-            put(rt, target + 0x28u, word(rt, origin + 0x28u));
-            target += 0x2Cu;
-            origin += 0x2Cu;
-        }
-        call_argument = target;  // a0 advanced by one record per iteration
-    }
-    call(rt, ctx, 0x08C15E7Cu, {call_argument, word(rt, self + 4u), frame.at(0u)});
-    const u32 distance = (third - destination) & ~3u;  // ins v0, zero, 0, 2
-    put(rt, self + 4u, word(rt, self + 4u) - distance);
-    ctx.gpr[2] = destination;
-}
-
 // 0x088B0520 (a0 = a container): under the lock at a0 + 0x20, 0x088AFB3C walks the nodes of the container (the end is
 // a0 + 0xC): each node takes 0x08B5F444(node, end), releases the counted block at +0x18 (count at +8, virtual +0xC at
 // zero) and the shared block at +0x10, and 0x08B35254(node) finishes it while the count at a0 + 0x1C falls. The lock is
@@ -283,4 +219,3 @@ void func_08C15E8C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_f14::name, gt::ReturnKind::kind)
-MAIN193(0x08C15E8Cu, func_08C15E8C, Word);

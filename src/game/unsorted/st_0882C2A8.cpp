@@ -1,16 +1,22 @@
 // Structured rewrites of functions from 0882C2A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0882.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_0882C2A8 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Set-up of the object in argument 0: it asks its virtual at table +0x108 to fill a temporary string, replaces the weak
 // reference at +0x38 with a new object and registers its handlers by name (some names with a pair of handlers).
-void func_0882C2A8(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
     struct Registration {
         u32 name, handler, second_handler;  // second_handler 0: the name has one handler only
     };
@@ -189,37 +195,34 @@ void func_0882C2A8(Runtime &rt, AllegrexContext &ctx) {
         {0x08C9B170u, 0x088345D4u, 0u},
         {0x08C9B180u, 0x0882D3E4u, 0u},
     };
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
+    Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
 
-    const u32 fill = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08C9A2F8u, frame.at(1u)});
-    call_pointer(rt, ctx, fill, {self, text});
+    const u32 fill = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, text, 0x08C9A2F8u, frame.at(1u));
+    call_pointer(game, fill, {self, text});
 
-    const u32 chars = word(rt, text);
+    const u32 chars = word(game, text);
     const u32 header = chars - 0xCu;
     if (header != 0x08D74FD0u) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+        if (signed_of(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, header);
     }
 
-    const u32 created = call(rt, ctx, 0x08A2A110u);
-    if (created != 0u) call(rt, ctx, guest::object_retain_weak, {created});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, self + 0x38u, created);
+    const u32 created = func_08A2A110(game);
+    if (created != 0u) gt_core_object_retain_weak(game, created);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, created);
 
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x0882D9B8u});
+    result = func_08B8850C(game, self, 0x08CF6F14u, 0x0882D9B8u);
     for (const Registration &entry : registrations) {
         if (entry.second_handler != 0u)
-            call(rt, ctx, 0x08B878E8u, {self, entry.name, entry.handler, entry.second_handler});
+            result = func_08B878E8(game, self, entry.name, entry.handler, entry.second_handler);
         else
-            call(rt, ctx, 0x08B87108u, {self, entry.name, entry.handler});
+            result = func_08B87108(game, self, entry.name, entry.handler);
     }
+    return result;
 }
 
-} // namespace st_0882C2A8
 } // namespace gt::game
-
-GT_DECOMP(0x0882C2A8u, gt::game::st_0882C2A8::func_0882C2A8, gt::ReturnKind::Word);

@@ -176,33 +176,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // assigned to a0+0x264 when different; 0x08B85EB8 / 0x08B855E0 put the value 0x08C8CAE8 into a0+0x230 (the temporary
 // at sp+4 drops its count at sp+1) and the lock is released. v0 = the unlock's.
 
-// 0x089C5AD8 (a0 = object whose list head is at +0x54 and whose end node is +0x4C, a1 = pointer to a key): under the
-// global lock 0x08CF4E98 the list is walked from the head; each node's +0x14 is asked through 0x089F0B0C (a hit answers
-// 0x089F0B28 on it) and the walk goes on through 0x08B5F100 until the end node, which answers 0. v0 = the answer
-// (0 when nothing matched); the unlock 0x08B3457C comes last.
-void func_089C5AD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B344E0u, {0x08CF4E98u});
-    const u32 end = self + 0x4Cu;
-    u32 cursor = word(rt, self + 0x54u);
-    u32 result = 0u;
-    while (cursor != end) {
-        const u32 value = word(rt, cursor + 0x14u);
-        if (value == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA638Cu});
-        if (call(rt, ctx, 0x089F0B0Cu, {value, word(rt, key)}) != 0u) {
-            const u32 found = word(rt, cursor + 0x14u);
-            if (found == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA638Cu});
-            result = call(rt, ctx, 0x089F0B28u, {found, word(rt, key)});
-            break;
-        }
-        cursor = call(rt, ctx, 0x08B5F100u, {cursor});
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CF4E98u});
-    ctx.gpr[2] = result;
-}
-
 // 0x08A14418 (a0 = object): marks +0x10C, initialises the block at +0xD8 (0x08B28C74) with +0x108 cleared, feeds
 // +0x104 to 0x08B2E224 / 0x08B2E28C, gets a temporary at sp from 0x089C9C34 and its +0x1B4 through 0x089C4FD4,
 // sets 0x08B1C47C up (no arguments), runs 0x08A1AA24 / 0x08AC0090 / 0x08AC00D8 on +0x18, the temporary object's
@@ -213,4 +186,3 @@ void func_089C5AD8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_f14::name, gt::ReturnKind::kind)
-NEW540(0x089C5AD8, func_089C5AD8, Word);

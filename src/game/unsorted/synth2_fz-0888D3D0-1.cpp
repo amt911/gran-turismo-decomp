@@ -65,61 +65,6 @@ void release_rep(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_rep, u32
 // through the source's +0x84 virtual per index, sends the 0xCC virtual with (a0, count, array), then frees the array; other modes
 // return 1.
 
-// 0x0888D3D0 (a0 = object, a1 = a word passed on, a2 = array of halfword ids, a3 = count): for every id looks the entry up through
-// 0x088DA788 (two floats at +0/+4) and, by the mode word of the 0x088DB5C4 record, probes 0x088FB0C8 / 0x088FB144 and dispatches the
-// object's +0x70 (mode 1) / +0x6C (mode 2) virtual or 0x0888D088.
-void func_0888D3D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 ids = ctx.gpr[6];
-    const s32 count = static_cast<s32>(ctx.gpr[7]);
-    put(rt, frame.at(0x14u), argument);
-    // s6 = the result of 0x0889414C (its move sits in the delay slot of the next call); the 0x088DB5C4 result only goes to sp+0x10.
-    const u32 record = call(rt, ctx, 0x0889414Cu, {word(rt, object + 0xCu)});
-    const u32 probe_record = call(rt, ctx, 0x088DB5C4u, {word(rt, object + 4u)});
-    put(rt, frame.at(0x10u), probe_record);
-    if (count <= 0) return;
-    const u32 probe = frame.at(0x10u);
-    for (s32 index = 0; index != count; ++index) {
-        const u32 id = rt.memory().load16(ids + 2u * static_cast<u32>(index));
-        const u32 entry = call(rt, ctx, 0x088DA788u, {word(rt, object + 4u), id});
-        const float first = float_at(rt, entry);
-        const float second = float_at(rt, entry + 4u);
-        u32 kind = word(rt, record);
-        if (kind == 1u) {
-            if (call(rt, ctx, 0x088DB2C8u, {word(rt, object + 4u), id}) != 0u) {
-                const u32 steps = call(rt, ctx, 0x088D6218u, {word(rt, frame.at(0x14u)), 1u});
-                const float step = call_keepf(rt, ctx, 0x088FB0C8u, {word(rt, probe)}, {static_cast<float>(static_cast<s32>(steps))}).f0;
-                const u32 hit = call_keepf(rt, ctx, 0x088FB144u, {word(rt, probe)}, {step, second, first}).v0;
-                if (static_cast<s32>(hit) > 0) {
-                    rt.memory().store16(frame.at(0u), static_cast<std::uint16_t>(id));
-                    rt.memory().store8(word(rt, word(rt, object + 4u) + 0x618u), 0u);
-                    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x70u), {object, word(rt, frame.at(0x14u)), frame.at(0u), 1u, 0u, 0u});
-                }
-            }
-            kind = word(rt, record);
-        }
-        ctx.gpr[2] = 2u;
-        if (kind == 2u) {
-            const u32 steps = call(rt, ctx, 0x088D6218u, {word(rt, frame.at(0x14u)), 0u});
-            const float step = call_keepf(rt, ctx, 0x088FB0C8u, {word(rt, probe)}, {static_cast<float>(static_cast<s32>(steps))}).f0;
-            const u32 hit = call_keepf(rt, ctx, 0x088FB144u, {word(rt, probe)}, {step, second, first}).v0;
-            if (static_cast<s32>(hit) > 0) {
-                rt.memory().store16(frame.at(0u), static_cast<std::uint16_t>(id));
-                const u32 flags = word(rt, entry + 0x184u);
-                const u32 found = call(rt, ctx, 0x088DB2C8u, {word(rt, object + 4u), id});
-                call(rt, ctx, 0x0888C228u, {object, entry, flags, found});
-                if (found != 0u) {
-                    call(rt, ctx, 0x0888D088u, {object, word(rt, frame.at(0x14u)), id, flags, 1u});
-                } else {
-                    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x6Cu), {object, word(rt, frame.at(0x14u)), frame.at(0u), 1u, 0u, 1u});
-                }
-            }
-        }
-    }
-}
-
 // 0x088DEF1C (a0 = object): walks the object's slots (record stride 0x2F8 at the +0xC0 table, count from 0x088D9F80); per slot, when
 // 0x088E88C4 accepts it, the state word +0x2C8 selects: 1 runs the start-up (virtuals at +0x5CC / +0x148 / +0x14C, 0x088E82AC,
 // 0x088D9BBC), 3 the 0x088DEDE0 step and anything else 0x088DE3F0; a rejected slot with the object's wait flag handled through
@@ -200,4 +145,3 @@ s32 trunc_w_s(float value) {
 } // namespace gt::game
 
 #define NEW118(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_118_s2::name, gt::ReturnKind::kind)
-NEW118(0x0888D3D0u, func_0888D3D0, Word);

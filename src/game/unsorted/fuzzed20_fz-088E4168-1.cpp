@@ -123,55 +123,6 @@ u32 decrement_word(Runtime &rt, u32 address) {
 // walks its +0x14 node's word +4 towards word +8 (08A76ABC, or 08B8A03C when they already meet), the temporaries released in
 // between. The last temporary is assigned to `out` unless it is the temporary itself. v0 = the last release's.
 
-// 0x088E4168 (self = a0, area = a1, a 0x200-byte block): the object at self->[0] is asked through its virtual 0x44 to fill sp; when
-// it answers, 088EF438(self->[0]->+0xAC, 0x34, word sp, 0) and then, for the signed bytes at sp+4 .. sp+7, the parameters 0x35..0x38
-// with (byte, byte >> 31) in (a2, a3). The block is cleared (08B36018(start, 0, 0x200)) and virtual 0x48(object, start, -1) gives a
-// count; a positive one formats each 0x10-byte record's words 0 / +4 / +8 / +0xC into area, area + 0x100 and area + 0x200 like
-// 08B37640(area + 08B35F60(area), 0x08CA0AB8, word, word). Each of the three strings is terminated in the next length call's delay
-// slot and handed over as 0x2B / 0x2C / 0x2D through 088EF430. v0 = the last call's.
-void func_088E4168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 area = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x240u);
-    const u32 node = word(rt, self);
-    const u32 task = word(rt, node + 0xACu);
-    if (call_indirect(rt, ctx, word(rt, word(rt, node) + 0x44u), {node, frame.at(0u)}) != 0u) {
-        const u32 payload = word(rt, frame.at(0u));
-        call(rt, ctx, 0x088EF438u, {task, 0x34u, payload, 0u});
-        for (u32 parameter = 0x35u, offset = 4u; parameter <= 0x38u; ++parameter, ++offset) {
-            const u32 value = static_cast<u32>(signed_byte(rt, frame.at(offset)));
-            call(rt, ctx, 0x088EF438u, {task, parameter, value, static_cast<u32>(static_cast<s32>(value) >> 31)});
-        }
-    }
-    call(rt, ctx, 0x08B36018u, {frame.at(8u), 0u, 0x200u});
-    const u32 object = word(rt, self);
-    const s32 count = static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, object) + 0x48u), {object, frame.at(8u), 0xFFFFFFFFu}));
-    if (count > 0) {
-        const u32 second = area + 0x100u;
-        const u32 third = area + 0x200u;
-        u32 record = frame.at(8u);
-        for (s32 index = 0; index < count; ++index, record += 0x10u) {
-            const u32 length0 = call(rt, ctx, 0x08B35F60u, {area});
-            call(rt, ctx, 0x08B37640u, {area + length0, 0x08CA0AB8u, word(rt, record), word(rt, record + 4u)});
-            const u32 length1 = call(rt, ctx, 0x08B35F60u, {second});
-            call(rt, ctx, 0x08B37640u, {second + length1, 0x08CA0AB8u, word(rt, record), word(rt, record + 8u)});
-            const u32 length2 = call(rt, ctx, 0x08B35F60u, {third});
-            call(rt, ctx, 0x08B37640u, {third + length2, 0x08CA0AB8u, word(rt, record), word(rt, record + 0xCu)});
-        }
-        const u32 length0 = call(rt, ctx, 0x08B35F60u, {area});
-        put8(rt, area + length0 - 1u, 0u);
-        const u32 length1 = call(rt, ctx, 0x08B35F60u, {second});
-        put8(rt, second + length1 - 1u, 0u);
-        const u32 length2 = call(rt, ctx, 0x08B35F60u, {third});
-        put8(rt, third + length2 - 1u, 0u);
-        ctx.gpr[2] = third + length2;  // `addu $v0, $s4, $v0`: the 088EF430 calls below leave v0 alone
-        call(rt, ctx, 0x088EF430u, {task, 0x2Bu, area});
-        call(rt, ctx, 0x088EF430u, {task, 0x2Cu, second});
-        call(rt, ctx, 0x088EF430u, {task, 0x2Du, third});
-    }
-}
-
 // 0x088CFEB0 (self = a0, source = a1): 088DA788(self->[0], self->+0x10) answers the vector kept in s4; 088FE518(self->+0x0C)
 // answers the state 088FAB84 (then 088FAC80) turn the source's virtual 0x38 into a vector at sp+0x28 / sp+0 with f12 = s4's first
 // float, 088D390C(task = self->[0]->+0x61C, sp+0x10, sp+0x1C, 6) with (that float, 0.0), and the last 088FAC80(sp+8, state,
@@ -209,4 +160,3 @@ void func_088E4168(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW560(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_560_f20::name, gt::ReturnKind::kind)
-NEW560(0x088E4168u, func_088E4168, Word);

@@ -52,18 +52,8 @@ u32 start_service(Runtime &rt, AllegrexContext &ctx) {
     return 1u;
 }
 
-void func_08B322CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 started = start_service(rt, ctx);
-    ctx.gpr[3] = started;
-    ctx.gpr[2] = started;
-}
-
-
-
 } // namespace
 } // namespace new_batch_main_3566_p3
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p3::name, gt::ReturnKind::Word)
-NEWM(0x08B322CCu, func_08B322CC);

@@ -132,8 +132,6 @@ void sign_and_tail(Runtime &rt, AllegrexContext &ctx, u32 target) {
     }
     ctx.gpr[2] = 0u;
 }
-void func_08B14F64(Runtime &rt, AllegrexContext &ctx) { sign_and_tail(rt, ctx, 0x08C7A878u); }
-
 // --- a call through a function pointer argument ---------------------------------------------------------------
 
 // 0x08C55560 / 0x08C55594 / 0x08C6FE74 (a0 = object, a1 = function): the function at a1 is called with a0 = object +
@@ -157,4 +155,3 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p4::name, gt::ReturnKind::kind)
-NEW520(0x08B14F64u, func_08B14F64, Word);

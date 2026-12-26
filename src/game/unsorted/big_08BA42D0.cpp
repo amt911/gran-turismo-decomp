@@ -44,43 +44,6 @@ void release_record(Runtime &rt, AllegrexContext &ctx, u32 record) {
 
 } // namespace
 
-void func_08BA42D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = ctx.gpr[4];
-    const u32 first_block = call(rt, ctx, 0x08B62344u, {0x2Cu});
-    call(rt, ctx, 0x088B1214u, {first_block});
-    put(rt, frame.at(8u), first_block);
-    const u32 first_record = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first_record, 0x08CC0F70u);
-    put(rt, first_record + 4u, 1u);
-    put(rt, first_record + 8u, 1u);
-    put(rt, first_record + 0xCu, first_block);
-    put(rt, frame.at(0xCu), first_record);
-    call(rt, ctx, 0x08B8E380u, {frame.at(0xCu), first_block, first_block, 1u});
-    const u32 control = word(rt, pair + 4u);
-    put(rt, frame.at(0x14u), control);
-    put(rt, frame.at(0x10u), word(rt, pair));
-    if (control != 0u) {
-        put(rt, control + 4u, word(rt, control + 4u) + 1u);
-        ctx.gpr[2] = 1u;  // the sc's success flag
-    }
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x68u});
-    call(rt, ctx, 0x088B0418u, {block, frame.at(0x10u), frame.at(8u)});
-    put(rt, frame.at(0u), block);
-    const u32 second_record = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, second_record + 4u, 1u);
-    put(rt, second_record + 0xCu, block);
-    put(rt, second_record, 0x08CBFBF8u);
-    put(rt, second_record + 8u, 1u);
-    put(rt, frame.at(4u), second_record);
-    call(rt, ctx, 0x08B97820u, {frame.at(4u), block != 0u ? block + 0x20u : 0u, block});
-    call(rt, ctx, 0x088B0C18u, {word(rt, frame.at(0u))});
-    release_record(rt, ctx, word(rt, frame.at(4u)));
-    release_record(rt, ctx, word(rt, frame.at(0x14u)));
-    release_record(rt, ctx, word(rt, frame.at(0xCu)));
-}
-
 } // namespace big_08BA42D0
 } // namespace gt::game
 
-GT_DECOMP(0x08BA42D0u, gt::game::big_08BA42D0::func_08BA42D0, gt::ReturnKind::Word);

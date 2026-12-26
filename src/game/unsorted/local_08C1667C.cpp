@@ -1,0 +1,37 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void copy_record_2C(Runtime &rt, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+}
+
+} // namespace
+
+// 0x08C1667C (a0 = first record, a1 = end, a2 = reference, a3 = key): a partition of 0x2C-byte records. left (s1) advances while
+// 0x08A15D54(key, left, reference) is non-zero; right (s0) steps back once and then while 0x08A15D54(key, reference, right) is
+// non-zero; while left < right the two records swap (through the stack record at sp) and left moves on. v0 = left.
+GT_FUNCTION(0x08C1667Cu, func_08C1667C, Word, (Game &game, u32 left, u32 right, u32 reference, u32 key)) {
+    Frame frame(game, 0x50u);
+    for (;;) {
+        while (func_08A15D54(game, key, left, reference) != 0u) left += 0x2Cu;
+        do {
+            right -= 0x2Cu;
+        } while (func_08A15D54(game, key, reference, right) != 0u);
+        if (!(left < right)) break;
+        copy_record_2C(game, frame.at(0u), left);
+        copy_record_2C(game, left, right);
+        copy_record_2C(game, right, frame.at(0u));
+        left += 0x2Cu;
+    }
+    return left;
+}
+
+} // namespace gt::game

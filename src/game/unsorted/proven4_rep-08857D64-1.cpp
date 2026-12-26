@@ -40,31 +40,6 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // (its vtable 0x08CBEDC8 set once behind the guard byte 0x08D751D0 through 0x08B6441C / 0x08B64494) at +0x18.
 // v0 is the guard call's answer, or the lui's high half when the guard was already set.
 
-// func_08857D64(this = a0, flag = a1 as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
-// built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
-void func_08857D64(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGuard = 0x08D751E0u;
-    constexpr u32 kStatic = 0x08D751E8u;
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08A76ACCu, {self, ctx.gpr[5]});
-    put(rt, self, 0x08CBD238u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {8u});
-    (void)call(rt, ctx, 0x088A79ACu, {block, flag});
-    put(rt, self + 0x14u, block);
-    ctx.gpr[2] = lui_of(kStatic);
-    if (signed_byte(rt, kGuard) == 0) {
-        // a1 is the guard byte the lb loaded (0 here) at the first call, and the lui high half at the second.
-        const u32 granted = call(rt, ctx, 0x08B6441Cu, {kGuard, 0u});
-        if (granted != 0u) {
-            put(rt, kStatic, 0x08CBF2D8u);
-            (void)call(rt, ctx, 0x08B64494u, {kGuard, lui_of(kStatic)});
-        }
-    }
-    put(rt, self + 0x18u, kStatic);
-}
-
 // func_0888ACDC(this = a0): 20, 4, 3 and 4 members of 0xA8 bytes each from +0, +0xD78, +0x1018 and +0x12B8 go
 // through 0x0888A86C, the byte at +0x1C34 is cleared, and the object tail-calls 0x0888AB4C with (this, 0).
 
@@ -151,4 +126,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p4::name, gt::ReturnKind::kind)
-NEW3443(0x08857D64u, func_08857D64, Word);

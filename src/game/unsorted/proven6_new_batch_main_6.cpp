@@ -213,17 +213,11 @@ s32 scaled_by_100(s32 value, u32 factor) {
 
 // 0x0882994C: 0x088297A8(scope), 0x088294D0(scope) -> 0x0885EEE0.
 
-// 0x08829E58: the same scope and lookup, action 0x0885F46C.
-void func_08829E58(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885F46Cu); }
-
 // 0x08829EB0: action 0x0885EBB0.
 
 // 0x08829F08: action 0x0885E414.
 
 // 0x08829F60: action 0x0885F460.
-
-// 0x08829FB8: action 0x0885F444.
-void func_08829FB8(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885F444u); }
 
 // 0x0882A010: action 0x0885EA48.
 
@@ -231,26 +225,17 @@ void func_08829FB8(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x
 
 // 0x0882A118: action 0x0885E8DC.
 
-// 0x0882A170: action 0x0885E878.
-void func_0882A170(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885E878u); }
-
 // 0x0882A220: action 0x0885E7DC.
 
 // 0x0882A480: action 0x0885E764.
 
 // 0x0882A4D8: action 0x0886006C.
 
-// 0x0882A588: action 0x088622B8.
-void func_0882A588(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x088622B8u); }
-
 // 0x0882A5E0: action 0x08863340.
 
 // 0x08847580: 0x08847008(scope), 0x08846E50(scope) -> 0x088D5AFC.
 
 // 0x08847958: action 0x088D4D24.
-
-// 0x088479B0: action 0x088D59B8.
-void func_088479B0(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x088D59B8u); }
 
 // 0x088548B0: 0x088547C4(scope), 0x08854678(scope) -> 0x088A719C.
 
@@ -382,68 +367,17 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 // 0x0899E2A8 (a0 = an object): installs the vtables 0x08CCB5F8 and 0x08CCB850 (at +0x38), closes the members at +0x16C,
 // +0x168, +0x164 and +0x160 and ends in a tail call 0x089A29E4(object).
 
-// 0x089C6A58 (a0 = an object): installs the vtable 0x08CCD338, destroys the member at +0x240 through its first vtable
-// word (unless it is empty or the end marker at +0x4D0), 0x08B22AF0(object + 0x208), tail call 0x08978B04(object).
-void func_089C6A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCD338u);
-        const u32 member = self + 0x240u;
-        if (member != 0u && member != self + 0x4D0u) {
-            const u32 inner = word(rt, member);
-            const u32 target = word(rt, inner);
-            ctx.gpr[2] = inner;
-            ctx.gpr[3] = target;
-            call(rt, ctx, target, {member});
-        }
-        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
-    }
-    tail_call(ctx, 0x08978B04u, {self});
-}
-
 // 0x08A13AD8 (a0 = an object, f12 = a value): 0x08B34888(object + 0x10) with f12 kept in f20, then, when the byte at
 // +0x1F6 is non-zero, 0x08ACD1F8(object + 0x240, f12); tail call 0x08B34B24(object + 0x10) with f20 restored.
 
 // 0x08A35894 (a0 = an object): installs the vtable 0x08CCE588 (in the first call's delay slot), 0x08A35114(object), closes
 // the members at +0x1C, +0x18 and +0x14, 0x08A780B0(object), tail call 0x08A5BC54(object, 0x28, 4).
 
-// 0x08A64198 (a0 = an argument): 0x08A61C18(scope) gives an object (assert 0x08CB02D0 when null), 0x08A640EC(object, a0),
-// scope closed.
-void func_08A64198(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A61C18u, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB02D0u});
-    call(rt, ctx, 0x08A640ECu, {object, argument});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-
 // 0x08A9DD14 (a0 = an argument): 0x08A9DCB0(0) gives a word that goes to the frame, 0x08A5BAB8(a0, frame); when the byte
 // at +0x7C of a second 0x08A9DCB0(0) is zero, 0x08A9C340(that object).
 
 // 0x08AAD860 (a0 = a base address): 0x08AAD7A0(); for 0x800 blocks from base + 0x7FF0 down, 0x08A5B9EC(block + 0xC) and
 // 0x08A69D68(block + 8).
-
-// 0x08AC2D10 (a0 = a block): when the word at +0 is negative 0x08AC2CDC(object) runs first; 0x08C7A850(object + 0xC) is
-// stored at +0 and at +8 (always), and a negative answer also gets +4 = -1, byte +0xC = 0 and returns 0, else 1.
-void func_08AC2D10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    if (static_cast<s32>(word(rt, self)) >= 0) call(rt, ctx, 0x08AC2CDCu, {self});
-    const u32 result = call(rt, ctx, 0x08C7A850u, {self + 0x0Cu});
-    put(rt, self, result);
-    put(rt, self + 8u, 0u);
-    u32 flag = 1u;
-    if (static_cast<s32>(result) < 0) {
-        put(rt, self + 4u, 0xFFFFFFFFu);
-        flag = 0u;
-        put_byte(rt, self + 0x0Cu, 0u);
-    }
-    ctx.gpr[3] = flag;
-    ctx.gpr[2] = flag;
-}
 
 // 0x08AF1068 (a0 = a pair of words, a1 = an argument, a2 = a mode byte): a non-zero mode converts the pair with
 // 0x08C3EACC(frame + 4, frame, a1, a1), mode 0 with 0x08C3EB78(word, second word, a1).
@@ -467,11 +401,3 @@ void func_08AC2D10(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p6::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08829E58u, func_08829E58, Word);
-NEW_MAIN6(0x08829FB8u, func_08829FB8, Word);
-NEW_MAIN6(0x0882A170u, func_0882A170, Word);
-NEW_MAIN6(0x0882A588u, func_0882A588, Word);
-NEW_MAIN6(0x088479B0u, func_088479B0, Word);
-NEW_MAIN6(0x089C6A58u, func_089C6A58, Word);
-NEW_MAIN6(0x08A64198u, func_08A64198, Word);
-NEW_MAIN6(0x08AC2D10u, func_08AC2D10, Word);

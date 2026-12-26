@@ -1,0 +1,56 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0888.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// 0x0888A6AC / 0x0888A78C (a0 = out): a 0x120-byte block, vtable 0x08CC1A10 at +0, +4 = 0, 0x0888A600(block+8), three
+// 0x50-byte records from +0x10 with their +0x40 / +0x44 / +0x48 zeroed, 0x08B1C2BC(block+0x100), +0x110..+0x11C zero,
+// *out = block; the guarded global at 0x08D75E70 / 0x08D75E80 (vtable 0x08CC1B18) goes to out+4.
+u32 make_block_120(Game &game, u32 out) {
+    Frame frame(game, 0x10u);
+    const u32 block = static_cast<u32>(func_08B62344(game, 0x120u));
+    put(game, block, 0x08CC1A10u);
+    put(game, block + 4u, 0u);
+    func_0888A600(game, block + 8u);
+    for (u32 i = 0u; i < 3u; ++i) {
+        const u32 record = block + 0x10u + i * 0x50u;
+        put(game, record + 0x40u, 0u);
+        put(game, record + 0x44u, 0u);
+        put(game, record + 0x48u, 0u);
+    }
+    func_08B1C2BC(game, block + 0x100u);
+    put(game, block + 0x110u, 0u);
+    put(game, block + 0x114u, 0u);
+    put(game, block + 0x118u, 0u);
+    put(game, block + 0x11Cu, 0u);
+    put(game, out, block);
+    u32 answer = ((0x08D75E80u + 0x8000u) & 0xFFFF0000u);
+    if (s8_at(game, 0x08D75E70u) == 0) {
+        answer = static_cast<u32>(func_08B6441C(game, 0x08D75E70u));
+        if (answer != 0u) {
+            put(game, 0x08D75E80u, 0x08CC1B18u);
+            answer = static_cast<u32>(func_08B64494(game, 0x08D75E70u));
+        }
+    }
+    put(game, out + 4u, 0x08D75E80u);
+    return answer;
+}
+
+} // namespace
+
+GT_FUNCTION(0x0888A6ACu, func_0888A6AC, Word, (Game &game, u32 out)) {
+    return make_block_120(game, out);
+}
+
+GT_FUNCTION(0x0888A78Cu, func_0888A78C, Word, (Game &game, u32 out)) {
+    return make_block_120(game, out);
+}
+
+} // namespace gt::game

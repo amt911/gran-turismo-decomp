@@ -53,45 +53,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08AA95A0 (a0 = object, a1 = byte): the object at +4 is null-checked (assert 0x08CB30B0), then a tail call of
 // 0x08C312F4(object, a1 & 0xFF).
 
-// 0x08ACC0F4 (a0 = holder): 0x08ACC0EC(holder); when the object at +4 exists, its vtable[0] is called with
-// (object, word(holder)) and both slots are cleared. v0 is the first call's when there is no object.
-void func_08ACC0F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08ACC0ECu, {self});
-    const u32 object = word(rt, self + 4u);
-    if (object == 0u) return;
-    const u32 target = word(rt, word(rt, object));
-    call_indirect(rt, ctx, target, {object, word(rt, self)});
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-}
-
-// 0x08ACC5DC (a0 = object): lock object + 0x60, 0x08C7B180 asks for a value, unlock; v0 = (value < 1).
-void func_08ACC5DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4] + 0x60u;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B34888u, {handle});
-    const u32 value = call(rt, ctx, 0x08C7B180u, {handle});
-    call(rt, ctx, 0x08B34B24u, {handle});
-    ctx.gpr[2] = value < 1u ? 1u : 0u;
-}
-
 // 0x08ACC6BC: byte-identical body to 0x08ACC0F4 with 0x08ACC6B4 in place of 0x08ACC0EC.
-
-// 0x08ACD4A8 (a0 unused, a1 = object): lock a1 + 0x84, store the byte 1 at a1 + 0xE2, unlock, then a tail call of
-// 0x08B28C44(a1 + 0x58).
-void func_08ACD4A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 handle = object + 0x84u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {handle});
-        rt.memory().store8(object + 0xE2u, 1u);
-        call(rt, ctx, 0x08B3457Cu, {handle});
-    }
-    tail_call(ctx, 0x08B28C44u, {object + 0x58u});
-}
 
 // 0x08ACD86C: the same with the lock at a1 + 0x80, the byte at a1 + 0xCA and the tail argument a1 + 0x54.
 
@@ -139,6 +101,3 @@ void func_08ACD4A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p5::name, gt::ReturnKind::kind)
-NEW522(0x08ACC0F4u, func_08ACC0F4, Word);
-NEW522(0x08ACC5DCu, func_08ACC5DC, Word);
-NEW522(0x08ACD4A8u, func_08ACD4A8, Word);

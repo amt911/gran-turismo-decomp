@@ -151,11 +151,6 @@ void register_names(Runtime &rt, AllegrexContext &ctx, u32 base, u32 first_funct
     }
 }
 
-void func_08974F64(Runtime &rt, AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08BEC8A8u); }
-void func_089C2FAC(Runtime &rt, AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08BFFDC0u); }
-void func_089CAF8C(Runtime &rt, AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08C01D9Cu); }
-void func_089E6624(Runtime &rt, AllegrexContext &ctx) { register_names(rt, ctx, 0x0899B04Cu, 0x08C09670u); }
-
 // 0x0897B5C0 (a0 = this, a1 = holder): under the lock at this + 0x20 (0x08B344E0 locks, 0x08B3457C unlocks at the end)
 // the first entry of the list at this + 0x18 is taken: its payload at + 8 is assigned to the holder (0x08A5BAD8) unless
 // it is the holder's own + 8, then 0x08B5C094(entry), 0x08A5B9EC(entry + 8) and 0x08A5BC54(entry, 0xC, 4) destroy it.
@@ -173,7 +168,3 @@ void func_089E6624(Runtime &rt, AllegrexContext &ctx) { register_names(rt, ctx, 
 } // namespace gt::game
 
 #define NEW968(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_968::name, gt::ReturnKind::kind)
-NEW968(0x08974F64u, func_08974F64, Word);
-NEW968(0x089C2FACu, func_089C2FAC, Word);
-NEW968(0x089CAF8Cu, func_089CAF8C, Word);
-NEW968(0x089E6624u, func_089E6624, Word);

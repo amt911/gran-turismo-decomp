@@ -166,10 +166,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in [first, end), running 0x08BDD7C8 on the two words
 // at +0x10/+0x14, releasing the +0x10 object, then 0x08BDD7B8 on the two words at +0 and +4 and releasing the +0 object.
 
-// 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
-// build the result (int or float).
-void func_08C1984C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x08A23C8Cu, 0x08A87EECu, true); }
-
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from a0-4 downward; a
 // non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and tail-calls 0x08A5BAD8 with the end.
 
@@ -235,4 +231,3 @@ void func_08A22210(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p6::name, gt::ReturnKind::kind)
 // NEW535(0x08A22210u, func_08A22210, Word);  // dropped 2026-12-09: DIFFERENT (equiv: f12 at call) under the #1423 model; proved before that fix
-NEW535(0x08C1984Cu, func_08C1984C, Word);

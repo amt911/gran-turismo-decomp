@@ -106,17 +106,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // 0x08B5A344(0) and 0x08AF4EA8(this + 0xFC) run, then 0x08B599E0(1) finishes (the argument is loaded before the frame
 // is popped).
 
-// ---- 0x08B2ECAC ----
-// A 0x20-byte block at sp (a0, a1 and a2 at +4, +8 and +0xC) goes to 0x08B2E930 through the exception-frame thunk
-// 0x08B2EBE4; the word the callee leaves at the block's start is returned.
-void func_08B2ECAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x4u), ctx.gpr[4]);
-    put(rt, frame.at(0x8u), ctx.gpr[5]);
-    put(rt, frame.at(0xCu), ctx.gpr[6]);
-    call_set(rt, ctx, 0x08B2EBE4u, {0x08B2E930u, frame.at(0u)});
-    ctx.gpr[2] = word(rt, frame.at(0u));
-}
-
 // ---- the throw helpers ----
 // Each allocates 4 bytes, stores its class's vtable and throws (0x08B62498: (exception, type_info, destructor)).
 
@@ -154,45 +143,13 @@ void func_08B2ECAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // ---- 0x08B0EBF0 ----
 // Five initializers with the caller's a0, then 0x08B0E9DC(a0) finishes.
 
-// ---- the `as class` casts ----
-// (a0 = the output holder, a1 = the source holder.)
-void func_08A23C8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    as_class(rt, ctx, 0x08A76AB4u, 0x08A23BE0u);
-}
-
 // ---- 0x08A61240 ----
 // vtable 0x08CD2468 at +0; 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), then 0x08A780B0(this).
-
-// ---- 0x08BF97DC ----
-// vtable 0x08CCED68 at +0; the member at +0x1C is destroyed, then 0x089FD82C(this) and 0x08B64654(this).
-void func_08BF97DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    destroy_member_then_release(rt, ctx, 0x08CCED68u, 0x1Cu, 0x08A5B9ECu, 0x089FD82Cu, 0x08B64654u);
-}
-
-// ---- 0x08C3D818 ----
-// vtable 0x08CD6A18 at +0; the member at +0xA8 is destroyed (0x08B28BE0 tail-jumps to 0x08B346B4), 0x08AC0194(this)
-// runs, then 0x08B64654(this).
-void func_08C3D818(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    destroy_member_then_release(rt, ctx, 0x08CD6A18u, 0xA8u, 0x08B28BE0u, 0x08AC0194u, 0x08B64654u);
-}
 
 // ---- 0x08927B84 ----
 // (f12 and f13 = two floats; a0-a3 go to the lookup unchanged.) 0x08927120(a0-a3, f12, f13) answers an object; its
 // vtable slot 0x38=(object, f12, f13) finishes as a tail call, with the same two floats (kept in f20/f21 over the
 // lookup). v0 at the jump is the lookup's result; the jump's v1 is the object's vtable word.
-
-// ---- 0x089378D4 ----
-// 0x0893641C(a0, a1, a2) answers (a name/key-table lookup: it reads *(a2) and compares a0/a1 with two globals),
-// 0x08936944(this, that) stores the class index it finds at this + 8, then 0x089377C4(this, a2) finishes.
-// tools.arg_reads: 0x0893641C's a3 is written (a3 = 0) on the only path that reaches its first a3 read, so not passing
-// it is harmless.
-void func_089378D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 last = ctx.gpr[6];
-    const u32 found = call_set(rt, ctx, 0x0893641Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]});
-    call_set(rt, ctx, 0x08936944u, {self, found});
-    tail_call(ctx, 0x089377C4u, {self, last});
-}
 
 // ---- 0x089B4D50 ----
 // Two vtable words (0x08CCB198 at +0 and, in the call's delay slot, 0x08CCB3D4 at +0x38); the holder at +0x22C is
@@ -207,8 +164,3 @@ void func_089378D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p5::name, gt::ReturnKind::kind)
-NEW172(0x08B2ECACu, func_08B2ECAC, Word);
-NEW172(0x08A23C8Cu, func_08A23C8C, Word);
-NEW172(0x08BF97DCu, func_08BF97DC, Word);
-NEW172(0x08C3D818u, func_08C3D818, Word);
-NEW172(0x089378D4u, func_089378D4, Word);

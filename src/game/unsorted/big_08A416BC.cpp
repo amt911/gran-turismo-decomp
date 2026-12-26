@@ -30,37 +30,7 @@ constexpr u32 kInsertRealloc = 0x08B8A03Cu;
 constexpr u32 kRelease = 0x08A5B9ECu;
 constexpr u32 kNextNode = 0x08B5F16Cu;
 
-void func_08A416BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(0u);
-    const u32 sentinel = source + 0x18u;
-    (void)call_guest(rt, ctx, kPrepare, {self, source});
-    u32 node = word(rt, source + 0x20u);
-    if (node != sentinel) {
-        do {
-            const u32 holder = word(rt, self);
-            if (holder == 0u) (void)call_guest(rt, ctx, kNullCheck, {kHolderMessage});
-            const u32 vector = holder + 0x14u;
-            (void)call_guest(rt, ctx, kNewStringObject, {temporary, node + 0x10u});
-            const u32 end = word(rt, vector + 4u);
-            const u32 limit = word(rt, vector + 8u);
-            if (end == limit) {
-                (void)call_guest(rt, ctx, kInsertRealloc, {vector, end, temporary});
-            } else {
-                if (end != 0u) (void)call_guest(rt, ctx, kConstructInPlace, {end, temporary});
-                put(rt, vector + 4u, word(rt, vector + 4u) + 4u);
-            }
-            (void)call_guest(rt, ctx, kRelease, {temporary});
-            node = call_guest(rt, ctx, kNextNode, {node});
-        } while (node != sentinel);
-    }
-    ctx.gpr[2] = self;
-}
-
 } // namespace
 } // namespace big_08A416BC
 } // namespace gt::game
 
-GT_DECOMP(0x08A416BCu, gt::game::big_08A416BC::func_08A416BC, gt::ReturnKind::Word);

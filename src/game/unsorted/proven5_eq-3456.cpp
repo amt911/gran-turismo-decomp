@@ -91,28 +91,6 @@ void forward_after_base(Runtime &rt, AllegrexContext &ctx) {
 // 0x08911180: a = vcall(this, +0x40); b = vcall(a, +0x3C); index = vcall(b, +0xC); v0 = index < 0x10 (signed) ? word(0x08CDD8A4 +
 // 4 * index) : 0x08CA18E4.
 
-// 0x088DF180: index = 0; loop: count = 0x088D9F80(this); if !(index < count) return 0x481907FF; if 0x088DB2C8(this) == 0 then
-// index++ and repeat; else e = 0x088DF13C(this, index); return word(e + 0x7C).
-void func_088DF180(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 index = 0u;
-    for (;;) {
-        const u32 count = call(rt, ctx, 0x088D9F80u, {self});
-        if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
-            ctx.gpr[2] = 0x481907FFu;
-            return;
-        }
-        if (call(rt, ctx, 0x088DB2C8u, {self, index}) == 0u) {
-            index += 1u;
-            continue;
-        }
-        const u32 entry = call(rt, ctx, 0x088DF13Cu, {self, index});
-        ctx.gpr[2] = word(rt, entry + 0x7Cu);
-        return;
-    }
-}
-
 // 0x088A2198 (a0 = object, a1 = count, a2 = owner): 0x08B083E4(a0, a1, a2); this->vtable = 0x08CC27D0; +0x3C = owner; +0x38 =
 // count; for each i < count: word(word(this + 0x3C) + 0x7C * i + 4) = this. v0 = the last element, or the vtable if count <= 0.
 
@@ -134,4 +112,3 @@ void func_088DF180(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWMAIN3456(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3456_p5::name, gt::ReturnKind::kind)
-NEWMAIN3456(0x088DF180u, func_088DF180, Word);

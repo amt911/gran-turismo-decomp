@@ -1,4 +1,23 @@
 // Structured rewrites of functions from 08840390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,242 +47,220 @@ static void copy_record_014(Runtime &rt, u32 from, u32 to) {
 
 } // namespace
 
+} // namespace st_08840390
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08840390;
+
 // Builds one entry per tuner into the list of a new table and assigns the table to the holder `object`.
-void func_08840390(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x50u);
     const u32 scratch = frame.at(0u), flag = frame.at(1u), name = frame.at(4u), entry = frame.at(8u);
     const u32 count = frame.at(0xCu), table = frame.at(0x10u);
-    put(rt, count, 0u);
-    u32 cursor = call(rt, ctx, guest::get_tuner_size, {count});
-    call(rt, ctx, 0x08A98C1Cu, {table, word(rt, count)});
-    if (word(rt, count) != 0u) {
+    put(game, count, 0u);
+    u32 cursor = SpecDB_get_tuner_size(game, count);
+    func_08A98C1C(game, table, word(game, count));
+    if (word(game, count) != 0u) {
         u32 index = 0u;
         do {
-            const u32 id = word(rt, cursor);
+            const u32 id = word(game, cursor);
             cursor += 8u;
-            const u32 record = call(rt, ctx, 0x0892C8B8u, {id});
-            const u32 list = word(rt, table);
-            if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C42Cu});
-            call(rt, ctx, 0x08B85EB8u, {name, record, flag});
-            call(rt, ctx, 0x08A6D2D4u, {entry, name});
-            const u32 slot = word(rt, list + 0x14u) + index * 4u;
+            const u32 record = func_0892C8B8(game, id);
+            const u32 list = word(game, table);
+            if (list == 0u) gt_core_null_object_check(game);
+            func_08B85EB8(game, name, record, flag);
+            func_08A6D2D4(game, entry, name);
+            const u32 slot = word(game, list + 0x14u) + index * 4u;
             ++index;
-            if (slot != entry) call(rt, ctx, guest::holder_reset, {slot, word(rt, entry)});
-            call(rt, ctx, guest::holder_destroy, {entry});
-            release_string_014(rt, ctx, word(rt, name), scratch);
-        } while (index < word(rt, count));
+            if (slot != entry) gt_core_holder_reset(game, slot, word(game, entry));
+            gt_core_holder_destroy(game, entry);
+            release_string_014(game.rt, game.ctx, word(game, name), scratch);
+        } while (index < word(game, count));
     }
-    give(ctx, 0u);
-    if (object != table) call(rt, ctx, guest::holder_reset, {object, word(rt, table)});
-    call(rt, ctx, guest::holder_destroy, {table});
+    if (object != table) gt_core_holder_reset(game, object, word(game, table));
+    return gt_core_holder_destroy(game, table);
 }
 
 // Like 0x08840390, but each entry of the new list is a pair: the tuner's name and its id. The list goes to the holder `object`.
-void func_088404F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x50u);
     const u32 scratch = frame.at(0u), flag = frame.at(1u), id_value = frame.at(4u), name = frame.at(8u);
     const u32 label = frame.at(0xCu), count = frame.at(0x10u), table = frame.at(0x14u), pair = frame.at(0x18u);
-    put(rt, count, 0u);
-    u32 cursor = call(rt, ctx, guest::get_tuner_size, {count});
-    call(rt, ctx, 0x08A98C1Cu, {table, word(rt, count)});
-    if (word(rt, count) != 0u) {
+    put(game, count, 0u);
+    u32 cursor = SpecDB_get_tuner_size(game, count);
+    func_08A98C1C(game, table, word(game, count));
+    if (word(game, count) != 0u) {
         u32 index = 0u;
         do {
-            const u32 record = call(rt, ctx, 0x0892C8B8u, {word(rt, cursor)});
-            call(rt, ctx, 0x08A98C1Cu, {pair, 2u});
-            const u32 label_slot = word(rt, word(rt, pair) + 0x14u);
-            call(rt, ctx, 0x08B85EB8u, {name, record, flag});
-            call(rt, ctx, 0x08A6D2D4u, {label, name});
-            if (label_slot != label) call(rt, ctx, guest::holder_reset, {label_slot, word(rt, label)});
-            call(rt, ctx, guest::holder_destroy, {label});
-            release_string_014(rt, ctx, word(rt, name), scratch);
-            const u32 id_slot = word(rt, word(rt, pair) + 0x14u) + 4u;
-            call(rt, ctx, guest::new_integer_object, {id_value, word(rt, cursor)});
-            if (id_slot != id_value) call(rt, ctx, guest::holder_reset, {id_slot, word(rt, id_value)});
-            call(rt, ctx, guest::holder_destroy, {id_value});
-            const u32 list = word(rt, table);
-            if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C42Cu});
-            const u32 slot = word(rt, list + 0x14u) + index * 4u;
-            if (slot != pair) call(rt, ctx, guest::holder_reset, {slot, word(rt, pair)});
-            call(rt, ctx, guest::holder_destroy, {pair});
+            const u32 record = func_0892C8B8(game, word(game, cursor));
+            func_08A98C1C(game, pair, 2u);
+            const u32 label_slot = word(game, word(game, pair) + 0x14u);
+            func_08B85EB8(game, name, record, flag);
+            func_08A6D2D4(game, label, name);
+            if (label_slot != label) gt_core_holder_reset(game, label_slot, word(game, label));
+            gt_core_holder_destroy(game, label);
+            release_string_014(game.rt, game.ctx, word(game, name), scratch);
+            const u32 id_slot = word(game, word(game, pair) + 0x14u) + 4u;
+            adhoc_new_integer_object(game, id_value, word(game, cursor));
+            if (id_slot != id_value) gt_core_holder_reset(game, id_slot, word(game, id_value));
+            gt_core_holder_destroy(game, id_value);
+            const u32 list = word(game, table);
+            if (list == 0u) gt_core_null_object_check(game);
+            const u32 slot = word(game, list + 0x14u) + index * 4u;
+            if (slot != pair) gt_core_holder_reset(game, slot, word(game, pair));
+            gt_core_holder_destroy(game, pair);
             ++index;
             cursor += 8u;
-        } while (index < word(rt, count));
+        } while (index < word(game, count));
     }
-    give(ctx, 0u);
-    if (object != table) call(rt, ctx, guest::holder_reset, {object, word(rt, table)});
-    call(rt, ctx, guest::holder_destroy, {table});
+    if (object != table) gt_core_holder_reset(game, object, word(game, table));
+    return gt_core_holder_destroy(game, table);
 }
 
 // With `count` above 0, loads the two records named after the number of `value` and assigns to the holder `destination` an
 // integer object taken from the second one (0 when either record reports an error).
-void func_08840A0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x230u);
+GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 destination, s32 count, u32 value)) {
+    Frame frame(game, 0x230u);
     if (count <= 0) return;
-    const u64 key = call_wide(rt, ctx, 0x0883B950u, {value});
-    const u32 number = call(rt, ctx, 0x089312DCu, {static_cast<u32>(key), static_cast<u32>(key >> 32)});
+    const u64 key = func_0883B950(game, value);
+    const u32 number = func_089312DC(game, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 small = frame.at(0x88u), text = frame.at(0xC8u), first = frame.at(0x108u), second = frame.at(0x148u);
-    call(rt, ctx, guest::snprintf, {small, 0x40u, 0x08C9C478u, number});
-    call(rt, ctx, guest::sprintf, {text, 0x08C9C4ECu, small});
-    call(rt, ctx, 0x08B0CE58u, {first});
-    call(rt, ctx, 0x08B0CE58u, {second});
+    gt_libc_snprintf(game, small, 0x40u, 0x08C9C478u, number);
+    gt_libc_sprintf(game, text, 0x08C9C4ECu, small);
+    func_08B0CE58(game, first);
+    func_08B0CE58(game, second);
     const u32 first_built = frame.at(0x190u), first_copy = frame.at(0x48u);
-    call(rt, ctx, 0x08B0EC60u, {first_built, text});
-    copy_record_014(rt, first_built, first_copy);
-    copy_record_014(rt, first_copy, first);
+    func_08B0EC60(game, first_built, text);
+    copy_record_014(game, first_built, first_copy);
+    copy_record_014(game, first_copy, first);
     u32 result = 0u;
-    if (word(rt, first) == 0u) {
+    if (word(game, first) == 0u) {
         const u32 second_built = frame.at(0x1D0u), second_copy = frame.at(0x8u);
-        call(rt, ctx, 0x08B10204u, {second_built, text, 1u});
-        copy_record_014(rt, second_built, second_copy);
-        copy_record_014(rt, second_copy, second);
-        if (word(rt, second) == 0u) {
-            const u32 data = word(rt, second + 0x20u);
-            call(rt, ctx, 0x088FDDF8u, {data});
-            result = call(rt, ctx, 0x088FDA54u, {data});
-            call(rt, ctx, guest::free, {data});
+        func_08B10204(game, second_built, text, 1u);
+        copy_record_014(game, second_built, second_copy);
+        copy_record_014(game, second_copy, second);
+        if (word(game, second) == 0u) {
+            const u32 data = word(game, second + 0x20u);
+            func_088FDDF8(game, data);
+            result = func_088FDA54(game, data);
+            gt_libc_free(game, data);
         }
     }
     const u32 holder = frame.at(0u);
-    call(rt, ctx, guest::new_integer_object, {holder, result});
-    if (destination != holder) call(rt, ctx, guest::holder_reset, {destination, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+    adhoc_new_integer_object(game, holder, result);
+    if (destination != holder) gt_core_holder_reset(game, destination, word(game, holder));
+    gt_core_holder_destroy(game, holder);
 }
 
 // With `count` above 0, counts the car labels that equal the name the object in `*source` gives, and assigns that number to
 // the holder `object`.
-void func_08840D84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x80u);
+GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 object, s32 count, u32 source)) {
+    Frame frame(game, 0x80u);
     if (count <= 0) return;
     const u32 scratch = frame.at(0u), result = frame.at(4u), name = frame.at(8u);
     const u32 list = frame.at(0xCu), value = frame.at(0x10u), key = frame.at(0x14u);
-    const u32 provider = word(rt, source);
-    if (provider == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
-    call_virtual(rt, ctx, provider, 0xCu, {name, provider});
-    const u32 labels = call(rt, ctx, guest::get_car_label_count);
-    call(rt, ctx, 0x08A98C1Cu, {list, labels});
+    const u32 provider = word(game, source);
+    if (provider == 0u) gt_core_null_object_check(game);
+    call_virtual(game, provider, 0xCu, {name, provider});
+    const u32 labels = SpecDB_get_car_label_count(game);
+    func_08A98C1C(game, list, labels);
     u32 matches = 0u;
     if (signed_of(labels) > 0) {
         u32 index = 0u;
         do {
-            const s32 found = signed_of(call(rt, ctx, 0x0893119Cu, {index, key, 0x40u}));
+            const s32 found = signed_of(func_0893119C(game, index, key, 0x40u));
             ++index;
             if (found >= 0) {
-                const u64 id = call_wide(rt, ctx, 0x08930170u, {key});
-                call(rt, ctx, guest::new_long_object, {value, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32)});
-                const u32 label = call(rt, ctx, 0x0883B7F8u, {1u, value});
-                if (call(rt, ctx, guest::strcmp, {word(rt, name), label}) == 0u) ++matches;
-                call(rt, ctx, guest::holder_destroy, {value});
+                const u64 id = func_08930170(game, key);
+                adhoc_new_long_object(game, value, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
+                const u32 label = func_0883B7F8(game, 1u, value);
+                if (gt_libc_strcmp(game, word(game, name), label) == 0u) ++matches;
+                gt_core_holder_destroy(game, value);
             }
         } while (labels != index);
     }
-    call(rt, ctx, guest::new_integer_object, {result, matches});
-    if (object != result) call(rt, ctx, guest::holder_reset, {object, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {list});
-    release_string_014(rt, ctx, word(rt, name), scratch);
+    adhoc_new_integer_object(game, result, matches);
+    if (object != result) gt_core_holder_reset(game, object, word(game, result));
+    gt_core_holder_destroy(game, result);
+    gt_core_holder_destroy(game, list);
+    release_string_014(game.rt, game.ctx, word(game, name), scratch);
 }
 
 // With `count` above 0, combines a key made from `request` with what the first one or two objects of `items` answer, and
 // assigns what 0x08857EE4 makes of it to the holder `output`.
-void func_088423B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 request = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 items = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x088423B8u, MReplayInfo_getCarParameter, Void, (Game &game, u32 output, u32 request, s32 count, u32 items)) {
+    Frame frame(game, 0x30u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u), source = frame.at(4u);
-    call(rt, ctx, 0x088418B4u, {source, request});
-    const u32 handle = word(rt, source);
-    if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C584u});
-    const u32 key = call(rt, ctx, 0x0884177Cu, {handle});
-    call(rt, ctx, guest::holder_destroy, {source});
-    const u32 first = word(rt, items);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C520u});
-    const u32 first_value = call_virtual(rt, ctx, first, 0x3Cu, {first});
-    const u32 combined = call(rt, ctx, 0x0888EBE0u, {key, first_value});
+    func_088418B4(game, source, request);
+    const u32 handle = word(game, source);
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 key = func_0884177C(game, handle);
+    gt_core_holder_destroy(game, source);
+    const u32 first = word(game, items);
+    if (first == 0u) gt_core_null_object_check(game);
+    const u32 first_value = call_virtual(game, first, 0x3Cu, {first}).v0;
+    const u32 combined = func_0888EBE0(game, key, first_value);
     u32 second_value = 0u;
     if (count < 2) {
-        give(ctx, 1u);
     } else {
-        const u32 second = word(rt, items + 4u);
-        if (second == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C520u});
-        second_value = call_virtual(rt, ctx, second, 0x30u, {second});
+        const u32 second = word(game, items + 4u);
+        if (second == 0u) gt_core_null_object_check(game);
+        second_value = call_virtual(game, second, 0x30u, {second}).v0;
     }
     if (combined == 0u) return;
-    call(rt, ctx, 0x08857EE4u, {holder, combined, second_value});
-    if (output != holder) call(rt, ctx, guest::holder_reset, {output, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+    func_08857EE4(game, holder, combined, second_value);
+    if (output != holder) gt_core_holder_reset(game, output, word(game, holder));
+    gt_core_holder_destroy(game, holder);
 }
 
 // With `count` above 0, looks `key` up and assigns to the holder `result` a bool object: true only when the match was
 // absent from the key's data and `name` was applied to it.
-void func_08843BD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 key = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
+GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &game, u32 result, u32 name, s32 count, u32 key)) {
+    Frame frame(game, 0x60u);
     if (count <= 0) return;
     const u32 holder = frame.at(0x10u), table = frame.at(0x14u);
-    call(rt, ctx, 0x08A2D338u, {holder, key});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C80Cu});
-    const u32 data = call(rt, ctx, 0x08A2D1B8u, {object});
-    call(rt, ctx, 0x08B09F98u, {table});
-    const u32 start = call(rt, ctx, 0x08B0979Cu);
-    const u32 found = call(rt, ctx, 0x08B09438u, {start, table});
+    func_08A2D338(game, holder, key);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 data = func_08A2D1B8(game, object);
+    func_08B09F98(game, table);
+    func_08B0979C(game);
+    const u32 found = func_08B09438(game);
     u32 answer;
     u32 flag = 0u;
     if (found == 0u) {
         answer = frame.at(0xCu);
-    } else if (call(rt, ctx, 0x08B096DCu, {data, table}) != 0u) {
+    } else if (func_08B096DC(game, data, table) != 0u) {
         answer = frame.at(8u);
     } else {
         const u32 source = frame.at(4u);
-        call(rt, ctx, 0x088435A8u, {source, name});
-        const u32 entry = word(rt, source);
-        if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C7CCu});
-        const u32 target = call(rt, ctx, 0x08843404u, {entry});
-        call(rt, ctx, 0x088D45D8u, {target, data});
-        call(rt, ctx, guest::holder_destroy, {source});
+        func_088435A8(game, source, name);
+        const u32 entry = word(game, source);
+        if (entry == 0u) gt_core_null_object_check(game);
+        const u32 target = func_08843404(game, entry);
+        func_088D45D8(game, target, data);
+        gt_core_holder_destroy(game, source);
         answer = frame.at(0u);
         flag = 1u;
     }
-    call(rt, ctx, guest::new_bool_object, {answer, flag});
-    if (result != answer) call(rt, ctx, guest::holder_reset, {result, word(rt, answer)});
-    call(rt, ctx, guest::holder_destroy, {answer});
-    call(rt, ctx, 0x08B09290u, {table});
-    call(rt, ctx, guest::holder_destroy, {holder});
+    adhoc_new_bool_object(game, answer, flag);
+    if (result != answer) gt_core_holder_reset(game, result, word(game, answer));
+    gt_core_holder_destroy(game, answer);
+    func_08B09290(game);
+    gt_core_holder_destroy(game, holder);
 }
 
 // Makes a 0x1C-byte object from `value` with 0x08844478 and hands it to the holder `output` through 0x08A76AB4.
-void func_08844530(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x1Cu, 4u});
-    call(rt, ctx, 0x08844478u, {block, value});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A76AB4u, {output, frame.at(0u)});
+GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, u32 output, u32 value)) {
+    Frame frame(game, 0x20u);
+    const u32 block = func_08A5BC20(game, 0x1Cu, 4u);
+    func_08844478(game, block, value);
+    put(game, frame.at(0u), block);
+    func_08A76AB4(game, output, frame.at(0u));
 }
 
-} // namespace st_08840390
 } // namespace gt::game
-
-GT_DECOMP(0x08840390u, gt::game::st_08840390::func_08840390, gt::ReturnKind::Word);
-GT_DECOMP(0x088404F4u, gt::game::st_08840390::func_088404F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08840A0Cu, gt::game::st_08840390::func_08840A0C, gt::ReturnKind::Word);
-GT_DECOMP(0x08840D84u, gt::game::st_08840390::func_08840D84, gt::ReturnKind::Word);
-GT_DECOMP(0x088423B8u, gt::game::st_08840390::func_088423B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08843BD0u, gt::game::st_08840390::func_08843BD0, gt::ReturnKind::Word);
-GT_DECOMP(0x08844530u, gt::game::st_08840390::func_08844530, gt::ReturnKind::Word);

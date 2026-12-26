@@ -116,50 +116,6 @@ void base_ctor_vtable(Runtime &rt, AllegrexContext &ctx, u32 base, u32 vtable) {
     }
 }
 
-// --- copy constructors (a0 = this, a1 = the object copied) ---------------------------------------------------------
-void func_08A72D78(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD1FB0u, 0x14u, Field::Half);
-}
-void func_08A72DBC(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD1FB0u, 0x14u, Field::Half);
-}
-void func_08A8550C(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CB8578u, 0x14u, Field::Word);
-}
-void func_08A85550(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CB8578u, 0x14u, Field::Word);
-}
-void func_08A87748(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CBBF20u, 0x14u, Field::Float);
-}
-void func_08A8778C(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CBBF20u, 0x14u, Field::Float);
-}
-void func_08A95AEC(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD21A8u, 0x14u, Field::Byte);
-}
-void func_08A95B30(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD21A8u, 0x14u, Field::Byte);
-}
-void func_08A973FC(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CBCC00u, 0x14u, Field::Byte);
-}
-void func_08A97440(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CBCC00u, 0x14u, Field::Byte);
-}
-void func_08AAFC38(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD3838u, 0x14u, Field::Half);
-}
-void func_08AAFC7C(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD3838u, 0x14u, Field::Half);
-}
-void func_08AB13BC(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD3728u, 0x14u, Field::Byte);
-}
-void func_08AB1400(Runtime &rt, AllegrexContext &ctx) {
-    copy_ctor(rt, ctx, 0x08A782D8u, 0x08CD3728u, 0x14u, Field::Byte);
-}
-
 // --- vtable constructors that tail-call the member at +0x14 --------------------------------------------------------
 // 0x08A74468 (a0 = this, a1 = base copy's argument, a2): 0x08A725A0(this, a1), vtable 0x08CD3A18, 0x08A76ABC(this+0x14, a2).
 void func_08A74468(Runtime &rt, AllegrexContext &ctx) {
@@ -190,38 +146,16 @@ void func_08A91AA8(Runtime &rt, AllegrexContext &ctx) {
     ctor_member_tail(rt, ctx, 0x08A5D5A0u, 0x08CD43D8u, 0x08A92500u, ctx.gpr[6]);
 }
 
-// --- constructors that only store the vtable (a0 = this) ----------------------------------------------------------
-// 0x08A80244: 0x08A5D5A0(this, a1), vtable 0x08CD4120.
-void func_08A80244(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD4120u); }
-// 0x08A86C0C: 0x08A5D5A0(this, a1), vtable 0x08CD42B8.
-void func_08A86C0C(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD42B8u); }
-
 // --- the assignment constructor and the two container constructors --------------------------------------------------
 } // namespace
 } // namespace new_batch_main_1118
 } // namespace gt::game
 
 #define NEW1118(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1118::name, gt::ReturnKind::kind)
-NEW1118(0x08A72D78u, func_08A72D78, Word);
-NEW1118(0x08A72DBCu, func_08A72DBC, Word);
 NEW1118(0x08A74468u, func_08A74468, Word);
 NEW1118(0x08A7B4BCu, func_08A7B4BC, Word);
 NEW1118(0x08A749C4u, func_08A749C4, Word);
 NEW1118(0x08A74F70u, func_08A74F70, Word);
-NEW1118(0x08A80244u, func_08A80244, Word);
-NEW1118(0x08A8550Cu, func_08A8550C, Word);
-NEW1118(0x08A85550u, func_08A85550, Word);
-NEW1118(0x08A86C0Cu, func_08A86C0C, Word);
 NEW1118(0x08A87084u, func_08A87084, Word);
-NEW1118(0x08A87748u, func_08A87748, Word);
-NEW1118(0x08A8778Cu, func_08A8778C, Word);
 NEW1118(0x08A89F10u, func_08A89F10, Word);
 NEW1118(0x08A91AA8u, func_08A91AA8, Word);
-NEW1118(0x08A95AECu, func_08A95AEC, Word);
-NEW1118(0x08A95B30u, func_08A95B30, Word);
-NEW1118(0x08A973FCu, func_08A973FC, Word);
-NEW1118(0x08A97440u, func_08A97440, Word);
-NEW1118(0x08AAFC38u, func_08AAFC38, Word);
-NEW1118(0x08AAFC7Cu, func_08AAFC7C, Word);
-NEW1118(0x08AB13BCu, func_08AB13BC, Word);
-NEW1118(0x08AB1400u, func_08AB1400, Word);

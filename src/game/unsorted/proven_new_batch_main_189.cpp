@@ -144,27 +144,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // on +0x3B8 and 0x08B28BE0 on +0x38C, +0x360 and +0x334. 0x08B28DC4(+0x164) runs either way and the work goes on in
 // 0x08B0C808(this + 0x40).
 
-// 0x212 (0x0883B600, a0, a1 = a count, a2 = pointer to an object): with a positive count and an object, the object's
-// virtual +0xC runs into a temporary at sp+4, which 0x08B855E0 turns into the value at sp+8; a head at 0x08D74FD0 means
-// two shared temporaries need their reference counts dropped. v0 = the last call's.
-void func_0883B600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(8u), 0x08D74FD0u + 0xCu);
-    u32 argument = 0u;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, ctx.gpr[6]);
-        if (object != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(4u), object});
-            call(rt, ctx, 0x08B855E0u, {frame.at(8u), frame.at(4u)});
-            release_string(rt, ctx, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, word(rt, frame.at(4u)), frame.at(1u));
-            argument = word(rt, frame.at(8u));
-        }
-    }
-    call(rt, ctx, 0x0892EE54u, {argument});
-    release_string(rt, ctx, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, word(rt, frame.at(8u)), frame.at(0u));
-}
-
 // 0x212 (0x08A641F4, a0 = object, a1 = pointer to the source object, a2, a3): 0x08A615D4 / 0x08A61BC0 set the object up
 // from sp, the source's virtual +0xD0 runs with the temporary at sp+4, and 0x08A63F1C runs; when the object's +0x50 is
 // 1 the two teardown calls follow. v0 = the temporary's destroy.
@@ -244,4 +223,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189::name, gt::ReturnKind::kind)
-NEW189(0x0883B600u, func_0883B600, Word);

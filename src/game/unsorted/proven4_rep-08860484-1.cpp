@@ -26,26 +26,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x088FEA18: resets the record at a0+0x10 and a0+0xB, then, when the object at a0+4 is set, calls its vtable slot 0 and clears the pair.
 
-// 0x08860484: sets the busy byte at *a0+0x3FDB, calls 0x08860080, then 0x088D7DFC with the object's field at +0x5AC and a3 = *a0 + 0x3E7C,
-// clears the busy byte again and leaves *a0 in v1.
-void func_08860484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 p = word(rt, holder);
-    rt.memory().store8(p + 0x3FDBu, static_cast<std::uint8_t>(1));
-    const u32 field = word(rt, p + 0x5ACu);
-    // The asm reloads a0 = *holder after the busy-byte store (lw a0, 0(a0)), so a store that lands on the
-    // holder word is seen by the first callee: read it here, not the p cached above.
-    call(rt, ctx, 0x08860080u, {word(rt, holder), 0u});
-    const u32 a3 = word(rt, holder) + 0x3E7Cu;
-    call(rt, ctx, 0x088D7DFCu, {field, a1, a2, a3});
-    const u32 current = word(rt, holder);
-    rt.memory().store8(current + 0x3FDBu, static_cast<std::uint8_t>(0));
-    ctx.gpr[3] = current;
-}
-
 // 0x08B245FC: sets *a0 = 64-bit-low sum of a1+0x10 and a1+8*a1+0x14 (mult-add, low word), calls 0x08B24AE8 for the high word; v0 = a0.
 
 // 0x088E5750: calls the vtable slot 0x38 of *(*a0); when true and the record at **a0 has its flag set, returns 0 for the
@@ -86,4 +66,3 @@ void func_08860484(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p4::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x08860484u, func_08860484, Word);

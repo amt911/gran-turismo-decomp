@@ -218,28 +218,6 @@ void member_call_with_argument(Runtime &rt, AllegrexContext &ctx, u32 construct)
 // 0x08C2B76C (a0 = first, a1 = last, a2 = destination; stride 0xC): each element is copied to the destination (when it is
 // not null) with 0x08A6972C(dest, src), the word at +4 and 0x08A76ABC(dest + 8, src + 8); v0 = the end of the destination.
 
-// 0x0880C0AC (a0 = this, a1 = pointer to a word): 0x08B344E0(this); the frame pair {vtable 0x0880C838, this} (or {0, 0} when
-// the word is zero) goes to 0x0886924C(this + 0x30, pair); the word is copied to this+0x208 with 0x08A5BAD8 (unless a1 is
-// that very address); 0x08B3457C(this).
-void func_0880C0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B344E0u, {self});
-    if (word(rt, source) != 0u) {
-        put(rt, frame.at(8), 0x0880C838u);
-        put(rt, frame.at(0xC), self);
-        call(rt, ctx, 0x0886924Cu, {self + 0x30u, frame.at(8)});
-    } else {
-        put(rt, frame.at(0), 0u);
-        put(rt, frame.at(4), 0u);
-        call(rt, ctx, 0x0886924Cu, {self + 0x30u, frame.at(0)});
-    }
-    const u32 target = self + 0x208u;
-    if (source != target) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, source)});
-    call(rt, ctx, 0x08B3457Cu, {self});
-}
-
 // 0x08843680 / 0x08843DF4 (a0 = a result slot): 0x088435A8(frame) fills a handle; a null handle asserts with 0x08C9C7CC;
 // the member at `offset` of 0x08843404(handle) goes through 0x08A85B1C(frame + 4, member); the slot takes the frame copy with
 // 0x08A5BAD8 (unless it is the frame copy) and both frame objects are released.
@@ -255,8 +233,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
 }
-void func_08843680(Runtime &rt, AllegrexContext &ctx) { handle_member_copy(rt, ctx, 0x84u); }
-
 // 0x08C4F268 (a0 = first, a1 = last, a2 = destination; stride 0x10): copies the elements {word at +0 = a byte buffer of
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
 
@@ -458,5 +434,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x0880C0ACu, func_0880C0AC, Word);
-NEW_MAIN56(0x08843680u, func_08843680, Word);

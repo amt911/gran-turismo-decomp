@@ -57,51 +57,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08C20910 (a0 = object, a1 = list): for every pair in the object's +8 count, stores two words of the list into
 // whatever the temporary at sp holds through its virtual slot 0xA0.
 
-// 0x08C49C28 (a0 = container, a1 = destination, a2 = source): copies `count` 0x54-byte records from a2 to a1 with
-// count = (*(a0+4) - a2) / 0x54, then releases the tail with 0x08C47024; v0 = a1.
-void func_08C49C28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    const s32 difference = static_cast<s32>(word(rt, container + 4u) - source);
-    const s32 count = static_cast<s32>(static_cast<u32>(difference >> 2) * 0x3CF3CF3Du);
-    u32 out = destination;
-    if (count > 0) {
-        u32 in = source;
-        s32 index = 0;
-        do {
-            u32 from = in;
-            u32 to = out;
-            const u32 block_end = in + 0x50u;
-            do {
-                // The original loads the whole 0x10 block before storing any of it (four lw, then four sw), which
-                // matters when the destination range overlaps the source.
-                const u32 word0 = word(rt, from);
-                const u32 word1 = word(rt, from + 4u);
-                const u32 word2 = word(rt, from + 8u);
-                const u32 word3 = word(rt, from + 0xCu);
-                put(rt, to, word0);
-                put(rt, to + 4u, word1);
-                put(rt, to + 8u, word2);
-                put(rt, to + 0xCu, word3);
-                from += 0x10u;
-                to += 0x10u;
-            } while (from != block_end);
-            put(rt, to, word(rt, from));
-            ++index;
-            in += 0x54u;
-            out += 0x54u;
-        } while (index != count);
-    }
-    const u32 end = word(rt, container + 4u);
-    call(rt, ctx, 0x08C47024u, {out, end, sp});
-    const u32 delta = (source - destination) & ~3u;
-    put(rt, container + 4u, word(rt, container + 4u) - delta);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08936FAC (a0 = object): installs the vtable 0x08CC67B8, destroys the 0x2C-slot arrays at +0x8C and +0x13C and
 // the two at +0x1EC / +0x1F0, tears down +0x2D0 and +0x1F4, then tail-calls 0x08B64654(this).
 
@@ -191,6 +146,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_f22::name, gt::ReturnKind::kind)
-NEW541(0x08C49C28u, func_08C49C28, Word);
 } // namespace new_batch_main_541_f22
 } // namespace gt::game

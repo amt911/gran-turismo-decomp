@@ -53,115 +53,17 @@ inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 inline float fbits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
-// ---------------------------------------------------------------------------------------------------------------------------------------------------
-// func_08966BF0(this, f12, f13): when func_08966174(this) answers non-zero, the object this[0x80] gets the float f12 at +0x10 and f13 at +0x14, each clamped: a value that is not >= 0 (a negative or a NaN) is stored as 0.0.
-// v0 = this[0x80] as the last load leaves it (0 when func_08966174 answered 0), f0 = 0.0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08966174 always answers non-zero (the early exit with v0 = 0 is not taken) and both floats are always >= 0 (the clamp to 0.0 for a negative or NaN value is not taken).
-void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const float first = ctx.fpr[12], second = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x20u);
-    if (call_keep(rt, ctx, 0x08966174u, {self}) == 0u) return;
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = word(rt, self + 0x80u);
-    put_float(rt, ctx.gpr[2] + 0x10u, 0.0f <= first ? first : 0.0f);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = word(rt, self + 0x80u);
-    put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
-}
-
-// func_08C20060(-, key): the object o = *func_08A6158C(key) and the argument b = func_08A61594(key); an o of 0 first runs func_08A5BB7C(D_08CB0284); the tail call is o's vtable slot 0xC4 with (o, b).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object is never null (that path calls func_08A5BB7C and then reads through address 0).
-void func_08C20060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t key = ctx.gpr[5];
-    std::uint32_t object, argument, function;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = key;
-        const std::uint32_t holder = call_keep(rt, ctx, 0x08A6158Cu, {key});
-        ctx.gpr[4] = key;
-        argument = call_keep(rt, ctx, 0x08A61594u, {key});
-        object = word(rt, holder);
-        ctx.gpr[4] = 0x08CB0284u;
-        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-        const std::uint32_t vtable = word(rt, object);
-        function = word(rt, vtable + 0xC4u);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = argument;
-        ctx.gpr[25] = function;
-    }
-    tail_call(ctx, function, {object, argument});
-}
-
-// func_08C46508(a, b): a vector of three floats: a[i] += b[i] (a[0] first, then a[1], then a[2]).
-// Branches: none (a straight line).
-void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
-    const float f1 = float_at(rt, b);
-    const float f0 = float_at(rt, a);
-    float f2 = float_at(rt, a + 4u);
-    float f3 = float_at(rt, a + 8u);
-    put_float(rt, a, f0 + f1);
-    const float g1 = float_at(rt, b + 4u);
-    f2 += g1;
-    put_float(rt, a + 4u, f2);
-    const float g0 = float_at(rt, b + 8u);
-    f3 += g0;
-    put_float(rt, a + 8u, f3);
-    ctx.fpr[0] = g0;
-    ctx.fpr[1] = g1;
-    ctx.fpr[2] = f2;
-    ctx.fpr[3] = f3;
-}
-// func_08C46508 with other constants:
-void func_088F6844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
-    const float f1 = float_at(rt, b);
-    const float f0 = float_at(rt, a);
-    float f2 = float_at(rt, a + 4u);
-    float f3 = float_at(rt, a + 8u);
-    put_float(rt, a, f0 + f1);
-    const float g1 = float_at(rt, b + 4u);
-    f2 += g1;
-    put_float(rt, a + 4u, f2);
-    const float g0 = float_at(rt, b + 8u);
-    f3 += g0;
-    put_float(rt, a + 8u, f3);
-    ctx.fpr[0] = g0;
-    ctx.fpr[1] = g1;
-    ctx.fpr[2] = f2;
-    ctx.fpr[3] = f3;
-}
-
-// func_08BAE7A0(out, x, y, z): out[0] = (float) of the 32-bit integer stored at x, out[1] = (float) of the one at y, out[2] = (float) of the one at z.
-// Branches: none (a straight line).
-void func_08BAE7A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], x = ctx.gpr[5], y = ctx.gpr[6], z = ctx.gpr[7];
-    put_float(rt, out, static_cast<float>(signed_of(word(rt, x))));
-    put_float(rt, out + 4u, static_cast<float>(signed_of(word(rt, y))));
-    const std::uint32_t last = word(rt, z);
-    ctx.fpr[1] = fbits(last);
-    ctx.fpr[0] = static_cast<float>(signed_of(last));
-    put_float(rt, out + 8u, ctx.fpr[0]);
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
 
 #define HOT84(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
 #define HOT84N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
-HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
-HOT84(0x08C20060u, func_08C20060, Word);
-HOT84(0x08C46508u, func_08C46508, Word);
-HOT84(0x088F6844u, func_088F6844, Word);
-HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);

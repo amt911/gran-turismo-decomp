@@ -106,43 +106,6 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 // 0892A698: sets up a range of 16-byte elements from a list header and calls the element helpers.
 
-// 08A8C72C: walks the list at +0x34 and, per element, calls two helpers; then frees the tail node's block.
-void func_08A8C72C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    const u32 s5 = self + 0x34u;
-    const u32 list = word(rt, s5 + 4u) + 0xCu;
-    u32 i = 0u;
-    u32 slot = 0u;
-    // v0/v1 are kept as the original leaves them before each call: some callees pass them through untouched.
-    for (;;) {
-        const u32 begin = word(rt, list);
-        const u32 end = word(rt, list + 4u);
-        const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-        slot = begin + (i << 2);
-        ctx.gpr[2] = i < count ? 1u : 0u;
-        ctx.gpr[3] = begin;
-        if (!(i < count)) break;
-        const u32 element = word(rt, slot);
-        const u32 made = call_full(rt, ctx, 0x08A65A54u, {arg, slot}).v0;
-        call_full(rt, ctx, 0x08A8C5D0u, {self, element, made});
-        ++i;
-    }
-    const u32 obj = word(rt, s5 + 4u);
-    call_full(rt, ctx, 0x08B5C094u, {obj, slot});
-    const u32 vec = obj + 0xCu;
-    call_full(rt, ctx, 0x08C2AA40u, {word(rt, obj + 0xCu), word(rt, vec + 4u), sp});
-    const u32 capacity_end = word(rt, vec + 8u);
-    const u32 data = word(rt, obj + 0xCu);
-    const u32 capacity = static_cast<u32>(static_cast<s32>(capacity_end - data) >> 2);
-    ctx.gpr[2] = capacity;
-    if (data != 0u) call_full(rt, ctx, 0x08A5BC54u, {data, capacity << 2, 4u});
-    call_full(rt, ctx, 0x08A69D68u, {obj + 8u});
-    call_full(rt, ctx, 0x08A5BC54u, {obj, 0x18u, 4u});
-}
-
 // 089E67FC: destructor-shaped: resets the vtable, releases the tail chain and the members, then the base.
 
 // 08BCFEF8: takes a reference on the owner, calls the member through its offset, then drops the owner's references.
@@ -155,4 +118,3 @@ void func_08A8C72C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p27::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08A8C72Cu, func_08A8C72C, Word);

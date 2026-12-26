@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08875860 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -21,82 +26,76 @@ static void release_string_717(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
+} // namespace st_08875860
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08875860;
+
 // Forwards to 0x088756F0 with the first argument and 0x08C9FF6C in place of the second; the original second argument moves to a2.
-void func_08875860(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x088756F0u, {argument(ctx, 0), 0x08C9FF6Cu, argument(ctx, 1)});
+GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_088756F0(game, a0, 0x08C9FF6Cu, a1);
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.
-void func_08875878(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
     u32 target = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        target = call(rt, ctx, 0x0886B010u, {word(rt, self), 0u});
+        Frame frame(game, 0x10u);
+        target = (result = func_0886B010(game, word(game, self), 0u));
     }
-    if (target == 0u) return;
-    tail_call(ctx, 0x0886B060u, {word(rt, self), 0u});
+    if (target == 0u) return result;
+    return func_0886B060(game, word(game, self), 0u);
 }
 
 // Copies the extent (start at +8, length at +4) of the entry selected by byte +0x25 into self+0x28 / self+0x2C; v0 is the end, 0 if no entry.
-void func_088758C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 slot = self + 0x10u + u8_at(rt, self + 0x25u) * 8u;
-    const u32 entry = word(rt, slot + 4u);
+GT_FUNCTION(0x088758C0u, func_088758C0, Void, (Game &game, u32 self)) {
+    const u32 slot = self + 0x10u + u8_at(game, self + 0x25u) * 8u;
+    const u32 entry = word(game, slot + 4u);
     if (entry == 0u) {
-        give(ctx, 0u);
         return;
     }
-    const u32 start = word(rt, entry + 8u);
-    const u32 length = word(rt, entry + 4u);
-    put(rt, self + 0x28u, start);
+    const u32 start = word(game, entry + 8u);
+    const u32 length = word(game, entry + 4u);
+    put(game, self + 0x28u, start);
     const u32 end = start + length;
-    put(rt, self + 0x2Cu, end);
-    give(ctx, end);
+    put(game, self + 0x2Cu, end);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (1, 0).
-void func_08876B50(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08876188u, {argument(ctx, 0), argument(ctx, 1), 1u, 0u});
+GT_FUNCTION(0x08876B50u, func_08876B50, Void, (Game &game, u32 a0, u32 a1)) {
+    func_08876188(game, a0, a1, 1u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 0).
-void func_08876B5C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08876188u, {argument(ctx, 0), argument(ctx, 1), 0u, 0u});
+GT_FUNCTION(0x08876B5Cu, func_08876B5C, Void, (Game &game, u32 a0, u32 a1)) {
+    func_08876188(game, a0, a1, 0u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 1).
-void func_08876B68(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08876188u, {argument(ctx, 0), argument(ctx, 1), 0u, 1u});
+GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, u32 a1)) {
+    func_08876188(game, a0, a1, 0u, 1u);
 }
 
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
-void func_088788A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, u32 owner, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {text});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {text});
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {text});
-    const u32 number = call(rt, ctx, 0x08B77BFCu, {second});
-    if (s32_at(rt, frame.at(0xCu)) > 0) call(rt, ctx, 0x0886D3ACu, {word(rt, owner), number, first});
-    release_string_717(rt, ctx, word(rt, text), frame.at(0u));
+    func_08AB85F0(game, text, a1);
+    const u32 first = func_08AB856C(game, text);
+    const u32 second = func_08AB856C(game, text);
+    const u32 number = func_08B77BFC(game, second);
+    if (s32_at(game, frame.at(0xCu)) > 0) func_0886D3AC(game, word(game, owner), number, first);
+    release_string_717(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 
 // Tail-calls 0x0887BDBC with (1, 0xFFFF).
-void func_0887BE58(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x0887BDBCu, {1u, 0xFFFFu});
+GT_FUNCTION(0x0887BE58u, func_0887BE58, Word, (Game &game)) {
+    return func_0887BDBC(game, 1u, 0xFFFFu);
 }
 
-} // namespace st_08875860
 } // namespace gt::game
-
-GT_DECOMP(0x08875860u, gt::game::st_08875860::func_08875860, gt::ReturnKind::Word);
-GT_DECOMP(0x08875878u, gt::game::st_08875860::func_08875878, gt::ReturnKind::Word);
-GT_DECOMP(0x088758C0u, gt::game::st_08875860::func_088758C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08876B50u, gt::game::st_08875860::func_08876B50, gt::ReturnKind::Word);
-GT_DECOMP(0x08876B5Cu, gt::game::st_08875860::func_08876B5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08876B68u, gt::game::st_08875860::func_08876B68, gt::ReturnKind::Word);
-GT_DECOMP(0x088788A4u, gt::game::st_08875860::func_088788A4, gt::ReturnKind::Word);
-GT_DECOMP(0x0887BE58u, gt::game::st_08875860::func_0887BE58, gt::ReturnKind::Word);

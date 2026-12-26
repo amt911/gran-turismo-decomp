@@ -260,36 +260,8 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B34888(a1+4), the word at +0xA4 = 2, 0x08B1FC10(list, node, a1+0x3C), 0x08B34B24(a1+4) and the tail call
 // 0x08B28C74(a0+0x64).
 
-// 0x08B1A338 (a0 = a source, a1 = a target, a2 = a pair): 0x08B1A2AC(source, target) and 0x08B1A0B4(source); a 0x20-byte block
-// (two zeroed head words, 0x08B34DA8 on its tail) takes the source's {+0, +4} at +0x10/+0x14 - the word at +4 with its count at
-// +4 bumped when set - and the pair at +0x18/+0x1C; 0x08B1F1C4(target+0x2C, block), 0x08B28C74(target), v0 = source.
-void func_08B1A338(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 source = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    call(rt, ctx, 0x08B1A2ACu, {source, target});
-    call(rt, ctx, 0x08B1A0B4u, {source});
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x20u});
-    put(rt, block, 0u);
-    put(rt, block + 4u, 0u);
-    call(rt, ctx, 0x08B34DA8u, {block + 8u});
-    put(rt, block + 0x10u, word(rt, source));
-    const u32 shared = word(rt, source + 4u);
-    put(rt, block + 0x14u, shared);
-    if (shared != 0u) put(rt, shared + 4u, word(rt, shared + 4u) + 1u);
-    const u32 first = word(rt, pair);
-    const u32 second = word(rt, pair + 4u);
-    put(rt, block + 0x18u, first);
-    put(rt, block + 0x1Cu, second);
-    call(rt, ctx, 0x08B1F1C4u, {target + 0x2Cu, block});
-    call(rt, ctx, 0x08B28C74u, {target});
-    ctx.gpr[2] = source;
-}
-
 } // namespace
 } // namespace new_batch_main_949_p7
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p7::name, gt::ReturnKind::kind)
-NEW949(0x08B1A338u, func_08B1A338, Word);

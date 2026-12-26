@@ -134,95 +134,6 @@ inline void copy_words(Runtime &rt, u32 destination, u32 source, unsigned words)
 // 0x08CF237C); the 0x48-byte record word(a1 + 0x224) records in is copied to the frame and 0x0891E2A8(output, state
 // object, frame, fraction) runs. v0 = output.
 
-// 0x08AD28A8 (a0 = object, a1 = entry): refreshes the entry's geometry from the object's field at +4 and hands three
-// numbers to the entry's virtual slot 0xC. The object's virtual slot 8 runs first (a1 = 0, f12 = field[0x54]); the
-// entry's +0x10 receives field[0x50] and its +0x14 the float 0x08AD11E4(object + 0x210, object + 0x234, field + 0x20,
-// field + 0x2C) answers. 0x08B4AA68(frame, field + 0x20, object + 0x210) fills the frame's vector, whose
-// (frame[0xC], frame[0x14]) is turned into an angle in quarter turns (0x08B4A430 with the sign of the negated second
-// component, flipped to its absolute value when byte object[0x27A] is zero, times 0x3F22F983) into the entry's +0x18.
-// The first slot 0xC call gets field[0x60], ramped by field[0x64] between field[0x68] and field[0x6C] when it is below
-// that limit; then the value 0x08AD23E4(object, f12 = max(that ramp with field[0x70] as answer, f13 = object[0x260]),
-// scaled by object[0x244], goes to slot 0xC with a1 = 1.
-void func_08AD28A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry = ctx.gpr[5];
-    const u32 field = word(rt, entry + 4u);
-    const u32 base = field + 0x20u;
-    const u32 state_block = self + 0x1D0u;
-    SavedRegs saved(ctx);
-    SavedFloat saved_f20(ctx, 20);
-    SavedFloat saved_f21(ctx, 21);
-    GuestFrame frame(ctx, 0x90u);
-    const float one = 1.0f;
-    // The object's virtual slot 8, then field[0x50] into the entry.
-    const u32 slot8 = word(rt, word(rt, entry) + 8u);
-    const float amount = float_at(rt, base + 0x34u);
-    (void)call_indirect(rt, ctx, slot8, {entry, 0u}, {amount});
-    const float direct = float_at(rt, base + 0x30u);
-    const u32 scratch = self + 0x210u;
-    put_float(rt, entry + 0x10u, direct);
-    const GuestResult geometry =
-        call_setf(rt, ctx, 0x08AD11E4u, {scratch, self + 0x234u, base, field + 0x2Cu}, {});
-    put_float(rt, entry + 0x14u, geometry.f0);
-    // The frame's vector and the object's axis length.
-    (void)call_set(rt, ctx, 0x08B4AA68u, {frame.at(0u), base, scratch});
-    const float length = call_setf(rt, ctx, 0x08B4A720u, {frame.at(0u)}, {}).f0;
-    const float inverse = 1.0f / std::sqrt(length);
-    float magnitude = psp_mul(length, inverse);  // the jal's delay slot: f21 = length x (1 / sqrt(length))
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0u)}, {inverse});
-    (void)call_set(rt, ctx, 0x08B4E734u, {frame.at(0x20u), state_block});
-    (void)call_set(rt, ctx, 0x08B4ACE0u, {frame.at(0xCu), frame.at(0x20u), base});
-    // The angle: sqrt(y^2 + z^2) / object[0x254] below 1 takes sqrt(1 - (y / scale)^2) with the sign of -z, else -z.
-    const float y = float_at(rt, frame.at(0xCu));
-    const float z = float_at(rt, frame.at(0x14u));
-    const float scale = float_at(rt, self + 0x254u);
-    float angle_x = y;
-    float angle_z = -z;
-    if (std::sqrt(y * y + z * z) / scale < one) {
-        angle_x = y / scale;
-        angle_z = std::copysign(std::fabs(std::sqrt(one - angle_x * angle_x)), angle_z);
-    }
-    if (byte_u(rt, self + 0x27Au) == 0u) angle_z = std::fabs(angle_z);
-    const float ratio = call_setf(rt, ctx, 0x08B4A430u, {}, {angle_x, angle_z}).f0;
-    put_float(rt, entry + 0x18u, psp_mul(ratio, std::bit_cast<float>(0x3F22F983u)));
-    // The entry's gain: field[0x60], ramped by field[0x64] between field[0x68] and field[0x6C].
-    float gain = float_at(rt, field + 0x60u);
-    if (float_at(rt, field + 0x64u) < one) {
-        const u32 ramp = field + 0x38u;  // the asm's $v0
-        put_float(rt, frame.at(0xCu), float_at(rt, ramp));
-        put_float(rt, frame.at(0x10u), float_at(rt, ramp + 4u));
-        put_float(rt, frame.at(0x14u), float_at(rt, ramp + 8u));
-        const float moved = call_setf(rt, ctx, 0x08B4A9A0u, {frame.at(0u), frame.at(0xCu)}, {}).f0;
-        const float projected = call_setf(rt, ctx, 0x08B49F3Cu, {}, {moved}).f0;
-        const float limit = float_at(rt, field + 0x6Cu);
-        if (projected < limit) {
-            const float lower = float_at(rt, field + 0x68u);
-            const float upper = float_at(rt, field + 0x64u);
-            float scaled = upper;
-            if (lower < projected) {
-                float weight = (projected - lower) / (limit - lower);
-                if (weight < 0.0f) {
-                    weight = 0.0f;
-                } else if (!(weight < one)) {
-                    weight = one;
-                }
-                scaled = upper + psp_mul(weight, one - upper);
-            }
-            gain = psp_mul(gain, scaled);
-        }
-    }
-    {
-        const u32 slot = word(rt, word(rt, entry) + 0xCu);
-        (void)call_indirect(rt, ctx, slot, {entry, 0u}, {gain});
-    }
-    const float ceiling = float_at(rt, field + 0x70u);
-    if (magnitude < ceiling) magnitude = ceiling;
-    const u32 table = word(rt, entry);  // read in the jal's delay slot, before the call
-    const float answer = call_setf(rt, ctx, 0x08AD23E4u, {self}, {magnitude, float_at(rt, self + 0x260u)}).f0;
-    const u32 slot = word(rt, table + 0xCu);
-    (void)call_indirect(rt, ctx, slot, {entry, 1u}, {psp_mul(answer, float_at(rt, state_block + 0x74u))});
-}
-
 // 0x088EFD54 (a0 = self, a1 = element word, a2 = unused key word, a3 = index): with the index inside the signed byte
 // table at [self + 0xD4] and its byte non-zero, drives the entry the object at [self + 4] keeps for that index through
 // 0x088F0F24(entry, object, index, word, flag). 0x088DD0E4(object, index) < 0 or byte self[0x24] != 1 returns; the word
@@ -235,4 +146,3 @@ void func_08AD28A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace new_batch_main_220_s1
 } // namespace gt::game
 
-GT_DECOMP(0x08AD28A8u, gt::game::new_batch_main_220_s1::func_08AD28A8, gt::ReturnKind::Word);

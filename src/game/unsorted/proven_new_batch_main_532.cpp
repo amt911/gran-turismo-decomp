@@ -142,10 +142,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- the wrapper family -------------------------------------------------------------------------------------------
 
-void func_08A3B2A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A3A9D0u, 0x08A3A328u, 0x08CAD544u, frame, 0u, 4u);
-}
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 
@@ -174,115 +170,15 @@ void func_08A3B2A8(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08BBF048(begin, end, out): the body above, instruction for instruction (a second emitted copy of one template).
 
-// 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
-// is read at +0x5BA (a byte) and func_08A97A6C builds the value at frame+0 from it.
-void func_0882FB48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C9A2F8u});
-    const u32 found = call(rt, ctx, 0x088294D0u, {object});
-    const u32 record = call(rt, ctx, 0x0885EDF8u, {found});
-    call(rt, ctx, kDestroy, {temporary});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), rt.memory().load8(record + 0x5BAu)});
-    if (destination != frame.at(0u)) call(rt, ctx, kAssign, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
-// 0x088333C0: create(frame+4) → lookup → destroy(frame+4) → 0x0885EDF8, whose result plus 0xC is the value.
-void func_088333C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C9A2F8u});
-    const u32 found = call(rt, ctx, 0x088294D0u, {object});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 converted = call(rt, ctx, 0x0885EDF8u, {found});
-    call(rt, ctx, 0x08848DB8u, {frame.at(0u), converted + 0xCu});
-    if (destination != frame.at(0u)) call(rt, ctx, kAssign, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
 // 0x0884BA94 / 0x0884BB28: create(frame+0) → lookup → the conversion's 64-bit answer (v0 low, v1 high, a1 untouched)
 // goes to func_08A5DEE8(frame+4, a1, v0, v1); the frame+4 object is assigned and both temporaries destroyed.
-
-// 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
-void func_088512FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C9D3BCu});
-    const u32 found = call(rt, ctx, 0x08854678u, {object});
-    call(rt, ctx, kDestroy, {temporary});
-    const float value = call_float(rt, ctx, 0x088A5AE4u, {found});
-    call_floats(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {value});
-    if (destination != frame.at(0u)) call(rt, ctx, kAssign, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-}
 
 // 0x08869BB4 (self, key, value, $f12 = amount): under the object's lock func_08B344E0(self), find the entry at +0x1B0
 // with func_0886A020, take its member 4 (func_0886A9A0), and the object func_08B93734 answers gets
 // func_0887051C($f12 = 0, $f13 = amount, $f14 = 0); the lock is released in a tail call.
 
-// 0x088E59A0(self): each of the members at +4 (only when it exists) and +0 has its virtual slot 0x10 called and its
-// +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
-// 0x38 answered non-zero).
-void func_088E59A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 second = word(rt, self + 4u);
-    if (second != 0u) {
-        call_vtable_in_v0(rt, ctx, second, 0x10u, {second});
-        put(rt, word(rt, self + 4u) + 0x530u, 0u);
-    }
-    call_slot(rt, ctx, word(rt, self), 0x10u, {word(rt, self)});
-    put(rt, word(rt, self) + 0x530u, 0u);
-    call(rt, ctx, 0x08B08D54u, {word(rt, word(rt, self) + 0xA8u)});
-    call(rt, ctx, 0x08B08D84u, {word(rt, word(rt, self) + 0xA8u), 0u});
-    ctx.gpr[2] = 0u < call_slot(rt, ctx, word(rt, self), 0x38u, {word(rt, self)}) ? 1u : 0u;
-}
-
 // 0x089B9794 / 0x08A024C8: the temporary at frame+8, the word it holds at +0x70 / +0xF8 in frame+0, the value at
 // frame+4.
-
-// 0x089BA264: the temporary at frame+0, the object's virtual slot 0x114 at frame+4, the slot at frame+8.
-void func_089BA264(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 argument = frame.at(4u);
-    const u32 slot = frame.at(8u);
-    call(rt, ctx, 0x089BA1E4u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08CA5C04u});
-    put(rt, argument, call_slot(rt, ctx, object, 0x114u, {object}));
-    call(rt, ctx, 0x08A76AACu, {slot, argument});
-    if (destination != slot) call(rt, ctx, kAssign, {destination, word(rt, slot)});
-    call(rt, ctx, kDestroy, {slot});
-    call(rt, ctx, kDestroy, {temporary});
-}
-// func_089BA264 with other constants:
-void func_0896585C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 argument = frame.at(4u);
-    const u32 slot = frame.at(8u);
-    call(rt, ctx, 0x089657BCu, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08CA2498u});
-    put(rt, argument, call_slot(rt, ctx, object, 0x118u, {object}));
-    call(rt, ctx, 0x08A76AACu, {slot, argument});
-    if (destination != slot) call(rt, ctx, kAssign, {destination, word(rt, slot)});
-    call(rt, ctx, kDestroy, {slot});
-    call(rt, ctx, kDestroy, {temporary});
-}
 
 // 0x089BEE8C (a1 = the key, a2 = the count, a3 = the source): with a positive count the object at *a3 decides the flag
 // through its virtual slot 0x3C (non-zero answers 1; a null object trips 0x08CA5E6C); the record func_089BEE4C(frame,
@@ -292,10 +188,3 @@ void func_0896585C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532::name, gt::ReturnKind::kind)
-NEW532(0x0882FB48u, func_0882FB48, Word);
-NEW532(0x088333C0u, func_088333C0, Word);
-NEW532(0x088512FCu, func_088512FC, Word);
-NEW532(0x088E59A0u, func_088E59A0, Word);
-NEW532(0x089BA264u, func_089BA264, Word);
-NEW532(0x0896585Cu, func_0896585C, Word);
-NEW532(0x08A3B2A8u, func_08A3B2A8, Word);

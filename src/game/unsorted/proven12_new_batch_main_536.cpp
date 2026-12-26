@@ -95,25 +95,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
 }
 
 
-// 0x08A8B858: the same up to the compare, but its answer is a signed status: slti (answer < 0) then xori 1 -> answer >= 0,
-// and that byte goes to 0x08A97A6C instead of the 0x08A8B098 predicate.
-void func_08A8B858(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 destination = ctx.gpr[5];
-    const u32 first = word(rt, ctx.gpr[4] + 0x18u);
-    const u32 second = word(rt, ctx.gpr[4] + 0x1Cu);
-    const u32 callable = word(rt, ctx.gpr[7]);
-    if (callable == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1BE8u});
-    const u32 vtable = word(rt, callable);
-    const u32 slot = word(rt, vtable + 0x58u);
-    const u32 answer = call_indirect(rt, ctx, slot, {callable, slot});
-    const u32 left_v1 = ctx.gpr[3];
-    const GuestResult compared = call_result(rt, ctx, 0x08B71B30u, {first, second, answer, left_v1});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), static_cast<u32>(static_cast<s32>(compared.v0) >= 0)});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // ---- One-offs --------------------------------------------------------------------------------------------------------
 // 0x08AC36E0 (a0 = object, a1 = a name): when the object's handle word is not negative it is torn down (0x08AC2CDC);
 // with a non-empty name the object's +0xC area is filled (0x08B0EB48, 0x180 bytes) and the open result stored: +4 = -1,
@@ -223,33 +204,6 @@ void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
 void func_088B4E94(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
 void func_088C3548(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
 
-// 0x088DE348 (a0 = object): 0x088E4AA8(*+0x640) gates a 0x088E59A0; 0x088DA168(object) > 0 returns it. Otherwise the
-// vtable slot 0x70 of the object at +0x148 is asked for a value, 0x088E49D0(*+0x640, value), 0x088DE24C(object, 1, 0) and
-// 0x088E57CC(*+0x640) run, and the epilogue's sp pop feeds a tail call to 0x088D9BBC(object, 1, 0).
-void func_088DE348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (call(rt, ctx, 0x088E4AA8u, {word(rt, self + 0x640u)}) != 0u)
-            call(rt, ctx, 0x088E59A0u, {word(rt, self + 0x640u)});
-        const s32 status = static_cast<s32>(call(rt, ctx, 0x088DA168u, {self}));
-        if (status > 0) {
-            ctx.gpr[2] = static_cast<u32>(status);
-            return;
-        }
-        const u32 owner = word(rt, self + 0x148u);
-        const u32 vtable = word(rt, owner);
-        const u32 slot = word(rt, vtable + 0x70u);
-        const u32 object = word(rt, self + 0x640u);  // read in the jalr's delay slot, before the virtual call
-        const u32 value = call_indirect(rt, ctx, slot, {owner});
-        call(rt, ctx, 0x088E49D0u, {object, value});
-        const u32 released = word(rt, self + 0x640u);
-        call(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-        call(rt, ctx, 0x088E57CCu, {released});
-    }
-    tail_call(ctx, 0x088D9BBCu, {self, 1u, 0u});
-}
-
 // 0x08A3FAD8 / 0x08A3FCB0 (a0 = destination): two temporaries are built (0x08A3F684/0x08A3F848 or 0x08A3F76C), each must be
 // non-null (0x08A5BB7C), the words at +0x14 of the second and +0x1C of the first go to 0x08B2171C, the destination takes the
 // second temporary's word, and both temporaries are released. v0 = the last release's answer.
@@ -270,31 +224,6 @@ void pair_apply(Runtime &rt, AllegrexContext &ctx, u32 first_build) {
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {first_slot});
 }
 
-
-// 0x08ACBC78 (a0 = object, a1 = an argument passed on): the object's state block (*object + 0xA8) is locked, *object
-// prepared (0x08ACBC10); when bytes +0xA5 and +0xA4 are both clear, 0x08ACB788(*object, a1) runs, the vtable slot 0x1C is called and
-// byte +0xA5 set. The block is unlocked. v0 = 1 when that arm ran, else 0.
-void func_08ACBC78(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    u32 result = 0u;
-    const u32 state = word(rt, self) + 0xA8u;
-    call(rt, ctx, 0x08B34888u, {state});
-    call(rt, ctx, 0x08ACBC10u, {word(rt, self)});
-    const u32 object = word(rt, self);
-    if (rt.memory().load8(object + 0xA5u) == 0u && rt.memory().load8(object + 0xA4u) == 0u) {
-        call(rt, ctx, 0x08ACB788u, {object, arg});   // a1 = the entry a1 (s1), set in the bnez delay slot
-        result = 1u;
-        const u32 handle = word(rt, self);
-        const u32 vtable = word(rt, handle);
-        const u32 slot = word(rt, vtable + 0x1Cu);
-        call_indirect(rt, ctx, slot, {handle});
-        put_byte(rt, word(rt, self) + 0xA5u, 1u);
-    }
-    call(rt, ctx, 0x08B34B24u, {state});
-    ctx.gpr[2] = result;
-}
 
 // 0x08B0E4B8 (a0 = object): locks +4, sums the float each node's vtable slot 0x14 answers (walking +8 from +0xFC), starting
 // from the signed integer at +0x108 converted to float, and divides by the count at +0x104 when it is non-zero. Unlocks.
@@ -346,8 +275,5 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p12::name, gt::ReturnKind::kind)
-NEW536(0x08A8B858u, func_08A8B858, Word);
 NEW536(0x088B4E94u, func_088B4E94, Word);
 NEW536(0x088C3548u, func_088C3548, Word);
-NEW536(0x088DE348u, func_088DE348, Word);
-NEW536(0x08ACBC78u, func_08ACBC78, Word);

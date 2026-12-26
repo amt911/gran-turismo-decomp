@@ -85,9 +85,6 @@ void build_record_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call(rt, ctx, 0x08A5B9ECu, {pointer});
 }
 
-void func_08C39670(Runtime &rt, AllegrexContext &ctx) { build_record_object(rt, ctx, 0x08CD5848u); }
-void func_08C3AC60(Runtime &rt, AllegrexContext &ctx) { build_record_object(rt, ctx, 0x08CD5D58u); }
-
 // 0x08C794CC (a0 = this, a1 = a four-word record, a2 = a value, a3 = flags): the record's second word's vtable adjust
 // (+0xC back) indexes into this and receives the record's third word, the first word's adjust indexes into this and
 // receives the record's fourth; this and its +4 are set, 0x08C771D4(this + 8, record) runs, and 0x08C54A7C moves the
@@ -192,41 +189,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 // nonzero state sets the byte +0x5A9, the holder at +0x30 of object[0x5B8], the four callbacks +0x2C / +0x24 / +0x20 /
 // +0x28 of it and then calls 0x0885E7DC(holder, object, that block). v0 = the state word.
 
-// 0x08873260 (a0 = this, a1 = a flag byte, a2 = a name): bit 3 of the command block's +0x100 word comes from the flag's
-// low bit and the four words at +0x120 are cleared. An empty name goes through the local at sp+4 (0x08B958A8 into
-// block+0x10C, released by 0x08B60804 / 0x08B93554); a name goes through 0x08B35F60 and 0x08B945C4(block+0x10C, name,
-// index). With the flag set, 0x08AF43D0(this + 0xC, block + 0x120) finishes. v0 = the last call's (nothing is set when
-// neither branch calls).
-void func_08873260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 name = ctx.gpr[6];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_block = word(rt, self + 0x5Cu);
-    put(rt, first_block + 0x100u, (word(rt, first_block + 0x100u) & ~8u) | ((flag & 1u) << 3u));
-    const u32 command = word(rt, self + 0x5Cu) + 0x120u;
-    put(rt, command, 0u);
-    put(rt, command + 0xCu, 0u);
-    put(rt, command + 4u, 0u);
-    put(rt, command + 8u, 0u);
-    if (name == 0u || signed_byte_at(rt, name) == 0) {
-        const u32 local = frame.at(4u);
-        put(rt, local, 0x08D75298u + 0xCu);
-        call(rt, ctx, 0x08B958A8u, {local, word(rt, self + 0x5Cu) + 0x10Cu});
-        const u32 value = word(rt, local);
-        const u32 inner = value - 0xCu;
-        if (inner != 0x08D75298u) {
-            const u32 released = call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B93554u, {inner, frame.at(0u)});
-        }
-    } else {
-        const u32 index = call(rt, ctx, 0x08B35F60u, {name});
-        call(rt, ctx, 0x08B945C4u, {word(rt, self + 0x5Cu) + 0x10Cu, name, index});
-    }
-    if (flag != 0u) call(rt, ctx, 0x08AF43D0u, {self + 0xCu, word(rt, self + 0x5Cu) + 0x120u});
-}
-
 // 0x0887A600 (a0 = this, a1 = an argument): the local at sp+8 is built by 0x08AB85F0; 0x08AB856C answers two name
 // pointers, the second (unless empty) going to 0x088756F0(this, 0x08CA0088, it). A null answer leaves 0x08D75298 in v0;
 // otherwise 0x0886C798(sp+4, word(this), the second pointer) produces a value that 0x0887EE68 stores, and the value's
@@ -236,41 +198,6 @@ void func_08873260(Runtime &rt, AllegrexContext &ctx) {
 // 0x0888F548 answers (+0x64, +0xE0), 0x08B2DEE4's v1 / v0 byte-reversed at +0x18 / +0x1C, 0x08890068 runs and
 // 0x0889095C(this, 0) answers a record whose +0xC points at the destination: its +0x7C word, its 16 words from +0x80, and
 // that word byte-reversed at +0x78 / +0x88 with 0xFFFF at +0x70 of the structure.
-
-// 0x0897AEE4 (a0 = this, a1, a2 = a count, a3 = a member pointer): with a count above zero, the member's virtual +0xC
-// fills a local at sp+0x10, 0x089C9C34 builds a local at sp+8 and 0x089C4C20 looks the count word up in it; a found entry
-// goes to 0x08A44D9C(sp+4, entry, the count word, 1) into a local that is released. The sp+0x10 header is released last
-// (0x08B60804 / 0x08B8542C). A non-positive count returns with v0 untouched.
-void func_0897AEE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 member_pointer = ctx.gpr[7];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    if (static_cast<s32>(count) <= 0) return;
-    put(rt, frame.at(0xCu), 0u);
-    const u32 member = word(rt, member_pointer);
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-    call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {frame.at(0x10u), member});
-    const u32 local = frame.at(8u);
-    call(rt, ctx, 0x089C9C34u, {local});
-    const u32 handle = word(rt, local);
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3268u});
-    const u32 found = call(rt, ctx, 0x089C4C20u, {handle, word(rt, frame.at(0x10u)), frame.at(0xCu)});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    if (found != 0u) {
-        const u32 slot = frame.at(4u);
-        call(rt, ctx, 0x08A44D9Cu, {slot, found, word(rt, frame.at(0xCu)), 1u});
-        if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-    }
-    const u32 holder = word(rt, frame.at(0x10u));
-    const u32 inner = holder - 0xCu;
-    if (inner != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-    }
-}
 
 // 0x08B01F0C (a0-a3, t0-t3 and four more words on the caller's stack): a2 picks a selector (2 stays 2, anything else is
 // xored with 1). With a3 < t3 the forward call 0x08B01D1C takes the arguments unchanged and the four stack words; else
@@ -310,53 +237,9 @@ void dispatch_member_pair(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// 0x08C01094 (a0 = this, a1 = a flag, a2 = another container, a3 = a record): with no flag and a2 not this + 4, the two
-// headers (record's first word, a2's +0x10) give their +0xC adjustments, the shorter one is compared with 0x08B36170 and
-// the answer (when nonzero) is the score; a negative score selects 1. A 0x1C-byte block then gets 0x08B88F44(+0x10,
-// record), the record's +4 word at +0x14 and 0x089BAC2C(+0x18, record + 8) before 0x08B5F2B8(selector, block, a2, this+4),
-// and this's +0x14 counter is bumped. v0 = the block.
-void func_08C01094(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self4 = self + 4u;
-    u32 selector = 1u;
-    if (flag == 0u && other != self4) {
-        selector = 0u;
-        const u32 left = word(rt, record);
-        const u32 right = word(rt, other + 0x10u);
-        const u32 left_adjust = word(rt, left - 0xCu);
-        const u32 right_adjust = word(rt, right - 0xCu);
-        put(rt, frame.at(0u), left_adjust);
-        put(rt, frame.at(4u), right_adjust);
-        const u32 shortest = right_adjust < left_adjust ? right_adjust : left_adjust;
-        const u32 difference = left_adjust - right_adjust;
-        const u32 answer = call(rt, ctx, 0x08B36170u, {left, right, shortest});
-        const u32 score = answer != 0u ? answer : difference;
-        if (static_cast<s32>(score) < 0) selector = 1u;
-    }
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x1Cu, 4u});
-    if (block + 0x10u != 0u) {
-        call(rt, ctx, 0x08B88F44u, {block + 0x10u, record});
-        put(rt, block + 0x14u, word(rt, record + 4u));
-        call(rt, ctx, 0x089BAC2Cu, {block + 0x18u, record + 8u});
-    }
-    call(rt, ctx, 0x08B5F2B8u, {selector, block, other, self4});
-    put(rt, self + 0x14u, word(rt, self + 0x14u) + 1u);
-    ctx.gpr[2] = block;
-}
-
 } // namespace
 
 #define NEW963(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_963::name, gt::ReturnKind::kind)
-NEW963(0x08C39670u, func_08C39670, Word);
-NEW963(0x08C3AC60u, func_08C3AC60, Word);
-NEW963(0x08873260u, func_08873260, Word);
-NEW963(0x0897AEE4u, func_0897AEE4, Word);
-NEW963(0x08C01094u, func_08C01094, Word);
 
 } // namespace new_batch_main_963
 } // namespace gt::game

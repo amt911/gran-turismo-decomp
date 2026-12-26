@@ -81,13 +81,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
     call(rt, ctx, kRelease, {object_slot});
 }
 
-void func_08A3FC30(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A3F76Cu, 0x08CADA50u, 0x08A6D2D4u, Reported::Address, 0x108u, false);
-}
-void func_08A417A4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A40E90u, 0x08CADBFCu, 0x08A416BCu, Reported::Object, 0u, true);
-}
-
 // --- the boxed binary functors ---
 
 enum class Operand { Word, SignedHalf, SignedByte, UnsignedHalf, UnsignedByte };
@@ -161,13 +154,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
     call(rt, ctx, kRelease, {frame.at(0)});
 }
 
-void func_08A6071C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::Word, 0x4Cu, Binary::Xor, 0x08A5FA8Cu, 0x08CB00F8u);
-}
-void func_08A73B50(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedHalf, 0x38u, Binary::FieldSignedBelowValue, 0x08A97A6Cu, 0x08CB0BA8u);
-}
-
 // Input shapes for the synthetic generator (config/synth_shapes.txt, one line per address; the generator takes one
 // `reg:` per function, so the register whose dereference decides whether the original returns at all is the one laid
 // out). Every function of this file stores through a0 — the reporters always (0x08A5BAD8 when the holder is not the
@@ -208,7 +194,3 @@ void func_08A73B50(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178_p4::name, gt::ReturnKind::kind)
-NEWMAIN178(0x08A3FC30u, func_08A3FC30, Word);
-NEWMAIN178(0x08A417A4u, func_08A417A4, Word);
-NEWMAIN178(0x08A6071Cu, func_08A6071C, Word);
-NEWMAIN178(0x08A73B50u, func_08A73B50, Word);

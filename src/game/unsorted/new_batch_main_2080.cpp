@@ -97,16 +97,6 @@ void allocate_construct_sink(Runtime &rt, AllegrexContext &ctx, u32 size, u32 ct
 // 0x08C247E4 (a0 = out, a1 = &object): object = *a1; if it is null call 0x08A5BB7C(0x08CB06B8); then call the object's
 // vtable slot +0x44 with the object; out+0x14 = the answer byte. v0 = the answer.
 
-// 0x08AB59A8 (a0 = self, a1): new 0x20, construct 0x08AB54CC(object, a1), sink 0x08A7026C(self, &object).
-void func_08AB59A8(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_sink(rt, ctx, 0x20u, 0x08AB54CCu, ctx.gpr[5], 0x08A7026Cu);
-}
-
-// 0x08AB62EC (a0 = self, a1): new 0x28, construct 0x08AB5EC8(object, a1), sink 0x08A70EC8(self, &object).
-void func_08AB62EC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_sink(rt, ctx, 0x28u, 0x08AB5EC8u, ctx.gpr[5], 0x08A70EC8u);
-}
-
 // 0x088DCEF4 (a0 = this, a1 = index): s0 = word(this+0xC0) + 760*a1; s1 = word(this+0x618); r = 0x088FE518(word(this+0x14), a1);
 // tail call 0x088E9054(s0, s1, r, 0) with f12 = 0.0f.
 
@@ -133,5 +123,3 @@ void func_08AB62EC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW2080(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2080::name, gt::ReturnKind::kind)
-NEW2080(0x08AB59A8u, func_08AB59A8, Word);
-NEW2080(0x08AB62ECu, func_08AB62EC, Word);

@@ -99,10 +99,6 @@ void first_word_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32
     const u32 child = word(rt, self);
     tail_call(ctx, tail, {word(rt, child + 0x5ACu), child + offset});
 }
-void func_08864A40(Runtime &rt, AllegrexContext &ctx) {
-    first_word_then_tail(rt, ctx, 0x0886473Cu, 0x088D8F8Cu, 0x44A0u);
-}
-
 // 0x089167B4 (a0 = object): func_089164E8(object, object + 0x60) runs with $f12 = object[0x18] (the load is in the call's
 // delay slot), then object[0x18] is read again into f0 and stored at object + 0xA0. The result is that float.
 
@@ -148,4 +144,3 @@ void sign_or_zero(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW920(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_920::name, gt::ReturnKind::kind)
-NEW920(0x08864A40u, func_08864A40, Word);

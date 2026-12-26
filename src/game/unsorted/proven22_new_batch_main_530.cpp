@@ -95,23 +95,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // 0x08A815B8 (a0 = the caller's holder): builds a temporary at sp, and when the object its word 0 points to has a zero
 // word at +0x28, emits a true bool into sp + 4 (sltiu $a1, $a1, 1); then resets a0 and destroys both holders.
 
-// 0x08ABB2E4: calls vtable slot 0x68 on each word +4 of the list at 0x08D77184, calls 0x08ABA3AC, then calls slot 0x6C
-// on the (re-read) list's members.
-void func_08ABB2E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 node = word(rt, 0x08D77184u); node != 0u; node = word(rt, node)) {
-        const u32 object = word(rt, node + 4u);
-        const u32 table = word(rt, object);
-        call_indirect(rt, ctx, word(rt, table + 0x68u), {object});
-    }
-    call(rt, ctx, 0x08ABA3ACu);
-    for (u32 node = word(rt, 0x08D77184u); node != 0u; node = word(rt, node)) {
-        const u32 object = word(rt, node + 4u);
-        const u32 table = word(rt, object);
-        call_indirect(rt, ctx, word(rt, table + 0x6Cu), {object});
-    }
-}
-
 // 0x08ACEB40 (a0 = the table base, a1 = an element index, a2 = the caller's pointer): the element is 0xF0 bytes
 // ((index << 8) - (index << 4), as the asm builds it); when its flag byte at +0x4F5 is zero, sets it, stores a2 at
 // +0x4C8, calls 0x08B24238(a2), then 0x08ACEA1C and tail-calls 0x08ACEA8C with (a0, element + 0x420). The already-set
@@ -133,4 +116,3 @@ void func_08ABB2E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p22::name, gt::ReturnKind::kind)
-NEW530(0x08ABB2E4u, func_08ABB2E4, Word);

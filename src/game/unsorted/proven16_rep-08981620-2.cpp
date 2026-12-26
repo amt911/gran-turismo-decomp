@@ -210,10 +210,6 @@ void update_float_field_a1(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 re
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-void func_08981620(Runtime &rt, AllegrexContext &ctx) {
-    update_float_field_a1(rt, ctx, 0x0897E844u, 0x1ACu, 0xBCu, 0x40u, 0x08CA3400u, 0x08CA3390u);
-}
-
 // --- text-builder pairs, 4 sites ---
 
 // a0 = the text, a2 = 0 for the read shape and nonzero for the write one, a3 = a pointer to the holder: read forms the text
@@ -288,4 +284,3 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p16::name, gt::ReturnKind::kind)
-NEW190(0x08981620u, func_08981620, Word);

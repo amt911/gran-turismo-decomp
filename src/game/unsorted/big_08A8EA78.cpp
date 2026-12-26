@@ -84,10 +84,7 @@ void teardown_chain(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = call(rt, ctx, 0x08A780B0u, {self});
 }
 
-void func_08A8EA78(Runtime &rt, AllegrexContext &ctx) { teardown_chain(rt, ctx); }
-
 } // namespace
 } // namespace big_08A8EA78
 } // namespace gt::game
 
-GT_DECOMP(0x08A8EA78u, gt::game::big_08A8EA78::func_08A8EA78, gt::ReturnKind::Word);

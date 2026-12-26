@@ -401,32 +401,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // 0x08BA8AA8 (a0 = this): destructor: vtable 0x08CC18E0; the shared control block at +0x1C loses its strong (+4) and weak (+8) counts
 // and runs its vtable slots 8 / 0xC when each reaches zero; 0x08B8E5D8(+8, +0xC, frame), 0x08B35254(+8) when set; vtable 0x08CBF518.
 
-// 0x08BDFA4C (a0 = a vector with the end pointer at +4, a1 = destination, a2 = source; elements of 0x10 bytes): erase-shaped move:
-// each element's half at +0 is copied and its +4 part with 0x08BDF848; 0x08BDDC68(dest end, vector end, frame) closes the range
-// and the end pointer drops by the moved span rounded to 0x10; v0 = the destination.
-void func_08BDFA4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 count = static_cast<s32>(word(rt, vector + 4u) - source) >> 4;
-    u32 to = destination;
-    u32 from = source;
-    if (count > 0) {
-        for (s32 index = 0; index != count;) {
-            put_half(rt, to, half_at(rt, from));
-            call(rt, ctx, 0x08BDF848u, {to + 4u, from + 4u});
-            ++index;
-            from += 0x10u;
-            to += 0x10u;
-        }
-    }
-    call(rt, ctx, 0x08BDDC68u, {to, word(rt, vector + 4u), frame.at(0)});
-    const u32 span = (source - destination) & (~0u << 4);
-    put(rt, vector + 4u, word(rt, vector + 4u) - span);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08C6D18C (a0, a1 = pointer to a pair, a2 = pointer to a pair, a3 = a flags holder, t0 = a pointer to flags, t1 = an output word):
 // the flags word at a3+0xC has its mask 0x4A cleared and bit 3 set while 0x08C6C56C(a0, frame pair, frame pair, a3, t0, frame) runs;
 // the result pair is kept in the frame and returned; unless bit 2 of *t0 is set the frame's first word goes to *t1.
@@ -461,4 +435,3 @@ void func_08BDFA4C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p18::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08BDFA4Cu, func_08BDFA4C, Word);

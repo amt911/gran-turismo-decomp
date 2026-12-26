@@ -76,34 +76,6 @@ void copy_records(Runtime &rt, AllegrexContext &ctx) {
     } while (source != end);
     ctx.gpr[2] = destination;
 }
-// 0x08BF0E8C, besides the copy: v1, f0 and f1 end as the original's last copy leaves them (v1 = that source record + 0x20,
-// f0 = its float at +0x20, f1 = its float at +0x1C); they keep the caller's values when nothing is copied.
-void func_08BF0E8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[5];
-    u32 source = ctx.gpr[4];
-    u32 destination = ctx.gpr[6];
-    if (source != end) {
-        do {
-            if (destination != 0u) {
-                // lwc1/swc1 move the bits of each word: the copy is word for word (no float value is rebuilt on the way),
-                // while f0/f1 keep the loaded floats as the asm leaves them.
-                for (u32 offset = 0u; offset < 0x20u; offset += 8u) {
-                    ctx.fpr[0] = float_at(rt, source + offset);
-                    put(rt, destination + offset, word(rt, source + offset));
-                    ctx.fpr[1] = float_at(rt, source + offset + 4u);
-                    put(rt, destination + offset + 4u, word(rt, source + offset + 4u));
-                }
-                ctx.gpr[3] = source + 0x20u;
-                ctx.fpr[0] = float_at(rt, source + 0x20u);
-                put(rt, destination + 0x20u, word(rt, source + 0x20u));
-            }
-            source += 0x24u;
-            destination += 0x24u;
-        } while (source != end);
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x08C026FC, 0x08C121C8, 0x08C25298, 0x08C2DC4C and 0x08C30A6C (a0 = first, a1 = end, a2 = destination): every element of
 // [a0, a1) — `stride` bytes each — is handed to `release` as (destination, element) when the destination is not null, both
 // pointers advancing together. v0 ends as the advanced destination (a2 when the range is empty).
@@ -473,4 +445,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p47::name, gt::ReturnKind::kind)
-NEW14(0x08BF0E8Cu, func_08BF0E8C, Word);

@@ -1,182 +1,156 @@
 // Structured rewrites of functions from 08BABCB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08BABCB0 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Tail-calls 0x08894CC8 with a1 = sign-extended 16-bit (a2 - a1); a0 and a2 pass through unchanged.
-void func_08BABCB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 delta = argument(ctx, 2) - argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    tail_call(ctx, 0x08894CC8u, {first, static_cast<u32>(static_cast<s32>(static_cast<s16>(delta))), third});
+GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, u32 first, u32 a1, u32 third)) {
+    const u32 delta = third - a1;
+    func_08894CC8(game, first, static_cast<u32>(static_cast<s32>(static_cast<s16>(delta))));
 }
 
 // Sets the vtable word at self+0 to 0x08CC2020, calls 0x088978B4(self+0x20), stores 0x08CC3E60 at self+0, then tail-calls 0x08B64654(self).
-void func_08BABEFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08BABEFCu, func_08BABEFC, Void, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC2020u);
-        call(rt, ctx, 0x088978B4u, {self + 0x20u});
-        put(rt, self, 0x08CC3E60u);
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CC2020u);
+        func_088978B4(game, self + 0x20u);
+        put(game, self, 0x08CC3E60u);
     }
-    tail_call(ctx, 0x08B64654u, {self});
+    func_08B64654(game, self);
 }
 
 // Returns the constant -1.0f.
-void func_08BAC038(Runtime &rt, AllegrexContext &ctx) {
-    give_float(ctx, float_of(0xBF800000u));
+GT_FUNCTION(0x08BAC038u, func_08BAC038, Float, (Game &)) {
+    return float_of(0xBF800000u);
 }
 
 // Copies three floats from a1 (f0, f1, f2 = at +0, +4, +8) and 1.0f into a 16-byte stack block, then calls 0x08B5A7F0 with a1 = that block.
-void func_08BAC1E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0x0u), float_at(rt, source));
-    put_float(rt, frame.at(0x4u), float_at(rt, source + 4u));
-    put_float(rt, frame.at(0x8u), float_at(rt, source + 8u));
-    put_float(rt, frame.at(0xCu), 1.0f);
-    call(rt, ctx, 0x08B5A7F0u, {argument(ctx, 0), frame.at(0x0u)});
+GT_FUNCTION(0x08BAC1E8u, func_08BAC1E8, Void, (Game &game, u32 a0, u32 source)) {
+    Frame frame(game, 0x20u);
+    put_float(game, frame.at(0x0u), float_at(game, source));
+    put_float(game, frame.at(0x4u), float_at(game, source + 4u));
+    put_float(game, frame.at(0x8u), float_at(game, source + 8u));
+    put_float(game, frame.at(0xCu), 1.0f);
+    func_08B5A7F0(game, a0, frame.at(0x0u));
 }
 
 // Copies the words of [a0, a1) that differ from *a3 into a2, advancing a2 for each; returns the final a2 (or the initial a2 when a0 == a1).
-void func_08BB0DF4(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 dest = argument(ctx, 2);
-    const u32 filter = argument(ctx, 3);
+GT_FUNCTION(0x08BB0DF4u, func_08BB0DF4, Word, (Game &game, u32 source, u32 end, u32 dest, u32 filter)) {
     if (source == end) {
-        give(ctx, dest);
-        return;
+        return dest;
     }
     for (;;) {
-        const u32 value = word(rt, source);
-        const u32 expected = word(rt, filter);
+        const u32 value = word(game, source);
+        const u32 expected = word(game, filter);
         source += 4u;
         if (value != expected) {
-            put(rt, dest, value);
+            put(game, dest, value);
             dest += 4u;
         }
         if (source == end) {
-            give(ctx, dest);
-            return;
+            return dest;
         }
     }
 }
 
 // One-time setup of the static object at 0x08D75F9C guarded by byte 0x08D75F90: initialises its fields,
 // calls 0x08B64494(guard, 0x20), then 0x08B77B1C(0x088B82DC); returns the object address.
-void func_08BB1F48(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x08BB1F48u, func_08BB1F48, Word, (Game &game)) {
     constexpr u32 guard = 0x08D75F90u;
     constexpr u32 object = 0x08D75F9Cu;
-    GuestFrame frame(ctx, 0x10u);
-    if (u8_at(rt, guard) == 0u) {
-        if (call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-            put(rt, object + 0x38u, 0x20u);
-            put(rt, object + 0x10u, 0x24u);
-            put(rt, object + 0x4u, 0u);
-            put(rt, object + 0x8u, 0u);
-            put(rt, object + 0xCu, 0u);
-            put(rt, object + 0x14u, 0x20u);
-            put(rt, object + 0x18u, 0u);
-            put(rt, object + 0x1Cu, 0u);
-            put(rt, object + 0x20u, 0u);
-            put(rt, object + 0x24u, 0u);
-            put(rt, object + 0x28u, 0u);
-            put(rt, object + 0x2Cu, 0u);
-            put(rt, object + 0x30u, 0u);
-            put(rt, object + 0x34u, 0u);
-            put(rt, object, 0u);
-            call(rt, ctx, 0x08B64494u, {guard, 0x20u});
-            call(rt, ctx, 0x08B77B1Cu, {0x088B82DCu});
+    Frame frame(game, 0x10u);
+    if (u8_at(game, guard) == 0u) {
+        if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            put(game, object + 0x38u, 0x20u);
+            put(game, object + 0x10u, 0x24u);
+            put(game, object + 0x4u, 0u);
+            put(game, object + 0x8u, 0u);
+            put(game, object + 0xCu, 0u);
+            put(game, object + 0x14u, 0x20u);
+            put(game, object + 0x18u, 0u);
+            put(game, object + 0x1Cu, 0u);
+            put(game, object + 0x20u, 0u);
+            put(game, object + 0x24u, 0u);
+            put(game, object + 0x28u, 0u);
+            put(game, object + 0x2Cu, 0u);
+            put(game, object + 0x30u, 0u);
+            put(game, object + 0x34u, 0u);
+            put(game, object, 0u);
+            func_08B64494(game, guard);
+            func_08B77B1C(game, 0x088B82DCu);
         }
     }
-    give(ctx, object);
+    return object;
 }
 
 // If a1 (the object) is non-null, calls 0x088D1E0C(a1) and then tail-calls 0x08B64654(a1).
-void func_08BB85E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
+GT_FUNCTION(0x08BB85E0u, func_08BB85E0, Void, (Game &game, u32, u32 object)) {
     if (object == 0u) return;
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x088D1E0Cu, {object});
+        Frame frame(game, 0x10u);
+        func_088D1E0C(game);
     }
-    tail_call(ctx, 0x08B64654u, {object});
+    func_08B64654(game, object);
 }
 
 // Copies the 16-bit words of [a0, a1) that differ from *a3 (loaded as a word) into a2, advancing a2 for each; returns the final a2.
-void func_08BB8A38(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 dest = argument(ctx, 2);
-    const u32 filter = argument(ctx, 3);
+GT_FUNCTION(0x08BB8A38u, func_08BB8A38, Word, (Game &game, u32 source, u32 end, u32 dest, u32 filter)) {
     if (source == end) {
-        give(ctx, dest);
-        return;
+        return dest;
     }
     for (;;) {
-        const s32 value = s16_at(rt, source);
-        const u32 expected = word(rt, filter);
+        const s32 value = s16_at(game, source);
+        const u32 expected = word(game, filter);
         source += 2u;
         if (static_cast<u32>(value) != expected) {
-            put16(rt, dest, static_cast<u32>(value));
+            put16(game, dest, static_cast<u32>(value));
             dest += 2u;
         }
         if (source == end) {
-            give(ctx, dest);
-            return;
+            return dest;
         }
     }
 }
 
 // Linearly interpolates between f12 (start) and f13 (end): calls 0x08B1ED60(start, end), passes its v0 to
 // 0x08B1EFF8 as a0, returns start + factor * (end - start).
-void func_08BB9130(Runtime &rt, AllegrexContext &ctx) {
-    const float start = float_argument(ctx, 0);
-    const float end = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 factor_index = call(rt, ctx, 0x08B1ED60u, {}, {start, end});
-    const float factor = call_float(rt, ctx, 0x08B1EFF8u, {factor_index});
-    give_float(ctx, start + psp_mul(factor, end - start));
+GT_FUNCTION(0x08BB9130u, func_08BB9130, Float, (Game &game, u32 a0, float start, float end)) {
+    Frame frame(game, 0x20u);
+    const u32 factor_index = func_08B1ED60(game, a0);
+    const float factor = func_08B1EFF8(game, factor_index);
+    return start + psp_mul(factor, end - start);
 }
 
 // If a1 (the object) is non-null, calls 0x088F40CC(a1) and then tail-calls 0x08B64654(a1).
-void func_08BB9298(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
+GT_FUNCTION(0x08BB9298u, func_08BB9298, Void, (Game &game, u32, u32 object)) {
     if (object == 0u) return;
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x088F40CCu, {object});
+        Frame frame(game, 0x10u);
+        func_088F40CC(game, object);
     }
-    tail_call(ctx, 0x08B64654u, {object});
+    func_08B64654(game, object);
 }
 
 // Decrements the reference count at a1+4; when it becomes -1, tail-calls 0x08B64654(a1). v0 is the new count otherwise.
-void func_08BB941C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    give(ctx, count);
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) tail_call(ctx, 0x08B64654u, {object});
+GT_FUNCTION(0x08BB941Cu, func_08BB941C, Void, (Game &game, u32, u32 object)) {
+    const u32 count = word(game, object + 0x4u) - 1u;
+    put(game, object + 0x4u, count);
+    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
 }
 
-} // namespace st_08BABCB0
 } // namespace gt::game
-
-GT_DECOMP(0x08BABCB0u, gt::game::st_08BABCB0::func_08BABCB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BABEFCu, gt::game::st_08BABCB0::func_08BABEFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAC038u, gt::game::st_08BABCB0::func_08BAC038, gt::ReturnKind::Float);
-GT_DECOMP(0x08BAC1E8u, gt::game::st_08BABCB0::func_08BAC1E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB0DF4u, gt::game::st_08BABCB0::func_08BB0DF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB1F48u, gt::game::st_08BABCB0::func_08BB1F48, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB85E0u, gt::game::st_08BABCB0::func_08BB85E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB8A38u, gt::game::st_08BABCB0::func_08BB8A38, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB9130u, gt::game::st_08BABCB0::func_08BB9130, gt::ReturnKind::Float);
-GT_DECOMP(0x08BB9298u, gt::game::st_08BABCB0::func_08BB9298, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB941Cu, gt::game::st_08BABCB0::func_08BB941C, gt::ReturnKind::Word);

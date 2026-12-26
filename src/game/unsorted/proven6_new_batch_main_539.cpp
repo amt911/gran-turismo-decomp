@@ -129,32 +129,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // gives a value (else -1), 0x08A52A18 fills sp, 0x08A52D3C builds the result at sp+4 from it, which is assigned to a0
 // when a0 is not sp+4; both temporaries are destroyed. v0 = the last destroy's.
 
-// 0x08A5EEA4 (a0 = object with a 64-bit value at +0x18/+0x1C, a1 = output, a3 = pointer to a source): the source's
-// virtual +0x50 is the shift amount, the value is shifted left into (low, high), 0x08B6EE4C runs, and 0x08A5DEE8 builds
-// the result at sp, which is assigned to a1 when a1 is not sp and destroyed. v0 = the destroy's.
-void func_08A5EEA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = word(rt, ctx.gpr[7]);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    const u32 shift = call_indirect_result(rt, ctx, word(rt, word(rt, source) + 0x50u), {source}).v0;
-    const u32 upper = (high << (shift & 31u)) | ((low >> 1) >> ((~shift) & 31u));
-    const u32 lower = low << (shift & 31u);
-    const u32 answer = call(rt, ctx, 0x08B6EE4Cu, {shift & 0x20u, 0u, 0u, 0u});
-    u32 second = lower;
-    u32 first = upper;
-    if ((answer ^ 1u) != 0u) {
-        first = lower;
-        second = 0u;
-    }
-    call_result(rt, ctx, 0x08A5DEE8u, {frame.at(0u), 0u, second, first});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08ACC504 (a0 = object): under the 0x08B34888 lock, 0x08C7B1C8 gives a state; a set byte at +0x8C with a state
 // outside 1..4 makes 0x08C7B170 create the object at +0x98 (recorded at +0x90, +0x8D set when it failed), otherwise
 // state 2/3 run 0x08C7B1B8(1) / 0x08C7B1A0 and state 0 with +0x8D set hands the value at +0x2D8 to +0x94 and
@@ -214,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p6::name, gt::ReturnKind::kind)
-NEW539(0x08A5EEA4u, func_08A5EEA4, Word);

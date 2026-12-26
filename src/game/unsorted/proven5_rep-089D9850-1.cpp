@@ -216,39 +216,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // container goes to a0+4 and the lazily built global object at 0x08D75400 (guard byte 0x08D753F8, vtable 0x08CBFED8) to
 // a0+8. v0 is the guard release's result, or 0x000A0000 when the object already existed.
 
-// 0x089D9850 (a0 = destination object, a1 = pointer to the source object): builds a stack wrapper (vtable 0x08CCD9D8, the
-// shared reference block, -1 at +0x10, its own address at +0x14) on the source's virtual +8, then runs 0x089D86E8 with the
-// destination and the wrapper, releasing both reference blocks the way the smart-pointer temporaries are. v0 is the last
-// release call's result, else the wrapper's first word.
-void func_089D9850(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyBlock = 0x08D74FD0u;
-    const u32 destination = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    Saved saved(rt, ctx, frame, {{19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x30u}});
-    const u32 wrapper = frame.at(4u);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x0Cu), kEmptyBlock + 0x0Cu);
-    put(rt, frame.at(4u), kEmptyBlock + 0x0Cu);
-    put(rt, frame.at(8u), 0x08CCD9D8u);
-    put(rt, frame.at(0x14u), wrapper);
-    const u32 vtable = word(rt, holder);  // asm: a2 = lw 0($a1); v0 = lw 8($a2)
-    call_virtual(rt, ctx, word(rt, vtable + 8u), {holder, frame.at(8u)});
-    put(rt, frame.at(8u), 0x08CCD990u);
-    const u32 first_block = word(rt, frame.at(0x0Cu)) - 0x0Cu;
-    if (first_block != kEmptyBlock) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {word(rt, frame.at(0x0Cu)) - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {first_block, frame.at(1u)});
-    }
-    call(rt, ctx, 0x089D86E8u, {destination, wrapper});
-    ctx.gpr[2] = word(rt, frame.at(4u));
-    const u32 second_block = word(rt, frame.at(4u)) - 0x0Cu;
-    if (second_block != kEmptyBlock) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {word(rt, frame.at(4u)) - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {second_block, frame.at(0u)});
-    }
-}
-
 // 0x0883365C (a0 = the output string): converts a looked-up object (0x088297A8/0x088294D0, asserted non-null) through
 // 0x0885EE70, asks 0x08891608 whether there is anything, allocates 0x08892138's size with 0x08B2B5E0, fills it with
 // 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
@@ -266,4 +233,3 @@ void func_089D9850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p5::name, gt::ReturnKind::kind)
-NEW190(0x089D9850u, func_089D9850, Word);

@@ -156,23 +156,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
     call(rt, ctx, kDestroy, {first});
 }
 
-// 0x08AA6908(target, source): func_08AA65E4(source, source) gives a string word; the target becomes the shared empty
-// rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
-// at word(target) - 4 first runs func_08B88FF8(target), and func_08AA61D8(source, word(target), word) finishes. v0 = target.
-void func_08AA6908(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 built = call(rt, ctx, 0x08AA65E4u, {source, source});
-    put(rt, target, 0x08D74FDCu);
-    if (built != 0u) {
-        call(rt, ctx, 0x08B86674u, {target, built, 0u});
-        if (signed_of(word(rt, word(rt, target) - 4u)) >= 0) call(rt, ctx, 0x08B88FF8u, {target});
-        call(rt, ctx, 0x08AA61D8u, {source, word(rt, target), built});
-    }
-    ctx.gpr[2] = target;
-}
-
 // 0x08ABBE60(out, first, second, third): walks the list at 0x08D7718C (next at +0, object at +4) and asks each object's
 // virtual slot 0x38 with (object, out, first, second, third); the first non-zero answer ends the walk and is 1. A walk
 // that finds nothing stores a 0 byte at out and answers 0.
@@ -278,4 +261,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make, bool destro
 } // namespace gt::game
 
 #define NEW943(address, name) GT_DECOMP(address, gt::game::new_batch_main_943::name, gt::ReturnKind::Word)
-NEW943(0x08AA6908u, func_08AA6908);

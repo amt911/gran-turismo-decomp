@@ -104,33 +104,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // runs: a non-zero answer increments the word at +0x5C of the output, a zero answer lowers the flag (s4) to 0. The
 // byte at +0x5B becomes the flag, and v0 = the last virtual answer or the incremented counter.
 
-// 0x088E649C (a0 = a holder, a1 = a byte): with the lock 0x08B344E0 taken on the first object's block at +0xEC, its
-// virtual at vtable +0x50 (a1 = -1) answers an object whose byte at +0xA takes the value; unlocked with 0x08B3457C.
-// When the second object at +4 exists the same runs on its block, and the work continues in the tail call
-// 0x08B3457C on that block. v0 = 0 on the early return (the loaded +4 word).
-void func_088E649C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5] & 0xFFu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 target = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, 0xFFFFFFFFu});
-        if (target != 0u) rt.memory().store8(target + 0xAu, static_cast<std::uint8_t>(value));
-        call(rt, ctx, 0x08B3457Cu, {word(rt, self) + 0xECu});
-        const u32 second = word(rt, self + 4u);
-        if (second == 0u) {
-            ctx.gpr[2] = second;
-            return;
-        }
-        call(rt, ctx, 0x08B344E0u, {second + 0xECu});
-        const u32 owner = word(rt, self + 4u);
-        const u32 member = call_indirect(rt, ctx, word(rt, word(rt, owner) + 0x50u), {owner, 0xFFFFFFFFu});
-        if (member != 0u) rt.memory().store8(member + 0xAu, static_cast<std::uint8_t>(value));
-    }
-    tail_call(ctx, 0x08B3457Cu, {word(rt, self + 4u) + 0xECu});
-}
-
 // 0x089C9528 (a0 = object): the destructor. Store the vtable 0x08CBB888, trim the array at +0x14 through
 // 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
 // +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
@@ -181,13 +154,8 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C53BFC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value (negated before the
 // first call), a3 the second angle on the non-zero path, and a2 the final angle on both paths.
 
-// --- the conditional copy assignments, one per accessor ---
-void func_08992754(Runtime &rt, AllegrexContext &ctx) { assign_from_holder(rt, ctx, 0x089922E8u); }
-
 } // namespace
 } // namespace new_batch_main_184
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184::name, gt::ReturnKind::kind)
-MAIN184(0x088E649Cu, func_088E649C, Word);
-MAIN184(0x08992754u, func_08992754, Word);

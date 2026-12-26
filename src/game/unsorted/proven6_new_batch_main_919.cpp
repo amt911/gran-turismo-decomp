@@ -169,14 +169,8 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 
 // 0x08BE96DC: func_08B88F44(this, 0) runs under a 0x10 frame with s0 = this; v0 = this.
 
-// 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: one call on this, v0 = this.
-void func_08C319D8(Runtime &rt, AllegrexContext &ctx) { call_then_self(rt, ctx, 0x08AA91F8u); }
-void func_08C33F1C(Runtime &rt, AllegrexContext &ctx) { call_then_self(rt, ctx, 0x08AA9D34u); }
-
 } // namespace
 } // namespace new_batch_main_919_p6
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p6::name, gt::ReturnKind::kind)
-NEW919(0x08C319D8u, func_08C319D8, Word);
-NEW919(0x08C33F1Cu, func_08C33F1C, Word);

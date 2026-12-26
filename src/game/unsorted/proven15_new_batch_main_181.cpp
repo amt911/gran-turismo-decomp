@@ -237,24 +237,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 
 // 0x08A5EE14: the same with an exclusive OR.
 
-// 0x08A83FB8: the exclusive OR again, with 0x08A83160 making the value and this module's assert text.
-void func_08A83FB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, source);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    ctx.gpr[3] = word(rt, object);  // the vtable: the high word of a method that returns none
-    const GuestResult limits = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), limits.a1, low ^ limits.v0, high ^ limits.v1});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A886C8 (a0 = the object, a1 = the destination, a3 = the source): the flag is "the object's float at +0x14 is
 // <= what the object at *a3 returns from its virtual at +0x54" ($f20 is saved and restored); 0x08A97A6C(sp, flag)
 // makes the value, which is then assigned into *a1 and destroyed.
@@ -300,4 +282,3 @@ void func_08A83FB8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p15::name, gt::ReturnKind::kind)
-MAIN181(0x08A83FB8u, func_08A83FB8, Word);

@@ -77,29 +77,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x089FD8B0 (a0 = object): stores the vtable word, then walks the list at +0x10 down to the sentinel a0 + 8, calling
-// the virtual at +4 of each node's word +0x14 and advancing with 0x08B5F100(node); then tail-calls 0x08BF913C with
-// (a0 + 4, word(a0 + 0xC)) — note the advance's result is what sits in v0 when the loop ends.
-void func_089FD8B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 list = self + 4u;  // s2
-    const u32 sentinel = self + 8u;  // s1
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CCFD88u);
-    u32 node = word(rt, list + 0xCu);
-    while (node != sentinel) {
-        const u32 inner = word(rt, node + 0x14u);
-        if (inner != 0u) {
-            const u32 table = word(rt, inner);
-            call_indirect(rt, ctx, word(rt, table + 4u), {inner});
-        }
-        node = call(rt, ctx, 0x08B5F100u, {node});
-    }
-    const u32 argument = word(rt, list + 8u);
-    ctx.gpr[2] = node;  // v0: the sentinel, at the jump
-    tail_call(ctx, 0x08BF913Cu, {list, argument});
-}
-
 // 0x08A122E0 (a0 = the caller's holder): builds a temporary at sp + 4, and when the object its word 0 points to has a
 // non-zero byte at +0x1E, emits a true bool into sp; then resets a0 from it and destroys both holders.
 
@@ -138,4 +115,3 @@ void func_089FD8B0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p23::name, gt::ReturnKind::kind)
-NEW530(0x089FD8B0u, func_089FD8B0, Word);

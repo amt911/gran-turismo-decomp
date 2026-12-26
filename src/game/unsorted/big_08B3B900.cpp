@@ -183,67 +183,8 @@ void finish(Runtime &rt, AllegrexContext &ctx, u32 list, u32 pending_new) {
     call(rt, ctx, 0x08C52288u, {pending_new});
 }
 
-// 0x08B3B900 (list = a0, value = a1): inserts one range into `list`, a list of ranges {flag, start, end, block, count}.
-// Every old range the new one touches is cut at the other one's bounds; the piece both cover has the two blocks OR-ed
-// byte-wise and the flag cleared, and the cut-off pieces go on to meet the next range on the other side:
-//   pending_new (sp+0x00) — a copy of `value`, then the pieces of it no old range has met yet;
-//   finished    (sp+0x08) — the answers, in the order they were decided;
-//   pending_old (sp+0x10) — a copy of the old range this pass splits, then the pieces of it no new piece has met yet;
-//   new_pieces  (sp+0x18) — the pieces of the new range decided during this old range;
-//   old_pieces  (sp+0x20) — the pieces of the old range this new piece cuts it into.
-// A finished old range's pieces are appended to `finished` when its pass ends, a new range's pieces replace the pending
-// ones, and the leftovers of the whole walk are appended last (so `list` ends up with the old ranges and, after them,
-// what is left of the new one).
-void func_08B3B900(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x80u);
-    const u32 pending_new = frame.at(0x00u);
-    const u32 finished = frame.at(0x08u);
-    const u32 pending_old = frame.at(0x10u);
-    const u32 new_pieces = frame.at(0x18u);
-    const u32 old_pieces = frame.at(0x20u);
-
-    put(rt, pending_new, pending_new);
-    put(rt, pending_new + 4u, pending_new);
-    push(rt, ctx, pending_new, copy_node(rt, ctx, value, false));
-    if (word(rt, list) == list) {  // no old range at all: the answer is the new range alone
-        finish(rt, ctx, list, pending_new);
-        return;
-    }
-    put(rt, finished, finished);
-    put(rt, finished + 4u, finished);
-    u32 old_node = word(rt, list);
-    for (;;) {
-        put(rt, pending_old, pending_old);
-        put(rt, pending_old + 4u, pending_old);
-        push(rt, ctx, pending_old, copy_node(rt, ctx, old_node + 8u, true));
-        put(rt, new_pieces, new_pieces);
-        put(rt, new_pieces + 4u, new_pieces);
-        for (u32 new_node = word(rt, pending_new); new_node != pending_new; new_node = word(rt, new_node)) {
-            put(rt, old_pieces, old_pieces);
-            put(rt, old_pieces + 4u, old_pieces);
-            split_pass(rt, ctx, pending_old, old_pieces, new_pieces, finished, new_node);
-            call(rt, ctx, 0x08C52070u, {pending_old, old_pieces});  // pending_old = old_pieces
-            call(rt, ctx, 0x08C52288u, {old_pieces});
-        }
-        call(rt, ctx, 0x08C52070u, {pending_new, new_pieces});  // pending_new = new_pieces
-        if (word(rt, pending_old) != pending_old) {
-            call(rt, ctx, 0x08B5C018u, {finished, word(rt, pending_old), pending_old});  // finished += pending_old
-        }
-        call(rt, ctx, 0x08C52288u, {new_pieces});
-        call(rt, ctx, 0x08C52288u, {pending_old});
-        const u32 next_old = word(rt, old_node);
-        if (next_old == list) break;
-        old_node = next_old;
-    }
-    call(rt, ctx, 0x08C52070u, {list, finished});  // the old ranges take the finished pieces
-    call(rt, ctx, 0x08C52288u, {finished});
-    finish(rt, ctx, list, pending_new);
-}
 } // namespace
 } // namespace big_08B3B900
 } // namespace gt::game
 
 #define NEW1084(address, name) GT_DECOMP(address, gt::game::big_08B3B900::name, gt::ReturnKind::Word)
-NEW1084(0x08B3B900u, func_08B3B900);

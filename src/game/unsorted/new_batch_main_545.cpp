@@ -61,37 +61,6 @@ u32 shift_one(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 1)
 // (0x08BDFA4C inside the range, 0x08BDFB84 past it), the temporary pair the entry point filled is released
 // through 0x08BDD7D8 and 0x08B35254, then every entry is visited with 0x0892A58C. v0 = 0 on every path.
 
-// 0x08B484CC (a0 = object with a vtable at +0, a1 = a key or -1): first virtual slot +0x14, then the list at
-// +0x2C is walked (node -> item, item[0] is the key, node + 8 the next): each match (key -1 matches everything)
-// gets virtual slot +0xAC, its member +0x40 and itself released through 0x08B2CE7C, the node unlinked with
-// 0x08B1FC48 and released; a -1 key keeps walking, any other key stops. Tail call: virtual slot +0x18.
-void func_08B484CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 list = self + 0x2Cu;
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u), {self});
-    u32 node = word(rt, list + 4u);
-    while (node != 0u) {
-        const u32 item = word(rt, node);
-        if (word(rt, item) != key && key != 0xFFFFFFFFu) {
-            node = word(rt, node + 8u);
-            continue;
-        }
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0xACu), {self, item});
-        const u32 extra = word(rt, item + 0x40u);
-        if (extra != 0u) call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), extra});
-        call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), item});
-        const u32 next = word(rt, node + 8u);  // read in the unlink call's delay slot
-        call(rt, ctx, 0x08B1FC48u, {list, node});
-        call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), node});
-        node = next;
-        if (key != 0xFFFFFFFFu) break;
-    }
-    tail_call(ctx, word(rt, word(rt, self) + 0x18u), {self});
-}
-
 // 0x08BE5A78 (a0 = vector {begin, end}, a1 = destination, a2 = source): removes [source, end), whose element
 // count is sra(end - source, 4) * 0xAAAAAAAB (the low word of the product, exact because the distance is a
 // multiple of 0x30), moving each 0x30-byte element's words 4..0x2C down; 0x08BE58F0(destination end, old end,
@@ -278,4 +247,3 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
 } // namespace gt::game
 
 #define NEW545(address, name) GT_DECOMP(address, gt::game::new_batch_main_545::name, gt::ReturnKind::Word)
-NEW545(0x08B484CCu, func_08B484CC);

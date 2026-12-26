@@ -116,12 +116,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // 0x08833E1C(target): func_0885EDF8 of the value, the temporary destroyed, then func_088D9EF8 of that word gives
 // the value object at frame +0 (func_08A97A6C) that the target receives.
 
-// 0x08833FCC / 0x08834068(target): func_0885EDF8 of the value, the temporary destroyed, then 0x088D698C / 0x088D699C
-// of that word gives the value object at frame +0 (func_08A85B1C) that the target receives.
-void func_08834068(Runtime &rt, AllegrexContext &ctx) {
-    value_through_two(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x0885EDF8u, 0x088D699Cu, 0x08A85B1Cu);
-}
-
 // 0x088345D4(target): the same start, then func_0885EDF8 of the value, the temporary destroyed, and the float
 // func_088DA460 answers becomes the value object at frame +0 (f12 into func_08A87EEC) that the target receives.
 
@@ -238,4 +232,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p17::name, gt::ReturnKind::kind)
-NEW534(0x08834068u, func_08834068, Word);

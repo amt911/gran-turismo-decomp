@@ -88,14 +88,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A5E40C(Runtime &rt, AllegrexContext &ctx) {
-    build_from_two_virtuals(rt, ctx, 0x08CB0080u, 0x50u, 0x08B708C4u, 0x08A5DEE8u);
-}
-void func_08A8B410(Runtime &rt, AllegrexContext &ctx) {
-    build_from_two_virtuals(rt, ctx, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u,
-                            false);  // the asm loads this vtable into v0, not v1
-}
-
 // 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
 // 0x08A6D2D4 builds the result at sp+8 from it, the result is assigned to a0 when a0 is not sp+8, and the temporary at
 // sp+4 drops its count.
@@ -200,5 +192,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539::name, gt::ReturnKind::kind)
-NEW539(0x08A5E40Cu, func_08A5E40C, Word);
-NEW539(0x08A8B410u, func_08A8B410, Word);

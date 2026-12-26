@@ -239,19 +239,6 @@ void func_08B67720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08B702B4(a0:a1 = n, a2:a3 = d) -> v0:v1: unsigned 64-bit division, libgcc's udivmoddi4 shape (normalising
-// through the leading-zero table at 0x08C966C8, two 16-bit quotient digits per word). A zero divisor takes its
-// `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF, so n is then divided by 0xFFFFFFFF.
-void func_08B702B4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    const std::uint64_t n = (std::uint64_t{ctx.gpr[5]} << 32) | ctx.gpr[4];
-    const std::uint64_t d = (std::uint64_t{ctx.gpr[7]} << 32) | ctx.gpr[6];
-    const std::uint64_t q = n / (d != 0u ? d : 0xFFFFFFFFu);
-    ctx.gpr[2] = static_cast<std::uint32_t>(q);
-    ctx.gpr[3] = static_cast<std::uint32_t>(q >> 32);
-}
-
-
-
 // func_08B77CD8(a0 = numerator, a1 = denominator) -> v0 = quotient, v1 = remainder: C's div() in registers. The
 // Allegrex div truncates and gives the remainder the numerator's sign; the old ANSI fix-up after it (a remainder of
 // the wrong sign moves one step) never fires then, but is kept. Dividing by zero gives the divider's answer: quotient
@@ -578,7 +565,6 @@ void func_08AEFFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT121(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_121::name, gt::ReturnKind::kind)
 HOT121(0x08B67720u, func_08B67720, Float);
-HOT121(0x08B702B4u, func_08B702B4, DoubleWord);
 HOT121(0x08B77CD8u, func_08B77CD8, DoubleWord);
 // HOT121(0x08B14A18u, func_08B14A18, Word);  // batch 121: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT121(0x08B22E94u, func_08B22E94, Word);

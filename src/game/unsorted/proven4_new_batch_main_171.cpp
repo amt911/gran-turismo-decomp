@@ -80,26 +80,10 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- single-dereference forwarders: lw a0, 0(a0) in the jal's delay slot ----------------------------
 
-// 0x088750E4 (a0 = pointer to the argument): 0x08875CD0(*a0); v0 = its result.
-// 0x08892084 (a0 = pointer to the object): 0x08891F04(*a0); v0 = its result.
-// 0x08ACBBF4 (a0 = pointer to the object): 0x08ACBBA8(*a0); v0 = its result.
-// 0x08ACC624 (a0 = pointer to the object): 0x08ACC5DC(*a0); v0 = its result.
-void func_08ACC624(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08ACC5DCu, {word(rt, ctx.gpr[4])});
-}
 // 0x08860FD8 (a0 = pointer to the object, a1 = index): 0x08860C80(*a0, a1, a2, -1); v0 = its result.
 
 // --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
-// 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
-// 0x08930844: 0x089306DC(1, 0); v0 = its result.
-// 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
-void func_08A1C0FC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B2D584u, {});
-    ctx.gpr[2] = 0u;
-}
 // 0x08AE30C0 (a0 = object, a1 = second argument): 0x08ADA9A0(signed half at a0+0x1C, a1), then
 // v0 = the unsigned byte at the record it answers.
 // 0x08B31960: 0x08C7B1F8(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
@@ -147,5 +131,3 @@ void func_08A1C0FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p4::name, gt::ReturnKind::kind)
-MAIN171(0x08A1C0FCu, func_08A1C0FC, Word);
-MAIN171(0x08ACC624u, func_08ACC624, Word);

@@ -42,51 +42,7 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_08A816C4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 receiver_slot = ctx.gpr[5];
-    const u32 sentinel = self + 0x18u;
-    const u32 array_value = frame.at(4u);
-    const u32 node_value = frame.at(8u);
-    u32 node = word(rt, self + 0x20u);
-    while (node != sentinel) {
-        put(rt, frame.at(0xCu), 0u);
-        put(rt, frame.at(0x10u), 0u);
-        put(rt, frame.at(0x14u), 0u);
-        const u32 block = call_full(rt, ctx, kAllocate, {8u, 4u}).v0;
-        put(rt, frame.at(0x14u), block + 8u);
-        put(rt, frame.at(0xCu), block);
-        put(rt, frame.at(0x10u), block);
-        call_full(rt, ctx, kMakeValue, {array_value});
-        call_full(rt, ctx, kConstruct, {block, 2u, array_value, frame.at(1u)});
-        call_full(rt, ctx, kRelease, {array_value});
-        u32 target = word(rt, frame.at(0xCu));
-        put(rt, frame.at(0x10u), target + 8u);
-        if (target != node + 0x10u) {
-            call_full(rt, ctx, kAssign, {target, word(rt, node + 0x10u)});
-            target = word(rt, frame.at(0xCu));
-        }
-        if (target + 4u != node + 0x14u) call_full(rt, ctx, kAssign, {target + 4u, word(rt, node + 0x14u)});
-        call_full(rt, ctx, kMakeValue, {node_value});
-        const u32 receiver = word(rt, receiver_slot);
-        if (receiver == 0u) call_full(rt, ctx, kNullReport, {kNullText});
-        const u32 table = word(rt, receiver);
-        const u32 slot = word(rt, table + 0xCCu);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = slot;
-        call_full(rt, ctx, slot, {receiver, node_value, 2u, word(rt, frame.at(0xCu))});
-        node = call_full(rt, ctx, kNextNode, {node}).v0;
-        call_full(rt, ctx, kRelease, {node_value});
-        call_full(rt, ctx, kDestroyRange, {word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u)), frame.at(0u)});
-        const u32 begin = word(rt, frame.at(0xCu));
-        const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, frame.at(0x14u)) - begin) >> 2) << 2;
-        if (begin != 0u) call_full(rt, ctx, kFree, {begin, bytes, 4u});
-    }
-}
-
 } // namespace
 } // namespace big_08A816C4
 } // namespace gt::game
 
-GT_DECOMP(0x08A816C4u, gt::game::big_08A816C4::func_08A816C4, gt::ReturnKind::Word);

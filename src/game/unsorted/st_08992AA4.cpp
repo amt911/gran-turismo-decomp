@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08992AA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -84,71 +92,72 @@ void func_08992AA4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08966CF0u, {self}, {out_x + static_cast<float>(sum_x), out_y + static_cast<float>(sum_y)});
 }
 
+} // namespace st_08992AA4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08992AA4;
+
 // Fills the holder `out` with the value object for `text` of `owner` and returns `out`: a1 owner, a2 text, a3 and t0 two
 // byte flags stored at +0x10 / +0x11 of the object, t1 whether to look it up first and register it afterwards.
-void func_089A50A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 text = argument(ctx, 2);
-    const u32 flag_a = argument(ctx, 3) & 0xFFu;
-    const u32 flag_b = argument(ctx, 4) & 0xFFu;
-    u32 cached = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x089E4C14u, {out, 0x08CF6ED8u});
+GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, u32 out, u32 owner, u32 text, u32 a3, u32 a4, u32 a5)) {
+    const u32 flag_a = a3 & 0xFFu;
+    const u32 flag_b = a4 & 0xFFu;
+    u32 cached = a5 & 0xFFu;
+    Frame frame(game, 0x60u);
+    func_089E4C14(game, out, 0x08CF6ED8u);
     if (cached != 0u) {
-        if (call(rt, ctx, 0x089A41A8u, {owner, out, text}) != 0u || call(rt, ctx, 0x089A4284u, {owner, out, text}) != 0u) {
-            give(ctx, out);
+        if (func_089A41A8(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
             return;
         }
     }
-    put(rt, frame.at(0x20u), 0u);  // the saved state, stored on both paths
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) put(rt, frame.at(0x20u), call(rt, ctx, 0x08B3544Cu, {0xFFFFFFF0u}));
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA4EF8u, frame.at(1u)});
-    const u32 chars = word(rt, text);
-    const u32 other = word(rt, frame.at(4u));
-    const u32 length = word(rt, chars - 0xCu);
-    const u32 other_length = word(rt, other - 0xCu);
-    put(rt, frame.at(0x14u), length);
-    put(rt, frame.at(0x18u), other_length);
+    put(game, frame.at(0x20u), 0u);  // the saved state, stored on both paths
+    if ((word(game, owner + 0x138u) & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
+    func_08B85EB8(game, frame.at(4u), 0x08CA4EF8u, frame.at(1u));
+    const u32 chars = word(game, text);
+    const u32 other = word(game, frame.at(4u));
+    const u32 length = word(game, chars - 0xCu);
+    const u32 other_length = word(game, other - 0xCu);
+    put(game, frame.at(0x14u), length);
+    put(game, frame.at(0x18u), other_length);
     u32 difference = length - other_length;
-    const u32 order = call(rt, ctx, 0x08B36170u, {chars, other, other_length < length ? other_length : length});
+    const u32 order = gt_libc_memcmp(game, chars, other, other_length < length ? other_length : length);
     if (order != 0u) difference = order;
     const u32 other_header = other - 0xCu;
-    if (other_header != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {other_header, frame.at(0u)});
+    if (other_header != 0x08D74FD0u && signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, other_header);
     }
     u32 temporary;
     if (difference == 0u) {
         temporary = frame.at(0x10u);
-        call(rt, ctx, 0x089F52BCu, {temporary, owner});
+        func_089F52BC(game, temporary, owner);
     } else {
         temporary = frame.at(0xCu);
-        call(rt, ctx, 0x089E4C2Cu, {temporary, owner});
+        func_089E4C2C(game, temporary, owner);
     }
-    if (out != temporary) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    u32 object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    put8(rt, object + 0x10u, flag_a);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    put8(rt, object + 0x11u, flag_b);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    if (call_virtual(rt, ctx, object, 0x18u, {object, text}) == 0u) {
+    if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+    gt_core_holder_destroy(game, temporary);
+    u32 object = word(game, out);
+    if (object == 0u) gt_core_null_object_check(game);
+    put8(game, object + 0x10u, flag_a);
+    object = word(game, out);
+    if (object == 0u) gt_core_null_object_check(game);
+    put8(game, object + 0x11u, flag_b);
+    object = word(game, out);
+    if (object == 0u) gt_core_null_object_check(game);
+    if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
         const u32 fallback = frame.at(8u);
-        call(rt, ctx, 0x089E4C14u, {fallback, 0x08CF6ED8u});
-        if (out != fallback) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, fallback)});
-        call(rt, ctx, 0x08A5B9ECu, {fallback});
+        func_089E4C14(game, fallback, 0x08CF6ED8u);
+        if (out != fallback) gt_core_holder_reset(game, out, word(game, fallback));
+        gt_core_holder_destroy(game, fallback);
         cached = 0u;
     }
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) call(rt, ctx, 0x08B3544Cu, {word(rt, frame.at(0x20u))});
-    if (cached != 0u) call(rt, ctx, 0x089A4EFCu, {owner, text, out});
-    give(ctx, out);
+    if ((word(game, owner + 0x138u) & 2u) != 0u) func_08B3544C(game);
+    if (cached != 0u) func_089A4EFC(game, owner, text, out);
 }
 
-} // namespace st_08992AA4
 } // namespace gt::game
 
 GT_DECOMP(0x08992AA4u, gt::game::st_08992AA4::func_08992AA4, gt::ReturnKind::Word);
-GT_DECOMP(0x089A50A0u, gt::game::st_08992AA4::func_089A50A0, gt::ReturnKind::Word);

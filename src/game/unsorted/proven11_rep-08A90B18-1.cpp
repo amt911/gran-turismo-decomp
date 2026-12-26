@@ -180,38 +180,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // at +0x13C (four bytes apart, the first one before the count), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0
 // and the work goes on in it with +0x1F4.
 
-// 0x220 (0x08A90B18, a0 = object): stores the vtable 0x08CB6C98 at +0, runs 0x08A90888, destroys the member at +0x30
-// and releases the two vectors at +0x24 and +0x18 (0x08C2AE8C / 0x08A5BC54), then the member at +0x14 when it is not
-// null (0x08A5B930) and goes on in 0x08A780B0(object). v0 = its answer.
-void func_08A90B18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    // a1..a3 come in from the caller and the asm passes them on untouched wherever it does not write them.
-    const u32 inherited_a1 = ctx.gpr[5];
-    const u32 inherited_a2 = ctx.gpr[6];
-    const u32 inherited_a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CB6C98u);
-    call(rt, ctx, 0x08A90888u, {self, inherited_a1, inherited_a2, inherited_a3});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x30u, inherited_a1, inherited_a2, inherited_a3});
-    // Vector at +0x24 (scratch sp+1). The asm sets a1 = (end - begin) >> 2 << 2 and a2 = 4 whether or not the
-    // release runs (the sll sits in the delay slot of the beqz), so both are read after the prepare call.
-    const u32 first = self + 0x24u;
-    call(rt, ctx, 0x08C2AE8Cu, {word(rt, first), word(rt, first + 4u), frame.at(1u), inherited_a3});
-    const u32 first_begin = word(rt, first);
-    const u32 first_count = static_cast<u32>(static_cast<s32>(word(rt, first + 8u) - first_begin) >> 2) << 2;
-    if (first_begin != 0u) call(rt, ctx, 0x08A5BC54u, {first_begin, first_count, 4u, inherited_a3});
-    // Vector at +0x18 (scratch sp+0), the same way.
-    const u32 second = self + 0x18u;
-    call(rt, ctx, 0x08C2AE8Cu, {word(rt, second), word(rt, second + 4u), frame.at(0u), inherited_a3});
-    const u32 second_begin = word(rt, second);
-    const u32 second_count = static_cast<u32>(static_cast<s32>(word(rt, second + 8u) - second_begin) >> 2) << 2;
-    if (second_begin != 0u) call(rt, ctx, 0x08A5BC54u, {second_begin, second_count, 4u, inherited_a3});
-    // After that the asm's a1 is second_count and a2 is 4 on both paths; a3 is still inherited.
-    const u32 member = word(rt, self + 0x14u);
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member, second_count, 4u, inherited_a3});
-    call(rt, ctx, 0x08A780B0u, {self, second_count, 4u, inherited_a3});
-}
-
 // 0x224 (0x0899796C, a0 = object): stores the two vtables (0x08CCBE20 at +0, 0x08CCC078 at +0x38), destroys the two
 // members at +0x184 and +0x180 (0x08A5B9EC), releases the two 0xC-byte vectors at this+0x164 and this+0x158 in that
 // order (0x08BF0F4C / 0x08A5BC54), the member at +0x154 when it is not null, and goes on in 0x08994D78(object).
@@ -255,4 +223,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p11::name, gt::ReturnKind::kind)
-NEW189(0x08A90B18u, func_08A90B18, Word);

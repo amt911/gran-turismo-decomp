@@ -25,23 +25,6 @@ void copy_vector(Runtime &rt, u32 destination, u32 source) {
 
 } // namespace
 
-void func_08B4AEC4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const float t = ctx.fpr[12];
-    copy_vector(rt, frame.at(0xCu), first);
-    call_guest(rt, ctx, 0x08B4A5E8u, {frame.at(0xCu)}, {1.0f - t});
-    copy_vector(rt, frame.at(0u), second);
-    call_guest(rt, ctx, 0x08B4A5E8u, {frame.at(0u)}, {t});
-    copy_vector(rt, frame.at(0x18u), frame.at(0xCu));
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B4AA34u, {frame.at(0x18u), frame.at(0x18u), frame.at(0u)});
-    copy_vector(rt, out, frame.at(0x18u));
-    ctx.fpr[0] = std::bit_cast<float>(word(rt, out));
-}
-
 } // namespace big_08B4AEC4
 } // namespace gt::game
 
-GT_DECOMP(0x08B4AEC4u, gt::game::big_08B4AEC4::func_08B4AEC4, gt::ReturnKind::Word);

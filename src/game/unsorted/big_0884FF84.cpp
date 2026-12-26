@@ -30,40 +30,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_0884FF84(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 cast = frame.at(4);
-    call_keep(rt, ctx, 0x088547C4u, {cast, self_ref});
-    const u32 owner = word(rt, cast);
-    if (owner == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 middle = call_keep(rt, ctx, 0x08854678u, {owner}).v0;
-    call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-    const u32 object = call_keep(rt, ctx, 0x088A5D0Cu, {middle}).v0;
-    const u32 buffer = call_keep(rt, ctx, 0x08B2B5E0u, {0x1B0u}).v0;
-    for (u32 offset = 0u; offset < 0x1B0u; offset += 0x10u) {
-        // four words are loaded before any is stored, as the original's loop does
-        const u32 w0 = word(rt, object + 0x38u + offset);
-        const u32 w1 = word(rt, object + 0x38u + offset + 4u);
-        const u32 w2 = word(rt, object + 0x38u + offset + 8u);
-        const u32 w3 = word(rt, object + 0x38u + offset + 0xCu);
-        put(rt, buffer + offset, w0);
-        put(rt, buffer + offset + 4u, w1);
-        put(rt, buffer + offset + 8u, w2);
-        put(rt, buffer + offset + 0xCu, w3);
-    }
-    call_keep(rt, ctx, 0x08A52AB8u, {frame.at(0), word(rt, 0x08CE2D04u), buffer, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    const u32 made = word(rt, frame.at(0));
-    if (result_slot != frame.at(0)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, made});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    const u32 counter = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, counter);
-    ctx.gpr[2] = counter;
-}
-
 } // namespace
 } // namespace big_0884FF84
 } // namespace gt::game
 
-GT_DECOMP(0x0884FF84u, gt::game::big_0884FF84::func_0884FF84, gt::ReturnKind::Word);

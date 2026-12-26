@@ -1,0 +1,68 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 call_vtable_in_v0(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    low_word_before(game, word(game, object)); answer = word(game, object);
+    kept_v1 = word(game, answer + slot);
+    return call_address(game, kept_v1, arguments, {}).v0;
+}
+
+u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
+    call_address(game, producer, {object_address});
+    const u32 object = word(game, object_address);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+// 0x088E59A0(self): each of the members at +4 (only when it exists) and +0 has its virtual slot 0x10 called and its
+// +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
+// 0x38 answered non-zero).
+GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 second = word(game, self + 4u);
+    if (second != 0u) {
+        call_vtable_in_v0(game, second, 0x10u, {second});
+        put(game, word(game, self + 4u) + 0x530u, 0u);
+    }
+    call_virtual(game, word(game, self), 0x10u, {word(game, self)});
+    put(game, word(game, self) + 0x530u, 0u);
+    func_08B08D54(game, word(game, word(game, self) + 0xA8u));
+    func_08B08D84(game, word(game, word(game, self) + 0xA8u), 0u);
+    (void)(0u < call_virtual(game, word(game, self), 0x38u, {word(game, self)}).v0 ? 1u : 0u);
+}
+
+GT_FUNCTION(0x08A3B2A8u, MMusic_isPausing, Word, (Game &game, u32 a0, u32)) {
+    Frame frame(game, 0x20u);
+    {
+        const u32 out = a0;
+        const u32 object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
+        const u32 value = func_08A3A328(game, object);
+        adhoc_new_integer_object(game, frame.at(4u), value);
+        {
+            u32 temporary = frame.at(4u);
+            u32 object_address = frame.at(0u);
+            {
+                if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+                gt_core_holder_destroy(game, temporary);
+            }
+            return gt_core_holder_destroy(game, object_address);
+        }
+    }
+}
+
+} // namespace gt::game

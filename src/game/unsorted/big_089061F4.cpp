@@ -36,27 +36,6 @@ void call_guest_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
 
 } // namespace
 
-void func_089061F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    const u32 scaled = static_cast<u32>(trunc_w_s(psp_mul(value, 1000.0f)));
-    put_float(rt, 0x08CE9F28u, value);
-    const u32 total = word(rt, 0x08CE9F2Cu) + scaled;
-    put(rt, 0x08CE9F2Cu, total);
-    ctx.gpr[2] = scaled;  // mfc1 v0 / addu v1: a member callee that returns early leaves them
-    ctx.gpr[3] = total;
-    for (u32 offset = 4u; offset <= 0x14u; offset += 4u) {
-        call_guest_keep(rt, ctx, 0x08905984u, {word(rt, self + offset)});
-    }
-    for (u32 offset = 4u; offset <= 0x14u; offset += 4u) {
-        call_guest_keep(rt, ctx, 0x089061D8u, {word(rt, self + offset)});
-    }
-    ctx.fpr[12] = value;
-    tail_call(ctx, 0x08905EB4u, {self, 0xFFFFFFFFu});
-}
-
 } // namespace big_089061F4
 } // namespace gt::game
 
-GT_DECOMP(0x089061F4u, gt::game::big_089061F4::func_089061F4, gt::ReturnKind::Word);

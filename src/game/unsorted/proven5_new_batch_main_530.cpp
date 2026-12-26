@@ -84,66 +84,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // 0x08A122E0 (a0 = the caller's holder): builds a temporary at sp + 4, and when the object its word 0 points to has a
 // non-zero byte at +0x1E, emits a true bool into sp; then resets a0 from it and destroys both holders.
 
-// 0x08A12364: the same body as 0x08A122E0 with the byte at +0x1D instead of +0x1E.
-void func_08A12364(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u) + 4u;
-    call(rt, ctx, 0x08A12150u, {temp});
-    const u32 object = word(rt, temp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9930u});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), rt.memory().load8(object + 0x1Du) != 0u ? 1u : 0u});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {temp});
-}
-
-// 0x08A61E58 (a0 = the caller's holder): builds a temporary at sp, and when the object its word 0 points to has a
-// non-zero word at +0x50, emits a true bool into sp + 4; then resets a0 and destroys both holders.
-void func_08A61E58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u) + 4u;
-    call(rt, ctx, 0x08A61C18u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB02D0u});
-    call(rt, ctx, 0x08A97A6Cu, {temp, word(rt, object + 0x50u) != 0u ? 1u : 0u});
-    if (out != temp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, temp)});
-    call(rt, ctx, 0x08A5B9ECu, {temp});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x08A78BE8 (a0 = the caller's holder, a1 = a holder whose word 0 is an object): calls the object's vtable slot 0x24,
-// stores the answer at sp, builds 0x08A924F0(sp + 4, sp), then resets a0 from it and destroys it.
-void func_08A78BE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u) + 4u;
-    const u32 object = word(rt, ctx.gpr[5]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 table = word(rt, object);
-    const u32 value = call_indirect(rt, ctx, word(rt, table + 0x24u), {object});
-    put(rt, frame.at(0u), value);
-    call(rt, ctx, 0x08A924F0u, {temp, frame.at(0u)});
-    if (out != temp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, temp)});
-    call(rt, ctx, 0x08A5B9ECu, {temp});
-}
-
-// 0x08A815B8 (a0 = the caller's holder): builds a temporary at sp, and when the object its word 0 points to has a zero
-// word at +0x28, emits a true bool into sp + 4 (sltiu $a1, $a1, 1); then resets a0 and destroys both holders.
-void func_08A815B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u) + 4u;
-    call(rt, ctx, 0x08A810F4u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15FCu});
-    call(rt, ctx, 0x08A97A6Cu, {temp, word(rt, object + 0x28u) == 0u ? 1u : 0u});
-    if (out != temp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, temp)});
-    call(rt, ctx, 0x08A5B9ECu, {temp});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08ABB2E4: calls vtable slot 0x68 on each word +4 of the list at 0x08D77184, calls 0x08ABA3AC, then calls slot 0x6C
 // on the (re-read) list's members.
 
@@ -156,35 +96,8 @@ void func_08A815B8(Runtime &rt, AllegrexContext &ctx) {
 // (storing -1 back), and the pointer at +0x540 when set (clearing +0x540 and +0x544). v0 ends as the last word read
 // from +0x540 when that pointer is null, as the original leaves it.
 
-// The field at this + 0x14 is a word multiplied by the virtual's answer (mult / mflo: signed), emitted as a day.
-void func_08A60370(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x4Cu, FieldKind::Word, CompareOp::ResultAtLeastUnsigned, 0x08CB00F8u, 0x08A97A6Cu); }
-
-void func_08A73944(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x38u, FieldKind::SignedHalf, CompareOp::Equal, 0x08CB0BA8u, 0x08A97A6Cu); }
-void func_08A73ACC(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x38u, FieldKind::SignedHalf, CompareOp::FieldAtLeast, 0x08CB0BA8u, 0x08A97A6Cu); }
-
-void func_08A9641C(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x34u, FieldKind::SignedByte, CompareOp::Product, 0x08CB21E8u, 0x08A85B1Cu); }
-
-void func_08A97ED0(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x30u, FieldKind::UnsignedByte, CompareOp::NotEqual, 0x08CB2298u, 0x08A97A6Cu); }
-
-void func_08AB09AC(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x48u, FieldKind::UnsignedHalf, CompareOp::FieldAtLeastUnsigned, 0x08CB3A78u, 0x08A97A6Cu); }
-void func_08AB0AB0(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x48u, FieldKind::UnsignedHalf, CompareOp::ResultAtLeastUnsigned, 0x08CB3A78u, 0x08A97A6Cu); }
-
-void func_08AB2054(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::NotEqual, 0x08CB3AF0u, 0x08A97A6Cu); }
-
 } // namespace
 } // namespace new_batch_main_530_p5
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p5::name, gt::ReturnKind::kind)
-NEW530(0x08A12364u, func_08A12364, Word);
-NEW530(0x08A60370u, func_08A60370, Word);
-NEW530(0x08A61E58u, func_08A61E58, Word);
-NEW530(0x08A73944u, func_08A73944, Word);
-NEW530(0x08A73ACCu, func_08A73ACC, Word);
-NEW530(0x08A78BE8u, func_08A78BE8, Word);
-NEW530(0x08A815B8u, func_08A815B8, Word);
-NEW530(0x08A9641Cu, func_08A9641C, Word);
-NEW530(0x08A97ED0u, func_08A97ED0, Word);
-NEW530(0x08AB09ACu, func_08AB09AC, Word);
-NEW530(0x08AB0AB0u, func_08AB0AB0, Word);
-NEW530(0x08AB2054u, func_08AB2054, Word);

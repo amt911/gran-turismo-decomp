@@ -43,21 +43,6 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // func_08857D64(this = a0, flag = a1 as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
 
-// func_0888ACDC(this = a0): 20, 4, 3 and 4 members of 0xA8 bytes each from +0, +0xD78, +0x1018 and +0x12B8 go
-// through 0x0888A86C, the byte at +0x1C34 is cleared, and the object tail-calls 0x0888AB4C with (this, 0).
-void func_0888ACDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        for (u32 index = 0u; index < 20u; ++index) (void)call(rt, ctx, 0x0888A86Cu, {self + index * 0xA8u});
-        for (u32 index = 0u; index < 4u; ++index) (void)call(rt, ctx, 0x0888A86Cu, {self + 0xD78u + index * 0xA8u});
-        for (u32 index = 0u; index < 4u; ++index) (void)call(rt, ctx, 0x0888A86Cu, {self + 0x1018u + index * 0xA8u});
-        for (u32 index = 0u; index < 4u; ++index) (void)call(rt, ctx, 0x0888A86Cu, {self + 0x12B8u + index * 0xA8u});
-        rt.memory().store8(self + 0x1C34u, 0u);
-    }
-    tail_call(ctx, 0x0888AB4Cu, {self, 0u});
-}
-
 // func_08AE1554(this = a0, amount = a1 signed, f12 = a scale): 0x08AEB808(this, amount), then a 4-byte-per-entry
 // scratch buffer (the word at 0x08D4069C entries, rounded up to 16) on the stack: 0x08ADE4AC(buffer, this, 0)
 // fills it and 0x08AEB82C(buffer) makes the reader; the amount is clamped to [-0x80, 0x80], 0x08ADFC5C(clamped)
@@ -141,4 +126,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p38::name, gt::ReturnKind::kind)
-NEW3443(0x0888ACDCu, func_0888ACDC, Word);

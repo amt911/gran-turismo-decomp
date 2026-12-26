@@ -81,9 +81,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
     put_half(rt, sums + 0x10Cu, second);
     ctx.gpr[2] = first;
 }
-void func_0892CF9C(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x7u, 0x8u, 0x0u, 0x2u); }
-void func_0892D1C0(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x9u, 0xAu, 0x4u, 0x6u); }
-
 // 0x0895F194 (a0 = the object whose word at +8 is the track data, a1 = the segment index, a2 = the out xyz, a3 = a float out):
 // samples the 12-byte point records at data + 0x610 (xyz at +8/+0xC/+0x10). With the state byte at +0x67A equal to 20 it copies
 // the record of (byte +0x678 - index, +5 when negative) and returns (4 - index) * 20 / 80; with index 0 it runs
@@ -141,13 +138,6 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 head) {
         if (node == 0u) return;
     }
 }
-void func_089A4AE4(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08A0DF1Cu, 0x08BF5A9Cu); }
-void func_089B8580(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08A0DF1Cu, 0x08BFDEDCu); }
-void func_089B9B48(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x089BCCDCu, 0x08BFE5A4u); }
-void func_089D0A5C(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x089958A0u, 0x08C02400u); }
-void func_089F88A0(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x089D7BE0u, 0x08C0C34Cu); }
-void func_089FFE38(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08A10020u, 0x08C0EF40u); }
-
 constexpr u32 kEmptyString = 0x08D74FD0u;
 
 // 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run, then
@@ -162,11 +152,3 @@ constexpr u32 kEmptyString = 0x08D74FD0u;
 } // namespace gt::game
 
 #define NEW111(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_111::name, gt::ReturnKind::kind)
-NEW111(0x0892CF9Cu, func_0892CF9C, Word);
-NEW111(0x0892D1C0u, func_0892D1C0, Word);
-NEW111(0x089A4AE4u, func_089A4AE4, Word);
-NEW111(0x089B8580u, func_089B8580, Word);
-NEW111(0x089B9B48u, func_089B9B48, Word);
-NEW111(0x089D0A5Cu, func_089D0A5C, Word);
-NEW111(0x089F88A0u, func_089F88A0, Word);
-NEW111(0x089FFE38u, func_089FFE38, Word);

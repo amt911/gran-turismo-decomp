@@ -40,19 +40,6 @@ constexpr u32 kHi0x08D4 = 0x08D40000u;
 
 
 
-void func_08B0D210(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = kHi0x08D7;
-    walk_virtual_list(rt, ctx, word(rt, 0x08D7734Cu), 0x4u, 0x0u, 0x10u);
-}
-
-void func_08ABCCCC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = kHi0x08D7;
-    walk_virtual_list(rt, ctx, word(rt, 0x08D77190u), 0x4u, 0x0u, 0x8u);
-}
-
-
 // Copies the object's own state as a clear: when the cell still holds `self`, it is zeroed; then the object's
 // vtable slot 0 is called with (object, the cell's first word), and both words of `self` are cleared.
 
@@ -95,73 +82,8 @@ void forward_to_object(Runtime &rt, AllegrexContext &ctx, u32 slot_offset) {
 // Allocates an object of 0x20 bytes, sets its words (+0x1C = -1, +0x18 = -1), stores it at self and sets the flag
 // logic of the vtable at 0x08D75E84 as func_08A1C8A8 does.
 
-// Resets the object at self: vtable, releases the two owned sub-objects (+0xDC, +0xD4) through func_08B61FC0, releases
-// the handler at +0xCC through its vtable slot 0, finishes with func_088AFB14(self + 0xBC) and the final vtable.
-void func_088F0A20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CC3A50u);
-    const u32 first = word(rt, self + 0xDCu);
-    if (first != 0u) {
-        call(rt, ctx, 0x08B61FC0u, {first});
-    }
-    put(rt, self + 0xE0u, 0u);
-    const u32 second = word(rt, self + 0xD4u);
-    put(rt, self + 0xDCu, 0u);
-    if (second != 0u) {
-        call(rt, ctx, 0x08B61FC0u, {second});
-    }
-    put(rt, self + 0xD8u, 0u);
-    put(rt, self + 0xD4u, 0u);
-    const u32 handler = word(rt, self + 0xD0u);
-    if (handler != 0u) {
-        const u32 vtable = word(rt, handler);
-        call_indirect(rt, ctx, word(rt, vtable), {handler, word(rt, self + 0xCCu)});
-        put(rt, self + 0xD0u, 0u);
-        put(rt, self + 0xCCu, 0u);
-    }
-    call(rt, ctx, 0x088AFB14u, {self + 0xBCu});
-    put(rt, self, 0x08CC3AA8u);
-    ctx.gpr[2] = 0x08CC3AA8u;
-}
-
-// Walks the object at self through func_089AA658 / func_089A717C / func_089A7120 and finishes with func_089A6A7C or
-// func_089A6A68, then func_08A5B9EC on the stack buffer; answers self.
-void func_089AB6D8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 key = 0x08CA50ACu;
-    call(rt, ctx, 0x089AA658u, {sp});
-    u32 object = word(rt, sp);
-    if (object == 0u) {
-        call(rt, ctx, 0x08A5BB7Cu, {key});
-    }
-    const u32 first = call(rt, ctx, 0x089A717Cu, {object});
-    object = word(rt, sp);
-    bool second_ok = false;
-    if (first != 0u) {
-        if (object == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {key});
-        }
-        const u32 second = call(rt, ctx, 0x089A7120u, {object});
-        second_ok = (second != 0u);
-    }
-    if (second_ok) {
-        call(rt, ctx, 0x089A6A68u, {self, sp});
-    } else {
-        call(rt, ctx, 0x089A6A7Cu, {self});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    ctx.gpr[2] = self;
-}
-
 }  // namespace
 }  // namespace new_batch_main_3442_p5
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3442_p5::name, gt::ReturnKind::kind)
-NEWM(0x08B0D210u, func_08B0D210, Word);
-NEWM(0x08ABCCCCu, func_08ABCCCC, Word);
-NEWM(0x088F0A20u, func_088F0A20, Word);
-NEWM(0x089AB6D8u, func_089AB6D8, Word);

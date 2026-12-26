@@ -49,41 +49,6 @@ s32 half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memo
 
 } // namespace
 
-void func_08B044C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float dt = ctx.fpr[12];
-    const u32 view = self + 0x1Cu;
-    GuestFrame frame(ctx, 0x80u);
-    (void)frame;
-
-    // The original also loads the second chain's first entry address (a dead value) and so reads through +0x24.
-    if (half_at(rt, view + 2u) >= 0) (void)word(rt, word(rt, self + 0x24u));
-    u32 container = word(rt, view + 8u);
-    u32 entry = entry_at(rt, container, half_at(rt, view));
-    while (entry != 0u) {
-        const u32 flags = rt.memory().load16(entry + 0xE2u);
-        if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u && (flags & 0x100u) == 0u)
-            (void)call_floats(rt, ctx, 0x08AFF62Cu, {entry, self + 0xB4u}, {dt});
-        entry = entry_at(rt, container, half_at(rt, entry + 0xE8u));
-    }
-
-    (void)call_floats(rt, ctx, 0x08B04000u, {self}, {});
-    (void)call_floats(rt, ctx, 0x08B03F10u, {self}, {dt});
-
-    container = word(rt, view + 8u);
-    entry = entry_at(rt, container, half_at(rt, view));
-    while (entry != 0u) {
-        const u32 flags = rt.memory().load16(entry + 0xE2u);
-        if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u) {
-            (void)call_floats(rt, ctx, 0x08B00220u, {entry}, {dt});
-            const u32 first = word(rt, self + 0x38u);
-            if (first != word(rt, self + 0x3Cu)) (void)call_floats(rt, ctx, 0x08AFD748u, {entry, word(rt, first)}, {});
-        }
-        entry = entry_at(rt, container, half_at(rt, entry + 0xE8u));
-    }
-}
-
 } // namespace big_08B044C0
 } // namespace gt::game
 
-GT_DECOMP(0x08B044C0u, gt::game::big_08B044C0::func_08B044C0, gt::ReturnKind::Void);

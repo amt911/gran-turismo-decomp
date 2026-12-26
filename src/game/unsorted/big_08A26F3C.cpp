@@ -31,38 +31,7 @@ constexpr u32 kReadValue = 0x08B0D678u;       // the current value as a float in
 constexpr u32 kNotifyListeners = 0x08B0D828u;
 constexpr u32 kDetach = 0x08A26ED8u;          // drops the object at +0x28
 
-void func_08A26F3C(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const bool keep = (ctx.gpr[5] & 0xFFu) != 0u;
-
-    (void)call_guest(rt, ctx, kLockMutex, {self});
-    const bool running = rt.memory().load8(self + 0x2Cu) != 0u;
-    s32 result = 0;
-    if (running) {
-        result = -static_cast<s32>(call_guest(rt, ctx, kPollListeners, {}));
-        if (result == 0) result = rt.memory().load8(self + 0x2Du) != 0u ? 0 : -2;
-    } else if (!keep) {
-        const float value = call_guest(rt, ctx, kReadValue, {}, {}).f0;
-        const float scaled = value * 100.0f * 10000.0f;
-        const s32 stored = static_cast<s32>(ctx.fpu_float_to_word(scaled, 1u));
-        put(rt, self + 0x34u, static_cast<u32>(stored < 0xF423F ? stored : 0xF423F));
-    }
-    (void)call_guest(rt, ctx, kUnlockMutex, {self});
-
-    if (word(rt, self + 0x28u) != 0u) {
-        if (keep) {
-            (void)call_guest(rt, ctx, kNotifyListeners, {});
-            (void)call_guest(rt, ctx, kDetach, {self});
-        } else if (running) {
-            (void)call_guest(rt, ctx, kDetach, {self});
-        }
-    }
-    ctx.gpr[2] = result != 0 ? static_cast<u32>(result) : word(rt, self + 0x34u);
-}
-
 } // namespace
 } // namespace big_08A26F3C
 } // namespace gt::game
 
-GT_DECOMP(0x08A26F3Cu, gt::game::big_08A26F3C::func_08A26F3C, gt::ReturnKind::Word);

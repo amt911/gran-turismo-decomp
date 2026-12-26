@@ -181,47 +181,6 @@ void string_of_field(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 field,
     call_set(rt, ctx, kRelease, {object_slot});
 }
 
-void func_08979738(Runtime &rt, AllegrexContext &ctx) {
-    string_of_getter(rt, ctx, 0x08978000u, 0x08977760u, 0x08CA2F94u);
-}
-
-
-void func_0898AEA8(Runtime &rt, AllegrexContext &ctx) {
-    string_of_object_getter(rt, ctx, 0x089896CCu, 0x08989414u, 0x08CA39F0u);
-}
-
-
-
-void func_089BBD28(Runtime &rt, AllegrexContext &ctx) {
-    string_of_field(rt, ctx, 0x089BB3A8u, 0x54u, 0x08CA5CB0u);
-}
-
-
-void func_089C0160(Runtime &rt, AllegrexContext &ctx) {
-    string_of_getter(rt, ctx, 0x089BEE4Cu, 0x089BF490u, 0x08CA5EB4u);
-}
-
-
-
-
-
-
-void func_089F2BA8(Runtime &rt, AllegrexContext &ctx) {
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F1744u, 0x08CA8158u);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
 // 0x08A406E4 (a0 = the output string, frame 0xA0): 0x08A3F684(frame+4, a1) builds the object (null trips 0x08CADA84),
 // 0x08A4064C(string at frame+0, object, frame+8, 0x80) formats it; the string is assigned to a0 unless a0 is it, and
 // both temporaries are released.
@@ -247,8 +206,3 @@ void func_089F2BA8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938_p5::name, gt::ReturnKind::kind)
-NEW938(0x08979738u, func_08979738, Word);
-NEW938(0x0898AEA8u, func_0898AEA8, Word);
-NEW938(0x089BBD28u, func_089BBD28, Word);
-NEW938(0x089C0160u, func_089C0160, Word);
-NEW938(0x089F2BA8u, func_089F2BA8, Word);

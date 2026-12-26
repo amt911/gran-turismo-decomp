@@ -221,11 +221,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A5E9CC(Runtime &rt, AllegrexContext &ctx) {
-    // The asm sets a1 = 0 when loaded < pair (unsigned) and 1 otherwise: the bool is the negation.
-    pair_compare_emit(rt, ctx, 0x08CB0080u, 0x50u, PairOrder::UnsignedLess, true);
-}
-
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
 // pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
 // sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
@@ -284,4 +279,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p10::name, gt::ReturnKind::kind)
-NEW537(0x08A5E9CCu, func_08A5E9CC, Word);

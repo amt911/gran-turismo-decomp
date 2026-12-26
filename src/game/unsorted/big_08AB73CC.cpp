@@ -87,62 +87,8 @@ void visit_children(Runtime &rt, AllegrexContext &ctx, u32 node, u32 log) {
     }
 }
 
-void func_08AB73CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = ctx.gpr[4];
-    const u32 log = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-
-    if (rt.memory().load8(node + 0x10u) != 0u) {
-        const u32 name = frame.at(0x14u);
-        const u32 text = frame.at(0x10u);
-        call_set(rt, ctx, kNameOf, {name, node});
-        const u32 name_data = word(rt, name);
-        call_set(rt, ctx, kTextOf, {text, node});
-        call_set(rt, ctx, kPrint, {log, kFormatNode, name_data, word(rt, text)});
-        release(rt, ctx, text, frame.at(4u));
-        release(rt, ctx, name, frame.at(3u));
-        if (word(rt, node + 0x14u) != word(rt, node + 0x18u)) {
-            call_set(rt, ctx, kPrint, {log, kFormatOpen});
-            call_set(rt, ctx, kIndentUp, {log});
-            visit_children(rt, ctx, node, log);
-            call_set(rt, ctx, kIndentDown, {log});
-        }
-        call_set(rt, ctx, kPrint, {log, kFormatClose});
-        return;
-    }
-
-    const u32 chain = frame.at(0x18u);  // begin, end, capacity
-    put(rt, chain, 0u);
-    put(rt, chain + 4u, 0u);
-    put(rt, chain + 8u, 0u);
-    call_set(rt, ctx, kChainOf, {node, chain});
-    for (u32 index = 0u; index < ((word(rt, chain + 4u) - word(rt, chain)) >> 2); ++index) {
-        const u32 link = element_at(rt, ctx, word(rt, chain), index, kChainName);
-        const u32 name = frame.at(0xCu);
-        call_set(rt, ctx, kNameString, {name, link});
-        const u32 link_again = element_at(rt, ctx, word(rt, chain), index, kChainName);
-        const u32 text = frame.at(8u);
-        call_set(rt, ctx, kTextString, {text, link_again});
-        call_set(rt, ctx, kPrint, {log, kFormatChain, word(rt, name), word(rt, text)});
-        release(rt, ctx, text, frame.at(2u));
-        release(rt, ctx, name, frame.at(1u));
-        call_set(rt, ctx, kIndentUp, {log});
-    }
-    visit_children(rt, ctx, node, log);
-    for (u32 index = 0u; index < ((word(rt, chain + 4u) - word(rt, chain)) >> 2); ++index) {
-        call_set(rt, ctx, kIndentDown, {log});
-        call_set(rt, ctx, kPrint, {log, kFormatClose});
-    }
-    call_set(rt, ctx, kDestroyRange, {word(rt, chain), word(rt, chain + 4u), frame.at(0u)});
-    const u32 storage = word(rt, chain);
-    const u32 capacity = (word(rt, chain + 8u) - storage) >> 2;
-    ctx.gpr[2] = capacity;
-    if (storage != 0u) call_set(rt, ctx, kFreeStorage, {storage, capacity << 2, 4u});
-}
-
 } // namespace
 } // namespace big_08AB73CC
 } // namespace gt::game
 
 #define BIG08AB73CC(address, name, kind) GT_DECOMP(address, gt::game::big_08AB73CC::name, gt::ReturnKind::kind)
-BIG08AB73CC(0x08AB73CCu, func_08AB73CC, Word);

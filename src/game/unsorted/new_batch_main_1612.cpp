@@ -68,48 +68,8 @@ void member_calls_then_offset(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     ctx.gpr[2] = self + offset;
 }
 
-void func_08A87D18(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A87C28u); }
-void func_08A89AE0(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A899F4u); }
-void func_08A8A5A0(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A5D190u, 0x08A8A3B8u); }
-void func_08A8C2D8(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A8C1ECu); }
-void func_08A90534(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A90488u); }
-void func_08A90574(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A90488u); }
-void func_08A95F3C(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A95E4Cu); }
-void func_08A986B4(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A985C8u); }
-void func_08A9B9A8(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A9B8FCu); }
-void func_08A9B9E8(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08A9B8FCu); }
-void func_08AABC8C(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A52AB0u, 0x08AABBE0u); }
-void func_08AAC154(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A52AB0u, 0x08AAC0A8u); }
-void func_08AAC67C(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A52AB0u, 0x08AAC570u); }
-void func_08AAF634(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08AAF588u); }
-void func_08AAF674(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08AAF588u); }
-
-void func_08A9BBF0(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x34u); }
-void func_08A9BC70(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x3Cu); }
-void func_08A9BCF0(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x40u); }
-void func_08A9BD70(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x44u); }
-
 } // namespace
 } // namespace new_batch_main_1612
 } // namespace gt::game
 
 #define NEW1612(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1612::name, gt::ReturnKind::kind)
-NEW1612(0x08A87D18u, func_08A87D18, Word);
-NEW1612(0x08A89AE0u, func_08A89AE0, Word);
-NEW1612(0x08A8A5A0u, func_08A8A5A0, Word);
-NEW1612(0x08A8C2D8u, func_08A8C2D8, Word);
-NEW1612(0x08A90534u, func_08A90534, Word);
-NEW1612(0x08A90574u, func_08A90574, Word);
-NEW1612(0x08A95F3Cu, func_08A95F3C, Word);
-NEW1612(0x08A986B4u, func_08A986B4, Word);
-NEW1612(0x08A9B9A8u, func_08A9B9A8, Word);
-NEW1612(0x08A9B9E8u, func_08A9B9E8, Word);
-NEW1612(0x08A9BBF0u, func_08A9BBF0, Word);
-NEW1612(0x08A9BC70u, func_08A9BC70, Word);
-NEW1612(0x08A9BCF0u, func_08A9BCF0, Word);
-NEW1612(0x08A9BD70u, func_08A9BD70, Word);
-NEW1612(0x08AABC8Cu, func_08AABC8C, Word);
-NEW1612(0x08AAC154u, func_08AAC154, Word);
-NEW1612(0x08AAC67Cu, func_08AAC67C, Word);
-NEW1612(0x08AAF634u, func_08AAF634, Word);
-NEW1612(0x08AAF674u, func_08AAF674, Word);

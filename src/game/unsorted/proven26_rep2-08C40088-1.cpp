@@ -100,40 +100,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // many entries, and the object at sp runs its virtual +0x88 once per entry; 0x08A61584 hands the list back and the
 // temporary at sp is destroyed.
 
-// 0x08C40088 (a0 = output, a1 = begin, a2 = end, a3 = a {table, size, kind} range): for every 0x20-byte element of
-// [begin, end) the entry at table + size/2 runs (a word from a table of tables when size is odd) with the kind byte;
-// the range header is copied to the output. v0 = a0.
-void func_08C40088(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 begin = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    const u32 range = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 flag = rt.memory().load8(range + 8u);
-    put(rt, frame.at(0u), flag);  // spilled before the other two header words are read
-    const u32 table = word(rt, range);
-    const u32 size = word(rt, range + 4u);
-    u32 source = begin;
-    if (begin != end) {
-        const u32 half = sra(size, 1);
-        const bool indirect = (size & 1u) != 0u;
-        const u32 kind = flag & 0xFFu;
-        do {
-            const u32 element = source + half;
-            const u32 target = indirect ? word(rt, word(rt, element) + table) : table;
-            call_indirect_result(rt, ctx, target, {element, kind});
-            source += 0x20u;
-        } while (end != source);
-    }
-    put(rt, out, table);
-    put(rt, out + 4u, size);
-    // The flag byte comes back from the stack slot (a callee may have changed it), and stays in v1.
-    const u32 kept_flag = word(rt, frame.at(0u));
-    put8(rt, out + 8u, kept_flag);
-    ctx.gpr[3] = kept_flag;
-    ctx.gpr[2] = out;
-}
-
 // 0x08833D44 (a0 = output, a1): a temporary at sp+4 comes from 0x08A2DA98, 0x088297A8 turns a1 into sp, 0x088294D0 /
 // 0x0885EDF8 reduce it, then the first temporary's +0x14 through 0x08A2D1B8 is combined by 0x088D9F2C; the value is
 // assigned to a0 when it is not sp+4. Both temporaries are destroyed; v0 = the last destroy's.
@@ -222,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p26::name, gt::ReturnKind::kind)
-NEW539(0x08C40088u, func_08C40088, Word);

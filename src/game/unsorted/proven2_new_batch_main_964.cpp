@@ -109,12 +109,6 @@ void member_call_then_release(Runtime &rt, AllegrexContext &ctx) {
         }
     }
 }
-void func_08C038E4(Runtime &rt, AllegrexContext &ctx) { member_call_then_release(rt, ctx); }
-void func_08C06220(Runtime &rt, AllegrexContext &ctx) { member_call_then_release(rt, ctx); }
-void func_08C07C6C(Runtime &rt, AllegrexContext &ctx) { member_call_then_release(rt, ctx); }
-void func_08C09090(Runtime &rt, AllegrexContext &ctx) { member_call_then_release(rt, ctx); }
-void func_08C37434(Runtime &rt, AllegrexContext &ctx) { member_call_then_release(rt, ctx); }
-
 // --- 0x08849408, 0x08849628, 0x08849738, 0x08849A7C, 0x08849E5C, 0x08849F6C --------------------------------
 // a0 = the output, a2 = a count, a3 = a pointer to the member object. A temporary is built at sp+8 (count > 0) or sp+4,
 // converted by 0x08846E50 and released. For count > 0 the member's virtual at +0x3C answers and `first` gets
@@ -256,8 +250,3 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p2::name, gt::ReturnKind::kind)
-NEW964(0x08C038E4u, func_08C038E4, Word);
-NEW964(0x08C06220u, func_08C06220, Word);
-NEW964(0x08C07C6Cu, func_08C07C6C, Word);
-NEW964(0x08C09090u, func_08C09090, Word);
-NEW964(0x08C37434u, func_08C37434, Word);

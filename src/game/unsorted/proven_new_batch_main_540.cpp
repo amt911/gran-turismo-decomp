@@ -127,37 +127,8 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 // 0x089F0B28 on it) and the walk goes on through 0x08B5F100 until the end node, which answers 0. v0 = the answer
 // (0 when nothing matched); the unlock 0x08B3457C comes last.
 
-// 0x08A14418 (a0 = object): marks +0x10C, initialises the block at +0xD8 (0x08B28C74) with +0x108 cleared, feeds
-// +0x104 to 0x08B2E224 / 0x08B2E28C, gets a temporary at sp from 0x089C9C34 and its +0x1B4 through 0x089C4FD4,
-// sets 0x08B1C47C up (no arguments), runs 0x08A1AA24 / 0x08AC0090 / 0x08AC00D8 on +0x18, the temporary object's
-// virtual +0x128, 0x089C5E4C on it again and releases the temporary. v0 = the release.
-void func_08A14418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put8(rt, self + 0x10Cu, 1u);
-    put(rt, self + 0x108u, 0u);
-    call(rt, ctx, 0x08B28C74u, {self + 0xD8u});
-    call(rt, ctx, 0x08B2E224u, {word(rt, self + 0x104u)});
-    call(rt, ctx, 0x08B2E28Cu, {word(rt, self + 0x104u)});
-    call(rt, ctx, 0x089C9C34u, {frame.at(0u)});
-    const u32 first = word(rt, frame.at(0u));
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A60u});
-    const u32 manager = call(rt, ctx, 0x089C4FD4u, {first});
-    put8(rt, manager + 0x1B4u, 1u);
-    call(rt, ctx, 0x08B1C47Cu);
-    call(rt, ctx, 0x08A1AA24u, {self + 0x18u, 0u});
-    call(rt, ctx, 0x08AC0090u, {self + 0x18u});
-    call(rt, ctx, 0x08AC00D8u, {self + 0x18u});
-    call_indirect_result(rt, ctx, word(rt, word(rt, manager) + 0x128u), {manager});
-    const u32 second = word(rt, frame.at(0u));
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A60u});
-    call(rt, ctx, 0x089C5E4Cu, {second});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 } // namespace
 } // namespace new_batch_main_540
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540::name, gt::ReturnKind::kind)
-NEW540(0x08A14418, func_08A14418, Word);

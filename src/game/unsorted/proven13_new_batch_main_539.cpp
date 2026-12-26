@@ -142,31 +142,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // (+0x4A0/+0x474/+0x448/+0x420, +0x3B8/+0x38C/+0x360/+0x334) unless they are empty, then +0x164/+0x40; the rest goes on
 // in 0x08B64654.
 
-// 0x08AEE608: waits until 0x08C7B118's bit 0x20 is set, answering 1 then (naming the assert sites at 0x08C924C4 /
-// 0x08C924D4 with the flag at 0x08CDFB3C), and answers 0 when 0x08AD9E64 says so in between; 0x08C7A988 waits 0xC350.
-void func_08AEE608(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    if ((call(rt, ctx, 0x08C7B118u) & 0x20u) != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xBCBu, 0x08C924D4u});
-    for (;;) {
-        if ((call(rt, ctx, 0x08C7B118u) & 0x20u) != 0u) {
-            if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-                call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xBD4u, 0x08C924C4u});
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        if (call(rt, ctx, 0x08AD9E64u) != 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call(rt, ctx, 0x08C7A988u, {0xC350u});
-    }
-}
-
 // 0x08B0E784 (a0 = object, a1 = a flag byte): under the 0x08B34888 lock, every node of the list at +0xFC has its
 // object's virtual +0xC called with the flag; with an empty list and a set flag the object's own virtual +0x24 runs with
 // the byte at +0x68 cleared. When that byte was set the work goes on in 0x08B0DEB0.
@@ -214,4 +189,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p13::name, gt::ReturnKind::kind)
-NEW539(0x08AEE608u, func_08AEE608, Word);

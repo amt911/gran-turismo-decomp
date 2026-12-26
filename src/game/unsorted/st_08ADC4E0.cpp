@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08ADC4E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -134,48 +138,6 @@ void func_08ADC4E0(Runtime &rt, AllegrexContext &ctx) {
     finish();
 }
 
-// Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends
-// are passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
-void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 side = argument(ctx, 2);
-    const u32 group = argument(ctx, 3);
-    const u32 first_word = argument(ctx, 4);
-    const u32 second_word = argument(ctx, 5);
-    const u32 position = argument(ctx, 6);
-    const u32 other_group = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x50u);
-    // The epilogue reloads the saved registers from the frame, so what a callee writes over these slots is what comes back.
-    const SavedSlots_r2067 saved(rt, ctx, frame,
-                                 {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
-                                  {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
-    const u32 other_first_word = word(rt, frame.at(0x50u));
-    const u32 source = word(rt, frame.at(0x5Cu));
-    if (signed_of(group) < signed_of(other_group)) {
-        put(rt, frame.at(0u), other_first_word);
-        put(rt, frame.at(4u), word(rt, frame.at(0x54u)));
-        const u32 other_position = word(rt, frame.at(0x58u));
-        put(rt, frame.at(0xCu), source);
-        put(rt, frame.at(8u), other_position);
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, side, group, first_word, second_word, position, other_group});
-    } else {
-        const u32 converted = call(rt, ctx, 0x08C46D64u, {source});
-        put(rt, frame.at(0x10u), converted);
-        call(rt, ctx, 0x08BAE364u, {frame.at(0x14u), converted});
-        const u32 other_second_word = word(rt, frame.at(0x54u));
-        const u32 other_position = word(rt, frame.at(0x58u));
-        const u32 swapped_side = side != 2u ? side ^ 1u : side;
-        put(rt, frame.at(0u), first_word);
-        put(rt, frame.at(4u), second_word);
-        put(rt, frame.at(8u), position);
-        put(rt, frame.at(0xCu), frame.at(0x14u));
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, swapped_side, other_group, other_first_word, other_second_word, other_position, group});
-    }
-}
-
 // Merges the sorted ranges of 8-byte {object, order} elements [a0, a1) and [a2, a3) into `out` (t0), by the signed key at
 // object+0x134 and then the order word, the first range winning ties. Returns the end of the output.
 void func_08BF9F3C(Runtime &rt, AllegrexContext &ctx) {
@@ -210,6 +172,45 @@ void func_08BF9F3C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08ADC4E0
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08ADC4E0;
+
+// Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends
+// are passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
+GT_FUNCTION(0x08B01F0Cu, func_08B01F0C, Word,
+            (Game &game, u32 container, u32 out, u32 side, u32 group, u32 first_word, u32 second_word, u32 position, u32 other_group)) {
+    Frame frame(game, 0x50u);
+    // The epilogue reloads the saved registers from the frame, so what a callee writes over these slots is what comes back.
+    const SavedSlots_r2067 saved(game.rt, game.ctx, frame,
+                                 {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+                                  {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
+    const u32 other_first_word = word(game, frame.at(0x50u));
+    const u32 source = word(game, frame.at(0x5Cu));
+    if (signed_of(group) < signed_of(other_group)) {
+        put(game, frame.at(0u), other_first_word);
+        put(game, frame.at(4u), word(game, frame.at(0x54u)));
+        const u32 other_position = word(game, frame.at(0x58u));
+        put(game, frame.at(0xCu), source);
+        put(game, frame.at(8u), other_position);
+        return func_08B01D1C(game, container, out, side, group, first_word, second_word, position, other_group);
+    } else {
+        const u32 converted = func_08C46D64(game, source);
+        put(game, frame.at(0x10u), converted);
+        func_08BAE364(game, frame.at(0x14u), converted);
+        const u32 other_second_word = word(game, frame.at(0x54u));
+        const u32 other_position = word(game, frame.at(0x58u));
+        const u32 swapped_side = side != 2u ? side ^ 1u : side;
+        put(game, frame.at(0u), first_word);
+        put(game, frame.at(4u), second_word);
+        put(game, frame.at(8u), position);
+        put(game, frame.at(0xCu), frame.at(0x14u));
+        return func_08B01D1C(game, container, out, swapped_side, other_group, other_first_word, other_second_word, other_position, group);
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08ADC4E0u, gt::game::st_08ADC4E0::func_08ADC4E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B01F0Cu, gt::game::st_08ADC4E0::func_08B01F0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF9F3Cu, gt::game::st_08ADC4E0::func_08BF9F3C, gt::ReturnKind::Word);

@@ -1,31 +1,27 @@
 // Structured rewrites of functions from 08B50C18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B50C18 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Tail call to 0x08B50BF8 with a0 copied into a1 in the delay slot (a0 stays as it was).
-void func_08B50C18(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B50BF8u, {argument(ctx, 0), argument(ctx, 0)});
+GT_FUNCTION(0x08B50C18u, func_08B50C18, Float, (Game &game, u32 a0)) {
+    return func_08B50BF8(game, a0, a0);
 }
 
 // Tail call to 0x08B50C20 with a0 copied into a1 in the delay slot (a0 stays as it was).
-void func_08B50C84(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B50C20u, {argument(ctx, 0), argument(ctx, 0)});
+GT_FUNCTION(0x08B50C84u, func_08B50C84, Void, (Game &game, u32 a0)) {
+    func_08B50C20(game, a0, a0);
 }
 
 // Tail call to 0x08B50C8C with a0 copied into a1 in the delay slot (a0 stays as it was).
-void func_08B50D70(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B50C8Cu, {argument(ctx, 0), argument(ctx, 0)});
+GT_FUNCTION(0x08B50D70u, func_08B50D70, Void, (Game &game, u32 a0)) {
+    func_08B50C8C(game, a0, a0);
 }
 
-} // namespace st_08B50C18
 } // namespace gt::game
-
-GT_DECOMP(0x08B50C18u, gt::game::st_08B50C18::func_08B50C18, gt::ReturnKind::Word);
-GT_DECOMP(0x08B50C84u, gt::game::st_08B50C18::func_08B50C84, gt::ReturnKind::Word);
-GT_DECOMP(0x08B50D70u, gt::game::st_08B50C18::func_08B50D70, gt::ReturnKind::Word);

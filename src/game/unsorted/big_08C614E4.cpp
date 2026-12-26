@@ -162,9 +162,6 @@ void locale_fill(Runtime &rt, AllegrexContext &ctx, u32 key) {
 
 } // namespace
 
-void func_08C614E4(Runtime &rt, AllegrexContext &ctx) { locale_fill(rt, ctx, 0x08D77494u); }
-
 } // namespace big_08C614E4
 } // namespace gt::game
 
-GT_DECOMP(0x08C614E4u, gt::game::big_08C614E4::func_08C614E4, gt::ReturnKind::Word);

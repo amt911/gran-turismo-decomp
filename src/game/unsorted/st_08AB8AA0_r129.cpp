@@ -1,27 +1,26 @@
 // Structured rewrites of functions from 08AB8AA0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08AB8AA0_r129 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Returns the global object at 0x08CFF980 (created via 0x08B62344(0x40E0) and 0x08AD31E0 when null), stored at *out (a0 = out).
-void func_08AB8AA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 value = word(rt, 0x08CFF980u);
+GT_FUNCTION(0x08AB8AA0u, func_08AB8AA0, Void, (Game &game, u32 out)) {
+    Frame frame(game, 0x10u);
+    u32 value = word(game, 0x08CFF980u);
     if (value == 0u) {
-        value = call(rt, ctx, 0x08B62344u, {0x40E0u});
-        call(rt, ctx, 0x08AD31E0u, {value});
-        put(rt, 0x08CFF980u, value);
+        value = static_cast<u32>(func_08B62344(game, 0x40E0u));
+        func_08AD31E0(game, value);
+        put(game, 0x08CFF980u, value);
     }
-    put(rt, out, value);
+    put(game, out, value);
 }
 
-} // namespace st_08AB8AA0_r129
 } // namespace gt::game
-
-GT_DECOMP(0x08AB8AA0u, gt::game::st_08AB8AA0_r129::func_08AB8AA0, gt::ReturnKind::Word);

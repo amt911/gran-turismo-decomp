@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088CA2BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -169,27 +174,29 @@ void func_088CA2BC(Runtime &rt, AllegrexContext &ctx) {
     reload_floats_r2179(rt, ctx, frame);
 }
 
+} // namespace st_088CA2BC_r2179
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088CA2BC_r2179;
+
 // Measures every candidate pair of object (+0x1C0 byte pairs, count in bits 25-29 of +0x1FC) against the two
 // position sources and keeps the nearest one. a1 = target object, t0 = distance output, t1 = vector output,
 // t2 = other float output. v0 = chosen pair index or -1.
-void func_08B036F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 target_object = argument(ctx, 1);
-    const u32 source_a = argument(ctx, 2);
-    const u32 source_b = argument(ctx, 3);
-    const u32 distance_out = argument(ctx, 4);
-    const u32 vector_out = argument(ctx, 5);
-    const u32 other_out = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x100u);
-    put(rt, frame.at(0xA4u), target_object);
-    put(rt, frame.at(0xA8u), distance_out);
-    put(rt, frame.at(0xACu), vector_out);
-    put(rt, frame.at(0xB0u), other_out);
+GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
+            (Game &game, u32 object, u32 target_object, u32 source_a, u32 source_b, u32 distance_out, u32 vector_out, u32 other_out)) {
+    Frame frame(game, 0x100u);
+    put(game, frame.at(0xA4u), target_object);
+    put(game, frame.at(0xA8u), distance_out);
+    put(game, frame.at(0xACu), vector_out);
+    put(game, frame.at(0xB0u), other_out);
     const u32 pairs = object + 0x1C0u;
-    const auto candidate_count = [&] { return (word(rt, object + 0x1FCu) >> 25) & 0x1Fu; };
+    const auto candidate_count = [&] { return (word(game, object + 0x1FCu) >> 25) & 0x1Fu; };
     float best = float_of(0x7F7FFFFFu);
     float best_other = 0.0f;
-    put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
+    put(game, frame.at(0xA0u), 0xFFFFFFFFu);
     if (candidate_count() != 0u) {
         const u32 first_vec = frame.at(0x48u);
         const u32 scratch = frame.at(0x78u);
@@ -197,55 +204,55 @@ void func_08B036F8(Runtime &rt, AllegrexContext &ctx) {
         u32 entry = pairs;
         u32 index = 0u;
         for (;;) {
-            const u32 point_a = call(rt, ctx, 0x08C45D8Cu, {object + (u8_at(rt, entry) << 4)});
-            const u32 point_b = call(rt, ctx, 0x08C45D8Cu, {object + (u8_at(rt, entry + 1u) << 4)});
-            const GuestResult sums = call_full(rt, ctx, 0x08BAC270u, {point_b, point_a});
-            put(rt, frame.at(0x34u), sums.v0);
-            put(rt, frame.at(0x38u), sums.v1);
-            put(rt, frame.at(0x90u), sums.v0);
-            put(rt, frame.at(0x94u), sums.v1);
-            call(rt, ctx, 0x08BAC428u, {first_vec, sums.v0, sums.v1});
-            call(rt, ctx, 0x08B03448u, {point_a, first_vec, source_a, source_b, frame.at(0x04u), frame.at(0x08u)});
-            const GuestResult part_a = call_full(rt, ctx, 0x08C45EA8u, {first_vec}, {float_at(rt, frame.at(0x04u))});
-            put(rt, frame.at(0x24u), part_a.v0);
-            put(rt, frame.at(0x28u), part_a.v1);
-            put(rt, frame.at(0x90u), part_a.v0);
-            put(rt, frame.at(0x94u), part_a.v1);
-            const GuestResult shape_a = call_full(rt, ctx, 0x08C498A0u, {point_a, frame.at(0x24u)});
-            put(rt, frame.at(0x30u), shape_a.v1);
-            put(rt, frame.at(0x2Cu), shape_a.v0);
-            put(rt, frame.at(0x90u), shape_a.v0);
-            put(rt, frame.at(0x94u), shape_a.v1);
-            call(rt, ctx, 0x08BBBECCu, {scratch, word(rt, shape_a.v1), shape_a.v1 + 4u});
-            call(rt, ctx, 0x08BAE2FCu, {frame.at(0x54u), word(rt, frame.at(0x2Cu)), scratch});
-            const GuestResult part_b = call_full(rt, ctx, 0x08C45EA8u, {source_b}, {float_at(rt, frame.at(0x08u))});
-            put(rt, frame.at(0x14u), part_b.v0);
-            put(rt, frame.at(0x18u), part_b.v1);
-            put(rt, frame.at(0x90u), part_b.v0);
-            put(rt, frame.at(0x94u), part_b.v1);
-            const GuestResult shape_b = call_full(rt, ctx, 0x08C498A0u, {source_a, frame.at(0x14u)});
-            put(rt, frame.at(0x20u), shape_b.v1);
-            put(rt, frame.at(0x1Cu), shape_b.v0);
-            put(rt, frame.at(0x90u), shape_b.v0);
-            put(rt, frame.at(0x94u), shape_b.v1);
-            call(rt, ctx, 0x08BBBECCu, {scratch, word(rt, shape_b.v1), shape_b.v1 + 4u});
-            call(rt, ctx, 0x08BAE2FCu, {frame.at(0x60u), word(rt, frame.at(0x1Cu)), scratch});
-            const GuestResult joined = call_full(rt, ctx, 0x08BAC270u, {frame.at(0x54u), frame.at(0x60u)});
-            put(rt, frame.at(0x0Cu), joined.v0);
-            put(rt, frame.at(0x10u), joined.v1);
-            put(rt, frame.at(0x90u), joined.v0);
-            put(rt, frame.at(0x94u), joined.v1);
-            call(rt, ctx, 0x08BAC428u, {measured, joined.v0, joined.v1});
-            const float near = call_float(rt, ctx, 0x08BBBEC4u, {word(rt, frame.at(0xA4u)), measured});
+            const u32 point_a = func_08C45D8C(game, object + (u8_at(game, entry) << 4));
+            const u32 point_b = func_08C45D8C(game, object + (u8_at(game, entry + 1u) << 4));
+            const u64 sums = func_08BAC270(game, point_b, point_a);
+            put(game, frame.at(0x34u), static_cast<u32>(sums));
+            put(game, frame.at(0x38u), static_cast<u32>(sums >> 32));
+            put(game, frame.at(0x90u), static_cast<u32>(sums));
+            put(game, frame.at(0x94u), static_cast<u32>(sums >> 32));
+            func_08BAC428(game, first_vec, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
+            func_08B03448(game, point_a, first_vec, source_a, source_b, frame.at(0x04u), frame.at(0x08u));
+            const u64 part_a = func_08C45EA8(game, first_vec, float_at(game, frame.at(0x04u)));
+            put(game, frame.at(0x24u), static_cast<u32>(part_a));
+            put(game, frame.at(0x28u), static_cast<u32>(part_a >> 32));
+            put(game, frame.at(0x90u), static_cast<u32>(part_a));
+            put(game, frame.at(0x94u), static_cast<u32>(part_a >> 32));
+            const u64 shape_a = func_08C498A0(game, point_a, frame.at(0x24u));
+            put(game, frame.at(0x30u), static_cast<u32>(shape_a >> 32));
+            put(game, frame.at(0x2Cu), static_cast<u32>(shape_a));
+            put(game, frame.at(0x90u), static_cast<u32>(shape_a));
+            put(game, frame.at(0x94u), static_cast<u32>(shape_a >> 32));
+            func_08BBBECC(game, scratch, word(game, static_cast<u32>(shape_a >> 32)), static_cast<u32>(shape_a >> 32) + 4u);
+            func_08BAE2FC(game, frame.at(0x54u), word(game, frame.at(0x2Cu)), scratch);
+            const u64 part_b = func_08C45EA8(game, source_b, float_at(game, frame.at(0x08u)));
+            put(game, frame.at(0x14u), static_cast<u32>(part_b));
+            put(game, frame.at(0x18u), static_cast<u32>(part_b >> 32));
+            put(game, frame.at(0x90u), static_cast<u32>(part_b));
+            put(game, frame.at(0x94u), static_cast<u32>(part_b >> 32));
+            const u64 shape_b = func_08C498A0(game, source_a, frame.at(0x14u));
+            put(game, frame.at(0x20u), static_cast<u32>(shape_b >> 32));
+            put(game, frame.at(0x1Cu), static_cast<u32>(shape_b));
+            put(game, frame.at(0x90u), static_cast<u32>(shape_b));
+            put(game, frame.at(0x94u), static_cast<u32>(shape_b >> 32));
+            func_08BBBECC(game, scratch, word(game, static_cast<u32>(shape_b >> 32)), static_cast<u32>(shape_b >> 32) + 4u);
+            func_08BAE2FC(game, frame.at(0x60u), word(game, frame.at(0x1Cu)), scratch);
+            const u64 joined = func_08BAC270(game, frame.at(0x54u), frame.at(0x60u));
+            put(game, frame.at(0x0Cu), static_cast<u32>(joined));
+            put(game, frame.at(0x10u), static_cast<u32>(joined >> 32));
+            put(game, frame.at(0x90u), static_cast<u32>(joined));
+            put(game, frame.at(0x94u), static_cast<u32>(joined >> 32));
+            func_08BAC428(game, measured, static_cast<u32>(joined), static_cast<u32>(joined >> 32));
+            const float near = func_08BBBEC4(game, word(game, frame.at(0xA4u)), measured);
             if (!(near <= 0.0f)) {
-                const float candidate = call_float(rt, ctx, 0x08BBBEC4u, {measured, measured});
+                const float candidate = func_08BBBEC4(game, measured, measured);
                 if (candidate < best) {
-                    put(rt, frame.at(0x3Cu), word(rt, frame.at(0x6Cu)));
-                    put(rt, frame.at(0x40u), word(rt, frame.at(0x70u)));
-                    put(rt, frame.at(0x44u), word(rt, frame.at(0x74u)));
+                    put(game, frame.at(0x3Cu), word(game, frame.at(0x6Cu)));
+                    put(game, frame.at(0x40u), word(game, frame.at(0x70u)));
+                    put(game, frame.at(0x44u), word(game, frame.at(0x74u)));
                     best = candidate;
-                    best_other = float_at(rt, frame.at(0x08u));
-                    put(rt, frame.at(0xA0u), index);
+                    best_other = float_at(game, frame.at(0x08u));
+                    put(game, frame.at(0xA0u), index);
                 }
             }
             index += 1u;
@@ -254,66 +261,58 @@ void func_08B036F8(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     if (best == 0.0f) {
-        put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
-        give(ctx, 0xFFFFFFFFu);
-        return;
+        put(game, frame.at(0xA0u), 0xFFFFFFFFu);
+        return 0xFFFFFFFFu;
     }
     const float root = std::sqrt(best);
-    const u32 distance_target = word(rt, frame.at(0xA8u));
-    if (distance_target != 0u) put_float(rt, distance_target, root);
-    const u32 vector_target = word(rt, frame.at(0xACu));
-    u32 other_target = word(rt, frame.at(0xB0u));
+    const u32 distance_target = word(game, frame.at(0xA8u));
+    if (distance_target != 0u) put_float(game, distance_target, root);
+    const u32 vector_target = word(game, frame.at(0xACu));
+    u32 other_target = word(game, frame.at(0xB0u));
     if (vector_target != 0u) {
-        const u32 built = call(rt, ctx, 0x08BBBE8Cu, {frame.at(0x3Cu)});
-        put(rt, frame.at(0x00u), built);
-        call(rt, ctx, 0x08BBBEF8u, {word(rt, frame.at(0xACu)), built});
-        other_target = word(rt, frame.at(0xB0u));
+        const u32 built = func_08BBBE8C(game, frame.at(0x3Cu));
+        put(game, frame.at(0x00u), built);
+        func_08BBBEF8(game, word(game, frame.at(0xACu)), built);
+        other_target = word(game, frame.at(0xB0u));
     }
-    if (other_target != 0u) put_float(rt, other_target, best_other);
-    give(ctx, word(rt, frame.at(0xA0u)));
+    if (other_target != 0u) put_float(game, other_target, best_other);
+    return word(game, frame.at(0xA0u));
 }
 
 // Copies structure a1 into a0: scalar fields, the part at +0x10 via 0x08B09298, the word +0x40, 0xA0 bytes from +0x44,
 // 0xC0 bytes from +0xE4 and the word +0x1A8; returns that last word.
-void func_08B08B60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 byte_8 = u8_at(rt, source + 8u);
-    const u32 word_0 = word(rt, source);
-    const u32 word_4 = word(rt, source + 4u);
-    const u32 byte_9 = u8_at(rt, source + 9u);
-    const u32 byte_a = u8_at(rt, source + 0xAu);
-    const u32 word_c = word(rt, source + 0xCu);
-    const u32 byte_38 = static_cast<u32>(s8_at(rt, source + 0x38u));
-    const u32 byte_39 = static_cast<u32>(s8_at(rt, source + 0x39u));
-    const u32 byte_3a = static_cast<u32>(s8_at(rt, source + 0x3Au));
-    const u32 half_1a4 = u16_at(rt, source + 0x1A4u);
-    const u32 half_3c = static_cast<u32>(s16_at(rt, source + 0x3Cu));
-    put8(rt, destination + 8u, byte_8);
-    put(rt, destination, word_0);
-    put(rt, destination + 4u, word_4);
-    put8(rt, destination + 9u, byte_9);
-    put8(rt, destination + 0xAu, byte_a);
-    put(rt, destination + 0xCu, word_c);
-    put8(rt, destination + 0x38u, byte_38);
-    put8(rt, destination + 0x39u, byte_39);
-    put8(rt, destination + 0x3Au, byte_3a);
-    put16(rt, destination + 0x1A4u, half_1a4);
-    put16(rt, destination + 0x3Cu, half_3c);
-    call(rt, ctx, 0x08B09298u,
-         {destination + 0x10u, source + 0x10u, word_4, byte_9, byte_a, word_c, byte_38, byte_39});
-    put(rt, destination + 0x40u, word(rt, source + 0x40u));
-    copy_blocks_r2179(rt, destination + 0x44u, source + 0x44u, 0xA0u);
-    copy_blocks_r2179(rt, destination + 0xE4u, source + 0xE4u, 0xC0u);
-    const u32 last = word(rt, source + 0x1A8u);
-    put(rt, destination + 0x1A8u, last);
-    give(ctx, last);
+GT_FUNCTION(0x08B08B60u, func_08B08B60, Void, (Game &game, u32 destination, u32 source)) {
+    Frame frame(game, 0x10u);
+    const u32 byte_8 = u8_at(game, source + 8u);
+    const u32 word_0 = word(game, source);
+    const u32 word_4 = word(game, source + 4u);
+    const u32 byte_9 = u8_at(game, source + 9u);
+    const u32 byte_a = u8_at(game, source + 0xAu);
+    const u32 word_c = word(game, source + 0xCu);
+    const u32 byte_38 = static_cast<u32>(s8_at(game, source + 0x38u));
+    const u32 byte_39 = static_cast<u32>(s8_at(game, source + 0x39u));
+    const u32 byte_3a = static_cast<u32>(s8_at(game, source + 0x3Au));
+    const u32 half_1a4 = u16_at(game, source + 0x1A4u);
+    const u32 half_3c = static_cast<u32>(s16_at(game, source + 0x3Cu));
+    put8(game, destination + 8u, byte_8);
+    put(game, destination, word_0);
+    put(game, destination + 4u, word_4);
+    put8(game, destination + 9u, byte_9);
+    put8(game, destination + 0xAu, byte_a);
+    put(game, destination + 0xCu, word_c);
+    put8(game, destination + 0x38u, byte_38);
+    put8(game, destination + 0x39u, byte_39);
+    put8(game, destination + 0x3Au, byte_3a);
+    put16(game, destination + 0x1A4u, half_1a4);
+    put16(game, destination + 0x3Cu, half_3c);
+    func_08B09298(game, destination + 0x10u, source + 0x10u);
+    put(game, destination + 0x40u, word(game, source + 0x40u));
+    copy_blocks_r2179(game, destination + 0x44u, source + 0x44u, 0xA0u);
+    copy_blocks_r2179(game, destination + 0xE4u, source + 0xE4u, 0xC0u);
+    const u32 last = word(game, source + 0x1A8u);
+    put(game, destination + 0x1A8u, last);
 }
 
-} // namespace st_088CA2BC_r2179
 } // namespace gt::game
 
 GT_DECOMP(0x088CA2BCu, gt::game::st_088CA2BC_r2179::func_088CA2BC, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B036F8u, gt::game::st_088CA2BC_r2179::func_08B036F8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B08B60u, gt::game::st_088CA2BC_r2179::func_08B08B60, gt::ReturnKind::Word);

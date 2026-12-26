@@ -57,16 +57,6 @@ private:
 
 // 0x08AA5FA8 (a0, a1): s0 = a0; func_08AA5D90(a0, a1 & 0xFF) runs; v0 = s0.
 
-// 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
-// and its result is the return value.
-void func_0888B85C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    put(rt, frame.at(0x0u), 0x1Cu);
-    put(rt, frame.at(0x8u), ctx.gpr[5]);
-    put(rt, frame.at(0xCu), ctx.gpr[6]);
-    (void)call_set(rt, ctx, 0x088936A4u, {word(rt, ctx.gpr[4] + 0x18u), frame.at(0u)});
-}
-
 // 0x08B2BCA0 (a0): s0 = a0; func_08B344E0(a0) and func_08B2BC5C(a0) run; then func_08B3457C(a0) is a tail call.
 
 // 0x08AC1130 (a0..a3): four zero words at sp+0..+0xC; func_08AC1060(a0, a1, a2, sp, a3 & 0xFF) (the last in t0), v0 = its result.
@@ -132,4 +122,3 @@ void func_0888B85C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2077::name, gt::ReturnKind::kind)
-NEWM(0x0888B85Cu, func_0888B85C, Word);

@@ -1,0 +1,130 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0898.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 value_truth(Game &game, u32 value_holder, u32 message) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    const u32 value = word(game, value_holder);
+    if (value == 0u) gt_core_null_object_check(game);
+    kept_v1 = word(game, value);
+    answer = word(game, kept_v1 + 0x3Cu);
+    const GuestResult truth = call_pointer(game, answer, {value});
+    return truth.v0;
+}
+
+// flagged_byte_property(result, _, mode, value) with the member's maker, messages and offsets: o = the maker
+// holder's object (null: func_08A5BB7C(message)); mode 0: the result becomes whether the byte o + field is set;
+// mode 1: the byte o + base + set_field = value's truth and o + base + flag_field = 1; other modes do nothing (v0 1).
+u32 flagged_byte_property(Game &game, u32 result, u32 a1, u32 mode, u32 value_holder, u32 maker, u32 message, u32 field, u32 value_message, u32 base, u32 flag_field, u32 set_field) {
+    Frame frame(game, 0x20u);
+    if (mode == 0u) {
+        const u32 holder = frame.at(4u);
+        call_address(game, maker, {holder, a1});
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 byte = u8_at(game, object + field);
+        {
+            u32 temporary = frame.at(8u);
+            u32 byte_given = byte != 0u ? 1u : 0u;
+            adhoc_new_integer_object(game, temporary, byte_given);
+            if (result != temporary) gt_core_holder_reset(game, result, word(game, temporary));
+            gt_core_holder_destroy(game, temporary);
+        }
+        return gt_core_holder_destroy(game, holder);
+    }
+    low_word_before(game, 1u);
+    if (mode != 1u) return 1u;
+    const u32 holder = frame.at(0u);
+    call_address(game, maker, {holder, a1});
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 truth = value_truth(game, value_holder, value_message) != 0u ? 1u : 0u;
+    put8(game, object + base + flag_field, static_cast<u8>(mode));
+    put8(game, object + base + set_field, static_cast<u8>(truth));
+    return gt_core_holder_destroy(game, holder);
+}
+
+} // namespace
+
+GT_FUNCTION(0x0898097Cu, func_0898097C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x124u, 0x08CA3390u, 0xF0u, 0xC4u, 0x34u);
+}
+
+GT_FUNCTION(0x08980A84u, func_08980A84, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x125u, 0x08CA3390u, 0xF0u, 0xC4u, 0x35u);
+}
+
+GT_FUNCTION(0x08980B8Cu, func_08980B8C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x126u, 0x08CA3390u, 0xF0u, 0xC4u, 0x36u);
+}
+
+GT_FUNCTION(0x08980C94u, func_08980C94, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x127u, 0x08CA3390u, 0xF0u, 0xC4u, 0x37u);
+}
+
+GT_FUNCTION(0x08981F34u, func_08981F34, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x198u, 0x08CA3390u, 0xF0u, 0xC4u, 0xA8u);
+}
+
+GT_FUNCTION(0x0898203Cu, func_0898203C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0897E844u, 0x08CA3400u, 0x199u, 0x08CA3390u, 0xF0u, 0xC4u, 0xA9u);
+}
+
+GT_FUNCTION(0x0898B79Cu, func_0898B79C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x124u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x34u);
+}
+
+GT_FUNCTION(0x0898B8A4u, func_0898B8A4, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x125u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x35u);
+}
+
+GT_FUNCTION(0x0898B9ACu, func_0898B9AC, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x126u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x36u);
+}
+
+GT_FUNCTION(0x0898BAB4u, func_0898BAB4, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x127u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x37u);
+}
+
+GT_FUNCTION(0x0898CD54u, func_0898CD54, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x198u, 0x08CA39E8u, 0xF0u, 0xC4u, 0xA8u);
+}
+
+GT_FUNCTION(0x0898CE5Cu, func_0898CE5C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x089896CCu, 0x08CA39F0u, 0x199u, 0x08CA39E8u, 0xF0u, 0xC4u, 0xA9u);
+}
+
+GT_FUNCTION(0x0898E7B0u, func_0898E7B0, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x164u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x34u);
+}
+
+GT_FUNCTION(0x0898E8B8u, func_0898E8B8, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x165u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x35u);
+}
+
+GT_FUNCTION(0x0898E9C0u, func_0898E9C0, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x166u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x36u);
+}
+
+GT_FUNCTION(0x0898EAC8u, func_0898EAC8, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x167u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x37u);
+}
+
+GT_FUNCTION(0x0898FD68u, func_0898FD68, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x1D8u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0xA8u);
+}
+
+GT_FUNCTION(0x0898FE70u, func_0898FE70, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 value_holder)) {
+    return flagged_byte_property(game, result, a1, mode, value_holder, 0x0898E170u, 0x08CA3CB8u, 0x1D9u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0xA9u);
+}
+
+} // namespace gt::game

@@ -95,20 +95,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08ABA360: for every node of the list 0x08CFFA24 (next at +8), the virtual at +0x10 of the vtable of node[0] is called
 // with that object in a0. v0 = the last call's.
 
-// 0x08ABA3AC: the same over 0x08CFFA28 (next at +4) with the virtual at +0x14.
-void func_08ABA3AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    // lui $v0 leaves the high half of 0x08CFFA28 in v0 (0x08D00000, as in func_08AD08A4); the loop exits with that
-    // value when the list is empty, and with the last callee's v0 otherwise.
-    ctx.gpr[2] = 0x08D00000u;
-    u32 node = word(rt, 0x08CFFA28u);
-    while (node != 0u) {
-        const u32 object = word(rt, node);
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object});
-        node = word(rt, node + 4u);
-    }
-}
-
 // 0x08ABCDE0: the same over 0x08D77190 (object at +4, next at +0) with the virtual at +8, then a tail call of 0x08ABB298.
 
 // 0x08ACAC0C (a0 = object): 0x08ACA30C(object, frame, 0x40) fills a 0x40-byte block; when that did not fail it goes on to
@@ -121,4 +107,3 @@ void func_08ABA3AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p10::name, gt::ReturnKind::kind)
-NEW522(0x08ABA3ACu, func_08ABA3AC, Word);

@@ -1279,13 +1279,8 @@ void insert_at(Runtime &rt, AllegrexContext &ctx, u32 copy_words, u32 walk, u32 
 
 // 0x08BB35FC (a0 = vector, a1 = position, a2 = value): the pool-allocator insert.
 
-// 0x08BB4C74: the same body for the other instantiation (its helpers are 0x08BB1B5C / 0x08BB1B4C, its once slot
-// 0x08CB6064).
-void func_08BB4C74(Runtime &rt, AllegrexContext &ctx) { insert_at(rt, ctx, 0x08BB1B5Cu, 0x08BB1B4Cu, 0x08CB6064u); }
-
 } // namespace
 } // namespace new_batch_main_261
 } // namespace gt::game
 
 #define MAIN261(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_261::name, gt::ReturnKind::kind)
-MAIN261(0x08BB4C74u, func_08BB4C74, Word);

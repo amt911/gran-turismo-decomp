@@ -67,25 +67,6 @@ void held_object_action(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u3
     call(rt, ctx, kReleaseHolder, {holder});
 }
 
-// --- 0x089A53B0: MRootWindow::setPreloadAfterRealized (adhoc native, registrar 0x383108) ---
-// --- 0x089BF92C: MMovieFace::clearKey (adhoc native, registrar 0x383108) ---
-// --- 0x089C11D0: MMovieFace::unload (adhoc native, registrar 0x383108) ---
-void func_089C11D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x089BEE4Cu, 0x08CA5EB4u, 0x089C10C8u, 0u); }
-// --- 0x089C2278: MMoveActor::resetGeometry (adhoc native, registrar 0x383108) ---
-// --- 0x089C22C4: MMoveActor::doFlip (adhoc native, registrar 0x383108) ---
-// --- 0x089C5CB8: MManager::finishProject (adhoc native, registrar 0x383108) ---
-// --- 0x08A146EC: MMenuGameObjectManager::finalize (adhoc native, registrar 0x383108) ---
-// --- 0x08A14FF0: MMenuGameObjectManager::initialize (adhoc native, registrar 0x383108) ---
-// --- 0x08A20D48: MStreamPlayer::unload (adhoc native, registrar 0x383108) ---
-// --- 0x08A23D78: MEngineSound::stop (adhoc native, registrar 0x383108) ---
-// --- 0x08A23DC4: MEngineSound::play (adhoc native, registrar 0x383108) ---
-// --- 0x08A34404: MThread::join (adhoc native, registrar 0x383108) ---
-// --- 0x08A34450: MThread::start (adhoc native, registrar 0x383108) ---
-// --- 0x08A355FC: MSound::unload (adhoc native, registrar 0x383108) ---
-// --- 0x08A35694: MSound::stopStream (adhoc native, registrar 0x383108) ---
-// --- 0x08A39230: MProgress::warp (adhoc native, registrar 0x383108) ---
-// --- 0x08A3927C: MProgress::complete (adhoc native, registrar 0x383108) ---
-void func_08A3927C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A391F0u, 0x08CAD378u, 0x08A38B14u, 0u); }
 // --- 0x08A3ABF4: MMusic::unload (adhoc native, registrar 0x383108) ---
 // The MMonitor family (0x08A3CDB8 .. 0x08A3D018): the action is one of the monitor's thread helpers at 0x08B3xxxx and
 // gets the member at object + 0x14, not the object itself.
@@ -109,5 +90,3 @@ void func_08A3927C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define MAIN174(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_174::name, gt::ReturnKind::kind)
-MAIN174(0x089C11D0u, func_089C11D0, Word);
-MAIN174(0x08A3927Cu, func_08A3927C, Word);

@@ -361,125 +361,6 @@ void first_non_zero(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[4] != 0u ? ctx.gpr[4] : ctx.gpr[5];
 }
 
-// func_08C22D58(this) (33 instructions): this[0] = vtable 0x08CD3150, the string characters pointer at this[0x14] is released (release_string; empty representation
-// 0x08D74FD0, drop func_08B8542C), func_08A780B0(this) destroys the base and func_08A5BC54(this, 0x1C, 4) frees the block (the call's result is v0). The load of
-// this[0x14] comes before the store of the vtable.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the string being the empty representation (the `beq` lands on
-// `jal func_08A780B0`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
-void func_08C22D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t chars = word(rt, self + 0x14u);
-    put(rt, self, 0x08CD3150u);
-    (void)release_string(rt, ctx, frame.at(0u), chars, 0x08D74FD0u, 0x08B8542Cu, 0u);
-    (void)call_guest(rt, ctx, 0x08A780B0u, {self});
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
-}
-
-// func_08B879E8(this) (34 instructions): this[0] = vtable; func_08B876E0(this[0x14], this[0x18], &frame) runs (a0 = this[0x14] is loaded in the delay slot),
-// then, when this[0x14] (reloaded) is not null, func_08A5BC54(this[0x14], ((this[0x1C] - this[0x14]) >> 2) << 2, 4) frees the storage; func_08A780B0(this) and the
-// block free func_08A5BC54(this, 0x20, 4) follow (their result is v0).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null storage pointer (the `beqz` lands on `jal func_08A780B0`; the
-// delay slot only computes the size).
-void func_08B879E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CB89B8u);
-    const std::uint32_t second = word(rt, self + 0x18u);
-    (void)call_guest(rt, ctx, 0x08B876E0u, {word(rt, self + 0x14u), second, frame.at(0u)});
-    const std::uint32_t storage = word(rt, self + 0x14u);
-    const std::uint32_t end = word(rt, self + 0x1Cu);
-    const std::uint32_t bytes = static_cast<std::uint32_t>(static_cast<std::int32_t>(end - storage) >> 2) << 2;
-    if (storage != 0u) (void)call_guest(rt, ctx, 0x08A5BC54u, {storage, bytes, 4u});
-    (void)call_guest(rt, ctx, 0x08A780B0u, {self});
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BC54u, {self, 0x20u, 4u});
-}
-
-// func_08BE8B78(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null func_08A5B930(this[0x24]); func_08965A3C(this); then the tail call
-// func_08A5BC54(this, 0x40, 4) frees the block.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null this[0x24] (the `beqz` lands on `jal func_08965A3C`; its delay slot only
-// sets a0 = v1).
-void func_08BE8B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t held = word(rt, self + 0x24u);
-        put(rt, self, 0x08CC9628u);
-        if (held != 0u) (void)call_guest(rt, ctx, 0x08A5B930u, {held});
-        (void)call_guest(rt, ctx, 0x08965A3Cu, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x40u, 4u});
-}
-
-// func_08B9432C(this, source, 0) (29 instructions): chars = *source (a string's characters pointer), rep = chars - 0xC. A negative length (rep[2] < 0, the string cannot be shared)
-// is copied: *this = func_08B94288(rep, &frame, 0); else the shared representation is referenced: unless rep is the empty one (0x08D75298) func_08B6085C(chars - 4, 1) runs and
-// *this = chars. v0 = the stored word.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the negative length (the `bltz` lands on `jal func_08B94288`, with a0 = rep from its
-// delay slot, a1 = sp and a2 = 0 set before; the word it returns is stored) and a representation other than the empty one (the `beq` falls into `jal func_08B6085C`, a0 = chars - 4
-// set before the `beq` and a1 = 1 in its delay slot; the `j` after it stores chars, loaded into v0 in its delay slot): the routes only copy the empty string.
-void func_08B9432C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t chars = word(rt, source);
-    const std::uint32_t rep = chars - 0xCu;
-    std::uint32_t stored = chars;
-    if (static_cast<std::int32_t>(word(rt, rep + 8u)) < 0) {
-        stored = call_guest(rt, ctx, 0x08B94288u, {rep, frame.at(0u), 0u});
-    } else if (rep != kStringEmpty) {
-        (void)call_guest(rt, ctx, 0x08B6085Cu, {chars - 4u, 1u});
-    }
-    put(rt, self, stored);
-    ctx.gpr[2] = stored;
-}
-
-// func_08966C70(this, out0, out1) (32 instructions): when func_08966174(this, out0, out1) answers non-zero, each non-null out gets a float of the object at this[0x80]: out0 the one at
-// +0x10, out1 the one at +0x14; when it answers 0 each non-null out gets 0. v0 = this[0x80] if an out was written on the non-zero path (it is reloaded for each), else the answer.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the zero answer (the `beqz` lands on `bnel s0, zero`, whose delay slot stores 0
-// to *s0 when it is taken; the same for s1), a null out0 and a null out1 on the non-zero path (the `beqz` lands on the next test / the epilogue).
-void func_08966C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], out0 = ctx.gpr[5], out1 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t answer = call_guest(rt, ctx, 0x08966174u, {self, out0, out1});
-    ctx.gpr[2] = answer;
-    if (answer == 0u) {
-        if (out0 != 0u) put(rt, out0, 0u);
-        if (out1 != 0u) put(rt, out1, 0u);
-        return;
-    }
-    if (out0 != 0u) {
-        const std::uint32_t object = word(rt, self + 0x80u);
-        ctx.gpr[2] = object;
-        put(rt, out0, word(rt, object + 0x10u));
-    }
-    if (out1 != 0u) {
-        const std::uint32_t object = word(rt, self + 0x80u);
-        ctx.gpr[2] = object;
-        put(rt, out1, word(rt, object + 0x14u));
-    }
-}
-
-// func_08C309B4(this, a, b, c) (13 instructions): *this = func_08C308D4(a, b, c); v0 = the result.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight line).
-void func_08C309B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t result = call_guest(rt, ctx, 0x08C308D4u, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    put(rt, self, result);
-    ctx.gpr[2] = result;
-}
-
-// func_08B8A004(a, b, c) (14 instructions): func_08B89F70(a, b, &frame, c, static[0], static[1]) with the frame = {static[0], static[1]} and the static pair at 0x08C87E04
-// (a2 = the frame, a3 = the old a2, t0 = static[0], t1 = static[1]). v0 = the call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight line).
-void func_08B8A004(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t second = word(rt, 0x08C87E04u + 4u);
-    const std::uint32_t first = word(rt, 0x08C87E04u);
-    put(rt, frame.at(0u), first);
-    put(rt, frame.at(4u), second);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B89F70u, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), ctx.gpr[6], first, second});
-}
-
 // For each node of a list, call a member function (59 instructions): a0 = out, a1 = the address of the begin node pointer, a2 = the address of the end node pointer, a3 = a functor
 // {s6 = a3[0], s7 = a3[4], s5 = a3[8], function = a3[0xC], adjust = a3[0x10]}. Each node (word 1 of a node is the next pointer) gets the pointer-to-member call
 // (a0 = node + adjust >> 1, a1 = s6, a2 = s7, a3 = s5; adjust bit 0: the function is a vtable offset); the loop ends when the next pointer equals the end. The functor is
@@ -578,191 +459,33 @@ void shared_callback(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace
 
-// Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-void func_08B8CA4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BEE5E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BEE6AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
-void func_08BF22DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
-void func_08BF29AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08BF3C94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
-void func_08BF4578(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08BFAE80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
-void func_08BFD9C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08BFE104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08BFF174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BFF2CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C055B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
-void func_08C1D7F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C1E78C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08C2671C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C26AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
 void func_08C39F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C31598u); }
-void func_08C3A410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
-void func_08C3A4DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C31490u); }
 void func_08C3A5A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C314D8u); }
-void func_08C3A744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
-void func_08C3A810(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C31550u); }
-void func_08BFBE18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08C1E150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
-
-// func_XXXXXXXX (ptmf chain holder): see ptmf_chain_holder.
-void func_08BF8574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_holder(rt, ctx); }
-void func_08C155C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_holder(rt, ctx); }
-
-// func_XXXXXXXX (ptmf chain returned): see ptmf_chain_returned.
-void func_08C26644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
-void func_08C154EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
-void func_08C2E300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08C2C9C0u); }
-
 // func_XXXXXXXX (release strings): see release_strings.
 void func_08BBEBE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_strings(rt, ctx, 0x08D75298u, 16u, 0x08B93554u); }
 void func_08C2FBF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_strings(rt, ctx, 0x08D74FD0u, 4u, 0x08B8542Cu); }
 
-// func_XXXXXXXX (vector parameter): see vector_parameter.
-void func_08877D64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_parameter(rt, ctx, 0x0887CAF0u); }
-void func_08877E28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_parameter(rt, ctx, 0x0887CAC8u); }
-void func_08877EEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_parameter(rt, ctx, 0x0887CAA0u); }
-
-// func_XXXXXXXX (object parameter): see object_parameter.
-void func_08877418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_parameter(rt, ctx, 0x08AF43ECu); }
-void func_088774D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_parameter(rt, ctx, 0x08AF43D0u); }
-void func_08877598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_parameter(rt, ctx, 0x08AF43B4u); }
-
-// func_XXXXXXXX (scaled vector sum): see scaled_vector_sum.
-void func_088A076C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scaled_vector_sum(rt, ctx, 0x00000008u, 16u, 0x0000000Cu, 0x00000010u, 0x00000014u); }
-void func_088CE644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scaled_vector_sum(rt, ctx, 0x00000004u, 20u, 0x00000008u, 0x0000000Cu, 0x00000010u); }
-
-// func_XXXXXXXX (build two holders): see build_two_holders.
-void func_08C00A44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_two_holders(rt, ctx, 0x089BAC2Cu, 0x08C00A04u); }
-void func_08C3055C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_two_holders(rt, ctx, 0x08A983E8u, 0x08C2C9C0u); }
-
-// func_XXXXXXXX (make node): see make_node.
-void func_08B8C1E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { make_node(rt, ctx, 0x08C99740u, 0x08CB79B8u); }
-void func_08B8C25C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { make_node(rt, ctx, 0x08C99748u, 0x08CB7F98u); }
-
 // func_XXXXXXXX (store result byte): see store_result_byte.
 void func_08BBD380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_result_byte(rt, ctx, 0x08BBD2DCu); }
-void func_08C193EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_result_byte(rt, ctx, 0x08C19348u); }
-
-// func_XXXXXXXX (alloc then call): see alloc_then_call.
-void func_08C3C2FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { alloc_then_call(rt, ctx, 0x08B84C84u); }
-void func_08C3E010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { alloc_then_call(rt, ctx, 0x08B84E84u); }
-
-// func_XXXXXXXX (call with pair): see call_with_pair.
-void func_08C0C1EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_pair(rt, ctx, 0x08C8D9FCu, 0x08C0C0E4u); }
-void func_08C15C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_pair(rt, ctx, 0x08C8E178u, 0x08C15B68u); }
-
-// func_XXXXXXXX (query truncate): see query_truncate.
-void func_08932988(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_truncate(rt, ctx, 0x0000001Eu, 0x08B48F04u); }
-void func_089329E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_truncate(rt, ctx, 0x00000020u, 0x08B48F54u); }
-
-// func_XXXXXXXX (call slot with flag): see call_slot_with_flag.
-void func_08BE5F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_slot_with_flag(rt, ctx, 0x00000018u); }
-void func_08BE5FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_slot_with_flag(rt, ctx, 0x00000014u); }
-
-// func_XXXXXXXX (init flagged): see init_flagged.
-void func_08B647C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_flagged(rt, ctx, 0x08CDC110u); }
-void func_08C5E298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_flagged(rt, ctx, 0x08CDB870u); }
-
-// func_XXXXXXXX (shared acquire): see shared_acquire.
-void func_08BC0DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_acquire(rt, ctx); }
-void func_08BD3C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_acquire(rt, ctx); }
-
-// func_XXXXXXXX (first non zero): see first_non_zero.
-void func_08BCF6F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { first_non_zero(rt, ctx); }
-void func_08BD2D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { first_non_zero(rt, ctx); }
-
-// func_XXXXXXXX (for each node): see for_each_node.
-void func_08BAA850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_node(rt, ctx); }
-void func_08BAA93C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_node(rt, ctx); }
-
-// func_XXXXXXXX (for each stride): see for_each_stride.
-void func_08BB0F28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_stride(rt, ctx); }
-void func_08BB0FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_stride(rt, ctx); }
-void func_08BB10B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for_each_stride(rt, ctx); }
-
-// func_XXXXXXXX (shared callback): see shared_callback.
-void func_08BCFDEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
-// func_08BCFDEC with other constants:
-void func_08BD3718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
-void func_08BE08B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 } // namespace hot_batch_79
 } // namespace gt::game
 
 #define HOT79(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_79::name, gt::ReturnKind::kind)
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-HOT79(0x08B8CA4Cu, func_08B8CA4C, Word);
 // HOT79(0x08BEE5E0u, func_08BEE5E0, Word);  // no comparable synthetic case yet
 // HOT79(0x08BEE6ACu, func_08BEE6AC, Word);  // no comparable synthetic case yet
-HOT79(0x08BF22DCu, func_08BF22DC, Word);
-HOT79(0x08BF29ACu, func_08BF29AC, Word);
-HOT79(0x08BF3C94u, func_08BF3C94, Word);
-HOT79(0x08BF4578u, func_08BF4578, Word);
-HOT79(0x08BFAE80u, func_08BFAE80, Word);
-HOT79(0x08BFD9C0u, func_08BFD9C0, Word);
-HOT79(0x08BFE104u, func_08BFE104, Word);
-HOT79(0x08BFF174u, func_08BFF174, Word);
 // HOT79(0x08BFF2CCu, func_08BFF2CC, Word);  // no comparable synthetic case yet
 // HOT79(0x08C055B0u, func_08C055B0, Word);  // no comparable synthetic case yet
-HOT79(0x08C1D7F8u, func_08C1D7F8, Word);
 // HOT79(0x08C1E78Cu, func_08C1E78C, Word);  // no comparable synthetic case yet
-HOT79(0x08C2671Cu, func_08C2671C, Word);
 // HOT79(0x08C26AC0u, func_08C26AC0, Word);  // no comparable synthetic case yet
 // HOT79(0x08C39F94u, func_08C39F94, Word);  // no comparable synthetic case yet
-HOT79(0x08C3A410u, func_08C3A410, Word);
-HOT79(0x08C3A4DCu, func_08C3A4DC, Word);
 // HOT79(0x08C3A5A8u, func_08C3A5A8, Word);  // no comparable synthetic case yet
-HOT79(0x08C3A744u, func_08C3A744, Word);
-HOT79(0x08C3A810u, func_08C3A810, Word);
-HOT79(0x08BFBE18u, func_08BFBE18, Word);
-HOT79(0x08C1E150u, func_08C1E150, Word);
-HOT79(0x08BF8574u, func_08BF8574, Word);
-HOT79(0x08C155C4u, func_08C155C4, Word);
-HOT79(0x08C26644u, func_08C26644, Word);
-HOT79(0x08C154ECu, func_08C154EC, Word);
-HOT79(0x08C2E300u, func_08C2E300, Word);
 // HOT79(0x08BBEBE4u, func_08BBEBE4, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C2FBF8 is the one they reach)
 HOT79(0x08C2FBF8u, func_08C2FBF8, Word);
-HOT79(0x08877D64u, func_08877D64, Word);
-HOT79(0x08877E28u, func_08877E28, Word);
-HOT79(0x08877EECu, func_08877EEC, Word);
-HOT79(0x08877418u, func_08877418, Word);
-HOT79(0x088774D8u, func_088774D8, Word);
-HOT79(0x08877598u, func_08877598, Word);
-HOT79(0x088A076Cu, func_088A076C, Word);
-HOT79(0x088CE644u, func_088CE644, Word);
-HOT79(0x08C00A44u, func_08C00A44, Word);
-HOT79(0x08C3055Cu, func_08C3055C, Word);
-HOT79(0x08B8C1E4u, func_08B8C1E4, Word);
-HOT79(0x08B8C25Cu, func_08B8C25C, Word);
 // HOT79(0x08BBD380u, func_08BBD380, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C193EC is the one they reach)
-HOT79(0x08C193ECu, func_08C193EC, Word);
-HOT79(0x08C3C2FCu, func_08C3C2FC, Word);
-HOT79(0x08C3E010u, func_08C3E010, Word);
-HOT79(0x08C0C1ECu, func_08C0C1EC, Word);
-HOT79(0x08C15C70u, func_08C15C70, Word);
-HOT79(0x08932988u, func_08932988, Word);
-HOT79(0x089329E0u, func_089329E0, Word);
-HOT79(0x08BE5F88u, func_08BE5F88, Word);
-HOT79(0x08BE5FD8u, func_08BE5FD8, Word);
-HOT79(0x08B647C0u, func_08B647C0, Word);
-HOT79(0x08C5E298u, func_08C5E298, Word);
-HOT79(0x08BC0DA8u, func_08BC0DA8, Word);
-HOT79(0x08BD3C3Cu, func_08BD3C3C, Word);
-HOT79(0x08BCF6F4u, func_08BCF6F4, Word);
-HOT79(0x08BD2D68u, func_08BD2D68, Word);
-HOT79(0x08BAA850u, func_08BAA850, Word);
-HOT79(0x08BAA93Cu, func_08BAA93C, Word);
-HOT79(0x08BB0F28u, func_08BB0F28, Word);
-HOT79(0x08BB0FF0u, func_08BB0FF0, Word);
-HOT79(0x08BB10B8u, func_08BB10B8, Word);
-HOT79(0x08BCFDECu, func_08BCFDEC, Word);
-HOT79(0x08BD3718u, func_08BD3718, Word);
-HOT79(0x08BE08B4u, func_08BE08B4, Word);
-HOT79(0x08C22D58u, func_08C22D58, Word);
-HOT79(0x08B879E8u, func_08B879E8, Word);
-HOT79(0x08BE8B78u, func_08BE8B78, Word);
-HOT79(0x08B9432Cu, func_08B9432C, Word);
-HOT79(0x08966C70u, func_08966C70, Word);
-HOT79(0x08C309B4u, func_08C309B4, Word);
-HOT79(0x08B8A004u, func_08B8A004, Word);

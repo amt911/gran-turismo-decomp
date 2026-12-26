@@ -1,61 +1,55 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0893.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_089343A8_r2124 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Looks up the 64-bit id at self (a0) of the given kind (a1); returns 1 when it is not (-1,-1), the lookup finds it,
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
-void func_089343A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x100u);
-    const Saved saved(rt, ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
-    const u32 manager = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {manager, kind, word(rt, self), word(rt, self + 4u), frame.at(0u)});
-    if (word(rt, frame.at(0u)) == 0xFFFFFFFFu && word(rt, frame.at(4u)) == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
+GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, u32 self, u32 kind)) {
+    Frame frame(game, 0x100u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
+    const u32 manager = func_089363FC(game);
+    func_08936584(game, manager, kind, word(game, self), word(game, self + 4u), frame.at(0u));
+    if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
+        return 0u;
     }
-    const u32 owner = call(rt, ctx, 0x089363FCu);
-    if (call(rt, ctx, 0x089368DCu, {owner, kind, word(rt, frame.at(0u)), word(rt, frame.at(4u))}) == 0u) {
-        give(ctx, 0u);
-        return;
+    const u32 owner = func_089363FC(game);
+    if (func_089368DC(game, owner, kind, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
+        return 0u;
     }
-    const u32 owner2 = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {owner2, kind, word(rt, frame.at(0u)), word(rt, frame.at(4u)), frame.at(0x20u)});
+    const u32 owner2 = func_089363FC(game);
+    func_08936584(game, owner2, kind, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
     if (kind != 20u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    give(ctx, word(rt, frame.at(0xB8u)) == 0xFFFFFFFFu && word(rt, frame.at(0xBCu)) == 0xFFFFFFFFu ? 1u : 0u);
+    return word(game, frame.at(0xB8u)) == 0xFFFFFFFFu && word(game, frame.at(0xBCu)) == 0xFFFFFFFFu ? 1u : 0u;
 }
 
 // Resolves the record (a0) through 0x089363FC / 0x08936584 / 0x089368DC and compares 48 word pairs with the copy;
 // answers 0 when the key is all-ones, the lookup fails, a pair differs, +0xF0 is not -1, the words +0xF4..+0x104 are
 // not all equal to +0xF0, or byte +0x15E is set; else 1.
-void func_089344D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x100u);
-    const Saved saved(rt, ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
+GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, u32 record)) {
+    Frame frame(game, 0x100u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
-    const u32 reader = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {reader, 0u, word(rt, record), word(rt, record + 4u), frame.at(0u)});
-    if (word(rt, frame.at(0u)) == 0xFFFFFFFFu && word(rt, frame.at(4u)) == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
+    const u32 reader = func_089363FC(game);
+    func_08936584(game, reader, 0u, word(game, record), word(game, record + 4u), frame.at(0u));
+    if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
+        return 0u;
     }
-    const u32 lookup_reader = call(rt, ctx, 0x089363FCu);
-    if (call(rt, ctx, 0x089368DCu, {lookup_reader, 0u, word(rt, frame.at(0u)), word(rt, frame.at(4u))}) == 0u) {
-        give(ctx, 0u);
-        return;
+    const u32 lookup_reader = func_089363FC(game);
+    if (func_089368DC(game, lookup_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
+        return 0u;
     }
-    const u32 copy_reader = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {copy_reader, 0u, word(rt, frame.at(0u)), word(rt, frame.at(4u)), frame.at(0x20u)});
+    const u32 copy_reader = func_089363FC(game);
+    func_08936584(game, copy_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
 
     static const u32 kPairs[][2] = {
         {0x18u, 0x20u}, {0x1Cu, 0x24u}, {0x20u, 0x28u}, {0x24u, 0x2Cu}, {0x28u, 0x48u}, {0x2Cu, 0x4Cu},
@@ -68,49 +62,43 @@ void func_089344D8(Runtime &rt, AllegrexContext &ctx) {
         {0xD0u, 0xB0u}, {0xD4u, 0xB4u}, {0xD8u, 0x38u}, {0xDCu, 0x3Cu}, {0xE0u, 0x40u}, {0xE4u, 0x44u},
     };
     for (const auto &pair : kPairs) {
-        if (word(rt, record + pair[0]) != word(rt, frame.at(pair[1]))) {
-            give(ctx, 1u);
-            return;
+        if (word(game, record + pair[0]) != word(game, frame.at(pair[1]))) {
+            return 1u;
         }
     }
-    const u32 marker = word(rt, record + 0xF0u);
+    const u32 marker = word(game, record + 0xF0u);
     if (marker != 0xFFFFFFFFu) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
     for (u32 offset = 0xF4u; offset != 0x108u; offset += 4u) {
-        if (word(rt, record + offset) != marker) {
-            give(ctx, 1u);
-            return;
+        if (word(game, record + offset) != marker) {
+            return 1u;
         }
     }
-    if (u8_at(rt, record + 0x15Eu) != 0u) {
-        give(ctx, 1u);
-        return;
+    if (u8_at(game, record + 0x15Eu) != 0u) {
+        return 1u;
     }
-    give(ctx, 0u);
+    return 0u;
 }
 
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
-void func_0893E0A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}});
-    const u32 record = word(rt, argument(ctx, 0) + 8u);
-    const u32 buffer = call(rt, ctx, 0x0893C780u, {argument(ctx, 0), 0u});
-    const float x = float_at(rt, record + 0x10u);
-    const float y = float_at(rt, record + 0x18u) + 0.5f;
-    const float z = -float_at(rt, record + 0x14u);
-    put_float(rt, buffer, x);
-    put_float(rt, buffer + 8u, z);
-    put_float(rt, buffer + 4u, y);
+GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
+    const u32 record = word(game, a0 + 8u);
+    const u32 buffer = func_0893C780(game, a0, 0u);
+    const float x = float_at(game, record + 0x10u);
+    const float y = float_at(game, record + 0x18u) + 0.5f;
+    const float z = -float_at(game, record + 0x14u);
+    put_float(game, buffer, x);
+    put_float(game, buffer + 8u, z);
+    put_float(game, buffer + 4u, y);
 }
 
 // Scales the float at +0x4A8 of the 0x268-byte slots of the object (a0): slots 0-2 for mode (a1) 0, 3-5 for mode 1, else all
 // six; zero floats are left alone. Byte +0x13E2 then says whether the floats at +0x4B0 and +0xBE8 differ.
-void func_08942548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 mode = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, u32 object, u32 mode)) {
+    Frame frame(game, 0x30u);
     s32 first = 0;
     s32 end = 3;
     if (mode == 1u) {
@@ -122,33 +110,24 @@ void func_08942548(Runtime &rt, AllegrexContext &ctx) {
     u32 slot = object + static_cast<u32>(first) * 0x268u + 0x4A0u;
     u32 index = static_cast<u32>(first);
     for (s32 count = first; count != end; ++count, ++index, slot += 0x268u) {
-        const float stored = float_at(rt, slot + 8u);
+        const float stored = float_at(game, slot + 8u);
         if (stored == 0.0f) {
-            give(ctx, 0u);
             continue;
         }
         const u32 pair = index / 3u;
-        const float half = float_at(rt, object + 0x13D0u + pair * 4u) * 0.5f;
-        const float input = half + float_at(rt, object + 0x3A4u + pair * 116u);
-        give(ctx, object + pair * 116u);
-        const float mixed = call_float(rt, ctx, 0x08946C58u, {object, pair * 2u}, {input});
-        const float before = float_at(rt, slot + 8u);
-        const float factor = call_float(rt, ctx, 0x089467ACu, {slot + 0x22Cu}, {mixed});
-        put_float(rt, slot + 8u, before * factor);
+        const float half = float_at(game, object + 0x13D0u + pair * 4u) * 0.5f;
+        const float input = half + float_at(game, object + 0x3A4u + pair * 116u);
+        const float mixed = func_08946C58(game, object, pair * 2u, input);
+        const float before = float_at(game, slot + 8u);
+        const float factor = func_089467AC(game, slot + 0x22Cu, mixed);
+        put_float(game, slot + 8u, before * factor);
     }
-    const float left = float_at(rt, object + 0x4B0u);
-    const float right = float_at(rt, object + 0xBE8u);
-    put8(rt, object + 0x13E2u, 0u);
+    const float left = float_at(game, object + 0x4B0u);
+    const float right = float_at(game, object + 0xBE8u);
+    put8(game, object + 0x13E2u, 0u);
     if (!(left == right)) {
-        give(ctx, 1u);
-        put8(rt, object + 0x13E2u, 1u);
+        put8(game, object + 0x13E2u, 1u);
     }
 }
 
-} // namespace st_089343A8_r2124
 } // namespace gt::game
-
-GT_DECOMP(0x089343A8u, gt::game::st_089343A8_r2124::func_089343A8, gt::ReturnKind::Word);
-GT_DECOMP(0x089344D8u, gt::game::st_089343A8_r2124::func_089344D8, gt::ReturnKind::Word);
-GT_DECOMP(0x0893E0A4u, gt::game::st_089343A8_r2124::func_0893E0A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08942548u, gt::game::st_089343A8_r2124::func_08942548, gt::ReturnKind::Word);

@@ -22,21 +22,7 @@ constexpr u32 kThrowBadCategory = 0x08B5AFDCu;  // (message): builds and throws 
 constexpr u32 kBadCategoryText = 0x08CB5778u;
 constexpr u32 kCategoryMask = 0x3Fu;
 
-void func_08B5C154(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 category = ctx.gpr[4];
-    ctx.gpr[2] = category;
-    if (category == 0u) return;
-    if ((category & ~kCategoryMask) != 0u) {
-        // A bit outside the six category bits: the throw.
-        ctx.gpr[2] = call_guest(rt, ctx, kThrowBadCategory, {kBadCategoryText});
-        return;
-    }
-    // The low-bit mask check passes for 1..63 (and 0 above): the category is returned as given.
-}
-
 } // namespace
 } // namespace big_08B5C154
 } // namespace gt::game
 
-GT_DECOMP(0x08B5C154u, gt::game::big_08B5C154::func_08B5C154, gt::ReturnKind::Word);

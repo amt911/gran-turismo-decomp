@@ -122,25 +122,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08928880 (a0 = source, a1 = destination): copy a batch of fields (two words, one virtual's word, two floats and
 // another word) from the a0 object into a1, through the 0x0892xxxx accessors.
 
-// 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
-// sp+4 through 0x08969188 and store it.
-void func_089ADA98(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 destination = ctx.gpr[4];
-    const u32 handle_slot = frame.at(8);
-    const u32 result_slot = frame.at(4);
-    call(rt, ctx, 0x089AB370u, {handle_slot});
-    const u32 handle = word(rt, handle_slot);
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    const u32 inner = call(rt, ctx, 0x089AA5A0u, {handle});
-    call(rt, ctx, 0x08A5B9ECu, {handle_slot});
-    if (inner == 0u) return;
-    put(rt, frame.at(0), inner);
-    call(rt, ctx, 0x08969188u, {result_slot, frame.at(0)});
-    if (destination != result_slot) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, result_slot)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {result_slot});
-}
-
 // 0x08A1D398 (a0 = object, a1/a3 = words, a2 = record): call 0x08A1CDBC on a0+8, store a1 at +0x38, copy the record's
 // two strings into +0x44 / +0x54, store a3 at +0x68, then run the 0x08ACB1BC loop and tail-call 0x08A1CB1C.
 
@@ -153,12 +134,6 @@ void func_089ADA98(Runtime &rt, AllegrexContext &ctx) {
 // +0xC selects, build a temporary and assign it into the entry. v0 = the loaded count when it starts non-positive, 0
 // (the loop's slt) once the loop ends.
 
-// 0x08A8B678: v0 < 1 (unsigned).
-// 0x08A8B718: 0 < v0 (unsigned).
-// 0x08A8B7B8: 0 < v0 (signed).
-void func_08A8B7B8(Runtime &rt, AllegrexContext &ctx) {
-    predicate_pair_compare(rt, ctx, 0x08CB1BE8u, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
-}
 // 0x08A8B8FC: v0 < 0.
 
 // 0x08B47FD8 (a0 = object, a1/a2/a3 = record words): allocate two 0x10-byte blocks, fill the first with the record, hand
@@ -166,13 +141,6 @@ void func_08A8B7B8(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in [first, end), running 0x08BDD7C8 on the two words
 // at +0x10/+0x14, releasing the +0x10 object, then 0x08BDD7B8 on the two words at +0 and +4 and releasing the +0 object.
-
-// 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
-// build the result (int or float).
-void func_08BFFC10(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x089BEE4Cu, 0x08A85B1Cu, false); }
-void func_08C0B060(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x089EE140u, 0x08A87EECu, true); }
-void func_08C0B204(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x089EE140u, 0x08A85B1Cu, false); }
-void func_08C1B07C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x08A33604u, 0x08A85B1Cu, false); }
 
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from a0-4 downward; a
 // non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and tail-calls 0x08A5BAD8 with the end.
@@ -190,26 +158,6 @@ void func_08C1B07C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx
 // 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
 // slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
 
-// 0x0891AB20 (a0 = object, a1 = value): advance the a0+0x1F8 object's timer by 0.2 and set its float, store a1 at its
-// +8, then run 0x0892632C(a0+0x10) and 0x08B4A774(a0+0x1E4, a0+0x10, {0,0,0,1.0f}).
-void func_0891AB20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 inner = word(rt, self + 0x1F8u);
-    const float f0 = call_keepf(rt, ctx, 0x0891A698u, {inner}, {}).f0;
-    const float scale = std::bit_cast<float>(0x3E4CCCCDu);  // 0.2f
-    call_keepf(rt, ctx, 0x0891A6A0u, {inner}, {f0 + scale, 0.0f});
-    const u32 holder = word(rt, self + 0x1F8u);
-    put(rt, holder + 8u, value);
-    call(rt, ctx, 0x0892632Cu, {word(rt, self + 0x1F8u), self + 0x10u});
-    put(rt, frame.at(0), 0u);
-    put(rt, frame.at(4), 0u);
-    put(rt, frame.at(8), 0u);
-    put_float(rt, frame.at(0xCu), 1.0f);
-    call(rt, ctx, 0x08B4A774u, {self + 0x1E4u, self + 0x10u, frame.at(0)});
-}
-
 // 0x08937BFC / 0x08937EBC (a0 = object): build the 0x3C-byte record 0x08938DC8 returns, copy it into the frame, store
 // its +0x10 and +0x20 words at a0+8 / a0+4, call the target and return the +0x10 word when the call reports, -1
 // otherwise.
@@ -225,8 +173,6 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
     const u32 result = call(rt, ctx, target, {self});
     ctx.gpr[2] = (result != 0u) ? field8 : 0xFFFFFFFFu;  // movn v1, s0, v0
 }
-void func_08937EBC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx, 0x08937DCCu); }
-
 // 0x08A22210 (a2 = flag, a3 = holder): build a handle at sp, guard on the flag, then call the holder object's +0x54
 // method and pass its float to 0x08AB87B4 at handle+0x14.
 
@@ -238,11 +184,3 @@ void func_08937EBC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p5::name, gt::ReturnKind::kind)
-NEW535(0x0891AB20u, func_0891AB20, Word);
-NEW535(0x08937EBCu, func_08937EBC, Word);
-NEW535(0x089ADA98u, func_089ADA98, Word);
-NEW535(0x08A8B7B8u, func_08A8B7B8, Word);
-NEW535(0x08BFFC10u, func_08BFFC10, Word);
-NEW535(0x08C0B060u, func_08C0B060, Word);
-NEW535(0x08C0B204u, func_08C0B204, Word);
-NEW535(0x08C1B07Cu, func_08C1B07C, Word);

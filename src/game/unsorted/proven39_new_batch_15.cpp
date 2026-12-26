@@ -371,8 +371,6 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B34B24u, {self + 0x60u});
     ctx.gpr[2] = result;
 }
-void func_08ACC640(Runtime &rt, AllegrexContext &ctx) { run_while_flag_and_take(rt, ctx); }
-
 // @@APPEND@@
 
 } // namespace
@@ -380,4 +378,3 @@ void func_08ACC640(Runtime &rt, AllegrexContext &ctx) { run_while_flag_and_take(
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p39::name, gt::ReturnKind::kind)
-NEW15(0x08ACC640u, func_08ACC640, Word);

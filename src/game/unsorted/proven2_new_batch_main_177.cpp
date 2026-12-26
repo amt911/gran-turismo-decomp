@@ -245,12 +245,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
 // lookup answers 0 and 0x0891FF94(entry) answers non-zero.
 
-// 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
-// word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
-void func_0896DCD4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08969244u, 0x08CA2880u, Reported::Word, 0x8Cu, false);
-}
-
 // 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
 
 // 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at
@@ -259,15 +253,6 @@ void func_0896DCD4(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
-
-// 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
-void func_089C3A14(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x28u, false);
-}
-// func_089C3A14 with other constants:
-void func_089C3AF4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x24u, false);
-}
 
 // 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
 // object it holds (with a1 = value), reports the pair through 0x089C160C(object, sp), releases sp; v0 = a0.
@@ -285,6 +270,3 @@ void func_089C3AF4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p2::name, gt::ReturnKind::kind)
-NEWMAIN177(0x0896DCD4u, func_0896DCD4, Word);
-NEWMAIN177(0x089C3A14u, func_089C3A14, Word);
-NEWMAIN177(0x089C3AF4u, func_089C3AF4, Word);

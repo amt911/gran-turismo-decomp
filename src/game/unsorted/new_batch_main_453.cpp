@@ -64,27 +64,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 // vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
 constexpr u32 kTransposedMatrix2 = 0x28u;
 
-// 0x0887336C (a0 = object): a destructor. It stamps 0x08CBFA2C at +0xC and 0x08CBFA00 at +0, releases the object at +0x60
-// through its vtable slot 0 (the string at +0x5C goes as a1; both words are cleared), re-stamps +0xC with 0x08CD7310 and
-// runs 0x08AF484C(+0xC), then leaves 0x08CBF428 in both +0 and v0.
-void func_0887336C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self + 0xCu, 0x08CBFA2Cu);
-    put(rt, self, 0x08CBFA00u);
-    const u32 member = word(rt, self + 0x5Cu + 4u);  // s1 + 4: s1 is the object's +0x5C
-    ctx.gpr[3] = member;
-    if (member != 0u) {
-        (void)call_virtual(rt, ctx, member, 0u, {member, word(rt, self + 0x5Cu)});
-        put(rt, self + 0x5Cu + 4u, 0u);
-        put(rt, self + 0x5Cu, 0u);
-    }
-    put(rt, self + 0xCu, 0x08CD7310u);
-    call_full(rt, ctx, 0x08AF484Cu, {self + 0xCu});
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
-
 // 0x08A83FB8 (a0 = object, a1 = destination, a3 = holder of the value): the object at *a3 answers its virtual at +0x50
 // with a 64-bit value that is xored with a0's +0x18 / +0x1C, turned into a new shared control block by 0x08A83160
 // (v0/v1 of the slot are its high/low words) and assigned to a1 unless a1 is the frame, which is released instead.
@@ -100,104 +79,17 @@ void func_0887336C(Runtime &rt, AllegrexContext &ctx) {
 // build a record on the frame, and the member's virtual at +0x64 ends with (member, output, record, flag). The slot's v1
 // is the member's vtable word when the slot leaves v1 alone — the output's +0xC takes it (the gate compared that word).
 
-// 0x08B56D4C (a0 = object): with bit 10 of the word at +0xD1C set, clears it, takes the matrix 0x08B56A88(object) and the
-// one at *(object + 0xD00), multiplies them (vmmul.q M000, E200, M100) and stores the four columns at +0x840 .. +0x870;
-// v0 = object + 0x800 either way. The earlier draft loaded the second matrix into C000..C030 instead of C100..C130 and
-// multiplied M200 (the untransposed operand), so C000 and the stored matrix came out zero.
-void func_08B56D4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 flags = word(rt, self + 0xD1Cu);
-    const u32 cleared = flags & ~0x400u;
-    ctx.gpr[3] = cleared;  // `ins $v1, $zero, 10, 1`, in the branch's delay slot
-    ctx.gpr[2] = flags & 0x400u;
-    if ((flags & 0x400u) != 0u) {
-        put(rt, self + 0xD1Cu, cleared);  // the jal's delay slot
-        const u32 matrix = call_full(rt, ctx, 0x08B56A88u, {self}).v0;
-        for (u32 column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 8u + column, matrix + 0x10u * column);
-        const u32 other = word(rt, self + 0xD00u);
-        for (u32 column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, other + 0x10u * column);
-        gt::vfpu::matrix_multiply(ctx, 0u, kTransposedMatrix2, 4u, 4u);
-        for (u32 column = 0u; column < 4u; ++column) gt::vfpu::store_quad(rt, ctx, column, self + 0x840u + 0x10u * column);
-    }
-    ctx.gpr[2] = self + 0x800u;
-}
-
 // 0x08BE6D44 (dest = a0, count = a1, source = a2): fills `count` 0x28-byte records at dest (a null dest is skipped but
 // still advances) from the same source record, stamping dest[0] = 0x08CCE6E0 and copying source +4 .. +0x24 (the two last
 // words are read after the first seven stores, so overlapping source and dest copy as the original does). v0 / v1 are
 // source +4 / +8 of the last copy; with count 0 v0 keeps the relocated `lui` 0x08CD0000 (the earlier draft returned its
 // raw 0x4D0000).
 
-// 0x08C73920 (a0 = string, a1 / a3 = the two arguments of 0x08B36170, a2 = the start position): walks backwards from
-// min(a2, length - a3) (the length is the word at data - 0xC) while 0x08B36170(data + position, a1, a3) answers non-zero,
-// and answers the position where it answers 0, or -1 when a3 is longer than the string or the walk runs out.
-void func_08C73920(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 position = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    if (length < count) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 last = length - count;
-    put(rt, frame.at(0x10u), position);
-    put(rt, frame.at(0u), last);
-    const u32 start = position < last ? position : last;  // `movz $v0, $sp, $a2`: the frame word unless a2 is below it
-    put(rt, frame.at(0x10u), start);
-    u32 current = word(rt, frame.at(0x10u));  // `lw $s0, 0x10($sp)`: the position is lived in the frame
-    for (;;) {
-        if (call_full(rt, ctx, 0x08B36170u, {data + current, other, count}).v0 == 0u) break;
-        const u32 next = current - 1u;
-        put(rt, frame.at(0x10u), next);
-        current = word(rt, frame.at(0x10u));
-        if (current == 0xFFFFFFFFu) break;
-    }
-    ctx.gpr[2] = current;
-}
-
-// 0x08C73A98 (a0 = string, a1 = the string 0x08B79998 gets, a2 = the first position, a3 = its third argument): when the
-// count is non-zero and the position is below the length (the word at data - 0xC), tests the signed byte at data + position
-// forward until 0x08B79998 answers non-zero, and answers that position, else -1. A zero count answers -1 before the data
-// word is read at all: dereferencing a0 first walked the arena at +0 (the earlier draft faulted at address 0).
-void func_08C73A98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 count = ctx.gpr[7];
-    u32 position = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    if (count == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 data = word(rt, self);
-    ctx.gpr[3] = data;
-    while (position < word(rt, data - 0xCu)) {
-        const u32 character = static_cast<u32>(signed_byte(rt, data + position));
-        if (call_full(rt, ctx, 0x08B79998u, {other, character, count}).v0 != 0u) {
-            ctx.gpr[2] = position;
-            return;
-        }
-        data = word(rt, self);
-        ctx.gpr[3] = data;
-        ++position;
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
 } // namespace
 } // namespace new_batch_main_440
 } // namespace gt::game
 
 #define MAIN440(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_440::name, gt::ReturnKind::kind)
-MAIN440(0x0887336Cu, func_0887336C, Word);
-MAIN440(0x08B56D4Cu, func_08B56D4C, Word);
-MAIN440(0x08C73920u, func_08C73920, Word);
-MAIN440(0x08C73A98u, func_08C73A98, Word);
 
 // ---- from main-session batch 441 (draft bab1a5eb0b1703d7e33b0a7f17eb5055b70f8b5d) ----
 // Main-session batch 441: functions re-drafted from tools.disasm after an earlier draft mismatched the
@@ -583,70 +475,6 @@ constexpr u32 kValueCodeError = 0x08B77B04u;
 // the sector is not 0..5, and untouched (whatever the caller had) when the saturation is zero.
 constexpr u32 kHsvSectorTable = 0x08C93A40u;
 
-void func_08B2A0EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const float value = ctx.fpr[14];
-    if (ctx.fpr[13] == 0.0f) {  // c.eq.s f13, 0 (false for NaN, like the FPU compare)
-        put_float(rt, third, value);
-        put_float(rt, second, value);
-        put_float(rt, first, value);
-        return;
-    }
-    float hue = ctx.fpr[12];
-    if (1.0f < hue) hue = hue - 1.0f;
-    if (hue < 0.0f) hue = hue + 1.0f;
-    const float saturation = ctx.fpr[13];
-    const float low = psp_mul(1.0f - saturation, value);
-    const float scaled = psp_mul(hue, 6.0f);
-    // trunc.w.s then the compiler's divide by 6 (magic 0x2AAAAAAB): the quotient, then the remainder as the sector.
-    const s32 whole = std::bit_cast<s32>(ctx.fpu_float_to_word(scaled, 1u));
-    const s32 quotient = whole / 6;
-    const u32 sector = static_cast<u32>(whole - quotient * 6);
-    const float fraction = scaled - static_cast<float>(static_cast<s32>(sector));
-    const float complement = 1.0f - fraction;
-    const float at_fraction = psp_mul(value, 1.0f - psp_mul(saturation, fraction));
-    const float at_complement = psp_mul(value, 1.0f - psp_mul(saturation, complement));
-    if (sector >= 6u) {
-        ctx.gpr[2] = 0u;  // sltiu v0, sector, 6: the sector's entry was never reached
-        return;
-    }
-    ctx.gpr[2] = kHsvSectorTable + sector * 4u;
-    switch (sector) {
-    case 0u:
-        put_float(rt, first, value);
-        put_float(rt, second, at_complement);
-        put_float(rt, third, low);
-        break;
-    case 1u:
-        put_float(rt, first, at_fraction);
-        put_float(rt, second, value);
-        put_float(rt, third, low);
-        break;
-    case 2u:
-        put_float(rt, first, low);
-        put_float(rt, second, value);
-        put_float(rt, third, at_complement);
-        break;
-    case 3u:
-        put_float(rt, first, low);
-        put_float(rt, second, at_fraction);
-        put_float(rt, third, value);
-        break;
-    case 4u:
-        put_float(rt, first, at_complement);
-        put_float(rt, second, low);
-        put_float(rt, third, value);
-        break;
-    default:
-        put_float(rt, first, value);
-        put_float(rt, second, low);
-        put_float(rt, third, at_fraction);
-        break;
-    }
-}
-
 // --- 0x08ADCF48 (a0 = a record, a2/a3 = a 64-bit accumulator, t0 = flags): keeps the accumulator inside the record's
 // range. The range is the word at +0x24 (base) and the word at +0x28 (limit), sign-extended to 64 bits; flags bit 4
 // replaces it with 0..+0x20 and bit 5 with -1..-1. When the range is not a forward interval, or the accumulator is
@@ -661,7 +489,6 @@ constexpr u32 kModulo64 = 0x08B6FBA4u;
 } // namespace gt::game
 
 #define NEW443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_443::name, gt::ReturnKind::kind)
-NEW443(0x08B2A0ECu, func_08B2A0EC, Word);
 
 // ---- from main-session batch 444 (draft e497f4c2bd35f02220287fbf3cb1b965220ef271) ----
 // New batch main-444 (main session): re-drafts of ten functions whose earlier drafts mismatched the original in the

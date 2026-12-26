@@ -233,91 +233,6 @@ void func_08C2EF40(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// --- 0x08C35D44 ---
-// a0 = position, a1 = limit, a2 = pivot element: walks `position` forward while its key (the word at +0x14 of the
-// node the word at +4 points to) is below the pivot's, then walks `limit` backward, and swaps 0x0C-byte elements
-// through the temporary at sp+4 (0x08AAE214 copies in, 0x08A5BAD8 copies the node pointer, 0x08A5B9EC destroys)
-// until the two positions cross. Every node pointer is asserted non-null (0x08A5BB7C, message 0x08CB39CC).
-// v0 = the position where they crossed.
-void func_08C35D44(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    u32 forward = ctx.gpr[4];
-    u32 backward = ctx.gpr[5];
-    const u32 pivot = ctx.gpr[6];
-    const u32 temp = frame.at(0x04u);
-    for (;;) {
-        // Forward: while this element's key is below the pivot node's.
-        for (;;) {
-            const u32 node = word(rt, forward + 4u);
-            u32 other = word(rt, pivot + 4u);
-            if (node == 0u) {
-                call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-                other = word(rt, pivot + 4u);
-            }
-            if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            if (!(static_cast<s32>(word(rt, node + 0x14u)) < static_cast<s32>(word(rt, other + 0x14u)))) break;
-            forward += 0xCu;
-        }
-        // One more look: the pivot's key below this element's skips straight to the backward walk, and otherwise
-        // 0x08B35FD8 decides whether this element stays.
-        const u32 node = word(rt, forward + 4u);
-        u32 other = word(rt, pivot + 4u);
-        if (node == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            other = word(rt, pivot + 4u);
-        }
-        if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-        const u32 key = word(rt, node + 0x14u);
-        if (!(static_cast<s32>(word(rt, other + 0x14u)) < static_cast<s32>(key)) &&
-            static_cast<s32>(call(rt, ctx, 0x08B35FD8u, {word(rt, forward), word(rt, pivot)})) < 0) {
-            forward += 0xCu;
-            continue;
-        }
-        // Backward: while the pivot node's key is below this element's; then one look with 0x08B35FD8 deciding
-        // whether to step back again.
-        for (;;) {
-            u32 previous = word(rt, pivot + 4u);
-            if (previous == 0u) {
-                call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-                previous = word(rt, pivot + 4u);
-            }
-            backward -= 0xCu;
-            u32 entry = word(rt, backward + 4u);
-            if (entry == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            if (static_cast<s32>(word(rt, previous + 0x14u)) < static_cast<s32>(word(rt, entry + 0x14u))) continue;
-            previous = word(rt, pivot + 4u);
-            if (previous == 0u) {
-                call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-                previous = word(rt, pivot + 4u);
-            }
-            entry = word(rt, backward + 4u);
-            if (entry == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            const u32 pivot_key = word(rt, previous + 0x14u);
-            if (static_cast<s32>(word(rt, entry + 0x14u)) < static_cast<s32>(pivot_key)) break;
-            if (static_cast<s32>(call(rt, ctx, 0x08B35FD8u, {word(rt, pivot), word(rt, backward)})) >= 0) break;
-        }
-        if (forward >= backward) {
-            ctx.gpr[2] = forward;
-            return;
-        }
-        // Swap the two 0x0C-byte elements through sp+4.
-        const u32 saved_word = word(rt, forward);
-        call(rt, ctx, 0x08AAE214u, {temp, forward + 4u});
-        put(rt, frame.at(0x00u), saved_word);
-        const u32 next = backward + 4u;
-        put8(rt, frame.at(0x08u), rt.memory().load8(forward + 8u));
-        put(rt, forward, word(rt, backward));
-        if (forward + 4u != next) call(rt, ctx, 0x08A5BAD8u, {forward + 4u, word(rt, backward + 4u)});
-        put8(rt, forward + 8u, rt.memory().load8(backward + 8u));
-        put(rt, backward, word(rt, frame.at(0x00u)));
-        if (next != temp) call(rt, ctx, 0x08A5BAD8u, {next, word(rt, frame.at(0x04u))});
-        put8(rt, backward + 8u, rt.memory().load8(frame.at(0x08u)));
-        call(rt, ctx, 0x08A5B9ECu, {temp});
-        forward += 0xCu;
-    }
-}
-
 // --- 0x08C70A50 ---
 // --- 0x089C9F24 ---
 
@@ -642,95 +557,6 @@ void destroy_object_with_members(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = call(rt, ctx, 0x089E2430u, {self});
 }
-void func_089F3F30(Runtime &rt, AllegrexContext &ctx) { destroy_object_with_members(rt, ctx); }
-
-// --- 0x08912C0C ---
-// a0 = object: constructor. Initialises the base through 0x08B28DCC, clears 0x28..0x40 and 0xD4..0x110, four
-// sub-objects through 0x08AB9284 (+0x44, +0x68, +0x8C, +0xB0), five through 0x0891156C (+0x120, +0x138, +0x150,
-// +0x168, +0x180) with f12 = 0 and 1.0f at +0x114/+0x118/+0x1A8, then clears the table at +0x7B0 and +0x800 (four
-// passes of 0x40 bytes). v0 = 0.
-void func_08912C0C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08B28DCCu, {self});
-    put8(rt, self + 0x2Eu, 0xFFFFFFFFu);
-    put8(rt, self + 0x28u, 0u);
-    put8(rt, self + 0x2Bu, 0u);
-    put8(rt, self + 0x29u, 0u);
-    put8(rt, self + 0x2Cu, 0u);
-    put8(rt, self + 0x2Du, 0u);
-    put8(rt, self + 0x2Fu, 0u);
-    put8(rt, self + 0x30u, 0u);
-    put8(rt, self + 0x31u, 0u);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, 0u);
-    put(rt, self + 0x3Cu, 0u);
-    call(rt, ctx, 0x08AB9284u, {self + 0x44u});
-    put(rt, self + 0x40u, 0u);
-    call(rt, ctx, 0x08AB9284u, {self + 0x68u});
-    call(rt, ctx, 0x08AB9284u, {self + 0x8Cu});
-    call(rt, ctx, 0x08AB9284u, {self + 0xB0u});
-    for (u32 offset = 0xD4u; offset <= 0x110u; offset += 4u) put(rt, self + offset, 0u);
-    put_float(rt, self + 0x114u, 1.0f);
-    callf(rt, ctx, 0x0891156Cu, {self + 0x120u}, {0.0f});
-    put_float(rt, self + 0x118u, 1.0f);
-    callf(rt, ctx, 0x0891156Cu, {self + 0x138u}, {0.0f});
-    callf(rt, ctx, 0x0891156Cu, {self + 0x150u}, {0.0f});
-    callf(rt, ctx, 0x0891156Cu, {self + 0x168u}, {0.0f});
-    callf(rt, ctx, 0x0891156Cu, {self + 0x180u}, {0.0f});
-    put_float(rt, self + 0x1A8u, 1.0f);
-    put(rt, self + 0x198u, 0u);
-    put(rt, self + 0x19Cu, 0u);
-    put(rt, self + 0x1A0u, 0u);
-    put(rt, self + 0x1A4u, 0u);
-    put8(rt, self + 0x1ACu, 0u);
-    u32 counter = 0x7Fu;
-    for (;;) {
-        const bool again = counter != 0u;
-        counter -= 1u;
-        if (!again) break;
-    }
-    put_float(rt, self + 0x7B0u, 1.0f);
-    put(rt, self + 0x7B4u, 0u);
-    put(rt, self + 0x7BCu, 0u);
-    put(rt, self + 0x7B8u, 0u);
-    put(rt, self + 0x7C0u, 0u);
-    put(rt, self + 0x7C8u, 0u);
-    put(rt, self + 0x7C4u, 0u);
-    put(rt, self + 0x7CCu, 0u);
-    put(rt, self + 0x7D4u, 0u);
-    put(rt, self + 0x7D0u, 0u);
-    put(rt, self + 0x7D8u, 0u);
-    put(rt, self + 0x7E0u, 0u);
-    put(rt, self + 0x7DCu, 0u);
-    put(rt, self + 0x7E4u, 0u);
-    put(rt, self + 0x7ECu, 0u);
-    put(rt, self + 0x7E8u, 0u);
-    put(rt, self + 0x7F0u, 0u);
-    put(rt, self + 0x7F8u, 0u);
-    put(rt, self + 0x7F4u, 0u);
-    u32 table = self + 0x800u;
-    for (u32 passes = 4u; passes != 0u; passes -= 1u, table += 0x40u) {
-        put(rt, table, 0u);
-        put(rt, table + 0x04u, 0u);
-        put(rt, table + 0x08u, 0u);
-        put(rt, table + 0x10u, 0u);
-        put(rt, table + 0x14u, 0u);
-        put(rt, table + 0x20u, 0u);
-        put(rt, table + 0x24u, 0u);
-        put(rt, table + 0x0Cu, 0u);
-        put(rt, table + 0x18u, 0u);
-        put(rt, table + 0x1Cu, 0u);
-        put(rt, table + 0x28u, 0u);
-        put(rt, table + 0x2Cu, 0u);
-        put(rt, table + 0x30u, 0u);
-        put(rt, table + 0x34u, 0u);
-    }
-    put(rt, self + 0x11Cu, 0u);
-    ctx.gpr[2] = 0u;
-}
-
 // --- 0x088CFEB0 ---
 // a0 = object, a1 = a source object: reads the vectors at sp+0x28/+0 through 0x088FAB84 / 0x088FAC80, takes the
 // heading from 0x088D390C into +0x148/+0x14C, asks the object's +0x14C holder for the +0x150 value (its virtual
@@ -803,7 +629,6 @@ MAIN21(0x089A71C8u, func_089A71C8, Word);
 MAIN21(0x08B987B8u, func_08B987B8, Word);
 MAIN21(0x08BAFF8Cu, func_08BAFF8C, Word);
 MAIN21(0x08C2EF40u, func_08C2EF40, Word);
-MAIN21(0x08C35D44u, func_08C35D44, Word);
 MAIN21(0x089DCADCu, func_089DCADC, Word);
 MAIN21(0x08A17818u, func_08A17818, Word);
 MAIN21(0x08BF95F0u, func_08BF95F0, Void);
@@ -812,8 +637,6 @@ MAIN21(0x08B98B8Cu, func_08B98B8C, Void);
 MAIN21(0x08BA6C60u, func_08BA6C60, Void);
 MAIN21(0x08B98D98u, func_08B98D98, Void);
 MAIN21(0x08BA6E6Cu, func_08BA6E6C, Void);
-MAIN21(0x089F3F30u, func_089F3F30, Word);
-MAIN21(0x08912C0Cu, func_08912C0C, Word);
 MAIN21(0x0887F184u, func_0887F184, Word);
 
 // ---- second slice: fifteen more functions of the batch list (drafted in a parallel pass) ----
@@ -1206,75 +1029,6 @@ void func_088D8918(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// --- 0x0894AC4C ---
-// a0 = an object (a target pointer at +8 and a table pointer at +0xC): advances one frame of a four-wheel model.
-// Three loops over the four wheels (0x08955300 and 0x089554A8 answer each wheel's two records) accumulate a weighted
-// slip, a per-wheel weight and a drive slip, and the trackers at +0x6A4, +0x6B4 and +0x6C4 of the target are moved.
-// v0 = the last call's result (the asm never writes it).
-void func_0894AC4C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 target = word(rt, self + 8u);
-    const u32 table = word(rt, self + 0xCu);
-    const float step = call_float(rt, ctx, 0x0895549Cu, {self});
-
-    // Weighted slip over the four wheels.
-    float slip = 0.0f;
-    for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 first = call(rt, ctx, 0x08955300u, {self, wheel});
-        const u32 second = call(rt, ctx, 0x089554A8u, {self, wheel});
-        const float product = psp_mul(float_at(rt, second + 4u), float_at(rt, first + 0x88u));
-        const float sum = slip + product;
-        slip = sum - float_at(rt, first + 0x48u);
-    }
-    float tracker = float_at(rt, target + 0x6A4u) + slip;
-    tracker = tracker + float_at(rt, target + 0x6A0u);
-    put_float(rt, target + 0x6A4u, tracker);
-
-    // Per-wheel weight of the four wheels.
-    float weight = 0.0f;
-    for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 record = call(rt, ctx, 0x08955300u, {self, wheel});
-        if (rt.memory().load8(record + 0x53u) == 0u) {
-            weight = weight + float_at(rt, table + ((wheel >> 1) << 2) + 0x358u);
-        }
-    }
-
-    const float ratio = 1.0f / (weight + float_at(rt, target + 0x5D8u));
-    const float resistance = float_at(rt, target + 0x6B4u) +
-                             psp_mul(ratio, float_at(rt, target + 0x6A4u) + float_at(rt, target + 0x684u));
-    put_float(rt, target + 0x6B4u, resistance);
-    float drive = float_at(rt, target + 0x6C4u) + psp_mul(step, resistance);
-    put_float(rt, target + 0x6C4u, drive);
-    if (drive == 0.0f) return;  // v0 stays the last call's result
-
-    // Drive slip over the four wheels.
-    float drive_slip = 0.0f;
-    for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 first = call(rt, ctx, 0x08955300u, {self, wheel});
-        const u32 second = call(rt, ctx, 0x089554A8u, {self, wheel});
-        const float with_grip = psp_mul(float_at(rt, second + 4u), float_at(rt, first + 0x8Cu));
-        const float against_grip = psp_mul(float_at(rt, second), float_at(rt, first + 0x74u));
-        const float sum = drive_slip + with_grip;
-        drive_slip = sum - against_grip;
-    }
-
-    const float scaled = psp_mul(drive_slip, ratio);
-    const float current = float_at(rt, target + 0x6C4u);
-    float next = current + psp_mul(step, scaled);
-    if (0.0f < psp_mul(current, next)) {
-        put_float(rt, target + 0x6A4u, drive_slip + float_at(rt, target + 0x6A4u));
-        put_float(rt, target + 0x6B4u, scaled + float_at(rt, target + 0x6B4u));
-    } else {
-        // The step would reverse the drive: take the loss off the resistance instead and stop the drive.
-        put_float(rt, target + 0x6B4u,
-                  float_at(rt, target + 0x6B4u) - psp_mul(current, float_at(rt, target + 0x4F8u)));
-        next = 0.0f;
-    }
-    put_float(rt, target + 0x6C4u, next);
-}
-
 // --- 0x08A0EBF4 ---
 // a0 and a1 unused by the body, a2 = 3 or 4 (how many components), a3 = an array of that many object pointers:
 // builds a temporary (08A0EBB4, at sp+4 for three components and sp+0 for four), asserts each pointer non-null and
@@ -1322,106 +1076,6 @@ void func_08A0EBF4(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08ACFAF0, 0x08ACFCF8 ---
 
-// --- 0x08AF8CAC ---
-// a0 = an object (a byte count at +0x12, a float at +0 and a pointer at +4): quantises the count into a band. The
-// count is clamped down to the global limit at 0x08CE0A04 when that is not negative, the object's float is scaled by
-// 08B5420C's answer, the global float at 0x08CE0A1C and the ratio at 0x08D4726C (a ratio above 0.99 short-circuits
-// the band to 1), the band is clamped to [0, 1], and the answer is floor(band * (count - 1)) plus a half-step carried
-// through the global at 0x08CE0A18 and clamped to [0, 1]. Answers in $f0; v0 is never written.
-void func_08AF8CAC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    s32 count = static_cast<s32>(rt.memory().load8(self + 0x12u));
-    const s32 limit = static_cast<s32>(word(rt, 0x08CE0A04u));
-    if (limit >= 0) {
-        // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
-        put(rt, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(rt, limit < count ? 0x08CE0A04u : frame.at(0x1Cu)));
-    }
-    if (count <= 0) {
-        ctx.fpr[0] = 0.0f;
-        return;
-    }
-    const float scaled = call_float(rt, ctx, 0x08B5420Cu, {self + 4u, word(rt, 0x08CE0A08u)});
-    const float value = psp_mul(psp_mul(scaled, float_at(rt, self)), float_at(rt, 0x08CE0A1Cu));
-    float band = 0.0f < value ? value : 0.0f;
-    if (!(band < 1.0f)) band = 1.0f;
-    const float ratio = float_at(rt, 0x08D4726Cu);
-    float fraction;
-    if (0.99f < ratio) {
-        fraction = 1.0f;
-    } else {
-        // pow(2, global) then pow(band, that), mapped through the ratio
-        const float exponent = call_float(rt, ctx, 0x08B67720u, {}, {2.0f, float_at(rt, 0x08D47270u)});
-        const float powered = call_float(rt, ctx, 0x08B67720u, {}, {band, exponent});
-        fraction = (powered - ratio) / (1.0f - ratio);
-    }
-    float clamped = 0.0f < fraction ? fraction : 0.0f;
-    if (!(clamped < 1.0f)) clamped = 1.0f;
-    const float position = psp_mul(1.0f - clamped, static_cast<float>(count - 1));
-    const float floored = call_float(rt, ctx, 0x08B663B4u, {}, {position});
-    float step = position - floored;
-    step = step - 0.5f;
-    step = step / float_at(rt, 0x08CE0A18u);
-    step = step + 0.5f;
-    float tail = 0.0f < step ? step : 0.0f;
-    if (!(tail < 1.0f)) tail = 1.0f;
-    ctx.fpr[0] = floored + tail;
-}
-
-// --- 0x08B05B1C ---
-// a0 = an object (elements at +0, count at +0x3C, a table of 0x18-byte entries at +0xC): for each 0x70-byte element
-// it reads the element's two coverage spans through 08BBBEC4 (an entry index packed in bits 12..21 of the word at
-// +0x6C and a second one in the top ten bits), clamps what is left of the span to the element's limit at +0x68 (or
-// to the symmetric limit of the neighbour the low twelve bits name), stores it at +0x60 and hands the remaining span
-// to 08B057F0 for the element and, unless the top index is 0x3FF, its +0x18 sub-object. v0 is never written.
-void func_08B05B1C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 base = word(rt, self);
-    const u32 count = word(rt, self + 0x3Cu);
-    const u32 end = base + ((count << 7) - (count << 4));  // 0x70 bytes each
-    for (u32 element = base; element != end; element += 0x70u) {
-        const u32 flags = word(rt, element + 0x6Cu);
-        const u32 table = word(rt, self + 0x0Cu);
-        const u32 index = extract_bits(flags, 12, 10);  // `ext`: bits 12..21
-        const u32 entry = table + ((index << 5) - (index << 3));
-        const u32 flags_address = element + 0x6Cu;  // the asm reads the element's fields off this word
-        const float first = float_at(rt, flags_address - 0xCu);
-        float span = first - float_at(rt, flags_address - 8u);
-        const float low = call_float(rt, ctx, 0x08BBBEC4u, {element + 0x30u, entry});
-        const float high = call_float(rt, ctx, 0x08BBBEC4u, {element + 0x3Cu, entry + 0x0Cu});
-        span = span - (low + high);
-        const bool has_second = (flags & 0xFFC00000u) != 0xFFC00000u;
-        if (has_second) {
-            const u32 second = flags >> 22;
-            const u32 other = table + ((second << 5) - (second << 3));
-            const float other_low = call_float(rt, ctx, 0x08BBBEC4u, {element + 0x48u, other});
-            const float other_high = call_float(rt, ctx, 0x08BBBEC4u, {element + 0x54u, other + 0x0Cu});
-            span = span - (other_low + other_high);
-        }
-        float value;
-        if ((flags & 0xFFFu) == 0xFFFu) {
-            const float limit = float_at(rt, flags_address - 4u);
-            value = span < limit ? limit : span;
-        } else {
-            const u32 neighbour = base + 0x70u * (flags & 0xFFFu);
-            const float limit = psp_mul(float_at(rt, neighbour + 0x60u), float_at(rt, flags_address - 4u));
-            value = span < -limit ? -limit : span;
-            if (!(value < limit)) value = limit;
-        }
-        put_float(rt, element + 0x60u, value);
-        const float remaining = value - first;
-        callf(rt, ctx, 0x08B057F0u, {entry, element}, {remaining});
-        if (has_second) {
-            const u32 second = flags >> 22;
-            callf(rt, ctx, 0x08B057F0u, {table + ((second << 5) - (second << 3)), element + 0x18u}, {remaining});
-        }
-    }
-}
-
 // --- 0x08C454D0 ---
 // No arguments: the guard chain of one group of static objects. Each guard byte (0x08D74F78, 0x08D74F98,
 // 0x08D74FA8, 0x08D74FC8, 0x08D74FA0, 0x08D74F90, 0x08D74F70) is checked, 08B6441C acquires it, the object at
@@ -1454,43 +1108,6 @@ void guard_f70(Runtime &rt, AllegrexContext &ctx, u32 guard_argument) {
     }
     ctx.gpr[2] = 0x08D77300u;
 }
-void func_08C454D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    if (rt.memory().load8(0x08D74F78u) == 0u && call(rt, ctx, 0x08B6441Cu, {0x08D74F78u}) != 0u) {
-        if (rt.memory().load8(0x08D74F98u) == 0u && call(rt, ctx, 0x08B6441Cu, {0x08D74F98u}) != 0u) {
-            if (rt.memory().load8(0x08D74FA8u) == 0u) {
-                if (call(rt, ctx, 0x08B6441Cu, {0x08D74FA8u}) != 0u) {
-                    if (rt.memory().load8(0x08D74FC8u) == 0u &&
-                        call(rt, ctx, 0x08B6441Cu, {0x08D74FC8u}) != 0u) {
-                        put(rt, 0x08D7729Cu + 8u, 0x08CD7988u);
-                        put(rt, 0x08D7729Cu + 4u, 0x08D772A8u);
-                        put(rt, 0x08D7729Cu, 0u);
-                        call(rt, ctx, 0x08B64494u, {0x08D74FC8u});
-                    }
-                    put(rt, 0x08D772B8u, 0x08D7729Cu);
-                    call(rt, ctx, 0x08B64494u, {0x08D74FA8u});
-                    guard_fa0(rt, ctx, 0x08D74FA0u);
-                } else {
-                    // The asm's skip branch lands on the next guard's load, so a0 still holds the pair's %hi half.
-                    guard_fa0(rt, ctx, lui_of(0x08D74FA0u));
-                }
-            } else {
-                guard_fa0(rt, ctx, 0x08D74FA0u);
-            }
-            guard_f90(rt, ctx, 0x08D74F90u);
-        } else {
-            guard_f90(rt, ctx, lui_of(0x08D74F90u));
-        }
-        put(rt, 0x08D7730Cu, 0x08D772D8u);
-        call(rt, ctx, 0x08B64494u, {0x08D74F78u});
-        guard_f70(rt, ctx, 0x08D74F70u);
-        return;
-    }
-    // The guard was already set (or refused): straight to the last object, with the %hi half left in a0.
-    guard_f70(rt, ctx, lui_of(0x08D74F78u));
-}
-
 // --- 0x08C4D2E4 ---
 } // namespace
 } // namespace new_batch_main_21b
@@ -1500,8 +1117,4 @@ void func_08C454D0(Runtime &rt, AllegrexContext &ctx) {
 MAIN21B(0x08C3C898u, func_08C3C898, Word);
 MAIN21B(0x08C56DDCu, func_08C56DDC, Word);
 MAIN21B(0x088D8918u, func_088D8918, Word);
-MAIN21B(0x0894AC4Cu, func_0894AC4C, Word);
 MAIN21B(0x08A0EBF4u, func_08A0EBF4, Void);
-MAIN21B(0x08AF8CACu, func_08AF8CAC, Float);
-MAIN21B(0x08B05B1Cu, func_08B05B1C, Void);
-MAIN21B(0x08C454D0u, func_08C454D0, Word);

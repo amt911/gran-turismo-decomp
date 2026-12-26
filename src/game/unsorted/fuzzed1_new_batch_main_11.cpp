@@ -288,30 +288,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
 // releases the string at self->+0x64 (0x08D74FD0 / func_08B8542C), runs func_089BBAC8(self) and frees self (0x6C bytes).
 
-// 0x089FD794(self): destructor of a list holder at self + 4. Stores the vtable 0x08CCFD88 at +0; from the first node
-// self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
-// until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
-void func_089FD794(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CCFD88u);
-        const u32 end = self + 8u;
-        u32 node = word(rt, self + 0x10u);
-        if (node != end) {
-            u32 extra = word(rt, node + 0x14u);
-            for (;;) {
-                if (extra != 0u) call_virtual_at(rt, ctx, extra, 4u, {extra});
-                node = call(rt, ctx, 0x08B5F100u, {node});
-                if (node == end) break;
-                extra = word(rt, node + 0x14u);
-            }
-        }
-        call(rt, ctx, 0x08BF913Cu, {self + 4u, word(rt, self + 0xCu)});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08A025F4(target): a value object at frame +8 (message 0x08CA8B14) unwrapped by func_08A0095C, its word into the
 // argument word at frame +0, func_08A76AAC builds the value object at frame +4 for the target; both are destroyed.
 
@@ -507,4 +483,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_f1::name, gt::ReturnKind::Word)
-MAIN11(0x089FD794u, func_089FD794);

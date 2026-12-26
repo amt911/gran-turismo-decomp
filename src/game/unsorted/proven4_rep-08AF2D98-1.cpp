@@ -111,57 +111,6 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 // +0x2CA = 4, +0x2D4 = 1.0f, +0x2C8 = 0, then 0x08A76AA0(block + 0x2D8)) and stored at +0xE8; the static at
 // 0x08D75110 (vtable 0x08CBCFE8) behind the guard 0x08D75108 goes at +0xEC.
 
-// func_08AF2D98(out = a0, first = a1, second = a2): a 0xA8-byte block (0x08B62344) taking (first, second) at +0/+4,
-// 0.5f at +0x18, 2000.0f at +0x60, 1.0f at +0x50/+0x58/+0x5C, bytes 1 at +0x4C/+0x54/+0x55 and its words zeroed,
-// stored at *out; the static 0x08D77288 (vtable 0x08CD7138) behind the guard 0x08D77280 goes at out + 4.
-void func_08AF2D98(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGuard = 0x08D77280u;
-    constexpr u32 kStatic = 0x08D77288u;
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0xA8u});
-    put(rt, block, first);
-    put(rt, block + 4u, second);
-    put(rt, block + 8u, 0u);
-    put(rt, block + 0xCu, 0u);
-    put(rt, block + 0x10u, 0u);
-    put(rt, block + 0x14u, 0u);
-    put_float(rt, block + 0x18u, 0.5f);
-    put(rt, block + 0x1Cu, 0u);
-    put(rt, block + 0x20u, 0u);
-    put(rt, block + 0x24u, 0u);
-    put(rt, block + 0x28u, 0u);
-    put(rt, block + 0x2Cu, 0u);
-    put(rt, block + 0x30u, 0u);
-    put(rt, block + 0x34u, 0u);
-    put(rt, block + 0x38u, 0u);
-    put(rt, block + 0x3Cu, 0u);
-    put(rt, block + 0x40u, 0u);
-    put(rt, block + 0x44u, 0u);
-    put(rt, block + 0x48u, 0u);
-    rt.memory().store8(block + 0x4Cu, 1u);
-    put_float(rt, block + 0x50u, 1.0f);
-    rt.memory().store8(block + 0x54u, 1u);
-    rt.memory().store8(block + 0x55u, 1u);
-    put_float(rt, block + 0x58u, 1.0f);
-    put_float(rt, block + 0x5Cu, 1.0f);
-    put_float(rt, block + 0x60u, 2000.0f);
-    put(rt, block + 0xA4u, 0u);
-    put(rt, out, block);
-    const s32 guard_byte = signed_byte(rt, kGuard);
-    ctx.gpr[2] = static_cast<u32>(guard_byte);
-    if (guard_byte == 0) {
-        const u32 granted = call(rt, ctx, 0x08B6441Cu, {kGuard});
-        if (granted != 0u) {
-            put(rt, kStatic, 0x08CD7138u);
-            (void)call(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    put(rt, out + 4u, kStatic);
-}
-
 // func_08917300(container = a0, count = a1 signed): clears +0/+4/+8 and the bytes +0x18/+0x19, then 0x08BDC338
 // (container, 0, count, sp + 8) offers a temporary whose second word at sp + 0xC is released (refcount at +4, then
 // the virtual 8 and the refcount at +8 with the virtual 0xC) when set; `count` times: a 0x18-byte node
@@ -176,4 +125,3 @@ void func_08AF2D98(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p4::name, gt::ReturnKind::kind)
-NEW3443(0x08AF2D98u, func_08AF2D98, Word);

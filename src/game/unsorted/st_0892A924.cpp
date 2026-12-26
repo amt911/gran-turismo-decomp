@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0892A924 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,124 +29,110 @@ static void fill_entries_752(Runtime &rt, AllegrexContext &ctx, u32 entry, u32 f
 
 } // namespace
 
+} // namespace st_0892A924
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0892A924;
+
 // Tail call to 0x08B20BA0 with the fourth argument as the first.
-void func_0892A924(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B20BA0u, {argument(ctx, 3)});
+GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, u32, u32, u32, u32 a3)) {
+    return func_08B20BA0(game, a3);
 }
 
 // (size + 4) / 8 capped at 0x1000; 0 for a negative size.
-void func_0892A958(Runtime &rt, AllegrexContext &ctx) {
-    const s32 size = signed_of(argument(ctx, 0));
+GT_FUNCTION(0x0892A958u, func_0892A958, Word, (Game &, s32 size)) {
     s32 count = 0;
     if (size >= 0) {
-        count = signed_of(argument(ctx, 0) + 4u) >> 3;
+        count = signed_of(static_cast<u32>(size) + 4u) >> 3;
         if (count > 0x1000) count = 0x1000;
     }
-    give(ctx, static_cast<u32>(count));
+    return static_cast<u32>(count);
 }
 
 // Classifies a value: 0 below 8, 1 from 8 to 15, -1 from 16 on.
-void func_0892B240(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 0);
+GT_FUNCTION(0x0892B240u, func_0892B240, Word, (Game &, u32 value)) {
     if (value < 8u) {
-        give(ctx, 0u);
+        return 0u;
     } else if (value - 8u < 8u) {
-        give(ctx, 1u);
+        return 1u;
     } else {
-        give(ctx, 0xFFFFFFFFu);
+        return 0xFFFFFFFFu;
     }
 }
 
 // Unless the kind (+0x98) of the object's record (+0x260) is negative: clears the record's halfwords +0x5E / +0x60 when the
 // kind's flag is clear, calls 0x08B21A4C(object, record) and points object +0x6C at record + 0x40.
-void func_0892BB9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = word(rt, object + 0x260u);
-    const s32 kind = s32_at(rt, record + 0x98u);
+GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 record = word(game, object + 0x260u);
+    const s32 kind = s32_at(game, record + 0x98u);
     if (kind < 0) return;
-    if (u8_at(rt, 0x08CF2948u + static_cast<u32>(kind)) == 0u) {
-        put16(rt, record + 0x5Eu, 0u);
-        put16(rt, word(rt, object + 0x260u) + 0x60u, 0u);
+    if (u8_at(game, 0x08CF2948u + static_cast<u32>(kind)) == 0u) {
+        put16(game, record + 0x5Eu, 0u);
+        put16(game, word(game, object + 0x260u) + 0x60u, 0u);
     }
-    call(rt, ctx, 0x08B21A4Cu, {object, record});
-    put(rt, object + 0x6Cu, word(rt, object + 0x260u) + 0x40u);
+    func_08B21A4C(game, object);
+    put(game, object + 0x6Cu, word(game, object + 0x260u) + 0x40u);
 }
 
 // Destructor step of the object: sets its class table, hands the value at +0x260 to the owner at +0x264 (first virtual) and
 // clears both, then continues in 0x08B22550.
-void func_0892BC60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CC6740u);
-        give(ctx, 0x08CC6740u);
-        const u32 owner = word(rt, object + 0x264u);
+        Frame frame(game, 0x10u);
+        put(game, object, 0x08CC6740u);
+        const u32 owner = word(game, object + 0x264u);
         if (owner != 0u) {
-            call_virtual(rt, ctx, owner, 0u, {owner, word(rt, object + 0x260u)});
-            put(rt, object + 0x264u, 0u);
-            put(rt, object + 0x260u, 0u);
+            call_virtual(game, owner, 0u, {owner, word(game, object + 0x260u)});
+            put(game, object + 0x264u, 0u);
+            put(game, object + 0x260u, 0u);
         }
     }
-    tail_call(ctx, 0x08B22550u, {object});
+    return func_08B22550(game, object);
 }
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
-void func_0892C8B8(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B20968u, {0x08CF2958u, argument(ctx, 0)});
+GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 a0)) {
+    return func_08B20968(game, 0x08CF2958u, a0);
 }
 
 // Tail call to 0x0892C974(1, 0xFFFF).
-void func_0892C9E4(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x0892C974u, {1u, 0xFFFFu});
+GT_FUNCTION(0x0892C9E4u, func_0892C9E4, Word, (Game &game)) {
+    return func_0892C974(game, 1u, 0xFFFFu);
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-void func_0892F7F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put(rt, object, 0x08CC6798u);
-    put(rt, object + 8u, 0xFFFFFFFFu);
-    put(rt, object + 0xCu, 0xFFFFFFFFu);
-    put(rt, object + 0x14u, 0u);
-    put(rt, object + 0x10u, 0u);
-    give(ctx, 0x08CC6798u);
+GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, u32 object)) {
+    put(game, object, 0x08CC6798u);
+    put(game, object + 8u, 0xFFFFFFFFu);
+    put(game, object + 0xCu, 0xFFFFFFFFu);
+    put(game, object + 0x14u, 0u);
+    put(game, object + 0x10u, 0u);
+    return 0x08CC6798u;
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-void func_0892F820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put(rt, object, 0x08CC6798u);
-    put(rt, object + 8u, 0xFFFFFFFFu);
-    put(rt, object + 0xCu, 0xFFFFFFFFu);
-    put(rt, object + 0x14u, 0u);
-    put(rt, object + 0x10u, 0u);
-    give(ctx, 0x08CC6798u);
+GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, u32 object)) {
+    put(game, object, 0x08CC6798u);
+    put(game, object + 8u, 0xFFFFFFFFu);
+    put(game, object + 0xCu, 0xFFFFFFFFu);
+    put(game, object + 0x14u, 0u);
+    put(game, object + 0x10u, 0u);
 }
 
 // True when the object's pair at +8 / +0xC equals the 64-bit key in a2 / a3.
-void func_0892F848(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const bool equal = word(rt, object + 8u) == argument(ctx, 2) && word(rt, object + 0xCu) == argument(ctx, 3);
-    give(ctx, equal ? 1u : 0u);
+GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, u32 object, u32, u32 a2, u32 a3)) {
+    const bool equal = word(game, object + 8u) == a2 && word(game, object + 0xCu) == a3;
+    return equal ? 1u : 0u;
 }
 
 // The first word of what the object's pointer at +0x10 refers to, widened to 64 bits.
-void func_0892F868(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = word(rt, argument(ctx, 0) + 0x10u);
-    give_pair(ctx, word(rt, target), 0u);
+GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, u32 a0)) {
+    const u32 target = word(game, a0 + 0x10u);
+    return word(game, target);
 }
 
-} // namespace st_0892A924
 } // namespace gt::game
-
-GT_DECOMP(0x0892A924u, gt::game::st_0892A924::func_0892A924, gt::ReturnKind::Word);
-GT_DECOMP(0x0892A958u, gt::game::st_0892A924::func_0892A958, gt::ReturnKind::Word);
-GT_DECOMP(0x0892B240u, gt::game::st_0892A924::func_0892B240, gt::ReturnKind::Word);
-GT_DECOMP(0x0892BB9Cu, gt::game::st_0892A924::func_0892BB9C, gt::ReturnKind::Void);
-GT_DECOMP(0x0892BC60u, gt::game::st_0892A924::func_0892BC60, gt::ReturnKind::Word);
-GT_DECOMP(0x0892C8B8u, gt::game::st_0892A924::func_0892C8B8, gt::ReturnKind::Word);
-GT_DECOMP(0x0892C9E4u, gt::game::st_0892A924::func_0892C9E4, gt::ReturnKind::Word);
-GT_DECOMP(0x0892F7F8u, gt::game::st_0892A924::func_0892F7F8, gt::ReturnKind::Word);
-GT_DECOMP(0x0892F820u, gt::game::st_0892A924::func_0892F820, gt::ReturnKind::Word);
-GT_DECOMP(0x0892F848u, gt::game::st_0892A924::func_0892F848, gt::ReturnKind::Word);
-GT_DECOMP(0x0892F868u, gt::game::st_0892A924::func_0892F868, gt::ReturnKind::DoubleWord);

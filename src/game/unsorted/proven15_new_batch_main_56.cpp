@@ -84,11 +84,6 @@ void vector_move_down(Runtime &rt, AllegrexContext &ctx, u32 copy, u32 finish) {
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
 
 
-void func_08C311E0(Runtime &rt, AllegrexContext &ctx) { vector_move_down(rt, ctx, 0x08B855E0u, 0x08C309E8u); }
-
-
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -246,4 +241,3 @@ void func_08C311E0(Runtime &rt, AllegrexContext &ctx) { vector_move_down(rt, ctx
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p15::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C311E0u, func_08C311E0, Word);

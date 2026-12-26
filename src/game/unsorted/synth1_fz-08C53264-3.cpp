@@ -122,80 +122,8 @@ inline float fmul_o(float a, float b) {
     float r; return fpu_nan_operand(a, b, r) ? r : a * b;
 }
 
-// 0x08C53264 (a0 = a 3x3 matrix in nine words, a1 = the three-float answer, a2 = the three-float right-hand side):
-// solves the system on a frame copy — pivots by swapping the matrix's columns and the vector's entries (the pivot is the
-// largest magnitude found in the step's column), eliminates below it with 0x08B4D650, then substitutes back into the
-// answer. v0 = 1 when it solved, 0 when a pivot was exactly zero.
-void func_08C53264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x90u);
-    const u32 matrix = ctx.gpr[4];
-    const u32 answer = ctx.gpr[5];
-    const u32 rhs = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    const u32 copy = frame.at(0x0Cu);
-    const u32 vector = frame.at(0x00u);
-    for (u32 i = 0; i < 9u; ++i) put_float(rt, copy + 4u * i, float_at(rt, matrix + 4u * i));
-    for (u32 i = 0; i < 3u; ++i) put_float(rt, vector + 4u * i, float_at(rt, rhs + 4u * i));
-    put(rt, frame.at(0x30u), answer);
-    u32 t6 = 4u;  // $t6 = 4 + 4 * step, spilled at sp+0x40 around every call and reloaded after it
-    for (u32 step = 0; step < 3u; ++step) {
-        const u32 next = step + 1u;
-        float largest = std::fabs(float_at(rt, copy + 16u * step));
-        if (next < 3u) {
-            for (u32 column = next; column != 3u; ++column) {
-                const float candidate = std::fabs(float_at(rt, copy + 12u * step + t6 + 4u * (column - next)));
-                if (largest < candidate) {
-                    largest = candidate;
-                    swap_floats(rt, copy + 4u * step, copy + 4u * column);
-                    swap_floats(rt, copy + 4u * (next + 2u), copy + 4u * (3u + column));
-                    swap_floats(rt, copy + 4u * (next + 5u), copy + 4u * (6u + column));
-                    swap_floats(rt, vector + 4u * step, vector + 4u * column);
-                }
-            }
-        }
-        if (largest == 0.0f) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (next < 3u) {
-            u32 s1 = t6;
-            for (u32 row = next; row != 3u; ++row) {
-                const float factor = -float_at(rt, copy + 12u * step + s1) / float_at(rt, copy + 16u * step);
-                s1 += 4u;
-                put(rt, frame.at(0x40u), t6);  // the original spills $t6 here before each jal ...
-                // $a3 still holds the last column loop's `copy + 4 * step` when the original calls; the callee reads it.
-                call_float(rt, ctx, 0x08B4D650u, {copy, row, step, copy + 4u * step}, {factor});
-                t6 = word(rt, frame.at(0x40u));  // ... and reloads it in the loop's last delay slot
-                put_float(rt, vector + 4u * row,
-                          fadd_o(float_at(rt, vector + 4u * row), fmul_o(factor, float_at(rt, vector + 4u * step))));
-            }
-        }
-        t6 += 4u;
-    }
-    // the original reloads the answer pointer from sp+0x30 (a call may have changed that slot)
-    const u32 answer_out = word(rt, frame.at(0x30u));
-    for (u32 i = 0; i < 3u; ++i) {
-        const u32 index = 2u - i;      // t0: 2, 1, 0
-        const u32 base = index + 1u;   // a3: 3, 2, 1
-        const u32 dst = answer_out + 4u * index;
-        float value = float_at(rt, vector + 4u * index);
-        put_float(rt, dst, value);
-        if (base < 3u) {
-            u32 from = answer_out + 4u * base;
-            u32 factor_at = frame.at(0x38u - 0x10u * i);
-            for (u32 k = base; k != 3u; ++k) {
-                value = fsub_o(value, fmul_o(float_at(rt, from), float_at(rt, factor_at)));
-                from += 4u;
-                factor_at += 0xCu;
-                put_float(rt, dst, value);
-            }
-        }
-        put_float(rt, dst, value / float_at(rt, frame.at(0x2Cu - 0x10u * i)));
-    }
-    ctx.gpr[2] = 1u;
-}
 } // namespace
 } // namespace new_batch_main_231_s1
 } // namespace gt::game
 
 #define NEW231(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_231_s1::name, gt::ReturnKind::kind)
-NEW231(0x08C53264u, func_08C53264, Word);

@@ -116,13 +116,6 @@ inline void copy_words(Runtime &rt, u32 destination, u32 source, unsigned words)
     for (unsigned i = 0; i < words; ++i) put(rt, destination + 4u * i, word(rt, source + 4u * i));
 }
 
-// 0x08863340 (a0 = object): the whole body is `j 0x0886309C` with `lw $a0, 0x0($a0)` in the delay slot, so the word at
-// +0 of the object becomes the callee's a0. v0 is left alone.
-void func_08863340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x0886309Cu, {word(rt, self)});
-}
-
 // 0x0891EE68 (a0 = output, a1 = state object, a2 = byte flag): a three-state timer on word(a1 + 0x21C).
 //  - state 0: with a non-negative word(a1 + 0x224) the fraction is value(a1 + 0x218) / 180, otherwise the word at +0x224
 //    is cleared, a random number is drawn (2 x 0x08B1EFF8(0x08B1ED60(0x08CF28A8)), truncated to a word) into
@@ -160,4 +153,3 @@ void func_08863340(Runtime &rt, AllegrexContext &ctx) {
 } // namespace new_batch_main_220_p15
 } // namespace gt::game
 
-GT_DECOMP(0x08863340u, gt::game::new_batch_main_220_p15::func_08863340, gt::ReturnKind::Word);

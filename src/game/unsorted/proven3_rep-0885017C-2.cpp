@@ -140,43 +140,11 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 // 0x0884C8E8 (a0 = output, a2 = selector, a3 = pointer to the source object): a signed half at +0x22 of the looked-up
 // object; selector > 0 stores the source's virtual slot 0x3C there, else reads it into the output.
 
-// 0x0885017C (a0 = output): resolves an object, copies its +0x248..+0x254 block into a 0x10-byte allocation, hands
-// it to 0x08A52AB8, then bumps the global counter at 0x08CE2CEC and returns its new value.
-void func_0885017C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    // The asm reaches this jal with $a1 still the incoming value (nothing writes it first), so pass it on explicitly.
-    call(rt, ctx, 0x088547C4u, {sp + 4u, ctx.gpr[5]});
-    const u32 object = word(rt, sp + 4u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 first = call(rt, ctx, 0x08854678u, {object});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-    const u32 second = call(rt, ctx, 0x088A5D0Cu, {first});
-    const u32 block = call(rt, ctx, 0x08B2B5E0u, {0x10u});
-    // All four words are read before any is written (the allocation may overlap the source).
-    const u32 word3 = word(rt, second + 0x254u);
-    const u32 word1 = word(rt, second + 0x24Cu);
-    const u32 word2 = word(rt, second + 0x250u);
-    const u32 word0 = word(rt, second + 0x248u);
-    put(rt, block + 4u, word1);
-    put(rt, block + 0xCu, word3);
-    put(rt, block, word0);
-    put(rt, block + 8u, word2);
-    call(rt, ctx, 0x08A52AB8u, {sp, word(rt, 0x08CE2CFCu), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    const u32 counter = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, counter);
-    ctx.gpr[2] = counter;
-}
-
 // 0x088BE160 (a0 = object): advances the small state machine held at *(a0+0x24) from the byte fields +0x10..+0x13
 // and re-evaluates the float at +0x1C from the tables (virtual/thunk 0x08BDEE0) or from *(a0+4)+0x1360.
 
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p3::name, gt::ReturnKind::kind)
-NEW541(0x0885017Cu, func_0885017C, Word);
 } // namespace new_batch_main_541_p3
 } // namespace gt::game

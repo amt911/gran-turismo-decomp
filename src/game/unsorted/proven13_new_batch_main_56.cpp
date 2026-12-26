@@ -243,10 +243,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 
 
-void func_08C5F9A8(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_b(rt, ctx); }
-
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -263,33 +259,6 @@ void func_08C5F9A8(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_b(rt, 
 // 0x08938BEC (a0 = this): 0x08938DC8 fills a 0x3C-byte block on the frame, which is copied down; its words +0x20 / +0x10
 // go to this+4 / this+8; when the word the first points at is 'BDTG' (0x42445447), 0x08938AA4 and 0x0893A31C(this + 0x28,
 // that block's +0xC, 3) run and v0 = this->+8, otherwise v0 = -1.
-
-// 0x08978C74 (a0 = this): destructor: vtable 0x08CBB740, the four members at +0x19C..+0x1A8 released with 0x08A5B9EC (last
-// first), the lists at +0x18C / +0x184 with 0x08BEDDC4, the buffer at +0x74 (end at +0x84, size rounded to words) freed with
-// 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
-// 0x08A5BC54(this, 0x210, 4).
-void func_08978C74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CBB740u);
-        u32 member = self + 0x1ACu;
-        member -= 4u;
-        for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) call(rt, ctx, 0x08A5B9ECu, {member});
-        call(rt, ctx, 0x08BEDDC4u, {self + 0x18Cu});
-        call(rt, ctx, 0x08BEDDC4u, {self + 0x184u});
-        const u32 buffer = word(rt, self + 0x74u);
-        if (buffer != 0u) {
-            const u32 size = (word(rt, self + 0x74u + 0x10u) - buffer) & ~3u;
-            call(rt, ctx, 0x08A5BC54u, {buffer, size, 4u});
-        }
-        call(rt, ctx, 0x08B28BE0u, {self + 0x48u});
-        call(rt, ctx, 0x08B28DC4u, {self + 0x20u});
-        call(rt, ctx, 0x08BEDD64u, {self + 0x18u});
-        call(rt, ctx, 0x08A780B0u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x210u, 4u});
-}
 
 // 0x089C677C (a0 = this, a1 = pointer to a key): under the lock 0x08CF4E98 (0x08B344E0 / 0x08B3457C), the list at +0x4C
 // (first node at +0x54, next through 0x08B5F100) is searched for a node whose object (+0x14; null asserts with 0x08CA638C)
@@ -345,8 +314,6 @@ void flag_convert(Runtime &rt, AllegrexContext &ctx, bool full_when_set, u32 ful
         call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
     }
 }
-void func_08C215DC(Runtime &rt, AllegrexContext &ctx) { flag_convert(rt, ctx, true, 1u, 0u); }
-
 // 0x08C38048 (a0 = this, a2 = pointer to a base pointer, t0 = an argument): 0x08AA2854(t0) gives a pair; the member pointer at
 // this+0x14/+0x18 is called on the base, the one at +0x1C/+0x20 is tail-called on its result with (first result, pair).
 
@@ -463,6 +430,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p13::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C5F9A8u, func_08C5F9A8, Word);
-NEW_MAIN56(0x08978C74u, func_08978C74, Word);
-NEW_MAIN56(0x08C215DCu, func_08C215DC, Word);

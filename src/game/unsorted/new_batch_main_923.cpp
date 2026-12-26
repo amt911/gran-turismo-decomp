@@ -45,17 +45,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---- 0x089C6B90: vtable 0x08CCD190 stored at *this before the first call; 0x08AFB0F8(this + 0x188);
 // 0x089AE074(this); tail 0x08A5BC54(this, 0x260, 4). ----
 
-// ---- 0x08A13654: 0x08B34888(this + 0x10); this->+0x1F6 = a1 & 0xFF (stored between the two calls); tail
-// 0x08B34B24(this + 0x10). ----
-void func_08A13654(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 byte = ctx.gpr[5] & 0xFFu;
-    const u32 block = self + 0x10u;
-    call(rt, ctx, 0x08B34888u, {block});
-    rt.memory().store8(self + 0x1F6u, static_cast<std::uint8_t>(byte));
-    tail_call(ctx, 0x08B34B24u, {block});
-}
-
 // ---- 0x08A27460: value = 0x08B0DA60(this); 0x08A97A6C(&local, value) fills the guard the smart pointer needs; when
 // this is not the local, 0x08A5BAD8(this, word(local)) assigns it; 0x08A5B9EC(&local) releases the guard. ----
 
@@ -67,50 +56,6 @@ void func_08A13654(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 // ---- 0x08AA8F88: obj = this->+4 (a null one trips the assert at 0x08A5BB7C with 0x08CB30B0); tail
 // 0x08C313AC(obj, a1). ----
-
-// ---- 0x08AA90B8: the same member/assert shape, tail 0x08C3138C(obj, a1). ----
-void func_08AA90B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    const u32 arg = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, 0x08C3138Cu, {object, arg});
-}
-
-// ---- 0x08AA93A8: the same shape, tail 0x08C31324(obj, a1). ----
-void func_08AA93A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    const u32 arg = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, 0x08C31324u, {object, arg});
-}
-
-// ---- 0x08AA9438: the same shape, tail 0x08C24C48(obj, a1). ----
-void func_08AA9438(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    const u32 arg = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, 0x08C24C48u, {object, arg});
-}
-
-// ---- 0x08AA95A0: the same shape, tail 0x08C312F4(obj, a1 & 0xFF). ----
-void func_08AA95A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    const u32 arg = ctx.gpr[5] & 0xFFu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, 0x08C312F4u, {object, arg});
-}
 
 // ---- 0x08ACB500: 0x08ACB4F8(this); when this->+4 exists, call its vtable word 0 with (object, *this) and clear both
 // words. The null path leaves v0 = the first call's result, as the original's untouched v0. ----
@@ -155,8 +100,3 @@ void func_08AA95A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN923(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_923::name, gt::ReturnKind::kind)
-NEWMAIN923(0x08A13654u, func_08A13654, Word);
-NEWMAIN923(0x08AA90B8u, func_08AA90B8, Word);
-NEWMAIN923(0x08AA93A8u, func_08AA93A8, Word);
-NEWMAIN923(0x08AA9438u, func_08AA9438, Word);
-NEWMAIN923(0x08AA95A0u, func_08AA95A0, Word);

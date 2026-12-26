@@ -79,34 +79,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 
 
 
-// 08865DB8: allocates 0x46B0 bytes, runs the initialiser on the object, stores it at self, then fills the vtable slot
-// once under the guard byte at 0x08D75228. Its own body: the last `lui $v0` leaves the high half of the slot address
-// (0x08D70000), not 0x000A0000, and that value is v0 on the guard-already-set exit.
-void func_08865DB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 guard = 0x08D75228u;
-    const u32 slot = 0x08D75260u;
-    const u32 obj = call(rt, ctx, 0x08B62344u, {0x46B0u});
-    call(rt, ctx, 0x08B907F8u, {obj});
-    put(rt, self, obj);
-    ctx.gpr[2] = 0x08D70000u;
-    if (signed_byte(rt, guard) == 0) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B6441Cu, {guard});
-        if (ctx.gpr[2] != 0u) {
-            put(rt, slot, 0x08CBF598u);
-            ctx.gpr[2] = call(rt, ctx, 0x08B64494u, {guard});
-        }
-    }
-    put(rt, self + 4u, slot);
-}
-
-
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08865DB8u, func_08865DB8, Word);

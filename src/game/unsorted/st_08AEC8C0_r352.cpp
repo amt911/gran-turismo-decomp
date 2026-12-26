@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AEC8C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -120,116 +122,110 @@ void func_08AEC8C0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
+} // namespace st_08AEC8C0_r352
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AEC8C0_r352;
+
 // a0 = object, a1 = case 0..7, a2/a3 = values: updates the 0x6C-byte entry selected by the word at object + 0x1C in the
 // table whose pointer is at 0x08D41AD0 + 0x4B0, setting flag bits at entry + 4 (the jump table is at 0x08C92554).
-void func_08AEF484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 which = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
+GT_FUNCTION(0x08AEF484u, func_08AEF484, Void, (Game &game, u32 object, u32 which, u32 first, u32 second)) {
+    Frame frame(game, 0x10u);
     if (which >= 8u) {
-        give(ctx, 0u);
         return;
     }
-    const u32 index = word(rt, object + 0x1Cu);
+    const u32 index = word(game, object + 0x1Cu);
     const u32 offset = index * 0x6Cu;
-    auto entry = [&]() { return word(rt, 0x08D41AD0u + 0x4B0u) + offset; };
+    auto entry = [&]() { return word(game, 0x08D41AD0u + 0x4B0u) + offset; };
     switch (which) {
     case 0: {
-        if (word(rt, first + 0x18u) == 2u) {
-            const u32 member = word(rt, first + 0x24u);
+        if (word(game, first + 0x18u) == 2u) {
+            const u32 member = word(game, first + 0x24u);
             u32 at = entry();
-            const u32 flags = word(rt, at + 4u);
-            put(rt, at + 0x14u, member);
-            put(rt, at + 4u, flags | 0x10u);
+            const u32 flags = word(game, at + 4u);
+            put(game, at + 0x14u, member);
+            put(game, at + 4u, flags | 0x10u);
             at = entry();
-            put(rt, at + 8u, 1u);
-            put(rt, at + 4u, word(rt, at + 4u) | 2u);
+            put(game, at + 8u, 1u);
+            put(game, at + 4u, word(game, at + 4u) | 2u);
         } else {
-            const u32 holder = word(rt, first + 0x48u);
-            const u32 member_offset = word(rt, first + 0x2Cu);
-            const u32 sum = word(rt, holder + 8u) + member_offset;
+            const u32 holder = word(game, first + 0x48u);
+            const u32 member_offset = word(game, first + 0x2Cu);
+            const u32 sum = word(game, holder + 8u) + member_offset;
             u32 at = entry();
-            put(rt, at + 4u, word(rt, at + 4u) | 4u);
-            put(rt, at + 0xCu, sum);
+            put(game, at + 4u, word(game, at + 4u) | 4u);
+            put(game, at + 0xCu, sum);
             at = entry();
-            put(rt, at + 0x10u, word(rt, first + 0x44u));
-            put(rt, at + 4u, word(rt, at + 4u) | 8u);
+            put(game, at + 0x10u, word(game, first + 0x44u));
+            put(game, at + 4u, word(game, at + 4u) | 8u);
             at = entry();
-            put(rt, at + 0x30u, 0u);
-            put(rt, at + 4u, word(rt, at + 4u) | 0x800u);
+            put(game, at + 0x30u, 0u);
+            put(game, at + 4u, word(game, at + 4u) | 0x800u);
             at = entry();
-            put(rt, at + 0x34u, 0u);
-            put(rt, at + 4u, word(rt, at + 4u) | 0x1000u);
+            put(game, at + 0x34u, 0u);
+            put(game, at + 4u, word(game, at + 4u) | 0x1000u);
             at = entry();
-            put(rt, at + 8u, 0u);
-            put(rt, at + 4u, word(rt, at + 4u) | 2u);
+            put(game, at + 8u, 0u);
+            put(game, at + 4u, word(game, at + 4u) | 2u);
         }
-        const u32 state = with_bit_field(u8_at(rt, object + 4u) | 2u, 0u, 4u, 1u);
-        put8(rt, object + 5u, 1u);
-        put8(rt, object + 4u, state);
-        give(ctx, state);
+        const u32 state = with_bit_field(u8_at(game, object + 4u) | 2u, 0u, 4u, 1u);
+        put8(game, object + 5u, 1u);
+        put8(game, object + 4u, state);
         return;
     }
     case 2: {
         const u32 at = entry();
-        put(rt, at + 8u, 2u);
-        put(rt, at + 4u, word(rt, at + 4u) | 2u);
-        give(ctx, 2u);
+        put(game, at + 8u, 2u);
+        put(game, at + 4u, word(game, at + 4u) | 2u);
         return;
     }
     case 3: {
         const u32 at = entry();
-        put(rt, at + 8u, 3u);
-        put(rt, at + 4u, word(rt, at + 4u) | 2u);
-        const u32 state = with_bit_field(u8_at(rt, object + 4u), 0u, 1u, 1u);
-        put8(rt, object + 5u, 1u);
-        put8(rt, object + 4u, state);
-        give(ctx, state);
+        put(game, at + 8u, 3u);
+        put(game, at + 4u, word(game, at + 4u) | 2u);
+        const u32 state = with_bit_field(u8_at(game, object + 4u), 0u, 1u, 1u);
+        put8(game, object + 5u, 1u);
+        put8(game, object + 4u, state);
         return;
     }
     case 4:
-        call(rt, ctx, 0x08AEF1D0u, {object, first});
+        func_08AEF1D0(game, object, first);
         return;
     case 5: {
         const u32 at = entry();
-        put16(rt, 0x08D41AD0u + index * 2u + 0x3E4u, first);
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x2Cu, first);
-        put(rt, at + 4u, flags | 0x400u);
-        give(ctx, flags | 0x400u);
+        put16(game, 0x08D41AD0u + index * 2u + 0x3E4u, first);
+        const u32 flags = word(game, at + 4u);
+        put(game, at + 0x2Cu, first);
+        put(game, at + 4u, flags | 0x400u);
         return;
     }
     case 6: {
         const u32 at = entry();
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x18u, first);
-        put(rt, at + 4u, flags | 0x20u);
-        put8(rt, object + 5u, 1u);
-        give(ctx, flags | 0x20u);
+        const u32 flags = word(game, at + 4u);
+        put(game, at + 0x18u, first);
+        put(game, at + 4u, flags | 0x20u);
+        put8(game, object + 5u, 1u);
         return;
     }
     case 7: {
         u32 at = entry();
-        u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x30u, first);
-        put(rt, at + 4u, flags | 0x800u);
+        u32 flags = word(game, at + 4u);
+        put(game, at + 0x30u, first);
+        put(game, at + 4u, flags | 0x800u);
         at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 0x34u, second);
-        put(rt, at + 4u, flags | 0x1000u);
-        give(ctx, flags | 0x1000u);
+        flags = word(game, at + 4u);
+        put(game, at + 0x34u, second);
+        put(game, at + 4u, flags | 0x1000u);
         return;
     }
     default:  // case 1 does nothing: v0 is still the address of its jump table slot
-        give(ctx, 0x08C92554u + which * 4u);
         return;
     }
 }
 
-} // namespace st_08AEC8C0_r352
 } // namespace gt::game
 
 GT_DECOMP(0x08AEC8C0u, gt::game::st_08AEC8C0_r352::func_08AEC8C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEF484u, gt::game::st_08AEC8C0_r352::func_08AEF484, gt::ReturnKind::Word);

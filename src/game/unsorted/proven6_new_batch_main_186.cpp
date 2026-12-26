@@ -172,8 +172,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
     call(rt, ctx, 0x08ACC0F4u, {frame.at(8u)});
 }
 
-void func_08A2AB38(Runtime &rt, AllegrexContext &ctx) { optional_value_test(rt, ctx, 0x08ACC070u); }
-
 // 0x08A33C70 (a0 = the destination): func_08B2DEE4()'s two-word answer goes to func_08B1B740, whose two words then
 // fill the frame's four cells (+4/+8 and +0x10/+0x14 — the original re-composes them from halves, a no-op);
 // func_08A337A8(sp) fills the holder at sp, reported through func_08A5BB7C(0x08CACCEC) when null and read anyway,
@@ -270,8 +268,6 @@ void tagged_pair_call(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-void func_08C08E1C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_call(rt, ctx); }
-
 // A tagged pair whose second half is the tail call (three instances: 0x08C25A3C and 0x08C2CDC4 with 0x08AA2920,
 // 0x08C37E8C with 0x08AA2AFC; a0 = the pair object, a2 = a pointer to the argument object, t0 = the first free
 // argument). `prepare(t0, a1)` runs first, then the two tagged calls described at tagged_pair_call — the pairs at
@@ -310,5 +306,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p6::name, gt::ReturnKind::kind)
-NEW186(0x08A2AB38u, func_08A2AB38, Word);
-NEW186(0x08C08E1Cu, func_08C08E1C, Word);

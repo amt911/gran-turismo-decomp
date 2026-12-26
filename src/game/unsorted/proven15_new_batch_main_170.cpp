@@ -122,9 +122,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 
 // 0x0885EA48 (a0 = a holder): v0 = *a0; a0 = *(v0 + 0x5AC); a2 = a3 = -1; tail call 0x088DA2F4(object, a1, -1, -1).
 
-// 0x0885F43C (a0 = a holder): re-enters 0x0885F430 with a0 = *a0 (an 8-byte entry, see the header).
-void func_0885F43C(Runtime &rt, AllegrexContext &ctx) { tail_call(ctx, 0x0885F430u, {word(rt, ctx.gpr[4])}); }
-
 // 0x0886006C (a0 = a holder): the virtual at slot 0x20 of the object's vtable, called with the object.
 
 // 0x088E46DC: the same dispatch through slot 0x80.
@@ -176,4 +173,3 @@ void func_0885F43C(Runtime &rt, AllegrexContext &ctx) { tail_call(ctx, 0x0885F43
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p15::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x0885F43Cu, func_0885F43C, Word);

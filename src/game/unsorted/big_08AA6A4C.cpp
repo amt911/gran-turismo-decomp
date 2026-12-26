@@ -43,50 +43,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
     return result.v0;
 }
 
-void func_08AA6A4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 writer = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = writer + 8u;
-    const u32 count = word(rt, writer + 0x18u);
-    u32 node = word(rt, writer + 0x10u);
-    const u32 vector = writer + 0x1Cu;
-
-    call_keep(rt, ctx, kWriteVarint, {writer, count});
-    if (count == 0u) return;
-
-    const u32 empty_slot = frame.at(4u);
-    const u32 first = word(rt, vector);
-    const u32 size = static_cast<u32>(static_cast<s32>(word(rt, vector + 4u) - first) >> 2);
-    put(rt, empty_slot, kEmptyStringRep + 0xCu);
-    if (count < size) {
-        call_keep(rt, ctx, kVectorErase, {vector, first + (count << 2), word(rt, vector + 4u)});
-    } else {
-        call_keep(rt, ctx, kVectorInsertFill, {vector, word(rt, vector + 4u), count - size, empty_slot});
-    }
-
-    const u32 characters = word(rt, empty_slot);
-    const u32 rep = characters - 0xCu;
-    if (rep != kEmptyStringRep) {
-        if (static_cast<s32>(call_keep(rt, ctx, kExchangeAndAdd, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-            call_keep(rt, ctx, kStringRepDestroy, {rep, frame.at(0u)});
-        }
-    }
-
-    while (node != header) {
-        const u32 destination = word(rt, vector) + (word(rt, node + 0x14u) << 2);
-        call_keep(rt, ctx, kStringAssign, {destination, node + 0x10u});
-        node = call_keep(rt, ctx, kNodeNext, {node});
-    }
-
-    u32 index = 0u;
-    do {
-        call_keep(rt, ctx, kWriteString, {writer, (index << 2) + word(rt, vector)});
-        ++index;
-    } while (index != count);
-}
-
 } // namespace
 } // namespace big_08AA6A4C
 } // namespace gt::game
 
-GT_DECOMP(0x08AA6A4Cu, gt::game::big_08AA6A4C::func_08AA6A4C, gt::ReturnKind::Word);

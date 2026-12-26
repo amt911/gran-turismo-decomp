@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089AC200 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,87 +29,6 @@ static void release_string_347(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 }
 
 } // namespace
-
-// Under the heap lock: if byte +0x6C of `self` is set, calls its virtual +0x108 with a frame record and then 0x089AC0A0;
-// then runs 0x089A73B8 on the member at +0x68 when there is one.
-void func_089AC200(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, guest::heap_lock, {0x08CF4ACCu});
-    if (u8_at(rt, self + 0x6Cu) != 0u) {
-        const u32 record = frame.at(0u);
-        const u32 table = word(rt, self);
-        const u32 method = word(rt, table + 0x108u);
-        put_float(rt, record + 0xCu, 1.0f);
-        put(rt, record, 0u);
-        put(rt, record + 4u, 0u);
-        put(rt, record + 8u, 0u);
-        give(ctx, table);
-        call(rt, ctx, method, {self, record});
-        const float third = float_at(rt, 0x08CDE764u);
-        const float fourth = float_at(rt, 0x08CDE760u);
-        give(ctx, 0x08CE0000u);
-        call(rt, ctx, 0x089AC0A0u, {self}, {0.0f, 0.0f, third, fourth});
-    }
-    const u32 member = word(rt, self + 0x68u);
-    give(ctx, member);
-    if (member != 0u) call(rt, ctx, 0x089A73B8u, {member, self});
-    call(rt, ctx, guest::heap_unlock, {0x08CF4ACCu});
-}
-
-// Under the heap lock: stores the low byte of `flag` at +0xFC of `self` (clearing +0xFD when it turns on), then builds a
-// temporary string with 0x089ACBB4, hands it to 0x089AF334 and releases it.
-void func_089AF5E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 name = frame.at(4u);
-    call(rt, ctx, guest::heap_lock, {0x08CF4ACCu});
-    if (flag != 0u) {
-        const u32 previous = u8_at(rt, self + 0xFCu);
-        give(ctx, previous);
-        if (previous == 0u) put8(rt, self + 0xFDu, 0u);
-    }
-    put8(rt, self + 0xFCu, flag);
-    call(rt, ctx, 0x089ACBB4u, {name, self});
-    call(rt, ctx, 0x089AF334u, {self, name});
-    release_string_347(rt, ctx, word(rt, name), frame.at(0u));
-    call(rt, ctx, guest::heap_unlock, {0x08CF4ACCu});
-}
-
-// Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
-// one (0) and the new one (1), and moves the weak reference.
-void func_089B05F8(Runtime &rt, AllegrexContext &ctx) {
-    {
-        const u32 self = argument(ctx, 0);
-        const u32 incoming = argument(ctx, 1);
-        const u32 slot = self + 0x44u;
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {0x08CF4ACCu});
-        const u32 record = word(rt, slot);
-        give(ctx, record);
-        if (record != 0u) {
-            const u32 state = word(rt, record + 4u);
-            give(ctx, state);
-            if (state != 0u) {
-                const u32 current = word(rt, slot);
-                if (current != 0u) {
-                    const u32 current_state = word(rt, current + 4u);
-                    give(ctx, current_state);
-                    call(rt, ctx, 0x08968E00u, {current_state != 0u ? current : 0u, 0u});
-                }
-            }
-        }
-        if (incoming != 0u) {
-            call(rt, ctx, 0x08968E00u, {incoming, 1u});
-            call(rt, ctx, guest::object_retain_weak, {incoming});
-        }
-        const u32 held = word(rt, slot);
-        if (held != 0u) call(rt, ctx, guest::object_release_weak, {held});
-        put(rt, slot, incoming);
-    }
-    tail_call(ctx, guest::heap_unlock, {0x08CF4ACCu});
-}
 
 // Script binding of `self`'s class: calls its virtual +0x108 for a temporary string, renews the weak reference at +0x38 with
 // the object from 0x08A76A94, then registers every method and attribute (name, handler or 8-byte descriptor).
@@ -216,7 +141,84 @@ void func_089B25B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089AC200
 } // namespace gt::game
 
-GT_DECOMP(0x089AC200u, gt::game::st_089AC200::func_089AC200, gt::ReturnKind::Word);
-GT_DECOMP(0x089AF5E8u, gt::game::st_089AC200::func_089AF5E8, gt::ReturnKind::Word);
-GT_DECOMP(0x089B05F8u, gt::game::st_089AC200::func_089B05F8, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089AC200;
+
+// Under the heap lock: if byte +0x6C of `self` is set, calls its virtual +0x108 with a frame record and then 0x089AC0A0;
+// then runs 0x089A73B8 on the member at +0x68 when there is one.
+GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+    if (u8_at(game, self + 0x6Cu) != 0u) {
+        const u32 record = frame.at(0u);
+        const u32 table = word(game, self);
+        const u32 method = word(game, table + 0x108u);
+        put_float(game, record + 0xCu, 1.0f);
+        put(game, record, 0u);
+        put(game, record + 4u, 0u);
+        put(game, record + 8u, 0u);
+        low_word_before(game, table);
+        call_address(game, method, {self, record});
+        const float third = float_at(game, 0x08CDE764u);
+        const float fourth = float_at(game, 0x08CDE760u);
+        func_089AC0A0(game, self, 0.0f, 0.0f, third, fourth);
+    }
+    const u32 member = word(game, self + 0x68u);
+    if (member != 0u) func_089A73B8(game, member, self);
+    gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu);
+}
+
+// Under the heap lock: stores the low byte of `flag` at +0xFC of `self` (clearing +0xFD when it turns on), then builds a
+// temporary string with 0x089ACBB4, hands it to 0x089AF334 and releases it.
+GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, u32 self, u32 a1)) {
+    const u32 flag = a1 & 0xFFu;
+    Frame frame(game, 0x30u);
+    const u32 name = frame.at(4u);
+    gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+    if (flag != 0u) {
+        const u32 previous = u8_at(game, self + 0xFCu);
+        if (previous == 0u) put8(game, self + 0xFDu, 0u);
+    }
+    put8(game, self + 0xFCu, flag);
+    func_089ACBB4(game, name, self);
+    func_089AF334(game, self, name);
+    release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu));
+}
+
+// Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
+// one (0) and the new one (1), and moves the weak reference.
+GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, u32 a0, u32 a1)) {
+    {
+        const u32 self = a0;
+        const u32 incoming = a1;
+        const u32 slot = self + 0x44u;
+        Frame frame(game, 0x10u);
+        gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+        const u32 record = word(game, slot);
+        if (record != 0u) {
+            const u32 state = word(game, record + 4u);
+            if (state != 0u) {
+                const u32 current = word(game, slot);
+                if (current != 0u) {
+                    const u32 current_state = word(game, current + 4u);
+                    func_08968E00(game, current_state != 0u ? current : 0u, 0u);
+                }
+            }
+        }
+        if (incoming != 0u) {
+            func_08968E00(game, incoming, 1u);
+            gt_core_object_retain_weak(game, incoming);
+        }
+        const u32 held = word(game, slot);
+        if (held != 0u) gt_core_object_release_weak(game, held);
+        put(game, slot, incoming);
+    }
+    gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x089B25B4u, gt::game::st_089AC200::func_089B25B4, gt::ReturnKind::Word);

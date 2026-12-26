@@ -137,40 +137,6 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 // 0x08834104 (a0 = output, a2 = selector, a3 = pointer to the source object): resolves an object, feeds the source's
 // virtual slot 0x3C (or zero for selector <= 0) through 0x0885E22C and builds the output with 0x08A97A6C.
 
-// 0x0884C8E8 (a0 = output, a2 = selector, a3 = pointer to the source object): a signed half at +0x22 of the looked-up
-// object; selector > 0 stores the source's virtual slot 0x3C there, else reads it into the output.
-void func_0884C8E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        call(rt, ctx, 0x0884C868u, {sp + 8u});
-        const u32 object = word(rt, sp + 8u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        const u32 node = word(rt, source);
-        if (node == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-        const u32 value = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-        rt.memory().store16(object + 0x22u, static_cast<std::uint16_t>(value));
-        call(rt, ctx, 0x08A5B9ECu, {sp + 8u});
-    } else {
-        call(rt, ctx, 0x0884C868u, {sp});
-        const u32 object = word(rt, sp);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        const u32 value = static_cast<u32>(signed_half(rt, object + 0x22u));
-        call(rt, ctx, 0x08A85B1Cu, {sp + 4u, value});
-        // The branch's delay slot loads a1 on both paths, so it reaches the release when the copy is skipped.
-        const u32 text = word(rt, sp + 4u);
-        if (out != sp + 4u) {
-            call(rt, ctx, 0x08A5BAD8u, {out, text});
-            call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-        } else {
-            call(rt, ctx, 0x08A5B9ECu, {sp + 4u, text});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {sp});
-    }
-}
-
 // 0x0885017C (a0 = output): resolves an object, copies its +0x248..+0x254 block into a 0x10-byte allocation, hands
 // it to 0x08A52AB8, then bumps the global counter at 0x08CE2CEC and returns its new value.
 
@@ -180,6 +146,5 @@ void func_0884C8E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p14::name, gt::ReturnKind::kind)
-NEW541(0x0884C8E8u, func_0884C8E8, Void);
 } // namespace new_batch_main_541_p14
 } // namespace gt::game

@@ -128,27 +128,6 @@ struct Saved {
 // calls the source's virtual +0x3C, func_0885BBF0(member, that) and builds the answer at sp with func_08A85B1C; when the
 // destination is not the temporary itself it is assigned (func_08A5BAD8) and the temporary destroyed.
 
-// 0x088452D4 (a0 = object, a1 = argument): base init (func_08A76ACC), vtable 0x08CBD788, an 8-byte node from
-// func_08B62344 initialised by func_08893F7C and func_08893C40(node, argument) stored at +0x14, then the +0x18 slot gets
-// the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
-// 0x08857B24 (a0 = object, a1 = argument, a2 = a byte): the same constructor shape as 0x088452D4: base init, vtable
-// 0x08CBD238, an 8-byte node initialised by func_088A7B3C(node, argument, byte) at +0x14, and the function-local static
-// (guard 0x08D751E0, storage 0x08D751E8, vtable 0x08CBF2D8) at +0x18.
-void func_08857B24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBD238u);
-    const u32 node = call_set(rt, ctx, 0x08B62344u, {8u});
-    (void)call_set(rt, ctx, 0x088A7B3Cu, {node, argument, flag});
-    put(rt, self + 0x14u, node);
-    (void)singleton_once(rt, ctx, 0x08D751E0u, 0x08D751E8u, 0x08CBF2D8u);
-    put(rt, self + 0x14u + 4u, 0x08D751E8u);
-}
-
 // 0x0885D2C8 (a0 = object): a destructor: func_088A7548 over the +0x120 member, then three runs of two 0x30-byte
 // elements destroyed each by func_088978B4 (at +0x158/+0x128, +0xE8/+0xB8 and +0x88/+0x58), and the frame is popped for a
 // tail call of func_088A7548 on the +0x50 member.
@@ -210,4 +189,3 @@ void func_08857B24(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_16_p7::name, gt::ReturnKind::kind)
-MAIN16(0x08857B24u, func_08857B24, Word);

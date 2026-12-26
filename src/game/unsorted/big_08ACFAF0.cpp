@@ -74,31 +74,7 @@ void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
     }
 }
 
-void func_08ACFAF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CD6B38u);
-        call(rt, ctx, 0x08B1BFACu, {self + 0x5F8u});
-        call(rt, ctx, 0x08B1BFACu, {self + 0x528u});
-        call(rt, ctx, 0x08AFB0F8u, {self + 0x44Cu});
-        for (u32 element = self + 0x44Cu - 0xD4u;; element -= 0xD4u) {
-            call_virtual(rt, ctx, element, 0u);
-            if (element == self + 0x2A4u) break;
-        }
-        for (u32 element = self + 0x2A4u - 0xD4u;; element -= 0xD4u) {
-            call_virtual(rt, ctx, element, 0u);
-            if (element == self + 0xFCu) break;
-        }
-        call(rt, ctx, 0x08B28DC4u, {self + 0xB8u});
-        destroy_container(rt, ctx, self + 0xACu);
-        destroy_container(rt, ctx, self + 0x94u);
-    }
-    tail_call(ctx, 0x08ABCF2Cu, {self});
-}
-
 } // namespace
 } // namespace big_08ACFAF0
 } // namespace gt::game
 
-GT_DECOMP(0x08ACFAF0u, gt::game::big_08ACFAF0::func_08ACFAF0, gt::ReturnKind::Word);

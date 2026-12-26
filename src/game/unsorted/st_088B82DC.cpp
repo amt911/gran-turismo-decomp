@@ -7,41 +7,6 @@
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088B82DC {
-
-using namespace gt::game::structured;
-
-// Tail call to 088BA30C with a0 = 1 and a1 = 0xFFFF.
-void func_088BA418(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x088BA30Cu, {1u, 0xFFFFu});
-}
-
-// a + (u16 at self+0x68 / 32768) * (b - a), floats a = f12, b = f13; returns f0.
-void func_088BB5C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float a = float_argument(ctx, 0);
-    const float b = float_argument(ctx, 1);
-    const u32 raw = u16_at(rt, self + 0x68u);
-    const float factor = static_cast<float>(raw) * float_of(0x38000000u);
-    give_float(ctx, a + factor * (b - a));
-    give(ctx, raw);
-}
-
-// a + (u16 at self+0x6A / 32768) * (b - a), floats a = f12, b = f13; returns f0.
-void func_088BB63C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float a = float_argument(ctx, 0);
-    const float b = float_argument(ctx, 1);
-    const u32 raw = u16_at(rt, self + 0x6Au);
-    const float factor = static_cast<float>(raw) * float_of(0x38000000u);
-    give_float(ctx, a + factor * (b - a));
-    give(ctx, raw);
-}
-
-} // namespace st_088B82DC
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
 
@@ -67,6 +32,27 @@ GT_FUNCTION(0x088BD23Cu, func_088BD23C, Float, (Game &game, u32 self, float scal
 
 } // namespace gt::game
 
-GT_DECOMP(0x088BA418u, gt::game::st_088B82DC::func_088BA418, gt::ReturnKind::Word);
-GT_DECOMP(0x088BB5C4u, gt::game::st_088B82DC::func_088BB5C4, gt::ReturnKind::Float);
-GT_DECOMP(0x088BB63Cu, gt::game::st_088B82DC::func_088BB63C, gt::ReturnKind::Float);
+namespace gt::game {
+
+using namespace structured;
+
+// Tail call to 088BA30C with a0 = 1 and a1 = 0xFFFF.
+GT_FUNCTION(0x088BA418u, func_088BA418, Word, (Game &game)) {
+    return func_088BA30C(game, 1u, 0xFFFFu);
+}
+
+// a + (u16 at self+0x68 / 32768) * (b - a), floats a = f12, b = f13; returns f0.
+GT_FUNCTION(0x088BB5C4u, func_088BB5C4, Float, (Game &game, u32 self, float a, float b)) {
+    const u32 raw = u16_at(game, self + 0x68u);
+    const float factor = static_cast<float>(raw) * float_of(0x38000000u);
+    return a + factor * (b - a);
+}
+
+// a + (u16 at self+0x6A / 32768) * (b - a), floats a = f12, b = f13; returns f0.
+GT_FUNCTION(0x088BB63Cu, func_088BB63C, Float, (Game &game, u32 self, float a, float b)) {
+    const u32 raw = u16_at(game, self + 0x6Au);
+    const float factor = static_cast<float>(raw) * float_of(0x38000000u);
+    return a + factor * (b - a);
+}
+
+} // namespace gt::game

@@ -182,58 +182,6 @@ void copy_blocks(Runtime &rt, u32 source, u32 destination, u32 chunks, bool tail
 // calls vtable slot 0x3C of *a3 (a null source raises through 0x08A5BB7C(0x08CA39E8)); a negative answer clears the byte +0x128, otherwise
 // the byte is set to 1 and the answer stored at +0x12C. Modes 0 and 1 release the state (0x08A5B9EC(sp+8)) and answer its result; other modes answer 1.
 
-// 0x08BD44C4 (a0 = record, a1 = context): after the lock 0x08909B30(record + 0xC), the kind word +0x20 picks the path: 3 ->
-// 0x08AF2978(context, record, float +0x28); other than 2 -> 0x08AF213C(record, context, 0); 2 -> 0x08BD2E04 and 0x08BD2DDC(context, signed byte +0x24)
-// then 0x089099A0(record + 0xC) says how to continue: zero ends; 1 -> 0x08906304(first, table +0x30 of **(record + 4) + 48 * 0x089099FC() + 4)
-// gives the float for 0x08AF2978(context, record); other -> 0x08909A28/0x08909A38 and 0x08BD32F8 build a 20-byte result at sp+0x40
-// (arguments context, record, ..., at sp+0x10) that is copied to sp+0x24.
-void func_08BD44C4(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 record = ctx.gpr[4];
-    const u32 context = ctx.gpr[5];
-    const u32 lock = record + 0xCu;
-    call(rt, ctx, 0x08909B30u, {lock});
-    const u32 kind = word(rt, record + 0x20u);
-    if (kind == 3u) {
-        call_f(rt, ctx, 0x08AF2978u, {context, record}, {float_at(rt, record + 0x28u)});
-        return;
-    }
-    if (kind != 2u) {
-        call(rt, ctx, 0x08AF213Cu, {record, context, 0u});
-        return;
-    }
-    const u32 value_six = call(rt, ctx, 0x08BD2E04u, {frame.at(0u), context, 0u});
-    const u32 inner = word(rt, record + 4u);
-    const u32 saved_result = call(rt, ctx, 0x08BD2DDCu, {context, static_cast<u32>(signed_byte(rt, record + 0x24u))});
-    const u32 answer = call(rt, ctx, 0x089099A0u, {lock});
-    if (answer == 0u) return;
-    const u32 fifth = word(rt, inner);
-    if (answer == 1u) {
-        const u32 index = call(rt, ctx, 0x089099FCu, {lock, 0u});
-        const u32 table = word(rt, fifth + 0x30u) + index * 48u + 4u;
-        const GuestResult scale = call_f(rt, ctx, 0x08906304u, {value_six, table}, {});
-        call_f(rt, ctx, 0x08AF2978u, {context, record}, {scale.f0});
-        return;
-    }
-    call(rt, ctx, 0x08909A28u, {lock, 0u});
-    const u32 first = ctx.gpr[2];
-    const u32 second = call(rt, ctx, 0x08909A38u, {lock});
-    put(rt, frame.at(0x10u), context);
-    put(rt, frame.at(0x14u), record);
-    put(rt, frame.at(0x18u), saved_result);
-    put(rt, frame.at(0x1Cu), fifth);
-    put(rt, frame.at(0x20u), value_six);
-    call(rt, ctx, 0x08BD32F8u, {frame.at(0x40u), first, second, frame.at(0x10u)});
-    put(rt, frame.at(0x24u), word(rt, frame.at(0x40u)));
-    put(rt, frame.at(0x28u), word(rt, frame.at(0x44u)));
-    put(rt, frame.at(0x2Cu), word(rt, frame.at(0x48u)));
-    put(rt, frame.at(0x30u), word(rt, frame.at(0x4Cu)));
-    put(rt, frame.at(0x34u), word(rt, frame.at(0x50u)));
-    ctx.gpr[3] = word(rt, frame.at(0x4Cu));
-    ctx.gpr[2] = word(rt, frame.at(0x50u));
-}
-
 u32 load_unaligned(Runtime &rt, u32 address) {
     return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
 }
@@ -291,4 +239,3 @@ void free_table(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 table_offset, 
 } // namespace gt::game
 
 #define NEW117(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_117_p11::name, gt::ReturnKind::kind)
-NEW117(0x08BD44C4u, func_08BD44C4, Word);

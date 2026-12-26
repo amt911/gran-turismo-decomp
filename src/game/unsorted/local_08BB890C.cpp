@@ -1,0 +1,39 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The halfword search of func_08C46E38 / func_08BB890C (the original unrolls by four and finishes with the 3/2/1-element tail): the pointer to the first halfword in [first, first + 2 * ((last - first) >> 1)) whose sign-extended value equals the word at *value_ref, or last; an odd byte distance leaves the odd byte unread.
+u32 find_halfword(Game &game, u32 first, u32 last, u32 a2) {
+    const s32 halves = signed_of(last - first) >> 1;
+    if (halves > 0) {
+        const u32 value = word(game, a2);
+        for (s32 i = 0; i < halves; ++i) {
+            const u32 address = first + 2u * static_cast<u32>(i);
+            if (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, address)))) == value) {
+                return address;
+            }
+        }
+    }
+    return last;
+}
+
+} // namespace
+
+// func_08BB890C(first = a0, last = a1, value_ref = a2): the same search as func_08C46E38 (a second instance of the template).
+GT_FUNCTION(0x08BB890Cu, func_08BB890C, Word, (Game &game, u32 first, u32 last, u32 a2)) {
+    return find_halfword(game, first, last, a2);
+}
+
+// func_08C46E38(first = a0, last = a1, value_ref = a2): find_halfword.
+GT_FUNCTION(0x08C46E38u, func_08C46E38, Word, (Game &game, u32 first, u32 last, u32 a2)) {
+    return find_halfword(game, first, last, a2);
+}
+
+} // namespace gt::game

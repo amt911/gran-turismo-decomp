@@ -1,0 +1,77 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BD.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// func_08BD6274 only, written from its asm (the template above also serves 0x08BD64D4, left as it is). Every call sets the
+// registers the original has at its jal: v0 = the vtable before the first call, v0 = v1 = the count (or count - 1) before
+// the next, v0 = the byte at +0x30 in the zero-count path, a0 / a1 as the delay slots set them (a1 = word(inner + 0x34)
+// before the held object's call, and that a1 stays for the later calls). Stores and calls keep their order.
+u32 release_shared_object_08BD6274(Game &game, u32 self) {
+    u32 answer = 0u;
+    u32 kept_s2 = 0u;
+    u32 kept_s3 = 0u;
+    constexpr u32 kVtable = 0x08CC55C8u;
+    Frame frame(game, 0x20u);
+    const u32 inner = word(game, self + 0x10u);
+    put(game, self, kVtable);
+    func_08B34888(game, inner);
+    const u32 count = word(game, inner + 0x2Cu);
+    if (count == 0u) {
+        kept_s2 = inner + 0x34u;
+        func_08B34B24(game, inner);
+        const u32 held = word(game, inner + 0x38u);
+        if (held != 0u) {
+            const u32 arg1 = word(game, inner + 0x34u);
+            call_virtual(game, held, 0u, {held, arg1});
+            put(game, inner + 0x38u, 0u);
+            put(game, inner + 0x34u, 0u);
+        }
+        func_08B28BE0(game);
+        func_08B64654(game, inner);
+    } else {
+        kept_s3 = 0u;
+        kept_s2 = 0u;
+        const u32 left = count - 1u;
+        put(game, inner + 0x2Cu, left);
+        if (left == 0u) {
+            const u32 object = word(game, inner + 0x34u);
+            if (object != 0u) {
+                kept_s3 = word(game, inner + 0x38u);
+                kept_s2 = object;
+                put(game, inner + 0x34u, 0u);
+                put(game, inner + 0x38u, 0u);
+            }
+            answer = u8_at(game, inner + 0x30u);
+            if (answer != 0u) func_08B34C1C(game, inner);
+        }
+        func_08B34B24(game, inner);
+        const u32 s2 = kept_s2;
+        if (s2 != 0u) {
+            call_virtual(game, s2, 8u, {s2});
+        }
+        const u32 s3 = kept_s3;
+        if (s3 != 0u) {
+            call_virtual(game, s3, 0u, {s3, s2});
+        }
+    }
+    frame.close();
+    return func_08BAEF88(game, self);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BD6274u, func_08BD6274, Word, (Game &game, u32 self)) {
+    return release_shared_object_08BD6274(game, self);
+}
+
+} // namespace gt::game

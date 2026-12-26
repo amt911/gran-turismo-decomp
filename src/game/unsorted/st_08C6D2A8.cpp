@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08C6D2A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C6.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -54,57 +60,65 @@ static u32 append_byte_r316(Runtime &rt, AllegrexContext &ctx, u32 text, u32 byt
 
 } // namespace
 
+} // namespace st_08C6D2A8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C6D2A8;
+
 // libstdc++ num_get extraction of a 64-bit signed integer. Arguments: a1/a2 = begin/end stream iterators {buffer, character},
 // a3 = ios_base, t0 = iostate word, t1 = destination. Returns the advanced begin iterator in v0/v1.
-void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 1), end = argument(ctx, 2), stream = argument(ctx, 3);
-    const u32 state = argument(ctx, 4), destination = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
+GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    const u32 begin = a1, end = a2, stream = a3;
+    const u32 state = a4, destination = a5;
+    Frame frame(game, 0xA0u);
     // The original keeps its locals in the frame; they are mirrored there at the moment it stores them.
-    const auto spill = [&](u32 offset, u32 value) { put(rt, frame.at(offset), value); };
+    const auto spill = [&](u32 offset, u32 value) { put(game, frame.at(offset), value); };
     const u32 text = frame.at(4u);  // a local std::string holding the sizes of the digit groups
-    u32 last_buffer = word(rt, end), last_character = word(rt, end + 4u);
+    u32 last_buffer = word(game, end), last_character = word(game, end + 4u);
     spill(0x58u, state);
     spill(0x5Cu, destination);
-    u32 buffer = word(rt, begin), character = word(rt, begin + 4u);
+    u32 buffer = word(game, begin), character = word(game, begin + 4u);
 
     // The punctuation cache of this stream's locale, built on first use.
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D77484u});
+    const u32 index = func_08B5C2B0(game, 0x08D77484u);
     const u32 locale = stream + 0x6Cu;
-    const u32 cell = word(rt, word(rt, locale) + 0xCu) + index * 4u;
-    u32 punctuation = word(rt, cell);
+    const u32 cell = word(game, word(game, locale) + 0xCu) + index * 4u;
+    u32 punctuation = word(game, cell);
     spill(0x6Cu, 0u);
     spill(0x68u, 0u);
     spill(0x54u, locale);
     if (punctuation == 0u) {
-        const u32 created = call(rt, ctx, 0x08B62344u, {0x68u});
-        put(rt, created, 0x08CDBAD8u);
-        put(rt, created + 4u, 0u);
-        put(rt, created + 8u, 0u);
-        put(rt, created + 0xCu, 0u);
-        put8(rt, created + 0x10u, 0u);
-        put(rt, created + 0x14u, 0u);
-        put(rt, created + 0x18u, 0u);
-        put(rt, created + 0x1Cu, 0u);
-        put(rt, created + 0x20u, 0u);
-        put8(rt, created + 0x24u, 0u);
-        put8(rt, created + 0x25u, 0u);
-        put8(rt, created + 0x64u, 0u);
-        call(rt, ctx, 0x08C661C4u, {created, locale});
-        call(rt, ctx, 0x08B5C2F8u, {word(rt, locale), created, index});
-        punctuation = word(rt, cell);
+        const u32 created = func_08B62344(game, 0x68u);
+        put(game, created, 0x08CDBAD8u);
+        put(game, created + 4u, 0u);
+        put(game, created + 8u, 0u);
+        put(game, created + 0xCu, 0u);
+        put8(game, created + 0x10u, 0u);
+        put(game, created + 0x14u, 0u);
+        put(game, created + 0x18u, 0u);
+        put(game, created + 0x1Cu, 0u);
+        put(game, created + 0x20u, 0u);
+        put8(game, created + 0x24u, 0u);
+        put8(game, created + 0x25u, 0u);
+        put8(game, created + 0x64u, 0u);
+        func_08C661C4(game, created, locale);
+        func_08B5C2F8(game, word(game, locale), created, index);
+        punctuation = word(game, cell);
     }
     const u32 atoms = punctuation + 0x4Au;  // '-', '+', 'x', 'X', then the digits from '0' on
 
     spill(0x50u, atoms);
-    const u32 basefield = word(rt, stream + 0xCu) & 0x4Au;
+    const u32 basefield = word(game, stream + 0xCu) & 0x4Au;
     spill(0x24u, basefield);
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
     // A buffer that has no character left counts as the end iterator.
-    if (buffer != 0u) peek_r316(rt, ctx, buffer, character);
+    if (buffer != 0u) peek_r316(game.rt, game.ctx, buffer, character);
     const auto peek_last = [&] {
-        peek_r316(rt, ctx, last_buffer, last_character);
+        peek_r316(game.rt, game.ctx, last_buffer, last_character);
         spill(0x20u, last_buffer);
     };
     spill(0x20u, 0u);
@@ -119,33 +133,33 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
     bool negative = false;
     s32 current = 0;
     if ((buffer != 0u) != (last_buffer != 0u)) {
-        current = static_cast<s8>(peek_r316(rt, ctx, buffer, character));
-        negative = s8_at(rt, atoms) == current;
+        current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
+        negative = s8_at(game, atoms) == current;
         spill(0x48u, negative ? 1u : 0u);
         bool scan = true;
-        if (negative || current == s8_at(rt, atoms + 1u)) {
-            const bool separator = u8_at(rt, punctuation + 0x10u) != 0u && current == s8_at(rt, punctuation + 0x25u);
-            if (!separator && current != s8_at(rt, punctuation + 0x24u)) {
-                advance_r316(rt, ctx, buffer, character);
+        if (negative || current == s8_at(game, atoms + 1u)) {
+            const bool separator = u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u);
+            if (!separator && current != s8_at(game, punctuation + 0x24u)) {
+                advance_r316(game.rt, game.ctx, buffer, character);
                 peek_last();
                 if ((buffer != 0u) == (last_buffer != 0u))
                     scan = false;
                 else
-                    current = static_cast<s8>(peek_r316(rt, ctx, buffer, character));
+                    current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
             }
         }
         spill(0x44u, 0u);
         if (scan) {
             at_end = false;
             for (;;) {
-                if (u8_at(rt, punctuation + 0x10u) != 0u && current == s8_at(rt, punctuation + 0x25u)) break;
-                if (current == s8_at(rt, punctuation + 0x24u)) break;
-                if (current == s8_at(rt, atoms + 4u) && (!found_zero || base == 10u)) {
+                if (u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u)) break;
+                if (current == s8_at(game, punctuation + 0x24u)) break;
+                if (current == s8_at(game, atoms + 4u) && (!found_zero || base == 10u)) {
                     found_zero = true;
                     spill(0x44u, 1u);
                 } else if (!found_zero) {
                     break;
-                } else if (current == s8_at(rt, atoms + 2u) || current == s8_at(rt, atoms + 3u)) {
+                } else if (current == s8_at(game, atoms + 2u) || current == s8_at(game, atoms + 3u)) {
                     if (basefield != 0u && base != 16u) break;
                     base = 16u;
                     found_zero = false;
@@ -154,13 +168,13 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
                     if (basefield == 0u) base = 8u;
                     break;
                 }
-                advance_r316(rt, ctx, buffer, character);
+                advance_r316(game.rt, game.ctx, buffer, character);
                 peek_last();
                 if ((buffer != 0u) == (last_buffer != 0u)) {
                     at_end = true;
                     break;
                 }
-                current = static_cast<s8>(peek_r316(rt, ctx, buffer, character));
+                current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
                 if (!found_zero) break;
             }
         }
@@ -172,14 +186,14 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
 
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
-    put(rt, text, 0x08D774A4u);  // the shared empty string
-    if (u8_at(rt, punctuation + 0x10u) != 0u) call(rt, ctx, 0x08C75840u, {text, 0x20u, 0x08D774A4u, 0x08D77498u});
+    put(game, text, 0x08D774A4u);  // the shared empty string
+    if (u8_at(game, punctuation + 0x10u) != 0u) func_08C75840(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
     const u64 limit = negative ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
     spill(0x18u, static_cast<u32>(limit));
     spill(0x1Cu, static_cast<u32>(limit >> 32));
-    const u64 max_before_digit = call_wide(rt, ctx, 0x08B702B4u, {static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u});
+    const u64 max_before_digit = func_08B702B4(game, static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u);
     const u32 digits = atoms + 4u;
     spill(0x28u, digits);
 
@@ -192,26 +206,26 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
         spill(0x30u, 0u);
         spill(0x34u, 0u);
     } else {
-        const u32 terminator = u8_at(rt, 0x08CDBE28u);
-        put8(rt, frame.at(0x60u), terminator);
+        const u32 terminator = u8_at(game, 0x08CDBE28u);
+        put8(game, frame.at(0x60u), terminator);
         spill(0x10u, last_character);
         spill(0x38u, 0u);
         spill(0x30u, 0u);
         spill(0x34u, 0u);
         spill(0x3Cu, 0u);
         for (;;) {
-            if (u8_at(rt, punctuation + 0x10u) != 0u && current == s8_at(rt, punctuation + 0x25u)) {
+            if (u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u)) {
                 if (group_length == 0u) {
-                    put(rt, state, word(rt, state) | 4u);
+                    put(game, state, word(game, state) | 4u);
                     break;
                 }
-                const u32 tail = append_byte_r316(rt, ctx, text, group_length);
+                const u32 tail = append_byte_r316(game.rt, game.ctx, text, group_length);
                 group_length = 0u;
                 spill(0x3Cu, 0u);
-                put8(rt, tail, terminator);
+                put8(game, tail, terminator);
             } else {
-                if (current == s8_at(rt, punctuation + 0x24u)) break;
-                const u32 found = call(rt, ctx, 0x08B79998u, {digits, static_cast<u32>(current), digit_count});
+                if (current == s8_at(game, punctuation + 0x24u)) break;
+                const u32 found = func_08B79998(game, digits, static_cast<u32>(current), digit_count);
                 if (found == 0u) break;
                 s32 digit = signed_of(found - digits);
                 if (digit >= 16) digit -= 6;  // upper-case hexadecimal
@@ -230,14 +244,14 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
                     spill(0x3Cu, group_length);
                 }
             }
-            advance_r316(rt, ctx, buffer, character);
+            advance_r316(game.rt, game.ctx, buffer, character);
             peek_last();
             spill(0x10u, last_character);
             if ((buffer != 0u) == (last_buffer != 0u)) {
                 at_end = true;
                 break;
             }
-            current = static_cast<s8>(peek_r316(rt, ctx, buffer, character));
+            current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
         }
     }
 
@@ -245,37 +259,34 @@ void func_08C6D2A8(Runtime &rt, AllegrexContext &ctx) {
 
     // Close the last group and check the grouping against the locale's.
     bool bad_grouping = false;
-    if (word(rt, word(rt, text) - 0xCu) != 0u) {
-        const u32 tail = append_byte_r316(rt, ctx, text, group_length);
-        put8(rt, tail, u8_at(rt, 0x08CDBE28u));
-        bad_grouping = call(rt, ctx, 0x08B60568u, {word(rt, punctuation + 8u), word(rt, punctuation + 0xCu), text}) == 0u;
+    if (word(game, word(game, text) - 0xCu) != 0u) {
+        const u32 tail = append_byte_r316(game.rt, game.ctx, text, group_length);
+        put8(game, tail, u8_at(game, 0x08CDBE28u));
+        bad_grouping = func_08B60568(game, word(game, punctuation + 8u), word(game, punctuation + 0xCu), text) == 0u;
     }
-    if (bad_grouping || (word(rt, state) & 4u) != 0u || overflow ||
-        (group_length == 0u && !found_zero && word(rt, word(rt, text) - 0xCu) == 0u)) {
-        put(rt, state, word(rt, state) | 4u);  // failbit
+    if (bad_grouping || (word(game, state) & 4u) != 0u || overflow ||
+        (group_length == 0u && !found_zero && word(game, word(game, text) - 0xCu) == 0u)) {
+        put(game, state, word(game, state) | 4u);  // failbit
     } else {
         const u64 result = negative ? 0u - value : value;
         if (negative) {
             spill(0x30u, static_cast<u32>(result));
             spill(0x34u, static_cast<u32>(result >> 32));
         }
-        put(rt, destination, static_cast<u32>(result));
-        put(rt, destination + 4u, static_cast<u32>(result >> 32));
+        put(game, destination, static_cast<u32>(result));
+        put(game, destination + 4u, static_cast<u32>(result >> 32));
     }
-    if (at_end) put(rt, state, word(rt, state) | 2u);  // eofbit
+    if (at_end) put(game, state, word(game, state) | 2u);  // eofbit
 
-    const u32 data = word(rt, text);
+    const u32 data = word(game, text);
     spill(0xCu, character);
     spill(8u, buffer);
     if (data - 0xCu != 0x08D77498u) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu, data})) <= 0) {
-            call(rt, ctx, 0x08C74884u, {data - 0xCu, frame.at(0u)});
+        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08C74884(game, data - 0xCu);
         }
     }
-    give_pair(ctx, buffer, character);
+    return pair(buffer, character);
 }
 
-} // namespace st_08C6D2A8
 } // namespace gt::game
-
-GT_DECOMP(0x08C6D2A8u, gt::game::st_08C6D2A8::func_08C6D2A8, gt::ReturnKind::DoubleWord);

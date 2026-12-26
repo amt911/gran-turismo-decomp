@@ -122,29 +122,6 @@ s32 trunc_w_s(float value) {
 // 0x08D74FD0 and func_08B60804 answered > 0, and the node itself (0x10 bytes, align 4) with func_08A5BC54. Nothing
 // is written to v0: an empty list returns the caller's.
 
-// 0x08C54C20 (a0 = the answer, a1 = an object with a child at +0x78, a2 = a value): func_08B5C450(a0, a1 + 0x6C),
-// func_08B6594C(sp + 4, a1, a2) with func_08B5D34C(sp + 4), func_08C548C4(a1, a2), and — when the child exists —
-// func_08B5C450(sp, child + 0x1C), the child's virtual +8(a1 = a2), func_08B5D1E0(child + 0x1C, a2) and
-// func_08B5D34C(sp). v0 = a0.
-void func_08C54C20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08B5C450u, {self, holder + 0x6Cu});
-    call(rt, ctx, 0x08B6594Cu, {frame.at(4u), holder, value});
-    call(rt, ctx, 0x08B5D34Cu, {frame.at(4u)});
-    call(rt, ctx, 0x08C548C4u, {holder, value});
-    const u32 child = word(rt, holder + 0x78u);
-    if (child != 0u) {
-        call(rt, ctx, 0x08B5C450u, {frame.at(0u), child + 0x1Cu});
-        call_indirect(rt, ctx, word(rt, word(rt, child) + 8u), {child, value});
-        call(rt, ctx, 0x08B5D1E0u, {child + 0x1Cu, value});
-        call(rt, ctx, 0x08B5D34Cu, {frame.at(0u)});
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x088756F0 (a0 = a pointer to the owner, a1 = a name, a2 = a qualifier): a name whose first byte is zero counts
 // as empty; an empty or absent qualifier makes the caller pass 0 and takes the owner's default through
 // func_0886B2F4(word(a0)). A present name is matched with func_0886A950(found, name); on a hit (or without a
@@ -257,4 +234,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p5::name, gt::ReturnKind::kind)
-NEW538(0x08C54C20u, func_08C54C20, Word);

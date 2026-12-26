@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890703C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0890.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -53,28 +55,30 @@ static void release_owner_reference_045(Runtime &rt, AllegrexContext &ctx, u32 o
 
 } // namespace
 
+} // namespace st_0890703C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0890703C;
+
 // Finds the first 0x40-byte entry of the table (count +0x10, entries +0x14) for which 0x08909348(entry, key) is not
 // negative. Returns the entry (or 0) in v0 and that float (or -1) in v1 and f0.
-void func_08909468(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08909468u, func_08909468, DoubleWord, (Game &game, u32 table, u32 key)) {
+    Frame frame(game, 0x40u);
     u32 found = 0u;
     float score = -1.0f;
-    for (s32 index = 0; index < s32_at(rt, table + 0x10u); ++index) {
-        const u32 entry = word(rt, table + 0x14u) + static_cast<u32>(index) * 0x40u;
-        const float result = call_float(rt, ctx, 0x08909348u, {entry, key});
+    for (s32 index = 0; index < s32_at(game, table + 0x10u); ++index) {
+        const u32 entry = word(game, table + 0x14u) + static_cast<u32>(index) * 0x40u;
+        const float result = func_08909348(game, entry, key);
         if (0.0f <= result) {
             found = entry;
             score = result;
             break;
         }
     }
-    give_float(ctx, score);
-    give_pair(ctx, found, bits_of(score));
+    return pair(found, bits_of(score));
 }
 
-} // namespace st_0890703C
 } // namespace gt::game
-
-GT_DECOMP(0x08909468u, gt::game::st_0890703C::func_08909468, gt::ReturnKind::DoubleWord);

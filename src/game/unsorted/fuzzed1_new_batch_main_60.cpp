@@ -166,9 +166,6 @@ void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
     release_vector(rt, ctx, frame, self, 0x18u, 0x08BF8B48u, 0u);
     call(rt, ctx, 0x08A780B0u, {self});
 }
-void func_089AE074(Runtime &rt, AllegrexContext &ctx) { destroy_with_vectors(rt, ctx); }
-void func_089AE21C(Runtime &rt, AllegrexContext &ctx) { destroy_with_vectors(rt, ctx); }
-
 // 0x08A38540 (a0 = output string, a1, a2 = mode, a3 = pair of strings): mode below 2 builds from the string made of a1 (0x08A38038)
 // a value 0x08B1EEF0(object + 0x14) and passes it to 0x08A83160; otherwise two numbers are read from the strings at a3 and a3 + 4
 // (0x08A85940 / 0x08A855E8), a float is computed by 0x08B1EFBC(object + 0x14, (float) first, (float) second) and its truncation is
@@ -568,5 +565,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_f1::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x089AE074u, func_089AE074, Word);
-NEW_MAIN60(0x089AE21Cu, func_089AE21C, Word);

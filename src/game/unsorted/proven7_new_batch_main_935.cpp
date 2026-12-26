@@ -121,10 +121,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
     call(rt, ctx, kRelease, {frame.at(0)});
 }
 
-void func_08AB0D64(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedHalf, 0x4Cu, Binary::And, 0x08A85B1Cu, 0x08CB3A78u);
-}
-
 // --- one-off shapes ---
 
 // 0x08AC7488 (a0 = object): 0x08B344E0 on the object, then 0x08C7AB68(word(a0+0x2C), &count): a non-zero answer sets the
@@ -145,8 +141,6 @@ void gated_record_call(Runtime &rt, AllegrexContext &ctx, u32 type_word) {
     }
     ctx.gpr[2] = result;
 }
-void func_08ACBF70(Runtime &rt, AllegrexContext &ctx) { gated_record_call(rt, ctx, 3u); }
-
 // 0x08B26D94 (a0 = array of 0x10-byte entries, a1 = count): for each entry of the first `count` whose first word is set,
 // 0x08B26D0C(object, previous result, index) runs and its answer becomes the next previous; v0 = the last answer, -1 when
 // none ran. The loop's `bnel` compares the count with the index it just stepped.
@@ -169,6 +163,4 @@ void func_08ACBF70(Runtime &rt, AllegrexContext &ctx) { gated_record_call(rt, ct
 #define NEWMAIN935(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_935_p7::name, gt::ReturnKind::kind)
 // The reporters.
 // The boxed binary functors.
-NEWMAIN935(0x08AB0D64u, func_08AB0D64, Word);
 // One-off shapes.
-NEWMAIN935(0x08ACBF70u, func_08ACBF70, Word);

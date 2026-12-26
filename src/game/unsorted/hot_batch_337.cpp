@@ -39,39 +39,6 @@ bool guard_acquire(Runtime &rt, AllegrexContext &ctx, u32 guard) {
     return byte_at(rt, guard) == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
 }
 
-// 0x0885DFF4
-void func_0885DFF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 argument_a = ctx.gpr[6];
-    const u32 argument_b = ctx.gpr[7] & 0xFFu;
-    const u32 entry_offset = index * 0x50u + 0x4120u;
-    const u32 entry = self + entry_offset;
-    u32 v0 = entry_offset;
-    if (byte_at(rt, entry + 0x18u) == 0u) {
-        const u32 workspace = frame.at(0x0u);
-        const u32 pair = frame.at(0x8u);
-        const u32 first = frame.at(0x40u);
-        const u32 end = frame.at(0xA0u);
-        call(rt, ctx, 0x088A79ACu, {workspace, 0u});
-        for (u32 part = first; part != end; part += 0x30u) call(rt, ctx, 0x08897B8Cu, {part});
-        call(rt, ctx, 0x08866510u, {word(rt, entry + 0x44u), word(rt, entry + 0x48u), pair, workspace, first});
-        const u32 resolved = call(rt, ctx, 0x088A1A3Cu, {word(rt, self + 0x5B0u), index, argument_a, argument_b});
-        call(rt, ctx, 0x088A6C18u, {workspace, resolved});
-        const u32 flag = static_cast<u32>(static_cast<std::int8_t>(byte_at(rt, frame.at(0x12u))));
-        call(rt, ctx, 0x088661B8u, {word(rt, entry + 0x44u), word(rt, entry + 0x48u), pair, workspace, flag, first});
-        const u32 record = static_cast<u32>(signed_half_at(rt, entry + 0x1Eu));
-        call(rt, ctx, 0x0885DD1Cu, {word(rt, word(rt, self + 0x3F50u)) + record * 0x188u, workspace});
-        for (u32 part = end - 0x30u;; part -= 0x30u) {
-            call(rt, ctx, 0x088978B4u, {part});
-            if (part == first) break;
-        }
-        v0 = call(rt, ctx, 0x088A7548u, {workspace});
-    }
-    ctx.gpr[2] = v0;
-}
-
 // 0x08860740
 void func_08860740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0xC0u);
@@ -143,74 +110,6 @@ void construct_pair_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     tail_call(ctx, 0x0886AAA4u, {self, member + 0x3Cu});
 }
 
-void func_0887FFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_pair_holder(rt, ctx); }
-
-// 0x08A1511C
-void func_08A1511C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 count = ctx.gpr[6];
-    const u32 source_pointer = ctx.gpr[7];
-    const u32 holder = frame.at(0x8u);
-    const u32 element = frame.at(0x4u);
-    if (static_cast<s32>(count) > 0) {
-        call(rt, ctx, 0x08A14610u, {holder});
-        const u32 owner = word(rt, holder);
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A6Cu});
-        const u32 source = word(rt, source_pointer);
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A08u});
-        call_indirect(rt, ctx, word(rt, word(rt, source) + 0xCu), {element, source});
-        call(rt, ctx, 0x08A142C8u, {owner, element});
-        const u32 text = word(rt, element);
-        const u32 header = text - 0xCu;
-        if (header != 0x08D74FD0u && static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-        call(rt, ctx, 0x08A5B9ECu, {holder});
-    }
-}
-
-// 0x08B83B50: decodes one 16-byte block of 4-bit predictive samples (28 outputs) and keeps the two previous samples in
-// `history`; returns the block's flag byte.
-void func_08B83B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 output = ctx.gpr[4];
-    const u32 block = ctx.gpr[5];
-    const u32 history = ctx.gpr[6];
-    const u32 header = byte_at(rt, block);
-    const u32 flags = byte_at(rt, block + 1u);
-    constexpr u32 kFilters = 0x08CB6A90u;
-    const u32 filter = header >> 4;
-    const u32 shift = header & 0xFu;
-    const s32 coefficient_old = static_cast<std::int8_t>(byte_at(rt, kFilters + filter));
-    const s32 coefficient_new = static_cast<std::int8_t>(byte_at(rt, kFilters + filter + 5u));
-    s32 previous = signed_half_at(rt, history);
-    s32 before_previous = signed_half_at(rt, history + 2u);
-    u32 result = 7u;
-    if (flags != 7u) {
-        auto clamp16 = [](s32 value) { return std::min<s32>(std::max<s32>(value, -0x8000), 0x7FFF); };
-        s32 low_sample = 0, high_sample = 0;
-        for (u32 index = 0u; index < 14u; ++index) {
-            const s32 packed = static_cast<std::int8_t>(byte_at(rt, block + 2u + index));
-            const s32 low_part = static_cast<s32>(static_cast<u32>(packed) << 28) >> ((shift + 10u) & 31u);
-            const s32 high_part = static_cast<s32>((static_cast<u32>(packed) & ~0xFu) << ((14u - shift) & 31u));
-            const u32 mix_low = static_cast<u32>(before_previous) * static_cast<u32>(coefficient_new) +
-                                static_cast<u32>(previous) * static_cast<u32>(coefficient_old);
-            low_sample = clamp16((low_part + static_cast<s32>(mix_low)) >> 6);
-            set_half(rt, output, static_cast<u32>(low_sample));
-            output += 2u;
-            const u32 mix_high = static_cast<u32>(previous) * static_cast<u32>(coefficient_new) +
-                                 static_cast<u32>(low_sample) * static_cast<u32>(coefficient_old);
-            high_sample = clamp16((high_part + static_cast<s32>(mix_high)) >> 6);
-            set_half(rt, output, static_cast<u32>(high_sample));
-            output += 2u;
-            before_previous = low_sample;
-            previous = high_sample;
-        }
-        set_half(rt, history + 2u, static_cast<u32>(low_sample));
-        set_half(rt, history, static_cast<u32>(high_sample));
-        result = flags;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08B86598 and 0x08B99D6C: append `count` copies of `fill` to a reference-counted string (the characters sit behind the
 // pointer at `this`, with length at -0xC, capacity at -8 and the share count at -4).
 void append_fill(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 length_error, u32 grow, u32 terminator) {
@@ -256,56 +155,12 @@ void func_08B99D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     append_fill(rt, ctx, 0x08C9FFB4u, 0x08B951FCu, 0x08CBF760u);
 }
 
-// 0x08861168
-void func_08861168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 slot = ctx.gpr[7];
-    const u32 exclusive = ctx.gpr[8] & 0xFFu;
-    u32 flag = exclusive ^ 1u;
-    if (slot != 0u) {
-        const u32 list = word(rt, self + 0x3F50u);
-        const s32 wanted = static_cast<std::int8_t>(byte_at(rt, self + index * 0x50u + 0x4120u + slot + 4u));
-        const s32 count = static_cast<s32>(word(rt, list + 4u));
-        flag = 0u;
-        u32 record = word(rt, list);
-        for (s32 position = 1; position <= count; ++position, record += 0x188u) {
-            const u32 primary = word(rt, record + 0x2Cu);
-            const u32 secondary = word(rt, record + 0x1Cu);
-            const u32 chosen = primary != 0xFFFFFFFFu ? primary : secondary;
-            if ((primary != 0xFFFFFFFFu || secondary != 0xFFFFFFFFu) && chosen == index && static_cast<u32>(wanted) == secondary) {
-                flag = 1u;
-                break;
-            }
-        }
-    }
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x120u});
-    call(rt, ctx, 0x08896A08u, {object, word(rt, self + 0x5F4u), index});
-    if (flag != 0u) {
-        const u32 first = call(rt, ctx, 0x0889779Cu, {name});
-        const u32 second = call(rt, ctx, 0x0889717Cu, {name});
-        u32 base = 0u;
-        if (second == 0u && exclusive == 0u) base = self + first * 0x268u + 0xD8u;
-        call(rt, ctx, 0x08895E74u, {object, word(rt, self + 0x5B8u), base, first});
-    } else {
-        call(rt, ctx, 0x08895E74u, {object, 0u, 0u, 0xFFFFFFFFu});
-    }
-    ctx.gpr[2] = object;
-}
-
 } // namespace
 
 } // namespace hot_batch_337
 } // namespace gt::game
 
 #define HOT337(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_337::name, gt::ReturnKind::kind)
-HOT337(0x0885DFF4u, func_0885DFF4, Word);
 HOT337(0x08860740u, func_08860740, Word);
-HOT337(0x0887FFBCu, func_0887FFBC, Word);
-HOT337(0x08A1511Cu, func_08A1511C, Word);
-HOT337(0x08B83B50u, func_08B83B50, Word);
 HOT337(0x08B86598u, func_08B86598, Word);
 HOT337(0x08B99D6Cu, func_08B99D6C, Word);
-HOT337(0x08861168u, func_08861168, Word);

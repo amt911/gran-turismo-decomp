@@ -346,35 +346,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 
 
 
-// The same pair of member-pointer calls as dispatch_pair, written out: the original sets a1 to the
-// word at +0x14 before the first jalr and to the first result before the second, so the callee sees
-// those in a1 (dispatch_pair passes only a0 and leaves a1 stale).
-void func_08BF863C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 result_holder = ctx.gpr[4];
-    const u32 pairs = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    const u32 first_offset = word(rt, pairs + 0x18u);
-    const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
-    const u32 first_function = word(rt, pairs + 0x14u);
-    const u32 first_target = (first_offset & 1u) != 0u ? word(rt, word(rt, first_object) + first_function) : first_function;
-    ctx.gpr[2] = first_target;
-    const u32 first_result = call_indirect_keep(rt, ctx, first_target, {first_object, first_function}).v0;
-    const u32 second_offset = word(rt, pairs + 0x20u);
-    const u32 second_object = first_result + static_cast<u32>(signed_of(second_offset) >> 1);
-    const u32 second_function = word(rt, pairs + 0x1Cu);
-    const u32 second_target = (second_offset & 1u) != 0u ? word(rt, word(rt, second_object) + second_function) : second_function;
-    ctx.gpr[2] = second_target;
-    const u32 second_result = call_indirect_keep(rt, ctx, second_target, {second_object, first_result}).v0;
-    call_set(rt, ctx, 0x08A76ABCu, {result_holder, second_result});
-    ctx.gpr[2] = result_holder;
-}
-
-
-
-
-
-
 // 0x08C0E054 (a0 = the first record, a1 = the end, a2 = the output): for every 0xC-byte record from a0 to a1
 // (exclusive), func_08B35840(0x10, (its word at +4 minus its word at +0) rounded down to 32) allocates the block the
 // output's words at +0 / +4 point into (+8 is its end), and func_08C0D7F8(the record's +0 / +4, the block, sp) fills
@@ -569,4 +540,3 @@ void func_08BF863C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p11::name, gt::ReturnKind::kind)
-NEW13(0x08BF863Cu, func_08BF863C, Word);

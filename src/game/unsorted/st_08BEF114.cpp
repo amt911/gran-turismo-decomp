@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -30,181 +38,138 @@ static void free_storage_886(Runtime &rt, AllegrexContext &ctx, u32 vector) {
 
 } // namespace
 
+} // namespace st_08BEF114
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BEF114;
+
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-void func_08BEF114(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    for (u32 source = argument(ctx, 0); source != last; source += 4u) {
-        if (destination != 0u) put_float(rt, destination, float_at(rt, source));
+GT_FUNCTION(0x08BEF114u, func_08BEF114, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
+    for (u32 source = a0; source != last; source += 4u) {
+        if (destination != 0u) put_float(game, destination, float_at(game, source));
         destination += 4u;
     }
-    give(ctx, destination);
 }
 
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-void func_08BEF178(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    for (u32 source = argument(ctx, 0); source != last; source += 4u) {
-        if (destination != 0u) put_float(rt, destination, float_at(rt, source));
+GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, u32 a0, u32 last, u32 destination)) {
+    for (u32 source = a0; source != last; source += 4u) {
+        if (destination != 0u) put_float(game, destination, float_at(game, source));
         destination += 4u;
     }
-    give(ctx, destination);
+    return destination;
 }
 
 // Destructor of an object: sets its table, runs 0x08BEEA84 on the vectors at +0xE4 and +0xCC and frees their storage,
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
-void func_08BEF228(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, object, 0x08CCE158u);
-    give(ctx, 0x08CCE158u);
-    call(rt, ctx, 0x08BEEA84u, {word(rt, object + 0xE4u), word(rt, object + 0xE8u), frame.at(2u)});
-    free_storage_886(rt, ctx, object + 0xE4u);
-    call(rt, ctx, 0x08BEEA84u, {word(rt, object + 0xCCu), word(rt, object + 0xD0u), frame.at(1u)});
-    free_storage_886(rt, ctx, object + 0xCCu);
-    const u32 text = word(rt, object + 0x30u);
-    give(ctx, 0x08D74FD0u);
-    release_string_886(rt, ctx, text, frame.at(0u));
-    call(rt, ctx, 0x0897D548u, {object});
-    call(rt, ctx, 0x08B64654u, {object});
+GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CCE158u);
+    func_08BEEA84(game, word(game, object + 0xE4u), word(game, object + 0xE8u));
+    free_storage_886(game.rt, game.ctx, object + 0xE4u);
+    func_08BEEA84(game, word(game, object + 0xCCu), word(game, object + 0xD0u));
+    free_storage_886(game.rt, game.ctx, object + 0xCCu);
+    const u32 text = word(game, object + 0x30u);
+    release_string_886(game.rt, game.ctx, text, frame.at(0u));
+    func_0897D548(game, object);
+    func_08B64654(game, object);
 }
 
 // Builds a local block with 0x0896418C, sets its +0x10 from the holder's +0x10 and hands it to 0x08A044D4 for the object.
 // Returns the object.
-void func_08BEFE64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x0896418Cu, {frame.at(0u)});
-    const u32 field_10 = word(rt, holder + 0x10u);
-    put(rt, frame.at(0x10u), field_10);
-    call(rt, ctx, 0x08A044D4u, {object, frame.at(0u)});
-    give(ctx, object);
+GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, u32 holder)) {
+    Frame frame(game, 0x30u);
+    func_0896418C(game, frame.at(0u), holder);
+    const u32 field_10 = word(game, holder + 0x10u);
+    put(game, frame.at(0x10u), field_10);
+    func_08A044D4(game, object, frame.at(0u));
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and
 // the string at +0x10, frees the node and goes on with the child at +8.
-void func_08BF738C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    u32 node = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, u32 tree, u32 node)) {
+    Frame frame(game, 0x30u);
     while (node != 0u) {
-        call(rt, ctx, 0x08BF738Cu, {tree, word(rt, node + 0xCu)});
-        const u32 holder = word(rt, node + 0x14u);
-        const u32 next = word(rt, node + 8u);
-        give(ctx, holder);
-        if (holder != 0u) call(rt, ctx, guest::object_release_weak, {holder});
-        const u32 text = word(rt, node + 0x10u);
-        give(ctx, text);
-        release_string_886(rt, ctx, text, frame.at(0u));
-        call(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
+        func_08BF738C(game, tree, word(game, node + 0xCu));
+        const u32 holder = word(game, node + 0x14u);
+        const u32 next = word(game, node + 8u);
+        if (holder != 0u) gt_core_object_release_weak(game, holder);
+        const u32 text = word(game, node + 0x10u);
+        release_string_886(game.rt, game.ctx, text, frame.at(0u));
+        func_08A5BC54(game, node);
         node = next;
     }
 }
 
 // Greatest common divisor of the two arguments (Euclid, signed remainder).
-void func_08BF8BD4(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    s32 value = signed_of(argument(ctx, 0));
-    s32 divisor = signed_of(argument(ctx, 1));
+GT_FUNCTION(0x08BF8BD4u, func_08BF8BD4, Word, (Game &, s32 value, s32 divisor)) {
     while (divisor != 0) {
         const s32 rest = remainder(value, divisor);
         value = divisor;
         divisor = rest;
     }
-    give(ctx, static_cast<u32>(value));
+    return static_cast<u32>(value);
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-void func_08BF8D94(Runtime &rt, AllegrexContext &ctx) {
-    u32 destination = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
+GT_FUNCTION(0x08BF8D94u, func_08BF8D94, Void, (Game &game, u32 destination, u32 count, u32 source)) {
     for (u32 index = 0u; index != count; ++index, destination += 4u) {
         if (destination != 0u) {
-            const u32 value = word(rt, source);
-            put(rt, destination, value);
-            give(ctx, value);
+            const u32 value = word(game, source);
+            put(game, destination, value);
         }
     }
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-void func_08BF8DE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    for (u32 source = argument(ctx, 0); source != last; source += 4u) {
-        if (destination != 0u) put(rt, destination, word(rt, source));
+GT_FUNCTION(0x08BF8DE8u, func_08BF8DE8, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
+    for (u32 source = a0; source != last; source += 4u) {
+        if (destination != 0u) put(game, destination, word(game, source));
         destination += 4u;
     }
-    give(ctx, destination);
 }
 
 // Fills the words of [first, last) with the word at source.
-void func_08BF8E18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    const u32 value = word(rt, argument(ctx, 2));
+GT_FUNCTION(0x08BF8E18u, func_08BF8E18, Void, (Game &game, u32 first, u32 last, u32 a2)) {
+    const u32 value = word(game, a2);
     if (last == first) return;
-    for (u32 slot = first; slot != last; slot += 4u) put(rt, slot, value);
-    give(ctx, last);
+    for (u32 slot = first; slot != last; slot += 4u) put(game, slot, value);
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-void func_08BF8E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    for (u32 source = argument(ctx, 0); source != last; source += 4u) {
-        if (destination != 0u) put(rt, destination, word(rt, source));
+GT_FUNCTION(0x08BF8E3Cu, func_08BF8E3C, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
+    for (u32 source = a0; source != last; source += 4u) {
+        if (destination != 0u) put(game, destination, word(game, source));
         destination += 4u;
     }
-    give(ctx, destination);
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-void func_08BF9218(Runtime &rt, AllegrexContext &ctx) {
-    u32 destination = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
+GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, u32 destination, u32 count, u32 source)) {
     for (u32 index = 0u; index != count; ++index, destination += 4u) {
         if (destination != 0u) {
-            const u32 value = word(rt, source);
-            put(rt, destination, value);
-            give(ctx, value);
+            const u32 value = word(game, source);
+            put(game, destination, value);
         }
     }
 }
 
 // Allocates room for up to `requested` 8-byte elements (capped at 0x0FFFFFFF), halving the count while the allocation
 // fails. Returns the block and the count it holds, or 0 and 0.
-void func_08BF9270(Runtime &rt, AllegrexContext &ctx) {
-    const s32 requested = signed_of(argument(ctx, 0));
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08BF9270u, func_08BF9270, DoubleWord, (Game &game, s32 requested)) {
+    Frame frame(game, 0x30u);
     s32 count = requested > 0x0FFFFFFF ? 0x0FFFFFFF : requested;
     while (count > 0) {
-        const u32 block = call(rt, ctx, 0x08B644BCu, {static_cast<u32>(count) * 8u, 0x08C95EF4u});
+        const u32 block = func_08B644BC(game, static_cast<u32>(count) * 8u);
         if (block != 0u) {
-            give_pair(ctx, block, static_cast<u32>(count));
-            return;
+            return pair(block, static_cast<u32>(count));
         }
         count /= 2;
     }
-    give_pair(ctx, 0u, 0u);
+    return pair(0u, 0u);
 }
 
-} // namespace st_08BEF114
 } // namespace gt::game
-
-GT_DECOMP(0x08BEF114u, gt::game::st_08BEF114::func_08BEF114, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEF178u, gt::game::st_08BEF114::func_08BEF178, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEF228u, gt::game::st_08BEF114::func_08BEF228, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEFE64u, gt::game::st_08BEF114::func_08BEFE64, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF738Cu, gt::game::st_08BEF114::func_08BF738C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8BD4u, gt::game::st_08BEF114::func_08BF8BD4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8D94u, gt::game::st_08BEF114::func_08BF8D94, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8DE8u, gt::game::st_08BEF114::func_08BF8DE8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8E18u, gt::game::st_08BEF114::func_08BF8E18, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8E3Cu, gt::game::st_08BEF114::func_08BF8E3C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF9218u, gt::game::st_08BEF114::func_08BF9218, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF9270u, gt::game::st_08BEF114::func_08BF9270, gt::ReturnKind::DoubleWord);

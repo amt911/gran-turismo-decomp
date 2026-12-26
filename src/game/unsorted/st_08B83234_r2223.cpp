@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B83234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -117,22 +119,27 @@ static void advance_channel_r2223(Runtime &rt, AllegrexContext &ctx, u32 channel
 
 } // namespace
 
-// Forwards a0..t1 to 0x08C7B090(0x08D74100, a0..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
-// answer; otherwise returns the error 0x80420100.
-void func_08B84164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg0 = argument(ctx, 0), arg1 = argument(ctx, 1), arg2 = argument(ctx, 2), arg3 = argument(ctx, 3);
-    const u32 arg4 = argument(ctx, 4), arg5 = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    u32 result = 0x80420100u;
-    if (word(rt, 0x08D740F8u) != 0u) {
-        give(ctx, arg3);  // what an empty callee hands back
-        result = call(rt, ctx, 0x08C7B090u, {0x08D74100u, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u});
-    }
-    give(ctx, result);
-}
-
 } // namespace st_08B83234_r2223
 } // namespace gt::game
 
-GT_DECOMP(0x08B84164u, gt::game::st_08B83234_r2223::func_08B84164, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B83234_r2223;
+
+// Forwards a0..t1 to 0x08C7B090(0x08D74100, a0..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
+// answer; otherwise returns the error 0x80420100.
+GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    const u32 arg0 = a0, arg1 = a1, arg2 = a2, arg3 = a3;
+    const u32 arg4 = a4, arg5 = a5;
+    Frame frame(game, 0x10u);
+    Saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+    u32 result = 0x80420100u;
+    if (word(game, 0x08D740F8u) != 0u) {
+          // what an empty callee hands back
+        result = call_address(game, 0x08C7B090u, {0x08D74100u, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
+    }
+    return result;
+}
+
+} // namespace gt::game

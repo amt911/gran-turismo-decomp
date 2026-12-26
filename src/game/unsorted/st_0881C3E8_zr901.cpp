@@ -1,16 +1,22 @@
 // Structured rewrites of functions from 0881C3E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0881.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_0881C3E8_zr901 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Sets up a script object (argument 0): runs its virtual +0x108 on the string at 0x08C98F48, keeps a weak reference in
 // +0x38 to what 0x08A76A94 returns, then registers its names and callbacks.
-void func_0881C3E8(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, u32 script)) {
+    u32 result = 0u;
     struct Entry {
         u32 name, callback;
     };
@@ -57,30 +63,27 @@ void func_0881C3E8(Runtime &rt, AllegrexContext &ctx) {
         {0x08C991E0u, 0x0881F3D4u},
         {0x08C991F0u, 0x0881F4D0u},
     };
-    const u32 script = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
+    Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
-    const u32 build = word(rt, word(rt, script) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08C98F48u, frame.at(1u), argument(ctx, 3)});
-    call(rt, ctx, build, {script, text});
-    const u32 characters = word(rt, text);
+    const u32 build = word(game, word(game, script) + 0x108u);
+    func_08B85EB8(game, text, 0x08C98F48u, frame.at(1u));
+    call_address(game, build, {script, text});
+    const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != 0x08D74FD0u) {
-        const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) func_08B8542C(game, header);
     }
-    const u32 object = call(rt, ctx, 0x08A76A94u);
-    if (object != 0u) call(rt, ctx, guest::object_retain_weak, {object});
-    const u32 previous = word(rt, script + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, script + 0x38u, object);
-    call(rt, ctx, 0x08B8850Cu, {script, 0x08CF6F14u, 0x0881CD84u});
-    call(rt, ctx, 0x08B8A004u, {script, 0x08CF6F24u, 0x0881BE7Cu});
-    for (const Entry &entry : methods) call(rt, ctx, 0x08B87108u, {script, entry.name, entry.callback});
-    for (const Entry &entry : paired_methods) call(rt, ctx, 0x08B878E8u, {script, entry.name, entry.callback, entry.callback});
+    const u32 object = func_08A76A94(game);
+    if (object != 0u) gt_core_object_retain_weak(game, object);
+    const u32 previous = word(game, script + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, script + 0x38u, object);
+    func_08B8850C(game, script, 0x08CF6F14u, 0x0881CD84u);
+    result = func_08B8A004(game, script, 0x08CF6F24u, 0x0881BE7Cu);
+    for (const Entry &entry : methods) result = func_08B87108(game, script, entry.name, entry.callback);
+    for (const Entry &entry : paired_methods) result = func_08B878E8(game, script, entry.name, entry.callback, entry.callback);
+    return result;
 }
 
-} // namespace st_0881C3E8_zr901
 } // namespace gt::game
-
-GT_DECOMP(0x0881C3E8u, gt::game::st_0881C3E8_zr901::func_0881C3E8, gt::ReturnKind::Word);

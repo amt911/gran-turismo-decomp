@@ -97,84 +97,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
     }
 }
 
-// ---- 0x08B5A018 ----
-void func_08B5A018(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 budget = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 index;
-    if (static_cast<s32>(half_at(rt, self + 0x208u)) < static_cast<s32>(budget)) {
-        index = byte_at(rt, self + 0x204u);
-        if (index == 0xFFu) {
-            ctx.gpr[2] = 0xFFu;
-            return;
-        }
-        for (;;) {
-            (void)call_full(rt, ctx, 0x08B59BC0u, {self, self + 0x204u, index});
-            (void)call_full(rt, ctx, 0x08B59D6Cu, {self, index});
-            if (!(static_cast<s32>(half_at(rt, self + 0x208u)) < static_cast<s32>(budget))) break;
-            index = byte_at(rt, self + 0x204u);
-            if (index == 0xFFu) {
-                ctx.gpr[2] = 0xFFu;
-                return;
-            }
-        }
-    }
-    index = byte_at(rt, self + 0x200u);
-
-    // Walk past the nodes whose delay is below the budget; `longest` ends as the largest delay seen.
-    s32 longest = 0;
-    if (index != 0xFFu) {
-        u32 delay = half_at(rt, self + (index << 4) + 6u);
-        s32 over = static_cast<s32>(delay - budget);
-        while (over < 0) {
-            index = byte_at(rt, self + (index << 4) + 3u);
-            longest = max_of(longest, static_cast<s32>(delay));
-            if (index == 0xFFu) break;
-            delay = half_at(rt, self + (index << 4) + 6u);
-            over = static_cast<s32>(delay - budget);
-        }
-        if (over >= 0) longest = max_of(longest, over);
-    }
-    const u32 offset = index << 4;
-    for (u32 next = byte_at(rt, self + offset + 3u); next != 0xFFu;) {
-        const u32 node = self + (next << 4);
-        const u32 delay = half_at(rt, node + 6u);
-        next = byte_at(rt, node + 3u);
-        longest = max_of(longest, static_cast<s32>(delay));
-    }
-    put_half(rt, self + 0x208u, static_cast<u32>(longest));
-
-    const u32 entry = self + offset;
-    if (budget == half_at(rt, entry + 6u)) {
-        (void)call_full(rt, ctx, 0x08B59BC0u, {self, self + 0x200u, index});
-        ctx.gpr[2] = index;
-        return;
-    }
-    const s32 free_index = static_cast<std::int8_t>(byte_at(rt, self + 0x206u));
-    if (free_index == 0xFF) {
-        ctx.gpr[2] = 0xFFu;
-        return;
-    }
-    const u32 split = self + (static_cast<u32>(free_index) << 4);
-    const u32 split_byte = static_cast<u32>(free_index) & 0xFFu;
-    put_byte(rt, self + 0x206u, byte_at(rt, split + 3u));
-    const u32 previous = byte_at(rt, entry + 4u);
-    const u32 value = word(rt, entry + 8u);
-    put_byte(rt, split + 5u, index);
-    put_byte(rt, split + 4u, previous);
-    const u32 link = byte_at(rt, entry + 4u);
-    put(rt, split + 8u, value);
-    put_half(rt, split + 6u, budget);
-    if (link != 0u) put_byte(rt, self + (link << 4) + 5u, split_byte);
-    const u32 rest = half_at(rt, entry + 6u) - budget;
-    const u32 moved = word(rt, entry + 8u) + (budget << 13);
-    put(rt, entry + 8u, moved);
-    put_byte(rt, entry + 4u, split_byte);
-    put_half(rt, entry + 6u, rest);
-    ctx.gpr[2] = static_cast<u32>(free_index);
-}
-
 // ---- 0x08C6F004 ----
 void func_08C6F004(Runtime &rt, AllegrexContext &ctx) {
     const u32 output = ctx.gpr[4];
@@ -300,79 +222,6 @@ constexpr u32 kFlagLock = 0x08CF4A7Cu;
 constexpr u32 kLock = 0x08B344E0u;
 constexpr u32 kUnlock = 0x08B3457Cu;
 
-void func_089AFA10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    const u32 functor = frame.at(0x1Cu);
-    const u32 map = frame.at(0x20u);
-    const u32 header = frame.at(0x24u);
-    put(rt, functor, kFunctorVtable);
-    put(rt, frame.at(0x34u), 0u);
-    put(rt, header, 0u);
-    put(rt, frame.at(0x28u), 0u);
-    put(rt, frame.at(0x2Cu), header);
-    put(rt, frame.at(0x30u), header);
-    const u32 key = call_full(rt, ctx, 0x089FEDFCu, {}).v0;
-    put(rt, frame.at(4u), key);
-    const u32 found = call_full(rt, ctx, 0x08BF9104u, {map, frame.at(4u)}).v0;
-    u32 node = found;
-    if (found == header || word(rt, frame.at(4u)) < word(rt, found + 0x10u)) {
-        put(rt, frame.at(8u), word(rt, frame.at(4u)));
-        put(rt, frame.at(0xCu), 0u);
-        node = call_full(rt, ctx, 0x08BF99BCu, {map, found, frame.at(8u)}).v0;
-    }
-    const u32 entry = call_full(rt, ctx, 0x08B62344u, {0xCu}).v0;
-    put(rt, entry, kEntryVtable);
-    put(rt, entry + 4u, kEntryHandler);
-    put(rt, entry + 8u, 0u);
-    put(rt, node + 0x14u, entry);
-    const u32 visitor = word(rt, self + 0x14u);
-    put(rt, functor, kEmptyFunctorVtable);
-    (void)call_full(rt, ctx, 0x0897876Cu, {visitor, functor});
-
-    const u32 copy = frame.at(0x10u);
-    put(rt, copy, 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    (void)call_full(rt, ctx, kLock, {kListLock});
-    if (copy != list) (void)call_full(rt, ctx, 0x08BFBB38u, {copy, list});
-    (void)call_full(rt, ctx, kUnlock, {kListLock});
-
-    (void)call_full(rt, ctx, 0x08BF9B6Cu, {out, word(rt, out), word(rt, out + 4u)});
-    const u32 stop = word(rt, frame.at(0x14u));
-    for (u32 item = word(rt, copy); item != stop; item += 4u) {
-        const u32 value = word(rt, item);
-        if ((word(rt, value + 0x138u) & 0x200u) != 0u) continue;
-        u32 last = word(rt, out + 4u);
-        if (last != word(rt, out + 8u)) {
-            if (last != 0u) {
-                put(rt, last, value);
-                last = word(rt, out + 4u);
-            }
-            put(rt, out + 4u, last + 4u);
-        } else {
-            (void)call_full(rt, ctx, 0x08BFB9D8u, {out, word(rt, out + 4u), item});
-        }
-    }
-    (void)call_full(rt, ctx, kLock, {kListLock});
-    if (list != out) (void)call_full(rt, ctx, 0x08BFBB38u, {list, out});
-    (void)call_full(rt, ctx, kUnlock, {kListLock});
-    (void)call_full(rt, ctx, kLock, {kFlagLock});
-    put_byte(rt, self + 0x3Cu, 1u);
-    (void)call_full(rt, ctx, kUnlock, {kFlagLock});
-    (void)call_full(rt, ctx, 0x08B1C47Cu, {});
-    (void)call_full(rt, ctx, 0x08BF8B48u, {word(rt, copy), word(rt, frame.at(0x14u)), frame.at(0u)});
-    const u32 data = word(rt, copy);
-    const s32 capacity = static_cast<s32>(word(rt, frame.at(0x18u)) - data) >> 2;
-    ctx.gpr[2] = static_cast<u32>(capacity);
-    if (data != 0u) (void)call_full(rt, ctx, 0x08A5BC54u, {data, static_cast<u32>(capacity) << 2, 4u});
-    put(rt, functor, kEmptyFunctorVtable);
-    ctx.gpr[2] = kEmptyFunctorVtable;
-    (void)call_full(rt, ctx, 0x089FD82Cu, {functor});
-}
-
 // ---- 0x08A13BE0 ----
 constexpr u32 kEnter = 0x08B34888u;
 constexpr u32 kLeave = 0x08B34B24u;
@@ -444,7 +293,5 @@ void func_08A13BE0(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_d1
 }  // namespace gt::game
 
-GT_DECOMP(0x08B5A018u, gt::game::walls_d1::func_08B5A018, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F004u, gt::game::walls_d1::func_08C6F004, gt::ReturnKind::Word);
-GT_DECOMP(0x089AFA10u, gt::game::walls_d1::func_089AFA10, gt::ReturnKind::Word);
 GT_DECOMP(0x08A13BE0u, gt::game::walls_d1::func_08A13BE0, gt::ReturnKind::Word);

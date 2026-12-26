@@ -124,66 +124,7 @@ bool start_objects(Runtime &rt, AllegrexContext &ctx) {
     return true;
 }
 
-void func_08AEE144(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_full(rt, ctx, kRegisterTable, {owner, 0x08C92378u, kTables, 0x10u});
-    (void)call_full(rt, ctx, kRegisterTable, {owner, 0x08C9238Cu, kTables + 4u, 0x4000u});
-
-    const u32 record = kState + 0x514u;  // the last-event record, addressed from its own base
-    put(rt, record + 0x1Cu, 0u);
-    put(rt, kState + 0x518u, 0xFFFFFFFFu);
-    put(rt, kState + 0x4E8u, 1u);
-    for (u32 offset = 0x4ECu; offset <= 0x4FCu; offset += 4u) put(rt, kState + offset, 0xFFFFFFFFu);
-    put(rt, kState + 0x500u, 0u);
-    put(rt, kState + 0x504u, count);
-    put(rt, kState + 0x508u, 0u);
-    put(rt, kState + 0x50Cu, 0u);
-    put(rt, kState + 0x510u, 0u);
-    for (u32 offset = 0x8u; offset <= 0x18u; offset += 4u) put(rt, record + offset, 0u);
-    put(rt, record, 0xFFFFFFFFu);
-    ctx.gpr[3] = record;
-    const u32 ring = call_full(rt, ctx, kPoolAllocate, {count << 5, 1u});
-    put(rt, kState + 0x500u, ring);
-
-    if (ring != 0u) {
-        if (start_objects(rt, ctx)) {
-            put(rt, kState + 0x4DCu, 1u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    } else {
-        ctx.gpr[3] = kFlagHigh;
-        if ((word(rt, kLogFlag) & 1u) != 0u) {
-            (void)call_full(rt, ctx, kLog,
-                            {word(rt, kLogger), kSourceFile, 0xB2Cu, 0x08C923A0u, word(rt, kState + 0x504u)});
-        }
-    }
-
-    // Cleanup: each live handle is deleted and reset to -1 (which v1 keeps).
-    const auto drop = [&](u32 offset, u32 destroy) {
-        const u32 handle = word(rt, kState + offset);
-        if (static_cast<s32>(handle) < 0) return;
-        (void)call_full(rt, ctx, destroy, {handle});
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        put(rt, kState + offset, 0xFFFFFFFFu);
-    };
-    drop(0x4ECu, kDeleteThread);
-    drop(0x4FCu, kDeleteFlag);
-    drop(0x4F8u, kDeleteSema);
-    drop(0x4F4u, kDeleteSema);
-    drop(0x4F0u, kDeleteSema);
-    const u32 pool = word(rt, kState + 0x500u);
-    if (pool != 0u) {
-        (void)call_full(rt, ctx, kPoolFree, {pool});
-        put(rt, kState + 0x500u, 0u);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 }  // namespace
 }  // namespace walls_a2
 }  // namespace gt::game
 
-GT_DECOMP(0x08AEE144u, gt::game::walls_a2::func_08AEE144, gt::ReturnKind::Word);

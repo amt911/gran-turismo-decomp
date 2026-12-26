@@ -107,21 +107,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // their own words at -0xC give (the first into self, the fourth into the object at source + 4), then initializes the
 // object at self + 8 and hands it to func_08C54A7C with self + [self - 0xC].
 
-// 0x088315AC(target): the temporary at frame +4 (message 0x08C9A2F8) unwrapped and destroyed, func_0885EDEC of it
-// and func_088D5D98 of that + 4 give the word of the value object at frame +0 that the target receives.
-void func_088315AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    const u32 value = build_and_unwrap(rt, ctx, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 object = call(rt, ctx, 0x0885EDECu, {value});
-    const u32 made = call(rt, ctx, 0x088D5D98u, {object + 4u});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x088334D8(target): the same start, then func_0885EDF8 of the value and func_088DA880 of that give the word of the
 // value object at frame +0 (func_08A85B1C) that the target receives.
 
@@ -247,4 +232,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p9::name, gt::ReturnKind::kind)
-NEW534(0x088315ACu, func_088315AC, Word);

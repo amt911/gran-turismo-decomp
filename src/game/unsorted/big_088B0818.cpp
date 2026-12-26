@@ -65,53 +65,7 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 allocator)
     (void)call(rt, ctx, kStringDestroy, {rep, allocator});
 }
 
-void func_088B0818(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 lock = self + 0x20u;
-    (void)call(rt, ctx, kLock, {lock});
-    if (word(rt, pair) != 0u) {
-        (void)call(rt, ctx, kMakeString, {frame.at(4u), key, frame.at(2u)});
-        const u32 found = call(rt, ctx, kLowerBound, {self + 8u, frame.at(4u)});
-        bool insert = found == self + 0xCu;
-        u32 node = found;
-        if (!insert) {
-            const u32 key_length = word(rt, word(rt, frame.at(4u)) - 0xCu);
-            const u32 node_length = word(rt, word(rt, found + 0x10u) - 0xCu);
-            put(rt, frame.at(8u), key_length);
-            put(rt, frame.at(0xCu), node_length);
-            const u32 shorter = node_length < key_length ? node_length : key_length;
-            const s32 compared = static_cast<s32>(call(rt, ctx, kCompare, {word(rt, frame.at(4u)), word(rt, found + 0x10u), shorter}));
-            insert = (compared != 0 ? compared : static_cast<s32>(key_length - node_length)) < 0;
-        }
-        if (insert) {
-            (void)call(rt, ctx, kMakeEntry, {frame.at(0x10u), frame.at(4u)});
-            put(rt, frame.at(0x14u), 0u);
-            put(rt, frame.at(0x18u), 0u);
-            node = call(rt, ctx, kInsert, {self + 8u, found, frame.at(0x10u)});
-            release_counted(rt, ctx, word(rt, frame.at(0x18u)));
-            release_string(rt, ctx, word(rt, frame.at(0x10u)), frame.at(1u));
-        }
-        const u32 control = word(rt, pair + 4u);
-        const u32 object = word(rt, pair);
-        if (control != 0u) count_up(rt, control + 8u);
-        put(rt, node + 0x14u, object);
-        if (control != 0u) count_up(rt, control + 8u);
-        release_counted(rt, ctx, word(rt, node + 0x18u));
-        put(rt, node + 0x18u, control);
-        release_counted(rt, ctx, control);
-        release_string(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    }
-    const GuestResult unlocked = call_guest(rt, ctx, kUnlock, {lock}, {});
-    ctx.gpr[2] = unlocked.v0;
-    ctx.gpr[3] = unlocked.v1;
-    ctx.fpr[0] = unlocked.f0;
-}
-
 } // namespace
 } // namespace big_088B0818
 } // namespace gt::game
 
-GT_DECOMP(0x088B0818u, gt::game::big_088B0818::func_088B0818, gt::ReturnKind::Word);

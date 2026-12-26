@@ -48,34 +48,6 @@ s32 trunc_s32(float f) {
 
 // 08C2A304: pointer-to-member call (odd word = vtable slot) through a0, then a second one on its result.
 
-// 08B95C50: lazily built static pair of list nodes; returns the address of the second slot.
-void func_08B95C50(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    constexpr u32 kFirst = 0x08D75088u;
-    constexpr u32 kSecond = 0x08D750F0u;
-    constexpr u32 kSlotA = 0x08D752A8u;
-    constexpr u32 kSlotB = 0x08D75330u;
-    constexpr u32 kThird = 0x08D75080u;
-    constexpr u32 kSlotC = 0x08D75324u;
-    if (rt.memory().load8(kFirst) == 0u && call(rt, ctx, 0x08B6441Cu, {kFirst}) != 0u) {
-        if (rt.memory().load8(kSecond) == 0u && call(rt, ctx, 0x08B6441Cu, {kSecond}) != 0u) {
-            put(rt, kSlotA + 8u, 0x08CBF670u);
-            put(rt, kSlotA + 4u, 0x08D752B4u);
-            put(rt, kSlotA, 0u);
-            call(rt, ctx, 0x08B64494u, {kSecond});
-        }
-        put(rt, kSlotB, kSlotA);
-        call(rt, ctx, 0x08B64494u, {kFirst});
-    }
-    if (rt.memory().load8(kThird) == 0u && call(rt, ctx, 0x08B6441Cu, {kThird}) != 0u) {
-        put(rt, kSlotC + 4u, kSlotB);
-        put(rt, kSlotC + 8u, 0x08CBF930u);
-        put(rt, kSlotC, 0u);
-        call(rt, ctx, 0x08B64494u, {kThird});
-    }
-    ctx.gpr[2] = kSlotC;
-}
-
 // 08A7E4F0 and 08A7E5E8 are the same code at two addresses: construct the node from the source node.
 void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -146,4 +118,3 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p5::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08B95C50u, func_08B95C50, Word);

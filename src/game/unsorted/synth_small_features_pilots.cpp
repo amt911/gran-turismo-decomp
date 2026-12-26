@@ -47,49 +47,6 @@ struct SavedRegs {
     SavedRegs &operator=(const SavedRegs &) = delete;
 };
 
-// 0x08AD2204 (a0 = the owner): walks a list of 124-byte nodes that starts at owner + 0x2A4 (the head index is the signed
-// halfword at +6, every node's next index the signed halfword at +0xE; a negative index ends the list). Per node: a counter
-// byte at +0x5B (set to 1 first when the float at +0x4C is not 0.0) counts down and the walk goes on; at zero the node's
-// link object at +0x1C gets bytes +0x1E, +0x1F cleared and 0x08C3DD14(list, node) answers the node to continue from (0 ends).
-// v0 = the last index loaded (or the head index shifted by 7 for a negative head, the node base when the head node is 0,
-// 0 when the helper answered 0).
-void func_08AD2204(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    const u32 list = ctx.gpr[4] + 0x2A4u;
-    const s32 head = signed_half_at(rt, list + 6u);
-    if (head < 0) {
-        ctx.gpr[2] = static_cast<u32>(head) << 7;
-        return;
-    }
-    const u32 head_base = list + static_cast<u32>(head) * 124u;
-    ctx.gpr[2] = head_base;
-    u32 node = head_base + 0xCu;
-    if (node == 0u) return;
-    ctx.fpr[20] = 0.0f;
-    for (;;) {
-        if (float_at(rt, node + 0x4Cu) != 0.0f) put_byte(rt, node + 0x5Bu, 1u);  // the original's c.eq.s: NaN counts as different
-        const u32 count = byte_at(rt, node + 0x5Bu);
-        u32 current = node;  // the node whose next index is read
-        if (count != 0u) {
-            put_byte(rt, node + 0x5Bu, count - 1u);
-        } else {
-            const u32 link = word(rt, node + 0x1Cu);
-            if (link != 0u) {
-                put_byte(rt, link + 0x1Eu, 0u);
-                put_byte(rt, link + 0x1Fu, 0u);
-            }
-            current = call(rt, ctx, 0x08C3DD14u, {list, node});
-            if (current == 0u) return;  // v0 = 0
-        }
-        const s32 next = signed_half_at(rt, current + 0xEu);
-        ctx.gpr[2] = static_cast<u32>(next);
-        if (next < 0) return;
-        node = list + static_cast<u32>(next) * 124u + 0xCu;
-        if (node == 0u) return;
-    }
-}
-
 // 0x08C53ED0 (a0 = a tree node, a1 = a byte index): the signed byte at that index. A node whose +0x10 pointer is set answers
 // the byte at pointer + index. Otherwise its kind byte at +0xC picks: 0 reads the byte at [+0x18] + index; 1 has two children
 // ([+0x18] holds the first, whose length is its word +0 and [+0x1C] the second): the walk continues in the first child while
@@ -134,5 +91,4 @@ void func_08C53ED0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace synth_small_features
 } // namespace gt::game
 
-GT_DECOMP(0x08AD2204u, gt::game::synth_small_features::func_08AD2204, gt::ReturnKind::Word);
 GT_DECOMP(0x08C53ED0u, gt::game::synth_small_features::func_08C53ED0, gt::ReturnKind::Word);

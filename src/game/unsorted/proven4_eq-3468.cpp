@@ -125,57 +125,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 
 // func_089C970C: builds a 0x80-byte record on the stack, links it into the global list and returns 1 when the list head moved.
 
-// func_08B04908: a2 < 0 or a1 < a2 or not, calls func_08B01804 on *a0; on a non-zero answer tail-calls one of three
-// callees with the scaled values (240 * a1 or 240 * a2 added to the field at **a0).
-void func_08B04908(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    u32 target = 0u;
-    u32 next[5] = {0u, 0u, 0u, 0u, 0u};
-    bool with_t0 = true;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (static_cast<s32>(a2) < 0) {
-            const u32 r = call(rt, ctx, 0x08B01804u, {word(rt, holder)});
-            ctx.gpr[3] = a1 * 240u;
-            if (r == 0u) return;
-            target = 0x08B046C0u;
-            next[0] = word(rt, holder);
-            next[1] = word(rt, word(rt, holder)) + a1 * 240u;
-            next[2] = r;
-            next[3] = a3;
-            with_t0 = false;
-        } else if (static_cast<s32>(a1) < static_cast<s32>(a2)) {
-            const u32 r = call(rt, ctx, 0x08B01804u, {word(rt, holder)});
-            ctx.gpr[3] = a1 * 240u;
-            if (r == 0u) return;
-            target = 0x08B047D0u;
-            next[0] = word(rt, holder);
-            next[1] = word(rt, word(rt, holder)) + a1 * 240u;
-            next[2] = a2;
-            next[3] = r;
-            next[4] = a3;
-        } else {
-            const u32 r = call(rt, ctx, 0x08B01804u, {word(rt, holder), a2, a1});
-            ctx.gpr[3] = a2 * 240u;
-            if (r == 0u) return;
-            target = 0x08B03CE4u;
-            next[0] = word(rt, holder);
-            next[1] = a1;
-            next[2] = word(rt, word(rt, holder)) + a2 * 240u;
-            next[3] = r;
-            next[4] = a3;
-        }
-    }
-    if (with_t0) {
-        tail_call(ctx, target, {next[0], next[1], next[2], next[3], next[4]});
-    } else {
-        tail_call(ctx, target, {next[0], next[1], next[2], next[3]});
-    }
-}
-
 // func_08B04B40: calls func_08B03B98 and func_08B04A40, and when the flag bit is set walks a linked list of records
 // through func_08B03E1C and func_08C46D74, accumulating a 240-scaled value into a stack slot.
 
@@ -185,4 +134,3 @@ void func_08B04908(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p4::name, gt::ReturnKind::Word)
-NEWM(0x08B04908u, func_08B04908);

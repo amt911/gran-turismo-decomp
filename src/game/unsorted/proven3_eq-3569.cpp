@@ -63,52 +63,6 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
     put(rt, base + offset + 4u, 0u);
 }
 
-// Resets the six sub-lists of the object *a0; the last reset is a tail call.
-void func_08B043D8(Runtime &rt, AllegrexContext &ctx) {
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = word(rt, ctx.gpr[4]);
-        clear_mark(rt, object, 0x98u);
-        put_half(rt, object + 0x98u, 0xFFFFu);
-        put_half(rt, object + 0x1Cu, 0xFFFFu);
-        clear_mark(rt, object, 0x1Cu);
-        ctx.gpr[2] = object + 0x98u;
-        ctx.gpr[3] = object + 0x1Cu;
-        u32 extra = word(rt, object + 0x30u);
-        call(rt, ctx, 0x08C49930u, {object + 0x2Cu, word(rt, object + 0x2Cu), extra});
-
-        extra = word(rt, object + 0x3Cu);
-        call(rt, ctx, 0x08C49DC0u, {object + 0x38u, word(rt, object + 0x38u), extra});
-
-        clear_mark(rt, object, 0x0Cu);
-        ctx.gpr[3] = object + 0x0Cu;
-        const u32 first = word(rt, object);
-        extra = word(rt, object + 4u);
-        put_half(rt, object + 0x0Cu, 0xFFFFu);
-        call(rt, ctx, 0x08C49A28u, {object, first, extra});
-
-        clear_mark(rt, object, 0x50u);
-        put_half(rt, object + 0x50u, 0xFFFFu);
-        ctx.gpr[3] = object + 0x50u;
-        extra = word(rt, object + 0x48u);
-        call(rt, ctx, 0x08C49B00u, {object + 0x44u, word(rt, object + 0x44u), extra});
-
-        clear_mark(rt, object, 0x6Cu);
-        put_half(rt, object + 0x6Cu, 0xFFFFu);
-        ctx.gpr[3] = object + 0x6Cu;
-        extra = word(rt, object + 0x64u);
-        call(rt, ctx, 0x08C49C28u, {object + 0x60u, word(rt, object + 0x60u), extra});
-
-        clear_mark(rt, object, 0x88u);
-        put_half(rt, object + 0x88u, 0xFFFFu);
-        ctx.gpr[3] = object + 0x88u;
-    }
-    const u32 first = word(rt, object + 0x7Cu);
-    const u32 extra = word(rt, object + 0x80u);
-    call(rt, ctx, 0x08C49D08u, {object + 0x7Cu, first, extra});
-}
-
 // Vector erase of [from, to) for 0x14-byte elements: moves the tail down, destroys the leftovers, shrinks the end.
 
 // Calls the member function pointer at t0 on the object func_08A23C8C answers (it fills a string) and assigns the
@@ -119,4 +73,3 @@ void func_08B043D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3569_p3::name, gt::ReturnKind::Word)
-NEWM(0x08B043D8u, func_08B043D8);

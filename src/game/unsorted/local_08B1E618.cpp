@@ -1,0 +1,90 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release(Game &game, u32 string, u32 scratch) {
+    constexpr u32 kEmptyRep = 0x08D77498u;
+    const u32 data = word(game, string);
+    const u32 rep = data - 0xCu;
+    if (rep == kEmptyRep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08C74884(game, rep);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, u32 value)) {
+    constexpr u32 kMutex = 0x08D68B00u;
+    constexpr u32 kTable = 0x08D68AE8u;
+    constexpr u32 kEnd = 0x08D68AECu;
+    constexpr u32 kEmptyRep = 0x08D77498u;
+    Frame frame(game, 0x60u);
+    const u32 key_string = frame.at(0x14u);
+
+    gt_libc_page_heap_heap_lock(game, kMutex);
+    func_08C74A68(game, key_string, key, frame.at(0xAu));
+
+    if (value == 0u) {
+        const u32 found = func_08C4E950(game, kTable, key_string);
+        if (found != kEnd) {
+            const u32 node = func_08B5F444(game, found, kEnd);
+            release(game, node + 0x14u, frame.at(2u));
+            release(game, node + 0x10u, frame.at(1u));
+            func_08B64654(game, node);
+            put(game, kTable + 0x14u, word(game, kTable + 0x14u) - 1u);
+        }
+        release(game, key_string, frame.at(0u));
+        return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kMutex));
+    }
+
+    const u32 value_string = frame.at(0x18u);
+    const u32 lookup = frame.at(0x10u);
+    func_08C74A68(game, value_string, value, frame.at(9u));
+    func_08C74A68(game, lookup, key, frame.at(8u));
+    const u32 hint = func_08C4EF88(game, kTable, lookup);
+    u32 node = 0u;
+    bool present = false;
+    if (hint != kEnd) {
+        node = hint;
+        const u32 key_data = word(game, lookup);
+        const u32 key_length = word(game, key_data - 0xCu);
+        const u32 node_length = word(game, word(game, hint + 0x10u) - 0xCu);
+        put(game, frame.at(0x1Cu), key_length);
+        put(game, frame.at(0x20u), node_length);
+        const u32 shortest = node_length < key_length ? node_length : key_length;
+        s32 order = static_cast<s32>(key_length - node_length);
+        const u32 compared = gt_libc_memcmp(game, key_data, word(game, hint + 0x10u), shortest);
+        if (compared != 0u) order = static_cast<s32>(compared);
+        present = order >= 0;
+    }
+    if (!present) {
+        const u32 pair_value = frame.at(0x24u);
+        const u32 empty = frame.at(0xCu);
+        put(game, empty, kEmptyRep + 0xCu);
+        func_08C7464C(game, pair_value, lookup);
+        func_08C7464C(game, frame.at(0x28u), empty);
+        node = func_08C4ECB0(game, kTable, hint, pair_value);
+        release(game, frame.at(0x28u), frame.at(7u));
+        release(game, pair_value, frame.at(6u));
+        release(game, empty, frame.at(5u));
+    }
+    const u32 length = gt_libc_strlen(game, value);
+    func_08C74DD8(game, node + 0x14u, value, length);
+    release(game, lookup, frame.at(4u));
+    release(game, value_string, frame.at(3u));
+    release(game, key_string, frame.at(0u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kMutex));
+}
+
+} // namespace gt::game

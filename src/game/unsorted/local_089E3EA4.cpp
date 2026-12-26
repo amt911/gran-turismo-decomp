@@ -1,0 +1,102 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+#include <bit>
+#include <cmath>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+s32 trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<s32>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<s32>(value);
+}
+
+void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u32 destroy) {
+    const u32 representation = data - 0xCu;
+    if (representation == empty_text) return;
+    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) call_address(game, destroy, {representation, frame.at(0u)});
+}
+
+// 0x089E3EA4 / 0x089E3F70: reads a float pair from the stream a1 (virtual +8 with a descriptor tagged 0x08CCDA08 and a temporary
+// string that points at the pair), drops the string, truncates both floats to integers (`trunc.w.s`, whose raw bits stay in
+// f0 / f1) and calls `target(self, x, y)`.
+u32 apply_stream_vector(Game &game, u32 self, u32 stream, u32 target) {
+    u32 returned = 0u;
+    float kept_f0 = 0.0f;
+    float kept_f1 = 0.0f;
+    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    Frame frame(game, 0x30u);
+    const u32 vtable = word(game, stream);
+    put(game, frame.at(0x10u), kEmptyStreamText + 0xCu);
+    put(game, frame.at(0x14u), 0xFFFFFFFFu);
+    put(game, frame.at(0x18u), frame.at(4u));
+    put(game, frame.at(0xCu), 0x08CCDA08u);
+    call_pointer(game, word(game, vtable + 8u), {stream, frame.at(0xCu), vtable});
+    const u32 data = word(game, frame.at(0x10u));
+    put(game, frame.at(0xCu), 0x08CCD990u);
+    drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
+    kept_f0 = float_at(game, frame.at(4u));
+    kept_f1 = float_at(game, frame.at(8u));
+    const u32 next_a1 = static_cast<u32>(trunc_w_s(kept_f0));
+    kept_f0 = std::bit_cast<float>(next_a1);
+    const u32 next_a2 = static_cast<u32>(trunc_w_s(kept_f1));
+    kept_f1 = std::bit_cast<float>(next_a2);
+    {
+        const GuestResult result = call_address(game, target, {self, next_a1, next_a2});
+        returned = result.v0;
+    }
+    return returned;
+}
+
+u32 blend_pair(u32 pixel, s32 weight) {
+    const u32 rest = 256u - static_cast<u32>(weight);
+    const u32 mask = 0x00FF00FFu;
+    const u32 even = pixel & mask;
+    const u32 odd = (pixel >> 8) & mask;
+    const auto low_sum = [weight, rest](u32 channel) {
+        const s64 total = static_cast<s64>(weight) * channel + static_cast<s64>(static_cast<s32>(rest)) * channel;
+        return static_cast<u32>(total);
+    };
+    const u32 even_mix = (low_sum(even) >> 8) & mask;
+    const u32 odd_mix = low_sum(odd) & 0xFF00FF00u;
+    return odd_mix | even_mix;
+}
+
+} // namespace
+
+GT_FUNCTION(0x089E3EA4u, func_089E3EA4, Word, (Game &game, u32 self, u32 stream)) {
+    return apply_stream_vector(game, self, stream, 0x089E027Cu);
+}
+
+// 0x089E3F70: the entry of 0x089E3EA4 with its own target (0x089E0270): the same stream-vector read and call.
+GT_FUNCTION(0x089E3F70u, func_089E3F70, Word, (Game &game, u32 self, u32 stream)) {
+    return apply_stream_vector(game, self, stream, 0x089E0270u);
+}
+
+GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, u32 self, u32 a1)) {
+    if (u8_at(game, self + 0x17u) == 0u) {
+        return;
+    }
+    const u32 entry = word(game, self + 8u) + (static_cast<u32>(u16_at(game, self + 0xCu)) << 3);
+    const float ratio = float_at(game, self + 0x10u) / std::fabs(float_at(game, entry));
+    const s32 weight = trunc_w_s(hot::psp_mul(ratio, 256.0f));
+    const s32 count = static_cast<s32>(u16_at(game, self + 2u));
+    const u32 source = word(game, entry + 4u);
+    const u32 destination = word(game, a1 + 4u);
+    for (s32 k = 0; k < count; ++k) {
+        const u32 offset = static_cast<u32>(k) * 4u;
+        put(game, destination + offset, blend_pair(word(game, source + offset), weight));
+    }
+    put8(game, self + 0x17u, 0u);
+}
+
+} // namespace gt::game

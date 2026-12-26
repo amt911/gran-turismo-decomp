@@ -73,94 +73,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
     call_virtual(rt, ctx, object, 0xCu);
 }
 
-// func_08B0B8CC(self, source): func_08B0B630(self); the reader object in the frame (func_08B0CC04(reader, source)) is
-// opened. Word frame+0x54 (the reader's status) ends it: on 0, the first 16 bytes (func_08B0C650) must read as
-// 0x33627067 after a byte swap; a second 16-byte header follows into frame+0x3C, its byte-swapped size (frame+0x44) is
-// allocated by func_08B2B4D8(0x10, size) and the 32 header bytes from frame+0x2C..0x48 are stored there byte-reversed
-// (the original's swl/swr pairs). The rest of the block (size - 0x20) is read into block+0x20 (func_08B0C650),
-// func_08B0B508(block) runs, then for each of the signed byte-swapped count at block+0xC an (tag, size rounded up to 16)
-// pair is read (func_08B0C650). func_08B0B1F8(block, block); self+4 = block, self+0 = 0. Then func_08B0C778(reader) and,
-// when self+0 and self+4 are not both zero and self+0x14 (the callback) is set, the callback runs as (self, i) for every i
-// below the count (self+0's +0xC when set, else the byte-swapped +0xC of self+4) read again each time. Ends with
-// func_08B0C808(reader), whose v0/v1 are the result.
-void func_08B0B8CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x190u);
-    const u32 reader = frame.at(0x50u);
-    call(rt, ctx, 0x08B0B630u, {self});
-    call(rt, ctx, 0x08B0CC04u, {reader, source});
-    if (byte_at(rt, self + 8u) != 0u) {
-        const u32 record = frame.at(0x20u);
-        const u32 last = word(rt, self + 0x10u);
-        put(rt, record, 1u);
-        put(rt, record + 4u, word(rt, self + 0xCu));
-        put(rt, record + 8u, last);
-        call(rt, ctx, 0x08B0C9ACu, {reader, source, record, last});
-    } else {
-        call(rt, ctx, 0x08B0C99Cu, {reader, source, 0u, 0u});
-    }
-    if (word(rt, frame.at(0x54u)) != 0u) {
-        call(rt, ctx, 0x08B0C808u, {reader});
-        return;
-    }
-    const u32 header = frame.at(0x2Cu);
-    const u32 request = frame.at(0x18u);
-    put(rt, request, header);
-    put(rt, request + 4u, 0x10u);
-    call(rt, ctx, 0x08B0C650u, {reader, request});
-    if (swap32(word(rt, header)) == 0x33627067u) {
-        const u32 second = frame.at(0x3Cu);
-        const u32 request2 = frame.at(0x10u);
-        put(rt, request2, second);
-        put(rt, request2 + 4u, 0x10u);
-        call(rt, ctx, 0x08B0C650u, {reader, request2});
-        u32 size = swap32(word(rt, frame.at(0x44u)));
-        const u32 block = call(rt, ctx, 0x08B2B4D8u, {0x10u, size});
-        const u32 values[8] = {word(rt, frame.at(0x2Cu)), word(rt, frame.at(0x30u)), word(rt, frame.at(0x34u)),
-                               word(rt, frame.at(0x38u)), word(rt, frame.at(0x3Cu)), word(rt, frame.at(0x40u)),
-                               word(rt, frame.at(0x44u)), word(rt, frame.at(0x48u))};
-        // The original's swl/swr pairs at +3 / +0: on the little-endian guest both store the word as-is.
-        for (u32 index = 0u; index < 8u; ++index) put(rt, block + 4u * index, values[index]);
-        u32 entry = block + 0x20u;
-        size -= 0x20u;
-        put(rt, frame.at(0xCu), size);
-        put(rt, frame.at(8u), entry);
-        call(rt, ctx, 0x08B0C650u, {reader, frame.at(8u)});
-        call(rt, ctx, 0x08B0B508u, {block});
-        for (s32 index = 0; index < signed_of(swap32(word(rt, block + 0xCu))); ++index) {
-            const u32 amount = swap32(word(rt, entry + 8u));
-            const u32 tag = swap32(word(rt, entry + 4u));
-            entry += 0x10u;
-            put(rt, frame.at(0u), tag);
-            put(rt, frame.at(4u), (amount + 0xFu) & ~0xFu);
-            call(rt, ctx, 0x08B0C650u, {reader, frame.at(0u)});
-        }
-        call(rt, ctx, 0x08B0B1F8u, {block, block});
-        put(rt, self + 4u, block);
-        put(rt, self, 0u);
-    }
-    call(rt, ctx, 0x08B0C778u, {reader});
-    if (word(rt, self) == 0u && word(rt, self + 4u) == 0u) {
-        call(rt, ctx, 0x08B0C808u, {reader});
-        return;
-    }
-    if (word(rt, self + 0x14u) == 0u) {
-        call(rt, ctx, 0x08B0C808u, {reader});
-        return;
-    }
-    for (u32 index = 0u;; ++index) {
-        const u32 current = word(rt, self);
-        const u32 count = current != 0u ? word(rt, current + 0xCu)
-                                        : swap32(word(rt, word(rt, self + 4u) + 0xCu));
-        if (!(signed_of(index) < signed_of(count))) break;
-        const u32 callback = word(rt, self + 0x14u);
-        ctx.gpr[2] = callback;
-        call(rt, ctx, callback, {self, index});
-    }
-    call(rt, ctx, 0x08B0C808u, {reader});
-}
-
 // func_08B55BC0: an eight-corner test. func_08B56C34() returns a matrix address; its four columns are loaded into
 // C100..C130, and E100 is the transposed matrix. The entry vectors are saved (C410 = C010, C400 = C000); each of the
 // eight corners selects x/y/z from C400 (the first input) or C410 (the second), runs vhtfm4.q C000, E100, C010, then
@@ -169,38 +81,6 @@ void func_08B0B8CC(Runtime &rt, AllegrexContext &ctx) {
 // 1 when the folded pair is zero at any corner, else 0. C400/C410 are restored before the return, C000/C010 are left as
 // the last corner left them.
 
-// func_08BD5600(self): a destructor. The vtable 0x08CC5488 goes in at +0, the member at +0x13C is released
-// (func_08AF75A0), +0x144 destroyed (func_08909D98), +0x140 released as a shared pointer; eight members (+0x110, +0xE4,
-// +0xC8, +0x9C, +0x80, +0x64, +0x48, +0x1C) get the vtable 0x08CC1730 and func_08AF20E8; then the shared pointers at
-// +0x18, +0x10 and +8 are released; the vtable 0x08CD7118 goes in and it tail-calls func_08B64654(self).
-void func_08BD5600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)frame;
-        put(rt, self, 0x08CC5488u);
-        const u32 member = word(rt, self + 0x13Cu);
-        if (member != 0u) call(rt, ctx, 0x08AF75A0u, {member});
-        call(rt, ctx, 0x08909D98u, {self + 0x144u});
-        u32 shared = word(rt, self + 0x140u);
-        if (shared != 0u) release_shared(rt, ctx, shared);
-        static constexpr u32 kOffsets[8] = {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu};
-        const u32 vtable = 0x08CC1730u;
-        for (const u32 offset : kOffsets) {
-            put(rt, self + offset, vtable);
-            call(rt, ctx, 0x08AF20E8u, {self + offset});
-        }
-        shared = word(rt, self + 0x18u);
-        if (shared != 0u) release_shared(rt, ctx, shared);
-        shared = word(rt, self + 0x10u);
-        if (shared != 0u) release_shared(rt, ctx, shared);
-        shared = word(rt, self + 8u);
-        if (shared != 0u) release_shared(rt, ctx, shared);
-        put(rt, self, 0x08CD7118u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // func_08BD75B4(out, source, a2, a3): source's word 0 is an object descriptor. When it is null the pair at out is zeroed
 // and out is returned. Otherwise func_089625E0(descriptor, a2, a3) makes the object; source's +0 / +4 pair (the value and
 // a shared control block) is ref-counted (three uses), a 0x18 record {vtable 0x08CC2FA8, 1, 1, object, value, control} is
@@ -208,87 +88,11 @@ void func_08BD5600(Runtime &rt, AllegrexContext &ctx) {
 // func_0896264C(value, object) runs when out+4 is null, it loses a second use, func_08B8E380(out+4, object, object) runs,
 // and it loses the third; v0 = out.
 
-// func_089E778C(self, index, flag, entry): with the lock 0x08CF575C held, the (negative) index bounds and the current
-// entry's +0xC compared with *entry decide the early unlock; otherwise the lock is dropped, a temporary object in the
-// frame (func_08969178) is filled from entry (func_089BA6CC with self+0xE8, func_089687D8, func_08968850), its +0x60
-// gets bit 3, func_089BAA60(flag) runs, and the temporary is destroyed. A ledger in the frame is built by
-// func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through func_08A5BAD8,
-// self+0x1D8 is set to 1 when index equals self+0x19C, the lock is dropped, the ledger is adjusted
-// (func_089BA4D8(flag), func_089BA6CC(ledger, 0)) and destroyed. v0/v1 are the last call's.
-void func_089E778C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    const u32 entry = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = 0x08CF575Cu;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    if (signed_of(index) < 0) {
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        return;
-    }
-    if (!(signed_of(index) < signed_of(call(rt, ctx, 0x089E6B00u, {self})))) {
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        return;
-    }
-    const u32 slot = call(rt, ctx, 0x089E5814u, {self, index});
-    if (word(rt, entry) == word(rt, slot + 0xCu)) {
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        return;
-    }
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    if (word(rt, entry) != 0u) {
-        call(rt, ctx, 0x08969178u, {frame.at(4u), entry});
-        u32 temporary = word(rt, frame.at(4u));
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-        call(rt, ctx, 0x089BA6CCu, {temporary, self + 0xE8u});
-        temporary = word(rt, frame.at(4u));
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-        u32 value = call(rt, ctx, 0x089E6E60u, {self, index});
-        call(rt, ctx, 0x089687D8u, {temporary, value});
-        temporary = word(rt, frame.at(4u));
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-        value = call(rt, ctx, 0x089E6C80u, {self, index});
-        call(rt, ctx, 0x08968850u, {temporary, value});
-        temporary = word(rt, frame.at(4u));
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-        put(rt, temporary + 0x60u, word(rt, temporary + 0x60u) | 8u);
-        if (flag != 0u) {
-            temporary = word(rt, frame.at(4u));
-            if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-            call(rt, ctx, 0x089BAA60u, {temporary, flag});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    }
-    call(rt, ctx, 0x08969188u, {frame.at(0u), 0x08CF6ED8u});
-    call(rt, ctx, 0x08B344E0u, {lock});
-    u32 current = call(rt, ctx, 0x089E5814u, {self, index});
-    if (frame.at(0u) != current + 0xCu) call(rt, ctx, 0x08A5BAD8u, {frame.at(0u), word(rt, current + 0xCu)});
-    current = call(rt, ctx, 0x089E5814u, {self, index});
-    const u32 target = current + 0xCu;
-    if (entry != target) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, entry)});
-    if (index == word(rt, self + 0x19Cu)) put(rt, self + 0x1D8u, 1u);
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    u32 ledger = word(rt, frame.at(0u));
-    if (ledger != 0u) {
-        if (flag != 0u) {
-            call(rt, ctx, 0x089BA4D8u, {ledger, flag});
-            ledger = word(rt, frame.at(0u));
-        }
-        if (ledger == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-        call(rt, ctx, 0x089BA6CCu, {ledger, 0u});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088928F4: tail-calls func_08892684 with a0 = the word at a0 (the lw sits in the jump's delay slot).
 
 } // namespace
 
 #define NEW991(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_991::name, gt::ReturnKind::kind)
-NEW991(0x08B0B8CCu, func_08B0B8CC, Word);
-NEW991(0x08BD5600u, func_08BD5600, Word);
-NEW991(0x089E778Cu, func_089E778C, Word);
 
 } // namespace new_batch_main_991
 } // namespace gt::game

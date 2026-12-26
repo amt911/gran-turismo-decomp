@@ -141,27 +141,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // the object's own virtual at vtable +0xA0 answers, and a non-zero answer runs func_088EE154(a0 = object, a1 =
 // the caller's a0). v0 = 0 on the paths that do not call.
 
-// 0x0893A4AC (a0 = object, a1, a2, a3): func_08939F4C(a0), func_0893A210(a0) gives a handle; a1 is stored where
-// func_0893A0D0(a0, handle) answers, a2 where func_0893A3A4(a0, handle) answers, 1 where func_0893A104(a0, handle)
-// answers; func_08B79A88 gets func_0893A3DC(a0, handle), a3 and the object's word at +4; the work continues in the
-// tail call func_08939F54(a0).
-void func_0893A4AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08939F4Cu, {self});
-    const u32 handle = call_set(rt, ctx, 0x0893A210u, {self});
-    put(rt, call_set(rt, ctx, 0x0893A0D0u, {self, handle}), first);
-    put(rt, call_set(rt, ctx, 0x0893A3A4u, {self, handle}), second);
-    const u32 slot = call_set(rt, ctx, 0x0893A104u, {self, handle});
-    put(rt, slot, 1u);  // the next call's delay slot
-    const u32 stored = call_set(rt, ctx, 0x0893A3DCu, {self, handle});
-    call_set(rt, ctx, 0x08B79A88u, {stored, source, word(rt, self + 4u)});
-    tail_call(ctx, 0x08939F54u, {self});
-}
-
 // 0x0896BABC (a0 = object): the destructor. Store the vtable 0x08CB92F8 and 0x08CB9530 at +0x38, func_08965B78 on
 // the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
 // table 0x08D74FD0 (func_08B60804 answers > 0, else func_08B8542C); release +0xA0, func_089B8884(+0x84),
@@ -293,4 +272,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p14::name, gt::ReturnKind::kind)
-NEW537(0x0893A4ACu, func_0893A4AC, Word);

@@ -65,10 +65,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_0884E7E4(Runtime &rt, AllegrexContext &ctx) {
-    convert_from_source(rt, ctx, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x088970C8u, 0x088970B8u, true);
-}
-
 // 0x0883365C (a0 = the output string): looks an object up (0x088297A8, asserted non-null at 0x08C9A2F8), converts it
 // (0x088294D0), asks 0x08891608 whether there is anything to write - if not, v0 = 0 - sizes it with 0x08892138 into
 // 0x08B2B5E0, fills it with 0x08B79A88 from 0x088915E0's count and formats it into the output with 0x08A44D9C.
@@ -128,4 +124,3 @@ void func_0884E7E4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_p11::name, gt::ReturnKind::kind)
 
-NEW957(0x0884E7E4u, func_0884E7E4, Word);

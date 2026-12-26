@@ -99,52 +99,6 @@ void release_record(Runtime &rt, AllegrexContext &ctx, u32 record) {
 
 } // namespace
 
-void func_08ACF5DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)frame;
-
-    put(rt, self, kVtable);
-    (void)call_set(rt, ctx, kMemberDestroy, {self + 0x5F8u});
-    (void)call_set(rt, ctx, kMemberDestroy, {self + 0x528u});
-    (void)call_set(rt, ctx, kBaseMemberDestroy, {self + 0x44Cu});
-
-    const u32 first_array = self + 0x2A4u;
-    const u32 first_end = self + 0x44Cu;
-    if (first_array != 0u && first_array != first_end) {
-        u32 element = first_end;
-        do {
-            element -= kElementSize;
-            destroy_element(rt, ctx, element);
-        } while (element != first_array);
-    }
-    const u32 second_array = self + 0xFCu;
-    const u32 second_end = second_array + 0x1A8u;
-    if (second_array != 0u && second_end != second_array) {
-        u32 element = second_end;
-        do {
-            element -= kElementSize;
-            destroy_element(rt, ctx, element);
-        } while (element != second_array);
-    }
-
-    const u32 lock = self + 0xB8u;
-    const u32 records_end = self + 0x88u;
-    (void)call_set(rt, ctx, kLockRelease, {lock});
-    if (records_end != 0u && records_end != lock) {
-        u32 cursor = lock;
-        u32 record = self + 0xC4u - kRecordSize;
-        do {
-            cursor -= kRecordSize;
-            release_record(rt, ctx, record);
-            record -= kRecordSize;
-        } while (cursor != records_end);
-    }
-    (void)call_set(rt, ctx, kBaseReset, {self});
-    (void)call_set(rt, ctx, kDelete, {self});
-}
-
 } // namespace big_08ACF5DC
 } // namespace gt::game
 
-GT_DECOMP(0x08ACF5DCu, gt::game::big_08ACF5DC::func_08ACF5DC, gt::ReturnKind::Word);

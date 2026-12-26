@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B3E45C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -16,24 +20,29 @@ static float add_r304(float a, float b) { return std::isnan(a) ? a + a : a + b; 
 
 } // namespace
 
-// (a0 = object, a1 = byte address, a2 / a3 / t0 = values): 0x08B79794(0, 0), 0x08B7BBF4(first), 0x08B79794(0, object+0x10),
-// 0x08B7BC8C(byte address, a2, a3, t0), 0x08B79794(0, second) and 0x08B35254(second); clears the byte at the address when
-// 0x08B7BC8C gave zero. Returns what 0x08B35254 leaves.
-void func_08B61010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0), byte_address = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2), arg3 = argument(ctx, 3), arg4 = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}});
-    const u32 first = call(rt, ctx, 0x08B79794u, {0u, 0u});
-    const u32 second = call(rt, ctx, 0x08B7BBF4u, {first});
-    call(rt, ctx, 0x08B79794u, {0u, word(rt, object + 0x10u)});
-    const u32 result = call(rt, ctx, 0x08B7BC8Cu, {byte_address, arg2, arg3, arg4});
-    call(rt, ctx, 0x08B79794u, {0u, second});
-    call(rt, ctx, guest::free, {second});
-    if (result == 0u) put8(rt, byte_address, 0u);
-}
-
 } // namespace st_08B3E45C
 } // namespace gt::game
 
-GT_DECOMP(0x08B61010u, gt::game::st_08B3E45C::func_08B61010, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B3E45C;
+
+// (a0 = object, a1 = byte address, a2 / a3 / t0 = values): 0x08B79794(0, 0), 0x08B7BBF4(first), 0x08B79794(0, object+0x10),
+// 0x08B7BC8C(byte address, a2, a3, t0), 0x08B79794(0, second) and 0x08B35254(second); clears the byte at the address when
+// 0x08B7BC8C gave zero. Returns what 0x08B35254 leaves.
+GT_FUNCTION(0x08B61010u, func_08B61010, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const u32 object = a0, byte_address = a1;
+    const u32 arg2 = a2, arg3 = a3, arg4 = a4;
+    Frame frame(game, 0x20u);
+    Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}});
+    const u32 first = func_08B79794(game, 0u, 0u);
+    const u32 second = func_08B7BBF4(game, first);
+    func_08B79794(game, 0u, word(game, object + 0x10u));
+    const u32 result = func_08B7BC8C(game, byte_address, arg2, arg3, arg4);
+    func_08B79794(game, 0u, second);
+    gt_libc_free(game, second);
+    if (result == 0u) put8(game, byte_address, 0u);
+}
+
+} // namespace gt::game

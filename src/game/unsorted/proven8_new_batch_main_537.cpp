@@ -90,27 +90,6 @@ void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert,
 }
 
 
-// 0x08C328B4 (a0 = holder, a1 = object, a2 = the output holder): func_08A950D0 builds a 0x10-byte record at sp
-// from the holder's word at +8; the object at a1 + 4 (reported through func_08A5BB7C against 0x08CB30B0 when null)
-// takes its virtual at vtable +0x110 with a0 = the object, a1 = the record's word at +0x14 and a2 = the holder's
-// word at +8. The output is released when it is not sp, then the record: v0 = that destruction's answer.
-void func_08C328B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    call_set(rt, ctx, 0x08A950D0u, {frame.at(0u), 0u, word(rt, holder + 8u), 0x10u});
-    const u32 record = word(rt, frame.at(0u));
-    const u32 object = word(rt, owner + 4u);
-    const u32 argument = word(rt, holder + 8u);
-    const u32 passed = word(rt, record + 0x14u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    const u32 target = word(rt, word(rt, object) + 0x110u);
-    call_set(rt, ctx, target, {object, passed, argument});  // v0 = the target before the jalr
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- a constructor plus two name tests (4 addresses) ---------------------------------------------------------
 // a0 = this, a1 = the boolean the base constructor stores, a2 = a name pointer the base keeps. The vtable is
 // stored at *this, then func_08B35FD8(a1, name) tells the type: the first name miss returns its own answer, the
@@ -293,4 +272,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p8::name, gt::ReturnKind::kind)
-NEW537(0x08C328B4u, func_08C328B4, Word);

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BBA268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -53,55 +58,11 @@ static void destroy_members_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32
 
 } // namespace
 
-// Constructs `object`: allocates an 8-byte item, initialises it, attaches it through 0x08BB992C and sets the flag at
-// +8. Returns the object.
-void func_08BBA268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 item = call(rt, ctx, 0x08B62344u, {8u});
-    call(rt, ctx, 0x08BBA1DCu, {item});
-    put(rt, item + 4u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 4u, 0u);
-    put8(rt, object + 8u, 0u);
-    call(rt, ctx, 0x08BB992Cu, {object, item, 0u});
-    put8(rt, object + 8u, 1u);
-    give(ctx, object);
-}
-
-// Destructor of a node with vtable 0x08CC3F38: destroys the next node of its link, then continues in 0x08B64654(self).
-void func_08BBA5F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        unlink_next_434(rt, ctx, self, 0x08CC3F38u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
-void func_08BBB070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        unlink_next_434(rt, ctx, self, 0x08CC3F08u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // Destructor of the object `self` without freeing it: releases its two members and leaves the base vtable.
 void func_08BBBD1C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
     destroy_members_434(rt, ctx, self, frame.at(0u));
-}
-
-// Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
-void func_08BBBD9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    destroy_members_434(rt, ctx, self, frame.at(0u));
-    call(rt, ctx, 0x08B64654u, {self});
 }
 
 // Pops the front node of `list` (head +0, tail +4, count +8). `pair` holds {that node, the node before it or 0}.
@@ -125,122 +86,143 @@ void func_08BBD1B8(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, next, previous);
 }
 
+} // namespace st_08BBA268
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BBA268;
+
+// Constructs `object`: allocates an 8-byte item, initialises it, attaches it through 0x08BB992C and sets the flag at
+// +8. Returns the object.
+GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 item = static_cast<u32>(func_08B62344(game, 8u));
+    func_08BBA1DC(game);
+    put(game, item + 4u, 0u);
+    put(game, object, 0u);
+    put(game, object + 4u, 0u);
+    put8(game, object + 8u, 0u);
+    func_08BB992C(game, object, item, 0u);
+    put8(game, object + 8u, 1u);
+    return object;
+}
+
+// Destructor of a node with vtable 0x08CC3F38: destroys the next node of its link, then continues in 0x08B64654(self).
+GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        unlink_next_434(game.rt, game.ctx, self, 0x08CC3F38u);
+    }
+    func_08B64654(game, self);
+}
+
+// Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
+GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        unlink_next_434(game.rt, game.ctx, self, 0x08CC3F08u);
+    }
+    func_08B64654(game, self);
+}
+
+// Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
+GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
+    func_08B64654(game, self);
+}
+
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D77498) and the object goes to 0x08B64654.
-void func_08BBD8CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 references = word(rt, object + 4u) - 1u;
-    put(rt, object + 4u, references);
+GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, u32 object)) {
+    Frame frame(game, 0x20u);
+    const u32 references = word(game, object + 4u) - 1u;
+    put(game, object + 4u, references);
     if (references != 0xFFFFFFFFu) {
-        give(ctx, references);
         return;
     }
-    const u32 text = word(rt, object);
-    give(ctx, 0x08D77498u);
-    release_string_434(rt, ctx, text, 0x08D77498u, 0x08C74884u, frame.at(0u));
-    call(rt, ctx, 0x08B64654u, {object});
+    const u32 text = word(game, object);
+    release_string_434(game.rt, game.ctx, text, 0x08D77498u, 0x08C74884u, frame.at(0u));
+    func_08B64654(game, object);
 }
 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D75298) and the object goes to 0x08B64654.
-void func_08BBEB68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 references = word(rt, object + 4u) - 1u;
-    put(rt, object + 4u, references);
+GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, u32 object)) {
+    Frame frame(game, 0x20u);
+    const u32 references = word(game, object + 4u) - 1u;
+    put(game, object + 4u, references);
     if (references != 0xFFFFFFFFu) {
-        give(ctx, references);
         return;
     }
-    const u32 text = word(rt, object);
-    give(ctx, 0x08D75298u);
-    release_string_434(rt, ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
-    call(rt, ctx, 0x08B64654u, {object});
+    const u32 text = word(game, object);
+    release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
+    func_08B64654(game, object);
 }
 
 // Copies the 16-byte records [begin, end) to `out` (0x08B9432C, then the words +0xC, +4, +8); a null destination is
 // skipped but still counted. Returns the end of the destination.
-void func_08BBEC68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 out = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, u32 begin, u32 end, u32 out)) {
+    Frame frame(game, 0x20u);
     for (u32 source = begin; source != end; source += 0x10u, out += 0x10u) {
         if (out == 0u) continue;
-        call(rt, ctx, 0x08B9432Cu, {out, source});
-        const u32 field_c = word(rt, source + 0xCu);
-        const u32 field_4 = word(rt, source + 4u);
-        const u32 field_8 = word(rt, source + 8u);
-        put(rt, out + 0xCu, field_c);
-        put(rt, out + 4u, field_4);
-        put(rt, out + 8u, field_8);
+        func_08B9432C(game, out, source);
+        const u32 field_c = word(game, source + 0xCu);
+        const u32 field_4 = word(game, source + 4u);
+        const u32 field_8 = word(game, source + 8u);
+        put(game, out + 0xCu, field_c);
+        put(game, out + 4u, field_4);
+        put(game, out + 8u, field_8);
     }
-    give(ctx, out);
+    return out;
 }
 
 // Destroys the 20-byte elements [first, last): the list at +4/+8 is emptied, its buffer freed, and the string at +0
 // released.
-void func_08BBF734(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, u32 first, u32 last)) {
+    Frame frame(game, 0x30u);
     for (u32 element = first; element != last; element += 0x14u) {
-        call(rt, ctx, 0x08BBEBE4u, {word(rt, element + 4u), word(rt, element + 8u), frame.at(1u)});
-        const u32 buffer = word(rt, element + 4u);
-        give(ctx, buffer);
-        if (buffer != 0u) call(rt, ctx, guest::free, {buffer});
-        const u32 text = word(rt, element);
-        give(ctx, text);
-        release_string_434(rt, ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
+        func_08BBEBE4(game, word(game, element + 4u), word(game, element + 8u));
+        const u32 buffer = word(game, element + 4u);
+        if (buffer != 0u) gt_libc_free(game, buffer);
+        const u32 text = word(game, element);
+        release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
     }
 }
 
 // Fills `count` 20-byte elements from `source`: 0x08B9432C on the element, a fresh copy of the source's 16-byte
 // records at +4 (begin), +8 (end), +0xC (capacity end), and the word at +0x10.
-void func_08BBF8CC(Runtime &rt, AllegrexContext &ctx) {
-    u32 element = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 count, u32 source)) {
+    Frame frame(game, 0x30u);
     for (u32 index = 0u; index != count; ++index, element += 0x14u) {
         if (element == 0u) continue;
-        call(rt, ctx, 0x08B9432Cu, {element, source});
-        const u32 source_end = word(rt, source + 8u);
-        const u32 source_begin = word(rt, source + 4u);
-        put(rt, element + 8u, 0u);
+        func_08B9432C(game, element, source);
+        const u32 source_end = word(game, source + 8u);
+        const u32 source_begin = word(game, source + 4u);
+        put(game, element + 8u, 0u);
         const s32 records = signed_of(source_end - source_begin) >> 4;
-        put(rt, element + 4u, 0u);
-        put(rt, element + 0xCu, 0u);
+        put(game, element + 4u, 0u);
+        put(game, element + 0xCu, 0u);
         u32 bytes = 0u;
         u32 buffer = 0u;
         if (records != 0) {
             bytes = static_cast<u32>(records) << 4;
-            buffer = call(rt, ctx, guest::malloc, {bytes});
+            buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        put(rt, element + 8u, buffer);
-        put(rt, element + 4u, buffer);
-        put(rt, element + 0xCu, buffer + bytes);
+        put(game, element + 8u, buffer);
+        put(game, element + 4u, buffer);
+        put(game, element + 0xCu, buffer + bytes);
         const u32 copied_end =
-            call(rt, ctx, 0x08BBEC68u, {word(rt, source + 4u), word(rt, source + 8u), buffer, frame.at(0u)});
-        put(rt, element + 8u, copied_end);
-        const u32 field_10 = word(rt, source + 0x10u);
-        put(rt, element + 0x10u, field_10);
-        give(ctx, field_10);
+            func_08BBEC68(game, word(game, source + 4u), word(game, source + 8u), buffer);
+        put(game, element + 8u, copied_end);
+        const u32 field_10 = word(game, source + 0x10u);
+        put(game, element + 0x10u, field_10);
     }
 }
 
-} // namespace st_08BBA268
 } // namespace gt::game
 
-GT_DECOMP(0x08BBA268u, gt::game::st_08BBA268::func_08BBA268, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBA5F0u, gt::game::st_08BBA268::func_08BBA5F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBB070u, gt::game::st_08BBA268::func_08BBB070, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBBD1Cu, gt::game::st_08BBA268::func_08BBBD1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBBD9Cu, gt::game::st_08BBA268::func_08BBBD9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBD1B8u, gt::game::st_08BBA268::func_08BBD1B8, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08BBD8CCu, gt::game::st_08BBA268::func_08BBD8CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBEB68u, gt::game::st_08BBA268::func_08BBEB68, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBEC68u, gt::game::st_08BBA268::func_08BBEC68, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBF734u, gt::game::st_08BBA268::func_08BBF734, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBF8CCu, gt::game::st_08BBA268::func_08BBF8CC, gt::ReturnKind::Word);

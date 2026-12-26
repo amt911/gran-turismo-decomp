@@ -1,0 +1,45 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame, u32 final_target) {
+    const u32 object = 0x08D74FD0u;
+    const u32 record = frame.at(0x20u);
+    put(game, frame.at(0x8u), object + 0xCu);
+    put(game, frame.at(0xCu), 0xFFFFFFFFu);
+    put(game, frame.at(0x30u), 0xFFFFFFFFu);
+    put_float(game, frame.at(0x20u), 1.0f);
+    put(game, frame.at(0x4u), 0x08CCE190u);
+    put_float(game, frame.at(0x2Cu), 1.0f);
+    put_float(game, frame.at(0x28u), 1.0f);
+    put_float(game, frame.at(0x24u), 1.0f);
+    put(game, frame.at(0x10u), record);
+    const u32 vtable = word(game, argument_value);
+    call_pointer(game, word(game, vtable + 0x8u), {argument_value, frame.at(0x4u), vtable});
+    const u32 result = word(game, frame.at(0x8u));
+    const u32 self = result - 0xCu;
+    put(game, frame.at(0x4u), 0x08CCD990u);
+    if (self != object) {
+        const s32 status = static_cast<s32>(func_08B60804(game, result - 0x4u, 0xFFFFFFFFu));
+        if (status <= 0) func_08B8542C(game, self);
+    }
+    return call_address(game, final_target, {owner, record}).v0;
+}
+
+} // namespace
+
+// Builds a record and releases the object in a1 through release_record_then, then calls 0x08A05640.
+GT_FUNCTION(0x08A06B1Cu, func_08A06B1C, Word, (Game &game, u32 a0, u32 a1)) {
+    Frame frame(game, 0x60u);
+    return release_record_then(game, a0, a1, frame, 0x08A05640u);
+}
+
+} // namespace gt::game

@@ -262,17 +262,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // at +4 gives the table (its count at +4, its entries at +0x10): entry = table + 0x10 + count*8 + table[index*2].
 // A length that matches a3 hands (text, entry + 2, length) to 0x08B36170 in a tail call, otherwise v0 = a3 - length.
 
-// 0x08A003F8 (a0 = object, a1 = an argument): 0x08A5BA28(a1), then 0x089B8BAC(this + 0xE8, a1) and
-// 0x089B8F30(this + 0xE8, a1), then the tail call 0x08A5B970(a1).
-void func_08A003F8(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    call(rt, ctx, 0x08A5BA28u, {argument});
-    call(rt, ctx, 0x089B8BACu, {self + 0xE8u, argument});
-    call(rt, ctx, 0x089B8F30u, {self + 0xE8u, argument});
-    tail_call(ctx, 0x08A5B970u, {argument});
-}
-
 // 0x08A12E38 (a0 = an object): a block of 0x7C0 bytes (0x08A5BC20(0x7C0, 4)) goes through 0x08A12C54 and its address
 // sits at sp for 0x089C15F4(object, sp).
 
@@ -342,19 +331,6 @@ void close_off_tail(Runtime &rt, AllegrexContext &ctx, u32 length) { GuestFrame 
 // 0x08A35160 (a0 = object, a1 = an argument): 0x08A35114(a0, a1) first; the member at +0x1C must be non-null
 // (0x08CACEC8 names it) and goes to 0x08A3A73C with a1 and a third argument 0 in a tail call.
 
-// 0x08A6AD7C (a0 = object, a1 = an argument): the virtual at +0x11C of *a0 (a0 = the object) first, then
-// 0x08B855E0(this + 0x1C, a1) and the two words +0x18 = 1 and +0x14 = 0. v0 = v1 = 1.
-void func_08A6AD7C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x11Cu), {self});
-    call(rt, ctx, 0x08B855E0u, {self + 0x1Cu, argument});
-    put(rt, self + 0x18u, 1u);
-    put(rt, self + 0x14u, 0u);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08A704C8 / 0x08A71F1C: a temporary on the stack (0x08A70338 / 0x08A71E70 fills it) whose word must be non-null
 // (0x08CB0928 / 0x08CB0A94 names it) takes the virtual at +0x10C / +0x120 of its vtable, then the temporary is
 // destroyed. v0 = the destroy's result.
@@ -387,7 +363,5 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p4::name, gt::ReturnKind::kind)
-NEW5(0x08A003F8u, func_08A003F8, Word);
-NEW5(0x08A6AD7Cu, func_08A6AD7C, Word);
 NEW5(0x08AB18FCu, func_08AB18FC, Word);
 NEW5(0x08A97790u, func_08A97790, Word);

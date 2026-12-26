@@ -212,111 +212,11 @@ constexpr u32 kHolderDestroy = 0x08A5B9ECu;
 // object's cursor (slot 0xA8 fills one, slot 8 tests it, slot 0xC advances): each element's [0x14]+4 is turned into a
 // pair by 0x08A76ABC, whose elements 0/1 go through slots 0x84 / 0x5C and then to 0x08A565C0(a1, first, second).
 
-// 0x088B7F74 (a0 = object with a plane at +0x20, a1 / a2 = two objects whose positions are at +0x28..+0x30 and their
-// offset triples at +0x64..+0x6C): a culling test of the two positions against the object's plane, then
-// 0x088B723C(a0, f12 = reach) finds a shared list; 0x088B75D8(found, a1+0x28, a2+0x28, a0+0x40) fills it, whose
-// entries (8 bytes, count at +0x40) are rescaled and finally reversed. v0 is the address a2+0x64 on the culling exits,
-// 0 after the first null answer, 0x088B75D8's result when the list is empty, and found + 8 * (count/2 - 1) after a
-// reversal.
-void func_088B7F74(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-
-    const float plane_x = float_at(rt, self + 0x20u);
-    const float plane_y = float_at(rt, self + 0x24u);
-    const float plane_z = float_at(rt, self + 0x28u);
-    // Third minus second: position (+0x28..+0x30) and its offset triple (+0x64..+0x6C).
-    const float dx = float_at(rt, third + 0x28u) - float_at(rt, other + 0x28u);
-    const float dy = float_at(rt, third + 0x2Cu) - float_at(rt, other + 0x2Cu);
-    const float dz = float_at(rt, third + 0x30u) - float_at(rt, other + 0x30u);
-    const float distance = (psp_mul(dx, plane_x) + psp_mul(dy, plane_y)) + psp_mul(dz, plane_z);
-    const float near_limit = -((float_at(rt, third + 0x60u) + float_at(rt, other + 0x54u)) - 0.5f);
-    if (distance < near_limit) {
-        ctx.gpr[2] = third + 0x64u;
-        return;
-    }
-    const float far_limit =
-        (float_at(rt, third + 0x54u) + float_at(rt, other + 0x60u)) + 10.0f;
-    const float ex = float_at(rt, third + 0x64u) - float_at(rt, other + 0x64u);
-    const float ey = float_at(rt, third + 0x68u) - float_at(rt, other + 0x68u);
-    const float ez = float_at(rt, third + 0x6Cu) - float_at(rt, other + 0x6Cu);
-    if (!(distance <= far_limit)) {
-        const float facing = (psp_mul(ex, plane_x) + psp_mul(ey, plane_y)) + psp_mul(ez, plane_z);
-        if (0.0f <= facing) {
-            ctx.gpr[2] = third + 0x64u;
-            return;
-        }
-    }
-    // The two weight factors the list is rescaled with: the offset triple against the object's +0x40..+0x68 rows.
-    const float weight_x =
-        (psp_mul(ex, float_at(rt, self + 0x48u)) + psp_mul(ey, float_at(rt, self + 0x58u))) +
-        psp_mul(ez, float_at(rt, self + 0x68u));
-    const float weight_y =
-        (psp_mul(ex, float_at(rt, self + 0x40u)) + psp_mul(ey, float_at(rt, self + 0x50u))) +
-        psp_mul(ez, float_at(rt, self + 0x60u));
-    if (weight_x == 0.0f) {
-        ctx.gpr[2] = third + 0x64u;
-        return;
-    }
-    const float spread =
-        (psp_mul(dx, float_at(rt, self)) + psp_mul(dy, float_at(rt, self + 4u))) +
-        psp_mul(dz, float_at(rt, self + 8u));
-    const float reach = std::fabs(distance) + std::fabs(spread);
-
-    const u32 found = call_f(rt, ctx, 0x088B723Cu, {self}, {reach}).v0;
-    if (found == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x088B75D8u, {found, other + 0x28u, third + 0x28u, self + 0x40u});
-
-    const u32 count = word(rt, found + 0x40u);
-    if (count == 0u) {
-        // v0 keeps 0x088B75D8's result.
-        return;
-    }
-    const float divisor = -weight_x;
-    for (u32 index = 0u, slot = found;; ++index, slot += 8u) {
-        const float ratio = float_at(rt, slot + 4u) / divisor;
-        const float offset = weight_y - float_at(rt, self + 0x98u);
-        put_float(rt, slot, float_at(rt, slot) + psp_mul(ratio, offset));
-        put_float(rt, slot + 4u, psp_mul(ratio, -float_at(rt, self + 0xA0u)));
-        if (!(index + 1u < word(rt, found + 0x40u))) break;
-    }
-    ctx.gpr[2] = 0u;
-    if (0.0f < weight_x) {
-        // Reverse the entries, swapping an 8-byte pair from both ends count/2 times.
-        const u32 half = count >> 1u;
-        if (half != 0u) {
-            u32 low = 0u;
-            u32 high = count - 1u;
-            do {
-                const u32 from = found + (high << 3u);
-                const u32 to = found + (low << 3u);
-                const float head = float_at(rt, from);
-                const float tail = float_at(rt, to);
-                put_float(rt, to, head);
-                ++low;
-                --high;
-                const float head_other = float_at(rt, to + 4u);
-                const float tail_other = float_at(rt, from + 4u);
-                put_float(rt, to + 4u, tail_other);
-                put_float(rt, from + 4u, head_other);
-                ctx.gpr[2] = to;
-                put_float(rt, from, tail);
-            } while (half != low);
-        }
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_222
 } // namespace gt::game
 
 #define MAIN222(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_222::name, gt::ReturnKind::kind)
-MAIN222(0x088B7F74u, func_088B7F74, Word);
 
 // ===== merged from draft batch 224 (mergedrafts.sh) =====
 // New batch 224 (main session): functions emitted by the recompiler that no src/ file defines or

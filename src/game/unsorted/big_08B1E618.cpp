@@ -62,71 +62,8 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 string, u32 scratch) {
     call_set(rt, ctx, kFreeRep, {rep, scratch});
 }
 
-void func_08B1E618(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 key_string = frame.at(0x14u);
-
-    call_set(rt, ctx, kLock, {kMutex});
-    call_set(rt, ctx, kMakeString, {key_string, key, frame.at(0xAu)});
-
-    if (value == 0u) {
-        const u32 found = call_set(rt, ctx, kFindExact, {kTable, key_string});
-        if (found != kEnd) {
-            const u32 node = call_set(rt, ctx, kUnlink, {found, kEnd});
-            release(rt, ctx, node + 0x14u, frame.at(2u));
-            release(rt, ctx, node + 0x10u, frame.at(1u));
-            call_set(rt, ctx, kFreeNode, {node});
-            put(rt, kTable + 0x14u, word(rt, kTable + 0x14u) - 1u);
-        }
-        release(rt, ctx, key_string, frame.at(0u));
-        call_set(rt, ctx, kUnlock, {kMutex});
-        return;
-    }
-
-    const u32 value_string = frame.at(0x18u);
-    const u32 lookup = frame.at(0x10u);
-    call_set(rt, ctx, kMakeString, {value_string, value, frame.at(9u)});
-    call_set(rt, ctx, kMakeString, {lookup, key, frame.at(8u)});
-    const u32 hint = call_set(rt, ctx, kFind, {kTable, lookup});
-    u32 node = 0u;
-    bool present = false;
-    if (hint != kEnd) {
-        node = hint;
-        const std::uint32_t key_data = word(rt, lookup);
-        const u32 key_length = word(rt, key_data - 0xCu);
-        const u32 node_length = word(rt, word(rt, hint + 0x10u) - 0xCu);
-        put(rt, frame.at(0x1Cu), key_length);
-        put(rt, frame.at(0x20u), node_length);
-        const u32 shortest = node_length < key_length ? node_length : key_length;
-        std::int32_t order = static_cast<std::int32_t>(key_length - node_length);
-        const u32 compared = call_set(rt, ctx, kCompare, {key_data, word(rt, hint + 0x10u), shortest});
-        if (compared != 0u) order = static_cast<std::int32_t>(compared);
-        present = order >= 0;
-    }
-    if (!present) {
-        const u32 pair = frame.at(0x24u);
-        const u32 empty = frame.at(0xCu);
-        put(rt, empty, kEmptyRep + 0xCu);
-        call_set(rt, ctx, kCopyString, {pair, lookup});
-        call_set(rt, ctx, kCopyString, {frame.at(0x28u), empty});
-        node = call_set(rt, ctx, kInsert, {kTable, hint, pair});
-        release(rt, ctx, frame.at(0x28u), frame.at(7u));
-        release(rt, ctx, pair, frame.at(6u));
-        release(rt, ctx, empty, frame.at(5u));
-    }
-    const u32 length = call_set(rt, ctx, kStringLength, {value});
-    call_set(rt, ctx, kAssign, {node + 0x14u, value, length});
-    release(rt, ctx, lookup, frame.at(4u));
-    release(rt, ctx, value_string, frame.at(3u));
-    release(rt, ctx, key_string, frame.at(0u));
-    call_set(rt, ctx, kUnlock, {kMutex});
-}
-
 } // namespace
 } // namespace big_08B1E618
 } // namespace gt::game
 
 #define BIG08B1E618(address, name, kind) GT_DECOMP(address, gt::game::big_08B1E618::name, gt::ReturnKind::kind)
-BIG08B1E618(0x08B1E618u, func_08B1E618, Word);

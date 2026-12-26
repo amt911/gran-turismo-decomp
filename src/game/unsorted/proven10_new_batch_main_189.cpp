@@ -48,27 +48,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // (0x08B61E98), runs 0x08B5B4F4(object, &text), drops the string's storage (0x08B60804 / 0x08C74884, the shared empty
 // representation 0x08D77498) and throws the object with 0x08B62498(object, 0x08CDAE10, 0x08B5B5FC). Nothing returns.
 
-// 0x196 (0x08C122C8, a0 = vector with its end pointer at +4, a1 = destination, a2 = source): moves
-// (word(a0+4) - a2) / 0x10 records of 0x10 bytes from a2 on to a1 through 0x089FB570, then 0x08C12284(next, end, &temp)
-// and shrinks the end pointer by (source - destination) with the low four bits cleared. v0 = the destination.
-void func_08C122C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 count = static_cast<s32>(word(rt, self + 4u) - source) >> 4;
-    u32 next = destination;
-    if (count > 0) {
-        for (s32 index = 0; index < count; ++index) {
-            call(rt, ctx, 0x089FB570u, {next, source + static_cast<u32>(index) * 0x10u});
-            next += 0x10u;
-        }
-    }
-    call(rt, ctx, 0x08C12284u, {next, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~15u));
-    ctx.gpr[2] = destination;
-}
-
 // 0x200 (0x089EFA48, a0 = object): stores the two vtables (0x08CBF080 at +0, 0x08CBF2BC at +0x38), destroys the two
 // members at +0x244 and +0x240 (0x08A5B9EC), releases the strings at +0x23C and +0x238 (0x08B60804 / 0x08B8542C, the
 // shared empty representation 0x08D74FD0) and goes on in 0x089E2430(object). v0 = its answer.
@@ -164,4 +143,3 @@ void func_08C122C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p10::name, gt::ReturnKind::kind)
-NEW189(0x08C122C8u, func_08C122C8, Word);

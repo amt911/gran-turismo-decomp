@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 0886F2DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -62,108 +69,103 @@ void func_0886F2DC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC26DCu, {slot16});
 }
 
+} // namespace st_0886F2DC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0886F2DC;
+
 // Resets `self` (a0): sets the vtable 0x08CBF948, calls virtual slot 0x2C of the child at self[0xC][0x80] and clears
 // it, calls virtual slot 0 with (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the
 // vtable 0x08CBF428. Leaves 0x08CBF428 in v0.
-void func_0887104C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    put(rt, self, 0x08CBF948u);
-    const u32 child = word(rt, word(rt, self + 0xCu) + 0x80u);
+GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    put(game, self, 0x08CBF948u);
+    const u32 child = word(game, word(game, self + 0xCu) + 0x80u);
     if (child != 0u) {
-        call_virtual(rt, ctx, child, 0x2Cu, {child});
-        put(rt, word(rt, self + 0xCu) + 0x80u, 0u);
+        call_virtual(game, child, 0x2Cu, {child});
+        put(game, word(game, self + 0xCu) + 0x80u, 0u);
     }
-    const u32 object = word(rt, self + 0x10u);
+    const u32 object = word(game, self + 0x10u);
     if (object != 0u) {
-        call_virtual(rt, ctx, object, 0u, {object, word(rt, self + 0xCu)});
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
+        call_virtual(game, object, 0u, {object, word(game, self + 0xCu)});
+        put(game, self + 0xCu, 0u);
+        put(game, self + 0x10u, 0u);
     }
-    give(ctx, 0x08CBF428u);
-    put(rt, self, 0x08CBF428u);
+    put(game, self, 0x08CBF428u);
+    return 0x08CBF428u;
 }
 
 // Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1)
 // for each; returns the first record whose call gives 0, or 0 when the walk ends.
-void func_08875330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
+GT_FUNCTION(0x08875330u, func_08875330, Word, (Game &game, u32, u32 key)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
     u32 record = 0x08C891F0u;
-    u32 name = word(rt, record);
+    u32 name = word(game, record);
     while (name != 0u) {
-        const u32 result = call(rt, ctx, 0x08B7B8C4u, {name, key});
+        const u32 result = static_cast<u32>(func_08B7B8C4(game, name, key));
         if (result == 0u) {
-            give(ctx, record);
-            return;
+            return record;
         }
         record += 0x14u;
-        name = word(rt, record);
+        name = word(game, record);
     }
-    give(ctx, 0u);
+    return 0u;
 }
 
 // Looks up `name` (a1) in `self` (a0) with 0x088756F0; when found and not tagged by 0x08C9FF94 nor 0x08C9FF90 (each test
 // through 0x0886A950), tail-calls 0x0886AB7C(found).
-void func_088757EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
+GT_FUNCTION(0x088757ECu, func_088757EC, Void, (Game &game, u32 self, u32 name)) {
     u32 found = 0u;
     bool release = false;
     {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        found = call(rt, ctx, 0x088756F0u, {self, 0u, name});
+        Frame frame(game, 0x10u);
+        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        found = func_088756F0(game, self, 0u, name);
         if (found == 0u) return;
-        if (call(rt, ctx, 0x0886A950u, {found, 0x08C9FF94u}) != 0u) return;
-        if (call(rt, ctx, 0x0886A950u, {found, 0x08C9FF90u}) != 0u) return;
+        if (func_0886A950(game, found, 0x08C9FF94u) != 0u) return;
+        if (func_0886A950(game, found, 0x08C9FF90u) != 0u) return;
         release = true;
     }
-    if (release) tail_call(ctx, 0x0886AB7Cu, {found});
+    if (release) func_0886AB7C(game, found);
 }
 
 // Initialises the stream `self` (a0) with the word (a1) at +0, clears +4 and +8, constructs the members at +0x10,
 // +0x3E0 and +0x814, then tail-calls 0x088763E8(self+0x82C).
-void func_0887661C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    put(rt, self, value);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    call(rt, ctx, 0x08AD07B8u, {self + 0x10u});
-    call(rt, ctx, 0x08AD04ACu, {self + 0x3E0u});
-    call(rt, ctx, 0x0887BE64u, {self + 0x814u});
-    tail_call(ctx, 0x088763E8u, {self + 0x82Cu});
+GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, u32 self, u32 value)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    put(game, self, value);
+    put(game, self + 4u, 0u);
+    put(game, self + 8u, 0u);
+    func_08AD07B8(game, self + 0x10u);
+    func_08AD04AC(game, self + 0x3E0u);
+    func_0887BE64(game, self + 0x814u);
+    frame.close();
+    return func_088763E8(game, self + 0x82Cu);
 }
 
 // Reads the temporary text at frame+4 (built by 0x08AB85F0, its key by 0x08AB856C) into a float through 0x08B77BF4 and
 // 0x08B71EC8; when the temporary's count at +0xC is positive, finds 0x08CA0074 in the `factory` (a0) with 0x088757B0
 // and applies the float to its +0xC through 0x08AF4458. Then releases the temporary.
-void func_08877354(Runtime &rt, AllegrexContext &ctx) {
-    const u32 factory = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    call(rt, ctx, 0x08AB85F0u, {frame.at(4u)});
-    const u32 key = call(rt, ctx, 0x08AB856Cu, {frame.at(4u)});
-    const u64 pair = call_wide(rt, ctx, 0x08B77BF4u, {key});
-    const float value = call_float(rt, ctx, 0x08B71EC8u, {static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
-    if (signed_of(word(rt, frame.at(0xCu))) > 0) {
-        const u32 found = call(rt, ctx, 0x088757B0u, {factory, 0x08CA0074u});
-        if (found != 0u) call_float(rt, ctx, 0x08AF4458u, {found + 0xCu}, {value});
+GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, u32 factory, u32 a1)) {
+    Frame frame(game, 0x40u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
+    func_08AB85F0(game, frame.at(4u), a1);
+    const u32 key = func_08AB856C(game, frame.at(4u));
+    const u64 pair = func_08B77BF4(game, key);
+    const float value = func_08B71EC8(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
+    if (signed_of(word(game, frame.at(0xCu))) > 0) {
+        const u32 found = func_088757B0(game, factory, 0x08CA0074u);
+        if (found != 0u) func_08AF4458(game, found + 0xCu, value);
     }
-    release_text_514(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
+    release_text_514(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
 }
 
-} // namespace st_0886F2DC
 } // namespace gt::game
 
 GT_DECOMP(0x0886F2DCu, gt::game::st_0886F2DC::func_0886F2DC, gt::ReturnKind::Word);
-GT_DECOMP(0x0887104Cu, gt::game::st_0886F2DC::func_0887104C, gt::ReturnKind::Word);
-GT_DECOMP(0x08875330u, gt::game::st_0886F2DC::func_08875330, gt::ReturnKind::Word);
-GT_DECOMP(0x088757ECu, gt::game::st_0886F2DC::func_088757EC, gt::ReturnKind::Word);
-GT_DECOMP(0x0887661Cu, gt::game::st_0886F2DC::func_0887661C, gt::ReturnKind::Word);
-GT_DECOMP(0x08877354u, gt::game::st_0886F2DC::func_08877354, gt::ReturnKind::Word);

@@ -55,41 +55,9 @@ private:
 // --- 0x08ADC27C: looks an object up by a name, then runs a member while the object still has entries ------------------------
 // --- 0x08AEC1A4: tears down the sound state block when it is up ---------------------------------------------------------------
 
-// --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
-void func_08B2E98C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 existing = word(rt, 0x08D690F8u);
-    ctx.gpr[2] = existing;
-    if (existing != 0u) return;
-    rt.memory().store8(0x08D690F4u, 1u);
-    put(rt, frame.at(0u), 0x08B2EAC8u);
-    put(rt, frame.at(4u), 0u);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {3u, 0u, 1u});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 created = call_set(rt, ctx, 0x08B1B96Cu, {frame.at(0u), second, 0u});
-    put(rt, 0x08D690F8u, created);
-}
-
 // --- 0x08B32460: resets a handle field, drains a queued value -----------------------------------------------------------------
 
 // --- 0x08B3252C: shuts down three subsystems when the flag byte is set --------------------------------------------------------
-
-// --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
-void func_08B48CFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = word(rt, ctx.gpr[4] + 0xCu);
-    if (state == 1u) {
-        ctx.gpr[2] = 0x08CB56B4u;
-    } else if (state == 0u) {
-        ctx.gpr[2] = 0x08CB56B0u;
-    } else if (state == 2u) {
-        ctx.gpr[2] = 0x08CB56BCu;
-    } else if (state == 3u) {
-        ctx.gpr[2] = 0x08CB56A8u;
-    } else {
-        ctx.gpr[2] = 0x08CB5694u;
-    }
-}
 
 // --- 0x08BAC354 and 0x08C4B0D0: copies 0x70-byte blocks, the second in 16-byte chunks (same shape, different code) ------------
 u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u32 destination) {
@@ -111,32 +79,6 @@ u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u3
         destination_cursor += 0x70u;
         if (done) return destination_cursor;
     }
-}
-
-void func_08C4B3C0(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = copy_blocks_of_0x70_in_16_byte_chunks(rt, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]);
-}
-
-// --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
-void func_08BAC354(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 limit = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (source != limit) {
-        u32 source_cursor = source;
-        for (;;) {
-            u32 fields[7];
-            if (destination != 0u) {
-                for (u32 offset = 0u; offset < 0x1Cu; offset += 4u) fields[offset / 4u] = word(rt, source_cursor + offset);
-                for (u32 offset = 0u; offset < 0x1Cu; offset += 4u) put(rt, destination + offset, fields[offset / 4u]);
-                rt.memory().store8(destination + 0x1Cu, rt.memory().load8(source_cursor + 0x1Cu));
-            }
-            source_cursor += 0x20u;
-            destination += 0x20u;
-            if (source_cursor == limit) break;
-        }
-    }
-    ctx.gpr[2] = destination;
 }
 
 // --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual ---------------------------------
@@ -164,8 +106,6 @@ void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     }
     tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
 }
-void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, ctx, 0x08CBDAB8u); }
-
 // --- 0x08879FC8: looks a component up by name and frees it, then finishes with the object and the argument ------------------
 
 // --- 0x0887E908: two base-class initialisers, a released reference at +0x70, then the object's teardown ---------------------
@@ -188,22 +128,6 @@ void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, 
 
 // --- 0x088ECF3C: flags an offset's byte as consumed and clears it -------------------------------------------------------------
 
-// --- 0x088EF034: releases two members, then the tail at +8 ---------------------------------------------------------------------
-// --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
-void func_08947A30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.fpr[0] = std::bit_cast<float>(0x41598A02u);
-    if (rt.memory().load8(self) == 7u) {
-        call_set(rt, ctx, 0x089475F0u, {self});
-        ctx.gpr[2] = 0x08CF0000u;  // the relocated `lui` base of the two constants below
-        const float doubled = float_at(rt, 0x08CF2EA8u) + float_at(rt, 0x08CF2EA8u);
-        ctx.fpr[0] = (doubled + float_at(rt, 0x08CF2EA4u)) / std::bit_cast<float>(0x3F3C49BAu);
-    } else if (rt.memory().load8(self + 0x12u) != 4u) {
-        ctx.fpr[0] = 0.0f;
-    }
-}
-
 // --- 0x089BF71C: a member's virtual, between two locks of the block at +0x2B0 -------------------------------------------------
 
 // --- 0x089E63F0: three calls on a temporary, then two state words ----------------------------------------------------------
@@ -223,36 +147,6 @@ void func_08947A30(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list --------------------------------------
 
 // --- 0x08B10CC4 and 0x08B11434: locks two blocks, copies one member pair across, then the same teardown (0x58 vs 0x4C) --------
-
-// --- 0x08B33688: creates a subsystem once (the handle sits at 0x08D69208) and starts it ---------------------------------------
-void func_08B33688(Runtime &rt, AllegrexContext &ctx) {
-    u32 created;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        const s32 existing = static_cast<s32>(word(rt, 0x08D69208u));
-        ctx.gpr[2] = static_cast<u32>(existing);
-        if (existing > 0) return;
-        const u32 handle = call_set(rt, ctx, 0x08C7B118u);
-        put(rt, 0x08D69204u, handle);
-        created = call_set(rt, ctx, 0x08B2ECACu, {0x08CB54DCu, 0x08B33624u, 0u});
-        put(rt, 0x08D69208u, created);
-    }
-    tail_call(ctx, 0x08C7B130u, {created});
-}
-
-// --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
-void func_08B34060(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const s32 existing = static_cast<s32>(word(rt, 0x08D69274u));
-    ctx.gpr[2] = static_cast<u32>(existing);
-    if (existing > 0) return;
-    const u32 created = call_set(rt, ctx, 0x08B2ECACu, {0x08CB54F0u, 0x08B34270u, 0u});
-    put(rt, frame.at(0u), created);
-    put(rt, 0x08D69274u, created);
-    call_set(rt, ctx, 0x08C7A820u, {0x08CB54FCu, 0x02415821u, frame.at(0u), 4u, 0u, 0u});
-}
 
 // --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call -------------------------
 
@@ -309,22 +203,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u3
     if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08AA25F0(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[5], 0x44u, 0x08AB19B0u, 0x08CB2B50u);
-}
-void func_08AA2664(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[5], 0x34u, 0x08A960C0u, 0x08CB2B50u);
-}
-void func_08AA26D8(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[5], 0x30u, 0x08A97A6Cu, 0x08CB2B50u);
-}
-void func_08A78FCC(Runtime &rt, AllegrexContext &ctx) {
-    assign_member_from_holder(rt, ctx, ctx.gpr[5], 0x44u, 0x08AB19B0u, 0x08CB0E38u);
-}
-void func_08A790B4(Runtime &rt, AllegrexContext &ctx) {
-    assign_member_from_holder(rt, ctx, ctx.gpr[5], 0x4Cu, 0x08A5FA8Cu, 0x08CB0E38u);
-}
-
 // --- 0x08ABAB9C: links a node into the list at +0x44/+0x48 once, then finishes on the lock at +0x14 ---------------------------
 
 // --- 0x08ACB484 and 0x08ACC640: waits out a flag byte, runs the object's virtual at +0x20, answers its word at +0x90 ---------
@@ -336,16 +214,3 @@ void func_08A790B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15::name, gt::ReturnKind::kind)
-NEW15(0x08B2E98Cu, func_08B2E98C, Word);
-NEW15(0x08B48CFCu, func_08B48CFC, Word);
-NEW15(0x08BAC354u, func_08BAC354, Word);
-NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
-NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x08947A30u, func_08947A30, Float);
-NEW15(0x08B33688u, func_08B33688, Word);
-NEW15(0x08B34060u, func_08B34060, Word);
-NEW15(0x08A78FCCu, func_08A78FCC, Word);
-NEW15(0x08A790B4u, func_08A790B4, Word);
-NEW15(0x08AA25F0u, func_08AA25F0, Word);
-NEW15(0x08AA2664u, func_08AA2664, Word);
-NEW15(0x08AA26D8u, func_08AA26D8, Word);

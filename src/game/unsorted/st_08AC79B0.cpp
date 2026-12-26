@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08AC79B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,126 +15,6 @@ namespace gt::game {
 namespace st_08AC79B0 {
 
 using namespace gt::game::structured;
-
-// a0 = holder of an object pointer, a1 = buffer, a3 passed through: with a null object returns 0x80001002,
-// otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
-void func_08ACA438(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 object = word(rt, holder);
-    if (object == 0u) {
-        give_pair(ctx, 0x80001002u, holder);
-        return;
-    }
-    const u32 extra = word(rt, holder + 4u);
-    give(ctx, object);  // v0 still holds the object pointer
-    tail_call(ctx, 0x08ACA378u, {object, extra, argument(ctx, 1), argument(ctx, 3)});
-}
-
-// Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
-// 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
-void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    if (call(rt, ctx, 0x08B319A4u, {0x08D69170u}) == 0u) {
-        const u32 locked = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u});
-        give(ctx, 0u);
-        if (locked == 0u) return;
-    }
-    if (call(rt, ctx, 0x08ACB910u, {self, frame.at(0u)}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, frame.at(0x30u), 1u);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08ACBC78u, {self, frame.at(0u)});
-}
-
-// a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
-// and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call 0x08B34B24(self + 4).
-void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 names = argument(ctx, 1);
-    u32 lock;
-    {
-        GuestFrame frame(ctx, 0x140u);
-        const u32 pointers = frame.at(0x0u);
-        const u32 sizes = frame.at(0x20u);
-        const u32 vtable = word(rt, self);
-        put(rt, frame.at(0x100u), self + 4u);
-        call_pointer(rt, ctx, word(rt, vtable + 0x6Cu), {self, names});
-        call(rt, ctx, 0x08B34888u, {word(rt, frame.at(0x100u))});
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-            put(rt, pointers + offset, 0u);
-            put(rt, sizes + offset, 0u);
-        }
-
-        u32 total = 0u;
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-            const u32 name = word(rt, names + offset);
-            if (name == 0u) break;
-            if (s8_at(rt, name) == 0) continue;
-            call(rt, ctx, 0x08B0EC60u, {frame.at(0x80u), name});
-            for (u32 field = 0u; field != 0x3Cu; field += 4u)
-                put(rt, frame.at(0x40u) + field, word(rt, frame.at(0x80u) + field));
-            if (word(rt, frame.at(0x40u)) != 0u) continue;
-            const u32 size = (word(rt, frame.at(0x50u)) + 0x7Fu) & ~0x7Fu;
-            put(rt, sizes + offset, size);
-            total = total + size + 0x80u;
-        }
-
-        if (total != 0u) {
-            const u32 saved = call(rt, ctx, 0x08B2E0B0u);
-            const u32 available = call(rt, ctx, 0x08B35418u);
-            u32 reserve = 0u;
-            if (total < available) {
-                const u32 spare = (available - total) >> 1;
-                if (spare != 0u) reserve = call(rt, ctx, guest::malloc, {spare});
-            }
-            for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-                const u32 name = word(rt, names + offset);
-                if (name == 0u) break;
-                if (s8_at(rt, name) == 0) continue;
-                const u32 size = word(rt, sizes + offset);
-                if (size != 0u) {
-                    const u32 pointer = call(rt, ctx, 0x08B15490u, {size, 1u});
-                    put(rt, pointers + offset, pointer);
-                }
-            }
-            call(rt, ctx, guest::free, {reserve});
-            call(rt, ctx, 0x08B2E0A4u, {saved});
-        }
-
-        u32 object = self;
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u, object += 4u) {
-            const u32 name = word(rt, names + offset);
-            put(rt, object + 0x74u, 0u);
-            if (name == 0u) {
-                give(ctx, names + offset);
-                break;
-            }
-            if (s8_at(rt, name) == 0) {
-                give(ctx, 0u);
-                continue;
-            }
-            const u32 size = word(rt, sizes + offset);
-            if (size == 0u) {
-                give(ctx, sizes + offset);
-                continue;
-            }
-            call(rt, ctx, 0x08B10170u, {frame.at(0xC0u), name, word(rt, pointers + offset), size, 1u});
-            for (u32 field = 0u; field != 0x3Cu; field += 4u)
-                put(rt, frame.at(0x40u) + field, word(rt, frame.at(0xC0u) + field));
-            const u32 created = word(rt, frame.at(0x60u));
-            put(rt, object + 0x74u, created);
-            give(ctx, word(rt, frame.at(0xF8u)));
-            if (call(rt, ctx, 0x08AF6CE8u, {created}) == 0u) continue;
-            call(rt, ctx, 0x08AF771Cu, {created, 0u});
-            call(rt, ctx, 0x08AF7B0Cu, {created, 0xFFFFFFFFu});
-        }
-        lock = word(rt, frame.at(0x100u));
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
 
 // a0 = this, a1 = four floats (w, x, y, z): fills a 4x4 matrix with the four rows from 0x08B4A6A0, adds 1 to the diagonal,
 // zeros the upper-right terms and the bottom row's first three, stores it at this + 0x40 and passes it to
@@ -193,32 +81,139 @@ void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B4E994u, {self, matrix, self + index * 80u + 0x80u});
 }
 
-// Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);
-// answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
-void func_08AD9E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    const u32 complain = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 table = 0x08D405FCu;
-    if (signed_of(index) >= 0 && signed_of(word(rt, table + 0x28u) - 1u) >= signed_of(index)) {
-        const u32 entry = word(rt, table + 0x24u) + index * 0x58u;
-        if ((word(rt, entry + 0xCu) & 0x1u) != 0u) {
-            give(ctx, entry);
-            return;
-        }
-    }
-    if (complain != 0u && (word(rt, 0x08CDFB3Cu) & 0x2u) != 0u) {
-        give(ctx, 0u);
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C90B68u, 0x6Cu, 0x08C90B74u, complain, index});
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08AC79B0
 } // namespace gt::game
 
-GT_DECOMP(0x08ACA438u, gt::game::st_08AC79B0::func_08ACA438, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACBFF0u, gt::game::st_08AC79B0::func_08ACBFF0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD0C9Cu, gt::game::st_08AC79B0::func_08AD0C9C, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AC79B0;
+
+// a0 = holder of an object pointer, a1 = buffer, a3 passed through: with a null object returns 0x80001002,
+// otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
+GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, u32 holder, u32 a1)) {
+    const u32 object = word(game, holder);
+    if (object == 0u) {
+        return 0x80001002u;
+    }
+    const u32 extra = word(game, holder + 4u);
+      // v0 still holds the object pointer
+    return func_08ACA378(game, object, extra, a1);
+}
+
+// Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
+// 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
+GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x60u);
+    if (func_08B319A4(game) == 0u) {
+        const u32 locked = func_08B327AC(game, 0x08D69170u, 1u);
+        if (locked == 0u) return 0u;
+    }
+    if (func_08ACB910(game, self, frame.at(0u)) == 0u) {
+        return 0u;
+    }
+    put(game, frame.at(0x30u), 1u);
+    return func_08ACBC78(game, self, frame.at(0u));
+}
+
+// a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
+// and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call 0x08B34B24(self + 4).
+GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names)) {
+    u32 lock;
+    {
+        Frame frame(game, 0x140u);
+        const u32 pointers = frame.at(0x0u);
+        const u32 sizes = frame.at(0x20u);
+        const u32 vtable = word(game, self);
+        put(game, frame.at(0x100u), self + 4u);
+        call_pointer(game, word(game, vtable + 0x6Cu), {self, names});
+        func_08B34888(game, word(game, frame.at(0x100u)));
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+            put(game, pointers + offset, 0u);
+            put(game, sizes + offset, 0u);
+        }
+
+        u32 total = 0u;
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+            const u32 name = word(game, names + offset);
+            if (name == 0u) break;
+            if (s8_at(game, name) == 0) continue;
+            func_08B0EC60(game, frame.at(0x80u), name);
+            for (u32 field = 0u; field != 0x3Cu; field += 4u)
+                put(game, frame.at(0x40u) + field, word(game, frame.at(0x80u) + field));
+            if (word(game, frame.at(0x40u)) != 0u) continue;
+            const u32 size = (word(game, frame.at(0x50u)) + 0x7Fu) & ~0x7Fu;
+            put(game, sizes + offset, size);
+            total = total + size + 0x80u;
+        }
+
+        if (total != 0u) {
+            const u32 saved = func_08B2E0B0(game);
+            const u32 available = func_08B35418(game);
+            u32 reserve = 0u;
+            if (total < available) {
+                const u32 spare = (available - total) >> 1;
+                if (spare != 0u) reserve = static_cast<u32>(gt_libc_malloc(game, spare));
+            }
+            for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+                const u32 name = word(game, names + offset);
+                if (name == 0u) break;
+                if (s8_at(game, name) == 0) continue;
+                const u32 size = word(game, sizes + offset);
+                if (size != 0u) {
+                    const u32 pointer = func_08B15490(game, size, 1u);
+                    put(game, pointers + offset, pointer);
+                }
+            }
+            gt_libc_free(game, reserve);
+            func_08B2E0A4(game, saved);
+        }
+
+        u32 object = self;
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u, object += 4u) {
+            const u32 name = word(game, names + offset);
+            put(game, object + 0x74u, 0u);
+            if (name == 0u) {
+                break;
+            }
+            if (s8_at(game, name) == 0) {
+                continue;
+            }
+            const u32 size = word(game, sizes + offset);
+            if (size == 0u) {
+                continue;
+            }
+            func_08B10170(game, frame.at(0xC0u), name, word(game, pointers + offset), size, 1u);
+            for (u32 field = 0u; field != 0x3Cu; field += 4u)
+                put(game, frame.at(0x40u) + field, word(game, frame.at(0xC0u) + field));
+            const u32 created = word(game, frame.at(0x60u));
+            put(game, object + 0x74u, created);
+            if (func_08AF6CE8(game, created) == 0u) continue;
+            func_08AF771C(game, created, 0u);
+            func_08AF7B0C(game, created, 0xFFFFFFFFu);
+        }
+        lock = word(game, frame.at(0x100u));
+    }
+    return static_cast<u32>(func_08B34B24(game, lock));
+}
+
+// Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);
+// answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
+GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 complain)) {
+    Frame frame(game, 0x10u);
+    const u32 table = 0x08D405FCu;
+    if (signed_of(index) >= 0 && signed_of(word(game, table + 0x28u) - 1u) >= signed_of(index)) {
+        const u32 entry = word(game, table + 0x24u) + index * 0x58u;
+        if ((word(game, entry + 0xCu) & 0x1u) != 0u) {
+            return entry;
+        }
+    }
+    if (complain != 0u && (word(game, 0x08CDFB3Cu) & 0x2u) != 0u) {
+        func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90B68u, 0x6Cu, 0x08C90B74u, complain, index);
+    }
+    return 0u;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08AD17C4u, gt::game::st_08AC79B0::func_08AD17C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD9E74u, gt::game::st_08AC79B0::func_08AD9E74, gt::ReturnKind::Word);

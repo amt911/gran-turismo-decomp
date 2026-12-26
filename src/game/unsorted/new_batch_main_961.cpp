@@ -137,9 +137,6 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
     ctx.gpr[2] = block;
 }
 
-void func_08BF7448(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x089FE2F0u); }
-void func_08C016FC(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x089F09ECu); }
-
 // 0x08C79B94 (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): the record's four words are copied into
 // this (its third word through the vtable-adjust at -0xC of its first), 0x08C771D4 readies this + 4, 0x08C54A7C
 // moves the record into it and 0x08C7835C inserts this + 4 with a2 | 0x10. Whether the insert worked selects
@@ -161,5 +158,3 @@ void func_08C016FC(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x0
 
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
-NEW961(0x08BF7448u, func_08BF7448, Word);
-NEW961(0x08C016FCu, func_08C016FC, Word);

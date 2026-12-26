@@ -292,12 +292,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
 // until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
 
-// 0x08A025F4(target): a value object at frame +8 (message 0x08CA8B14) unwrapped by func_08A0095C, its word into the
-// argument word at frame +0, func_08A76AAC builds the value object at frame +4 for the target; both are destroyed.
-void func_08A025F4(Runtime &rt, AllegrexContext &ctx) {
-    value_from_word(rt, ctx, 0x08A01338u, 0x08CA8B14u, 0x08A0095Cu, 0x08A76AACu);
-}
-
 // 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / func_08B8542C), runs func_089B8884(self + 0xE8)
 // and func_0896BC0C(self).
@@ -365,8 +359,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
     call(rt, ctx, kDestroy, {second});
     call(rt, ctx, kDestroy, {first});
 }
-void func_08A92850(Runtime &rt, AllegrexContext &ctx) { value_compare(rt, ctx, true); }
-
 // 0x08AA6908(target, source): func_08AA65E4(source, source) gives a string word; the target becomes the shared empty
 // rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
 // at word(target) - 4 first runs func_08B88FF8(target), and func_08AA61D8(source, word(target), word) finishes. v0 = target.
@@ -491,5 +483,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p6::name, gt::ReturnKind::Word)
-MAIN11(0x08A025F4u, func_08A025F4);
-MAIN11(0x08A92850u, func_08A92850);

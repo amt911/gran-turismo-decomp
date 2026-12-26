@@ -146,39 +146,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
 
 // --- one-off shapes ---
 
-// 0x08BE4008 (a0 = object): empties the two node lists at +4 and +8 — each walked through 0x08B64654 for as long as the
-// node's word at +8 is non-zero — then hands +0xC to 0x08B3457C (a tail call). The `beql` at 08BE4030 runs its delay
-// slot (`a0 = word(self+8)`) only when it is taken, so the word is not read on the walk path.
-void func_08BE4008(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 inner = self + 0xCu;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B344E0u, {inner});
-    u32 node = word(rt, self + 4u);
-    if (node == 0u) {
-        node = word(rt, self + 8u);
-    } else {
-        for (;;) {
-            const u32 next = word(rt, node + 8u);
-            call(rt, ctx, 0x08B64654u, {node});
-            node = next;
-            if (next == 0u) break;
-        }
-        node = word(rt, self + 8u);
-    }
-    put(rt, self + 4u, 0u);
-    if (node != 0u) {
-        for (;;) {
-            const u32 next = word(rt, node + 8u);
-            call(rt, ctx, 0x08B64654u, {node});
-            node = next;
-            if (next == 0u) break;
-        }
-    }
-    put(rt, self + 8u, 0u);
-    tail_call(ctx, 0x08B3457Cu, {inner});
-}
-
 // 0x08C20AD0 (a0 = object, a1 = holder): with the signed count at +8 positive, passes it to 0x08A6159C(holder, count),
 // re-reads it (a positive one spins v0 up to it), and reports it through a temporary at sp: 0x08A85B1C(sp, count),
 // 0x08A61584(holder, sp), 0x08A5B9EC(sp).
@@ -274,4 +241,3 @@ void func_08BE4008(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN7(0x08BE4008u, func_08BE4008, Word);

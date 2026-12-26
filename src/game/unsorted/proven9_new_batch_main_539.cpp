@@ -88,32 +88,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A83684(Runtime &rt, AllegrexContext &ctx) {
-    build_from_two_virtuals(rt, ctx, 0x08CB168Cu, 0x40u, 0x08B6FBA4u, 0x08A83160u);
-}
-
-// 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
-// 0x08A6D2D4 builds the result at sp+8 from it, the result is assigned to a0 when a0 is not sp+8, and the temporary at
-// sp+4 drops its count.
-void func_08A78A4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = word(rt, ctx.gpr[5]);
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 value = call_indirect_result(rt, ctx, word(rt, word(rt, source) + 0x10u), {source}).v0;
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), value, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    if (self != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;  // the shared static head's address also lands in v0 here
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-}
-
 // 0x08AB6E80 (a0, a1, a2 = pointer to a source): the source's virtual +0xC fills sp+4, 0x08AB6A50 turns it into the
 // result at sp+8, which is assigned to a0 when a0 is not sp+8; both temporaries drop their counts. v0 = the last
 // destroy's.
@@ -145,28 +119,6 @@ void func_08AB6E80(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C40088 (a0 = output, a1 = begin, a2 = end, a3 = a {table, size, kind} range): for every 0x20-byte element of
 // [begin, end) the entry at table + size/2 runs (a word from a table of tables when size is odd) with the kind byte;
 // the range header is copied to the output. v0 = a0.
-
-// 0x08833D44 (a0 = output, a1): a temporary at sp+4 comes from 0x08A2DA98, 0x088297A8 turns a1 into sp, 0x088294D0 /
-// 0x0885EDF8 reduce it, then the first temporary's +0x14 through 0x08A2D1B8 is combined by 0x088D9F2C; the value is
-// assigned to a0 when it is not sp+4. Both temporaries are destroyed; v0 = the last destroy's.
-void func_08833D44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A2DA98u, {frame.at(4u)});
-    call(rt, ctx, 0x088297A8u, {frame.at(0u), arg1});
-    const u32 first = word(rt, frame.at(0u));
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 reduced = call(rt, ctx, 0x088294D0u, {first});
-    const u32 value = call(rt, ctx, 0x0885EDF8u, {reduced});
-    const u32 second = word(rt, frame.at(4u));
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9B464u});
-    const u32 inner = call(rt, ctx, 0x08A2D1B8u, {second});
-    const u32 result = call(rt, ctx, 0x088D9F2Cu, {value, inner});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    if (result != 0u && out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
 
 // 0x0885D3A0 (a0 = object): destroys the two-element arrays at +0x158/+0x128, runs 0x088A7548 on +0x120, the
 // two-element arrays at +0xE8/+0xB8 (when present and not empty) and +0x88/+0x58, and goes on in 0x088A7548 with
@@ -252,7 +204,4 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p9::name, gt::ReturnKind::kind)
-NEW539(0x08A78A4Cu, func_08A78A4C, Word);
-NEW539(0x08A83684u, func_08A83684, Word);
 NEW539(0x08AB6E80u, func_08AB6E80, Word);
-NEW539(0x08833D44u, func_08833D44, Word);

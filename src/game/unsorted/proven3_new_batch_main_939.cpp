@@ -176,13 +176,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 
 // 0x0881D87C (a0 = the destination string): the same shape, the value being the word at +4 of the converted record.
 
-// 0x0881D908 (a0 = the destination string): the same shape, the value being the word at +0.
-void func_0881D908(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    string_of_destroyed_field(rt, ctx, 0x0881BD98u, 0x0881B068u, 0u, 0x08A85B1Cu, 0x08C98F48u, frame, 4u, 0u);
-}
-
 // 0x088258D4 (a0 = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
 // 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
 // func_08A97A6C into sp. The string is assigned to a0 and destroyed.
@@ -258,4 +251,3 @@ void func_0881D908(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p3::name, gt::ReturnKind::kind)
-NEW939(0x0881D908u, func_0881D908, Word);

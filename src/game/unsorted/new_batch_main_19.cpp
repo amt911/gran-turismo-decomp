@@ -256,12 +256,8 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-void func_08BD74BC(Runtime &rt, AllegrexContext &ctx) { release_counted_and_dispatch(rt, ctx); }
-void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_dispatch(rt, ctx); }
 } // namespace
 } // namespace new_batch_main_19
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x08BD74BCu, func_08BD74BC, Word);
-NEW19(0x08BD787Cu, func_08BD787C, Word);

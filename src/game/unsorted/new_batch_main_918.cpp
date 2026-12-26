@@ -74,15 +74,6 @@ using s32 = std::int32_t;
 
 // 0x08AFA6AC: the same through 0x08B52D24.
 
-// 0x08B0B34C (a0 = object): 0x08B0B2E0(word at +4) when it is set; otherwise v0 = 0 with v1 holding that word.
-void func_08B0B34C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = member;
-    if (member == 0u) return;
-    tail_call(ctx, 0x08B0B2E0u, {member, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // 0x08805AF8: 0x08B19F60(0x08B19FA4(a0..a3)), then the frame is popped and the work goes on in the tail call 0x08805C0C.
 
 // 0x08874BE0 (a0 = object with two pointers at +8 / +0xC, a1): 0x08874820(*(a0 + 0xC), *(a0 + 8), a1), the old a1 moved to a2.
@@ -93,4 +84,3 @@ void func_08B0B34C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW918(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_918::name, gt::ReturnKind::kind)
 // The teardown chain ends at 0x08B35530's `break 0` and the 0x08B52A48 group recurses into itself: neither returns, so no
 // synthetic case can compare them (the same reason hot_batch_172 left 0x08AFA498 and 0x08B0B34C out).
-NEW918(0x08B0B34Cu, func_08B0B34C, Word);

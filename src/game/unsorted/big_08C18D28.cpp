@@ -31,29 +31,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-void func_08C18D28(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sentinel = ctx.gpr[4];
-    u32 node = word(rt, sentinel);
-    if (node == sentinel) return;
-    for (;;) {
-        const u32 following = word(rt, node);
-        const u32 holder = word(rt, node + 0xCu);
-        if (holder != 0u) (void)call(rt, ctx, kHolderRelease, {holder});
-        const u32 chars = word(rt, node + 8u);
-        const u32 rep = chars - 0xCu;
-        if (rep != kEmptyStringRep) {
-            const s32 before = static_cast<s32>(call(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu}));
-            if (before <= 0) (void)call(rt, ctx, kStringRepDestroy, {rep, frame.at(0u)});
-        }
-        (void)call(rt, ctx, kNodeFree, {node, 0x10u, 4u});
-        node = following;
-        if (sentinel == following) break;
-    }
-}
-
 } // namespace
 } // namespace big_08C18D28
 } // namespace gt::game
 
-GT_DECOMP(0x08C18D28u, gt::game::big_08C18D28::func_08C18D28, gt::ReturnKind::Word);

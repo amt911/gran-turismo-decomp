@@ -148,15 +148,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08A13654: 0x08B34888(this + 0x10); this->+0x1F6 = a1 & 0xFF; tail 0x08B34B24(this + 0x10). ----
 
-// ---- 0x08A13B98: 0x08B34888(this + 0x10); this->+0x784 = a1; tail 0x08B34B24(this + 0x10). ----
-void func_08A13B98(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 block = self + 0x10u;
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, self + 0x784u, ctx.gpr[5]);
-    tail_call(ctx, 0x08B34B24u, {block});
-}
-
 // ---- 0x08A27460: value = 0x08B0DA60(this); 0x08A97A6C(&local, value); assign local into this; release it. ----
 
 // ---- 0x08A274A8: value = 0x08B0D790(this); 0x08A85B1C(&local, value); assign local into this; release it. ----
@@ -213,4 +204,3 @@ void func_08A13B98(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p5::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08A13B98u, func_08A13B98, Word);

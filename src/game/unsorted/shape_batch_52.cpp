@@ -32,32 +32,7 @@ using s32 = std::int32_t;
 [[maybe_unused]] inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 } // namespace
 
-// Stores two words at 0x08D4725C and 0x08D47260; a1 = -1 becomes 0x7FFFFFFF and a0 is complemented when -1.
-void func_08AF95E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[4];
-    u32 second = ctx.gpr[5];
-    const u32 first = (~value == 0u) ? 0x80000000u : value;
-    if (second == 0xFFFFFFFFu) second = 0x7FFFu << 16 | 0xFFFFu;
-    put(rt, 0x08D4725Cu, first);
-    put(rt, 0x08D4725Cu + 4u, second);
-}
-
-// Copies seven words (0x48..0x60) from this[8] into a1.
-void func_08C59F8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = word(rt, ctx.gpr[4] + 8u);
-    const u32 dest = ctx.gpr[5];
-    put(rt, dest, word(rt, source + 0x48u));
-    put(rt, dest + 4u, word(rt, source + 0x4Cu));
-    put(rt, dest + 8u, word(rt, source + 0x50u));
-    put(rt, dest + 0xCu, word(rt, source + 0x54u));
-    put(rt, dest + 0x10u, word(rt, source + 0x58u));
-    put(rt, dest + 0x14u, word(rt, source + 0x5Cu));
-    put(rt, dest + 0x18u, word(rt, source + 0x60u));
-}
-
 } // namespace shape_batch_52
 } // namespace gt::game
 
 #define SHAPE52(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_52::name, gt::ReturnKind::kind)
-SHAPE52(0x08AF95E8u, func_08AF95E8, Void);
-SHAPE52(0x08C59F8Cu, func_08C59F8C, Void);

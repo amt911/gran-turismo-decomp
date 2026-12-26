@@ -244,29 +244,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 
 
-// 0x08BF8858 (a0 = this, a1 = a base pointer holder, a2 = the argument): the member pointer at this+0x14/+0x18 is called on
-// the holder's base as (object, base, pointer, adjust) (a1 = the base, a2 = the pointer, a3 = the adjust, as the asm loads
-// them). The second member pointer at +0x24/+0x28 is called on its result; v0 is not set before that jalr, so it keeps the
-// value `construct` (0x08BF7C08(sp, a2)) returned. 0x08A5B9EC releases the object on the frame.
-void func_08BF8858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 pointer = word(rt, self + 0x14u);
-    u32 object = 0u;
-    u32 target = 0u;
-    resolve_member(rt, base, adjust, pointer, object, target);
-    const u32 first = call_through(rt, ctx, target, {object, base, pointer, adjust}).v0;
-    resolve_member(rt, first, word(rt, self + 0x28u), word(rt, self + 0x24u), object, target);
-    call(rt, ctx, 0x08BF7C08u, {frame.at(0), argument});
-    call_full(rt, ctx, target, {object, frame.at(0)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -460,4 +437,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p10::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08BF8858u, func_08BF8858, Word);

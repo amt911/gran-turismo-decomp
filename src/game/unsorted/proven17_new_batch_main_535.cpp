@@ -143,28 +143,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
 // sp+4 through 0x08969188 and store it.
 
-// 0x08A1D398 (a0 = object, a1/a3 = words, a2 = record): call 0x08A1CDBC on a0+8, store a1 at +0x38, copy the record's
-// two strings into +0x44 / +0x54, store a3 at +0x68, then run the 0x08ACB1BC loop and tail-call 0x08A1CB1C.
-void func_08A1D398(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 record = ctx.gpr[6];
-    const u32 last = ctx.gpr[7];
-    const u32 block = self + 8u;
-    call(rt, ctx, 0x08A1CDBCu, {block});
-    put(rt, block + 0x30u, first);  // sw in the beqz's delay slot: stored on both paths
-    if (record != 0u) {
-        call(rt, ctx, 0x08B7C830u, {self + 0x44u, word(rt, record), 0xDu});
-        call(rt, ctx, 0x08B7C830u, {self + 0x54u, word(rt, record + 4u), 0x14u});
-    }
-    put(rt, block + 0x60u, last);
-    call(rt, ctx, 0x08ACB5B4u, {self, self + 8u});
-    while (call(rt, ctx, 0x08ACB1BCu, {self}) != 0u) {
-    }
-    tail_call(ctx, 0x08A1CB1Cu, {self});
-}
-
 // 0x08A3AD70 (a1 = source, a2 = flag, a3 = holder): with the flag set use the holder object's +0x54 method as the scale
 // (3.0f otherwise), build a handle at sp through 0x08A3A9D0 and pass the scale to 0x08A3A480.
 
@@ -237,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p17::name, gt::ReturnKind::kind)
-NEW535(0x08A1D398u, func_08A1D398, Word);

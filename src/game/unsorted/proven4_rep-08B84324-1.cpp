@@ -43,17 +43,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---- 0x08B8436C: when the global word 0x08D740F8 is 1, v0 = 0x08C7B0B8(0x08D74100, 0x08042100, 1); otherwise
 // v0 = 0x08042100. ----
 
-// ---- 0x08B84324: when the global word 0x08D740F8 is 1, v0 = 0x08C7B0C8(0x08D74100, a0, 0x80420100, 1); otherwise
-// v0 = 0x80420100 (lui 0x8042 | 0x100, a literal: no relocation). ----
-void func_08B84324(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0x80420100u;
-    if (word(rt, 0x08D740F8u) == 1u)
-        result = call(rt, ctx, 0x08C7B0C8u, {0x08D74100u, argument, 0x80420100u, 1u});
-    ctx.gpr[2] = result;
-}
-
 // ---- 0x08B843B0: as 0x08B84324 with 0x08C7B0E8. ----
 
 // The four loop destructors: `destroy` runs on every word from a0 up to (not including) a1; v0 is the last call's.
@@ -126,4 +115,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p4::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08B84324u, func_08B84324, Word);

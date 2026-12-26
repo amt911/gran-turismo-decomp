@@ -374,13 +374,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 
 
 
-void func_08BFDE18(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_framed(rt, ctx, 0x08A76ABCu); }
-
-
-
-
-
-
 // 0x08C0E054 (a0 = the first record, a1 = the end, a2 = the output): for every 0xC-byte record from a0 to a1
 // (exclusive), func_08B35840(0x10, (its word at +4 minus its word at +0) rounded down to 32) allocates the block the
 // output's words at +0 / +4 point into (+8 is its end), and func_08C0D7F8(the record's +0 / +4, the block, sp) fills
@@ -575,4 +568,3 @@ void func_08BFDE18(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_framed(rt,
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p11::name, gt::ReturnKind::kind)
-NEW13(0x08BFDE18u, func_08BFDE18, Word);

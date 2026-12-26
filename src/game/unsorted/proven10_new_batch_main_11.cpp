@@ -211,26 +211,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 specific_me
 // returns the same as that object's +0x68 runs func_08B34CA0; unlocks, then a tail jump to
 // func_08BBEA18(self->+0x10 + 0x98, that object).
 
-// 0x08BD3088(out, begin, end, record): out = {+0: record->+0, +4: record->+4, +8: record->+8}, one func_08AFA208 call
-// per halfword in [begin, end) with (word(record->+4), record->+0, record->+8, halfword, record->+4); v0 = out.
-void func_08BD3088(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 begin = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = word(rt, record + 4u);
-    const u32 scale = byte_u(rt, record + 8u);
-    const u32 base = word(rt, record);
-    if (begin != end) {
-        for (u32 at = begin; at != end; at += 2u) call(rt, ctx, 0x08AFA208u, {word(rt, inner), base, scale, half_u(rt, at), inner});
-    }
-    put8(rt, out + 8u, scale);
-    ctx.gpr[2] = out;
-    put(rt, out, base);
-    put(rt, out + 4u, inner);
-}
-
 // 0x08BE6674(from, count, source): for each of the count records, when `from` (which steps by 0x30) is not null, copies
 // the 0x30-byte record of `source` into it: words +4, +8, floats +0xC..+0x1C, the table word 0x08CCDE00 at +0, floats
 // +0x20..+0x2C.
@@ -296,35 +276,6 @@ void value_from_swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x089C7090(target): a value object at frame +8 (message 0x08CA63A0) unwrapped by func_089C4FD4 whose word goes into
 // the argument word at frame +0, func_08977AE4 builds the value object at frame +4 from it, which the target receives;
 // then both temporaries are destroyed.
-
-// 0x089C83A4(self): destroys the node at self + 0x2C (func_08C00FEC(node + 0x18, node->+0x20), func_08C012FC(node,
-// node->+8), func_08B64654(node)), then when the list sentinel self + 0x30 is not empty takes its next node
-// (self->+0x34), stores that node's +8 at self + 0x2C, runs func_08B5C094(node) and tail jumps to the free of the node
-// (0xC bytes, alignment 4). The empty case stores 0 at self + 0x2C and answers v0 = self + 0x30.
-void func_089C83A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 next = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 node = word(rt, self + 0x2Cu);
-        if (node != 0u) {
-            call(rt, ctx, 0x08C00FECu, {node + 0x18u, word(rt, node + 0x20u)});
-            call(rt, ctx, 0x08C012FCu, {node, word(rt, node + 8u)});
-            call(rt, ctx, 0x08B64654u, {node});
-        }
-        const u32 sentinel = word(rt, self + 0x30u);
-        if (sentinel == self + 0x30u) {
-            put(rt, self + 0x2Cu, 0u);
-            ctx.gpr[2] = sentinel;
-            return;
-        }
-        next = word(rt, self + 0x34u);
-        put(rt, self + 0x2Cu, word(rt, next + 8u));  // the delay slot of the call
-        call(rt, ctx, 0x08B5C094u, {next});
-        ctx.gpr[2] = next;
-    }
-    tail_call(ctx, 0x08A5BC54u, {next, 0xCu, 4u});
-}
 
 // 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
 // releases the string at self->+0x64 (0x08D74FD0 / func_08B8542C), runs func_089BBAC8(self) and frees self (0x6C bytes).
@@ -407,32 +358,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
 // 0x08AA6908(target, source): func_08AA65E4(source, source) gives a string word; the target becomes the shared empty
 // rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
 // at word(target) - 4 first runs func_08B88FF8(target), and func_08AA61D8(source, word(target), word) finishes. v0 = target.
-
-// 0x08ABBE60(out, first, second, third): walks the list at 0x08D7718C (next at +0, object at +4) and asks each object's
-// virtual slot 0x38 with (object, out, first, second, third); the first non-zero answer ends the walk and is 1. A walk
-// that finds nothing stores a 0 byte at out and answers 0.
-void func_08ABBE60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, 0x08D7718Cu);
-    u32 result = 0u;
-    while (node != 0u) {
-        const u32 object = word(rt, node + 4u);
-        if (call_virtual_at(rt, ctx, object, 0x38u, {object, out, first, second, third}) != 0u) {
-            result = 1u;
-            break;
-        }
-        node = word(rt, node);
-    }
-    if (node == 0u) {
-        put8(rt, out, 0u);
-        result = 0u;
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x08B10204(target, attribute, byte): like 0x08B10170 but func_08B100D0 gets (frame + 0x10, attribute,
 // &{0, 0}, byte & 0xFF) and copies 0x3C bytes of the record to target; v0 = target.
@@ -550,6 +475,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p10::name, gt::ReturnKind::Word)
-MAIN11(0x08BD3088u, func_08BD3088);
-MAIN11(0x089C83A4u, func_089C83A4);
-MAIN11(0x08ABBE60u, func_08ABBE60);

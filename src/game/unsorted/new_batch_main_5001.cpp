@@ -83,134 +83,6 @@ void assign_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 block) {
 constexpr float kPi = 3.14159274101257324f;      // 0x40490FDB
 constexpr float kTwoPi = 6.28318548202514648f;   // 0x40C90FDB
 
-// 0x08924268 (self = a0, src = a1): the orientation pass of func_08923E0C with its own coefficient tables
-// (0x08CF2850 / 0x08CF2840) and without that function's 0x08CF3668 preamble. (src[0x50], src[0x54]) go to sp+0x60..;
-// sp+0x68 / sp+0x6C are read without ever being written by this function (stack garbage the original reads too: both
-// runs see the same RAM at the same address). self[0x2C] == 1 copies the pair and those two words to self+0xC..+0x18 and
-// clears the flag. Then func_08B4A8D4 / the [-pi, pi] wrap / func_08B4A918 / func_08B4A8D4 / func_08B4A6A0
-// (f12 = D_08CDDD68) / func_08B4A890 update the vector at self+0x1C and then the one at self+0xC, self[0xC] and
-// self[0x10] are wrapped again, and the matrix at src+0xC0 is built from sp+0x80 (identity with the position
-// src[0x40..0x48] in its last column) and turned by func_08B4F3B0 (f12 = self[0x10]) and func_08B4F2E4 (f12 = self[0xC]).
-// v0 is the last callee's.
-void func_08924268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xE0u);
-    const auto at = [&](u32 offset) { return frame.at(offset); };
-    const float x_in = float_at(rt, src + 0x50u);
-    const float y_in = float_at(rt, src + 0x54u);
-    const float z_extra = float_at(rt, at(0x68u));
-    const float w_extra = float_at(rt, at(0x6Cu));
-    put_float(rt, at(0x60u), x_in);
-    put_float(rt, at(0x64u), y_in);
-    const u32 vector = self + 0xCu;
-    if (rt.memory().load8(self + 0x2Cu) == 1u) {
-        put_float(rt, self + 0x0Cu, x_in);
-        put_float(rt, vector + 0x4u, y_in);
-        put_float(rt, vector + 0x8u, z_extra);
-        put_float(rt, vector + 0xCu, w_extra);
-        rt.memory().store8(self + 0x2Cu, 0u);
-    }
-    put_float(rt, at(0x50u), x_in);
-    put_float(rt, at(0x54u), y_in);
-    put_float(rt, at(0x58u), z_extra);
-    put_float(rt, at(0x5Cu), w_extra);
-    (void)call(rt, ctx, 0x08B4A8D4u, {at(0x50u), at(0x50u), vector});
-    // The four components wrapped into [-pi, pi], one by one (the branch targets skip the pair partner's reload).
-    float x = float_at(rt, at(0x50u));
-    float y = float_at(rt, at(0x54u));
-    put_float(rt, at(0x74u), y);
-    const float z = float_at(rt, at(0x58u));
-    const float w = float_at(rt, at(0x5Cu));
-    put_float(rt, at(0x70u), x);
-    put_float(rt, at(0x78u), z);
-    put_float(rt, at(0x7Cu), w);
-    if (kPi < x) {
-        put_float(rt, at(0x70u), x - kTwoPi);
-    } else if (x < -kPi) {
-        put_float(rt, at(0x70u), x + kTwoPi);
-    }
-    y = float_at(rt, at(0x74u));
-    if (kPi < y) {
-        y = y - kTwoPi;
-        put_float(rt, at(0x74u), y);
-    } else if (y < -kPi) {
-        y = y + kTwoPi;
-        put_float(rt, at(0x74u), y);
-    }
-    const float wrapped_x = float_at(rt, at(0x70u));
-    put_float(rt, at(0x34u), y);
-    const float wrapped_w = float_at(rt, at(0x7Cu));
-    put_float(rt, at(0x30u), wrapped_x);
-    const u32 rotation = self + 0x1Cu;
-    const float wrapped_z = float_at(rt, at(0x78u));
-    put_float(rt, at(0x3Cu), wrapped_w);
-    put_float(rt, at(0x38u), wrapped_z);
-    (void)call(rt, ctx, 0x08B4A918u, {at(0x30u), at(0x30u), 0x08CF2850u});
-    // The vector at self+0x1C through the second table, then the product of the two turns.
-    put_float(rt, at(0x28u), float_at(rt, rotation + 8u));
-    put_float(rt, at(0x2Cu), float_at(rt, rotation + 0xCu));
-    put_float(rt, at(0x20u), float_at(rt, rotation));
-    put_float(rt, at(0x24u), float_at(rt, rotation + 4u));
-    (void)call(rt, ctx, 0x08B4A918u, {at(0x20u), at(0x20u), 0x08CF2840u});
-    put_float(rt, at(0x40u), float_at(rt, at(0x30u)));
-    put_float(rt, at(0x44u), float_at(rt, at(0x34u)));
-    put_float(rt, at(0x48u), float_at(rt, at(0x38u)));
-    put_float(rt, at(0x4Cu), float_at(rt, at(0x3Cu)));
-    (void)call(rt, ctx, 0x08B4A8D4u, {at(0x40u), at(0x40u), at(0x20u)});
-    put_float(rt, at(0x10u), float_at(rt, at(0x40u)));
-    put_float(rt, at(0x14u), float_at(rt, at(0x44u)));
-    put_float(rt, at(0x18u), float_at(rt, at(0x48u)));
-    put_float(rt, at(0x1Cu), float_at(rt, at(0x4Cu)));
-    // The same four floats go back to sp+0x70..0x7C, where nothing reads them again.
-    put_float(rt, at(0x70u), float_at(rt, at(0x40u)));
-    put_float(rt, at(0x74u), float_at(rt, at(0x44u)));
-    put_float(rt, at(0x78u), float_at(rt, at(0x48u)));
-    put_float(rt, at(0x7Cu), float_at(rt, at(0x4Cu)));
-    (void)callf(rt, ctx, 0x08B4A6A0u, {at(0x10u)}, {float_at(rt, 0x08CDDD68u)});
-    (void)call(rt, ctx, 0x08B4A890u, {rotation, rotation, at(0x10u)});
-    put_float(rt, at(0x4u), float_at(rt, rotation + 4u));
-    put_float(rt, at(0x8u), float_at(rt, rotation + 8u));
-    put_float(rt, at(0x0u), float_at(rt, rotation));
-    put_float(rt, at(0xCu), float_at(rt, rotation + 0xCu));
-    (void)callf(rt, ctx, 0x08B4A6A0u, {at(0x0u)}, {float_at(rt, 0x08CDDD68u)});
-    (void)call(rt, ctx, 0x08B4A890u, {vector, vector, at(0x0u)});
-    float angle_x = float_at(rt, vector);
-    if (kPi < angle_x) {
-        put_float(rt, vector, angle_x - kTwoPi);
-    } else if (angle_x < -kPi) {
-        put_float(rt, vector, angle_x + kTwoPi);
-    }
-    float angle_y = float_at(rt, vector + 4u);
-    const u32 second = vector + 4u;
-    if (kPi < angle_y) {
-        put_float(rt, second, angle_y - kTwoPi);
-    } else if (angle_y < -kPi) {
-        put_float(rt, second, angle_y + kTwoPi);
-    }
-    // The translation matrix from the position at src+0x40..0x48 (identity, the position in the last column).
-    const u32 matrix = src + 0xC0u;
-    put_float(rt, at(0xB0u), float_at(rt, src + 0x40u));
-    put_float(rt, at(0xB4u), float_at(rt, src + 0x44u));
-    put_float(rt, at(0xB8u), float_at(rt, src + 0x48u));
-    put_float(rt, at(0xBCu), 1.0f);
-    put_float(rt, at(0x80u), 1.0f);
-    put_float(rt, at(0x94u), 1.0f);
-    put_float(rt, at(0xA8u), 1.0f);
-    put(rt, at(0x90u), 0u);
-    put(rt, at(0xA0u), 0u);
-    put(rt, at(0x84u), 0u);
-    put(rt, at(0xA4u), 0u);
-    put(rt, at(0x88u), 0u);
-    put(rt, at(0x98u), 0u);
-    put(rt, at(0x8Cu), 0u);
-    put(rt, at(0x9Cu), 0u);
-    put(rt, at(0xACu), 0u);
-    (void)call(rt, ctx, 0x08B4E9D4u, {matrix, at(0x80u)});
-    (void)callf(rt, ctx, 0x08B4F3B0u, {matrix}, {float_at(rt, second)});
-    (void)callf(rt, ctx, 0x08B4F2E4u, {matrix}, {float_at(rt, vector)});
-}
-
 // 0x08880D70 (self = a0, arg = a1): the refcounted reset of the holder at self. self[0] is its state: 2 runs the whole
 // pass (state becomes 1), 1 runs the shorter one, anything else answers 0. The short one releases and rebuilds the
 // object at self[0x30] through func_088FC080 / func_088FC1B4, drops the slot at self[0x38]'s bit 0 and answers 1.
@@ -274,65 +146,6 @@ s32 element_count(u32 bytes) {
     return static_cast<s32>(static_cast<u32>(static_cast<s32>(bytes) >> 5) * 0xAAAAAAABu);
 }
 
-// 0x08C11600 (self = a0, position = a1, value = a2): the libstdc++ vector<0x60-byte element>::insert of a copy of
-// *value before `position`. With room left the last element is constructed again at the end, a temporary element is
-// built from *value in the frame, the elements after `position` are moved one slot up (func_089641C4 for the parts),
-// the temporary is assigned into *position and destroyed (func_089D6684). Without room the length check reports through
-// func_08B5ADDC(0x08CA8F14) at the maximum size, func_08A5BC20 allocates 1 / twice the size / the overflow marker
-// elements' bytes, func_08BE7BDC copies the prefix (the answer is where the new element goes, constructed from *value)
-// and the suffix, func_08BE59D4 destroys the old range and func_08A5BC54 frees it. v0 is the last callee's.
-void func_08C11600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xB0u);
-    const auto at = [&](u32 offset) { return frame.at(offset); };
-    const u32 temporary = at(0x10u);
-    if (word(rt, self + 4u) != word(rt, self + 8u)) {
-        const u32 end = word(rt, self + 4u);
-        if (end != 0u) construct_element(rt, ctx, end, end - 0x60u);
-        put(rt, self + 4u, (end != 0u ? word(rt, self + 4u) : 0u) + 0x60u);
-        construct_element(rt, ctx, temporary, value);
-        const u32 grown = word(rt, self + 4u);
-        // The elements from `position` up to the one before the constructed copy move up one slot: the original's
-        // (grown - 0xC0 - position) / 0x60.
-        const s32 moved = element_count(grown - 0xC0u - position);
-        if (moved > 0) {
-            u32 to = grown - 0x60u;
-            u32 from = grown - 0xC0u - 0x60u;
-            for (s32 done = 0; done != moved; ++done) {
-                to -= 0x60u;
-                assign_element_body(rt, ctx, to, from);
-                from -= 0x60u;
-            }
-        }
-        assign_element_body(rt, ctx, position, temporary);
-        put(rt, temporary, 0x08CCFF88u);
-        (void)call(rt, ctx, 0x089D6684u, {temporary});
-        return;
-    }
-    const u32 begin = word(rt, self);
-    const u32 end = word(rt, self + 4u);
-    const s32 size = element_count(end - begin);
-    if (size == 0x02AAAAAA) (void)call(rt, ctx, 0x08B5ADDCu, {0x08CA8F14u});
-    const u32 grown = size == 0 ? 1u : static_cast<u32>(size) << 1;
-    const u32 bytes = grown < static_cast<u32>(size) ? 0xFFFFFFC0u : (grown << 7) - (grown << 5);
-    put(rt, at(0x70u), bytes);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 fresh = call(rt, ctx, 0x08BE7BDCu, {word(rt, self), position, block, at(2u)});
-    if (fresh != 0u) construct_element(rt, ctx, fresh, value);
-    // The new end is where the second copy stopped, not what the destructor loop leaves in v0.
-    const u32 new_end = call(rt, ctx, 0x08BE7BDCu, {position, word(rt, self + 4u), fresh + 0x60u, at(1u)});
-    (void)call(rt, ctx, 0x08BE59D4u, {word(rt, self), word(rt, self + 4u), at(0u)});
-    const u32 old = word(rt, self);
-    if (old != 0u) (void)call(rt, ctx, 0x08A5BC54u, {old, ((word(rt, self + 8u) - old) >> 5) << 5, 4u});
-    put(rt, self + 4u, new_end);
-    const u32 capacity_end = block + word(rt, at(0x70u));
-    put(rt, self + 8u, capacity_end);
-    put(rt, self, block);
-    ctx.gpr[2] = capacity_end;
-}
-
 // 0x08935098 (self = a0, context = a1, first = a2, second = a3): a record loaded into self. func_089363FC (a per-thread
 // reader) and func_089368DC(reader, context, first, second) gate it twice; func_08936584(reader, context, first, second,
 // out) writes the record header at sp+0 and then the 0xD0-byte record at sp+0x20. A header of -1 / -1 ends it, as does a
@@ -378,8 +191,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 } // namespace gt::game
 
 #define MAIN39(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_39::name, gt::ReturnKind::kind)
-MAIN39(0x08924268u, func_08924268, Word);
-MAIN39(0x08C11600u, func_08C11600, Word);
 
 // ===== merged from draft batch 40 (mergedrafts.sh) =====
 // New batch, main session 40: functions nothing in `src/` defines or registers yet, written from `tools.disasm` by hand as

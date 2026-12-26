@@ -173,30 +173,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // container's size by the copied byte count with the low four bits cleared. The count is the asm's `mult`/`mflo` by
 // 0xEEEEEEEF (the low product), so a signed `> 0` test decides. v0 = a1.
 
-// 0x220 (0x088692E8, a0 = object): sets a 0x1000-byte allocation up around the object's +0x74 / +0x1B0 halves through
-// the 0x0886xxxx helpers and goes on in 0x08869D58 with +0x1B0.
-void func_088692E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 target = self + 0x1B0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x0887BD88u, {0x1000u});
-        call(rt, ctx, 0x08869254u, {self});
-        call(rt, ctx, 0x08869D40u, {target});
-        call(rt, ctx, 0x08869F64u, {target, 2u, 1u});
-        call(rt, ctx, 0x0887ACB0u, {self + 0x74u, 1u, 0u, 0u});
-        call(rt, ctx, 0x0887ACD0u, {self + 0x74u, self + 0x80u});
-        call(rt, ctx, 0x08869D04u, {target, self + 0x90u});
-        call(rt, ctx, 0x08869D10u, {target, self + 0x28u});
-        call(rt, ctx, 0x08869D1Cu, {target, self + 0x1A0u});
-        call(rt, ctx, 0x08869CCCu, {target, word(rt, self + 0x1BCu)});
-        call(rt, ctx, 0x08869CE8u, {target, word(rt, self + 0x1C0u)});
-        call(rt, ctx, 0x08869D28u, {target, self + 0x74u});
-        call(rt, ctx, 0x08869E60u, {target, 0x08C9F630u});
-    }
-    tail_call(ctx, 0x08869D58u, {target});
-}
-
 // 0x220 (0x08936DF4, a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and
 // at +0x13C (four bytes apart, the first one before the count), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0
 // and the work goes on in it with +0x1F4.
@@ -248,4 +224,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p12::name, gt::ReturnKind::kind)
-NEW189(0x088692E8u, func_088692E8, Word);

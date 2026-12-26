@@ -39,48 +39,7 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::i
     return call(rt, ctx, target, arguments);
 }
 
-void func_089C688C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 tree = frame.at(0x8u);
-    const u32 header = frame.at(0xCu);
-    const u32 ref = frame.at(0x4u);
-    const u32 empty = frame.at(0x0u);
-    u32 first = word(rt, self + 0x38u);
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA63D4u});
-    call_virtual(rt, ctx, first, 0x12Cu, {first});
-    u32 registry = word(rt, self + 0x3Cu);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, header, 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), header);
-    put(rt, frame.at(0x18u), header);
-    if (registry == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    call(rt, ctx, 0x08A7D1F8u, {registry, tree});
-    u32 node = word(rt, frame.at(0x14u));
-    if (node != header) {
-        do {
-            call(rt, ctx, 0x089B4108u, {ref});
-            const u32 value = word(rt, node + 0x14u);
-            if (value == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA63CCu});
-            const u32 method = word(rt, word(rt, value) + 0x1Cu);
-            call(rt, ctx, 0x08A76AA0u, {empty});
-            call(rt, ctx, method, {value, ref, empty});
-            call(rt, ctx, 0x08A5B9ECu, {empty});
-            const u32 made = word(rt, ref);
-            if (made == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6378u});
-            const u32 made_table = word(rt, made);
-            const u32 argument = call(rt, ctx, 0x089C4FD4u, {self});
-            call(rt, ctx, word(rt, made_table + 0x158u), {made, argument});
-            node = call(rt, ctx, 0x08B5F100u, {node});
-            call(rt, ctx, 0x08A5B9ECu, {ref});
-        } while (node != header);
-    }
-    call(rt, ctx, 0x08C00860u, {tree, word(rt, frame.at(0x10u))});
-}
-
 } // namespace
 } // namespace big_089C688C
 } // namespace gt::game
 
-GT_DECOMP(0x089C688Cu, gt::game::big_089C688C::func_089C688C, gt::ReturnKind::Word);

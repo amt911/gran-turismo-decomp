@@ -1,4 +1,15 @@
 // Structured rewrites of functions from 08852AAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -64,110 +75,105 @@ static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u
 
 } // namespace
 
+} // namespace st_08852AAC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08852AAC;
+
 // Calls 0x08854694 with (1, 0xFFFF).
-void func_088546E4(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08854694u, {1u, 0xFFFFu});
+GT_FUNCTION(0x088546E4u, func_088546E4, Word, (Game &game)) {
+    return func_08854694(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08854EB4 with the global word at 0x08CE2D20.
-void func_088554CC(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08CE0000u);
-    tail_call(ctx, 0x08854EB4u, {word(rt, 0x08CE2D20u)});
+GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
+    return func_08854EB4(game, word(game, 0x08CE2D20u));
 }
 
 // Puts into the holder a0 the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
 // half value and the rpm unit). a1 is the script context.
-void func_088567F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0), script = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 option_holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0xD0u);
+GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 option_holder)) {
+    const u32 result = a0, script = a1;
+    Frame frame(game, 0xD0u);
     const u32 text = frame.at(4u), handle = frame.at(8u), spec_slot = frame.at(0xCu);
     const u32 power_slot = frame.at(0x10u), half_slot = frame.at(0x14u), buffer = frame.at(0x18u);
     const u32 unit_system = 0x08D6950Cu;
 
-    call(rt, ctx, 0x088547C4u, {spec_slot, script});
-    const u32 owner = word(rt, spec_slot);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E188u});
-    const u32 record = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, guest::power, {record, power_slot, half_slot});
-    call(rt, ctx, guest::holder_destroy, {spec_slot});
-    float power = float_at(rt, power_slot);
+    func_088547C4(game, spec_slot, script);
+    const u32 owner = word(game, spec_slot);
+    if (owner == 0u) gt_core_null_object_check(game);
+    const u32 record = func_08854678(game, owner);
+    CarParameter_power(game, record, power_slot, half_slot);
+    gt_core_holder_destroy(game, spec_slot);
+    float power = float_at(game, power_slot);
 
     bool detailed = false;
     if (count > 0) {
-        const u32 option = word(rt, option_holder);
-        if (option == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-        detailed = call_virtual(rt, ctx, option, 0x3Cu, {option}, {power}) != 0u;
-        power = float_at(rt, power_slot);
+        const u32 option = word(game, option_holder);
+        if (option == 0u) gt_core_null_object_check(game);
+        detailed = call_virtual(game, option, 0x3Cu, {option}, {power}).v0 != 0u;
+        power = float_at(game, power_slot);
     }
 
-    const float shown = call_float(rt, ctx, guest::get_power_for_display, {unit_system}, {power});
-    const u32 unit = call(rt, ctx, guest::get_unit_of_power, {unit_system});
+    const float shown = UnitSystem_get_power_for_display(game, unit_system, power);
+    const u32 unit = UnitSystem_get_unit_of_power(game, unit_system);
     const u32 rounded = static_cast<u32>(gt::trunc_word(shown));
     if (!detailed) {
-        call(rt, ctx, guest::snprintf, {buffer, 0x80u, 0x08C9E518u, rounded, unit});
+        gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E518u, rounded, unit);
     } else {
-        const u32 half = word(rt, half_slot);
-        const u32 rpm_unit = call(rt, ctx, guest::get_unit_of_rpm, {unit_system});
-        call(rt, ctx, guest::snprintf, {buffer, 0x80u, 0x08C9E520u, rounded, unit, half, rpm_unit});
+        const u32 half = word(game, half_slot);
+        const u32 rpm_unit = UnitSystem_get_unit_of_rpm(game, unit_system);
+        gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E520u, rounded, unit, half, rpm_unit);
     }
 
-    call(rt, ctx, 0x08B85EB8u, {text, buffer, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {handle, text});
-    const u32 made = word(rt, handle);
+    func_08B85EB8(game, text, buffer, frame.at(1u));
+    func_08A6D2D4(game, handle, text);
+    const u32 made = word(game, handle);
     if (result != handle) {
-        call(rt, ctx, guest::holder_reset, {result, made});
-        call(rt, ctx, guest::holder_destroy, {handle});
+        gt_core_holder_reset(game, result, made);
+        gt_core_holder_destroy(game, handle);
     } else {
-        call(rt, ctx, guest::holder_destroy, {handle, made});
+        gt_core_holder_destroy(game, handle);
     }
 
     // Release of the std::string: the shared empty one is left alone, the last reference destroys the block.
-    const u32 characters = word(rt, text);
+    const u32 characters = word(game, text);
     const u32 block = characters - 0xCu;
     const u32 empty_block = 0x08D74FD0u;
-    give(ctx, empty_block);
     if (block != empty_block) {
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
+        const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+        if (references <= 0) func_08B8542C(game, block);
     }
 }
 
 // Puts into the holder a0 a new bool object with what 0x08932598 says about the selected block; a1 is the script context.
-void func_088578B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0), script = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 a0, u32 a1)) {
+    const u32 result = a0, script = a1;
+    Frame frame(game, 0x20u);
     const u32 made_slot = frame.at(0u), spec_slot = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {spec_slot, script});
-    const u32 owner = word(rt, spec_slot);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E188u});
-    const u32 container = call(rt, ctx, 0x08854678u, {owner});
-    const u32 block = call(rt, ctx, guest::selected_block_address, {container});
-    call(rt, ctx, guest::holder_destroy, {spec_slot});
-    const u32 flag = call(rt, ctx, 0x08932598u, {block});
-    call(rt, ctx, guest::new_bool_object, {made_slot, flag});
-    if (result != made_slot) call(rt, ctx, guest::holder_reset, {result, word(rt, made_slot)});
-    call(rt, ctx, guest::holder_destroy, {made_slot});
+    func_088547C4(game, spec_slot, script);
+    const u32 owner = word(game, spec_slot);
+    if (owner == 0u) gt_core_null_object_check(game);
+    const u32 container = func_08854678(game, owner);
+    const u32 block = CarParameter_selected_block_address(game, container);
+    gt_core_holder_destroy(game, spec_slot);
+    const u32 flag = func_08932598(game, block);
+    adhoc_new_bool_object(game, made_slot, flag);
+    if (result != made_slot) gt_core_holder_reset(game, result, word(game, made_slot));
+    return gt_core_holder_destroy(game, made_slot);
 }
 
 // Calls 0x08858708 with (1, 0xFFFF).
-void func_08858758(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08858708u, {1u, 0xFFFFu});
+GT_FUNCTION(0x08858758u, func_08858758, Word, (Game &game)) {
+    return func_08858708(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08858AC4 with the global word at 0x08CE2D3C.
-void func_08858BD4(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08CE0000u);
-    tail_call(ctx, 0x08858AC4u, {word(rt, 0x08CE2D3Cu)});
+GT_FUNCTION(0x08858BD4u, func_08858BD4, Word, (Game &game)) {
+    return func_08858AC4(game, word(game, 0x08CE2D3Cu));
 }
 
-} // namespace st_08852AAC
 } // namespace gt::game
-
-GT_DECOMP(0x088546E4u, gt::game::st_08852AAC::func_088546E4, gt::ReturnKind::Word);
-GT_DECOMP(0x088554CCu, gt::game::st_08852AAC::func_088554CC, gt::ReturnKind::Word);
-GT_DECOMP(0x088567F4u, gt::game::st_08852AAC::func_088567F4, gt::ReturnKind::Word);
-GT_DECOMP(0x088578B0u, gt::game::st_08852AAC::func_088578B0, gt::ReturnKind::Word);
-GT_DECOMP(0x08858758u, gt::game::st_08852AAC::func_08858758, gt::ReturnKind::Word);
-GT_DECOMP(0x08858BD4u, gt::game::st_08852AAC::func_08858BD4, gt::ReturnKind::Word);

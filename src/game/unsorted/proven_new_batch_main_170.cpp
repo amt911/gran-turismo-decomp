@@ -130,13 +130,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 
 // 0x088E4704: the same dispatch through slot 0x88.
 
-// 0x0893389C: v0 = the word at +0xC0 and v1 = the word at +0xC4 of the object the global pointer 0x08CF2968 holds.
-void func_0893389C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 session = word(rt, kSession);
-    ctx.gpr[2] = word(rt, session + 0xC0u);
-    ctx.gpr[3] = word(rt, session + 0xC4u);
-}
-
 // 0x089338B0: the same pair, at +0xC8 and +0xCC.
 
 // 0x08B1C3E4 (a0, a1): 0x08B1C590(0x08D68A50, a1, a0, a1) — the constant goes to a0, a2 takes the original a0 and a3 the
@@ -168,18 +161,6 @@ void func_0893389C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x088E444C: the same dispatch through slot 0x20, a1 untouched.
 
-// 0x0892A58C (a0 = a destination record, a1 = a source record): the halfword at a1 + 0 goes to a0 + 0, then
-// 0x0892A454(a0 + 4, *(a1 + 4)); v0 is the original a0 and v1 the halfword.
-void func_0892A58C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 half = rt.memory().load16(source);
-    rt.memory().store16(destination, static_cast<std::uint16_t>(half));
-    ctx.gpr[3] = half;
-    ctx.gpr[2] = destination;
-    tail_call(ctx, 0x0892A454u, {destination + 4u, word(rt, source + 4u)});
-}
-
 // 0x08ACC8C0 (a0 = a holder, a1 = a word, a2 = another): 0x08ACC704(*a0, 0, a1, a2, 0) — a1 is the mode, cleared.
 
 // 0x08ACC8D8: 0x08ACC704(*a0, 1, a1, 0, a2) — the same call with the mode set and the fourth argument cleared.
@@ -189,5 +170,3 @@ void func_0892A58C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x0892A58Cu, func_0892A58C, Word);
-NEW_MAIN170(0x0893389Cu, func_0893389C, DoubleWord);

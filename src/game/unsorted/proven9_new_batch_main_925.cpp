@@ -119,13 +119,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ABA3AC: the global list at 0x08CFFA28 (object at +0, next at +4), the virtual at +0x14.
 
-// 0x08ABB298: the global list at 0x08D77184 (object at +4, next at +0, virtual at +0x64), then the walk of
-// 0x08ABA360.
-void func_08ABB298(Runtime &rt, AllegrexContext &ctx) {
-    walk_list(rt, ctx, 0x08D77184u, 4u, 0x64u, 0u);
-    tail_call(ctx, 0x08ABA360u, {});
-}
-
 // 0x08ABCDE0: the global list at 0x08D77190 (object at +4, next at +0, virtual at +8), then 0x08ABB298.
 
 // 0x08ACAC0C (a0 = object): 0x08ACA30C(object, block, 0x40) fills a 0x40-byte block on the stack; when it did not
@@ -170,4 +163,3 @@ void func_08ABB298(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p9::name, gt::ReturnKind::kind)
-NEW925(0x08ABB298u, func_08ABB298, Word);

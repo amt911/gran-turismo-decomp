@@ -54,90 +54,6 @@ struct SavedCallee {
 // the holder at sp+8 and the copy), and finally the holder at sp+8 is passed to another virtual slot 0xCC. Each holder
 // is released (0x08A5B9EC) after use. v0 is the last release's.
 
-// 0x0893D6A4 (a0 = a curve block with the breakpoints at +0x18..+0x34, a1 = a table index, f12 = x): maps x through
-// the block. The byte at 0x08CDE655 selects the plain piecewise form; otherwise the shape is eased through the curve
-// at 0x08B49D7C and blended with the weights at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
-// v0 = f0 = the mapped value.
-void func_0893D6A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 block = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const float input = ctx.fpr[12];
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const float a18 = float_at(rt, block + 0x18u);
-    const float a1c = float_at(rt, block + 0x1Cu);
-    const float a20 = float_at(rt, block + 0x20u);
-    const float a24 = float_at(rt, block + 0x24u);
-    const float a28 = float_at(rt, block + 0x28u);
-    const float a2c = float_at(rt, block + 0x2Cu);
-    const float a30 = float_at(rt, block + 0x30u);
-    const float a34 = float_at(rt, block + 0x34u);
-    const auto curve = [&](float x) { return call_float(rt, ctx, 0x08B49D7Cu, {}, {x}); };
-    float result;
-    if (byte_at(rt, 0x08CDE655u) != 0u) {
-        if (input < 0.0f) {
-            if (input <= -a20) {
-                result = a24;
-            } else if (-a18 <= input) {
-                result = psp_mul(-input, a1c) / a18;
-            } else {
-                result = a1c + psp_mul(-input - a18, a24 - a1c) / (a20 - a18);
-            }
-        } else if (!(0.0f < input)) {
-            result = 0.0f;
-        } else if (a30 <= input) {
-            result = -a34;
-        } else if (input <= a28) {
-            result = psp_mul(-input, a2c) / a28;
-        } else {
-            result = -(a2c + psp_mul(input - a28, a34 - a2c) / (a30 - a28));
-        }
-    } else if (input < 0.0f) {
-        float shaped = input;
-        float base = -input;
-        if (input < -1.0f) {
-            shaped = -1.0f;
-            base = 1.0f;
-        }
-        const float plain = a1c + psp_mul(a20, curve(base - a18));
-        if (byte_at(rt, 0x08CF2A48u) == 0u) {
-            result = plain;
-        } else {
-            const u32 offset = index * 4u;
-            const float entry = float_at(rt, 0x08CF2A40u + offset);
-            const float edge = -entry;
-            if (!(edge < shaped)) {
-                result = plain;
-            } else {
-                const float weight = float_at(rt, 0x08CF2A38u + offset);
-                const float scaled = psp_mul(psp_mul(a1c + psp_mul(a20, curve(entry - a18)), psp_mul(shaped, shaped)) /
-                                                 psp_mul(edge, edge),
-                                             weight);
-                result = psp_mul(plain, 1.0f - weight) + scaled;
-            }
-        }
-    } else {
-        const float shaped = 1.0f < input ? 1.0f : input;
-        const float plain = -a2c - psp_mul(a30, curve(shaped - a28));
-        if (byte_at(rt, 0x08CF2A48u) == 0u) {
-            result = plain;
-        } else {
-            const u32 offset = index * 4u;
-            const float edge = float_at(rt, 0x08CF2A30u + offset);
-            if (!(shaped < edge)) {
-                result = plain;
-            } else {
-                const float weight = float_at(rt, 0x08CF2A28u + offset);
-                const float scaled = psp_mul(psp_mul(-a2c - psp_mul(a30, curve(edge - a28)), psp_mul(shaped, shaped)) /
-                                                 psp_mul(edge, edge),
-                                             weight);
-                result = psp_mul(plain, 1.0f - weight) + scaled;
-            }
-        }
-    }
-    ctx.fpr[0] = result;
-}
-
 // 0x088057A0: j 0x08A4D37C; nop
 // 0x0885C0D4: j 0x08864A74; lw a0, 4(a0)
 // 0x0885F428: j 0x0885F3FC; lw a0, 0(a0)
@@ -170,4 +86,3 @@ void func_0893D6A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW916(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_916::name, gt::ReturnKind::kind)
-NEW916(0x0893D6A4u, func_0893D6A4, Float);

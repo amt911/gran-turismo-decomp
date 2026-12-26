@@ -219,16 +219,7 @@ s32 scaled_by_100(s32 value, u32 factor) {
 
 // 0x08829F08: action 0x0885E414.
 
-// 0x08829F60: action 0x0885F460.
-void func_08829F60(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885F460u); }
-
 // 0x08829FB8: action 0x0885F444.
-
-// 0x0882A010: action 0x0885EA48.
-void func_0882A010(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885EA48u); }
-
-// 0x0882A068: action 0x0885E940.
-void func_0882A068(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885E940u); }
 
 // 0x0882A118: action 0x0885E8DC.
 
@@ -238,17 +229,11 @@ void func_0882A068(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x
 
 // 0x0882A480: action 0x0885E764.
 
-// 0x0882A4D8: action 0x0886006C.
-void func_0882A4D8(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0886006Cu); }
-
 // 0x0882A588: action 0x088622B8.
 
 // 0x0882A5E0: action 0x08863340.
 
 // 0x08847580: 0x08847008(scope), 0x08846E50(scope) -> 0x088D5AFC.
-
-// 0x08847958: action 0x088D4D24.
-void func_08847958(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x088D4D24u); }
 
 // 0x088479B0: action 0x088D59B8.
 
@@ -294,23 +279,6 @@ void func_08847958(Runtime &rt, AllegrexContext &ctx) { scope_action(rt, ctx, 0x
 
 // 0x08AA91A0 (a0 = a holder, a1, a2, a3): tail-calls 0x08C31374(member at +4, a1, a2, a3); a null member asserts with
 // 0x08CB30B0.
-
-// 0x08AC0388 (a0 = an object): two virtual calls (slots 0x0C and 0x10), 0x08B15B10(object->+8, object + 0x10, -1), then a
-// tail call through the vtable slot 0x08 of object->+8.
-void func_08AC0388(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, self, 0x0Cu, {self});
-        call_virtual(rt, ctx, self, 0x10u, {self});
-        call(rt, ctx, 0x08B15B10u, {word(rt, self + 8u), self + 0x10u, 0xFFFFFFFFu});
-        member = word(rt, self + 8u);
-        target = word(rt, word(rt, member) + 8u);
-    }
-    tail_call(ctx, target, {member});
-}
 
 // 0x08B0DA60: walks the global list at 0x08D7734C, asking each node's object at +4 for its vtable slot 0x3C; the first
 // answer that is zero ends the walk with v0 = 0, a null node ends it with v0 = 1 (and so does an empty list).
@@ -439,9 +407,3 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p10::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08829F60u, func_08829F60, Word);
-NEW_MAIN6(0x0882A010u, func_0882A010, Word);
-NEW_MAIN6(0x0882A068u, func_0882A068, Word);
-NEW_MAIN6(0x0882A4D8u, func_0882A4D8, Word);
-NEW_MAIN6(0x08847958u, func_08847958, Word);
-NEW_MAIN6(0x08AC0388u, func_08AC0388, Word);

@@ -179,9 +179,6 @@ void pairs_to_call(Runtime &rt, AllegrexContext &ctx, u32 target) { GuestFrame f
     ctx.gpr[2] = call_guest(rt, ctx, target, {self, sp + 0x10u, sp + 8u});
 }
 
-void func_08C6C51C(Runtime &rt, AllegrexContext &ctx) { pairs_to_call(rt, ctx, 0x08C6B8FCu); }
-
-
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
 // and the original leaves a0 alone between the calls.
 
@@ -218,4 +215,3 @@ void func_08C6C51C(Runtime &rt, AllegrexContext &ctx) { pairs_to_call(rt, ctx, 0
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p9::name, gt::ReturnKind::kind)
-NEW5(0x08C6C51Cu, func_08C6C51C, Word);

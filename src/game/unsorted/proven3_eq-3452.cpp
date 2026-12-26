@@ -41,36 +41,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x088E494C (a0 = object): v0 = 1 when the virtual at +0x34 answers nonzero and the byte at +0x525 of the word at object is nonzero;
 // otherwise 0.
 
-// 0x089BFD4C (a0 = object): *object = 0x08CCA568, +0x38 = 0x08CCA7A8; calls 0x08B28DC4(object + 0x2B0), 0x08A5B9EC(object + 0x264),
-// 0x08A19DD4(object + 0x22C); tail call 0x089E2430(object).
-void func_089BFD4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCA568u);
-        put(rt, self + 0x38u, 0x08CCA7A8u);
-        call(rt, ctx, 0x08B28DC4u, {self + 0x2B0u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x264u});
-        call(rt, ctx, 0x08A19DD4u, {self + 0x22Cu});
-    }
-    tail_call(ctx, 0x089E2430u, {self});
-}
-
-// 0x0886A7B0 (a0 = object): sub = object + 0x4238; 0x0886BFC0(sub); word +0x4240 = 0x08CBF6E8; 0x0886D88C(sub); 0x08B28DC4(object + 0x4210);
-// tail call 0x08875138(object + 8).
-void func_0886A7B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 sub = self + 0x4238u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x0886BFC0u, {sub});
-        put(rt, self + 0x4240u, 0x08CBF6E8u);
-        call(rt, ctx, 0x0886D88Cu, {sub});
-        call(rt, ctx, 0x08B28DC4u, {self + 0x4210u});
-    }
-    tail_call(ctx, 0x08875138u, {self + 8u});
-}
-
 // 0x08B0D120 (no arguments): walks the list at 0x08D7734C; each item's virtual at +0x3C must answer nonzero for every item; v0 = 1 when
 // all answer nonzero (or the list is empty), else the first 0 answer.
 
@@ -97,6 +67,4 @@ void func_08A75AE0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3452_p3::name, gt::ReturnKind::kind)
-NEWM(0x089BFD4Cu, func_089BFD4C, Word);
-NEWM(0x0886A7B0u, func_0886A7B0, Word);
 NEWM(0x08A75AE0u, func_08A75AE0, Word);

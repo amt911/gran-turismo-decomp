@@ -69,71 +69,7 @@ void release_refcounted(Runtime &rt, AllegrexContext &ctx, u32 object) {
     if (weak == 1u) call_virtual(rt, ctx, object, 0xCu, {object});
 }
 
-void func_08BCD250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC4310u);
-    u32 inner = word(rt, self + 4u);
-    call_set(rt, ctx, 0x08B34888u, {inner});
-    if (word(rt, inner + 0x2Cu) != 0u && byte_u(rt, inner + 0x30u) == 0u) {
-        put8(rt, inner + 0x30u, 1u);
-        call_set(rt, ctx, 0x08B34B2Cu, {inner});
-        put8(rt, inner + 0x30u, 0u);
-    }
-    call_set(rt, ctx, 0x08B34B24u, {inner});
-    call_set(rt, ctx, 0x08BBC0A0u, {self + 0x540u});
-    release_refcounted(rt, ctx, word(rt, self + 0x53Cu));
-    const u32 owned = word(rt, self + 0x52Cu);
-    if (owned != 0u) {
-        call_virtual(rt, ctx, owned, 0u, {owned, word(rt, self + 0x528u)});
-        put(rt, self + 0x52Cu, 0u);
-        put(rt, self + 0x528u, 0u);
-    }
-    put(rt, self + 0x74u, 0x08CC4320u);
-    put(rt, self + 0x70u, 0x08CD7118u);
-    put(rt, self + 0x6Cu, 0x08CC4338u);
-    put(rt, self + 0x3Cu, 0x08CC4358u);
-    release_refcounted(rt, ctx, word(rt, self + 0x38u));
-    release_refcounted(rt, ctx, word(rt, self + 0x2Cu));
-    release_refcounted(rt, ctx, word(rt, self + 0x1Cu));
-    release_refcounted(rt, ctx, word(rt, self + 0x14u));
-    release_refcounted(rt, ctx, word(rt, self + 0x0Cu));
-    // (the object at +4 is only loaded again below, not released)
-    inner = word(rt, self + 4u);
-    call_set(rt, ctx, 0x08B34888u, {inner});
-    if (word(rt, inner + 0x2Cu) == 0u) {
-        call_set(rt, ctx, 0x08B34B24u, {inner});
-        const u32 owner = word(rt, inner + 0x38u);
-        if (owner != 0u) {
-            call_virtual(rt, ctx, owner, 0u, {owner, word(rt, inner + 0x34u)});
-            put(rt, inner + 0x38u, 0u);
-            put(rt, inner + 0x34u, 0u);
-        }
-        call_set(rt, ctx, 0x08B28BE0u, {inner});
-        call_set(rt, ctx, 0x08B64654u, {inner});
-    } else {
-        put(rt, inner + 0x2Cu, word(rt, inner + 0x2Cu) - 1u);
-        u32 first = 0u;
-        u32 second = 0u;
-        if (word(rt, inner + 0x2Cu) == 0u) {
-            const u32 pair = word(rt, inner + 0x34u);
-            if (pair != 0u) {
-                second = word(rt, inner + 0x38u);
-                first = pair;
-                put(rt, inner + 0x34u, 0u);
-                put(rt, inner + 0x38u, 0u);
-            }
-            if (byte_u(rt, inner + 0x30u) != 0u) call_set(rt, ctx, 0x08B34C1Cu, {inner});
-        }
-        call_set(rt, ctx, 0x08B34B24u, {inner});
-        if (first != 0u) call_virtual(rt, ctx, first, 8u, {first});
-        if (second != 0u) call_virtual(rt, ctx, second, 0u, {second, first});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 } // namespace
 } // namespace big_08BCD250
 } // namespace gt::game
 
-GT_DECOMP(0x08BCD250u, gt::game::big_08BCD250::func_08BCD250, gt::ReturnKind::Word);

@@ -64,12 +64,6 @@ void func_08AAEAAC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AAE904u, {object});
 }
 
-// 0x089DA2EC: count_then_call with the final call 0x089D7640.
-void func_089DA2EC(Runtime &rt, AllegrexContext &ctx) { count_then_call(rt, ctx, 0x089D7640u); }
-
-// 0x089DA3E4: count_then_call with the final call 0x089D75D8.
-void func_089DA3E4(Runtime &rt, AllegrexContext &ctx) { count_then_call(rt, ctx, 0x089D75D8u); }
-
 // 0x08A75C80 (a0 = object, a1 = range pointer): resets the object, allocates the range size (rounded down to 4) through 0x08A5BC20,
 // and fills it through 0x08C250A0 with a3 = the frame's scratch word; v0 = that result.
 
@@ -78,54 +72,14 @@ void func_089DA3E4(Runtime &rt, AllegrexContext &ctx) { count_then_call(rt, ctx,
 
 // 0x089F86F8: the same shape as 0x089A1298 with vtable 0x08CC7C38, +0x38 0x08CC7E24, constructor 0x08BE5B74 and shift 6.
 
-// 0x089D57EC (a0 = self): fetches a pointer into the frame slot through 0x089D57AC; a null pointer makes 0x08A5BB7C report 0x08CA6DB0;
-// then 0x08A85B1C on (slot, the byte +0x3C != 0), 0x08A5BAD8 on (self, word) when the slot differs from self, and 0x08A5B9EC twice.
-void func_089D57EC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 slot = frame.at(0u);
-    const u32 out = frame.at(4u);
-    call(rt, ctx, 0x089D57ACu, {slot});
-    const u32 found = word(rt, slot);
-    if (found == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6DB0u});
-    const u32 flag = rt.memory().load8(found + 0x3Cu) != 0u ? 1u : 0u;
-    call(rt, ctx, 0x08A85B1Cu, {out, flag});
-    if (self != out) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, out)});
-    call(rt, ctx, 0x08A5B9ECu, {out});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // 0x089A3FEC (a0 = self): fetches a pointer into the scratch word through 0x089A354C; a null pointer reports 0x08CA4D28; then 0x08A85B1C on
 // (slot, bit 9 of word +0x138), 0x08A5BAD8 when self differs from the slot, and 0x08A5B9EC on both slots.
 
 // 0x0885BF5C (a0 = self): calls 0x088627F4 and 0x08B2E2B8 (0x000493E0), stores -1 at the vtable +0x10 field, then counts: while the index
 // is below the limit from 0x0885EC1C, a non-zero 0x0885E4DC answer stores the index in the same field and returns 1. v0 = 1 on every path.
 
-// 0x0890BCA8 (a0 = self, a1 = argument): copies the 0x30 bytes at frame+0x40 down to frame+0 (the last word from frame+0x70 to frame+0x30),
-// after 0x08AF4DF4 filled frame+0x40; then 0x0890B92C on (self, frame, 0, 0).
-void func_0890BCA8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x90u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    call(rt, ctx, 0x08AF4DF4u, {frame.at(0x40u), argument, 0u});
-    u32 src = frame.at(0x40u);
-    u32 dst = frame.at(0u);
-    const u32 end = frame.at(0x70u);
-    do {
-        for (u32 k = 0u; k < 16u; k += 4u) put(rt, dst + k, word(rt, src + k));
-        src += 0x10u;
-        dst += 0x10u;
-    } while (src != end);
-    put(rt, dst, word(rt, src));
-    call(rt, ctx, 0x0890B92Cu, {self, frame.at(0u), 0u, 0u});
-}
-
 }  // namespace new_batch_main_3459_p3
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p3::name, gt::ReturnKind::kind)
 NEWM(0x08AAEAACu, func_08AAEAAC, Word);
-NEWM(0x089DA2ECu, func_089DA2EC, Word);
-NEWM(0x089DA3E4u, func_089DA3E4, Word);
-NEWM(0x089D57ECu, func_089D57EC, Word);
-NEWM(0x0890BCA8u, func_0890BCA8, Word);

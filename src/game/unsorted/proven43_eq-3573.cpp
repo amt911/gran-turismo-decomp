@@ -117,37 +117,6 @@ void add_to_keyed_list(Runtime &rt, AllegrexContext &ctx, u32 head_offset, u32 m
 // 0x08909038 (a0 = mesh, a1 = point, a2 = side): v0 = the plane the point is in front of (or behind, side 0) whose
 // vertices come nearest to it; 0 when none.
 
-// 0x08885B90 (a0 = object): destructor; releases the two owned objects, two strings and a shared object.
-void func_08885B90(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    for (const u32 offset : {0x190u, 0x194u}) {
-        const u32 owned = word(rt, self + offset);
-        if (owned != 0u) {
-            const u32 vtable = word(rt, owned);
-            ctx.gpr[3] = vtable;
-            (void)call_indirect(rt, ctx, word(rt, vtable + 0x2Cu), {owned});
-            put(rt, self + offset, 0u);
-        }
-    }
-    call(rt, ctx, 0x08884B98u, {self});
-    release_string(rt, ctx, word(rt, self + 0x188u), kEmptyRepOther, 0x08B93554u, frame.at(1u));
-    release_string(rt, ctx, word(rt, self + 0x184u), kEmptyRepOther, 0x08B93554u, frame.at(0u));
-    const u32 shared = word(rt, self + 0x6Cu);
-    if (shared != 0u && count_down(rt, ctx, shared + 4u)) {
-        const u32 vtable = word(rt, shared);
-        ctx.gpr[3] = vtable;
-        (void)call_indirect(rt, ctx, word(rt, vtable + 8u), {shared});
-        if (count_down(rt, ctx, shared + 8u)) {
-            const u32 again = word(rt, shared);
-            ctx.gpr[3] = again;
-            (void)call_indirect(rt, ctx, word(rt, again + 0xCu), {shared});
-        }
-    }
-    put(rt, self + 0x50u, 0x08CC1798u);
-    call(rt, ctx, 0x08AF86DCu, {self + 0x50u});
-}
-
 // 0x089C8B14 (a0 = result string, a2 = pointer to a name): v0 = a0; the result is empty when the lookup fails.
 
 } // namespace
@@ -155,4 +124,3 @@ void func_08885B90(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3573_p43::name, gt::ReturnKind::Word)
-NEWM(0x08885B90u, func_08885B90);

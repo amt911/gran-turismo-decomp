@@ -165,83 +165,6 @@ u32 stream_take(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
 // that sets +0xC / +0x10 from the same value's sign. A non-zero counter at state +0x6C is decremented and returned;
 // else 0x088C0DCC(self, 0, state[0x97] & 1, state[0x97] & 2) with the angle in f13 decides, and v0 = -0x4C.
 
-// 0x088C6CB8 (a0 = a record: word +0 the element count, +4 the array of 0x40-byte elements whose float at +0x14 is
-// ordered, 0x088C50C4(elements, index) answering an element; a1 = the start index, a2 / a3 = two output words, f12 =
-// the value being located): with fewer than 2 elements it tail-calls 0x088C6B34 with the same arguments (f12 too).
-// Otherwise, when the second-to-last element's value is not above the last's, a value below the first element answers
-// (last, 0) type 1, one not below element count-2 answers (count-2, 0) type 2, and the spiral (offsets 0, +1, -2,
-// +3, ... around a1) answers (predecessor, element) type 3 for the element whose predecessor is above the value and
-// which is not; count+1 steps without one answer 0. v0 = the type, or the tail callee's answer.
-void func_088C6CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx);
-    SavedFloats saved_floats(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 start = ctx.gpr[5];
-    const u32 low_out = ctx.gpr[6];
-    const u32 high_out = ctx.gpr[7];
-    const u32 count = word(rt, self);
-    const float value = ctx.fpr[12];
-    ctx.fpr[21] = value;
-    if (static_cast<s32>(count) < 2) {
-        ctx.fpr[12] = value;
-        tail_call(ctx, 0x088C6B34u, {self, start, low_out, high_out});
-        return;
-    }
-    const u32 last = call_set(rt, ctx, 0x088C50C4u, {self, count - 1u});
-    const float last_value = float_at(rt, last + 0x14u);
-    const u32 second_last = call_set(rt, ctx, 0x088C50C4u, {self, count - 2u});
-    if (!(float_at(rt, second_last + 0x14u) <= last_value)) {
-        const u32 first = call_set(rt, ctx, 0x088C50C4u, {self, 0u});
-        if (value < float_at(rt, first + 0x14u)) {
-            put(rt, high_out, count - 1u);
-            put(rt, low_out, 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        const u32 wrap_element = call_set(rt, ctx, 0x088C50C4u, {self, count - 2u});
-        if (float_at(rt, wrap_element + 0x14u) <= value) {
-            put(rt, high_out, count - 2u);
-            put(rt, low_out, 0u);
-            ctx.gpr[2] = 2u;
-            return;
-        }
-        s32 position = static_cast<s32>(start);
-        u32 step = 0u;
-        for (;;) {
-            u32 offset = 0u - step;  // negu
-            if ((step & 1u) != 0u) offset = step;
-            position = static_cast<s32>(static_cast<u32>(position) + offset);
-            step += 1u;
-            u32 wrapped = static_cast<u32>(position);
-            if (position < 0) {
-                wrapped = count + static_cast<u32>(position);
-            } else if (!(position < static_cast<s32>(count))) {
-                wrapped = static_cast<u32>(position) - count;
-            }
-            u32 previous = wrapped - 1u;  // the beqz delay slot computes it either way
-            if (static_cast<s32>(previous) < 0) previous += count;
-            if (wrapped != 0u) {
-                const u32 before = call_set(rt, ctx, 0x088C50C4u, {self, previous});
-                if (!(value < float_at(rt, before + 0x14u))) {
-                    const u32 current = call_set(rt, ctx, 0x088C50C4u, {self, wrapped});
-                    if (!(float_at(rt, current + 0x14u) <= value)) {  // bc1fl: taken when the compare is false
-                        put(rt, high_out, previous);
-                        put(rt, low_out, wrapped);
-                        ctx.gpr[2] = 3u;
-                        return;
-                    }
-                }
-            }
-            if (static_cast<s32>(count) < static_cast<s32>(step)) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    ctx.fpr[12] = value;
-    tail_call(ctx, 0x088C6B34u, {self, start, low_out, high_out});
-}
-
 // 0x088F2D98 (a0 = a particle-like record: the s16 at +8 is the first entry index, the word at +4 the entry table of
 // 0x40-byte entries, the u16 at +0xA an entry index written back; f12 = a time step): walks the entry chain the low
 // 13 bits of each entry's first word links. Each entry integrates four floats (the settings' +0x54 / +0x60 / +0x6C and
@@ -288,4 +211,3 @@ void func_088C6CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define MAIN201(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_201_f20::name, gt::ReturnKind::kind)
-MAIN201(0x088C6CB8u, func_088C6CB8, Word);

@@ -109,15 +109,8 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 
 // The field at this + 0x14 is a word multiplied by the virtual's answer (mult / mflo: signed), emitted as a day.
 
-void func_08A73BD0(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x38u, FieldKind::SignedHalf, CompareOp::ResultAtLeast, 0x08CB0BA8u, 0x08A97A6Cu); }
-
-
-
-
-
 } // namespace
 } // namespace new_batch_main_530_p6
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p6::name, gt::ReturnKind::kind)
-NEW530(0x08A73BD0u, func_08A73BD0, Word);

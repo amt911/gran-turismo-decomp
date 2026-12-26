@@ -205,18 +205,8 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, Field field, Com
 // A derived constructor: two vtable stores, the base constructor on this + 4, an RTTI/offset word fix-up, then the second
 // base's constructor on this + 0xA8 and a chain constructor in a tail call.
 
-void func_08BBB908(Runtime &rt, AllegrexContext &ctx) { insert_range(rt, ctx, 0x08BBB8F8u, 2u); }
-void func_08C49930(Runtime &rt, AllegrexContext &ctx) { insert_range(rt, ctx, 0x08C46F94u, 1u); }
-
-
-
-
-
-
 } // namespace
 } // namespace new_batch_main_936
 } // namespace gt::game
 
 #define NEW936(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_936::name, gt::ReturnKind::kind)
-NEW936(0x08BBB908u, func_08BBB908, Word);
-NEW936(0x08C49930u, func_08C49930, Word);

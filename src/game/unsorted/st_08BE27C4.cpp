@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BE27C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -106,60 +109,55 @@ void func_08BE27C4(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(0xCu)));
 }
 
-// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a2; the other arguments up to t0 are 0.
-void func_08BE94E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0u), float_argument(ctx, 0));
-    call(rt, ctx, 0x0896A9C4u, {self, 0u, frame.at(0u), 0u, 0u});
-}
-
-// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a1; the other arguments up to t0 are 0.
-void func_08BE9510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0u), float_argument(ctx, 0));
-    call(rt, ctx, 0x0896A9C4u, {self, frame.at(0u), 0u, 0u, 0u});
-}
-
-// Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, 0, 0, &first, &second).
-void func_08BE953C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = argument(ctx, 1);
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const float first = float_at(rt, pair);
-    const float second = float_at(rt, pair + 4u);
-    put_float(rt, frame.at(4u), first);
-    put_float(rt, frame.at(0u), second);
-    call(rt, ctx, 0x0896A9C4u, {self, 0u, 0u, frame.at(4u), frame.at(0u)});
-}
-
-// Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, &first, &second, 0, 0).
-void func_08BE9574(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = argument(ctx, 1);
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const float first = float_at(rt, pair);
-    const float second = float_at(rt, pair + 4u);
-    put_float(rt, frame.at(4u), first);
-    put_float(rt, frame.at(0u), second);
-    call(rt, ctx, 0x0896A9C4u, {self, frame.at(4u), frame.at(0u), 0u, 0u});
-}
-
-// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in t0; the other arguments up to t0 are 0.
-void func_08BE9684(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0u), float_argument(ctx, 0));
-    call(rt, ctx, 0x0896A9C4u, {self, 0u, 0u, 0u, frame.at(0u)});
-}
-
 } // namespace st_08BE27C4
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BE27C4;
+
+// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a2; the other arguments up to t0 are 0.
+GT_FUNCTION(0x08BE94E4u, func_08BE94E4, Void, (Game &game, u32 self, float f0)) {
+    Frame frame(game, 0x20u);
+    put_float(game, frame.at(0u), f0);
+    func_0896A9C4(game, self, 0u, frame.at(0u), 0u, 0u);
+}
+
+// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a1; the other arguments up to t0 are 0.
+GT_FUNCTION(0x08BE9510u, func_08BE9510, Void, (Game &game, u32 self, float f0)) {
+    Frame frame(game, 0x20u);
+    put_float(game, frame.at(0u), f0);
+    func_0896A9C4(game, self, frame.at(0u), 0u, 0u, 0u);
+}
+
+// Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, 0, 0, &first, &second).
+GT_FUNCTION(0x08BE953Cu, func_08BE953C, Void, (Game &game, u32 self, u32 pair)) {
+    Frame frame(game, 0x20u);
+    const float first = float_at(game, pair);
+    const float second = float_at(game, pair + 4u);
+    put_float(game, frame.at(4u), first);
+    put_float(game, frame.at(0u), second);
+    func_0896A9C4(game, self, 0u, 0u, frame.at(4u), frame.at(0u));
+}
+
+// Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, &first, &second, 0, 0).
+GT_FUNCTION(0x08BE9574u, func_08BE9574, Void, (Game &game, u32 self, u32 pair)) {
+    Frame frame(game, 0x20u);
+    const float first = float_at(game, pair);
+    const float second = float_at(game, pair + 4u);
+    put_float(game, frame.at(4u), first);
+    put_float(game, frame.at(0u), second);
+    func_0896A9C4(game, self, frame.at(4u), frame.at(0u), 0u, 0u);
+}
+
+// Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in t0; the other arguments up to t0 are 0.
+GT_FUNCTION(0x08BE9684u, func_08BE9684, Void, (Game &game, u32 self, float f0)) {
+    Frame frame(game, 0x20u);
+    put_float(game, frame.at(0u), f0);
+    func_0896A9C4(game, self, 0u, 0u, 0u, frame.at(0u));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08BE27C4u, gt::game::st_08BE27C4::func_08BE27C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE94E4u, gt::game::st_08BE27C4::func_08BE94E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE9510u, gt::game::st_08BE27C4::func_08BE9510, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE953Cu, gt::game::st_08BE27C4::func_08BE953C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE9574u, gt::game::st_08BE27C4::func_08BE9574, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE9684u, gt::game::st_08BE27C4::func_08BE9684, gt::ReturnKind::Word);

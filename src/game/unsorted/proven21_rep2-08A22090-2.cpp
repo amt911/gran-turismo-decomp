@@ -59,43 +59,6 @@ GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 u32 sra(u32 value, unsigned bits) { return static_cast<u32>(static_cast<s32>(value) >> bits); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
-// 0x08A22090 (a0, a1, a2 = a count, a3 = pointer to two objects): a temporary at sp comes from 0x08A22050 and is
-// destroyed; with a count of 2 or more the two objects' virtuals +0x54 (a float) and +0x30 run and 0x08AB87C0 gets the
-// temporary's +0x14 with them.
-void func_08A22090(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg1 = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 objects = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    // The prologue's stores before the first jal (sw s2 / s1 / s0 / ra, swc1 f20 in its delay slot): the caller's
-    // values, still in the registers at entry, so they are the memory state at that call.
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    // The delay slot's `swc1 $f20, 0x20($sp)`: a bit copy of f20, as the original (`bit_cast`; a byte-wise memcpy would
-    // leave the bits of a NaN unconstrained to the solver, and this word is compared at the first call).
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
-    // Every call here keeps v0/v1/f0 as the callee left them (`call_result`, not `call`): `mov.s $f20, $f0` copies the
-    // 0x54 virtual's f0, and a callee that leaves f0 alone (the 0x08A5BB7C stub) hands back the caller's — the caller's
-    // f0 after the previous jal, not the one it had at entry, so a call that drops f0 lets a stale value reach f12.
-    call_result(rt, ctx, 0x08A22050u, {frame.at(0u), arg1, count, objects});
-    const u32 temporary = word(rt, frame.at(0u));
-    if (temporary == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CAAA84u});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    if (static_cast<s32>(count) < 2) {
-        ctx.gpr[2] = 1u;  // the asm's `slti` result is still in v0 on this path
-        return;
-    }
-    const u32 first = word(rt, objects);
-    if (first == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});
-    const float scale = call_indirect_result(rt, ctx, word(rt, word(rt, first) + 0x54u), {first}).f0;
-    const u32 second = word(rt, objects + 4u);
-    if (second == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});
-    const u32 value = call_indirect_result(rt, ctx, word(rt, word(rt, second) + 0x30u), {second}).v0;
-    call_floats(rt, ctx, 0x08AB87C0u, {temporary + 0x14u, value}, {scale});
-}
-
 // The shared body of 0x08A5E338 / 0x08A5E40C / 0x08A835B0 / 0x08A83684 / 0x08A8B410 (a0 = object, a1 = output, a3 =
 // pointer to the list object): the list object's virtual at `virtual_offset` runs twice (a2 = the second call's v0 and a3
 // its v1 go on), the middle call combines the object's +0x18/+0x1C with it, `last` builds the result at sp from the
@@ -226,4 +189,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p21::name, gt::ReturnKind::kind)
-NEW539(0x08A22090u, func_08A22090, Word);

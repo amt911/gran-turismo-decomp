@@ -1,0 +1,77 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release(Game &game, u32 string, u32 allocator) {
+    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    const u32 chars = word(game, string);
+    if (chars - 0xCu == kEmptyStringRep) return;
+    const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
+    if (old <= 0) (void)func_08B8542C(game, chars - 0xCu);
+}
+
+u32 registry(Game &game, u32 ref) {
+    const u32 object = word(game, ref);
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, u32 self)) {
+    constexpr u32 kEmptyText = 0x08CA9B30u;
+    constexpr u32 kFormatText = 0x08CA9B40u;
+    constexpr u32 kWorkerEntry = 0x08A14D6Cu;
+    Frame frame(game, 0xD0u);
+    const u32 registry_ref = frame.at(0xCu);
+    const u32 handle_ref = frame.at(0x10u);
+    const u32 name = self + 0x10Du;
+    func_089C9C34(game, registry_ref);
+    func_089C4CC4(game, registry(game, registry_ref), name);
+    const u32 found_in = registry(game, registry_ref);
+    const u32 text = frame.at(8u);
+    func_08B85EB8(game, text, kEmptyText, frame.at(3u));
+    func_089C5D04(game, handle_ref, found_in, text);
+    release(game, text, frame.at(1u));
+    if (word(game, handle_ref) == 0u) {
+        const u32 buffer = frame.at(0x24u);
+        gt_libc_snprintf(game, buffer, 0x80u, kFormatText, name);
+        const u32 owner = registry(game, registry_ref);
+        const u32 label = frame.at(4u);
+        func_08B85EB8(game, label, buffer, frame.at(2u));
+        func_089C9F24(game, owner, handle_ref, label, 1u);
+        release(game, label, frame.at(0u));
+    }
+    func_089C6370(game, registry(game, registry_ref));
+    const u32 entry = func_089C4FD4(game, registry(game, registry_ref));
+    const u32 slot_object = self + 0x18u;
+    call_pointer(game, word(game, word(game, entry) + 0x124u), {entry});
+    func_08AD0018(game, slot_object);
+    func_08A1AA24(game, slot_object, entry);
+    put(game, frame.at(0x18u), 0x10000u);
+    put(game, frame.at(0x20u), self);
+    put(game, frame.at(0x1Cu), kWorkerEntry);
+    put(game, frame.at(0x14u), 0u);
+    const u32 attributes = func_08B2E314(game, 1u, 5u);
+    const u32 state = func_08B2E134(game, attributes);
+    const u32 handle = func_08B2E7DC(game, frame.at(0x1Cu), frame.at(0x14u), state);
+    put(game, self + 0x104u, handle);
+    func_08B2E214(game, handle);
+    gt_core_holder_destroy(game, handle_ref);
+    gt_core_holder_destroy(game, registry_ref);
+}
+
+} // namespace gt::game

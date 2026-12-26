@@ -39,22 +39,6 @@ struct Saved {
 };
 
 
-// 0x08B03408(dst, a1, source): copies a float3 into the stack's first three slots, appends 1.0f and calls func_08B03170.
-void func_08B03408(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[6];
-    const u32 x = word(rt, source);
-    const u32 y = word(rt, source + 4u);
-    const u32 z = word(rt, source + 8u);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x0u), x);
-        put(rt, frame.at(0x4u), y);
-        put(rt, frame.at(0x8u), z);
-        put(rt, frame.at(0xCu), 0x3F800000u);
-        (void)call(rt, ctx, 0x08B03170u, {ctx.gpr[4], ctx.gpr[5], frame.at(0x0u)});
-    }
-}
-
 // 0x08B468BC(this): func_08B46880(this); func_08C7AED0(0x08B46868, this) (signed) is stored at +0x4898 and answers 1 when
 // it is not negative, 0 otherwise.
 
@@ -85,4 +69,3 @@ void func_08B03408(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2078(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2078::name, gt::ReturnKind::kind)
-NEW2078(0x08B03408u, func_08B03408, Word);

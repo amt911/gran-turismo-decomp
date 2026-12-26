@@ -42,70 +42,7 @@ void widen_fill(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
-void func_08C54E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(0u);
-
-    if (self == source) {
-        ctx.gpr[2] = self;
-        return;
-    }
-
-    const u32 inline_records = self + 0x24u;
-    const s32 count = static_cast<s32>(word(rt, source + 0x64u));
-    u32 records = inline_records;
-    if (count >= 9) {
-        records = call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(count) << 3});
-        for (u32 i = 0u; i != word(rt, source + 0x64u); ++i) {
-            put(rt, records + i * 8u, 0u);
-            put(rt, records + i * 8u + 4u, 0u);
-        }
-    }
-
-    const u32 holder = word(rt, source + 0x18u);
-    if (holder != 0u) call(rt, ctx, 0x08B6085Cu, {holder + 0xCu, 1u});
-    call(rt, ctx, 0x08B6534Cu, {self, 0u});
-    const u32 old_records = word(rt, self + 0x68u);
-    if (old_records != inline_records) {
-        if (old_records != 0u) call(rt, ctx, 0x08B61FC0u, {old_records});
-        put(rt, self + 0x68u, 0u);
-    }
-    call(rt, ctx, 0x08B653DCu, {self});
-
-    const s32 total = static_cast<s32>(word(rt, source + 0x64u));
-    put(rt, self + 0x18u, holder);
-    if (total > 0) {
-        const u32 from = word(rt, source + 0x68u);
-        for (s32 i = 0; i != total; ++i) {
-            put(rt, records + static_cast<u32>(i) * 8u, word(rt, from + static_cast<u32>(i) * 8u));
-            put(rt, records + static_cast<u32>(i) * 8u + 4u, word(rt, from + static_cast<u32>(i) * 8u + 4u));
-        }
-    }
-    put(rt, self + 0x68u, records);
-    put(rt, self + 0x64u, static_cast<u32>(total));
-    put(rt, self + 0xCu, word(rt, source + 0xCu));
-    put(rt, self + 8u, word(rt, source + 8u));
-    put(rt, self + 4u, word(rt, source + 4u));
-    put(rt, self + 0x70u, word(rt, source + 0x70u));
-
-    if (byte_at(rt, source + 0x75u) == 0u) widen_fill(rt, ctx, source);
-    if (byte_at(rt, self + 0x75u) == 0u) widen_fill(rt, ctx, self);
-    put_byte(rt, self + 0x74u, byte_at(rt, source + 0x74u));
-
-    call(rt, ctx, 0x08B5C450u, {temporary, source + 0x6Cu});
-    call(rt, ctx, 0x08B5D1E0u, {self + 0x6Cu, temporary});
-    call(rt, ctx, 0x08B5D34Cu, {temporary});
-    call(rt, ctx, 0x08C548C4u, {self, self + 0x6Cu});
-    call(rt, ctx, 0x08B6534Cu, {self, 2u});
-    put(rt, self + 0x10u, word(rt, source + 0x10u));
-    call(rt, ctx, 0x08C54CFCu, {self, word(rt, self + 0x14u)});
-    ctx.gpr[2] = self;
-}
-
 } // namespace big_08C54E74
 } // namespace gt::game
 
 #define BIG1(address, name, kind) GT_DECOMP(address, gt::game::big_08C54E74::name, gt::ReturnKind::kind)
-BIG1(0x08C54E74u, func_08C54E74, Word);

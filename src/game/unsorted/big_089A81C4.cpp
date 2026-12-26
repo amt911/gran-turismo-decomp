@@ -107,47 +107,6 @@ void finish_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 member) {
 
 } // namespace
 
-void func_089A81C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xA0u);
-
-    const u32 target = call_set(rt, ctx, kGetTarget, {self}).v0;
-    if (target == 0u) return;  // v0 = 0
-    const u32 state = call_set(rt, ctx, kGetState, {self}).v0;
-    const u32 flag = call_set(rt, ctx, kGetFlag, {self}).v0;
-    (void)call_set(rt, ctx, kSetState, {self, 3u});
-    (void)call_set(rt, ctx, kSetFlag, {self, 2u});
-
-    if (state == 0u) {
-        if (word(rt, self + 0x2Cu) != 0u) notify(rt, ctx, frame, self, arg, 0x2Cu);
-        if (word(rt, self + 0x30u) != 0u) notify(rt, ctx, frame, self, arg, 0x30u);
-    } else if (state == 1u) {
-        if (flag == 0u && word(rt, self + 0x2Cu) != 0u) notify(rt, ctx, frame, self, arg, 0x2Cu);
-        if (word(rt, self + 0x30u) != 0u) notify(rt, ctx, frame, self, arg, 0x30u);
-    }
-    if (word(rt, self + 0x34u) != 0u) notify(rt, ctx, frame, self, arg, 0x34u);
-
-    (void)call_set(rt, ctx, kLock, {kMutex});
-    finish_member(rt, ctx, self, 0x20u);
-    finish_member(rt, ctx, self, 0x24u);
-    reset_member(rt, ctx, self, 0x20u, frame.at(0x14u), kRefCopy);
-    reset_member(rt, ctx, self, 0x24u, frame.at(0x10u), kRefCopy);
-    reset_member(rt, ctx, self, 0x28u, frame.at(0x0Cu), kRefFromPtr);
-    reset_member(rt, ctx, self, 0x2Cu, frame.at(0x08u), kRefFromPtr);
-    reset_member(rt, ctx, self, 0x30u, frame.at(0x04u), kRefFromPtr);
-    reset_member(rt, ctx, self, 0x34u, frame.at(0x00u), kRefFromPtr);
-    put(rt, self + 0x38u, 3u);
-    (void)call_set(rt, ctx, kUnlock, {kMutex});
-
-    const u32 vptr = word(rt, target);
-    const u32 slot_target = word(rt, vptr + 0x164u);
-    ctx.gpr[3] = vptr;  // `lw v1, 0(s4); lw v0, 0x164(v1); jalr v0`
-    ctx.gpr[2] = slot_target;
-    (void)call_set(rt, ctx, slot_target, {target, arg});
-}
-
 } // namespace big_089A81C4
 } // namespace gt::game
 
-GT_DECOMP(0x089A81C4u, gt::game::big_089A81C4::func_089A81C4, gt::ReturnKind::Word);

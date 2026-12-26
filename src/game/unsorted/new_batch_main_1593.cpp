@@ -116,9 +116,6 @@ void func_08C10EE8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = destination;
 }
 
-void func_08B947FC(Runtime &rt, AllegrexContext &ctx) { node_insert(rt, ctx, 0x08B35DA0u, 0x08B36170u, 0x08B9432Cu); }
-void func_08C4EA54(Runtime &rt, AllegrexContext &ctx) { node_insert(rt, ctx, 0x08B62344u, 0x08B36170u, 0x08C7464Cu); }
-
 // 0x0892BD4C: constructor. Vtable 0x08CC6740 at self, a 0x9C node linked at self+0x260, then a guarded static (vtable 0x08CC6768).
 // Returns -1 (the node's word at +0x98).
 
@@ -139,8 +136,6 @@ void func_08C4EA54(Runtime &rt, AllegrexContext &ctx) { node_insert(rt, ctx, 0x0
 
 #define NEW1593(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1593::name, gt::ReturnKind::kind)
 NEW1593(0x08C10EE8u, func_08C10EE8, Word);
-NEW1593(0x08B947FCu, func_08B947FC, Word);
-NEW1593(0x08C4EA54u, func_08C4EA54, Word);
 
 }  // namespace new_batch_main_1593
 }  // namespace gt::game

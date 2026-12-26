@@ -146,21 +146,6 @@ enum class Reported { Word, Float };
 // +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
 // +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
 
-// 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
-// value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
-void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 second_area = self + 0x18u;
-    const u32 first_area = self + 0x30u;
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x089AB800u, {self});
-    call_set(rt, ctx, 0x089B14F0u, {self, first_area, second_area});
-    call_set(rt, ctx, 0x089B1874u, {self, first_area, 0u, value});
-    call_set(rt, ctx, 0x089AFA10u, {self, first_area, second_area});
-    tail_call(ctx, 0x089AB8A8u, {self});
-}
-
 // 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
 
 // 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
@@ -179,4 +164,3 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
-NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

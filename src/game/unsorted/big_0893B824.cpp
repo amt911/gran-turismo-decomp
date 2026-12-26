@@ -41,47 +41,7 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_0893B824(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    const float value = ctx.fpr[12];
-    const u32 record = word(rt, self + 8u);
-    s32 kind = signed_byte_at(rt, record + 3u);
-    if (kind == 4 && mode == 0u) {
-        call_full(rt, ctx, kPrepareRecord, {word(rt, self), byte_at(rt, record)});
-        kind = signed_byte_at(rt, record + 3u);
-    }
-    if (kind == 4 && mode < 2u) call_full(rt, ctx, kFinishRecord, {word(rt, self), byte_at(rt, record)});
-
-    float scaled = value;
-    if (mode == 0u) {
-        scaled = value / float_at(rt, word(rt, self + 0xCu) + 0x68u);
-    } else if (mode == 1u) {
-        scaled = psp_mul(value, float_bits(0x42C80000u));
-    }
-    const s32 whole = static_cast<s32>(ctx.fpu_float_to_word(scaled, 1u));  // trunc.w.s
-    ctx.fpr[0] = std::bit_cast<float>(whole);
-    if ((mode == 0u && whole >= 4) || (mode == 1u && whole >= 0x28)) put_byte(rt, record + 0x74Eu, 0xDu);
-
-    ctx.gpr[2] = byte_at(rt, record + 0x74Au) < 0xDu ? 1u : 0u;
-    ctx.fpr[12] = value;
-    if (ctx.gpr[2] != 0u) call_full(rt, ctx, kApply, {self, mode, argument}, {value});
-
-    float limited = psp_mul(value, float_bits(0x38D1B717u));
-    ctx.fpr[12] = limited;
-    if (!(float_bits(0x3E4CCCCDu) <= limited)) return;
-    if (float_bits(0x3F800000u) < limited) limited = float_bits(0x3F800000u);
-    ctx.fpr[12] = limited;
-    ctx.gpr[2] = 0x18u;
-    if (byte_at(rt, record + 0x74Au) != 0u && !(float_at(rt, record + 0x744u) <= limited)) return;
-    put_byte(rt, record + 0x74Au, 0x18u);
-    put_float(rt, record + 0x744u, limited);
-}
-
 } // namespace
 } // namespace big_0893B824
 } // namespace gt::game
 
-GT_DECOMP(0x0893B824u, gt::game::big_0893B824::func_0893B824, gt::ReturnKind::Word);

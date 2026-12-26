@@ -175,66 +175,13 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // calls the object's vtable entry 0x4C with (object), then calls a1[0]'s vtable entry 0x84 with (result, argument, first result).
 // v0 = the result object.
 
-void func_08B8A828(Runtime &rt, AllegrexContext &ctx) { insert_range_move(rt, ctx, 0x08B8A7C0u, 1u); }
-void func_08BB1324(Runtime &rt, AllegrexContext &ctx) { insert_range_move(rt, ctx, 0x08BB1314u, 2u); }
-
-
-
-
-
-
-
-
-
 // Releases the four pointers at +4, +8, +0xC, +0x10 and clears the byte at +0. v0 ends as the last loaded pointer (or the
 // release's result when it was non-null), as the original leaves it.
 
 // Copies 0x34 bytes from a1 into this + 0x44, sets the byte at this + 0x78 and unlocks this->4 + 4.
-
-// A derived constructor: two vtable stores, a base constructor at this + 4, an RTTI/offset word fix-up, then a base
-// constructor at this + 0xA8 and a chain constructor.
-void func_08C79FA4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CDC374u);
-    put(rt, self + 0xA8u, 0x08CDC388u);
-    call(rt, ctx, 0x08C786B4u, {self + 4u});
-    const u32 base = 0x08CDC358u;
-    const u32 first = word(rt, base + 4u);
-    const u32 second = word(rt, base + 8u);
-    const u32 offset = word(rt, first - 0xCu);
-    put(rt, self, first);
-    put(rt, self + offset, second);
-    put(rt, self + 0xA8u, 0x08CDB088u);
-    call(rt, ctx, 0x08B6543Cu, {self + 0xA8u});
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// A derived destructor: vtable stores, a member release at this + 0xAC, then a chain destructor.
-void func_08C798FC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CDC314u);
-    put(rt, self + 0xACu, 0x08CDC328u);
-    call(rt, ctx, 0x08C786B4u, {self + 8u});
-    const u32 base = 0x08CDC2F8u;
-    const u32 first = word(rt, base + 4u);
-    const u32 second = word(rt, base + 8u);
-    const u32 offset = word(rt, first - 0xCu);
-    put(rt, self, first);
-    put(rt, self + offset, second);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0xACu, 0x08CDB088u);
-    call(rt, ctx, 0x08B6543Cu, {self + 0xACu});
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 } // namespace
 } // namespace new_batch_main_8_p9
 } // namespace gt::game
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_8_p9::name, gt::ReturnKind::kind)
-NEW8(0x08B8A828u, func_08B8A828, Word);
-NEW8(0x08BB1324u, func_08BB1324, Word);
-NEW8(0x08C79FA4u, func_08C79FA4, Word);
-NEW8(0x08C798FCu, func_08C798FC, Word);

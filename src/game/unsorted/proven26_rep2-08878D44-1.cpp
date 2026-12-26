@@ -418,32 +418,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // helper + 4, 0) and 0x0885EBDC(this) are polled (0x08B2E2B8(0x3E80) between tries); the answer is 1 only when all succeeded; the
 // helper is closed (0x088DB974) and the byte at owner + 0x3FDB cleared.
 
-// 0x08878D44 (a0 = an object): 0x08AB85F0(frame); the frame's value (0x08AB856C) goes to 0x088755B4(object, value) and the next one
-// (0x08AB856C again) to 0x088756F0(object, 0x08CA008C, value); a non-null result is passed through 0x0886A9A0(result, 2) and, when
-// that is non-null too, 0x08885288(second, first); the frame string is released like a shared string.
-void func_08878D44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AB85F0u, {frame.at(4)});
-    const u32 first_value = call(rt, ctx, 0x08AB856Cu, {frame.at(4)});
-    const u32 target = call(rt, ctx, 0x088755B4u, {object, first_value});
-    const u32 second_value = call(rt, ctx, 0x08AB856Cu, {frame.at(4)});
-    const u32 found = call(rt, ctx, 0x088756F0u, {object, 0x08CA008Cu, second_value});
-    if (found != 0u) {
-        const u32 converted = call(rt, ctx, 0x0886A9A0u, {found, 2u});
-        if (converted != 0u) call(rt, ctx, 0x08885288u, {converted, target});
-    }
-    const u32 text = word(rt, frame.at(4));
-    const u32 header = text - 0xCu;
-    // v1 / v0 hold the string and the sentinel on the exit that releases nothing.
-    ctx.gpr[3] = text;
-    ctx.gpr[2] = 0x08D75298u;
-    if (header != 0x08D75298u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B93554u, {header, frame.at(0)});
-    }
-}
-
 // 0x08A5B5C0 (a0 = a result slot, a1 = a source, a2 = a descriptor, a3 = a count): the source's object at +0x38 (null asserts with
 // 0x08CAFB04) is asked through its vtable slot 0x120 for an element size, times a3; added to the descriptor's +0x1C or to the +0xC of
 // the one at +0x18 (null asserts with 0x08CAFB0C) it gives an end; 0x08A57B54(frame, source + 0x38, descriptor + 0x18, end) builds a
@@ -461,4 +435,3 @@ void func_08878D44(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p26::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08878D44u, func_08878D44, Word);

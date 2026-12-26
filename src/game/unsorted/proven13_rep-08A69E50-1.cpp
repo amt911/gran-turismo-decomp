@@ -67,27 +67,6 @@ void callable_vs_member(Runtime &rt, AllegrexContext &ctx, bool at_least) {
     ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {answer_block});
 }
 
-// 0x08A69E50: sltu (answer < bound) then xori 1 -> the answer is at least the bound.
-void func_08A69E50(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 answer_block = frame.at(0u);
-    const u32 temporary = frame.at(4u);
-    const u32 callable = word(rt, ctx.gpr[7]);
-    if (callable == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB044Cu});
-    const u32 vtable = word(rt, callable);
-    const u32 slot = word(rt, vtable + 0x5Cu);
-    call_indirect(rt, ctx, slot, {answer_block, callable});
-    // After the jalr the asm reads the answer from the block (`lw $v0, 0($sp)`), not from the virtual call's v0.
-    const u32 answer = word(rt, answer_block);
-    const u32 bound = word(rt, self + 0x14u);
-    call(rt, ctx, 0x08A97A6Cu, {temporary, static_cast<u32>(answer >= bound)});
-    if (destination != temporary) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {answer_block});
-}
-
 // 0x08A69F94: sltu (bound < answer) then xori 1 -> the bound is at least the answer (so the answer is at most it).
 
 // 0x08A6A0D8: xor of the two words, then sltu zero -> the answer differs from the bound.
@@ -303,4 +282,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p13::name, gt::ReturnKind::kind)
-NEW536(0x08A69E50u, func_08A69E50, Word);

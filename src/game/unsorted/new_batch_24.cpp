@@ -193,14 +193,6 @@ void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32
     if (position != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {position, word(rt, frame.at(4u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
-void func_08C2B298(Runtime &rt, AllegrexContext &ctx) {
-    insert_one_element(rt, ctx, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, 0x08CB1CA0u);
-}
-void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
-    insert_one_element(rt, ctx, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
-}
-
-
 // func_08880BAC(self = a0): releases the two objects at self + 4 and self + 8 through their virtual slot 0x2C (each field
 // cleared), func_08880874(self), the shared object at self + 0x34, stores the vtable word 0x08CBF368 at self + 0x20 and
 // releases the shared object at self + 0x18; the shared object at self + 0x10 then loses one use, and when that was the
@@ -273,112 +265,6 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // step ends with func_08AB897C(list, index, 0, 1.0).
 
 
-
-// func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
-// selector is 0x68 or more), each choosing the three codes handed to func_08B584D0 and the two colours handed to
-// func_08B584F4(a, a, a) and the tail jump to func_08B583FC(b, b, b); some entries take their colours from the low byte of
-// value (one of them its complement).
-void func_08B5853C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = ctx.gpr[4] - 0x42u;
-    const u32 value = ctx.gpr[5] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    // 0: 0x08B58590, 1: 0x08B58578, 2: 0x08B585A8, 3: 0x08B585C0, 4: 0x08B585DC, 5: 0x08B585F4, 6: 0x08B5860C,
-    // 7: 0x08B58624, 8: 0x08B5863C, 9: 0x08B58654, 10: 0x08B5866C, 11: 0x08B58684, 12: 0x08B5869C, 13: 0x08B586B4,
-    // 14: 0x08B586CC.
-    static constexpr std::uint8_t kHandler[0x68] = {
-        7,  0,  0,  0,  0,  0,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  8,  0,  2,  0,  0,  0,  5,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  9,  0,  3,  0,  0,  0,  6,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0,  0,  0,  0,  12, 0,  0,  0,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  0,  0,  0,  13, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  14, 0,  0,  0,  10, 11,
-    };
-    const unsigned handler = selector < 0x68u ? kHandler[selector] : 0u;
-    u32 first = 0x400u;
-    u32 second = 0x302u;
-    u32 third = 0x303u;
-    u32 left = 0xFFu;
-    u32 right = 0xFFu;
-    switch (handler) {
-    case 1u:
-        first = 0x401u;
-        second = 0x302u;
-        third = 0x302u;
-        break;
-    case 2u:
-        second = 0x304u;
-        third = 0x305u;
-        break;
-    case 3u:
-        left = value;
-        right = (~value) & 0xFFu;
-        second = 0x30Au;
-        third = 0x30Au;
-        break;
-    case 4u:
-        second = 0x302u;
-        third = 0x30Au;
-        break;
-    case 5u:
-        second = 0x304u;
-        third = 0x30Au;
-        break;
-    case 6u:
-        left = value;
-        second = 0x30Au;
-        third = 0x30Au;
-        break;
-    case 7u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x302u;
-        break;
-    case 8u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x304u;
-        break;
-    case 9u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x30Au;
-        right = value;
-        break;
-    case 10u:
-        left = value;
-        second = 0x30Au;
-        third = 0x30Au;
-        right = 0u;
-        break;
-    case 11u:
-        second = 0x30Au;
-        third = 0x30Au;
-        left = 0u;
-        right = value;
-        break;
-    case 12u:
-        second = 0x30Au;
-        third = 0x302u;
-        left = 0u;
-        break;
-    case 13u:
-        second = 0x30Au;
-        third = 0x304u;
-        left = 0u;
-        break;
-    case 14u:
-        first = 0x401u;
-        second = 0x30Au;
-        third = 0x30Au;
-        left = value;
-        right = value;
-        break;
-    default:
-        break;
-    }
-    call_set(rt, ctx, 0x08B584D0u, {first, second, third});
-    call_set(rt, ctx, 0x08B584F4u, {left, left, left});
-    tail_call(ctx, 0x08B583FCu, {right, right, right});
-}
 
 // func_089A9E58(self = a0, pairs = a1, extra = a2, f12 = a scale): builds a vertex list and hands it to the object's
 // virtual slot 0x10C. With a positive scale: the direction from pairs[0]/pairs[1] to pairs[2]/pairs[3] scaled by
@@ -510,15 +396,8 @@ void locale_digit_step(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, out, 1u);
     ctx.gpr[2] = 1u;
 }
-void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ctx); }
-
-
 } // namespace
 } // namespace new_batch_24
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_24::name, gt::ReturnKind::kind)
-NEW24(0x08C2B298u, func_08C2B298, Word);
-NEW24(0x08C3548Cu, func_08C3548C, Word);
-NEW24(0x08B5853Cu, func_08B5853C, Word);
-NEW24(0x08C55FDCu, func_08C55FDC, Word);

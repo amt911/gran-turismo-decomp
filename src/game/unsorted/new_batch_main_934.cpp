@@ -52,29 +52,6 @@ inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address);
 // other + 0x3C) with 0x08B1FCD4, clears other + 0xA4 (in the call's delay slot), unlocks other + 4 with 0x08B34B24,
 // runs 0x08B10A7C(this, other) and ends by unlocking this + 0x14.
 
-// 0x08B1728C (a0 = object): 0x08B0CC04 primes the 0x130-byte block at sp, the object's state words are set (-1 at
-// +0x19F8, the block's address at +0x19E0, the byte at +0x19DC and the words at +0x19EC, +0x19F0, +0x19FC zero, the
-// last one in the call's delay slot), the six members from +0x18D4 to +0x19B0 are primed with 0x08B28C74 and
-// 0x08B0C808(sp) finishes.
-void func_08B1728C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x130u);
-    call(rt, ctx, 0x08B0CC04u, {frame.at(0u)});
-    put(rt, self + 0x19F8u, 0xFFFFFFFFu);
-    put(rt, self + 0x19E0u, frame.at(0u));
-    rt.memory().store8(self + 0x19DCu, 0u);
-    put(rt, self + 0x19FCu, 0u);
-    put(rt, self + 0x19F0u, 0u);
-    put(rt, self + 0x19ECu, 0u);
-    call(rt, ctx, 0x08B28C74u, {self + 0x18D4u});
-    call(rt, ctx, 0x08B28C74u, {self + 0x1900u});
-    call(rt, ctx, 0x08B28C74u, {self + 0x192Cu});
-    call(rt, ctx, 0x08B28C74u, {self + 0x1958u});
-    call(rt, ctx, 0x08B28C74u, {self + 0x1984u});
-    call(rt, ctx, 0x08B28C74u, {self + 0x19B0u});
-    call(rt, ctx, 0x08B0C808u, {frame.at(0u)});
-}
-
 // 0x08B2DFB4: 0x08B2DEE4 and 0x08B2DF58 each answer 64 bits (v0 / v1); the difference that comes out the same twice
 // in a row is the answer — low half in v0, high half in v1. Both remembered halves start at -1.
 
@@ -181,4 +158,3 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 } // namespace gt::game
 
 #define NEWMAIN934(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_934::name, gt::ReturnKind::kind)
-NEWMAIN934(0x08B1728Cu, func_08B1728C, Word);

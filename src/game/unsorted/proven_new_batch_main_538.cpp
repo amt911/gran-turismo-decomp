@@ -64,25 +64,6 @@ s32 trunc_w_s(float value) {
     return static_cast<s32>(value);
 }
 
-// 0x088549C4 (a0 = destination, a1 = the first key, a3 = the second key): two lookups, each func_088547C4(cell,
-// key) + func_08854678(holder) (the holder reported through func_08A5BB7C(0x08C9E188) when null) +
-// func_08A5B9EC(cell), then func_088A6C48(first, second) combines them. v0 = that last answer.
-void func_088549C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second_key = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088547C4u, {frame.at(4u), ctx.gpr[5]});
-    u32 holder = word(rt, frame.at(4u));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 first = call(rt, ctx, 0x08854678u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    call(rt, ctx, 0x088547C4u, {frame.at(0u), second_key});
-    holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 second = call(rt, ctx, 0x08854678u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = call(rt, ctx, 0x088A6C48u, {first, second});
-}
-
 // 0x088E5A34 (a0 = object with the owner at +0 and a member at +4): func_088E59A0(a0) and func_088E57CC(a0) clear
 // it; when the owner has a child at +0xA4, func_08B2E2B8(0x4E20) runs, the child's virtual +0x2C is called and the
 // owner's +0xA4 cleared; the member's virtual +4 runs; a non-null owner ends the function with its virtual +4 as a
@@ -254,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538::name, gt::ReturnKind::kind)
-NEW538(0x088549C4u, func_088549C4, Word);

@@ -71,103 +71,27 @@ void vtable_ctor(Runtime &rt, AllegrexContext &ctx, u32 base, u32 vtable_at_0x38
     }
 }
 
-// 0x08854804 (a0 = object, a1 = handle record): the base-class selection with the 0x08CF6ED8 key, then the assignment.
-void func_08854804(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A76AB4u, 0x08854718u); }
-
 // 0x088588AC: same shape as 0x08854804, another assign tail.
 
 // 0x0890F838 (a0, a1 = object, a2 = a3, a3): first call gets a2 = a3 (its copy sits before the jal), then a1 = 0,
 // then f12 = 50.0f and the tail call with a0 = a1.
 
-// 0x089657FC: the 0x08CF6ED8 selection, then the assign tail.
-void func_089657FC(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089BA130u, 0x08965710u); }
-
-// 0x08969284: the same shape, its own selection helper.
-void func_08969284(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089BAC44u, 0x08969198u); }
-
-// 0x08973FC4: the same shape, another assign tail.
-void func_08973FC4(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A76AB4u, 0x08973E4Cu); }
-
 // 0x08974918: the same shape, its own selection helper.
-
-// 0x089767F0 (a0 = object): base constructor with (a0, 1), then +0x38 and +0 get their tables; v0 = the +0x38 one.
-void func_089767F0(Runtime &rt, AllegrexContext &ctx) { vtable_ctor(rt, ctx, 0x08993DECu, 0x08CCCF68u, 0x08CCCD10u); }
-
-// 0x08976A44: the 0x08CF6ED8 selection, then the assign tail.
-void func_08976A44(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08993BF4u, 0x08976938u); }
-
-// 0x08976D14 (a0 = object): the 0x089767F0 shape with its own base and tables.
-void func_08976D14(Runtime &rt, AllegrexContext &ctx) { vtable_ctor(rt, ctx, 0x089FE458u, 0x08CCABF0u, 0x08CCA998u); }
-
-// 0x08978040: the 0x08CF6ED8 selection, then the assign tail.
-void func_08978040(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A76AB4u, 0x08977F54u); }
 
 // 0x0897DBDC: the same shape, another assign tail.
 
-// 0x0897EA2C: its own selection helper, its own assign tail.
-void func_0897EA2C(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08969190u, 0x0897E798u); }
-
 // 0x089898DC: the same selection helper, another assign tail.
-
-// 0x0898E1B0: its own selection helper and assign tail.
-void func_0898E1B0(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x0899537Cu, 0x0898E0C4u); }
-
-// 0x089919A0: the 0x08CF6ED8 selection, then the assign tail.
-void func_089919A0(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A76AB4u, 0x089918F4u); }
-
-// 0x089919E0: byte-identical body to 0x089919A0.
-void func_089919E0(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A76AB4u, 0x089918F4u); }
-
-// 0x08991DAC: its own selection helper and assign tail.
-void func_08991DAC(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089FFC94u, 0x08991CA0u); }
 
 // 0x08992860: its own selection helper and assign tail.
 
 // 0x08995594: the shared selection helper 0x089948F4, its own assign tail.
 
-// 0x089965B0: the same selection helper, another assign tail.
-void func_089965B0(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089948F4u, 0x089964C4u); }
-
-// 0x08999B14: its own selection helper and assign tail.
-void func_08999B14(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089FC5D0u, 0x08999A28u); }
-
-// 0x0899AF4C: the shared selection helper, the shared assign tail.
-void func_0899AF4C(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089948F4u, 0x0899AEA0u); }
-
 // 0x0899AF8C: byte-identical body to 0x0899AF4C.
 
 // 0x0899BAC4: its own selection helper and assign tail.
 
-// 0x0899DF28: its own selection helper and assign tail.
-void func_0899DF28(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089A274Cu, 0x0899DCB4u); }
-
-// 0x089A2818: its own selection helper, the assign tail of 0x089A2858.
-void func_089A2818(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A0D868u, 0x089A276Cu); }
-
-// 0x089A2858: byte-identical body to 0x089A2818.
-void func_089A2858(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x08A0D868u, 0x089A276Cu); }
-
 #undef NEW890
 #define NEW890(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_890::name, gt::ReturnKind::kind)
-NEW890(0x08854804u, func_08854804, Word);
-NEW890(0x089657FCu, func_089657FC, Word);
-NEW890(0x08969284u, func_08969284, Word);
-NEW890(0x08973FC4u, func_08973FC4, Word);
-NEW890(0x089767F0u, func_089767F0, Word);
-NEW890(0x08976A44u, func_08976A44, Word);
-NEW890(0x08976D14u, func_08976D14, Word);
-NEW890(0x08978040u, func_08978040, Word);
-NEW890(0x0897EA2Cu, func_0897EA2C, Word);
-NEW890(0x0898E1B0u, func_0898E1B0, Word);
-NEW890(0x089919A0u, func_089919A0, Word);
-NEW890(0x089919E0u, func_089919E0, Word);
-NEW890(0x08991DACu, func_08991DAC, Word);
-NEW890(0x089965B0u, func_089965B0, Word);
-NEW890(0x08999B14u, func_08999B14, Word);
-NEW890(0x0899AF4Cu, func_0899AF4C, Word);
-NEW890(0x0899DF28u, func_0899DF28, Word);
-NEW890(0x089A2818u, func_089A2818, Word);
-NEW890(0x089A2858u, func_089A2858, Word);
 
 } // namespace
 } // namespace new_batch_main_890

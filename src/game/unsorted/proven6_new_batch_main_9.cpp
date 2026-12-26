@@ -260,26 +260,6 @@ void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 
 // ---- destructors, constructors and object plumbing ------------------------------------------------------------------
 
-// func_0885C538(self): under the lock at self+8, func_0885E430(self->+4), then func_0885C3C8(self); self->+0->+0x30 and
-// +0x34 are cleared and eight 8-byte entries at +0x38 store -1 in both words. v0 is the last entry's address.
-void func_0885C538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, kLock, {self + 8u});
-    call_set(rt, ctx, 0x0885E430u, {word(rt, self + 4u)});
-    call_set(rt, ctx, kUnlock, {self + 8u});
-    call_set(rt, ctx, 0x0885C3C8u, {self});
-    put(rt, word(rt, self) + 0x30u, 0u);
-    put(rt, word(rt, self) + 0x34u, 0u);
-    std::uint32_t address = 0u;
-    for (std::uint32_t i = 0u; i != 8u; ++i) {
-        address = word(rt, self) + i * 8u;
-        put(rt, address + 0x38u, 0xFFFFFFFFu);
-        put(rt, address + 0x3Cu, 0xFFFFFFFFu);
-    }
-    ctx.gpr[2] = address;
-}
-
 // func_0886C31C(self, value) -> the byte at +0x14 of the record found in the map at self->+4 (+0x1DC .. +0x1E0):
 // func_08B93AE8 finds it, the entry at `value` is inserted by func_08B940D8 (with the byte at frame+4 cleared) when the
 // value sorts before the found one or the map is at its end.
@@ -415,4 +395,3 @@ void func_0885C538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p6::name, gt::ReturnKind::kind)
-NEW9(0x0885C538u, func_0885C538, Word);

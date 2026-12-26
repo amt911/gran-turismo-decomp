@@ -421,26 +421,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // 1.0 becomes 1.3; and when the three timed values at +0x49C/+0x4A0/+0x4A4 are exactly 100.0, 1000.0 and 0, the +0xC, +0x30
 // and +0x38 words replace them (and +0x34). No frame, no call.
 
-// 0x0898E358 (a0 = an out record, a1 = unused, a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary),
-// 0x0898D8D4(temporary, object's virtual at +0x3C), released, then the result through 0x08A85B1C into a stack slot given to a0.
-void func_0898E358(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 out = ctx.gpr[4];
-    const u32 object_pointer = ctx.gpr[7];
-    const u32 slot = frame.at(4u);
-    call(rt, ctx, 0x0898E170u, {slot});
-    const u32 temporary = word(rt, slot);
-    if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
-    const u32 object = word(rt, object_pointer);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3C7Cu});
-    const u32 value = call_slot(rt, ctx, object, 0x3Cu, {object}).v0;
-    const u32 result = call(rt, ctx, 0x0898D8D4u, {temporary, value});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), result});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x0899DDA0 / 0x0899DE64 (a0 = self, a2 = a count, a3 = a pointer to an object): 0x0899DD60(&temporary),
 // 0x0899D164(temporary) as a float; with a positive count the object's virtual at +0x54 replaces it; 0x0899D214(temporary,
 // float); release the temporary.
@@ -484,4 +464,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p13::name, gt::ReturnKind::kind)
-NEW15(0x0898E358u, func_0898E358, Word);

@@ -25,20 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08ACC9D0: calls 0x08ACC6B4(this); when this->+4 is set, calls the vtable slot 0 of that object with (obj, this->+0),
 // then clears this->+0 and this->+4.
 
-// 0x08AD5524: copies the pair at a1 into this+4/+8, clears the byte at +0xC, returns 1 (after 0x08AD5394(this)).
-void func_08AD5524(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    call(rt, ctx, 0x08AD5394u, {self});
-    const u32 first = word(rt, src);
-    const u32 second = word(rt, src + 4u);
-    rt.memory().store8(self + 0xCu, 0u);
-    put(rt, self + 4u, first);
-    put(rt, self + 8u, second);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08B20C00: calls the method at (node->+4)->+8 with the entry a0 for every node of the list at 0x08D74F44;
 // v0 is the last call's result, or 0x000A0000 when the list is empty.
 
@@ -64,9 +50,6 @@ void copy_blocks(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = cur;
     ctx.gpr[2] = dst;
 }
-void func_08C15F9C(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
-void func_08C16084(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
-
 // 0x08C55C24: stores the vtable and the payload of a1 into this (the payload at this + vtable[-0xC]), then calls 0x08C54A7C
 // on this + the new vtable's [-0xC] offset.
 
@@ -105,6 +88,3 @@ void func_08C16084(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
 } // namespace gt::game
 
 #define NEW1567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1567::name, gt::ReturnKind::kind)
-NEW1567(0x08AD5524u, func_08AD5524, Word);
-NEW1567(0x08C15F9Cu, func_08C15F9C, Word);
-NEW1567(0x08C16084u, func_08C16084, Word);

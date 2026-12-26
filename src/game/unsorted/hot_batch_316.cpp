@@ -87,60 +87,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x0884C03C (a0 = the object, a1 = an argument for 0x08846EC8; v0 = a0): 0x08846EC8(a1) and 0x08A813F4(sp + 0x1C) run first; the
-// latter fills sp + 0x1C with a pointer whose virtual +0xA0 is looked up (0x08A5BB7C(name 0x08C9D044) runs when it is null).
-// Twice the same sequence runs: 0x08A69B3C(frame slot, name) formats the name (0x08C9D04C, then 0x08C9D054) into a local; a
-// 0x18-byte object is made (0x08A5BC20(0x18, 4), 0x08A76ACC), given the vtable 0x08CB6B88, 0x08A6972C(o + 0x14, slot), and
-// registered with 0x08A76AB4(local, sp + slot); 0x08A69D68 frees the local; then the pointer's virtual +0xA0 is called with the
-// second object and the local. The second round registers with 0x08A76ABC(o + 0x1C), and each local and object is released
-// (0x08A5B9EC). In between, 0x088D5018(0x08846EC8's result) feeds 0x08A85B1C(sp + 0x14, r) for the first virtual call, and
-// 0x088D47EC() feeds 0x08A950D0(sp + 0x20, 0, r, 0x10) whose result's +0x14 goes to 0x088D51BC(0x08846EC8's result).
-void func_0884C03C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{31u, 0x54u}, {30u, 0x50u}, {23u, 0x4Cu}, {22u, 0x48u}, {21u, 0x44u}, {20u, 0x40u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    const u32 first = call_set(rt, ctx, 0x08846EC8u, {argument});
-    call_set(rt, ctx, 0x08A813F4u, {frame.at(0x1Cu)});
-    const u32 target = word(rt, frame.at(0x1Cu));
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D044u});
-    const u32 virtual_call = word(rt, word(rt, target) + 0xA0u);
-    call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0x8u), 0x08C9D04Cu});
-    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 0x4u});
-    call_set(rt, ctx, 0x08A76ACCu, {made});
-    put(rt, made + 0x0u, 0x08CB6B88u);
-    call_set(rt, ctx, 0x08A6972Cu, {made + 0x14u, frame.at(0x8u)});
-    put(rt, frame.at(0xCu), made);
-    call_set(rt, ctx, 0x08A76AB4u, {frame.at(0x18u), frame.at(0xCu)});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0x8u)});
-    const u32 prepared = call_set(rt, ctx, 0x088D5018u, {first});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0x14u), prepared});
-    call_set(rt, ctx, virtual_call, {target, frame.at(0x18u), frame.at(0x14u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    const u32 table = call_set(rt, ctx, 0x088D47ECu, {});
-    call_set(rt, ctx, 0x08A950D0u, {frame.at(0x20u), 0u, table, 0x10u});
-    call_set(rt, ctx, 0x088D51BCu, {first, word(rt, word(rt, frame.at(0x20u)) + 0x14u)});
-    const u32 second_target = word(rt, frame.at(0x1Cu));
-    if (second_target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D044u});
-    const u32 second_virtual = word(rt, word(rt, second_target) + 0xA0u);
-    call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08C9D054u});
-    const u32 second_made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 0x4u});
-    call_set(rt, ctx, 0x08A76ACCu, {second_made});
-    put(rt, second_made + 0x0u, 0x08CB6B88u);
-    call_set(rt, ctx, 0x08A6972Cu, {second_made + 0x14u, frame.at(0u)});
-    put(rt, frame.at(0x4u), second_made);
-    call_set(rt, ctx, 0x08A76AB4u, {frame.at(0x10u), frame.at(0x4u)});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    call_set(rt, ctx, second_virtual, {second_target, frame.at(0x10u), frame.at(0x20u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-    call_set(rt, ctx, 0x08A76ABCu, {object, frame.at(0x1Cu)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x20u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
-    ctx.gpr[2] = object;
-}
-
 // 0x0884C244 (a0 = the object, a1 = a pointer whose word is the target; v0 = the last release call's): word(a1) is asserted
 // (0x08A5BB7C(name 0x08C9CB80)) and its virtual +0x9C looked up. A 0x18-byte object is made (0x08A5BC20(0x18, 4), 0x08A76ACC),
 // given vtable 0x08CB6B88 and 0x08A6972C(o + 0x14, sp + 8) after 0x08A69B3C(sp + 8, 0x08C9D04C) formats that name; it is
@@ -150,127 +96,6 @@ void func_0884C03C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // local sp + 0, slot sp + 0x1C and virtual +0x9C; then 0x08846E50(a0) feeds 0x088D5588(r, virtual +0xDC(slot, 0)). The slot at
 // sp + 0x18 and the second local are released with 0x08A5B9EC.
 void func_0884C244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x50u); put(rt, frame.at(0x40u), G[30]); put(rt, frame.at(0x34u), G[21]); put(rt, frame.at(0x44u), G[31]); put(rt, frame.at(0x3Cu), G[23]); put(rt, frame.at(0x38u), G[22]); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x20u), G[16]); G[30] = G[4]; G[20] = word(rt, G[5] + 0x0u); { const bool tk = G[20] != 0u; G[21] = G[5]; if (!tk) { G[4] = 0x08CA0000u; G[4] = 0x08C9CB80u; call_here(rt, ctx, 0x08A5BB7Cu); } } G[2] = word(rt, G[20] + 0x0u); G[18] = frame.at(0x8u); G[5] = 0x08CA0000u; G[5] = 0x08C9D04Cu; G[4] = G[18]; G[19] = word(rt, G[2] + 0x9Cu); call_here(rt, ctx, 0x08A69B3Cu); G[5] = 0x4u; G[4] = 0x18u; call_here(rt, ctx, 0x08A5BC20u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08A76ACCu); G[2] = 0x08CB0000u; G[22] = 0x08CB6B88u; G[17] = frame.at(0x14u); G[4] = G[16] + 0x14u; put(rt, G[16] + 0x0u, G[22]); G[5] = G[18]; call_here(rt, ctx, 0x08A6972Cu); G[5] = frame.at(0xCu); G[4] = G[17]; put(rt, frame.at(0xCu), G[16]); G[23] = frame.at(0x18u); call_here(rt, ctx, 0x08A76AB4u); G[4] = G[18]; call_here(rt, ctx, 0x08A69D68u); G[5] = G[20]; G[6] = G[17]; { const std::uint32_t tg = G[19]; G[4] = G[23]; call_here(rt, ctx, tg); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[16] = word(rt, frame.at(0x18u)); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08C9CB80u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[2] = word(rt, G[3] + 0x3Cu); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[16] = G[2]; call_here(rt, ctx, 0x088D47E4u); { const bool tk = G[16] != G[2]; if (!tk) { G[19] = word(rt, G[21] + 0x0u); { const bool tk = G[19] != 0u; if (tk) { G[2] = word(rt, G[19] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08C9CB80u; call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[19] + 0x0u); } } G[5] = 0x08CA0000u; G[5] = 0x08C9D054u; G[4] = frame.at(0u); G[18] = word(rt, G[2] + 0x9Cu); call_here(rt, ctx, 0x08A69B3Cu); G[5] = 0x4u; G[4] = 0x18u; call_here(rt, ctx, 0x08A5BC20u); G[16] = G[2]; G[4] = G[2]; call_here(rt, ctx, 0x08A76ACCu); G[17] = frame.at(0x10u); G[4] = G[16] + 0x14u; put(rt, G[16] + 0x0u, G[22]); G[5] = frame.at(0u); call_here(rt, ctx, 0x08A6972Cu); G[5] = frame.at(0x4u); G[4] = G[17]; put(rt, frame.at(0x4u), G[16]); G[20] = frame.at(0x1Cu); call_here(rt, ctx, 0x08A76AB4u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A69D68u); G[6] = G[17]; G[5] = G[19]; { const std::uint32_t tg = G[18]; G[4] = G[20]; call_here(rt, ctx, tg); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[30]; call_here(rt, ctx, 0x08846E50u); G[16] = word(rt, frame.at(0x1Cu)); { const bool tk = G[16] != 0u; G[17] = G[2]; if (!tk) { G[4] = 0x08CA0000u; G[4] = 0x08C9CB80u; call_here(rt, ctx, 0x08A5BB7Cu); } } G[3] = word(rt, G[16] + 0x0u); G[4] = G[16]; G[2] = word(rt, G[3] + 0xDCu); { const std::uint32_t tg = G[2]; G[5] = 0u; call_here(rt, ctx, tg); } G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x088D5588u); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); } } G[4] = G[23]; call_here(rt, ctx, 0x08A5B9ECu);  G[30] = word(rt, frame.at(0x40u)); G[21] = word(rt, frame.at(0x34u)); G[23] = word(rt, frame.at(0x3Cu)); G[22] = word(rt, frame.at(0x38u)); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); }  } }
-
-// 0x08A8E85C (a0 = the object; v0 = 0x08B5C078's): an object constructor. 0x08A76ACC(a0) runs first, then the vtable 0x08CDD480
-// (0x08CCD480) is stored and the fields at +0x14 .. +0x1C are cleared. 0x08AAE204(+0x20, 0x08CF6ED8) and (+0x24, same) build two
-// node objects, +0x28 and +0x34 and +0x3C become self-linked pairs, +0x44 .. +0x50 are zero, +0x54 / +0x5C / +0x64 / +0x6C become
-// self-linked pairs, and +0x74 gets the empty string header 0x08D74FDC with count 1 at +0x78. 0x08AAE320(sp + 4, 0x08CF6ED8) is a
-// local node; a 0x48-byte object is made (0x08A5BC20(0x48, 4)) and built by 0x08AAEBF0(it, sp + 4, 0x08CF6F04, 5, +0x74, 1), given
-// vtable 0x08CD5618 and its +0x24 .. +0x3C fields cleared; it is stored at sp + 0 and 0x08AAE204(sp + 8, sp) registers it. When
-// +0x20 is not the local node at sp + 8 it is released (0x08A5BAD8(+0x20, word(sp + 8))) and +0x24 is released as well
-// (0x08A5BAD8(+0x24, word(+0x20))). Both locals are freed (0x08A5B9EC), a 0xC-byte object is made (0x08A5BC20(0xC, 4)) whose byte
-// +8 is cleared, and 0x08B5C078(it, +0x6C) runs last.
-void func_08A8E85C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    call_set(rt, ctx, 0x08A76ACCu, {object});
-    put(rt, object + 0x0u, 0x08CCD480u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x1Cu, 0u);
-    put(rt, object + 0x14u, 0u);
-    call_set(rt, ctx, 0x08AAE204u, {object + 0x20u, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08AAE204u, {object + 0x24u, 0x08CF6ED8u});
-    put(rt, object + 0x28u, object + 0x28u);
-    put(rt, object + 0x2Cu, object + 0x28u);
-    call_set(rt, ctx, 0x08A90470u, {object + 0x30u, 0x08CF6ED8u});
-    put(rt, object + 0x34u, object + 0x34u);
-    put(rt, object + 0x38u, object + 0x34u);
-    put(rt, object + 0x3Cu, object + 0x3Cu);
-    put(rt, object + 0x40u, object + 0x3Cu);
-    put(rt, object + 0x44u, 0u);
-    put(rt, object + 0x48u, 0u);
-    put(rt, object + 0x4Cu, 0u);
-    put(rt, object + 0x50u, 0u);
-    put(rt, object + 0x54u, object + 0x54u);
-    put(rt, object + 0x58u, object + 0x54u);
-    put(rt, object + 0x5Cu, object + 0x5Cu);
-    put(rt, object + 0x60u, object + 0x5Cu);
-    put(rt, object + 0x64u, object + 0x64u);
-    put(rt, object + 0x68u, object + 0x64u);
-    put(rt, object + 0x6Cu, object + 0x6Cu);
-    put(rt, object + 0x70u, object + 0x6Cu);
-    put(rt, object + 0x74u, 0x08D74FDCu);
-    put(rt, object + 0x78u, 1u);
-    call_set(rt, ctx, 0x08AAE320u, {frame.at(0x4u), 0x08CF6ED8u});
-    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x48u, 0x4u});
-    call_set(rt, ctx, 0x08AAEBF0u, {made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, word(rt, object + 0x78u)});
-    put(rt, made + 0x0u, 0x08CD5618u);
-    put(rt, made + 0x34u, made + 0x28u);
-    put(rt, made + 0x38u, 0u);
-    put(rt, made + 0x28u, 0u);
-    put(rt, made + 0x2Cu, 0u);
-    put(rt, made + 0x30u, made + 0x28u);
-    put(rt, made + 0x44u, 0u);
-    put(rt, made + 0x3Cu, 0u);
-    put(rt, made + 0x40u, 0u);
-    put(rt, frame.at(0x0u), made);
-    call_set(rt, ctx, 0x08AAE204u, {frame.at(0x8u), frame.at(0x0u)});
-    if (object + 0x20u != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x20u, word(rt, frame.at(0x8u))});
-    if (object + 0x24u != object + 0x20u) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x24u, word(rt, object + 0x20u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    const u32 footer = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 0x4u});
-    if (footer + 0x8u != 0u) store8(footer + 0x8u, 0u);
-    call_set(rt, ctx, 0x08B5C078u, {footer, object + 0x6Cu});
-}
-// func_08A8E85C with other constants:
-void func_08A8E640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    call_set(rt, ctx, 0x08A76ACCu, {object});
-    put(rt, object + 0x0u, 0x08CCD480u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x1Cu, 0u);
-    put(rt, object + 0x14u, 0u);
-    call_set(rt, ctx, 0x08AAE204u, {object + 0x20u, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08AAE204u, {object + 0x24u, 0x08CF6ED8u});
-    put(rt, object + 0x28u, object + 0x28u);
-    put(rt, object + 0x2Cu, object + 0x28u);
-    call_set(rt, ctx, 0x08A90470u, {object + 0x30u, 0x08CF6ED8u});
-    put(rt, object + 0x34u, object + 0x34u);
-    put(rt, object + 0x38u, object + 0x34u);
-    put(rt, object + 0x3Cu, object + 0x3Cu);
-    put(rt, object + 0x40u, object + 0x3Cu);
-    put(rt, object + 0x44u, 0u);
-    put(rt, object + 0x48u, 0u);
-    put(rt, object + 0x4Cu, 0u);
-    put(rt, object + 0x50u, 0u);
-    put(rt, object + 0x54u, object + 0x54u);
-    put(rt, object + 0x58u, object + 0x54u);
-    put(rt, object + 0x5Cu, object + 0x5Cu);
-    put(rt, object + 0x60u, object + 0x5Cu);
-    put(rt, object + 0x64u, object + 0x64u);
-    put(rt, object + 0x68u, object + 0x64u);
-    put(rt, object + 0x6Cu, object + 0x6Cu);
-    put(rt, object + 0x70u, object + 0x6Cu);
-    put(rt, object + 0x74u, 0x08D74FDCu);
-    put(rt, object + 0x78u, 1u);
-    call_set(rt, ctx, 0x08AAE320u, {frame.at(0x4u), 0x08CF6ED8u});
-    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x48u, 0x4u});
-    call_set(rt, ctx, 0x08AAEBF0u, {made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, word(rt, object + 0x78u)});
-    put(rt, made + 0x0u, 0x08CD5618u);
-    put(rt, made + 0x34u, made + 0x28u);
-    put(rt, made + 0x38u, 0u);
-    put(rt, made + 0x28u, 0u);
-    put(rt, made + 0x2Cu, 0u);
-    put(rt, made + 0x30u, made + 0x28u);
-    put(rt, made + 0x44u, 0u);
-    put(rt, made + 0x3Cu, 0u);
-    put(rt, made + 0x40u, 0u);
-    put(rt, frame.at(0x0u), made);
-    call_set(rt, ctx, 0x08AAE204u, {frame.at(0x8u), frame.at(0x0u)});
-    if (object + 0x20u != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x20u, word(rt, frame.at(0x8u))});
-    if (object + 0x24u != object + 0x20u) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x24u, word(rt, object + 0x20u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    const u32 footer = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 0x4u});
-    if (footer + 0x8u != 0u) store8(footer + 0x8u, 0u);
-    call_set(rt, ctx, 0x08B5C078u, {footer, object + 0x6Cu});
-}
 
 // 0x08AA15C0 (a0 = an object; v0 = the last call's): 0x08A5BC20(0x7C, 4) allocates an object, 0x08A8E85C builds it and
 // 0x08A8C1D4(frame + 0x14, &object) keeps it at frame + 0x10. A first string formatted on frame + 0xC (0x08C8FBD8) goes to
@@ -557,10 +382,7 @@ void func_088072F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT316(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_316::name, gt::ReturnKind::kind)
-HOT316(0x0884C03Cu, func_0884C03C, Word);
 // HOT316(0x0884C244u, func_0884C244, Word);  // no comparable synthetic case yet
-HOT316(0x08A8E85Cu, func_08A8E85C, Word);
-HOT316(0x08A8E640u, func_08A8E640, Word);
 // HOT316(0x08AA15C0u, func_08AA15C0, Word);  // no comparable synthetic case yet
 HOT316(0x088EAD68u, func_088EAD68, Word);
 HOT316(0x08A30AC8u, func_08A30AC8, Word);

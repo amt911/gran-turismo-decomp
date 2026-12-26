@@ -63,42 +63,7 @@ void to_string(Runtime &rt, AllegrexContext &ctx, u32 object, u32 out, bool tabl
     ctx.gpr[2] = call_guest(rt, ctx, slot, {out, object});
 }
 
-void func_08A6D698(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 argument = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = self + 0x14u;
-    u32 object = word(rt, argument);
-    if (object == 0u) call(rt, ctx, kErrorStub, {kErrorText});
-    to_string(rt, ctx, object, frame.at(0xCu), false);
-    u32 needle = word(rt, frame.at(0xCu));
-    const s32 position = static_cast<s32>(call(rt, ctx, kFind, {text, needle, 0u, word(rt, needle - 0xCu)}));
-    release(rt, ctx, needle, frame.at(1u));
-    bool erased = false;
-    if (position != -1) {
-        object = word(rt, argument);
-        if (object == 0u) call(rt, ctx, kErrorStub, {kErrorText});
-        to_string(rt, ctx, object, frame.at(4u), true);
-        const u32 size = word(rt, word(rt, text) - 0xCu);
-        const u32 needle_size = word(rt, word(rt, frame.at(4u)) - 0xCu);
-        if (size < static_cast<u32>(position)) {
-            call(rt, ctx, kThrowOutOfRange, {kRangeText});
-            return;
-        }
-        const u32 rest = size - static_cast<u32>(position);
-        call(rt, ctx, kErase, {text, static_cast<u32>(position), needle_size < rest ? needle_size : rest, 0u});
-        erased = true;
-    }
-    const u32 local = frame.at(8u);
-    call(rt, ctx, kNewStringObject, {local, text});
-    if (holder != local) call(rt, ctx, kHolderAssign, {holder, word(rt, local)});
-    call(rt, ctx, kHolderDestroy, {local});
-    if (erased) release(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-}
-
 } // namespace
 } // namespace big_08A6D698
 } // namespace gt::game
 
-GT_DECOMP(0x08A6D698u, gt::game::big_08A6D698::func_08A6D698, gt::ReturnKind::Word);

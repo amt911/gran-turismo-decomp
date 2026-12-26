@@ -152,50 +152,6 @@ s32 trunc_w_s(float value) {
 // func_08C3141C builds a temporary at sp; the temporary is assigned to a1 when a1 is not sp and released with
 // func_08A5B9EC. v0 = that last answer.
 
-// 0x08C4B43C (a0 = container with its end at +4, a1 = destination, a2 = source): copies the whole range
-// [a2, word(a0+4)) in 0x18-byte records onto the destination, appends it through func_08C4B42C and shrinks the
-// container's size by the copied byte count with the low three bits cleared. v0 = a1.
-void func_08C4B43C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    // The record count is the low word of ((end - source) >> 3) times 0xAAAAAAAB, the modular inverse of 3 (0x18 is
-    // 8 * 3); the asm keeps the low `mult` word, never a high word or a shift of it.
-    const s32 count = static_cast<s32>(sra(word(rt, self + 4u) - source, 3) * 0xAAAAAAABu);
-    u32 out = destination;
-    if (count > 0) {
-        u32 in = source;
-        // `bne $t3, $t2`: the counter runs 0 .. count-1, one 0x18-byte record per trip. The asm loads all six words
-        // of a record (v0, v1, a0..a3) before it stores any of them, so a destination that overlaps the source
-        // copies the values the record had at the start of the trip.
-        for (s32 done = 0; done != count; ++done) {
-            const u32 record0 = word(rt, in);
-            const u32 record1 = word(rt, in + 4u);
-            const u32 record2 = word(rt, in + 8u);
-            const u32 record3 = word(rt, in + 0xCu);
-            const u32 record4 = word(rt, in + 0x10u);
-            const u32 record5 = word(rt, in + 0x14u);
-            put(rt, out, record0);
-            put(rt, out + 4u, record1);
-            put(rt, out + 8u, record2);
-            put(rt, out + 0xCu, record3);
-            put(rt, out + 0x10u, record4);
-            put(rt, out + 0x14u, record5);
-            in += 0x18u;
-            out += 0x18u;
-        }
-    }
-    // The end is read again for the call (the copy may have written it), then once more after the call; the size
-    // drops by the copied byte count with the low three bits cleared (`ins $v0, $zero, 0, 3`).
-    call(rt, ctx, 0x08C4B42Cu, {out, word(rt, self + 4u), frame.at(0u)});
-    const u32 end = word(rt, self + 4u);
-    const u32 shrunk = end - ((source - destination) & ~7u);
-    put(rt, self + 4u, shrunk);
-    ctx.gpr[2] = destination;
-    ctx.gpr[3] = shrunk;  // the asm leaves the new size in v1
-}
-
 // 0x0880E024 (a0 = range object whose first word is an element array, a1/a2 = call arguments, a3 = an index,
 // f12/f13 = floats): picks element a3 - (int)trunc(float at head+8) + 1 of the 16-byte array, forwards its floats
 // to func_089DB078, then two scaled pairs of it to func_089DAEA0, and answers f0 = element[+8] * head[+0] (with
@@ -279,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p30::name, gt::ReturnKind::kind)
-NEW538(0x08C4B43Cu, func_08C4B43C, Word);

@@ -116,21 +116,6 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- tail calls: the arguments are in place at the jump, the frame is gone --------------------------
 
-// 0x08C76328 (a0 = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *a0 (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-// 0x08869CCC (a0 = holder, a1 = value): store a1 at +0 of the object the word at a0+4 points to, then
-// 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
-// 0x08869CE8: the same with the store and the value at +4 of that object and a1 = 1. The asm reloads
-// a0 from the holder (`lw a0, 4(a0)` after the store, in the same order), so when the store lands on
-// the holder's own +4 word the callee gets the stored value's object, not the first one.
-void func_08869CE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = word(rt, ctx.gpr[4] + 4u);
-    put(rt, first + 4u, ctx.gpr[5]);
-    const u32 object = word(rt, ctx.gpr[4] + 4u);  // reloaded after the store, as the asm does
-    const u32 value = word(rt, object + 4u);
-    ctx.gpr[2] = first;
-    tail_call(ctx, 0x0886C12Cu, {object + 0x4238u, 1u, value});
-}
 // 0x088A258C (a0 = table holder, a1 = index, a2 = value): a0 = word(a0+4) + index * 124 (the
 // `sll 7` minus `sll 2`), a1 = value, then 0x088A2544.
 // 0x08AC3340: the object held by the global 0x08CFFCB0; zero answers v0 = 0 and returns, otherwise
@@ -148,4 +133,3 @@ void func_08869CE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p8::name, gt::ReturnKind::kind)
-MAIN171(0x08869CE8u, func_08869CE8, Word);

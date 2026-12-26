@@ -86,25 +86,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08A1C408 (a0 = the destination value object): build the value object at sp+4 through 0x08A1C370, report a null
-// word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
-// with 0x08A1C11C, build the message at sp through 0x08A85B1C(sp, text), assign it to a0 and destroy sp.
-// v0 = the last destroy's. Branches: the null holder (the report), and a0 == sp (the assignment is skipped).
-void func_08A1C408(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x08A1C370u, {temporary, ctx.gpr[5]});
-    u32 value = word(rt, temporary);
-    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA224u});
-    value = call_set(rt, ctx, 0x08A1C0F4u, {value});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 text = call_set(rt, ctx, 0x08A1C11Cu, {value});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08AE074C (a0 = an index into the global object table, f12 = a float): look the object up with
 // 0x08ADDCD4(a0, 0x08C91180); a null answer returns v0 = 0. Otherwise clamp the float to [0, float at 0x08CB60B0]
 // (the upper bound first: a NaN fails `x < bound` and becomes the bound), scale it by the float at 0x08CB60B4,
@@ -230,29 +211,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // v0 = the tail call's. Branches: the null +0x78 (the virtual call and both clears are skipped).
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08ABA868 (a0 = the object): allocate one 0x80-byte block per 0x08C1A1B8(0x08CFFA70) entry
-// (0x08B2B4D8(0x80, count << 7)), register it with 0x08B2B760(0x08CFFA54, block, size, 0x80) and 0x08AD3E70(),
-// set byte +0x4C = 1, then build the two-word record at sp (handler 0x08ABAD68, this) and register it:
-// 0x08B2E314(6, -0x40), 0x08B2E134(that) and 0x08B1B96C(sp, that, 0), stored at +0x40. v0 = that last call's.
-// No branches.
-void func_08ABA868(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 count = call_set(rt, ctx, 0x08C1A1B8u, {0x08CFFA70u});
-    const u32 size = count << 7;
-    const u32 block = call_set(rt, ctx, 0x08B2B4D8u, {0x80u, size});
-    call_set(rt, ctx, 0x08B2B760u, {0x08CFFA54u, block, size, 0x80u});
-    call_set(rt, ctx, 0x08AD3E70u, {});
-    put8(rt, self + 0x4Cu, 1u);
-    put(rt, frame.at(0u), 0x08ABAD68u);
-    put(rt, frame.at(4u), self);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {6u, 0xFFFFFFC0u});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 handler = call_set(rt, ctx, 0x08B1B96Cu, {frame.at(0u), second, 0u});
-    put(rt, self + 0x40u, handler);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08C73920 (a0 = a value object holding a string cell, a1 = the compare's first argument, a2 = the start index,
 // a3 = the count): the backward scan of the same family as 0x08C73A98 / 0x08C73C00. With length = word(*a0 - 0xC),
 // a count larger than the length returns -1 at once. Otherwise the start is min(a2, length - count) and the loop
@@ -283,5 +241,3 @@ void func_08ABA868(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p5::name, gt::ReturnKind::kind)
-NEW183(0x08A1C408u, func_08A1C408, Word);
-NEW183(0x08ABA868u, func_08ABA868, Word);

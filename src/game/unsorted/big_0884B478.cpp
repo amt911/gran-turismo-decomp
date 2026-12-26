@@ -71,53 +71,7 @@ u32 cast_self_record(Runtime &rt, AllegrexContext &ctx, u32 temporary, u32 sourc
     return record;
 }
 
-void func_0884B478(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const s32 argc = static_cast<s32>(ctx.gpr[6]);
-    const u32 argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 table_ref = frame.at(0x20u);
-    u32 values[6];
-
-    if (argc > 0) {
-        call_keep(rt, ctx, kCastArgv, {table_ref, argv});
-        for (u32 index = 0u; index < 6u; ++index) {
-            const u32 entry = word(rt, word(rt, word(rt, table_ref) + 0x14u) + 4u * index);
-            if (entry == 0u) call_keep(rt, ctx, kNullError, {kEntryNullText});
-            values[index] = call_value_slot(rt, ctx, entry);
-        }
-        const u32 record = cast_self_record(rt, ctx, frame.at(0x1Cu), self_ref);
-        call_keep(rt, ctx, kSetFirst, {record, 0u, values[0]});
-        call_keep(rt, ctx, kSetSecond, {record, 0u, values[1]});
-        call_keep(rt, ctx, kSetThird, {record, 0u, values[2]});
-        call_keep(rt, ctx, kSetFirst, {record, 1u, values[3]});
-        call_keep(rt, ctx, kSetSecond, {record, 1u, values[4]});
-        call_keep(rt, ctx, kSetThird, {record, 1u, values[5]});
-        call_keep(rt, ctx, kRefRelease, {table_ref});
-        return;
-    }
-
-    const u32 record = cast_self_record(rt, ctx, frame.at(0x18u), self_ref);
-    for (u32 index = 0u; index < 2u; ++index) {
-        values[3u * index] = call_keep(rt, ctx, kGetFirst, {record, index});
-        values[3u * index + 1u] = call_keep(rt, ctx, kGetSecond, {record, index});
-        values[3u * index + 2u] = call_keep(rt, ctx, kGetThird, {record, index});
-    }
-    call_keep(rt, ctx, kNewEntryTable, {table_ref, 6u});
-    for (u32 index = 0u; index < 6u; ++index) {
-        const u32 temporary = frame.at(0x14u - 4u * index);
-        const u32 slot = word(rt, word(rt, table_ref) + 0x14u) + 4u * index;
-        call_keep(rt, ctx, kByteToString, {temporary, values[index]});
-        if (slot != temporary) call_keep(rt, ctx, kRefAssign, {slot, word(rt, temporary)});
-        call_keep(rt, ctx, kRefRelease, {temporary});
-    }
-    if (result_slot != table_ref) call_keep(rt, ctx, kRefAssign, {result_slot, word(rt, table_ref)});
-    call_keep(rt, ctx, kRefRelease, {table_ref});
-}
-
 } // namespace
 } // namespace big_0884B478
 } // namespace gt::game
 
-GT_DECOMP(0x0884B478u, gt::game::big_0884B478::func_0884B478, gt::ReturnKind::Word);

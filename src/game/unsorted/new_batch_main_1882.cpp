@@ -58,76 +58,6 @@ void allocate_construct_register(Runtime &rt, AllegrexContext &ctx, u32 size, u3
     (void)call(rt, ctx, registrar, {container, frame.at(0u)});
 }
 
-// 0x089B67AC (size 0x180): func_089B6698, then func_089A274C(this, &block).
-void func_089B67AC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x180u, 0x089B6698u, 0x089A274Cu);
-}
-// 0x089B9828 (size 0x80): func_089B932C, then func_089BAC44(this, &block).
-void func_089B9828(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x80u, 0x089B932Cu, 0x089BAC44u);
-}
-// 0x089CC710 (size 0x18): func_089CC678, then func_08A5BAB8(this, &block).
-void func_089CC710(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x18u, 0x089CC678u, 0x08A5BAB8u);
-}
-// 0x089D08B0 (size 0x1D0): func_089D0704, then func_0899537C(this, &block).
-void func_089D08B0(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x1D0u, 0x089D0704u, 0x0899537Cu);
-}
-// 0x089E23E0 (size 0x230): func_089E2210, then func_08A0815C(this, &block).
-void func_089E23E0(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x230u, 0x089E2210u, 0x08A0815Cu);
-}
-// 0x08A13E20 (size 0x7C0): func_08A12C54, then func_089C15F4(this, &block).
-// 0x08A37CBC (size 0x1C): func_08A37B88, then func_08A76AB4(this, &block).
-void func_08A37CBC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x1Cu, 0x08A37B88u, 0x08A76AB4u);
-}
-// 0x08A393EC (size 0xD8): func_08A38A70, then func_08A76AB4(this, &block).
-void func_08A393EC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0xD8u, 0x08A38A70u, 0x08A76AB4u);
-}
-// 0x08A39CCC (size 0x14C): func_08A398F4, then func_08A76AB4(this, &block).
-void func_08A39CCC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x14Cu, 0x08A398F4u, 0x08A76AB4u);
-}
-// 0x08A3AE10 (size 0x38): func_08A3AAB8, then func_08A76AB4(this, &block).
-void func_08A3AE10(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x38u, 0x08A3AAB8u, 0x08A76AB4u);
-}
-// 0x08A3E6FC (size 0x1C): func_08A3E5BC, then func_08A76AB4(this, &block).
-void func_08A3E6FC(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x1Cu, 0x08A3E5BCu, 0x08A76AB4u);
-}
-// 0x08A3F7F8 (size 0x98): func_08A3EA24, then func_08A76AB4(this, &block).
-void func_08A3F7F8(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x98u, 0x08A3EA24u, 0x08A76AB4u);
-}
-// 0x08A3F898 (size 0x38): func_08A3EADC, then func_08A76AB4(this, &block).
-void func_08A3F898(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x38u, 0x08A3EADCu, 0x08A76AB4u);
-}
-// 0x08A3F938 (size 0x108): func_08A3EB94, then func_08A76AB4(this, &block).
-void func_08A3F938(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x108u, 0x08A3EB94u, 0x08A76AB4u);
-}
-// 0x08A402D4 (size 0x10C): func_08A401EC, then func_08A76AB4(this, &block).
-void func_08A402D4(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x10Cu, 0x08A401ECu, 0x08A76AB4u);
-}
-// 0x08A41118 (size 0x20): func_08A41088, then func_08A76AB4(this, &block).
-void func_08A41118(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x20u, 0x08A41088u, 0x08A76AB4u);
-}
-// 0x08A43BC8 (size 0x48): func_08A43180, then func_08A76AB4(this, &block).
-void func_08A43BC8(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x48u, 0x08A43180u, 0x08A76AB4u);
-}
-// 0x08A44C7C (size 0x20): func_08A44460, then func_08A76AB4(this, &block).
-void func_08A44C7C(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_register(rt, ctx, 0x20u, 0x08A44460u, 0x08A76AB4u);
-}
-
 // 0x08B10C24 (a0 = object, a1 = the body's argument): lock func_08B34888(this + 0x14), body func_08B10A7C(this, a1),
 // then the tail call is the unlock func_08B34B24(this + 0x14); v0 is the body's answer.
 
@@ -152,20 +82,3 @@ void func_08A44C7C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1615(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1882::name, gt::ReturnKind::kind)
-NEW1615(0x089B67ACu, func_089B67AC, Word);
-NEW1615(0x089B9828u, func_089B9828, Word);
-NEW1615(0x089CC710u, func_089CC710, Word);
-NEW1615(0x089D08B0u, func_089D08B0, Word);
-NEW1615(0x089E23E0u, func_089E23E0, Word);
-NEW1615(0x08A37CBCu, func_08A37CBC, Word);
-NEW1615(0x08A393ECu, func_08A393EC, Word);
-NEW1615(0x08A39CCCu, func_08A39CCC, Word);
-NEW1615(0x08A3AE10u, func_08A3AE10, Word);
-NEW1615(0x08A3E6FCu, func_08A3E6FC, Word);
-NEW1615(0x08A3F7F8u, func_08A3F7F8, Word);
-NEW1615(0x08A3F898u, func_08A3F898, Word);
-NEW1615(0x08A3F938u, func_08A3F938, Word);
-NEW1615(0x08A402D4u, func_08A402D4, Word);
-NEW1615(0x08A41118u, func_08A41118, Word);
-NEW1615(0x08A43BC8u, func_08A43BC8, Word);
-NEW1615(0x08A44C7Cu, func_08A44C7C, Word);

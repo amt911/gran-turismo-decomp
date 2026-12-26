@@ -52,21 +52,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08B2E9F8: releases the global at 0x08D690F8 (flag 0x08D690F4 cleared first) and clears the pointer. ----
 
-// ---- 0x08B2F0D4: when the byte at 0x08D6915C is set, clear it and release the word at 0x08D69158. ----
-void func_08B2F0D4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 flag = rt.memory().load8(0x08D6915Cu);
-    if (flag == 0u) {
-        ctx.gpr[2] = flag;
-        return;
-    }
-    ctx.gpr[2] = flag;
-    const u32 object = word(rt, 0x08D69158u);
-    rt.memory().store8(0x08D6915Cu, 0u);
-    call(rt, ctx, 0x08B1B99Cu, {object});
-    put(rt, 0x08D69158u, 0u);
-}
-
 // ---- 0x08B336F0: when the word at 0x08D69208 is positive, 0x08C7B138(it) and 0x08C7A9C0(it), then clear it. ----
 
 // ---- 0x08B376B4: variadic forwarder: stores a1-a3, t0-t3 at sp + 0x24 and the argument-list pointer at sp + 0,
@@ -94,16 +79,6 @@ void func_08B2F0D4(Runtime &rt, AllegrexContext &ctx) {
 // ---- 0x08A19020: 0x089BB3A8(&local, a2, a2); assign local into this + 0x14 when it is not the slot itself;
 // 0x08A5B9EC(&local). ----
 
-// ---- 0x08A215F0: 0x08A2159C(this); r = 0x08ABC318(a1, 1); this->+0x14 = r; v0 = (r != 0). ----
-void func_08A215F0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    call(rt, ctx, 0x08A2159Cu, {self});
-    const u32 result = call(rt, ctx, 0x08ABC318u, {arg, 1u});
-    put(rt, self + 0x14u, result);
-    ctx.gpr[2] = result != 0u ? 1u : 0u;
-}
-
 // ---- 0x08A66C60: obj = 0x08A5BC14(0x14); 0x08A66C34(obj, this); v0 = obj. ----
 
 // ---- 0x08AB3E04: 0x08B855E0(this + 0x24); v0 = 0x08B1EA48(this + 0x14, *a1) & 0xFF. ----
@@ -112,17 +87,6 @@ void func_08A215F0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 // ---- 0x08B17308: when this->+0x19DD is set, clear +0x19F0 and +0x19EC and the two sub-objects +0x1984 and
 // +0x1900, then the flag. ----
-
-// ---- 0x08B32350: when 0x08CE0C88 is not negative 0x08C7AF28(it); 0x08C7AF40(); 0x08C7AF58();
-// ---- 0x08B32994: vtable 0x08CDA730; 0x08B3252C(this); 0x08B31918(this + 0x18); vtable 0x08CDA7A8; v0 = it. ----
-void func_08B32994(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CDA730u);
-    call(rt, ctx, 0x08B3252Cu, {self});
-    call(rt, ctx, 0x08B31918u, {self + 0x18u});
-    put(rt, self, 0x08CDA7A8u);
-    ctx.gpr[2] = 0x08CDA7A8u;
-}
 
 // ---- 0x08B48CB8: the table word at this + 8 selects a string: 1 -> 0x08CB56A0, 2 -> 0x08CB5690,
 // 0 -> 0x08CB5698, anything else -> 0x08CB5694. ----
@@ -149,20 +113,6 @@ void func_08B32994(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // ---- 0x08C35154: 0x08A5B9EC on every word from a0 up to (not including) a1. ----
 
 // ---- 0x08C3BB10: 0x08A5B9EC on every word from a0 up to (not including) a1. ----
-
-// ---- 0x08C723C8: 0x08C5477C(this + *(vtable - 0xC), 0xA); 0x08C72194(this, that); tail 0x08C7030C(that). ----
-void func_08C723C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 vtable = word(rt, self);
-    const u32 offset = word(rt, vtable - 0xCu);
-    u32 second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = call(rt, ctx, 0x08C5477Cu, {self + offset, 0xAu});
-        second = call(rt, ctx, 0x08C72194u, {self, first});
-    }
-    tail_call(ctx, 0x08C7030Cu, {second});
-}
 
 // ---- 0x08809608: builder: 0x08808F2C(&local, a1, a2, 0, 0), then assign local into this, release it. ----
 
@@ -246,7 +196,3 @@ void func_08C723C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p9::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08B2F0D4u, func_08B2F0D4, Word);
-NEWMAIN3(0x08A215F0u, func_08A215F0, Word);
-NEWMAIN3(0x08B32994u, func_08B32994, Word);
-NEWMAIN3(0x08C723C8u, func_08C723C8, Word);

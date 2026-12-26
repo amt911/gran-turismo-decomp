@@ -182,43 +182,6 @@ void string_of_field(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 field,
 }
 
 
-void func_08980470(Runtime &rt, AllegrexContext &ctx) {
-    string_of_getter(rt, ctx, 0x0897E844u, 0x0897E39Cu, 0x08CA3400u);
-}
-
-
-void func_08999FC0(Runtime &rt, AllegrexContext &ctx) {
-    string_of_float_getter(rt, ctx, 0x08999AD4u, 0x089996B8u, 0x08CA4598u);
-}
-
-void func_089BA2F8(Runtime &rt, AllegrexContext &ctx) {
-    string_of_field(rt, ctx, 0x089BA1E4u, 0x1Cu, 0x08CA5C04u);
-}
-
-
-void func_089BBDB0(Runtime &rt, AllegrexContext &ctx) {
-    string_of_field(rt, ctx, 0x089BB3A8u, 0x50u, 0x08CA5CB0u);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // 0x08A406E4 (a0 = the output string, frame 0xA0): 0x08A3F684(frame+4, a1) builds the object (null trips 0x08CADA84),
 // 0x08A4064C(string at frame+0, object, frame+8, 0x80) formats it; the string is assigned to a0 unless a0 is it, and
 // both temporaries are released.
@@ -244,7 +207,3 @@ void func_089BBDB0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938::name, gt::ReturnKind::kind)
-NEW938(0x08980470u, func_08980470, Word);
-NEW938(0x08999FC0u, func_08999FC0, Word);
-NEW938(0x089BA2F8u, func_089BA2F8, Word);
-NEW938(0x089BBDB0u, func_089BBDB0, Word);

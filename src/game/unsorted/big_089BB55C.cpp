@@ -31,62 +31,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_089BB55C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    call_keep(rt, ctx, 0x089BA708u, {self, other});
-    u32 list = word(rt, self + 0x44u);
-    u32 other_list = word(rt, other + 0x44u);  // the branch's delay slot: loaded even when `list` is null
-    if (list != 0u) {
-        do {
-            u32 child = word(rt, list + 0xCu);
-            u32 other_child = word(rt, other_list + 0xCu);  // delay slot of the null test on child
-            if (child != 0u) {
-                do {
-                    call_keep(rt, ctx, 0x089BB55Cu, {child, other_child});
-                    child = word(rt, child + 0x54u);
-                    other_child = word(rt, other_child + 0x54u);  // delay slot
-                } while (child != 0u);
-            }
-            list = word(rt, list + 0x18u);
-            other_list = word(rt, other_list + 0x18u);  // delay slot
-        } while (list != 0u);
-    }
-    const u32 ref_a = frame.at(8);
-    const u32 ref_b = frame.at(0xC);
-    const u32 bound = frame.at(4);
-    call_keep(rt, ctx, 0x08A76AA0u, {ref_a});
-    call_keep(rt, ctx, 0x08A5D438u, {ref_b});
-    {
-        const u32 table = word(rt, other);
-        const u32 method = word(rt, table + 0x10Cu);
-        ctx.gpr[3] = method;
-        call_keep(rt, ctx, method, {other, ref_b, 0x08CF6F30u});
-    }
-    const u32 found = word(rt, ref_b);
-    if (found != 0u) {
-        const u32 method = word(rt, word(rt, found) + 0x1Cu);
-        put(rt, frame.at(0), self);
-        call_keep(rt, ctx, 0x089BAC3Cu, {bound, frame.at(0)});
-        call_keep(rt, ctx, method, {found, ref_a, bound});
-        call_keep(rt, ctx, 0x08A5B9ECu, {bound});
-    }
-    if (word(rt, ref_a) != 0u) {
-        const u32 ref_c = frame.at(0x10);
-        call_keep(rt, ctx, 0x08A76AA0u, {ref_c});
-        const u32 target = word(rt, ref_a);
-        if (target == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA5CA8u});
-        const u32 method = word(rt, word(rt, target) + 0xCCu);
-        call_keep(rt, ctx, method, {target, ref_c, 0u, 0u});
-        call_keep(rt, ctx, 0x08A5B9ECu, {ref_c});
-    }
-    call_keep(rt, ctx, 0x08A5B9ECu, {ref_b});
-    call_keep(rt, ctx, 0x08A5B9ECu, {ref_a});
-}
-
 } // namespace
 } // namespace big_089BB55C
 } // namespace gt::game
 
-GT_DECOMP(0x089BB55Cu, gt::game::big_089BB55C::func_089BB55C, gt::ReturnKind::Word);

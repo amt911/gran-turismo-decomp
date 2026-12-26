@@ -248,19 +248,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x088B1418 (a0 = a holder): three words of a record on the stack (0x08CC3040, 6, -1) and the virtual at +0x30 of
 // *(*a0) with a0 = *a0, a1 = a0[1], a2 = the record and a3 = *(*a0).
 
-// 0x088E47B4 (a0 = a holder, a1 = an offset): under 0x08B344E0 / 0x08B3457C on the lock at *a0 + 0x1C8, v0 is the
-// signed byte at a1 + *a0 + 0x4B0.
-void func_088E47B4(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    call(rt, ctx, 0x08B344E0u, {word(rt, self) + 0x1C8u});
-    // The original reloads *self after the call (`lw $a0, 0($s1)`), so the base is read again here.
-    const u32 base = word(rt, self);
-    const s32 value = signed_byte(rt, offset + base + 0x4B0u);
-    call(rt, ctx, 0x08B3457Cu, {base + 0x1C8u});
-    ctx.gpr[2] = static_cast<u32>(value);
-}
-
 // 0x08925C2C (a0 = a lookup object: a base word at +4 and a count at +0xC): the word at +0x60 of base + count*0x268
 // plus 4 goes to 0x08B21590, whose answer minus 0x80 is converted to a float and multiplied by 1.0f. f0 = that float
 // (v0 = the integer it came from).
@@ -376,4 +363,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p5::name, gt::ReturnKind::kind)
-NEW5(0x088E47B4u, func_088E47B4, Word);

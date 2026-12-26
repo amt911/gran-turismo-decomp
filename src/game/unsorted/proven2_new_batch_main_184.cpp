@@ -141,8 +141,6 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x089C16C8u, {self});
 }
-void func_08A13E70(Runtime &rt, AllegrexContext &ctx) { construct_with_shared_registry(rt, ctx); }
-
 // 0x08A142C8 (a0 = object, a1 = a string cell): lock 0x08B34888(object + 0xAC); the word at +0x108 is compared and
 // set to 1 with an ll/sc pair, and a non-zero word yields the lock back through 0x08B34B2C first. 0x08B7C830
 // copies 0x1F bytes of the cell (the word at +(a1)) into +0x18D, 0x08B34B24 unlocks, 0x08B28C74 runs on +0xD8, and the
@@ -167,4 +165,3 @@ void func_08A13E70(Runtime &rt, AllegrexContext &ctx) { construct_with_shared_re
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p2::name, gt::ReturnKind::kind)
-MAIN184(0x08A13E70u, func_08A13E70, Word);

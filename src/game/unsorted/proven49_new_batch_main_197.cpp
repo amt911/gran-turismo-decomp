@@ -134,27 +134,6 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
         put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
 }
 } // namespace
-void func_089372C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x1F0u);
-    const u32 scratch = frame.at(0x80u);
-    u32 best = 0u;
-    for (u32 entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; entry += 4u) {
-        call(rt, ctx, 0x08B7BB6Cu, {scratch, name});
-        call(rt, ctx, 0x08B7B9ACu, {scratch, word(rt, entry)});
-        call(rt, ctx, 0x08B7B9ACu, {scratch, second});
-        call(rt, ctx, 0x08B0CE58u, {frame.at(0x40u)});
-        call(rt, ctx, 0x08B0EC60u, {frame.at(0x180u), scratch});
-        copy_block(rt, frame.at(0x180u), frame.at(0u));
-        copy_block(rt, frame.at(0u), frame.at(0x40u));
-        const u32 high = word(rt, frame.at(0x54u));
-        const u32 low = word(rt, frame.at(0x50u));
-        if (high > 0u || (high == 0u && best < low)) best = low;
-    }
-    ctx.gpr[2] = best;
-}
-
 // --- 0x08B67C70: a converted float through the state at 0x08C96698 ---------------------------------------------------------
 // f12 = the value. 0x08B6BE8C converts it and that is the answer when the state is -1; otherwise the state must pass 0x08B6EC94 for
 // the converted value and for the incoming one, and the buffer 0x08B70F28 answers goes twice into the frame. The word pair at
@@ -180,4 +159,3 @@ void func_089372C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197_p49::name, gt::ReturnKind::kind)
-NEW197(0x089372C8u, func_089372C8, Word);

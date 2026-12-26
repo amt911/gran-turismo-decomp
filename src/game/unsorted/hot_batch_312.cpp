@@ -754,50 +754,13 @@ void register_089C09AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08A45188(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x30u, 0x08CADE28u, kSteps_08A45188, std::size(kSteps_08A45188)); }
-void func_08A1BA98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { read_property_pair(rt, ctx); }
-void func_08B78180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { read_line(rt, ctx); }
-void func_089B7E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { collect_flags(rt, ctx); }
 void func_08837BEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08C9BAB4u, kSteps_08837BEC, std::size(kSteps_08837BEC)); }
 void func_08A3D1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08CAD754u, kSteps_08A3D1D0, std::size(kSteps_08A3D1D0)); }
 void func_08A58118(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x30u, 0x08CAF7ECu, kSteps_08A58118, std::size(kSteps_08A58118)); }
 void func_0884CDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x30u, 0x08C9D094u, kSteps_0884CDB8, std::size(kSteps_0884CDB8)); }
-// 0x08A3DC54: registers a script object (builds its string 0x08CAD8CC, then ten `target(object, name, callback)` registrations: 0x08B8850C, 0x08B8A004 and eight 0x08B87108).
-void func_08A3DC54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A3E6BCu, 0u},
-        {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A3E424u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD918u, 0x08A3E424u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD920u, 0x08A3DA14u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD928u, 0x08A3E350u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD938u, 0x08A3E250u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD93Cu, 0x08A3E02Cu, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD948u, 0x08A3DE1Cu, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD954u, 0x08A3D940u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD964u, 0x08A3D8F0u, 0u},
-    };
-    register_script_object(rt, ctx, 0x30u, 0x08CAD8CCu, steps, std::size(steps));
-}
 void func_08818A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08C98D6Cu, kSteps_08818A04, std::size(kSteps_08818A04)); }
 void func_08839D78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08C9BBF8u, kSteps_08839D78, std::size(kSteps_08839D78)); }
 void func_08A33D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08CACCECu, kSteps_08A33D28, std::size(kSteps_08A33D28)); }
-// 0x08A7EF54: registers a script object (builds its string 0x08CB13D8, then twelve registrations: 0x08B8850C, 0x08B8A004, one 0x08B878E8 with the callback also as a3, nine 0x08B87108).
-void func_08A7EF54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A7FCD0u, 0u},
-        {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A7D140u, 0u},
-        {0x08B878E8u, StepKind::SameThird, 0x08CB13E0u, 0x08A7F258u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB13E8u, 0x08A7F140u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB13F0u, 0x08A7CEC8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1400u, 0x08A7CD30u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB140Cu, 0x08A7C6D4u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB141Cu, 0x08A7CFE8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB142Cu, 0x08A7EB58u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1434u, 0x08A7FBE8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1444u, 0x08A7E2B0u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1454u, 0x08A7D3CCu, 0u},
-    };
-    register_script_object(rt, ctx, 0x20u, 0x08CB13D8u, steps, std::size(steps));
-}
 void func_08A42028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08CADBFCu, kSteps_08A42028, std::size(kSteps_08A42028)); }
 void func_08A35C30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08CACF04u, kSteps_08A35C30, std::size(kSteps_08A35C30)); }
 void func_08A24038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, 0x20u, 0x08CAACE0u, kSteps_08A24038, std::size(kSteps_08A24038)); }
@@ -820,18 +783,13 @@ void func_08A2E8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT312(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_312::name, gt::ReturnKind::kind)
 HOT312(0x08A45188u, func_08A45188, Word);
-HOT312(0x08A1BA98u, func_08A1BA98, Word);
-HOT312(0x08B78180u, func_08B78180, Word);
-HOT312(0x089B7E40u, func_089B7E40, Word);
 HOT312(0x08837BECu, func_08837BEC, Word);
 HOT312(0x08A3D1D0u, func_08A3D1D0, Word);
 HOT312(0x08A58118u, func_08A58118, Word);
 HOT312(0x0884CDB8u, func_0884CDB8, Word);
-HOT312(0x08A3DC54u, func_08A3DC54, Word);
 HOT312(0x08818A04u, func_08818A04, Word);
 HOT312(0x08839D78u, func_08839D78, Word);
 HOT312(0x08A33D28u, func_08A33D28, Word);
-HOT312(0x08A7EF54u, func_08A7EF54, Word);
 HOT312(0x08A42028u, func_08A42028, Word);
 HOT312(0x08A35C30u, func_08A35C30, Word);
 HOT312(0x08A24038u, func_08A24038, Word);

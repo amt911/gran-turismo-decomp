@@ -219,32 +219,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
 }
 
 
-// 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
-// pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
-// sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
-// value object that func_08A5BAD8 assigns to a1 unless it is the frame address; func_08A5B9EC releases it.
-void func_08A840F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_ref = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, pair + 0x18u);
-    const u32 high = word(rt, pair + 0x1Cu);
-    const u32 holder = word(rt, holder_ref);
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    const u32 shift = call_virtual(rt, ctx, word(rt, word(rt, holder) + 0x4Cu), {holder});
-    const u32 amount = shift & 31u;
-    u32 result_low = (low >> amount) | ((high << 1u) << ((~shift) & 31u));
-    u32 result_high = static_cast<u32>(static_cast<s32>(high) >> amount);
-    if ((shift & 0x20u) != 0u) {
-        result_low = static_cast<u32>(static_cast<s32>(high) >> amount);
-        result_high = static_cast<u32>(static_cast<s32>(high) >> 31);
-    }
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), shift & 0x20u, result_low, result_high});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08AC7548 (a0 = object with a handle at +0x2C, a1 = a buffer, a2 = a destination word): under the global
 // lock (func_08B344E0 / func_08B3457C) func_08C7AB40(handle, a1, a2, sp, sp + 4) runs with two frame words
 // cleared. A non-negative answer stores the byte (+0x29) = (sp[0] != 0) and answers 0; a negative one answers 1
@@ -298,4 +272,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p6::name, gt::ReturnKind::kind)
-NEW537(0x08A840F4u, func_08A840F4, Word);

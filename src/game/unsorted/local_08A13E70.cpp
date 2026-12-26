@@ -1,0 +1,49 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// 0x08A13E70 and 0x08A13F1C (byte-identical bodies; a0 = object): store the vtable 0x08CD0418,
+// 0x08ACF184(word(0x08CFFAAC), 0), the byte at +0x41 becomes 1, then 0x08A1371C, 0x08B28C74(+0x10),
+// 0x08B1B99C(word(+0x3C)), 0x08A12AE0, 0x08ACEF04(+0x240), 0x08B28BE0(+0x200), 0x08A19DD4(+0x178),
+// 0x08A19DD4(+0x140), 0x08B241A0(+0xA0), 0x08C15D30(+0x5C), 0x08B28BE0(+0x10), and continue in the tail call
+// 0x089C16C8(a0).
+u32 construct_with_shared_registry(Game &game, u32 self) {
+    {
+        Frame frame(game, 0x10u);
+        const u32 sub = self + 0x10u;
+        put(game, self, 0x08CD0418u);
+        func_08ACF184(game, word(game, 0x08CFFAACu), 0u);
+        put8(game, self + 0x41u, 1u);
+        func_08A1371C(game, self);
+        func_08B28C74(game, sub);
+        func_08B1B99C(game, word(game, self + 0x3Cu));
+        func_08A12AE0(game, self);
+        func_08ACEF04(game, self + 0x240u);
+        func_08B28BE0(game);
+        func_08A19DD4(game, self + 0x178u);
+        func_08A19DD4(game, self + 0x140u);
+        func_08B241A0(game, self + 0xA0u);
+        func_08C15D30(game, self + 0x5Cu);
+        func_08B28BE0(game);
+    }
+    return func_089C16C8(game, self);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A13E70u, func_08A13E70, Word, (Game &game, u32 self)) {
+    return construct_with_shared_registry(game, self);
+}
+
+} // namespace gt::game

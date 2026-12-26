@@ -68,46 +68,6 @@ void assign_object(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 object) {
     put(rt, slot, object);
 }
 
-// 0x088638B0 (a0 = self): resets a set of members — the shared_ptr at +0x44E0 is released, the one at +0x44DC is cleared,
-// six more at +0x44E4..+0x44F8 are assigned the null temporaries the compiler zeroes on the stack, the vector at +0x44FC
-// is cleared through 0x08B90024 with an empty {0, 0} range, and 0x0896275C finishes on self + 0x44CC.
-void func_088638B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 base = self + 0x44DCu;
-    SavedAll saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    // The stack temporaries the original zeroes in its prologue; the values the body reads are those zeroes.
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x24u), 0u);
-    put(rt, frame.at(0x28u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, base, 0u);
-    release_object(rt, ctx, word(rt, self + 0x44E0u));
-    put(rt, self + 0x44E0u, 0u);
-    put(rt, base + 8u, word(rt, frame.at(0xCu)));
-    assign_object(rt, ctx, base + 0xCu, word(rt, frame.at(0x10u)));
-    put(rt, base + 0x10u, word(rt, frame.at(0x14u)));
-    assign_object(rt, ctx, base + 0x14u, word(rt, frame.at(0x18u)));
-    put(rt, base + 0x18u, word(rt, frame.at(0x1Cu)));
-    assign_object(rt, ctx, base + 0x1Cu, word(rt, frame.at(0x20u)));
-    call(rt, ctx, 0x08B90024u, {base + 0x20u, frame.at(0x24u)});
-    call(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(0x24u)), word(rt, frame.at(0x28u)), frame.at(0u)});
-    const u32 buffer = word(rt, frame.at(0x24u));
-    if (buffer != 0u) call(rt, ctx, 0x08B35254u, {buffer});
-    release_object(rt, ctx, word(rt, frame.at(0x20u)));
-    release_object(rt, ctx, word(rt, frame.at(0x18u)));
-    release_object(rt, ctx, word(rt, frame.at(0x10u)));
-    release_object(rt, ctx, word(rt, frame.at(8u)));
-    ctx.gpr[2] = call(rt, ctx, 0x0896275Cu, {self + 0x44CCu});
-}
-
 // 0x08B50EFC: the inverse of a 4x4 matrix given as 16 floats — f12-f19 are rows 0 and 1, the eight stack arguments at
 // the caller's sp+0x20..0x3C (this frame's +0xA0..+0xBC) are rows 2 and 3 — written to the 16 pointers a0-a3, t0-t3 and
 // the eight stack words at this frame's +0x80..+0x9C; f0 = the determinant. The body is one straight-line cofactor
@@ -118,4 +78,3 @@ void func_088638B0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN47(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_47::name, gt::ReturnKind::kind)
-MAIN47(0x088638B0u, func_088638B0, Word);

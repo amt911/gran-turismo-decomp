@@ -143,23 +143,6 @@ private:
 // 0x08B0C650 (a0 = a name, a1 = a value): 0x08B0C43C(name) looks the object up; found, its third virtual (vtable + 0x84)
 // runs with (object, name, value, 1) as a tail call; otherwise v0 = -1.
 
-// 0x08B174D4: the table 0x08D6112C is prepared (0x08B1728C) and the two globals 0x08D62B40 and 0x08D62B3C are released
-// (0x08B1B99C) and cleared when present. v0 ends as the last value loaded (0) or as the second release's result.
-void func_08B174D4(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B1728Cu, {0x08D6112Cu});
-    u32 result = word(rt, 0x08D62B40u);
-    if (result != 0u) {
-        call(rt, ctx, 0x08B1B99Cu, {result});
-        put(rt, 0x08D62B40u, 0u);
-    }
-    result = word(rt, 0x08D62B3Cu);
-    ctx.gpr[2] = result;
-    if (result != 0u) {
-        call(rt, ctx, 0x08B1B99Cu, {result});
-        put(rt, 0x08D62B3Cu, 0u);
-    }
-}
-
 // 0x08B180F4 (a0 = this): the first virtual (vtable +0x1C) runs with 0, the record at this + 0x1860 + index * 8 (index at
 // +0x1874) goes to 0x08B24D84(this, first, second), the index flips between 0 and 1, and the second virtual (vtable +0x18)
 // finishes as a tail call.
@@ -203,8 +186,6 @@ void struct_copy_call(Runtime &rt, AllegrexContext &ctx, u32 callee, u32 fifth) 
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = low_word;
 }
-void func_08C6843C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { struct_copy_call(rt, ctx, 0x08C67F3Cu, 0u); }
-
 // --- a pointer with a new object behind it, or the answer of a construction call ---------------------------------
 // 0x088152F8, 0x0897E8DC, 0x08989764 and 0x08989824 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction
 // `construct(holder)` writes a new object to the stack (null is an error: the string `text`); then either the word at
@@ -229,10 +210,6 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
     }
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08989764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    construct_through_holder(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x08983A18u, 0xF0u, false);
-}
-
 // --- small actions on a member that is locked, used and released ------------------------------------------------
 // 0x0885BDA8 (a0 = this): the member at +8 is locked (0x08B344E0); with the byte at +0x19 set the fifth argument is the word
 // at +0x88, otherwise 0; 0x088619A8(word(this + 4), word(vtable + 0x7C), word(vtable + 0x80), word(vtable + 0x84), fifth)
@@ -292,6 +269,3 @@ void func_08989764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p7::name, gt::ReturnKind::kind)
-NEW14(0x08B174D4u, func_08B174D4, Word);
-NEW14(0x08C6843Cu, func_08C6843C, Word);
-NEW14(0x08989764u, func_08989764, Word);

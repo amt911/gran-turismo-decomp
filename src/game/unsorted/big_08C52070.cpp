@@ -41,78 +41,7 @@ void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffe
 
 } // namespace
 
-void func_08C52070(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    if (self == other) {
-        ctx.gpr[2] = self;
-        return;
-    }
-
-    u32 destination = word(rt, self);
-    u32 source = word(rt, other);
-
-    // Both lists have nodes: the values are assigned in place (0x08C520B4).
-    while (destination != self && source != other) {
-        if (destination + 8u != source + 8u) {
-            put_byte(rt, destination + 8u, byte_at(rt, source + 8u));
-            put(rt, destination + 0xCu, word(rt, source + 0xCu));
-            put(rt, destination + 0x10u, word(rt, source + 0x10u));
-            if (destination + 0x14u != source + 0x14u) {
-                const u32 old_buffer = word(rt, destination + 0x14u);
-                if (old_buffer != 0u) call(rt, ctx, 0x08B61FC0u, {old_buffer});
-                const s32 length = static_cast<s32>(word(rt, source + 0x18u));
-                put(rt, destination + 0x14u, 0u);
-                put(rt, destination + 0x18u, static_cast<u32>(length));
-                if (length > 0) {
-                    put(rt, destination + 0x14u, call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(length)}));
-                    copy_buffer(rt, destination + 0x14u, destination + 0x18u, source + 0x14u);
-                }
-            }
-        }
-        destination = word(rt, destination);
-        source = word(rt, source);
-    }
-
-    if (source == other) {
-        // The source ended first: erase what is left of the destination.
-        if (destination != self) {
-            u32 next = destination;
-            do {
-                next = call(rt, ctx, 0x08C5201Cu, {self, next});
-            } while (next != self);
-        }
-        ctx.gpr[2] = self;
-        return;
-    }
-
-    // The destination ended first: every remaining source value gets a new node at the end.
-    do {
-        const u32 node = call(rt, ctx, 0x08B35DA0u, {0x1Cu});
-        if (node + 8u != 0u) {
-            put(rt, node + 0x10u, word(rt, source + 0x10u));
-            put(rt, node + 0xCu, word(rt, source + 0xCu));
-            put_byte(rt, node + 8u, byte_at(rt, source + 8u));
-            put(rt, node + 0x18u, 0u);
-            put(rt, node + 0x14u, 0u);
-            const s32 length = static_cast<s32>(word(rt, source + 0x18u));
-            if (length > 0) {
-                put(rt, node + 0x18u, static_cast<u32>(length));
-                put(rt, node + 0x14u, call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(length)}));
-                copy_buffer(rt, node + 0x14u, node + 0x18u, source + 0x14u);
-            } else {
-                put(rt, node + 0x18u, static_cast<u32>(length));
-            }
-        }
-        call(rt, ctx, 0x08B5C078u, {node, self});
-        source = word(rt, source);
-    } while (source != other);
-    ctx.gpr[2] = self;
-}
-
 } // namespace big_08C52070
 } // namespace gt::game
 
 #define BIG1(address, name, kind) GT_DECOMP(address, gt::game::big_08C52070::name, gt::ReturnKind::kind)
-BIG1(0x08C52070u, func_08C52070, Word);

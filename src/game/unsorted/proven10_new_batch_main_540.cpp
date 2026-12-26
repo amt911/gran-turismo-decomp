@@ -83,28 +83,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 // 0x089C0EA8 (a0 = output, a3 unused): a temporary at sp+0xC comes from 0x089BEE4C, 0x089BFE58 builds sp+4 from it,
 // 0x08A6D2D4 builds sp+8 from that, which is assigned to a0 when a0 is not sp+8; both temporaries are destroyed.
 
-// 0x089C1440 (a0 = object, a2 = a value): under the lock at a0+0x2B0, 0x08B85EB8 / 0x08B855E0 put the value into
-// a0+0x230 (the temporary at sp+8 drops its count at sp+1), 0x089C5680 builds sp+4 from a0+0x22C, which is assigned to
-// a0+0x264 when different, and the lock is released. v0 = the unlock's.
-void func_089C1440(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(8u), value, frame.at(1u)});
-    call(rt, ctx, 0x08B855E0u, {self + 0x230u, frame.at(8u)});
-    const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0xCu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call(rt, ctx, 0x089C5680u, {frame.at(4u), self + 0x22Cu});
-    if (self + 0x264u != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {self + 0x264u, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // --- one builder picked by a count, then a finish and two destroys ---
 
 // The shared body of 0x089D0D4C / 0x089D0E28 / 0x089E9544 / 0x089E9620 / 0x089E96FC / 0x089E97D8 / 0x08A084D4
@@ -209,4 +187,3 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p10::name, gt::ReturnKind::kind)
-NEW540(0x089C1440u, func_089C1440, Word);

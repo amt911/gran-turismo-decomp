@@ -94,8 +94,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A8B5D4(Runtime &rt, AllegrexContext &ctx) { predicate_from_member_call(rt, ctx, 0x08B6683Cu); }
-
 // 0x08A8B858: the same up to the compare, but its answer is a signed status: slti (answer < 0) then xori 1 -> answer >= 0,
 // and that byte goes to 0x08A97A6C instead of the 0x08A8B098 predicate.
 
@@ -111,30 +109,6 @@ void func_08A8B5D4(Runtime &rt, AllegrexContext &ctx) { predicate_from_member_ca
 // 0x08B28524 (a0 = object): the +4 count must be positive; 0x08B28470 answering non-zero gives 1. Otherwise, when +0x64 is
 // above 0xFFFF it is clamped and 0x8000 bytes from the buffer at +0x5C (starting 0x7FFF in) are pushed through
 // 0x08B272D4 one at a time. v0 = 0x08B279BC's answer, or 1 on the early exit.
-
-// 0x08B2D4E0: a three-step open sequence. Each step records its number in 0x08D68CFC before the call; a negative answer
-// unwinds through 0x08B2D45C (which reads that word, not its own arguments). v0 = the last status read (s0).
-void func_08B2D4E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, 0x08D68CFCu, 0u);
-    u32 status = call(rt, ctx, 0x08C7B150u, {0x08CB541Cu, 0u, 0u});
-    if (static_cast<s32>(status) >= 0) {
-        put(rt, 0x08D68CFCu, 1u);
-        status = call(rt, ctx, 0x08C7B150u, {0x08CB5400u, 0x40u, 0x08D68D00u});
-        if (static_cast<s32>(status) >= 0) {
-            put(rt, 0x08D68CFCu, 2u);
-            status = call(rt, ctx, 0x08C7B148u, {0x1CBu, 0x40u, 0x08D68D00u});
-            if (static_cast<s32>(status) >= 0) {
-                put(rt, 0x08D68CFCu, 3u);
-            } else {
-                call(rt, ctx, 0x08B2D45Cu, {0x1CBu, 0x40u, 0x08D68D00u});
-            }
-        } else {
-            call(rt, ctx, 0x08B2D45Cu, {0x1CBu, 0x40u, 0x08D68D00u});
-        }
-    }
-    ctx.gpr[2] = status;
-}
 
 // 0x08C0E054 (a0 = first element, a1 = one past the last, a2 = output): for every 12-byte element a block of
 // (end - begin) rounded down to 32 bytes is allocated (0x08B35840) and the element moved into it (0x08C0D7F8); the output
@@ -165,8 +139,6 @@ void map_erase(Runtime &rt, AllegrexContext &ctx, u32 find, u32 release) {
     }
     ctx.gpr[2] = result;
 }
-
-void func_08C3216C(Runtime &rt, AllegrexContext &ctx) { map_erase(rt, ctx, 0x08C317CCu, 0x08C3141Cu); }
 
 // 0x0885765C (a0 = destination, a1 = allocator): 0x088547C4 builds a handle at sp+4 (null throws at 0x08A5BB7C),
 // 0x08854678 turns it into a number, the handle is released, the number is scaled by 1e-4 (0x38D1B717 as a float, cvt.s.w
@@ -301,14 +273,8 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
     ctx.gpr[2] = result;
 }
 
-void func_08C32494(Runtime &rt, AllegrexContext &ctx) { tree_insert(rt, ctx, 0x08C31BE0u, 0x08C314D8u, KeyKind::UnsignedByte); }
-
 } // namespace
 } // namespace new_batch_main_536_p5
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p5::name, gt::ReturnKind::kind)
-NEW536(0x08A8B5D4u, func_08A8B5D4, Word);
-NEW536(0x08B2D4E0u, func_08B2D4E0, Word);
-NEW536(0x08C3216Cu, func_08C3216C, Word);
-NEW536(0x08C32494u, func_08C32494, Word);

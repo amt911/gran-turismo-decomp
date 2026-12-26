@@ -50,28 +50,6 @@ constexpr u32 kObjectCheck = 0x08CA7F04u;
 constexpr u32 kElementCheck = 0x08CA7E0Cu;
 constexpr u32 kHolderDestroy = 0x08A5B9ECu;
 
-// 0x08C481C8 (a0 = first record, a1 = end pointer, a2 = destination): copies the 0xF0-byte records from a0 up to (not
-// including) a1 into a2, both walking by 0xF0. A null destination skips the record it lands on — the test is made every
-// iteration, so a walk that starts null copies from the second record to 0xF0. v0 = the destination after the last
-// record, i.e. a2 itself when a1 == a0.
-void func_08C481C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[5];
-    u32 source = ctx.gpr[4];
-    u32 destination = ctx.gpr[6];
-    if (end == source) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    do {
-        if (destination != 0u) {
-            for (u32 offset = 0u; offset < 0xF0u; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-        }
-        source += 0xF0u;
-        destination += 0xF0u;
-    } while (end != source);
-    ctx.gpr[2] = destination;
-}
-
 // 0x088C686C (a1 = object with a vtable, a2 = keyframe block): the block's +0x10 and +0x14 add up to a fraction that
 // wraps into [0, length) with the object's virtual length (vtable slot 0x14), once by subtracting and once, when it is
 // below half a keyframe, by adding. The block's +0x8 feeds a temporary array (0x088C50B8 builds it, 0x088C50C4 returns
@@ -106,4 +84,3 @@ void func_08C481C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN222(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_222_f15::name, gt::ReturnKind::kind)
-MAIN222(0x08C481C8u, func_08C481C8, Word);

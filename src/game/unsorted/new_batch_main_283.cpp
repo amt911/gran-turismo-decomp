@@ -126,124 +126,6 @@ u32 destroy_subobject(Runtime &rt, AllegrexContext &ctx, u32 self) {
 
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08B6AF7C (x in $f12): the natural logarithm of a float — fdlibm's `__ieee754_logf` kernel, read word by word
-// from the asm: +-0 answers -two25 / 0 (+-inf), a negative x answers (x - x) / 0 (the 0/0 NaN), anything with the
-// exponent field above 0x7F7FFFFF answers x + x (inf or a NaN), a subnormal is scaled up by 2^25 (k -= 25).
-// The mantissa then picks x or x/2 around 2^23 + 0x4AFB20 and the exponent k becomes dk; f near 0 (the mantissa
-// within 15 of 2^23) takes the R = f*f*(0.5 - f/3) form, everything else s = f/(2 + f) with the Lg1..Lg7 polynomial
-// at 0x08CB63C4..0x08CB63F4. The 0xFFCF5C30 / 0x35C288 pair built from the mantissa picks the hfsq form or the
-// R form of the correction. Result in $f0 (bits compared), as after each `div.s` / mul.s (psp_mul).
-void func_08B6AF7C(Runtime &rt, AllegrexContext &ctx) {
-    const float x = ctx.fpr[12];
-    const u32 bits = bits_of(x);
-    if ((bits << 1) == 0u) {  // `ins v0, zero, 31, 1` of the raw word: +-0 answers -two25 / 0.0f
-        ctx.fpr[0] = float_at(rt, 0x08CB63B8u) / 0.0f;
-        return;
-    }
-    const s32 raw = static_cast<s32>(bits);
-    if (raw < 0) {  // negative (and not -0): (x - x) / 0.0f
-        ctx.fpr[0] = (x - x) / 0.0f;
-        return;
-    }
-    if (static_cast<u32>(raw) > 0x7F7FFFFFu) {  // inf or NaN: x + x
-        ctx.fpr[0] = x + x;
-        return;
-    }
-    float value = x;
-    u32 value_bits = static_cast<u32>(raw);
-    s32 scale = 0;
-    if (value_bits <= 0x007FFFFFu) {  // subnormal: x *= two25, k -= 25
-        scale = -25;
-        value = psp_mul(x, float_at(rt, 0x08CB63BCu));
-        value_bits = bits_of(value);
-    }
-    const u32 mantissa = value_bits & 0x007FFFFFu;
-    // `i = (ix + (0x95f64 << 3)) & 0x800000; k += i >> 23; x = ix | (i ^ 0x3f800000)`.
-    const u32 carry = (mantissa + 0x4AFB20u) & 0x00800000u;
-    const u32 exponent_bits = carry != 0u ? (0x00800000u ^ 0x3F800000u) : 0x3F800000u;
-    const float reduced = fbits(mantissa | exponent_bits);
-    const s32 k = (static_cast<s32>(value_bits) >> 23) + scale - 0x7F + static_cast<s32>(carry >> 23);
-    // `(0x007fffff & (0x8000 + ix)) < 0xc000` compiled as `((mantissa + 0xF) & 0x7fffff) < 0x10`.
-    const bool near_one = ((mantissa + 0xFu) & 0x007FFFFFu) < 0x10u;
-
-    const float f = reduced - float_at(rt, 0x08CB63C0u);  // f12 = x - 1
-    if (near_one) {
-        if (f == 0.0f) {
-            if (k == 0) {
-                ctx.fpr[0] = 0.0f;
-                return;
-            }
-            const float dk = static_cast<float>(k);
-            const float high = psp_mul(dk, float_at(rt, 0x08CB63C4u));  // ln2_hi
-            const float low = psp_mul(dk, float_at(rt, 0x08CB63C8u));   // ln2_lo
-            ctx.fpr[0] = high + low;
-            return;
-        }
-        const float third = psp_mul(f, float_at(rt, 0x08CB63CCu));  // f * (-1/3)
-        const float square = psp_mul(f, f);
-        const float poly = third + float_at(rt, 0x08CB63D0u);       // + 0.5
-        const float r = psp_mul(square, poly);                      // R = f*f*(0.5 - f/3)
-        if (k == 0) {
-            ctx.fpr[0] = f - r;
-            return;
-        }
-        const float dk = static_cast<float>(k);
-        const float low = psp_mul(dk, float_at(rt, 0x08CB63D4u));   // dk * (-ln2_lo)
-        const float high = psp_mul(dk, float_at(rt, 0x08CB63C4u));  // dk * ln2_hi
-        ctx.fpr[0] = high - ((r + low) - f);
-        return;
-    }
-
-    const float s = f / (float_at(rt, 0x08CB63D8u) + f);  // f6 = f / (2 + f)
-    const float dk = static_cast<float>(k);               // f7
-    const float z = psp_mul(s, s);                        // f4
-    const float w = psp_mul(z, z);                        // f3
-    // t2 = z*(Lg1 + w*(Lg3 + w*(Lg5 + w*Lg7))); t1 = w*(Lg2 + w*(Lg4 + w*Lg6)).
-    float chain = psp_mul(w, float_at(rt, 0x08CB63E8u));  // w * Lg7
-    chain = chain + float_at(rt, 0x08CB63ECu);            // + Lg5
-    chain = psp_mul(w, chain);
-    chain = chain + float_at(rt, 0x08CB63F0u);            // + Lg3
-    chain = psp_mul(w, chain);
-    chain = chain + float_at(rt, 0x08CB63F4u);            // + Lg1
-    const float t2 = psp_mul(z, chain);
-    float other = psp_mul(w, float_at(rt, 0x08CB63DCu));  // w * Lg6
-    other = other + float_at(rt, 0x08CB63E0u);            // + Lg4
-    other = psp_mul(w, other);
-    other = other + float_at(rt, 0x08CB63E4u);            // + Lg2
-    const float t1 = psp_mul(w, other);
-    const float r_sum = t1 + t2;  // f1 = R
-
-    const u32 selector = (mantissa + 0xFFCF5C30u) | (0x35C288u - mantissa);
-    if (static_cast<s32>(selector) > 0) {
-        const float hfsq = psp_mul(f, psp_mul(f, float_at(rt, 0x08CB63D0u)));  // f5 = f * (f * 0.5)
-        if (k == 0) {
-            ctx.fpr[0] = f - (hfsq - psp_mul(s, r_sum + hfsq));
-            return;
-        }
-        float inner = r_sum + hfsq;
-        const float low = psp_mul(dk, float_at(rt, 0x08CB63C8u));   // dk * ln2_lo
-        inner = psp_mul(s, inner);
-        inner = inner + low;
-        inner = hfsq - inner;
-        const float high = psp_mul(dk, float_at(rt, 0x08CB63C4u));  // dk * ln2_hi
-        inner = inner - f;
-        ctx.fpr[0] = high - inner;
-        return;
-    }
-    if (k != 0) {
-        float inner = f - r_sum;
-        const float low = psp_mul(dk, float_at(rt, 0x08CB63D4u));   // dk * (-ln2_lo)
-        inner = psp_mul(s, inner);
-        inner = inner + low;
-        inner = inner - f;
-        const float high = psp_mul(dk, float_at(rt, 0x08CB63C4u));  // dk * ln2_hi
-        ctx.fpr[0] = high - inner;
-        return;
-    }
-    ctx.fpr[0] = f - psp_mul(s, f - r_sum);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ACD920 (a0 = owner, a1 = state block): a submission/poll loop. Under the lock at state+0x80: byte +0xD4 clear
 // (else return with the unlock's result) and word +0xCC picks the path — 0 runs the 0x08C7ADD8 dispatch and its
@@ -269,7 +151,6 @@ void func_08B6AF7C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN229(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_229::name, gt::ReturnKind::kind)
-NEW_MAIN229(0x08B6AF7Cu, func_08B6AF7C, Float);
 
 // ---- from main-session batch 230 (draft 553fa8869d17a2565ec6b01e66593bb392729266) ----
 // Main-session batch 230 — DRAFT ONLY, unverified (the gate is run by the main session).
@@ -567,74 +448,6 @@ void func_088F1588(Runtime &rt, AllegrexContext &ctx) {
     if (countdown != 0u) put8(rt, result + 0x3Cu, countdown - 1u);
 }
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// 0x08A2EEDC (a0 = destination, a1 = argument of the work object, a2 = count, a3 = key source): builds the work object at
-// sp+0x88 (0x08B09F98), clears and fills the descriptor at sp+8 / sp+0x38 / sp+0x58 twice (the same fill: halfword +0x5A = 0, bytes +0x5D = 1, +0x5E = 1,
-// +0x5F = 0, words +0x60 = +0x68 = +0x74 = 0x4000, +0x64 = 0x100000, +0x6C = +0x70 = 0xC000, +0x78 = +0x7C = 0, +0x80 = -1,
-// +0x84 = 0) with 0x08B09264 in between, and runs the key source through 0x08A6BA34 into the string at sp+4. Five keys of the
-// table 0x08CAC5B4 / 0x08CAC780 / 0x08CAC788 / 0x08CAC794 are looked up (0x08A6BE64 finds, 0x08A6BBE8 loads the element, a
-// null element reports 0x08CAC378), and the element's virtual slot 0x30 / 0x3C answer fills the descriptor's +0x84, +0x5E,
-// +0x80 and +0x78. Then 0x08B0A52C(*(0x08CF6648), sp+8) and 0x08A97A6C(sp, answer) make a holder, which is assigned to the
-// destination unless it is the frame itself; both temporaries and the work object are released. v0: the last release's,
-// never read back — registered Void.
-void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xF0u);
-    const u32 destination = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 key_source = ctx.gpr[7];
-    if (count <= 0) return;
-    put(rt, frame.at(0xB0u), destination);
-    const u32 work = frame.at(0x88u);
-    call(rt, ctx, 0x08B09F98u, {work, argument});
-    const u32 text = frame.at(4u);
-    const auto fill = [&] {
-        call(rt, ctx, 0x08B36018u, {frame.at(8u), 0u, 0x30u});
-        call(rt, ctx, 0x08B36018u, {frame.at(0x38u), 0u, 0x20u});
-        put16(rt, frame.at(0x5Au), 0u);
-        put8(rt, frame.at(0x5Du), 1u);
-        put8(rt, frame.at(0x5Eu), 1u);
-        put8(rt, frame.at(0x5Fu), 0u);
-        put(rt, frame.at(0x60u), 0x4000u);
-        put(rt, frame.at(0x64u), 0x100000u);
-        put(rt, frame.at(0x68u), 0x4000u);
-        put(rt, frame.at(0x6Cu), 0xC000u);
-        put(rt, frame.at(0x70u), 0xC000u);
-        put(rt, frame.at(0x74u), 0x4000u);
-        put(rt, frame.at(0x78u), 0u);
-        put(rt, frame.at(0x7Cu), 0u);
-        put(rt, frame.at(0x80u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x84u), 0u);
-    };
-    fill();
-    call(rt, ctx, 0x08B09264u, {work, 0u});
-    fill();
-    call(rt, ctx, 0x08B09264u, {work, 0u});
-    call(rt, ctx, 0x08A6BA34u, {text, key_source});
-    // Each key is read only when the source holds it (0x08A6BE64), through the element 0x08A6BBE8 finds; its vtable is read
-    // even when the element is null (the delay slot of the `bne`), and the null path reports and reads it again.
-    const auto lookup = [&](u32 key, u32 method, auto &&store) {
-        if (call(rt, ctx, 0x08A6BE64u, {text, key}) == 0u) return;
-        const u32 element = word(rt, call(rt, ctx, 0x08A6BBE8u, {text, key}));
-        u32 vtable = word(rt, element);
-        if (element == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
-            vtable = word(rt, element);
-        }
-        store(call_indirect(rt, ctx, word(rt, vtable + method), {element}, {}).v0);
-    };
-    lookup(0x08CAC5B4u, 0x30u, [&](u32 value) { put(rt, frame.at(0x84u), value); });
-    lookup(0x08CAC780u, 0x30u, [&](u32 value) { put8(rt, frame.at(0x5Eu), value); });
-    lookup(0x08CAC788u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x80u), value); });
-    lookup(0x08CAC794u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x78u), value); });
-    const u32 answer = call(rt, ctx, 0x08B0A52Cu, {word(rt, 0x08CF6648u), frame.at(8u), 0u});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), answer});
-    const u32 target = word(rt, frame.at(0xB0u));
-    if (target != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    call(rt, ctx, 0x08B09290u, {work});
-}
 } // namespace
 } // namespace new_batch_main_230
 } // namespace gt::game
@@ -642,7 +455,6 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
 #define NEW230(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_230::name, gt::ReturnKind::kind)
 NEW230(0x08959704u, func_08959704, Void);
 NEW230(0x088F1588u, func_088F1588, Void);
-NEW230(0x08A2EEDCu, func_08A2EEDC, Void);
 
 // ---- from main-session batch 231 (draft e633e2c01a95eacf1be328357174018ad04d7da8) ----
 // New batch (main-session batch 231): functions the extra seeds made emittable, written as structured C from
@@ -923,102 +735,6 @@ void destroy_object(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CC24F0u;
 }
 
-// 0x08A2FB84 (a0 = the output holder, a1 = unused, a2 = the argument count, a3 = a four-pointer record):
-// with fewer than two arguments it answers 1. The record's first object's slot 0x50 gives the pair
-// (v0, v1) the manager call takes as a2 / a3, its +8 object's slot 0x3C gives t2 (with three arguments)
-// and its +0xC object's slot 0x30 gives t3 (with four, else 1). The record's +4 object is looked up twice
-// (0x08A443E0, then 0x08A6BF34) and 0x08A76F20 decides between them:
-//   - hit on the first: 0x08A449B8 fills a temporary from the record at +4; the manager 0x08B30660 runs
-//     (t1 = its word +0x18, t0 = its word +0x14, two zero stack arguments), its result goes through
-//     0x08A97A6C into a second temporary that is assigned to the output holder, and both temporaries are
-//     released;
-//   - hit on the second: the object's virtual at +0xC fills the temporary, the manager runs (t0 = the
-//     temporary's word, t1 = word(t0 - 0xC)), the result is assigned as above, and the temporary's pointer
-//     is released through the intrusive header at -0xC / -4 (0x08B60804, then 0x08B8542C at its frame+0x10);
-//   - neither: 0x08A97A6C's empty value is assigned and released.
-void func_08A2FB84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[2] = static_cast<s32>(count) < 2 ? 1u : 0u;
-    if (static_cast<s32>(count) < 2) return;
-    const auto require = [&](u32 object) {
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
-    };
-    u32 object = word(rt, record);
-    require(object);
-    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
-    const GuestResult first = call_keep(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
-    const u32 arg_a2 = first.v0;
-    const u32 arg_a3 = first.v1;
-    u32 arg_t2 = 0u;
-    if (static_cast<s32>(count) >= 3) {
-        const u32 object_8 = word(rt, record + 8u);
-        require(object_8);
-        arg_t2 = call_indirect(rt, ctx, word(rt, word(rt, object_8) + 0x3Cu), {object_8});
-    }
-    u32 arg_t3 = 1u;
-    if (static_cast<s32>(count) >= 4) {
-        const u32 object_c = word(rt, record + 0xCu);
-        require(object_c);
-        arg_t3 = call_indirect(rt, ctx, word(rt, word(rt, object_c) + 0x30u), {object_c});
-    }
-    const u32 lookup = word(rt, record + 4u);
-    require(lookup);
-    const auto manager = [&](u32 arg_a0, u32 arg_t0, u32 arg_t1) {
-        put(rt, frame.at(0x00u), 0u);
-        put(rt, frame.at(0x04u), 0u);
-        // a1 (the argument beside a0) is never read by 0x08B30660: it zeroes it at entry.
-        return call(rt, ctx, 0x08B30660u, {arg_a0, 0u, arg_a2, arg_a3, arg_t0, arg_t1, arg_t2, arg_t3});
-    };
-    if (call(rt, ctx, 0x08A76F20u, {lookup, call(rt, ctx, 0x08A443E0u)}) != 0u) {
-        const u32 temporary = frame.at(0x20u);
-        call(rt, ctx, 0x08A449B8u, {temporary, record + 4u});
-        const u32 arg_a0 = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
-        u32 item = word(rt, temporary);
-        require(item);
-        item = word(rt, temporary);
-        const u32 link = word(rt, item + 0x14u);
-        require(item);
-        const u32 made = manager(arg_a0, link, word(rt, item + 0x18u));
-        const u32 result = frame.at(0x1Cu);
-        call(rt, ctx, 0x08A97A6Cu, {result, made});
-        if (self != result) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, result)});
-        call(rt, ctx, 0x08A5B9ECu, {result});
-        call(rt, ctx, 0x08A5B9ECu, {temporary});
-        return;
-    }
-    const u32 lookup_again = word(rt, record + 4u);
-    require(lookup_again);
-    if (call(rt, ctx, 0x08A76F20u, {lookup_again, call(rt, ctx, 0x08A6BF34u)}) != 0u) {
-        const u32 object_4 = word(rt, record + 4u);
-        require(object_4);
-        const u32 temporary = frame.at(0x20u);
-        call_indirect(rt, ctx, word(rt, word(rt, object_4) + 0x0Cu), {temporary, object_4});
-        const u32 arg_a0 = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
-        const u32 item = word(rt, temporary);
-        const u32 made = manager(arg_a0, item, word(rt, item - 0x0Cu));
-        const u32 result = frame.at(0x18u);
-        call(rt, ctx, 0x08A97A6Cu, {result, made});
-        if (self != result) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, result)});
-        call(rt, ctx, 0x08A5B9ECu, {result});
-        const u32 holder = word(rt, temporary);
-        const u32 base = holder - 0x0Cu;
-        if (base != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08B8542Cu, {base, frame.at(0x10u)});
-            }
-        }
-        return;
-    }
-    const u32 empty = frame.at(0x14u);
-    call(rt, ctx, 0x08A97A6Cu, {empty, 0u});
-    if (self != empty) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, empty)});
-    call(rt, ctx, 0x08A5B9ECu, {empty});
-}
-
 // 0x08B43B3C (a0 = the owner object, a2 / a3 = the low / high word of a 64-bit key): walks the bucket
 // table at +0x454 (+0x400: one flag byte per bucket, +0x480: the bucket count) for the first bucket whose
 // flag byte is set, then the singly linked list hanging off that bucket (next at +8, item at +0). An item
@@ -1032,103 +748,11 @@ void func_08A2FB84(Runtime &rt, AllegrexContext &ctx) {
 // object's virtual +0x90 and whose byte +5 is set); otherwise 0x08B42A90 takes the request with the half at
 // sp+0. Both end with 0x08B47ACC(sp).
 
-// 0x088AECC8 (a0 = the vehicle state): one steering/attitude step, all floats. The frame builds a point
-// pair at sp (0x08B67C24 with the float at +0x14 gives sp+0 / sp+4), a zero point at sp+0x28 from the
-// object selected by the index at +0x3DC (records of 0x28 bytes from +0x280, the object at +0x28 of the
-// record holds two floats pitted against the object's +0x8 / +0xC), 0x08B4AD90 builds the pair at sp+0x18
-// from sp+0x48 and the record's +0x14; the heading pair at sp+0x20 is the +0x3C / +0x40 pair plus that
-// pair scaled by the float at +0x48. 0x088AD680 and 0x088ACA78 integrate (sp+0x10 / sp+0x20 / sp+0x30), the
-// cross product of sp+0x28 with sp+0x10 over +0x430 updates the float at +0x48, the merged pair at sp+0x8
-// is scaled by 1/+0x42C and added into the +0x3C pair, and the heading at +0x44 grows by (sp+0x38)/+0x42C.
-// The +0x44 clamp only fires for an unordered / negative value; when the heading is positive and the +0x3C
-// pair is longer than 5.0 the heading is negated. With the word at +0x3FC set, +0x400..+0x418 are filled
-// (0x089552E8's +0xC float times 0.3 into +0x404) and +0x43F is set. v0 is not a result: $f0 = sqrt of the
-// squared length of sp+0x10.
-void func_088AECC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    const float one = 1.0f;
-    call_floats(rt, ctx, 0x08B67C24u, {frame.at(0x00u), frame.at(0x04u)}, {float_at(rt, self + 0x14u)});
-    const float sine = float_at(rt, frame.at(0x00u));
-    const float cosine = float_at(rt, frame.at(0x04u));
-    const u32 block = self + 0x280u + word(rt, self + 0x3DCu) * 0x28u;
-    put_float(rt, frame.at(0x50u), -sine);
-    put_float(rt, frame.at(0x4Cu), sine);
-    put_float(rt, frame.at(0x54u), cosine);
-    put_float(rt, frame.at(0x48u), cosine);
-    const u32 link = word(rt, block + 0x28u);
-    put_float(rt, frame.at(0x28u), float_at(rt, link) - float_at(rt, self + 0x08u));
-    put_float(rt, frame.at(0x2Cu), -float_at(rt, link + 0x08u) - float_at(rt, self + 0x0Cu));
-    call(rt, ctx, 0x08B4AD90u, {frame.at(0x18u), frame.at(0x48u), block + 0x14u});
-    const float speed = float_at(rt, self + 0x48u);
-    const float along = psp_mul(speed, float_at(rt, frame.at(0x28u)));
-    const float across = psp_mul(speed, float_at(rt, frame.at(0x2Cu)));
-    put_float(rt, frame.at(0x24u), float_at(rt, self + 0x40u) + along);
-    put_float(rt, frame.at(0x20u), float_at(rt, self + 0x3Cu) - across);
-    call(rt, ctx, 0x088AD680u, {self, frame.at(0x10u), frame.at(0x20u), frame.at(0x18u), frame.at(0x28u)});
-    call(rt, ctx, 0x088ACA78u, {self, frame.at(0x10u), frame.at(0x20u), frame.at(0x30u)});
-    float travelled = float_at(rt, self + 0x48u);
-    const float cross = call_float(rt, ctx, 0x08B4ABECu, {frame.at(0x28u), frame.at(0x10u)}, {});
-    const float inverse_side = one / float_at(rt, self + 0x430u);
-    const float inverse_turn = one / float_at(rt, self + 0x42Cu);
-    const float merged_x = float_at(rt, frame.at(0x14u)) + float_at(rt, frame.at(0x34u));
-    const float merged_y = float_at(rt, frame.at(0x10u)) + float_at(rt, frame.at(0x30u));
-    put_float(rt, frame.at(0x0Cu), merged_x);
-    put_float(rt, frame.at(0x08u), merged_y);
-    put_float(rt, frame.at(0x10u), merged_y);
-    put_float(rt, frame.at(0x14u), merged_x);
-    travelled = travelled + psp_mul(cross, inverse_side);
-    put_float(rt, self + 0x48u, travelled);
-    call_floats(rt, ctx, 0x08B4A560u, {frame.at(0x08u)}, {inverse_turn});
-    call(rt, ctx, 0x08B4AC0Cu, {self + 0x3Cu, self + 0x3Cu, frame.at(0x08u)});
-    const float turn_rate = one / float_at(rt, self + 0x42Cu);
-    const float previous = float_at(rt, self + 0x44u);
-    const float heading = previous + psp_mul(float_at(rt, frame.at(0x38u)), turn_rate);
-    put_float(rt, self + 0x44u, heading);
-    float clamped = heading;
-    // The heading stops at zero when it crosses it (the compare uses the value before the step).
-    if (0.0f <= previous) {
-        if (heading < 0.0f) {
-            clamped = 0.0f;
-            put_float(rt, self + 0x44u, 0.0f);
-        }
-    } else if (0.0f < heading) {
-        clamped = 0.0f;
-        put_float(rt, self + 0x44u, 0.0f);
-    }
-    if (0.0f < clamped) {
-        if (5.0f < std::sqrt(call_float(rt, ctx, 0x08B4A708u, {self + 0x3Cu}, {}))) {
-            put_float(rt, self + 0x44u, -float_at(rt, self + 0x44u));
-        }
-    }
-    if (word(rt, self + 0x3FCu) != 0u) {
-        put_float(rt, self + 0x40Cu, -float_at(rt, frame.at(0x18u)));
-        put_float(rt, self + 0x414u, float_at(rt, frame.at(0x1Cu)));
-        put(rt, self + 0x410u, 0u);
-        const float squared = call_float(rt, ctx, 0x08B4ABCCu, {frame.at(0x10u), frame.at(0x10u)}, {});
-        put_float(rt, self + 0x418u, squared);
-        put_float(rt, self + 0x400u, float_at(rt, frame.at(0x28u)) + float_at(rt, self + 0x1Cu));
-        float drift = float_at(rt, self + 0x24u);
-        put_float(rt, frame.at(0x44u), -float_at(rt, frame.at(0x2Cu)));
-        put_float(rt, frame.at(0x3Cu), float_at(rt, frame.at(0x28u)));
-        put_float(rt, frame.at(0x40u), 0.0f);
-        const float rate = call_float(rt, ctx, 0x089552E8u, {word(rt, self + 0x3FCu)}, {});
-        drift = drift + psp_mul(rate, 0.3f);
-        put_float(rt, self + 0x404u, drift);
-        put_float(rt, self + 0x408u, float_at(rt, frame.at(0x44u)) - float_at(rt, self + 0x20u));
-        put_byte(rt, self + 0x43Fu, 1u);
-    }
-    ctx.fpr[0] = std::sqrt(call_float(rt, ctx, 0x08B4A708u, {frame.at(0x10u)}, {}));
-}
-
 } // namespace
 } // namespace new_batch_main_232
 } // namespace gt::game
 
 #define NEW232(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_232::name, gt::ReturnKind::kind)
-NEW232(0x08A2FB84u, func_08A2FB84, Word);
-NEW232(0x088AECC8u, func_088AECC8, Float);
 
 // ---- from main-session batch 233 (draft 1704b4361165b21509f23b6e47f349b7676fd91a) ----
 // New batch main-233 (main session draft, unverified): functions the gate could not reach with useful inputs.
@@ -1302,127 +926,6 @@ struct Saved {
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
-// --- 0x08C4DF20: the descriptor's type token decides the conversion -------------------------------------------------
-// --- 0x08B5B78C: the module initializer ----------------------------------------------------------------------------
-//
-// The guard call counts one; when it was already done the function returns its non-zero answer. Otherwise it installs
-// five objects in the runtime's global block: each gets its constructor called, a vtable word, six zero words, two
-// members read out of the runtime's tables (0x08B796C4 answers them), and a state block cleared at +0x70. Four of them
-// get their view table (0x08C54A7C) and their table word (0x08D72A70, 0x08D72B04, 0x08D729E4). Ends in a tail call of
-// the same guard routine that started it (0x08B6085C -> 0x08B60804).
-void func_08B5B78C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 module = word(rt, 0x08CB625Cu);
-    {
-        GuestFrame frame(ctx, 0x30u);
-        if (call(rt, ctx, 0x08B60804u, {module, 1u}) != 0u) return;
-
-        rt.memory().store8(0x08CE0E0Cu, 1u);  // the "initializing" flag (the first table read's delay slot)
-        const u32 table_a = call(rt, ctx, 0x08B796C4u);
-        const u32 member_a = word(rt, table_a + 8u);
-
-        // The three objects whose constructor is 0x08B5E0EC and that get two member words at +0x20/+0x24.
-        const u32 member_object_a = 0x08D72930u;  // constructor argument 0x08D7294C
-        const u32 member_object_b = 0x08D72908u;  // constructor argument 0x08D72924
-        const u32 member_object_c = 0x08D728E0u;  // constructor argument 0x08D728FC
-        // The four objects whose constructor is 0x08B65660 and that get a view table (0x08C54A7C) and a zero block.
-        const u32 view_object_a = 0x08D72A74u;
-        const u32 view_object_b = 0x08D72B04u;
-        const u32 view_object_c = 0x08D729E8u;
-        const u32 view_object_d = 0x08D7295Cu;
-
-        // 0x08D72930: six zero words, vtable 0x08CDBDF0 while the constructor runs, then the members and 0x08CDBD28.
-        for (u32 at = 4u; at <= 0x18u; at += 4u) put(rt, member_object_a + at, 0u);
-        put(rt, member_object_a, 0x08CDBDF0u);
-        call(rt, ctx, 0x08B5E0ECu, {0x08D7294Cu});
-        put(rt, member_object_a + 0x20u, member_a);
-        put(rt, member_object_a + 0x24u, 0xFFFFFFFFu);
-        put(rt, member_object_a, 0x08CDBD28u);
-        const u32 table_b = call(rt, ctx, 0x08B796C4u);
-        const u32 member_b = word(rt, table_b + 4u);
-
-        // 0x08D72908, the same install with 0x08D72924 as its constructor argument.
-        for (u32 at = 4u; at <= 0x18u; at += 4u) put(rt, member_object_b + at, 0u);
-        put(rt, member_object_b, 0x08CDBDF0u);
-        call(rt, ctx, 0x08B5E0ECu, {0x08D72924u});
-        put(rt, member_object_b + 0x20u, member_b);
-        put(rt, member_object_b + 0x24u, 0xFFFFFFFFu);
-        put(rt, member_object_b, 0x08CDBD28u);
-        const u32 table_c = call(rt, ctx, 0x08B796C4u);
-        const u32 member_c = word(rt, table_c + 0xCu);
-
-        // 0x08D728E0, constructor argument 0x08D728FC: -1 is stored before the member word here.
-        for (u32 at = 4u; at <= 0x18u; at += 4u) put(rt, member_object_c + at, 0u);
-        put(rt, member_object_c, 0x08CDBDF0u);
-        call(rt, ctx, 0x08B5E0ECu, {0x08D728FCu});
-        put(rt, member_object_c + 0x24u, 0xFFFFFFFFu);
-        put(rt, member_object_c + 0x20u, member_c);
-        put(rt, member_object_c, 0x08CDBD28u);
-
-        // 0x08D72A74: constructor 0x08B65660, vtable 0x08CDBDA8, view table paired with the 0x08D72930 object, and the
-        // separate table word at 0x08D72A70 (0x08CDBD94, the same value 0x08D729E4 and 0x08D72958 hold).
-        call(rt, ctx, 0x08B65660u, {view_object_a});
-        put(rt, 0x08D72A70u, 0x08CDBD94u);
-        put(rt, view_object_a + 0x70u, 0u);
-        rt.memory().store8(view_object_a + 0x74u, 0u);
-        rt.memory().store8(view_object_a + 0x75u, 0u);
-        put(rt, view_object_a + 0x78u, 0u);
-        put(rt, view_object_a + 0x7Cu, 0u);
-        put(rt, view_object_a + 0x80u, 0u);
-        put(rt, view_object_a + 0x84u, 0u);
-        put(rt, view_object_a, 0x08CDBDA8u);
-        call(rt, ctx, 0x08C54A7Cu, {view_object_a, member_object_a});
-
-        // 0x08D72B04 (vtable 0x08CDB188, view table paired with 0x08D72908) and its neighbour 0x08D72AFC (0x08CDB174,
-        // a zero word at +4). The constructor runs before the vtable word here, as the original's order has it.
-        call(rt, ctx, 0x08B65660u, {view_object_b});
-        put(rt, view_object_b, 0x08CDB188u);
-        put(rt, 0x08D72AFCu, 0x08CDB174u);
-        put(rt, 0x08D72AFCu + 4u, 0u);
-        put(rt, view_object_b + 0x70u, 0u);
-        rt.memory().store8(view_object_b + 0x74u, 0u);
-        rt.memory().store8(view_object_b + 0x75u, 0u);
-        put(rt, view_object_b + 0x78u, 0u);
-        put(rt, view_object_b + 0x7Cu, 0u);
-        put(rt, view_object_b + 0x80u, 0u);
-        put(rt, view_object_b + 0x84u, 0u);
-        call(rt, ctx, 0x08C54A7Cu, {view_object_b, member_object_b});
-
-        // 0x08D729E8 (vtable 0x08CDBDA8, view table paired with 0x08D728E0) and its neighbour 0x08D729E4.
-        call(rt, ctx, 0x08B65660u, {view_object_c});
-        put(rt, view_object_c, 0x08CDBDA8u);
-        put(rt, 0x08D729E4u, 0x08CDBD94u);
-        put(rt, view_object_c + 0x70u, 0u);
-        rt.memory().store8(view_object_c + 0x74u, 0u);
-        rt.memory().store8(view_object_c + 0x75u, 0u);
-        put(rt, view_object_c + 0x78u, 0u);
-        put(rt, view_object_c + 0x7Cu, 0u);
-        put(rt, view_object_c + 0x80u, 0u);
-        put(rt, view_object_c + 0x84u, 0u);
-        call(rt, ctx, 0x08C54A7Cu, {view_object_c, member_object_c});
-
-        // 0x08D7295C (vtable 0x08CDBDA8 in the view-table call's delay slot, view table paired with 0x08D728E0) and
-        // its neighbour 0x08D72958.
-        call(rt, ctx, 0x08B65660u, {view_object_d});
-        put(rt, 0x08D72958u, 0x08CDBD94u);
-        put(rt, view_object_d + 0x70u, 0u);
-        rt.memory().store8(view_object_d + 0x74u, 0u);
-        rt.memory().store8(view_object_d + 0x75u, 0u);
-        put(rt, view_object_d + 0x78u, 0u);
-        put(rt, view_object_d + 0x7Cu, 0u);
-        put(rt, view_object_d + 0x80u, 0u);
-        put(rt, view_object_d + 0x84u, 0u);
-        put(rt, view_object_d, 0x08CDBDA8u);
-        call(rt, ctx, 0x08C54A7Cu, {view_object_d, member_object_c});
-
-        // The last two state words: 0x08D72AFC's +0x78 gets the 0x08D72A70 table word, and the 0x08D729E8 object's
-        // +0xC gets 0x2000 (0x08D729E4's +0x10).
-        put(rt, 0x08D72AFCu + 0x78u, 0x08D72A70u);
-        put(rt, 0x08D729E4u + 0x10u, 0x2000u);
-    }
-    // The tail call hands the freshly read module word and the two table words on, as the original's a0-a3 do.
-    tail_call(ctx, 0x08B6085Cu, {word(rt, 0x08CB625Cu), 1u, 0x08D72AFCu, 0x08D729E4u});
-}
-
 // `lwl` + `lwr`: a word at any address (network data has no alignment).
 u32 unaligned_word(Runtime &rt, u32 address) {
     u32 value = 0u;
@@ -1437,5 +940,4 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW234(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_234::name, gt::ReturnKind::kind)
-NEW234(0x08B5B78Cu, func_08B5B78C, Word);
 

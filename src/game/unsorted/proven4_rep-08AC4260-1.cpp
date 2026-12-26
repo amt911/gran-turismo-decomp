@@ -78,19 +78,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 }
 
 
-void func_08AC4260(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    guarded_singleton(rt, ctx, ctx.gpr[4], 0x0DACu, 0x08AC41F4u, 0x08D77198u, 0x08D771A0u, 0x08CD6660u, 0x08D70000u);
-}
-
-
-
-
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08AC4260u, func_08AC4260, Word);

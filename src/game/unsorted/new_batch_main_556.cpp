@@ -127,8 +127,6 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
     ctx.gpr[3] = word(rt, frame.at(0xCu));
 }
 
-void func_08B948FC(Runtime &rt, AllegrexContext &ctx) { tree_lookup(rt, ctx, 0x08B947FCu); }
-
 // The record copy the three members below repeat (byte-identical bodies): a0 = first source record, a1 = one past the
 // last, a2 = destination (each record is 0x1C bytes: a word, then two 16-bit vectors at +4 and +0x10 with begin / end /
 // capacity words). Every vector gets 0x08B35DA0(count * 2) bytes and is filled through 0x08BDD8D8 (first) or 0x08BDD910
@@ -233,4 +231,3 @@ void assign_counted_range(Runtime &rt, AllegrexContext &ctx, u32 finalizer) {
 } // namespace gt::game
 
 #define NEW556(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_556::name, gt::ReturnKind::kind)
-NEW556(0x08B948FCu, func_08B948FC, DoubleWord);

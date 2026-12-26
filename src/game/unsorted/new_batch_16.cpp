@@ -98,25 +98,6 @@ private:
 // 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
 // 0x08B2DE94(&third) and returns its answer.
 
-// 0x08B2F060: one-time setup behind the byte at 0x08D6915C. The byte gates the body: a nonzero byte returns it in
-// v0; zero stores 1 there and runs 0x08B2E314(0, 0), 0x08B2E134(answer) and 0x08B1B92C(&block + 8, &block, answer, 0),
-// keeping the last answer at 0x08D69158. The block is zero, 0x1000, 0x08B2EFF8 and zero.
-void func_08B2F060(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 state = byte_u(rt, 0x08D6915Cu);
-    ctx.gpr[2] = state;
-    if (state != 0u) return;
-    put8(rt, 0x08D6915Cu, 1u);
-    put(rt, frame.at(4u), 0x1000u);
-    put(rt, frame.at(8u), 0x08B2EFF8u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0u), 0u);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {0u, 0u});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 result = call_set(rt, ctx, 0x08B1B92Cu, {frame.at(8u), frame.at(0u), second, 0u});
-    put(rt, 0x08D69158u, result);
-}
-
 // 0x08B56D4C (a0 = object): when bit 10 of the word at +0xD1C is set, clear it, take the matrix 0x08B56A88(object)
 // and the one at *(object + 0xD00), multiply them (vmmul.q) and store the four columns at +0x840 .. +0x870 through the
 // VFPU. v0 = object + 0x800 either way.
@@ -230,69 +211,6 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
 // (0x08B33A24), a positive word +0x10 adds this[0x254] to word +4, and 0x08B11F8C(this, this + 0xAC,
 // word + 4 + word + 8) answers: word +0x10 becomes -1 and word 0 the answer.
 
-// 0x08B38C78 (a0 = the record, a1 = a halfword, a2 / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
-// 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
-// on each (their word +4) and the vtable 0x08CDA908 at +0x14 / +0x1C.
-void func_08B38C78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 half = ctx.gpr[5];
-    const u32 first = word(rt, ctx.gpr[6] + 4u);
-    const u32 second = word(rt, ctx.gpr[7] + 4u);
-    put(rt, self, 0x08CDA928u);
-    ctx.gpr[2] = 0x08CDA928u;
-    rt.memory().store16(self + 8u, static_cast<std::uint16_t>(half));
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0xCu, 0x08CDA8E8u);
-    put(rt, self + 0x14u, 0x08CDA8F8u);
-    put(rt, self + 0x18u, first);
-    ctx.gpr[2] = 0x08CDA8E8u;
-    if (first != 0u) {
-        const u32 count = word(rt, first + 4u) + 1u;
-        put(rt, first + 4u, count);
-        ctx.gpr[2] = count;
-    }
-    put(rt, self + 0x1Cu, 0x08CDA8F8u);
-    put(rt, self + 0x14u, 0x08CDA908u);
-    put(rt, self + 0x20u, second);
-    if (second != 0u) {
-        const u32 count = word(rt, second + 4u) + 1u;
-        put(rt, second + 4u, count);
-        ctx.gpr[2] = count;
-    }
-    put(rt, self + 0x1Cu, 0x08CDA908u);
-}
-// func_08B38C78 with other constants:
-void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 half = ctx.gpr[5];
-    const u32 first = word(rt, ctx.gpr[6] + 4u);
-    const u32 second = word(rt, ctx.gpr[7] + 4u);
-    put(rt, self, 0x08CDA928u);
-    ctx.gpr[2] = 0x08CDA928u;
-    rt.memory().store16(self + 8u, static_cast<std::uint16_t>(half));
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0xCu, 0x08CDA8E8u);
-    put(rt, self + 0x14u, 0x08CDA8F8u);
-    put(rt, self + 0x18u, first);
-    ctx.gpr[2] = 0x08CDA8E8u;
-    if (first != 0u) {
-        const u32 count = word(rt, first + 4u) + 1u;
-        put(rt, first + 4u, count);
-        ctx.gpr[2] = count;
-    }
-    put(rt, self + 0x1Cu, 0x08CDA8F8u);
-    put(rt, self + 0x14u, 0x08CDA908u);
-    put(rt, self + 0x20u, second);
-    if (second != 0u) {
-        const u32 count = word(rt, second + 4u) + 1u;
-        put(rt, second + 4u, count);
-        ctx.gpr[2] = count;
-    }
-    put(rt, self + 0x1Cu, 0x08CDA908u);
-}
-
 // 0x08B628BC (a0 = this, a1 / a2 / a3 = three values): 0x08B62884(this, a1, a2, a3) first; when it answers zero the
 // object at *(this + 8) runs its slot 0x18 with itself. v0 / v1 = 1, or the slot's answer.
 
@@ -399,10 +317,7 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16::name, gt::ReturnKind::kind)
-NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
-NEW16(0x08B38C78u, func_08B38C78, Word);
-NEW16(0x08B38C00u, func_08B38C00, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

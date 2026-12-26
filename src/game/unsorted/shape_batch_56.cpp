@@ -35,59 +35,8 @@ using s32 = std::int32_t;
     return static_cast<s32>(value);
 }
 
-// Copies 12 words from the object's +0x94 field block into the output.
-void func_08C5A034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = word(rt, ctx.gpr[4] + 0x8u);
-    const u32 out = ctx.gpr[5];
-    for (u32 offset = 0x0u; offset <= 0x2Cu; offset += 0x4u) put(rt, out + offset, word(rt, source + 0x94u + offset));
-}
-
-// Writes a 4x4 matrix derived from a quaternion (x, y, z, w) to the output.
-void func_08B4B3F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 q = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const float x = float_at(rt, q + 0x0u);
-    const float y = float_at(rt, q + 0x4u);
-    const float z = float_at(rt, q + 0x8u);
-    const float w = float_at(rt, q + 0xCu);
-    const float x2 = x + x;
-    const float y2 = y + y;
-    const float z2 = z + z;
-    const float xx = psp_mul(x, x2);
-    const float yy = psp_mul(y, y2);
-    const float zz = psp_mul(z, z2);
-    const float xw = psp_mul(x2, w);
-    const float wy = psp_mul(w, y2);
-    const float xy = psp_mul(x2, y);
-    const float wz = psp_mul(w, z2);
-    const float xz = psp_mul(x2, z);
-    const float yz = psp_mul(z, y2);
-    const float one = std::bit_cast<float>(0x3F800000u);
-    put_float(rt, out + 0x2Cu, ctx.fpr[14]);
-    put_float(rt, out + 0x0u, one - yy - zz);
-    put_float(rt, out + 0x4u, xy - wz);
-    put_float(rt, out + 0x8u, xz + wy);
-    put_float(rt, out + 0xCu, ctx.fpr[12]);
-    put_float(rt, out + 0x10u, xy + wz);
-    put_float(rt, out + 0x14u, one - zz - xx);
-    put_float(rt, out + 0x18u, yz - xw);
-    put_float(rt, out + 0x1Cu, ctx.fpr[13]);
-    put_float(rt, out + 0x20u, xz - wy);
-    put_float(rt, out + 0x24u, xw + yz);
-    put_float(rt, out + 0x28u, one - xx - yy);
-}
-
-// Thunk that tail-calls 0x08BAE598 with a0 - 4.
-void func_08BAE590(Runtime &rt, AllegrexContext &ctx) {
-    static_cast<void>(rt);
-    gt::tail_call(ctx, 0x08BAE598u, {ctx.gpr[4] - 0x4u});
-}
-
 } // namespace shape_batch_56
 } // namespace gt::game
 
 #define SHAPE56(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_56::name, gt::ReturnKind::kind)
 
-SHAPE56(0x08C5A034u, func_08C5A034, Void);
-SHAPE56(0x08B4B3F4u, func_08B4B3F4, Void);
-SHAPE56(0x08BAE590u, func_08BAE590, Void);

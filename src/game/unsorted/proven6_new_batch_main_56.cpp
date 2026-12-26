@@ -241,12 +241,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x08C4F268 (a0 = first, a1 = last, a2 = destination; stride 0x10): copies the elements {word at +0 = a byte buffer of
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
 
-void func_08C24358(Runtime &rt, AllegrexContext &ctx) { new_registered_object(rt, ctx, 0x08CD36E0u); }
-
-
-
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -440,4 +434,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p6::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C24358u, func_08C24358, Word);

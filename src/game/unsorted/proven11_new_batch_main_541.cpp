@@ -134,30 +134,6 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 // 0x08833574 (a0 = output): resolves an object through three lookups, and for a positive count builds and copies a
 // range of that many entries into the output through 0x08A44D9C.
 
-// 0x08834104 (a0 = output, a2 = selector, a3 = pointer to the source object): resolves an object, feeds the source's
-// virtual slot 0x3C (or zero for selector <= 0) through 0x0885E22C and builds the output with 0x08A97A6C.
-void func_08834104(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x088297A8u, {sp + 4u});
-    const u32 object = word(rt, sp + 4u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 first = call(rt, ctx, 0x088294D0u, {object});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-    u32 argument = 0u;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 node = word(rt, source);
-        if (node == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-        argument = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-    }
-    const u32 value = call(rt, ctx, 0x0885E22Cu, {first, argument});
-    call(rt, ctx, 0x08A97A6Cu, {sp, value});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // 0x0884C8E8 (a0 = output, a2 = selector, a3 = pointer to the source object): a signed half at +0x22 of the looked-up
 // object; selector > 0 stores the source's virtual slot 0x3C there, else reads it into the output.
 
@@ -170,6 +146,5 @@ void func_08834104(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p11::name, gt::ReturnKind::kind)
-NEW541(0x08834104u, func_08834104, Void);
 } // namespace new_batch_main_541_p11
 } // namespace gt::game

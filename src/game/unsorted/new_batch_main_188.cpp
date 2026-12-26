@@ -165,11 +165,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
     call(rt, ctx, target.function, {target.pointer, frame.at(0u)});
 }
 
-void func_08C10644(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-void func_08C08D5C(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BEFE08u, 0x30u); }
-// func_08C08D5C with other constants:
-void func_08BF04B0(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BEFE08u, 0x30u); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08C5D020 / 0x08C5D104 (a0 = the object, a1 = a name, a2 = a flag): a standard-exception-shaped constructor. The flag
 // becomes a bool at +4 (sltu, in the first call's delay slot), vtable 0x08CDB798 and a zero at +8 are stored, 0x08B60DB8
@@ -317,37 +312,6 @@ void copy_pair(Runtime &rt, AllegrexContext &ctx, u32 mode) {
 // +0x521 = 1 and +0x50C = 1. v0 = 1 after both.
 
 // -------------------------------------------------------------------------------------------------------------------------
-// 0x088EBBF8 (a0 = self, a1 = a flag byte): the virtual at +0x9C of the device at +0x538 must answer non-zero. Then
-// 0x08B08AC0(word(self + 0xA8)) is the third argument, 0x088D4808() the fourth (and its v0 is what the context holds when
-// the device's virtual at +0x2C starts), and the call is (device, argument, third, fourth, flag). A non-zero answer clears
-// self's +0x574 and +0x560..+0x570 and gives 1; anything else 0.
-void func_088EBBF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 device = word(rt, self + 0x538u);
-    if (call_slot(rt, ctx, device, 0x9Cu, {device}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 owner = word(rt, self + 0x538u);
-    const u32 argument = word(rt, self + 0xA8u);
-    const u32 function = word(rt, word(rt, owner) + 0x2Cu);
-    const u32 produced = call(rt, ctx, 0x08B08AC0u, {argument}).v0;
-    const u32 extra = call(rt, ctx, 0x088D4808u).v0;
-    if (call(rt, ctx, function, {owner, argument, produced, extra, flag}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 0x574u, 0u);
-    put(rt, self + 0x560u, 0u);
-    put(rt, self + 0x564u, 0u);
-    put(rt, self + 0x568u, 0u);
-    put(rt, self + 0x570u, 0u);
-    ctx.gpr[2] = 1u;
-}
-
-// -------------------------------------------------------------------------------------------------------------------------
 // 0x088ECCD4 (a0 = a source object, a1 = a byte, a2 = an optional four-halfword source): the virtual at +0x18 of a0 (a1 =
 // 0) answers the record's first two words; +8 is the byte, +0xA is (a2 != 0), +0xC..+0x12 are a2's four halfwords and
 // +0x14..+0x17 the four bytes at a0 + 0x4AC. The device's virtual at +0xF4 at +0x538 takes (device, 0, -1, 3, &record,
@@ -394,7 +358,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 } // namespace gt::game
 
 #define NEW188(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_188::name, gt::ReturnKind::kind)
-NEW188(0x088EBBF8u, func_088EBBF8, Word);
-NEW188(0x08C08D5Cu, func_08C08D5C, Word);
-NEW188(0x08BF04B0u, func_08BF04B0, Word);
-NEW188(0x08C10644u, func_08C10644, Word);

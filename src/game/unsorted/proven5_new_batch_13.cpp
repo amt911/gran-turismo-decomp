@@ -111,8 +111,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
     call(rt, ctx, convert, {found});
     call(rt, ctx, finish, {ctx.gpr[2]});
 }
-void func_0882A278(Runtime &rt, AllegrexContext &ctx) { slot_conversion(rt, ctx, 0x0885E710u, 0x08917E90u); }
-
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 
@@ -251,4 +249,3 @@ void func_0882A278(Runtime &rt, AllegrexContext &ctx) { slot_conversion(rt, ctx,
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p5::name, gt::ReturnKind::kind)
-NEW13(0x0882A278u, func_0882A278, Word);

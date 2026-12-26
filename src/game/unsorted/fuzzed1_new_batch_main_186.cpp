@@ -190,38 +190,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
 // when it is still non-zero, the virtual +0x3C before the loop repeats. The virtual +0x30 ends the function, which
 // leaves -1 in the state word and in v0.
 
-// 0x08AC7EDC (a0 = an object with a member at +4, a worker at +8, a callback at +0x10 with its argument at +0x14,
-// a reporter at +0x18 and the loop flags at +0xC / +0xD): until the byte at +0xC is clear: func_08B2E0B0,
-// func_08B28C44([a0 + 4]), func_08B34888(worker), func_08B34B24(worker), func_08B2E0EC(reporter), the callback
-// (a0 = its argument) when non-null, the byte at +0xD cleared, then func_08B34888(worker), func_08B28BE8(worker)
-// (the clear sits in that call's delay slot) and func_08B34B24(worker) again. v0 = 0 on the way out (the byte).
-void func_08AC7EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    for (;;) {
-        call(rt, ctx, 0x08B2E0B0u);
-        call(rt, ctx, 0x08B28C44u, {word(rt, self + 4u)});
-        const u32 flag = rt.memory().load8(self + 0xCu);
-        if (flag == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 worker = word(rt, self + 8u);
-        call(rt, ctx, 0x08B34888u, {worker});
-        const u32 callback = word(rt, self + 0x10u);
-        const u32 argument = word(rt, self + 0x14u);
-        const u32 reporter = word(rt, self + 0x18u);
-        call(rt, ctx, 0x08B34B24u, {worker});
-        call(rt, ctx, 0x08B2E0ECu, {reporter});
-        if (callback != 0u) call_indirect(rt, ctx, callback, {argument});
-        const u32 next_worker = word(rt, self + 8u);  // the original re-reads it after the callback
-        call(rt, ctx, 0x08B34888u, {next_worker});
-        rt.memory().store8(self + 0xDu, 0u);
-        call(rt, ctx, 0x08B28BE8u, {next_worker});
-        call(rt, ctx, 0x08B34B24u, {next_worker});
-    }
-}
-
 // 0x08B301C4 (a0 = an object with a state byte at +4, a lock at +0x8FC and a handle at +0x12A8): func_08B30110(a0)
 // first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / func_08B344E0 lock sequence, func_08C7AE88,
 // func_08B2F17C(0x1800, 1) stored at 0x08D69164, func_08B3457C, and func_08B2E0A4 — which takes the *older*
@@ -334,4 +302,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_f1::name, gt::ReturnKind::kind)
-NEW186(0x08AC7EDCu, func_08AC7EDC, Word);

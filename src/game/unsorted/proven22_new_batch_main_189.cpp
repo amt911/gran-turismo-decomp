@@ -162,9 +162,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // the object (0 answers 0), anything else (and a positive answer) runs 0x08B2DC70, raises 0x08CE0C80 to the signed
 // maximum with 0xDE as 0x08B2DBF0's argument and records the kind. v0 = 1 or 0.
 
-// 0x212 (0x08B895E0) and 0x212 (0x08C0DBBC): the 0x20-byte element twin of 0x08C122C8.
-void func_08C0DBBC(Runtime &rt, AllegrexContext &ctx) { copy_elements_and_shrink(rt, ctx, 0x089641C4u, 0x08C0D870u); }
-
 // 0x216 (0x089C1368, a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC
 // fills sp+4 with an object of its own, 0x089C12F4 turns that into the target, the head at sp+4 drops its count and the
 // temporary at sp+8 is destroyed. v0 = the last destroy's.
@@ -228,4 +225,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p22::name, gt::ReturnKind::kind)
-NEW189(0x08C0DBBCu, func_08C0DBBC, Word);

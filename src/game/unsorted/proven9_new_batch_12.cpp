@@ -114,15 +114,6 @@ private:
 
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
 
-// 0x08B1213C: 0x08B343D0() answers a 64-bit value; a negative high word is replaced by the pair (0, 0).
-void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_keep(rt, ctx, 0x08B343D0u, {});
-    if (static_cast<s32>(result.v1) < 0) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-    }
-}
-
 // 0x08B13358 (a0 = this): 0x08B2EEB8(this + 0x4D8), 0x08B1D7F0(0x08CB4B88, 0) and 0x08C7B220(its result) finishes.
 
 // 0x08B19FF4 (a0 = this): when the handler word at this + 0x18 is set it runs with this->0x1C; then 0x08B19FEC(this + 0x10)
@@ -165,21 +156,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x088DC784 (a0 = this, a1 = a bit count): sets bits 0..count-1 of the byte at this->0x130 + 0xE (an `sllv`, so only the low
 // five bits of the count index a bit). v0 = the byte it wrote last.
-
-// 0x0891352C (a0 = this): 0x08B344E0(this), 0x08912F40(this), 0x08AB93B4(this + 0xB0), the byte at this + 0x29 cleared and
-// 0x08B3457C(this) finishing.
-void func_0891352C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        call_set(rt, ctx, 0x08B344E0u, {self});
-        call_set(rt, ctx, 0x08912F40u, {self});
-        call_set(rt, ctx, 0x08AB93B4u, {self + 0xB0u});
-        put_byte(rt, self + 0x29u, 0u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
 
 // 0x08918B48 (a0 = this): this's virtual +0x44, then the byte at this + 0x3FC set to 1 and the words at +0x404 and +0x40C
 // cleared. v0 = 1.
@@ -305,5 +281,3 @@ void func_08B1A130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
-NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x0891352Cu, func_0891352C, Word);

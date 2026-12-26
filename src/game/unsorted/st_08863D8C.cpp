@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08863D8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,78 +36,68 @@ static void counted_pair_copy_511(Runtime &rt, AllegrexContext &ctx, u32 destina
 
 } // namespace
 
+} // namespace st_08863D8C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08863D8C;
+
 // (self, a, b, c, d): stores the four words at self+4..+0x10 and resets the flags; v0 = 1.
-void func_08865F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    put(rt, self + 4u, argument(ctx, 1));
-    put(rt, self + 8u, argument(ctx, 2));
-    put(rt, self + 0xCu, argument(ctx, 3));
-    put(rt, self + 0x10u, argument(ctx, 4));
-    put8(rt, self + 0x19u, 1u);
-    put8(rt, self + 0x24u, 0u);
-    put8(rt, self + 0x18u, 1u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x20u, 0u);
-    give(ctx, 1u);
+GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    put(game, self + 4u, a1);
+    put(game, self + 8u, a2);
+    put(game, self + 0xCu, a3);
+    put(game, self + 0x10u, a4);
+    put8(game, self + 0x19u, 1u);
+    put8(game, self + 0x24u, 0u);
+    put8(game, self + 0x18u, 1u);
+    put(game, self + 0x1Cu, 0u);
+    put(game, self + 0x20u, 0u);
 }
 
 // (out, size, record, source, n, outputs): clears `out`, then under the lock 0x08CE2DCC resolves it in `record`, takes
 // the source's value and refines it twice through the outputs (the first n are 48 bytes apart) or a local holder.
-void func_088661B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 size = argument(ctx, 1);
-    const u32 record = argument(ctx, 2);
-    const u32 source = argument(ctx, 3);
-    const s32 count = signed_of(argument(ctx, 4));
-    u32 outputs = argument(ctx, 5);
+GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, u32 out, u32 size, u32 record, u32 source, s32 count, u32 outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
-    GuestFrame frame(ctx, 0x50u);
-    (void)call(rt, ctx, 0x08B36018u, {out, 0u, size});
-    (void)call(rt, ctx, guest::heap_lock, {kLock});
-    const u32 lock = call(rt, ctx, 0x088666E8u, {kLock});
-    const u32 resolved = call(rt, ctx, 0x08866830u, {record, out, lock});
-    u32 value = call(rt, ctx, 0x088A6AB4u, {source, resolved});
-    (void)call(rt, ctx, 0x08897B8Cu, {frame.at(0u)});
-    (void)call(rt, ctx, 0x08897574u, {frame.at(0u), 0xFFFFFFFFu});
+    Frame frame(game, 0x50u);
+    gt_libc_memset(game, out, 0u, size);
+    gt_libc_page_heap_heap_lock(game, kLock);
+    func_088666E8(game);
+    const u32 resolved = func_08866830(game, record, out);
+    u32 value = func_088A6AB4(game, source, resolved);
+    func_08897B8C(game, frame.at(0u));
+    CarDriverParameter_set_type(game, frame.at(0u), 0xFFFFFFFFu);
     for (s32 i = 0; i < 2; ++i, outputs += 0x30u) {
-        value = call(rt, ctx, 0x088975D0u, {i < count ? outputs : frame.at(0u), value});
+        value = func_088975D0(game, i < count ? outputs : frame.at(0u), value);
     }
-    (void)call(rt, ctx, guest::heap_unlock, {kLock});
-    give(ctx, call(rt, ctx, 0x088978B4u, {frame.at(0u)}));
+    gt_libc_page_heap_heap_unlock(game, kLock);
+    func_088978B4(game, frame.at(0u));
 }
 
 // Writes five floats of the table at 0x08CE2DF4 through the pointers a1..t1 (v0 = the first float, f0 = the fourth).
-void func_08866980(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, word(rt, 0x08CE2DF4u));
-    const float first = float_at(rt, 0x08CE2DF4u);
-    put_float(rt, argument(ctx, 1), first);
-    const float second = float_at(rt, 0x08CE2DF8u);
-    put_float(rt, argument(ctx, 2), second);
-    const float third = float_at(rt, 0x08CE2DFCu);
-    put_float(rt, argument(ctx, 3), third);
-    const float fourth = float_at(rt, 0x08CE2E00u);
-    put_float(rt, argument(ctx, 4), fourth);
-    put_float(rt, argument(ctx, 5), float_at(rt, 0x08CE2E04u));
-    give_float(ctx, fourth);
+GT_FUNCTION(0x08866980u, func_08866980, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    const float first = float_at(game, 0x08CE2DF4u);
+    put_float(game, a1, first);
+    const float second = float_at(game, 0x08CE2DF8u);
+    put_float(game, a2, second);
+    const float third = float_at(game, 0x08CE2DFCu);
+    put_float(game, a3, third);
+    const float fourth = float_at(game, 0x08CE2E00u);
+    put_float(game, a4, fourth);
+    put_float(game, a5, float_at(game, 0x08CE2E04u));
 }
 
 // Sets the word +0x18 of the object pointed to by 0x08CFFAAC to 1 (v0 = 1).
-void func_08866FA8(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, word(rt, 0x08CFFAACu) + 0x18u, 1u);
-    give(ctx, 1u);
+GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
+    put(game, word(game, 0x08CFFAACu) + 0x18u, 1u);
 }
 
 // v0 = 0x08867150(word at *a0, a1, a2, a3, t0).
-void func_0886724C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, call(rt, ctx, 0x08867150u, {word(rt, argument(ctx, 0)), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4)}));
+GT_FUNCTION(0x0886724Cu, func_0886724C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    Frame frame(game, 0x10u);
+    return func_08867150(game, word(game, a0), a1, a2, a3, a4);
 }
 
-} // namespace st_08863D8C
 } // namespace gt::game
-
-GT_DECOMP(0x08865F04u, gt::game::st_08863D8C::func_08865F04, gt::ReturnKind::Void);
-GT_DECOMP(0x088661B8u, gt::game::st_08863D8C::func_088661B8, gt::ReturnKind::Void);
-GT_DECOMP(0x08866980u, gt::game::st_08863D8C::func_08866980, gt::ReturnKind::Void);
-GT_DECOMP(0x08866FA8u, gt::game::st_08863D8C::func_08866FA8, gt::ReturnKind::Void);
-GT_DECOMP(0x0886724Cu, gt::game::st_08863D8C::func_0886724C, gt::ReturnKind::Word);

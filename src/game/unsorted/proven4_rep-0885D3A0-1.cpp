@@ -108,29 +108,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // 0x0885EDF8 reduce it, then the first temporary's +0x14 through 0x08A2D1B8 is combined by 0x088D9F2C; the value is
 // assigned to a0 when it is not sp+4. Both temporaries are destroyed; v0 = the last destroy's.
 
-// 0x0885D3A0 (a0 = object): destroys the two-element arrays at +0x158/+0x128, runs 0x088A7548 on +0x120, the
-// two-element arrays at +0xE8/+0xB8 (when present and not empty) and +0x88/+0x58, and goes on in 0x088A7548 with
-// +0x50.
-void func_0885D3A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    if (self + 0x128u != 0u && self + 0x128u != self + 0x188u) {
-        call(rt, ctx, 0x088978B4u, {self + 0x188u - 0x30u});
-        call(rt, ctx, 0x088978B4u, {self + 0x128u});
-    }
-    const u32 middle_end = self + 0xB8u;
-    call(rt, ctx, 0x088A7548u, {self + 0x120u});
-    if (middle_end != 0u && middle_end != self + 0x118u) {
-        call(rt, ctx, 0x088978B4u, {self + 0x118u - 0x30u});
-        call(rt, ctx, 0x088978B4u, {middle_end});
-    }
-    if (self + 0x58u != 0u && self + 0x58u != middle_end) {
-        call(rt, ctx, 0x088978B4u, {middle_end - 0x30u});
-        call(rt, ctx, 0x088978B4u, {middle_end - 0x30u - 0x30u});
-    }
-    tail_call(ctx, 0x088A7548u, {self + 0x50u});
-}
-
 // 0x08898570 (a0 = object, a1, a2, a3): 0x088F8D58 makes the base whose +0x20 0x08897470 fills from a3; with an object
 // at +0x40 and a non-null a3, a kind of 1 runs 0x0889854C and 0x088970E0 / 0x088984E4, anything else the object's
 // virtual +0x14 with a zeroed three-word record at sp.
@@ -211,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p4::name, gt::ReturnKind::kind)
-NEW539(0x0885D3A0u, func_0885D3A0, Word);

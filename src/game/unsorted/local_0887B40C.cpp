@@ -1,0 +1,110 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+bool own_count_down(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    put(game, address, old - 1u);
+    return old == 1u;
+}
+
+void release_shared(Game &game, u32 object) {
+    if (!own_count_down(game, object + 4u)) return;
+    call_virtual(game, object, 8u, {object});
+    if (!own_count_down(game, object + 8u)) return;
+    call_virtual(game, object, 0xCu, {object});
+}
+
+void assign_shared(Game &game, u32 destination, u32 source) {
+    const u32 pointer = word(game, source);
+    const u32 block = word(game, source + 4u);
+    const u32 old = word(game, destination + 4u);
+    put(game, destination, pointer);
+    if (block == old) return;
+    if (block != 0u) {
+                         u32 address = block + 4u;
+                         put(game, address, word(game, address) + 1u);
+                     }
+    if (old != 0u) release_shared(game, old);
+    put(game, destination + 4u, block);
+}
+
+} // namespace
+
+// --- 0x0887B40C -------------------------------------------------------------------------------------------------------------
+// (self = a0, first = a1, second = a2): builds a two-position element from self (0x089626C8's v0/v1 minus first /
+// second) through 0x08962AC0, appends it to the 16-byte-element vector built at sp+0x3C (0x08B904D8(…, 1); a full
+// vector goes through 0x08B8F81C with a1 = end) with both shared members' use counts raised, destroys the temporary,
+// builds the second element and moves it into the frame element at sp+0x48 with 0x08B8F81C-free reference counting
+// (up on the new block, 0x08B8ED98-style release with the virtual slots 8/0xC on the old), then hands the vector to
+// self+0x10 (0x08B9A958), destroys the frame element and releases the vector (0x08B8FE44, 0x08B35254).
+GT_FUNCTION(0x0887B40Cu, func_0887B40C, Void, (Game &game, u32 self, u32 first, u32 second)) {
+    Frame frame(game, 0xB0u);
+    const u32 across_with = self + 0x10u;
+    func_08B9AB4C(game, frame.at(0x58u));
+    func_08B9A958(game, across_with, frame.at(0x58u));
+    func_08B8ED98(game, frame.at(0x64u));
+    func_08B8FE44(game, word(game, frame.at(0x58u)), word(game, frame.at(0x5Cu)), frame.at(1u));
+    if (word(game, frame.at(0x58u)) != 0u) gt_libc_free(game, word(game, frame.at(0x58u)));
+    const u64 position = func_089626C8(game, self);
+    put(game, frame.at(0x80u), static_cast<u32>(position));
+    put(game, frame.at(0x14u), static_cast<u32>(position));
+    put(game, frame.at(0x10u), static_cast<u32>(position >> 32) - second);
+    put(game, frame.at(0xCu), static_cast<u32>(position) - first);
+    put(game, frame.at(0x84u), static_cast<u32>(position >> 32));
+    put(game, frame.at(0x18u), static_cast<u32>(position >> 32));
+    for (u32 offset = 0x3Cu; offset <= 0x54u; offset += 4u) put(game, frame.at(offset), 0u);
+    func_08B904D8(game, frame.at(0x3Cu), 1u);
+    func_08962AC0(game, frame.at(0x2Cu), self, frame.at(0xCu));
+    u32 end = word(game, frame.at(0x40u));
+    if (end == word(game, frame.at(0x44u))) {
+        func_08B8F81C(game, frame.at(0x3Cu), end, frame.at(0x2Cu));
+    } else {
+        if (end != 0u) {
+            put(game, end, word(game, frame.at(0x2Cu)));
+            const u32 first_block = word(game, frame.at(0x30u));
+            put(game, end + 4u, first_block);
+            if (first_block != 0u) {
+                                       u32 address = first_block + 4u;
+                                       put(game, address, word(game, address) + 1u);
+                                       high_word_before(game, address);
+                                   }
+            put(game, end + 8u, word(game, frame.at(0x34u)));
+            const u32 second_block = word(game, frame.at(0x38u));
+            put(game, end + 0xCu, second_block);
+            if (second_block != 0u) {
+                                        u32 address = second_block + 4u;
+                                        put(game, address, word(game, address) + 1u);
+                                        high_word_before(game, address);
+                                    }
+        }
+        end += 0x10u;
+        put(game, frame.at(0x40u), end);
+    }
+    func_08B8ED98(game, frame.at(0x2Cu));
+    const u64 second_position = func_089626C8(game, self);
+    put(game, frame.at(4u), static_cast<u32>(second_position));
+    put(game, frame.at(0x80u), static_cast<u32>(second_position));
+    put(game, frame.at(8u), static_cast<u32>(second_position >> 32));
+    put(game, frame.at(0x84u), static_cast<u32>(second_position >> 32));
+    func_08962AC0(game, frame.at(0x1Cu), self, frame.at(4u));
+    assign_shared(game, frame.at(0x48u), frame.at(0x1Cu));
+    assign_shared(game, frame.at(0x50u), frame.at(0x24u));
+    func_08B8ED98(game, frame.at(0x1Cu));
+    func_08B9A958(game, across_with, frame.at(0x3Cu));
+    func_08B8ED98(game, frame.at(0x48u));
+    func_08B8FE44(game, word(game, frame.at(0x3Cu)), word(game, frame.at(0x40u)), frame.at(0u));
+    if (word(game, frame.at(0x3Cu)) != 0u) gt_libc_free(game, word(game, frame.at(0x3Cu)));
+}
+
+} // namespace gt::game

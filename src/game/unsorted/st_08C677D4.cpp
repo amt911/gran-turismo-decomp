@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C677D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08C6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -208,29 +210,31 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
     write_out_678(rt, ctx, frame.base(), ios, text, length);
 }
 
+} // namespace st_08C677D4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C677D4;
+
 // Calls 0x08C699FC(a0, copy of the pair at a1, copy of the pair at a2, a3, t0, t1) and returns its result.
-void func_08C6A670(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 left = argument(ctx, 1);
-    const u32 right = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    const u32 right_low = word(rt, right);
-    const u32 left_high = word(rt, left + 4u);
-    const u32 left_low = word(rt, left);
-    const u32 right_high = word(rt, right + 4u);
-    put(rt, frame.at(0x14u), left_high);
-    put(rt, frame.at(0x10u), left_low);
-    put(rt, frame.at(0xCu), right_high);
-    put(rt, frame.at(0x8u), right_low);
-    give_pair(ctx, left_high, left_low);  // v0, v1 as the callee finds them
-    call(rt, ctx, 0x08C699FCu,
-         {object, frame.at(0x10u), frame.at(0x8u), argument(ctx, 3), argument(ctx, 4), argument(ctx, 5), right_high, right_low});
+GT_FUNCTION(0x08C6A670u, func_08C6A670, Word, (Game &game, u32 object, u32 left, u32 right, u32 a3, u32 a4, u32 a5)) {
+    Frame frame(game, 0x40u);
+    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
+    const u32 right_low = word(game, right);
+    const u32 left_high = word(game, left + 4u);
+    const u32 left_low = word(game, left);
+    const u32 right_high = word(game, right + 4u);
+    put(game, frame.at(0x14u), left_high);
+    put(game, frame.at(0x10u), left_low);
+    put(game, frame.at(0xCu), right_high);
+    put(game, frame.at(0x8u), right_low);
+      // v0, v1 as the callee finds them
+    return static_cast<u32>(func_08C699FC(game, object, frame.at(0x10u), frame.at(0x8u), a3, a4, a5));
 }
 
-} // namespace st_08C677D4
 } // namespace gt::game
 
 GT_DECOMP(0x08C677D4u, gt::game::st_08C677D4::func_08C677D4, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C67BD8u, gt::game::st_08C677D4::func_08C67BD8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C6A670u, gt::game::st_08C677D4::func_08C6A670, gt::ReturnKind::Word);

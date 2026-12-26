@@ -1,187 +1,185 @@
 // Structured rewrites of functions from 088AFBA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088AFBA4 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // a0 = the thread object: 2 when its state says no more work (+0xA8), 3 when a 0x08AC03E0 check fails, 4 when a frame
 // slot comes back empty, else 1. Drives the handler at +0x38 and builds the two frame slots of the record at +0x48.
-void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
+GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x50u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                        {21u, 0x44u}, {22u, 0x48u}, {31u, 0x4Cu}});
-    const u32 state = word(rt, self + 8u);
-    if (word(rt, state + 0xA8u) != 0u) {
-        give(ctx, 2u);
-        return;
+    const u32 state = word(game, self + 8u);
+    if (word(game, state + 0xA8u) != 0u) {
+        return 2u;
     }
-    const u32 handler = word(rt, self + 0x38u);
-    call_virtual(rt, ctx, handler, 0x14u, {handler, word(rt, state + 0xB8u)});
-    const u32 pending_interface = word(rt, self + 0x38u);
-    if (call_virtual(rt, ctx, pending_interface, 0x18u, {pending_interface}) != 0u) {
-        const u32 first_interface = word(rt, self + 0x38u);
-        const u32 first = call_virtual(rt, ctx, first_interface, 0x1Cu, {first_interface});
-        const u32 count_interface = word(rt, self + 0x38u);
-        const u32 count = call_virtual(rt, ctx, count_interface, 0x18u, {count_interface});
-        if (call(rt, ctx, 0x08AC03E0u, {self, first, count, 0u}) == 0u) {
-            give(ctx, 3u);
-            return;
+    const u32 handler = word(game, self + 0x38u);
+    call_virtual(game, handler, 0x14u, {handler, word(game, state + 0xB8u)});
+    const u32 pending_interface = word(game, self + 0x38u);
+    if (call_virtual(game, pending_interface, 0x18u, {pending_interface}).v0 != 0u) {
+        const u32 first_interface = word(game, self + 0x38u);
+        const u32 first = call_virtual(game, first_interface, 0x1Cu, {first_interface}).v0;
+        const u32 count_interface = word(game, self + 0x38u);
+        const u32 count = call_virtual(game, count_interface, 0x18u, {count_interface}).v0;
+        if (func_08AC03E0(game, self, first, count, 0u) == 0u) {
+            return 3u;
         }
     }
-    const u32 program_interface = word(rt, self + 0x38u);
-    const u32 program = call_virtual(rt, ctx, program_interface, 0x24u, {program_interface});
-    put(rt, self + 0x40u, program);
-    const u32 stack_interface = word(rt, self + 0x38u);
-    const u32 stack = call_virtual(rt, ctx, stack_interface, 0x28u, {stack_interface});
-    put(rt, self + 0x44u, stack);
-    const u32 current_interface = word(rt, self + 0x38u);
-    const u32 current = call_virtual(rt, ctx, current_interface, 0x2Cu, {current_interface});
-    put(rt, self + 0x5Cu, current);
+    const u32 program_interface = word(game, self + 0x38u);
+    const u32 program = call_virtual(game, program_interface, 0x24u, {program_interface}).v0;
+    put(game, self + 0x40u, program);
+    const u32 stack_interface = word(game, self + 0x38u);
+    const u32 stack = call_virtual(game, stack_interface, 0x28u, {stack_interface}).v0;
+    put(game, self + 0x44u, stack);
+    const u32 current_interface = word(game, self + 0x38u);
+    const u32 current = call_virtual(game, current_interface, 0x2Cu, {current_interface}).v0;
+    put(game, self + 0x5Cu, current);
     if (current == 0u) {
-        const u32 program_base = word(rt, self + 0x40u);
-        const u32 stack_base = word(rt, self + 0x44u);
-        put(rt, frame.at(0x10u), program_base == 0u ? 0u : program_base + 0x100u);
-        put(rt, frame.at(0x14u), stack_base == 0u ? 0u : stack_base + 0x80u);
-        call(rt, ctx, 0x08963418u, {frame.at(0x18u), frame.at(0x10u)});
-        const u32 holder = word(rt, self + 0x48u);
-        const u32 slot_value = word(rt, frame.at(0x18u));
-        put(rt, holder + 0x1Cu, slot_value);
-        call(rt, ctx, 0x08BAEF98u, {holder + 0x20u, frame.at(0x1Cu)});
-        put(rt, holder + 0x24u, word(rt, frame.at(0x20u)));
-        call(rt, ctx, 0x08BAEF98u, {holder + 0x28u, frame.at(0x24u)});
-        call(rt, ctx, 0x08B8ED98u, {frame.at(0x18u)});
-        put(rt, self + 0x5Cu, word(rt, self + 0x48u) + 0x1Cu);
+        const u32 program_base = word(game, self + 0x40u);
+        const u32 stack_base = word(game, self + 0x44u);
+        put(game, frame.at(0x10u), program_base == 0u ? 0u : program_base + 0x100u);
+        put(game, frame.at(0x14u), stack_base == 0u ? 0u : stack_base + 0x80u);
+        func_08963418(game, frame.at(0x18u), frame.at(0x10u));
+        const u32 holder = word(game, self + 0x48u);
+        const u32 slot_value = word(game, frame.at(0x18u));
+        put(game, holder + 0x1Cu, slot_value);
+        func_08BAEF98(game, holder + 0x20u, frame.at(0x1Cu));
+        put(game, holder + 0x24u, word(game, frame.at(0x20u)));
+        func_08BAEF98(game, holder + 0x28u, frame.at(0x24u));
+        func_08B8ED98(game, frame.at(0x18u));
+        put(game, self + 0x5Cu, word(game, self + 0x48u) + 0x1Cu);
     }
     {
-        const u32 record = word(rt, self + 0x48u);
+        const u32 record = word(game, self + 0x48u);
         const u32 slot = record + 8u;
-        const u32 resolved = call(rt, ctx, 0x089624ECu, {word(rt, self + 0x5Cu)});
-        const u32 payload = word(rt, resolved);
+        const u32 resolved = func_089624EC(game, word(game, self + 0x5Cu));
+        const u32 payload = word(game, resolved);
         if (payload == 0u) {
-            put(rt, frame.at(0x08u), 0u);
-            put(rt, frame.at(0x0Cu), 0u);
-            put(rt, slot, 0u);
-            call(rt, ctx, 0x08BAEF98u, {slot + 4u, frame.at(0x0Cu)});
+            put(game, frame.at(0x08u), 0u);
+            put(game, frame.at(0x0Cu), 0u);
+            put(game, slot, 0u);
+            func_08BAEF98(game, slot + 4u, frame.at(0x0Cu));
         } else {
-            const u32 program = word(rt, self + 0x40u);  // read before the lock call, which may change it
+            const u32 program = word(game, self + 0x40u);  // read before the lock call, which may change it
             const u32 payload_lock = payload + 0x6Cu;
-            call(rt, ctx, 0x08B34888u, {payload_lock});
-            const u32 copied = call(rt, ctx, 0x08B2CB18u, {payload + 8u, program, 0x80u});
-            call(rt, ctx, 0x08B34B24u, {payload_lock});
-            const u32 owner = word(rt, resolved + 4u);
-            const u32 parent = word(rt, resolved);
-            retain_block(rt, ctx, owner);
-            put(rt, frame.at(0x08u), copied);
-            retain_block(rt, ctx, owner);
-            retain_block(rt, ctx, owner);  // two refs for the node (+0xC and +0x14)
-            const u32 node = call(rt, ctx, 0x08B62344u, {0x18u});
-            put(rt, node + 0x00u, 0x08CC2F90u);
-            put(rt, node + 0x04u, 1u);
-            put(rt, node + 0x08u, 1u);
-            put(rt, node + 0x0Cu, copied);
-            put(rt, node + 0x10u, parent);
-            put(rt, node + 0x14u, owner);
-            retain_block(rt, ctx, owner);
-            put(rt, frame.at(0x0Cu), node);
-            release_block(rt, ctx, owner);
+            func_08B34888(game, payload_lock);
+            const u32 copied = func_08B2CB18(game, payload + 8u, program, 0x80u);
+            func_08B34B24(game, payload_lock);
+            const u32 owner = word(game, resolved + 4u);
+            const u32 parent = word(game, resolved);
+            retain_block(game, owner);
+            put(game, frame.at(0x08u), copied);
+            retain_block(game, owner);
+            retain_block(game, owner);  // two refs for the node (+0xC and +0x14)
+            const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
+            put(game, node + 0x00u, 0x08CC2F90u);
+            put(game, node + 0x04u, 1u);
+            put(game, node + 0x08u, 1u);
+            put(game, node + 0x0Cu, copied);
+            put(game, node + 0x10u, parent);
+            put(game, node + 0x14u, owner);
+            retain_block(game, owner);
+            put(game, frame.at(0x0Cu), node);
+            release_block(game, owner);
             if (node == 0u) {
                 const u32 parent_lock = parent + 0x6Cu;
-                call(rt, ctx, 0x08B34888u, {parent_lock});
-                call(rt, ctx, 0x08B2CE7Cu, {parent + 8u, copied});
-                const u32 cache = call(rt, ctx, 0x08B2D1A8u, {parent + 8u});
-                if (cache == word(rt, parent + 0x68u)) call(rt, ctx, 0x08B34CA0u, {parent_lock});
-                call(rt, ctx, 0x08B34B24u, {parent_lock});
+                func_08B34888(game, parent_lock);
+                func_08B2CE7C(game, parent + 8u, copied);
+                const u32 cache = func_08B2D1A8(game, parent + 8u);
+                if (cache == word(game, parent + 0x68u)) func_08B34CA0(game, parent_lock);
+                func_08B34B24(game, parent_lock);
             }
-            release_block(rt, ctx, owner);
-            call(rt, ctx, 0x08B8E380u, {frame.at(0x0Cu), copied, copied});
-            release_block(rt, ctx, owner);
-            put(rt, slot, word(rt, frame.at(0x08u)));
-            call(rt, ctx, 0x08BAEF98u, {slot + 4u, frame.at(0x0Cu)});
+            release_block(game, owner);
+            func_08B8E380(game, frame.at(0x0Cu), copied, copied);
+            release_block(game, owner);
+            put(game, slot, word(game, frame.at(0x08u)));
+            func_08BAEF98(game, slot + 4u, frame.at(0x0Cu));
         }
     }
-    release_block(rt, ctx, word(rt, frame.at(0x0Cu)));
-    const u32 frame_object = word(rt, word(rt, self + 0x48u) + 8u);
+    release_block(game, word(game, frame.at(0x0Cu)));
+    const u32 frame_object = word(game, word(game, self + 0x48u) + 8u);
     if (frame_object == 0u) {
-        give(ctx, 4u);
-        return;
+        return 4u;
     }
-    const u32 position_interface = word(rt, self + 0x38u);
-    const u32 position = call_virtual(rt, ctx, position_interface, 0x1Cu, {position_interface});
-    const u32 length_interface = word(rt, self + 0x38u);
-    const u32 length = call_virtual(rt, ctx, length_interface, 0x18u, {length_interface});
-    call(rt, ctx, 0x08B79A88u, {frame_object, position, length});
-    const u32 base_position_interface = word(rt, self + 0x38u);
-    const u32 base = word(rt, word(rt, self + 0x48u) + 8u);
-    const u32 base_position = call_virtual(rt, ctx, base_position_interface, 0x18u, {base_position_interface});
-    const u32 limit_interface = word(rt, self + 0x38u);
-    const u32 limit = call_virtual(rt, ctx, limit_interface, 0x24u, {limit_interface});
-    const u32 end_position_interface = word(rt, self + 0x38u);
-    const u32 end_position = call_virtual(rt, ctx, end_position_interface, 0x18u, {end_position_interface});
-    if (call(rt, ctx, 0x08AC03E0u, {self, base + base_position, limit - end_position, 0u}) == 0u) {
-        give(ctx, 3u);
-        return;
+    const u32 position_interface = word(game, self + 0x38u);
+    const u32 position = call_virtual(game, position_interface, 0x1Cu, {position_interface}).v0;
+    const u32 length_interface = word(game, self + 0x38u);
+    const u32 length = call_virtual(game, length_interface, 0x18u, {length_interface}).v0;
+    gt_libc_memcpy(game, frame_object, position, length);
+    const u32 base_position_interface = word(game, self + 0x38u);
+    const u32 base = word(game, word(game, self + 0x48u) + 8u);
+    const u32 base_position = call_virtual(game, base_position_interface, 0x18u, {base_position_interface}).v0;
+    const u32 limit_interface = word(game, self + 0x38u);
+    const u32 limit = call_virtual(game, limit_interface, 0x24u, {limit_interface}).v0;
+    const u32 end_position_interface = word(game, self + 0x38u);
+    const u32 end_position = call_virtual(game, end_position_interface, 0x18u, {end_position_interface}).v0;
+    if (func_08AC03E0(game, self, base + base_position, limit - end_position, 0u) == 0u) {
+        return 3u;
     }
-    if (word(rt, self + 0x44u) == 0u) {
-        give(ctx, 1u);
-        return;
+    if (word(game, self + 0x44u) == 0u) {
+        return 1u;
     }
     {
-        const u32 slot2 = word(rt, self + 0x48u) + 0x10u;
-        const u32 resolved2 = call(rt, ctx, 0x089624F4u, {word(rt, self + 0x5Cu)});
-        const u32 payload2 = word(rt, resolved2);
+        const u32 slot2 = word(game, self + 0x48u) + 0x10u;
+        const u32 resolved2 = func_089624F4(game, word(game, self + 0x5Cu));
+        const u32 payload2 = word(game, resolved2);
         if (payload2 == 0u) {
-            put(rt, frame.at(0x00u), 0u);
-            put(rt, frame.at(0x04u), 0u);
-            put(rt, slot2, 0u);
-            call(rt, ctx, 0x08BAEF98u, {slot2 + 4u, frame.at(0x04u)});
+            put(game, frame.at(0x00u), 0u);
+            put(game, frame.at(0x04u), 0u);
+            put(game, slot2, 0u);
+            func_08BAEF98(game, slot2 + 4u, frame.at(0x04u));
         } else {
-            const u32 stack = word(rt, self + 0x44u);
-            const u32 copied = call(rt, ctx, 0x089625E0u, {payload2, stack, 0x80u});
-            const u32 owner = word(rt, resolved2 + 4u);
-            const u32 parent = word(rt, resolved2);
-            put(rt, frame.at(0x00u), copied);
-            retain_block(rt, ctx, owner);
-            retain_block(rt, ctx, owner);
-            retain_block(rt, ctx, owner);
-            const u32 node = call(rt, ctx, 0x08B62344u, {0x18u});
-            put(rt, node + 0x00u, 0x08CC2FA8u);
-            put(rt, node + 0x04u, 1u);
-            put(rt, node + 0x08u, 1u);
-            put(rt, node + 0x0Cu, copied);
-            put(rt, node + 0x10u, parent);
-            put(rt, node + 0x14u, owner);
-            retain_block(rt, ctx, owner);
-            put(rt, frame.at(0x04u), node);
-            release_block(rt, ctx, owner);
-            if (node == 0u) call(rt, ctx, 0x0896264Cu, {parent, copied});
-            release_block(rt, ctx, owner);
-            call(rt, ctx, 0x08B8E380u, {frame.at(0x04u), copied, copied});
-            release_block(rt, ctx, owner);
-            put(rt, slot2, word(rt, frame.at(0x00u)));
-            call(rt, ctx, 0x08BAEF98u, {slot2 + 4u, frame.at(0x04u)});
+            const u32 stack = word(game, self + 0x44u);
+            const u32 copied = func_089625E0(game, payload2, stack, 0x80u);
+            const u32 owner = word(game, resolved2 + 4u);
+            const u32 parent = word(game, resolved2);
+            put(game, frame.at(0x00u), copied);
+            retain_block(game, owner);
+            retain_block(game, owner);
+            retain_block(game, owner);
+            const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
+            put(game, node + 0x00u, 0x08CC2FA8u);
+            put(game, node + 0x04u, 1u);
+            put(game, node + 0x08u, 1u);
+            put(game, node + 0x0Cu, copied);
+            put(game, node + 0x10u, parent);
+            put(game, node + 0x14u, owner);
+            retain_block(game, owner);
+            put(game, frame.at(0x04u), node);
+            release_block(game, owner);
+            if (node == 0u) func_0896264C(game, parent, copied);
+            release_block(game, owner);
+            func_08B8E380(game, frame.at(0x04u), copied, copied);
+            release_block(game, owner);
+            put(game, slot2, word(game, frame.at(0x00u)));
+            func_08BAEF98(game, slot2 + 4u, frame.at(0x04u));
         }
     }
-    release_block(rt, ctx, word(rt, frame.at(0x04u)));
-    const u32 second_object = word(rt, word(rt, self + 0x48u) + 0x10u);
+    release_block(game, word(game, frame.at(0x04u)));
+    const u32 second_object = word(game, word(game, self + 0x48u) + 0x10u);
     if (second_object == 0u) {
-        give(ctx, 4u);
-        return;
+        return 4u;
     }
-    const u32 span_interface = word(rt, self + 0x38u);
-    const u32 span = call_virtual(rt, ctx, span_interface, 0x28u, {span_interface});
-    if (call(rt, ctx, 0x08AC03E0u, {self, second_object, span, 1u}) == 0u) {
-        give(ctx, 3u);
-        return;
+    const u32 span_interface = word(game, self + 0x38u);
+    const u32 span = call_virtual(game, span_interface, 0x28u, {span_interface}).v0;
+    if (func_08AC03E0(game, self, second_object, span, 1u) == 0u) {
+        return 3u;
     }
-    give(ctx, 1u);
+    return 1u;
 }
 
-} // namespace st_088AFBA4
 } // namespace gt::game
-
-GT_DECOMP(0x088AFBA4u, gt::game::st_088AFBA4::func_088AFBA4, gt::ReturnKind::Word);

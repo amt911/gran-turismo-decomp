@@ -116,13 +116,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
-void func_089D0E28(Runtime &rt, AllegrexContext &ctx) {
-    build_through_count(rt, ctx, 0x089CD62Cu, 0x08CA697Cu, 0x08CA69B8u, 0x089CF9D4u, 0x08A97A6Cu, 1u);
-}
-void func_089E96FC(Runtime &rt, AllegrexContext &ctx) {
-    build_through_count(rt, ctx, 0x089E5E50u, 0x08CA78D8u, 0x08CA7A10u, 0x089E7E4Cu, 0x08A85B1Cu, 1u);
-}
-
 // 0x08A06BF8 (a0 = object, a1 = pointer to a source): a 0x34-byte record at sp+4 (vtable 0x08CCE190, a static head,
 // -1, four 1.0 floats and a pointer to sp+0x20) goes to the source's virtual +8; the head is released and 0x08A05490
 // runs on the object with the record. v0 = that call's.
@@ -217,6 +210,4 @@ void func_08AB3420(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p12::name, gt::ReturnKind::kind)
-NEW540(0x089D0E28u, func_089D0E28, Word);
-NEW540(0x089E96FCu, func_089E96FC, Word);
 NEW540(0x08AB3420u, func_08AB3420, Word);

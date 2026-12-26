@@ -59,29 +59,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---- 0x08B376B4: variadic forwarder: stores a1-a3, t0-t3 at sp + 0x24 and the argument-list pointer at sp + 0,
 // then 0x08B3A710(a0, sp + 0x24, a2, a3, t0, t1, t2, t3). ----
 
-// ---- 0x08B56960: copies the 0x40-byte record a0->+0xD10 selects at a0 + 0xD00 to its +0x40 and advances the
-// pointer; v0 = the new pointer. The four quad columns stay in C000-C030, as the original leaves them. ----
-void func_08B56960(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = word(rt, self + 0xD10u);
-    const u32 slot = self + 0xD00u + index * 4u;
-    const u32 source = word(rt, slot);
-    gt::vfpu::load_column(rt, ctx, 0u, 0u, source);
-    gt::vfpu::load_column(rt, ctx, 0u, 1u, source + 0x10u);
-    gt::vfpu::load_column(rt, ctx, 0u, 2u, source + 0x20u);
-    gt::vfpu::load_column(rt, ctx, 0u, 3u, source + 0x30u);
-    const u32 next = source + 0x40u;
-    gt::vfpu::store_quad(rt, ctx, 0u, source + 0x40u);
-    gt::vfpu::store_quad(rt, ctx, 1u, source + 0x50u);
-    gt::vfpu::store_quad(rt, ctx, 2u, source + 0x60u);
-    gt::vfpu::store_quad(rt, ctx, 3u, source + 0x70u);
-    put(rt, slot, next);
-    // The asm leaves a0 = the slot (after `addu a0, a0, v0`) and v1 = the record it loaded.
-    ctx.gpr[3] = source;
-    ctx.gpr[4] = slot;
-    ctx.gpr[2] = next;
-}
-
 // ---- 0x08BF97DC: vtable 0x08CCED68; 0x08A5B9EC(this + 0x1C); 0x089FD82C(this); tail 0x08B64654(this). ----
 
 // ---- 0x08C0C384: 0x089FA280(&local); 0x089FA8B4(this, &local); 0x089F9B74(&local); v0 = this. ----
@@ -227,4 +204,3 @@ void func_08B56960(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p16::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08B56960u, func_08B56960, Word);

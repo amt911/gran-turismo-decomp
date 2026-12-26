@@ -1,0 +1,177 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 owner_of(Game &game, u32 self) {
+    const u32 owner = word(game, self);
+    if (owner == 0u) gt_core_null_object_check(game);
+    return owner;
+}
+
+void release_string(Game &game, u32 slot, u32 scratch) {
+    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    const u32 data = word(game, slot);
+    const u32 rep = data - 0xCu;
+    if (rep == kEmptyRep) return;
+    const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(count) <= 0) func_08B8542C(game, rep);
+}
+
+} // namespace
+
+// Sets up one named entry: a string built from a literal (a1 of the builder), then the owner's lookup with it.
+// 0x08AA0DAC (a0 = result object, which is returned): fills a table of 38 callee results at 0x08CFF710 once (a guard byte at 0x08CFF708),
+// registers each with the owner of a0, then makes a series of string-keyed registrations on the owner of a0.
+GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
+    u32 answer_2 = 0u;
+    u32 answer = 0u;
+    Frame frame(game, 0x70u);
+    const u32 text_a = frame.at(0x3Cu);
+    const u32 text_b = frame.at(0x40u);
+
+    func_08A9DD14(game, text_a);
+    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, object, 0x08CF6F38u);
+    put(game, frame.at(8u), object);
+    func_08A76AB4(game, self, frame.at(8u));
+
+    // first name: 0x08A9BB40(out, text_a's data) -> 0x08C3055C(owner, 0x08CF7054, out)
+    {
+        const u32 owner = owner_of(game, self);
+        const u32 data = word(game, text_a);
+        if (data == 0u) gt_core_null_object_check(game);
+        const u32 out = frame.at(0x38u);
+        func_08A9BB40(game, out, data);
+        func_08C3055C(game, owner, 0x08CF7054u, out);
+        gt_core_holder_destroy(game, out);
+    }
+    {
+        const u32 owner = owner_of(game, self);
+        const u32 data = word(game, text_a);
+        if (data == 0u) gt_core_null_object_check(game);
+        const u32 out = frame.at(0x34u);
+        func_08A9BB98(game, out, data);
+        func_08C3055C(game, owner, 0x08CF6FF0u, out);
+        gt_core_holder_destroy(game, out);
+    }
+    // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered
+    {
+        const u32 owner = owner_of(game, self);
+        const u32 built = frame.at(0x2Cu);
+        const u32 out = frame.at(0x30u);
+        func_08B85EB8(game, built, 0x08CB294Cu, frame.at(5u));
+        func_08A6D2D4(game, out, built);
+        func_08C3062C(game, owner, 0x08CB2950u, out);
+        gt_core_holder_destroy(game, out);
+        release_string(game, built, frame.at(3u));
+    }
+    {
+        const u32 owner = owner_of(game, self);
+        const u32 built = frame.at(0x24u);
+        const u32 out = frame.at(0x28u);
+        func_08B85EB8(game, built, 0x08CB295Cu, frame.at(4u));
+        func_08A6D2D4(game, out, built);
+        func_08C3062C(game, owner, 0x08CB2968u, out);
+        gt_core_holder_destroy(game, out);
+        release_string(game, built, frame.at(2u));
+    }
+    {
+        const u32 built = frame.at(0x20u);
+        func_08B85EB8(game, built, 0x08CB2970u, frame.at(1u));
+        func_08A6D2D4(game, text_b, built);
+        release_string(game, built, frame.at(0u));
+        const u32 owner = owner_of(game, self);
+        const u32 out = frame.at(0x1Cu);
+        func_08A6C358(game, out, text_b);
+        func_08C3062C(game, owner, 0x08CB2974u, out);
+        gt_core_holder_destroy(game, out);
+    }
+
+    // the once-only table (a function-local static: guard byte, acquire, fill, release)
+    constexpr u32 kGuard = 0x08CFF708u;
+    constexpr u32 kTable = 0x08CFF710u;
+    static const u32 kProviders[] = {
+        0x08A98330u, 0x08A97338u, 0x08A95A28u, 0x08A94454u, 0x08A9219Cu, 0x08A8A7F4u, 0x08A898C8u, 0x08A87684u, 0x08A86D80u, 0x08A85448u,
+        0x08A82A5Cu, 0x08A80ED0u, 0x08A7BC7Cu, 0x08A76A94u, 0x08AB3D48u, 0x08A72CB4u, 0x08A6BF34u, 0x08A6ACA8u, 0x08A69514u, 0x08A61578u,
+        0x08AB12F8u, 0x08A5F374u, 0x08A5D70Cu, 0x08AAFB74u, 0x08A5A484u, 0x08AAC464u, 0x08A59FBCu, 0x08A59AF4u, 0x08A59630u, 0x08A59160u,
+        0x08A588CCu, 0x08A55878u, 0x08A55140u, 0x08A53074u, 0x08AABF9Cu, 0x08A52158u, 0x08A51C88u, 0x08AABAD4u,
+    };
+    constexpr unsigned kProviderCount = sizeof(kProviders) / sizeof(kProviders[0]);
+    if (s8_at(game, kGuard) == 0) {
+        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+            // each result is stored in the delay slot of the NEXT call, before it runs
+            u32 result = call_address(game, kProviders[0], {}).v0;
+            for (unsigned i = 1u; i < kProviderCount; ++i) {
+                put(game, kTable + 4u * (i - 1u), result);
+                result = call_address(game, kProviders[i], {}).v0;
+            }
+            put(game, kTable + 4u * (kProviderCount - 1u), result);
+            func_08B64494(game, kGuard);
+        }
+    }
+    answer = word(game, kTable);
+    if (answer != 0u) {
+        u32 entry = kTable;
+        u32 owner = word(game, self);
+        while (true) {
+            if (owner == 0u) gt_core_null_object_check(game);
+            const u32 current = entry;
+            entry += 4u;
+            func_08A7CC30(game, owner, word(game, current));
+            answer_2 = word(game, current + 4u);
+            if (answer_2 == 0u) break;
+            owner = word(game, self);
+        }
+    }
+    {
+        u32 owner = word(game, self);
+        if (owner == 0u) gt_core_null_object_check(game);
+        const u32 value = func_08A94454(game);
+        func_08A7CAD4(game, owner, 0x08CB297Cu, value);
+    }
+    // four objects built in place and handed to the owner
+    static const u32 kBuilders[][2] = {
+        {0x08AB69B0u, 0x18u}, {0x08AA30ECu, 0x14u}, {0x08AA5944u, 0x10u}, {0x08AA6D68u, 0x0Cu},
+    };
+    for (const auto &builder : kBuilders) {
+        const u32 owner = owner_of(game, self);
+        const u32 out = frame.at(builder[1]);
+        call_address(game, builder[0], {out});
+        func_08A7CE50(game, owner, out);
+        gt_core_holder_destroy(game, out);
+    }
+    // string-keyed registrations on the owner: 0x08BE6154(owner, key, 0, handler) and 0x08B86FB0(owner, key, handler)
+    static const u32 kWithZero[][2] = {
+        {0x08CB2988u, 0x08AA0C74u}, {0x08CB299Cu, 0x08AA0C7Cu}, {0x08CB29B0u, 0x08AA0C84u},
+    };
+    for (const auto &entry : kWithZero) {
+        const u32 owner = owner_of(game, self);
+        func_08BE6154(game, owner, entry[0], 0u, entry[1]);
+    }
+    static const u32 kPlain[][2] = {
+        {0x08CB29C4u, 0x08AA0C8Cu}, {0x08CB29DCu, 0x08AA0C94u}, {0x08CB29F4u, 0x08AA0C9Cu}, {0x08CB2A04u, 0x08AA0CA4u}, {0x08CB2A14u, 0x08AA17F8u},
+        {0x08CB2A20u, 0x08AA0CACu}, {0x08CB2A28u, 0x08AA0D0Cu}, {0x08CB2A30u, 0x08AA0D94u}, {0x08CB2A38u, 0x08AA15C0u},
+    };
+    for (const auto &entry : kPlain) {
+        const u32 owner = owner_of(game, self);
+        func_08B86FB0(game, owner, entry[0], entry[1]);
+    }
+    gt_core_holder_destroy(game, text_b);
+    gt_core_holder_destroy(game, text_a);
+}
+
+} // namespace gt::game

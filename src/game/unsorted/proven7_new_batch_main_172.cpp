@@ -102,16 +102,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // ---- 0x08A21A4C ----
 // Constructor: vtable 0x08CD0808 at +0 (in the first call's delay slot), 0x08A2159C(this), then 0x08A780B0(this).
 
-// ---- 0x08ACEFD4 ----
-// 0x08B5A344(0) and 0x08AF4EA8(this + 0xFC) run, then 0x08B599E0(1) finishes (the argument is loaded before the frame
-// is popped).
-void func_08ACEFD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_set(rt, ctx, 0x08B5A344u, {0u});
-    call_set(rt, ctx, 0x08AF4EA8u, {self + 0xFCu});
-    tail_call(ctx, 0x08B599E0u, {0x1u});
-}
-
 // ---- 0x08B2ECAC ----
 // A 0x20-byte block at sp (a0, a1 and a2 at +4, +8 and +0xC) goes to 0x08B2E930 through the exception-frame thunk
 // 0x08B2EBE4; the word the callee leaves at the block's start is returned.
@@ -190,4 +180,3 @@ void func_08ACEFD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p7::name, gt::ReturnKind::kind)
-NEW172(0x08ACEFD4u, func_08ACEFD4, Word);

@@ -249,62 +249,8 @@ u32 make_record(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 found, const Gu
     return inserted;
 }
 
-// 0x08BB5D50 (out, key): pushes a copy of the 4-byte key {byte, byte, u16} onto the vector `out`, the copy taken from the
-// allocator's size class 4. The class-4 record comes from the pool's +0x30 cache, else from the record array (a class-4
-// record found by func_08BB1D0C is cached, one of another class — or none — means func_08BB3AE4 inserts a new class-4
-// record carved from the pool, and that one is cached too). With an empty free chain the record's chunk is refilled by
-// the chunk allocator first, then its chain head becomes the new block. The key is copied in (half at +2, then the two
-// bytes), the block goes on `out` (func_08BB4C74 when the vector is full) and v0 = out.
-void func_08BB5D50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 pool = call(rt, ctx, 0x08BB1F48u);  // no arguments read: a0/a1 stay as the caller's
-    put(rt, frame.at(4u), 4u);
-    u32 record = word(rt, pool + 0x30u);
-    const bool cached = record != 0u && word(rt, record + kRecordClass) == 4u;
-    if (!cached) {
-        const u32 found = call(rt, ctx, 0x08BB1D0Cu,
-                               {word(rt, pool + 0x24u), word(rt, pool + 0x28u), frame.at(4u), 0x08BB1B40u});
-        record = 0u;
-        if (word(rt, pool + 0x28u) != found) {  // a record of that class is already in the array
-            record = word(rt, found);
-            if (word(rt, record + kRecordClass) != 4u) record = 0u;
-        }
-        if (record != 0u) {
-            put(rt, pool + 0x30u, record);
-        } else {
-            record = make_record(rt, ctx, pool, found, frame);
-        }
-    }
-    u32 block = 0u;
-    if (record != 0u) {
-        // The original has one copy of the refill per path, each with its own two frame slots.
-        if (word(rt, record + kRecordFree) == 0u) {
-            if (cached)
-                refill(rt, ctx, record, frame.at(0x08u), frame.at(0x10u));
-            else
-                refill(rt, ctx, record, frame.at(0x10u), frame.at(0x0Cu));
-        }
-        block = take_block(rt, record);
-    }
-    put16(rt, block + 2u, half_u(rt, key + 2u));
-    put8(rt, block, byte_u(rt, key));
-    put8(rt, block + 1u, byte_u(rt, key + 1u));
-    const u32 end = word(rt, out + 0x04u);
-    if (end == word(rt, out + 0x08u)) {
-        put(rt, frame.at(0u), block);
-        call(rt, ctx, 0x08BB4C74u, {out, end, frame.at(0u)});
-    } else {
-        if (end != 0u) put(rt, end, block);
-        put(rt, out + 0x04u, end + 4u);
-    }
-    ctx.gpr[2] = out;
-}
-
 } // namespace
 } // namespace new_batch_main_319
 } // namespace gt::game
 
 #define MAIN319(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_319::name, gt::ReturnKind::kind)
-MAIN319(0x08BB5D50u, func_08BB5D50, Word);

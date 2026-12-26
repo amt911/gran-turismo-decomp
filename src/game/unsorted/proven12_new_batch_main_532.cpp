@@ -161,30 +161,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 // does not sort before a node's, then the parent's link is rewritten with `index` and node[index] inherits the link it
 // displaced. v0 is `index` unless the walk stopped with a negative parent (a1 then still holds `first`).
 
-// 0x08B63A70(self, key, value, bias) → 1 when a record matched, 0 when the walk ran out: func_08B63614 decodes the
-// handle at self->+0xC - bias - 1 into frame+0, func_08B63924(class, handle) makes the object, func_08B639D8(object,
-// key, &value) tests it, and the decode restarts from the answer until one fails.
-void func_08B63A70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x10u), ctx.gpr[6]);
-    u32 current = word(rt, self + 0xCu) - ctx.gpr[7] - 1u;
-    for (;;) {
-        current = call(rt, ctx, 0x08B63614u, {current, frame.at(0u)});
-        const u32 handle = word(rt, frame.at(0u));
-        if (handle == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 object = call(rt, ctx, 0x08B63924u, {self, handle});
-        if (call(rt, ctx, 0x08B639D8u, {object, key, frame.at(0x10u)}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-}
-
 // 0x08BBEC68(begin, end, out) → out advanced past the last copy: each 16-byte record of [begin, end) is placed by
 // func_08B9432C(out, record) and its words +0xC, +4, +8 copied; out = 0 skips the copy but still counts the record.
 
@@ -221,4 +197,3 @@ void func_08B63A70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p12::name, gt::ReturnKind::kind)
-NEW532(0x08B63A70u, func_08B63A70, Word);

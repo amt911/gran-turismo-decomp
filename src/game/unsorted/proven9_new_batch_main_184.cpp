@@ -92,30 +92,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // decides: non-zero stores the shared 0x08CBFE28 at 0x08D753F0 and runs 0x08B64494 on it either way.
 // v0 = the last call's result, or the address pair's `lui` half (0x08D70000) when the byte was already set.
 
-// 0x0881EF0C (a0 = the output holder, a1 = a source the first callee keeps): 0x0881BD98 builds a handle at sp
-// (checked against 0x08C98F48), 0x0881B068 resolves it, 0x0881AA7C reads a value, 0x08A950D0 builds a 0x10-byte
-// record at sp+4 from that value, and 0x0881B324 takes the resolved object with the record's word at +0x14. The
-// output is released (0x08A5BAD8) when it is not sp+4, then the record (0x08A5B9EC): v0 = that release's answer.
-// `lw s0, 0x0(sp)` (tools.sp_loads) is the frame slot the first callee filled, not a register reload: it is the
-// `word(rt, handle)` below.
-void func_0881EF0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handle = frame.at(0u);
-    const u32 record = frame.at(4u);
-    call(rt, ctx, 0x0881BD98u, {handle, ctx.gpr[5]});
-    const u32 object = word(rt, handle);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 resolved = call(rt, ctx, 0x0881B068u, {object});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 value = call(rt, ctx, 0x0881AA7Cu, {resolved});
-    call(rt, ctx, 0x08A950D0u, {record, 0u, value, 0x10u});
-    const u32 inner = word(rt, record);
-    call(rt, ctx, 0x0881B324u, {resolved, word(rt, inner + 0x14u)});
-    if (output != record) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, record)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {record});
-}
-
 // 0x088D0CCC (a0 = the output object, a1 = an index the first callee reads, a2 = a value): 0x088DCD28(a2, a1) names
 // an object; its virtual at vtable +0x8C gives a count, and for every index below it the virtual at vtable +0x90
 // runs: a non-zero answer increments the word at +0x5C of the output, a zero answer lowers the flag (s4) to 0. The
@@ -158,8 +134,6 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x089C16C8u, {self});
 }
-void func_08A13F1C(Runtime &rt, AllegrexContext &ctx) { construct_with_shared_registry(rt, ctx); }
-
 // 0x08A142C8 (a0 = object, a1 = a string cell): lock 0x08B34888(object + 0xAC); the word at +0x108 is compared and
 // set to 1 with an ll/sc pair, and a non-zero word yields the lock back through 0x08B34B2C first. 0x08B7C830
 // copies 0x1F bytes of the cell (the word at +(a1)) into +0x18D, 0x08B34B24 unlocks, 0x08B28C74 runs on +0xD8, and the
@@ -177,14 +151,8 @@ void func_08A13F1C(Runtime &rt, AllegrexContext &ctx) { construct_with_shared_re
 // 0x08C53BFC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value (negated before the
 // first call), a3 the second angle on the non-zero path, and a2 the final angle on both paths.
 
-// --- the conditional copy assignments, one per accessor ---
-void func_089FE788(Runtime &rt, AllegrexContext &ctx) { assign_from_holder(rt, ctx, 0x089FE420u); }
-
 } // namespace
 } // namespace new_batch_main_184_p9
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p9::name, gt::ReturnKind::kind)
-MAIN184(0x0881EF0Cu, func_0881EF0C, Word);
-MAIN184(0x089FE788u, func_089FE788, Word);
-MAIN184(0x08A13F1Cu, func_08A13F1C, Word);

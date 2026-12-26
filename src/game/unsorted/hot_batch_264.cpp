@@ -63,68 +63,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B613D8 (a0 = a code; v0 = a rodata address or 0): the code masked with 0x3D and reduced by 8 indexes the 0x35-entry jump table at 0x08C95E04
-// (above it the answer is 0); its ten handlers each return one rodata address, the rest of the table pointing at the handler that returns 0.
-void func_08B613D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 index = (ctx.gpr[4] & 0x3Du) - 0x8u;
-    if (index >= 0x35u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 results[0x35] = {
-        0x08CB5AB4u, 0x0u,        0x0u,        0x0u,        0x08CB5AC8u, 0x0u,        0x0u,        0x0u,        0x08CB5AACu, 0x08CB5AB0u,
-        0x0u,        0x0u,        0x08CB5AC0u, 0x08CB5AC4u, 0x0u,        0x0u,        0x08CB5AB8u, 0x0u,        0x0u,        0x0u,
-        0x08CB5ACCu, 0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,
-        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,        0x0u,
-        0x08CB5AACu, 0x0u,        0x0u,        0x0u,        0x08CB5AC0u, 0x0u,        0x0u,        0x0u,        0x08CB5ABCu, 0x0u,
-        0x0u,        0x0u,        0x08CB5AA8u,
-    };
-    ctx.gpr[2] = results[index];
-}
-// 0x08909628 (a0 = the object; v0 = 1 when the kind at +0xC is 3 or 4, else 0): the object's word +4 is set to 1 and its byte +0x15 cleared; a kind
-// below 7 selects one of the jump table's handlers at 0x08C8A578, whose cases touch the byte +1, the byte +0x14, the byte +0x15 and the word +4. A
-// kind of 3 or 4 with a non-zero word +0x10 then sets the byte +0x15 and the word +4 to 1.
-void func_08909628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 kind = word(rt, object + 0xCu);
-    put(rt, object + 0x4u, 0x1u);
-    store8(object + 0x15u, 0u);
-    if (kind < 0x7u) {
-        switch (kind) {
-        case 0x1u:
-            store8(object + 0x1u, 0u);
-            break;
-        case 0x2u:
-            store8(object + 0x1u, 0x1u);
-            break;
-        case 0x3u:
-        case 0x6u:
-            store8(object + 0x14u, 0x1u);
-            put(rt, object + 0x4u, 0x2u);
-            break;
-        case 0x4u:
-            put(rt, object + 0x4u, 0x2u);
-            store8(object + 0x14u, 0u);
-            break;
-        case 0x5u:
-            store8(object + 0x14u, 0x1u);
-            store8(object + 0x15u, 0x1u);
-            put(rt, object + 0x4u, 0x1u);
-            break;
-        default:
-            break;
-        }
-    }
-    if (kind - 0x3u >= 0x2u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (word(rt, object + 0x10u) != 0u) {
-        store8(object + 0x15u, 0x1u);
-        put(rt, object + 0x4u, 0x1u);
-    }
-    ctx.gpr[2] = 0x1u;
-}
 #undef G
 #undef load8
 #undef load16
@@ -135,5 +73,3 @@ void func_08909628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT264(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_264::name, gt::ReturnKind::kind)
-HOT264(0x08B613D8u, func_08B613D8, Word);
-HOT264(0x08909628u, func_08909628, Word);

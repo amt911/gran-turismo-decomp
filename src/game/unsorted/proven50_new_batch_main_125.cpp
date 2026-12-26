@@ -69,81 +69,6 @@ u32 float_bits(float value) { return std::bit_cast<u32>(value); }
 // 0x08B6BAFC (a0 = y[2] out, f12 = x): the single-precision argument reduction of x modulo pi/2 (fdlibm
 // __ieee754_rem_pio2f): y[0] + y[1] ~ x - n * pi/2, v0 = n (negated for a negative x).
 
-// 0x088068B0 (a0 = result out, a1 = key, a2 = count, a3 = eight object pointers): with a count of 8 or more, query the objects
-// through their virtual methods, build the record in the table at the +0x1C / +0x18 object (a 10-entry table of 24-byte records,
-// +0xF0 into it when the first object's flag is set), find the record with the same (s2, s3) pair and the first one with a smaller
-// word +8, shift the records up and insert the new one; then build the result (the index or -1) at sp and move it to a0.
-void func_088068B0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 result_out = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 objects = ctx.gpr[7];
-    if (count < 8) return;
-    const u32 kNullMessage = 0x08C97DA8u;
-    const u32 flag = call_virtual_checked(rt, ctx, word(rt, objects), kNullMessage, 0x30u).v0;
-    const u32 s5 = call_virtual_checked(rt, ctx, word(rt, objects + 4u), kNullMessage, 0x3Cu).v0;
-    const GuestResult pair = call_virtual_checked(rt, ctx, word(rt, objects + 8u), kNullMessage, 0x50u);
-    const u32 s2 = pair.v0;
-    const u32 s3 = pair.v1;
-    const u32 byte0 = call_virtual_checked(rt, ctx, word(rt, objects + 0xCu), kNullMessage, 0x3Cu).v0;
-    const u32 byte1 = call_virtual_checked(rt, ctx, word(rt, objects + 0x10u), kNullMessage, 0x3Cu).v0;
-    const u32 byte2 = call_virtual_checked(rt, ctx, word(rt, objects + 0x14u), kNullMessage, 0x3Cu).v0;
-    const u32 byte3 = call_virtual_checked(rt, ctx, word(rt, objects + 0x18u), kNullMessage, 0x3Cu).v0;
-    const GuestResult last = call_virtual_checked(rt, ctx, word(rt, objects + 0x1Cu), kNullMessage, 0x40u);
-    const u32 s6 = last.v0;
-    const u32 s7 = last.v1;
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x08A57854u, {temporary, key});
-    const u32 holder = word(rt, temporary);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DD8u});
-    u32 table = word(rt, holder + 0x1Cu);
-    if (table == 0u) {
-        table = word(rt, holder + 0x18u);
-        if (table == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DBCu});
-        table = word(rt, table + 0xCu);
-    }
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    if (flag != 0u) table += 0xF0u;
-    s32 match = 9;
-    s32 slot = 10;
-    for (s32 index = 0; index < 10; ++index) {
-        const u32 record = table + static_cast<u32>(index) * 0x18u;
-        if (word(rt, record) == s2 && word(rt, record + 4u) == s3) match = index;
-        if (index < slot && static_cast<s32>(word(rt, record + 8u)) < static_cast<s32>(s5)) slot = index;
-    }
-    u32 position = 0xFFFFFFFFu;
-    if (!(match < slot)) {
-        if (slot < match) {
-            // shift the records [slot, match - 1] up by one
-            for (s32 from = match - 1; from >= slot; --from) {
-                const u32 source = table + static_cast<u32>(from) * 0x18u;
-                const u32 target = source + 0x18u;
-                put(rt, target, word(rt, source));
-                put(rt, target + 4u, word(rt, source + 4u));
-                put(rt, target + 8u, word(rt, source + 8u));
-                for (u32 b = 0u; b < 4u; ++b) rt.memory().store8(target + 0xCu + b, rt.memory().load8(source + 0xCu + b));
-                put(rt, target + 0x10u, word(rt, source + 0x10u));
-                put(rt, target + 0x14u, word(rt, source + 0x14u));
-            }
-        }
-        const u32 record = table + static_cast<u32>(slot) * 0x18u;
-        put(rt, record + 0x10u, s6);
-        put(rt, record + 0x14u, s7);
-        put(rt, record + 8u, s5);
-        put(rt, record, s2);
-        put(rt, record + 4u, s3);
-        rt.memory().store8(record + 0xCu, static_cast<std::uint8_t>(byte0));
-        rt.memory().store8(record + 0xDu, static_cast<std::uint8_t>(byte1));
-        rt.memory().store8(record + 0xEu, static_cast<std::uint8_t>(byte2));
-        rt.memory().store8(record + 0xFu, static_cast<std::uint8_t>(byte3));
-        position = static_cast<u32>(slot);
-    }
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), position});
-    if (result_out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {result_out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088F6FC8 (a0 = projection object, a1 = key): load the object's matrices through the matrix-stack calls, copy its two 4x4
 // rows sets to +0xC0 / +0xE4.. and derive the frustum fields: the near/far ratios (+0x130 / +0x134), the viewport extents
 // (+0x110 .. +0x11C, +0x138 .. +0x144), the clamped integer sizes (+0x148 / +0x14C), the scales (+0x120 / +0x124) and the
@@ -218,4 +143,3 @@ GuestResult call_virtual_args(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 } // namespace gt::game
 
 #define NEW125(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_125_p50::name, gt::ReturnKind::kind)
-NEW125(0x088068B0u, func_088068B0, Word);

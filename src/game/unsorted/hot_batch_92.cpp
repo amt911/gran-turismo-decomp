@@ -620,8 +620,6 @@ inline void release_range(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // func_08BB2340(begin, end) and func_08BB24B0(begin, end): release_pooled on every non-null pointer of the array [begin, end).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): not registered, see its HOT92 line (read against the asm only).
 [[maybe_unused]] void func_08BB2340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_range(rt, ctx); }
-void func_08BB24B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_range(rt, ctx); }
-
 // func_0888AD94(this, index, src): e = this + 168 * index + 0x12B8 (a 168-byte entry). With the byte src[0x12] clear and the halfword src[0x14] below 2 it returns v0 = 1. n = 0x10 when src[0x12] is set, else the byte src[0x13]; the byte sp[0] = src[0x13]. For k below n (none when n <= 0): s = src[0x28 + 4k] and p = func_0888A998(this, e[0x28 + 4k]):
 // e[0x28 + 4k] = s, e[0x68 + 4k] = src[0x68 + 4k], e[0x18] = src[0x18] and e[0x1C] = src[0x1C] when p is zero, or when s differs from e[0x28 + 4k] and the byte this[0x1C35] differs from (s < e[0x28 + 4k], unsigned). Then the 64-bit sum e[0x20 / 0x24] = 0 + sum of e[0x28 + 4k] over the k = 0..15 while func_0888A998(this, e[0x28 + 4k]) is non-zero (the sum stops at the first zero);
 // last, the 16 bytes src[0..0xF] are copied (unaligned) to e, e[0x11] = 1, e[0x12] = 1, e[0x13] = sp[0], e[0x10] = src[0x10], the halfword e[0x14] = 0.
@@ -1147,7 +1145,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 // Not registered (its only case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT92(0x0882F7A0u, func_0882F7A0, Word);
 // Not registered (15 compared cases in the fast gate and 3,000 dense ones on the race route, all equal, none changed memory (func_08BB24B0, the same function again, did)): HOT92(0x08BB2340u, func_08BB2340, Word);
 HOT92(0x08C34358u, func_08C34358, Word);
-HOT92(0x08BB24B0u, func_08BB24B0, Word);
 // Not registered (its 4 compared cases, equal, changed no memory): HOT92(0x0888AD94u, func_0888AD94, Word);
 // Not registered (its only case stops on 'kernel isolation (LwMutex contention)' (not comparable), compared 0): HOT92(0x0897AAB4u, func_0897AAB4, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 1 hit: the original is only called from code the dispatcher does not see, so nothing is compared): HOT92(0x088FEB9Cu, func_088FEB9C, Word);

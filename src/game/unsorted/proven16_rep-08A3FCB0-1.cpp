@@ -229,8 +229,6 @@ void pair_apply(Runtime &rt, AllegrexContext &ctx, u32 first_build, u32 first_nu
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {first_slot});
 }
 
-void func_08A3FCB0(Runtime &rt, AllegrexContext &ctx) { pair_apply(rt, ctx, 0x08A3F76Cu, 0x08CADA50u); }
-
 // 0x08ACBC78 (a0 = object, a1 = unused scalar): the object's state block (*object + 0xA8) is locked, *object prepared
 // (0x08ACBC10); when bytes +0xA5 and +0xA4 are both clear, 0x08ACB788(*object) runs, the vtable slot 0x1C is called and
 // byte +0xA5 set. The block is unlocked. v0 = 1 when that arm ran, else 0.
@@ -285,4 +283,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p16::name, gt::ReturnKind::kind)
-NEW536(0x08A3FCB0u, func_08A3FCB0, Word);

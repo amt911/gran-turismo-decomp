@@ -296,13 +296,6 @@ inline void assign_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     tail_call(ctx, tail_target, {tail_object});
 }
 [[maybe_unused]] void func_08BC0DFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BD0B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BD3C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BD80D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BD8228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BE157C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-void func_08BE17C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_counted(rt, ctx); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // call_member_and_release: func_08BD3924, func_08BE0AC0, func_08BE10C4 (85 instructions, one function three times; the words are the same in every member).
 //
@@ -607,9 +600,6 @@ inline void string_tree_insert(psprecomp::Runtime &rt, psprecomp::AllegrexContex
     ctx.gpr[3] = word(rt, frame.at(0xCu));
     ctx.gpr[2] = result;
 }
-void func_08C011A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_tree_insert(rt, ctx, 0x08C01094u); }
-void func_08C0DEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_tree_insert(rt, ctx, 0x08C0DDF8u); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // vector_reserve_scaled<Shift, SumInV1>(size, inverse, maximum, copy, destroy): func_08C4A594 (6-byte elements), func_08C4A6B0 (240-byte elements) and func_08C4A7CC (84-byte elements). Three shapes of one function (the third ends with the new end in v1 and
 // 12 * used in v0, SumInV1): the element counts come from a byte difference
@@ -992,9 +982,6 @@ inline void refresh_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     ctx.gpr[5] = argument;
     (void)call_keep(rt, ctx, final_call, {self, argument});
 }
-void func_0898A5F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { refresh_then(rt, ctx, 0x089660A0u); }
-void func_0898A7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { refresh_then(rt, ctx, 0x089699D8u); }
-
 // func_08B48A74(object, a1, block, limit): a non-zero object[0] returns 1. Otherwise func_08B0EC60(sp + 0x80) fills a 0x3C-byte record that is copied to sp, with s = sp[0x10] (the record's fifth word): a null `block` is allocated with func_08B35DA0(s) and the byte object[4] = 1; a non-null one is
 // accepted only when s is not above `limit` (signed; otherwise v0 = 0). sp[0] = block and sp[4] = s are stored in the copy, func_08B100D0(sp + 0xC0, a1, sp, 1) fills a second record that is copied to sp + 0x40; its first word non-zero gives v0 = 0, else
 // func_08B48A68(object, block) runs and v0 = 1.
@@ -1075,12 +1062,6 @@ HOT90(0x08C0154Cu, func_08C0154C, Word);
 HOT90(0x08C1D530u, func_08C1D530, Word);
 HOT90(0x08C25E64u, func_08C25E64, Word);
 // Not registered (no compared case changed memory: its one call per route compared once and wrote nothing, the six other assign_counted members changed memory in 2-11 cases each): HOT90(0x08BC0DFCu, func_08BC0DFC, Word);
-HOT90(0x08BD0B30u, func_08BD0B30, Word);
-HOT90(0x08BD3C90u, func_08BD3C90, Word);
-HOT90(0x08BD80D4u, func_08BD80D4, Word);
-HOT90(0x08BD8228u, func_08BD8228, Word);
-HOT90(0x08BE157Cu, func_08BE157C, Word);
-HOT90(0x08BE17C8u, func_08BE17C8, Word);
 HOT90(0x08BD3924u, func_08BD3924, Word);
 HOT90(0x08BE0AC0u, func_08BE0AC0, Word);
 HOT90(0x08BE10C4u, func_08BE10C4, Word);
@@ -1091,13 +1072,9 @@ HOT90(0x08BE2E44u, func_08BE2E44, Word);
 HOT90(0x08BE3A00u, func_08BE3A00, Word);
 HOT90(0x08BD6140u, func_08BD6140, Word);
 HOT90(0x08BD63A0u, func_08BD63A0, Word);
-HOT90(0x08C011A0u, func_08C011A0, Word);
-HOT90(0x08C0DEF8u, func_08C0DEF8, Word);
 HOT90(0x08C4A594u, func_08C4A594, Word);
 HOT90(0x08C4A6B0u, func_08C4A6B0, Word);
 HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
-HOT90(0x0898A5F8u, func_0898A5F8, Word);
-HOT90(0x0898A7A8u, func_0898A7A8, Word);
 // Not registered (not comparable: all 21 cases of the fast gate stop on `kernel isolation (sleep would block)` (4 on the race route), nothing is compared): HOT90(0x08B48A74u, func_08B48A74, Word);

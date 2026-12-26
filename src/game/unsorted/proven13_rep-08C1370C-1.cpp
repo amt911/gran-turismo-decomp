@@ -244,37 +244,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 
 
-// 0x08C1370C (a0 = this, a1 = holder, a2 = argument). Its own body: the helper above is shared with 0x08BF8858 and its
-// calls differ here (arguments a1/a2 order, the last callee 0x089F9B74, the second call through s1 with v0 untouched).
-void func_08C1370C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 pointer = word(rt, self + 0x14u);
-    u32 object = 0u;
-    u32 target = 0u;
-    resolve_member(rt, base, adjust, pointer, object, target);
-    ctx.gpr[3] = adjust & 1u;
-    const u32 first = call_through(rt, ctx, target, {object, base, pointer, adjust}).v0;
-    const u32 displacement = word(rt, self + 0x28u);
-    const u32 second_pointer = word(rt, self + 0x24u);
-    resolve_member(rt, first, displacement, second_pointer, object, target);
-    if ((displacement & 1u) != 0u) {
-        ctx.gpr[3] = second_pointer;
-        ctx.gpr[2] = word(rt, object) + second_pointer;
-    } else {
-        ctx.gpr[3] = static_cast<u32>(static_cast<s32>(displacement) >> 1);
-        ctx.gpr[2] = 0u;
-    }
-    call(rt, ctx, 0x08C0C3C4u, {frame.at(0), argument});
-    call_full(rt, ctx, target, {object, frame.at(0)});
-    call(rt, ctx, 0x089F9B74u, {frame.at(0)});
-}
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -468,4 +437,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p13::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C1370Cu, func_08C1370C, Word);

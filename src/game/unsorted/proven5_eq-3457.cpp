@@ -59,26 +59,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08B9688C: for each word p from a0 up to a1 (exclusive, step 4): v = *p, if v-0xC is not 0x08D75298 and 0x08B60804(v-4, -1) is
 // <= 0, calls 0x08B93554(v-0xC, sp). v0 = the last v read.
 
-// 0x08B09824: calls 0x08B344E0(0x08D473E8), 0x08B09394(*a0), 0x08B3177C(*a0+0x120); when *(*a0+0x110) is set calls its vtable
-// slot 0x20 on it; when *a0's byte 0x11C is set calls 0x08B093D4(a0). Tail-calls 0x08B3457C(0x08D473E8).
-void func_08B09824(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lock = 0x08D473E8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {lock});
-        call(rt, ctx, 0x08B09394u, {word(rt, self)});
-        call(rt, ctx, 0x08B3177Cu, {word(rt, self) + 0x120u});
-        const u32 obj = word(rt, word(rt, self) + 0x110u);
-        if (obj != 0u) {
-            const u32 fn = word(rt, word(rt, obj) + 0x20u);
-            call(rt, ctx, fn, {obj});
-        }
-        if (rt.memory().load8(word(rt, self) + 0x11Cu) != 0u) call(rt, ctx, 0x08B093D4u, {self});
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // 0x089D6070: calls 0x089D5DF4(sp) (a pair of words at sp); with the first word as a pointer, calls 0x08A85B1C(sp+4, word(s0+0x2C) & 0xF),
 // 0x08A5BAD8(a0, word(sp+4)) when a0 != sp+4, then 0x08A5B9EC(sp+4) and 0x08A5B9EC(sp).
 } // namespace
@@ -86,4 +66,3 @@ void func_08B09824(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p5::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x08B09824u, func_08B09824, Word);

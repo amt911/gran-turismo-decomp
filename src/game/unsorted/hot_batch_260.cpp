@@ -380,123 +380,9 @@ void check_record_kind(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08A66810(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { allocate_and_init(rt, ctx); }
-void func_08B907C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clear_eleven_words(rt, ctx); }
-void func_0892FFA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_with_object(rt, ctx); }
-void func_08AC44A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_terminator_bounded(rt, ctx); }
-void func_08AD16C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clear_and_chain(rt, ctx); }
-void func_08B18B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_dot_or_bracket(rt, ctx); }
-// 0x08B1FE38: the node at a0's +4 and then a1 times the word at +8 of each node — a singly linked list walk that
-// returns the node reached (0 when the list ends first; a1 = 0 returns the head). A null head returns 0 at once.
-void func_08B1FE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 node = word(rt, ctx.gpr[4] + 0x4u);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (ctx.gpr[5] == 0u) {
-        ctx.gpr[2] = node;
-        return;
-    }
-    u32 index = 0u;
-    for (;;) {
-        node = word(rt, node + 0x8u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ++index;
-        if (ctx.gpr[5] == index) {
-            ctx.gpr[2] = node;
-            return;
-        }
-    }
-}
-// func_08B1FE38 with other constants:
-void func_089B8778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 node = word(rt, ctx.gpr[4] + 0xCu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (ctx.gpr[5] == 0u) {
-        ctx.gpr[2] = node;
-        return;
-    }
-    u32 index = 0u;
-    for (;;) {
-        node = word(rt, node + 0x54u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ++index;
-        if (ctx.gpr[5] == index) {
-            ctx.gpr[2] = node;
-            return;
-        }
-    }
-}
-void func_089B8900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 node = word(rt, ctx.gpr[4] + 0xCu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (ctx.gpr[5] == 0u) {
-        ctx.gpr[2] = node;
-        return;
-    }
-    u32 index = 0u;
-    for (;;) {
-        node = word(rt, node + 0x54u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ++index;
-        if (ctx.gpr[5] == index) {
-            ctx.gpr[2] = node;
-            return;
-        }
-    }
-}
-void func_08B1FE78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 node = word(rt, ctx.gpr[4] + 0x4u);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (ctx.gpr[5] == 0u) {
-        ctx.gpr[2] = node;
-        return;
-    }
-    u32 index = 0u;
-    for (;;) {
-        node = word(rt, node + 0x8u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ++index;
-        if (ctx.gpr[5] == index) {
-            ctx.gpr[2] = node;
-            return;
-        }
-    }
-}
 void func_08B2E064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0u), G[31]); call_here(rt, ctx, 0x08C7A9E8u); } G[3] = 0x80020064u; G[4] = 0x7D0u; if (G[2] == G[3]) { jump(ctx, 0x08B32A34u); return; } jump(ctx, 0x08C7A988u); } }
-void func_08AD9CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_by_code(rt, ctx); }
-void func_08B54940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_sorted(rt, ctx); }
 void func_08B55924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pack_bit_widths(rt, ctx); }
-void func_08B21758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_bitmap_bit(rt, ctx); }
 void func_08B53210(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; pick_offset(ctx); }
-void func_08B54810(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pool_allocate(rt, ctx); }
-void func_08AD8BD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { has_wildcard(rt, ctx); }
-void func_08AE35BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { chain_contains(rt, ctx); }
-void func_08B80948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_wide_char(rt, ctx); }
-void func_08932598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { check_record_kind(rt, ctx); }
-
 #undef G
 #undef load8
 #undef load16
@@ -507,24 +393,6 @@ void func_08932598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ch
 } // namespace gt::game
 
 #define HOT260(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_260::name, gt::ReturnKind::kind)
-HOT260(0x08A66810u, func_08A66810, Word);
-HOT260(0x08B907C4u, func_08B907C4, Word);
-HOT260(0x0892FFA0u, func_0892FFA0, Word);
-HOT260(0x08AC44A0u, func_08AC44A0, Word);
-HOT260(0x08AD16C0u, func_08AD16C0, Word);
-HOT260(0x08B18B58u, func_08B18B58, Word);
-HOT260(0x08B1FE38u, func_08B1FE38, Word);
-HOT260(0x089B8778u, func_089B8778, Word);
-HOT260(0x089B8900u, func_089B8900, Word);
-HOT260(0x08B1FE78u, func_08B1FE78, Word);
 // HOT260(0x08B2E064u, func_08B2E064, Word);  // no comparable synthetic case yet
-HOT260(0x08AD9CD4u, func_08AD9CD4, Word);
-HOT260(0x08B54940u, func_08B54940, Word);
 HOT260(0x08B55924u, func_08B55924, Word);
-HOT260(0x08B21758u, func_08B21758, Word);
 HOT260(0x08B53210u, func_08B53210, Word);
-HOT260(0x08B54810u, func_08B54810, Word);
-HOT260(0x08AD8BD0u, func_08AD8BD0, Word);
-HOT260(0x08AE35BCu, func_08AE35BC, Word);
-HOT260(0x08B80948u, func_08B80948, Word);
-HOT260(0x08932598u, func_08932598, Word);

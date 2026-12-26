@@ -37,30 +37,6 @@ constexpr u32 kTextCopy = 0x08B7BB6Cu;
 constexpr u32 kTextAppend = 0x08B7B9ACu;
 constexpr u32 kSeparator = 0x08CA21C8u;
 
-void func_0893769C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x120u);
-    const u32 text = frame.at(0u);
-
-    call(rt, ctx, kTextCopy, {text, self + 0xCu});
-    call(rt, ctx, kTextAppend, {text, word(rt, 0x08CDDE40u + (index << 2))});
-    const u32 slot = self + (index << 2);
-    const u32 record = call(rt, ctx, 0x08B62344u, {0x64u});
-    call(rt, ctx, 0x08938554u, {record});
-    put(rt, slot + 0x13Cu, record);
-    if (call(rt, ctx, 0x08936498u, {self, index}) != 0u) {
-        const u32 first = call(rt, ctx, 0x089372C8u, {self, text, kSeparator});
-        const u32 second = call(rt, ctx, 0x08937AFCu, {0x10u, first});
-        call(rt, ctx, kTextAppend, {text, word(rt, 0x08CDDE0Cu + (word(rt, self + 8u) << 2))});
-        call(rt, ctx, kTextAppend, {text, kSeparator});
-        call(rt, ctx, 0x08938B0Cu, {word(rt, slot + 0x13Cu), text, second, first});
-    } else {
-        call(rt, ctx, kTextAppend, {text, kSeparator});
-        call(rt, ctx, 0x08938BECu, {word(rt, slot + 0x13Cu), text});
-    }
-}
-
 }  // namespace
 }  // namespace part
 
@@ -79,4 +55,3 @@ constexpr u32 kDefaultBytes = 0x08C8E450u;
 }  // namespace walls_g1
 }  // namespace gt::game
 
-GT_DECOMP(0x0893769Cu, gt::game::walls_g1::part::func_0893769C, gt::ReturnKind::Word);

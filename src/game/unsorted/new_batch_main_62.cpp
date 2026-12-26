@@ -123,39 +123,6 @@ void func_088DBC40(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// --- 0x088D4988: a0 / a1 each point at a pointer to a record; a fixed set of fields of *a1 is copied into *a0. v0 = the last source address read (src + 6).
-void func_088D4988(Runtime &rt, AllegrexContext &ctx) {
-    const u32 to = ctx.gpr[4];
-    const u32 from = ctx.gpr[5];
-    auto copy8 = [&](u32 offset) { put_byte(rt, word(rt, to) + offset, byte_at(rt, word(rt, from) + offset)); };
-    auto copy16 = [&](u32 offset) { put_half(rt, word(rt, to) + offset, half_at(rt, word(rt, from) + offset)); };
-    auto copy32 = [&](u32 offset) { put(rt, word(rt, to) + offset, word(rt, word(rt, from) + offset)); };
-    copy16(0x4);
-    copy16(0x6);
-    copy8(0x24);
-    copy8(0x25);
-    copy16(0x8);
-    copy16(0xA);
-    copy16(0xC);
-    copy16(0xE);
-    copy32(0x10);
-    copy32(0x14);
-    for (const u32 offset : {0x48u, 0x4Au, 0x4Bu, 0x4Eu, 0x50u, 0x55u, 0x4Du}) copy8(offset);
-    for (u32 i = 0; i < 4u; ++i) {
-        copy16(0x40u + 2u * i);
-        copy8(0x58u + i);
-    }
-    copy8(0x60);
-    for (u32 i = 0; i < 4u; ++i) {
-        copy8(0x61u + i);
-        copy16(0x66u + 2u * i);
-    }
-    for (const u32 offset : {0x6Eu, 0x6Fu, 0x70u, 0x72u, 0x73u, 0x74u, 0x71u, 0x76u, 0x77u}) copy8(offset);
-    for (u32 i = 0; i < 4u; ++i) copy16(0x7Au + 2u * i);
-    ctx.gpr[2] = word(rt, from) + 6u;
-}
-
-
 // --- 0x0881B40C (frame 0x10): a0 = destination record, a1 = source record. Header block, a counted table, two 0x190-byte blocks, then 30 chained calls.
 
 
@@ -212,11 +179,6 @@ void escape_string(Runtime &rt, AllegrexContext &ctx, const EscapeStrings &strin
         ctx.gpr[2] = out;
     }
 }
-void func_08A6FDF0(Runtime &rt, AllegrexContext &ctx) {
-    escape_string(rt, ctx, {0x08CB08BCu, {0x08CB08C0u, 0x08CB08C4u, 0x08CB08D4u, 0x08CB08CCu, 0x08CB08D8u, 0x08CB08C8u, 0x08CB08D0u}, 0x08CB08DCu});
-}
-
-
 // --- 0x0884B224 (frame 0x60): a0 = a string-like object (kept at sp + 0x20). Opens a scope, looks up an object, reads six values from it (three
 // pairs of getters) and assigns each, through a temporary on the frame, to the six slots of the record at +0x14 of a new object built at sp + 0x1C.
 
@@ -225,118 +187,7 @@ void func_08A6FDF0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A1369C / 0x08A13604 / 0x08A13654, rebuilds the record at +0x178 and, when the queue at +0x240 reports a request, services it. v0 = the byte at +0x41.
 
 
-// --- 0x08A3449C (frame 0x40): a1 = key, a2 = mode 1 / 2 / 3, a3 = a record with up to three members (+4, +8 for the later modes). Each mode opens
-// a scope for the key, null-checks what it produced (assert 0x08CACE80), and hands it on: mode 1 to 0x08A34244 with a3; mode 2 the same, then a second scope
-// whose object gets the +4 member's virtual (slot 0x3C) answer; mode 3 the same plus a third scope for the +8 member. Any other mode returns v0 = 3.
-void func_08A3449C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    // opens a scope on the frame slot, returns the object it holds (asserting when null)
-    auto open_scope = [&](u32 slot) {
-        call(rt, ctx, 0x08A343C4u, {frame.at(slot), key});
-        const u32 object = word(rt, frame.at(slot));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACE80u});
-        return object;
-    };
-    auto member_answer = [&](u32 offset) {
-        const u32 member = word(rt, record + offset);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACE20u});
-        return call_virtual(rt, ctx, member, 0x3Cu, {member}).v0;
-    };
-    if (mode == 1u) {
-        const u32 object = open_scope(0x14u);
-        call(rt, ctx, 0x08A34244u, {object, record});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    } else if (mode == 2u || mode == 3u) {
-        const u32 first_slot = mode == 2u ? 0x10u : 0x08u;
-        const u32 second_slot = mode == 2u ? 0x0Cu : 0x04u;
-        const u32 first = open_scope(first_slot);
-        call(rt, ctx, 0x08A34244u, {first, record});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(first_slot)});
-        const u32 second = open_scope(second_slot);
-        const u32 answer = member_answer(4u);
-        call(rt, ctx, 0x08A340CCu, {second, answer});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(second_slot)});
-        if (mode == 3u) {
-            const u32 third = open_scope(0x00u);
-            const u32 third_answer = member_answer(8u);
-            call(rt, ctx, 0x08A340D4u, {third, third_answer});
-            call(rt, ctx, 0x08A5B9ECu, {frame.at(0x00u)});
-        }
-    } else {
-        ctx.gpr[2] = 3u;
-    }
-}
-
-
 // --- 0x0888BD14 (frame 0xE0): a0 = this, a1 = key, a2 = array of u16 ids, a3 = count, t0 / t1 = flags (low byte). Three passes over the ids: toggle the
-
-// --- 0x08A30F24 (frame 0x70): a0 = a scope object (compared with the frame slot 0x2C). Looks a name up in a table (0x08B31D40); the three members of the
-// record at +0x14 of the object built at sp + 0x2C get a flag/string pair (found) or empty values (not found), each assigned through a frame temporary.
-void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 scope = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x70u);
-    put_byte(rt, frame.at(0x4), 0u);
-    put(rt, frame.at(0x28), 0u);
-    const u32 found = call(rt, ctx, 0x08B31D40u, {0x08D69170u, frame.at(4), frame.at(0x30), 0x20u, frame.at(0x28)});
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(0x2C), 3u});
-    // assignment of a member through a frame temporary
-    auto assign = [&](u32 member, u32 slot, auto &&fill) {
-        fill();
-        if (member != frame.at(slot)) call(rt, ctx, 0x08A5BAD8u, {member, word(rt, frame.at(slot))});
-    };
-    // drop one reference of the string whose data pointer is on the frame
-    auto release_string = [&](u32 slot, u32 free_argument) {
-        const u32 data = word(rt, frame.at(slot));
-        const u32 header = data - 0xCu;
-        if (header != 0x08D74FD0u) {
-            const u32 refs = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-            if (!(static_cast<s32>(refs) > 0)) call(rt, ctx, 0x08B8542Cu, {header, free_argument});
-        }
-    };
-    u32 last_slot;
-    if (found != 0u) {
-        const u32 flag = byte_at(rt, frame.at(4));
-        const u32 first_member = word(rt, word(rt, frame.at(0x2C)) + 0x14u);
-        assign(first_member, 0x24u, [&] { call(rt, ctx, 0x08A97A6Cu, {frame.at(0x24), flag}); });
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x24)});
-        const u32 record = word(rt, frame.at(0x2C));
-        const u32 flag_again = byte_at(rt, frame.at(4));
-        const u32 second_member = word(rt, record + 0x14u) + 4u;
-        const u32 text = flag_again != 0u ? frame.at(0x30) : 0x08C8E67Cu;
-        assign(second_member, 0x20u, [&] {
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x1C), text, frame.at(3)});
-            call(rt, ctx, 0x08A6D2D4u, {frame.at(0x20), frame.at(0x1C)});
-        });
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x20)});
-        release_string(0x1Cu, frame.at(1));
-        const u32 flag_last = byte_at(rt, frame.at(4));
-        const u32 last_value = word(rt, frame.at(0x28));
-        const u32 third_member = word(rt, word(rt, frame.at(0x2C)) + 0x14u) + 8u;
-        assign(third_member, 0x18u, [&] { call(rt, ctx, 0x08A85B1Cu, {frame.at(0x18), flag_last == 0u ? 0u : last_value}); });
-        last_slot = 0x18u;
-    } else {
-        const u32 first_member = word(rt, word(rt, frame.at(0x2C)) + 0x14u);
-        assign(first_member, 0x14u, [&] { call(rt, ctx, 0x08A97A6Cu, {frame.at(0x14), 0u}); });
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14)});
-        const u32 second_member = word(rt, word(rt, frame.at(0x2C)) + 0x14u) + 4u;
-        assign(second_member, 0x10u, [&] {
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0xC), 0x08C8E67Cu, frame.at(2)});
-            call(rt, ctx, 0x08A6D2D4u, {frame.at(0x10), frame.at(0xC)});
-        });
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10)});
-        release_string(0xCu, frame.at(0));
-        const u32 third_member = word(rt, word(rt, frame.at(0x2C)) + 0x14u) + 8u;
-        assign(third_member, 0x08u, [&] { call(rt, ctx, 0x08A85B1Cu, {frame.at(0x08), 0u}); });
-        last_slot = 0x08u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(last_slot)});
-    if (scope != frame.at(0x2C)) call(rt, ctx, 0x08A5BAD8u, {scope, word(rt, frame.at(0x2C))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x2C)});
-}
-
 
 // --- 0x08A43958 (frame 0x40): a0 = this, a1 / a2 = holders of two objects (*a1, *a2). Builds the two virtual-getter strings (slot 0xC) and hands them to
 // 0x08A42F54 / 0x08A436A0; when *a2 is null the second string is the empty one 0x08CF6ED8, when 0x08A76F20 accepts *a2 the first holder's string is combined with *a2 instead.
@@ -351,8 +202,4 @@ void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW62(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_62::name, gt::ReturnKind::kind)
 NEW62(0x088DBC40u, func_088DBC40, Word);
-NEW62(0x088D4988u, func_088D4988, Word);
-NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
-NEW62(0x08A3449Cu, func_08A3449C, Word);
-NEW62(0x08A30F24u, func_08A30F24, Word);
 // REGS-END

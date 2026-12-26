@@ -473,32 +473,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 // is skipped (func_08B7C9E4 with 0x2F) and func_08B37640 formats into 0x400 bytes at sp with the table 0x08C9084C and
 // the va-list words at sp+0x820; func_08B373EC then func_08AD8464 finish it. v0 = the last answer.
 
-// 0x08B59F6C (a0 = a table, a1 = the wanted word): a hash probe. The index at +0x202 (0xFF ends it) picks a
-// 0x10-byte slot; its word at +8 is compared with the wanted one and the next index is the slot's byte at +3. A match
-// runs func_08B59BC0(a0, +0x202, index) and func_08B59D6C(a0, index), and answers 1; no match (or a null wanted
-// word) answers 0.
-void func_08B59F6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 wanted = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (wanted == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    u32 index = byte_at(rt, self + 0x202u);
-    while (index != 0xFFu) {
-        const u32 slot = self + (index << 4);
-        if (word(rt, slot + 8u) == wanted) {
-            call_set(rt, ctx, 0x08B59BC0u, {self, self + 0x202u, index});
-            call_set(rt, ctx, 0x08B59D6Cu, {self, index});
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        index = byte_at(rt, slot + 3u);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08B62198 (a0 = a block pointer): func_08B62100(a0) answers the list, and the block is a0 - 0x30. Its magic word
 // at +0x30 is 0x432B2B00 with 0x474E5543 at +0x34 for a counted block: its count at +0x14 steps away from zero
 // (count + 1, or 1 - count when negative), the list's word at +4 drops by one, and unless the block is already the
@@ -567,4 +541,3 @@ void func_08B59F6C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p9::name, gt::ReturnKind::kind)
-NEW13(0x08B59F6Cu, func_08B59F6C, Word);

@@ -192,14 +192,9 @@ constexpr u32 kEntryStride = 0x38u;
 
 } // namespace
 
-// 0x08BA9DB8: the insertion through the mirror library's eight callees.
-// 0x08BDC338: the insertion through the second library's eight callees.
-void func_08BDC338(Runtime &rt, AllegrexContext &ctx) { insert_shared_values(rt, ctx, kInsertSecond); }
-
 // 0x08874820 (a0 = object, a1 = stream/table object, a2 = string).
 
 } // namespace new_batch_main_1879
 } // namespace gt::game
 
 #define NEW1017(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1879::name, gt::ReturnKind::kind)
-NEW1017(0x08BDC338u, func_08BDC338, Word);

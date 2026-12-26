@@ -79,71 +79,6 @@ inline s32 signed_byte_u(u32 value) { return static_cast<std::int8_t>(static_cas
 // one after another on this + offset (each field was defaulted just before its own constructor where the asm stores first), and
 // the body ends in a tail call to 0x089000CC with a0 = the object and v0 = the last call's result.
 
-// 0x08B29930 (a0 = a 16-word output block, a1 = a name, a2 = its length): memsets a 0x20-byte scratch area, copies at most 32
-// bytes of the name there and lays the digest out in the 16 words: the words of the name (little-endian, 4 bytes each) go twice
-// (a short name fills 4 words at +4..+0x10 and +0x2C..+0x38, 17 bytes or more fills 5 at +4..+0x14 and +0x2C..+0x30 plus
-// +0x34/+0x38), and the global words at 0x08C95408 / +0x0C / +0x10 / +0x14 (short) or +0x18 / +0x1C / +0x20 / +0x24 (long) are
-// XORed with the global salt at 0x08C95428 into +0, +0x14, +0x28, +0x3C. Whatever the path leaves uncovered at +0x18..+0x24 is
-// zeroed. v0 = the salt (short name) or the last packed word (long name).
-void func_08B29930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 length = ctx.gpr[6] < 0x21u ? ctx.gpr[6] : 0x20u;
-    GuestFrame frame(ctx, 0x70u);
-    const u32 scratch = frame.at(0u);
-    call_set(rt, ctx, 0x08B36018u, {scratch, 0u, 0x20u});
-    call_set(rt, ctx, 0x08B79A88u, {scratch, name, length});
-    const u32 salt = word(rt, 0x08C95428u);
-    const u32 finger = 0x08C95418u;
-
-    if (length < 0x11u) {
-        const u32 packed0 = bytes4(byte_u(rt, scratch), byte_u(rt, scratch + 1u), byte_u(rt, scratch + 2u), byte_u(rt, scratch + 3u));
-        const u32 packed1 = bytes4(byte_u(rt, scratch + 4u), byte_u(rt, scratch + 5u), byte_u(rt, scratch + 6u), byte_u(rt, scratch + 7u));
-        const u32 packed2 = bytes4(byte_u(rt, scratch + 8u), byte_u(rt, scratch + 9u), byte_u(rt, scratch + 0xAu), byte_u(rt, scratch + 0xBu));
-        const u32 packed3 = bytes4(byte_u(rt, scratch + 0xCu), byte_u(rt, scratch + 0xDu), byte_u(rt, scratch + 0xEu), byte_u(rt, scratch + 0xFu));
-        const u32 constants = 0x08C95408u;
-        put(rt, output, salt ^ word(rt, constants));
-        put(rt, output + 0x14u, salt ^ word(rt, constants + 4u));
-        put(rt, output + 0x28u, salt ^ word(rt, constants + 8u));
-        put(rt, output + 0x2Cu, packed0);
-        put(rt, output + 0x30u, packed1);
-        put(rt, output + 0x34u, packed2);
-        put(rt, output + 0x38u, packed3);
-        put(rt, output + 0x3Cu, salt ^ word(rt, constants + 0xCu));
-        put(rt, output + 4u, packed0);
-        put(rt, output + 8u, packed1);
-        put(rt, output + 0xCu, packed2);
-        put(rt, output + 0x10u, packed3);
-        ctx.gpr[2] = salt;
-    } else {
-        const u32 packed0 = bytes4(byte_u(rt, scratch), byte_u(rt, scratch + 1u), byte_u(rt, scratch + 2u), byte_u(rt, scratch + 3u));
-        const u32 packed1 = bytes4(byte_u(rt, scratch + 4u), byte_u(rt, scratch + 5u), byte_u(rt, scratch + 6u), byte_u(rt, scratch + 7u));
-        const u32 packed2 = bytes4(byte_u(rt, scratch + 8u), byte_u(rt, scratch + 9u), byte_u(rt, scratch + 0xAu), byte_u(rt, scratch + 0xBu));
-        const u32 packed3 = bytes4(byte_u(rt, scratch + 0xCu), byte_u(rt, scratch + 0xDu), byte_u(rt, scratch + 0xEu), byte_u(rt, scratch + 0xFu));
-        const u32 packed4 = bytes4(byte_u(rt, scratch + 0x10u), byte_u(rt, scratch + 0x11u), byte_u(rt, scratch + 0x12u), byte_u(rt, scratch + 0x13u));
-        const u32 packed5 = bytes4(byte_u(rt, scratch + 0x14u), byte_u(rt, scratch + 0x15u), byte_u(rt, scratch + 0x16u), byte_u(rt, scratch + 0x17u));
-        const u32 packed6 = bytes4(byte_u(rt, scratch + 0x18u), byte_u(rt, scratch + 0x19u), byte_u(rt, scratch + 0x1Au), byte_u(rt, scratch + 0x1Bu));
-        const u32 packed7 = bytes4(byte_u(rt, scratch + 0x1Cu), byte_u(rt, scratch + 0x1Du), byte_u(rt, scratch + 0x1Eu), byte_u(rt, scratch + 0x1Fu));
-        put(rt, output, salt ^ word(rt, finger));
-        put(rt, output + 4u, packed0);
-        put(rt, output + 8u, packed1);
-        put(rt, output + 0xCu, packed2);
-        put(rt, output + 0x10u, packed3);
-        put(rt, output + 0x14u, salt ^ word(rt, finger + 4u));
-        put(rt, output + 0x28u, salt ^ word(rt, finger + 8u));
-        put(rt, output + 0x2Cu, packed4);
-        put(rt, output + 0x30u, packed5);
-        put(rt, output + 0x34u, packed6);
-        put(rt, output + 0x38u, packed7);
-        put(rt, output + 0x3Cu, salt ^ word(rt, finger + 0xCu));
-        ctx.gpr[2] = packed7;
-    }
-    put(rt, output + 0x24u, 0u);
-    put(rt, output + 0x18u, 0u);
-    put(rt, output + 0x1Cu, 0u);
-    put(rt, output + 0x20u, 0u);
-}
-
 // The ll/sc decrement of a shared holder's use count: stores old - 1, leaves v1 = the address, a0 = the old value and v0 = 1 (the
 // successful sc), and answers whether the count reached zero.
 bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
@@ -205,8 +140,6 @@ void destroy_chain_08BE(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CC3000u);
     ctx.gpr[2] = 0x08CC3000u;
 }
-void func_08BE207C(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BE(rt, ctx); }
-
 // 0x08BD9C44 / 0x08BDA004 (a0 = the object): the same chain shape with 0x168, 0x160, 0x154, 0x14C, 0x144, the string block at
 // 0x54, 0x50, 0x48 and 0x3C (the vtable 0x08CC5588 is installed first), then a call of 0x08BD6D84(this) and — for 0x08BDA004 only — 0x08B64654(this), whose result is v0.
 void destroy_chain_08BD(Runtime &rt, AllegrexContext &ctx, bool trailing) {
@@ -226,52 +159,6 @@ void destroy_chain_08BD(Runtime &rt, AllegrexContext &ctx, bool trailing) {
     if (trailing) call_set(rt, ctx, 0x08B64654u, {self});
 }
 void func_08BD9C44(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BD(rt, ctx, false); }
-void func_08BDA004(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BD(rt, ctx, true); }
-
-// 0x08BACB64 (a0 = an object holding a sub-object at +0xC): destructor of the sub-object — clears its owner's back-pointer at
-// +0x48 when it still names the holder at +0x20/+8, installs the member vtables 0x08CC1730 at 0xB74, 0xB68, 0xB58, 0xB4C,
-// 0xB40, 0xB30, 0xB20 (each destroyed by 0x08AF20E8), 0x08CC22B0 at 0xB14 and 0x08CC2288 at 0xB0C (0x08AF86DC), runs
-// 0x08BAC238 over the pair at 0x8E0/0x8E4 and frees 0x8E0, destroys the blocks at 0x60, 0x48, 0x38, 0x28 with 0x08909D98,
-// releases the holders at 0x5C, 0x24, 0x1C, 0x14, 0x0C and 0x04, and ends in 0x08B64654(sub). v0 = that last result; a null
-// sub-object returns without touching v0.
-void func_08BACB64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sub = word(rt, ctx.gpr[4] + 0xCu);
-    if (sub == 0u) return;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, sub + 0x68u);
-    if (owner != 0u) {
-        const u32 holder = word(rt, sub + 0x20u);
-        if (holder != 0u) {
-            const u32 other = word(rt, holder + 8u);
-            if (other != 0u && word(rt, owner + 0x48u) == word(rt, other + 0x48u)) put(rt, owner + 0x48u, 0u);
-        }
-    }
-    for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
-        put(rt, sub + offset, 0x08CC1730u);
-        call_set(rt, ctx, 0x08AF20E8u, {sub + offset});
-    }
-    put(rt, sub + 0xB14u, 0x08CC22B0u);
-    call_set(rt, ctx, 0x08AF86DCu, {sub + 0xB14u});
-    put(rt, sub + 0xB0Cu, 0x08CC2288u);
-    call_set(rt, ctx, 0x08AF86DCu, {sub + 0xB0Cu});
-    call_set(rt, ctx, 0x08BAC238u, {word(rt, sub + 0x8E0u), word(rt, sub + 0x8E4u), frame.at(0u)});
-    const u32 table = word(rt, sub + 0x8E0u);
-    if (table != 0u) call_set(rt, ctx, 0x08B35254u, {table});
-    call_set(rt, ctx, 0x08909D98u, {sub + 0x60u});
-    release_holder(rt, ctx, word(rt, sub + 0x5Cu));
-    for (u32 block = sub + 0x48u;; block -= 0x10u) {
-        call_set(rt, ctx, 0x08909D98u, {block});
-        if (block == sub + 0x38u) break;
-    }
-    call_set(rt, ctx, 0x08909D98u, {sub + 0x28u});
-    release_holder(rt, ctx, word(rt, sub + 0x24u));
-    release_holder(rt, ctx, word(rt, sub + 0x1Cu));
-    release_holder(rt, ctx, word(rt, sub + 0x14u));
-    release_holder(rt, ctx, word(rt, sub + 0xCu));
-    release_holder(rt, ctx, word(rt, sub + 4u));
-    call_set(rt, ctx, 0x08B64654u, {sub});
-}
-
 // 0x088AA774 (a0 = object, a1 = a position vector, f12-f15 = four scale values): rebuilds the object's render block at +0x5C
 // from the data record at word[word[a0+0x4C]+0x14]: it clears the 0x280-byte block, writes the (at most 127) 4-word points of
 // the record relative to the position (w = 1), packs the record's three signed row counts into the bit field word at +0x1FC
@@ -287,8 +174,4 @@ void func_08BACB64(Runtime &rt, AllegrexContext &ctx) {
 
 
 #define MAIN27(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_27::name, gt::ReturnKind::kind)
-MAIN27(0x08B29930u, func_08B29930, Word);
-MAIN27(0x08BACB64u, func_08BACB64, Word);
 MAIN27(0x08BD9C44u, func_08BD9C44, Word);
-MAIN27(0x08BDA004u, func_08BDA004, Word);
-MAIN27(0x08BE207Cu, func_08BE207C, Word);

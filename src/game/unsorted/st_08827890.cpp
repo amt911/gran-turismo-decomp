@@ -1,4 +1,15 @@
 // Structured rewrites of functions from 08827890 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0882.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -39,53 +50,6 @@ static u32 current_handle_008(Runtime &rt, AllegrexContext &ctx, u32 holder, u32
 }
 
 } // namespace
-
-// Only for a positive count (a2): the text the object in the slot at a3 gives (virtual +0x3C) is looked up in the operation of
-// context a1; the account car parameter found (or an empty value for index -1) goes into the holder a0.
-void func_08827890(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    const u32 slot = argument(ctx, 3);
-    if (signed_of(argument(ctx, 2)) <= 0) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 operation = operation_target_008(rt, ctx, frame.at(8u), context);
-    const u32 source = checked_object_008(rt, ctx, slot, 0x08C99B24u);
-    const u32 name = call_virtual(rt, ctx, source, 0x3Cu, {source});
-    const u32 index = call(rt, ctx, 0x0885C2C0u, {operation, name});
-    give(ctx, 0xFFFFFFFFu);
-    if (index == 0xFFFFFFFFu) {
-        call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-        move_holder_008(rt, ctx, output, frame.at(0u));
-        return;
-    }
-    const u32 found = call(rt, ctx, guest::get_account_car_parameter, {operation, index});
-    if (found == 0u) return;
-    call(rt, ctx, 0x08857EE4u, {frame.at(4u), found, 0u});
-    move_holder_008(rt, ctx, output, frame.at(4u));
-}
-
-// Like 0x08827890 with the fixed car parameter, which is used without a null test: only for a positive count (a2), the
-// parameter named by the object in the slot at a3 (or an empty value for index -1) goes into the holder a0.
-void func_088279A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    const u32 slot = argument(ctx, 3);
-    if (signed_of(argument(ctx, 2)) <= 0) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 operation = operation_target_008(rt, ctx, frame.at(8u), context);
-    const u32 source = checked_object_008(rt, ctx, slot, 0x08C99B24u);
-    const u32 name = call_virtual(rt, ctx, source, 0x3Cu, {source});
-    const u32 index = call(rt, ctx, 0x0885C2C0u, {operation, name});
-    give(ctx, 0xFFFFFFFFu);
-    if (index == 0xFFFFFFFFu) {
-        call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-        move_holder_008(rt, ctx, output, frame.at(0u));
-        return;
-    }
-    const u32 found = call(rt, ctx, guest::get_account_fixed_car_parameter, {operation, index});
-    call(rt, ctx, 0x08857EE4u, {frame.at(4u), found, 0u});
-    move_holder_008(rt, ctx, output, frame.at(4u));
-}
 
 // Handler of attribute personal_id: with a positive count (a2) sets it on the operation of context a1 from the object in the
 // slot at a3; otherwise reads the 64-bit id into the holder a0.
@@ -186,144 +150,160 @@ void func_088287C4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::set_race_build_parameter, {operation, parameter});
 }
 
+} // namespace st_08827890
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08827890;
+
+// Only for a positive count (a2): the text the object in the slot at a3 gives (virtual +0x3C) is looked up in the operation of
+// context a1; the account car parameter found (or an empty value for index -1) goes into the holder a0.
+GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
+    if (signed_of(a2) <= 0) return;
+    Frame frame(game, 0x30u);
+    const u32 operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);
+    const u32 source = checked_object_008(game.rt, game.ctx, slot, 0x08C99B24u);
+    const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
+    const u32 index = func_0885C2C0(game, operation, name);
+    if (index == 0xFFFFFFFFu) {
+        func_08A76AA0(game, frame.at(0u));
+        move_holder_008(game.rt, game.ctx, output, frame.at(0u));
+        return;
+    }
+    const u32 found = RaceOperator_get_account_car_parameter(game, operation, index);
+    if (found == 0u) return;
+    func_08857EE4(game, frame.at(4u), found, 0u);
+    move_holder_008(game.rt, game.ctx, output, frame.at(4u));
+}
+
+// Like 0x08827890 with the fixed car parameter, which is used without a null test: only for a positive count (a2), the
+// parameter named by the object in the slot at a3 (or an empty value for index -1) goes into the holder a0.
+GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
+    if (signed_of(a2) <= 0) return;
+    Frame frame(game, 0x30u);
+    const u32 operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);
+    const u32 source = checked_object_008(game.rt, game.ctx, slot, 0x08C99B24u);
+    const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
+    const u32 index = func_0885C2C0(game, operation, name);
+    if (index == 0xFFFFFFFFu) {
+        func_08A76AA0(game, frame.at(0u));
+        move_holder_008(game.rt, game.ctx, output, frame.at(0u));
+        return;
+    }
+    const u32 found = RaceOperator_get_account_fixed_car_parameter(game, operation, index);
+    func_08857EE4(game, frame.at(4u), found, 0u);
+    move_holder_008(game.rt, game.ctx, output, frame.at(4u));
+}
+
 // Static constructor / destructor of this unit's globals: a0 is 1 to build or 0 to tear down, a1 must be the priority
 // 0xFFFF. Any other request returns 0xFFFF.
-void func_08829370(Runtime &rt, AllegrexContext &ctx) {
-    const u32 build = argument(ctx, 0);
-    const u32 priority = argument(ctx, 1);
+GT_FUNCTION(0x08829370u, func_08829370, Word, (Game &game, u32 build, u32 priority)) {
     if (build == 1u && priority == 0xFFFFu) {
         {
-            GuestFrame frame(ctx, 0x10u);
-            call(rt, ctx, 0x08B28DCCu, {0x08CE2B64u});
+            Frame frame(game, 0x10u);
+            func_08B28DCC(game, 0x08CE2B64u);
         }
-        put(rt, 0x08CE2B60u, 0u);
-        put(rt, 0x08CE2B5Cu, 0u);
-        give(ctx, 0x08CE0000u);
-        tail_call(ctx, 0x08A92114u, {0x08CE2B40u, 0x08C9A29Cu, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u});
-        return;
+        put(game, 0x08CE2B60u, 0u);
+        put(game, 0x08CE2B5Cu, 0u);
+        return func_08A92114(game, 0x08CE2B40u, 0x08C9A29Cu, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
     }
     if (build == 0u && priority == 0xFFFFu) {
         {
-            GuestFrame frame(ctx, 0x10u);
-            give(ctx, 0x08CE0000u);
-            const u32 first = word(rt, 0x08CE2B5Cu);
-            if (first != 0u) call(rt, ctx, guest::object_release_weak, {first});
-            give(ctx, 0x08CE0000u);
-            const u32 second = word(rt, 0x08CE2B60u);
-            if (second != 0u) call(rt, ctx, guest::object_release_weak, {second});
+            Frame frame(game, 0x10u);
+            const u32 first = word(game, 0x08CE2B5Cu);
+            if (first != 0u) gt_core_object_release_weak(game, first);
+            const u32 second = word(game, 0x08CE2B60u);
+            if (second != 0u) gt_core_object_release_weak(game, second);
         }
-        tail_call(ctx, 0x08B28DC4u, {0x08CE2B64u});
-        return;
+        return func_08B28DC4(game, 0x08CE2B64u);
     }
-    give(ctx, 0xFFFFu);
+    return 0xFFFFu;
 }
 
 // With two or more arguments (a2 = count, a3 = the argument array): converts the first two and hands them to 0x08829598 and
 // 0x08829604, then calls 0x0885E758 on the handle of context a1 with the function at 0x08831648.
-void func_08829CC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 arguments = argument(ctx, 3);
+GT_FUNCTION(0x08829CC4u, MOrganizer_setEventCallback, Void, (Game &game, u32, u32 context, s32 count, u32 arguments)) {
     if (count < 2) return;
-    GuestFrame frame(ctx, 0x30u);
+    Frame frame(game, 0x30u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
-    call(rt, ctx, 0x089AB370u, {first, arguments});
-    call(rt, ctx, 0x08829598u, {word(rt, first)});
-    call(rt, ctx, 0x08969244u, {second, arguments + 4u});
-    call(rt, ctx, 0x08829604u, {word(rt, second)});
-    const u32 handle = current_handle_008(rt, ctx, frame.at(0u), context);
-    call(rt, ctx, 0x0885E758u, {handle, 0x08831648u, 0u});
-    call(rt, ctx, guest::holder_destroy, {second});
-    call(rt, ctx, guest::holder_destroy, {first});
+    func_089AB370(game, first, arguments);
+    func_08829598(game, word(game, first));
+    func_08969244(game, second, arguments + 4u);
+    func_08829604(game, word(game, second));
+    const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
+    func_0885E758(game, handle, 0x08831648u, 0u);
+    gt_core_holder_destroy(game, second);
+    gt_core_holder_destroy(game, first);
 }
 
 // With a count (a2) of at least 2: passes to 0x0885E68C the handle of context a1 and three values asked of the two objects in
 // the array a3 (virtual +0x3C of the first, +0xDC with 0 and +0xD8 of the second).
-void func_0882A84C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 array = argument(ctx, 3);
+GT_FUNCTION(0x0882A84Cu, MOrganizer_applyReplayBufferToCarAsGhost, Void, (Game &game, u32, u32 context, s32 count, u32 array)) {
     if (count < 2) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle = current_handle_008(rt, ctx, frame.at(0u), context);
-    u32 object = checked_object_008(rt, ctx, array, 0x08C9A2B4u);
-    const u32 first = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    object = checked_object_008(rt, ctx, array + 4u, 0x08C9A2B4u);
-    const u32 second = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
-    object = checked_object_008(rt, ctx, array + 4u, 0x08C9A2B4u);
-    const u32 third = call_virtual(rt, ctx, object, 0xD8u, {object});
-    call(rt, ctx, 0x0885E68Cu, {handle, first, second, third});
+    Frame frame(game, 0x30u);
+    const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
+    u32 object = checked_object_008(game.rt, game.ctx, array, 0x08C9A2B4u);
+    const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);
+    const u32 second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);
+    const u32 third = call_virtual(game, object, 0xD8u, {object}).v0;
+    func_0885E68C(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x08860FF8 the handle of context a1, the values (virtual +0x3C) of the first two
 // objects in the array a3 and what 0x0884D3D8 gives for its third entry.
-void func_0882AB54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 array = argument(ctx, 3);
+GT_FUNCTION(0x0882AB54u, MOrganizer_copyDriverParameter, Void, (Game &game, u32, u32 context, s32 count, u32 array)) {
     if (count < 3) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle = current_handle_008(rt, ctx, frame.at(4u), context);
-    call(rt, ctx, 0x0884D660u, {frame.at(0u), array + 8u});
-    const u32 converted = checked_object_008(rt, ctx, frame.at(0u), 0x08C9A32Cu);
-    const u32 third = call(rt, ctx, 0x0884D3D8u, {converted});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    u32 object = checked_object_008(rt, ctx, array, 0x08C9A2B4u);
-    const u32 first = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    object = checked_object_008(rt, ctx, array + 4u, 0x08C9A2B4u);
-    const u32 second = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x08860FF8u, {handle, first, second, third});
+    Frame frame(game, 0x30u);
+    const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(4u), context);
+    func_0884D660(game, frame.at(0u), array + 8u);
+    const u32 converted = checked_object_008(game.rt, game.ctx, frame.at(0u), 0x08C9A32Cu);
+    const u32 third = func_0884D3D8(game, converted);
+    gt_core_holder_destroy(game, frame.at(0u));
+    u32 object = checked_object_008(game.rt, game.ctx, array, 0x08C9A2B4u);
+    const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);
+    const u32 second = call_virtual(game, object, 0x3Cu, {object}).v0;
+    func_08860FF8(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x0885F6EC the handle of context a1 and the values of the three objects in the
 // array a3 (virtual +0x3C of the first, +0x30 of the others).
-void func_0882AC68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 array = argument(ctx, 3);
+GT_FUNCTION(0x0882AC68u, MOrganizer_setPitMode, Void, (Game &game, u32, u32 context, s32 count, u32 array)) {
     if (count < 3) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle = current_handle_008(rt, ctx, frame.at(0u), context);
-    u32 object = checked_object_008(rt, ctx, array, 0x08C9A2B4u);
-    const u32 first = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    object = checked_object_008(rt, ctx, array + 4u, 0x08C9A2B4u);
-    const u32 second = call_virtual(rt, ctx, object, 0x30u, {object});
-    object = checked_object_008(rt, ctx, array + 8u, 0x08C9A2B4u);
-    const u32 third = call_virtual(rt, ctx, object, 0x30u, {object});
-    call(rt, ctx, 0x0885F6ECu, {handle, first, second, third});
+    Frame frame(game, 0x30u);
+    const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
+    u32 object = checked_object_008(game.rt, game.ctx, array, 0x08C9A2B4u);
+    const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);
+    const u32 second = call_virtual(game, object, 0x30u, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 8u, 0x08C9A2B4u);
+    const u32 third = call_virtual(game, object, 0x30u, {object}).v0;
+    func_0885F6EC(game, handle, first, second, third);
 }
 
 // With a count (a2) of at least 3: passes to 0x0885E6F8 the handle of context a1 and the values (virtual +0x30) of the three
 // objects in the array a3.
-void func_0882B13C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 array = argument(ctx, 3);
+GT_FUNCTION(0x0882B13Cu, MOrganizer_initializeCameraMode, Void, (Game &game, u32, u32 context, s32 count, u32 array)) {
     if (count < 3) return;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle = current_handle_008(rt, ctx, frame.at(0u), context);
-    u32 object = checked_object_008(rt, ctx, array, 0x08C9A2B4u);
-    const u32 first = call_virtual(rt, ctx, object, 0x30u, {object});
-    object = checked_object_008(rt, ctx, array + 4u, 0x08C9A2B4u);
-    const u32 second = call_virtual(rt, ctx, object, 0x30u, {object});
-    object = checked_object_008(rt, ctx, array + 8u, 0x08C9A2B4u);
-    const u32 third = call_virtual(rt, ctx, object, 0x30u, {object});
-    call(rt, ctx, 0x0885E6F8u, {handle, first, second, third});
+    Frame frame(game, 0x30u);
+    const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
+    u32 object = checked_object_008(game.rt, game.ctx, array, 0x08C9A2B4u);
+    const u32 first = call_virtual(game, object, 0x30u, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);
+    const u32 second = call_virtual(game, object, 0x30u, {object}).v0;
+    object = checked_object_008(game.rt, game.ctx, array + 8u, 0x08C9A2B4u);
+    const u32 third = call_virtual(game, object, 0x30u, {object}).v0;
+    func_0885E6F8(game, handle, first, second, third);
 }
 
-} // namespace st_08827890
 } // namespace gt::game
 
-GT_DECOMP(0x08827890u, gt::game::st_08827890::func_08827890, gt::ReturnKind::Word);
-GT_DECOMP(0x088279A4u, gt::game::st_08827890::func_088279A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08828374u, gt::game::st_08827890::func_08828374, gt::ReturnKind::Word);
 GT_DECOMP(0x088285ACu, gt::game::st_08827890::func_088285AC, gt::ReturnKind::Word);
 GT_DECOMP(0x088286B8u, gt::game::st_08827890::func_088286B8, gt::ReturnKind::Word);
 GT_DECOMP(0x088287C4u, gt::game::st_08827890::func_088287C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08829370u, gt::game::st_08827890::func_08829370, gt::ReturnKind::Word);
-GT_DECOMP(0x08829CC4u, gt::game::st_08827890::func_08829CC4, gt::ReturnKind::Word);
-GT_DECOMP(0x0882A84Cu, gt::game::st_08827890::func_0882A84C, gt::ReturnKind::Word);
-GT_DECOMP(0x0882AB54u, gt::game::st_08827890::func_0882AB54, gt::ReturnKind::Word);
-GT_DECOMP(0x0882AC68u, gt::game::st_08827890::func_0882AC68, gt::ReturnKind::Word);
-GT_DECOMP(0x0882B13Cu, gt::game::st_08827890::func_0882B13C, gt::ReturnKind::Word);

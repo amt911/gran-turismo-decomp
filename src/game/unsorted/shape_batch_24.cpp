@@ -28,58 +28,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Task loop: while a request is pending, formats its name, opens it through the factory object and lets the
-// object register and run the result; loops until the done flag at +0x10C is set.
-void func_08A14B14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xD0u);
-    call(rt, ctx, 0x089C9C34u, {frame.at(0xCu)});
-    u32 context = word(rt, frame.at(0xCu));
-    if (context == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A60u});
-    const u32 factory = call(rt, ctx, 0x089C4FD4u, {context});
-    rt.memory().store8(self + 0x10Cu, 0u);
-    do {
-        call(rt, ctx, 0x08B28C44u, {self + 0xD8u});
-        if (word(rt, self + 0x108u) != 0u) {
-            call(rt, ctx, word(rt, word(rt, factory) + 0x12Cu), {factory});
-            call(rt, ctx, 0x089B4108u, {frame.at(0x10u)});
-            call(rt, ctx, 0x08B3767Cu,
-                 {frame.at(0x14u), 0x80u, 0x08CA9B18u, self + 0x10Du, self + 0x18Du, self + 0x18Du});
-            context = word(rt, frame.at(0xCu));
-            if (context == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A60u});
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x8u), frame.at(0x14u), frame.at(0x1u)});
-            const u32 opened = call(rt, ctx, 0x089C9F24u, {context, frame.at(0x10u), frame.at(0x8u), 1u});
-            const u32 text = word(rt, frame.at(0x8u));
-            if (text - 0xCu != 0x08D74FD0u) {
-                const u32 left = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-                if (static_cast<s32>(left) <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0x0u)});
-            }
-            if (opened != 0u) {
-                u32 object = word(rt, frame.at(0x10u));
-                if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9B24u});
-                call_indirect(rt, ctx, word(rt, word(rt, object) + 0x158u), {object, factory});
-                call(rt, ctx, 0x0897BC08u, {factory});
-                object = word(rt, frame.at(0x10u));
-                if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9B24u});
-                call_indirect(rt, ctx, word(rt, word(rt, object) + 0x15Cu), {object, factory});
-                context = word(rt, frame.at(0xCu));
-                if (context == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9A60u});
-                call(rt, ctx, 0x089C5A28u, {context, frame.at(0x10u), 1u});
-                call(rt, ctx, 0x089B395Cu, {frame.at(0x4u), 0x08CF6ED8u});
-                call(rt, ctx, 0x08A5BAD8u, {frame.at(0x10u), word(rt, frame.at(0x4u))});
-                call(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-            }
-            call_indirect(rt, ctx, word(rt, word(rt, factory) + 0x130u), {factory});
-            call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-        }
-        call(rt, ctx, 0x08B34888u, {self + 0xACu});
-        put(rt, self + 0x108u, 0u);
-        call(rt, ctx, 0x08B34CA0u, {self + 0xACu});
-        call(rt, ctx, 0x08B34B24u, {self + 0xACu});
-    } while (rt.memory().load8(self + 0x10Cu) == 0u);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // Static initialiser (priority 0xFFFF, initialise): constructs the unit's object and registers ten named entries.
 void func_08A19834(Runtime &rt, AllegrexContext &ctx) {
     const u32 initialise = ctx.gpr[4];
@@ -107,57 +55,6 @@ void func_08A19834(Runtime &rt, AllegrexContext &ctx) {
     add(0x08CF62CCu, 0x08CA9D78u, 0x08C8E3E0u, 0x10u);
     add(0x08CF62BCu, 0x08CA9D7Cu, 0x08C8E3D8u, 0x8u);
     add(0x08CF62ACu, 0x08CA9D88u, 0x08C8E3D0u, 0x0u);
-}
-
-// Deleting destructor of a container of lists: empties each list with its own routine, frees its storage and
-// finally the object. `self` is in a1.
-void func_08C4AA0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    if (self == 0u) return;
-    const auto release = [&](u32 field) {
-        const u32 storage = word(rt, field);
-        if (storage != 0u) call(rt, ctx, 0x08B35254u, {storage});
-    };
-    const auto erase = [&](u32 routine, u32 field, u32 slot) {
-        const u32 begin = word(rt, field);
-        const u32 end = word(rt, field + 4u);
-        call(rt, ctx, routine, {begin, end, frame.at(slot)});
-        release(field);
-    };
-    // A small header (self-linking halfwords and a count) reset before its list is torn down.
-    const auto reset = [&](u32 header) {
-        put(rt, header + 4u, 0u);
-        rt.memory().store16(header + 2u, 0xFFFFu);
-        rt.memory().store16(header, 0xFFFFu);
-    };
-    const auto clear = [&](u32 unlink, u32 destroy, u32 field, u32 slot) {
-        const u32 begin = word(rt, field);
-        const u32 end = word(rt, field + 4u);
-        call(rt, ctx, unlink, {field, begin, end});
-        erase(destroy, field, slot);
-    };
-    erase(0x08C499B0u, self + 0xECu, 0xAu);
-    erase(0x08C498D4u, self + 0xE0u, 0x9u);
-    erase(0x08C498C4u, self + 0xD4u, 0x8u);
-    erase(0x08C498B4u, self + 0xC8u, 0x7u);
-    erase(0x08BBB838u, self + 0xA8u, 0x6u);
-    reset(self + 0x88u);
-    clear(0x08C49D08u, 0x08C49F14u, self + 0x7Cu, 0x5u);
-    reset(self + 0x6Cu);
-    clear(0x08C49C28u, 0x08C49E40u, self + 0x60u, 0x4u);
-    reset(self + 0x50u);
-    clear(0x08C49B00u, 0x08C49EB8u, self + 0x44u, 0x3u);
-    erase(0x08C499ECu, self + 0x38u, 0x2u);
-    erase(0x08C499B0u, self + 0x2Cu, 0x1u);
-    rt.memory().store16(self + 0xEu, 0xFFFFu);
-    put(rt, self + 0x10u, 0u);
-    const u32 begin = word(rt, self);
-    const u32 end = word(rt, self + 4u);
-    rt.memory().store16(self + 0xCu, 0xFFFFu);
-    call(rt, ctx, 0x08C49A28u, {self, begin, end});
-    erase(0x08C49F64u, self, 0x0u);
-    call(rt, ctx, 0x08B64654u, {self});
 }
 
 // Script binding: resolves the target object, reads a 64-bit argument (a number or a name) and applies it, then
@@ -220,76 +117,6 @@ void func_0884ED44(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08897190u, {target, ctx.gpr[5], low, high});
     ctx.gpr[2] = 1u;
     if (count != 1) listener(4u, 0x08897290u);
-}
-
-// Releases slot `index` of a race: stops its two sounds and views, frees its car entry, resets the HUD state and
-// clears every entry that referred to the slot.
-void func_088612C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 options = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = self + index * 80u + 0x4120u;
-    if (word(rt, options + 0xCu) != 0u) {
-        for (u32 view = 0u; view != 2u; ++view) {
-            const u32 object = call(rt, ctx, 0x088F89FCu, {word(rt, self + 0x5B4u), index, view});
-            if (object == 0u) continue;
-            call(rt, ctx, 0x088F9480u, {word(rt, self + 0x5B4u), 0u, index, view});
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-        }
-        call(rt, ctx, 0x088A23ECu, {word(rt, self + 0x5B0u), index});
-        if (rt.memory().load8(slot + 0x18u) == 0u) {
-            const s32 entry = static_cast<std::int16_t>(rt.memory().load16(slot + 0x1Eu));
-            const u32 table = word(rt, self + 0x3F50u);
-            const u32 car = word(rt, table) + static_cast<u32>(entry) * 0x188u;
-            rt.memory().store8(car + 0x15u, 1u);
-            call(rt, ctx, 0x0885D478u, {car, 0u});
-            call(rt, ctx, 0x0885DA18u, {car});
-            put(rt, car + 0x2Cu, 0xFFFFFFFFu);
-        }
-        if (call(rt, ctx, 0x088DA0BCu, {word(rt, self + 0x5ACu)}) != 0u) {
-            const u32 screen = word(rt, self + 0x3E78u);
-            rt.memory().store8(self + screen * 0x1C38u + 0x600u + index * 0xA8u + 0xD91u, 0u);
-        }
-    } else {
-        const s32 entry = static_cast<std::int16_t>(rt.memory().load16(slot + 0x1Eu));
-        call(rt, ctx, 0x08866490u, {self + 0x401Cu, static_cast<u32>(entry)});
-        rt.memory().store8(slot + 0x17u, 0u);
-        if (call(rt, ctx, 0x088DA0BCu, {word(rt, self + 0x5ACu)}) != 0u) {
-            const u32 screen = word(rt, self + 0x3E78u);
-            const u32 panel = self + screen * 0x1C38u + 0x608u + index * 0xA8u;
-            rt.memory().store8(panel + 0x12CAu, 0u);
-            rt.memory().store8(panel + 0xD89u, 0u);
-            rt.memory().store8(panel + 0x1029u, 0u);
-            rt.memory().store8(panel + 0x102Au, 0u);
-            rt.memory().store8(panel + 0x12C9u, 0u);
-        }
-    }
-    u32 cars = word(rt, self + 0x3F50u);
-    s32 total = static_cast<s32>(word(rt, cars + 4u));
-    if (total > 0) {
-        s32 position = 0;
-        u32 offset = 0u;
-        do {
-            const u32 car = word(rt, cars) + offset;
-            ++position;
-            u32 owner = word(rt, car + 0x2Cu);
-            offset += 0x188u;
-            if (owner == 0xFFFFFFFFu) owner = word(rt, car + 0x1Cu);
-            if (owner == index) {
-                put(rt, car + 0x30u, 0xFFFFFFFFu);
-                put(rt, car + 0x2Cu, 0xFFFFFFFFu);
-                cars = word(rt, self + 0x3F50u);
-            }
-            total = static_cast<s32>(word(rt, cars + 4u));
-        } while (position < total);
-    }
-    for (u32 byte = 0u; byte != 2u; ++byte) rt.memory().store8(slot + 4u + byte, 0xFFu);
-    put(rt, slot + 0x24u, 0u);
-    rt.memory().store8(slot + 0x19u, 0u);
-    rt.memory().store8(slot + 0x1Au, 0u);
-    ctx.gpr[2] = slot + 2u;
 }
 
 // Destructor: drops the helper object, destroys the eight embedded members and releases four shared holders.
@@ -364,10 +191,7 @@ void func_08863630(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE24(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_24::name, gt::ReturnKind::kind)
 
-SHAPE24(0x08A14B14u, func_08A14B14, Void);
 SHAPE24(0x08A19834u, func_08A19834, Void);
-SHAPE24(0x08C4AA0Cu, func_08C4AA0C, Void);
 SHAPE24(0x0884ED44u, func_0884ED44, Void);
-SHAPE24(0x088612C0u, func_088612C0, Void);
 SHAPE24(0x08BD5394u, func_08BD5394, Void);
 SHAPE24(0x08863630u, func_08863630, Void);

@@ -133,40 +133,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // virtual +0x50 is the shift amount, the value is shifted left into (low, high), 0x08B6EE4C runs, and 0x08A5DEE8 builds
 // the result at sp, which is assigned to a1 when a1 is not sp and destroyed. v0 = the destroy's.
 
-// 0x08ACC504 (a0 = object): under the 0x08B34888 lock, 0x08C7B1C8 gives a state; a set byte at +0x8C with a state
-// outside 1..4 makes 0x08C7B170 create the object at +0x98 (recorded at +0x90, +0x8D set when it failed), otherwise
-// state 2/3 run 0x08C7B1B8(1) / 0x08C7B1A0 and state 0 with +0x8D set hands the value at +0x2D8 to +0x94 and
-// 0x08B34CA0; state 0 with +0x8D clear returns 0 without releasing. The object's +0x60 goes on to 0x08B34B24.
-void func_08ACC504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B34888u, {self + 0x60u});
-    const u32 state = call(rt, ctx, 0x08C7B1C8u);
-    if (rt.memory().load8(self + 0x8Cu) != 0u && state - 1u >= 4u) {
-        put8(rt, self + 0x8Cu, 0u);
-        const u32 created = call(rt, ctx, 0x08C7B170u, {self + 0x98u});
-        put(rt, self + 0x90u, created);
-        if (created == 0u) {
-            put8(rt, self + 0x8Du, 1u);
-            ctx.gpr[2] = 1u;
-        }
-    } else if (state == 2u) {
-        call(rt, ctx, 0x08C7B1B8u, {1u});
-    } else if (state == 3u) {
-        call(rt, ctx, 0x08C7B1A0u);
-    } else if (state == 0u) {
-        if (rt.memory().load8(self + 0x8Du) == 0u) {
-            ctx.gpr[2] = 0u;
-        } else {
-            const u32 value = word(rt, self + 0x2D8u);
-            put8(rt, self + 0x8Du, 0u);
-            put(rt, self + 0x94u, value);
-            call(rt, ctx, 0x08B34CA0u, {self + 0x60u});
-        }
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x60u});
-}
-
 // 0x08ACE4F4 (a0 = object): stores the vtable 0x08CD6B28 at +0 and runs the teardown of the sub-object ranges
 // (+0x4A0/+0x474/+0x448/+0x420, +0x3B8/+0x38C/+0x360/+0x334) unless they are empty, then +0x164/+0x40; the rest goes on
 // in 0x08B64654.
@@ -221,4 +187,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p10::name, gt::ReturnKind::kind)
-NEW539(0x08ACC504u, func_08ACC504, Word);

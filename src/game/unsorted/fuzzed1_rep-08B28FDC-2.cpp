@@ -109,35 +109,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x08ADFA18: spills a2, a3, t0..t3 to the frame's variadic area (sp+0x418..0x42C); 0x08B373EC(sp, a0, sp+0x418);
 // then 0x08ADF94C(sp, a1) with f12 = 0.0. v0 is the second call's.
 
-// 0x08B28FDC (f12..f16 arguments, one float answer): x = (f13 - f12) - f15; e = f16 - f15;
-// r = 0x08B28E04(1; x, e, f14, f15, f16); result = f12 + f14 * (f15 + r), with the entry values of f12 / f14 / f15.
-void func_08B28FDC(Runtime &rt, AllegrexContext &ctx) {
-    const float saved22 = ctx.fpr[12];
-    const float saved21 = ctx.fpr[14];
-    const float saved20 = ctx.fpr[15];
-    const float caller20 = ctx.fpr[20];
-    const float caller21 = ctx.fpr[21];
-    const float caller22 = ctx.fpr[22];
-    const float x = (ctx.fpr[13] - ctx.fpr[12]) - ctx.fpr[15];
-    const float e = ctx.fpr[16] - ctx.fpr[15];
-    GuestFrame frame(ctx, 0x20u);
-    // The prologue spills ra, f20, f21 and f22 (the caller's values, before any move) to the frame before the call.
-    put(rt, frame.at(0u), ctx.gpr[31]);
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-    put_float(rt, frame.at(0x14u), ctx.fpr[21]);
-    put_float(rt, frame.at(0x18u), ctx.fpr[22]);
-    // The asm moves f22 = f12, f21 = f14, f20 = f15 before the call: the callee sees those.
-    ctx.fpr[22] = saved22;
-    ctx.fpr[21] = saved21;
-    ctx.fpr[20] = saved20;
-    const GuestResult r = call_full(rt, ctx, 0x08B28E04u, {1u}, {x, e, ctx.fpr[14], ctx.fpr[15], ctx.fpr[16]});
-    const float total = saved20 + r.f0;
-    ctx.fpr[0] = saved22 + psp_mul(saved21, total);
-    ctx.fpr[20] = caller20;
-    ctx.fpr[21] = caller21;
-    ctx.fpr[22] = caller22;
-}
-
 // 0x088D2D2C (a0 = self, a1 = pointer to an object whose first word is the argument): value = 0x088DB5C4(*a1);
 // two floats (f13, then f12) at sp+0 / sp+4; 0x088FB5D8(self, value, sp). v0 = self.
 
@@ -181,4 +152,3 @@ void func_08B28FDC(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_f1::name, gt::ReturnKind::kind)
-NEWM1616(0x08B28FDCu, func_08B28FDC, Float);

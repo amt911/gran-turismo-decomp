@@ -306,10 +306,6 @@ void float_property(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
     ctx.gpr[4] = holder;
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
 }
-void func_089A0F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0B98u, 0x089A0A40u); }
-void func_089A1084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0BB4u, 0x089A0AB4u); }
-
-
 }  // namespace
 }  // namespace hot_batch_89
 }  // namespace gt::game
@@ -372,6 +368,4 @@ HOT89(0x08A45788u, func_08A45788, Word);
 HOT89(0x08A45B0Cu, func_08A45B0C, Word);
 HOT89(0x08A45E90u, func_08A45E90, Word);
 HOT89(0x08A46B74u, func_08A46B74, Word);
-HOT89(0x089A0F88u, func_089A0F88, Word);
-HOT89(0x089A1084u, func_089A1084, Word);
 // Not registered (no compared case changed memory): HOT89(0x08B0A458u, func_08B0A458, Word);

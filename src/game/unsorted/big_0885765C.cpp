@@ -38,28 +38,7 @@ u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
     return result.v0;
 }
 
-void func_0885765C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 destination = ctx.gpr[4];
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});
-    const u32 handle = word(rt, temporary);
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 number = call(rt, ctx, 0x08854678u, {handle});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 raw = call(rt, ctx, 0x088A7618u, {number});
-    ctx.fpr[1] = std::bit_cast<float>(raw);                  // mtc1 $v0, $f1
-    ctx.fpr[0] = static_cast<float>(static_cast<s32>(raw));  // cvt.s.w $f0, $f1
-    ctx.fpr[12] = std::bit_cast<float>(0x38D1B717u);         // lui/ori $at; mtc1 $at, $f12
-    const float scaled = ctx.fpr[0] * ctx.fpr[12];           // mul.s $f12, $f0, $f12
-    ctx.fpr[12] = scaled;
-    call_float(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {scaled});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 } // namespace
 } // namespace big_0885765C
 } // namespace gt::game
 
-GT_DECOMP(0x0885765Cu, gt::game::big_0885765C::func_0885765C, gt::ReturnKind::Word);

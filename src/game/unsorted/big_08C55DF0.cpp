@@ -57,83 +57,8 @@ inline bool is_space(Runtime &rt, u32 table, u32 character) {
     return ((static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(flags)))) & 8u) != 0u;
 }
 
-void func_08C55DF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 noskipws = ctx.gpr[6] & 0xFFu;
-    // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
-    GuestFrame frame(ctx, 0x20u);
-
-    rt.memory().store8(out, 0u);
-    u32 vtable = word(rt, text);  // a3
-    u32 bits = 0u;                // a1: eofbit (2) when the white-space run ended at end of file
-    bool skip = false;
-    if (word(rt, text + word(rt, vtable - 0xCu) + 0x14u) == 0u) {
-        const u32 tie = word(rt, text + word(rt, vtable - 0xCu) + 0x70u);
-        if (tie != 0u) {
-            (void)call_set(rt, ctx, kFlushTied, {tie});
-            vtable = word(rt, text);
-        }
-        if (noskipws == 0u) skip = (word(rt, text + word(rt, vtable - 0xCu) + 0xCu) & 0x1000u) != 0u;
-    }
-    if (skip) {
-        const u32 buffer = word(rt, text + word(rt, vtable - 0xCu) + 0x78u);
-        u32 character;
-        if (word(rt, buffer + 8u) < word(rt, buffer + 0xCu)) {
-            character = rt.memory().load8(word(rt, buffer + 8u));
-        } else {
-            character = call_virtual(rt, ctx, buffer, 0x24u);
-            vtable = word(rt, text);
-        }
-        const u32 table = word(rt, text + word(rt, vtable - 0xCu) + 0x7Cu);
-        if (table == 0u) {
-            // No facet: std::__throw_bad_cast (never returns).
-            (void)call_set(rt, ctx, kThrowBadCast, {character});
-            return;
-        }
-        if (character == kEof) {
-            bits = 2u;
-        } else if (is_space(rt, table, character)) {
-            for (;;) {
-                u32 next;
-                const u32 cursor = word(rt, buffer + 8u);
-                if (cursor < word(rt, buffer + 0xCu)) {
-                    next = rt.memory().load8(cursor);
-                    put(rt, buffer + 8u, cursor + 1u);
-                } else {
-                    next = call_virtual(rt, ctx, buffer, 0x28u);
-                }
-                u32 following = kEof;
-                if (next != kEof) {
-                    const u32 peek = word(rt, buffer + 8u);
-                    if (peek < word(rt, buffer + 0xCu)) {
-                        following = rt.memory().load8(peek);
-                    } else {
-                        following = call_virtual(rt, ctx, buffer, 0x24u);
-                    }
-                }
-                vtable = word(rt, text);
-                if (following == kEof) {
-                    bits = 2u;
-                    break;
-                }
-                if (!is_space(rt, table, following)) break;
-            }
-        }
-    }
-    const u32 record = text + word(rt, vtable - 0xCu);
-    const u32 held = word(rt, record + 0x14u);
-    if (held != 0u || bits != 0u) {
-        tail_call(ctx, kSetState, {record, held | bits | 4u});
-        return;
-    }
-    rt.memory().store8(out, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace big_08C55DF0
 } // namespace gt::game
 
 #define BIG_08C55DF0(address, name, kind) GT_DECOMP(address, gt::game::big_08C55DF0::name, gt::ReturnKind::kind)
-BIG_08C55DF0(0x08C55DF0u, func_08C55DF0, Word);

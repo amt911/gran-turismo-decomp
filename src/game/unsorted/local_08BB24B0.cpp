@@ -1,0 +1,72 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 pool_row(Game &game, Frame &frame, u32 size) {
+    const u32 registry = func_08BB1F48(game);
+    put(game, frame.at(0u), size);
+    u32 pool = word(game, registry + 0x34u);
+    if (pool == 0u || word(game, pool + 0x10u) != size) {
+        const u32 found = func_08BB1D0C(game, word(game, registry + 0x24u), word(game, registry + 0x28u), frame.at(0u), 0x08BB1B40u);
+        pool = word(game, found);
+        put(game, registry + 0x34u, pool);
+    }
+    return pool;
+}
+
+u32 release_pooled(Game &game, Frame &frame, u32 s0) {
+    u32 result = 0u;
+    const u32 count = word(game, s0 + 0x10u) - 1u;
+    result = count;
+    put(game, s0 + 0x10u, count);  // the delay slot of the bnez
+    if (count != 0u) return result;
+    const u32 block = word(game, s0 + 0xCu);
+    const u32 pool = pool_row(game, frame, 4u);
+    if (block != 0u) {
+                         const u32 count = word(game, pool + 0x1Cu);
+                           // the delay slot of the bnel
+                         const u32 head = word(game, pool + 0xCu);
+                         put(game, pool + 0x1Cu, count - 1u);
+                         put(game, block, head);
+                         put(game, pool + 0xCu, block);
+                     }
+    put(game, s0 + 0xCu, 0u);  // the delay slot of the jal
+    func_08BB1FF0(game, s0);
+    const u32 second = pool_row(game, frame, 0x14u);
+    {
+        const u32 count = word(game, second + 0x1Cu);
+          // the delay slot of the bnel
+        const u32 head = word(game, second + 0xCu);
+        result = count - 1u;
+        put(game, second + 0x1Cu, count - 1u);
+        put(game, s0, head);
+        put(game, second + 0xCu, s0);
+    }
+    return result;
+}
+
+void release_range_void(Game &game, u32 begin, u32 end) {
+    Frame frame(game, 0x30u);
+    if (begin == end) return;
+    u32 cursor = begin;
+    for (;;) {
+        const u32 s0 = word(game, cursor);
+        if (s0 != 0u) release_pooled(game, frame, s0);
+        cursor += 4u;
+        if (cursor == end) break;
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BB24B0u, func_08BB24B0, Void, (Game &game, u32 begin, u32 end)) {
+    release_range_void(game, begin, end);
+}
+
+} // namespace gt::game

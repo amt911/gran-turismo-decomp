@@ -378,23 +378,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
 // 0x08D47460 (next at +8, word at +0) running func_08B105D0, then the list at 0x08D77350 (next at +0, word at +4)
 // running func_08B10F7C, then func_08B174D4, and clears the flag.
 
-// 0x08B2D584: while the flag at 0x08D68D4C is set, func_08C7A988(0x64) runs; then func_08C7A820(0x08CB542C,
-// 0x03415002, 0x08D68D48, 4, 0, 0), func_08B2D45C() and, when 0x08D68D44 is set, func_08B2EE2C and func_08B64654 on it;
-// finally a tail jump to func_08C7AA00(word(0x08D68D48)).
-void func_08B2D584(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        while (byte_u(rt, 0x08D68D4Cu) != 0u) call(rt, ctx, 0x08C7A988u, {0x64u});
-        call(rt, ctx, 0x08C7A820u, {0x08CB542Cu, 0x03415002u, 0x08D68D48u, 4u, 0u, 0u});
-        call(rt, ctx, 0x08B2D45Cu, {});
-        if (word(rt, 0x08D68D44u) != 0u) {
-            call(rt, ctx, 0x08B2EE2Cu, {word(rt, 0x08D68D44u)});
-            call(rt, ctx, 0x08B64654u, {word(rt, 0x08D68D44u)});
-        }
-    }
-    tail_call(ctx, 0x08C7AA00u, {word(rt, 0x08D68D48u)});
-}
-
 // 0x08B61484(stream, position, remaining): feeds [position, position + remaining) to func_08B7E89C(stream, ...) until it
 // consumed everything. A -1 answer asks func_08B77D40 whose word at +0 must be 4 to go on, otherwise the loop ends.
 // v0 = remaining bytes not consumed.
@@ -500,4 +483,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p17::name, gt::ReturnKind::Word)
-MAIN11(0x08B2D584u, func_08B2D584);

@@ -67,26 +67,6 @@ private:
 
 // --- 0x08ACB548: hands a value to a member, resets a counter and flags a byte, then finishes on the member ------------------
 
-// --- 0x08AD2108: rotates two bytes of every entry of a 124-byte-strided chain of a table --------------------------------------
-void func_08AD2108(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4] + 0x2A4u;
-    const s32 count = signed_half_at(rt, base + 6u);
-    ctx.gpr[2] = static_cast<u32>(count) << 7;  // the `bltz` delay slot
-    if (count < 0) return;
-    u32 entry = base + static_cast<u32>(count) * 124u + 0x0Cu;
-    for (;;) {
-        if (entry == 0u) return;
-        const s32 next = signed_half_at(rt, entry + 0x0Eu);
-        const u8 low = rt.memory().load8(entry + 0x58u);
-        const u8 high = rt.memory().load8(entry + 0x59u);
-        ctx.gpr[2] = static_cast<u32>(next) << 2;
-        rt.memory().store8(entry + 0x58u, static_cast<u8>(low << 1));
-        rt.memory().store8(entry + 0x59u, static_cast<u8>((high << 1) | (high & 1u)));
-        entry = base + static_cast<u32>(next) * 124u + 0x0Cu;
-        if (next < 0) return;
-    }
-}
-
 // --- 0x08ADC27C: looks an object up by a name, then runs a member while the object still has entries ------------------------
 
 // --- 0x08AEC1A4: tears down the sound state block when it is up ---------------------------------------------------------------
@@ -397,4 +377,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p22::name, gt::ReturnKind::kind)
-NEW15(0x08AD2108u, func_08AD2108, Word);

@@ -197,54 +197,6 @@ u32 stream_take(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
 // 0x08A5B930 refcount it (self + 0x4C added one, the old one released). v0 is whatever the last call of the taken
 // path left.
 
-// 0x08AC3DDC (a0 = self, a1 = a name): takes the lock at self + 0x18C (0x08B344E0), copies the name into
-// self + 0x1B6 and self + 0x236 (0x80 bytes each, the byte at +0x235 cleared), marks self + 0x1B5, and when the name's
-// length is 1..0x7E and the character at self + 0x236 + length - 1 is not '/' runs 0x08B7B9AC(self + 0x236,
-// "off"). Then 0x08B2DE00 picks the 0x3C-byte block: zero, 0x08B0EC60(sp + 0xC0, self + 0x1B6) fills it, otherwise
-// 0x08B0CE58(sp + 0x80) with word 5 at its head. The block moves to sp + 0x40; self + 0x1B4 becomes 1 when its first
-// word is zero and its second is 3, else 0. The byte at +0x2B5 is cleared and v0 = self[0x1B4] after the lock's
-// release (0x08B3457C).
-void func_08AC3DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x120u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 string = self + 0x1B6u;
-    call_set(rt, ctx, 0x08B344E0u, {self + 0x18Cu});
-    call_set(rt, ctx, 0x08B7C830u, {string, name, 0x80u});
-    put8(rt, self + 0x235u, 0u);  // the delay slot of the next jal
-    call_set(rt, ctx, 0x08B7C830u, {self + 0x236u, name, 0x80u});
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {name}) - 1u;
-    if (length < 0x7Eu) {
-        if (signed_byte_at(rt, self + 0x236u + length) != 0x2F) {
-            call_set(rt, ctx, 0x08B7B9ACu, {self + 0x236u, 0x08CB4704u});
-        }
-    }
-    put8(rt, self + 0x1B5u, 1u);
-    put8(rt, self + 0x2B5u, 0u);  // the delay slot of the next jal
-    const u32 opened = call_set(rt, ctx, 0x08B2DE00u, {});
-    const u32 scratch = frame.at(0u);
-    const u32 block_bytes = 0xF0u - 0xC0u;  // the copy loop runs from sp + 0xC0 to sp + 0xF0
-    u32 block_source;
-    if (opened == 0u) {
-        call_set(rt, ctx, 0x08B0EC60u, {frame.at(0xC0u), string});
-        block_source = frame.at(0xC0u);
-    } else {
-        call_set(rt, ctx, 0x08B0CE58u, {frame.at(0x80u)});
-        put(rt, frame.at(0x80u), 5u);
-        block_source = frame.at(0x80u);
-    }
-    copy_words(rt, scratch, block_source, block_bytes);
-    copy_words(rt, scratch + block_bytes, block_source + block_bytes, 0x0Cu);
-    copy_words(rt, frame.at(0x40u), scratch, 0x30u);
-    copy_words(rt, frame.at(0x40u) + 0x30u, scratch + 0x30u, 0x0Cu);
-    const bool first_empty = word(rt, frame.at(0x40u)) == 0u;
-    const bool second_three = word(rt, frame.at(0x44u)) == 3u;
-    put8(rt, self + 0x1B4u, first_empty && second_three ? 1u : 0u);
-    const u32 answer = rt.memory().load8(self + 0x1B4u);
-    call_set(rt, ctx, 0x08B3457Cu, {self + 0x18Cu});
-    ctx.gpr[2] = answer;
-}
-
 // 0x08B2FC48 (a0 = self: word +0xC is the source id, +0xA0 the compared key, +0x928 a 16-entry table of 0x98-byte
 // records (the last one ends at +0x1218), +0x1C a name field; a1 = an array of 0x98-byte output records, a2 = the
 // entry limit, a3 / t0 = two flag bytes): asks 0x08C7AEA0(self + 0xC, sp, sp + 0x84) for a list of keys (word 0xC0 at
@@ -259,4 +211,3 @@ void func_08AC3DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define MAIN201(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_201_p13::name, gt::ReturnKind::kind)
-MAIN201(0x08AC3DDCu, func_08AC3DDC, Word);

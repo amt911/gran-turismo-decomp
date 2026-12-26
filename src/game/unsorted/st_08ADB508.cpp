@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ADB508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -16,45 +19,6 @@ void func_08ADBE50(Runtime &rt, AllegrexContext &ctx) {
     for (unsigned n = 1u; n < 8u; ++n) put(rt, frame.at(0x110u + n * 4u), argument(ctx, n));
     call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x114u), argument(ctx, 3)});
     call(rt, ctx, 0x08ADBD84u, {frame.at(0u)});
-}
-
-// Decodes the arithmetic-coded string at a1 into the length table at a0: bytes below 0x81 end a run; otherwise the low
-// seven bits index the signed-byte pair at 0x08CDFB84 (destination, bit count) and the value after the byte is base-128
-// digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
-// Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
-void func_08ADDBE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    u32 cursor = argument(ctx, 1);
-    constexpr u32 kRecords = 0x08CDFB84u;
-    u32 key = u8_at(rt, cursor);
-    if (key < 0x81u) { give(ctx, 1u); return; }  // the sltiu test's 1
-    for (;;) {
-        const u32 index = key & 0x7Fu;
-        ++cursor;
-        u32 value = 0u;
-        if (index == 4u) {
-            value = cursor;
-            while (s8_at(rt, cursor) >= 0) ++cursor;
-        } else {
-            u32 digit = u8_at(rt, cursor);
-            while (s8_at(rt, cursor) >= 0) {
-                ++cursor;
-                const u32 next = u8_at(rt, cursor);
-                value = (value << 7) | digit;
-                digit = next;
-            }
-        }
-        const u32 record = kRecords + index * 2u;
-        const s32 destination = s8_at(rt, record);
-        const s32 count = s8_at(rt, record + 1u);
-        if (destination >= 0) {
-            const u32 slot = table + static_cast<u32>(destination) * 4u;
-            put(rt, slot - 4u, word(rt, slot - 4u) | (1u << (count & 31)));
-            put(rt, table + static_cast<u32>(destination + count) * 4u, value);
-        }
-        key = u8_at(rt, cursor);
-        if (key < 0x81u) { give(ctx, key); return; }
-    }
 }
 
 // a0 >= 0 calls 0x08ADC4E0(a0, a1, sp+4, sp+8, sp+0xC); a0 < 0 calls 0x08ADC764(a1, sp) (which fills the three slots).
@@ -78,49 +42,6 @@ void func_08ADF54C(Runtime &rt, AllegrexContext &ctx) {
     if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
         call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0x49Du, 0x08C91114u, second});
     give(ctx, 0xFFFFFFFEu);
-}
-
-// (self, flag, f12 = float): with 0 < f12 runs 0x08AE0EB0(self, 0, 1). Otherwise 0x08AD97CC() decides whether to mark; if
-// not, 0x08AEB954() and 0x08AD9798() must differ, else a negative halfword +0x22 ends through 0x08ADE0E4(self, flag) and
-// a non-negative one marks. Marking sets bit 0x10 (when flag is set) and bit 2 of the two bytes at +0x8A under
-// 0x08AEB808 / 0x08AEB82C.
-void func_08ADF670(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
-    const float value = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    if (0.0f < value) {
-        call(rt, ctx, 0x08AE0EB0u, {self, 0u, 1u});
-        return;
-    }
-    const s32 field = s16_at(rt, self + 0x22u);
-    if (field >= 0) call(rt, ctx, 0x08ADAFACu, {static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u});
-    bool marks = call(rt, ctx, 0x08AD97CCu) != 0u;
-    if (!marks) {
-        const u32 first = call(rt, ctx, 0x08AEB954u);
-        const u32 second = call(rt, ctx, 0x08AD9798u);
-        if (first != second) marks = true;
-        else if (s16_at(rt, self + 0x22u) >= 0) marks = true;
-        else {
-            call(rt, ctx, 0x08ADE0E4u, {self, flag});
-            return;  // v0 = the halfword the test left
-        }
-    }
-    const u32 bits = self + 0x8Au;
-    if (flag != 0u && (u8_at(rt, bits + 1u) & 0x10u) == 0u) {
-        call(rt, ctx, 0x08AEB808u);
-        put8(rt, self + 0x8Au, u8_at(rt, self + 0x8Au) | 0x10u);
-        put8(rt, bits + 1u, u8_at(rt, bits + 1u) | 0x10u);
-        call(rt, ctx, 0x08AEB82Cu);
-    }
-    if ((u8_at(rt, bits + 1u) & 2u) == 0u) {
-        call(rt, ctx, 0x08AEB808u);
-        put8(rt, self + 0x8Au, u8_at(rt, self + 0x8Au) | 2u);
-        put8(rt, bits + 1u, u8_at(rt, bits + 1u) | 2u);
-        call(rt, ctx, 0x08AEB82Cu);
-    } else {
-        give(ctx, 2u);  // the tested bit, left in v0
-    }
 }
 
 // For each of the a1 words at a0: 0x08ADF670(word, a2, f12 = the entry float, kept for every call).
@@ -181,10 +102,91 @@ void func_08ADFFF4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08ADB508
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08ADB508;
+
+// Decodes the arithmetic-coded string at a1 into the length table at a0: bytes below 0x81 end a run; otherwise the low
+// seven bits index the signed-byte pair at 0x08CDFB84 (destination, bit count) and the value after the byte is base-128
+// digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
+// Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
+GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, u32 table, u32 cursor)) {
+    constexpr u32 kRecords = 0x08CDFB84u;
+    u32 key = u8_at(game, cursor);
+    if (key < 0x81u) {  return; }  // the sltiu test's 1
+    for (;;) {
+        const u32 index = key & 0x7Fu;
+        ++cursor;
+        u32 value = 0u;
+        if (index == 4u) {
+            value = cursor;
+            while (s8_at(game, cursor) >= 0) ++cursor;
+        } else {
+            u32 digit = u8_at(game, cursor);
+            while (s8_at(game, cursor) >= 0) {
+                ++cursor;
+                const u32 next = u8_at(game, cursor);
+                value = (value << 7) | digit;
+                digit = next;
+            }
+        }
+        const u32 record = kRecords + index * 2u;
+        const s32 destination = s8_at(game, record);
+        const s32 count = s8_at(game, record + 1u);
+        if (destination >= 0) {
+            const u32 slot = table + static_cast<u32>(destination) * 4u;
+            put(game, slot - 4u, word(game, slot - 4u) | (1u << (count & 31)));
+            put(game, table + static_cast<u32>(destination + count) * 4u, value);
+        }
+        key = u8_at(game, cursor);
+        if (key < 0x81u) {  return; }
+    }
+}
+
+// (self, flag, f12 = float): with 0 < f12 runs 0x08AE0EB0(self, 0, 1). Otherwise 0x08AD97CC() decides whether to mark; if
+// not, 0x08AEB954() and 0x08AD9798() must differ, else a negative halfword +0x22 ends through 0x08ADE0E4(self, flag) and
+// a non-negative one marks. Marking sets bit 0x10 (when flag is set) and bit 2 of the two bytes at +0x8A under
+// 0x08AEB808 / 0x08AEB82C.
+GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, u32 self, u32 flag, float value)) {
+    Frame frame(game, 0x10u);
+    if (0.0f < value) {
+        return func_08AE0EB0(game, self, 0u, 1u, value);
+    }
+    const s32 field = s16_at(game, self + 0x22u);
+    if (field >= 0) func_08ADAFAC(game, static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
+    bool marks = func_08AD97CC(game) != 0u;
+    if (!marks) {
+        const u32 first = func_08AEB954(game);
+        const u32 second = func_08AD9798(game);
+        if (first != second) marks = true;
+        else if (s16_at(game, self + 0x22u) >= 0) marks = true;
+        else {
+            return func_08ADE0E4(game, self, flag);
+              // v0 = the halfword the test left
+        }
+    }
+    const u32 bits = self + 0x8Au;
+    if (flag != 0u && (u8_at(game, bits + 1u) & 0x10u) == 0u) {
+        func_08AEB808(game);
+        put8(game, self + 0x8Au, u8_at(game, self + 0x8Au) | 0x10u);
+        put8(game, bits + 1u, u8_at(game, bits + 1u) | 0x10u);
+        func_08AEB82C(game);
+    }
+    if ((u8_at(game, bits + 1u) & 2u) == 0u) {
+        func_08AEB808(game);
+        put8(game, self + 0x8Au, u8_at(game, self + 0x8Au) | 2u);
+        put8(game, bits + 1u, u8_at(game, bits + 1u) | 2u);
+        return func_08AEB82C(game);
+    } else {
+        return 2u;  // the tested bit, left in v0
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08ADBE50u, gt::game::st_08ADB508::func_08ADBE50, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADDBE8u, gt::game::st_08ADB508::func_08ADDBE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADF54Cu, gt::game::st_08ADB508::func_08ADF54C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADF670u, gt::game::st_08ADB508::func_08ADF670, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADF794u, gt::game::st_08ADB508::func_08ADF794, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADFA18u, gt::game::st_08ADB508::func_08ADFA18, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADFA70u, gt::game::st_08ADB508::func_08ADFA70, gt::ReturnKind::Word);

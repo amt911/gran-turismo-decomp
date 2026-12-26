@@ -146,8 +146,6 @@ void copy_node_08A7E4F0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08A7E4F0(Runtime &rt, AllegrexContext &ctx) { copy_node_08A7E4F0(rt, ctx); }
-
 // 08BEC948: as 08C2A304, first call through t0 returns the object, the result is a float pair printed through a helper.
 
 // 089DCD6C: fills four floats with 1.0 in the stack, then runs over the object's slot table (count from its bounds).
@@ -170,4 +168,3 @@ void func_08A7E4F0(Runtime &rt, AllegrexContext &ctx) { copy_node_08A7E4F0(rt, c
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p23::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08A7E4F0u, func_08A7E4F0, Word);

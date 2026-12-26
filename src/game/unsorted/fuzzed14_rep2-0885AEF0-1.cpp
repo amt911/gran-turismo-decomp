@@ -117,39 +117,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 }
 
 
-// func_0885AEF0: builds a 0x38-byte entry for the type name at 0x08C9F2E8, links it into the list at sp + 0xC,
-// walks the three (object, callback) pairs at 0x08CDCEC8 until 0x08CDCEE8 (error text 0x08C9EFE8 on both null
-// checks) and then releases the list from *a0. sp + 4 holds the allocation answer of func_08A5BC20: the original
-// copies v0 into s0 in the delay slot of the jal to func_08A7E914, i.e. before that call, and stores s0 after it
-// (func_08A7E914 answers s0 + 0x20, which is not what the frame slot gets).
-void func_0885AEF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0);
-    call(rt, ctx, 0x08A69B3Cu, {sp, 0x08C9F2E8u});
-    const u32 entry = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call(rt, ctx, 0x08A7E914u, {entry, sp});
-    put(rt, sp + 4u, entry);
-    call(rt, ctx, 0x08A76AB4u, {sp + 0xCu, sp + 4u});
-    call(rt, ctx, 0x08A69D68u, {sp});
-    u32 cursor = 0x08CDCEC8u;
-    do {
-        const u32 head = word(rt, sp + 0xCu);  // reloaded in the delay slot of the loop's bne
-        if (head == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9EFE8u});
-        const u32 object = word(rt, cursor);
-        const u32 argument = word(rt, cursor + 4u);
-        cursor += 8u;  // the delay slot of the jal to func_08A85B1C
-        call(rt, ctx, 0x08A85B1Cu, {sp + 8u, argument});
-        call(rt, ctx, 0x08B86E98u, {head, object, sp + 8u});
-        call(rt, ctx, 0x08A5B9ECu, {sp + 8u});
-    } while (cursor != 0x08CDCEE8u);
-    const u32 owned = word(rt, owner);
-    if (owned == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9EFE8u});
-    call(rt, ctx, 0x08A7CE50u, {owned, sp + 0xCu});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 0xCu});
-}
-
-
 // func_08AA6A4C: rebuilds the vector at self+0x1C, relinks the list at self+0x10 and calls func_08AA6178 for each index.
 
 // func_088E16D4: looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit
@@ -169,4 +136,3 @@ void func_0885AEF0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_f14::name, gt::ReturnKind::Word)
-NEWM(0x0885AEF0u, func_0885AEF0);

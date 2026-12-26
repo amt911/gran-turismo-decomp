@@ -121,33 +121,6 @@ void convert(Runtime &rt, AllegrexContext &ctx, bool is_signed) {
 void func_08B7DD9C(Runtime &rt, AllegrexContext &ctx) { convert(rt, ctx, true); }
 void func_08B7E314(Runtime &rt, AllegrexContext &ctx) { convert(rt, ctx, false); }
 
-// 0x08B75C8C (a0 = a type code): the size of a stored value for the low three bits of the code (0 and 3: 4, 2: 2, 4: 8) and 0 for
-// the code 0xFF; any other code goes to 0x08B77B04 (the fatal path).
-void func_08B75C8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 code = ctx.gpr[4] & 0xFFu;
-    if (code == 0xFFu) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    switch (code & 7u) {
-    case 0u:
-    case 3u:
-        ctx.gpr[2] = 4u;
-        return;
-    case 2u:
-        ctx.gpr[2] = 2u;
-        return;
-    case 4u:
-        ctx.gpr[2] = 8u;
-        return;
-    default:
-        break;
-    }
-    ctx.gpr[2] = (code & 7u) == 1u ? 3u : 4u;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B77B04u, {});
-}
-
 } // namespace
 } // namespace new_batch_2
 } // namespace gt::game
@@ -155,4 +128,3 @@ void func_08B75C8C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW2(address, name, kind) GT_DECOMP(address, gt::game::new_batch_2::name, gt::ReturnKind::kind)
 NEW2(0x08B7DD9Cu, func_08B7DD9C, Word);
 NEW2(0x08B7E314u, func_08B7E314, Word);
-NEW2(0x08B75C8Cu, func_08B75C8C, Word);

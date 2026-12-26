@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0885C164 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0885.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,26 +10,6 @@ namespace gt::game {
 namespace st_0885C164 {
 
 using namespace gt::game::structured;
-
-// Tail call to 0x0885D52C with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
-void func_0885C164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 owner = word(rt, object);
-    const u32 record = word(rt, owner) + index * 0x188u;
-    give(ctx, index * 0x38u);
-    tail_call(ctx, 0x0885D52Cu, {record, index * 8u, owner});
-}
-
-// Tail call to 0x0885D9E4 with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
-void func_0885C290(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 owner = word(rt, object);
-    const u32 record = word(rt, owner) + index * 0x188u;
-    give(ctx, index * 0x38u);
-    tail_call(ctx, 0x0885D9E4u, {record, index * 8u, owner});
-}
 
 // Advances the timer object (a0) to the 64-bit tick count a2:a3, converted to seconds (ticks * 0.001). Keeps the start (+0x8458) or elapsed
 // time (+0x8450), calls the callback (+0x30) with {8 or 7, whole seconds} when a countdown second changes, and updates the time left (+0x844C).
@@ -91,24 +74,40 @@ void func_088932A0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object + 0x10000u);
 }
 
-// When the virtual 0x20 of self (a0) returns nonzero, ends in 0x0889AB24(self + 0x28, a2, byte a1[0x25]) with f12 = float a1[0x1C].
-void func_0889DB3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, self, 0x20u, {self});
-    }
-    if (given(ctx) == 0u) return;
-    // A call, not tail_call: the float argument has to be set too.
-    call(rt, ctx, 0x0889AB24u, {self + 0x28u, value, u8_at(rt, source + 0x25u)}, {float_at(rt, source + 0x1Cu)});
-}
-
 } // namespace st_0885C164
 } // namespace gt::game
 
-GT_DECOMP(0x0885C164u, gt::game::st_0885C164::func_0885C164, gt::ReturnKind::Word);
-GT_DECOMP(0x0885C290u, gt::game::st_0885C164::func_0885C290, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0885C164;
+
+// Tail call to 0x0885D52C with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
+GT_FUNCTION(0x0885C164u, func_0885C164, Void, (Game &game, u32 object, u32 index)) {
+    const u32 owner = word(game, object);
+    const u32 record = word(game, owner) + index * 0x188u;
+    func_0885D52C(game, record);
+}
+
+// Tail call to 0x0885D9E4 with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
+GT_FUNCTION(0x0885C290u, func_0885C290, Word, (Game &game, u32 object, u32 index)) {
+    const u32 owner = word(game, object);
+    const u32 record = word(game, owner) + index * 0x188u;
+    return func_0885D9E4(game, record);
+}
+
+// When the virtual 0x20 of self (a0) returns nonzero, ends in 0x0889AB24(self + 0x28, a2, byte a1[0x25]) with f12 = float a1[0x1C].
+GT_FUNCTION(0x0889DB3Cu, func_0889DB3C, Void, (Game &game, u32 self, u32 source, u32 value)) {
+    u32 answer = 0u;
+    {
+        Frame frame(game, 0x10u);
+        answer = call_virtual(game, self, 0x20u, {self}).v0;
+    }
+    if (answer == 0u) return;
+    // A call, not tail_call: the float argument has to be set too.
+    func_0889AB24(game, self + 0x28u, value, float_at(game, source + 0x1Cu));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088932A0u, gt::game::st_0885C164::func_088932A0, gt::ReturnKind::Word);
-GT_DECOMP(0x0889DB3Cu, gt::game::st_0885C164::func_0889DB3C, gt::ReturnKind::Word);

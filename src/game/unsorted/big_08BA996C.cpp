@@ -153,15 +153,7 @@ void holder_vector_insert(Runtime &rt, AllegrexContext &ctx, const HolderVectorH
     call(rt, ctx, h.destroy_holder, {frame.at(0xCu)});
 }
 
-void func_08BA996C(Runtime &rt, AllegrexContext &ctx) {
-    holder_vector_insert(rt, ctx,
-                         HolderVectorHelpers{0x08BA9338u, 0x08BA9388u, 0x0888879Cu, 0x08BA91F8u, 0x08BA9248u,
-                                             0x08BA92E8u, 0x08BA9298u, 0x08B8E594u},
-                         0x08CA0740u);
-}
-
 } // namespace
 } // namespace big_08BA996C
 } // namespace gt::game
 
-GT_DECOMP(0x08BA996Cu, gt::game::big_08BA996C::func_08BA996C, gt::ReturnKind::Word);

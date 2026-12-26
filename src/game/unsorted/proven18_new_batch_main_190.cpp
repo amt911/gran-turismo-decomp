@@ -221,32 +221,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // destination and the wrapper, releasing both reference blocks the way the smart-pointer temporaries are. v0 is the last
 // release call's result, else the wrapper's first word.
 
-// 0x0883365C (a0 = the output string): converts a looked-up object (0x088297A8/0x088294D0, asserted non-null) through
-// 0x0885EE70, asks 0x08891608 whether there is anything, allocates 0x08892138's size with 0x08B2B5E0, fills it with
-// 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
-void func_0883365C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {19u, 0x1Cu}, {16u, 0x10u}, {31u, 0x20u}, {18u, 0x18u}});
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {handle});
-    const u32 holder = word(rt, handle);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call(rt, ctx, 0x088294D0u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call(rt, ctx, 0x0885EE70u, {converted});
-    if (call(rt, ctx, 0x08891608u, {object}) == 0u) return;  // v0 = 0, as the test leaves it
-    call(rt, ctx, 0x088915F0u, {object});
-    call(rt, ctx, 0x08891600u, {object});
-    const u32 size = call(rt, ctx, 0x08892138u, {object});
-    const u32 buffer = call(rt, ctx, 0x08B2B5E0u, {size});
-    const u32 count = call(rt, ctx, 0x088915E0u, {object});
-    call(rt, ctx, 0x08B79A88u, {buffer, count, size});
-    call(rt, ctx, 0x08A44D9Cu, {frame.at(0u), buffer, size, 0x1u});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088AAE08 (a0 = self, a1 = second, a2 = third): fills a 0x20-byte local (0x088A6088, 0x088A0DD4), runs 0x08BAC9EC on the
 // object's +0x4C, and when it produced an object decrements the counters at +4 and +8 (stopping at one the first time) and
 // runs its virtuals +8 and +0xC. v0 = 0 without an object, 1 when a counter was not the last, else the last virtual's.
@@ -260,4 +234,3 @@ void func_0883365C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p18::name, gt::ReturnKind::kind)
-NEW190(0x0883365Cu, func_0883365C, Word);

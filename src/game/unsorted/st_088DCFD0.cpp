@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 088DCFD0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -49,75 +55,6 @@ void func_088DCFD0(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     tail_call(ctx, guest::heap_unlock, {lock});
-}
-
-// Why the session in the object cannot go on: 0 none (or flag +0xF set / no entry), 1 not ready, 2 the three packet timeout
-// values are below the entry's minima, 3 too few players.
-void func_088DDA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (u8_at(rt, word(rt, self + 0x130u) + 0xFu) != 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    if (call(rt, ctx, 0x088E4AA8u, {word(rt, self + 0x640u)}) == 0u ||
-        call(rt, ctx, 0x088E4A30u, {word(rt, self + 0x640u)}) != 0u) {
-        give(ctx, 1u);
-        return;
-    }
-    if (call(rt, ctx, 0x088DA0BCu, {self}) != 0u && call(rt, ctx, guest::race_type, {self + 4u}) == 0u) {
-        const s32 required = signed_of(u8_at(rt, word(rt, self + 0x130u) + 0x12u));
-        if (signed_of(call(rt, ctx, 0x088E6F94u, {word(rt, self + 0x640u), 0xFFFFFFFFu})) < required - 1) {
-            give(ctx, 3u);
-            return;
-        }
-        if (u8_at(rt, self + 0x5C0u) == 0u &&
-            signed_of(call(rt, ctx, 0x088E6F94u, {word(rt, self + 0x640u), 0xFFFFFFFFu})) < 2) {
-            give(ctx, 1u);
-            return;
-        }
-    }
-    const s32 index = signed_of(call(rt, ctx, 0x088DD984u, {self, 0u}));
-    if (index < 0) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 entry = word(rt, self + 0x644u) + static_cast<u32>(index) * 208u;
-    call(rt, ctx, guest::packet_timeouts, {self + 4u, frame.at(0u), frame.at(2u), frame.at(4u)});
-    if (signed_of(u16_at(rt, frame.at(0u))) < s32_at(rt, entry) ||
-        signed_of(u16_at(rt, frame.at(2u))) < s32_at(rt, entry + 8u) ||
-        signed_of(u16_at(rt, frame.at(4u))) < s32_at(rt, entry + 0x10u)) {
-        give(ctx, 2u);
-        return;
-    }
-    give(ctx, 0u);
-}
-
-// Waits until the halfword at +4 of the block at device+0x130 reaches the limit (a1): returns 1 then, 0 when the device goes
-// online without byte +0x5BC or after 0x4651 polls.
-void func_088DEC58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 device = argument(ctx, 0);
-    const s32 limit = signed_of(argument(ctx, 1));
-    GuestFrame frame(ctx, 0x20u);
-    if (!(signed_of(u16_at(rt, word(rt, device + 0x130u) + 4u)) < limit)) {
-        give(ctx, 1u);
-        return;
-    }
-    for (u32 polls = 1u;; ++polls) {
-        if (call(rt, ctx, guest::online_on, {device + 4u}) != 0u && u8_at(rt, device + 0x5BCu) == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        call(rt, ctx, 0x08B2E2B8u, {0x1388u});
-        if (!(signed_of(u16_at(rt, word(rt, device + 0x130u) + 4u)) < limit)) {
-            give(ctx, 1u);
-            return;
-        }
-        if (polls == 0x4651u) {
-            give(ctx, 0u);
-            return;
-        }
-    }
 }
 
 // Steps every 0x2F8-byte slot of the object: accepted slots advance by their state (+0x2C8: 1 starts, 3 and others step),
@@ -176,52 +113,6 @@ void func_088DEF1C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088DD8E0u, {object});
 }
 
-// Returns 1 when the object's slots in state 1 with byte +0x10 set number at least the halfword +0xA of the block at +0x130,
-// after several readiness checks; 0 otherwise.
-void func_088DF3CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    if (call(rt, ctx, 0x088D9E58u, {object}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    if (signed_of(call(rt, ctx, 0x088DA160u, {object})) <= 0) {
-        give(ctx, 0u);
-        return;
-    }
-    u32 settings = word(rt, object + 0x130u);
-    const u32 needed = u16_at(rt, settings + 0xAu);
-    if (u16_at(rt, settings + 4u) < needed) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 session = word(rt, object + 0x640u);
-    if (session != 0u) {
-        if (call(rt, ctx, 0x088E4AA8u, {session}) == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        if (call(rt, ctx, 0x088E50F4u, {word(rt, object + 0x640u)}) == 0u &&
-            u8_at(rt, word(rt, object + 0x130u) + 1u) == 3u) {
-            give(ctx, 0u);
-            return;
-        }
-        const u32 check = u8_at(rt, object + 0x5BDu) != 0u ? 0x088E4A80u : 0x088E4A58u;
-        if (call(rt, ctx, check, {word(rt, object + 0x640u)}) == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        settings = word(rt, object + 0x130u);
-    }
-    const s32 count = signed_of(call(rt, ctx, 0x088D9F80u, {object}));
-    s32 ready = 0;
-    for (s32 index = 0; index < count; ++index) {
-        const u32 slot = word(rt, object + 0xC0u) + static_cast<u32>(index) * 0x2F8u;
-        if (word(rt, slot + 4u) == 1u && u8_at(rt, slot + 0x10u) != 0u) ++ready;
-    }
-    give(ctx, ready < signed_of(u16_at(rt, settings + 0xAu)) ? 0u : 1u);
-}
-
 // Task body for record {index, session}: waits for the slot's byte +0x11 to clear and for the queue at session+0xF0, then
 // notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
 void func_088DF4F8(Runtime &rt, AllegrexContext &ctx) {
@@ -259,86 +150,6 @@ void func_088DF4F8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::heap_unlock, {queue});
 }
 
-// Joins with key (a1) and a flag byte (a2): returns 0 if 0x088DC1F0 or 0x088E44BC refuses, else notifies the handler at +0x148
-// and ends with 0x088DC32C(object, flag, 0).
-void func_088DFA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    if (call(rt, ctx, 0x088DC1F0u, {object, key}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put8(rt, word(rt, object + 0x130u), 0xFFu);
-    if (call(rt, ctx, 0x088E44BCu, {word(rt, object + 0x640u), key}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x088E4924u, {word(rt, object + 0x640u)});
-    call(rt, ctx, 0x088D5108u, {object + 4u, made});
-    call(rt, ctx, 0x088DF790u, {object});
-    const u32 handler = word(rt, object + 0x148u);
-    if (handler != 0u) {
-        s32 number = -1;
-        if (key != 0u) {
-            number = s32_at(rt, key + 0x7Cu);
-            if (number <= 0) number = -1;
-        }
-        const u32 produced = call_virtual(rt, ctx, handler, 0x10u, {handler});
-        call(rt, ctx, 0x088E43D0u, {word(rt, object + 0x640u), produced, static_cast<u32>(number)});
-        const u32 current = word(rt, object + 0x148u);
-        call_virtual(rt, ctx, current, 0xCu, {current, 1u});
-    }
-    put8(rt, object + 0x5B5u, 0u);
-    call(rt, ctx, 0x088DC784u, {object, 1u});
-    call(rt, ctx, 0x088DC32Cu, {object, flag, 0u});
-}
-
-// Refreshes the screen at +0x640 from the object: optional reset (flag a1), a local profile, each slot shown or hidden, then
-// the two counts.
-void func_088DFDA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    if (flag != 0u) {
-        const u32 field_138 = word(rt, object + 0x138u);
-        const u32 screen = word(rt, object + 0x640u);
-        const u32 count = call(rt, ctx, 0x088D9F80u, {object, flag});
-        call(rt, ctx, 0x088E5148u, {screen, field_138, count});
-        call(rt, ctx, 0x088E4B80u, {word(rt, object + 0x640u), word(rt, object + 0x138u)});
-    }
-    if (u8_at(rt, object + 0x27u) != 0u) {
-        const u32 holder = word(rt, object + 0x618u);
-        if (call(rt, ctx, 0x088DC858u, {object, word(rt, holder + 0x22Cu)}) == 0u) {
-            call(rt, ctx, 0x088D2674u, {holder, frame.at(0u)});
-            call(rt, ctx, 0x088E4C28u, {word(rt, object + 0x640u), word(rt, holder + 0x22Cu), word(rt, holder + 0x230u), 0u,
-                                        word(rt, holder + 0x234u), frame.at(0u)});
-        }
-    }
-    s32 index = 0;
-    for (; index < signed_of(call(rt, ctx, 0x088D9F80u, {object})); ++index) {
-        const u32 number = static_cast<u32>(index);
-        const u32 slot = word(rt, object + 0xC0u) + number * 0x2F8u;
-        if (word(rt, slot + 0xCu) != 0u && u8_at(rt, slot + 0x10u) != 0u) {
-            call(rt, ctx, 0x088E6864u, {word(rt, object + 0x640u), number});
-        } else {
-            call(rt, ctx, 0x088E68F8u, {word(rt, object + 0x640u), number});
-        }
-    }
-    if (call(rt, ctx, 0x088FE2A4u, {word(rt, object + 0x14u), static_cast<u32>(index)}) != 0u) {
-        call(rt, ctx, 0x088E6B0Cu, {word(rt, object + 0x640u)});
-    } else {
-        call(rt, ctx, 0x088E6B84u, {word(rt, object + 0x640u)});
-    }
-    const u32 first_screen = word(rt, object + 0x640u);
-    const u32 slots = call(rt, ctx, 0x088D9F80u, {object});
-    call(rt, ctx, 0x088E6A14u, {first_screen, slots});
-    const u32 second_screen = word(rt, object + 0x640u);
-    const u32 total = call(rt, ctx, 0x088DA160u, {object});
-    call(rt, ctx, 0x088E698Cu, {second_screen, total});
-}
-
 // Starts slot `index` (a0) of the object (a1): fills its 8-byte task record, starts it under the lock at +0xC8, launches
 // 0x088DF4F8 on that record through 0x08B1A338 and drops the returned shared pointer.
 void func_088E15BC(Runtime &rt, AllegrexContext &ctx) {
@@ -359,54 +170,217 @@ void func_088E15BC(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// Forwards to virtual +0x7C of the object held at a0, with (object, a1, 0, 0, 1, -1).
-void func_088E469C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0));
-    const u32 table = word(rt, object);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0x7Cu), {object, argument(ctx, 1), 0u, 0u, 1u, 0xFFFFFFFFu});
-}
-
-// Takes and clears the signed byte at offset (a1) + 0x460 of the structure held at a0, under its lock at +0x1C8.
-void func_088E4754(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 offset = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::heap_lock, {word(rt, holder) + 0x1C8u});
-    const u32 address = offset + word(rt, holder) + 0x460u;
-    const s32 value = s8_at(rt, address);
-    put8(rt, address, 0u);
-    call(rt, ctx, guest::heap_unlock, {word(rt, holder) + 0x1C8u});
-    give(ctx, static_cast<u32>(value));
-}
-
-// When byte +0x52C of the structure held at a0 is set, copies its 8 bytes at +0x500 to a1 and returns 1; else 0.
-void func_088E48B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0));
-    const u32 out = argument(ctx, 1);
-    if (u8_at(rt, object + 0x52Cu) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 low = word(rt, object + 0x500u);
-    const u32 high = word(rt, object + 0x504u);
-    put(rt, out, low);
-    put(rt, out + 4u, high);
-    give(ctx, 1u);
-}
-
 } // namespace st_088DCFD0
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088DCFD0;
+
+// Why the session in the object cannot go on: 0 none (or flag +0xF set / no entry), 1 not ready, 2 the three packet timeout
+// values are below the entry's minima, 3 too few players.
+GT_FUNCTION(0x088DDA18u, func_088DDA18, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    if (u8_at(game, word(game, self + 0x130u) + 0xFu) != 0u) {
+        return 0u;
+    }
+    if (func_088E4AA8(game, word(game, self + 0x640u)) == 0u ||
+        func_088E4A30(game, word(game, self + 0x640u)) != 0u) {
+        return 1u;
+    }
+    if (func_088DA0BC(game, self) != 0u && RaceParameter_race_type(game, self + 4u) == 0u) {
+        const s32 required = signed_of(u8_at(game, word(game, self + 0x130u) + 0x12u));
+        if (signed_of(func_088E6F94(game, word(game, self + 0x640u), 0xFFFFFFFFu)) < required - 1) {
+            return 3u;
+        }
+        if (u8_at(game, self + 0x5C0u) == 0u &&
+            signed_of(func_088E6F94(game, word(game, self + 0x640u), 0xFFFFFFFFu)) < 2) {
+            return 1u;
+        }
+    }
+    const s32 index = signed_of(func_088DD984(game, self, 0u));
+    if (index < 0) {
+        return 0u;
+    }
+    const u32 entry = word(game, self + 0x644u) + static_cast<u32>(index) * 208u;
+    RaceParameter_packet_timeouts(game, self + 4u, frame.at(0u), frame.at(2u), frame.at(4u));
+    if (signed_of(u16_at(game, frame.at(0u))) < s32_at(game, entry) ||
+        signed_of(u16_at(game, frame.at(2u))) < s32_at(game, entry + 8u) ||
+        signed_of(u16_at(game, frame.at(4u))) < s32_at(game, entry + 0x10u)) {
+        return 2u;
+    }
+    return 0u;
+}
+
+// Waits until the halfword at +4 of the block at device+0x130 reaches the limit (a1): returns 1 then, 0 when the device goes
+// online without byte +0x5BC or after 0x4651 polls.
+GT_FUNCTION(0x088DEC58u, func_088DEC58, Word, (Game &game, u32 device, s32 limit)) {
+    Frame frame(game, 0x20u);
+    if (!(signed_of(u16_at(game, word(game, device + 0x130u) + 4u)) < limit)) {
+        return 1u;
+    }
+    for (u32 polls = 1u;; ++polls) {
+        if (RaceParameter_online_on(game, device + 4u) != 0u && u8_at(game, device + 0x5BCu) == 0u) {
+            return 0u;
+        }
+        func_08B2E2B8(game, 0x1388u);
+        if (!(signed_of(u16_at(game, word(game, device + 0x130u) + 4u)) < limit)) {
+            return 1u;
+        }
+        if (polls == 0x4651u) {
+            return 0u;
+        }
+    }
+}
+
+// Returns 1 when the object's slots in state 1 with byte +0x10 set number at least the halfword +0xA of the block at +0x130,
+// after several readiness checks; 0 otherwise.
+GT_FUNCTION(0x088DF3CCu, func_088DF3CC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    if (func_088D9E58(game, object) == 0u) {
+        return 0u;
+    }
+    if (signed_of(func_088DA160(game, object)) <= 0) {
+        return 0u;
+    }
+    u32 settings = word(game, object + 0x130u);
+    const u32 needed = u16_at(game, settings + 0xAu);
+    if (u16_at(game, settings + 4u) < needed) {
+        return 0u;
+    }
+    const u32 session = word(game, object + 0x640u);
+    if (session != 0u) {
+        if (func_088E4AA8(game, session) == 0u) {
+            return 0u;
+        }
+        if (func_088E50F4(game, word(game, object + 0x640u)) == 0u &&
+            u8_at(game, word(game, object + 0x130u) + 1u) == 3u) {
+            return 0u;
+        }
+        const u32 check = u8_at(game, object + 0x5BDu) != 0u ? 0x088E4A80u : 0x088E4A58u;
+        if (call_address(game, check, {word(game, object + 0x640u)}).v0 == 0u) {
+            return 0u;
+        }
+        settings = word(game, object + 0x130u);
+    }
+    const s32 count = signed_of(func_088D9F80(game, object));
+    s32 ready = 0;
+    for (s32 index = 0; index < count; ++index) {
+        const u32 slot = word(game, object + 0xC0u) + static_cast<u32>(index) * 0x2F8u;
+        if (word(game, slot + 4u) == 1u && u8_at(game, slot + 0x10u) != 0u) ++ready;
+    }
+    return ready < signed_of(u16_at(game, settings + 0xAu)) ? 0u : 1u;
+}
+
+// Joins with key (a1) and a flag byte (a2): returns 0 if 0x088DC1F0 or 0x088E44BC refuses, else notifies the handler at +0x148
+// and ends with 0x088DC32C(object, flag, 0).
+GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, u32 object, u32 key, u32 a2)) {
+    const u32 flag = a2 & 0xFFu;
+    Frame frame(game, 0x10u);
+    if (func_088DC1F0(game, object) == 0u) {
+        return 0u;
+    }
+    put8(game, word(game, object + 0x130u), 0xFFu);
+    if (func_088E44BC(game, word(game, object + 0x640u), key) == 0u) {
+        return 0u;
+    }
+    const u32 made = func_088E4924(game);
+    func_088D5108(game, object + 4u, made);
+    func_088DF790(game, object);
+    const u32 handler = word(game, object + 0x148u);
+    if (handler != 0u) {
+        s32 number = -1;
+        if (key != 0u) {
+            number = s32_at(game, key + 0x7Cu);
+            if (number <= 0) number = -1;
+        }
+        const u32 produced = call_virtual(game, handler, 0x10u, {handler}).v0;
+        func_088E43D0(game, word(game, object + 0x640u), produced, static_cast<u32>(number));
+        const u32 current = word(game, object + 0x148u);
+        call_virtual(game, current, 0xCu, {current, 1u});
+    }
+    put8(game, object + 0x5B5u, 0u);
+    func_088DC784(game, object, 1u);
+    return func_088DC32C(game, object, flag, 0u);
+}
+
+// Refreshes the screen at +0x640 from the object: optional reset (flag a1), a local profile, each slot shown or hidden, then
+// the two counts.
+GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, u32 object, u32 a1)) {
+    const u32 flag = a1 & 0xFFu;
+    Frame frame(game, 0x50u);
+    if (flag != 0u) {
+        const u32 field_138 = word(game, object + 0x138u);
+        const u32 screen = word(game, object + 0x640u);
+        const u32 count = func_088D9F80(game, object);
+        func_088E5148(game, screen, field_138, count);
+        func_088E4B80(game, word(game, object + 0x640u), word(game, object + 0x138u));
+    }
+    if (u8_at(game, object + 0x27u) != 0u) {
+        const u32 holder = word(game, object + 0x618u);
+        if (func_088DC858(game, object, word(game, holder + 0x22Cu)) == 0u) {
+            func_088D2674(game, holder, frame.at(0u));
+            func_088E4C28(game, word(game, object + 0x640u), word(game, holder + 0x22Cu), word(game, holder + 0x230u), 0u, word(game, holder + 0x234u), frame.at(0u));
+        }
+    }
+    s32 index = 0;
+    for (; index < signed_of(func_088D9F80(game, object)); ++index) {
+        const u32 number = static_cast<u32>(index);
+        const u32 slot = word(game, object + 0xC0u) + number * 0x2F8u;
+        if (word(game, slot + 0xCu) != 0u && u8_at(game, slot + 0x10u) != 0u) {
+            func_088E6864(game, word(game, object + 0x640u), number);
+        } else {
+            func_088E68F8(game, word(game, object + 0x640u), number);
+        }
+    }
+    if (func_088FE2A4(game, word(game, object + 0x14u)) != 0u) {
+        func_088E6B0C(game, word(game, object + 0x640u));
+    } else {
+        func_088E6B84(game, word(game, object + 0x640u));
+    }
+    const u32 first_screen = word(game, object + 0x640u);
+    const u32 slots = func_088D9F80(game, object);
+    func_088E6A14(game, first_screen, slots);
+    const u32 second_screen = word(game, object + 0x640u);
+    const u32 total = func_088DA160(game, object);
+    func_088E698C(game, second_screen, total);
+}
+
+// Forwards to virtual +0x7C of the object held at a0, with (object, a1, 0, 0, 1, -1).
+GT_FUNCTION(0x088E469Cu, func_088E469C, Void, (Game &game, u32 a0, u32 a1)) {
+    const u32 object = word(game, a0);
+    const u32 table = word(game, object);
+    call_address(game, word(game, table + 0x7Cu), {object, a1, 0u, 0u, 1u, 0xFFFFFFFFu});
+}
+
+// Takes and clears the signed byte at offset (a1) + 0x460 of the structure held at a0, under its lock at +0x1C8.
+GT_FUNCTION(0x088E4754u, func_088E4754, Word, (Game &game, u32 holder, u32 offset)) {
+    Frame frame(game, 0x10u);
+    gt_libc_page_heap_heap_lock(game, word(game, holder) + 0x1C8u);
+    const u32 address = offset + word(game, holder) + 0x460u;
+    const s32 value = s8_at(game, address);
+    put8(game, address, 0u);
+    gt_libc_page_heap_heap_unlock(game, word(game, holder) + 0x1C8u);
+    return static_cast<u32>(value);
+}
+
+// When byte +0x52C of the structure held at a0 is set, copies its 8 bytes at +0x500 to a1 and returns 1; else 0.
+GT_FUNCTION(0x088E48B0u, func_088E48B0, Word, (Game &game, u32 a0, u32 out)) {
+    const u32 object = word(game, a0);
+    if (u8_at(game, object + 0x52Cu) == 0u) {
+        return 0u;
+    }
+    const u32 low = word(game, object + 0x500u);
+    const u32 high = word(game, object + 0x504u);
+    put(game, out, low);
+    put(game, out + 4u, high);
+    return 1u;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088DCFD0u, gt::game::st_088DCFD0::func_088DCFD0, gt::ReturnKind::Word);
-GT_DECOMP(0x088DDA18u, gt::game::st_088DCFD0::func_088DDA18, gt::ReturnKind::Word);
-GT_DECOMP(0x088DEC58u, gt::game::st_088DCFD0::func_088DEC58, gt::ReturnKind::Word);
 GT_DECOMP(0x088DEF1Cu, gt::game::st_088DCFD0::func_088DEF1C, gt::ReturnKind::Word);
-GT_DECOMP(0x088DF3CCu, gt::game::st_088DCFD0::func_088DF3CC, gt::ReturnKind::Word);
 GT_DECOMP(0x088DF4F8u, gt::game::st_088DCFD0::func_088DF4F8, gt::ReturnKind::Word);
-GT_DECOMP(0x088DFA68u, gt::game::st_088DCFD0::func_088DFA68, gt::ReturnKind::Word);
-GT_DECOMP(0x088DFDA0u, gt::game::st_088DCFD0::func_088DFDA0, gt::ReturnKind::Word);
 GT_DECOMP(0x088E15BCu, gt::game::st_088DCFD0::func_088E15BC, gt::ReturnKind::Word);
-GT_DECOMP(0x088E469Cu, gt::game::st_088DCFD0::func_088E469C, gt::ReturnKind::Word);
-GT_DECOMP(0x088E4754u, gt::game::st_088DCFD0::func_088E4754, gt::ReturnKind::Word);
-GT_DECOMP(0x088E48B0u, gt::game::st_088DCFD0::func_088E48B0, gt::ReturnKind::Word);

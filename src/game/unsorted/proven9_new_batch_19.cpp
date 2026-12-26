@@ -317,10 +317,6 @@ void register_indexed_object(Runtime &rt, AllegrexContext &ctx, u32 size, u32 in
     call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), name, name});
     call_set(rt, ctx, install, {word(rt, self + index * 4u + store_offset), frame.at(0u), second, first});
 }
-void func_08937574(Runtime &rt, AllegrexContext &ctx) {
-    register_indexed_object(rt, ctx, 0xCu, 0x08937E04u, 0x8Cu, 0x08CA21D0u, 0x08937F60u, 0x08937EBCu);
-}
-
 // 0x089C8680 (a0 = this, a1 = a key, a2 = a value): 0x08C009CC(word(this + 0x2C) + 0x18, &key) answers an entry; the
 // sentinel word(this + 0x2C) + 0x1C, or a key below the entry's word +0x10, inserts one: a string temporary is built from
 // the key (0x08B88F44 with a pair holding the shared empty 0x08D74FD0 + 0xC and the key), 0x08C0154C(container, entry, &key)
@@ -590,4 +586,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p9::name, gt::ReturnKind::kind)
-NEW19(0x08937574u, func_08937574, Word);

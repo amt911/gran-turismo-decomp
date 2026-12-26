@@ -37,35 +37,7 @@ void alloc_build_store(Runtime &rt, AllegrexContext &ctx, u32 size, u32 build, u
 
 } // namespace
 
-// 08A732EC `seh $s1, $a1`: the key is the sign-extended halfword of a1.
-void func_08A732EC(Runtime &rt, AllegrexContext &ctx) {
-    alloc_build_store(rt, ctx, 0x18u, 0x08A72D38u, static_cast<u32>(static_cast<std::int16_t>(ctx.gpr[5])), 0x08A76AB4u);
-}
-
-void func_08A8516C(Runtime &rt, AllegrexContext &ctx) {
-    alloc_build_store(rt, ctx, 0x18u, 0x08A84D10u, ctx.gpr[5], 0x08A76AB4u);
-}
-
-void func_08A85ABC(Runtime &rt, AllegrexContext &ctx) {
-    alloc_build_store(rt, ctx, 0x18u, 0x08A854CCu, ctx.gpr[5], 0x08A76AB4u);
-}
-
-// `addu a1, a2` before the first call: 0x08AF8904 gets the third argument as its a1 (it reads +0x28 of it), not the
-// caller's a1. The second call gets the inner object, the caller's a1/a2 and a3 = 0.
-void func_08AF9F58(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 inner = word(rt, a2);
-    call(rt, ctx, 0x08AF8904u, {inner, a2});
-    call(rt, ctx, 0x08AF9E88u, {inner, a1, a2, 0u});
-}
-
 } // namespace new_batch_main_1141
 } // namespace gt::game
 
 #define NEW1141(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1141::name, gt::ReturnKind::kind)
-NEW1141(0x08A732ECu, func_08A732EC, Word);
-NEW1141(0x08A8516Cu, func_08A8516C, Word);
-NEW1141(0x08A85ABCu, func_08A85ABC, Word);
-NEW1141(0x08AF9F58u, func_08AF9F58, Word);

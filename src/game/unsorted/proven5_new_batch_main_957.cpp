@@ -99,43 +99,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
 // +8 and +4 (0x08B60804/0x08B8542C unless one is the empty block 0x08D74FD0) and finishes with 0x08B64654. v0 = that last
 // call's result.
 
-// 0x08B2C62C (a0 = tree, a1 = node, a2 = hint, a3 = alignment mask): the node's parent (+4) masked with -a3 gives the slot
-// `target` = masked - hint. When that is not the node itself: below the tree's +0x54 limit the node is relinked into it
-// (parent stored at target+4, the node's +0 the left child, the parent's +0 set when it is below the tree's +8), otherwise
-// 0x08B2C42C/0x08B2C504 rebalance and give the target. Then a target whose +4 is within the limit of the mask is the answer,
-// else 0x08B2C42C/0x08B2C504 rebalance again. v0 = the target.
-void func_08B2C62C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 hint = ctx.gpr[6];
-    const u32 mask = 0u - ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 parent = word(rt, node + 4u);
-    const u32 masked = parent & mask;
-    u32 target = masked - hint;
-    if (node != target) {
-        if (target - node < word(rt, self + 0x54u)) {
-            const u32 left = word(rt, node);
-            put(rt, target + 4u, parent);
-            put(rt, target, left);
-            if (left != 0u) put(rt, left + 4u, target);
-            else put(rt, self + 0xCu, target);
-            if (parent < word(rt, self + 8u)) put(rt, parent, target);
-        } else {
-            const u32 adjusted = call(rt, ctx, 0x08B2C42Cu, {self, node, target - node});
-            call(rt, ctx, 0x08B2C504u, {self, node});
-            target = adjusted;
-        }
-    }
-    if (word(rt, target + 4u) - masked < word(rt, self + 0x54u)) {
-        ctx.gpr[2] = target;
-        return;
-    }
-    const u32 adjusted = call(rt, ctx, 0x08B2C42Cu, {self, target, hint});
-    call(rt, ctx, 0x08B2C504u, {self, adjusted});
-    ctx.gpr[2] = target;
-}
-
 // 0x08BBF9B8 (a0 = first source record, a1 = one past the last, a2 = destination): copies the 0x14-byte records with
 // 0x08B9432C; after each, the destination's inner vector (+4: the word at +4 comes from the source's +4) is cleared, given
 // (count << 4) bytes from 0x08B35DA0 where the count is the source's (end - begin)/0x10, filled with the source's range by
@@ -156,4 +119,3 @@ void func_08B2C62C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_p5::name, gt::ReturnKind::kind)
 
-NEW957(0x08B2C62Cu, func_08B2C62C, Word);

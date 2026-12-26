@@ -1,0 +1,60 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0897.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+struct FlagBit {
+    u32 word_address;
+    u32 bit;
+};
+
+FlagBit last_flag(Runtime &rt, u32 manager) {
+    const u32 base = word(rt, manager + 0x7Cu);
+    const s32 position = static_cast<s32>(word(rt, manager + 0x80u)) - 1;
+    s32 quotient = (position >= 0 ? position : position + 31) >> 5;
+    s32 remainder = position - quotient * 32;
+    u32 address = base + (static_cast<u32>(quotient) << 2);
+    if (remainder < 0) {
+        address -= 4u;
+        remainder += 32;
+    }
+    return {address, static_cast<u32>(remainder)};
+}
+
+} // namespace
+
+GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, u32 manager, u32 cls)) {
+    constexpr u32 kRunSlot = 0x108u;
+    Frame frame(game, 0x30u);
+    const u32 mutex = manager + 0x20u;
+    const u32 list = frame.at(0u);
+    put(game, list, list);
+    put(game, list + 4u, list);
+
+    gt_libc_page_heap_heap_lock(game, mutex);
+    func_08BEDF34(game, manager + 0x18u, cls, list);
+    gt_libc_page_heap_heap_unlock(game, mutex);
+
+    for (u32 node = word(game, list); node != list; node = word(game, node)) {
+        const bool same_start = word(game, manager + 0x74u) == word(game, manager + 0x7Cu);
+        const bool same_offset = word(game, manager + 0x78u) == word(game, manager + 0x80u);
+        if (same_start && same_offset) continue;
+        const FlagBit flag = last_flag(game, manager);
+        if (((1u << (flag.bit & 31u)) & word(game, flag.word_address)) == 0u) continue;
+        const u32 object = word(game, node + 8u);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 table = word(game, object);
+        call_pointer(game, word(game, table + kRunSlot), {object});
+    }
+    func_08BEDD64(game, list);
+}
+
+} // namespace gt::game

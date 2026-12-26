@@ -76,31 +76,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 
 // 0x089DA3E4: count_then_call with the final call 0x089D75D8.
 
-// 0x08A75C80 (a0 = object, a1 = range pointer): resets the object, allocates the range size (rounded down to 4) through 0x08A5BC20,
-// and fills it through 0x08C250A0 with a3 = the frame's scratch word; v0 = that result.
-void func_08A75C80(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    const u32 range = ctx.gpr[5];
-    // The asm loads both range words before the first store (object+4 may alias range).
-    u32 size = word(rt, range + 4u) - word(rt, range);
-    size &= ~3u;
-    put(rt, object + 4u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 8u, 0u);
-    const u32 begin = call(rt, ctx, 0x08A5BC20u, {size, 4u});
-    const u32 end = begin + size;
-    put(rt, object, begin);
-    put(rt, object + 4u, begin);
-    // Both range words are reloaded before the store of object+8 (the call's delay slot), which may alias them.
-    const u32 last = word(rt, range + 4u);
-    const u32 first = word(rt, range);
-    put(rt, object + 8u, end);
-    const u32 result = call(rt, ctx, 0x08C250A0u, {first, last, begin, frame.at(0u)});
-    put(rt, object + 4u, result);
-    ctx.gpr[2] = result;
-}
-
 // 0x08AE753C (a0 = object, a1 = key, a2 = shift): walks the chain from object+0x1C; a node whose word +8 >> shift equals the key
 // goes to 0x08AE740C on (node, next, shift) and its result is v0. Otherwise v0 is the sign flag of the last link.
 
@@ -122,4 +97,3 @@ void func_08A75C80(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p5::name, gt::ReturnKind::kind)
-NEWM(0x08A75C80u, func_08A75C80, Word);

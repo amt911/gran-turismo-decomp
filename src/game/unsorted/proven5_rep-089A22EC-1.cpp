@@ -147,37 +147,6 @@ void release_reference_destructor(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// 0x089A22EC (a0 = a destination, a1 = an object): a value object is built on the frame — vtable 0x08CCD9F0 at
-// sp + 8, the empty holder 0x08D74FDC at sp + 0xC, -1 at sp + 0x10 and a pointer to the float storage at sp + 0x14
-// — and the object's virtual +8 is called with (object, it). The cell it leaves at sp + 0xC then goes through the
-// reference release — unless it is still the empty holder: func_08B60804(cell - 4, -1) answers whether the block is
-// shared, and func_08B8542C(cell - 0xC, sp) releases it. func_089A0A40(a0, $f12 = the float the value object left
-// at sp + 4) ends the function.
-void func_089A22EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0xCu), kEmptyHolder + 0xCu);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), frame.at(4u));
-    put(rt, frame.at(8u), 0x08CCD9F0u);
-    call_indirect(rt, ctx, word(rt, word(rt, argument) + 8u), {argument, frame.at(8u)});
-    const u32 cell = word(rt, frame.at(0xCu));
-    put(rt, frame.at(8u), 0x08CCD990u);
-    const u32 inner = cell - 0xCu;
-    // $a1 at the final call: -1 when the beq skips the test (cell is the empty holder), otherwise sp (the bgtz
-    // delay slot sets it before either branch).
-    u32 a1 = 0xFFFFFFFFu;
-    if (inner != kEmptyHolder) {
-        const bool shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {cell - 4u, 0xFFFFFFFFu})) > 0;
-        a1 = frame.at(0u);
-        if (!shared) {
-            call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-        }
-    }
-    callf(rt, ctx, 0x089A0A40u, {self, a1}, {float_at(rt, frame.at(4u))});
-}
-
 // An optional-value test (three instances; a0 = the destination): a container is built at sp + 8
 // (func_08ACC220), `test` answers whether it holds a value — when it does, func_08A2AA84(sp + 8) runs first —
 // func_08A97A6C(cell, bool) builds the answer value object at sp + 4 (empty) or sp (holds one), which
@@ -332,4 +301,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p5::name, gt::ReturnKind::kind)
-NEW186(0x089A22ECu, func_089A22EC, Word);

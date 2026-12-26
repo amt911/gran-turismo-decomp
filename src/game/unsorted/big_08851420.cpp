@@ -53,52 +53,7 @@ void set_element(Runtime &rt, AllegrexContext &ctx, u32 temp, u32 array_ref, u32
     (void)call(rt, ctx, kDestroy, {temp});
 }
 
-void func_08851420(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 result = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 record_ref = frame.at(0x10u);
-    (void)call(rt, ctx, kGetRecordRef, {record_ref, self_ref});
-    u32 record = word(rt, record_ref);
-    if (record == 0u) (void)call(rt, ctx, kNullCheck, {kRecordText});
-    record = call(rt, ctx, kRecordFrom, {record});
-    (void)call(rt, ctx, kDestroy, {record_ref});
-    (void)call(rt, ctx, kFillRecord, {record, frame.at(0x24u)});
-    const u32 first = frame.at(0x14u);
-    const u32 second = frame.at(0x18u);
-    const u32 third = frame.at(0x1Cu);
-    (void)call(rt, ctx, kNewArray, {first, 0xCu});
-    (void)call(rt, ctx, kNewArray, {second, 0xCu});
-    (void)call(rt, ctx, kNewArray, {third, 0xCu});
-    for (u32 index = 0u; index != 12u; ++index) {
-        const u32 offset = index * 4u;
-        set_element(rt, ctx, frame.at(0xCu), first, offset, half(rt, frame.at(0x28u + index * 2u)));
-        set_element(rt, ctx, frame.at(8u), second, offset, half(rt, frame.at(0x40u + index * 2u)));
-        set_element(rt, ctx, frame.at(4u), third, offset, half(rt, frame.at(0x58u + index * 2u)));
-    }
-    const u32 outer = frame.at(0x20u);
-    (void)call(rt, ctx, kNewArray, {outer, 4u});
-    {
-        const u32 array = word(rt, outer);
-        const u32 slot = word(rt, array + 0x14u);
-        (void)call(rt, ctx, kNewIntObject, {frame.at(0u), word(rt, frame.at(0x24u))});
-        if (slot != frame.at(0u)) (void)call(rt, ctx, kAssign, {slot, word(rt, frame.at(0u))});
-        (void)call(rt, ctx, kDestroy, {frame.at(0u)});
-    }
-    const u32 members[3] = {first, second, third};
-    for (u32 k = 0u; k != 3u; ++k) {
-        const u32 slot = word(rt, word(rt, outer) + 0x14u) + 4u * (k + 1u);
-        if (slot != members[k]) (void)call(rt, ctx, kAssign, {slot, word(rt, members[k])});
-    }
-    if (result != outer) (void)call(rt, ctx, kAssign, {result, word(rt, outer)});
-    (void)call(rt, ctx, kDestroy, {outer});
-    (void)call(rt, ctx, kDestroy, {third});
-    (void)call(rt, ctx, kDestroy, {second});
-    (void)call(rt, ctx, kDestroy, {first});
-}
-
 } // namespace
 } // namespace big_08851420
 } // namespace gt::game
 
-GT_DECOMP(0x08851420u, gt::game::big_08851420::func_08851420, gt::ReturnKind::Word);

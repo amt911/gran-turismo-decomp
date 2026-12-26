@@ -89,48 +89,6 @@ private:
 // 0x089AB370 and 0x08A0FD80 and dispatches the object at sp+0 through its vtable (+0x1C4); for mode 1 calls 0x08A0FD80 and
 // the vtable dispatch with a1 = 0. Both finish by releasing sp+8 (and sp+4 for mode 2) through 0x08A5B9EC, then sp+0.
 void func_08969770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); G[4] = frame.at(0u); put(rt, frame.at(0x1Cu), G[19]); G[19] = frame.at(8u); put(rt, frame.at(0x18u), G[18]); G[18] = frame.at(4u); put(rt, frame.at(0x14u), G[17]); G[17] = G[6]; put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); G[16] = G[7]; call_here(rt, ctx, 0x08969244u); G[2] = 2u; G[4] = G[18]; G[5] = G[16]; if (G[17] == G[2]) { call_here(rt, ctx, 0x089AB370u); G[5] = G[16] + 4u; G[4] = G[19]; call_here(rt, ctx, 0x08A0FD80u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA2880u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = word(rt, frame.at(4u)); G[6] = word(rt, frame.at(8u)); G[2] = word(rt, G[3] + 0x1C4u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[19] = frame.at(8u); G[2] = 1u; G[4] = G[19]; if (G[17] == G[2]) { call_here(rt, ctx, 0x08A0FD80u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA2880u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[6] = word(rt, frame.at(8u)); G[4] = G[16]; G[2] = word(rt, G[3] + 0x1C4u); G[5] = 0u; call_here(rt, ctx, G[2]); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); } } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
-// 0x089FF7F4 (a0 = out-pointer, a1, a2 = mode, a3): fills a word pair at sp+0 by 0x089FF65C, then for mode 2 calls
-// 0x089AB370 and 0x08A0FD80 and dispatches the object at sp+0 through its vtable (+0x1C8); for mode 1 calls 0x08A0FD80 and
-// the vtable dispatch with a1 = 0. Both finish by releasing sp+8 (and sp+4 for mode 2) through 0x08A5B9EC, then sp+0.
-void func_089FF7F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 parameter = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 holder = frame.at(0u);
-    const u32 first_text = frame.at(4u);
-    const u32 second_text = frame.at(8u);
-    call_set(rt, ctx, 0x089FF65Cu, {holder, second, mode, parameter});
-    const auto target_object = [&]() {
-        const u32 object = word(rt, holder);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8A30u});
-        return object;
-    };
-    if (mode == 2u) {
-        call_set(rt, ctx, 0x089AB370u, {first_text, parameter});
-        call_set(rt, ctx, 0x08A0FD80u, {second_text, parameter + 4u});
-        const u32 object = target_object();
-        const u32 vtable = word(rt, object);
-        const u32 name = word(rt, first_text);
-        const u32 value = word(rt, second_text);
-        ctx.gpr[3] = vtable;
-        call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {object, name, value});
-        call_set(rt, ctx, 0x08A5B9ECu, {second_text});
-        call_set(rt, ctx, 0x08A5B9ECu, {first_text});
-    } else if (mode == 1u) {
-        call_set(rt, ctx, 0x08A0FD80u, {second_text, parameter});
-        const u32 object = target_object();
-        const u32 vtable = word(rt, object);
-        const u32 value = word(rt, second_text);
-        ctx.gpr[3] = vtable;
-        call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {object, 0u, value});
-        call_set(rt, ctx, 0x08A5B9ECu, {second_text});
-    } else {
-        ctx.gpr[2] = 1u;
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {holder});
-}
 // 0x08AC14E8 (a0 = a record with a count at +0x3C and a flag bit 0 at +0x3E, a1 = an object): with the flag set, the pointer at
 // +0x38 goes to 0x08AC22EC and the result is 1 (0 when the pointer is null). Otherwise the record's items (0x2C bytes each,
 // from +0x38) are tried in order: the object's vtable +8 and the item tests 0x08AC242C / 0x08B7B8C4 (and vtable +0xC with
@@ -203,7 +161,6 @@ void func_08BF9DBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT252(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_252::name, gt::ReturnKind::kind)
 // HOT252(0x08969770u, func_08969770, Word);  // no comparable synthetic case yet
-HOT252(0x089FF7F4u, func_089FF7F4, Word);
 HOT252(0x08AC14E8u, func_08AC14E8, Word);
 // HOT252(0x08AC3A98u, func_08AC3A98, Word);  // no comparable synthetic case yet
 // HOT252(0x08AEE490u, func_08AEE490, Word);  // no comparable synthetic case yet

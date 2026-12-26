@@ -357,30 +357,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // 0x08975F1C (a0 = self, a1 = an object): fill a temporary request at +0xC..+0x18 (0x08D74FD0+0xC, -1, 0x08CCDA08, and an
 // output slot) and hand it to the object's virtual at +8; then release the first temporary and 0x08974698(self, &output).
 
-// 0x08A514DC (a0 = the object): mark +0x5C, 0x08B28C74(a0+0x30), 0x08B2E224 and 0x08B2E28C on the +0x2C owner, release the
-// +0x28, +0xC and +0x10 blocks, take the global lock, release and clear the +0 and +4 blocks, and tail-call the unlock.
-void func_08A514DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put8(rt, self + 0x5Cu, 1u);
-    call(rt, ctx, 0x08B28C74u, {self + 0x30u});
-    call(rt, ctx, 0x08B2E224u, {word(rt, self + 0x2Cu)});
-    call(rt, ctx, 0x08B2E28Cu, {word(rt, self + 0x2Cu)});
-    if (word(rt, self + 0x28u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x28u)});
-    if (word(rt, self + 0xCu) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0xCu)});
-    if (word(rt, self + 0x10u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x10u)});
-    call(rt, ctx, 0x08B344E0u, {0x08CF6D34u});
-    if (word(rt, self) != 0u) {
-        call(rt, ctx, 0x08C7AC80u, {word(rt, self)});
-        put(rt, self, 0u);
-    }
-    if (word(rt, self + 4u) != 0u) {
-        call(rt, ctx, 0x08C7AC80u, {word(rt, self + 4u)});
-        put(rt, self + 4u, 0u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {0x08CF6D34u});
-}
-
 // 0x08B0EC60 (a0 = a source object, a1 = a destination buffer): 0x08B0CE58(a0), 0x08B0E0CC(&temporary), 0x08B0EA48(&temporary,
 // a1); when a block comes back: mode 4 at +0x7C, 0x08B0DE3C(block), copy the 0x3C bytes at block+0xA8 to a1, 0x08B0EA58(block);
 // then 0x08B0DDF0(&temporary). v0 = a0.
@@ -488,4 +464,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p17::name, gt::ReturnKind::kind)
-NEW15(0x08A514DCu, func_08A514DC, Word);

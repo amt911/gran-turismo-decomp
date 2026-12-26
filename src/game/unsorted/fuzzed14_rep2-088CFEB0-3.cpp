@@ -130,83 +130,6 @@ u32 decrement_word(Runtime &rt, u32 address) {
 // 08B37640(area + 08B35F60(area), 0x08CA0AB8, word, word). Each of the three strings is terminated in the next length call's delay
 // slot and handed over as 0x2B / 0x2C / 0x2D through 088EF430. v0 = the last call's.
 
-// 0x088CFEB0 (self = a0, source = a1): 088DA788(self->[0], self->+0x10) answers the vector kept in s4; 088FE518(self->+0x0C)
-// answers the state 088FAB84 (then 088FAC80) turn the source's virtual 0x38 into a vector at sp+0x28 / sp+0 with f12 = s4's first
-// float, 088D390C(task = self->[0]->+0x61C, sp+0x10, sp+0x1C, 6) with (that float, 0.0), and the last 088FAC80(sp+8, state,
-// sp+0x10) lands in self + 0x14C (sp+8) and self + 0x148 (sp+0). self->[0]->+0x14C, when set, gives +0x40 a node whose virtual
-// 0x1C(self->+0x10) answer's own virtual 0x1C leaves the float in self + 0x150. The source's virtual 0x3C gives an object whose
-// +4 float minus its virtual 0x18's answer goes through 088D2DE0(task) into self + 0x140 as a magnitude, the virtual 0x18 answer
-// itself into self + 0x144 (in the 088FE518 delay slot). 088FB100(state, 0) with (s4->+0x0C, self + 0x158) gives self + 0x154
-// (floored at 0), and self + 0x158 takes s4->+0x0C. v0 = 088FB100's answer, f0 = s4->+0x0C.
-void func_088CFEB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    SavedF saved_f(ctx, 20u, 22u);
-    ctx.fpr[22] = 0.0f;
-    // 0x088CFEB8: $v0 = -1, kept (not just stored) until the first call's answer replaces it, so a callee that leaves
-    // $v0 alone hands -1 back to the caller; the word at sp+0x5C is that same $v0.
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, frame.at(0x5Cu), ctx.gpr[2]);
-    put(rt, frame.at(0x58u), 0u);
-    // Every `jal` leaves $v0, $v1 and $f0 as the callee left them, and a callee may leave any of the three alone (a
-    // `jr $ra` stub): each call below is written through callf (no float argument, the repo's call_setf(..., {})) so the
-    // three registers carry the callee's answer, not the value the previous call left.
-    const u32 first = callf(rt, ctx, 0x088DA788u, {word(rt, self), word(rt, self + 0x10u)}, {}).v0;
-    const u32 task = word(rt, word(rt, self) + 0x61Cu);
-    u32 state = callf(rt, ctx, 0x088FE518u, {word(rt, self + 0x0Cu)}, {}).v0;
-    u32 table = word(rt, source);
-    u32 target = word(rt, table + 0x38u);
-    const u32 first_key = call_indirect(rt, ctx, target, {source});
-    callf(rt, ctx, 0x088FAB84u, {state, frame.at(0x28u), first_key}, {});
-    state = callf(rt, ctx, 0x088FE518u, {word(rt, self + 0x0Cu)}, {}).v0;
-    table = word(rt, source);
-    target = word(rt, table + 0x38u);
-    const u32 second_key = call_indirect(rt, ctx, target, {source});
-    callf(rt, ctx, 0x088FAC80u, {frame.at(0u), state, second_key}, {float_at(rt, first)});
-    callf(rt, ctx, 0x088D390Cu, {task, frame.at(0x10u), frame.at(0x1Cu), 6u},
-          {float_at(rt, first), ctx.fpr[22]});
-    state = callf(rt, ctx, 0x088FE518u, {word(rt, self + 0x0Cu)}, {}).v0;
-    callf(rt, ctx, 0x088FAC80u, {frame.at(8u), state, frame.at(0x10u)}, {float_at(rt, first)});
-    const float moved = float_at(rt, frame.at(8u));
-    const float start = float_at(rt, frame.at(0u));
-    const u32 owner = word(rt, self);
-    put_float(rt, self + 0x14Cu, moved);
-    put_float(rt, self + 0x148u, start);
-    const u32 holder = word(rt, owner + 0x14Cu);
-    if (holder != 0u) {
-        const u32 node = word(rt, holder + 0x40u);
-        if (node != 0u) {
-            const u32 next = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x1Cu), {node, word(rt, self + 0x10u)});
-            if (next != 0u) {
-                call_indirect(rt, ctx, word(rt, word(rt, next) + 0x1Cu), {next});
-                put_float(rt, self + 0x150u, ctx.fpr[0]);
-            }
-        }
-    }
-    table = word(rt, source);
-    target = word(rt, table + 0x3Cu);
-    const u32 previous_object = call_indirect(rt, ctx, target, {source});
-    const float previous = float_at(rt, previous_object + 4u);
-    table = word(rt, source);
-    target = word(rt, table + 0x18u);
-    call_indirect(rt, ctx, target, {source});
-    const float current = ctx.fpr[0];
-    callf(rt, ctx, 0x088D2DE0u, {task}, {previous - current});
-    const float distance = ctx.fpr[0];
-    put_float(rt, self + 0x140u, distance);
-    if (distance < 0.0f) put_float(rt, self + 0x140u, -distance);
-    put_float(rt, self + 0x144u, current);
-    state = callf(rt, ctx, 0x088FE518u, {word(rt, self + 0x0Cu)}, {}).v0;
-    callf(rt, ctx, 0x088FB100u, {state, 0u}, {float_at(rt, first + 0xCu), float_at(rt, self + 0x158u)});
-    const float height = ctx.fpr[0];
-    put_float(rt, self + 0x154u, height);
-    if (height < 0.0f) put_float(rt, self + 0x154u, ctx.fpr[22]);
-    ctx.fpr[0] = float_at(rt, first + 0xCu);
-    put_float(rt, self + 0x158u, ctx.fpr[0]);
-}
-
 // 0x0884C244 (self = a0, holder = a1): *holder (08A5BB7C(0x08C9CB80) when null) is asked through its virtual 0x9C with a template
 // at sp+8 (08A69B3C) and the object 08A5BC20(0x18, 4) / 08A76ACC made (its vtable 0x08CB6B88, 08A6972C(created + 0x14, template),
 // 08A76AB4(sp+0x14, &created), 08A69D68(template)), the answer landing at sp+0x18. Its virtual 0x3C must equal 088D47E4()'s;
@@ -235,4 +158,3 @@ void func_088CFEB0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW560(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_560_f14::name, gt::ReturnKind::kind)
-NEW560(0x088CFEB0u, func_088CFEB0, Word);

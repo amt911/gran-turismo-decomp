@@ -89,13 +89,6 @@ void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert,
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {node_slot});
 }
 
-void func_08C32724(Runtime &rt, AllegrexContext &ctx) {
-    multimap_insert(rt, ctx, 0x08C31C64u, 0x08C31598u, KeyLoad::SignedByte);
-}
-void func_08C327CC(Runtime &rt, AllegrexContext &ctx) {
-    multimap_insert(rt, ctx, 0x08C31CE8u, 0x08B8C564u, KeyLoad::UnsignedByte);
-}
-
 // 0x08C328B4 (a0 = holder, a1 = object, a2 = the output holder): func_08A950D0 builds a 0x10-byte record at sp
 // from the holder's word at +8; the object at a1 + 4 (reported through func_08A5BB7C against 0x08CB30B0 when null)
 // takes its virtual at vtable +0x110 with a0 = the object, a1 = the record's word at +0x14 and a2 = the holder's
@@ -119,19 +112,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
             ctx.gpr[2] = call_set(rt, ctx, 0x08B61B90u, {self + 8u, flag, 0u});
         }
     }
-}
-
-void func_08C5A7B0(Runtime &rt, AllegrexContext &ctx) {
-    construct_testing(rt, ctx, 0x08B6475Cu, 0x08CDBA68u);
-}
-void func_08C5A86C(Runtime &rt, AllegrexContext &ctx) {
-    construct_testing(rt, ctx, 0x08B6475Cu, 0x08CDBA68u);
-}
-void func_08C5E120(Runtime &rt, AllegrexContext &ctx) {
-    construct_testing(rt, ctx, 0x08C5E0C8u, 0x08CDBA48u);
-}
-void func_08C5E1DC(Runtime &rt, AllegrexContext &ctx) {
-    construct_testing(rt, ctx, 0x08C5E0C8u, 0x08CDBA48u);
 }
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is created by func_088D6AD0; a loop of at
@@ -163,29 +143,6 @@ void func_08C5E1DC(Runtime &rt, AllegrexContext &ctx) {
 // stores a1 in it, func_0893A3A4(a0, it) stores a2, func_0893A104(a0, it) answers the slot where 1 is stored through
 // func_0893A3DC(a0, it), and func_08B79A88 copies a3 into that slot's object with a2 = the object's word at +4; the
 // work continues in the tail call func_08939F54(a0).
-
-// 0x0896BABC (a0 = object): the destructor. Store the vtable 0x08CB92F8 and 0x08CB9530 at +0x38, func_08965B78 on
-// the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
-// table 0x08D74FD0 (func_08B60804 answers > 0, else func_08B8542C); release +0xA0, func_089B8884(+0x84),
-// func_089BBAC8(a0), and func_08A5BC54(a0, 0xF0, 4). v0 = the last answer.
-void func_0896BABC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CB92F8u);
-    put(rt, self + 0x38u, 0x08CB9530u);
-    call_set(rt, ctx, 0x08965B78u, {word(rt, self + 0x80u)});
-    call_set(rt, ctx, 0x08968F98u, {word(rt, self + 0xD0u)});
-    const u32 holder = word(rt, self + 0xCCu);
-    const u32 tail = holder - 0xCu;
-    if (tail != 0x08D74FD0u) {
-        const u32 code = call_set(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(code) <= 0) call_set(rt, ctx, 0x08B8542Cu, {tail, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0xA0u});
-    call_set(rt, ctx, 0x089B8884u, {self + 0x84u});
-    call_set(rt, ctx, 0x089BBAC8u, {self});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5BC54u, {self, 0xF0u, 4u});
-}
 
 // --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
 // a0 = the output holder. `first(a0 = sp)` and func_08A3F8E8(a0 = sp+4) build two handles (each checked against an
@@ -255,10 +212,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A5E7BC(Runtime &rt, AllegrexContext &ctx) {
-    pair_compare_emit(rt, ctx, 0x08CB0080u, 0x50u, PairOrder::UnsignedLess);
-}
-
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
 // pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
 // sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
@@ -317,11 +270,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p5::name, gt::ReturnKind::kind)
-NEW537(0x08C32724u, func_08C32724, Word);
-NEW537(0x08C327CCu, func_08C327CC, Word);
-NEW537(0x08C5A7B0u, func_08C5A7B0, Word);
-NEW537(0x08C5A86Cu, func_08C5A86C, Word);
-NEW537(0x08C5E120u, func_08C5E120, Word);
-NEW537(0x08C5E1DCu, func_08C5E1DC, Word);
-NEW537(0x0896BABCu, func_0896BABC, Word);
-NEW537(0x08A5E7BCu, func_08A5E7BC, Word);

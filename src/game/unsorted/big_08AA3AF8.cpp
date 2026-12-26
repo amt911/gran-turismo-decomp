@@ -33,21 +33,7 @@ float to_float(Runtime &rt, AllegrexContext &ctx, u32 argv, u32 index) {
     return ctx.fpr[0];
 }
 
-void func_08AA3AF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 argv = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(0u);
-    const float first = to_float(rt, ctx, argv, 0u);
-    const float second = to_float(rt, ctx, argv, 1u);
-    const float third = to_float(rt, ctx, argv, 2u);
-    (void)call_guest(rt, ctx, kFormatFloat, {text}, {first + psp_mul(third, second - first)});
-    if (out != text) (void)call_guest(rt, ctx, kHolderReset, {out, word(rt, text)});
-    ctx.gpr[2] = call_guest(rt, ctx, kHolderDestroy, {text});
-}
-
 } // namespace
 } // namespace big_08AA3AF8
 } // namespace gt::game
 
-GT_DECOMP(0x08AA3AF8u, gt::game::big_08AA3AF8::func_08AA3AF8, gt::ReturnKind::Word);

@@ -60,35 +60,11 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 
 // 0x089AB4F4: the same with 0x08965418 as the getter and 0x08978D3C as the action.
 
-// 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
-// self+0x60 gets v0's low four bits inserted at bit 24.
-void func_08A0F800(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B20920u, {frame.at(0u), 0x08C8E004u});
-    const u32 value = call(rt, ctx, 0x08B20A54u, {frame.at(0u), word(rt, holder), 0u});
-    put(rt, self + 0x60u, insert_bits(word(rt, self + 0x60u), value, 24u, 4u));
-}
-
 // 0x08A18764 (a0 = self): 0x08B22594(self, 0, 0); vtable 0x08CD05F0; 0x08B20BA0(self+0x260); the four words
 // self+0x280 / 0x284 / 0x288 / 0x28C are cleared. v0 = 0.
 
 // 0x08A26ED8 (a0 = self): 0x08B344E0(self); the member at +0x28 is taken and cleared (in the delay slot of the next
 // call); 0x08B3457C(self); a non-null member is tail-called through 0x08B1B99C.
-
-// 0x08A337F8 (a0 = self, a1 = source): buffer at sp+1 (0x40 bytes) filled by 0x08ABE090 from 0x08A33148(source); then
-// 0x08B85EB8(self, buffer, sp). v0 = self.
-void func_08A337F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 value = call(rt, ctx, 0x08A33148u, {source});
-    const u32 buffer = frame.at(1u);
-    call(rt, ctx, 0x08ABE090u, {value, buffer, 0x40u});
-    call(rt, ctx, 0x08B85EB8u, {self, buffer, frame.at(0u)});
-    ctx.gpr[2] = self;
-}
 
 // 0x08A40324 (a0 = self): 0x08A76ACC(self); vtable 0x08CD12A0; self+0x14 = 0; 0x08B88F44(self+0x108, 0x08CF6848);
 // tail call 0x08B215B8(self+0x18, 0, 0, 0, 0): a0-a3 and t0 carry the arguments.
@@ -135,5 +111,3 @@ void func_08A337F8(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p4::name, gt::ReturnKind::kind)
-NEWM1616(0x08A0F800u, func_08A0F800, Word);
-NEWM1616(0x08A337F8u, func_08A337F8, Word);

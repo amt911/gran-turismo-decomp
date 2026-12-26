@@ -116,9 +116,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
     call(rt, ctx, kDestroy, {frame.at(0u)});
 }
 
-void func_08A9673C(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x34u, FieldKind::Byte, CompareOp::NotEqual, 0x08CB21E8u, 0x08A97A6Cu); }
-void func_08A96944(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x34u, FieldKind::Byte, CompareOp::ResultAtLeast, 0x08CB21E8u, 0x08A97A6Cu); }
-
 // ---- the std::string wrappers ---------------------------------------------------------------------------------------
 
 // `producer(object)` fills a value object at `object_address`; a null one trips the library assert at `message`.
@@ -207,5 +204,3 @@ void keep_string(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary, u
 } // namespace gt::game
 
 #define NEW937(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_937::name, gt::ReturnKind::kind)
-NEW937(0x08A9673Cu, func_08A9673C, Word);
-NEW937(0x08A96944u, func_08A96944, Word);

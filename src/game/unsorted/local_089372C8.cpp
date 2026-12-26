@@ -1,0 +1,43 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void copy_block(Runtime &rt, u32 source, u32 destination) {
+    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
+        for (u32 inner = 0u; inner != 0x10u; inner += 4u)
+            put(rt, destination + offset + inner, word(rt, source + offset + inner));
+    }
+    for (u32 offset = 0u; offset != 0xCu; offset += 4u)
+        put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
+}
+
+} // namespace
+
+GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, u32, u32 name, u32 second)) {
+    Frame frame(game, 0x1F0u);
+    const u32 scratch = frame.at(0x80u);
+    u32 best = 0u;
+    for (u32 entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; entry += 4u) {
+        func_08B7BB6C(game, scratch, name);
+        func_08B7B9AC(game, scratch, word(game, entry));
+        func_08B7B9AC(game, scratch, second);
+        func_08B0CE58(game, frame.at(0x40u));
+        func_08B0EC60(game, frame.at(0x180u), scratch);
+        copy_block(game, frame.at(0x180u), frame.at(0u));
+        copy_block(game, frame.at(0u), frame.at(0x40u));
+        const u32 high = word(game, frame.at(0x54u));
+        const u32 low = word(game, frame.at(0x50u));
+        if (high > 0u || (high == 0u && best < low)) best = low;
+    }
+    return best;
+}
+
+} // namespace gt::game

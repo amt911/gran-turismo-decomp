@@ -276,8 +276,6 @@ constexpr InsertOps kInsert82A8{0x08BA8164u, 0x08BA7770u, 0x08BA8024u, 0x08BA807
 constexpr InsertOps kInsert996C{0x08BA9338u, 0x08BA9388u, 0x08BA91F8u, 0x08BA9248u,
                                 0x08BA92E8u, 0x08BA9298u, 0x0888879Cu, 0x08B8E594u, 0x08CA0740u};
 
-void func_08BA82A8(Runtime &rt, AllegrexContext &ctx) { insert_vector(rt, ctx, kInsert82A8); }
-
 // 0x08C0D100 (vector, position, value): insert of one 0x40-byte element {vtable +0, words +4/+8, floats +0xC..+0x1C,
 // sub-objects +0x20 / +0x30} into the vector {block +0, begin +4, capacity end +8}. With room the element before begin is
 // copied up to begin (0x089FA280 for its sub-objects) and begin moves to begin + 0x40; the value is copied to a frame
@@ -383,5 +381,4 @@ void func_08A930E8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1011(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1011::name, gt::ReturnKind::kind)
 NEW1011(0x08900A38u, func_08900A38, Word);
-NEW1011(0x08BA82A8u, func_08BA82A8, Word);
 NEW1011(0x08A930E8u, func_08A930E8, Word);

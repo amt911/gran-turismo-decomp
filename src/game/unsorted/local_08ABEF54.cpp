@@ -1,0 +1,59 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// 0x08ABEF54 and 0x08ABF0D0 (a0 = this, identical bodies): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144)
+// and 0x08B28DC4(this + 0x11C) run, and for each of the 16 entries this + 0x110 / +0x114 / +0x118 (0x10 bytes apart,
+// downwards from the highest) the +0x110 word is cleared and, when the +0x118 word is set, the array of 0x20-byte elements
+// at +0x114 (their count in its word -4) is released through its first virtual from the last element down and its storage
+// freed (0x08B61FC0), the +0x118 block too, and both words cleared. The vtable word 0x08CD63D8 is stored last (v0 = it).
+u32 destroy_entry_array(Game &game, u32 self) {
+    Frame frame(game, 0x40u);
+    put(game, self, 0x08CD6390u);
+    func_08ABF6C0(game, self + 0x144u);
+    func_08B28DC4(game, self + 0x11Cu);
+    for (u32 index = 0u; index != 16u; ++index) {
+        const u32 third = self + 0x110u - index * 0x10u;
+        const u32 second = self + 0x114u - index * 0x10u;
+        const u32 first = self + 0x118u - index * 0x10u;
+        const u32 block = word(game, first);  // read before the delay slot's store
+        put(game, third, 0u);
+        if (block == 0u) continue;
+        const u32 elements = word(game, second);
+        if (elements == 0u) continue;  // the slot's other block stays
+        u32 begin = elements;
+        const u32 end = elements + (word(game, elements - 4u) << 5);
+        if (elements != end) {
+            u32 element = end - 0x20u;
+            for (;;) {
+                const u32 destroyed = element;
+                call_pointer(game, word(game, word(game, element)), {element});
+                begin = word(game, second);
+                if (begin == destroyed) break;
+                element -= 0x20u;
+            }
+        }
+        func_08B61FC0(game, begin - 4u);
+        if (word(game, first) != 0u) func_08B61FC0(game, word(game, first));
+        put(game, second, 0u);
+        put(game, first, 0u);
+    }
+    put(game, self, 0x08CD63D8u);
+    return 0x08CD63D8u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08ABEF54u, func_08ABEF54, Word, (Game &game, u32 self)) {
+    return destroy_entry_array(game, self);
+}
+
+} // namespace gt::game

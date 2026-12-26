@@ -132,184 +132,6 @@ void pair_record(Runtime &rt, AllegrexContext &ctx, u32 self, u32 cursor, u32 sl
 } // namespace scan_08A4E198
 
 
-// 0x08963418 (a0 = out, a1 = source {id, id2}): zeroes the 4-word output, builds a reference-counted object from source[0] (a 0xA0-byte
-// allocation and its 16-byte control block, kept in out[0] / out[1]) and, when source[1] is set, a second shared pair in out[2] / out[3].
-void func_08963418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first_id = word(rt, source);
-    const u32 second_id = word(rt, source + 4u);
-    for (u32 i = 0; i < 4u; ++i) put(rt, self + 4u * i, 0u);
-    if (first_id != 0u) {
-        const u32 text = call(rt, ctx, 0x08B2B4D8u, {0x80u, first_id});
-        call(rt, ctx, 0x08BE43E4u, {frame.at(0u), text, 0x08B35254u});
-        const u32 object = call(rt, ctx, 0x08B62344u, {0xA0u});
-        call(rt, ctx, 0x08BE45C4u, {object, frame.at(0u), first_id, 0u});
-        put(rt, frame.at(0x18u), object);
-        const u32 block = call(rt, ctx, 0x08B62344u, {0x10u});
-        put(rt, block + 4u, 1u);
-        put(rt, block + 0xCu, object);
-        put(rt, block, 0x08CC6928u);
-        put(rt, block + 8u, 1u);
-        put(rt, frame.at(0x1Cu), block);
-        call(rt, ctx, 0x08B8E380u, {frame.at(0x1Cu), object, object, 1u});
-        const u32 text_block = word(rt, frame.at(4u));
-        if (text_block != 0u) ref_release(rt, ctx, text_block);
-        ctx.gpr[2] = word(rt, frame.at(0x18u));
-        const u32 new_block = word(rt, frame.at(0x1Cu));
-        const u32 old_block = word(rt, self + 4u);
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[3] = old_block;
-        if (new_block != old_block) ref_assign(rt, ctx, self + 4u, new_block);
-        const u32 local_block = word(rt, frame.at(0x1Cu));
-        if (local_block != 0u) ref_release(rt, ctx, local_block);
-    }
-    if (second_id != 0u) {
-        const u32 name = call(rt, ctx, 0x08B59AC8u, {second_id});
-        call(rt, ctx, 0x08BE43E4u, {frame.at(8u), name, 0x08B59ADCu});
-        call(rt, ctx, 0x08BE449Cu, {frame.at(0x10u), frame.at(8u), second_id, 0u});
-        ctx.gpr[2] = word(rt, frame.at(0x10u));
-        const u32 old_block = word(rt, self + 0xCu);
-        const u32 new_block = word(rt, frame.at(0x14u));
-        put(rt, self + 8u, ctx.gpr[2]);
-        ctx.gpr[3] = old_block;
-        if (new_block != old_block) ref_assign(rt, ctx, self + 0xCu, new_block);
-        const u32 local_block = word(rt, frame.at(0x14u));
-        if (local_block != 0u) ref_release(rt, ctx, local_block);
-        const u32 text_block = word(rt, frame.at(0xCu));
-        if (text_block != 0u) ref_release(rt, ctx, text_block);
-    }
-}
-
-// 0x089CFE68 (a0 = object, a1 = flag, a2 = count): resizes the current one of the object's two element vectors (selected by the word at
-// +0x178, vector records of begin/end/capacity at +0x160 + 12 * selector) to `count` elements by building the other one (copying the
-// first elements, creating fresh 0x24-byte ones), switches the selector, then destroys the surplus of the old vector and, with the flag,
-// registers a new entry in a map. v0 = the last call's result, or the vector's begin when the size already matched.
-void func_089CFE68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 selector = word(rt, self + 0x178u);
-    const u32 current = self + (selector << 4) - (selector << 2) + 0x160u;
-    put(rt, frame.at(0x44u), flag);
-    const u32 old_size = static_cast<u32>(static_cast<s32>(word(rt, current + 4u) - word(rt, current)) >> 2);
-    put(rt, frame.at(0x40u), old_size);
-    if (old_size == count) {
-        ctx.gpr[2] = word(rt, current);
-        ctx.gpr[3] = old_size;
-        return;
-    }
-    call(rt, ctx, 0x08B344E0u, {0x08CF510Cu});
-    const u32 other_selector = 1u - word(rt, self + 0x178u);
-    const u32 other = self + (other_selector << 4) - (other_selector << 2) + 0x160u;
-    const u32 fresh = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A1A720u, {fresh});
-    put(rt, frame.at(8u), fresh);
-    call(rt, ctx, 0x08A5BAB8u, {frame.at(0xCu), frame.at(8u)});
-    const u32 other_end = word(rt, other + 4u);
-    const u32 other_begin = word(rt, other);
-    const u32 other_size = static_cast<u32>(static_cast<s32>(other_end - other_begin) >> 2);
-    if (count < other_size) {
-        const u32 bytes = count << 2;
-        put(rt, frame.at(0x48u), bytes);
-        call(rt, ctx, 0x08C028F0u, {other, other_begin + bytes, other_end});
-    } else {
-        call(rt, ctx, 0x08C02A4Cu, {other, other_end, count - other_size, frame.at(0xCu)});
-        put(rt, frame.at(0x48u), count << 2);
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    if (static_cast<s32>(count) > 0) {
-        u32 index = 0u;
-        u32 offset = 0u;
-        do {
-            if (static_cast<s32>(index) < static_cast<s32>(word(rt, frame.at(0x40u)))) {
-                const u32 destination = offset + word(rt, other);
-                const u32 source = offset + word(rt, current);
-                if (destination != source) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, source)});
-            } else {
-                const u32 begin = word(rt, other);
-                const u32 element = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-                call(rt, ctx, 0x08A1A720u, {element});
-                put(rt, frame.at(4u), element);
-                const u32 destination = offset + begin;
-                call(rt, ctx, 0x08A5BAB8u, {frame.at(0x14u), frame.at(4u)});
-                if (destination != frame.at(0x14u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0x14u))});
-                call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-            }
-            ++index;
-            offset += 4u;
-        } while (count != index);
-    }
-    call(rt, ctx, 0x08B344E0u, {0x08CF5134u});
-    const u32 toggled = 1u - word(rt, self + 0x178u);
-    const u32 mark = word(rt, self + 0x198u);
-    put(rt, self + 0x178u, toggled);
-    call(rt, ctx, 0x089CE914u, {self, mark});
-    put(rt, self + 0x1A4u, 0xFFFFFFFFu);
-    if (word(rt, frame.at(0x44u)) != 0u) {
-        put(rt, frame.at(0x20u), 0x08CCFD88u);
-        put(rt, frame.at(0x38u), 0u);
-        put(rt, frame.at(0x28u), 0u);
-        put(rt, frame.at(0x2Cu), 0u);
-        put(rt, frame.at(0x30u), frame.at(0x28u));
-        put(rt, frame.at(0x34u), frame.at(0x28u));
-        const u32 key = call(rt, ctx, 0x089B9E60u);
-        put(rt, frame.at(0u), key);
-        const u32 node = call(rt, ctx, 0x08BF9104u, {frame.at(0x24u), frame.at(0u)});
-        u32 entry = node;
-        if (node == frame.at(0x28u) || word(rt, frame.at(0u)) < word(rt, node + 0x10u)) {
-            put(rt, frame.at(0x18u), word(rt, frame.at(0u)));
-            put(rt, frame.at(0x1Cu), 0u);
-            entry = call(rt, ctx, 0x08BF99BCu, {frame.at(0x24u), node, frame.at(0x18u)});
-        }
-        const u32 block = call(rt, ctx, 0x08B62344u, {0xCu});
-        put(rt, block, 0x08CCF278u);
-        put(rt, block + 4u, 0x08C02440u);
-        put(rt, block + 8u, 0u);
-        put(rt, entry + 0x14u, block);
-        put(rt, frame.at(0x20u), 0x08CCF268u);
-        put(rt, frame.at(0x3Cu), self);
-        call(rt, ctx, 0x089A9314u, {word(rt, frame.at(0x44u)), frame.at(0x20u)});
-        put(rt, frame.at(0x20u), 0x08CCF268u);
-        call(rt, ctx, 0x089FD82Cu, {frame.at(0x20u)});
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CF5134u});
-    call(rt, ctx, 0x08B1C47Cu);
-    const u32 old_selector = 1u - word(rt, self + 0x178u);
-    const u32 surplus = self + (old_selector << 4) - (old_selector << 2) + 0x160u;
-    u32 offset = word(rt, frame.at(0x48u));
-    u32 index = count;
-    while (index < static_cast<u32>(static_cast<s32>(word(rt, surplus + 4u) - word(rt, surplus)) >> 2)) {
-        u32 element = word(rt, offset + word(rt, surplus));
-        if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA69DCu});
-        call(rt, ctx, 0x08969178u, {frame.at(0x20u), element + 0xCu});
-        element = word(rt, offset + word(rt, surplus));
-        if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA69DCu});
-        element += 0xCu;
-        call(rt, ctx, 0x08969188u, {frame.at(0x10u), 0x08CF6ED8u});
-        if (element != frame.at(0x10u)) call(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0x10u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-        u32 entry = word(rt, frame.at(0x20u));
-        if (entry != 0u) {
-            const u32 pending = word(rt, frame.at(0x44u));
-            if (pending != 0u) {
-                call(rt, ctx, 0x089BA4D8u, {entry, pending});
-                entry = word(rt, frame.at(0x20u));
-            }
-            if (entry == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-            call(rt, ctx, 0x089BA6CCu, {entry, 0u});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x20u)});
-        ++index;
-        offset += 4u;
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CF510Cu});
-}
-
 // 0x089BD8EC (a0 = object, a1 = out string slot, a2 = key): looks the key up in the table at object+0x5C. Missing: the slot gets the default
 // string (0x08CF6ED8) through f_259414. Found: fills the slot from the entry's name unless it was already set, then builds a temporary
 // object from the entry (f_1C5C34 ...), asks it twice through virtual slots 0x12C / 0x130 and, per the flag word at +0x60, through 0x150
@@ -498,8 +320,6 @@ void func_08A24584(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW85(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_85::name, gt::ReturnKind::kind)
-NEW85(0x08963418u, func_08963418, Word);
-NEW85(0x089CFE68u, func_089CFE68, Word);
 NEW85(0x089BD8ECu, func_089BD8EC, Word);
 NEW85(0x08A24584u, func_08A24584, Word);
 
@@ -743,54 +563,6 @@ u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
     return native;
 }
 
-// 0x08890068 (a0 = a pointer to a header): the header's word +4 is its own address as written by the converter (a big-endian
-// word); delta = header - that. A zero delta (already relocated) answers 0. Otherwise every pointer of the file is relocated by
-// delta: the words at +0xA0, 0xA4, 0xAC, 0xB4, 0xBC, 0xCC, 0xDC (the records), 0xEC (the words) and 0xF4 (the halfwords), the
-// pointers inside each of the (+0xD8) records of 0x20 bytes (+4, +8, +0xC and +0x14, the table of (+0x10) entries of 0x10 bytes
-// whose words +0 and +4 are relocated too), the word +8 of each of the (+0xE8) entries of 0x20 bytes at +0xEC and of each of the
-// (+0xF0) entries of 0x10 bytes at +0xF4; +4 becomes the header's own address. The counts are compared as signed values. v0 = 1.
-void func_08890068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 header = word(rt, ctx.gpr[4]);
-    const u32 delta = header - swap_word(word(rt, header + 4u));
-    if (delta == 0u) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 records = relocate_word(rt, header + 0xDCu, delta);
-    relocate_word(rt, header + 0xA0u, delta);
-    relocate_word(rt, header + 0xA4u, delta);
-    relocate_word(rt, header + 0xACu, delta);
-    relocate_word(rt, header + 0xB4u, delta);
-    relocate_word(rt, header + 0xBCu, delta);
-    relocate_word(rt, header + 0xCCu, delta);
-    relocate_word(rt, header + 0xECu, delta);
-    relocate_word(rt, header + 0xF4u, delta);
-    put(rt, header + 4u, swap_word(header));
-    const s32 record_count = static_cast<s32>(swap_word(word(rt, header + 0xD8u)));
-    for (s32 index = 0; index < record_count; ++index) {
-        const u32 record = records + static_cast<u32>(index) * 0x20u;
-        const u32 entries = relocate_word(rt, record + 0x14u, delta);
-        relocate_word(rt, record + 4u, delta);
-        relocate_word(rt, record + 8u, delta);
-        relocate_word(rt, record + 0xCu, delta);
-        for (s32 entry = 0; entry < static_cast<s32>(swap_word(word(rt, record + 0x10u))); ++entry) {
-            relocate_word(rt, entries + static_cast<u32>(entry) * 0x10u, delta);
-            relocate_word(rt, entries + static_cast<u32>(entry) * 0x10u + 4u, delta);
-        }
-    }
-    const u32 words = swap_word(word(rt, header + 0xECu));
-    for (s32 index = 0; index < static_cast<s32>(swap_word(word(rt, header + 0xE8u))); ++index) {
-        relocate_word(rt, words + static_cast<u32>(index) * 0x20u + 8u, delta);
-    }
-    const u32 halfwords = swap_word(word(rt, header + 0xF4u));
-    for (s32 index = 0; index < static_cast<s32>(swap_word(word(rt, header + 0xF0u))); ++index) {
-        relocate_word(rt, halfwords + static_cast<u32>(index) * 0x10u + 8u, delta);
-    }
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08890554 (a0 = the address of the header word): undoes the load relocation of 0x08890068: the big-endian word at +4 is the
 // delta to subtract (zero: nothing to do, v0 = 0), the field is cleared, and every pointer (the three tables - 0x10-byte entries
 // at +0xF4 with their +8, 0x20-byte entries at +0xEC with their +8, the 0x20-byte records at +0xDC with their +4 / +8 / +0xC /
@@ -1000,7 +772,6 @@ void construct_object(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW110(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_110::name, gt::ReturnKind::kind)
-NEW110(0x08890068u, func_08890068, Word);
 
 // ===== merged from draft batch 114 (mergedrafts.sh) =====
 // New batch main-114 (main session): functions emitted by the recompiler that no src/ file defines or
@@ -1146,86 +917,9 @@ void func_08C23B9C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x1C)});
 }
 
-// 0x0888C2B8 (a0 = object, a1 = key): copies the placement entries of the list at +0x10 to the object at +4, resets the mode at +0x1C,
-// then sets up the per-slot state; v0 = the result of the last call (0x088936A4).
-void func_0888C2B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 count = call(rt, ctx, 0x08893D14u, {word(rt, self + 0x10u)});
-    for (u32 index = 0; static_cast<s32>(count) > 0 && index != count;) {
-        const u32 entry = call(rt, ctx, 0x08893D38u, {word(rt, self + 0x10u), index});
-        index++;
-        put(rt, frame.at(0), 0u);
-        put(rt, frame.at(4), 0u);
-        put(rt, frame.at(8), 0u);
-        put(rt, frame.at(0), word(rt, entry));
-        put(rt, frame.at(4), word(rt, entry + 4u));
-        put(rt, frame.at(8), word(rt, entry + 8u));
-        const u32 handle = call(rt, ctx, 0x08893B80u, {word(rt, self + 0x10u), static_cast<u32>(signed_byte(rt, entry + 0xCu))});
-        const u32 slot = call(rt, ctx, 0x088DAF90u, {word(rt, self + 4u), handle});
-        if (static_cast<s32>(slot) >= 0) call(rt, ctx, 0x088E0984u, {word(rt, self + 4u), slot, frame.at(0), entry + 0x10u, 0u, 0u});
-    }
-    const u32 mode = word(rt, self + 0x1Cu);
-    if (mode == 2u) {
-        call(rt, ctx, 0x088928F4u, {word(rt, self + 0x14u)});
-    } else if (mode == 1u) {
-        call(rt, ctx, 0x08892084u, {word(rt, self + 0x14u)});
-    }
-    if (call(rt, ctx, 0x088D4DB8u, {key}) != 0u) {
-        const u32 owner = word(rt, self + 4u);
-        rt.memory().store8(word(rt, owner + 0x618u), 1u);
-        call(rt, ctx, 0x088D5A04u, {word(rt, self + 4u) + 4u, 0u});
-        call(rt, ctx, 0x088D5AB8u, {word(rt, self + 4u) + 4u, 1u});
-    }
-    const u32 total = call(rt, ctx, 0x088D9F80u, {word(rt, self + 4u)});
-    u32 index = 0;
-    const u32 extra = word(rt, self + 0x34u);
-    if (extra != 0u) {
-        rt.memory().store8(extra + 0x1C34u, 1u);
-        const u32 target = word(rt, self + 0x34u);
-        const u32 half = call(rt, ctx, 0x088DA160u, {word(rt, self + 4u)});
-        rt.memory().store16(target + 0x1C32u, static_cast<std::uint16_t>(half));
-        if (static_cast<s32>(total) > 0) {
-            for (index = 0; index != total;) {
-                const u32 result = call(rt, ctx, 0x088D62FCu, {key});
-                if (result != 0u) {
-                    rt.memory().store16(word(rt, self + 0x34u) + index * 2u + 0x1558u, 0u);
-                } else {
-                    const u32 value = call(rt, ctx, 0x088DA1C8u, {word(rt, self + 4u), index});
-                    rt.memory().store16(word(rt, self + 0x34u) + index * 2u + 0x1558u, static_cast<std::uint16_t>(value));
-                }
-                index++;
-            }
-        }
-        index = 0;
-    }
-    if (static_cast<s32>(total) > 0) {
-        for (index = 0; index != total; ++index) {
-            u32 state = call(rt, ctx, 0x088D6358u, {key});
-            if (state == 2u) {
-                if (call(rt, ctx, 0x088D62FCu, {key}) == 1u) {
-                    state = call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), index}) != 0u ? 2u : 1u;
-                } else {
-                    state = 2u;
-                }
-            }
-            const u32 locked = call(rt, ctx, 0x088D4DB8u, {key});
-            const u32 owner = word(rt, self + 4u);
-            if (locked != 0u) state = 0xCu;
-            call(rt, ctx, 0x088D31B0u, {word(rt, owner + 0x620u), index, state});
-            call(rt, ctx, 0x088D3020u, {word(rt, word(rt, self + 4u) + 0x620u), index, state});
-        }
-    }
-    call(rt, ctx, 0x089178D0u, {word(rt, self + 8u)});
-    put(rt, frame.at(0x10), 4u);
-    call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0x10)});
-}
-
 } // namespace
 } // namespace new_batch_main_114
 } // namespace gt::game
 
 #define NEW114(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_114::name, gt::ReturnKind::kind)
 NEW114(0x08C23B9Cu, func_08C23B9C, Word);
-NEW114(0x0888C2B8u, func_0888C2B8, Word);

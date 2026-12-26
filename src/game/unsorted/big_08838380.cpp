@@ -99,74 +99,7 @@ void convert_entries(Runtime &rt, AllegrexContext &ctx, u32 range, u32 holder_re
     } while (entry != word(rt, range + 4u));
 }
 
-void func_08838380(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result_ref = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 query = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    const u32 element_holder = frame.at(0x34u);
-    const u32 first_holder = frame.at(0x38u);
-    const u32 second_holder = frame.at(0x3Cu);
-
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0x14u);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = method;
-    const u32 answer = call_keep(rt, ctx, method, {object, query});
-    const u32 elements = word(rt, answer + 4u);
-    call_keep(rt, ctx, kNewHolder, {result_ref});
-    u32 element = word(rt, elements);
-    if (element == word(rt, elements + 4u)) {
-        ctx.gpr[2] = result_ref;
-        return;
-    }
-    for (;;) {
-        const u32 selector = half_u(rt, element);
-        call_keep(rt, ctx, kNewHolder, {element_holder});
-        u32 item = word(rt, element + 4u);
-        if (item != word(rt, element + 8u)) {
-            for (;;) {
-                const u32 value = word(rt, item);
-                call_keep(rt, ctx, kNewHolder, {first_holder});
-                call_keep(rt, ctx, kNewHolder, {second_holder});
-                u32 holder = word(rt, first_holder);
-                u32 slot = holder_slot(rt, ctx, holder);
-                set_constant(rt, ctx, holder, slot, kFirstConstant, frame.at(0x2Cu), frame.at(0x30u), frame.at(5u), second_holder);
-                convert_entries(rt, ctx, item + 4u, second_holder, frame.at(0x28u), frame.at(0x24u));
-                call_keep(rt, ctx, kRefRelease, {second_holder});
-                call_keep(rt, ctx, kNewHolder, {second_holder});
-                holder = word(rt, first_holder);
-                slot = holder_slot(rt, ctx, holder);
-                set_constant(rt, ctx, holder, slot, kSecondConstant, frame.at(0x1Cu), frame.at(0x20u), frame.at(4u), second_holder);
-                convert_entries(rt, ctx, item + 0x10u, second_holder, frame.at(0x18u), frame.at(0x14u));
-                call_keep(rt, ctx, kRefRelease, {second_holder});
-                const u32 name = call_keep(rt, ctx, kValueName, {value});
-                holder = word(rt, element_holder);
-                slot = holder_slot(rt, ctx, holder);
-                call_keep(rt, ctx, kStringFromCString, {frame.at(0x0Cu), name, frame.at(3u)});
-                call_keep(rt, ctx, kWrapString, {frame.at(0x10u), frame.at(0x0Cu)});
-                call_keep(rt, ctx, slot, {holder, frame.at(0x10u), first_holder});
-                call_keep(rt, ctx, kRefRelease, {frame.at(0x10u)});
-                release_text(rt, ctx, frame.at(0x0Cu), 0u);
-                call_keep(rt, ctx, kRefRelease, {first_holder});
-                item += 0x1Cu;
-                if (item == word(rt, element + 8u)) break;
-            }
-        }
-        const u32 outer = word(rt, result_ref);
-        const u32 outer_slot = holder_slot(rt, ctx, outer);
-        call_keep(rt, ctx, kByteToString, {frame.at(0x08u), selector});
-        call_keep(rt, ctx, outer_slot, {outer, frame.at(0x08u), element_holder});
-        call_keep(rt, ctx, kRefRelease, {frame.at(0x08u)});
-        call_keep(rt, ctx, kRefRelease, {element_holder});
-        element += 0x10u;
-        if (element == word(rt, elements + 4u)) break;
-    }
-    ctx.gpr[2] = result_ref;
-}
-
 } // namespace
 } // namespace big_08838380
 } // namespace gt::game
 
-GT_DECOMP(0x08838380u, gt::game::big_08838380::func_08838380, gt::ReturnKind::Word);

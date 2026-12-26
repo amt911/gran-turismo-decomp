@@ -158,12 +158,6 @@ void pair_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
 }
 
-// 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, a1), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
-// 0x08A97A6C(sp, value) assigning into *a0.
-void func_0882F370(Runtime &rt, AllegrexContext &ctx) {
-    lookup_insert(rt, ctx, {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, 0x08C9A2F8u});
-}
-
 // 0x0882F52C: the same with the conversion 0x0885E9B8.
 
 // 0x08843D64 (a0 = the destination): the temporary at sp, the value at sp + 4: 0x088435A8(sp, a1), 0x08843404,
@@ -287,4 +281,3 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p12::name, gt::ReturnKind::kind)
-MAIN181(0x0882F370u, func_0882F370, Word);

@@ -109,35 +109,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // When the second object at +4 exists the same runs on its block, and the work continues in the tail call
 // 0x08B3457C on that block. v0 = 0 on the early return (the loaded +4 word).
 
-// 0x089C9528 (a0 = object): the destructor. Store the vtable 0x08CBB888, trim the array at +0x14 through
-// 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
-// +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
-// continue in the tail call 0x08A5BC54(a0, 0x80, 4).
-void func_089C9528(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 array = self + 0x14u;
-        put(rt, self, 0x08CBB888u);
-        call(rt, ctx, 0x08C012FCu, {array, word(rt, array + 8u)});
-        const u32 empty = self + 0x18u;
-        put(rt, array + 0x10u, empty);
-        put(rt, array + 0xCu, empty);
-        put(rt, array + 8u, 0u);
-        put(rt, array + 0x14u, 0u);  // in 0x089C946C's delay slot: before it runs
-        call(rt, ctx, 0x089C946Cu, {self});
-        const u32 record = self + 0x48u;  // its word at +8 was the a1 below
-        call(rt, ctx, 0x08C01C34u, {record, word(rt, record + 8u)});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-        call(rt, ctx, 0x08C00980u, {self + 0x30u});
-        call(rt, ctx, 0x08C012FCu, {array, word(rt, array + 8u)});
-        call(rt, ctx, 0x08A780B0u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x80u, 4u});
-}
-
 // 0x08A13E70 and 0x08A13F1C (byte-identical bodies; a0 = object): store the vtable 0x08CD0418,
 // 0x08ACF184(word(0x08CFFAAC), 0), the byte at +0x41 becomes 1, then 0x08A1371C, 0x08B28C74(+0x10),
 // 0x08B1B99C(word(+0x3C)), 0x08A12AE0, 0x08ACEF04(+0x240), 0x08B28BE0(+0x200), 0x08A19DD4(+0x178),
@@ -190,4 +161,3 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p5::name, gt::ReturnKind::kind)
-MAIN184(0x089C9528u, func_089C9528, Word);

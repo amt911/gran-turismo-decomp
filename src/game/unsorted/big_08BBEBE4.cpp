@@ -41,24 +41,7 @@ void release_element(Runtime &rt, AllegrexContext &ctx, u32 chars, GuestFrame &f
     if (static_cast<std::int32_t>(previous) <= 0) call_set(rt, ctx, 0x08B93554u, {rep, frame.at(0u)});
 }
 
-void func_08BBEBE4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    u32 element = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    if (element == end) return;
-    u32 chars = word(rt, element);
-    ctx.gpr[2] = chars;
-    for (;;) {
-        element += 0x10u;
-        release_element(rt, ctx, chars, frame);
-        if (element == end) break;
-        chars = word(rt, element);
-        ctx.gpr[2] = chars;
-    }
-}
-
 }  // namespace
 }  // namespace big_08BBEBE4
 }  // namespace gt::game
 
-GT_DECOMP(0x08BBEBE4u, gt::game::big_08BBEBE4::func_08BBEBE4, gt::ReturnKind::Word);

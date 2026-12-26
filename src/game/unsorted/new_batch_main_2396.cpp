@@ -33,32 +33,8 @@ u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     return call_keep(rt, ctx, target, arguments);
 }
 
-// 0x089BA420 (a0 = object, a1 = a second object read through its vtable): when the object's virtual +0x178 answers
-// non-zero, the second object's word +0x17C is called with (a1 = the second object's vtable word, the virtual's
-// second answer); then the object's virtual +0x16C, likewise, ends in a tail call of the second object's +0x170
-// slot. The second `+0x178` / `+0x16C` call is reached with a1 = `lw a1, 0x0(s2)` (the vtable word), not the object;
-// and the `jalr $s0` handler call runs with v0 and a1 both the virtual's answer, not v0 = the target.
-void func_089BA420(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (call_target(rt, ctx, word(rt, word(rt, self) + 0x178u), {self, other}) != 0u) {
-        const u32 other_vtable = word(rt, other);
-        const u32 handler = word(rt, other_vtable + 0x17Cu);
-        const u32 argument = call_target(rt, ctx, word(rt, word(rt, self) + 0x178u), {self, other_vtable});
-        call_keep(rt, ctx, handler, {other, argument});
-    }
-    if (call_target(rt, ctx, word(rt, word(rt, self) + 0x16Cu), {self}) != 0u) {
-        const u32 other_vtable = word(rt, other);
-        const u32 handler = word(rt, other_vtable + 0x170u);
-        const u32 argument = call_target(rt, ctx, word(rt, word(rt, self) + 0x16Cu), {self, other_vtable});
-        tail_call(ctx, handler, {other, argument});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_2396
 } // namespace gt::game
 
 #define NEW2396(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2396::name, gt::ReturnKind::kind)
-NEW2396(0x089BA420u, func_089BA420, Word);

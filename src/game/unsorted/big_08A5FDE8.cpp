@@ -33,20 +33,7 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initia
     return result;
 }
 
-void func_08A5FDE8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result_holder = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    const u32 field = word(rt, ctx.gpr[4] + 0x14u);
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB00F8u});
-    const u32 count = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x4Cu), {object});
-    (void)call_set(rt, ctx, 0x08A5FA8Cu, {frame.at(0u), field * count});
-    if (result_holder != frame.at(0u)) (void)call_set(rt, ctx, 0x08A5BAD8u, {result_holder, word(rt, frame.at(0u))});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 }  // namespace
 }  // namespace big_08A5FDE8
 }  // namespace gt::game
 
-GT_DECOMP(0x08A5FDE8u, gt::game::big_08A5FDE8::func_08A5FDE8, gt::ReturnKind::Word);

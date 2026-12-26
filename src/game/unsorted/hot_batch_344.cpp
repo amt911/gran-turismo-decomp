@@ -150,10 +150,6 @@ void rotate_current_matrix(Runtime &rt, AllegrexContext &ctx, u32 identity_colum
     for (unsigned column = 0u; column < 4u; ++column) v::store_quad(rt, ctx, 4u + column, matrix + 16u * column);
     ctx.gpr[2] = 0x3C360B61u;   // the constant the original leaves in v0
 }
-// 0x08B5608C rotates in the plane of the columns 1 and 2 ([0, C, S] and [0, -S, C]); the same routine with columns 0 and 1 is 0x08B55F14,
-// which no synthetic case reached and is left recompiled.
-void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rotate_current_matrix(rt, ctx, 0u, 1u, 9u, 2u, 22u); }
-
 } // namespace
 } // namespace hot_batch_344
 } // namespace gt::game
@@ -162,4 +158,3 @@ void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ro
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
-HOT344(0x08B5608Cu, func_08B5608C, Word);

@@ -72,50 +72,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x0880BFC8 (a0 = self, a1 = value): 0x08B28DCC(self, value); block = 0x089BD4DC(value); 0x0880BEC4(self+0x28, block);
 // 0x08869988(self+0x30); self+0x204 = value, self+0x200 = 0; tail call 0x08A76AA0(self+0x208).
 
-// 0x0887CC50 (a0 = a holder whose +4 is an object): two temporaries; the first is compared/merged with the second and
-// the first word of the second is returned.
-void func_0887CC50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(0xCu);
-    call(rt, ctx, 0x08B9CC58u, {first, word(rt, holder + 4u)});
-    call(rt, ctx, 0x08B18A58u, {second, first});
-    call(rt, ctx, 0x08B18A98u, {first});
-    const u32 result = word(rt, second);
-    call(rt, ctx, 0x08B18A98u, {second});
-    ctx.gpr[2] = result;
-}
-
-// 0x0891C480 (a0 = self): 0x08926D60(self); self's vtable = 0x08CC5C48; block = 0x08B62344(0xF0); 0x0891C35C(block);
-// self+0x1F8 = block, self+0x1FC = 0; tail call 0x0891A6BC(self).
-void func_0891C480(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08926D60u, {self});
-    put(rt, self, 0x08CC5C48u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0xF0u});
-    call(rt, ctx, 0x0891C35Cu, {block});
-    put(rt, self + 0x1F8u, block);
-    put(rt, self + 0x1FCu, 0u);
-    tail_call(ctx, 0x0891A6BCu, {self});
-}
-
-// 0x0897851C (a0 = self): two intrusive list heads at +0x184 and +0x18C, each initialised by 0x08BEDDC4 and made its own
-// successor. v0 is the second call's.
-void func_0897851C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = self + 0x184u;
-    const u32 second = self + 0x18Cu;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08BEDDC4u, {first});
-    put(rt, self + 0x184u, first);
-    put(rt, first + 4u, first);
-    call(rt, ctx, 0x08BEDDC4u, {second});
-    put(rt, self + 0x18Cu, second);
-    put(rt, second + 4u, second);
-}
-
 // 0x0897E884: 0x0897E844(scope), the object's floats +0xF0 +0x40 / +0x44 to +0xBC / +0xC0 (message 0x08CA3400 if null).
 
 // 0x0898970C: the same with 0x089896CC(scope) and the message 0x08CA39F0.
@@ -129,38 +85,11 @@ void func_0897851C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
 // self+0x60 gets v0's low four bits inserted at bit 24.
 
-// 0x08A18764 (a0 = self): 0x08B22594(self, 0, 0); vtable 0x08CD05F0; 0x08B20BA0(self+0x260); the four words
-// self+0x280 / 0x284 / 0x288 / 0x28C are cleared. v0 = 0.
-void func_08A18764(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B22594u, {self, 0u, 0u});
-    put(rt, self, 0x08CD05F0u);
-    call(rt, ctx, 0x08B20BA0u, {self + 0x260u});
-    put(rt, self + 0x28Cu, 0u);
-    put(rt, self + 0x280u, 0u);
-    put(rt, self + 0x284u, 0u);
-    put(rt, self + 0x288u, 0u);
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08A26ED8 (a0 = self): 0x08B344E0(self); the member at +0x28 is taken and cleared (in the delay slot of the next
 // call); 0x08B3457C(self); a non-null member is tail-called through 0x08B1B99C.
 
 // 0x08A337F8 (a0 = self, a1 = source): buffer at sp+1 (0x40 bytes) filled by 0x08ABE090 from 0x08A33148(source); then
 // 0x08B85EB8(self, buffer, sp). v0 = self.
-
-// 0x08A40324 (a0 = self): 0x08A76ACC(self); vtable 0x08CD12A0; self+0x14 = 0; 0x08B88F44(self+0x108, 0x08CF6848);
-// tail call 0x08B215B8(self+0x18, 0, 0, 0, 0): a0-a3 and t0 carry the arguments.
-void func_08A40324(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CD12A0u);
-    put(rt, self + 0x14u, 0u);
-    call(rt, ctx, 0x08B88F44u, {self + 0x108u, 0x08CF6848u});
-    tail_call(ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
-}
 
 // 0x08ADFA18: spills a2, a3, t0..t3 to the frame's variadic area (sp+0x418..0x42C); 0x08B373EC(sp, a0, sp+0x418);
 // then 0x08ADF94C(sp, a1) with f12 = 0.0. v0 is the second call's.
@@ -211,8 +140,3 @@ void func_08A40324(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p5::name, gt::ReturnKind::kind)
-NEWM1616(0x0887CC50u, func_0887CC50, Word);
-NEWM1616(0x0891C480u, func_0891C480, Word);
-NEWM1616(0x0897851Cu, func_0897851C, Word);
-NEWM1616(0x08A18764u, func_08A18764, Word);
-NEWM1616(0x08A40324u, func_08A40324, Word);

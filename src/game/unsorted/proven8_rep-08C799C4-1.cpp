@@ -218,28 +218,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 specific_me
 // the 0x30-byte record of `source` into it: words +4, +8, floats +0xC..+0x1C, the table word 0x08CCDE00 at +0, floats
 // +0x20..+0x2C.
 
-// 0x08C799C4(self, source): makes self a copy of source: self->+0 = source->+0, and the two member object slots are
-// copied at self + word(source->+X - 0xC) (X = 4 and 0); then func_08C771D4(self + 4) and
-// func_08C54A7C(self + word(self->+0 - 0xC), self + 4).
-void func_08C799C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    // The original loads the four fields and both member slot addresses before its first store.
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    const u32 second_slot = self + word(rt, second - 0xCu);
-    const u32 first_slot = self + word(rt, first - 0xCu);
-    put(rt, second_slot, third);
-    put(rt, self, first);
-    put(rt, first_slot, fourth);  // the delay slot of the call: stored before the callee runs
-    // The first call leaves a0 = self + 4, a1 = source (untouched), a2 = first_slot, a3 = third, t0 = first, t1 = fourth.
-    call(rt, ctx, 0x08C771D4u, {self + 4u, source, first_slot, third, first, fourth});
-    call(rt, ctx, 0x08C54A7Cu, {self + word(rt, word(rt, self) - 0xCu), self + 4u});
-}
-
 // 0x0880B938(self): the interval is the word at 0x08CFFAAC's +0xF0 as a number times 1e-6, clamped to
 // [1/60, 0.05]; takes the lock at self, passes it in f12 to func_08869444(self + 0x30), then a tail jump to the
 // unlock func_08B3457C(self).
@@ -505,4 +483,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p8::name, gt::ReturnKind::Word)
-MAIN11(0x08C799C4u, func_08C799C4);

@@ -389,71 +389,6 @@ void format_numbers(Runtime &rt, AllegrexContext &ctx, u32 read_pair, u32 scale_
     release_counted(rt, ctx, text, frame.at(0u));
 }
 
-// 0x088E44BC (a0 = pair of objects (word +0 = A, word +4 = B or 0), a1 = a record): the virtual slot 0x34 of A answers non-zero (B's, when A's is
-// zero): A's word +0x530 is set to 3 when it was zero (and 1 is returned either way); otherwise a state is read from A's world (0x08B089F8(A + 0xA8),
-// a byte at record + 0x81 after 0x088ED3F4), 0x08B0979C / 0x08B09A7C and 0x088ECAC8 refresh A and B, and slot 0x24 of A and of B (arguments the
-// 0x08B08A94 result and 0x088D4808's) and slot 0x2C (with the byte) must all answer non-zero; then the words +0x530 of both become 1 and 0x08B089DC
-// closes the world. v0 = 1 on success or the early cases, else 0.
-void func_088E44BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 pair = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    u32 first = word(rt, pair);
-    if (call_virtual(rt, ctx, first, 0x34u, {first}).v0 != 0u) {
-        first = word(rt, pair);
-        if (word(rt, first + 0x530u) == 0u) put(rt, first + 0x530u, 3u);
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 second = word(rt, pair + 4u);
-    if (second != 0u && call_virtual(rt, ctx, second, 0x34u, {second}).v0 != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 world = word(rt, word(rt, pair) + 0xA8u);
-    u32 flag = 0u;
-    if (call(rt, ctx, 0x08B089F8u, {world}) == 0u && record != 0u) {
-        call(rt, ctx, 0x088ED3F4u, {word(rt, pair), record});
-        flag = byte_at(rt, record + 0x81u);
-    }
-    const u32 clock = call(rt, ctx, 0x08B0979Cu);
-    call(rt, ctx, 0x08B09A7Cu, {clock});
-    call(rt, ctx, 0x088ECAC8u, {word(rt, pair)});
-    if (word(rt, pair + 4u) != 0u) call(rt, ctx, 0x088ECAC8u, {word(rt, pair + 4u)});
-    const u32 a_object = word(rt, pair);
-    const u32 a_function = word(rt, word(rt, a_object) + 0x24u);
-    const u32 a_state = call(rt, ctx, 0x08B08A94u, {world});
-    const u32 a_extra = call(rt, ctx, 0x088D4808u);
-    if (call(rt, ctx, a_function, {a_object, a_state, a_extra}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 b_object = word(rt, pair + 4u);
-    if (b_object != 0u) {
-        const u32 b_function = word(rt, word(rt, b_object) + 0x24u);
-        const u32 b_state = call(rt, ctx, 0x08B08A94u, {world});
-        const u32 b_extra = call(rt, ctx, 0x088D4808u);
-        if (call(rt, ctx, b_function, {b_object, b_state, b_extra}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    first = word(rt, pair);
-    if (call_virtual(rt, ctx, first, 0x2Cu, {first, flag}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 other = word(rt, pair + 4u);
-    if (other != 0u && call_virtual(rt, ctx, other, 0x2Cu, {other, flag}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, word(rt, pair) + 0x530u, 1u);
-    if (word(rt, pair + 4u) != 0u) put(rt, word(rt, pair + 4u) + 0x530u, 1u);
-    call(rt, ctx, 0x08B089DCu, {world});
-    ctx.gpr[2] = 1u;
-}
-
 // 0x088F05BC (a0 = object): with the object at +4 (zero: nothing, v0 untouched) and its six words at +8..+0x1C set, the byte at +0x24 non-zero and the
 // word at +0xE8 non-zero: 0x088D9CCC(object) must answer zero and 0x088DAA84(object) non-zero; then for each halfword index of the vector at
 // +0xDC..+0xE4 the record of 0x54 bytes in the table at word(+0xCC) gets 0x088F187C(record, this + 4, index), and each index with a byte
@@ -520,83 +455,6 @@ void push_back_string(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 element
 // v0 = 0). The record of 0x089E5814(this, index) gives four floats (offset by f21, scaled by f20) for 0x0896A9C4(object, four float
 // addresses...), bit 14 of the object's word +0xE0 is set from flag bits 16 & 17 of the record's word +0x20 and bits 19 / 20 go to
 // 0x089687D8 / 0x08968850. v0 = the object.
-
-// 0x08B96974 (a0 = vector of strings (begin, end, capacity-end words), a1 = position, a2 = pointer to the value): the single-element insert.
-// With room left the last element is constructed one slot further (0x08B9432C(end, end - 4)), the value is copied to a frame
-// string, the elements after the position are shifted back one by one (0x08B957D8(dest, source)), the value is assigned to the position
-// and the frame string released (0x08B60804 / 0x08B93554 unless it is the shared empty string 0x08D75298). Without room a new block of
-// twice the size (0x08B35DA0; a size of 0x3FFFFFFF reports 0x08B5ADDC) receives the elements before the position (0x08B96910), the value
-// (0x08B9432C) and the elements after it, the old range is destroyed (0x08B9688C) and freed (0x08B35254).
-// v0 = 0x08D75298 / the last call's result in the first case, new begin + new byte size in the second.
-void func_08B96974(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyString = 0x08D75298u;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    u32 end = word(rt, self + 4u);
-    if (end != word(rt, self + 8u)) {
-        if (end != 0u) {
-            call(rt, ctx, 0x08B9432Cu, {end, end - 4u});
-            end = word(rt, self + 4u);
-        }
-        end += 4u;
-        const u32 temporary = frame.at(4u);
-        put(rt, self + 4u, end);
-        call(rt, ctx, 0x08B9432Cu, {temporary, value});
-        const u32 new_end = word(rt, self + 4u);
-        const s32 shifts = static_cast<s32>((new_end - 8u - position)) >> 2;
-        if (shifts > 0) {
-            u32 destination = new_end - 4u;
-            u32 source = new_end - 8u;
-            for (s32 done = 0; done != shifts; ++done) {
-                destination -= 4u;
-                source -= 4u;
-                call(rt, ctx, 0x08B957D8u, {destination, source});
-            }
-        }
-        call(rt, ctx, 0x08B957D8u, {position, temporary});
-        const u32 text = word(rt, temporary);
-        ctx.gpr[2] = kEmptyString;
-        if (text - 0xCu != kEmptyString) {
-            const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-            if (count <= 0) call(rt, ctx, 0x08B93554u, {text - 0xCu, frame.at(0u)});
-        }
-        return;
-    }
-    u32 begin = word(rt, self);
-    const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-    if (size == 0x3FFFFFFFu) call(rt, ctx, 0x08B5ADDCu, {0x08C9F840u});
-    u32 capacity = 1u;
-    u32 bytes;
-    u32 block = 0u;
-    bool allocate = true;
-    if (size != 0u) {
-        capacity = size << 1;
-        if (capacity < size) {
-            bytes = 0xFFFFFFFCu;
-        } else {
-            bytes = capacity << 2;
-            allocate = capacity != 0u;
-        }
-    } else {
-        bytes = capacity << 2;
-    }
-    if (allocate) {
-        block = call(rt, ctx, 0x08B35DA0u, {bytes});
-        begin = word(rt, self);
-    }
-    const u32 head = call(rt, ctx, 0x08B96910u, {begin, position, block, frame.at(3u)});
-    if (head != 0u) call(rt, ctx, 0x08B9432Cu, {head, value});
-    const u32 tail = call(rt, ctx, 0x08B96910u, {position, word(rt, self + 4u), head + 4u, frame.at(2u)});
-    call(rt, ctx, 0x08B9688Cu, {word(rt, self), word(rt, self + 4u), frame.at(1u)});
-    const u32 old = word(rt, self);
-    if (old != 0u) call(rt, ctx, 0x08B35254u, {old});
-    ctx.gpr[2] = block + bytes;
-    put(rt, self + 8u, block + bytes);
-    put(rt, self + 4u, tail);
-    put(rt, self, block);
-}
 
 // 0x088EFA1C (a0 = this, a2 = pointer to a 0x92-byte block or 0): the bytes +0xC8 = 8, +0xC9 / +0xCA / +0xCB = 0; the block (or the table at
 // 0x08CDD650 for a null a2) is copied to this + 0x24; 0x088EF8B0(this + 0xB6), 0x088EF814(this + 0xB6) when the word +0x20 is set, the byte +0xC9 = the
@@ -694,5 +552,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p45::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x088E44BCu, func_088E44BC, Word);
-NEW_MAIN60(0x08B96974u, func_08B96974, Word);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AF3870 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,16 +35,19 @@ static void look_at_r2147(Runtime &rt, AllegrexContext &ctx, u32 view, u32 eye, 
 
 } // namespace
 
+} // namespace st_08AF3870_r2147
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AF3870_r2147;
+
 // Camera fitting for a point cloud (self, camera, count, points, transform): computes the camera matrix and projection,
 // then four passes aim the view at the points' centre and solve a shift and a scale per axis. Writes view at self+0x60,
 // projection at self+0x20.
-void func_08AF3870(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 camera = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 points = argument(ctx, 3);
-    const u32 transform = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x240u);
+GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera, s32 count, u32 points, u32 transform)) {
+    Frame frame(game, 0x240u);
     const u32 stack = frame.at(0x0u);
     const u32 centre = frame.at(0x58u);
     const u32 eye = frame.at(0x64u);
@@ -57,73 +64,73 @@ void func_08AF3870(Runtime &rt, AllegrexContext &ctx) {
     const u32 transform_slot = frame.at(0x1F4u);
 
     // The two trailing arguments are stored into the caller's own argument area before the first call.
-    put(rt, points_slot, points);
-    put(rt, transform_slot, transform);
+    put(game, points_slot, points);
+    put(game, transform_slot, transform);
 
-    call_virtual(rt, ctx, camera, 0xCu, {camera_matrix, camera});
-    call(rt, ctx, 0x08B507B8u, {camera_matrix});
-    call_virtual(rt, ctx, camera, 8u, {projection, camera});
-    const float aspect = call_float(rt, ctx, 0x08AF4B0Cu, {projection});
+    call_virtual(game, camera, 0xCu, {camera_matrix, camera});
+    func_08B507B8(game, camera_matrix);
+    call_virtual(game, camera, 8u, {projection, camera});
+    const float aspect = func_08AF4B0C(game, projection);
 
-    put(rt, centre, 0u);
-    put(rt, eye, word(rt, frame.at(0xE0u)));
-    put(rt, eye + 4u, word(rt, frame.at(0xE4u)));
-    put(rt, centre + 4u, 0u);
-    put(rt, eye + 8u, word(rt, frame.at(0xE8u)));
-    put(rt, up, word(rt, frame.at(0xC0u)));
-    put(rt, centre + 8u, 0u);
-    put(rt, up + 4u, word(rt, frame.at(0xC4u)));
-    put(rt, up + 8u, word(rt, frame.at(0xC8u)));
+    put(game, centre, 0u);
+    put(game, eye, word(game, frame.at(0xE0u)));
+    put(game, eye + 4u, word(game, frame.at(0xE4u)));
+    put(game, centre + 4u, 0u);
+    put(game, eye + 8u, word(game, frame.at(0xE8u)));
+    put(game, up, word(game, frame.at(0xC0u)));
+    put(game, centre + 8u, 0u);
+    put(game, up + 4u, word(game, frame.at(0xC4u)));
+    put(game, up + 8u, word(game, frame.at(0xC8u)));
 
-    u32 point = count > 0 ? word(rt, points_slot) : 0u;
+    u32 point = count > 0 ? word(game, points_slot) : 0u;
     for (s32 index = 0; index < count; ++index, point += 12u) {
-        copy_vector_r2147(rt, scales, point);
-        call(rt, ctx, 0x08B4ACE0u, {shifts, word(rt, transform_slot), scales});
-        call(rt, ctx, 0x08B4AA34u, {centre, centre, shifts});
+        copy_vector_r2147(game, scales, point);
+        func_08B4ACE0(game, shifts, word(game, transform_slot), scales);
+        func_08B4AA34(game, centre, centre, shifts);
     }
-    call(rt, ctx, 0x08B4A610u, {centre}, {static_cast<float>(count)});
+    func_08B4A610(game, centre, static_cast<float>(count));
 
     for (u32 pass = 0u; pass < 4u; ++pass) {
-        give(ctx, 0xFFFFFFFFu);  // left by the two delay loops below
-        look_at_r2147(rt, ctx, view, eye, centre, up, stack);
-        call(rt, ctx, 0x08B4E9CCu, {view_transform, view, word(rt, transform_slot)});
+          // left by the two delay loops below
+        look_at_r2147(game.rt, game.ctx, view, eye, centre, up, stack);
+        func_08B4E9CC(game, view_transform, view, word(game, transform_slot));
 
-        put(rt, extents + 4u, 0x7F7FFFFFu);
-        put(rt, extents + 0xCu, 0xFF7FFFFFu);
-        put(rt, extents, 0x7F7FFFFFu);
-        put(rt, extents + 8u, 0xFF7FFFFFu);
-        u32 cursor = count > 0 ? word(rt, points_slot) : 0u;
+        put(game, extents + 4u, 0x7F7FFFFFu);
+        put(game, extents + 0xCu, 0xFF7FFFFFu);
+        put(game, extents, 0x7F7FFFFFu);
+        put(game, extents + 8u, 0xFF7FFFFFu);
+        u32 cursor = count > 0 ? word(game, points_slot) : 0u;
         for (s32 index = 0; index < count; ++index, cursor += 12u) {
-            copy_vector_r2147(rt, frame.at(0x94u), cursor);
-            call(rt, ctx, 0x08B4ACE0u, {frame.at(0xA0u), view_transform, frame.at(0x94u)});
+            copy_vector_r2147(game, frame.at(0x94u), cursor);
+            func_08B4ACE0(game, frame.at(0xA0u), view_transform, frame.at(0x94u));
             // Track the points with the lowest and highest projected coordinate per axis; the records at extents+0x10.. and
             // extents+0x28.. walk in steps of 12 bytes, one record per axis updated.
             u32 low_record = extents + 0x10u;
             u32 high_record = extents + 0x20u;
             for (u32 axis = 0u; axis < 2u; ++axis) {
-                const float scaled = float_at(rt, frame.at(0xA0u) + axis * 4u) / -float_at(rt, frame.at(0xA8u));
-                if (scaled < float_at(rt, extents + axis * 4u)) {
-                    put_float(rt, extents + axis * 4u, scaled);
-                    put_float(rt, low_record, float_at(rt, frame.at(0xA0u)));
-                    put_float(rt, low_record + 4u, float_at(rt, frame.at(0xA4u)));
-                    put_float(rt, low_record + 8u, float_at(rt, frame.at(0xA8u)));
+                const float scaled = float_at(game, frame.at(0xA0u) + axis * 4u) / -float_at(game, frame.at(0xA8u));
+                if (scaled < float_at(game, extents + axis * 4u)) {
+                    put_float(game, extents + axis * 4u, scaled);
+                    put_float(game, low_record, float_at(game, frame.at(0xA0u)));
+                    put_float(game, low_record + 4u, float_at(game, frame.at(0xA4u)));
+                    put_float(game, low_record + 8u, float_at(game, frame.at(0xA8u)));
                 }
                 low_record += 0xCu;
-                if (float_at(rt, extents + 8u + axis * 4u) < scaled) {
-                    put_float(rt, extents + 8u + axis * 4u, scaled);
-                    put_float(rt, high_record + 8u, float_at(rt, frame.at(0xA0u)));
-                    put_float(rt, high_record + 0xCu, float_at(rt, frame.at(0xA4u)));
-                    put_float(rt, high_record + 0x10u, float_at(rt, frame.at(0xA8u)));
+                if (float_at(game, extents + 8u + axis * 4u) < scaled) {
+                    put_float(game, extents + 8u + axis * 4u, scaled);
+                    put_float(game, high_record + 8u, float_at(game, frame.at(0xA0u)));
+                    put_float(game, high_record + 0xCu, float_at(game, frame.at(0xA4u)));
+                    put_float(game, high_record + 0x10u, float_at(game, frame.at(0xA8u)));
                 }
                 high_record += 0xCu;
             }
         }
 
         for (u32 axis = 0u; axis < 2u; ++axis) {
-            const float upper = float_at(rt, extents + 8u + axis * 4u);
-            const float lower = float_at(rt, extents + axis * 4u);
-            const float window_low = float_at(rt, self + 4u + axis * 4u);
-            const float window_high = float_at(rt, self + 0xCu + axis * 4u);
+            const float upper = float_at(game, extents + 8u + axis * 4u);
+            const float lower = float_at(game, extents + axis * 4u);
+            const float window_low = float_at(game, self + 4u + axis * 4u);
+            const float window_high = float_at(game, self + 0xCu + axis * 4u);
             const float low_lower = psp_mul(window_low, lower);
             const float high_lower = psp_mul(window_high, lower);
             const float high_upper = psp_mul(window_high, upper);
@@ -133,78 +140,75 @@ void func_08AF3870(Runtime &rt, AllegrexContext &ctx) {
             const float root = std::sqrt(psp_mul(middle, middle) + constant);
             const u32 shift_slot = shifts + axis * 4u;
             if (leading == 0.0f) {
-                put_float(rt, shift_slot, (lower + upper) / (psp_mul(lower, upper) - 1.0f));
+                put_float(game, shift_slot, (lower + upper) / (psp_mul(lower, upper) - 1.0f));
             } else {
                 const float half = 0.5f / leading;
                 float shift = psp_mul(half, middle + root);
                 const float alternate = psp_mul(half, middle - root);
                 if (1.0f <= psp_mul(lower, shift) || 1.0f <= psp_mul(upper, shift)) shift = alternate;
-                put_float(rt, shift_slot, shift);
+                put_float(game, shift_slot, shift);
             }
-            const float shift = float_at(rt, shift_slot);
+            const float shift = float_at(game, shift_slot);
             const float span = window_high - window_low;
             const float lower_ratio = (lower + shift) / (1.0f - psp_mul(lower, shift));
             const float upper_ratio = (upper + shift) / (1.0f - psp_mul(upper, shift));
-            put_float(rt, scales + axis * 4u, (upper_ratio - lower_ratio) / span);
+            put_float(game, scales + axis * 4u, (upper_ratio - lower_ratio) / span);
         }
 
-        const float scale_y = float_at(rt, scales + 4u);
-        const float scale_x = float_at(rt, scales);
+        const float scale_y = float_at(game, scales + 4u);
+        const float scale_x = float_at(game, scales);
         const float fitted_x = psp_mul(aspect, scale_y);
         if (fitted_x < scale_x) {
             const float fitted_y = scale_x / aspect;
             const float inverse_x = 1.0f / scale_x;
-            const float window_low = float_at(rt, self + 8u);
-            const float window_high = float_at(rt, self + 0x10u);
-            const float lower = float_at(rt, extents + 4u);
-            const float upper = float_at(rt, extents + 0xCu);
+            const float window_low = float_at(game, self + 8u);
+            const float window_high = float_at(game, self + 0x10u);
+            const float lower = float_at(game, extents + 4u);
+            const float upper = float_at(game, extents + 0xCu);
             const float inverse_y = 1.0f / fitted_y;
-            put_float(rt, projection, inverse_x);
-            put_float(rt, projection + 0x14u, inverse_y);
-            const float shift = call_float(rt, ctx, 0x08AF3270u, {}, {fitted_y, window_low, window_high, lower, upper});
-            put_float(rt, shifts + 4u, shift);
+            put_float(game, projection, inverse_x);
+            put_float(game, projection + 0x14u, inverse_y);
+            const float shift = func_08AF3270(game, fitted_y, window_low, window_high, lower, upper);
+            put_float(game, shifts + 4u, shift);
         } else {
             const float inverse_y = 1.0f / scale_y;
             const float inverse_x = 1.0f / fitted_x;
-            const float window_low = float_at(rt, self + 4u);
-            const float window_high = float_at(rt, self + 0xCu);
-            const float lower = float_at(rt, extents);
-            const float upper = float_at(rt, extents + 8u);
-            put_float(rt, projection + 0x14u, inverse_y);
-            put_float(rt, projection, inverse_x);
-            const float shift = call_float(rt, ctx, 0x08AF3270u, {}, {fitted_x, window_low, window_high, lower, upper});
-            put_float(rt, shifts, shift);
+            const float window_low = float_at(game, self + 4u);
+            const float window_high = float_at(game, self + 0xCu);
+            const float lower = float_at(game, extents);
+            const float upper = float_at(game, extents + 8u);
+            put_float(game, projection + 0x14u, inverse_y);
+            put_float(game, projection, inverse_x);
+            const float shift = func_08AF3270(game, fitted_x, window_low, window_high, lower, upper);
+            put_float(game, shifts, shift);
         }
 
-        put(rt, frame.at(0x4Cu), word(rt, centre));
-        put(rt, frame.at(0x54u), word(rt, centre + 8u));
-        put(rt, frame.at(0x50u), word(rt, centre + 4u));
-        call(rt, ctx, 0x08B4AA68u, {frame.at(0x4Cu), frame.at(0x4Cu), eye});
-        const float distance = std::sqrt(call_float(rt, ctx, 0x08B4A720u, {frame.at(0x4Cu)}));
+        put(game, frame.at(0x4Cu), word(game, centre));
+        put(game, frame.at(0x54u), word(game, centre + 8u));
+        put(game, frame.at(0x50u), word(game, centre + 4u));
+        func_08B4AA68(game, frame.at(0x4Cu), frame.at(0x4Cu), eye);
+        const float distance = std::sqrt(func_08B4A720(game, frame.at(0x4Cu)));
 
-        copy_column_r2147(rt, frame.at(0x28u), view);
-        call(rt, ctx, 0x08B4A5E8u, {frame.at(0x28u)}, {distance});
-        const float shift_x = float_at(rt, shifts);
-        copy_vector_r2147(rt, frame.at(0x34u), frame.at(0x28u));
-        call(rt, ctx, 0x08B4A5E8u, {frame.at(0x34u)}, {shift_x});
+        copy_column_r2147(game, frame.at(0x28u), view);
+        func_08B4A5E8(game, frame.at(0x28u), distance);
+        const float shift_x = float_at(game, shifts);
+        copy_vector_r2147(game, frame.at(0x34u), frame.at(0x28u));
+        func_08B4A5E8(game, frame.at(0x34u), shift_x);
 
-        copy_column_r2147(rt, frame.at(0x10u), view + 4u);
-        call(rt, ctx, 0x08B4A5E8u, {frame.at(0x10u)}, {distance});
-        const float shift_y = float_at(rt, shifts + 4u);
-        copy_vector_r2147(rt, frame.at(0x1Cu), frame.at(0x10u));
-        call(rt, ctx, 0x08B4A5E8u, {frame.at(0x1Cu)}, {shift_y});
+        copy_column_r2147(game, frame.at(0x10u), view + 4u);
+        func_08B4A5E8(game, frame.at(0x10u), distance);
+        const float shift_y = float_at(game, shifts + 4u);
+        copy_vector_r2147(game, frame.at(0x1Cu), frame.at(0x10u));
+        func_08B4A5E8(game, frame.at(0x1Cu), shift_y);
 
-        copy_vector_r2147(rt, frame.at(0x40u), frame.at(0x34u));
-        call(rt, ctx, 0x08B4AA34u, {frame.at(0x40u), frame.at(0x40u), frame.at(0x1Cu)});
-        call(rt, ctx, 0x08B4AA68u, {centre, centre, frame.at(0x40u)});
+        copy_vector_r2147(game, frame.at(0x40u), frame.at(0x34u));
+        func_08B4AA34(game, frame.at(0x40u), frame.at(0x40u), frame.at(0x1Cu));
+        func_08B4AA68(game, centre, centre, frame.at(0x40u));
     }
 
-    give(ctx, 2u);  // the delay slot of the pass loop's branch
-    look_at_r2147(rt, ctx, self + 0x60u, eye, centre, up, stack);
-    call(rt, ctx, 0x08B4E734u, {self + 0x20u, projection});
+      // the delay slot of the pass loop's branch
+    look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, centre, up, stack);
+    func_08B4E734(game, self + 0x20u, projection);
 }
 
-} // namespace st_08AF3870_r2147
 } // namespace gt::game
-
-GT_DECOMP(0x08AF3870u, gt::game::st_08AF3870_r2147::func_08AF3870, gt::ReturnKind::Void);

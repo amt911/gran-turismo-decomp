@@ -85,8 +85,6 @@ void forward_to_object_tail(Runtime &rt, AllegrexContext &ctx, u32 slot_offset) 
     ctx.fpr[0] = result.f0;
 }
 
-void func_08B2B22C(Runtime &rt, AllegrexContext &ctx) { forward_to_object_tail(rt, ctx, 0x20u); }
-
 // Follows a chain at self+0xF8 through func_08965D98 while the node's word +0xE0 has bit 0x1000 set; answers the node.
 
 // Walks self+0xF4 through func_08968E68 until a node has bit 0x10 of its word +0x60; answers 1 then, 0 when the walk ends.
@@ -118,4 +116,3 @@ void func_08B2B22C(Runtime &rt, AllegrexContext &ctx) { forward_to_object_tail(r
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3442_p8::name, gt::ReturnKind::kind)
-NEWM(0x08B2B22Cu, func_08B2B22C, Word);

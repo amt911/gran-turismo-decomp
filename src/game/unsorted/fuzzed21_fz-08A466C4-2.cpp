@@ -117,10 +117,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 
 
 
-void func_08A466C4(Runtime &rt, AllegrexContext &ctx) {
-    walk_table_entries(rt, ctx, 0x08CAE414u, 0x08CDEFD8u, 0x08CDF018u, 0x08CAE370u);
-}
-
 // func_08AA6A4C: rebuilds the vector at self+0x1C, relinks the list at self+0x10 and calls func_08AA6178 for each index.
 
 // func_088E16D4: looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit
@@ -140,4 +136,3 @@ void func_08A466C4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_f21::name, gt::ReturnKind::Word)
-NEWM(0x08A466C4u, func_08A466C4);

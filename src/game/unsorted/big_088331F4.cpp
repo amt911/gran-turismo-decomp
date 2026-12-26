@@ -39,44 +39,7 @@ s32 trunc_w_s(float value) {
     return static_cast<s32>(value);
 }
 
-void func_088331F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 argc = ctx.gpr[6];
-    const u32 argv = ctx.gpr[7];
-    if (static_cast<s32>(argc) > 0) {
-        const u32 object = word(rt, argv);
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-        const u32 table = word(rt, object);
-        const float value = call_keep(rt, ctx, word(rt, table + 0x54u), {object}).f0;
-        const u32 cast = frame.at(8);
-        call_keep(rt, ctx, 0x088297A8u, {cast, self_ref});
-        const u32 owner = word(rt, cast);
-        if (owner == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-        const u32 holder = call_keep(rt, ctx, 0x088294D0u, {owner}).v0;
-        call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-        const u32 record = call_keep(rt, ctx, 0x0885EDF8u, {holder}).v0;
-        put(rt, record + 0x648u, static_cast<u32>(trunc_w_s(value * 1000.0f)));
-        ctx.gpr[2] = record;
-        return;
-    }
-    const u32 cast = frame.at(4);
-    call_keep(rt, ctx, 0x088297A8u, {cast, self_ref});
-    const u32 owner = word(rt, cast);
-    if (owner == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 holder = call_keep(rt, ctx, 0x088294D0u, {owner}).v0;
-    call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-    const u32 record = call_keep(rt, ctx, 0x0885EDECu, {holder}).v0;
-    const float thousandths = static_cast<float>(static_cast<s32>(word(rt, record + 0x648u))) / 1000.0f;
-    call_keep(rt, ctx, 0x08A87EECu, {frame.at(0)}, {thousandths});
-    const u32 made = word(rt, frame.at(0));
-    if (result_slot != frame.at(0)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, made});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-
 } // namespace
 } // namespace big_088331F4
 } // namespace gt::game
 
-GT_DECOMP(0x088331F4u, gt::game::big_088331F4::func_088331F4, gt::ReturnKind::Word);

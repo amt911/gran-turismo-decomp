@@ -181,8 +181,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
     callf(rt, ctx, target.function, {target.pointer, frame.at(0u)}, {});
 }
 
-void func_08C13170(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BEFE08u, 0x30u); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // Divide a field of a0 by a virtual getter's answer. `holder` (a3) is the object whose slot `vtable_offset` gives both the
 // dividend's source (queried twice, guarded when null) and the divisor; the field at +0x14 of a0 is loaded in the second guard
@@ -309,8 +307,6 @@ void exception_pair(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B60DB8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08B61BC8u, {frame.at(0u)});
 }
-void func_08C5D020(Runtime &rt, AllegrexContext &ctx) { exception_pair(rt, ctx); }
-
 // 0x08C7A064 (a0 = the destination, a1 = the source record): copy-constructor with vtable-relative field offsets - the four
 // words the source's +0, +4, +8 and +0x10 objects hold at -0xC are the destinations' offsets, +4 is zeroed, then the words at
 // source +0xC, +0x14, +0x18, +0x20 and +0x24 and the source's own first word are stored through those offsets;
@@ -414,28 +410,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // whose +0x2C slot is the function, 0x088D4808() as the fourth argument, the call with (device, owner, answer, fourth, flag);
 // a non-zero answer clears self's +0x574 and +0x560..+0x570. v0 = 1 when that call answered non-zero.
 
-// 0x088ECCD4 (a0 = a source object, a1 = a byte, a2 = a four-halfword source): the virtual at +0x18 of a0 (a1 = 0) answers the
-// first two words of a stack record; +8 is the byte, +0xA is (a2 != 0), +0xC..+0x12 are a2's four halfwords (when a2 exists) and
-// +0x14..+0x17 are the four bytes at a0+0x4AC. The virtual at +0xF4 of a0[0x538] takes the record with
-// (device, 0, -1, 3, &record, 0x18).
-void func_088ECCD4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 byte = ctx.gpr[5] & 0xFFu;
-    const u32 source = ctx.gpr[6];
-    const GuestResult first = call_slot(rt, ctx, self, 0x18u, {self, 0u});
-    put(rt, frame.at(0u), first.v0);
-    put(rt, frame.at(4u), first.v1);
-    put16(rt, frame.at(8u), byte);
-    put16(rt, frame.at(0xAu), source != 0u ? 1u : 0u);
-    if (source != 0u) {
-        for (u32 index = 0; index != 8u; index += 2u) put16(rt, frame.at(0xCu + index), load16(rt, source + index));
-    }
-    for (u32 index = 0; index != 4u; ++index) put8(rt, frame.at(0x14u + index), load8(rt, self + 0x4ACu + index));
-    const u32 device = word(rt, self + 0x538u);
-    call_slot(rt, ctx, device, 0xF4u, {device, 0u, 0xFFFFFFFFu, 3u, frame.at(0u), 0x18u});
-}
-
 // 0x08900350 (a0 = a moving object): when the timer at +0x41C is negative it restarts from +0x414/+0x418; a speed of exactly
 // 1.0 becomes 1.3; and when the three timed values at +0x49C/+0x4A0/+0x4A4 are exactly 100.0, 1000.0 and 0, the +0xC, +0x30
 // and +0x38 words replace them (and +0x34). No frame, no call.
@@ -486,6 +460,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p6::name, gt::ReturnKind::kind)
-NEW15(0x088ECCD4u, func_088ECCD4, Word);
-NEW15(0x08C13170u, func_08C13170, Word);
-NEW15(0x08C5D020u, func_08C5D020, Word);

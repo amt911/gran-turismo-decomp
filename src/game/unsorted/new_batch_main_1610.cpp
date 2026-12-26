@@ -83,16 +83,6 @@ private:
 
 // --- forwarders and small stores -------------------------------------------------------------------------------------------
 
-// 0x08AD9708 (f12 = value): func_2D55A0(value) runs, then func_2D55EC(1, value) answers in f0.
-void func_08AD9708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[20] = ctx.fpr[12];
-    (void)call_keep(rt, ctx, 0x08AD95A0u, {}, {});
-    (void)call_setf(rt, ctx, 0x08AD95ECu, {1u}, {ctx.fpr[20]});
-    ctx.fpr[20] = saved_f20;
-}
-
 // 0x08AF4B1C (a0 = object): slot 8 of the object's vtable runs with a0 = a stack temporary, then func_08AF4B0C(temporary).
 
 // 0x08B2BCA0 (a0 = object): func_08B344E0(object) and func_08B2BC5C(object) run, then func_08B3457C(object) is a tail call.
@@ -111,19 +101,6 @@ void func_08AD9708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x0880BF34 (a0 = object): func_08A5B9EC(object + 0x208), func_088697E8(object + 0x30) and func_0880BEE8(object + 0x28) run,
 // then func_08B28DC4(object) is a tail call.
 
-// 0x08AF75DC (a0 = object): func_08C3FF20(base, base + (index << 5), block) with base = object[+0x1C], index = the halfword at +0x16
-// and block = { 0x08AF7290, 0 } on the stack.
-void func_08AF75DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t index = half_u(rt, self + 0x16u);
-    const std::uint32_t base = word(rt, self + 0x1Cu);
-    const std::uint32_t block = frame.at(0u);
-    put(rt, block, 0x08AF7290u);
-    put(rt, block + 4u, 0u);
-    (void)call_set(rt, ctx, 0x08C3FF20u, {base, base + (index << 5), block});
-}
-
 // 0x088588AC (a0 = object, a1 = argument): func_08A76AB4(object, 0x08CF6ED8) runs, then func_08858784(object, argument) is a tail call.
 // 0x08974918: func_089D8A60(object, 0x08CF6ED8) runs, then func_0897482C(object, argument) is a tail call.
 // 0x0897DBDC: func_08A76AB4(object, 0x08CF6ED8) runs, then func_0897DAA4(object, argument) is a tail call.
@@ -134,82 +111,12 @@ void func_08AF75DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x0890F838 (a0 = first, a1 = second, a3 = third): func_0890F664(first, second, third) runs, func_08AB8774(second, 0) runs,
 // then func_08AB8768(second) is a tail call with f12 = 30.0.
 
-// 0x08B48BFC (a0 = pointer to a word): the word 0 gives 0x08CB5668, 1 gives 0x08CB5660, any other value 0x08CB5664; v0 = that.
-void func_08B48BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t kind = word(rt, ctx.gpr[4]);
-    if (kind == 0u) {
-        ctx.gpr[2] = 0x08CB5668u;
-    } else if (kind == 1u) {
-        ctx.gpr[2] = 0x08CB5660u;
-    } else {
-        ctx.gpr[2] = 0x08CB5664u;
-    }
-}
-
 // 0x08B76A8C (a0 = pointer to a word): v0 = the word; a non-null word goes to func_08B76A84(pointer), then func_08B35254(answer)
 // is a tail call. A null word returns as is.
 
-
-// 0x08B1202C (a0, a1): func_08B26B74(&buffer[0x1840], a0, a1, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
-void func_08B1202C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x1840u);
-    (void)call_set(rt, ctx, 0x08B26B74u, {frame.at(0u), ctx.gpr[4], ctx.gpr[5], 0u});
-    (void)call_set(rt, ctx, 0x08B24DB4u, {frame.at(0u)});
-}
-
-// 0x08BEF08C (a0 = source, a1 = end, a2 = destination): copies floats from source to destination while the source advances
-// (the source pointer is bumped in the delay slot of the null-destination test, so a null destination only skips the store
-// once, and the destination still advances). v0 = the advanced destination.
-void func_08BEF08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t end = ctx.gpr[5];
-    std::uint32_t dest = ctx.gpr[6];
-    ctx.gpr[2] = dest;
-    if (source == end) return;
-    std::uint32_t next = source;
-    for (;;) {
-        next += 4u;  // `addiu v1, v1, 4` sits in the delay slot of `beqz dest` and runs either way
-        if (dest != 0u) put_float(rt, dest, float_at(rt, source));
-        source = next;
-        dest += 4u;
-        if (next == end) break;
-    }
-    ctx.gpr[2] = dest;
-}
-
-// 0x088D5AC8 (a0 = holder, a1-a3 = three 16-bit values): each value is byte-swapped into the word the holder points at, at
-// +0x30, +0x32 and +0x34 (the word is reloaded before each store, so a store that changes it is seen); v0 = the last word.
-void func_088D5AC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first = swap_half_bytes(ctx.gpr[5] & 0xFFFFu);
-    const std::uint32_t second = swap_half_bytes(ctx.gpr[6] & 0xFFFFu);
-    const std::uint32_t third = swap_half_bytes(ctx.gpr[7] & 0xFFFFu);
-    put16(rt, word(rt, self) + 0x30u, first);
-    put16(rt, word(rt, self) + 0x32u, second);
-    const std::uint32_t holder = word(rt, self);
-    put16(rt, holder + 0x34u, third);
-    ctx.gpr[2] = holder;
-}
-
-// 0x088D5D54 (a0 = holder, a1-a3 = three outputs): the halfwords at +0x30, +0x32 and +0x34 of the word the holder points at
-// are byte-swapped out to a1, a2 and a3; v0 = the last one.
-void func_088D5D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    put16(rt, ctx.gpr[5], swap_half_bytes(half_u(rt, word(rt, self) + 0x30u)));
-    put16(rt, ctx.gpr[6], swap_half_bytes(half_u(rt, word(rt, self) + 0x32u)));
-    ctx.gpr[2] = swap_half_bytes(half_u(rt, word(rt, self) + 0x34u));
-    put16(rt, ctx.gpr[7], ctx.gpr[2]);
-}
 
 } // namespace
 } // namespace new_batch_main_1610
 } // namespace gt::game
 
 #define NEW1610(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1610::name, gt::ReturnKind::kind)
-NEW1610(0x08AD9708u, func_08AD9708, Float);
-NEW1610(0x08AF75DCu, func_08AF75DC, Word);
-NEW1610(0x08B48BFCu, func_08B48BFC, Word);
-NEW1610(0x08B1202Cu, func_08B1202C, Word);
-NEW1610(0x08BEF08Cu, func_08BEF08C, Word);
-NEW1610(0x088D5AC8u, func_088D5AC8, Word);
-NEW1610(0x088D5D54u, func_088D5D54, Word);

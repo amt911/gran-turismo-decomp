@@ -193,55 +193,8 @@ struct ScopedStackPointer {
 
 // FUNCTIONS
 
-// at vtable+0xD8 / +0xDC / +0xE0, then assigns the temporary to a1 and releases it.
-void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 other = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[22] = destination;
-    ctx.gpr[20] = other;
-    ctx.gpr[18] = self;
-    const u32 own = call_indirect(rt, ctx, word(rt, word(rt, self) + 0xD8u), {self});
-    ctx.gpr[19] = own;
-    const u32 object = word(rt, other);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB211Cu});
-    const u32 object_size = call_indirect(rt, ctx, word(rt, word(rt, object) + 0xD8u), {object});
-    // The delay slot of `jal 0x08A951B8` copies v0 (object_size) into s5 before the call; the helper's result is
-    // never read, so the value passed on below is object_size.
-    ctx.gpr[21] = object_size;
-    call(rt, ctx, 0x08A951B8u, {frame.at(0u), own + object_size, ctx.gpr[6], other});
-    const u32 temporary = word(rt, frame.at(0u));
-    ctx.gpr[17] = temporary;
-    if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2180u, own + object_size, ctx.gpr[6], other});
-    const u32 holder = word(rt, temporary);
-    const u32 vtable = word(rt, self);
-    const u32 swap = word(rt, holder + 0xE0u);
-    ctx.gpr[16] = swap;
-    const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0xDCu), {self, 0u});
-    call_indirect(rt, ctx, swap, {temporary, 0u, value, own});
-    const u32 again = word(rt, frame.at(0u));
-    ctx.gpr[17] = again;
-    if (again == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2180u, 0u, value, own});
-    const u32 source = word(rt, word(rt, again) + 0xE0u);
-    ctx.gpr[18] = source;
-    const u32 target = word(rt, other);
-    ctx.gpr[16] = target;
-    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB211Cu, 0u, value, own});
-    const u32 value2 = call_indirect(rt, ctx, word(rt, word(rt, target) + 0xDCu), {target, 0u, value, own});
-    call_indirect(rt, ctx, source, {again, own, value2, object_size});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u)), value2, object_size});
-    const GuestResult released = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0u), word(rt, frame.at(0u)), value2, object_size}, {});
-    ctx.gpr[2] = released.v0;
-    ctx.gpr[3] = released.v1;
-    ctx.fpr[0] = released.f0;
-}
-
 } // namespace
 } // namespace new_batch_21_p51
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p51::name, gt::ReturnKind::kind)
-NEW21(0x08A95220u, func_08A95220, Word);

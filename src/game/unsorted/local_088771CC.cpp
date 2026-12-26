@@ -1,0 +1,238 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0887.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+s32 trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<s32>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<s32>(value);
+}
+
+void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u32 destroy) {
+    const u32 representation = data - 0xCu;
+    if (representation == empty_text) return;
+    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) call_address(game, destroy, {representation, frame.at(0u)});
+}
+
+// 0x089714C0 / 0x08971584 / 0x08971648 / 0x0897170C: reads a byte from the stream a1 (its virtual +8 gets a descriptor tagged
+// 0x08CCD9C0 and a temporary string that points at the byte), drops the string, and when the byte is non-zero calls
+// `target(self, argument)`.
+u32 forward_stream_flag(Game &game, u32 self, u32 stream, u32 target, u32 argument) {
+    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    Frame frame(game, 0x30u);
+    const u32 vtable = word(game, stream);
+    put(game, frame.at(8u), kEmptyStreamText + 0xCu);
+    put(game, frame.at(0xCu), 0xFFFFFFFFu);
+    put(game, frame.at(0x10u), frame.at(1u));
+    put(game, frame.at(4u), 0x08CCD9C0u);
+    call_pointer(game, word(game, vtable + 8u), {stream, frame.at(4u), vtable});
+    const u32 data = word(game, frame.at(8u));
+    put(game, frame.at(4u), 0x08CCD990u);
+    drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
+    const u32 flag = u8_at(game, frame.at(1u));
+    low_word_before(game, flag);
+    if (flag != 0u) return call_address(game, target, {self, argument}).v0;
+    return flag;
+}
+
+// 0x08C1C790 and six copies: allocates a 0x24-byte node (0x08A5BC20, 4-aligned), initialises it from a1 (0x08A80214), sets its
+// table to `vtable` and two (pointer, count) pairs read through a2 / a3 at +0x14/+0x18 and +0x1C/+0x20, links it into a frame
+// slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
+u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
+    Frame frame(game, 0x30u);
+    const u32 second_value = word(game, second);
+    const u32 first_value = word(game, first);
+    const u32 second_extra = word(game, second + 4u);
+    const u32 first_extra = word(game, first + 4u);
+    const u32 node = func_08A5BC20(game, 0x24u, 4u);
+    func_08A80214(game, node, name);
+    put(game, node, vtable);
+    put(game, node + 0x18u, first_extra);
+    put(game, node + 0x14u, first_value);
+    put(game, node + 0x20u, second_extra);
+    put(game, node + 0x1Cu, second_value);
+    put(game, frame.at(0u), node);
+    func_08A5D414(game, frame.at(4u), frame.at(0u));
+    func_08A7C5C8(game, owner, frame.at(4u));
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// 0x08C1C790 and six copies: allocates a 0x24-byte node (0x08A5BC20, 4-aligned), initialises it from a1 (0x08A80214), sets its
+// table to `vtable` and two (pointer, count) pairs read through a2 / a3 at +0x14/+0x18 and +0x1C/+0x20, links it into a frame
+// slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
+void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
+    Frame frame(game, 0x30u);
+    const u32 second_value = word(game, second);
+    const u32 first_value = word(game, first);
+    const u32 second_extra = word(game, second + 4u);
+    const u32 first_extra = word(game, first + 4u);
+    const u32 node = func_08A5BC20(game, 0x24u, 4u);
+    func_08A80214(game, node, name);
+    put(game, node, vtable);
+    put(game, node + 0x18u, first_extra);
+    put(game, node + 0x14u, first_value);
+    put(game, node + 0x20u, second_extra);
+    put(game, node + 0x1Cu, second_value);
+    put(game, frame.at(0u), node);
+    func_08A5D414(game, frame.at(4u), frame.at(0u));
+    func_08A7C5C8(game, owner, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(4u));
+}
+
+} // namespace
+
+// 0x088771CC: reads a value pair into a frame slot (0x08AB85F0, 0x08AB856C, 0x08B77BF4, 0x08B71EC8) and, when the pair's
+// second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
+// it read is dropped.
+GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, u32 self, u32 a1)) {
+    constexpr u32 kEmptyNotifierText = 0x08D75298u;
+    {
+        Frame frame(game, 0x40u);
+        const u32 text = frame.at(4u);
+        func_08AB85F0(game, text, a1);
+        const u32 answer = func_08AB856C(game, text);
+        const u64 both = func_08B77BF4(game, answer);
+        const u32 low = static_cast<u32>(both);
+        const float answer_2 = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+        const float scale = answer_2;
+        if (static_cast<s32>(word(game, frame.at(0xCu))) > 0) {
+            const u32 found = func_088757B0(game, self, 0x08CA0074u);
+            if (found != 0u) func_08AF4470(game, found + 0xCu, scale);
+        }
+        drop_string_reference(game, frame, word(game, frame.at(4u)), kEmptyNotifierText, 0x08B93554u);
+    }
+}
+
+GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, u32 object, u32 source, u32 a2, float f0)) {
+    const u32 flags = a2 & 0xFFu;
+    const u32 kind = u8_at(game, object + 0xFDu);
+    const float scaled = f0 * 4096.0f;
+    if (kind >= 6u) {
+        return;
+    }
+    // Index = (kind + the byte at +0xFC) mod 6 by the multiply-high trick of the original (`mult` by 0x2AAAAAAB, then x - 6 * hi).
+    const u32 base_index = kind + u8_at(game, object + 0xFCu);
+    const s32 quotient = static_cast<s32>((static_cast<s64>(static_cast<s32>(base_index)) * 0x2AAAAAABLL) >> 32);
+    const u32 index = base_index - 6u * static_cast<u32>(quotient);
+    const u32 record = object + 0x74u + index * 20u;
+    u32 last_word = 0u;
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
+        last_word = word(game, source + offset);
+        put(game, record + offset, last_word);
+    }
+    // The float to unsigned conversion: at or above 2^31 it converts (value - 2^31) and sets bit 31.
+    const u32 truncated = (2147483648.0f <= scaled)
+        ? (static_cast<u32>(trunc_w_s(scaled - 2147483648.0f)) | 0x80000000u)
+        : static_cast<u32>(trunc_w_s(scaled));
+    put16(game, record + 0x12u, flags);
+    put16(game, record + 0x10u, truncated);
+    const u32 count = u8_at(game, object + 0xFDu) + 1u;
+    put8(game, object + 0xFDu, count);
+}
+
+GT_FUNCTION(0x089714C0u, func_089714C0, Word, (Game &game, u32 self, u32 stream)) {
+    return forward_stream_flag(game, self, stream, 0x089664D4u, 4u);
+}
+
+GT_FUNCTION(0x08971584u, func_08971584, Word, (Game &game, u32 self, u32 stream)) {
+    return forward_stream_flag(game, self, stream, 0x089664D4u, 1u);
+}
+
+GT_FUNCTION(0x08971648u, func_08971648, Word, (Game &game, u32 self, u32 stream)) {
+    return forward_stream_flag(game, self, stream, 0x08966610u, 4u);
+}
+
+GT_FUNCTION(0x0897170Cu, func_0897170C, Word, (Game &game, u32 self, u32 stream)) {
+    return forward_stream_flag(game, self, stream, 0x08966610u, 1u);
+}
+
+// func_08C1C680 with other constants:
+GT_FUNCTION(0x08C1C790u, func_08C1C790, Word, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    return construct_node_u32(game, owner, name, first, second, 0x08CD1EB0u);
+}
+
+// 0x08C1F1D4: allocates a 0x24-byte node initialised from a1 with the table 0x08CD25B8 (see construct_node above).
+GT_FUNCTION(0x08C1F1D4u, func_08C1F1D4, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD25B8u);
+}
+
+// 0x08C1F404: allocates a 0x24-byte node initialised from a1 with the table 0x08CD2600 (see construct_node above).
+GT_FUNCTION(0x08C1F404u, func_08C1F404, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD2600u);
+}
+
+GT_FUNCTION(0x08C24DA8u, func_08C24DA8, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD39D0u);
+}
+
+// 0x08C29A14: allocates a 0x24-byte node initialised from a1 with the table 0x08CD41E0 (see construct_node above).
+GT_FUNCTION(0x08C29A14u, func_08C29A14, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD41E0u);
+}
+
+// 0x08C2A1D0: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4270 (see construct_node above).
+GT_FUNCTION(0x08C2A1D0u, func_08C2A1D0, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD4270u);
+}
+
+// 0x08C2A924: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4390 (see construct_node above).
+GT_FUNCTION(0x08C2A924u, func_08C2A924, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD4390u);
+}
+
+GT_FUNCTION(0x08C2D124u, func_08C2D124, Word, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    return construct_node_u32(game, owner, name, first, second, 0x08CD44F0u);
+}
+
+// 0x08C2F54C: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4800 (see construct_node above).
+GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+    construct_node_void(game, owner, name, first, second, 0x08CD4800u);
+}
+
+// func_08C746F0(count = a0, character = a1 & 0xFF): a counted string of `count` copies of the byte `character`, at the end
+// of a block from func_08C74398(count, 0): block[0] = count, block[8] = 0, a single character is stored inline (the jal's
+// delay slot) instead of letting func_08B36018(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
+// count == 0 returns the shared empty string at 0x08D77498 + 0xC and allocates nothing. v0 = the characters.
+GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 a1)) {
+    const u32 empty_text = 0x08D77498u + 0xCu;
+    const u32 character = sext(a1, 8);
+    Frame frame(game, 0x20u);
+    if (count == 0u) {
+        return empty_text;
+    }
+    const u32 block = func_08C74398(game, count, 0u);
+    const u32 chars = block + 0xCu;
+    if (count == 1u) put8(game, chars, character);
+    else (void)gt_libc_memset(game, chars, character, count);
+    put(game, block, count);
+    put(game, block + 8u, 0u);
+    put8(game, chars + count, u8_at(game, 0x08CDBE28u));
+    return chars;
+}
+
+} // namespace gt::game

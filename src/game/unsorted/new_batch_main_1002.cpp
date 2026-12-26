@@ -97,99 +97,6 @@ inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
     return (target & ~mask) | ((value << pos) & mask);
 }
 
-// 0x088CD2FC (a0 = object, a1 = index): builds the normal/tangent frame of element `index` (stride 40 at +0x30) from its own
-// floats and the next element's (index+1, or index-35 when that reaches 0x24), normalises both, and writes three vectors at
-// +0x640, +0x64C and +0x658 of the 36-byte slot. The 0x46 element takes the other operand order. v0 = object + index * 40.
-// Fix over the old draft: the element floats are +8 / +0xC / +0x10 (the old draft read +0x14 / +0x18).
-void func_088CD2FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 s7 = index << 3;
-    const u32 s6 = index << 5;
-    const u32 element = object + (s7 + s6 + 0x30u);
-    const u32 limit = (signed_of(index + 1u) < 0x24) ? (index + 1u) : (index - 0x23u);
-    const u32 next = object + (limit * 40u + 0x30u);
-    const float one = 1.0f;
-
-    const float f7 = float_at(rt, element + 8u);
-    const float f6 = float_at(rt, element + 0xCu);
-    const float f5 = float_at(rt, element + 0x10u);
-    const float f4 = float_at(rt, next + 8u);
-    const float f3 = float_at(rt, next + 0xCu);
-    const float f2 = float_at(rt, next + 0x10u);
-    put_float(rt, frame.at(0x48u), f7);
-    put_float(rt, frame.at(0x4Cu), f6);
-    put_float(rt, frame.at(0x50u), f5);
-    put_float(rt, frame.at(0x54u), f4);
-    put_float(rt, frame.at(0x58u), f3);
-    put_float(rt, frame.at(0x5Cu), f2);
-    put_float(rt, frame.at(0x60u), float_at(rt, next + 0x14u));
-    put_float(rt, frame.at(0x64u), float_at(rt, next + 0x18u));
-    put_float(rt, frame.at(0x68u), float_at(rt, next + 0x1Cu));
-
-    if (index == 0x46u) {
-        put_float(rt, frame.at(0x3Cu), f4);
-        put_float(rt, frame.at(0x40u), f3);
-        put_float(rt, frame.at(0x44u), f2);
-        (void)call_set(rt, ctx, 0x08B4AA68u, {frame.at(0x3Cu), frame.at(0x3Cu), frame.at(0x48u)});
-        put_float(rt, frame.at(0x78u), float_at(rt, frame.at(0x3Cu)));
-        put_float(rt, frame.at(0x7Cu), float_at(rt, frame.at(0x40u)));
-        put_float(rt, frame.at(0x80u), float_at(rt, frame.at(0x44u)));
-    } else {
-        put_float(rt, frame.at(0x30u), f7);
-        put_float(rt, frame.at(0x34u), f6);
-        put_float(rt, frame.at(0x38u), f5);
-        (void)call_set(rt, ctx, 0x08B4AA68u, {frame.at(0x30u), frame.at(0x30u), frame.at(0x54u)});
-        put_float(rt, frame.at(0x78u), float_at(rt, frame.at(0x30u)));
-        put_float(rt, frame.at(0x7Cu), float_at(rt, frame.at(0x34u)));
-        put_float(rt, frame.at(0x80u), float_at(rt, frame.at(0x38u)));
-    }
-
-    const float normal_length = std::sqrt(call_setf(rt, ctx, 0x08B4A720u, {frame.at(0x78u)}, {}).f0);
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0x78u)}, {one / normal_length});
-    const float second_length = std::sqrt(call_setf(rt, ctx, 0x08B4A720u, {frame.at(0x60u)}, {}).f0);
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0x60u)}, {one / second_length});
-    (void)call_set(rt, ctx, 0x08B4A9D0u, {frame.at(0x84u), frame.at(0x60u), frame.at(0x78u)});
-
-    put_float(rt, frame.at(0x6Cu), float_at(rt, frame.at(0x84u)));
-    put_float(rt, frame.at(0x70u), float_at(rt, frame.at(0x88u)));
-    put_float(rt, frame.at(0x74u), float_at(rt, frame.at(0x8Cu)));
-    const u32 slot = (index << 2) + s6;
-    const u32 out0 = object + (slot + 0x640u);
-    const u32 out1 = object + (slot + 0x64Cu);
-
-    const float third_length = std::sqrt(call_setf(rt, ctx, 0x08B4A720u, {frame.at(0x6Cu)}, {}).f0);
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0x6Cu)}, {one / third_length});
-    put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x6Cu)));
-    put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x70u)));
-    put_float(rt, frame.at(0x20u), float_at(rt, frame.at(0x74u)));
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0x18u)}, {float_at(rt, object + 0x604u)});
-
-    put_float(rt, frame.at(0x24u), float_at(rt, frame.at(0x48u)));
-    put_float(rt, frame.at(0x28u), float_at(rt, frame.at(0x4Cu)));
-    put_float(rt, frame.at(0x2Cu), float_at(rt, frame.at(0x50u)));
-    (void)call_set(rt, ctx, 0x08B4AA68u, {frame.at(0x24u), frame.at(0x24u), frame.at(0x18u)});
-    put_float(rt, out0 + 4u, float_at(rt, frame.at(0x28u)));
-    put_float(rt, out0 + 0u, float_at(rt, frame.at(0x24u)));
-    put_float(rt, out0 + 8u, float_at(rt, frame.at(0x2Cu)));
-
-    put_float(rt, frame.at(0x00u), float_at(rt, frame.at(0x6Cu)));
-    put_float(rt, frame.at(0x04u), float_at(rt, frame.at(0x70u)));
-    put_float(rt, frame.at(0x08u), float_at(rt, frame.at(0x74u)));
-    (void)call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0x00u)}, {float_at(rt, object + 0x604u)});
-
-    put_float(rt, frame.at(0x0Cu), float_at(rt, frame.at(0x48u)));
-    put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x4Cu)));
-    put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x50u)));
-    (void)call_set(rt, ctx, 0x08B4AA34u, {frame.at(0x0Cu), frame.at(0x0Cu), frame.at(0x00u)});
-    put_float(rt, out1 + 4u, float_at(rt, frame.at(0x10u)));
-    put_float(rt, out1 + 0u, float_at(rt, frame.at(0x0Cu)));
-    put_float(rt, out1 + 8u, float_at(rt, frame.at(0x14u)));
-    put_float(rt, object + slot + 0x658u, float_at(rt, object + index * 40u + 0x58u));
-    ctx.gpr[2] = object + index * 40u;
-}
-
 // 0x08AB6BA0 (a0 = output context, a1 = count, a2 = holder of the source object): when count <= 0 nothing happens (v0 is
 // left alone). Otherwise it takes over the object at *a2 (null is reported through 0x08A5BB7C), asks its virtual slot 0xC
 // for a handle (a0 = frame + 0x1C), builds a 0x3C-byte record through 0x08B0EC60, copies it to sp+0x58, builds a six-entry
@@ -329,5 +236,4 @@ inline void copy_record(Runtime &rt, const GuestFrame &frame, u32 from, u32 end)
 } // namespace gt::game
 
 #define NEW1002(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1002::name, gt::ReturnKind::kind)
-NEW1002(0x088CD2FCu, func_088CD2FC, Word);
 NEW1002(0x08AB6BA0u, func_08AB6BA0, Word);

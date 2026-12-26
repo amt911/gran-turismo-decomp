@@ -130,8 +130,6 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
     }
 }
 
-void func_08828C8C(Runtime &rt, AllegrexContext &ctx) { property_pair(rt, ctx, 0x0885BC9Cu, 0x0885BC90u); }
-
 // 0x08833574 (a0 = output): resolves an object through three lookups, and for a positive count builds and copies a
 // range of that many entries into the output through 0x08A44D9C.
 
@@ -150,6 +148,5 @@ void func_08828C8C(Runtime &rt, AllegrexContext &ctx) { property_pair(rt, ctx, 0
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p15::name, gt::ReturnKind::kind)
-NEW541(0x08828C8Cu, func_08828C8C, Void);
 } // namespace new_batch_main_541_p15
 } // namespace gt::game

@@ -147,44 +147,6 @@ void gated_record_call(Runtime &rt, AllegrexContext &ctx, u32 type_word) {
 // 0x08B26D0C(object, previous result, index) runs and its answer becomes the next previous; v0 = the last answer, -1 when
 // none ran. The loop's `bnel` compares the count with the index it just stepped.
 
-// 0x08B2DBF0 (a0 = a value): picks an (a0, a2) constant pair by the value's signed range — 0x14D/0xA6 from 0x14E up,
-// 0x10A/0x85 in [0xDF, 0x10B), 0xDE/0x6F in [0xBF, 0xDF), 0xBE/0x5F below (with a1 = 1 when it is not positive) — calls
-// 0x08C7AF70(first, value, second) and answers 1 when its result was 0 (`sltiu v0, v0, 1`).
-void func_08B2DBF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 first = 0x14Du;
-    u32 second = 0xA6u;
-    u32 argument;
-    if (static_cast<s32>(value) < 0x14E) {
-        argument = value;
-        if (static_cast<s32>(value) > 0) {
-            if (static_cast<s32>(value) < 0x10B) {
-                if (static_cast<s32>(value) < 0xDF) {
-                    if (static_cast<s32>(value) < 0xBF) {
-                        first = 0xBEu;
-                        second = 0x5Fu;
-                    } else {
-                        first = 0xDEu;
-                        second = 0x6Fu;
-                    }
-                } else {
-                    first = 0x10Au;
-                    second = 0x85u;
-                }
-            }
-        } else {
-            first = 0xBEu;
-            second = 0x5Fu;
-            argument = 1u;
-        }
-    } else {
-        argument = 0x14Du;
-    }
-    const u32 answered = call(rt, ctx, 0x08C7AF70u, {first, argument, second});
-    ctx.gpr[2] = answered == 0u ? 1u : 0u;
-}
-
 // 0x08B46904 (a0 = object, a1 = argument): the object's virtual at +0x14, then a 0x10-byte record from
 // 0x08B2CB18(word(a0+0x28), 0xC, 0x10) filled by 0x08C52354(record, a1) when the allocation answered, 0x08B1FBEC on
 // object+0x2C with the record, and the object's virtual at +0x18 (a tail call, v0 = the vtable word and t9 = the target).
@@ -200,4 +162,3 @@ void func_08B2DBF0(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN935(0x08B2DBF0u, func_08B2DBF0, Word);

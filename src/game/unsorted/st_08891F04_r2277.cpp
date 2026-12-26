@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08891F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -213,37 +217,39 @@ void func_08AACE40(Runtime &rt, AllegrexContext &ctx) {
     restore();
 }
 
+} // namespace st_08891F04_r2277
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08891F04_r2277;
+
 // Formats a number (a0, a1 = its two words; a3 = decimals) into the buffer (t0, size t1), then rewrites it with a '.'
 // before the decimals and, when a group size (a2) is given, a ',' between groups; the text is built backwards on the
 // stack and copied back.
-void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    const s32 group = signed_of(argument(ctx, 2));
-    const s32 decimals = signed_of(argument(ctx, 3));
-    const u32 buffer = argument(ctx, 4);
-    const u32 size = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
+GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s32 group, s32 decimals, u32 buffer, u32 size)) {
+    Frame frame(game, 0xA0u);
     // The caller's registers stay in the frame: a text buffer that reaches up here reads them.
-    const Saved saved(rt, ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
-    call(rt, ctx, 0x08B3767Cu, {buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high});
-    const s32 length = signed_of(call(rt, ctx, 0x08B35F60u, {buffer}));
-    put8(rt, frame.at(0x7Fu), 0u);
+    const Saved saved(game.rt, game.ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
+    gt_libc_snprintf(game, buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high);
+    const s32 length = signed_of(gt_libc_strlen(game, buffer));
+    put8(game, frame.at(0x7Fu), 0u);
     s32 position = 0x7E;
     if (length > 0) {
         u32 source = buffer + static_cast<u32>(length) - 1u;
         u32 index = 1u - static_cast<u32>(decimals);  // wraps like the original's
         s32 copied = 0;
         do {
-            put8(rt, frame.at(static_cast<u32>(position)), u8_at(rt, source));
+            put8(game, frame.at(static_cast<u32>(position)), u8_at(game, source));
             ++copied;
             s32 next = position - 1;
-            if (copied < length && s8_at(rt, source - 1u) != '-') {
+            if (copied < length && s8_at(game, source - 1u) != '-') {
                 if (decimals != 0 && decimals == copied) {
-                    put8(rt, frame.at(static_cast<u32>(next)), '.');
+                    put8(game, frame.at(static_cast<u32>(next)), '.');
                     next = position - 2;
                 } else if (group != 0 && remainder(signed_of(index), group) == 0) {
-                    put8(rt, frame.at(static_cast<u32>(next)), ',');
+                    put8(game, frame.at(static_cast<u32>(next)), ',');
                     next = position - 2;
                 }
             }
@@ -258,21 +264,19 @@ void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
         const u32 zeros = static_cast<u32>(decimals) - static_cast<u32>(length);
         if (signed_of(zeros) > 0) {
             for (u32 index = 0u; index != zeros; ++index) {
-                put8(rt, frame.at(static_cast<u32>(position)), '0');
+                put8(game, frame.at(static_cast<u32>(position)), '0');
                 --position;
             }
         }
-        put8(rt, frame.at(static_cast<u32>(position - 1)), '0');
-        put8(rt, frame.at(static_cast<u32>(position)), '.');
+        put8(game, frame.at(static_cast<u32>(position - 1)), '0');
+        put8(game, frame.at(static_cast<u32>(position)), '.');
         position -= 2;
     }
-    call(rt, ctx, 0x08B7C830u, {buffer, frame.at(static_cast<u32>(position + 1)), size});
+    func_08B7C830(game, buffer, frame.at(static_cast<u32>(position + 1)), size);
     // v0 stays as the last call left it.
 }
 
-} // namespace st_08891F04_r2277
 } // namespace gt::game
 
 GT_DECOMP(0x08891F04u, gt::game::st_08891F04_r2277::func_08891F04, gt::ReturnKind::Word);
 GT_DECOMP(0x08AACE40u, gt::game::st_08891F04_r2277::func_08AACE40, gt::ReturnKind::Void);
-GT_DECOMP(0x08ABE3A4u, gt::game::st_08891F04_r2277::func_08ABE3A4, gt::ReturnKind::Word);

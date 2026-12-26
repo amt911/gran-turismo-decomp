@@ -1,0 +1,297 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0880.hpp"
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0899.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/089D.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Family 1 (a0 = the output string, a1 = pointer to the input; `type_of` = the function asked for the type first).
+u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
+    Frame frame(game, 0x30u);
+    const u32 local = frame.at(0u);
+    u32 done = 1u;  // s3
+    const u32 text = word(game, input);
+    u32 value = 0u;  // what the output is assigned from, a1 of the assignment
+    if (text != 0u) {
+        const u32 type = call_address(game, type_of, {output, 0u}).v0;
+        const u32 converted = gt_game_isInstanceOf(game, text, type);
+        if (converted == 0u) {
+            done = 0u;
+            func_08A76AA0(game, local);
+            const u32 result = word(game, local);
+            if (result != 0u) {
+                done = 1u;
+                gt_core_holder_reset(game, output, result);
+            }
+            gt_core_holder_destroy(game, local);
+            return done;
+        }
+        value = word(game, input);
+    }
+    gt_core_holder_reset(game, output, value);
+    return done;
+}
+
+// Family 2 (a0 = this): see the file header.
+u32 release_member_then_tail(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, vtable);
+        const u32 member = word(game, self + offset + 4u);
+        if (member != 0u) {
+            const u32 function = word(game, word(game, member));
+            call_pointer(game, function, {member, word(game, self + offset)});
+            put(game, self + offset + 4u, 0u);
+            put(game, self + offset, 0u);
+        }
+    }
+    return call_address(game, tail_target, {self}).v0;
+}
+
+// Family 2 (a0 = this): see the file header.
+void release_member_then_tail_void(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, vtable);
+        const u32 member = word(game, self + offset + 4u);
+        if (member != 0u) {
+            const u32 function = word(game, word(game, member));
+            call_pointer(game, function, {member, word(game, self + offset)});
+            put(game, self + offset + 4u, 0u);
+            put(game, self + offset, 0u);
+        }
+    }
+    call_address(game, tail_target, {self});
+}
+
+} // namespace
+
+GT_FUNCTION(0x0880D7B0u, func_0880D7B0, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x0880D668u);
+}
+
+GT_FUNCTION(0x08818430u, func_08818430, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBE1F0u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x0881C2B8u, func_0881C2B8, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBE450u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x0883903Cu, func_0883903C, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBDAB8u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x088419A0u, func_088419A0, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD9A8u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08843AA0u, func_08843AA0, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD898u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08844B58u, func_08844B58, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD788u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08847A08u, func_08847A08, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD568u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x0884DBE4u, func_0884DBE4, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD018u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08854D84u, func_08854D84, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD238u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08858994u, func_08858994, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBD128u, 0x14u, 0x08A780B0u);
+}
+
+// func_08818430 with other constants:
+GT_FUNCTION(0x08869C6Cu, func_08869C6C, Void, (Game &game, u32 self)) {
+    release_member_then_tail_void(game, self, 0x08CBF680u, 0x4u, 0x08B64654u);
+}
+
+GT_FUNCTION(0x0887E490u, func_0887E490, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CC1020u, 0x70u, 0x0886A858u);
+}
+
+GT_FUNCTION(0x0887E5D0u, func_0887E5D0, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CC0FE8u, 0x70u, 0x0886A858u);
+}
+
+GT_FUNCTION(0x0887E820u, func_0887E820, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CC1090u, 0x70u, 0x0886A858u);
+}
+
+GT_FUNCTION(0x08976938u, func_08976938, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089767B8u);
+}
+
+GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089915FCu);
+}
+
+GT_FUNCTION(0x08991CA0u, func_08991CA0, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08991AD8u);
+}
+
+GT_FUNCTION(0x089A276Cu, func_089A276C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089A24F0u);
+}
+
+GT_FUNCTION(0x089B4AD8u, func_089B4AD8, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089B4800u);
+}
+
+GT_FUNCTION(0x089B544Cu, func_089B544C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089B4FD0u);
+}
+
+GT_FUNCTION(0x089C593Cu, func_089C593C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089C413Cu);
+}
+
+GT_FUNCTION(0x089CACF4u, func_089CACF4, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089CA6CCu);
+}
+
+GT_FUNCTION(0x089D4EACu, func_089D4EAC, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089D4CDCu);
+}
+
+GT_FUNCTION(0x089D5184u, func_089D5184, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089D5034u);
+}
+
+GT_FUNCTION(0x089D8A8Cu, func_089D8A8C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089D8380u);
+}
+
+GT_FUNCTION(0x089ED64Cu, func_089ED64C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089ED4CCu);
+}
+
+GT_FUNCTION(0x089FC524u, func_089FC524, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089FB8E0u);
+}
+
+GT_FUNCTION(0x089FE18Cu, func_089FE18C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089FDFBCu);
+}
+
+GT_FUNCTION(0x089FEFDCu, func_089FEFDC, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x089FEE38u);
+}
+
+GT_FUNCTION(0x08A036E0u, func_08A036E0, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A03568u);
+}
+
+GT_FUNCTION(0x08A0C1ECu, func_08A0C1EC, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A0C09Cu);
+}
+
+GT_FUNCTION(0x08A0C648u, func_08A0C648, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A0C4F8u);
+}
+
+GT_FUNCTION(0x08A1B5F0u, func_08A1B5F0, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CD0C48u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CD0A28u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A2A14Cu);
+}
+
+GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CBE6A0u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A315FCu);
+}
+
+GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CD14C0u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A3762Cu);
+}
+
+GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
+    return release_member_then_tail(game, self, 0x08CD17F0u, 0x14u, 0x08A780B0u);
+}
+
+GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A43C9Cu);
+}
+
+GT_FUNCTION(0x08A51D94u, func_08A51D94, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A51C94u);
+}
+
+GT_FUNCTION(0x08A5926Cu, func_08A5926C, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A5916Cu);
+}
+
+GT_FUNCTION(0x08A7AF84u, func_08A7AF84, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A7AD98u);
+}
+
+GT_FUNCTION(0x08A84644u, func_08A84644, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08A844D0u);
+}
+
+GT_FUNCTION(0x08AABBE0u, func_08AABBE0, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08AABAE0u);
+}
+
+GT_FUNCTION(0x08AAC0A8u, func_08AAC0A8, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08AABFA8u);
+}
+
+GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08AAF4BCu);
+}
+
+GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, u32 output, u32 input)) {
+    return convert_string(game, output, input, 0x08AB4A50u);
+}
+
+} // namespace gt::game

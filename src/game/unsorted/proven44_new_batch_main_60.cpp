@@ -314,57 +314,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // 0x80) 0x5C-byte records of the chain at +0x25C have their word +0x10 freed and cleared, and a last tail call frees the chain's head
 // (0x08B7ADCC(arena, word +0x25C)). v0 = whatever the last step left.
 
-// 0x088A4F94 (a0 = this): a destructor. Vtable words, 0x088A3750(this), the member at +0x318 (0x088A8420, then 0x08BAE078 / 0x08B35254 on
-// its handles at +0x338 / +0x33C and 0x08BAC238 / 0x08B35254 on +0x32C / +0x330), the object at +0x274 (virtual slot 0 with the word at +0x270;
-// both cleared), the four 0xC-byte sub-objects at +0x134..+0x158 and the four 0x1C-byte ones at +0xC4..+0x118 destroyed in reverse
-// (slot 0 of each), 0x088A7548(this + 8). v0 = 0x08CC2AE8 (the final vtable word).
-void func_088A4F94(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CC29A8u);
-    call(rt, ctx, 0x088A3750u, {self});
-    const u32 member = self + 0x318u;
-    put(rt, member, 0x08CC2C30u);
-    put(rt, member + 4u, 0x08CC2C4Cu);
-    call(rt, ctx, 0x088A8420u, {member});
-    call(rt, ctx, 0x08BAE078u, {word(rt, self + 0x338u), word(rt, self + 0x33Cu), frame.at(1u)});
-    if (word(rt, self + 0x338u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x338u)});
-    call(rt, ctx, 0x08BAC238u, {word(rt, self + 0x32Cu), word(rt, self + 0x330u), frame.at(0u)});
-    if (word(rt, self + 0x32Cu) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x32Cu)});
-    put(rt, member + 4u, 0x08CC2A98u);
-    put(rt, member, 0x08CC2AB0u);
-    const u32 owned = word(rt, self + 0x274u);
-    if (owned != 0u) {
-        const u32 target = word(rt, word(rt, owned));
-        call(rt, ctx, target, {owned, word(rt, self + 0x270u)});
-        put(rt, self + 0x274u, 0u);
-        put(rt, self + 0x270u, 0u);
-    }
-    const u32 base = self + 0x20u;
-    put(rt, base, 0x08CC2CB8u);
-    put(rt, base + 4u, 0x08CC2DDCu);
-    if (self + 0x134u != 0u && self + 0x134u != self + 0x164u) {
-        u32 sub_object = self + 0x164u;
-        for (u32 left = 4u; left != 0u; --left) {
-            sub_object -= 0xCu;
-            call(rt, ctx, word(rt, word(rt, sub_object)), {sub_object});
-        }
-    }
-    if (base + 0xA4u != 0u && base + 0xA4u != base + 0x114u) {
-        u32 sub_object = base + 0x114u;
-        for (u32 left = 4u; left != 0u; --left) {
-            sub_object -= 0x1Cu;
-            call(rt, ctx, word(rt, word(rt, sub_object)), {sub_object});
-        }
-    }
-    put(rt, base, 0x08CBF428u);
-    put(rt, base + 4u, 0x08CC16A0u);
-    put(rt, self + 0x10u, 0x08CC2AD8u);
-    call(rt, ctx, 0x088A7548u, {self + 8u});
-    put(rt, self, 0x08CC2AE8u);
-    ctx.gpr[2] = 0x08CC2AE8u;
-}
-
 // 0x089CDDF8 (a0 = this, a1 = a handle, a2 = pointer to a string): under the lock 0x08CF5134 (0x08B344E0 .. 0x08B3457C) the string at
 // this + 0x188 is stored through two frame strings made by 0x08969188(string, 0x08CF6ED8); the object in the first (null reports 0x08A5BB7C)
 // is given the handle (0x089BA4D8) and 0x089BA6CC(object, 0). With a non-empty string a2 its object (0x08969178) gets 0x089BA6CC(object, this + 0xE8),
@@ -612,4 +561,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p44::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x088A4F94u, func_088A4F94, Word);

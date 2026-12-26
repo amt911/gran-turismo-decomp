@@ -104,39 +104,6 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 
 // func_08A46598(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
 
-// func_08A467F0(holder = a0): the list build with message 0x08CAE464 and the 4 entries at 0x08CDF018. Written out
-// here, not through build_list: the asm reports a null list or a null holder with 0x08CAE370 (not the message), and
-// build_list (shared with func_08A4646C / func_08A46598) reports the message.
-void func_08A467F0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kMessage = 0x08CAE464u;
-    constexpr u32 kReport = 0x08CAE370u;
-    constexpr u32 kTable = 0x08CDF018u;
-    constexpr u32 kTableEnd = 0x08CDF038u;
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    (void)call(rt, ctx, 0x08A69B3Cu, {frame.at(0u), kMessage});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    (void)call(rt, ctx, 0x08A7E914u, {object, frame.at(0u)});
-    put(rt, frame.at(4u), object);
-    (void)call(rt, ctx, 0x08A76AB4u, {frame.at(0xCu), frame.at(4u)});
-    (void)call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    u32 entry = kTable;
-    do {
-        const u32 list = word(rt, frame.at(0xCu));
-        if (list == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {kReport});
-        const u32 name = word(rt, entry);
-        const u32 argument = word(rt, entry + 4u);
-        (void)call(rt, ctx, 0x08A85B1Cu, {frame.at(8u), argument});
-        (void)call(rt, ctx, 0x08B86E98u, {list, name, frame.at(8u)});
-        (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        entry += 8u;
-    } while (entry != kTableEnd);
-    const u32 member = word(rt, holder);
-    if (member == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {kReport});
-    (void)call(rt, ctx, 0x08A7CE50u, {member, frame.at(0xCu)});
-    (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // func_0880FEE4(this = a0): 0x0896BDF8(this), vtables 0x08CB97A8 at +0 and 0x08CB99E0 at +0x38, a 0x2E0-byte block
 // (0x08B62344) cleared and set up (its +0x230 and +0x23C pairs zeroed, +0x26C = -1, +0x290 = 0x5B8D7F,
 // +0x2CA = 4, +0x2D4 = 1.0f, +0x2C8 = 0, then 0x08A76AA0(block + 0x2D8)) and stored at +0xE8; the static at
@@ -160,4 +127,3 @@ void func_08A467F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_f14::name, gt::ReturnKind::kind)
-NEW3443(0x08A467F0u, func_08A467F0, Word);

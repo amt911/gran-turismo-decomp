@@ -152,38 +152,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // from sp, the source's virtual +0xD0 runs with the temporary at sp+4, and 0x08A63F1C runs; when the object's +0x50 is
 // 1 the two teardown calls follow. v0 = the temporary's destroy.
 
-// 0x212 (0x08B0E6B0, a0 = object): under the 0x08B34888 lock on this+4, +0xEC / +0x104 / +0x108 are cleared and the list
-// at +0xFC is walked (each node's object runs its virtual +8 and +0x104 counts the nodes); an empty list runs the
-// object's own virtual +0x24 with the byte at +0x68 cleared instead and keeps that byte. When it was set the work goes
-// on in 0x08B0DEB0(this).
-void func_08B0E6B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lock = self + 4u;
-    u32 restored = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        const u32 list = word(rt, self + 0xFCu);
-        put(rt, self + 0xECu, 0u);
-        put(rt, self + 0x104u, 0u);
-        put(rt, self + 0x108u, 0u);
-        if (list != 0u) {
-            u32 node = list;
-            do {
-                call_indirect(rt, ctx, word(rt, word(rt, word(rt, node)) + 8u), {word(rt, node)});
-                put(rt, self + 0x104u, word(rt, self + 0x104u) + 1u);
-                node = word(rt, node + 8u);
-            } while (node != 0u);
-        } else {
-            restored = rt.memory().load8(self + 0x68u);
-            put8(rt, self + 0x68u, 0u);
-            call_indirect(rt, ctx, word(rt, word(rt, self) + 0x24u), {self});
-        }
-        call(rt, ctx, 0x08B34B24u, {lock});
-    }
-    if (restored != 0u) tail_call(ctx, 0x08B0DEB0u, {self});
-}
-
 // 0x212 (0x08B327AC, a0 = object, a1 = a kind): a repeat of the kind recorded at 0x08D69168 answers 1 at once; otherwise
 // 0x08B324CC runs and kind 0 takes 0x08B2DBF0 with the word at 0x08CE0C80, kind 1 / 2 ask 0x08B322CC / 0x08B3265C about
 // the object (0 answers 0), anything else (and a positive answer) runs 0x08B2DC70, raises 0x08CE0C80 to the signed
@@ -254,4 +222,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p18::name, gt::ReturnKind::kind)
-NEW189(0x08B0E6B0u, func_08B0E6B0, Word);

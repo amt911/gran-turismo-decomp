@@ -186,29 +186,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // Branches: the every-0x20-bit word advance and the range-end test.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08B100D0 (a0 = destination, a1 / a2 handed on, a3 = a byte flag): zero a four-word header at sp, let
-// 0x08B0F4E0(sp + 0x10, a1, a2, sp, flag) build a 0x3C-byte object at sp+0x10, and copy it to a0 (the asm copies
-// 0x30 bytes four words at a time and then the three words at +0x30 / +0x34 / +0x38 in the order +0x38, +0x00,
-// +0x04). v0 = a0. No branches.
-void func_08B100D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const u32 built = frame.at(0x10u);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call_set(rt, ctx, 0x08B0F4E0u, {built, a1, a2, frame.at(0u), flag});
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) {
-        put(rt, destination + offset, word(rt, built + offset));
-    }
-    ctx.gpr[2] = destination;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B4DFF4 (a0 = a 4x4 matrix of floats at +0x00..+0x3C): recompute it in place. The corner products are
 // multiplied and subtracted as the asm does (neg.s on three inputs, mul.s five times), then +0x10 / +0x20 / +0x04 /
 // +0x08 / +0x18 / +0x24 receive the words that were at +0x04 / +0x08 / +0x10 / +0x20 / +0x24 / +0x18, and +0x30 /
@@ -271,4 +248,3 @@ void func_08B100D0(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p7::name, gt::ReturnKind::kind)
-NEW183(0x08B100D0u, func_08B100D0, Word);

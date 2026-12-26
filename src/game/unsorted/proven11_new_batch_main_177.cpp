@@ -250,26 +250,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 
 // 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
 
-// 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at
-// +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
-// +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
-void func_08991E44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 area = self + 0x78u;
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 node = word(rt, area + 0xCu); node != 0u; node = word(rt, node + 0x54u)) {
-        const u32 table = word(rt, node);
-        const u32 release = word(rt, table + 0x19Cu);
-        ctx.gpr[2] = table;
-        ctx.gpr[3] = release;
-        call_through(rt, ctx, release, {node});
-    }
-    const u32 asked = call_virtual(rt, ctx, self, 0x1A4u, {self}).v0;
-    const u32 stored = asked != 0u ? word(rt, area + 0x10u) : word(rt, area + 0xCu);
-    put(rt, self + 0x9Cu, stored);
-    ctx.gpr[2] = stored;
-}
-
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
 
@@ -291,4 +271,3 @@ void func_08991E44(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p11::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08991E44u, func_08991E44, Word);

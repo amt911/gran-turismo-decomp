@@ -142,14 +142,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- the wrapper family -------------------------------------------------------------------------------------------
 
-void func_08A103E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_field(rt, ctx, 0x08A0FD80u, 0x50u, 0x08CA97A4u, frame, 0u, 4u, 8u);
-}
-void func_08A358F0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A354ECu, 0x08A34F08u, 0x08CACF04u, frame, 0u, 4u);
-}
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 
@@ -196,14 +188,6 @@ void func_08A358F0(Runtime &rt, AllegrexContext &ctx) {
 // +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
 // 0x38 answered non-zero).
 
-// 0x089B9794 / 0x08A024C8: the temporary at frame+8, the word it holds at +0x70 / +0xF8 in frame+0, the value at
-// frame+4.
-void func_089B9794(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x089B9660u, 0x08CA5B6Cu, 0x70u); }
-// func_089B9794 with other constants:
-void func_089B9700(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x089B9660u, 0x08CA5B6Cu, 0x74u); }
-// func_089B9794 with other constants:
-void func_08A024C8(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x08A01338u, 0x08CA8B14u, 0xF8u); }
-
 // 0x089BA264: the temporary at frame+0, the object's virtual slot 0x114 at frame+4, the slot at frame+8.
 
 // 0x089BEE8C (a1 = the key, a2 = the count, a3 = the source): with a positive count the object at *a3 decides the flag
@@ -214,8 +198,3 @@ void func_08A024C8(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p6::name, gt::ReturnKind::kind)
-NEW532(0x089B9794u, func_089B9794, Word);
-NEW532(0x089B9700u, func_089B9700, Word);
-NEW532(0x08A024C8u, func_08A024C8, Word);
-NEW532(0x08A103E0u, func_08A103E0, Word);
-NEW532(0x08A358F0u, func_08A358F0, Word);

@@ -112,39 +112,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // two-element arrays at +0xE8/+0xB8 (when present and not empty) and +0x88/+0x58, and goes on in 0x088A7548 with
 // +0x50.
 
-// 0x08898570 (a0 = object, a1, a2, a3): 0x088F8D58 makes the base whose +0x20 0x08897470 fills from a3; with an object
-// at +0x40 and a non-null a3, a kind of 1 runs 0x0889854C and 0x088970E0 / 0x088984E4, anything else the object's
-// virtual +0x14 with a zeroed three-word record at sp.
-void func_08898570(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 base = call(rt, ctx, 0x088F8D58u, {self, arg1, ctx.gpr[6], arg3});
-    call(rt, ctx, 0x08897470u, {base + 0x20u, arg3});
-    const u32 present = word(rt, self + 0x40u);
-    ctx.gpr[3] = present;  // v1 still holds it on the early exits
-    if (present == 0u || arg3 == 0u) return;
-    const u32 kind = call(rt, ctx, 0x088977D4u, {arg3});
-    ctx.gpr[3] = 1u;
-    if (kind == 1u) {
-        const u32 record = call(rt, ctx, 0x0889854Cu, {self, arg1, frame.at(0u)});
-        const u32 owner = word(rt, self + 0x40u);
-        const u32 value = call(rt, ctx, 0x088970E0u, {arg3});
-        call_result(rt, ctx, 0x088984E4u, {owner, arg1, value, record});
-        return;
-    }
-    const u32 object = word(rt, self + 0x40u);
-    ctx.gpr[2] = object;
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    const u32 target = word(rt, vtable + 0x14u);
-    call_result(rt, ctx, target, {object, arg1, frame.at(0u), target});
-}
-
 // 0x08938188 (a0 = object, a1 = key): a binary search over the table at word(a0+4) (elements of 8 bytes, keys at +0x14)
 // with 0x08938088 as the comparison; the found element's key answers, else -1. v0 = the key word or -1.
 
@@ -221,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p14::name, gt::ReturnKind::kind)
-NEW539(0x08898570u, func_08898570, Word);

@@ -87,11 +87,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 
 // 0x089AB444: 0x089AB370(scope), member at +0x14, 0x089D5B30(message) as the value, 0x08978D3C(member, value).
 
-// 0x089AB49C: the same with 0x08965418 as the getter and 0x0897BB18 as the action.
-void func_089AB49C(Runtime &rt, AllegrexContext &ctx) {
-    scope_member_action(rt, ctx, 0x089AB370u, 0x08CA50C4u, 0x08965418u, 0x0897BB18u);
-}
-
 // 0x089AB4F4: the same with 0x08965418 as the getter and 0x08978D3C as the action.
 
 // 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
@@ -117,19 +112,6 @@ void func_089AB49C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x088D2D2C (a0 = self, a1 = pointer to an object whose first word is the argument): value = 0x088DB5C4(*a1);
 // two floats (f13, then f12) at sp+0 / sp+4; 0x088FB5D8(self, value, sp). v0 = self.
-
-// 0x08A18F74 (a0 = self, a1 = argument): block = 0x08A7BCC0(a1); 0x08A5D5A0(self, block); vtable 0x08CD0618; then
-// 0x089BAC3C(self+0x14, &local) with local = a1.
-void func_08A18F74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 value = call(rt, ctx, 0x08A7BCC0u, {argument});
-    call(rt, ctx, 0x08A5D5A0u, {self, value});
-    put(rt, self, 0x08CD0618u);
-    put(rt, frame.at(0u), argument);
-    call(rt, ctx, 0x089BAC3Cu, {self + 0x14u, frame.at(0u)});
-}
 
 // 0x08A4D9EC (a0 = object, a1 / a2 = float outputs, a3 = argument): t0 = 1; 0x08A4D79C(object, a3, 0, 0, t0); then the
 // object's floats at +0x34 / +0x38 are stored at *a1 / *a2.
@@ -168,5 +150,3 @@ void func_08A18F74(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p6::name, gt::ReturnKind::kind)
-NEWM1616(0x089AB49Cu, func_089AB49C, Word);
-NEWM1616(0x08A18F74u, func_08A18F74, Word);

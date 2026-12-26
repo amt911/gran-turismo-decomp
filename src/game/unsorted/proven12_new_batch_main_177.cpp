@@ -236,25 +236,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x08864A74 (a0 = object): a teardown — 0x088D9B1C on the word at +0x5AC of the object's first word with a1 = 1,
 // then four calls on the object, then 0x0885F428 on it (a tail call).
 
-// 0x0889D6B8 (a0 = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
-// +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
-// 0x08B3457C on it (a tail call).
-void func_0889D6B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 self = word(rt, ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B344E0u, {self});
-    for (u32 index = 0u; index < word(rt, self + 0x30u); ++index) {
-        const u32 slot = word(rt, self + 0x28u) + (index << 3u);
-        const u32 handler_argument = word(rt, slot);
-        const u32 handler = word(rt, slot + 4u);
-        ctx.gpr[2] = slot;
-        ctx.gpr[3] = handler;
-        call_through(rt, ctx, handler, {handler_argument, argument});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 // 0x08918068 (a0 = array of 4-byte entries, a1 = index): the entry at a0 + a1 * 4 + 8 is looked up twice through
 // 0x089277BC (a1 = the entry's address the first time, 0 after). When the first lookup answers 0 and the object
 // 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
@@ -290,4 +271,3 @@ void func_0889D6B8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p12::name, gt::ReturnKind::kind)
-NEWMAIN177(0x0889D6B8u, func_0889D6B8, Word);

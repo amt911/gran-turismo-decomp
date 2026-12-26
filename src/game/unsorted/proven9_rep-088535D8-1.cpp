@@ -112,8 +112,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_088535D8(Runtime &rt, AllegrexContext &ctx) { attribute_accessor(rt, ctx, 0x116u); }
-
 // --- the convert-and-assign family (0x0884A07C .. 0x0884B8C0) -------------------------------------------------
 // a0 = the output text/object, a1 = a second argument the builder takes, a2 > 0 to assign and <= 0 to read, a3 = a pointer
 // to the holder. Both paths build a temporary at sp+8 (assign) or sp+4 (read) with 0x08847008, convert its object with
@@ -184,4 +182,3 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p9::name, gt::ReturnKind::kind)
-NEW192(0x088535D8u, func_088535D8, Word);

@@ -80,29 +80,6 @@ s32 trunc_word(float value) {
 // sets the triple to {storage, storage, storage+bytes}, copies with 0x08C0D7F8 into it (+4 becomes its answer) and
 // marks +0xC with -1; v0 = the copy's answer.
 
-// 0x089FA30C: the same vector shape; the copy's answer goes to +4, +0xC comes from the source's +0xC and v0 is it.
-void func_089FA30C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 range = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 end = word(rt, range + 0x4u);
-    const u32 begin = word(rt, range + 0x0u);
-    put(rt, self + 0x4u, 0u);
-    const u32 bytes = (end - begin) & ~31u;
-    put(rt, self + 0x0u, 0u);
-    put(rt, self + 0x8u, 0u);
-    const u32 storage = call(rt, ctx, 0x08B35840u, {0x10u, bytes});
-    const u32 limit = storage + bytes;
-    put(rt, self + 0x0u, storage);
-    put(rt, self + 0x4u, storage);
-    put(rt, self + 0x8u, limit);
-    const u32 copied = call(rt, ctx, 0x08C0D7F8u, {begin, end, storage, frame.at(0u)});
-    put(rt, self + 0x4u, copied);
-    const u32 extra = word(rt, range + 0xCu);
-    put(rt, self + 0xCu, extra);
-    ctx.gpr[2] = extra;
-}
-
 // 0x0884CC98: 0x28-byte object built by 0x0884C664 (a2, a3, t0, t1) and appended through 0x08A76AB4.
 
 // 0x0899C7F4: 0x2C-byte object built by 0x0899C6E0 (a1, a2, a3, t0), appended through 0x089BA130.
@@ -140,28 +117,6 @@ void func_089FA30C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A24DAC: 0x08AB9270(this), 0x08AB9284 on +0x10 and +0x34, the 0x08D74FDC members at +0x68 and +0x64, the 1.0f
 // fields, 0x08ABB9E8(0) into +0x58 and this stored at +0x20 / +0x44; v0 = the allocation.
 
-// 0x089A6CBC (a0 = object, a1 = pointer stored on the frame): 0x08A76ACC constructor, the 0x08CBAF98 vtable, the
-// 0x089A32B4 block at +0x14 that reads the frame slot, then 0x08A0FD28 twice and 0x08A76AAC four times with the
-// 0x08CF6ED8 table; +0x18 and +0x38 are 3, +0x1C is 2.
-void func_089A6CBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self + 0x0u, 0x08CBAF98u);
-    put(rt, frame.at(0u), a1);
-    call(rt, ctx, 0x089A32B4u, {self + 0x14u, frame.at(0u)});
-    put(rt, self + 0x1Cu, 2u);
-    put(rt, self + 0x18u, 3u);
-    call(rt, ctx, 0x08A0FD28u, {self + 0x20u, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A0FD28u, {self + 0x24u, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AACu, {self + 0x28u, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AACu, {self + 0x2Cu, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AACu, {self + 0x30u, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AACu, {self + 0x34u, 0x08CF6ED8u});
-    put(rt, self + 0x38u, 3u);
-}
-
 // 0x08A188E0 (a0 = object, f12/f13/f14 = three channels): 0x08B2E05C answers a 64-bit base (v0:v1) for the index
 // trunc(f12*1000) scaled by 1000 bytes; +0x280/+0x284 take that address, +0x288 and +0x28C the trunc(f13*255) and
 // trunc(f14*255) bytes; v0 is the second of them.
@@ -190,71 +145,9 @@ void func_08A188E0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(blue) & 0xFFu;
 }
 
-// 0x0891C290: the 0x08CC5CA0 vtable at +0, 0x089263EC on the three 0x08CC6178 blocks at +0x2C, +0x58 and +0x84,
-// 0x08926488(table, 1) on each, then the tail call to 0x0891AA34 with a0 = this.
-void func_0891C290(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = self + 0x2Cu;
-    const u32 second = self + 0x58u;
-    const u32 third = self + 0x84u;
-    put(rt, self + 0x0u, 0x08CC5CA0u);
-    put(rt, self + 0x4u, 0u);
-    call(rt, ctx, 0x089263ECu, {first});
-    put(rt, self + 0x2Cu, 0x08CC6178u);
-    call(rt, ctx, 0x089263ECu, {second});
-    put(rt, self + 0x58u, 0x08CC6178u);
-    call(rt, ctx, 0x089263ECu, {third});
-    put(rt, self + 0x84u, 0x08CC6178u);
-    call(rt, ctx, 0x08926488u, {first, 0x08CDDBB8u, 1u});
-    call(rt, ctx, 0x08926488u, {second, 0x08CDDBD0u, 1u});
-    call(rt, ctx, 0x08926488u, {third, 0x08CDDBB8u, 1u});
-    tail_call(ctx, 0x0891AA34u, {self});
-}
-
-// 0x089C1C94: constructor 0x08A0FDD8, the 0x08CCA380 vtable, the 0x08CCA54C member at +0x38, four zeroed 0x10-byte
-// blocks at +0x80/+0x90/+0xB0/+0xD0, the 1.0f / 0.3f / -1.0f fields and the byte at +0xCB; v0 = 1.
-void func_089C1C94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08A0FDD8u, {self});
-    put(rt, self + 0x0u, 0x08CCA380u);
-    put(rt, self + 0x38u, 0x08CCA54Cu);
-    put(rt, self + 0x78u, 0u);
-    put(rt, self + 0xD0u, 0u);
-    put(rt, self + 0x80u, 0u);
-    put(rt, self + 0x84u, 0u);
-    put(rt, self + 0x88u, 0u);
-    put(rt, self + 0x8Cu, 0u);
-    put(rt, self + 0x90u, 0u);
-    put(rt, self + 0x94u, 0u);
-    put(rt, self + 0x98u, 0u);
-    put(rt, self + 0x9Cu, 0u);
-    put_float(rt, self + 0xA0u, 1.0f);
-    put(rt, self + 0xB0u, 0u);
-    put(rt, self + 0xB4u, 0u);
-    put(rt, self + 0xB8u, 0u);
-    put(rt, self + 0xBCu, 0u);
-    put_float(rt, self + 0xC0u, 1.0f);
-    put_float(rt, self + 0xC4u, std::bit_cast<float>(0x3E99999Au));
-    put8(rt, self + 0xCBu, 1u);
-    put8(rt, self + 0xC8u, 0u);
-    put8(rt, self + 0xC9u, 0u);
-    put8(rt, self + 0xCAu, 0u);
-    put(rt, self + 0xCCu, 0u);
-    put_float(rt, self + 0xDCu, -1.0f);
-    put(rt, self + 0xD4u, 0u);
-    put_float(rt, self + 0xD8u, -1.0f);
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 
 #define NEW901(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1887::name, gt::ReturnKind::kind)
-NEW901(0x0891C290u, func_0891C290, Word);
-NEW901(0x089A6CBCu, func_089A6CBC, Word);
-NEW901(0x089C1C94u, func_089C1C94, Word);
-NEW901(0x089FA30Cu, func_089FA30C, Word);
 NEW901(0x08A188E0u, func_08A188E0, Word);
 
 } // namespace new_batch_main_1887

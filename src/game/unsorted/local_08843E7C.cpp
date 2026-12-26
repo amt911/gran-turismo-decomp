@@ -1,0 +1,40 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
+    call_address(game, producer, {object_address});
+    const u32 object = word(game, object_address);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+// func_08843E7C(target): func_088435A8 builds an object in the frame, func_08843404(object) an entry whose byte at +0x80
+// goes into func_08A97A6C(string, byte); the string is assigned to target, then both temporaries are destroyed.
+GT_FUNCTION(0x08843E7Cu, func_08843E7C, Word, (Game &game, u32 target, u32)) {
+    Frame frame(game, 0x20u);
+    const u32 object = produce(game, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
+    const u32 entry = func_08843404(game, object);
+    adhoc_new_bool_object(game, frame.at(4u), u8_at(game, entry + 0x80u));
+    {
+        u32 temporary = frame.at(4u);
+        u32 object_address = frame.at(0u);
+        {
+            if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+            gt_core_holder_destroy(game, temporary);
+        }
+        return gt_core_holder_destroy(game, object_address);
+    }
+}
+
+} // namespace gt::game

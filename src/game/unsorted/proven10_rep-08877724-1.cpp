@@ -344,26 +344,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
         if (static_cast<s32>(status) <= 0) call(rt, ctx, 0x08B93554u, {block, first_slot});
     }
 }
-void func_08877724(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 factory = ctx.gpr[4];
-    const u32 first_slot = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {first_slot});
-    const u32 first_key = call(rt, ctx, 0x08AB856Cu, {first_slot});
-    const u32 attached = call(rt, ctx, 0x088755B4u, {factory, first_key});
-    const u32 second_key = call(rt, ctx, 0x08AB856Cu, {first_slot});
-    const u32 found = call(rt, ctx, 0x088757B0u, {factory, 0x08CA0074u});
-    if (found != 0u) call(rt, ctx, 0x08873260u, {found, attached, second_key});
-    const u32 holder = word(rt, first_slot);
-    ctx.gpr[3] = holder;
-    ctx.gpr[2] = 0x08D75298u;
-    const u32 block = holder - 0xCu;
-    if (block != 0x08D75298u) {
-        const u32 status = call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(status) <= 0) call(rt, ctx, 0x08B93554u, {block, frame.at(0u)});
-    }
-}
-
 // 0x088798D0 (a0 = a factory): 0x08AB85F0 / 0x08AB856C on a temporary, 0x088756F0(factory, 0, key), and when something is
 // found its virtual at +0x1C; then release the temporary (0x08B60804, or 0x08B93554 when the block is a sentinel or the count
 // is not positive). v0 is that last call's result.
@@ -486,4 +466,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p10::name, gt::ReturnKind::kind)
-NEW15(0x08877724u, func_08877724, Word);

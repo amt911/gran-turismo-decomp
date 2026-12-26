@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 0884AC2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -15,18 +23,6 @@ static void assign_integer_016(Runtime &rt, AllegrexContext &ctx, u32 output, u3
     call(rt, ctx, guest::new_integer_object, {holder, number});
     if (output != holder) call(rt, ctx, guest::holder_reset, {output, word(rt, holder)});
     call(rt, ctx, guest::holder_destroy, {holder});
-}
-
-// Allocates a 0x28-byte object, constructs it from a2, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
-static void build_object_016(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const u32 first = argument(ctx, 2), second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4), fourth = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x28u, 4u});
-    call(rt, ctx, 0x0884C664u, {block, 4u, first, second, third, fourth});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A76AB4u, {slot, frame.at(0u)});
 }
 
 // Looks up the object behind the temporary holder at `holder`, converts it and releases the holder.
@@ -134,49 +130,6 @@ void func_0884AF5C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
-void func_0884CC98(Runtime &rt, AllegrexContext &ctx) {
-    build_object_016(rt, ctx);
-}
-
-// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
-void func_0884CD28(Runtime &rt, AllegrexContext &ctx) {
-    build_object_016(rt, ctx);
-}
-
-// The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
-// else builds a value from them and stores it in *a0.
-void func_0884EFAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = frame.at(0xCu);
-    call(rt, ctx, 0x0884D660u, {holder, argument(ctx, 1)});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D198u});
-    const u32 converted = call(rt, ctx, 0x0884D3D8u, {object});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    if (mode > 0) {
-        const u32 subject = word(rt, source);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D158u});
-        const u32 text = frame.at(0x10u);
-        call_virtual(rt, ctx, subject, 0xCu, {text, subject});
-        const u32 record = call(rt, ctx, 0x08896FB0u, {converted});
-        call(rt, ctx, 0x08B7C830u, {record + 0x80u, word(rt, text), 8u});
-        release_string_016(rt, ctx, word(rt, text), frame.at(1u));
-    } else {
-        const u32 record = call(rt, ctx, 0x08896FB0u, {converted});
-        const u32 text = frame.at(4u);
-        const u32 value = frame.at(8u);
-        call(rt, ctx, 0x08B85EB8u, {text, record + 0x80u, frame.at(2u)});
-        call(rt, ctx, 0x08A6D2D4u, {value, text});
-        if (output != value) call(rt, ctx, guest::holder_reset, {output, word(rt, value)});
-        call(rt, ctx, guest::holder_destroy, {value});
-        release_string_016(rt, ctx, word(rt, text), frame.at(0u));
-    }
-}
-
 // Registers a copy of the first 0x38 bytes of the looked-up data and gives its handle to *a0; returns the new count.
 void func_0884FE7C(Runtime &rt, AllegrexContext &ctx) {
     const u32 output = argument(ctx, 0);
@@ -280,11 +233,66 @@ void func_08850750(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0884AC2C
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0884AC2C;
+
+// Allocates a 0x28-byte object, constructs it from a2, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
+static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5) {
+    const u32 first = a2, second = a3;
+    const u32 third = a4, fourth = a5;
+    Frame frame(game, 0x30u);
+    const u32 block = func_08A5BC20(game, 0x28u, 4u);
+    func_0884C664(game, block, 4u, first, second, third, fourth);
+    put(game, frame.at(0u), block);
+    return func_08A76AB4(game, slot, frame.at(0u));
+}
+
+// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
+GT_FUNCTION(0x0884CC98u, func_0884CC98, Word, (Game &game, u32 slot, u32, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    return build_object_016(game, slot, a2, a3, a4, a5);
+}
+
+// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
+GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    build_object_016(game, slot, a2, a3, a4, a5);
+}
+
+// The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
+// else builds a value from them and stores it in *a0.
+GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, u32 source)) {
+    Frame frame(game, 0x40u);
+    const u32 holder = frame.at(0xCu);
+    func_0884D660(game, holder, a1);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 converted = func_0884D3D8(game, object);
+    gt_core_holder_destroy(game, holder);
+    if (mode > 0) {
+        const u32 subject = word(game, source);
+        if (subject == 0u) gt_core_null_object_check(game);
+        const u32 text = frame.at(0x10u);
+        call_virtual(game, subject, 0xCu, {text, subject});
+        const u32 record = func_08896FB0(game, converted);
+        func_08B7C830(game, record + 0x80u, word(game, text), 8u);
+        release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
+    } else {
+        const u32 record = func_08896FB0(game, converted);
+        const u32 text = frame.at(4u);
+        const u32 value = frame.at(8u);
+        func_08B85EB8(game, text, record + 0x80u, frame.at(2u));
+        func_08A6D2D4(game, value, text);
+        if (output != value) gt_core_holder_reset(game, output, word(game, value));
+        gt_core_holder_destroy(game, value);
+        release_string_016(game.rt, game.ctx, word(game, text), frame.at(0u));
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x0884AC2Cu, gt::game::st_0884AC2C::func_0884AC2C, gt::ReturnKind::Word);
 GT_DECOMP(0x0884AF5Cu, gt::game::st_0884AC2C::func_0884AF5C, gt::ReturnKind::Word);
-GT_DECOMP(0x0884CC98u, gt::game::st_0884AC2C::func_0884CC98, gt::ReturnKind::Word);
-GT_DECOMP(0x0884CD28u, gt::game::st_0884AC2C::func_0884CD28, gt::ReturnKind::Word);
-GT_DECOMP(0x0884EFACu, gt::game::st_0884AC2C::func_0884EFAC, gt::ReturnKind::Word);
 GT_DECOMP(0x0884FE7Cu, gt::game::st_0884AC2C::func_0884FE7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08850264u, gt::game::st_0884AC2C::func_08850264, gt::ReturnKind::Word);
 GT_DECOMP(0x08850370u, gt::game::st_0884AC2C::func_08850370, gt::ReturnKind::Word);

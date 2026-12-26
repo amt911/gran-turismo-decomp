@@ -1,0 +1,247 @@
+// Functions from 08B7C000 on, in address order.
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+// func_08B7C598(s1 = a0, s2 = a1, n = a2): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case; the first pass indexes it with the SIGN-extended byte, the last with the zero-extended one): at most n bytes; stops at the first pair whose lowered
+// (signed) values differ, at the byte n - 1, or when the byte of s1 is zero or the byte of s2 is zero; v0 = lowered(last byte of s1) - lowered(last byte of s2) (zero-extended). n == 0 returns v0 = 0.
+// Branches the routes do not take (checked against the asm by hand): n == 0, the exit at the last of n bytes, the exits on a zero byte of either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case letter in the (sign-extended) first pass.
+GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second, u32 count)) {
+    const u32 kTable = 0x08C96BD9u;
+    if (count == 0u) {
+        return 0u;
+    }
+    auto lower = [&](u32 c) { return (u8_at(game, kTable + c) & 1u) != 0u ? c + 0x20u : c; };
+    u32 c1 = 0u;
+    u32 c2 = 0u;
+    for (u32 index = 0u;; ++index) {
+        c1 = u8_at(game, first++);
+        c2 = u8_at(game, second++);
+        const u32 s1 = static_cast<u32>(static_cast<s32>(static_cast<s8>(c1)));
+        const u32 s2 = static_cast<u32>(static_cast<s32>(static_cast<s8>(c2)));
+        if (lower(s1) != lower(s2)) break;
+        if (index == count - 1u) break;
+        if (s1 == 0u) break;
+        if (s2 == 0u) break;
+    }
+    return lower(c1) - lower(c2);
+}
+
+// func_08B7C6BC(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
+// a word that holds a zero byte and is equal in both returns 0 as well.) Reads stay inside `count`.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (x == 0u) break;`.
+GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, u32 a, u32 b, u32 count)) {
+    u32 result = 0u;
+    for (u32 i = 0u; i != count; ++i) {
+        const u32 x = u8_at(game, a + i);
+        const u32 y = u8_at(game, b + i);
+        if (x != y) {
+            result = x - y;
+            break;
+        }
+        if (x == 0u) break;
+    }
+    return result;
+}
+
+// func_08B7CA4C(hay, needle) -> the first place of hay where the string needle occurs (strstr): hay itself for an empty needle, 0 for none.
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): an empty needle, and a needle of two or more characters (the comparison loop after the first character; its mismatch resumes the scan).
+GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, u32 hay, u32 needle)) {
+    const auto at = [&](u32 p) { return s8_at(game, p); };
+    const s8 first = at(needle);
+    if (first == 0) {
+        return hay;
+    }
+    for (u32 p = hay; u8_at(game, p) != 0u; ++p) {
+        if (at(p) != first) continue;
+        for (u32 k = 1u;; ++k) {
+            const s8 wanted = at(needle + k);
+            if (wanted == 0) {
+                return p;
+            }
+            if (at(p + k) != wanted) break;
+        }
+    }
+    return 0u;
+}
+
+GT_FUNCTION(0x08B7DC1Cu, func_08B7DC1C, DoubleWord, (Game &game, u32 a, u32 b)) {
+    u32 thread;
+    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    return func_08B7CABC(game, thread, a, b);
+}
+
+// 0x08B7DC58 (a0, a1): 0x08B796C4(a0, a1), then 0x08B7CABC(value, a0, a1), whose v0 and v1 are handed to 0x08B71EC8.
+GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, u32 self, u32 argument_value)) {
+    {
+        Frame frame(game, 0x10u);
+        const u32 answer = func_08B796C4(game);
+        const u64 both = func_08B7CABC(game, answer, self, argument_value);
+        return func_08B71EC8(game, static_cast<u32>(both), static_cast<u32>(both >> 32));
+    }
+}
+
+// func_08B7DF7C(a, b, c) / func_08B7DC1C(a, b) / func_08B7E4CC(a, b, c): func_08B796C4() (it looks like the current thread record) is put in front and
+// func_08B7DD9C / func_08B7CABC / func_08B7E314 is called with it (tail call).
+GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, u32 a, u32 b, u32 c)) {
+    u32 thread;
+    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    return func_08B7DD9C(game, thread, a, b, c);
+}
+
+// 0x08B7DFC8 (a0, a1, a2): the same shape as 0x08B78E7C, with 0x08B796C4(a0, a1, a2) feeding the tail call to
+// 0x08B7E014(value, a0, a1, a2).
+GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, u32 self, u32 second, u32 third)) {
+    u32 value = 0u;
+    {
+        Frame frame(game, 0x10u);
+        value = func_08B796C4(game);
+    }
+    return func_08B7E014(game, value, self, second, third);
+}
+
+GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, u32 a, u32 b, u32 c)) {
+    u32 thread;
+    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    return func_08B7E314(game, thread, a, b, c);
+}
+
+// func_08B7E518(a0, a1, a2): a tail call of func_08B7E564(func_08B796C4(a0, a1, a2), a0, a1, a2).
+// Branches the routes do not take: none (a straight line).
+GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    u32 result;
+    {
+        Frame frame(game, 0x10u);
+        result = func_08B796C4(game);
+    }
+    return func_08B7E564(game, result, a0, a1, a2);
+}
+
+GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08B779D8(game, a0, a1);
+}
+
+GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return func_08B77524(game, a0, a1, a2);
+}
+
+GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return func_08B7780C(game, a0, a1, a2);
+}
+
+GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return func_08B778B0(game, a0, a1, a2);
+}
+
+// func_08B7E8A4(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
+GT_FUNCTION(0x08B7E8A4u, func_08B7E8A4, Word, (Game &game, u32 a0)) {
+    return (u8_at(game, 0x08C96BD9u + a0) & 1u) != 0u ? a0 + 32u : a0;
+}
+
+GT_FUNCTION(0x08B7E8C8u, func_08B7E8C8, Void, (Game &)) {
+}
+
+GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
+}
+
+// func_08B7EE5C (a0 = self): sizes the buffer of self's list. When self[0x30] is not the inline buffer (self + 0x40) the list moves to a new buffer
+// of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, func_08B79A88 copies count bytes to buffer + count,
+// and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from func_08B35DAC and the three bytes at self + 0x40..0x42
+// are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
+GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    if (word(game, self + 0x30u) != self + 0x40u) {
+        const u32 count = word(game, self + 0x34u);
+        const u32 first = func_08B796C4(game);
+        const u32 buffer = func_08B35EB8(game, first, word(game, self + 0x30u), count * 2u);
+        if (buffer == 0u) {
+            return 0xFFFFFFFFu;
+        }
+        gt_libc_memcpy(game, buffer + count, buffer, count);
+        put(game, self + 0x34u, count * 2u);
+        put(game, self, buffer + count);
+        put(game, self + 0x30u, buffer);
+        return 0u;
+    }
+    const u32 first = func_08B796C4(game);
+    const u32 buffer = gt_libc_malloc_r(game, first, 0x400u);
+    if (buffer == 0u) {
+        return 0xFFFFFFFFu;
+    }
+    put(game, self + 0x34u, 0x400u);
+    put(game, self + 0x30u, buffer);
+    for (s32 k = 2; k != -1; --k) put8(game, buffer + 0x3FDu + static_cast<u32>(k), u8_at(game, self + 0x40u + static_cast<u32>(k)));
+    put(game, self, buffer + 0x3FDu);
+    return 0u;
+}
+
+// Builds a description string from a script table: 0x08B32FDC fills the 0x110-byte block at frame + 0x110 from the
+// table at 0x08D691B4, whose first 0x110 bytes are copied word by word (four half words at a time) to frame + 0x22
+// plus its two trailing words and a byte. The second half word is then read back and the object at 0x08D691B4's
+// method at vtable + 0x10 answers another method, which fills the text through 0x08B85EB8 (or 0x08C8CC2C when
+// empty). Answers the object.
+// Activates one of the object's 0x20 16-bit slots: with the sign-extended index below 0x20 and the slot's +0x948
+// half word equal to what the object's virtual +0x90 method answers, it asks the +0xA0 method whether room is
+// available -- yes: 0x08B40B48 (object, index, 0, 0xC, 1) then 0x08B43370 with the slot value, answering 1; no: a
+// four-word request at frame + 0 (the index at +8) goes to 0x08B429D0 (object, 0xA, frame). Otherwise answers 0.
+// Allocates and links one entry into a list: bails out with -1 when the object's +0x8C flag is clear or the
+// resource helper on the +0x70 block returns a negative handle; otherwise it takes a node from the object's
+// virtual allocator at vtable + 0xA0, stores the handle at its head, initialises the node's +4 block with the
+// handle and the 16-bit value, sets the node's +0x30/+0x32 flags, registers it and answers its +0 link.
+GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, u32 table, u32 pattern)) {
+    u32 current = static_cast<u32>(s8_at(game, pattern));
+    u32 cursor = pattern + 1u;
+    u32 inverted = 0u;
+    u32 fill = 0u;
+    if (current == 0x5Eu) {  // '^'
+        current = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (pattern + 1u)))));
+        cursor = pattern + 2u;
+        inverted = 1u;
+        fill = 1u;
+    }
+    for (u32 i = 0u; i != 0x100u; ++i) put8(game, table + i, fill);
+    if (current == 0u) {
+        return cursor - 1u;
+    }
+    fill = 1u - inverted;
+    bool store_member = true;
+    for (;;) {
+        if (store_member) {
+            put8(game, table + current, fill);
+            store_member = false;
+        }
+        // the byte after the member and the position after it
+        const u32 next = static_cast<u32>(s8_at(game, cursor));
+        const u32 advanced = cursor + 1u;
+        if (next == 0x2Du) {  // '-'
+            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (cursor + 1u)))));
+            if (last == 0x5Du || static_cast<s32>(last) < static_cast<s32>(current)) {
+                current = 0x2Du;  // a malformed range: '-' itself, then the scan continues
+                cursor = advanced;
+                store_member = true;
+                continue;
+            }
+            cursor += 2u;
+            do {
+                current += 1u;
+                put8(game, table + current, fill);
+            } while (static_cast<s32>(current) < static_cast<s32>(last));
+            continue;  // the byte at the new position decides, without a member store
+        }
+        if (next == 0x5Du) {  // ']'
+            return advanced;
+        }
+        if (next == 0u) {
+            return cursor;
+        }
+        current = next;
+        cursor = advanced;
+        store_member = true;
+    }
+}
+
+} // namespace gt::game

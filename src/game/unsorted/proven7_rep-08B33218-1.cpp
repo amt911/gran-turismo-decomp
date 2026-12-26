@@ -225,30 +225,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 
 // 0x08AA3E4C: the same as 0x08AA3568 with 0x08B664A0 in place of 0x08B66524.
 
-// 0x08B33218: 0x08C7ABE8(1) and 0x08C7ABF8(0) run, then the one-time block at 0x08D691D8: when its word +8 is zero,
-// the record {0x08B33534, &block} is built at sp, its byte +0xC is cleared, 0x08B2E314(3, 0), 0x08B2E134(answer) and
-// 0x08B1BA54(&block, answer) run (the answer is kept at +8) and 0x08B2E214(answer) finishes.
-void func_08B33218(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08C7ABE8u, {1u});
-    call_set(rt, ctx, 0x08C7ABF8u, {0u});
-    const u32 state = 0x08D691D8u;
-    if (word(rt, state + 8u) != 0u) {
-        // `lui $v0, hi(state)` runs before the bnez and nothing overwrites v0 on this path: v0 = 0x08D70000.
-        ctx.gpr[2] = 0x08D70000u;
-        return;
-    }
-    put(rt, frame.at(0u), 0x08B33534u);
-    put8(rt, state + 0xCu, 0u);
-    put(rt, frame.at(4u), state);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {3u, 0u});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 third = call_set(rt, ctx, 0x08B1BA54u, {frame.at(0u), second});
-    put(rt, state + 8u, third);
-    call_set(rt, ctx, 0x08B2E214u, {third});
-}
-
 // 0x08B5D6B0 (a0 = out, a1 = state, a2 = a value): the index 0x08B5C2B0(value) must stay below the count at state + 8
 // minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes (a tail
 // call). Every invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
@@ -295,4 +271,3 @@ void func_08B33218(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p7::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08B33218u, func_08B33218, Word);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088CF168 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088C.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,44 +11,6 @@ namespace gt::game {
 namespace st_088CF168 {
 
 using namespace gt::game::structured;
-
-// (self, other): counts over other's entries the non-zero answers of its virtuals +0x9C/+0x90/+0x94/+0x98 (each one gets the previous answer
-// as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
-void func_088CF168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 other = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const s32 count = signed_of(call_virtual(rt, ctx, other, 0x8Cu, {other, other}));
-    if (count <= 0) {
-        give(ctx, 1u);
-        return;
-    }
-    s32 index = 0;
-    u32 total_9c = 0u, total_90 = 0u, total_94 = 0u, total_98 = 0u;
-    do {
-        const u32 entry = static_cast<u32>(index);
-        const u32 flag_9c = call_virtual(rt, ctx, other, 0x9Cu, {other, entry}) != 0u;
-        total_9c += flag_9c;
-        const u32 flag_90 = call_virtual(rt, ctx, other, 0x90u, {other, entry, flag_9c}) != 0u;
-        total_90 += flag_90;
-        const u32 flag_94 = call_virtual(rt, ctx, other, 0x94u, {other, entry, flag_90}) != 0u;
-        total_94 += flag_94;
-        total_98 += call_virtual(rt, ctx, other, 0x98u, {other, entry, flag_94}) != 0u;
-        ++index;
-    } while (index != count);
-    const u32 all = static_cast<u32>(count);
-    if (total_9c == 0u) {
-        give(ctx, 1u);
-    } else if (signed_of(call_virtual(rt, ctx, other, 0x88u, {other})) > 0) {
-        give(ctx, 2u);
-    } else if (all == total_90 || all == total_94) {
-        give(ctx, 2u);
-    } else if (all == total_98) {
-        // v0 stays what the virtual +0x88 returned.
-    } else {
-        give(ctx, float_at(rt, self + 0x28u) <= float_at(rt, self + 0x140u) ? 2u : 0u);
-    }
-}
 
 // (race): per-frame pass over the race's cars (0x2F8 bytes each) that fills the 0x38-byte record of the first car that qualifies.
 // The second argument register is carried from each callee to the next call, as the original leaves it.
@@ -144,56 +110,94 @@ void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+} // namespace st_088CF168
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088CF168;
+
+// (self, other): counts over other's entries the non-zero answers of its virtuals +0x9C/+0x90/+0x94/+0x98 (each one gets the previous answer
+// as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
+GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, u32 self, u32 other)) {
+    u32 result = 0u;
+    Frame frame(game, 0x30u);
+    const s32 count = signed_of(call_virtual(game, other, 0x8Cu, {other, other}).v0);
+    if (count <= 0) {
+        return 1u;
+    }
+    s32 index = 0;
+    u32 total_9c = 0u, total_90 = 0u, total_94 = 0u, total_98 = 0u;
+    do {
+        const u32 entry = static_cast<u32>(index);
+        const u32 flag_9c = call_virtual(game, other, 0x9Cu, {other, entry}).v0 != 0u;
+        total_9c += flag_9c;
+        const u32 flag_90 = call_virtual(game, other, 0x90u, {other, entry, flag_9c}).v0 != 0u;
+        total_90 += flag_90;
+        const u32 flag_94 = call_virtual(game, other, 0x94u, {other, entry, flag_90}).v0 != 0u;
+        total_94 += flag_94;
+        total_98 += call_virtual(game, other, 0x98u, {other, entry, flag_94}).v0 != 0u;
+        ++index;
+    } while (index != count);
+    const u32 all = static_cast<u32>(count);
+    if (total_9c == 0u) {
+        return 1u;
+    } else if (signed_of((result = call_virtual(game, other, 0x88u, {other}).v0)) > 0) {
+        return 2u;
+    } else if (all == total_90 || all == total_94) {
+        return 2u;
+    } else if (all == total_98) {
+        // v0 stays what the virtual +0x88 returned.
+    } else {
+        return float_at(game, self + 0x28u) <= float_at(game, self + 0x140u) ? 2u : 0u;
+    }
+    return result;
+}
+
 // (object: owner at +0, member at +4): clears it, drops the owner's child at +0xA4, calls the member's virtual +4 and
 // ends in the owner's virtual +4; returns 0 when there is no owner.
-void func_088E5A34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, u32 object)) {
     u32 owner_table = 0u;
     u32 target = 0u;
     u32 owner = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x088E59A0u, {object});
-        call(rt, ctx, 0x088E57CCu, {object});
-        const u32 first_owner = word(rt, object);
-        const u32 first_child = word(rt, first_owner + 0xA4u);
+        Frame frame(game, 0x10u);
+        func_088E59A0(game, object);
+        func_088E57CC(game, object);
+        const u32 first_owner = word(game, object);
+        const u32 first_child = word(game, first_owner + 0xA4u);
         if (first_child != 0u) {
-            give_pair(ctx, first_owner, first_child);
-            call(rt, ctx, 0x08B2E2B8u, {0x4E20u});
-            u32 holder = word(rt, object);
-            const u32 child = word(rt, holder + 0xA4u);
+            func_08B2E2B8(game, 0x4E20u);
+            u32 holder = word(game, object);
+            const u32 child = word(game, holder + 0xA4u);
             if (child != 0u) {
-                const u32 table = word(rt, child);
-                const u32 method = word(rt, table + 0x2Cu);
-                give_pair(ctx, table, method);
-                call(rt, ctx, method, {child});
-                put(rt, word(rt, object) + 0xA4u, 0u);
-                holder = word(rt, object);
+                const u32 table = word(game, child);
+                const u32 method = word(game, table + 0x2Cu);
+                low_word_before(game, table);
+                call_address(game, method, {child});
+                put(game, word(game, object) + 0xA4u, 0u);
+                holder = word(game, object);
             }
-            put(rt, holder + 0xA4u, 0u);
+            put(game, holder + 0xA4u, 0u);
         }
-        const u32 member = word(rt, object + 4u);
+        const u32 member = word(game, object + 4u);
         if (member != 0u) {
-            const u32 table = word(rt, member);
-            const u32 method = word(rt, table + 4u);
-            give_pair(ctx, table, method);
-            call(rt, ctx, method, {member});
+            const u32 table = word(game, member);
+            const u32 method = word(game, table + 4u);
+            low_word_before(game, table);
+            call_address(game, method, {member});
         }
-        owner = word(rt, object);
+        owner = word(game, object);
         if (owner == 0u) {
-            give(ctx, 0u);
             return;
         }
-        owner_table = word(rt, owner);
-        give(ctx, owner_table);
-        target = word(rt, owner_table + 4u);
+        owner_table = word(game, owner);
+        target = word(game, owner_table + 4u);
     }
-    tail_call(ctx, target, {owner});
+    call_address(game, target, {owner});
 }
 
-} // namespace st_088CF168
 } // namespace gt::game
 
-GT_DECOMP(0x088CF168u, gt::game::st_088CF168::func_088CF168, gt::ReturnKind::Word);
 GT_DECOMP(0x088E1808u, gt::game::st_088CF168::func_088E1808, gt::ReturnKind::Word);
-GT_DECOMP(0x088E5A34u, gt::game::st_088CF168::func_088E5A34, gt::ReturnKind::Word);

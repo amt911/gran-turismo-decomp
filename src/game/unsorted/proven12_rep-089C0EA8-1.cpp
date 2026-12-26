@@ -80,87 +80,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 // 0x08936ED0 (a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and +0x13C
 // (four bytes apart), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0 and the work goes on in 0x08938FCC(+0x1F4).
 
-// 0x089C0EA8 (a0 = output, a1 passed through to the first calls unchanged, a3 unused): a temporary at sp+0xC comes from
-// 0x089BEE4C, 0x089BFE58 builds sp+4 from it, 0x08A6D2D4 builds sp+8 from that, which is assigned to a0 when a0 is not
-// sp+8; both temporaries are destroyed. a1 at the last release is sp+4 when a0 was sp+8, else the word at sp+8; at the
-// final release it is -1 when the head was the constant, else sp. v0, v1 and f0 are the last destroy's.
-void func_089C0EA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 incoming_a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0xCu), incoming_a1});
-    const u32 object = word(rt, frame.at(0xCu));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u, incoming_a1});
-    call(rt, ctx, 0x089BFE58u, {frame.at(4u), object});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    u32 release_arg = frame.at(4u);
-    if (out != frame.at(8u)) {
-        release_arg = word(rt, frame.at(8u));
-        call(rt, ctx, 0x08A5BAD8u, {out, release_arg});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), release_arg});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    u32 last_arg = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        last_arg = frame.at(0u);
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call_floats(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu), last_arg}, {});
-}
-// func_089C0EA8 with other constants:
-void func_089B3CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 incoming_a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x089B3840u, {frame.at(0x4u), incoming_a1});
-    const u32 object = word(rt, frame.at(0x4u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA567Cu, incoming_a1});
-    call(rt, ctx, 0x089B3560u, {frame.at(8u), object});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(12u), frame.at(8u)});
-    u32 release_arg = frame.at(8u);
-    if (out != frame.at(12u)) {
-        release_arg = word(rt, frame.at(12u));
-        call(rt, ctx, 0x08A5BAD8u, {out, release_arg});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(12u), release_arg});
-    const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0xCu;
-    u32 last_arg = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        last_arg = frame.at(0u);
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call_floats(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u), last_arg}, {});
-}
-void func_08A33FAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 incoming_a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A33604u, {frame.at(0x4u), incoming_a1});
-    const u32 object = word(rt, frame.at(0x4u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu, incoming_a1});
-    call(rt, ctx, 0x08A33850u, {frame.at(8u), object});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(12u), frame.at(8u)});
-    u32 release_arg = frame.at(8u);
-    if (out != frame.at(12u)) {
-        release_arg = word(rt, frame.at(12u));
-        call(rt, ctx, 0x08A5BAD8u, {out, release_arg});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(12u), release_arg});
-    const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0xCu;
-    u32 last_arg = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        last_arg = frame.at(0u);
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call_floats(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u), last_arg}, {});
-}
-
 // 0x089C1440 (a0 = object, a2 = a value): under the lock at a0+0x2B0, 0x08B85EB8 / 0x08B855E0 put the value into
 // a0+0x230 (the temporary at sp+8 drops its count at sp+1), 0x089C5680 builds sp+4 from a0+0x22C, which is assigned to
 // a0+0x264 when different, and the lock is released. v0 = the unlock's.
@@ -269,6 +188,3 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p12::name, gt::ReturnKind::kind)
-NEW540(0x089C0EA8u, func_089C0EA8, Word);
-NEW540(0x089B3CE4u, func_089B3CE4, Word);
-NEW540(0x08A33FACu, func_08A33FAC, Word);

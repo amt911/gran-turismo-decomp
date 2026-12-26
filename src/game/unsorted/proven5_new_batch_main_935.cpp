@@ -121,37 +121,7 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
     call(rt, ctx, kRelease, {frame.at(0)});
 }
 
-void func_08AB0EE4(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedHalf, 0x4Cu, Binary::ShiftLeft, 0x08A85B1Cu, 0x08CB3A78u);
-}
-void func_08AB21DC(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedByte, 0x44u, Binary::FieldBelowValue, 0x08A97A6Cu, 0x08CB3AF0u);
-}
-void func_08AB2610(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedByte, 0x4Cu, Binary::Xor, 0x08A85B1Cu, 0x08CB3AF0u);
-}
-
 // --- one-off shapes ---
-
-// 0x08AC7488 (a0 = object): 0x08B344E0 on the object, then 0x08C7AB68(word(a0+0x2C), &count): a non-zero answer sets the
-// byte at +0x28 and leaves v0 = 0; a signed count above zero and below the signed word at +0x38 answers 1; then 0x08B3457C.
-void func_08AC7488(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B344E0u, {self});
-    const u32 handle = word(rt, self + 0x2Cu);
-    put(rt, frame.at(0), 0u);
-    const u32 answered = call(rt, ctx, 0x08C7AB68u, {handle, frame.at(0)});
-    const u32 count = word(rt, frame.at(0));
-    u32 result = 0u;
-    if (answered != 0u) {
-        rt.memory().store8(self + 0x28u, 1u);
-    } else if (static_cast<s32>(count) > 0 && static_cast<s32>(count) < static_cast<s32>(word(rt, self + 0x38u))) {
-        result = 1u;
-    }
-    call(rt, ctx, 0x08B3457Cu, {self});
-    ctx.gpr[2] = result;
-}
 
 // 0x08ACBF70 / 0x08ACBFF0 (a0 = object): gated by 0x08B319A4(0x08D69170) or 0x08B327AC(0x08D69170, 1); then
 // 0x08ACB910(object, sp) — when it answers non-zero the given type word goes to sp+0x30 and 0x08ACBC78(object, sp) is the
@@ -181,22 +151,6 @@ void gated_record_call(Runtime &rt, AllegrexContext &ctx, u32 type_word) {
 // 0x08B2CB18(word(a0+0x28), 0xC, 0x10) filled by 0x08C52354(record, a1) when the allocation answered, 0x08B1FBEC on
 // object+0x2C with the record, and the object's virtual at +0x18 (a tail call, v0 = the vtable word and t9 = the target).
 
-// 0x08B89E7C (a0 = result object, a1 = argument whose word 0 holds the callee table, a2 = holder whose word 0 is the object):
-// the object's virtual at 0x4C with (object), then entry 0x84 of the a1 word's table with (result, argument, first result);
-// v0 = the result object.
-void func_08B89E7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 callee = word(rt, ctx.gpr[5]);
-    const u32 object = word(rt, ctx.gpr[6]);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 entry = word(rt, callee + 0x84u);
-    if (object == 0u) call(rt, ctx, kNullObject, {0x08C98D34u});
-    const u32 table = word(rt, object);
-    const u32 first = call_indirect(rt, ctx, word(rt, table + 0x4Cu), {object});
-    call_indirect(rt, ctx, entry, {out, argument, first});
-    ctx.gpr[2] = out;
-}
 } // namespace
 } // namespace new_batch_main_935_p5
 } // namespace gt::game
@@ -204,9 +158,4 @@ void func_08B89E7C(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN935(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_935_p5::name, gt::ReturnKind::kind)
 // The reporters.
 // The boxed binary functors.
-NEWMAIN935(0x08AB0EE4u, func_08AB0EE4, Word);
-NEWMAIN935(0x08AB21DCu, func_08AB21DC, Word);
-NEWMAIN935(0x08AB2610u, func_08AB2610, Word);
 // One-off shapes.
-NEWMAIN935(0x08AC7488u, func_08AC7488, Word);
-NEWMAIN935(0x08B89E7Cu, func_08B89E7C, Word);

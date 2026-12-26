@@ -1006,22 +1006,15 @@ void func_088740A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 target = clear_slots(rt, ctx, ctx.gpr[4]);
     if (target != 0u) jump(ctx, target);
 }
-void func_088D876C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_binding(rt, ctx); }
-void func_08B804B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { prepare_stream_for_writing(rt, ctx); }
 void func_08A060F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { propagate_payload(rt, ctx); }
 void func_08B9A72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { static constexpr StaticChain chain{0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08B9A4C4u}; initialise_statics_and_forward(rt, ctx, chain); } }
 void func_08BA415C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { static constexpr StaticChain chain{0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08BA3AD4u}; initialise_statics_and_forward(rt, ctx, chain); } }
 void func_08BA4A78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { static constexpr StaticChain chain{0x08D75088u, 0x08D75330u, 0x08D75080u, 0x08D75324u, 0x08CBF930u, 0x08BA4830u}; initialise_statics_and_forward(rt, ctx, chain); } }
 void func_08BAF6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_shared_pair(rt, ctx); }
-void func_08BD3FC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_holders(rt, ctx); }
 void func_088BC0C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0xA0u); put(rt, frame.at(0x70u), G[31]); put(rt, frame.at(0x6Cu), G[19]); put(rt, frame.at(0x68u), G[18]); put(rt, frame.at(0x64u), G[17]); put(rt, frame.at(0x60u), G[16]); auto &F = ctx.fpr; G[2] = G[5] ^ 0x4u; G[3] = 0x2u; if (G[2] != 0u) G[3] = 0u; G[2] = 0x1u; G[19] = G[7]; G[18] = G[4]; G[17] = 0xAu; put_float(rt, frame.at(0x94u), F[25]); put_float(rt, frame.at(0x90u), F[24]); G[1] = 0x3F000000u; F[24] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0x8Cu), F[23]); G[1] = 0x3D230000u; G[1] = G[1] | 0xD70Bu; F[23] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0x88u), F[22]); put_float(rt, frame.at(0x84u), F[21]); put_float(rt, frame.at(0x80u), F[20]); G[8] = word(rt, G[4] + 0x0u); put(rt, frame.at(0xCu), G[6]); put(rt, frame.at(0x4u), G[3]); put(rt, frame.at(0x8u), G[5]); put_float(rt, frame.at(0x10u), F[12]); put(rt, frame.at(0x0u), G[2]); put(rt, frame.at(0x14u), 0u); G[2] = word(rt, G[8] + 0x1Cu); { const std::uint32_t tg = G[2]; F[20] = F[12]; call_here(rt, ctx, tg); } G[3] = word(rt, G[2] + 0x0u); G[4] = G[2]; G[16] = G[2]; G[2] = word(rt, G[3] + 0x8u); G[5] = G[18]; { const std::uint32_t tg = G[2]; G[6] = frame.at(0u); call_here(rt, ctx, tg); } F[22] = float_at(rt, frame.at(0x28u)); F[21] = float_at(rt, frame.at(0x2Cu)); F[25] = float_at(rt, frame.at(0x30u)); F[20] = F[20] + F[24]; L_088BC178: ; G[4] = G[16]; G[5] = G[18]; G[6] = frame.at(0u); put_float(rt, frame.at(0x10u), F[20]); G[3] = word(rt, G[16] + 0x0u); G[2] = word(rt, G[3] + 0x8u); { const std::uint32_t tg = G[2]; G[17] = G[17] + 0xFFFFFFFFu; call_here(rt, ctx, tg); } F[0] = float_at(rt, frame.at(0x28u)); F[1] = float_at(rt, frame.at(0x2Cu)); F[12] = F[0] - F[22]; F[13] = F[1] - F[21]; F[0] = psp_mul(F[12], F[12]); F[1] = psp_mul(F[13], F[13]); F[0] = F[0] + F[1]; ctx.set_fpu_condition(F[23] <= F[0]); { const bool tk = ctx.fpu_condition(); if (tk) goto L_088BC1CC; } { const bool tk = G[17] != 0u; F[20] = F[20] + F[24]; if (tk) goto L_088BC178; } L_088BC1CC: ; { const bool tk = G[19] == 0u; if (tk) goto L_088BC1E0; } put_float(rt, G[19] + 0x8u, F[25]); put_float(rt, G[19] + 0x0u, F[22]); put_float(rt, G[19] + 0x4u, F[21]); L_088BC1E0: ; F[12] = -F[12]; call_here(rt, ctx, 0x08B4A430u); F[25] = float_at(rt, frame.at(0x94u)); F[24] = float_at(rt, frame.at(0x90u)); F[23] = float_at(rt, frame.at(0x8Cu)); F[22] = float_at(rt, frame.at(0x88u)); F[21] = float_at(rt, frame.at(0x84u)); F[20] = float_at(rt, frame.at(0x80u)); goto exit_;  exit_: ; G[19] = word(rt, frame.at(0x6Cu)); G[18] = word(rt, frame.at(0x68u)); G[17] = word(rt, frame.at(0x64u)); G[16] = word(rt, frame.at(0x60u)); } } if (tail != 0u) jump(ctx, tail); } }
-void func_088BD8F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_weighted_value(rt, ctx); }
 void func_088D6C00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { claim_free_slot(rt, ctx); }
-void func_088D7DFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_slot_table(rt, ctx); }
-void func_088EDD5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { queue_ring_request(rt, ctx); }
 void func_089AA334(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { draw_point_pairs(rt, ctx); }
 void func_08ABE8B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_unpacked_pair(rt, ctx); }
-void func_08ADD2C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_entries_by_name(rt, ctx); }
 void func_08B349C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_owned_lock(rt, ctx); }
 
 #undef G
@@ -1038,20 +1031,13 @@ void func_08B349C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 // HOT321(0x08BA7990u, func_08BA7990, Word);  // no comparable synthetic case yet
 // HOT321(0x08BC207Cu, func_08BC207C, Word);  // no comparable synthetic case yet
 HOT321(0x088740A8u, func_088740A8, Word);
-HOT321(0x088D876Cu, func_088D876C, Word);
-HOT321(0x08B804B0u, func_08B804B0, Word);
 HOT321(0x08A060F4u, func_08A060F4, Word);
 HOT321(0x08B9A72Cu, func_08B9A72C, Word);
 HOT321(0x08BA415Cu, func_08BA415C, Word);
 HOT321(0x08BA4A78u, func_08BA4A78, Word);
 HOT321(0x08BAF6D4u, func_08BAF6D4, Word);
-HOT321(0x08BD3FC4u, func_08BD3FC4, Word);
 // HOT321(0x088BC0C4u, func_088BC0C4, Word);  // no comparable synthetic case yet
-HOT321(0x088BD8F8u, func_088BD8F8, Word);
 HOT321(0x088D6C00u, func_088D6C00, Word);
-HOT321(0x088D7DFCu, func_088D7DFC, Word);
-HOT321(0x088EDD5Cu, func_088EDD5C, Word);
 HOT321(0x089AA334u, func_089AA334, Word);
 HOT321(0x08ABE8B8u, func_08ABE8B8, Word);
-HOT321(0x08ADD2C4u, func_08ADD2C4, Word);
 HOT321(0x08B349C4u, func_08B349C4, Word);

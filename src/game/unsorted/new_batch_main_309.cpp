@@ -284,208 +284,6 @@ void fill_halfwords(Runtime &rt, AllegrexContext &ctx, u32 object, u32 fields, u
     }
 }
 
-// 0x0888329C (self = a0, resource = a1). A null a1 returns at once (v0 untouched). Otherwise func_0886F8D4(resource) answers
-// an object, and a null answer returns too (v0 = 0). In this build both func_0886F8D4 and func_0886F8DC are `jr ra; move v0,
-// zero` stubs, so the body below never runs; it is still the original's, and a mod that fills the stubs would exercise it.
-// The 19 words at 0x08C899B4 (four quads, then three words) go to the frame; the index picks a 0x26-byte record at
-// self + 0x1710 whose byte +0xC gates the one-time halfword fill above (the object's slot 0x40 > 0 selects slot 0x54, else
-// slot 0x44 > 0 selects slot 0x60). The record's halfword indices are then read through slot 0xC4 (four floats each):
-// +0xE / +0x10 / +0x12 are three axes (the second and third normalised, then crossed), +0x1A / +0x1C / +0x1E a position
-// (the cross of the second and third goes to self + 0xC3C, the position's w into self + 0xC90), +0x20 the minimum and
-// maximum of the second and third components at self + 0xC6C..0xC80, +0x22 a count in bits 10-13 of self + 0x16C0,
-// +0x24 a four-float block at self + 0xCD0, and +0xA / +0x12 (stepping two bytes per wheel) four wheel bases that fill
-// self + 0x1060 / 0x1074 and 0xDA8. v0 = self's flag word +0x16E0 with bits 0x1C set.
-void func_0888329C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 resource = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    SavedFloats saved_floats(ctx);
-    GuestFrame frame(ctx, 0x160u);
-    ctx.fpr[21] = 0.0f;
-    if (resource == 0u) return;
-    const u32 object = call_set(rt, ctx, 0x0886F8D4u, {resource});
-    if (object == 0u) return;
-    for (u32 i = 0u; i < 0x40u; i += 4u) put(rt, frame.at(0xD0u + i), word(rt, 0x08C899B4u + i));
-    for (u32 i = 0u; i < 3u; ++i) {
-        put(rt, frame.at(0xD0u + 0x40u + 4u * i), word(rt, 0x08C899B4u + 0x40u + 4u * i));
-    }
-    u32 index = call_set(rt, ctx, 0x0886F8DCu, {resource});
-    const u32 record = self + index * 38u + 0x1710u;
-    if (byte_u(rt, record + 0xCu) == 0u) {
-        index = call_set(rt, ctx, 0x0886F8DCu, {resource});
-        const u32 again = self + index * 38u + 0x1710u;
-        if (byte_u(rt, again + 0xCu) == 0u) {
-            put8(rt, again + 0xCu, 1u);
-            // a1 is still the table's word +0x44 (the copy loop's last load): the stub func_0886F8DC does not write it.
-            const u32 leftover = word(rt, 0x08C899B4u + 0x44u);
-            if (static_cast<s32>(call_slot(rt, ctx, object, 0x40u, {object, leftover})) > 0) {
-                fill_halfwords(rt, ctx, object, again + 0xCu, frame.at(0xD0u), 0x54u);
-            } else if (static_cast<s32>(call_slot(rt, ctx, object, 0x44u, {object, leftover})) > 0) {
-                fill_halfwords(rt, ctx, object, again + 0xCu, frame.at(0xD0u), 0x60u);
-            }
-        }
-    }
-    // s2 = the record's field pointer, which the wheels loop later steps by two bytes.
-    u32 fields = record + 0xCu;
-    copy4(rt, frame.at(0x40u), row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 2u))));
-    copy4(rt, frame.at(0x30u), row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 4u))));
-    copy4(rt, frame.at(0x20u), row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 6u))));
-    put_float(rt, frame.at(0x4Cu), 1.0f);   // the first row's w
-    put_float(rt, frame.at(0x3Cu), 0.0f);   // the second row's w, out of its length
-    const float first_length = std::sqrt(call_setf(rt, ctx, 0x08B4A744u, {frame.at(0x30u)}, {}).f0);
-    (void)call_setf(rt, ctx, 0x08B4A6A0u, {frame.at(0x30u)}, {1.0f / first_length});
-    put_float(rt, frame.at(0x2Cu), 0.0f);   // the third row's w, out of its length
-    const float second_length = std::sqrt(call_setf(rt, ctx, 0x08B4A744u, {frame.at(0x20u)}, {}).f0);
-    (void)call_setf(rt, ctx, 0x08B4A6A0u, {frame.at(0x20u)}, {1.0f / second_length});
-    (void)call_set(rt, ctx, 0x08B4A82Cu, {frame.at(0u), frame.at(0x20u), frame.at(0x30u)});
-    // The 4x4 at +0x50: the cross, then the second, third and first axes as rows.
-    put_float(rt, frame.at(0x50u), float_at(rt, frame.at(0u)));
-    put_float(rt, frame.at(0x54u), float_at(rt, frame.at(4u)));
-    put_float(rt, frame.at(0x58u), float_at(rt, frame.at(8u)));
-    put_float(rt, frame.at(0x5Cu), 0.0f);
-    copy4(rt, frame.at(0x60u), frame.at(0x20u));
-    copy4(rt, frame.at(0x70u), frame.at(0x30u));
-    copy4(rt, frame.at(0x80u), frame.at(0x40u));
-    copy4(rt, frame.at(0x10u), frame.at(0u));
-    put_float(rt, frame.at(0x1Cu), 0.0f);
-    (void)call_set(rt, ctx, 0x08BA53CCu, {self + 0xC18u, frame.at(0x50u)});
-    (void)call_set(rt, ctx, 0x08B4F5E0u, {self + 0xC08u, frame.at(0x50u)});
-    put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 3u);
-    // The position: three rows of slot 0xC4, the first axis' w forced to 1 and the second's to 0 for the lengths.
-    if (signed_index(rt, fields + 0x1Au) >= 0) {
-        copy4(rt, frame.at(0u), row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x1Au))));
-        copy4(rt, frame.at(0x10u), row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x1Cu))));
-        const u32 third = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x1Eu)));
-        put_float(rt, frame.at(0x20u), float_at(rt, third));
-        put_float(rt, frame.at(0x24u), float_at(rt, third + 4u));
-        put_float(rt, frame.at(0x28u), float_at(rt, third + 8u));
-        put_float(rt, frame.at(0x2Cu), float_at(rt, third + 0xCu));
-        put_float(rt, self + 0xC90u, float_at(rt, frame.at(0xCu)) + 1.0f);
-        put_float(rt, frame.at(0xCu), 1.0f);
-        put_float(rt, frame.at(0x1Cu), 0.0f);
-        const float third_length = std::sqrt(call_setf(rt, ctx, 0x08B4A744u, {frame.at(0x10u)}, {}).f0);
-        (void)call_setf(rt, ctx, 0x08B4A6A0u, {frame.at(0x10u)}, {1.0f / third_length});
-        put_float(rt, frame.at(0x2Cu), 0.0f);
-        const float fourth_length = std::sqrt(call_setf(rt, ctx, 0x08B4A744u, {frame.at(0x20u)}, {}).f0);
-        (void)call_setf(rt, ctx, 0x08B4A6A0u, {frame.at(0x20u)}, {1.0f / fourth_length});
-        (void)call_set(rt, ctx, 0x08B4A82Cu, {frame.at(0x50u), frame.at(0x20u), frame.at(0x10u)});
-        // The 4x4 at +0x90: that cross, then the second axis, the first and the position row.
-        put_float(rt, frame.at(0xA0u), float_at(rt, frame.at(0x20u)));
-        put_float(rt, frame.at(0xA4u), float_at(rt, frame.at(0x24u)));
-        put_float(rt, frame.at(0xA8u), float_at(rt, frame.at(0x28u)));
-        put_float(rt, frame.at(0xB0u), float_at(rt, frame.at(0x10u)));
-        put_float(rt, frame.at(0xACu), float_at(rt, frame.at(0x2Cu)));
-        put_float(rt, frame.at(0xB8u), float_at(rt, frame.at(0x18u)));
-        put_float(rt, frame.at(0xB4u), float_at(rt, frame.at(0x14u)));
-        put_float(rt, frame.at(0xC0u), float_at(rt, frame.at(0u)));
-        put_float(rt, frame.at(0x90u), float_at(rt, frame.at(0x50u)));
-        put_float(rt, frame.at(0xBCu), float_at(rt, frame.at(0x1Cu)));
-        put_float(rt, frame.at(0xC8u), float_at(rt, frame.at(8u)));
-        put_float(rt, frame.at(0x94u), float_at(rt, frame.at(0x54u)));
-        put_float(rt, frame.at(0xC4u), float_at(rt, frame.at(4u)));
-        put_float(rt, frame.at(0x40u), float_at(rt, frame.at(0x50u)));
-        put_float(rt, frame.at(0x44u), float_at(rt, frame.at(0x54u)));
-        put_float(rt, frame.at(0x98u), float_at(rt, frame.at(0x58u)));
-        put_float(rt, frame.at(0x48u), float_at(rt, frame.at(0x58u)));
-        put_float(rt, frame.at(0x4Cu), 0.0f);
-        put_float(rt, frame.at(0x9Cu), 0.0f);
-        put_float(rt, frame.at(0xCCu), float_at(rt, frame.at(0xCu)));
-        (void)call_set(rt, ctx, 0x088822CCu, {frame.at(0x30u), frame.at(0x90u)});
-        const u32 tag_block = self + 0xC3Cu;
-        put_float(rt, tag_block, float_at(rt, frame.at(0x30u)));
-        put_float(rt, tag_block + 0xCu, float_at(rt, frame.at(0x3Cu)));
-        put_float(rt, tag_block + 4u, float_at(rt, frame.at(0x34u)));
-        put_float(rt, tag_block + 8u, float_at(rt, frame.at(0x38u)));
-        put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 0x40u);
-    }
-    // +8: the first two components scaled by pi/180 into self + 0xC60 / 0xC68 (the raw ones stay on the frame).
-    if (signed_index(rt, fields + 8u) >= 0) {
-        const u32 row = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 8u)));
-        const float degrees = std::bit_cast<float>(0x3C8EFA35u);
-        put_float(rt, frame.at(0x50u), float_at(rt, row));
-        put_float(rt, self + 0xC60u, float_at(rt, row) * degrees);
-        put_float(rt, frame.at(0x54u), float_at(rt, row + 4u));
-        put_float(rt, self + 0xC68u, float_at(rt, row + 4u) * degrees);
-        put_float(rt, frame.at(0x58u), float_at(rt, row + 8u));
-        put_float(rt, frame.at(0x5Cu), float_at(rt, row + 0xCu));
-        put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 0x2000u);
-    }
-    // +0x20: the second and third components clamped below at zero into self + 0xC7C / 0xC80, the first into +0xC6C/0xC70.
-    if (signed_index(rt, fields + 0x20u) >= 0) {
-        const u32 row = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x20u)));
-        const float x = float_at(rt, row);
-        put_float(rt, frame.at(0x50u), x);
-        const float y = float_at(rt, row + 4u);
-        put_float(rt, frame.at(0x54u), y);
-        const float z = float_at(rt, row + 8u);
-        put_float(rt, frame.at(0x58u), z);
-        const float w = float_at(rt, row + 0xCu);
-        put_float(rt, self + 0xC70u, x);
-        put_float(rt, frame.at(0x5Cu), w);
-        put_float(rt, self + 0xC6Cu, x);
-        put_float(rt, self + 0xC7Cu, 0.0f < y ? y : 0.0f);
-        put_float(rt, self + 0xC80u, 0.0f < z ? z : 0.0f);
-        put_float(rt, self + 0xC88u, w);
-        put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 0x780u);
-    }
-    // +0x22: the second component rounded into bits 10-13 of self + 0x16C0, the first into self + 0xC8C.
-    if (signed_index(rt, fields + 0x22u) >= 0) {
-        const u32 row = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x22u)));
-        const float x = float_at(rt, row);
-        const float y = float_at(rt, row + 4u);
-        put_float(rt, frame.at(0x50u), x);
-        put_float(rt, frame.at(0x54u), y);
-        put_float(rt, frame.at(0x58u), float_at(rt, row + 8u));
-        const s32 rounded = trunc_w_s(y + 0.5f);
-        put_float(rt, self + 0xC8Cu, x);
-        put(rt, self + 0x16C0u, insert_bits(word(rt, self + 0x16C0u), static_cast<u32>(rounded), 10u, 4u));
-        put_float(rt, frame.at(0x5Cu), float_at(rt, row + 0xCu));
-        put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 0x1800u);
-    }
-    // +0x24: four floats into self + 0xCD0.
-    if (signed_index(rt, fields + 0x24u) >= 0) {
-        const u32 row = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x24u)));
-        const u32 block = self + 0xCD0u;
-        put_float(rt, block, float_at(rt, row));
-        put_float(rt, block + 4u, float_at(rt, row + 4u));
-        put_float(rt, block + 8u, float_at(rt, row + 8u));
-        put_float(rt, block + 0xCu, float_at(rt, row + 0xCu));
-        put(rt, self + 0x16E0u, word(rt, self + 0x16E0u) | 0x4000u);
-    }
-    // Four wheels: indices +0xA and +0x12 of the record (two bytes further every wheel) are the wheel basis and its
-    // reference point; func_08BA5174 stores the basis at self + 0x1074 + 0x24i, the reference row stays on the frame.
-    const float degrees = std::bit_cast<float>(0x3C8EFA35u);
-    for (u32 wheel = 0u; wheel < 4u; ++wheel) {
-        const u32 basis = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0xAu)));
-        copy4(rt, frame.at(0x50u), basis);
-        const u32 reference = row_of(rt, ctx, object, static_cast<u32>(signed_index(rt, fields + 0x12u)));
-        fields += 2u;
-        copy4(rt, frame.at(0x40u), reference);
-        put_float(rt, frame.at(0x4Cu), float_at(rt, reference + 0xCu));
-        (void)call_set(rt, ctx, 0x08BA5174u, {self + 0x1074u + 0x24u * wheel, frame.at(0x50u)});
-        const float x = float_at(rt, frame.at(0x40u));
-        const float y = float_at(rt, frame.at(0x44u));
-        const float z = float_at(rt, frame.at(0x48u));
-        const float angle = call_setf(rt, ctx, 0x08B6728Cu, {self + 0x1074u + 0x24u * wheel},
-                                      {float_at(rt, self + 0x16FCu + 4u * wheel) +
-                                           ((x + float_at(rt, self + 0x170Cu + 4u * wheel)) * 0.5f) *
-                                               float_at(rt, self + 0x16F8u),
-                                       360.0f})
-                                  .f0;
-        put_float(rt, self + 0x16FCu + 4u * wheel, angle);
-        put_float(rt, self + 0x170Cu + 4u * wheel, x);
-        put_float(rt, self + 0x1060u + 0x24u * wheel, angle * degrees);
-        put_float(rt, self + 0x1068u + 0x24u * wheel, y * degrees);
-        put_float(rt, self + 0x1064u + 0x24u * wheel, z * degrees);
-        put_float(rt, self + 0x106Cu + 0x24u * wheel, x * degrees);
-        put_float(rt, self + 0xDA8u + 0xB8u * wheel, x * degrees);
-        put_float(rt, frame.at(0x40u), angle);
-    }
-    const u32 flags = word(rt, self + 0x16E0u) | 0x1Cu;
-    put(rt, self + 0x16E0u, flags);
-    ctx.gpr[2] = flags;
-}
-
 // --- 0x08A425E4 ----------------------------------------------------------------------------------------------------------
 // The empty game string: its rep sits at 0x08D74FD0, its data pointer 0xC bytes in.
 constexpr u32 kEmptyStringRep = 0x08D74FD0u;
@@ -505,7 +303,6 @@ constexpr u32 kEmptyStringRep = 0x08D74FD0u;
 } // namespace gt::game
 
 #define MAIN299(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_299::name, gt::ReturnKind::kind)
-MAIN299(0x0888329Cu, func_0888329C, Word);
 
 // ---- from main-session batch 300 (draft ebbf21f03c2a094e1225537488ba53ef57b21c99) ----
 // New batch main-300 (draft, unverified): structured C from tools.disasm, in the style of new_batch_3.cpp.
@@ -576,64 +373,11 @@ bool key_less(Runtime &rt, u32 left, u32 right) {
     return false;
 }
 
-// 0x08C518D4 (a0 = tree, a1 = hint, a2 = value): libstdc++'s _Rb_tree::_M_insert_unique_(hint, value) for the tree whose
-// nodes are 0x20 bytes — left +0, right +4, parent +8, colour +0xC, the key at +0x10 — with the node count at tree +0x14 and
-// end() the node at tree +4; the code reads the leftmost node at tree +0xC and the rightmost at tree +0x10. The arms are
-// libstdc++'s: a hint at end() inserts after the rightmost node when the key is above it, else goes through the plain
-// insert_unique; a key below the hint's takes the predecessor (0x08B5F174) — below it too, insert before the predecessor when
-// it has no right child, else before the hint; a key above the hint's takes the successor (0x08B5F100) the same way; an equal
-// key answers the hint. 0x08C51360(tree, x, y, value) links a new node, bumps the count and returns it (v1 = the new count);
-// 0x08C515B4(tree, value) is the plain insert_unique and returns {v0 = iterator, v1 = inserted}.
-// v0 = the iterator on every path. v1 is the callee's on the insert_unique paths (the original copies that iterator into it)
-// and the predecessor's/successor's leftover otherwise; no caller reads it (0x08B3D8E4 is the one that calls this), so the
-// registration compares v0 only.
-void func_08C518D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = ctx.gpr[4];
-    const u32 hint = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const auto insert_at = [&](u32 x, u32 y) { return call(rt, ctx, 0x08C51360u, {tree, x, y, value}); };
-    const auto insert_unique = [&] {
-        const u32 node = call(rt, ctx, 0x08C515B4u, {tree, value});
-        ctx.gpr[3] = node;  // the original copies the returned iterator into v1
-        return node;
-    };
-    u32 result;
-    if (hint == tree + 4u) {
-        const u32 rightmost = word(rt, tree + 0x10u);
-        if (word(rt, tree + 0x14u) != 0u && key_less(rt, rightmost + 0x10u, value)) result = insert_at(0u, rightmost);
-        else result = insert_unique();
-    } else if (key_less(rt, value, hint + 0x10u)) {
-        if (hint == word(rt, tree + 0xCu)) {
-            result = insert_at(hint, hint);
-        } else {
-            const u32 before = call(rt, ctx, 0x08B5F174u, {hint});
-            if (!key_less(rt, before + 0x10u, value)) result = insert_unique();
-            else if (word(rt, before + 0xCu) != 0u) result = insert_at(hint, hint);
-            else result = insert_at(0u, before);
-        }
-    } else if (key_less(rt, hint + 0x10u, value)) {
-        if (hint == word(rt, tree + 0x10u)) {
-            result = insert_at(0u, hint);
-        } else {
-            const u32 after = call(rt, ctx, 0x08B5F100u, {hint});
-            if (!key_less(rt, value, after + 0x10u)) result = insert_unique();
-            else if (word(rt, hint + 0xCu) != 0u) result = insert_at(after, after);
-            else result = insert_at(0u, hint);
-        }
-    } else {
-        result = hint;  // equal keys: the hint is what the original answers
-    }
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace new_batch_main_300
 } // namespace gt::game
 
 #define NEW300(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_300::name, gt::ReturnKind::kind)
-NEW300(0x08C518D4u, func_08C518D4, Word);
 
 // ---- from main-session batch 301 (draft a8edf057bd86ca28f799d3e249f59e0784f30957) ----
 // New batch main 301: two functions no route reaches, written by hand from `tools/disasm` as structured C. This is a
@@ -709,51 +453,6 @@ void destroy_comparator(Runtime &rt, AllegrexContext &ctx, u32 object, u32 tag) 
     call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
 }
 
-// 0x08C17E04 (a0 = first, a1 = middle, a2 = last, a3 = compare): libstdc++'s heap selection for std::partial_sort over
-// 0x2C-byte elements whose comparator is passed by value. The heap [first, middle) is built with
-// 0x08C174D4(first, hole, length, &value, &compare) from the last parent down (each call gets its own deep copy of the
-// comparator); every element of [middle, last) that 0x08A15D54(compare, element, first) puts before the top replaces it
-// (the top moves into the element's place) and sifts down from 0; finally 0x08C178B0(first, middle, &compare) sorts the
-// heap. The count is (middle - first) / 0x2C through the compiler's inverse 0xBA2E8BA3 (low half only, as the asm's
-// `mult`/`mflo`). v0 = the last call's result, as the original leaves it.
-void func_08C17E04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 middle = ctx.gpr[5];
-    const u32 last = ctx.gpr[6];
-    const u32 compare = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x250u);
-    // Between the calls the comparator copies live at sp + 0x194 (the heap's), sp + 0xB0 (per heap step), sp + 0x148
-    // (per element of [middle, last)) and sp + 0x64 (its working copy); the elements' values at sp + 0x38 and sp + 0xC.
-    // The byte addresses sp + 0..sp + 9 are the allocator tags the original hands to each copy and destroy call.
-    const s32 length = static_cast<s32>(static_cast<u32>(static_cast<s32>(middle - first) >> 2) * 0xBA2E8BA3u);
-    copy_comparator(rt, ctx, frame.at(0x194u), compare, frame.at(9u));
-    if (length >= 2) {
-        const s32 top = (length - 2) / 2;
-        for (s32 step = 0; step <= top; ++step) {
-            const u32 parent = static_cast<u32>(top - step);
-            copy_words(rt, frame.at(0x38u), first + parent * 0x2Cu, 0x2Cu);
-            copy_comparator(rt, ctx, frame.at(0xB0u), frame.at(0x194u), frame.at(8u));
-            call(rt, ctx, 0x08C174D4u, {first, parent, static_cast<u32>(length), frame.at(0x38u), frame.at(0xB0u)});
-            destroy_comparator(rt, ctx, frame.at(0xB0u), frame.at(7u));
-        }
-    }
-    destroy_comparator(rt, ctx, frame.at(0x194u), frame.at(6u));
-    for (u32 element = middle; element < last; element += 0x2Cu) {
-        if (call(rt, ctx, 0x08A15D54u, {compare, element, first}) == 0u) continue;
-        // The element's old value is saved first: the top moves into its place, then the value sifts down from 0.
-        copy_words(rt, frame.at(0xCu), element, 0x2Cu);
-        copy_comparator(rt, ctx, frame.at(0x148u), compare, frame.at(5u));
-        copy_words(rt, element, first, 0x2Cu);
-        copy_comparator(rt, ctx, frame.at(0x64u), frame.at(0x148u), frame.at(4u));
-        call(rt, ctx, 0x08C174D4u, {first, 0u, static_cast<u32>(length), frame.at(0xCu), frame.at(0x64u)});
-        destroy_comparator(rt, ctx, frame.at(0x64u), frame.at(3u));
-        destroy_comparator(rt, ctx, frame.at(0x148u), frame.at(2u));
-    }
-    copy_comparator(rt, ctx, frame.at(0xFCu), compare, frame.at(1u));
-    call(rt, ctx, 0x08C178B0u, {first, middle, frame.at(0xFCu)});
-    destroy_comparator(rt, ctx, frame.at(0xFCu), frame.at(0u));
-}
-
 // 0x08B6D6B4 (a0 = weights, a1 = out, a2 = bit, a3 = count, t0 = table index, t1 = values): a rolling-digit value. The
 // `count` weights against the `count` int values ending at bit / 8 are convolved into rows + 1 sums
 // (rows = the table's 0x08C9664C entry); the top row is carried down in base 256 into a digit array; the value is
@@ -767,7 +466,6 @@ void func_08C17E04(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN301(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_301::name, gt::ReturnKind::kind)
-NEWMAIN301(0x08C17E04u, func_08C17E04, Word);
 
 // ---- from main-session batch 304 (draft eeb193e6d7d498ff4c27b1e9e476da4f43b482c7) ----
 // Main-session batch 304: two long functions (555 instructions each) of the game's container glue, written as structured C
@@ -921,107 +619,9 @@ void pool_release(Runtime &rt, u32 block) {
     put(rt, state + 0x14u, at);
 }
 
-// 0x08BB43C8 (vector = a0, position = a1, value = a2): inserts *value (a counted pointer, `value` points at the slot holding
-// it) into the vector of counted pointers before `position`.
-// With room (end != capacity) the last element is copied to [end] and end grows by one word (a null end sets it to 4), the
-// bits are shifted right from the last element down to position + 1 — each step increments the moved node's count and
-// releases the overwritten one (the loop runs ((end - 8) - position) / 4 times) — then the node's count is taken for the new
-// slot, the old element at `position` released and the later reference of the inserted value dropped again.
-// Without room: the capacity is 0x3FFFFFFF-reported (func_08B5ADDC(0x08CA0A48)) first, otherwise 1 element for an empty
-// vector, twice the size when that did not overflow, the maximum when it did; the buffer comes from the block pool
-// (func_08BB6964, the allocate body the original inlines), the head [begin, position) is copied with counts taken, the new
-// element stored, the tail [position, end) copied behind it, the old range released (func_08BB24B0) and the old buffer given
-// back to the pool (set up on first use). v0 = the new end of storage, or the leftover the original's last step leaves.
-void func_08BB43C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4], position = ctx.gpr[5], value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 key_slot = frame.at(4u);
-    const u32 bytes_slot = frame.at(0x10u);
-    const u32 end = word(rt, vector + 4u);
-    u32 result = word(rt, vector + 8u);
-    if (end == result) {
-        u32 size = static_cast<u32>(static_cast<s32>(end - word(rt, vector)) >> 2);
-        if (size == 0x3FFFFFFFu) size = call(rt, ctx, 0x08B5ADDCu, {0x08CA0A48u});
-        u32 bytes;
-        if (size == 0u) {
-            bytes = 4u;
-        } else {
-            const u32 doubled = size << 1u;
-            bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2u;
-        }
-        put(rt, bytes_slot, bytes);
-        const u32 fresh = call(rt, ctx, 0x08BB6964u, {bytes});
-        const u32 cursor = call(rt, ctx, 0x08BB2620u, {word(rt, vector), position, fresh});
-        if (cursor != 0u) {
-            const u32 item = word(rt, value);
-            put(rt, cursor, item);
-            if (item != 0u) put(rt, item + 0x10u, word(rt, item + 0x10u) + 1u);
-        }
-        const u32 new_end = call(rt, ctx, 0x08BB2620u, {position, end, cursor + 4u});
-        (void)call(rt, ctx, 0x08BB24B0u, {word(rt, vector), end});
-        const u32 old = word(rt, vector);
-        if (old != 0u) {
-            pool_setup(rt, ctx);
-            pool_release(rt, old - 8u);
-        }
-        put(rt, vector + 4u, new_end);
-        result = fresh + bytes;
-        put(rt, vector + 8u, result);
-        put(rt, vector, fresh);
-        ctx.gpr[2] = result;
-        return;
-    }
-    if (end == 0u) {
-        put(rt, vector + 4u, 4u);
-    } else {
-        const u32 last = word(rt, end - 4u);
-        put(rt, end, last);
-        if (last != 0u) {
-            result = word(rt, last + 0x10u) + 1u;
-            put(rt, last + 0x10u, result);
-        }
-        put(rt, vector + 4u, end + 4u);
-    }
-    const u32 item = word(rt, value);
-    if (item != 0u) {
-        result = word(rt, item + 0x10u) + 1u;
-        put(rt, item + 0x10u, result);
-    }
-    const u32 new_end = word(rt, vector + 4u);
-    const u32 shifted = (new_end - 8u) - position;
-    result = new_end - 4u;  // the blez's delay slot
-    const s32 steps = static_cast<s32>(shifted) >> 2;
-    if (steps > 0) {
-        u32 source = new_end - 0xCu;
-        u32 target = new_end - 8u;
-        for (s32 left = steps; left > 0; --left) {
-            const u32 moved = word(rt, source);
-            if (moved != 0u) {
-                result = word(rt, moved + 0x10u) + 1u;
-                put(rt, moved + 0x10u, result);
-            }
-            const u32 overwritten = word(rt, target);
-            put(rt, target, moved);
-            if (overwritten != 0u) result = release_counted(rt, ctx, key_slot, overwritten);
-            source -= 4u;
-            target -= 4u;
-        }
-    }
-    if (item != 0u) {
-        result = word(rt, item + 0x10u) + 1u;
-        put(rt, item + 0x10u, result);
-    }
-    const u32 previous = word(rt, position);
-    put(rt, position, item);
-    if (previous != 0u) result = release_counted(rt, ctx, key_slot, previous);
-    if (item != 0u) result = release_counted(rt, ctx, key_slot, item);
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace new_batch_304
 } // namespace gt::game
 
 #define NEW304(address, name, kind) GT_DECOMP(address, gt::game::new_batch_304::name, gt::ReturnKind::kind)
-NEW304(0x08BB43C8u, func_08BB43C8, Word);
 

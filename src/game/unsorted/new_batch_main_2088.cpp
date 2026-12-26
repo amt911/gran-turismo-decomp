@@ -28,62 +28,6 @@ void store16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address,
 
 constexpr u32 kOneFloat = 0x3F800000u;  // 1.0f bit pattern
 
-// 0x089DE688: constructor-shaped. Calls 0x0896BDF8(this), sets the vtables, clears three record tables, then two
-// 0x089E4BB8 sub-inits, and fills the four slots at +0x150..+0x1B8. v0 = the masked word at +0x140.
-void func_089DE688(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self + 0x00u, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    put(rt, self + 0xE8u, word(rt, 0x08C8CC04u));
-    for (u32 i = 0; i < 2u; ++i) {  // three words each, 0x0C stride, from +0xEC
-        const u32 at = self + 0xECu + 0x0Cu * i;
-        put(rt, at + 0x0u, 0u);
-        put(rt, at + 0x4u, 0u);
-        put(rt, at + 0x8u, 0u);
-    }
-    for (u32 i = 0; i < 2u; ++i) {  // from +0x104
-        const u32 at = self + 0x104u + 0x0Cu * i;
-        put(rt, at + 0x0u, 0u);
-        put(rt, at + 0x4u, 0u);
-        put(rt, at + 0x8u, 0u);
-    }
-    for (u32 i = 0; i < 2u; ++i) {  // from +0x11C
-        const u32 at = self + 0x11Cu + 0x0Cu * i;
-        put(rt, at + 0x0u, 0u);
-        put(rt, at + 0x4u, 0u);
-        put(rt, at + 0x8u, 0u);
-    }
-    put(rt, self + 0x134u, 0x08D74FDCu);
-    call(rt, ctx, 0x089E4BB8u, {self + 0x138u});
-    call(rt, ctx, 0x089E4BB8u, {self + 0x13Cu});
-    // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.
-    const u32 flags = (word(rt, self + 0x140u) | 3u) & ~0x1FFCu;
-    put(rt, self + 0x140u, flags);
-    put(rt, self + 0x144u, 0u);
-    put(rt, self + 0x150u, kOneFloat);
-    put(rt, self + 0x154u, kOneFloat);
-    put(rt, self + 0x158u, kOneFloat);
-    put(rt, self + 0x15Cu, kOneFloat);
-    put(rt, self + 0x160u, 0xFFFFFFFFu);
-    put(rt, self + 0x170u, 0u);
-    put(rt, self + 0x174u, 0u);
-    put(rt, self + 0x178u, 0u);
-    put(rt, self + 0x17Cu, kOneFloat);
-    put(rt, self + 0x180u, 0xFFFFFFFFu);
-    put(rt, self + 0x190u, 0u);
-    put(rt, self + 0x194u, 0u);
-    put(rt, self + 0x198u, 0u);
-    put(rt, self + 0x19Cu, kOneFloat);
-    put(rt, self + 0x1A0u, 0xFFFFFFFFu);
-    put(rt, self + 0x1B8u, 0u);
-    put(rt, self + 0x1B0u, 0u);
-    put(rt, self + 0x1BCu, 0u);
-    put(rt, self + 0x1B4u, 0u);
-    ctx.gpr[2] = flags;
-}
-
 // 0x089D0900: constructor-shaped with a tail call. Reads the flags word at +0x14C and the word at +0xE0, sets the
 // vtables and the constants, then tail-calls 0x089689C8(this, 1).
 
@@ -100,4 +44,3 @@ void func_089DE688(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2088(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2088::name, gt::ReturnKind::kind)
-NEW2088(0x089DE688u, func_089DE688, Word);

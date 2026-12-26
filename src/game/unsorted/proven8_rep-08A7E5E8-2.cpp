@@ -97,54 +97,6 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 08A7E5E8: own copy of the shared body. At the 08C27F70 call a1 holds the source word at +0x28 and a2 the
-// address self + 0x24, both loaded just before the branch.
-void func_08A7E5E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    call(rt, ctx, 0x08A782D8u, {self, src});
-    put(rt, self, 0x08CB6DA8u);
-    const u32 counter = 0x08CFF05Cu;
-    const u32 old = word(rt, counter);
-    put(rt, counter, old + 1u);
-    put(rt, self + 0x14u, old);
-    call(rt, ctx, 0x08A6972Cu, {self + 0x18u, src + 0x18u, old});
-    const u32 a0v = word(rt, src + 0x1Cu);
-    put(rt, self + 0x1Cu, a0v);
-    if (a0v != 0u) call(rt, ctx, 0x08A5BA08u, {a0v});
-    const u32 s0 = self + 0x20u;
-    const u32 s2b = src + 0x20u;
-    put(rt, s0 + 8u, 0u);
-    const u32 a2v = self + 0x24u;
-    const u32 a1v = word(rt, s2b + 8u);
-    put(rt, s0 + 0x14u, 0u);
-    put(rt, s0 + 4u, 0u);
-    put(rt, s0 + 0xCu, a2v);
-    put(rt, s0 + 0x10u, a2v);
-    if (a1v != 0u) {
-        const u32 r = call(rt, ctx, 0x08C27F70u, {s0, a1v, a2v});
-        put(rt, self + 0x28u, r);
-        u32 node = r;
-        for (;;) {
-            const u32 nxt = word(rt, node + 8u);
-            if (nxt == 0u) break;
-            node = nxt;
-        }
-        put(rt, self + 0x2Cu, node);
-        u32 n = word(rt, self + 0x28u);
-        for (;;) {
-            const u32 nxt = word(rt, n + 0xCu);
-            if (nxt == 0u) break;
-            n = nxt;
-        }
-        put(rt, s0 + 0x10u, n);
-        const u32 tail = word(rt, s2b + 0x14u);
-        put(rt, s0 + 0x14u, tail);
-        ctx.gpr[2] = tail;
-    }
-}
-
 // 08BEC948: as 08C2A304, first call through t0 returns the object, the result is a float pair printed through a helper.
 
 // 089DCD6C: fills four floats with 1.0 in the stack, then runs over the object's slot table (count from its bounds).
@@ -167,4 +119,3 @@ void func_08A7E5E8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p8::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x08A7E5E8u, func_08A7E5E8, Word);

@@ -188,29 +188,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
 // them into destination + 8 through func_08C7AEE0 and answers 1 when its result is non-negative (0x3A99-style
 // `srl v0, v0, 31; xori v0, v0, 1`).
 
-// 0x08C32210(hole, input, holder): func_08C31850 builds at frame +8 (a0 = the incoming a1, a1 = that address); the
-// float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
-// func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
-void func_08C32210(Runtime &rt, AllegrexContext &ctx) {
-    const u32 input = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08C31850u, {input, frame.at(8u)});
-    const u32 object = word(rt, holder);
-    if (object == 0u) {
-        call_keep(rt, ctx, 0x08B8C5ACu, {frame.at(4u)}, {float_at(rt, frame.at(8u))});
-        if (holder != frame.at(4u)) call(rt, ctx, kAssign, {holder, word(rt, frame.at(4u))});
-        call(rt, ctx, kDestroy, {frame.at(4u)});
-        return;
-    }
-    ctx.gpr[2] = word(rt, object);
-    const u32 slot = word(rt, ctx.gpr[2] + 0xF4u);  // the delay slot of the call below
-    // a0 is frame +0 here too: the `addu $a0, $sp` in the bnez delay slot runs on both paths.
-    call_keep(rt, ctx, 0x08B8C5ACu, {frame.at(0u)}, {float_at(rt, frame.at(8u))});
-    call(rt, ctx, slot, {object, frame.at(0u)});
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
 // 0x08C5B9A4(a0-a3, t0-t3): the byte a1 (sign-extended from a3) is stored through func_08C5942C and the tail after it
 // is copied with func_08B79A88. s1 = t0 - t2, or word(t3) when t0 is 0; s0 = t1; the new cursor (t1 + the bytes
 // written) goes back through t3 and v0 is the copy's answer (the insert's when t0 is 0).
@@ -254,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p10::name, gt::ReturnKind::kind)
-NEW534(0x08C32210u, func_08C32210, Word);

@@ -29,35 +29,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_089E9620(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const s32 argc = static_cast<s32>(ctx.gpr[6]);
-    const u32 argv = ctx.gpr[7];
-    const u32 self_ref = frame.at(4);
-    u32 number = 1u;
-    call_keep(rt, ctx, 0x089E5E50u, {self_ref, holder});  // cast of self into the Ref at sp+4
-    if (argc > 0) {
-        const u32 object = word(rt, argv);
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA78D8u});
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x3Cu);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = method;
-        number = call_keep(rt, ctx, method, {object}).v0;
-    }
-    const u32 self = word(rt, self_ref);
-    if (self == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA7A10u});
-    const u32 entry = call_keep(rt, ctx, 0x089E7F74u, {self, number}).v0;
-    call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0), entry});
-    if (result_slot != frame.at(0)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, word(rt, frame.at(0))});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {self_ref});
-}
-
 } // namespace
 } // namespace big_089E9620
 } // namespace gt::game
 
-GT_DECOMP(0x089E9620u, gt::game::big_089E9620::func_089E9620, gt::ReturnKind::Word);

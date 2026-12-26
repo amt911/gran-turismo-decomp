@@ -134,86 +134,8 @@ void func_08AD71F8(Runtime &rt, AllegrexContext &ctx) {
 // 08AF2D98: constructor: allocates 0xA8 bytes, fills the object (a1 at +0, a2 at +4, floats 0.5/2000/1.0, flags), stores it
 // into a0, and sets +4 to the 0x08D77288 table entry (guard byte 0x08D77280 runs the one-time init).
 
-// 08880330: object setup: vtable stores, a 0x78-byte sub-object at +0x70 and +0x74, one-time init of 0x08D75E10, then
-// four 0886AAA4 registrations and a tail call into 0886AAA4 for the last one.
-void func_08880330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 sub;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x0886AD04u, {self});
-        put(rt, self, 0x08CC11C8u);
-        put(rt, self + 0x70u, 0x08CC1204u);
-        const u32 block = call(rt, ctx, 0x08B62344u, {0x78u});
-        call(rt, ctx, 0x08886A60u, {block + 0x4u});
-        call(rt, ctx, 0x0886FA58u, {block + 0x14u});
-        call(rt, ctx, 0x08884AC8u, {block + 0x28u});
-        call(rt, ctx, 0x088710DCu, {block + 0x3Cu});
-        call(rt, ctx, 0x0886FC04u, {block + 0x50u});
-        call(rt, ctx, 0x0886FDB0u, {block + 0x64u});
-        call(rt, ctx, 0x0886F8BCu, {block + 0x50u, 1u});
-        put(rt, self + 0x74u, block);
-        const u32 flag = 0x08D75E08u;
-        const u32 slot = 0x08D75E10u;
-        if (sbyte(rt, flag) == 0) {
-            if (call(rt, ctx, 0x08B6441Cu, {flag}) != 0u) {
-                put(rt, slot, 0x08CC1270u);
-                call(rt, ctx, 0x08B64494u, {flag});
-            }
-        }
-        put(rt, self + 0x78u, slot);
-        call(rt, ctx, 0x0886AAA4u, {self, block + 0x4u});
-        call(rt, ctx, 0x0886AAA4u, {self, block + 0x14u});
-        call(rt, ctx, 0x0886AAA4u, {self, block + 0x28u});
-        sub = block + 0x3Cu;
-    }
-    tail_call(ctx, 0x0886AAA4u, {self, sub});
-}
-
 // 0898D5A0: object reset: vtables at +0 and +0x38, three list release checks (the 0x08D74FD0 sentinel is the empty
 // list), buffer copies through 08BEEA84 and 08A5BC54, then 0897D548 and 0896BC0C.
-
-// 08AD30B0: init of the object at a0: sub-initialisers, the float/flag fields, a 0xA0 buffer into +0x29C via 08AD6AB8,
-// one-time init of 0x08D77260/0x08D77268, then 08C3DECC and 08B28DCC.
-void func_08AD30B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08AD16C0u, {self});
-        call(rt, ctx, 0x08AD1098u, {self + 0x1D0u});
-        put(rt, self + 0x260u, 0x42480000u);
-        put(rt, self + 0x268u, 0x3F800000u);
-        put(rt, self + 0x250u, 0x3F800000u);
-        put(rt, self + 0x254u, 0x3F800000u);
-        put(rt, self + 0x258u, 0x3F800000u);
-        put(rt, self + 0x25Cu, 0x3F800000u);
-        put(rt, self + 0x264u, 0x3F800000u);
-        put8(rt, self + 0x27Au, 1u);
-        put(rt, self + 0x26Cu, 0u);
-        put16(rt, self + 0x270u, 0u);
-        put16(rt, self + 0x272u, 0u);
-        put16(rt, self + 0x274u, 0u);
-        put16(rt, self + 0x276u, 0u);
-        put8(rt, self + 0x278u, 0u);
-        put8(rt, self + 0x279u, 0u);
-        call(rt, ctx, 0x08AD0FACu, {self + 0x27Cu});
-        const u32 buffer = call(rt, ctx, 0x08B62344u, {0xA0u});
-        call(rt, ctx, 0x08AD6AB8u, {buffer, 0x80u, 0x18u});
-        put(rt, self + 0x29Cu, buffer);
-        if (sbyte(rt, 0x08D77260u) == 0) {
-            if (call(rt, ctx, 0x08B6441Cu, {0x08D77260u}) != 0u) {
-                put(rt, 0x08D77268u, 0x08CD6CF0u);
-                call(rt, ctx, 0x08B64494u, {0x08D77260u});
-            }
-        }
-        put(rt, self + 0x2A0u, 0x08D77268u);
-        call(rt, ctx, 0x08C3DECCu, {self + 0x2A4u});
-        call(rt, ctx, 0x08B28DCCu, {self + 0x40B0u});
-        put(rt, self + 0x240u, 0x3F800000u);
-    }
-}
 
 // 08AD272C: teardown of the object at a0: 3304E0 on the member at +0x40B0, releases the owner at +0x29C/+0x2A0, walks
 // the 0x7C-byte node list headed by the halfword at +0x2A4 (node index * 124 + 0xC), calls the 128 slots of the
@@ -289,6 +211,4 @@ void func_08A61C58(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_1594::name, gt::ReturnKind::Word)
 NEWM(0x08AD71F8u, func_08AD71F8);
-NEWM(0x08880330u, func_08880330);
-NEWM(0x08AD30B0u, func_08AD30B0);
 NEWM(0x08A61C58u, func_08A61C58);

@@ -45,52 +45,7 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
 }
 s32 half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
-void func_089E583C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    float stretch = 1.0f;
-    float offset = 0.0f;
-    if ((word(rt, self + 0x150u) & 8u) != 0u && 0.0f < float_at(rt, self + 0x164u)) {
-        const s32 total = half_at(rt, self + 0x120u) + half_at(rt, self + 0x122u);
-        stretch = call_float(rt, ctx, kStretch, {self});
-        stretch = stretch / call_float(rt, ctx, kBase, {self});
-        const float phase = call_float(rt, ctx, kPhase, {self});
-        offset = psp_mul(phase, float_at(rt, self + 0x140u)) + static_cast<float>(total);
-    }
-    u32 child = word(rt, self + 0x190u);
-    if (child == 0u || index != word(rt, self + 0x19Cu)) {
-        child = word(rt, call(rt, ctx, kRecordOf, {self, index}) + 0xCu);
-        if (child == 0u) {
-            child = word(rt, self + 0x15Cu);
-            if (child == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    u32 record = call(rt, ctx, kRecordOf, {self, index});
-    const float x = float_at(rt, record + 0x10u);
-    const float y = float_at(rt, record + 0x14u);
-    const float z = float_at(rt, record + 0x18u);
-    const float w = float_at(rt, record + 0x1Cu);
-    put_float(rt, frame.at(0xCu), offset + psp_mul(stretch, x - offset));
-    put_float(rt, frame.at(8u), psp_mul(stretch, y) + 0.0f);
-    put_float(rt, frame.at(4u), psp_mul(stretch, z));
-    put_float(rt, frame.at(0u), psp_mul(stretch, w));
-    call(rt, ctx, kPlace, {child, frame.at(0xCu), frame.at(8u), frame.at(4u), frame.at(0u)});
-    const u32 flags = word(rt, call(rt, ctx, kRecordOf, {self, index}) + 0x20u);
-    const u32 locked = ((flags & 0x10000u) != 0u && (flags & 0x20000u) != 0u) ? 1u : 0u;
-    put(rt, child + 0xE0u, (word(rt, child + 0xE0u) & ~(1u << 14)) | (locked << 14));
-    record = call(rt, ctx, kRecordOf, {self, index});
-    call(rt, ctx, kSetFlagA, {child, (word(rt, record + 0x20u) >> 19) & 1u});
-    record = call(rt, ctx, kRecordOf, {self, index});
-    call(rt, ctx, kSetFlagB, {child, (word(rt, record + 0x20u) >> 20) & 1u});
-    ctx.gpr[2] = child;
-}
-
 } // namespace
 } // namespace big_089E583C
 } // namespace gt::game
 
-GT_DECOMP(0x089E583Cu, gt::game::big_089E583C::func_089E583C, gt::ReturnKind::Word);

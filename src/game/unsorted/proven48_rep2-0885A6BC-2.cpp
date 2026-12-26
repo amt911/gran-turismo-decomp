@@ -115,38 +115,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
     call(rt, ctx, 0x08A5B9ECu, {sp + 0xCu});
 }
 
-// func_0885A6BC: same shape as walk_table_entries, but the slot at sp+4 gets the *allocated entry itself* (the
-// allocator's v0, kept in $s0 at 0885A71C), not the constructor's v0 — that one is discarded (v0 is reloaded with
-// the table address at 0885A738). Written out here so func_0885AEF0 / func_08A466C4 keep the helper they share.
-void func_0885A6BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0);
-    call(rt, ctx, 0x08A69B3Cu, {sp, 0x08C9EFD4u});
-    const u32 entry = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call(rt, ctx, 0x08A7E914u, {entry, sp});
-    put(rt, sp + 4u, entry);
-    call(rt, ctx, 0x08A76AB4u, {sp + 0xCu, sp + 4u});
-    call(rt, ctx, 0x08A69D68u, {sp});
-    u32 cursor = 0x08CDCC80u;
-    do {
-        const u32 head = word(rt, sp + 0xCu);
-        if (head == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9EFE8u});
-        const u32 object = word(rt, cursor);
-        const u32 argument = word(rt, cursor + 4u);
-        cursor += 8u;
-        call(rt, ctx, 0x08A85B1Cu, {sp + 8u, argument});
-        call(rt, ctx, 0x08B86E98u, {head, object, sp + 8u});
-        call(rt, ctx, 0x08A5B9ECu, {sp + 8u});
-    } while (cursor != 0x08CDCC98u);
-    const u32 owned = word(rt, owner);
-    if (owned == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9EFE8u});
-    call(rt, ctx, 0x08A7CE50u, {owned, sp + 0xCu});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 0xCu});
-}
-
-
-
 // func_08AA6A4C: rebuilds the vector at self+0x1C, relinks the list at self+0x10 and calls func_08AA6178 for each index.
 
 // func_088E16D4: looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit
@@ -166,4 +134,3 @@ void func_0885A6BC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p48::name, gt::ReturnKind::Word)
-NEWM(0x0885A6BCu, func_0885A6BC);

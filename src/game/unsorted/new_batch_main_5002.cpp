@@ -54,80 +54,6 @@ struct DoublePair {
     u32 high;
 };
 
-// 0x08951F24: rebuilds a block of tunable globals from the byte configuration at 0x08CDE230; no argument register is read.
-// Six factors (100 / (byte * 120), each capped at 1.0) go to the six-float table at 0x08CDE10C, then a set of
-// percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
-void func_08951F24(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    constexpr u32 kConfig = 0x08CDE230u;
-    constexpr u32 kFactors = 0x08CDE10Cu;
-    const float seconds = f32(0x42700000u);    // 120.0
-    const float hundred = f32(0x42C80000u);    // 100.0
-    const float one = f32(0x3F800000u);        // 1.0
-    const float percent = f32(0x3C23D70Au);    // 0.01
-    const float per_tenth = f32(0x3E8E38E4u);  // 1 / 3.6
-    const float degrees = f32(0x3C8EFA35u);    // pi / 180
-    const float tenth = f32(0x3DCCCCCDu);      // 0.1
-
-    put_float(rt, kFactors + 0x00u, hundred / (static_cast<float>(byte(rt, kConfig + 0x14u)) * seconds));
-    put_float(rt, kFactors + 0x14u, hundred / (static_cast<float>(byte(rt, kConfig + 0x19u)) * seconds));
-    put_float(rt, kFactors + 0x04u, hundred / (static_cast<float>(byte(rt, kConfig + 0x15u)) * seconds));
-    put_float(rt, kFactors + 0x08u, hundred / (static_cast<float>(byte(rt, kConfig + 0x16u)) * seconds));
-    put_float(rt, kFactors + 0x0Cu, hundred / (static_cast<float>(byte(rt, kConfig + 0x17u)) * seconds));
-    put_float(rt, kFactors + 0x10u, hundred / (static_cast<float>(byte(rt, kConfig + 0x18u)) * seconds));
-    for (const u32 slot : {0x00u, 0x04u, 0x08u, 0x0Cu, 0x10u, 0x14u}) {
-        if (one < float_at(rt, kFactors + slot)) put_float(rt, kFactors + slot, one);
-    }
-
-    // The speed limits: ten times the byte count, in km/h, with a floor of 2.7777 (10 / 3.6).
-    const float floor_speed = f32(0x4031C71Du);
-    const float speed_a = static_cast<float>(byte(rt, kConfig + 0x1C2u) * 10u) * per_tenth;
-    const float speed_b = static_cast<float>(byte(rt, kConfig + 0x1C3u) * 10u) * per_tenth;
-    put_float(rt, 0x08CDE108u, static_cast<float>(byte(rt, kConfig + 0x00u)) * percent);
-    put_float(rt, 0x08CF3014u, static_cast<float>(byte(rt, kConfig + 0x1C1u)) * percent);
-    put_float(rt, 0x08CF2FECu, f32(0x3DE3C879u));  // 0.1111
-    put_float(rt, 0x08CF2FECu + 0x04u, f32(0x3E2AD65Bu));  // 0.1666
-    put(rt, 0x08CF2FECu + 0x08u, word(rt, kFactors + 0x08u));
-    put(rt, 0x08CF2FECu + 0x0Cu, word(rt, kFactors + 0x0Cu));
-    put(rt, 0x08CF2FECu + 0x10u, word(rt, kFactors + 0x10u));
-    put(rt, 0x08CF2FECu + 0x14u, word(rt, kFactors + 0x14u));
-    put_float(rt, 0x08CF3018u, speed_a < floor_speed ? floor_speed : speed_a);
-    put_float(rt, 0x08CF3010u, speed_b < floor_speed ? floor_speed : speed_b);
-
-    // A heading in radians (0 leaves a quarter turn there) and three more angles, the first at +0x1C7.
-    const float heading = static_cast<float>(byte(rt, kConfig + 0x1C6u)) * degrees;
-    put_float(rt, 0x08CF3008u, static_cast<float>(byte(rt, kConfig + 0x1C4u)) * percent);
-    put_float(rt, 0x08CF3004u, heading == 0.0f ? f32(0x3F490FDBu) : heading);
-    put_float(rt, 0x08CF300Cu, static_cast<float>(byte(rt, kConfig + 0x1C7u)) * degrees);
-    put_float(rt, 0x08CF2F90u, static_cast<float>(byte(rt, 0x08CDE508u + 0x184u)) * tenth);
-    put_float(rt, 0x08CF2F88u, static_cast<float>(byte(rt, 0x08CDE508u + 0x181u)) * tenth);
-    put_float(rt, 0x08CF2F8Cu, static_cast<float>(byte(rt, 0x08CDE508u + 0x180u)) * tenth);
-    call(rt, ctx, 0x08951944u, {0x08CF323Cu, 0x08CDE24Cu});
-    call(rt, ctx, 0x08951944u, {0x08CF312Cu, 0x08CDE2A0u});
-    call(rt, ctx, 0x08951944u, {0x08CF301Cu, 0x08CDE2F4u});
-
-    put_float(rt, 0x08CDE12Cu, static_cast<float>(byte(rt, kConfig + 0x1D0u)) * degrees);
-    put_float(rt, 0x08CDE128u, static_cast<float>(byte(rt, kConfig + 0x1D1u)) * degrees);
-    put_float(rt, 0x08CDE124u, static_cast<float>(byte(rt, kConfig + 0x1D2u)) * degrees);
-    // Two gears' ratio: 900 / (60 * byte * 8192), or the tiny constant when the byte is 0.
-    const u32 teeth_5 = byte(rt, kConfig + 0x1D5u);
-    put_float(rt, 0x08CDE104u, teeth_5 == 0u
-                                   ? f32(0x39000000u)
-                                   : f32(0x44610000u) / (static_cast<float>(teeth_5 * 60u) * f32(0x46000000u)));
-    const u32 teeth_6 = byte(rt, kConfig + 0x1D6u);
-    put_float(rt, 0x08CDE100u, teeth_6 == 0u
-                                   ? f32(0x39000000u)
-                                   : f32(0x44610000u) / (static_cast<float>(teeth_6 * 60u) * f32(0x46000000u)));
-
-    put_float(rt, 0x08CF2F94u, static_cast<float>(byte(rt, kConfig + 0x1DDu)) * f32(0x393702D3u));
-    rt.memory().store8(0x08CF2F98u, static_cast<std::uint8_t>(byte(rt, kConfig + 0x1DCu)));
-    call(rt, ctx, 0x08960A48u, {0x08CF2FDCu, byte(rt, kConfig + 0x0Eu), byte(rt, kConfig + 0x0Fu)});
-    call(rt, ctx, 0x08960A48u, {0x08CF2FCCu, byte(rt, kConfig + 0x10u), byte(rt, kConfig + 0x11u)});
-    call(rt, ctx, 0x08960A48u, {0x08CF2FBCu, byte(rt, kConfig + 0x12u), byte(rt, kConfig + 0x13u)});
-    call(rt, ctx, 0x08960A48u, {0x08CF2FACu, byte(rt, kConfig + 0x1E0u), byte(rt, kConfig + 0x1E1u)});
-    tail_call(ctx, 0x08960A48u, {0x08CF2F9Cu, byte(rt, kConfig + 0x1E4u), byte(rt, kConfig + 0x1E5u)});
-}
-
 // A parameter field of the 24-byte block: a '-' in the field's head negates the entry, and the two bytes after it are the
 // column and row of the float table (entry 4 * (4 * first + second)).
 float table_entry(Runtime &rt, u32 table, u32 field) {
@@ -235,7 +161,6 @@ void func_08A517B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN48(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_48::name, gt::ReturnKind::kind)
-MAIN48(0x08951F24u, func_08951F24, Word);
 MAIN48(0x08A517B4u, func_08A517B4, Word);
 
 // ===== merged from draft batch 51 (mergedrafts.sh) =====

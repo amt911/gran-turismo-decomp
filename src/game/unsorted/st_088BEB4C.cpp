@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088BEB4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088B.hpp"
+#include "gt/functions/088C.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -51,82 +55,71 @@ static BoxExtents_532 box_extents_532(Runtime &rt, u32 matrix, float origin_x, f
 
 } // namespace
 
+} // namespace st_088BEB4C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088BEB4C;
+
 // Scale factor of the object `self` (a0) for `scale` (f12): asks 0x088BE9C4(self, frame.at(0)); when it answers 0 the
 // scale is added to 0x088BB5C4(self->0x24, f(inner+0xE4), f(inner+0xF0)) with inner = self->0x14, otherwise
 // 0x088BB5EC(self->0x24, frame.at(0)) is clamped to [-1, 1], multiplied by inner->0x28C and added to scale (min 0.1).
-void func_088BEB4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 inner = word(rt, self + 0x14u);
-    const u32 flag = call(rt, ctx, 0x088BE9C4u, {self, frame.at(0u)}, {scale});
+GT_FUNCTION(0x088BEB4Cu, func_088BEB4C, Float, (Game &game, u32 self, float scale)) {
+    Frame frame(game, 0x30u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const u32 inner = word(game, self + 0x14u);
+    const u32 flag = func_088BE9C4(game, self, frame.at(0u));
     if (flag == 0u) {
-        const float first = call_float(rt, ctx, 0x089468C0u, {inner + 0xE4u}, {scale});
-        const float second = call_float(rt, ctx, 0x089468C0u, {inner + 0xF0u}, {scale});
-        const float sum = call_float(rt, ctx, 0x088BB5C4u, {word(rt, self + 0x24u)}, {first, second});
-        give_float(ctx, scale + sum);
-        return;
+        const float first = func_089468C0(game, inner + 0xE4u, scale);
+        const float second = func_089468C0(game, inner + 0xF0u, scale);
+        const float sum = func_088BB5C4(game, word(game, self + 0x24u), first, second);
+        return scale + sum;
     }
-    const float value = call_float(rt, ctx, 0x088BB5ECu, {word(rt, self + 0x24u)}, {float_at(rt, frame.at(0u))});
+    const float value = func_088BB5EC(game, word(game, self + 0x24u), float_at(game, frame.at(0u)));
     float clamped = value;
     if (clamped < -1.0f) clamped = -1.0f;
     else if (1.0f < clamped) clamped = 1.0f;
-    float result = clamped * float_at(rt, inner + 0x28Cu) + scale;
+    float result = clamped * float_at(game, inner + 0x28Cu) + scale;
     if (result < 0.1f) result = 0.1f;
-    give_float(ctx, result);
+    return result;
 }
 
 // 0.01 times byte 0 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
-void func_088C4A40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 base = call(rt, ctx, 0x088C49F0u, {self});
-    const u32 record = word(rt, self + 0x18u);
-    const u32 value = u8_at(rt, base + u8_at(rt, record + 0x96u) * 4u);
-    give(ctx, value);
-    give_float(ctx, static_cast<float>(static_cast<s32>(value)) * 0.01f);
+GT_FUNCTION(0x088C4A40u, func_088C4A40, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 base = func_088C49F0(game);
+    const u32 record = word(game, self + 0x18u);
+    const u32 value = u8_at(game, base + u8_at(game, record + 0x96u) * 4u);
+    return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 
 // 0.01 times byte 1 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
-void func_088C4A90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 base = call(rt, ctx, 0x088C49F0u, {self});
-    const u32 record = word(rt, self + 0x18u);
-    const u32 value = u8_at(rt, base + u8_at(rt, record + 0x96u) * 4u + 1u);
-    give(ctx, value);
-    give_float(ctx, static_cast<float>(static_cast<s32>(value)) * 0.01f);
+GT_FUNCTION(0x088C4A90u, func_088C4A90, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 base = func_088C49F0(game);
+    const u32 record = word(game, self + 0x18u);
+    const u32 value = u8_at(game, base + u8_at(game, record + 0x96u) * 4u + 1u);
+    return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 
 // 0.01 times byte 2 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
-void func_088C4AE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 base = call(rt, ctx, 0x088C49F0u, {self});
-    const u32 record = word(rt, self + 0x18u);
-    const u32 value = u8_at(rt, base + u8_at(rt, record + 0x96u) * 4u + 2u);
-    give(ctx, value);
-    give_float(ctx, static_cast<float>(static_cast<s32>(value)) * 0.01f);
+GT_FUNCTION(0x088C4AE0u, func_088C4AE0, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 base = func_088C49F0(game);
+    const u32 record = word(game, self + 0x18u);
+    const u32 value = u8_at(game, base + u8_at(game, record + 0x96u) * 4u + 2u);
+    return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 
 // Calls the virtual function at slot 0x50 of the object in a1, with (object, a2, a0, 8): a0 goes to the third
 // argument, a2 to the first.
-void func_088C5088(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    tail_call(ctx, word(rt, word(rt, object) + 0x50u), {object, second, first, 8u});
+GT_FUNCTION(0x088C5088u, func_088C5088, Word, (Game &game, u32 first, u32 object, u32 second)) {
+    return call_address(game, word(game, word(game, object) + 0x50u), {object, second, first, 8u}).v0;
 }
 
-} // namespace st_088BEB4C
 } // namespace gt::game
-
-GT_DECOMP(0x088BEB4Cu, gt::game::st_088BEB4C::func_088BEB4C, gt::ReturnKind::Float);
-GT_DECOMP(0x088C4A40u, gt::game::st_088BEB4C::func_088C4A40, gt::ReturnKind::Float);
-GT_DECOMP(0x088C4A90u, gt::game::st_088BEB4C::func_088C4A90, gt::ReturnKind::Float);
-GT_DECOMP(0x088C4AE0u, gt::game::st_088BEB4C::func_088C4AE0, gt::ReturnKind::Float);
-GT_DECOMP(0x088C5088u, gt::game::st_088BEB4C::func_088C5088, gt::ReturnKind::Word);

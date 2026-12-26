@@ -221,51 +221,6 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
 // 0x08B2E2B8 in the same order). Then 0x088D5E80(self + 4)'s pair goes to 0x088E6A9C(self[0x640], -, pair) and self[0x5B5]
 // becomes 1, v0 = 1.
 
-// 0x088934C4(self = a0): under the lock at self + 4 (0x08B344EC) swaps the index bytes self[0] and self[2] (each read as a
-// signed byte when used below), then for each of the signed byte self[3] planes (1000 bytes apart) copies the 0x14C-byte
-// row at self + 0x38 + plane * 1000 + (old self[2]) * 0x14C onto the one at (old self[0]) * 0x14C, and finally copies the
-// 0x26D0-byte block at self + 0xFD8 + (old self[2]) * 0x26D0 onto the one at (old self[0]) * 0x26D0. Ends with a tail call
-// of 0x08B34584(self + 4).
-void func_088934C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B344ECu, {self + 4u});
-    const u32 old_first = rt.memory().load8(self);
-    const u32 old_second = rt.memory().load8(self + 2u);
-    const s32 planes = signed_byte(rt, self + 3u);
-    rt.memory().store8(self + 2u, static_cast<std::uint8_t>(old_first));
-    rt.memory().store8(self, static_cast<std::uint8_t>(old_second));
-    if (planes <= 0) {
-        ctx.gpr[3] = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(old_second)));
-    } else {
-        for (s32 plane = 0; plane < signed_byte(rt, self + 3u); ++plane) {  // the count is re-read: a copy can overwrite the header
-            const s32 source_index = signed_byte(rt, self);
-            const s32 target_index = signed_byte(rt, self + 2u);
-            const u32 row = self + 0x38u + static_cast<u32>(plane) * 1000u;
-            const u32 source = row + static_cast<u32>(source_index) * 0x14Cu;
-            const u32 target = row + static_cast<u32>(target_index) * 0x14Cu;
-            for (u32 offset = 0; offset < 0x178u - 0x38u; offset += 0x10u) {
-                for (u32 index = 0; index < 4u; ++index) {
-                    put(rt, target + offset + 4u * index, word(rt, source + offset + 4u * index));
-                }
-            }
-            for (u32 index = 0; index < 3u; ++index) {
-                put(rt, target + 0x178u - 0x38u + 4u * index, word(rt, source + 0x178u - 0x38u + 4u * index));
-            }
-        }
-    }
-    const s32 source_index = signed_byte(rt, self);
-    const s32 target_index = signed_byte(rt, self + 2u);
-    const u32 source = self + 0xFD8u + static_cast<u32>(source_index) * 0x26D0u;
-    const u32 target = self + 0xFD8u + static_cast<u32>(target_index) * 0x26D0u;
-    for (u32 offset = 0; offset < 0x26D0u; offset += 0x10u) {
-        for (u32 index = 0; index < 4u; ++index) {
-            put(rt, target + offset + 4u * index, word(rt, source + offset + 4u * index));
-        }
-    }
-    tail_call(ctx, 0x08B34584u, {self + 4u});
-}
-
 // 0x08AF1C40(self = a0, object = a1, mask = a2): inserts `object` into every one of the self[0x298] buckets (0x14 bytes
 // each at self + 0x10, a mask word at +0x10) whose mask holds a bit of `mask`; a null mask or no buckets does nothing.
 // The bucket list at self + 0xC is a chain of 0x88-byte blocks (a slot array at +8, a next block at +0x84, a back link at
@@ -323,4 +278,3 @@ void func_088934C4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_f17::name, gt::ReturnKind::kind)
-NEW113(0x088934C4u, func_088934C4, Word);

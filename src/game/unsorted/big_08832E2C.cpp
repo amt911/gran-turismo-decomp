@@ -54,44 +54,6 @@ constexpr u32 kRecordSize = 0x14Cu;
 
 } // namespace
 
-void func_08832E2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const s32 argc = static_cast<s32>(ctx.gpr[6]);
-    const u32 argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 wrapped = frame.at(0u);  // the Ref 0x08A52AB8 fills
-    const u32 self = frame.at(4u);     // `self` cast
-    const u32 loaded = frame.at(8u);   // the Ref 0x088221F4 loads
-
-    u32 number = 0u;
-    if (argc > 0) {
-        const u32 first = word(rt, argv);
-        if (first == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9A2B4u});
-        number = call_set(rt, ctx, word(rt, word(rt, first) + 0x3Cu), {first}).v0;
-    }
-
-    (void)call_set(rt, ctx, kCastToSelf, {self, self_ref});
-    if (word(rt, self) == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9A2F8u});
-    const u32 viewer = call_set(rt, ctx, kViewer, {word(rt, self)}).v0;
-    (void)call_set(rt, ctx, kReleaseRef, {self});
-    const u32 table = call_set(rt, ctx, kTableOf, {viewer}).v0;
-
-    const u32 block = call_set(rt, ctx, kNew, {kRecordSize}).v0;
-    (void)call_set(rt, ctx, kMemset, {block, 0u, kRecordSize});
-    const u32 record = call_set(rt, ctx, kRecordAt, {table, number}).v0;
-    for (u32 offset = 0u; offset < kRecordSize; offset += 4u) put(rt, block + offset, word(rt, record + offset));
-
-    (void)call_set(rt, ctx, kLoadRef, {loaded});
-    const u32 holder = word(rt, loaded);
-    if (holder == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9B1D4u});
-    (void)call_set(rt, ctx, kWrap, {wrapped, holder, block, 0xFFFFFFFFu, kCallback, 0u});
-    if (result_slot != wrapped) (void)call_set(rt, ctx, kAssignRef, {result_slot, word(rt, wrapped)});
-    (void)call_set(rt, ctx, kReleaseRef, {wrapped});
-    (void)call_set(rt, ctx, kReleaseRef, {loaded});
-}
-
 } // namespace big_08832E2C
 } // namespace gt::game
 
-GT_DECOMP(0x08832E2Cu, gt::game::big_08832E2C::func_08832E2C, gt::ReturnKind::Word);

@@ -31,28 +31,7 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initia
     return result;
 }
 
-void func_08BF100C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kRecord = 0x24u;
-    u32 source = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 out = ctx.gpr[6];
-    if (source == end) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    for (;;) {
-        if (out != 0u) {
-            for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(rt, out + offset, word(rt, source + offset));
-        }
-        source += kRecord;
-        out += kRecord;
-        if (source == end) break;
-    }
-    ctx.gpr[2] = out;
-}
-
 }  // namespace
 }  // namespace big_08BF100C
 }  // namespace gt::game
 
-GT_DECOMP(0x08BF100Cu, gt::game::big_08BF100C::func_08BF100C, gt::ReturnKind::Word);

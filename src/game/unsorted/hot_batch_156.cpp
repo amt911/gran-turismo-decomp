@@ -121,8 +121,6 @@ void flagged_byte_property(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 
 // Templates of their families (pending members; the other members are the batch 156 rows below).
 void func_08851C74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x13Bu, 0x088A65E8u); }
-void func_08980A84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x125u, 0x08CA3390u, 0xF0u, 0xC4u, 0x35u); }
-
 // Batch 156 rows (tools.family_rows).
 void func_08851B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x13Au, 0x088A65E8u); }
 void func_08851D78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x13Eu, 0x088A65E8u); }
@@ -144,30 +142,11 @@ void func_08853BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ma
 void func_08853CF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x161u, 0x088A65E8u); }
 void func_08853DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x162u, 0x088A65E8u); }
 void func_08853EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { managed_byte_property(rt, ctx, 0x088547C4u, 0x08C9D3BCu, 0x08854678u, 0x088A6608u, 0x08C9D394u, 0x163u, 0x088A65E8u); }
-void func_0898097C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x124u, 0x08CA3390u, 0xF0u, 0xC4u, 0x34u); }
-void func_08980B8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x126u, 0x08CA3390u, 0xF0u, 0xC4u, 0x36u); }
-void func_08980C94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x127u, 0x08CA3390u, 0xF0u, 0xC4u, 0x37u); }
-void func_08981F34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x198u, 0x08CA3390u, 0xF0u, 0xC4u, 0xA8u); }
-void func_0898203C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x199u, 0x08CA3390u, 0xF0u, 0xC4u, 0xA9u); }
-void func_0898B79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x124u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x34u); }
-void func_0898B8A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x125u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x35u); }
-void func_0898B9AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x126u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x36u); }
-void func_0898BAB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x127u, 0x08CA39E8u, 0xF0u, 0xC4u, 0x37u); }
-void func_0898CD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x198u, 0x08CA39E8u, 0xF0u, 0xC4u, 0xA8u); }
-void func_0898CE5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x199u, 0x08CA39E8u, 0xF0u, 0xC4u, 0xA9u); }
-void func_0898E7B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x164u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x34u); }
-void func_0898E8B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x165u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x35u); }
-void func_0898E9C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x166u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x36u); }
-void func_0898EAC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x167u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0x37u); }
-void func_0898FD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x1D8u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0xA8u); }
-void func_0898FE70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_byte_property(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x1D9u, 0x08CA3C7Cu, 0x130u, 0xC4u, 0xA9u); }
-
 } // namespace hot_batch_156
 } // namespace gt::game
 
 #define HOT156(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_156::name, gt::ReturnKind::kind)
 // HOT156(0x08851C74u, func_08851C74, Word);  // no comparable synthetic case yet
-HOT156(0x08980A84u, func_08980A84, Word);
 // HOT156(0x08851B70u, func_08851B70, Word);  // no comparable synthetic case yet
 // HOT156(0x08851D78u, func_08851D78, Word);  // no comparable synthetic case yet
 // HOT156(0x08851E7Cu, func_08851E7C, Word);  // no comparable synthetic case yet
@@ -188,20 +167,3 @@ HOT156(0x08980A84u, func_08980A84, Word);
 // HOT156(0x08853CF4u, func_08853CF4, Word);  // no comparable synthetic case yet
 // HOT156(0x08853DF8u, func_08853DF8, Word);  // no comparable synthetic case yet
 // HOT156(0x08853EFCu, func_08853EFC, Word);  // no comparable synthetic case yet
-HOT156(0x0898097Cu, func_0898097C, Word);
-HOT156(0x08980B8Cu, func_08980B8C, Word);
-HOT156(0x08980C94u, func_08980C94, Word);
-HOT156(0x08981F34u, func_08981F34, Word);
-HOT156(0x0898203Cu, func_0898203C, Word);
-HOT156(0x0898B79Cu, func_0898B79C, Word);
-HOT156(0x0898B8A4u, func_0898B8A4, Word);
-HOT156(0x0898B9ACu, func_0898B9AC, Word);
-HOT156(0x0898BAB4u, func_0898BAB4, Word);
-HOT156(0x0898CD54u, func_0898CD54, Word);
-HOT156(0x0898CE5Cu, func_0898CE5C, Word);
-HOT156(0x0898E7B0u, func_0898E7B0, Word);
-HOT156(0x0898E8B8u, func_0898E8B8, Word);
-HOT156(0x0898E9C0u, func_0898E9C0, Word);
-HOT156(0x0898EAC8u, func_0898EAC8, Word);
-HOT156(0x0898FD68u, func_0898FD68, Word);
-HOT156(0x0898FE70u, func_0898FE70, Word);

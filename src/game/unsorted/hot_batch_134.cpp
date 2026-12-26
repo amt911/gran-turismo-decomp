@@ -468,101 +468,6 @@ void func_0881FEF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, sp(0x18u), 0x08D74FD0u, 0x08B8542Cu, sp(0u));
 }
 
-// func_08BD7974(request): a request's receiving step (state +4: 0 starts it with func_08AC0764 and becomes 0x6A; 0x6A
-// waits until the transfer (+8)->+0xA8 is done). Its size (+0xB8) goes to +0x6C; func_08AC03E0 reads the 0xC4-byte header
-// to +0x78, the body size (+0xE4, or the whole size) to +0x70 and the rest to +0x74. A body buffer of +0x70 bytes from
-// the pool (func_08B2CB18 on the store func_089624EC(+0x44) gives, under its lock +0x6C) becomes a shared object (a
-// 0x18-byte control block, vtable 0x08CC2F90, holding the buffer and the store; func_08BBD3B4 frees the buffer when
-// that fails, func_08B8E380 links it) kept at +0x13C / +0x140; the rest gets one from func_08BD75B4(.., store
-// func_089624F4(+0x44), size, 0x80) at +0x144 / +0x148. The header is copied to the body, both parts are read
-// (func_08AC03E0), func_08AC0618 runs, and the request is handed on: func_0890AE00(+0x68, ...) when set (refusal ends
-// here), then func_08909FC8(+0x40, &body, &rest). The frame's own shared pair from func_08BD7468 is released last.
-void func_08BD7974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    const auto sp = [&](std::uint32_t offset) { return frame.at(offset); };
-    (void)call_set(rt, ctx, 0x08BD7468u, {sp(0x10u), self});
-    (void)call_virtual_at(rt, ctx, self, 0xCu, {self, 0u});
-    const auto done = [&]() { release_control(rt, ctx, word(rt, sp(0x14u))); };
-    const std::uint32_t state = word(rt, self + 4u);
-    if (state == 0u) {
-        put(rt, self + 4u, 0x6Au);
-        (void)call_set(rt, ctx, 0x08AC0764u, {self, 0u, word(rt, self + 0x54u), 1u, word(rt, self + 0x64u), sp(0x10u)});
-        return done();
-    }
-    if (state != 0x6Au) return done();
-    const std::uint32_t transfer = word(rt, self + 8u) + 0xA8u;
-    if (word(rt, transfer) != 0u) return done();
-    put(rt, self + 0x6Cu, word(rt, transfer + 0x10u));
-    const std::uint32_t header = self + 0x78u;
-    if (call_set(rt, ctx, 0x08AC03E0u, {self, header, 0xC4u, 0u}) == 0u) return done();
-    const std::uint32_t body_size = word(rt, self + 0xE4u);
-    put(rt, self + 0x70u, body_size);
-    if (body_size == 0u) put(rt, self + 0x70u, word(rt, self + 0x6Cu));
-    put(rt, self + 0x74u, word(rt, self + 0x6Cu) - word(rt, self + 0x70u));
-    const std::uint32_t stores = self + 0x44u;
-    const std::uint32_t store = call_set(rt, ctx, 0x089624ECu, {stores});
-    const std::uint32_t pool = word(rt, store);
-    const std::uint32_t body = self + 0x13Cu;
-    if (pool == 0u) {
-        put(rt, sp(8u), 0u);
-        put(rt, sp(0xCu), 0u);
-    } else {
-        (void)call_set(rt, ctx, 0x08B34888u, {pool + 0x6Cu});
-        const std::uint32_t buffer = call_set(rt, ctx, 0x08B2CB18u, {pool + 8u, word(rt, self + 0x70u), 0x80u});
-        (void)call_set(rt, ctx, 0x08B34B24u, {pool + 0x6Cu});
-        const std::uint32_t owner_control = word(rt, store + 4u);
-        const std::uint32_t owner = word(rt, store);
-        if (owner_control != 0u) {  // a local copy and two for the control block's arguments
-            count_up(rt, owner_control);
-            count_up(rt, owner_control);
-            count_up(rt, owner_control);
-        }
-        put(rt, sp(8u), buffer);
-        const std::uint32_t control = call_set(rt, ctx, 0x08B62344u, {0x18u});
-        put(rt, control + 4u, 1u);
-        put(rt, control, 0x08CC2F90u);
-        put(rt, control + 8u, 1u);
-        put(rt, control + 0xCu, buffer);
-        put(rt, control + 0x10u, owner);
-        put(rt, control + 0x14u, owner_control);
-        if (owner_control != 0u) count_up(rt, owner_control);
-        put(rt, sp(0xCu), control);
-        release_control(rt, ctx, owner_control);
-        if (word(rt, sp(0xCu)) == 0u) (void)call_set(rt, ctx, 0x08BBD3B4u, {owner, buffer});
-        release_control(rt, ctx, owner_control);
-        (void)call_set(rt, ctx, 0x08B8E380u, {sp(0xCu), buffer, buffer});
-        release_control(rt, ctx, owner_control);
-    }
-    // body = the new pair (a counted copy, assigned, then the copy and the original released)
-    const std::uint32_t made = word(rt, sp(0xCu));
-    if (made != 0u) count_up(rt, made);
-    put(rt, body, word(rt, sp(8u)));
-    assign_control(rt, ctx, body + 4u, made);
-    release_control(rt, ctx, made);
-    release_control(rt, ctx, word(rt, sp(0xCu)));
-    if (word(rt, self + 0x74u) != 0u) {
-        const std::uint32_t source = call_set(rt, ctx, 0x089624F4u, {stores});
-        (void)call_set(rt, ctx, 0x08BD75B4u, {sp(0u), source, word(rt, self + 0x74u), 0x80u});
-        put(rt, self + 0x144u, word(rt, sp(0u)));
-        assign_control(rt, ctx, self + 0x148u, word(rt, sp(4u)));
-        release_control(rt, ctx, word(rt, sp(4u)));
-    }
-    const std::uint32_t target = word(rt, self + 0x13Cu);
-    for (std::uint32_t at = 0u; at < 0xC4u; at += 4u) put(rt, target + at, word(rt, header + at));
-    if (call_set(rt, ctx, 0x08AC03E0u, {self, word(rt, self + 0x13Cu) + 0xC4u, word(rt, self + 0x70u) - 0xC4u, 0u}) == 0u) return done();
-    if (word(rt, self + 0x74u) != 0u &&
-        call_set(rt, ctx, 0x08AC03E0u, {self, word(rt, self + 0x144u), word(rt, self + 0x74u), 1u}) == 0u)
-        return done();
-    (void)call_set(rt, ctx, 0x08AC0618u, {self});
-    const std::uint32_t handler = word(rt, self + 0x68u);
-    if (handler != 0u && call_set(rt, ctx, 0x0890AE00u, {handler, word(rt, self + 0x13Cu), word(rt, self + 0x70u),
-                                                          word(rt, self + 0x144u), word(rt, self + 0x74u)}) == 0u)
-        return done();
-    (void)call_set(rt, ctx, 0x08909FC8u, {word(rt, self + 0x40u), body, self + 0x144u});
-    done();
-}
-
 } // namespace hot_batch_134
 } // namespace gt::game
 
@@ -570,4 +475,3 @@ void func_08BD7974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT134(0x08B15FC0u, func_08B15FC0, Word);  // batch 134: compared 0 in the fast and the full gate
 // HOT134(0x0881FEF4u, func_0881FEF4, Word);  // batch 134: compared 0 in the fast and the full gate
 HOT134(0x088DDB6Cu, func_088DDB6C, Void);
-HOT134(0x08BD7974u, func_08BD7974, Void);

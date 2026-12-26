@@ -44,31 +44,9 @@ private:
     u32 saved_[8];
 };
 
-// 0x08AB4950: a key record filled by 0x08B85EB8, a 0x28-byte block built by 0x08AB481C, the object's first word compared
-// with 0x08D74FD0; the release through 0x08B8542C runs when 0x08B60804 does not answer positive.
-void func_08AB4950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08C902BCu, frame.at(1u)});
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x28u, 4u});
-    // The delay slot of the 0x08AB481C call runs first: s0 = block, and that is what is stored at sp+8.
-    call(rt, ctx, 0x08AB481Cu, {block, frame.at(4u)});
-    put(rt, frame.at(8u), block);
-    call(rt, ctx, 0x08A76AB4u, {self, frame.at(8u)});
-    const u32 first = word(rt, frame.at(4u));
-    const u32 owner = first - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    if (owner != 0x08D74FD0u) {
-        const s32 answer = static_cast<s32>(call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu}));
-        if (answer <= 0) call(rt, ctx, 0x08B8542Cu, {owner, frame.at(0u)});
-    }
-}
-
 }  // namespace
 
 #define NEW2106(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2106::name, gt::ReturnKind::kind)
-NEW2106(0x08AB4950u, func_08AB4950, Word);
 
 }  // namespace
 }  // namespace gt::game

@@ -50,16 +50,6 @@ constexpr u32 kFloat33 = 0x42040000u;  // 33.0f
 
 }  // namespace
 
-// func_08B708C4: u64 remainder, dividend = a1:a0, divisor = a3:a2; v0 = low word, v1 = high word.
-void func_08B708C4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u64 dividend = (static_cast<u64>(ctx.gpr[5]) << 32) | ctx.gpr[4];
-    const u64 divisor = (static_cast<u64>(ctx.gpr[7]) << 32) | ctx.gpr[6];
-    const u64 remainder = dividend % divisor;
-    ctx.gpr[2] = static_cast<u32>(remainder);
-    ctx.gpr[3] = static_cast<u32>(remainder >> 32);
-}
-
 // func_08925424: builds the object at a0. subA = this+0x200, subB = this+0x220.
 void func_08925424(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -254,5 +244,4 @@ void func_08925424(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2108::name, gt::ReturnKind::kind)
-NEW3(0x08B708C4u, func_08B708C4, Word);
 NEW3(0x08925424u, func_08925424, Word);

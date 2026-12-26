@@ -262,12 +262,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
 // object it holds (with a1 = value), reports the pair through 0x089C160C(object, sp), releases sp; v0 = a0.
 
-// 0x089FDC8C: the same shape as 0x0896DCD4 with 0x089FDB7C, 0x08CA8818 and the word at +0x14, but the object is
-// built at sp and the value at sp + 4 (that temporary is the one released first).
-void func_089FDC8C(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089FDB7Cu, 0x08CA8818u, Reported::Word, 0x14u, true);
-}
-
 // 0x089FFCDC: the same shape as 0x0896DCD4 with 0x089FF65C, 0x08CA8A30 and the word at +0x80.
 
 // 0x08A1369C (a0 = object, a1 = state): locks the object's +0x10 area with 0x08B34888; the state is stored into +0xC —
@@ -278,4 +272,3 @@ void func_089FDC8C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p6::name, gt::ReturnKind::kind)
-NEWMAIN177(0x089FDC8Cu, func_089FDC8C, Word);

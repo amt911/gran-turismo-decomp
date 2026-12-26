@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08811684 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -131,62 +136,61 @@ void func_08811684(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089DB5CCu, {text, tail});
 }
 
+} // namespace st_08811684_r144
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08811684_r144;
+
 // Registers an error table: with a0 == 1 gives v0 = 0xFFFF, and when a1 is also 0xFFFF it logs two messages
 // (0x08B2095C) and tail-calls 0x08A92114 with the handler table; otherwise v0 is 1 (or 0xFFFF after a0 == 1).
-void func_08817A68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = argument(ctx, 0);
-    const u32 code = argument(ctx, 1);
+GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 code)) {
     {
-        GuestFrame frame(ctx, 0x10u);
+        Frame frame(game, 0x10u);
         if (selector != 1u) {
-            give(ctx, 1u);
-            return;
+            return 1u;
         }
-        give(ctx, 0xFFFFu);
-        if (code != 0xFFFFu) return;
-        call(rt, ctx, 0x08B2095Cu, {0x08CE2AA4u, 0x08C87DD0u, 5u});
-        call(rt, ctx, 0x08B2095Cu, {0x08CE2A9Cu, 0x08C87DA8u, 5u});
+        if (code != 0xFFFFu) return 0xFFFFu;
+        func_08B2095C(game, 0x08CE2AA4u, 0x08C87DD0u, 5u);
+        func_08B2095C(game, 0x08CE2A9Cu, 0x08C87DA8u, 5u);
     }
-    tail_call(ctx, 0x08A92114u, {0x08CE2A80u, 0x08C98D3Cu, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u});
+    return func_08A92114(game, 0x08CE2A80u, 0x08C98D3Cu, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
 }
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
 // those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
-void func_0881B820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 table = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const s32 rows = s32_at(rt, table);
-    put(rt, frame.at(8u), limit);
-    put(rt, frame.at(0u), static_cast<u32>(rows));
-    put(rt, frame.at(4u), 0u);
+GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, u32 self, u32 table, u32 a2)) {
+    const u32 limit = a2 & 0xFFu;
+    Frame frame(game, 0x40u);
+    const s32 rows = s32_at(game, table);
+    put(game, frame.at(8u), limit);
+    put(game, frame.at(0u), static_cast<u32>(rows));
+    put(game, frame.at(4u), 0u);
     if (rows > 0) {
         s32 row = 0;
         u32 offset = 0u;
         do {
             for (u32 entry = 0u; entry < 0x20u; ++entry) {
-                const u32 record = word(rt, table + 0x30u) + offset;
-                if ((u8_at(rt, record + entry + 2u) & 0xFu) == 0u) continue;
-                const u32 key = u16_at(rt, record);
+                const u32 record = word(game, table + 0x30u) + offset;
+                if ((u8_at(game, record + entry + 2u) & 0xFu) == 0u) continue;
+                const u32 key = u16_at(game, record);
                 // A nonzero answer ends the row.
-                if (call(rt, ctx, 0x0892C810u, {0x08C98F20u, record, key, 0u}) != 0u) break;
+                if (func_0892C810(game, 0x08C98F20u, record, key, 0u) != 0u) break;
                 // a1 is left as the previous call left it.
-                const s32 known = signed_of(call(rt, ctx, 0x0881A8C0u, {self, argument(ctx, 1), key, 0u, entry}));
+                const s32 known = signed_of(func_0881A8C0(game, self, record, key, 0u, entry));
                 if (known > 0) continue;
-                put(rt, frame.at(4u), word(rt, frame.at(4u)) + 1u);
-                if (word(rt, frame.at(8u)) == 0u) call(rt, ctx, 0x0881B758u, {self, argument(ctx, 1), key, 0u, entry});
+                put(game, frame.at(4u), word(game, frame.at(4u)) + 1u);
+                if (word(game, frame.at(8u)) == 0u) func_0881B758(game, self, table, key, 0u, entry);
             }
             ++row;
             offset += 0x22u;
-        } while (s32_at(rt, frame.at(0u)) != row);
+        } while (s32_at(game, frame.at(0u)) != row);
     }
-    give(ctx, word(rt, frame.at(4u)));
+    return word(game, frame.at(4u));
 }
 
-} // namespace st_08811684_r144
 } // namespace gt::game
 
 GT_DECOMP(0x08811684u, gt::game::st_08811684_r144::func_08811684, gt::ReturnKind::Word);
-GT_DECOMP(0x08817A68u, gt::game::st_08811684_r144::func_08817A68, gt::ReturnKind::Word);
-GT_DECOMP(0x0881B820u, gt::game::st_08811684_r144::func_0881B820, gt::ReturnKind::Word);

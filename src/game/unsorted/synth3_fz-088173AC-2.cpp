@@ -114,69 +114,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // (node->previous = other, other->next = node). v0 as the original leaves it: the found slot's address, the new slot's
 // address, 0 after the search for a link, or the higher node that was linked.
 
-// 0x088173AC(renderer = a0, data = a1, mode = a2): rebuilds a batch of sprites. renderer[1] is the display list whose
-// flag word gets bit 14 cleared; the device renderer[0] starts at 7 (device[0x3A] = 7) and gets two 0x089DE054 /
-// 0x089DE1BC calls with a1 = count * 4, the count being the signed half data[4]. Then, back to front (the half array at
-// data + 0x558 + 2 * (count - 1) walks down), each entry `e` = signed half at the cursor, a byte `kind` = data[e] and two
-// floats at data + 8 * e + 0x2288 / + 0x228C: f20 is 16.0 when kind == 1 else 0.0, 0x08B4AD64(sp + 4, 0x08CE2A04, sp + 4,
-// kind, 0) is asked, and when e is the `mode` argument the display-list flag word's bit 14 becomes (kind == 1),
-// 0x0896A9C4(renderer[1], sp, 0, 0, 0) is called with sp[0] = sp[1] - 20.0 and then 0x0896A9C4(renderer[1], 0, sp, 0, 0)
-// with sp[0] = sp[2] - 20.0. Every entry ends with 0x089DADCC(device, index * 4) and 0x089DAFA4(device, index * 4), the
-// first with f12 = sp[1] - 8.0, f13 = sp[2] - 8.0, f14 = f15 = f20, the second with (0, 0, 1, 1). v0: the last call's
-// answer, or (count - 1) * 2 when there is nothing to draw.
-void func_088173AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 data = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 handle = word(rt, self + 4u);
-    const s32 count = signed_half(rt, data + 4u);
-    const u32 bytes = static_cast<u32>(count) << 2;
-    put(rt, handle + 0xE0u, word(rt, handle + 0xE0u) & ~(1u << 14));
-    const u32 device = word(rt, self);
-    put(rt, device + 0xE8u, 7u);
-    put(rt, frame.at(0x10u), mode);
-    (void)call(rt, ctx, 0x089DE054u, {device, bytes});
-    (void)call(rt, ctx, 0x089DE1BCu, {device, bytes});
-    if (count - 1 < 0) {
-        ctx.gpr[2] = static_cast<u32>(count - 1) << 1;
-        return;
-    }
-    u32 cursor = data + 0x558u + 2u * static_cast<u32>(count - 1);
-    for (u32 i = 0; i != static_cast<u32>(count); ++i) {
-        const s32 entry = signed_half(rt, cursor);
-        const u32 index = i << 2;
-        cursor -= 2u;
-        const s32 kind = signed_byte(rt, data + static_cast<u32>(entry));
-        const u32 base = data + (static_cast<u32>(entry) << 3);
-        float marker = kind == 1 ? 16.0f : 0.0f;
-        ctx.fpr[0] = float_at(rt, base + 0x228Cu);
-        const float first = float_at(rt, base + 0x2288u);
-        put_float(rt, frame.at(8u), ctx.fpr[0]);
-        put_float(rt, frame.at(4u), first);
-        (void)call_full(rt, ctx, 0x08B4AD64u, {frame.at(4u), 0x08CE2A04u, frame.at(4u), static_cast<u32>(kind), base});
-        u32 third = 0u;  // $a2 as the asm leaves it for the two calls below: 0, or sp after the second 0x0896A9C4 call
-        if (entry == static_cast<s32>(word(rt, frame.at(0x10u)))) {
-            marker = 0.0f;
-            third = frame.at(0u);
-            const u32 flag_owner = word(rt, self + 4u);  // `lw v1, 0(fp)` again
-            const u32 flags = word(rt, flag_owner + 0xE0u);
-            const u32 bit = kind == 1 ? 1u : 0u;
-            put(rt, flag_owner + 0xE0u, (flags & ~(1u << 14)) | (bit << 14));
-            ctx.fpr[0] = float_at(rt, frame.at(4u)) - 20.0f;
-            put_float(rt, frame.at(0u), ctx.fpr[0]);
-            (void)call_full(rt, ctx, 0x0896A9C4u, {word(rt, self + 4u), frame.at(0u), 0u, 0u, 0u});
-            ctx.fpr[0] = float_at(rt, frame.at(8u)) - 20.0f;
-            put_float(rt, frame.at(0u), ctx.fpr[0]);
-            (void)call_full(rt, ctx, 0x0896A9C4u, {word(rt, self + 4u), 0u, frame.at(0u), 0u, 0u});
-        }
-        const float x = float_at(rt, frame.at(4u)) - 8.0f;
-        const float y = float_at(rt, frame.at(8u)) - 8.0f;
-        (void)call_float(rt, ctx, 0x089DADCCu, {device, index, third, 0u, 0u}, {x, y, marker, marker});
-        (void)call_float(rt, ctx, 0x089DAFA4u, {device, index, third, 0u, 0u}, {0.0f, 0.0f, 1.0f, 1.0f});
-    }
-}
-
 // One pass of 0x08885F78 over a collection: the item count comes from the object's vtable slot 0x48 when self[0x48] is
 // set, else from the half at self[0x40] + 0x10 (0 with no self[0x40]). Every item takes its index from vtable slot 0x4C
 // when self[0x48] is set (else the counter itself), `word(self[0x40])[0x30] + index * 0x30` names it, and a non-null item
@@ -336,4 +273,3 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_s3::name, gt::ReturnKind::kind)
-NEW113(0x088173ACu, func_088173AC, Word);

@@ -219,8 +219,6 @@ void destroy_then_delete_2b1c(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-void func_08BC2B1C(Runtime &rt, AllegrexContext &ctx) { destroy_then_delete_2b1c(rt, ctx); }
-
 // --- 0x0884B478 (a0 = a string destination, a1 = an object, a2 = a count, a3 = an argument handed to 0x08A98674 / 0x08847008)
 // ---
 // Count > 0: 0x08A98674(sp + 0x20, a3) builds a holder; six virtual getters (slots +0, +4, +8, +0xC, +0x10, +0x14 of the
@@ -312,4 +310,3 @@ void convert_entry_pair(Runtime &rt, AllegrexContext &ctx, u32 entry, u32 holder
 } // namespace gt::game
 
 #define NEW40(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_40_f20::name, gt::ReturnKind::kind)
-NEW40(0x08BC2B1Cu, func_08BC2B1C, Word);

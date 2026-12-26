@@ -205,10 +205,6 @@ void walk_children(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, c
     release_string(rt, ctx, frame.at(k.path1), frame.at(0u));
 }
 
-// 0x08A192D4 — the walk of the children of a0->+0x14 for the visitor a1.
-// 0x08A7B8C8 — the same body with its own constants (and its own frame slots).
-void func_08A7B8C8(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x90u); walk_children(rt, ctx, frame, {0x08CB12B8u, 0x08CB1304u, 0x08CB12B8u, 0x08CB130Cu, 0x08CB1300u, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u}); }
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08A15800(self, first, second, mode): an ordering test between two 2-row blocks (first + 8 / + 0x18 and
 // second + 8 / + 0x18, four floats each) in the space of `self`. The 16 floats are stored in the frame at +0x10 and every
@@ -327,7 +323,6 @@ void quaternion_product(Runtime &rt, u32 destination, u32 left, u32 right) {
 } // namespace gt::game
 
 #define NEW246(address, name) GT_DECOMP(address, gt::game::new_batch_main_246::name, gt::ReturnKind::Word)
-NEW246(0x08A7B8C8u, func_08A7B8C8);
 
 // ===== merged from draft batch 247 (mergedrafts.sh) =====
 // New batch main 247: functions the gate could never compare (no route reaches them with a usable object), written by

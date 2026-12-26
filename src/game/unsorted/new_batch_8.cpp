@@ -50,27 +50,6 @@ private:
     u32 s1_;
 };
 
-// 0x08B830D0 (a0 = a slot number): slots 0-7 of a table of 64-byte records. A record whose word +0x1C is nonzero gets 0x00140000 ORed
-// into its word +0x18 and the companion word +0x1C (0x08D73ED4 + slot * 64) cleared. Returns 0 for a valid slot (the result register is
-// zeroed in a delay slot whatever the record holds) and 0x80440005 for a slot number of 8 or more.
-void func_08B830D0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kRecords = 0x08D73CD4u;
-    constexpr u32 kCompanions = 0x08D73ED4u;
-    const u32 slot = ctx.gpr[4];
-    const u32 offset = slot << 6;
-    u32 result = 0x80440005u;
-    if (slot < 8u) {
-        result = 0u;
-        const u32 record = kRecords + offset;
-        if (word(rt, record + 0x1Cu) != 0u) {
-            const u32 flags = word(rt, record + 0x18u);
-            put(rt, kCompanions + offset + 0x1Cu, 0u);
-            put(rt, record + 0x18u, flags | 0x00140000u);
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AD1AB8, 0x08AD1B14 and 0x08AD1B70 (a0 = this): the record at this + 0x80 + index * 80 (index = the word +0x1C0) is handed to a
 // function (0x08B4F2E4 / 0x08B4F3B0 / 0x08B4F47C), then 0x08B4E994(this, this + 0x40, that record) finishes.
 void handle_indexed_record(Runtime &rt, AllegrexContext &ctx, u32 first_call) {
@@ -85,63 +64,6 @@ void handle_indexed_record(Runtime &rt, AllegrexContext &ctx, u32 first_call) {
     ctx.gpr[2] = index << 6;  // `sll v0, index, 6`: v0 still holds it when the tail call starts
     tail_call(ctx, 0x08B4E994u, {self, self + 0x40u, self + index * 80u + 0x80u});
 }
-void func_08AD1AB8(Runtime &rt, AllegrexContext &ctx) { handle_indexed_record(rt, ctx, 0x08B4F2E4u); }
-void func_08AD1B14(Runtime &rt, AllegrexContext &ctx) { handle_indexed_record(rt, ctx, 0x08B4F3B0u); }
-void func_08AD1B70(Runtime &rt, AllegrexContext &ctx) { handle_indexed_record(rt, ctx, 0x08B4F47Cu); }
-
-// 0x08AE18A0 (a0 passed on): looks the name 0x08C912FC up (0x08ADDCD4); f0 = 0 when nothing is found, else the halfword at +0x2A of the
-// object scaled by the float at 0x08CB6100.
-void func_08AE18A0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C912FCu});
-    ctx.fpr[0] = 0.0f;
-    if (found == 0u) return;
-    const s32 value = signed_half_at(rt, found + 0x2Au);
-    ctx.gpr[2] = static_cast<u32>(value);
-    ctx.fpr[0] = psp_mul(static_cast<float>(value), float_at(rt, 0x08CB6100u));
-}
-
-// 0x08AE18E0 (a0 passed on): looks the name 0x08C9130C up; f0 = 0 when nothing is found, else the float at 0x08CB6104 when the object's
-// float at +0x34 is zero, otherwise the object's float at +0x30 divided by it.
-void func_08AE18E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C9130Cu});
-    ctx.fpr[0] = 0.0f;
-    if (found == 0u) return;
-    const float divisor = float_at(rt, found + 0x34u);
-    ctx.fpr[1] = divisor;
-    if (divisor == 0.0f) {
-        ctx.fpr[0] = float_at(rt, 0x08CB6104u);
-        return;
-    }
-    ctx.fpr[0] = float_at(rt, found + 0x30u) / divisor;
-}
-
-// 0x08927AC0 (f12 = a scale): 0x08927120() answers an object; the float at 0x08C8A884 times the scale, truncated, is passed with the
-// object to the virtual at +0x3C of the object's vtable (a tail call).
-void func_08927AC0(Runtime &rt, AllegrexContext &ctx) {
-    const float scale = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    ctx.fpr[20] = scale;
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        object = call(rt, ctx, 0x08927120u);
-    }
-    const s32 amount = trunc_w_s(psp_mul(float_at(rt, 0x08C8A884u), scale));
-    const u32 function = word(rt, word(rt, object) + 0x3Cu);
-    ctx.fpr[0] = std::bit_cast<float>(static_cast<u32>(amount));
-    ctx.fpr[20] = saved_f20;
-    tail_call(ctx, function, {object, static_cast<u32>(amount)});
-}
-
-// 0x08890C38 (a0 passed on): 0x08890B44(a0, 0) answers a pointer; v0 = the word it points to with its bytes swapped.
-void func_08890C38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 pointer = call(rt, ctx, 0x08890B44u, {ctx.gpr[4], 0u});
-    ctx.gpr[2] = __builtin_bswap32(word(rt, pointer));
-}
-
 // 0x08ACC944 (a0 = this): 0x08ACC6B4(this) decides: a nonzero answer is returned, zero goes on in 0x08ACC93C(this) (a tail call).
 
 // 0x089C69FC (a0 = this): the vtable word 0x08CCD338 is stored; the object at this + 0x240, unless it is the one at this + 0x4D0, is
@@ -189,45 +111,8 @@ void release_with_two_vtables_then_tail(Runtime &rt, AllegrexContext &ctx, u32 f
     tail_call(ctx, tail_target, {self});
 }
 
-void func_0886FA90(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF840u, 0xCu, 0x08CBF428u); }
-// func_0886FA90 with other constants:
-void func_0887AD14(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFDA8u, 0x4u, 0x08CBFDE8u); }
-void func_0887C5DC(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFE88u, 0x4u, 0x08CBFEB0u); }
-// func_0886FA90 with other constants:
-void func_08BB9374(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CC3BF8u, 0x8u, 0x08CBF518u); }
-void func_08BBB008(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CC3F08u, 0x8u, 0x08CBF518u); }
-void func_0886FC3C(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF868u, 0xCu, 0x08CBF428u); }
-void func_0886FDE8(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF890u, 0xCu, 0x08CBF428u); }
-void func_0886FF94(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF8B8u, 0xCu, 0x08CBF428u); }
-void func_08870140(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF8E0u, 0xCu, 0x08CBF428u); }
-void func_088716C4(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF9A0u, 0xCu, 0x08CBF428u); }
-void func_08880918(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CC12A0u, 0xCu, 0x08CBF428u); }
-void func_0880AE58(Runtime &rt, AllegrexContext &ctx) { release_with_two_vtables_then_tail(rt, ctx, 0x08CBA3A0u, 0xE8u, 0x08CBA5D8u, 0x0896BC0Cu); }
-void func_0880F55C(Runtime &rt, AllegrexContext &ctx) { release_with_two_vtables_then_tail(rt, ctx, 0x08CB97A8u, 0xE8u, 0x08CB99E0u, 0x0896BC0Cu); }
-
 } // namespace
 } // namespace new_batch_8
 } // namespace gt::game
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_8::name, gt::ReturnKind::kind)
-NEW8(0x08B830D0u, func_08B830D0, Word);
-NEW8(0x08AD1AB8u, func_08AD1AB8, Word);
-NEW8(0x08AD1B14u, func_08AD1B14, Word);
-NEW8(0x08AD1B70u, func_08AD1B70, Word);
-NEW8(0x08AE18A0u, func_08AE18A0, Float);
-NEW8(0x08AE18E0u, func_08AE18E0, Float);
-NEW8(0x08927AC0u, func_08927AC0, Word);
-NEW8(0x08890C38u, func_08890C38, Word);
-NEW8(0x0886FA90u, func_0886FA90, Word);
-NEW8(0x0887AD14u, func_0887AD14, Word);
-NEW8(0x0887C5DCu, func_0887C5DC, Word);
-NEW8(0x08BB9374u, func_08BB9374, Word);
-NEW8(0x08BBB008u, func_08BBB008, Word);
-NEW8(0x0886FC3Cu, func_0886FC3C, Word);
-NEW8(0x0886FDE8u, func_0886FDE8, Word);
-NEW8(0x0886FF94u, func_0886FF94, Word);
-NEW8(0x08870140u, func_08870140, Word);
-NEW8(0x088716C4u, func_088716C4, Word);
-NEW8(0x08880918u, func_08880918, Word);
-NEW8(0x0880AE58u, func_0880AE58, Word);
-NEW8(0x0880F55Cu, func_0880F55C, Word);

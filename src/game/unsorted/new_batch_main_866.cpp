@@ -118,49 +118,6 @@ void func_08A5E338(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
 }
 
-// 0x08BDB668 (a0 = the table, a1 = hole, a2 = count): sifts the hole down the heap of 8-byte entries: of the two children
-// of `child` (2 * hole + 2 and the next index) the larger one (at +4, signed; on a tie the smaller word at +0, unsigned)
-// moves into the hole, and the walk continues; when the hole ends where count == 2 * hole + 2 the last node moves up and the
-// hole becomes count - 1. It ends in the tail call 0x08BDB598(table, hole, the original index).
-void func_08BDB668(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    u32 hole = index;
-    u32 child = index * 2u + 2u;   // sll / addiu
-    ctx.gpr[2] = static_cast<u32>(child < static_cast<u32>(count));  // the slt, until a value is moved
-    if (static_cast<s32>(child) < count) {
-        for (;;) {
-            const u32 slot = table + (child << 3);
-            const u32 left_key = word(rt, slot - 4u);
-            const u32 right_key = word(rt, slot + 4u);
-            if (static_cast<s32>(right_key) < static_cast<s32>(left_key)) {
-                --child;
-            } else if (left_key == right_key && word(rt, slot) < word(rt, slot - 8u)) {
-                --child;
-            }
-            const u32 chosen = table + (child << 3);
-            const u32 value = word(rt, chosen);
-            put(rt, table + (hole << 3), value);
-            put(rt, table + (hole << 3) + 4u, word(rt, chosen + 4u));
-            hole = child;
-            ctx.gpr[2] = value;
-            const u32 next_child = child * 2u + 2u;
-            if (static_cast<s32>(next_child) >= count) break;
-            child = next_child;
-        }
-    }
-    const u32 next = hole * 2u + 2u;
-    if (count == static_cast<s32>(next)) {
-        const u32 last = table + (static_cast<u32>(count) << 3);
-        ctx.gpr[2] = last;  // sll / addu v0 = the last node's address
-        put(rt, table + (hole << 3), word(rt, last - 8u));
-        put(rt, table + (hole << 3) + 4u, word(rt, last - 4u));
-        hole = static_cast<u32>(count - 1);
-    }
-    tail_call(ctx, 0x08BDB598u, {table, hole, index});
-}
-
 // 0x08BE81A0 (a0 = a container, a1 = an index): 0x089D76A8 builds a temporary value at sp (vtable 0x08CCFF88, a word -1 in
 // two places, 1.0f in the rest), then the count ((*(a0+0xAC) - *(a0+0xA8)) >> 5) / 24 decides: an index below it runs
 // 0x08BE6244(a0 + 0xA8, *(a0+0xA8) + 96 * index, *(a0+0xAC), &value), otherwise 0x08BE7DCC(a0 + 0xA8, *(a0+0xAC),
@@ -172,4 +129,3 @@ void func_08BDB668(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW866(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_866::name, gt::ReturnKind::kind)
 NEW866(0x08A5E338u, func_08A5E338, Word);
-NEW866(0x08BDB668u, func_08BDB668, Word);

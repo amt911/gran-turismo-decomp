@@ -37,36 +37,7 @@ void drop_node(Runtime &rt, AllegrexContext &ctx, u32 node) {
     (void)call_guest(rt, ctx, kFree, {node, 0xCu, 4u});
 }
 
-void func_0897B5C0(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 sentinel = self + 0x18u;
-    const u32 lock = self + 0x20u;
-
-    (void)call_guest(rt, ctx, kLockMutex, {lock});
-    u32 result = 0u;
-    if (word(rt, sentinel) != sentinel) {
-        u32 node = word(rt, sentinel + 4u);
-        if (out != node + 8u) (void)call_guest(rt, ctx, kAssignHolder, {out, word(rt, node + 8u)});
-        drop_node(rt, ctx, word(rt, sentinel + 4u));
-        result = 1u;
-        while (word(rt, sentinel) != sentinel) {
-            u32 object = word(rt, out);
-            if (object == 0u) (void)call_guest(rt, ctx, kNullReport, {kNullText});
-            node = word(rt, sentinel + 4u);
-            const u32 accepted = call_indirect(rt, ctx, word(rt, word(rt, object) + kAcceptSlot),
-                                               {object, word(rt, node + 8u), node});
-            if (accepted == 0u) break;
-            drop_node(rt, ctx, word(rt, sentinel + 4u));
-        }
-    }
-    (void)call_guest(rt, ctx, kUnlockMutex, {lock});
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace big_0897B5C0
 } // namespace gt::game
 
-GT_DECOMP(0x0897B5C0u, gt::game::big_0897B5C0::func_0897B5C0, gt::ReturnKind::Word);

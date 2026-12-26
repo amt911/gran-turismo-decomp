@@ -30,29 +30,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 } // namespace
 
-void func_089F3D20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-
-    put(rt, self, 0x08CC8288u);
-    put(rt, self + 0x38u, 0x08CC84C4u);
-
-    for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) call(rt, ctx, 0x08A5B9ECu, {self + offset});
-
-    u32 slot = 7u;
-    for (u32 offset = 0x248u; offset >= 0x22Cu; offset -= 4u, --slot) {
-        const u32 characters = word(rt, self + offset);
-        const u32 rep = characters - 0xCu;
-        if (rep == kEmptyRep) continue;
-        const s32 references = static_cast<s32>(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {rep, frame.at(slot)});
-    }
-
-    call(rt, ctx, 0x089E2430u, {self});
-}
-
 } // namespace big_089F3D20
 } // namespace gt::game
 
 #define BIG1(address, name, kind) GT_DECOMP(address, gt::game::big_089F3D20::name, gt::ReturnKind::kind)
-BIG1(0x089F3D20u, func_089F3D20, Word);

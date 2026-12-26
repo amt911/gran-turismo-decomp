@@ -112,10 +112,6 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {first_cell});
 }
 
-void func_08A3FD58(Runtime &rt, AllegrexContext &ctx) {
-    frame_pair_assign(rt, ctx, 0x08A3F76Cu, 0x08CADA50u);
-}
-
 // 0x08A411A8 (a0 = object with a word vector at +0x14/+0x18, a1 = holder pointer, a2 = a value): the holder's
 // index (virtual +0x3C) picks an element of the vector (each 4 bytes); a negative index leaves v0 = the index
 // and an index past the end leaves v0 = the vector's begin (the asm's v0 at that point); otherwise
@@ -147,51 +143,6 @@ enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater 
 // reads (sp + 4 = 0x2400). A non-negative answer with a clear flag calls the object's virtual +0xB0 with
 // (object, sp + 8, a0 + 0x8D, sp + 4); otherwise v0 stays the call's answer.
 
-// 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, a2 = a byte selector): a frame pair is filled
-// with a tag (0x08CBE7B0 when a2, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
-// 0x08CBE7C8; a null object is reported through func_08A5BB7C(0x08C99660) and used. v0 = 0x08CBE7C8.
-void func_08821558(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 which = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, self);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99660u});
-    if (which != 0u) {
-        put(rt, frame.at(8u), 0x08CBE7B0u);
-        put(rt, frame.at(0xCu), value);
-        call_set(rt, ctx, 0x08A997D0u, {object, frame.at(8u)});
-        put(rt, frame.at(8u), 0x08CBE7C8u);
-    } else {
-        put(rt, frame.at(0u), 0x08CBE7E0u);
-        put(rt, frame.at(4u), value);
-        call_set(rt, ctx, 0x08A997D0u, {object, frame.at(0u)});
-        put(rt, frame.at(0u), 0x08CBE7C8u);
-    }
-    ctx.gpr[2] = 0x08CBE7C8u;
-}
-
-// 0x0882F5C0 (a0 = destination): func_088297A8(sp + 4) fills a holder (reported through
-// func_08A5BB7C(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (func_08A5B9EC)
-// right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
-// again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
-// the frame address; func_08A5B9EC releases it.
-void func_0882F5C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x088297A8u, {frame.at(4u), ctx.gpr[5]});
-    const u32 holder = word(rt, frame.at(4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 object = call_set(rt, ctx, 0x088294D0u, {holder});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const GuestResult first = call_result(rt, ctx, 0x0885E9D8u, {object});
-    if (first.v0 == 0xFFFFFFFFu && first.v1 == 0xFFFFFFFFu) return;
-    const GuestResult second = call_result(rt, ctx, 0x0885E9D8u, {object});
-    call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), 0xFFFFFFFFu, second.v0, second.v1});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // The Allegrex `wsbw`: byte order reversed within the word (a big-endian 64-bit load is two of these).
 u32 swap_bytes(u32 value) {
     return (value >> 24) | ((value >> 8) & 0xFF00u) | ((value << 8) & 0xFF0000u) | (value << 24);
@@ -218,16 +169,8 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08841ECC(Runtime &rt, AllegrexContext &ctx) { print_int64(rt, ctx, 0x18u); }
-void func_08842148(Runtime &rt, AllegrexContext &ctx) { print_int64(rt, ctx, 0xF8u); }
-
 } // namespace
 } // namespace new_batch_main_537
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537::name, gt::ReturnKind::kind)
-NEW537(0x08A3FD58u, func_08A3FD58, Word);
-NEW537(0x08821558u, func_08821558, Word);
-NEW537(0x0882F5C0u, func_0882F5C0, Word);
-NEW537(0x08841ECCu, func_08841ECC, Word);
-NEW537(0x08842148u, func_08842148, Word);

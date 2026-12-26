@@ -85,26 +85,6 @@ void forward_after_base(Runtime &rt, AllegrexContext &ctx) {
 // 0x0889836C: this->vtable = 0x08CC20A8; the object at +0x38 gets its vcall(+4), then +0x38 = 0; the object at +0x30 gets
 // its vcall(+4), then +0x38 and +0x30 are 0; tail call 0x088F897C(this).
 
-// 0x08AAD580: 0x08AACE40(this, 0); base = this + 0x68; 0x08B28DC4(this + 0x84); 0x08C345A8(base, word(base + 8)); unless this is 0
-// or base, 26 times: 0x08A69D68(slot) with slot walking down from base - 4 by 4.
-void func_08AAD580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AACE40u, {self, 0u});
-    const u32 base = self + 0x68u;
-    call(rt, ctx, 0x08B28DC4u, {self + 0x84u});
-    call(rt, ctx, 0x08C345A8u, {base, word(rt, base + 8u)});
-    if (self != 0u && self != base) {
-        u32 slot = base - 4u;
-        u32 remaining = 0x1Au;
-        do {
-            remaining -= 1u;
-            call(rt, ctx, 0x08A69D68u, {slot});
-            slot -= 4u;
-        } while (remaining != 0u);
-    }
-}
-
 // 0x08911180: a = vcall(this, +0x40); b = vcall(a, +0x3C); index = vcall(b, +0xC); v0 = index < 0x10 (signed) ? word(0x08CDD8A4 +
 // 4 * index) : 0x08CA18E4.
 
@@ -132,4 +112,3 @@ void func_08AAD580(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWMAIN3456(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3456_p12::name, gt::ReturnKind::kind)
-NEWMAIN3456(0x08AAD580u, func_08AAD580, Word);

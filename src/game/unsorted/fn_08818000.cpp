@@ -1,0 +1,364 @@
+// Functions from 08818000 on, in address order.
+#include "gt/functions/0881.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+// 0x0881800C: 0x08817FCC(scope), 0x08817A54(scope) -> 0x08817A0C.
+GT_FUNCTION(0x0881800Cu, MCalendar_incDate, Word, (Game &game, u32, u32 a1)) {
+    Frame frame(game, 0x20u);
+    func_08817FCC(game, frame.at(0), a1);
+    const u32 object = word(game, frame.at(0));
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 value = func_08817A54(game, object);
+    gt_core_holder_destroy(game, frame.at(0));
+    return Calendar_incDate(game, value);
+}
+
+// func_08818064() -> func_08817960(func_08817A54(the object a holder made by func_08817FCC gives)); the holder released.
+GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 a1)) {
+    Frame frame(game, 0x20u);
+    (void)func_08817FCC(game, frame.at(0u), a1);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    const u32 value = func_08817A54(game, object);
+    (void)gt_core_holder_destroy(game, frame.at(0u));
+    return func_08817960(game, value);
+}
+
+GT_FUNCTION(0x088180BCu, func_088180BC, Word, (Game &game, u32 self, u32 argument_value)) {
+    {
+        Frame frame(game, 0x10u);
+        func_08A76AB4(game, self, 0x08CF6ED8u);
+    }
+    return func_08817F20(game, self, argument_value);
+}
+
+// 0x088187AC (a0 = output, a1 = a count, a2 = pointer to a source word): with a positive count the source's virtual
+// +0x3C, less 5, is taken modulo 7 (the original's 0x92492493 magic division, then value - 7 * quotient) into the field
+// 0x08A85B1C builds at sp+4; otherwise the constant 0x08CF6ED8 fills sp. The temporary is assigned to a0 when a0 is not
+// it and destroyed. v0 = the last destroy's.
+GT_FUNCTION(0x088187ACu, MCalendar_dayToWeekDay, Word, (Game &game, u32 out, u32 a1, u32 source)) {
+    const s32 count = static_cast<s32>(a1);  // blez: signed
+    Frame frame(game, 0x20u);
+    if (count > 0) {
+        const u32 object = word(game, source);
+        if (object == 0u) gt_core_null_object_check(game);
+        const s32 kind = static_cast<s32>(call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0);
+        const s32 remainder = (kind - 5) % 7;
+        adhoc_new_integer_object(game, frame.at(4u), static_cast<u32>(remainder));
+        if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+        return gt_core_holder_destroy(game, frame.at(4u));
+    }
+    func_08A76AAC(game, frame.at(0u), 0x08CF6ED8u);
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Formats `count`'s time-like object into the string at `out` from three named parts of a source object.
+GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 count, u32 holder)) {
+    const Frame frame(game, 0x70u);
+    if (count <= 0) {
+        const u32 empty = frame.at(8u);
+        func_08A76AAC(game, empty, 0x08CF6ED8u);
+        if (out != empty) gt_core_holder_reset(game, out, word(game, empty));
+        gt_core_holder_destroy(game, empty);
+        return;
+    }
+    const u32 source = word(game, holder);
+    if (source == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, source) + 0x3Cu), {source}).v0;
+    const u32 result_string = frame.at(0x34u);
+    const u32 packed = func_08B1B420(game, value);
+    put(game, frame.at(0x30u), packed);
+    put(game, frame.at(0x40u), packed);
+    func_08A813F4(game, result_string);
+    u32 target = word(game, result_string);
+    const auto append = [&](u32 name, u32 name_at, u32 text_at, u32 flag_at, u32 number_at, const auto &number, u32 release_at) {
+        if (target == 0u) gt_core_null_object_check(game);
+        const u32 table = word(game, target);
+        const u32 name_string = frame.at(name_at);
+        const u32 text = frame.at(text_at);
+        const u32 method = word(game, table + 0xA0u);
+        func_08B85EB8(game, name_string, name, frame.at(flag_at));
+        func_08A6D2D4(game, text, name_string);
+        const u32 part = number();
+        const u32 number_string = frame.at(number_at);
+        adhoc_new_integer_object(game, number_string, part);
+        call_pointer(game, method, {target, text, number_string});
+        gt_core_holder_destroy(game, number_string);
+        gt_core_holder_destroy(game, text);
+        const u32 data = word(game, name_string);
+        const u32 rep = data - 12u;
+        if (rep != 0x08D74FD0u) {
+            if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B8542C(game, rep);
+            }
+        }
+    };
+    append(0x08C98E94u, 0x28u, 0x2Cu, 5u, 0x24u,
+           [&]() { return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, frame.at(0x30u))))); }, 2u);
+    target = word(game, result_string);
+    append(0x08C98E9Cu, 0x1Cu, 0x20u, 4u, 0x18u, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x32u))); }, 1u);
+    target = word(game, result_string);
+    append(0x08C98EA4u, 0x10u, 0x14u, 3u, 0xCu, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x33u))); }, 0u);
+    if (out != result_string) gt_core_holder_reset(game, out, word(game, result_string));
+    gt_core_holder_destroy(game, result_string);
+}
+
+// Sets the object's vtable (0x08CBE1F0) and a block from 0x08B62344(0x39E4) (its +4 passed to 0x08B89CD4, the block kept at +0x14).
+// When the byte at 0x08D75118 is clear it takes the guard there (0x08B6441C; the slot at 0x08D75120 then gets vtable 0x08CBE310 and
+// the guard is released by 0x08B64494). The slot 0x08D75120 is stored at +0x18.
+GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    func_08A76ACC(game, self);
+    put(game, self, 0x08CBE1F0u);
+    const u32 member = static_cast<u32>(func_08B62344(game, 0x39E4u));
+    func_08B89CD4(game, member + 4u);
+    const u32 slot = self + 0x14u;
+    put(game, slot, member);
+    const u32 guard = 0x08D75118u;
+    const u32 flag = static_cast<u32>(s8_at(game, guard));
+    if (flag == 0u) {
+        const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+        if (acquired != 0u) {
+            put(game, 0x08D75120u, 0x08CBE310u);
+            func_08B64494(game, guard);
+        }
+    }
+    put(game, slot + 4u, 0x08D75120u);
+}
+
+// Holders made by a builder (build_and_assign): func_0881A6C4 (func_0881A664(local, 0)), func_08809608 (func_08808F2C(local,
+// a, b, 0, 0)), func_089FCE88 (func_089FCE28(local, 0x08C8DAF8)).
+GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
+    std::initializer_list<u32> arguments = {0u};
+    Frame frame(game, 0x20u);
+    u32 list[8] = {frame.at(0u)};
+    unsigned count = 1;
+    for (const u32 argument : arguments) list[count++] = argument;
+    switch (count) {
+    case 2: (void)func_0881A664(game, list[0], list[1]); break;
+    case 3: (void)func_0881A664(game, list[0], list[1]); break;
+    case 4: (void)func_0881A664(game, list[0], list[1]); break;
+    default: (void)func_0881A664(game, list[0], list[1]); break;
+    }
+    if (self != frame.at(0u)) (void)gt_core_holder_reset(game, self, word(game, frame.at(0u)));
+    (void)gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// 0x0881A708 (a0 = self, a1 = argument): block = allocate(0x1C, 4); 0x0881A5B4(block, argument); local = block;
+// 0x08A76AB4(self, &local). The delay slot of the constructor's jal captures the allocator's answer in s0, so the local
+// and the sink get the block, never the constructor's v0 (the earlier draft stored the constructor's v0, which is the
+// object's vtable: the gate saw a vtable at self+0 and the sink's counters inside .data).
+GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, u32 self, u32 argument_value)) {
+    Frame frame(game, 0x20u);
+    const u32 block = func_08A5BC20(game, 0x1Cu, 4u);
+    func_0881A5B4(game, block);
+    put(game, frame.at(0u), block);
+    return func_08A76AB4(game, self, frame.at(0u));
+}
+
+GT_FUNCTION(0x0881A768u, func_0881A768, Word, (Game &game)) {
+    return word(game, 0x08CE2AC0u);
+}
+
+GT_FUNCTION(0x0881A774u, func_0881A774, Void, (Game &game, u32 a0)) {
+    Frame frame(game, 0x10u);
+    {
+        const u32 self = a0;
+        const u32 member = word(game, self + 0x30u);
+        if (member != 0u) {
+            gt_libc_free(game, member);
+            put(game, self + 0x30u, 0u);
+        }
+    }
+}
+
+GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    return func_0881A880(game, a0, a1, a2, a3);
+}
+
+GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, u32 a0)) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    answer = word(game, a0);
+    kept_v1 = answer << 5;
+    return (answer << 1) + kept_v1 + 0x30u;
+}
+
+// 0x0881ACA0 (a0 = base, a1 = index): v0 = the address of element a1 (stride 4) after the 0x34-byte header.
+GT_FUNCTION(0x0881ACA0u, func_0881ACA0, Word, (Game &, u32 a0, u32 a1)) {
+    return a0 + (a1 << 2) + 0x34u;
+}
+
+// Walks the table at a0 from index a1 - a2 (clamped to 0; nothing is done when that is 30 or more), up to index 30. While the
+// walked index is below 30 it calls 0x088A6C18 on the left entry (+8 per step, from 0x354) and the right entry of that index;
+// otherwise it calls 0x088A79AC, then 0x088A6C18 on the left entry and a block in the frame, then 0x088A7548 on that block.
+GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, u32 table, u32 a1, u32 offset)) {
+    Frame frame(game, 0x30u);
+    s32 count = static_cast<s32>(a1 - offset);
+    if (count < 0) {
+        count = 0;
+    } else if (count >= 0x1E) {
+        return;
+    }
+    u32 index = static_cast<u32>(count) + offset;
+    u32 left = table + (static_cast<u32>(count) << 3) + 0x354u;
+    u32 right = table + (index << 3) + 0x354u;
+    for (s32 step = count; step != 0x1E; ++step, ++index, left += 8u, right += 8u) {
+        if (static_cast<s32>(index) < 0x1E) {
+            CarParameter_deep_copy(game, left, right);
+        } else {
+            func_088A79AC(game, frame.at(0u), 0u);
+            CarParameter_deep_copy(game, left, frame.at(0u));
+            func_088A7548(game, frame.at(0u));
+        }
+    }
+}
+
+GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    Frame frame(game, 0x10u);
+    const s32 index = static_cast<s32>(CarCollection_get_index_favorite(game, self, a1, a2, a3, a4));
+    u32 done = 0u;
+    if (index >= 0) {
+        func_0881ACC0(game, self, static_cast<u32>(index) + 1u, 1u);
+        done = 1u;
+    }
+    return done;
+}
+
+GT_FUNCTION(0x0881AF04u, CarCollection_get_favorite_by_index, Word, (Game &, u32 a0, u32 a1)) {
+    u32 kept_v1 = 0u;
+    kept_v1 = static_cast<s32>(a1) < 0x1E ? 1u : 0u;
+    if (static_cast<s32>(a1) < 0) { return 0u;  }
+    if (kept_v1 != 0u) return (a1 << 3) + a0 + 0x354u;
+    return 0u;
+}
+
+// func_0881AF28(): v0 = 0x1E.
+GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
+    return 0x1Eu;
+}
+
+GT_FUNCTION(0x0881B030u, func_0881B030, Word, (Game &game)) {
+    u32 result = 0u;
+    u32 answer = 0u;
+    Frame frame(game, 0x10u);
+    answer = func_08A9212C(game); result = answer;
+    put(game, 0x08CE2AC0u, answer);
+    return result;
+}
+
+GT_FUNCTION(0x0881B054u, func_0881B054, Word, (Game &game)) {
+    put(game, 0x08CE2AC0u, 0u);
+    return ((0x08CE2AC0u + 0x8000u) & 0xFFFF0000u);
+}
+
+GT_FUNCTION(0x0881B060u, func_0881B060, Word, (Game &game)) {
+    return func_0881A768(game);
+}
+
+GT_FUNCTION(0x0881B068u, func_0881B068, Word, (Game &game, u32 self)) {
+    return word(game, self + 20u);
+}
+
+GT_FUNCTION(0x0881B070u, func_0881B070, Word, (Game &game)) {
+    return word(game, 0x08CDF7C4u);
+}
+
+GT_FUNCTION(0x0881B07Cu, func_0881B07C, Word, (Game &game, u32 phase, u32 priority)) {
+    static_cast<void>(game.rt);
+    if (phase != 1u) {
+        return 1u;
+    }
+    if (priority == 0xFFFFu) {
+        return func_08A92114(game, 0x08CE2AACu, 0x08C98F04u, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
+    }
+    return 0xFFFFu;
+}
+
+GT_FUNCTION(0x0881BBF4u, func_0881BBF4, Word, (Game &game, u32 self)) {
+    return word(game, self + 20u);
+}
+
+GT_FUNCTION(0x0881BBFCu, func_0881BBFC, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08A76AB4(game, a0, a1);
+}
+
+GT_FUNCTION(0x0881BC04u, func_0881BC04, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08A76AB4(game, a0, a1);
+}
+
+GT_FUNCTION(0x0881BC0Cu, func_0881BC0C, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08A76AC4(game, a0, a1);
+}
+
+GT_FUNCTION(0x0881BC14u, func_0881BC14, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08A76AC4(game, a0, a1);
+}
+
+GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, u32 out, u32 source)) {
+    const u32 object = word(game, source);
+    if (object == 0u) {
+        gt_core_holder_reset(game, out, 0u);
+        return 1u;
+    }
+    const u32 type = func_0881B060(game);
+    if (gt_game_isInstanceOf(game, object, type) != 0u) {
+        gt_core_holder_reset(game, out, word(game, source));
+        return 1u;
+    }
+    Frame frame(game, 0x30u);
+    const u32 made = frame.at(0u);
+    func_08A76AA0(game, made);
+    u32 holds = 0u;
+    const u32 value = word(game, made);
+    if (value != 0u) {
+        gt_core_holder_reset(game, out, value);
+        holds = 1u;
+    }
+    gt_core_holder_destroy(game, made);
+    return holds;
+}
+
+GT_FUNCTION(0x0881BD98u, func_0881BD98, Void, (Game &game, u32 out, u32 source)) {
+    func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_0881BCEC(game, out, source);
+}
+
+GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 a1, u32 n, u32 x)) {
+    if (static_cast<s32>(n) <= 0) return;
+    Frame frame(game, 0x20u);
+    (void)func_0881BD98(game, frame.at(0u), a1);
+    const u32 holder_object = word(game, frame.at(0u));
+    if (holder_object == 0u) (void)gt_core_null_object_check(game);
+    const u32 value = func_0881B068(game, holder_object);
+    (void)gt_core_holder_destroy(game, frame.at(0u));
+    const u32 object = word(game, x);
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    const u32 result = call_pointer(game, word(game, word(game, object) + 76u), {object}).v0;
+    (void)func_0881A7AC(game, value, result);
+}
+
+GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, u32 self, u32 argument_value)) {
+    {
+        Frame frame(game, 0x10u);
+        func_08A76AB4(game, self, 0x08CF6ED8u);
+    }
+    return func_0881BCEC(game, self, argument_value);
+}
+
+} // namespace gt::game

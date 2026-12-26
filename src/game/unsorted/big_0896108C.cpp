@@ -48,74 +48,7 @@ u32 copy_element(Runtime &rt, u32 destination, u32 source) {
 
 } // namespace
 
-void func_0896108C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const s32 count = static_cast<s32>(word(rt, self + 8u));
-    const u32 begin = word(rt, self);
-
-    if (count == 0) {
-        copy_element(rt, word(rt, begin), source);
-        put(rt, self + 0xCu, 1u);
-        put(rt, self + 8u, 1u);
-        ctx.gpr[2] = 1u;
-        return;
-    }
-
-    const u32 end = begin + (static_cast<u32>(count) << 2);
-    // The first element whose float is above the new one's. position == end when there is none; a count whose byte size
-    // wraps the address (end <= begin) never enters the walk and leaves position at begin, as the original does.
-    u32 first = 0u;
-    u32 position = begin;
-    bool found = false;
-    if (begin < end) {
-        first = word(rt, begin);  // the original loads it in the delay slot of the jump into the walk
-        const float wanted = float_at(rt, source + 0xCu);
-        if (wanted < float_at(rt, first + 0xCu)) {
-            found = true;
-        } else {
-            for (position = begin + 4u; position < end; position += 4u) {
-                if (wanted < float_at(rt, word(rt, position) + 0xCu)) {
-                    found = true;
-                    break;
-                }
-            }
-        }
-    }
-
-    const bool room = count < static_cast<s32>(word(rt, self + 4u));
-
-    if (room) {
-        // Found: the free element is the pointer past the live ones (word(end)) and [position, end) shifts up one slot;
-        // not found: it is the pointer at position.
-        const u32 free_element = word(rt, found ? end : position);
-        if (found) {
-            for (u32 at = end; at != position; at -= 4u) put(rt, at, word(rt, at - 4u));
-            put(rt, position, free_element);
-        }
-        copy_element(rt, free_element, source);
-        const u32 next = static_cast<u32>(count) + 1u;
-        put(rt, self + 0xCu, next);
-        put(rt, self + 8u, next);
-        ctx.gpr[2] = next;
-        return;
-    }
-
-    if (found && position == begin) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-
-    // Full: [begin, position - 4) shifts down, the old first pointer lands at position - 4 and takes the element.
-    if (!found) first = word(rt, begin);
-    const u32 last = position - 4u;
-    for (u32 at = begin; at != last; at += 4u) put(rt, at, word(rt, at + 4u));
-    put(rt, last, first);
-    ctx.gpr[2] = copy_element(rt, first, source);
-}
-
 } // namespace big_0896108C
 } // namespace gt::game
 
 #define BIG1(address, name, kind) GT_DECOMP(address, gt::game::big_0896108C::name, gt::ReturnKind::kind)
-BIG1(0x0896108Cu, func_0896108C, Word);

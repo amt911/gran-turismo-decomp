@@ -387,9 +387,6 @@ void insert_at(Runtime &rt, AllegrexContext &ctx, u32 copy_words, u32 walk, u32 
     put(rt, self, fresh);
 }
 
-// 0x08BB35FC (a0 = vector, a1 = position, a2 = value): the pool-allocator insert.
-void func_08BB35FC(Runtime &rt, AllegrexContext &ctx) { insert_at(rt, ctx, 0x08BB1CACu, 0x08BB1C1Cu, kOnceSlot); }
-
 // 0x08BB4C74: the same body for the other instantiation (its helpers are 0x08BB1B5C / 0x08BB1B4C, its once slot
 // 0x08CB6064).
 
@@ -398,7 +395,6 @@ void func_08BB35FC(Runtime &rt, AllegrexContext &ctx) { insert_at(rt, ctx, 0x08B
 } // namespace gt::game
 
 #define MAIN261(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_261::name, gt::ReturnKind::kind)
-MAIN261(0x08BB35FCu, func_08BB35FC, Word);
 
 // ---- from main-session batch 262 (draft 6d82a59250c9ad643ac3b2a7d1339a389aa09635) ----
 // New batch (main session 262): four functions no route gives useful inputs for, written by hand from `tools.disasm` as

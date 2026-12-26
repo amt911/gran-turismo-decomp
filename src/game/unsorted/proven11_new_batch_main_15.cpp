@@ -181,11 +181,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
     callf(rt, ctx, target.function, {target.pointer, frame.at(0u)}, {});
 }
 
-void func_08C07970(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08C0567C(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08BE9068u); }
-void func_08C08958(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-void func_08C0BECC(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // Divide a field of a0 by a virtual getter's answer. `holder` (a3) is the object whose slot `vtable_offset` gives both the
 // dividend's source (queried twice, guarded when null) and the divisor; the field at +0x14 of a0 is loaded in the second guard
@@ -386,29 +381,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // on to a1 through 0x089FB570, then 0x08C12284(next, vector[4], &temporary) and shrink vector[4] by (source - destination)
 // rounded down to 0x10. v0 = the destination.
 
-// 0x088212F8 (a0 and a1 = two keys): build each key in its own stack slot (0x088547C4 then 0x08854678, released with
-// 0x08A5B9EC), turn both into sortable values with 0x088A7608 and answer the signed "first before second".
-void func_088212F8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_argument = ctx.gpr[4];
-    const u32 second_argument = ctx.gpr[5];
-    const u32 first_slot = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {first_slot, first_argument});
-    u32 holder = word(rt, first_slot);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C995DCu});
-    const u32 first = call(rt, ctx, 0x08854678u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {first_slot});
-    const u32 second_slot = frame.at(0u);
-    call(rt, ctx, 0x088547C4u, {second_slot, second_argument});
-    holder = word(rt, second_slot);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C995DCu});
-    const u32 second = call(rt, ctx, 0x08854678u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {second_slot});
-    const u32 first_key = call(rt, ctx, 0x088A7608u, {first});
-    const u32 second_key = call(rt, ctx, 0x088A7608u, {second});
-    ctx.gpr[2] = static_cast<s32>(first_key) < static_cast<s32>(second_key) ? 1u : 0u;
-}
-
 // 0x0882D4BC (a0 = a record, a1 = a first key, a2 = a second key, a3 = a third): 0x08B85EB8(&temporary, a2, &byte),
 // 0x0899C764(&value, a0, a1, &temporary, a3), 0x089A9324(a0, &value), release the value and the temporary.
 
@@ -491,8 +463,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x088212F8u, func_088212F8, Word);
-NEW15(0x08C0567Cu, func_08C0567C, Word);
-NEW15(0x08C07970u, func_08C07970, Word);
-NEW15(0x08C08958u, func_08C08958, Word);
-NEW15(0x08C0BECCu, func_08C0BECC, Word);

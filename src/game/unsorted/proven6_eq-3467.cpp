@@ -121,45 +121,7 @@ void release_chain_and_array(Runtime &rt, AllegrexContext &ctx) {
 // Copies a 15-word block to the stack, copies it again, and reports (as v0 and a1) whether its first word is zero;
 // on zero it clears the field at 0x1C and calls the object at 0x20 with the second argument.
 
-// Reference-counted pointer assignment: the value at src is copied to self+0xC, and self+0x10 takes the pointer at
-// src+4 (count incremented first). The old pointer is released (its slot 8 on the last count, then slot 0xC), and
-// the object at self is finished through its slot 0xC; then tail call into 0x08B3457C.
-void func_0896167C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 s4 = self + 0x18u;
-
-    call(rt, ctx, 0x08B344E0u, {s4});
-    const u32 value = word(rt, src);
-    const u32 old = word(rt, self + 0x10u);
-    put(rt, self + 0xCu, value);
-    const u32 s2 = word(rt, src + 4u);
-    if (s2 != old) {
-        if (s2 != 0u) {
-            put(rt, s2 + 4u, word(rt, s2 + 4u) + 1u);
-        }
-        const u32 cur = word(rt, self + 0x10u);
-        if (cur != 0u) {
-            const u32 prev = word(rt, cur + 4u);
-            put(rt, cur + 4u, prev - 1u);
-            if (prev == 1u) {
-                call(rt, ctx, word(rt, word(rt, cur) + 8u), {cur});
-                const u32 prev2 = word(rt, cur + 8u);
-                put(rt, cur + 8u, prev2 - 1u);
-                if (prev2 == 1u) {
-                    call(rt, ctx, word(rt, word(rt, cur) + 0xCu), {cur});
-                }
-            }
-        }
-        put(rt, self + 0x10u, s2);
-    }
-    call(rt, ctx, word(rt, word(rt, self) + 0xCu), {self});
-    tail_call(ctx, 0x08B3457Cu, {s4});
-}
-
 #define NEWM3467(address, name) GT_DECOMP(address, gt::game::new_batch_main_3467_p6::name, gt::ReturnKind::Word)
-NEWM3467(0x0896167Cu, func_0896167C);
 
 }  // namespace
 }  // namespace new_batch_main_3467_p6

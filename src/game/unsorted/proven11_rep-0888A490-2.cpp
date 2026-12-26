@@ -159,34 +159,6 @@ struct Saved {
 // func_08B62344 initialised by func_08884314 at +0xC, the +0x10 slot gets the function-local static (guard 0x08D75E38,
 // storage 0x08D75E40, vtable 0x08CC14C0), then a tail call of func_088824F8(object, 0).
 
-// 0x0888A490 (a0 = holder, a1 = source, a2 = object): func_08889D90(*holder + 8); when the object and its virtual +0x68 and
-// the source's word at +0x10 are all non-zero, func_08B1BEEC(*holder + 0x100, that word) and func_0888A2A8(*holder + 0x10 +
-// index * 0x50, object) (a1 is still the object: the asm copies s0 into a1 before it loads the index into s0 from
-// *holder + 0x104), then the frame is popped for a tail call of
-// func_08B1C324(*holder + 0x100, index). Any of the three zero ends the function right there.
-void func_0888A490(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 object = ctx.gpr[6];
-    u32 index;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_set(rt, ctx, 0x08889D90u, {word(rt, holder) + 8u, source, object});
-        if (object == 0u) return;
-        if (call_virtual(rt, ctx, object, 0x68u, {object}).v0 == 0u) return;
-        const u32 value = word(rt, source + 0x10u);
-        ctx.gpr[2] = value;
-        if (value == 0u) return;
-        (void)call_set(rt, ctx, 0x08B1BEECu, {word(rt, holder) + 0x100u, value});
-        const u32 base = word(rt, holder);
-        index = word(rt, base + 0x104u);
-        const u32 slot = base + ((index << 6u) + (index << 4u)) + 0x10u;
-        (void)call_set(rt, ctx, 0x0888A2A8u, {slot, object});
-    }
-    tail_call(ctx, 0x08B1C324u, {word(rt, holder) + 0x100u, index});
-}
-
 // 0x0889436C (a0 = out pair, a1 = pointer to the source record): allocates a 0x24-byte record, zeroes its +0x1C, stores it
 // at *out, sets the +0x4 slot to the function-local static (guard 0x08D75EC8, storage 0x08D75ED0, vtable 0x08CC1DD8), then
 // copies the source's 0x24 bytes into the record; v0 ends as the last word copied (the source's +0x20).
@@ -219,4 +191,3 @@ void func_0888A490(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_16_p11::name, gt::ReturnKind::kind)
-MAIN16(0x0888A490u, func_0888A490, Word);

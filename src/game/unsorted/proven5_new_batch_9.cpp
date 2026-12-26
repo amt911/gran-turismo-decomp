@@ -127,9 +127,6 @@ void release_member_then_base(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the object held at +0x14 released (object at +0x18), then
 // 0x08A780B0(this) finishes (tail call).
 
-// 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the object held at +0x14 released (object at +0x18), 0x08A780B0(this) finishes.
-void func_08A1C49C(Runtime &rt, AllegrexContext &ctx) { release_member_then_base(rt, ctx, 0x08CD0B38u, 0x14u); }
-
 // 0x089F1120 (a0 = this): vtable 0x08CBA5F8, the pointer range at +0x20..+0x28 released (0x08B856B0, then the range with
 // 0x08A5BC54 when non-empty), the member at +0x1C released and 0x089FDE00(this) finishes. v0 = its result.
 
@@ -165,4 +162,3 @@ void func_08A1C49C(Runtime &rt, AllegrexContext &ctx) { release_member_then_base
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p5::name, gt::ReturnKind::kind)
-NEW9(0x08A1C49Cu, func_08A1C49C, Word);

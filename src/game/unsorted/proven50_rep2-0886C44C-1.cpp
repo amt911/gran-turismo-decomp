@@ -499,51 +499,6 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
     if (count <= 0) call(rt, ctx, 0x08B93554u, {header, slot});
 }
 
-// 0x0886C44C (a0 = object, a1 = key source, a2 = value text): makes a frame key string from a1 (0x08B93CD8) and looks it up in the string map
-// at word(a0 + 4) + 0x1F4 (0x08B93E98 finds the node, comparing the lengths and 0x08B36170 on the common part); a missing key inserts a node
-// (key, empty value: 0x08B9432C twice, 0x08B94A58) and the value text (length 0x08B35F60) is assigned to the node's string at +0x14
-// (0x08B945C4). The frame strings are released. v0 = the last call's result.
-void func_0886C44C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 key_source = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 owner = word(rt, self + 4u);
-    const u32 key = frame.at(0xCu);
-    call(rt, ctx, 0x08B93CD8u, {key, key_source, frame.at(4u)});
-    const u32 map = owner + 0x1F4u;
-    const u32 found = call(rt, ctx, 0x08B93E98u, {map, key});
-    u32 node = found;
-    bool insert = true;
-    if (owner + 0x1F8u != found) {
-        const u32 text = word(rt, key);
-        const u32 key_length = word(rt, text - 0xCu);
-        put(rt, frame.at(0x10u), key_length);
-        const u32 node_length = word(rt, word(rt, found + 0x10u) - 0xCu);
-        // The two lengths live in the frame and the smaller one is picked by address.
-        const u32 shorter = node_length < key_length ? frame.at(0x14u) : frame.at(0x10u);
-        put(rt, frame.at(0x14u), node_length);
-        s32 order = static_cast<s32>(key_length - node_length);
-        const u32 common = word(rt, shorter);
-        const u32 compared = call(rt, ctx, 0x08B36170u, {text, word(rt, found + 0x10u), common});
-        if (compared != 0u) order = static_cast<s32>(compared);
-        insert = order < 0;
-    }
-    if (insert) {
-        const u32 pair = frame.at(0x18u);
-        put(rt, frame.at(8u), 0x08D75298u + 0xCu);
-        call(rt, ctx, 0x08B9432Cu, {pair, key});
-        call(rt, ctx, 0x08B9432Cu, {frame.at(0x1Cu), frame.at(8u)});
-        node = call(rt, ctx, 0x08B94A58u, {map, found, pair});
-        release_counted_map(rt, ctx, word(rt, frame.at(0x1Cu)), frame.at(3u));
-        release_counted_map(rt, ctx, word(rt, pair), frame.at(2u));
-        release_counted_map(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    }
-    const u32 length = call(rt, ctx, 0x08B35F60u, {value});
-    call(rt, ctx, 0x08B945C4u, {node + 0x14u, value, length});
-    release_counted_map(rt, ctx, word(rt, key), frame.at(0u));
-}
-
 // 0x088B6C1C (a0 = this, a1 = pointer to an id (byte, byte, halfword), a2 = pointer to another id, a3 = pointer to a point (2 floats)): the
 // positions of ids are looked up with 0x088B6698 (and the extents 0x088B6600 / 0x088B66E8) from 4-byte id blocks written to the frame. With
 // P = pos(a2 id) - half the sum of the two extents, A = pos(a2 id) - pos(a1 id) and B = point - pos of the first lookup, the
@@ -606,4 +561,3 @@ void func_0886C44C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p50::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x0886C44Cu, func_0886C44C, Word);

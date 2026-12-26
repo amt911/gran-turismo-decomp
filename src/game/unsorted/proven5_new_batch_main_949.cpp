@@ -179,28 +179,6 @@ void pointer_pair(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
     tail_call(ctx, target, {second_at, prepared});
 }
 
-// 0x08C72CF8 (a0 = destination, a1 = pointer to the object whose virtual +0x14 runs, a2 = an 8-word descriptor): the descriptor
-// is copied to the stack at sp, the virtual gets (sp + 0x20, a1, sp) and the words it leaves at sp+0x20..0x3C are copied to the
-// destination's +0..+0x1C; v0 = the destination.
-void func_08C72CF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 destination = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 descriptor = ctx.gpr[6];
-    const u32 object = word(rt, holder);
-    u32 values[8];
-    for (u32 index = 0u; index < 8u; ++index) {
-        values[index] = word(rt, descriptor + index * 4u);
-        put(rt, frame.at(index * 4u), values[index]);
-    }
-    ctx.gpr[2] = values[0];
-    call_full(rt, ctx, word(rt, object + 0x14u), {frame.at(0x20u), holder, frame.at(0u)});
-    u32 output[8];
-    for (u32 index = 0u; index < 8u; ++index) output[index] = word(rt, frame.at(0x20u + index * 4u));
-    for (u32 index = 0u; index < 8u; ++index) put(rt, destination + index * 4u, output[index]);
-    ctx.gpr[2] = destination;
-}
-
 // -------------------------------------------------------------------------------------------------------------------------
 // The tagged delegates (a0 = the invoker, a1 points at the index, a2 = the value). The invoker holds a tag at +0x18 (>>1 for
 // the pointer adjustment, bit 0 = "go through the object's vtable") and a base at +0x14; the same pair at +0x28/+0x24 picks
@@ -287,4 +265,3 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p5::name, gt::ReturnKind::kind)
-NEW949(0x08C72CF8u, func_08C72CF8, Word);

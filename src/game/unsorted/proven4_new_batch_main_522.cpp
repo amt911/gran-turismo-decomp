@@ -82,35 +82,10 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x0880AE0C: the singleton accessor — 0x0880AD24 fills the frame guard, its word is the object (assert 0x08C98334),
 // 0x0880AA94 acts on the word at +0xE8, 0x08A5B9EC releases the guard. v0 = the last call's.
 
-// 0x08A3DA14: the same accessor with 0x08A3D8B0 / 0x08CAD8CC / 0x08A3D718 and the member at +0x14.
-void func_08A3DA14(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A3D8B0u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD8CCu});
-    call(rt, ctx, 0x08A3D718u, {word(rt, object + 0x14u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088B160C (a0 = object, a1 = value): the block {0x08CC3050, 5, a1} goes on the frame and is passed to the virtual
 // at +0x30 of word(a0)'s vtable, with a1 = word(a0 + 4). v0 = the virtual's.
 
 // 0x08A139E4 (a0 = object): lock object + 0x10, read the byte at +0x782, unlock; v0 = the byte.
-
-// 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call of 0x08A3A6FC with the word at
-// +0x1C (read after both calls; a null one trips the assert 0x08CACEC8 first).
-void func_08A35114(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A34E98u, {self, 0u});
-        call(rt, ctx, 0x08A35088u, {self});
-        member = word(rt, self + 0x1Cu);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEC8u});
-    }
-    tail_call(ctx, 0x08A3A6FCu, {member});
-}
 
 // 0x08ABA360: for every node of the list 0x08CFFA24 (next at +8), the virtual at +0x10 of the vtable of node[0] is called
 // with that object in a0. v0 = the last call's.
@@ -129,5 +104,3 @@ void func_08A35114(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p4::name, gt::ReturnKind::kind)
-NEW522(0x08A35114u, func_08A35114, Word);
-NEW522(0x08A3DA14u, func_08A3DA14, Word);

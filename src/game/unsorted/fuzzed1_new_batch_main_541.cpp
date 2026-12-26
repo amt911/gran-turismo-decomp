@@ -48,30 +48,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08BECA44 (a0 = container, a1 = element buffer): drops the record at a1 by shifting the following 0x30-byte
 // records down one slot, then destroys the vacated last record through its virtual slot 0; v0 = a1.
 
-// 0x08BEDF34 (a0 = sentinel, a1 = an argument, a2 = another): walks the circular list at *(a0) (nodes followed at
-// +0) until it comes back to a0, and for every node whose +8 matches, allocates and copies it, then unlinks it.
-void func_08BEDF34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, sentinel);
-    while (node != sentinel) {
-        const u32 next = word(rt, node);
-        const u32 element = word(rt, node + 8u);
-        if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F7Cu});
-        const u32 matched = call(rt, ctx, 0x08A76F20u, {element, argument});
-        if (matched != 0u) {
-            const u32 block = call(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-            const u32 target = block + 8u;
-            if (target != 0u) call(rt, ctx, 0x089FDAC8u, {target, node + 8u});
-            call(rt, ctx, 0x08B5C078u, {block, extra});
-            call(rt, ctx, 0x08BEDE24u, {sentinel, node});
-        }
-        node = next;
-    }
-}
-
 // 0x08C0D458 (a0 = container, a1 = position, a2 = source record): inserts a 0x40-byte record before `position`,
 // growing through 0x08C0D100 when the range is empty or the position is not the tail; v0 = the slot address.
 
@@ -80,29 +56,6 @@ void func_08BEDF34(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08C49C28 (a0 = container, a1 = destination, a2 = source): copies `count` 0x54-byte records from a2 to a1 with
 // count = (*(a0+4) - a2) / 0x54, then releases the tail with 0x08C47024; v0 = a1.
-
-// 0x08936FAC (a0 = object): installs the vtable 0x08CC67B8, destroys the 0x2C-slot arrays at +0x8C and +0x13C and
-// the two at +0x1EC / +0x1F0, tears down +0x2D0 and +0x1F4, then tail-calls 0x08B64654(this).
-void func_08936FAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CC67B8u);
-        for (u32 i = 0; i < 0x2Cu; ++i) {
-            const u32 first = word(rt, self + 0x8Cu + i * 4u);
-            if (first != 0u) call_indirect(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-            const u32 second = word(rt, self + 0x13Cu + i * 4u);
-            if (second != 0u) call_indirect(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-        }
-        const u32 extra1 = word(rt, self + 0x1ECu);
-        if (extra1 != 0u) call_indirect(rt, ctx, word(rt, word(rt, extra1) + 4u), {extra1});
-        const u32 extra2 = word(rt, self + 0x1F0u);
-        if (extra2 != 0u) call_indirect(rt, ctx, word(rt, word(rt, extra2) + 4u), {extra2});
-        call(rt, ctx, 0x08938FCCu, {self + 0x2D0u});
-        call(rt, ctx, 0x08938FCCu, {self + 0x1F4u});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 // 0x089C0450 (a0 = output, a1 ignored, a2 = selector, a3 = pointer to the source object): selector > 0 stores the
 // source's virtual slot 0x3C at +0x248 of the object at sp+8; otherwise reads +0x248 into the output.
@@ -190,7 +143,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_f1::name, gt::ReturnKind::kind)
-NEW541(0x08936FACu, func_08936FAC, Void);
-NEW541(0x08BEDF34u, func_08BEDF34, Void);
 } // namespace new_batch_main_541_f1
 } // namespace gt::game

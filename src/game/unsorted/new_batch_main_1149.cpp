@@ -62,23 +62,6 @@ GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initi
 
 // 0x08ADB0D8: call 0x08AEB808(); r = call 0x08AD8C5C(0x08D40610, 0); call 0x08AEB82C(); v0 = r.
 
-// 0x08B1F414 (a0 = this): two embedded self-pointers and two calls to 0x08B34DA8 on this+8 and this+0x18, then
-// this+0x20 = this+0x24 = 0 and a tail call 0x08B34DA8 on this+0x28. v0 = this+0x10 from before the second call.
-void func_08B1F414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, self + 0x20u);
-    put(rt, self + 4u, 0u);
-    call(rt, ctx, 0x08B34DA8u, {self + 8u});
-    ctx.gpr[2] = self + 0x10u;  // addiu v0, s0, 0x10
-    put(rt, self + 0x10u, self + 0x20u);
-    put(rt, self + 0x14u, 0u);
-    call(rt, ctx, 0x08B34DA8u, {self + 0x18u});
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    tail_call(ctx, 0x08B34DA8u, {self + 0x28u});
-}
-
 // 0x08AFD7B0 (a0 = object, f12 / f13 = two scales): 0x08BAC230(object) and 0x08C46020(&object, object + 0x38) only
 // hand back their arguments (v0 = the frame slot, v1 = object + 0x38); the first four floats of the object (the first
 // three negated) become a rotation (0x08BAC284) whose scaled axis is accumulated into object + 0x80. The magnitude
@@ -91,4 +74,3 @@ void func_08B1F414(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM1149(address, name) GT_DECOMP(address, gt::game::new_batch_main_1149::name, gt::ReturnKind::Word)
-NEWM1149(0x08B1F414u, func_08B1F414);

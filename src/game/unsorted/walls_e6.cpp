@@ -109,25 +109,6 @@ void copy_blocks(Runtime &rt, u32 destination, u32 source, u32 bytes) {
     }
 }
 
-void func_0881B40C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_full(rt, ctx, 0x0881A774u);
-    (void)call_full(rt, ctx, 0x0881A7ACu, {self, word(rt, source)});
-    copy_blocks(rt, self, source, 0x30u);
-
-    const u32 first = source + 0x30u;
-    (void)call_full(rt, ctx, 0x08B79A88u, {word(rt, self + 0x30u), first, word(rt, self) * 34u});
-
-    const u32 records = first + word(rt, self) * 34u;
-    copy_blocks(rt, self + 0x34u, records, 0x190u);
-    copy_blocks(rt, self + 0x1C4u, records + 0x190u, 0x190u);
-
-    u32 cursor = records + 0x320u;
-    for (u32 i = 0u; i < 30u; ++i) cursor = call_v0(rt, ctx, 0x088A6DE4u, {self + 0x354u + 8u * i, cursor});
-}
-
 // ---- 0x088223A4 ----
 struct WidgetSpec {
     u32 name_slot, name_text, temp_slot, temp_text, pointer_slot, handle_slot, size, vtable;
@@ -139,54 +120,6 @@ constexpr u32 kStringFree = 0x08A69D68u;
 constexpr u32 kNew = 0x08A5BC20u;
 constexpr u32 kHolderMake = 0x08A52AB0u;
 constexpr u32 kHolderFree = 0x08A5B9ECu;
-
-void func_088223A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xB0u);
-
-    (void)call_full(rt, ctx, kStringMake, {frame.at(0x38u), 0x08C99750u});
-    const u32 root = call_v0(rt, ctx, kNew, {0x5Cu, 4u});
-    (void)call_full(rt, ctx, 0x08A54F3Cu, {root, frame.at(0x38u), 0xA8u});
-    put(rt, frame.at(0x3Cu), root);
-    (void)call_full(rt, ctx, kHolderMake, {frame.at(0x78u), frame.at(0x3Cu)});
-    (void)call_full(rt, ctx, kStringFree, {frame.at(0x38u)});
-
-    static constexpr WidgetSpec kWidgets[7] = {
-        {0x74u, 0x08C99760u, 0x30u, 0x08C99768u, 0x34u, 0x70u, 0x3Cu, 0x08CB8288u, 0xFFFFFFFFu, 0u},
-        {0x6Cu, 0x08C99774u, 0x28u, 0x08C9977Cu, 0x2Cu, 0x68u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x11u},
-        {0x64u, 0x08C99784u, 0x20u, 0x08C9977Cu, 0x24u, 0x60u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x12u},
-        {0x5Cu, 0x08C99790u, 0x18u, 0x08C9977Cu, 0x1Cu, 0x58u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x13u},
-        {0x54u, 0x08C99798u, 0x10u, 0x08C99748u, 0x14u, 0x50u, 0x38u, 0x08CB7F98u, 0xFFFFFFFFu, 0x14u},
-        {0x4Cu, 0x08C997A0u, 0x08u, 0x08C997A8u, 0x0Cu, 0x48u, 0x38u, 0x08CB7E20u, 0xFFFFFFFFu, 0x20u},
-        {0x44u, 0x08C997B0u, 0x00u, 0x08C99748u, 0x04u, 0x40u, 0x38u, 0x08CB7F98u, 0x10u, 0x28u},
-    };
-    for (unsigned item = 0u; item < 7u; ++item) {
-        const WidgetSpec &spec = kWidgets[item];
-        const u32 parent = word(rt, frame.at(0x78u));
-        if (parent == 0u) (void)call_full(rt, ctx, kReport, {0x08C9971Cu});
-        (void)call_full(rt, ctx, kStringMake, {frame.at(spec.name_slot), spec.name_text});
-        const u32 widget = call_v0(rt, ctx, kNew, {spec.size, 4u});
-        (void)call_full(rt, ctx, kStringMake, {frame.at(spec.temp_slot), spec.temp_text});
-        (void)call_full(rt, ctx, 0x08A52660u, {widget, frame.at(spec.temp_slot)});
-        (void)call_full(rt, ctx, kStringFree, {frame.at(spec.temp_slot)});
-        put(rt, widget, spec.vtable);
-        if (item == 0u) put(rt, widget + 0x38u, 0x10u);
-        put(rt, frame.at(spec.pointer_slot), widget);
-        (void)call_full(rt, ctx, kHolderMake, {frame.at(spec.handle_slot), frame.at(spec.pointer_slot)});
-        (void)call_full(rt, ctx, 0x08A535A4u,
-                        {parent, frame.at(spec.name_slot), frame.at(spec.handle_slot), spec.a3, spec.t0});
-        (void)call_full(rt, ctx, kHolderFree, {frame.at(spec.handle_slot)});
-        (void)call_full(rt, ctx, kStringFree, {frame.at(spec.name_slot)});
-    }
-
-    const u32 target = word(rt, self);
-    if (target == 0u) (void)call_full(rt, ctx, kReport, {0x08C99738u});
-    (void)call_full(rt, ctx, 0x08A7CE50u, {target, frame.at(0x78u)});
-    const u32 built = word(rt, frame.at(0x78u));
-    put(rt, 0x08CE2B18u, built);
-    ctx.gpr[3] = built;
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x78u)});
-}
 
 // ---- 0x0883976C ----
 // ---- 0x088B0C18 ----
@@ -519,71 +452,6 @@ u32 checked_object(Runtime &rt, AllegrexContext &ctx, u32 handle) {
     return object;
 }
 
-void func_089645C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    u32 object = checked_object(rt, ctx, handle);
-    (void)call_full(rt, ctx, 0x08B86FB0u, {object, 0x08CA2358u, 0x0896428Cu});
-    object = checked_object(rt, ctx, handle);
-    (void)call_full(rt, ctx, 0x08B86FB0u, {object, 0x08CA2368u, 0x08964294u});
-
-    static constexpr u32 kFirstMethods[3][2] = {
-        {0x08CA2378u, 0x0896429Cu}, {0x08CA2380u, 0x0896432Cu}, {0x08CA238Cu, 0x089643BCu}};
-    for (const auto &method : kFirstMethods) {
-        object = checked_object(rt, ctx, handle);
-        (void)call_full(rt, ctx, 0x08BE6098u, {object, method[0], method[1], method[1]});
-    }
-    object = checked_object(rt, ctx, handle);
-    (void)call_full(rt, ctx, 0x08BE6154u, {object, 0x08CA239Cu, 0u, 0x08964B48u});
-    object = checked_object(rt, ctx, handle);
-    (void)call_full(rt, ctx, 0x08BE6154u, {object, 0x08CA23ACu, 0u, 0x08964B48u});
-    static constexpr u32 kLastMethods[3][2] = {
-        {0x08CA23BCu, 0x0896444Cu}, {0x08CA23CCu, 0x089644E4u}, {0x08CA23E0u, 0x0896457Cu}};
-    for (const auto &method : kLastMethods) {
-        object = checked_object(rt, ctx, handle);
-        (void)call_full(rt, ctx, 0x08BE6098u, {object, method[0], method[1], method[1]});
-    }
-
-    // The function-local static table of type objects, behind its initialisation guard.
-    if (static_cast<std::int8_t>(rt.memory().load8(kGuardFlag)) == 0 &&
-        call_v0(rt, ctx, 0x08B6441Cu, {kGuardFlag}) != 0u) {
-        static constexpr u32 kGetters[75] = {
-            0x08A1170Cu, 0x08A0F03Cu, 0x08A0E844u, 0x08A0CF80u, 0x08A0C918u, 0x08A0C4BCu, 0x08A0C060u, 0x08A0B9B8u,
-            0x08A06E14u, 0x08A04BD0u, 0x08A03A78u, 0x08A0355Cu, 0x08A003B4u, 0x089FF128u, 0x089FEDFCu, 0x089FDF80u,
-            0x089FD934u, 0x089FC8BCu, 0x089FB8D4u, 0x089F7860u, 0x089F60E4u, 0x089F5A90u, 0x089F543Cu, 0x089F16E8u,
-            0x089F0BF0u, 0x089ED9E4u, 0x089ED4C0u, 0x089ECF9Cu, 0x089E4D18u, 0x089DF9E4u, 0x089DA8B0u, 0x089D8374u,
-            0x089D5B30u, 0x089D5458u, 0x089D4FF8u, 0x089D4CA0u, 0x089CC898u, 0x089CA6C0u, 0x089C40A0u, 0x089C35F0u,
-            0x089C16E8u, 0x089BE7F0u, 0x089BA3DCu, 0x089B9E60u, 0x089B92A4u, 0x089B57E4u, 0x089B4FC4u, 0x089B47F4u,
-            0x089B3404u, 0x089A88B8u, 0x089A6920u, 0x089A2B50u, 0x089A24E4u, 0x089A06CCu, 0x0899D000u, 0x0899C210u,
-            0x0899B8ACu, 0x08999674u, 0x08995C6Cu, 0x08994488u, 0x089922DCu, 0x08991ACCu, 0x08A11E30u, 0x089915F0u,
-            0x0898D810u, 0x08988ED8u, 0x0897E284u, 0x0897D6C0u, 0x0897721Cu, 0x08976CD0u, 0x089767ACu, 0x089742A4u,
-            0x08965B18u, 0x08965418u, 0x08A141E8u};
-        for (u32 i = 0u; i < 75u; ++i) put(rt, kTypeTable + 4u * i, call_v0(rt, ctx, kGetters[i]));
-        (void)call_full(rt, ctx, 0x08B64494u, {kGuardFlag});
-    }
-
-    if (word(rt, kTypeTable) != 0u) {
-        u32 entry = kTypeTable;
-        u32 following;
-        do {
-            following = entry;
-            object = checked_object(rt, ctx, handle);
-            (void)call_full(rt, ctx, 0x08A7CC30u, {object, word(rt, entry)});
-            entry += 4u;
-        } while (word(rt, following + 4u) != 0u);
-    }
-    object = checked_object(rt, ctx, handle);
-    u32 extra = call_v0(rt, ctx, 0x089C4100u);
-    (void)call_full(rt, ctx, 0x08A7CC30u, {object, extra});
-    object = checked_object(rt, ctx, handle);
-    extra = call_v0(rt, ctx, 0x089C40F4u);
-    (void)call_full(rt, ctx, 0x08A7CC30u, {object, extra});
-    object = checked_object(rt, ctx, handle);
-    (void)call_full(rt, ctx, 0x08991490u, {frame.at(0x0u)});
-    (void)call_full(rt, ctx, 0x08A7CE50u, {object, frame.at(0x0u)});
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x0u)});
-}
-
 // ---- 0x08A1D07C ----
 
 // ---- 0x08A63C5C ----
@@ -600,8 +468,5 @@ enum class Phase { Check, Dispatch, Pop, Drain, Done };
 }  // namespace walls_e6
 }  // namespace gt::game
 
-GT_DECOMP(0x0881B40Cu, gt::game::walls_e6::func_0881B40C, gt::ReturnKind::Word);
-GT_DECOMP(0x088223A4u, gt::game::walls_e6::func_088223A4, gt::ReturnKind::Word);
 GT_DECOMP(0x088B0C18u, gt::game::walls_e6::func_088B0C18, gt::ReturnKind::Word);
 GT_DECOMP(0x0890E900u, gt::game::walls_e6::func_0890E900, gt::ReturnKind::Word);
-GT_DECOMP(0x089645C4u, gt::game::walls_e6::func_089645C4, gt::ReturnKind::Word);

@@ -47,30 +47,6 @@ constexpr u32 kFirstList = 0x08D77350u;
 constexpr u32 kSecondList = 0x08D47460u;
 constexpr u32 kHigh = 0x08D40000u;  // the `lui $v0, 0x7` constant
 
-void func_08B10EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = rt.memory().load8(kOneShotFlag);
-    if (flag != 0u) {
-        ctx.gpr[2] = flag;
-        ctx.gpr[3] = kHigh;
-        tail_call(ctx, 0x08B2E064u, {});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    rt.memory().store8(kOneShotFlag, 1u);
-    (void)call_full(rt, ctx, 0x08B17924u, {});
-    ctx.gpr[2] = kHigh;
-    for (u32 node = word(rt, kFirstList); node != 0u; node = word(rt, node)) {
-        (void)call_full(rt, ctx, 0x08B10E58u, {word(rt, node + 4u)});
-        ctx.gpr[2] = kHigh;
-    }
-    for (u32 node = word(rt, kSecondList); node != 0u;) {
-        (void)call_full(rt, ctx, 0x08B10598u, {word(rt, node)});
-        const u32 next = word(rt, node + 8u);
-        ctx.gpr[2] = next;
-        node = next;
-    }
-}
-
 constexpr u32 kGlobal = 0x08D41AD0u;
 constexpr u32 kDivideByZeroBreak = 0x08AEEDC0u;
 constexpr u32 kBreakInstruction = 0x000001CDu;  // break 0, 7
@@ -104,5 +80,4 @@ void func_08AEED10(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace scripted_pilots
 }  // namespace gt::game
 
-GT_DECOMP(0x08B10EF0u, gt::game::scripted_pilots::func_08B10EF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEED10u, gt::game::scripted_pilots::func_08AEED10, gt::ReturnKind::Word);

@@ -172,31 +172,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // 0x08875524(sp) -> 0x0887BEF4(->, 0) -> 0x0886BFC0(owner) follow; the temporary is released.
 // v0 = the last call's.
 
-// 0x089C10C8 (a0 = object): under the lock at a0+0x2B0, 0x089C15FC builds sp+8 from the constant 0x08CF6ED8, which is
-// assigned to a0+0x264 when different; 0x08B85EB8 / 0x08B855E0 put the value 0x08C8CAE8 into a0+0x230 (the temporary
-// at sp+4 drops its count at sp+1) and the lock is released. v0 = the unlock's.
-void func_089C10C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-    call(rt, ctx, 0x089C15FCu, {frame.at(8u), 0x08CF6ED8u});
-    if (self + 0x264u != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {self + 0x264u, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08C8CAE8u, frame.at(1u)});
-    call(rt, ctx, 0x08B855E0u, {self + 0x230u, frame.at(4u)});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    // asm: addiu $a1,$zero,-1 sits before the beq, so $a1 = -1 on both paths out of it
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        // asm: addu $a1,$sp,$zero is the delay slot of the bgtz, so it runs on both outcomes
-        ctx.gpr[5] = frame.at(0u);
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // 0x089C5AD8 (a0 = object whose list head is at +0x54 and whose end node is +0x4C, a1 = pointer to a key): under the
 // global lock 0x08CF4E98 the list is walked from the head; each node's +0x14 is asked through 0x089F0B0C (a hit answers
 // 0x089F0B28 on it) and the walk goes on through 0x08B5F100 until the end node, which answers 0. v0 = the answer
@@ -212,4 +187,3 @@ void func_089C10C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p9::name, gt::ReturnKind::kind)
-NEW540(0x089C10C8, func_089C10C8, Word);

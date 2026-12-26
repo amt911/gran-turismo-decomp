@@ -59,40 +59,8 @@ void forward_third_constant(Runtime &, AllegrexContext &ctx, u32 target, u32 val
     tail_call(ctx, target, {ctx.gpr[4], ctx.gpr[5], value});
 }
 
-// 0x088057A0: j 0x08A4D37C; nop
-// 0x0885C0D4: j 0x08864A74; lw a0, 4(a0)
-// 0x0885F428: j 0x0885F3FC; lw a0, 0(a0)
-// 0x08891560: j 0x088910E4; lw a0, 0(a0)
-// 0x088A3710: j 0x088A5E5C; addiu a0, a0, 8
-// 0x089F0AF4: j 0x08B0B8CC; addiu a0, a0, 0xC
-// 0x08A3D710: j 0x08B0B8CC; nop
-void func_08A3D710(Runtime &rt, AllegrexContext &ctx) { forward_all(rt, ctx, 0x08B0B8CCu); }
-// 0x08A8DB8C: j 0x08A8DAB4; addiu a2, zero, 5
-// 0x08ACC0EC: j 0x08ACBC10; lw a0, 0(a0)
-// 0x08AD096C: j 0x08B2E9F8; nop
-// 0x08B19FEC: j 0x08B19FB0; lw a0, 0(a0)
-// 0x08B1A0B4: j 0x08B1A088; lw a0, 0(a0)
-void func_08B1A0B4(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 0x08B1A088u, 0x0u); }
-// 0x08B2E2B8: j func_08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import 0xCEADEB47)
-// 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 1
-// 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j func_08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628)
-// 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
-// 0x08C4FD3C: j 0x08C4FC50; nop
-void func_08C4FD3C(Runtime &rt, AllegrexContext &ctx) { forward_all(rt, ctx, 0x08C4FC50u); }
-// 0x08C501D8: j 0x08C50034; nop
-// 0x08C723C0: j 0x08C72194; addu a1, zero, zero
-void func_08C723C0(Runtime &rt, AllegrexContext &ctx) { forward_second_constant(rt, ctx, 0x08C72194u, 0x0u); }
-// func_08C723C0 with other constants:
-void func_0896D98C(Runtime &rt, AllegrexContext &ctx) { forward_second_constant(rt, ctx, 0x0896D850u, 0x0u); }
-
 } // namespace
 } // namespace new_batch_main_34
 } // namespace gt::game
 
 #define NEW34(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_34::name, gt::ReturnKind::kind)
-NEW34(0x08A3D710u, func_08A3D710, Word);
-NEW34(0x08B1A0B4u, func_08B1A0B4, Word);
-NEW34(0x08C4FD3Cu, func_08C4FD3C, Word);
-NEW34(0x08C723C0u, func_08C723C0, Word);
-NEW34(0x0896D98Cu, func_0896D98C, Word);

@@ -64,27 +64,6 @@ void forward_to_object(Runtime &rt, AllegrexContext &ctx, u32 slot_offset) {
     ctx.fpr[0] = result.f0;
 }
 
-// Same as forward_to_object with slot 0x24, but the asm pops its 0x10 frame before the tail jump (the jr's delay slot is
-// the addiu $sp), so the vtable callee runs at the caller's sp. The frame only covers the func_08B2B118 call here.
-void func_08B2B288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B2B118u, {self, arg1});
-    }
-    if (object == 0u) {
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const GuestResult result = call_guest(rt, ctx, word(rt, vtable + 0x24u), {object, self, arg1}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-
 // Follows a chain at self+0xF8 through func_08965D98 while the node's word +0xE0 has bit 0x1000 set; answers the node.
 
 // Walks self+0xF4 through func_08968E68 until a node has bit 0x10 of its word +0x60; answers 1 then, 0 when the walk ends.
@@ -116,4 +95,3 @@ void func_08B2B288(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3442_p8::name, gt::ReturnKind::kind)
-NEWM(0x08B2B288u, func_08B2B288, Word);

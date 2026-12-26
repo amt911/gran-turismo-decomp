@@ -112,34 +112,7 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end) {
     }
 }
 
-void func_08ACFCF8(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CD6B38u);
-    call(rt, ctx, 0x08B1BFACu, {self + 0x5F8u});
-    call(rt, ctx, 0x08B1BFACu, {self + 0x528u});
-    call(rt, ctx, 0x08AFB0F8u, {self + 0x44Cu});
-    const u32 high = self + 0x2A4u;
-    if (high != 0u && high != self + 0x44Cu) destroy_elements(rt, ctx, high, self + 0x44Cu);
-    const u32 low = self + 0xFCu;
-    if (low != 0u && self + 0x2A4u != low) destroy_elements(rt, ctx, low, self + 0x2A4u);
-    const u32 containers_begin = self + 0xB8u;
-    const u32 containers_end = self + 0x88u;
-    call(rt, ctx, 0x08B28DC4u, {containers_begin});
-    if (containers_end != 0u && containers_end != containers_begin) {
-        u32 marker = containers_begin;
-        u32 container = self + 0xACu;
-        do {
-            marker -= 0x18u;
-            destroy_container(rt, ctx, container);
-            container -= 0x18u;
-        } while (marker != containers_end);
-    }
-    tail_call(ctx, 0x08ABCF2Cu, {self});
-}
-
 } // namespace
 } // namespace big_08ACFCF8
 } // namespace gt::game
 
-GT_DECOMP(0x08ACFCF8u, gt::game::big_08ACFCF8::func_08ACFCF8, gt::ReturnKind::Word);

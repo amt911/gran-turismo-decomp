@@ -46,10 +46,7 @@ void find_check_apply(Runtime &rt, AllegrexContext &ctx, u32 find) {
 
 } // namespace
 
-void func_08996438(Runtime &rt, AllegrexContext &ctx) { find_check_apply(rt, ctx, 0x08995C78u); }
-
 } // namespace new_batch_main_3455
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3455::name, gt::ReturnKind::kind)
-NEWM(0x08996438u, func_08996438, Word);

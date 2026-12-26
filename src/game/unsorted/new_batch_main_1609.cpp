@@ -83,15 +83,6 @@ void tagged_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 
     put(rt, self + 0x4u, tag);
     tail_call(ctx, tail, {self + 0x8u});
 }
-// 0x08A67244: tag 0x27, vtable 0x08CD2EA8, tail call func_08B88F44.
-void func_08A67244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tagged_object(rt, ctx, 0x27u, 0x08CD2EA8u, 0x08B88F44u);
-}
-// 0x08A67454: tag 0x28, vtable 0x08CD2ED0, tail call func_08A90480.
-void func_08A67454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tagged_object(rt, ctx, 0x28u, 0x08CD2ED0u, 0x08A90480u);
-}
-
 // --- v = func_08A5D444(a0, a1), then a tail call with (a1, v) ----------------------------------------------------------------
 
 // 0x08A80288 / 0x08A86C50: s0 = a1 is kept across the call; the tail callee gets s0 and the call's answer.
@@ -107,9 +98,6 @@ void swap_into_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
     }
     tail_call(ctx, tail, {second, answer});
 }
-void func_08A80288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_into_tail(rt, ctx, 0x08A8DC28u); }
-void func_08A86C50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_into_tail(rt, ctx, 0x08A8DBF8u); }
-
 // --- a call with a second argument, then the object itself as the result -----------------------------------------------------
 
 // s0 = a0; the call gets (a0, second) and a2/a3 as they came; v0 = the object. `second` is computed by the caller, before the
@@ -123,16 +111,6 @@ void call_with_second_then_self(psprecomp::Runtime &rt, psprecomp::AllegrexConte
     (void)call_set(rt, ctx, target, {self, second});
     ctx.gpr[2] = self;
 }
-// 0x08AA5FA8 (a0 = object, a1 = value): a1 & 0xFF goes to func_08AA5D90. 0x08AA602C: a1 & 0xFFFF goes to func_08AA5DB4.
-// 0x08C31B00: func_08AA9360(a0, a1 & 0xFFFF) runs, then v0 = a0. 0x08C31C08: func_08AA9480 with a1 & 0xFF.
-void func_08C31C08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_with_second_then_self(rt, ctx, 0x08AA9480u, ctx.gpr[5] & 0xFFu);
-}
-// 0x08C72C44 (a0 = object, a1): func_08B5C450(a0, a1 + 0x1C) runs, then v0 = a0.
-void func_08C72C44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_with_second_then_self(rt, ctx, 0x08B5C450u, ctx.gpr[5] + 0x1Cu);
-}
-
 // 0x08BB8B40 / 0x08BB8B6C / 0x08BB8B98 / 0x08BB8D28 / 0x08BB8E40 (a0, a1): func_088F19DC(a0, a1, N) runs, then v0 = a0.
 void call_with_third_then_self(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 third) {
     const u32 self = ctx.gpr[4];
@@ -143,12 +121,6 @@ void call_with_third_then_self(psprecomp::Runtime &rt, psprecomp::AllegrexContex
     (void)call_set(rt, ctx, 0x088F19DCu, {self, second, third});
     ctx.gpr[2] = self;
 }
-void func_08BB8B40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_third_then_self(rt, ctx, 0x1u); }
-void func_08BB8B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_third_then_self(rt, ctx, 0x4u); }
-void func_08BB8B98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_third_then_self(rt, ctx, 0x1u); }
-void func_08BB8D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_third_then_self(rt, ctx, 0x8u); }
-void func_08BB8E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_third_then_self(rt, ctx, 0x40u); }
-
 // --- the object and its first word / vtable slot -----------------------------------------------------------------------------
 
 // --- the singleton's slot ----------------------------------------------------------------------------------------------------
@@ -168,25 +140,10 @@ void singleton_slot_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     ctx.gpr[3] = table;
     tail_call(ctx, word(rt, table + slot), {object});
 }
-void func_08AD08A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    singleton_slot_tail(rt, ctx, 0x08B2F060u, 0x20u);
-}
-
 // 0x08B193CC (a0 = object, a1): s0 = a0 is kept; func_08B1935C(a0, a1) answers, then func_08B18C78(object, answer) is a tail call.
 
 // 0x08B2E030: a 64-bit value. func_08B2DF58() answers v1:v0 (the low word in v0, the high in v1); the low word gets 0x7E90
 // added, and v1 gets the carry out of that add. v0 and v1 both return.
-
-// 0x08918340 (a0 = object, f12-f15 = four values): the four floats go to sp+0..+0xC, then func_08927758(a0[0xC], &floats).
-void func_08918340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 member = word(rt, ctx.gpr[4] + 0xCu);
-    put_float(rt, frame.at(0x0u), ctx.fpr[12]);
-    put_float(rt, frame.at(0x4u), ctx.fpr[13]);
-    put_float(rt, frame.at(0x8u), ctx.fpr[14]);
-    put_float(rt, frame.at(0xCu), ctx.fpr[15]);
-    (void)call_set(rt, ctx, 0x08927758u, {member, frame.at(0u)});
-}
 
 // 0x08A8DBF8 / 0x08A8DC28 / 0x08A8DC58 / 0x08A8DC88 (a0, a1): func_08A8DB94(&local, a0, a1, N) fills a 0x20 local, which
 // func_08A5B9EC(&local) releases; v0 = that second call's result.
@@ -195,37 +152,8 @@ void build_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     (void)call_set(rt, ctx, 0x08A8DB94u, {frame.at(0u), ctx.gpr[4], ctx.gpr[5], kind});
     (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A8DBF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_release(rt, ctx, 0x2u); }
-void func_08A8DC28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_release(rt, ctx, 0x4u); }
-void func_08A8DC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_release(rt, ctx, 0x6u); }
-void func_08A8DC88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_release(rt, ctx, 0x0u); }
-
-// 0x08AA5DB4 (a0 = object, a1 = value): the 16-bit value goes big-endian into a two-byte stack buffer (v1 = the value, v0 = its
-// high byte before the call), and func_08AA5D2C(object, buffer, 2) runs.
-void func_08AA5DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 value = ctx.gpr[5] & 0xFFFFu;
-    ctx.gpr[3] = value;
-    ctx.gpr[2] = value >> 8;
-    put8(rt, frame.at(0x1u), value >> 8);
-    put8(rt, frame.at(0x0u), value);
-    (void)call_set(rt, ctx, 0x08AA5D2Cu, {ctx.gpr[4], frame.at(0u), 0x2u});
-}
-
 // 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
 // and its result is the return value. The delay slot loads a0[0x18] before the jump; v0 = 0x1C is the last value set before it.
-
-// 0x08AD96D8 (f12 = a value): func_08AD95A0(f12) runs, then func_08AD95EC(0, f12) with the same value (kept in f20, which
-// comes back); v0 = the second call's result.
-void func_08AD96D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float value = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[20] = value;
-    (void)call_setf(rt, ctx, 0x08AD95A0u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {value});
-    (void)call_setf(rt, ctx, 0x08AD95ECu, {0u}, {ctx.fpr[20]});
-    ctx.fpr[20] = saved_f20;
-}
 
 } // namespace
 } // namespace new_batch_main_1609
@@ -234,22 +162,3 @@ void func_08AD96D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define NEW_MAIN_1609(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_1609::name, gt::ReturnKind::kind)
 
-NEW_MAIN_1609(0x08A67244u, func_08A67244, Word);
-NEW_MAIN_1609(0x08A67454u, func_08A67454, Word);
-NEW_MAIN_1609(0x08A80288u, func_08A80288, Word);
-NEW_MAIN_1609(0x08A86C50u, func_08A86C50, Word);
-NEW_MAIN_1609(0x08AD08A4u, func_08AD08A4, Word);
-NEW_MAIN_1609(0x08BB8B40u, func_08BB8B40, Word);
-NEW_MAIN_1609(0x08BB8B6Cu, func_08BB8B6C, Word);
-NEW_MAIN_1609(0x08BB8B98u, func_08BB8B98, Word);
-NEW_MAIN_1609(0x08BB8D28u, func_08BB8D28, Word);
-NEW_MAIN_1609(0x08BB8E40u, func_08BB8E40, Word);
-NEW_MAIN_1609(0x08C31C08u, func_08C31C08, Word);
-NEW_MAIN_1609(0x08C72C44u, func_08C72C44, Word);
-NEW_MAIN_1609(0x08918340u, func_08918340, Word);
-NEW_MAIN_1609(0x08A8DBF8u, func_08A8DBF8, Word);
-NEW_MAIN_1609(0x08A8DC28u, func_08A8DC28, Word);
-NEW_MAIN_1609(0x08A8DC58u, func_08A8DC58, Word);
-NEW_MAIN_1609(0x08A8DC88u, func_08A8DC88, Word);
-NEW_MAIN_1609(0x08AA5DB4u, func_08AA5DB4, Word);
-NEW_MAIN_1609(0x08AD96D8u, func_08AD96D8, Word);

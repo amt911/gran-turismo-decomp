@@ -50,35 +50,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08B2E064: r = 0x08C7A9E8(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise 0x08C7A988(). ----
 
-// ---- 0x08B2E9F8: releases the global at 0x08D690F8 (flag 0x08D690F4 cleared first) and clears the pointer. ----
-void func_08B2E9F8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, 0x08D690F8u);
-    if (object == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    ctx.gpr[2] = 0x08D70000u;
-    rt.memory().store8(0x08D690F4u, 0u);
-    call(rt, ctx, 0x08B1B99Cu, {object});
-    put(rt, 0x08D690F8u, 0u);
-}
-
 // ---- 0x08B2F0D4: when the byte at 0x08D6915C is set, clear it and release the word at 0x08D69158. ----
-
-// ---- 0x08B336F0: when the word at 0x08D69208 is positive, 0x08C7B138(it) and 0x08C7A9C0(it), then clear it. ----
-void func_08B336F0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = word(rt, 0x08D69208u);
-    if (static_cast<s32>(count) <= 0) {
-        ctx.gpr[2] = count;
-        return;
-    }
-    ctx.gpr[2] = count;
-    call(rt, ctx, 0x08C7B138u, {count});
-    call(rt, ctx, 0x08C7A9C0u, {word(rt, 0x08D69208u)});
-    put(rt, 0x08D69208u, 0u);
-}
 
 // ---- 0x08B376B4: variadic forwarder: stores a1-a3, t0-t3 at sp + 0x24 and the argument-list pointer at sp + 0,
 // then 0x08B3A710(a0, sp + 0x24, a2, a3, t0, t1, t2, t3). ----
@@ -231,5 +203,3 @@ void func_08B336F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p11::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08B2E9F8u, func_08B2E9F8, Word);
-NEWMAIN3(0x08B336F0u, func_08B336F0, Word);

@@ -1,4 +1,15 @@
 // Structured rewrites of functions from 08A71844 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -40,107 +51,6 @@ static void replace_handle_374(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
-// (source, holder, -, object): reads the s16 at source + 0x14, multiplies it by the object's virtual +0x38 result and
-// puts the integer product into `holder` through a scratch (0x08A85B1C + holder_reset), then destroys the scratch.
-void func_08A736A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 object = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 list = word(rt, object);
-    const s32 field = s16_at(rt, source + 0x14u);
-    if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0BA8u});
-    const u32 value = call_virtual(rt, ctx, list, 0x38u, {list});
-    const u32 product = static_cast<u32>(static_cast<s64>(field) * signed_of(value));
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), product});
-    if (holder != frame.at(0u)) call(rt, ctx, guest::holder_reset, {holder, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-// (result, object): builds the description text of `object` (0x08AAB5DC builder, name, member at +0x14 via virtual +0xC
-// or "none", suffix 0x08CB0C5C), stores it through 0x08B88F44 into `result` and releases the temporaries. Returns result.
-void func_08A7481C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 builder = frame.at(8u);
-    const u32 holder = frame.at(4u);
-    call(rt, ctx, 0x08AAB5DCu, {builder});
-    call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C40u});
-    const u32 label = call(rt, ctx, 0x08A5D454u, {object});
-    const u32 stream = call(rt, ctx, 0x08AABA8Cu, {builder, label});
-    call(rt, ctx, 0x08AABA8Cu, {stream, 0x08CB0C50u});
-    const u32 member = word(rt, object + 0x14u);
-    if (member == 0u) {
-        call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C54u});
-    } else {
-        call_virtual(rt, ctx, member, 0xCu, {holder, member});
-        call(rt, ctx, 0x08AAB710u, {builder, holder});
-        release_string_374(rt, ctx, word(rt, holder), frame.at(1u));
-    }
-    call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C5Cu});
-    const u32 text = call(rt, ctx, 0x08AAB540u, {builder});
-    call(rt, ctx, 0x08B88F44u, {result, text});
-    release_string_374(rt, ctx, word(rt, builder), frame.at(0u));
-    give(ctx, result);
-}
-
-// (self, holder, name, arg): runs 0x08A98220(self, holder, name, arg), sets the vtable to 0x08CD3AE8, builds
-// the name string (0x08A7F8E8), copies it and appends the object at word(holder) + 4 (with its strlen) into a third
-// string that 0x08A69654 stores at self + 0x14, releases the three strings and calls 0x08A76ABC(self + 0x18, arg).
-void func_08A75738(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 name = argument(ctx, 2);
-    const u32 arg = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A98220u, {self, holder, name, arg});
-    put(rt, self, 0x08CD3AE8u);
-    call(rt, ctx, 0x08A7F8E8u, {frame.at(4u), name, 0u, 0x08CB0D94u});
-    call(rt, ctx, 0x08B88F44u, {frame.at(8u), frame.at(4u)});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(8u), 0x08CB0D94u, 2u});
-    const u32 object = word(rt, word(rt, holder) + 4u);
-    call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(8u)});
-    const u32 size = call(rt, ctx, guest::strlen, {object});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(0xCu), object, size});
-    call(rt, ctx, 0x08A69654u, {self + 0x14u, frame.at(0xCu)});
-    release_string_374(rt, ctx, word(rt, frame.at(0xCu)), frame.at(2u));
-    release_string_374(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    release_string_374(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    call(rt, ctx, 0x08A76ABCu, {self + 0x18u, arg});
-}
-
-// (self, arg): zeroes the three words of self, allocates 4 bytes (0x08A5BC20), stores the block at +0, +4 and
-// block + 4 at +8, runs the initialisers on frame + 4 and the block (0x08C251D0(block, 1, frame+4, frame)), stores
-// word(self) + 4 at +4 and calls 0x08A6A23C(block, arg). Returns that call's result.
-void func_08A75B38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {4u, 4u});
-    put(rt, self + 8u, block + 4u);
-    put(rt, self, block);
-    put(rt, self + 4u, block);
-    call(rt, ctx, 0x08A696E4u, {frame.at(4u)});
-    call(rt, ctx, 0x08C251D0u, {block, 1u, frame.at(4u), frame.at(0u)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(4u)});
-    const u32 current = word(rt, self);
-    put(rt, self + 4u, current + 4u);
-    call(rt, ctx, 0x08A6A23Cu, {current, arg});
-}
-
-// (first, second): calls 0x08C252FC when they differ, then returns `first`.
-void func_08A75D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (first != second) call(rt, ctx, 0x08C252FCu, {first, second});
-    give(ctx, first);
-}
-
 // (object, text, a2-t3 variadic): formats `text` with the variadic arguments (spilled at frame + 0x428, passed as
 // frame + 0) into the buffer at frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes
 // the buffer to 0x08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns
@@ -176,44 +86,125 @@ void func_08A767EC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, end);
 }
 
+} // namespace st_08A71844
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A71844;
+
+// (source, holder, -, object): reads the s16 at source + 0x14, multiplies it by the object's virtual +0x38 result and
+// puts the integer product into `holder` through a scratch (0x08A85B1C + holder_reset), then destroys the scratch.
+GT_FUNCTION(0x08A736A8u, func_08A736A8, Word, (Game &game, u32 source, u32 holder, u32, u32 object)) {
+    Frame frame(game, 0x20u);
+    const u32 list = word(game, object);
+    const s32 field = s16_at(game, source + 0x14u);
+    if (list == 0u) gt_core_null_object_check(game);
+    const u32 value = call_virtual(game, list, 0x38u, {list}).v0;
+    const u32 product = static_cast<u32>(static_cast<s64>(field) * signed_of(value));
+    adhoc_new_integer_object(game, frame.at(0u), product);
+    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// (result, object): builds the description text of `object` (0x08AAB5DC builder, name, member at +0x14 via virtual +0xC
+// or "none", suffix 0x08CB0C5C), stores it through 0x08B88F44 into `result` and releases the temporaries. Returns result.
+GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, u32 result, u32 object)) {
+    Frame frame(game, 0x30u);
+    const u32 builder = frame.at(8u);
+    const u32 holder = frame.at(4u);
+    func_08AAB5DC(game, builder);
+    func_08AABA8C(game, builder, 0x08CB0C40u);
+    const u32 label = func_08A5D454(game, object);
+    const u32 stream = func_08AABA8C(game, builder, label);
+    func_08AABA8C(game, stream, 0x08CB0C50u);
+    const u32 member = word(game, object + 0x14u);
+    if (member == 0u) {
+        func_08AABA8C(game, builder, 0x08CB0C54u);
+    } else {
+        call_virtual(game, member, 0xCu, {holder, member});
+        func_08AAB710(game, builder, holder);
+        release_string_374(game.rt, game.ctx, word(game, holder), frame.at(1u));
+    }
+    func_08AABA8C(game, builder, 0x08CB0C5Cu);
+    const u32 text = func_08AAB540(game, builder);
+    func_08B88F44(game, result, text);
+    release_string_374(game.rt, game.ctx, word(game, builder), frame.at(0u));
+    return result;
+}
+
+// (self, holder, name, arg): runs 0x08A98220(self, holder, name, arg), sets the vtable to 0x08CD3AE8, builds
+// the name string (0x08A7F8E8), copies it and appends the object at word(holder) + 4 (with its strlen) into a third
+// string that 0x08A69654 stores at self + 0x14, releases the three strings and calls 0x08A76ABC(self + 0x18, arg).
+GT_FUNCTION(0x08A75738u, func_08A75738, Void, (Game &game, u32 self, u32 holder, u32 name, u32 arg)) {
+    Frame frame(game, 0x30u);
+    func_08A98220(game, self, holder);
+    put(game, self, 0x08CD3AE8u);
+    func_08A7F8E8(game, frame.at(4u), name, 0u, 0x08CB0D94u);
+    func_08B88F44(game, frame.at(8u), frame.at(4u));
+    func_08BEED1C(game, frame.at(8u), 0x08CB0D94u, 2u);
+    const u32 object = word(game, word(game, holder) + 4u);
+    func_08B88F44(game, frame.at(0xCu), frame.at(8u));
+    const u32 size = gt_libc_strlen(game, object);
+    func_08BEED1C(game, frame.at(0xCu), object, size);
+    func_08A69654(game, self + 0x14u, frame.at(0xCu));
+    release_string_374(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(2u));
+    release_string_374(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
+    release_string_374(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    func_08A76ABC(game, self + 0x18u, arg);
+}
+
+// (self, arg): zeroes the three words of self, allocates 4 bytes (0x08A5BC20), stores the block at +0, +4 and
+// block + 4 at +8, runs the initialisers on frame + 4 and the block (0x08C251D0(block, 1, frame+4, frame)), stores
+// word(self) + 4 at +4 and calls 0x08A6A23C(block, arg). Returns that call's result.
+GT_FUNCTION(0x08A75B38u, func_08A75B38, Word, (Game &game, u32 self, u32 arg)) {
+    Frame frame(game, 0x30u);
+    put(game, self, 0u);
+    put(game, self + 4u, 0u);
+    put(game, self + 8u, 0u);
+    const u32 block = func_08A5BC20(game, 4u, 4u);
+    put(game, self + 8u, block + 4u);
+    put(game, self, block);
+    put(game, self + 4u, block);
+    func_08A696E4(game, frame.at(4u));
+    func_08C251D0(game, block, 1u, frame.at(4u));
+    func_08A69D68(game, frame.at(4u));
+    const u32 current = word(game, self);
+    put(game, self + 4u, current + 4u);
+    return func_08A6A23C(game, current, arg);
+}
+
+// (first, second): calls 0x08C252FC when they differ, then returns `first`.
+GT_FUNCTION(0x08A75D88u, func_08A75D88, Void, (Game &game, u32 first, u32 second)) {
+    Frame frame(game, 0x10u);
+    if (first != second) func_08C252FC(game, first, second);
+}
+
 // (self, a1, a2, a3): dispatches virtual +0x24(self, a1), then tail-calls virtual +0x11C of the result with
 // (result, a1, a2, a3).
-void func_08A76E94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg1 = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 result = call_virtual(rt, ctx, self, 0x24u, {self});
-    const u32 vtable = word(rt, result);
-    const u32 next = word(rt, vtable + 0x11Cu);
-    give(ctx, vtable);
-    tail_call(ctx, next, {result, arg1, arg2, arg3});
+GT_FUNCTION(0x08A76E94u, func_08A76E94, Word, (Game &game, u32 self, u32 arg1, u32 arg2, u32 arg3)) {
+    Frame frame(game, 0x10u);
+    const u32 result = call_virtual(game, self, 0x24u, {self}).v0;
+    const u32 vtable = word(game, result);
+    const u32 next = word(game, vtable + 0x11Cu);
+    frame.close();
+    low_word_before(game, vtable);
+    return call_address(game, next, {result, arg1, arg2, arg3}).v0;
 }
 
 // (self, -, a2, arg): returns 1. When a2 == 1, 0x08A76ABC(frame) yields the object at frame + 0 (checked through
 // 0x08A5BB7C with 0x08CB0E38 when null), calls its virtual +0xE8(object, arg) and destroys the holder at frame.
-void func_08A77BE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 arg = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x08A76ABCu, {frame.at(0u)});
-    const u32 owner = word(rt, frame.at(0u));
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0E38u});
-    call_virtual(rt, ctx, owner, 0xE8u, {owner, arg});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, u32 a1, u32 mode, u32 arg)) {
+    Frame frame(game, 0x20u);
+    if (mode != 1u) return 1u;
+    func_08A76ABC(game, frame.at(0u), a1);
+    const u32 owner = word(game, frame.at(0u));
+    if (owner == 0u) gt_core_null_object_check(game);
+    call_virtual(game, owner, 0xE8u, {owner, arg});
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
-} // namespace st_08A71844
 } // namespace gt::game
 
-GT_DECOMP(0x08A736A8u, gt::game::st_08A71844::func_08A736A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A7481Cu, gt::game::st_08A71844::func_08A7481C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A75738u, gt::game::st_08A71844::func_08A75738, gt::ReturnKind::Word);
-GT_DECOMP(0x08A75B38u, gt::game::st_08A71844::func_08A75B38, gt::ReturnKind::Word);
-GT_DECOMP(0x08A75D88u, gt::game::st_08A71844::func_08A75D88, gt::ReturnKind::Word);
 GT_DECOMP(0x08A767ECu, gt::game::st_08A71844::func_08A767EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A76E94u, gt::game::st_08A71844::func_08A76E94, gt::ReturnKind::Word);
-GT_DECOMP(0x08A77BE4u, gt::game::st_08A71844::func_08A77BE4, gt::ReturnKind::Word);

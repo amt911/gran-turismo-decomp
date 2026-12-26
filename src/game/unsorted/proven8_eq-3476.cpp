@@ -144,68 +144,8 @@ void lookup_store(Runtime &rt, AllegrexContext &ctx, bool halfword) {
 }
 
 
-// Copies a record of pointers into another with its base-class offsets (the vtable word at each -0xC), then calls the three
-// member functions in the asm order; the last call's result is returned.
-void func_08C7A274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 x = ctx.gpr[5];
-    const u32 s7 = ctx.gpr[6];
-    const u32 fp = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-
-    const u32 p8 = word(rt, x + 0x8u);
-    const u32 p4 = word(rt, x + 0x4u);
-    const u32 p10 = word(rt, x + 0x10u);
-    const u32 off_a = word(rt, p8 - 0xCu);
-    put(rt, self + 0x4u, 0u);
-    const u32 dst_a = self + off_a;
-    const u32 off_b = word(rt, p10 - 0xCu);
-    const u32 dst_b = (self + 0x8u) + off_b;
-    const u32 off_c = word(rt, p4 - 0xCu);
-    const u32 dst_c = self + off_c;
-    const u32 a1_value = word(rt, x + 0xCu);
-    const u32 t0_value = word(rt, x + 0x14u);
-    const u32 t1_value = word(rt, x + 0x18u);
-    put(rt, dst_a, a1_value);
-    put(rt, dst_b, t0_value);
-    put(rt, self, p4);
-    put(rt, dst_c, t1_value);
-    put(rt, frame.at(0x0u), x + 0x4u);
-
-    const u32 v0 = word(rt, self);
-    const u32 v1_value = word(rt, x + 0x1Cu);
-    const u32 a0_value = word(rt, v0 - 0xCu);
-    put(rt, self + 0x8u, v1_value);
-    call(rt, ctx, 0x08C54A7Cu, {self + a0_value, 0u});
-
-    const u32 xv = word(rt, x);
-    const u32 a0_x20 = word(rt, x + 0x20u);
-    const u32 a1_x24 = word(rt, x + 0x24u);
-    const u32 vb = word(rt, xv - 0xCu);
-    put(rt, self, xv);
-    const u32 dst_e = self + vb;
-    put(rt, dst_e, a0_x20);
-    put(rt, self + 0x8u, a1_x24);
-    call(rt, ctx, 0x08C771D4u, {self + 0xCu, a1_x24});
-
-    const u32 v0_again = word(rt, self);
-    const u32 a0_again = word(rt, v0_again - 0xCu);
-    call(rt, ctx, 0x08C54A7Cu, {self + a0_again, self + 0xCu});
-
-    const u32 r = call(rt, ctx, 0x08C7835Cu, {self + 0xCu, s7, fp});
-    const u32 v0_base = word(rt, self);
-    const u32 base = self + word(rt, v0_base - 0xCu);
-    if (r == 0u) {
-        const u32 flags = word(rt, base + 0x14u) | 4u;
-        call(rt, ctx, 0x08C54CFCu, {base, flags});
-    } else {
-        call(rt, ctx, 0x08C54CFCu, {base, 0u});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_3476_p8
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3476_p8::name, gt::ReturnKind::kind)
-NEWM(0x08C7A274u, func_08C7A274, Word);

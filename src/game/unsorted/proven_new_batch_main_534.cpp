@@ -110,53 +110,8 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // 0x088315AC(target): the temporary at frame +4 (message 0x08C9A2F8) unwrapped and destroyed, func_0885EDEC of it
 // and func_088D5D98 of that + 4 give the word of the value object at frame +0 that the target receives.
 
-// 0x088334D8(target): the same start, then func_0885EDF8 of the value and func_088DA880 of that give the word of the
-// value object at frame +0 (func_08A85B1C) that the target receives.
-void func_088334D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    const u32 value = build_and_unwrap(rt, ctx, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 object = call(rt, ctx, 0x0885EDF8u, {value});
-    const u32 made = call(rt, ctx, 0x088DA880u, {object});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
-// 0x08833E1C(target): func_0885EDF8 of the value, the temporary destroyed, then func_088D9EF8 of that word gives
-// the value object at frame +0 (func_08A97A6C) that the target receives.
-void func_08833E1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    const u32 value = build_and_unwrap(rt, ctx, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
-    const u32 object = call(rt, ctx, 0x0885EDF8u, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 made = call(rt, ctx, 0x088D9EF8u, {object});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x08833FCC / 0x08834068(target): func_0885EDF8 of the value, the temporary destroyed, then 0x088D698C / 0x088D699C
 // of that word gives the value object at frame +0 (func_08A85B1C) that the target receives.
-
-// 0x088345D4(target): the same start, then func_0885EDF8 of the value, the temporary destroyed, and the float
-// func_088DA460 answers becomes the value object at frame +0 (f12 into func_08A87EEC) that the target receives.
-void func_088345D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    const u32 value = build_and_unwrap(rt, ctx, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 object = call(rt, ctx, 0x0885EDF8u, {value});
-    const float made = call_keep(rt, ctx, 0x088DA460u, {object}).f0;
-    call_keep(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
 
 // 0x08856E5C(target): the temporary at frame +4 (message 0x08C9E188) built and unwrapped with func_088547C4 /
 // func_08854678 (no extra unwrap), func_088A5AA0's float kept while the temporary is destroyed, then f12 into
@@ -164,28 +119,6 @@ void func_088345D4(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
 // frame +0 through func_08A97A6C.
-
-// 0x088A5DB8(holder, argument): when func_088A579C(word(holder)) answers 0 the object is created (flag kept) and
-// func_088A5D50 runs; then func_0892F95C(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with
-// func_088A5748, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
-void func_088A5DB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    bool created = false;
-    u32 object;
-    if (call(rt, ctx, 0x088A579Cu, {word(rt, holder), argument}) == 0u) {
-        created = true;
-        call(rt, ctx, 0x088A5D50u, {word(rt, holder), argument});
-        object = word(rt, holder);
-    } else {
-        object = word(rt, holder);
-    }
-    const GuestResult answer = call_keep(rt, ctx, 0x0892F95Cu, {word(rt, object + 0x4C0u), 0x1Au, argument});
-    if (created) call(rt, ctx, 0x088A5748u, {word(rt, holder)});
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = answer.v0 != 0xFFFFFFFFu || answer.v1 != 0xFFFFFFFFu ? 1u : 0u;
-}
 
 // 0x089C95D4(self): stores the vtable 0x08CBB888 at +0, runs func_08C012FC(self + 0x14, word(self + 0x1C)), makes
 // self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it, +8 and +0x14 are 0), runs
@@ -270,63 +203,9 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 void func_088288DC(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0x0885D210u, 0x08A85B1Cu); }
 void func_0882897C(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0x0885C0DCu, 0x08A85B1Cu); }
 
-// 0x0885EA5C(object): the +0x5AC object's two probes decide the flag: 1 for a non-positive 64-bit value or an exact
-// zero below 0x3A99, 0 for a large value (after 0x2710 ticks) or a non-zero small one (after 0x3E8 ticks); v0 = the
-// flag, as the listing leaves it in v1.
-void func_0885EA5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 handle = word(rt, word(rt, object) + 0x5ACu);
-    if (call(rt, ctx, 0x088DF3CCu, {handle, a1}) != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const GuestResult value = call_keep(rt, ctx, 0x088DA394u, {handle});
-    const s32 low = signed_of(value.v0);
-    const s32 high = signed_of(value.v1);
-    if (high > 0 || (high == 0 && static_cast<u32>(value.v0) >= 0x3A99u)) {
-        call(rt, ctx, 0x08B2E2B8u, {0x2710u, value.v1});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (high < 0 || (high == 0 && low == 0)) {
-        call(rt, ctx, 0x088DC718u, {handle, value.v1});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call(rt, ctx, 0x08B2E2B8u, {0x3E8u, value.v1});
-    ctx.gpr[2] = 0u;
-}
-
 // 0x0887A038(destination, source): func_08AB85F0 builds the temporary at frame +4 and two func_08AB856C calls read
 // it, the word goes into the destination through func_088757EC and the source through func_08879E14; then the
 // temporary's cell is released (func_08B60804 with -1) and freed with func_08B93554 when the count was not positive.
-
-// 0x08895BFC(self): zeroes the func_08B36018 range word(self) + 0x20 .. word(self + 4), then fills the record
-// func_08894B60 returns with zeros (and the byte-swapped word at +0x14), resets the object's counters and zeroes the
-// two func_0892B440 blocks.
-void func_08895BFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B36018u, {word(rt, self) + 0x20u, 0u, word(rt, self + 4u) - 0x20u});
-    const u32 record = call(rt, ctx, 0x08894B60u, {word(rt, self)});
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
-    put(rt, record + 0x10u, 0u);
-    put(rt, record + 0x1Cu, 0u);
-    put(rt, record + 0x14u, byte_swapped(word(rt, self + 0x14u)));
-    put(rt, record + 0x18u, 0u);
-    put(rt, self + 0xCu, 0x20u);
-    const u32 block = word(rt, self + 0x1Cu);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0x10u, 0u);
-    call(rt, ctx, 0x0892B440u, {block});
-    call(rt, ctx, 0x0892B440u, {block + 0x20u});
-    put(rt, block + 0x40u, 0u);
-    rt.memory().store8(self + 0x18u, 0u);
-    put(rt, self + 0x24u, 0u);
-}
 
 } // namespace
 } // namespace new_batch_main_534
@@ -335,9 +214,3 @@ void func_08895BFC(Runtime &rt, AllegrexContext &ctx) {
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534::name, gt::ReturnKind::kind)
 NEW534(0x088288DCu, func_088288DC, Word);
 NEW534(0x0882897Cu, func_0882897C, Word);
-NEW534(0x088334D8u, func_088334D8, Word);
-NEW534(0x08833E1Cu, func_08833E1C, Word);
-NEW534(0x088345D4u, func_088345D4, Word);
-NEW534(0x088A5DB8u, func_088A5DB8, Word);
-NEW534(0x0885EA5Cu, func_0885EA5C, Word);
-NEW534(0x08895BFCu, func_08895BFC, Word);

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08935640 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0893.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -19,112 +24,106 @@ namespace {
 
 } // namespace
 
+} // namespace st_08935640_r387
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08935640_r387;
+
 // The three axes (x, y, z, three floats each) of the rotation by the angles *a, *b, *c (sin / cos from 0x08B498AC).
-void func_0893C3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 x_axis = argument(ctx, 0), y_axis = argument(ctx, 1), z_axis = argument(ctx, 2);
-    const u32 angle_a = argument(ctx, 3), angle_b = argument(ctx, 4), angle_c = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)}, {float_at(rt, angle_a)});
-    call(rt, ctx, 0x08B498ACu, {frame.at(8u), frame.at(12u)}, {float_at(rt, angle_b)});
-    call(rt, ctx, 0x08B498ACu, {frame.at(16u), frame.at(20u)}, {float_at(rt, angle_c)});
-    const float sin_a = float_at(rt, frame.at(0u)), cos_a = float_at(rt, frame.at(4u));
-    const float sin_b = float_at(rt, frame.at(8u)), cos_b = float_at(rt, frame.at(12u));
-    const float sin_c = float_at(rt, frame.at(16u)), cos_c = float_at(rt, frame.at(20u));
+GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    const u32 x_axis = a0, y_axis = a1, z_axis = a2;
+    const u32 angle_a = a3, angle_b = a4, angle_c = a5;
+    Frame frame(game, 0x40u);
+    func_08B498AC(game, frame.at(0u), frame.at(4u), float_at(game, angle_a));
+    func_08B498AC(game, frame.at(8u), frame.at(12u), float_at(game, angle_b));
+    func_08B498AC(game, frame.at(16u), frame.at(20u), float_at(game, angle_c));
+    const float sin_a = float_at(game, frame.at(0u)), cos_a = float_at(game, frame.at(4u));
+    const float sin_b = float_at(game, frame.at(8u)), cos_b = float_at(game, frame.at(12u));
+    const float sin_c = float_at(game, frame.at(16u)), cos_c = float_at(game, frame.at(20u));
     const float sin_a_cos_b = mul_r387(sin_a, cos_b), sin_a_sin_b = mul_r387(sin_a, sin_b);
     const float y0 = sub_r387(mul_r387(cos_c, cos_b), mul_r387(sin_a_sin_b, sin_c));
     const float y1 = add_r387(mul_r387(sin_c, cos_b), mul_r387(sin_a_sin_b, cos_c));
     const float z1 = sub_r387(mul_r387(sin_c, sin_b), mul_r387(sin_a_cos_b, cos_c));
     const float z0 = add_r387(mul_r387(cos_c, sin_b), mul_r387(sin_a_cos_b, sin_c));
-    put_float(rt, y_axis + 0u, y0);
-    put_float(rt, y_axis + 8u, mul_r387(neg_r387(cos_a), sin_b));
-    put_float(rt, y_axis + 4u, y1);
-    put_float(rt, x_axis + 0u, mul_r387(neg_r387(sin_c), cos_a));
-    put_float(rt, x_axis + 4u, mul_r387(cos_c, cos_a));
-    put_float(rt, x_axis + 8u, sin_a);
-    put_float(rt, z_axis + 8u, mul_r387(cos_a, cos_b));
-    put_float(rt, z_axis + 0u, z0);
-    put_float(rt, z_axis + 4u, z1);
+    put_float(game, y_axis + 0u, y0);
+    put_float(game, y_axis + 8u, mul_r387(neg_r387(cos_a), sin_b));
+    put_float(game, y_axis + 4u, y1);
+    put_float(game, x_axis + 0u, mul_r387(neg_r387(sin_c), cos_a));
+    put_float(game, x_axis + 4u, mul_r387(cos_c, cos_a));
+    put_float(game, x_axis + 8u, sin_a);
+    put_float(game, z_axis + 8u, mul_r387(cos_a, cos_b));
+    put_float(game, z_axis + 0u, z0);
+    put_float(game, z_axis + 4u, z1);
 }
 
 // Blend over the slot at (word(self + 8) + index * 4): 0x08955300(self, index, f12) gives an offset whose float is added
 // to the slot's +0x10; the result adds the slot's +0x34 times f12.
-void func_0893C80C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    const u32 self = argument(ctx, 0), index = argument(ctx, 2);
-    const float scale = float_argument(ctx, 0);
+GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, u32 a0, u32 a1, u32 a2, float scale)) {
+    Frame frame(game, 0x20u);
+    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
+    const u32 self = a0, index = a2;
     const u32 scaled_index = index * 4u;
-    const u32 slot = word(rt, self + 8u) + scaled_index;
-    const float base = float_at(rt, slot + 0x10u);
-    const u32 offset = call(rt, ctx, 0x08955300u, {self, argument(ctx, 1), index});
-    const float sum = add_r387(base, float_at(rt, scaled_index + offset));
-    give_float(ctx, add_r387(sum, mul_r387(float_at(rt, slot + 0x34u), scale)));
+    const u32 slot = word(game, self + 8u) + scaled_index;
+    const float base = float_at(game, slot + 0x10u);
+    const u32 offset = func_08955300(game, self, a1);
+    const float sum = add_r387(base, float_at(game, scaled_index + offset));
+    return add_r387(sum, mul_r387(float_at(game, slot + 0x34u), scale));
 }
 
 // Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the
 // reset kind (argument 6) and a flag byte (argument 7). Returns the answer of 0x089426C4.
-void func_089408D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const u32 arg4 = argument(ctx, 4);
-    const u32 arg5 = argument(ctx, 5);
-    const u32 arg6 = argument(ctx, 6);
-    const u32 flag = argument(ctx, 7) & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 owner_c = word(rt, owner + 0xCu);
-    const u32 block = word(rt, owner + 8u);
-    const u32 object = word(rt, owner);
-    put(rt, frame.at(0x10u), flag);
-    put(rt, frame.at(0xCu), owner_c);
+GT_FUNCTION(0x089408D0u, func_089408D0, Void,
+            (Game &game, u32 owner, u32 record, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 a7)) {
+    u32 answer_2 = 0u;
+    const u32 flag = a7 & 0xFFu;
+    Frame frame(game, 0x50u);
+    const u32 owner_c = word(game, owner + 0xCu);
+    const u32 block = word(game, owner + 8u);
+    const u32 object = word(game, owner);
+    put(game, frame.at(0x10u), flag);
+    put(game, frame.at(0xCu), owner_c);
     if (arg6 != 0u) {
-        call(rt, ctx, 0x08945E80u, {owner, arg6, arg2, arg3, arg4, arg5, arg6, flag});
-        give(ctx, 0x7Fu);
+        func_08945E80(game, owner, arg6);
+        answer_2 = 0x7Fu;
     } else {
-        const u32 answer = call(rt, ctx, 0x08945ECCu, {owner, arg6, arg2, arg3, arg4, arg5, arg6, flag});
-        call(rt, ctx, 0x089582F8u, {answer});
-        give(ctx, 0x7Fu);
+        const u32 answer = func_08945ECC(game, owner);
+        func_089582F8(game, answer);
+        answer_2 = 0x7Fu;
     }
-    put8(rt, block + 1u, given(ctx));
-    call(rt, ctx, 0x0894052Cu, {owner, arg5});
-    put8(rt, block, arg4);
-    put8(rt, block + 2u, arg3);
-    put8(rt, block + 3u, arg2);
-    put8(rt, block + 0xEu, 0u);
-    call(rt, ctx, 0x08944484u, {owner});
-    call(rt, ctx, 0x08940328u, {owner, arg5, record});
-    const u32 index = u8_at(rt, record + 0x1FFu);
-    const u32 saved_byte = u8_at(rt, record + 0x1F5u);
+    put8(game, block + 1u, answer_2);
+    func_0894052C(game, owner, arg5);
+    put8(game, block, arg4);
+    put8(game, block + 2u, arg3);
+    put8(game, block + 3u, arg2);
+    put8(game, block + 0xEu, 0u);
+    func_08944484(game, owner);
+    func_08940328(game, owner, arg5, record);
+    const u32 index = u8_at(game, record + 0x1FFu);
+    const u32 saved_byte = u8_at(game, record + 0x1F5u);
     const u32 entry_b = index * 192u + record;
     const u32 entry_c = (index + 3u) * 192u + record;
-    const u32 saved_b = u8_at(rt, entry_b + 0x279u);
-    const u32 saved_c = u8_at(rt, entry_c + 0x279u);
-    put(rt, frame.at(0x8u), saved_byte);
-    put(rt, frame.at(0x0u), saved_b);
-    put(rt, frame.at(0x4u), saved_c);
-    if (call(rt, ctx, 0x0894D050u, {object, (index + 3u) * 192u, index * 64u}) == 2u) {
-        put8(rt, record + 0x1F5u, index);
-        put8(rt, entry_b + 0x279u, u8_at(rt, entry_b + 0x283u));
-        put8(rt, entry_c + 0x279u, u8_at(rt, entry_c + 0x283u));
+    const u32 saved_b = u8_at(game, entry_b + 0x279u);
+    const u32 saved_c = u8_at(game, entry_c + 0x279u);
+    put(game, frame.at(0x8u), saved_byte);
+    put(game, frame.at(0x0u), saved_b);
+    put(game, frame.at(0x4u), saved_c);
+    if (func_0894D050(game, object) == 2u) {
+        put8(game, record + 0x1F5u, index);
+        put8(game, entry_b + 0x279u, u8_at(game, entry_b + 0x283u));
+        put8(game, entry_c + 0x279u, u8_at(game, entry_c + 0x283u));
     }
     // The owner's word and the flag byte are read back from the frame, as are the three saved bytes below.
-    const u32 result = call(rt, ctx, 0x089426C4u,
-                            {word(rt, frame.at(0xCu)), record, static_cast<u32>(s8_at(rt, block + 3u)), 0u,
-                             word(rt, frame.at(0x10u)), object + 0xE0u, arg6});
-    call(rt, ctx, 0x08940290u, {owner, arg5});
-    if (call(rt, ctx, 0x0894D050u, {object}) == 2u) {
-        put8(rt, record + 0x1F5u, word(rt, frame.at(0x8u)));
-        put8(rt, entry_b + 0x279u, word(rt, frame.at(0x0u)));
-        put8(rt, entry_c + 0x279u, word(rt, frame.at(0x4u)));
+    func_089426C4(game, word(game, frame.at(0xCu)), record, static_cast<u32>(s8_at(game, block + 3u)), 0u, word(game, frame.at(0x10u)), object + 0xE0u, arg6);
+    func_08940290(game, owner, arg5);
+    if (func_0894D050(game, object) == 2u) {
+        put8(game, record + 0x1F5u, word(game, frame.at(0x8u)));
+        put8(game, entry_b + 0x279u, word(game, frame.at(0x0u)));
+        put8(game, entry_c + 0x279u, word(game, frame.at(0x4u)));
     }
-    call(rt, ctx, 0x08940218u, {owner, arg5, 1u});
-    give(ctx, result);
+    func_08940218(game, owner, arg5, 1u);
 }
 
-} // namespace st_08935640_r387
 } // namespace gt::game
-
-GT_DECOMP(0x0893C3E4u, gt::game::st_08935640_r387::func_0893C3E4, gt::ReturnKind::Void);
-GT_DECOMP(0x0893C80Cu, gt::game::st_08935640_r387::func_0893C80C, gt::ReturnKind::Float);
-GT_DECOMP(0x089408D0u, gt::game::st_08935640_r387::func_089408D0, gt::ReturnKind::Word);

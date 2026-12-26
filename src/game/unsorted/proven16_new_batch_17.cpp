@@ -171,10 +171,6 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
     call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
 }
 
-void func_0896E8F0(Runtime &rt, AllegrexContext &ctx) {
-    wait_pair_value(rt, ctx, 0x08969244u, 0x08CA2880u, 0x0896B7ACu, false);
-}
-
 // 0x089D9A84 (a0 = this): 0x089D83F4 answers the float stored at +0x98 (and the word +0x94 is cleared), the virtual
 // +0x1C8 answers a count, the count is walked from the index at +0xA4: the virtual +0x1D4 answers an object whose
 // three floats at +0xC..+0x14 are summed onto the float at +0x98 and stored there; the walk stops when the float
@@ -530,9 +526,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
 }
 
-void func_088566E8(Runtime &rt, AllegrexContext &ctx) { scaled_pair_value(rt, ctx, 0x088A5A48u); }
-void func_088569CC(Runtime &rt, AllegrexContext &ctx) { scaled_pair_value(rt, ctx, 0x088A5A6Cu); }
-
 // 0x08861B20 (a0 = a pointer to a holder, a1, a2, a3, t0): the holder's words are handed to 0x08894098 (at +0x3F88),
 // 0x08893C40 (at +0x3F90, with a3) and 0x088618E8 (with `a1`'s 0x088D6310 lookup); then
 // 0x088DFB68(holder[0x5AC], a1, t0, 0, 1) answers a state word, and a nonzero answer sets the byte +0x5A9, the
@@ -610,6 +603,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p16::name, gt::ReturnKind::kind)
-NEW17(0x0896E8F0u, func_0896E8F0, Word);
-NEW17(0x088566E8u, func_088566E8, Word);
-NEW17(0x088569CCu, func_088569CC, Word);

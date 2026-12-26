@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -36,18 +39,21 @@ static void copy_vector_r311(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 
 
 } // namespace
 
-// Calls 0x0896A35C with the second argument, zeros, self as its fourth and self+4 as its fifth argument, then returns self.
-void func_08BE93EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x0896A35Cu, {value, 0u, 0u, self, self + 4u});
-    }
-    give(ctx, self);
-}
-
 } // namespace st_08BCCA54_r311
 } // namespace gt::game
 
-GT_DECOMP(0x08BE93ECu, gt::game::st_08BCCA54_r311::func_08BE93EC, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BCCA54_r311;
+
+// Calls 0x0896A35C with the second argument, zeros, self as its fourth and self+4 as its fifth argument, then returns self.
+GT_FUNCTION(0x08BE93ECu, func_08BE93EC, Word, (Game &game, u32 self, u32 value)) {
+    {
+        Frame frame(game, 0x10u);
+        func_0896A35C(game, value, 0u, 0u, self, self + 4u);
+    }
+    return self;
+}
+
+} // namespace gt::game

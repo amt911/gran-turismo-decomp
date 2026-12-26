@@ -206,8 +206,6 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
     const u32 result = call(rt, ctx, target, {self});
     ctx.gpr[2] = (result != 0u) ? field8 : 0xFFFFFFFFu;  // movn v1, s0, v0
 }
-void func_08937BFC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx, 0x08937B0Cu); }
-
 // 0x08A22210 (a2 = flag, a3 = holder): build a handle at sp, guard on the flag, then call the holder object's +0x54
 // method and pass its float to 0x08AB87B4 at handle+0x14.
 
@@ -219,4 +217,3 @@ void func_08937BFC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p2::name, gt::ReturnKind::kind)
-NEW535(0x08937BFCu, func_08937BFC, Word);

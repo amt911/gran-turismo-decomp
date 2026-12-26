@@ -138,40 +138,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // it is not null) and clears +0x8C. Otherwise state 2 runs 0x08C7B1D8(1), state 3 0x08C7B1C0, and state 0 clears +0x8D
 // with 0x08B34CA0 when it was set. The lock is released by 0x08B34B24, which the function jumps to with this+0x60.
 
-// 0x208 (0x08ACEE34, a0 = object): stores the vtable 0x08CD6B28 at +0 and runs 0x08ACDD14, 0x08C7AD80 and 0x08B2EE2C
-// on +0x2C, +0x18 and +4. Unless this+0x420 is the address of its second half (+0x510) it also runs 0x08B28DC4 on
-// +0x4A0, 0x08B28BE0 on +0x474 and +0x448 and 0x08B28DC4 on +0x420; unless this+0x334 is that same address, 0x08B28DC4
-// on +0x3B8 and 0x08B28BE0 on +0x38C, +0x360 and +0x334. 0x08B28DC4(+0x164) runs either way and the work goes on in
-// 0x08B0C808(this + 0x40).
-void func_08ACEE34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_block = self + 0x420u;
-    const u32 second_block = self + 0x334u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CD6B28u);
-        call(rt, ctx, 0x08ACDD14u, {self});
-        call(rt, ctx, 0x08C7AD80u);
-        call(rt, ctx, 0x08B2EE2Cu, {self + 0x2Cu});
-        call(rt, ctx, 0x08B2EE2Cu, {self + 0x18u});
-        call(rt, ctx, 0x08B2EE2Cu, {self + 4u});
-        if (first_block != 0u && first_block != self + 0x510u) {
-            call(rt, ctx, 0x08B28DC4u, {self + 0x4A0u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x474u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x448u});
-            call(rt, ctx, 0x08B28DC4u, {first_block});
-        }
-        if (second_block != 0u && second_block != first_block) {
-            call(rt, ctx, 0x08B28DC4u, {self + 0x3B8u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x38Cu});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x360u});
-            call(rt, ctx, 0x08B28BE0u, {second_block});
-        }
-        call(rt, ctx, 0x08B28DC4u, {self + 0x164u});
-    }
-    tail_call(ctx, 0x08B0C808u, {self + 0x40u});
-}
-
 // 0x212 (0x0883B600, a0, a1 = a count, a2 = pointer to an object): with a positive count and an object, the object's
 // virtual +0xC runs into a temporary at sp+4, which 0x08B855E0 turns into the value at sp+8; a head at 0x08D74FD0 means
 // two shared temporaries need their reference counts dropped. v0 = the last call's.
@@ -255,4 +221,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p2::name, gt::ReturnKind::kind)
-NEW189(0x08ACEE34u, func_08ACEE34, Word);

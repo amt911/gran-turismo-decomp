@@ -67,41 +67,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 // on the end node (or on a node whose key is below the new one). v0 = the node, v1 = the word at sp+4 holding the
 // "created" byte at +4 (the original stores the byte and loads the word back).
 
-// 0x08C4B284 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
-// [a2, word(a0+4)) in 112-byte elements (each in 7 chunks of four words), appends through 0x08C4B274 and shrinks the
-// container's size by the copied byte count with the low four bits cleared. v0 = a1, v1 = the new size.
-void func_08C4B284(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const s32 count = static_cast<s32>(sra(word(rt, self + 4u) - source, 4) * 0xB6DB6DB7u);
-    u32 out = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 i = 0; i < count; ++i) {
-            for (u32 offset = 0; offset < 0x70u; offset += 16u) {
-                const u32 first = word(rt, from + offset);
-                const u32 second = word(rt, from + offset + 4u);
-                const u32 third = word(rt, from + offset + 8u);
-                const u32 fourth = word(rt, from + offset + 0xCu);
-                put(rt, out + offset, first);
-                put(rt, out + offset + 4u, second);
-                put(rt, out + offset + 8u, third);
-                put(rt, out + offset + 0xCu, fourth);
-            }
-            from += 0x70u;
-            out += 0x70u;
-        }
-    }
-    call(rt, ctx, 0x08C4B274u, {out, word(rt, self + 4u), frame.at(0u)});
-    const u32 size = word(rt, self + 4u);
-    const u32 new_size = size - ((source - destination) & ~15u);
-    put(rt, self + 4u, new_size);
-    ctx.gpr[2] = destination;
-    ctx.gpr[3] = new_size;
-}
-
 // --- one output temporary, classified then built ---
 
 // 0x0882E8B0 (a0 = output, a1): a temporary at sp+8 comes from 0x088297A8, 0x088294D0 / 0x0885E710 reduce it and
@@ -187,33 +152,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // a table), the first with the source's word plus half the size, the second with the first's answer plus half the other
 // size; the second goes on as a tail call with the second argument and the float the middle call left in f0.
 
-// 0x08C0EBC0 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
-// [a2, word(a0+4)) in 12-byte elements, each through 0x08C0E654 when destination and source differ, appends through
-// 0x08C0DCF0 and shrinks the container's size by the copied byte count with the low two bits cleared.
-// v0 = a1, v1 = the new size.
-void func_08C0EBC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 count = static_cast<s32>(sra(word(rt, self + 4u) - source, 2) * 0xAAAAAAABu);
-    u32 out = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 i = 0; i < count; ++i) {
-            if (out != from) call(rt, ctx, 0x08C0E654u, {out, from});
-            from += 0xCu;
-            out += 0xCu;
-        }
-    }
-    call(rt, ctx, 0x08C0DCF0u, {out, word(rt, self + 4u), frame.at(0u)});
-    const u32 size = word(rt, self + 4u);
-    const u32 new_size = size - ((source - destination) & ~3u);
-    put(rt, self + 4u, new_size);
-    ctx.gpr[2] = destination;
-    ctx.gpr[3] = new_size;
-}
-
 // 0x088187AC (a0 = output, a1 = a count, a2 = pointer to a source word): with a positive count the source's virtual
 // +0x3C, less 5, is taken modulo 7 (the original's 0x92492493 magic division, then value - 7 * quotient) into the field
 // 0x08A85B1C builds at sp+4; otherwise the constant 0x08CF6ED8 fills sp. The temporary is assigned to a0 when a0 is not
@@ -244,5 +182,3 @@ void func_08C0EBC0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p22::name, gt::ReturnKind::kind)
-NEW540(0x08C4B284u, func_08C4B284, Word);
-NEW540(0x08C0EBC0, func_08C0EBC0, Word);

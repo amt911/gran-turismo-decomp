@@ -48,21 +48,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08B248BC: vtable 0x08CD9610; member 0x08B28DC4(this + 0x1C); 0x08B24A0C(this); tail 0x08B64654(this). ----
 
-// ---- 0x08B2E064: r = 0x08C7A9E8(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise 0x08C7A988(). ----
-void func_08B2E064(Runtime &rt, AllegrexContext &ctx) {
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        result = call(rt, ctx, 0x08C7A9E8u);
-    }
-    // The `bne` delay slot sets a0 = 0x7D0 on both paths, so the else branch carries it too.
-    if (result == 0x80020064u) {
-        tail_call(ctx, 0x08B32A34u, {0x7D0u});
-    } else {
-        tail_call(ctx, 0x08C7A988u, {0x7D0u});
-    }
-}
-
 // ---- 0x08B2E9F8: releases the global at 0x08D690F8 (flag 0x08D690F4 cleared first) and clears the pointer. ----
 
 // ---- 0x08B2F0D4: when the byte at 0x08D6915C is set, clear it and release the word at 0x08D69158. ----
@@ -220,4 +205,3 @@ void func_08B2E064(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p15::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08B2E064u, func_08B2E064, Word);

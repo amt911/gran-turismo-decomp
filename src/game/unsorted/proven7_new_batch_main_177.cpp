@@ -159,13 +159,6 @@ enum class Reported { Word, Float };
 // 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
 // put there.
 
-// 0x08AA3568 (a0 = out, a2 = a holder): slot 0x54 of the holder's object answers a float, 0x08B66524 transforms it
-// ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
-// temporary) and 0x08A5B9EC releases it; v0 is the last call's answer.
-void func_08AA3568(Runtime &rt, AllegrexContext &ctx) {
-    report_transformed_float(rt, ctx, 0x08B66524u);
-}
-
 // 0x08AA3758: the same as 0x08AA3568 with 0x08B66D54 in place of 0x08B66524.
 
 // 0x08AA37D4: the same as 0x08AA3568 with 0x08B65F0C in place of 0x08B66524.
@@ -224,4 +217,3 @@ void func_08AA3568(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p7::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08AA3568u, func_08AA3568, Word);

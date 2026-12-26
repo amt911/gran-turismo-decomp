@@ -66,53 +66,6 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // on the stack; every byte of [start, start + length) is xored with keystream[key_offset & 0x3F], wrapping through
 // 0x08B29348(object) / 0x08B2936C(object, sp) each 0x40. v0 is sp + the keystream index, or 0 when the range is empty.
 
-// func_088B31D0(this = a0): the destructor: vtables 0x08CC30A0 then 0x08CC30B8 at +0/+4, the blocks at +0x318,
-// +0x310, +0x2F0 and +0x2E4 released through 0x08B61FC0 (their +4 words cleared), then the vector at +0x2DC: its
-// count at -4 gives the end, each 0x400-byte element from the last down to the first goes through its virtual 0,
-// and the block at (first element - 4) is released; +0x2DC/+0x2E0 cleared, 0x08AF20E8(+4) runs, vtable 0x08CC31A0.
-void func_088B31D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC30A0u);
-    put(rt, self + 4u, 0x08CC30B8u);
-    u32 member = word(rt, self + 0x318u);
-    if (member != 0u) (void)call(rt, ctx, 0x08B61FC0u, {member});
-    put(rt, self + 0x31Cu, 0u);
-    member = word(rt, self + 0x310u);
-    put(rt, self + 0x318u, 0u);
-    if (member != 0u) (void)call(rt, ctx, 0x08B61FC0u, {member});
-    put(rt, self + 0x314u, 0u);
-    member = word(rt, self + 0x2F0u);
-    put(rt, self + 0x310u, 0u);
-    if (member != 0u) (void)call(rt, ctx, 0x08B61FC0u, {member});
-    put(rt, self + 0x2F4u, 0u);
-    member = word(rt, self + 0x2E4u);
-    put(rt, self + 0x2F0u, 0u);
-    if (member != 0u) (void)call(rt, ctx, 0x08B61FC0u, {member});
-    put(rt, self + 0x2E8u, 0u);
-    const u32 start = word(rt, self + 0x2DCu);
-    put(rt, self + 0x2E4u, 0u);
-    if (start != 0u) {
-        const u32 end = start + (word(rt, start - 4u) << 10);
-        u32 block = end;
-        if (start != end) {
-            u32 element = end - 0x400u;
-            for (;;) {
-                (void)call_indirect(rt, ctx, word(rt, word(rt, element)), {element});
-                if (word(rt, self + 0x2DCu) == element) break;
-                element -= 0x400u;
-            }
-            block = element;
-        }
-        (void)call(rt, ctx, 0x08B61FC0u, {block - 4u});
-    }
-    put(rt, self + 0x2E0u, 0u);
-    put(rt, self + 0x2DCu, 0u);
-    (void)call(rt, ctx, 0x08AF20E8u, {self + 4u});
-    put(rt, self, 0x08CC31A0u);
-    ctx.gpr[2] = 0x08CC31A0u; // asm: lui/addiu $v0 = 0x08CC31A0 is the last write to v0 on every path
-}
-
 // The list build func_08A4646C, func_08A46598 and func_08A467F0 share: 0x08A69B3C(sp, message) opens a string,
 // 0x08A5BC20(0x38, 4) and 0x08A7E914(object, sp) make a node, 0x08A76AB4(sp + 0xC, sp + 4) holds it, 0x08A69D68(sp)
 // finishes the string; every 8-byte entry [first, end) of the table then goes 0x08A85B1C(sp + 8, entry[1]),
@@ -171,4 +124,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_f1::name, gt::ReturnKind::kind)
-NEW3443(0x088B31D0u, func_088B31D0, Word);

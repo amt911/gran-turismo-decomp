@@ -43,43 +43,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
     return result.v0;
 }
 
-void func_088B0520(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 mutex = container + 0x20u;
-    const u32 end = container + 0xCu;
-
-    call_keep(rt, ctx, kLock, {mutex});
-    for (;;) {
-        const u32 first = call_keep(rt, ctx, kFirstNode, {container});
-        if (first == end) break;
-        const u32 node = call_keep(rt, ctx, kErase, {first, end});
-
-        const u32 holder = word(rt, node + 0x18u);
-        if (holder != 0u) {
-            const u32 count = word(rt, holder + 8u);
-            put(rt, holder + 8u, count - 1u);
-            if (count == 1u) {
-                const u32 table = word(rt, holder);
-                call_keep(rt, ctx, word(rt, table + 0xCu), {holder});
-            }
-        }
-
-        const u32 characters = word(rt, node + 0x10u);
-        const u32 rep = characters - 0xCu;
-        if (rep != kEmptyStringRep) {
-            if (static_cast<s32>(call_keep(rt, ctx, kExchangeAndAdd, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-                call_keep(rt, ctx, kStringRepDestroy, {rep, frame.at(0u)});
-            }
-        }
-        call_keep(rt, ctx, kFree, {node});
-        put(rt, container + 0x1Cu, word(rt, container + 0x1Cu) - 1u);
-    }
-    call_keep(rt, ctx, kUnlock, {mutex});
-}
-
 } // namespace
 } // namespace big_088B0520
 } // namespace gt::game
 
-GT_DECOMP(0x088B0520u, gt::game::big_088B0520::func_088B0520, gt::ReturnKind::Word);

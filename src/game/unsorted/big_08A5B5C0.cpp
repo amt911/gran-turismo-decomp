@@ -29,32 +29,7 @@ constexpr u32 kCopyRecord = 0x08A76ABCu;
 constexpr u32 kReleaseRecord = 0x08A5B9ECu;
 constexpr u32 kElementSizeSlot = 0x120u;
 
-void func_08A5B5C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 descriptor = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 record = frame.at(0u);
-    const u32 typed = word(rt, source + 0x38u);
-    if (typed == 0u) (void)call_guest(rt, ctx, kNullCheck, {kSourceMessage});
-    const u32 element_size = call_indirect(rt, ctx, word(rt, word(rt, typed) + kElementSizeSlot), {typed});
-    const u32 span = element_size * count;
-    u32 end = word(rt, descriptor + 0x1Cu);
-    if (end == 0u) {
-        const u32 owner = word(rt, descriptor + 0x18u);
-        if (owner == 0u) (void)call_guest(rt, ctx, kNullCheck, {kDescriptorMessage});
-        end = word(rt, owner + 0xCu);
-    }
-    end += span;
-    (void)call_guest(rt, ctx, kBuildRecord, {record, source + 0x38u, descriptor + 0x18u, end});
-    (void)call_guest(rt, ctx, kCopyRecord, {slot, record});
-    (void)call_guest(rt, ctx, kReleaseRecord, {record});
-    ctx.gpr[2] = slot;
-}
-
 } // namespace
 } // namespace big_08A5B5C0
 } // namespace gt::game
 
-GT_DECOMP(0x08A5B5C0u, gt::game::big_08A5B5C0::func_08A5B5C0, gt::ReturnKind::Word);

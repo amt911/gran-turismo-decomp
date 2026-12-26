@@ -232,22 +232,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // (index at +0x1874) goes to 0x08B24D84(this, second, third), the index flips between 0 and 1, and the second virtual
 // (vtable +0x18) finishes with this as the tail call.
 
-// 0x08B09448 (a0 stored in the record at sp + 0xC): a four-word record {0, 0x2000, 0x08B098A8, a0} is built on the
-// stack, 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the
-// global 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
-void func_08B09448(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0xCu), ctx.gpr[4]);
-    put(rt, frame.at(4u), 0x2000u);
-    put(rt, frame.at(8u), 0x08B098A8u);
-    put(rt, frame.at(0u), 0u);
-    const u32 first = call(rt, ctx, 0x08B2E314u, {3u, 0xFFFFFFFAu});
-    const u32 second = call(rt, ctx, 0x08B2E134u, {first});
-    const u32 third = call(rt, ctx, 0x08B2E7DCu, {frame.at(8u), frame.at(0u), second});
-    put(rt, 0x08D4744Cu, third);
-    call(rt, ctx, 0x08B2E214u, {third});
-}
-
 // 0x0892EE54: 0x08936DBC and 0x089363FC set the table up and 0x089378D4(answer, word(0x08D69524), this) runs; then the
 // two register arrays at 0x08CF296C and 0x08CF297C (2 words each) are cleared. v0 ends as the loop's bound 0x08CF2984.
 
@@ -281,4 +265,3 @@ void func_08B09448(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p4::name, gt::ReturnKind::kind)
-NEW176(0x08B09448u, func_08B09448, Word);

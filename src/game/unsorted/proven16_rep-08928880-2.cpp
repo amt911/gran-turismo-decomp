@@ -137,24 +137,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08896B40 (a0 = object): store the vtable, release a0+0xDC, then release the two member blocks at +0xD0 / +0x8C
 // through their vtable's first slot, and tail-call 0x08898F78.
 
-// 0x08928880 (a0 = source, a1 = destination): copy a batch of fields (two words, one virtual's word, two floats and
-// another word) from the a0 object into a1, through the 0x0892xxxx accessors.
-void func_08928880(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 handle = call(rt, ctx, 0x089277B4u, {self});
-    const u32 object = handle;  // s1 = v0 of the first call, taken in the delay slot of the second jal
-    call(rt, ctx, 0x08926AB8u, {handle, destination + 0x5Cu});
-    put(rt, destination + 0x6Cu, call(rt, ctx, 0x0892795Cu, {self}));
-    put(rt, destination + 0x70u, word(rt, self + 0x1FB0u));
-    put(rt, destination + 0x74u, call_keep(rt, ctx, word(rt, word(rt, object) + 8u), {object}).v0);
-    put(rt, destination + 0x78u, call(rt, ctx, 0x089279E0u, {self}));
-    put_float(rt, destination + 0x7Cu, call_keepf(rt, ctx, 0x089280F4u, {self}, {}).f0);
-    put_float(rt, destination + 0x80u, call_keepf(rt, ctx, 0x08928794u, {self}, {}).f0);
-    put(rt, destination + 0x84u, call(rt, ctx, 0x08927904u, {self}));
-}
-
 // 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
 // sp+4 through 0x08969188 and store it.
 
@@ -233,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p16::name, gt::ReturnKind::kind)
-NEW535(0x08928880u, func_08928880, Word);

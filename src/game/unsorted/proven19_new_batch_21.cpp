@@ -150,8 +150,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-void func_0898310C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt, ctx); }
-
 // --- 08B20330: initializes a state block: four words at +0xC..+0x18 to zero, two 0x100-byte tables copied in at +0x10
 // and +0x114, the 0x20-byte table at +0x214 (then zeroed), and the fields at +0x234..+0x24C. Returns 5.
 
@@ -387,4 +385,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p19::name, gt::ReturnKind::kind)
-NEW21(0x0898310Cu, func_0898310C, Void);

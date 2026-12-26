@@ -1,0 +1,59 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// A temporary at sp+4 is built, converted and split by 0x088D5D54 into the three halfwords at sp+8, sp+0xA and
+// sp+0xC. For a2 > 0 the member's virtual at +0x3C answers, the answer replaces the halfword at `slot` and all three
+// halves go to 0x088D5AC8 with the converted value; for a2 <= 0 the halfword at `slot` becomes a string, a0's string is
+// assigned from it and the temporary released.
+// reread_after_call: the asm reloads the halves at sp+0xA and sp+0xC (`lhu`) after the member's virtual call, so a
+// callee that writes them is seen; the cached values are only right when nothing can write them in between.
+u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsigned slot, bool reread_after_call = false) {
+    u32 halves[3]{};
+    Frame frame(game, 0x30u);
+    const u32 temporary = frame.at(4u);  // s3
+    func_08847008(game, temporary, a1);
+    const u32 object = word(game, temporary);  // s0
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 converted = func_08846E50(game, object);
+    gt_core_holder_destroy(game, temporary);
+    const u32 first = frame.at(8u);
+    RaceParameter_packet_timeouts(game, converted, first, frame.at(0x0Au), frame.at(0x0Cu));
+    halves[0] = static_cast<u16>(u16_at(game, first));
+    halves[1] = static_cast<u16>(u16_at(game, (frame.at(0x0Au))));
+    halves[2] = static_cast<u16>(u16_at(game, (frame.at(0x0Cu))));
+    if (mode > 0) {
+        const u32 target = word(game, other);
+        if (target == 0u) gt_core_null_object_check(game);
+        ;  // `lw v1, 0(s0)` before the `jalr`: the callee starts with v1 = its vtable
+        const u32 answer = call_pointer(game, word(game, word(game, target) + 0x3Cu), {target}).v0 & 0xFFFFu;
+        put16(game, first + slot * 2u, answer);  // the store sits in the call's delay slot
+        halves[slot] = answer;
+        if (reread_after_call) {
+            halves[1] = static_cast<u16>(u16_at(game, (frame.at(0x0Au))));
+            halves[2] = static_cast<u16>(u16_at(game, (frame.at(0x0Cu))));
+        }
+        return RaceParameter_set_packet_timeouts(game, converted, halves[0], halves[1], halves[2]);
+    } else {
+        adhoc_new_integer_object(game, frame.at(0u), halves[slot]);
+        if (output != frame.at(0u)) gt_core_holder_reset(game, output, word(game, frame.at(0u)));
+        return gt_core_holder_destroy(game, frame.at(0u));
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x0884AD3Cu, MRaceParameter_packet_timeout_interval, Word, (Game &game, u32 output, u32 a1, s32 mode, u32 other)) {
+    return set_three_halves(game, output, a1, mode, other, 0u, true);
+}
+
+} // namespace gt::game

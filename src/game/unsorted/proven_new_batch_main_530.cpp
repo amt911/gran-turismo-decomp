@@ -81,21 +81,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // the virtual at +4 of each node's word +0x14 and advancing with 0x08B5F100(node); then tail-calls 0x08BF913C with
 // (a0 + 4, word(a0 + 0xC)) — note the advance's result is what sits in v0 when the loop ends.
 
-// 0x08A122E0 (a0 = the caller's holder): builds a temporary at sp + 4, and when the object its word 0 points to has a
-// non-zero byte at +0x1E, emits a true bool into sp; then resets a0 from it and destroys both holders.
-void func_08A122E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u) + 4u;
-    call(rt, ctx, 0x08A12150u, {temp});
-    const u32 object = word(rt, temp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9930u});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), rt.memory().load8(object + 0x1Eu) != 0u ? 1u : 0u});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {temp});
-}
-
 // 0x08A12364: the same body as 0x08A122E0 with the byte at +0x1D instead of +0x1E.
 
 // 0x08A61E58 (a0 = the caller's holder): builds a temporary at sp, and when the object its word 0 points to has a
@@ -131,4 +116,3 @@ void func_08A122E0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530::name, gt::ReturnKind::kind)
-NEW530(0x08A122E0u, func_08A122E0, Word);

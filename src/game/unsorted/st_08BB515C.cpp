@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BB515C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -166,81 +168,82 @@ static void pool_grow_zr914(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 uni
 
 } // namespace
 
+} // namespace st_08BB515C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BB515C;
+
 // Takes a 0x14 byte record from the pool of its class (finding or creating that pool in the holder's map), stores `value` at
 // +0xC with a use count of 1 at +0x10, and writes it to *out. Arguments: out, value. Returns out.
-void func_08BB515C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 holder = call(rt, ctx, 0x08BB1F48u, {});
-    put(rt, frame.at(0x0u), 0x14u);
-    u32 pool = word(rt, holder + 0x30u);
+GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, u32 out, u32 value)) {
+    Frame frame(game, 0x50u);
+    const u32 holder = func_08BB1F48(game);
+    put(game, frame.at(0x0u), 0x14u);
+    u32 pool = word(game, holder + 0x30u);
     u32 record = 0u;
-    if (pool != 0u && word(rt, pool + 0x10u) == 0x14u) {
-        if (word(rt, pool + 0xCu) == 0u) {
-            const u32 bytes = word(rt, pool + 0x14u) * 0x14u;
-            pool_grow_zr914(rt, ctx, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
+    if (pool != 0u && word(game, pool + 0x10u) == 0x14u) {
+        if (word(game, pool + 0xCu) == 0u) {
+            const u32 bytes = word(game, pool + 0x14u) * 0x14u;
+            pool_grow_zr914(game.rt, game.ctx, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
         }
-        record = pool_pop_zr914(rt, pool);
+        record = pool_pop_zr914(game, pool);
     } else {
         const u32 map = holder + 0x24u;
-        const u32 found = call(rt, ctx, 0x08BB1D0Cu,
-                               {word(rt, holder + 0x24u), word(rt, holder + 0x28u), frame.at(0x0u), 0x08BB1B40u});
+        const u32 found = func_08BB1D0C(game, word(game, holder + 0x24u), word(game, holder + 0x28u), frame.at(0x0u), 0x08BB1B40u);
         bool have_pool = false;
-        if (word(rt, holder + 0x28u) != found) {
-            pool = word(rt, found);
-            if (word(rt, pool + 0x10u) == word(rt, frame.at(0x0u))) {
-                put(rt, holder + 0x30u, pool);
+        if (word(game, holder + 0x28u) != found) {
+            pool = word(game, found);
+            if (word(game, pool + 0x10u) == word(game, frame.at(0x0u))) {
+                put(game, holder + 0x30u, pool);
                 have_pool = true;
             }
         }
         if (!have_pool) {
             // No pool of this size yet: the holder's own chunks hold the new pool object.
-            if (word(rt, holder + 0xCu) == 0u) {
-                const u32 unit = ((word(rt, holder + 0x10u) - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * word(rt, holder + 0x14u);
-                put(rt, frame.at(0x10u), bytes);
-                pool_grow_zr914(rt, ctx, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
+            if (word(game, holder + 0xCu) == 0u) {
+                const u32 unit = ((word(game, holder + 0x10u) - 1u) & ~3u) + 4u;
+                const u32 bytes = unit * word(game, holder + 0x14u);
+                put(game, frame.at(0x10u), bytes);
+                pool_grow_zr914(game.rt, game.ctx, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
             }
-            const u32 created = pool_pop_zr914(rt, holder);
-            put(rt, frame.at(0x4u), created);
+            const u32 created = pool_pop_zr914(game, holder);
+            put(game, frame.at(0x4u), created);
             if (created != 0u) {
-                put(rt, created + 0x14u, word(rt, holder + 0x38u));
-                put(rt, created + 0x20u, 0u);
-                put(rt, created + 0x10u, word(rt, frame.at(0x0u)));
-                put(rt, created, 0u);
-                put(rt, created + 0x4u, 0u);
-                put(rt, created + 0x8u, 0u);
-                put(rt, created + 0xCu, 0u);
-                put(rt, created + 0x18u, 0u);
-                put(rt, created + 0x1Cu, 0u);
-                const u32 slot = call(rt, ctx, 0x08BB3AE4u, {map, found, frame.at(0x4u)});
-                put(rt, holder + 0x34u, word(rt, word(rt, map)));
-                pool = word(rt, slot);
-                put(rt, holder + 0x30u, pool);
+                put(game, created + 0x14u, word(game, holder + 0x38u));
+                put(game, created + 0x20u, 0u);
+                put(game, created + 0x10u, word(game, frame.at(0x0u)));
+                put(game, created, 0u);
+                put(game, created + 0x4u, 0u);
+                put(game, created + 0x8u, 0u);
+                put(game, created + 0xCu, 0u);
+                put(game, created + 0x18u, 0u);
+                put(game, created + 0x1Cu, 0u);
+                const u32 slot = func_08BB3AE4(game, map, found, frame.at(0x4u));
+                put(game, holder + 0x34u, word(game, word(game, map)));
+                pool = word(game, slot);
+                put(game, holder + 0x30u, pool);
                 have_pool = true;
             }
         }
         if (have_pool) {
-            if (word(rt, pool + 0xCu) == 0u) {
-                const u32 unit = ((word(rt, pool + 0x10u) - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * word(rt, pool + 0x14u);
-                pool_grow_zr914(rt, ctx, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
+            if (word(game, pool + 0xCu) == 0u) {
+                const u32 unit = ((word(game, pool + 0x10u) - 1u) & ~3u) + 4u;
+                const u32 bytes = unit * word(game, pool + 0x14u);
+                pool_grow_zr914(game.rt, game.ctx, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
             }
-            record = pool_pop_zr914(rt, pool);
+            record = pool_pop_zr914(game, pool);
         }
     }
-    put(rt, record + 0x10u, 0u);
-    put(rt, record + 0xCu, value);
-    put(rt, record, 0u);
-    put(rt, record + 0x4u, 0u);
-    put(rt, record + 0x8u, 0u);
-    put(rt, out, record);
-    put(rt, record + 0x10u, word(rt, record + 0x10u) + 1u);
-    give(ctx, out);
+    put(game, record + 0x10u, 0u);
+    put(game, record + 0xCu, value);
+    put(game, record, 0u);
+    put(game, record + 0x4u, 0u);
+    put(game, record + 0x8u, 0u);
+    put(game, out, record);
+    put(game, record + 0x10u, word(game, record + 0x10u) + 1u);
 }
 
-} // namespace st_08BB515C
 } // namespace gt::game
-
-GT_DECOMP(0x08BB515Cu, gt::game::st_08BB515C::func_08BB515C, gt::ReturnKind::Word);

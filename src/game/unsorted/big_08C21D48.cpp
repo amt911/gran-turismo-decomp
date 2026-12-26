@@ -75,76 +75,7 @@ void store_element(Runtime &rt, AllegrexContext &ctx, u32 vm_self_ref, u32 eleme
     call_keep(rt, ctx, kRefRelease, {temporary});
 }
 
-void func_08C21D48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 vm = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self_ref = frame.at(0x14u);
-    const u32 wrap_ref = frame.at(0x18u);
-
-    const u32 self_slot = call_keep(rt, ctx, kPopOne, {vm});
-    const u32 arguments = call_keep(rt, ctx, kPopMany, {vm, word(rt, record + 8u)});
-    call_keep(rt, ctx, kRefCopy, {self_ref, self_slot});
-    u32 self = word(rt, self_slot);
-    report_null(rt, ctx, self);
-    if (call_slot(rt, ctx, self, kIsArraySlot, {self}) == 0u) {
-        call_keep(rt, ctx, kNewArray, {wrap_ref, 1u});
-        const u32 entry = word(rt, word(rt, wrap_ref) + 0x14u);
-        if (self_slot != entry) call_keep(rt, ctx, kRefAssign, {entry, word(rt, self_slot)});
-        call_keep(rt, ctx, kRefAssign, {self_ref, word(rt, wrap_ref)});
-        call_keep(rt, ctx, kRefRelease, {wrap_ref});
-    }
-    self = word(rt, self_ref);
-    const s32 count = static_cast<s32>(word(rt, record + 8u));
-    report_null(rt, ctx, self);
-    const s32 held = static_cast<s32>(call_slot(rt, ctx, self, kSizeSlot, {self}));
-
-    if (count > 0) {
-        if (count == held) {
-            for (s32 index = 0; index != count; ++index)
-                store_element(rt, ctx, self_ref, word(rt, arguments + 4u * static_cast<u32>(index)), frame.at(0x10u),
-                              static_cast<u32>(index));
-        } else if (held < count) {
-            s32 index = 0;
-            for (; index < held; ++index)
-                store_element(rt, ctx, self_ref, word(rt, arguments + 4u * static_cast<u32>(index)), frame.at(0x0Cu),
-                              static_cast<u32>(index));
-            for (; index < count; ++index) {
-                const u32 element = word(rt, arguments + 4u * static_cast<u32>(index));
-                report_null(rt, ctx, element);
-                const u32 setter = word(rt, word(rt, element) + kSetSlot);
-                call_keep(rt, ctx, kRefNil, {frame.at(8u)});
-                call_keep(rt, ctx, setter, {element, frame.at(8u)});
-                call_keep(rt, ctx, kRefRelease, {frame.at(8u)});
-            }
-        } else {
-            s32 index = 0;
-            for (; index < count - 1; ++index)
-                store_element(rt, ctx, self_ref, word(rt, arguments + 4u * static_cast<u32>(index)), frame.at(4u),
-                              static_cast<u32>(index));
-            call_keep(rt, ctx, kNewArray, {wrap_ref, static_cast<u32>(held - count + 1)});
-            for (s32 source = index; source < held; ++source) {
-                const u32 rebuilt = word(rt, wrap_ref);
-                report_null(rt, ctx, rebuilt, kArrayNullText);
-                const u32 object = word(rt, self_ref);
-                report_null(rt, ctx, object);
-                call_slot(rt, ctx, object, kGetSlot, {frame.at(0u), object, static_cast<u32>(source)});
-                const u32 slot = word(rt, rebuilt + 0x14u) + 4u * static_cast<u32>(source - count + 1);
-                if (slot != frame.at(0u)) call_keep(rt, ctx, kRefAssign, {slot, word(rt, frame.at(0u))});
-                call_keep(rt, ctx, kRefRelease, {frame.at(0u)});
-            }
-            const u32 last = word(rt, arguments + 4u * static_cast<u32>(count) - 4u);
-            report_null(rt, ctx, last);
-            call_keep(rt, ctx, word(rt, word(rt, last) + kSetSlot), {last, wrap_ref});
-            call_keep(rt, ctx, kRefRelease, {wrap_ref});
-        }
-    }
-    call_keep(rt, ctx, kPush, {vm, self_ref});
-    call_keep(rt, ctx, kRefRelease, {self_ref});
-}
-
 } // namespace
 } // namespace big_08C21D48
 } // namespace gt::game
 
-GT_DECOMP(0x08C21D48u, gt::game::big_08C21D48::func_08C21D48, gt::ReturnKind::Word);

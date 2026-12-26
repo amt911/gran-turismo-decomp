@@ -101,41 +101,6 @@ void func_089010A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.fpr[0] = ctx.fpr[12];
 }
-// 0x0894D5F0: with a1 not below a0's word at +8 the function returns 0; otherwise 0x0894CF40(a0, a1) picks an entry
-// and the function returns 1 after clearing the entry's word at +8 — or 0 without clearing it when that entry's word
-// at +4 is 0.
-void func_0894D5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    const u32 object = ctx.gpr[4];
-    if (!(static_cast<s32>(ctx.gpr[5]) < static_cast<s32>(word(rt, object + 0x8u)))) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entry = call_set(rt, ctx, 0x0894CF40u, {object, ctx.gpr[5]});
-    if (word(rt, entry + 0x4u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, entry + 0x8u, 0u);
-    ctx.gpr[2] = 1u;
-}
-// 0x0898D854: available = word(a0+0x4A8) - word(a0+0x4BC) - word(a0+0x4AC); not positive returns 0. Otherwise the
-// cursor at +0x4BC advances by a1 when a1 is below that, or to the end otherwise, the flag byte at +0x4C0 becomes 1
-// and the function returns 1.
-void func_0898D854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 begin = word(rt, object + 0x4BCu);
-    const s32 available = static_cast<s32>(word(rt, object + 0x4A8u) - begin - word(rt, object + 0x4ACu));
-    if (available <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const bool fits = static_cast<s32>(ctx.gpr[5]) < available;
-    put(rt, object + 0x4BCu, fits ? begin + ctx.gpr[5] : begin + static_cast<u32>(available));
-    store8(object + 0x4C0u, 1u);
-    ctx.gpr[2] = 1u;
-}
 void func_08B1A174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[4] = G[4] + 0x10u; jump(ctx, 0x08B1A16Cu); } }
 // 0x0892B9DC: calls 0x08B2235C(a1, object). Then, when the word at object+0x2C is set, calls the function in slot +0xC of
 // that object's vtable with a0 = that object and a1 = word(object+0x260)+0x40. Finally clears the word at the address
@@ -157,8 +122,6 @@ void func_089190BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT261(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_261::name, gt::ReturnKind::kind)
 HOT261(0x089010A0u, func_089010A0, Float);
-HOT261(0x0894D5F0u, func_0894D5F0, Word);
-HOT261(0x0898D854u, func_0898D854, Word);
 // HOT261(0x08B1A174u, func_08B1A174, Word);  // no comparable synthetic case yet
 // HOT261(0x0892B9DCu, func_0892B9DC, Word);  // no comparable synthetic case yet
 // HOT261(0x089190BCu, func_089190BC, Word);  // no comparable synthetic case yet

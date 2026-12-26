@@ -33,49 +33,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 scratch) {
 
 // 0x08A755B4 (a0 = out, a1 = source, a2 = arg, a3 = last): three temporaries at sp+4, sp+8 and sp+0xC, released in that order.
 
-// 0x08A8DE58 (a0 = out, a1 = object): releases the members at +0x68, +0x60, +0x58 and the list at +0x28..+0x50; v0 = out.
-void func_08A8DE58(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 out = ctx.gpr[4];
-    const u32 obj = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    const u32 a = word(rt, obj + 0x68u);
-    call(rt, ctx, 0x08B5C094u, {a});
-    call(rt, ctx, 0x08A5BC54u, {a, 0xCu, 4u});
-    const u32 b = word(rt, obj + 0x60u);
-    call(rt, ctx, 0x08B5C094u, {b});
-    call(rt, ctx, 0x08A5BC54u, {b, 0xCu, 4u});
-    put(rt, obj + 0x48u, word(rt, obj + 0x48u) - 4u);
-    const u32 c = word(rt, obj + 0x50u);
-    if (c != 0u) {
-        call(rt, ctx, 0x08C2BA70u, {c, word(rt, c + 8u)});
-        call(rt, ctx, 0x08B64654u, {c});
-    }
-    const u32 cur = word(rt, obj + 0x44u);
-    const u32 n = word(rt, obj + 0x48u);
-    if (cur == n) put(rt, obj + 0x50u, 0u);
-    else put(rt, obj + 0x50u, word(rt, n - 4u));
-    const u32 d = word(rt, obj + 0x58u);
-    const u32 s3 = obj + 0x30u;
-    const u32 s2 = obj + 0x28u;
-    call(rt, ctx, 0x08B5C094u, {d});
-    call(rt, ctx, 0x08A5BC54u, {d, 0xCu, 4u});
-    call(rt, ctx, 0x08A90480u, {out, s3});
-    const u32 e = word(rt, s2 + 4u);
-    call(rt, ctx, 0x08B5C094u, {e});
-    call(rt, ctx, 0x08A5B9ECu, {e + 8u});
-    call(rt, ctx, 0x08A5BC54u, {e, 0xCu, 4u});
-    if (word(rt, obj + 0x28u) != s2) {
-        const u32 head = word(rt, s2 + 4u);
-        if (head + 8u != s3) call(rt, ctx, 0x08A5BAD8u, {s3, word(rt, head + 8u)});
-    } else {
-        call(rt, ctx, 0x08A90470u, {sp, 0x08CF6ED8u});
-        if (s3 != sp) call(rt, ctx, 0x08A5BAD8u, {s3, word(rt, sp)});
-        call(rt, ctx, 0x08A5B9ECu, {sp});
-    }
-    ctx.gpr[2] = out;
-}
-
 // 0x08A9FE54 (a0 = out, a1 = arg): returns 1 when the third temporary was released, else 0.
 
 // 0x089C649C (a0 = object): builds a list in the frame (head at sp+0xC), walks it with the item's virtuals, then the object's virtual at +0x130.
@@ -87,4 +44,3 @@ void func_08A8DE58(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW_MAIN(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3474_p13::name, gt::ReturnKind::kind)
-NEW_MAIN(0x08A8DE58u, func_08A8DE58, Word);

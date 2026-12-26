@@ -275,44 +275,6 @@ Quat load_quat(Runtime &rt, u32 base) {
 // ---------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08B2EAC8: drain the global callback list.
-//
-// The interrupts are suspended (08C7A9E8, the state kept at 0x08D690F0) and an alarm is set
-// (08C7AA48(0x1046A, 0x08B2E964, 0), the handle tail-called later). While the byte at 0x08D690F4 is set, the
-// 0x08D690C4 lock is taken (08B34888, and 08B34B2C when 0x08D690C0 is clear), the list at 0x08D690C0 is detached
-// and every node runs its callback at +0x30 with word(node + 0x34), then is released through 08B28C74(node + 4);
-// 08C7A9F0 (sceKernelCheckCallback) closes the section. 08C7AA60 takes over at the end with the alarm handle.
-// ---------------------------------------------------------------------------------------------------------------
-void func_08B2EAC8(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u});
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08C7A9E8u);
-    put(rt, 0x08D690F0u, ctx.gpr[2]);  // the suspend state, in the second call's delay slot
-    const u32 alarm = call(rt, ctx, 0x08C7AA48u, {0x1046Au, 0x08B2E964u, 0u});
-    u32 pending = rt.memory().load8(0x08D690F4u);
-    ctx.gpr[2] = pending;
-    while (pending != 0u) {
-        call(rt, ctx, 0x08B34888u, {0x08D690C4u});
-        if (word(rt, 0x08D690C0u) == 0u) call(rt, ctx, 0x08B34B2Cu, {0x08D690C4u});
-        call(rt, ctx, 0x08B34B24u, {0x08D690C4u});
-        call(rt, ctx, 0x08B34888u, {0x08D690C4u});
-        u32 node = word(rt, 0x08D690C0u);
-        put(rt, 0x08D690C0u, 0u);  // detached in the last unlock's delay slot
-        call(rt, ctx, 0x08B34B24u, {0x08D690C4u});
-        while (node != 0u) {
-            const u32 callback = word(rt, node + 0x30u);
-            const u32 next = word(rt, node);
-            if (callback != 0u) (void)call_indirect(rt, ctx, callback, {word(rt, node + 0x34u)});
-            call(rt, ctx, 0x08B28C74u, {node + 4u});
-            node = next;
-        }
-        call(rt, ctx, 0x08C7A9F0u);
-        pending = rt.memory().load8(0x08D690F4u);
-    }
-    tail_call(ctx, 0x08C7AA60u, {alarm});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B56250: set bit 1 of the graphics state flags (0x08D6CE6C = kGuFlags) and tail-call 0x08B56148 with the
 // command block 0x08D6D0E0. The flag store is the jump's delay slot; v0 is the state block address the asm leaves.
 // ---------------------------------------------------------------------------------------------------------------
@@ -368,4 +330,3 @@ u32 clone_node_list(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_c
 } // namespace gt::game
 
 #define NEW194(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_194_f14::name, gt::ReturnKind::kind)
-NEW194(0x08B2EAC8u, func_08B2EAC8, Word);

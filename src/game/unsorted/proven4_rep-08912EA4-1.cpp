@@ -82,17 +82,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 
 
 
-void func_08912EA4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    // The asm's `lui $v0` leaves v0 = 0x08D70000 (high half of the slot 0x08D76A10, whose low half is positive),
-    // so v0 on the guard-set exit is 0x08D70000, not the 0x08D70000 raw immediate the other singletons use.
-    guarded_singleton(rt, ctx, ctx.gpr[4], 0x0900u, 0x08912C0Cu, 0x08D76A08u, 0x08D76A10u, 0x08CC5810u, 0x08D70000u);
-}
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08912EA4u, func_08912EA4, Word);

@@ -287,32 +287,6 @@ void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 // +0x5C (first virtual slot, self->+0x58 as the argument) with both pointers cleared, then the +4 and +0 vtable stores
 // and a tail jump to func_08B64654(self).
 
-// func_088BBC70(self, count, ...): func_088C50B8(hash, self->+0x1C, byte at self->+0x24 + 0x10) starts a hash over
-// self->+0x24->+0x11 words, func_088C5324 feeds it `count` times and func_088C50C4 finishes it. A negative count skips the
-// loop and only finishes.
-void func_088BBC70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::int32_t count = signed_of(ctx.gpr[5]);
-    const std::uint32_t inner = word(rt, ctx.gpr[4] + 0x24u);
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t hash = frame.at(0u);
-    call_set(rt, ctx, 0x088C50B8u, {hash, word(rt, ctx.gpr[4] + 0x1Cu), byte_u(rt, inner + 0x10u)});
-    std::uint32_t value = byte_u(rt, inner + 0x11u) - 1u;
-    if (count >= 0) {
-        const std::uint32_t last = word(rt, hash);
-        std::uint32_t argument = value + 1u;
-        std::uint32_t index = 0u;
-        do {
-            const std::uint32_t mixed = last ^ argument;
-            ++index;
-            if (mixed == 0u) argument = 0u;
-            call_set(rt, ctx, 0x088C5324u, {hash, argument});
-            value = ctx.gpr[2];
-            argument = value + 1u;
-        } while (static_cast<std::uint32_t>(count) + 1u != index);
-    }
-    call_set(rt, ctx, 0x088C50C4u, {hash, value});
-}
-
 // func_088DA8DC(self, index): func_088E89CC hands back the 760-byte record at self->+0xC0 + 760*index, then the object
 // func_088F8D58(self->+0x14C, index) is locked by func_088F8938, its first virtual slot is called with 0, and slot 0x1C is
 // the tail call (0 as well).
@@ -420,4 +394,3 @@ void func_088BBC70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p12::name, gt::ReturnKind::kind)
-NEW9(0x088BBC70u, func_088BBC70, Word);

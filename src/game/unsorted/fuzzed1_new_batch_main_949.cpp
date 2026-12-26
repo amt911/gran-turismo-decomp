@@ -247,30 +247,6 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 // 0x089BA6CC(object, 0); 0x089B8C6C(self, object, extra); the virtual +0x190 of the object at self's +4 with (it, object); then
 // the tail call 0x08A5B970(object).
 
-// 0x089C946C (a0 = object): the ring at +0x48 (its sentinel at +0x4C) is emptied under the global lock 0x08CF4E98: every node
-// from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through func_08A5BB7C(0x08CA638C)) and the
-// next node comes from 0x08B5F100; then 0x08C01C34(ring, ring's +8), the ring reset to empty and the lock released by tail call.
-void func_089C946C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 ring = self + 0x48u;
-    const u32 sentinel = self + 0x4Cu;
-    call(rt, ctx, 0x08B344E0u, {0x08CF4E98u});
-    u32 node = word(rt, ring + 0xCu);
-    while (node != sentinel) {
-        const u32 item = word(rt, node + 0x14u);
-        if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA638Cu});
-        call(rt, ctx, 0x089F0AFCu, {item});
-        node = call(rt, ctx, 0x08B5F100u, {node});
-    }
-    call(rt, ctx, 0x08C01C34u, {ring, word(rt, ring + 8u)});
-    put(rt, ring + 0x10u, sentinel);
-    put(rt, ring + 0x14u, 0u);
-    put(rt, ring + 0xCu, sentinel);
-    put(rt, ring + 8u, 0u);
-    tail_call(ctx, 0x08B3457Cu, {0x08CF4E98u});
-}
-
 // 0x08A13844 (a0 = the object): constructor-shaped - the vtable 0x08CD0418 at +0, 0x08ACF184(word(0x08CFFAAC), 0), the byte at
 // +0x41 set, then 0x08A1371C(this), the members at +0x10, +0x3C (through its word), this again, +0x240, +0x200, +0x178, +0x140,
 // +0xA0, +0x5C and +0x10 again each torn down, 0x089C16C8(this), and the tail call 0x08A5BC54(this, 0x7C0, 4).
@@ -289,4 +265,3 @@ void func_089C946C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_f1::name, gt::ReturnKind::kind)
-NEW949(0x089C946Cu, func_089C946C, Word);

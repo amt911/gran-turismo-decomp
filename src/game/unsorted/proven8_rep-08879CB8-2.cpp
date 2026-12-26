@@ -166,36 +166,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // 0x08A85B1C builds at sp+4; otherwise the constant 0x08CF6ED8 fills sp. The temporary is assigned to a0 when a0 is not
 // it and destroyed. v0 = the last destroy's.
 
-// 0x08879CB8 (a0 = object whose +0 is the owner): 0x08AB85F0 fills a temporary at sp+4, 0x08AB856C's answer goes
-// through 0x08B77BFC and stands unless that temporary's +0xC is positive (then 0x0886B4E8 on the owner answers);
-// 0x0886B080's object (skipped when null) gets both as arguments through its virtual +8 (a0 = object, a1 = the answer, a2 = a3 = 0) and
-// 0x08875524(sp) -> 0x0887BEF4(->, 0) -> 0x0886BFC0(owner) follow; the temporary is released.
-// v0 = the last release call's, or 0x08D75298 when the temporary is the shared empty one.
-void func_08879CB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AB85F0u, {frame.at(4u)});
-    call(rt, ctx, 0x08AB856Cu, {frame.at(4u)});
-    u32 answer = call(rt, ctx, 0x08B77BFCu, {ctx.gpr[2]});
-    if (static_cast<s32>(word(rt, frame.at(0xCu))) <= 0) {
-        answer = call(rt, ctx, 0x0886B4E8u, {word(rt, self), 2u});
-    }
-    const u32 object = call(rt, ctx, 0x0886B080u, {word(rt, self)});
-    if (object != 0u) call_indirect_result(rt, ctx, word(rt, word(rt, object) + 8u), {object, answer, 0u, 0u});
-    call(rt, ctx, 0x0887BEF4u, {call(rt, ctx, 0x08875524u, {self}), 0u});
-    call(rt, ctx, 0x0886BFC0u, {word(rt, self)});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    if (head == 0x08D75298u) {
-        // The compare leaves the shared head's address in v0 and the temporary in v1.
-        ctx.gpr[2] = 0x08D75298u;
-        ctx.gpr[3] = temporary;
-        return;
-    }
-    const GuestResult remaining = call_floats(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu}, {});
-    if (static_cast<s32>(remaining.v0) <= 0) call_floats(rt, ctx, 0x08B93554u, {head, frame.at(0u)}, {});
-}
-
 // 0x089C10C8 (a0 = object): under the lock at a0+0x2B0, 0x089C15FC builds sp+8 from the constant 0x08CF6ED8, which is
 // assigned to a0+0x264 when different; 0x08B85EB8 / 0x08B855E0 put the value 0x08C8CAE8 into a0+0x230 (the temporary
 // at sp+4 drops its count at sp+1) and the lock is released. v0 = the unlock's.
@@ -215,4 +185,3 @@ void func_08879CB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p8::name, gt::ReturnKind::kind)
-NEW540(0x08879CB8, func_08879CB8, Word);

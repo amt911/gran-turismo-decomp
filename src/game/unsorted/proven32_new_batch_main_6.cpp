@@ -299,21 +299,6 @@ s32 scaled_by_100(s32 value, u32 factor) {
 // 0x08B0E560 (a0 = an object, a1 = another object): 0x08B34888(object + 4), other->+0x58 = object,
 // 0x08B1FBEC(object + 0xF8, other + 0x5C), object->+0xA4 = 0, tail call 0x08B34B24(object + 4).
 
-// 0x08B173EC (a0 = an object): 0x08B28C44(object + 0x18D4) and, while the byte at +0x19DC stays non-zero,
-// 0x08B17240(object) and 0x08B28C74(object + 0x1900); v0 is the byte that ended the loop (0).
-void func_08B173EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    for (;;) {
-        call(rt, ctx, 0x08B28C44u, {self + 0x18D4u});
-        const u32 flag = byte_at(rt, self + 0x19DCu);
-        ctx.gpr[2] = flag;
-        if (flag == 0u) return;
-        call(rt, ctx, 0x08B17240u, {self});
-        call(rt, ctx, 0x08B28C74u, {self + 0x1900u});
-    }
-}
-
 // 0x08B48EAC (a0 = pointer to a mode, f12 = a value): mode 0 scales by 0x40666666 (3.6), mode 1 also by 0x3F1F136A,
 // anything else passes the value through; f0 (and f12) is the result, v0 = 1.
 
@@ -432,4 +417,3 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p32::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08B173ECu, func_08B173EC, Word);

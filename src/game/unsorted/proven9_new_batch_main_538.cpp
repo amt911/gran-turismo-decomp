@@ -147,32 +147,6 @@ s32 trunc_w_s(float value) {
 // are shifted down onto it ((end - a1 - 0x28) >> 3 low-product count), the container's end drops one record and the
 // record now at the end runs its virtual 0 (the destructor of the removed element). v0 = a1.
 
-// 0x08C3A1A4 (a0 = object, a1 = the output, a2 = a pointer to a base, a3 unused): two indexed lookups through the
-// size/pointer pairs at a0+0x14/+0x18 and a0+0x1C/+0x20 (an odd size selects the word at [at + pointer]), then
-// func_08C3141C builds a temporary at sp; the temporary is assigned to a1 when a1 is not sp and released with
-// func_08A5B9EC. v0 = that last answer.
-void func_08C3A1A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 base = word(rt, ctx.gpr[6]);
-    const u32 size1 = word(rt, self + 0x18u);
-    const u32 value1 = word(rt, self + 0x14u);
-    const u32 at1 = base + sra(size1, 1);
-    ctx.gpr[3] = size1 & 1u;
-    const u32 target1 = (size1 & 1u) != 0u ? word(rt, word(rt, at1) + value1) : value1;
-    const u32 first = call(rt, ctx, target1, {at1, value1});
-    const u32 size2 = word(rt, self + 0x20u);
-    const u32 inner2 = word(rt, self + 0x1Cu);
-    const u32 at2 = first + sra(size2, 1);
-    ctx.gpr[3] = (size2 & 1u) != 0u ? inner2 : sra(size2, 1);
-    const u32 target2 = (size2 & 1u) != 0u ? word(rt, word(rt, at2) + inner2) : inner2;
-    const GuestResult second = call_result(rt, ctx, target2, {at2, first});
-    call(rt, ctx, 0x08C3141Cu, {frame.at(0u), first, second.v0, second.v1});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08C4B43C (a0 = container with its end at +4, a1 = destination, a2 = source): copies the whole range
 // [a2, word(a0+4)) in 0x18-byte records onto the destination, appends it through func_08C4B42C and shrinks the
 // container's size by the copied byte count with the low three bits cleared. v0 = a1.
@@ -203,8 +177,6 @@ void build_value_from_temporaries(Runtime &rt, AllegrexContext &ctx, u32 accesso
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
 }
-
-void func_088282A0(Runtime &rt, AllegrexContext &ctx) { build_value_from_temporaries(rt, ctx, 0x0885C3BCu); }
 
 // 0x0886A464 (a0 = owner whose +4 is a ring buffer base, a1 = data, a2 = a kind byte, a3 = a value word): kind 0
 // hands the object at base+8 to func_088750AC; otherwise it appends an entry to the ring (index at table+0x4200,
@@ -261,5 +233,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p9::name, gt::ReturnKind::kind)
-NEW538(0x08C3A1A4u, func_08C3A1A4, Word);
-NEW538(0x088282A0u, func_088282A0, Word);

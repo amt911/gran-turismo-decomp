@@ -235,92 +235,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 block) {
     if (count_down(rt, ctx, block + 8u)) call_virtual(rt, ctx, block, 0xCu, {block});
 }
 
-void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0x20u), count);
-    if (count == 0u) return;  // v0 is untouched, as the original leaves it
-    const u32 end = word(rt, vector + 4u);
-    const u32 capacity = word(rt, vector + 8u);
-    const u32 room = capacity - end;
-    if (static_cast<u32>(signed_of(room) >> 3) < count) {
-        u32 begin = word(rt, vector);
-        const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
-        put(rt, frame.at(8u), size);
-        if (0x1FFFFFFFu - size < count) call(rt, ctx, 0x08B5ADDCu, {0x08CA0718u});
-        const u32 grow = word(rt, size < count ? frame.at(0x20u) : frame.at(8u));
-        const u32 total = size + grow;
-        u32 bytes = 0xFFFFFFF8u;
-        u32 block = 0u;
-        if (total < size) {
-            block = call(rt, ctx, 0x08B35DA0u, {bytes});
-        } else {
-            bytes = total << 3;
-            if (total != 0u) block = call(rt, ctx, 0x08B35DA0u, {bytes});
-        }
-        if (total != 0u) begin = word(rt, vector);  // read again after the allocation
-        const u32 front = call(rt, ctx, 0x08BA7F84u, {begin, position, block, frame.at(3u)});
-        // The copies go on after the inserted ones: from `front`, which the fill (void) does not return.
-        (void)call(rt, ctx, 0x08BA7F34u, {front, word(rt, frame.at(0x20u)), value, frame.at(2u)});
-        const u32 back = call(rt, ctx, 0x08BA7F84u,
-                              {position, word(rt, vector + 4u), front + (word(rt, frame.at(0x20u)) << 3), frame.at(1u)});
-        call(rt, ctx, 0x08BA76B8u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-        const u32 old_begin = word(rt, vector);
-        if (old_begin != 0u) call(rt, ctx, 0x08B35254u, {old_begin});
-        put(rt, vector + 8u, block + bytes);
-        put(rt, vector + 4u, back);
-        put(rt, vector, block);
-        ctx.gpr[2] = block + bytes;
-        return;
-    }
-    // With room: the value goes to the frame element first, holding one use of its control block.
-    const u32 element = frame.at(0xCu);
-    const u32 block = word(rt, value + 4u);
-    put(rt, element + 4u, block);
-    put(rt, element, word(rt, value));
-    if (block != 0u) count_up(rt, ctx, block + 4u);
-    const u32 after = static_cast<u32>(signed_of(word(rt, vector + 4u) - position) >> 3);
-    if (count < after) {
-        const u32 old_end = word(rt, vector + 4u);
-        call(rt, ctx, 0x08BA7FD4u, {old_end - (count << 3), old_end, old_end, frame.at(6u)});
-        const u32 source_end = old_end - (word(rt, frame.at(0x20u)) << 3);
-        const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 3);
-        put(rt, vector + 4u, word(rt, vector + 4u) + (word(rt, frame.at(0x20u)) << 3));
-        if (signed_of(middle) > 0) {
-            u32 source = source_end;
-            u32 destination = old_end;
-            for (u32 index = 0u; index != middle; ++index) {
-                source -= 8u;
-                destination -= 8u;
-                const u32 moved = word(rt, source);
-                const u32 old_block = word(rt, destination + 4u);
-                put(rt, destination, moved);
-                const u32 new_block = word(rt, source + 4u);
-                const u32 slot = destination + 4u;
-                if (new_block == old_block) continue;
-                if (new_block != 0u) count_up(rt, ctx, new_block + 4u);
-                const u32 previous = word(rt, slot);
-                if (previous != 0u) release_shared(rt, ctx, previous);
-                put(rt, slot, new_block);
-            }
-        }
-        call(rt, ctx, 0x08BA7880u, {position, position + (word(rt, frame.at(0x20u)) << 3), element});
-    } else {
-        call(rt, ctx, 0x08BA7E94u, {end, count - after, element, frame.at(5u)});
-        const u32 new_end = word(rt, vector + 4u) + ((word(rt, frame.at(0x20u)) - after) << 3);
-        put(rt, vector + 4u, new_end);
-        call(rt, ctx, 0x08BA7EE4u, {position, end, new_end, frame.at(4u)});
-        put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
-        ctx.gpr[2] = after << 3;  // what the fill of an empty range leaves
-        call(rt, ctx, 0x08BA7880u, {position, end, element});
-    }
-    const u32 element_block = word(rt, frame.at(0x10u));
-    if (element_block != 0u) release_shared(rt, ctx, element_block);
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08BBAA74 (self, actor): returns with v0 = 0 when self->+8 (the world object) is null. Otherwise it sets two graphics
 // states up, reads the actor's position (0x08AF26F0) and direction (0x08AF2724), passes the world's +0x68 to
@@ -334,4 +248,3 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1016(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1016::name, gt::ReturnKind::kind)
-NEW1016(0x08BA86F4u, func_08BA86F4, Word);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A6CB30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -22,41 +26,6 @@ static void move_holder_r512(Runtime &rt, AllegrexContext &ctx, u32 out, u32 tem
 }
 
 } // namespace
-
-// Builds a value into the holder `out` from virtual +0x3C of an object. Mode 0 uses the object in `source`; mode 1 first
-// runs 0x08A6C228 on what 0x08A6C410 returns and the value of the object in `operand`. Other modes do nothing.
-void func_08A6CB30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 mode = argument(ctx, 2);
-    const u32 operand = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (mode == 0u) {
-        const u32 object = word(rt, source);
-        require_object_r512(rt, ctx, object, 0x08CB06B8u);
-        const u32 value = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        const u32 temporary = frame.at(8u);
-        call(rt, ctx, 0x08A85B1Cu, {temporary, value});
-        move_holder_r512(rt, ctx, out, temporary);
-        return;
-    }
-    if (mode != 1u) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 base_holder = frame.at(0u);
-    call(rt, ctx, 0x08A6C410u, {base_holder});
-    const u32 base = word(rt, base_holder);
-    if (base == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0754u});
-    const u32 object = word(rt, operand);
-    require_object_r512(rt, ctx, object, 0x08CB06B8u);
-    const u32 value = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    const u32 temporary = frame.at(4u);
-    const u32 combined = call(rt, ctx, 0x08A6C228u, {base, value});
-    call(rt, ctx, 0x08A85B1Cu, {temporary, combined});
-    move_holder_r512(rt, ctx, out, temporary);
-    call(rt, ctx, 0x08A5B9ECu, {base_holder});
-}
 
 // Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
 // characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
@@ -105,21 +74,6 @@ void func_08A797A0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
-void func_08A85D78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 operand = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, operand);
-    const u32 own = word(rt, self + 0x14u);
-    require_object_r512(rt, ctx, object, 0x08CB181Cu);
-    const u32 other = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    const u32 temporary = frame.at(0u);
-    call(rt, ctx, 0x08A85B1Cu, {temporary, own + other});
-    move_holder_r512(rt, ctx, out, temporary);
-}
-
 // Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
 // `operand` returns, wrapped by 0x08A8B098.
 void func_08A8B2C8(Runtime &rt, AllegrexContext &ctx) {
@@ -144,7 +98,54 @@ void func_08A8B2C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A6CB30
 } // namespace gt::game
 
-GT_DECOMP(0x08A6CB30u, gt::game::st_08A6CB30::func_08A6CB30, gt::ReturnKind::Void);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A6CB30;
+
+// Builds a value into the holder `out` from virtual +0x3C of an object. Mode 0 uses the object in `source`; mode 1 first
+// runs 0x08A6C228 on what 0x08A6C410 returns and the value of the object in `operand`. Other modes do nothing.
+GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, u32 source, u32 mode, u32 operand)) {
+    Frame frame(game, 0x20u);
+    if (mode == 0u) {
+        const u32 object = word(game, source);
+        require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
+        const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
+        const u32 temporary = frame.at(8u);
+        adhoc_new_integer_object(game, temporary, value);
+        move_holder_r512(game.rt, game.ctx, out, temporary);
+        return;
+    }
+    if (mode != 1u) {
+        return;
+    }
+    const u32 base_holder = frame.at(0u);
+    func_08A6C410(game, base_holder, source);
+    const u32 base = word(game, base_holder);
+    if (base == 0u) gt_core_null_object_check(game);
+    const u32 object = word(game, operand);
+    require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
+    const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
+    const u32 temporary = frame.at(4u);
+    const u32 combined = func_08A6C228(game, base, value);
+    adhoc_new_integer_object(game, temporary, combined);
+    move_holder_r512(game.rt, game.ctx, out, temporary);
+    gt_core_holder_destroy(game, base_holder);
+}
+
+// Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
+GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, u32 self, u32 out, u32, u32 operand)) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, operand);
+    const u32 own = word(game, self + 0x14u);
+    require_object_r512(game.rt, game.ctx, object, 0x08CB181Cu);
+    const u32 other = call_virtual(game, object, 0x3Cu, {object}).v0;
+    const u32 temporary = frame.at(0u);
+    adhoc_new_integer_object(game, temporary, own + other);
+    move_holder_r512(game.rt, game.ctx, out, temporary);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A797A0u, gt::game::st_08A6CB30::func_08A797A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A85D78u, gt::game::st_08A6CB30::func_08A85D78, gt::ReturnKind::Void);
 GT_DECOMP(0x08A8B2C8u, gt::game::st_08A6CB30::func_08A8B2C8, gt::ReturnKind::Word);

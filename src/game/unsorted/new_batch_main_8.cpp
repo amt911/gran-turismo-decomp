@@ -177,34 +177,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 
 
 
-void func_0883DA48(Runtime &rt, AllegrexContext &ctx) { compare_emit_long(rt, ctx, 0x3Cu, 0x089300C0u); }
-void func_0883E924(Runtime &rt, AllegrexContext &ctx) { compare_emit_long(rt, ctx, 0x3Cu, 0x089300B0u); }
-void func_08840C7C(Runtime &rt, AllegrexContext &ctx) { compare_emit_day(rt, ctx, 0x50u, 0x089304C0u); }
-void func_08840D00(Runtime &rt, AllegrexContext &ctx) { compare_emit_day(rt, ctx, 0x50u, 0x089304C8u); }
-
-
-void func_08A96840(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x34u, FieldKind::Byte, CompareOp::FieldAtLeast, 0x08CB21E8u, 0x08A97A6Cu); }
-
-
-
-void func_08AB2158(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::FieldAtLeast, 0x08CB3AF0u, 0x08A97A6Cu); }
-
-
-// Releases the four pointers at +4, +8, +0xC, +0x10 and clears the byte at +0. v0 ends as the last loaded pointer (or the
-// release's result when it was non-null), as the original leaves it.
-void func_0892C034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u}) {
-        const u32 pointer = word(rt, self + offset);
-        ctx.gpr[2] = pointer;
-        if (pointer != 0u) {
-            call(rt, ctx, 0x08B61FC0u, {pointer});
-            put(rt, self + offset, 0u);
-        }
-    }
-    rt.memory().store8(self, 0u);
-}
-
 // Copies 0x34 bytes from a1 into this + 0x44, sets the byte at this + 0x78 and unlocks this->4 + 4.
 
 // A derived constructor: two vtable stores, a base constructor at this + 4, an RTTI/offset word fix-up, then a base
@@ -217,10 +189,3 @@ void func_0892C034(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_8::name, gt::ReturnKind::kind)
-NEW8(0x0883DA48u, func_0883DA48, Word);
-NEW8(0x0883E924u, func_0883E924, Word);
-NEW8(0x08840C7Cu, func_08840C7C, Word);
-NEW8(0x08840D00u, func_08840D00, Word);
-NEW8(0x0892C034u, func_0892C034, Word);
-NEW8(0x08A96840u, func_08A96840, Word);
-NEW8(0x08AB2158u, func_08AB2158, Word);

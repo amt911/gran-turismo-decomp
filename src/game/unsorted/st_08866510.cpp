@@ -1,4 +1,17 @@
 // Structured rewrites of functions from 08866510 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -15,91 +28,86 @@ static u32 &kept_register_r2141(AllegrexContext &ctx) { return ctx.gpr[16]; }
 
 } // namespace
 
+} // namespace st_08866510
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08866510;
+
 // (a, -, record, source, outputs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's value is
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
-void func_08866510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a = argument(ctx, 0);
-    const u32 record = argument(ctx, 2);
-    const u32 source = argument(ctx, 3);
-    const u32 outputs = argument(ctx, 4);
+GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, u32 a, u32, u32 record, u32 source, u32 outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, guest::heap_lock, {kLock});
-    const u32 lock = call(rt, ctx, 0x088666E8u, {kLock});
-    const u32 resolved = call(rt, ctx, 0x088666F0u, {record, a, lock});
-    if (s8_at(rt, record + 8u) != 0) {
-        u32 value = call(rt, ctx, 0x088A7308u, {source, resolved});
-        if (s8_at(rt, record + 9u) != 0) {
-            const u64 id = call_wide(rt, ctx, 0x088A5EE0u, {source});
+    Frame frame(game, 0x30u);
+    gt_libc_page_heap_heap_lock(game, kLock);
+    func_088666E8(game);
+    const u32 resolved = func_088666F0(game, record, a);
+    if (s8_at(game, record + 8u) != 0) {
+        u32 value = func_088A7308(game, source, resolved);
+        if (s8_at(game, record + 9u) != 0) {
+            CarParameter_car_code(game, source);
             for (u32 i = 0u; i < 2u; ++i) {
-                value = call(rt, ctx, 0x08897F60u, {outputs + i * 0x30u, value, static_cast<u32>(id), static_cast<u32>(id >> 32)});
+                value = func_08897F60(game, outputs + i * 0x30u, value);
             }
         }
-    } else if (s8_at(rt, record + 9u) != 0) {
-        call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-        u32 value = call(rt, ctx, 0x088A7308u, {frame.at(0u), resolved});
+    } else if (s8_at(game, record + 9u) != 0) {
+        func_088A79AC(game, frame.at(0u), 0u);
+        u32 value = func_088A7308(game, frame.at(0u), resolved);
         for (u32 i = 0u; i < 2u; ++i) {
-            value = call(rt, ctx, 0x088972BCu, {outputs + i * 0x30u, value});
+            value = func_088972BC(game, outputs + i * 0x30u, value);
         }
-        call(rt, ctx, 0x088A7548u, {frame.at(0u)});
+        func_088A7548(game, frame.at(0u));
     }
-    call(rt, ctx, guest::heap_unlock, {kLock});
+    gt_libc_page_heap_heap_unlock(game, kLock);
 }
 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
-void func_0887871C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x40u);
     const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {text});
-    const u32 value = call(rt, ctx, 0x08AB856Cu, {text});
-    const u32 low = call(rt, ctx, 0x08B77BF4u, {value});
-    const float number = call_float(rt, ctx, 0x08B71EC8u, {low, given_high(ctx)});
-    const u32 string = call(rt, ctx, 0x08AB856Cu, {text});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const u32 entry = call(rt, ctx, 0x088756F0u, {self, 0x08CA0088u, string});
+    func_08AB85F0(game, text, a1);
+    const u32 value = func_08AB856C(game, text);
+    const u64 both = func_08B77BF4(game, value);
+    const u32 low = static_cast<u32>(both);
+    const float number = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+    const u32 string = func_08AB856C(game, text);
+    if (s32_at(game, frame.at(0xCu)) > 0) {
+        const u32 entry = func_088756F0(game, self, 0x08CA0088u, string);
         if (entry != 0u) {
-            const u32 part = call(rt, ctx, 0x0886A9A0u, {entry, 2u});
-            if (part != 0u) call(rt, ctx, 0x08881A5Cu, {part}, {number});
+            const u32 part = func_0886A9A0(game, entry, 2u);
+            if (part != 0u) func_08881A5C(game, part, number);
         }
     }
-    const u32 data = word(rt, frame.at(4u));
+    const u32 data = word(game, frame.at(4u));
     const u32 block = data - 0xCu;
     const u32 sentinel = 0x08D75298u;
-    give(ctx, sentinel);
     if (block != sentinel) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B93554u, {block, frame.at(0u)});
+        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B93554(game, block);
         }
     }
 }
 
 // Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object a0 points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
-void func_088E5C1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 2);
-    const u32 record = word(rt, argument(ctx, 0)) + 0x4C0u;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 current = word(rt, record + 0x10u);
-    give(ctx, current);
+GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, u32 a0, u32, u32 value)) {
+    const u32 record = word(game, a0) + 0x4C0u;
+    Frame frame(game, 0x10u);
+    const u32 current = word(game, record + 0x10u);
     if (current == value) return;
-    const u32 old = word(rt, record + 0xCu);
-    give(ctx, old);
+    const u32 old = word(game, record + 0xCu);
     if (old != 0u) {
-        call(rt, ctx, 0x08B35254u, {old});
-        put(rt, record + 0xCu, 0u);
-        put(rt, record + 0x10u, 0u);
+        gt_libc_free(game, old);
+        put(game, record + 0xCu, 0u);
+        put(game, record + 0x10u, 0u);
     }
     if (value == 0u) return;
-    const u32 handle = call(rt, ctx, 0x08B2B5E0u, {value});
-    put(rt, record + 0xCu, handle);
-    put(rt, record + 0x10u, value);
+    const u32 handle = func_08B2B5E0(game, value);
+    put(game, record + 0xCu, handle);
+    put(game, record + 0x10u, value);
 }
 
-} // namespace st_08866510
 } // namespace gt::game
-
-GT_DECOMP(0x08866510u, gt::game::st_08866510::func_08866510, gt::ReturnKind::Void);
-GT_DECOMP(0x0887871Cu, gt::game::st_08866510::func_0887871C, gt::ReturnKind::Word);
-GT_DECOMP(0x088E5C1Cu, gt::game::st_08866510::func_088E5C1C, gt::ReturnKind::Word);

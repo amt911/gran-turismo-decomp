@@ -1,0 +1,33 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_element(Game &game, u32 chars, Frame &frame) {
+    constexpr u32 kEmptyRep = 0x08D75298u;
+    const u32 rep = chars - 0xCu;
+    if (rep == kEmptyRep) return;
+    const u32 previous = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(previous) <= 0) func_08B93554(game, rep);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BBE6F0u, func_08BBE6F0, Void, (Game &game, u32 element, u32 end)) {
+    Frame frame(game, 0x30u);
+    if (element == end) return;
+    do {
+        const u32 chars = word(game, element);
+        release_element(game, chars, frame);
+        element += 0x10u;
+    } while (element != end);
+}
+
+} // namespace gt::game

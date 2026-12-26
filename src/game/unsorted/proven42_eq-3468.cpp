@@ -84,46 +84,6 @@ void destroy_slot_table(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// func_089F11A0: allocates count words, copies the source list into it, and calls func_08A5BAD8 for each slot that differs.
-void func_089F11A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 source0 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0);
-    const u32 bytes = count << 2;
-    call(rt, ctx, 0x089FD978u, {self, a1});
-    put(rt, self, 0x08CBA5F8u);
-    call(rt, ctx, 0x08A76ABCu, {self + 0x1Cu, a1});
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    const u32 base = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    put(rt, self + 0x28u, base + bytes);
-    put(rt, self + 0x20u, base);
-    put(rt, self + 0x24u, base);
-    call(rt, ctx, 0x08A76AA0u, {sp + 4u});
-    call(rt, ctx, 0x08B85AF4u, {base, count, sp + 4u, sp});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-    const u32 end = bytes + word(rt, self + 0x20u);
-    put(rt, self + 0x24u, end);
-    if (static_cast<s32>(count) > 0) {
-        u32 index = 0u;
-        u32 source = source0;
-        do {
-            const u32 p = word(rt, self + 0x20u) + (index << 2);
-            ++index;
-            if (source != p) {
-                call(rt, ctx, 0x08A5BAD8u, {p, word(rt, source)});
-            } else {
-                ctx.gpr[2] = p;
-            }
-            source += 4u;
-        } while (index != count);
-    }
-}
-
 // func_0885A6BC, func_0885AEF0, func_08A466C4: build a 0x38-byte entry for a type name, link it, then walk a 3-entry
 // table of (object, callback) pairs and release the list head.
 void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 table_begin, u32 table_end, u32 error_text) {
@@ -175,4 +135,3 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p42::name, gt::ReturnKind::Word)
-NEWM(0x089F11A0u, func_089F11A0);

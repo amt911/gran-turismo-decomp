@@ -1,0 +1,52 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Bound-call node constructor (0x08BF3848 / 0x08BEA858 / 0x08C06C3C, the family of hot batch 161): a0 = out,
+// a1 = text, a2 / a3 / t0 = three two-word pairs. 0x08A69B3C(stack + 8, text) builds a temporary, 0x08A5BC20(0x2C, 4)
+// allocates the node and 0x08A98220(node, temporary) initialises it; the vtable goes in word 0 and the pairs at
+// +0x14/+0x18, +0x1C/+0x20, +0x24/+0x28. The original tests the first pair against 0x08B867AC / 0 and stores the same
+// words on every path. 0x08A69D68(temporary, pair[0]), the node into the stack word, 0x08A5D414(&slot, &node),
+// 0x08A7C5C8(out, &slot) and 0x08A5B9EC(&slot) finish it.
+void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
+    Frame frame(game, 0x50u);
+    const u32 first_word = word(game, pair_value);
+    const u32 second_word = word(game, pair_value + 4u);
+    const u32 third_first = word(game, third);
+    const u32 fourth_first = word(game, fourth);
+    const u32 third_second = word(game, third + 4u);
+    const u32 fourth_second = word(game, fourth + 4u);
+    func_08A69B3C(game, frame.at(8u), a1);
+    const u32 node = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, node, frame.at(8u));
+    put(game, node, vtable);
+    put(game, node + 0x18u, second_word);
+    put(game, node + 0x14u, first_word);
+    put(game, node + 0x20u, third_second);
+    put(game, node + 0x1Cu, third_first);
+    put(game, node + 0x28u, fourth_second);
+    put(game, node + 0x24u, fourth_first);
+    func_08A69D68(game, frame.at(8u));
+    put(game, frame.at(0u), node);
+    func_08A5D414(game, frame.at(4u), frame.at(0u));
+    func_08A7C5C8(game, self, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(4u));
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BEA858u, func_08BEA858, Void, (Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fourth)) {
+    bound_node(game, self, a1, pair_value, third, fourth, 0x08CCDC90u);
+}
+
+} // namespace gt::game

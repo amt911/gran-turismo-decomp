@@ -51,27 +51,7 @@ void destroy_range(Runtime &rt, AllegrexContext &ctx, u32 first, u32 last, u32 d
     } while (element != first);
 }
 
-void func_089DBE58(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    call_full(rt, ctx, kReleaseHolder, {self + 0x13Cu});
-    call_full(rt, ctx, kReleaseHolder, {self + 0x138u});
-    const u32 chars = word(rt, self + 0x134u);
-    const u32 rep = chars - 0xCu;
-    if (rep != kEmptyStringRep) {
-        if (static_cast<s32>(call_full(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu}).v0) <= 0)
-            call_full(rt, ctx, kStringRepDestroy, {rep, frame.at(3u)});
-    }
-    destroy_range(rt, ctx, self + 0x11Cu, self + 0x134u, kDestroyFirst, frame.at(2u));
-    destroy_range(rt, ctx, self + 0x104u, self + 0x11Cu, kDestroyOther, frame.at(1u));
-    destroy_range(rt, ctx, self + 0xECu, self + 0x104u, kDestroyOther, frame.at(0u));
-    call_full(rt, ctx, kFinish, {self});
-}
-
 } // namespace
 } // namespace big_089DBE58
 } // namespace gt::game
 
-GT_DECOMP(0x089DBE58u, gt::game::big_089DBE58::func_089DBE58, gt::ReturnKind::Word);

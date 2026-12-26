@@ -73,29 +73,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 
 // --- one output temporary, classified then built ---
 
-// 0x0882E8B0 (a0 = output, a1): a temporary at sp+8 comes from 0x088297A8, 0x088294D0 / 0x0885E710 reduce it and
-// 0x08917A98 classifies it; the answer picks the result at sp+4 (0) or sp (1), which 0x08A85B1C builds and which is
-// assigned to a0 when it is not that temporary. v0 = the last destroy's.
-void func_0882E8B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088297A8u, {frame.at(8u), ctx.gpr[5]});
-    const u32 first = word(rt, frame.at(8u));
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 reduced = call(rt, ctx, 0x088294D0u, {first});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 value = call(rt, ctx, 0x0885E710u, {reduced});
-    if (call(rt, ctx, 0x08917A98u, {value}) == 0u) {
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), 1u});
-        if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-        ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(4u), 0u});
-    if (out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // 0x08936ED0 (a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and +0x13C
 // (four bytes apart), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0 and the work goes on in 0x08938FCC(+0x1F4).
 
@@ -133,10 +110,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
     if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
-void func_089D0D4C(Runtime &rt, AllegrexContext &ctx) {
-    build_through_count(rt, ctx, 0x089CD62Cu, 0x08CA697Cu, 0x08CA69B8u, 0x089CFAB8u, 0x08A97A6Cu, 1u);
 }
 
 // 0x08A06BF8 (a0 = object, a1 = pointer to a source): a 0x34-byte record at sp+4 (vtable 0x08CCE190, a static head,
@@ -213,5 +186,3 @@ void func_089D0D4C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p11::name, gt::ReturnKind::kind)
-NEW540(0x0882E8B0u, func_0882E8B0, Word);
-NEW540(0x089D0D4Cu, func_089D0D4C, Word);

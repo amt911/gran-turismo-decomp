@@ -98,52 +98,12 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // 0x08ABB2E4: calls vtable slot 0x68 on each word +4 of the list at 0x08D77184, calls 0x08ABA3AC, then calls slot 0x6C
 // on the (re-read) list's members.
 
-// 0x08ACEB40 (a0 = the table base, a1 = an element index, a2 = the caller's pointer): the element is 0xF0 bytes
-// ((index << 8) - (index << 4), as the asm builds it); when its flag byte at +0x4F5 is zero, sets it, stores a2 at
-// +0x4C8, calls 0x08B24238(a2), then 0x08ACEA1C and tail-calls 0x08ACEA8C with (a0, element + 0x420). The already-set
-// path returns the flag byte in v0.
-void func_08ACEB40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 offset = (index << 8) - (index << 4);
-    const u32 element = self + offset;
-    const u32 table = self + offset + 0x420u;
-    const u32 flag = rt.memory().load8(element + 0x4F5u);
-    if (flag != 0u) {
-        ctx.gpr[2] = flag;
-        return;
-    }
-    rt.memory().store8(element + 0x4F5u, 1u);
-    put(rt, element + 0x4C8u, argument);
-    call(rt, ctx, 0x08B24238u, {argument});
-    call(rt, ctx, 0x08ACEA1Cu, {self, table});
-    tail_call(ctx, 0x08ACEA8Cu, {self, table});
-}
-
 // 0x08AEFF5C: 0x08AF0910(0), then releases the two ids at 0x08D41AD0 + 0x538 / +0x53C when either is non-negative
 // (storing -1 back), and the pointer at +0x540 when set (clearing +0x540 and +0x544). v0 ends as the last word read
 // from +0x540 when that pointer is null, as the original leaves it.
-
-// The field at this + 0x14 is a word multiplied by the virtual's answer (mult / mflo: signed), emitted as a day.
-void func_08A6026C(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x4Cu, FieldKind::Word, CompareOp::FieldAtLeastUnsigned, 0x08CB00F8u, 0x08A97A6Cu); }
-
-void func_08A739C8(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x38u, FieldKind::SignedHalf, CompareOp::NotEqual, 0x08CB0BA8u, 0x08A97A6Cu); }
-
-
-
-void func_08AB0824(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x48u, FieldKind::UnsignedHalf, CompareOp::Equal, 0x08CB3A78u, 0x08A97A6Cu); }
-
-void func_08AB225C(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::ResultAtLeastUnsigned, 0x08CB3AF0u, 0x08A97A6Cu); }
 
 } // namespace
 } // namespace new_batch_main_530_p7
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p7::name, gt::ReturnKind::kind)
-NEW530(0x08A6026Cu, func_08A6026C, Word);
-NEW530(0x08A739C8u, func_08A739C8, Word);
-NEW530(0x08AB0824u, func_08AB0824, Word);
-NEW530(0x08AB225Cu, func_08AB225C, Word);
-NEW530(0x08ACEB40u, func_08ACEB40, Word);

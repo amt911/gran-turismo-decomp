@@ -204,8 +204,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn, boo
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-void func_088572F8(Runtime &rt, AllegrexContext &ctx) { text_pair(rt, ctx, 0x088A63D4u, 0x088A63F4u, true); }
-
 // 0x08B05500 (a0 = the record): two indices (the signed halves at +0x1C and +0x1E) select 0xF0-byte elements of the table
 // the word at +0x24 points to; the second one walks the chain (each element's +0xE8 half indexes the next) calling
 // 0x08B05444 on every element. The function also lays out a 0x40-byte iterator on its stack (never read by anyone: the
@@ -243,4 +241,3 @@ void func_088572F8(Runtime &rt, AllegrexContext &ctx) { text_pair(rt, ctx, 0x088
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p13::name, gt::ReturnKind::kind)
-NEW190(0x088572F8u, func_088572F8, Word);

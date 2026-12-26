@@ -226,9 +226,6 @@ void destroy_object(Runtime &rt, AllegrexContext &ctx) {
     (void)call_full(rt, ctx, 0x088D5CF0u, {self + 4u});
 }
 
-void func_088E2F80(Runtime &rt, AllegrexContext &ctx) { destroy_object(rt, ctx); }
-void func_088E379C(Runtime &rt, AllegrexContext &ctx) { destroy_object(rt, ctx); }
-
 // ------------------------------------------------------------------------------------------------------ 08A76330
 
 constexpr u32 kEmptyRep = 0x08D74FD0u;
@@ -266,88 +263,6 @@ void push_string(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 value) {
     put(rt, vector + 4u, (end != 0u ? word(rt, vector + 4u) : 0u) + 4u);
 }
 
-void func_08A76330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 scratch = frame.at(0u);     // the empty allocator 0x08C24F04 takes
-    const u32 dispose = frame.at(1u);     // the empty allocator 0x08B8542C takes
-    const u32 quoted = frame.at(4u);      // copy of a quoted token
-    const u32 identifier = frame.at(8u);  // copy of an identifier token
-    const u32 current = frame.at(0xCu);   // the token being built
-    const u32 vector = frame.at(0x10u);
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    u32 text = word(rt, source);
-
-    while (char_at(rt, text) != 0) {
-        put(rt, current, kEmptyRep + 0xCu);
-        s32 c = char_at(rt, text);
-        while (is_space(c)) {
-            ++text;
-            c = char_at(rt, text);
-        }
-        if (is_letter(c) || c == '_') {
-            u32 byte = static_cast<u32>(c);
-            for (;;) {
-                ++text;
-                append(rt, ctx, current, byte);
-                c = char_at(rt, text);
-                if (c == 0 || !(static_cast<u32>(c - '0') < 10u || is_letter(c) || c == '_')) break;
-                byte = static_cast<u32>(c);
-            }
-            (void)call_full(rt, ctx, 0x08A69654u, {identifier, current});
-            push_string(rt, ctx, vector, identifier);
-            (void)call_full(rt, ctx, 0x08A69D68u, {identifier});
-        } else if (c == '\'') {
-            ++text;
-            c = char_at(rt, text);
-            while (c != 0 && c != '\'') {
-                if (c == '\\' && char_at(rt, text + 1u) == '\'') {
-                    ++text;
-                    c = char_at(rt, text);
-                }
-                if (c != 0) {
-                    append(rt, ctx, current, static_cast<u32>(c));
-                    ++text;
-                }
-                c = char_at(rt, text);
-            }
-            if (c == '\'') {
-                (void)call_full(rt, ctx, 0x08A69654u, {quoted, current});
-                ++text;
-                push_string(rt, ctx, vector, quoted);
-                (void)call_full(rt, ctx, 0x08A69D68u, {quoted});
-            }
-        } else if (c == ':') {
-            if (char_at(rt, text + 1u) != ':') {
-                ++text;
-            } else {
-                const u32 end = word(rt, vector + 4u);
-                const u32 begin = word(rt, vector);
-                text += 2u;
-                if (begin == end) push_string(rt, ctx, vector, kEmptyText);
-            }
-        }
-        // Any other character is left in place, as in the original.
-        const u32 data = word(rt, current);
-        const u32 rep = data - 0xCu;
-        if (rep != kEmptyRep) {
-            if (static_cast<s32>(call_full(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}).v0) <= 0) {
-                (void)call_full(rt, ctx, 0x08B8542Cu, {rep, dispose});
-            }
-        }
-    }
-
-    (void)call_full(rt, ctx, 0x08A760B4u, {self, vector});
-    (void)call_full(rt, ctx, 0x08C24F04u, {word(rt, vector), word(rt, vector + 4u), scratch});
-    const u32 begin = word(rt, vector);
-    const u32 words = static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - begin) >> 2);
-    ctx.gpr[2] = words;
-    if (begin != 0u) (void)call_full(rt, ctx, 0x08A5BC54u, {begin, words << 2, 4u});
-}
-
 // ------------------------------------------------------------------------------------------------------ 08B1A9E4
 
 constexpr u32 kShutdownFlag = 0x08D689E0u;
@@ -360,27 +275,6 @@ constexpr u32 kShutdownHigh = 0x08D70000u;  // the relocated `lui` left in v0
 // ------------------------------------------------------------------------------------------------------ 08B75204
 
 constexpr u32 kKindTable = 0x08D72BB4u;
-
-void func_08B75204(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_full(rt, ctx, 0x08B7450Cu, {table, state});
-    const s32 index = static_cast<s32>(word(rt, state + 0x9BCu));
-    if (index < 0x133) {
-        const u32 kind = rt.memory().load8(kKindTable + static_cast<u32>(index));
-        const u32 record = word(rt, table + (static_cast<u32>(index) << 2));
-        if (kind == 4u) {
-            const u32 value = word(rt, record) & ~1u;
-            put(rt, table + 0x4D0u, value);
-            put(rt, record, value);
-            ctx.gpr[2] = value;
-            ctx.gpr[3] = record;
-            return;
-        }
-    }
-    (void)call_full(rt, ctx, 0x08B77B04u, {});
-}
 
 // ------------------------------------------------------------------------------------------------------ 088D351C
 
@@ -521,8 +415,4 @@ void func_088D351C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_d2
 }  // namespace gt::game
 
-GT_DECOMP(0x088E2F80u, gt::game::walls_d2::func_088E2F80, gt::ReturnKind::Word);
-GT_DECOMP(0x088E379Cu, gt::game::walls_d2::func_088E379C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A76330u, gt::game::walls_d2::func_08A76330, gt::ReturnKind::Word);
-GT_DECOMP(0x08B75204u, gt::game::walls_d2::func_08B75204, gt::ReturnKind::Word);
 GT_DECOMP(0x088D351Cu, gt::game::walls_d2::func_088D351C, gt::ReturnKind::Word);

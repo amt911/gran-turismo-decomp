@@ -40,34 +40,7 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     return call_full(rt, ctx, target, arguments);
 }
 
-void func_08B480C0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
-    const u32 raw_mode = ctx.gpr[7];
-    const u32 mode = raw_mode & 0xFFu;
-    call_virtual(rt, ctx, self, 0x14u, {self, name, other, raw_mode});
-
-    u32 found = 0xFFFFFFFFu;
-    for (u32 node = word(rt, self + 0x30u); node != 0u; node = word(rt, node + 8u)) {
-        const u32 entry = word(rt, node);
-        if (rt.memory().load8(entry + 0x30u) == 0u) continue;
-        if (static_cast<std::int32_t>(word(rt, entry)) < 0) continue;
-        if (name == 0u && other == 0u) continue;
-        const u32 compare = mode != 0u ? kCompareMode1 : kCompareMode0;
-        if (name != 0u && call_full(rt, ctx, compare, {name, entry + 4u}).v0 == 0u) continue;
-        if (other != 0u && call_full(rt, ctx, compare, {other, entry + 0x1Au}).v0 == 0u) continue;
-        found = word(rt, entry);
-        break;
-    }
-
-    call_virtual(rt, ctx, self, 0x18u, {self});
-    ctx.gpr[2] = found;
-}
-
 } // namespace
 } // namespace big_08B480C0
 } // namespace gt::game
 
-GT_DECOMP(0x08B480C0u, gt::game::big_08B480C0::func_08B480C0, gt::ReturnKind::Word);

@@ -133,34 +133,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // null) - sets +0xC to 1, 0x08A71E28(this + 0x10, a1), and clears +0x14..+0x1C, the byte at +0x24, +0x20, +0x28 and the
 // byte at +0x2C. v0 = this + 0x14.
 
-// 0x208 (0x08ACB3B4, a0 = object): takes the 0x08B34888 lock on this+0x60, asks 0x08C7B1A8 for a state and, when the byte
-// at +0x8C is set and the state is not 1..4, asks 0x08C7B190(word at +0x94) for a value (+0x90 = it, byte +0x8D = 1 when
-// it is null) and clears +0x8C. Otherwise state 2 runs 0x08C7B1D8(1), state 3 0x08C7B1C0, and state 0 clears +0x8D
-// with 0x08B34CA0 when it was set. The lock is released by 0x08B34B24, which the function jumps to with this+0x60.
-void func_08ACB3B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lock = self + 0x60u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        const u32 state = call_result(rt, ctx, 0x08C7B1A8u, {lock}).v0;
-        if (rt.memory().load8(self + 0x8Cu) != 0u && state - 1u >= 4u) {
-            const u32 value = call(rt, ctx, 0x08C7B190u, {word(rt, self + 0x94u)});
-            put(rt, self + 0x90u, value);
-            if (value == 0u) put8(rt, self + 0x8Du, 1u);
-            put8(rt, self + 0x8Cu, 0u);
-        } else if (state == 2u) {
-            call(rt, ctx, 0x08C7B1D8u, {1u});
-        } else if (state == 3u) {
-            call(rt, ctx, 0x08C7B1C0u, {lock});
-        } else if (state == 0u && rt.memory().load8(self + 0x8Du) != 0u) {
-            put8(rt, self + 0x8Du, 0u);
-            call(rt, ctx, 0x08B34CA0u, {lock});
-        }
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // 0x208 (0x08ACEE34, a0 = object): stores the vtable 0x08CD6B28 at +0 and runs 0x08ACDD14, 0x08C7AD80 and 0x08B2EE2C
 // on +0x2C, +0x18 and +4. Unless this+0x420 is the address of its second half (+0x510) it also runs 0x08B28DC4 on
 // +0x4A0, 0x08B28BE0 on +0x474 and +0x448 and 0x08B28DC4 on +0x420; unless this+0x334 is that same address, 0x08B28DC4
@@ -250,4 +222,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p13::name, gt::ReturnKind::kind)
-NEW189(0x08ACB3B4u, func_08ACB3B4, Word);

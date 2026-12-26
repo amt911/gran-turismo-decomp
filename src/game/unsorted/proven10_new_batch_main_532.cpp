@@ -142,26 +142,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- the wrapper family -------------------------------------------------------------------------------------------
 
-void func_089F2CB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F1754u, 0x08CA8158u, frame, 4u, 0u);
-}
-void func_089F2D40(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F175Cu, 0x08CA8158u, frame, 4u, 0u);
-}
-void func_08A396A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A391F0u, 0x08A38B2Cu, 0x08CAD378u, frame, 0u, 4u);
-}
-void func_08A3AFC8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_float_getter(rt, ctx, 0x08A3A9D0u, 0x08A3A320u, 0x08CAD544u, frame, 0u, 4u);
-}
-void func_08A3B050(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A3A9D0u, 0x08A3A318u, 0x08CAD544u, frame, 0u, 4u);
-}
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 
@@ -221,8 +201,3 @@ void func_08A3B050(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p10::name, gt::ReturnKind::kind)
-NEW532(0x089F2CB8u, func_089F2CB8, Word);
-NEW532(0x089F2D40u, func_089F2D40, Word);
-NEW532(0x08A396A4u, func_08A396A4, Word);
-NEW532(0x08A3AFC8u, func_08A3AFC8, Word);
-NEW532(0x08A3B050u, func_08A3B050, Word);

@@ -91,48 +91,6 @@ private:
 // second identity with a2's first float as its translation goes through 0x08B4E9D4 again and 0x08B4A774(&result, &matrix,
 // &origin) answers the output. v0 = the output.
 
-// 0x08ABF410 (a0 = this): the destructor 0x08ABEF54 also runs (vtable word 0x08CD6390 stored, 0x08ABF6C0(this + 0x144) and
-// 0x08B28DC4(this + 0x11C), then the 16 slots this + 0x110 / +0x114 / +0x118, 0x10 bytes apart downwards: the +0x110 word is
-// cleared for every slot, and the slots whose +0x118 word is set have their 0x20-byte elements at +0x114 (count in its word
-// -4) released through their first virtual from the last down, the array block and the +0x118 block freed (0x08B61FC0) and
-// both words cleared; the vtable word 0x08CD63D8 is stored last and stays in v0), then 0x08B64654(this) frees the object
-// itself (a tail call).
-void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    put(rt, self, 0x08CD6390u);
-    call(rt, ctx, 0x08ABF6C0u, {self + 0x144u});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x11Cu});
-    if (self + 0x1Cu != 0u && self + 0x1Cu != self + 0x11Cu) {
-        for (u32 index = 0u; index != 16u; ++index) {
-            const u32 third = self + 0x110u - index * 0x10u;
-            const u32 second = self + 0x114u - index * 0x10u;
-            const u32 first = self + 0x118u - index * 0x10u;
-            put(rt, third, 0u);  // the branch's delay slot: cleared whether the slot is used or not
-            if (word(rt, first) == 0u) continue;
-            const u32 elements = word(rt, second);
-            if (elements != 0u) {
-                const u32 end = elements + (word(rt, elements - 4u) << 5);
-                if (elements != end) {
-                    u32 element = end - 0x20u;
-                    do {
-                        call_indirect(rt, ctx, word(rt, word(rt, element)), {element});
-                        element -= 0x20u;
-                    } while (word(rt, second) != element + 0x20u);
-                }
-                call(rt, ctx, 0x08B61FC0u, {elements - 4u});
-                // With no element array the slot's other block stays (the asm branches past both).
-                if (word(rt, first) != 0u) call(rt, ctx, 0x08B61FC0u, {word(rt, first)});
-                put(rt, second, 0u);
-                put(rt, first, 0u);
-            }
-        }
-    }
-    put(rt, self, 0x08CD63D8u);
-    ctx.gpr[2] = 0x08CD63D8u;
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08AF1C40 (a0 = a pool whose +0x298 word counts entries of 0x14 bytes from +0x10, a1 = the owner, a2 = a mask): for every
 // entry whose word +0x10 meets the mask with a bit, the entry's word +8 names a list record that receives a new (or pooled)
 // 0x88-byte node: the node is allocated (0x08B35DA0) when the pool's +0xC list is empty or when the pool's +0x10 node is the
@@ -166,4 +124,3 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN976(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_976::name, gt::ReturnKind::kind)
-NEWMAIN976(0x08ABF410u, func_08ABF410, Word);

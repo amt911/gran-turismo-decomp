@@ -1,4 +1,14 @@
 // Structured rewrites of functions from 08978E78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,39 +33,6 @@ static void release_string_056(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 }
 
 } // namespace
-
-// Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
-// value in a new float object, 1 sets it from the script value whose holder a3 points at.
-void func_08978E78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lookup = frame.at(4u);
-    if (count == 0u) {
-        call(rt, ctx, 0x08978000u, {lookup});
-        const u32 object = word(rt, lookup);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F94u});
-        const u32 holder = frame.at(0u);
-        call(rt, ctx, guest::new_float_object, {holder}, {float_at(rt, object + 0x170u)});
-        const u32 created = word(rt, holder);
-        if (result != holder) call(rt, ctx, guest::holder_reset, {result, created});
-        call(rt, ctx, guest::holder_destroy, {holder});
-        call(rt, ctx, guest::holder_destroy, {lookup});
-    } else if (count == 1u) {
-        call(rt, ctx, 0x08978000u, {lookup});
-        const u32 object = word(rt, lookup);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F94u});
-        const u32 value = word(rt, arguments);
-        if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F84u});
-        const u32 to_float = word(rt, word(rt, value) + 0x54u);
-        give(ctx, to_float);
-        put_float(rt, object + 0x170u, call_float(rt, ctx, to_float, {value}));
-        call(rt, ctx, guest::holder_destroy, {lookup});
-    } else {
-        give(ctx, 1u);
-    }
-}
 
 // Script class setup of the object in a0: asks it (virtual +0x108) for the class of a given name, keeps a weak reference to it
 // at +0x38 and registers the class's attributes and methods by name.
@@ -126,181 +103,192 @@ void func_08979D50(Runtime &rt, AllegrexContext &ctx) {
     bind_ranges(0x08CA324Cu, 0x08C8BE00u, 0x10u, 0x08C8BDF8u, 0x08u);
 }
 
+} // namespace st_08978E78
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08978E78;
+
+// Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
+// value in a new float object, 1 sets it from the script value whose holder a3 points at.
+GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u32 count, u32 arguments)) {
+    Frame frame(game, 0x20u);
+    const u32 lookup = frame.at(4u);
+    if (count == 0u) {
+        func_08978000(game, lookup, a1);
+        const u32 object = word(game, lookup);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 holder = frame.at(0u);
+        adhoc_new_float_object(game, holder, float_at(game, object + 0x170u));
+        const u32 created = word(game, holder);
+        if (result != holder) gt_core_holder_reset(game, result, created);
+        gt_core_holder_destroy(game, holder);
+        return gt_core_holder_destroy(game, lookup);
+    } else if (count == 1u) {
+        func_08978000(game, lookup, a1);
+        const u32 object = word(game, lookup);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 value = word(game, arguments);
+        if (value == 0u) gt_core_null_object_check(game);
+        const u32 to_float = word(game, word(game, value) + 0x54u);
+        low_word_before(game, to_float);
+        put_float(game, object + 0x170u, call_pointer(game, to_float, {value}).f0);
+        return gt_core_holder_destroy(game, lookup);
+    } else {
+        return 1u;
+    }
+}
+
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With an argument, converts it (virtual +0xC) to a
 // string, runs 0x089C677C on it with the object of 0x089C9C34 and returns the answer as a new integer object.
-void func_0897A8BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 result, u32, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
     if (signed_of(count) <= 0) return;
 
     const u32 lookup = frame.at(8u);
-    call(rt, ctx, 0x089C9C34u, {lookup});
-    const u32 target = word(rt, lookup);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3268u});
-    const u32 value = word(rt, arguments);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F84u});
+    func_089C9C34(game, lookup);
+    const u32 target = word(game, lookup);
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 value = word(game, arguments);
+    if (value == 0u) gt_core_null_object_check(game);
 
     const u32 text = frame.at(4u);
-    const u32 table = word(rt, value);
-    give(ctx, table);
-    call(rt, ctx, word(rt, table + 0xCu), {text, value});
+    const u32 table = word(game, value);
+    low_word_before(game, table);
+    call_address(game, word(game, table + 0xCu), {text, value});
 
-    const u32 answer = call(rt, ctx, 0x089C677Cu, {target, text});
+    const u32 answer = func_089C677C(game, target, text);
     const u32 holder = frame.at(0xCu);
-    call(rt, ctx, guest::new_integer_object, {holder, answer});
-    const u32 created = word(rt, holder);
-    if (result != holder) call(rt, ctx, guest::holder_reset, {result, created});
-    call(rt, ctx, guest::holder_destroy, {holder});
+    adhoc_new_integer_object(game, holder, answer);
+    const u32 created = word(game, holder);
+    if (result != holder) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, holder);
 
-    release_string_056(rt, ctx, word(rt, text), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {lookup});
+    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
+    gt_core_holder_destroy(game, lookup);
 }
 
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With two or more, converts the first (virtual +0xC) to
 // a string, calls 0x089C4BA8 with it and two fields of the object from the second, and returns the answer as an integer object.
-void func_0897ABF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 result, u32, u32 count, u32 arguments)) {
+    Frame frame(game, 0x40u);
     if (signed_of(count) < 2) return;
 
     const u32 second_lookup = frame.at(0x10u);
-    call(rt, ctx, 0x08A449B8u, {second_lookup, arguments + 4u, 0u});
+    func_08A449B8(game, second_lookup, arguments + 4u);
     const u32 lookup = frame.at(0xCu);
-    call(rt, ctx, 0x089C9C34u, {lookup});
-    const u32 target = word(rt, lookup);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3268u});
-    const u32 value = word(rt, arguments);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F84u});
+    func_089C9C34(game, lookup);
+    const u32 target = word(game, lookup);
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 value = word(game, arguments);
+    if (value == 0u) gt_core_null_object_check(game);
 
     const u32 text = frame.at(8u);
-    call_virtual(rt, ctx, value, 0xCu, {text, value});
+    call_virtual(game, value, 0xCu, {text, value});
 
-    const u32 first_read = word(rt, second_lookup);
+    const u32 first_read = word(game, second_lookup);
     u32 object = first_read;
     if (first_read == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08CA3274u});
-        object = word(rt, second_lookup);
+        gt_core_null_object_check(game);
+        object = word(game, second_lookup);
     }
-    const u32 field_14 = word(rt, first_read + 0x14u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3274u});
-    const u32 answer = call(rt, ctx, 0x089C4BA8u, {target, text, field_14, word(rt, object + 0x18u)});
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 answer = func_089C4BA8(game);
 
-    release_string_056(rt, ctx, word(rt, text), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {lookup});
+    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
+    gt_core_holder_destroy(game, lookup);
 
     const u32 holder = frame.at(4u);
-    call(rt, ctx, guest::new_integer_object, {holder, answer});
-    const u32 created = word(rt, holder);
-    if (result != holder) call(rt, ctx, guest::holder_reset, {result, created});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    call(rt, ctx, guest::holder_destroy, {second_lookup});
+    adhoc_new_integer_object(game, holder, answer);
+    const u32 created = word(game, holder);
+    if (result != holder) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, second_lookup);
 }
 
 // Script method taking one argument (a2 = count, a3 = arguments, a0 = result holder): converts it (virtual +0x3C), passes it to
 // virtual +0x108 of the object 0x08978000 finds, which fills a string, and returns that string through 0x08A6D2D4.
-void func_0897AFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32 result, u32 a1, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
     if (count != 1u) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
 
     const u32 lookup = frame.at(0xCu);
-    call(rt, ctx, 0x08978000u, {lookup});
-    const u32 object = word(rt, lookup);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F94u});
-    const u32 table = word(rt, object);
-    const u32 value = word(rt, arguments);
-    const u32 method = word(rt, table + 0x108u);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F84u});
+    func_08978000(game, lookup, a1);
+    const u32 object = word(game, lookup);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 value = word(game, arguments);
+    const u32 method = word(game, table + 0x108u);
+    if (value == 0u) gt_core_null_object_check(game);
 
-    const u32 converted = call_virtual(rt, ctx, value, 0x3Cu, {value});
+    const u32 converted = call_virtual(game, value, 0x3Cu, {value}).v0;
     const u32 text = frame.at(4u);
-    call(rt, ctx, method, {text, object, converted});
+    call_address(game, method, {text, object, converted});
     const u32 holder = frame.at(8u);
-    call(rt, ctx, 0x08A6D2D4u, {holder, text});
-    const u32 created = word(rt, holder);
-    if (result != holder) call(rt, ctx, guest::holder_reset, {result, created});
-    call(rt, ctx, guest::holder_destroy, {holder});
+    func_08A6D2D4(game, holder, text);
+    const u32 created = word(game, holder);
+    if (result != holder) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, holder);
 
-    release_string_056(rt, ctx, word(rt, text), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {lookup});
+    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
+    return gt_core_holder_destroy(game, lookup);
 }
 
 // Resets a timer of the object in a0: +0x238 gets a duration chosen by the mode at 0x08D69524, scaled by half the float at +0x200.
 // Also clears +0x205 and +0x234, and sets the byte at +0x206 to 20 when the state at +0x1EC is 3.
-void func_0897E2E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    put8(rt, self + 0x205u, 0u);
+GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, u32 self)) {
+    put8(game, self + 0x205u, 0u);
     float duration;
-    switch (s32_at(rt, 0x08D69524u)) {
+    switch (s32_at(game, 0x08D69524u)) {
     case 10: duration = 6.0f; break;
     case 0: duration = 7.0f; break;
     case 11:
     case 12: duration = 5.0f; break;
     default: duration = 11.25f; break;
     }
-    put_float(rt, self + 0x238u, duration);
-    const float half_rate = float_at(rt, self + 0x200u) * 0.5f;
-    const float base = float_at(rt, self + 0x238u);
-    const u32 state = word(rt, self + 0x1ECu);
-    put(rt, self + 0x234u, 0u);
-    put_float(rt, self + 0x238u, base * half_rate);
+    put_float(game, self + 0x238u, duration);
+    const float half_rate = float_at(game, self + 0x200u) * 0.5f;
+    const float base = float_at(game, self + 0x238u);
+    const u32 state = word(game, self + 0x1ECu);
+    put(game, self + 0x234u, 0u);
+    put_float(game, self + 0x238u, base * half_rate);
     if (state == 3u) {
-        put8(rt, self + 0x206u, 20u);
-        give(ctx, 20u);
+        put8(game, self + 0x206u, 20u);
+        return 20u;
     } else {
-        put8(rt, self + 0x206u, 0u);
-        give(ctx, 3u);
+        put8(game, self + 0x206u, 0u);
+        return 3u;
     }
 }
 
 // Static constructor / destructor of the globals at 0x08CF40C4..0x08CF4100: a0 = 1 constructs, a0 = 0 destroys, both only when
 // the priority a1 is 0xFFFF.
-void func_0897E594(Runtime &rt, AllegrexContext &ctx) {
-    const u32 construct = argument(ctx, 0);
-    const u32 priority = argument(ctx, 1);
+GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 priority)) {
     {
-        GuestFrame frame(ctx, 0x20u);
+        Frame frame(game, 0x20u);
         if (construct == 1u) {
-            give(ctx, 0xFFFFu);
-            if (priority != 0xFFFFu) return;
-            call(rt, ctx, 0x08B28DCCu, {0x08CF4100u});
-            call(rt, ctx, 0x08A92114u, {0x08CF40D4u, 0x08CA33B8u, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu});
-            call(rt, ctx, 0x0897D534u, {0x08CF40C4u, 0x08CA33B8u, 0x0897FCCCu, 0x0897FC88u});
-            const u32 pair_high = word(rt, 0x08C8BF1Cu);
-            const u32 pair_low = word(rt, 0x08C8BF18u);
-            put(rt, frame.at(0u), pair_low);
-            put(rt, frame.at(4u), pair_high);
-            give(ctx, 0x08C8BF18u);
-            call(rt, ctx, 0x08BEEA60u,
-                 {0x08CF40F0u, 0x08CA33C8u, frame.at(0u), 0x08CF40C4u, pair_low, pair_high});
-            return;
+            if (priority != 0xFFFFu) return 0xFFFFu;
+            func_08B28DCC(game, 0x08CF4100u);
+            func_08A92114(game, 0x08CF40D4u, 0x08CA33B8u, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
+            func_0897D534(game, 0x08CF40C4u, 0x08CA33B8u, 0x0897FCCCu, 0x0897FC88u);
+            const u32 pair_high = word(game, 0x08C8BF1Cu);
+            const u32 pair_low = word(game, 0x08C8BF18u);
+            put(game, frame.at(0u), pair_low);
+            put(game, frame.at(4u), pair_high);
+            return func_08BEEA60(game, 0x08CF40F0u, 0x08CA33C8u, frame.at(0u));
         }
         if (construct != 0u) {
-            give(ctx, 1u);
-            return;
+            return 1u;
         }
-        give(ctx, 0xFFFFu);
-        if (priority != 0xFFFFu) return;
+        if (priority != 0xFFFFu) return 0xFFFFu;
     }
-    tail_call(ctx, 0x08B28DC4u, {0x08CF4100u, priority});
+    return func_08B28DC4(game, 0x08CF4100u);
 }
 
-} // namespace st_08978E78
 } // namespace gt::game
 
-GT_DECOMP(0x08978E78u, gt::game::st_08978E78::func_08978E78, gt::ReturnKind::Word);
 GT_DECOMP(0x08979D50u, gt::game::st_08978E78::func_08979D50, gt::ReturnKind::Word);
-GT_DECOMP(0x0897A8BCu, gt::game::st_08978E78::func_0897A8BC, gt::ReturnKind::Word);
-GT_DECOMP(0x0897ABF8u, gt::game::st_08978E78::func_0897ABF8, gt::ReturnKind::Word);
-GT_DECOMP(0x0897AFF0u, gt::game::st_08978E78::func_0897AFF0, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E2E0u, gt::game::st_08978E78::func_0897E2E0, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E594u, gt::game::st_08978E78::func_0897E594, gt::ReturnKind::Word);

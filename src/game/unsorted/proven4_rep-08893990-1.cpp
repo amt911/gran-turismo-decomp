@@ -76,42 +76,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
     put(rt, self + 4u, slot);
 }
 
-// Own body, not guarded_singleton: the asm leaves v0 = the high half of the slot address (lui v0 at 088939C4,
-// read by the addiu at 088939D0), not a constant; v1 = the high half of the guard address (lui v1 at 088939C0).
-void func_08893990(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 guard = 0x08D75EA8u;
-    const u32 slot = 0x08D75EB0u;
-    const u32 vtable = 0x08CC1D78u;
-    const u32 obj = call(rt, ctx, 0x08B62344u, {0x8468u});
-    call(rt, ctx, 0x08893054u, {obj});
-    put(rt, self, obj);
-    ctx.gpr[3] = (guard + 0x8000u) & 0xFFFF0000u;
-    ctx.gpr[2] = (slot + 0x8000u) & 0xFFFF0000u;
-    if (signed_byte(rt, guard) == 0) {
-        const auto first = call_guest(rt, ctx, 0x08B6441Cu, {guard}, {});
-        ctx.gpr[2] = first.v0;
-        ctx.gpr[3] = first.v1;
-        if (first.v0 != 0u) {
-            put(rt, slot, vtable);
-            const auto release = call_guest(rt, ctx, 0x08B64494u, {guard}, {});
-            ctx.gpr[2] = release.v0;
-            ctx.gpr[3] = release.v1;
-        }
-    }
-    put(rt, self + 4u, slot);
-}
-
-
-
-
-
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08893990u, func_08893990, Word);

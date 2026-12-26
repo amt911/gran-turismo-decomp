@@ -151,10 +151,6 @@ void wrapper_guard(Runtime &rt, AllegrexContext &ctx, u32 first, u32 getter, u32
 // ---- 0x08A9661C: a signed byte at a0+0x14 scaled by the object's +0x34 method. ----
 // ---- 0x08AB0788: an unsigned half at a0+0x14 scaled by the object's +0x48 method. ----
 
-// The pair predicates through the comparison helpers at the given addresses.
-void func_08A8B678(Runtime &rt, AllegrexContext &ctx) {
-    predicate_pair_compare(rt, ctx, 0x08CB1BE8u, 0x08B71980u, Order::LessThanOneUnsigned);
-}
 // ---- 0x08A6A038: the +0x5C accessor compared with a0+0x14 (value < limit). ----
 
 // ---- 0x088288DC / 0x0882897C / 0x08828A1C: build a handle, guard on a2, then getter and builder. ----
@@ -194,54 +190,11 @@ void func_08A8B678(Runtime &rt, AllegrexContext &ctx) {
 // +0x54 method as the scale (3.0f otherwise), build a handle at sp through 0x08A3A9D0 and pass the
 // scale to 0x08A3A480. ----
 
-// ---- 0x08A72AF4 (a0 = list): reset through 0x08A728FC / 0x08A729F8, then for every entry of the
-// array the count at +0xC selects, build a temporary and assign it into the entry. ----
-void func_08A72AF4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 list = ctx.gpr[4];
-    call(rt, ctx, 0x08A728FCu, {list, 0u});
-    call(rt, ctx, 0x08A729F8u, {list, 0u});
-    u32 count = word(rt, list + 0xCu);
-    if (static_cast<s32>(count) <= 0) {
-        ctx.gpr[2] = count;
-        return;
-    }
-    u32 index = 0u;
-    do {
-        const u32 element = word(rt, list) + (index << 2);
-        call(rt, ctx, 0x08A76AA0u, {frame.at(0)});
-        if (element != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-        count = word(rt, list + 0xCu);
-        ++index;
-        ctx.gpr[2] = 0u;  // the loop's slt leaves 0 in v0 on the exit path
-    } while (index < count);
-}
-
 // ---- 0x08B100D0 (a0 = destination, a3 = byte flag): fill sp+0x10 through 0x08B0F4E0 (the masked
 // flag in t0) and copy the 0x3C bytes to a0; v0 = a0. ----
 
 // ---- 0x08B3209C (a0 = result, a1 = record): copy the record's 0x14 bytes around a 0x08B7C830 call
 // and return 1 when 0x08C7AEE0's result is non-negative. ----
-
-// ---- 0x08B47FD8 (a0 = object, a1/a2/a3 = record words): allocate two 0x10-byte blocks, fill the
-// first with the record, hand both to 0x08C524C4, then tail-call 0x08B1FBEC with the second. ----
-void func_08B47FD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 word1 = ctx.gpr[5];
-    const u32 word2 = ctx.gpr[6];
-    const u32 word3 = ctx.gpr[7];
-    const u32 first = call(rt, ctx, 0x08B2CB18u, {word(rt, self + 0x28u), 0xCu, 0x10u});
-    if (first != 0u) {
-        put(rt, first, word1);
-        put(rt, first + 4u, word2);
-        put(rt, first + 8u, word3);
-    }
-    const u32 second = call(rt, ctx, 0x08B2CB18u, {word(rt, self + 0x28u), 0xCu, 0x10u});
-    if (second != 0u) call(rt, ctx, 0x08C524C4u, {second, first});
-    tail_call(ctx, 0x08B1FBECu, {self + 0xCu, second});
-}
 
 // ---- 0x08BDD7D8 / 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in
 // [first, end), running 0x08BDD7C8 on the two words at +0x10/+0x14, releasing the +0x10 object, then
@@ -286,6 +239,3 @@ void destroy_range(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW944(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_944::name, gt::ReturnKind::kind)
-NEW944(0x08A72AF4u, func_08A72AF4, Word);
-NEW944(0x08A8B678u, func_08A8B678, Word);
-NEW944(0x08B47FD8u, func_08B47FD8, Word);

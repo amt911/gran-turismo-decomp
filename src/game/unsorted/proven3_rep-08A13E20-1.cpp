@@ -32,17 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08B10C24 (a0 = object, a1): 0x08B34888(object + 0x14); 0x08B10A7C(object, a1); tail call 0x08B34B24(object + 0x14).
 
-// 0x08A13E20 (a0 = object): block = 0x08A5BC20(0x7C0, 4); 0x08A12C54(block) (its result is v0 and is not stored); the word `block`
-// (s0, set in the delay slot of that call) is stored at the frame's bottom, then 0x089C15F4(object, sp) returns v0.
-void func_08A13E20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x7C0u, 4u});
-    call(rt, ctx, 0x08A12C54u, {block});
-    put(rt, ctx.gpr[29], block);
-    call(rt, ctx, 0x089C15F4u, {self, ctx.gpr[29]});
-}
-
 // 0x08935044 (a0 = object): 0x08934F78(*object, *(object + 4)); then copies the table at 0x08CF2968's words +0xC0..+0xCC into
 // object +0x58..+0x64; tail call 0x0893388C(word +0xC8, word +0xCC, table).
 
@@ -68,4 +57,3 @@ void func_08A13E20(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3452_p3::name, gt::ReturnKind::kind)
-NEWM(0x08A13E20u, func_08A13E20, Word);

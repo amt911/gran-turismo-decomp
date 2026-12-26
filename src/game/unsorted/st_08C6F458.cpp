@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C6F458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C6.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -83,20 +87,6 @@ static void put_through_facet_211(Runtime &rt, AllegrexContext &ctx, const Guest
 
 } // namespace
 
-// Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
-void func_08C6F458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 buffer = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = call(rt, ctx, 0x08B78850u, {buffer, 1u, argument(ctx, 2), word(rt, self + 0x20u)});
-    if (signed_of(count) > 0) {
-        put(rt, self + 0x24u, u8_at(rt, buffer + count - 1u));
-    } else {
-        put(rt, self + 0x24u, 0xFFFFFFFFu);
-    }
-    give(ctx, count);
-}
-
 // Destructor of the stream sentry a0: flushes a unit-buffered stream and marks it bad when the flush fails.
 void func_08C700E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 sentry = argument(ctx, 0);
@@ -157,55 +147,67 @@ void func_08C703AC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C54CFCu, {ios, state});
 }
 
-// Takes the next byte of the stream buffer a0: virtual +0x24 answering -1 means none. Returns the byte or -1.
-void func_08C72FC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 byte = 0xFFFFFFFFu;
-    if (call_virtual(rt, ctx, self, 0x24u, {self}) != 0xFFFFFFFFu) {
-        const u32 next = word(rt, self + 8u);
-        byte = u8_at(rt, next);
-        put(rt, self + 8u, next + 1u);
-    }
-    give(ctx, byte);
-}
-
-// Skips one byte of the stream buffer a0 (cursor +8, end +0xC; virtual +0x28 when empty) and peeks the next (virtual +0x24 when empty).
-void func_08C733EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 underflow = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 next = word(rt, self + 8u);
-        u32 skipped;
-        if (next < word(rt, self + 0xCu)) {
-            skipped = u8_at(rt, next);
-            put(rt, self + 8u, next + 1u);
-        } else {
-            skipped = call_virtual(rt, ctx, self, 0x28u, {self, next + 1u});
-        }
-        if (skipped + 1u == 0u) {
-            give(ctx, 0xFFFFFFFFu);
-            return;
-        }
-        const u32 peeked = word(rt, self + 8u);
-        if (peeked < word(rt, self + 0xCu)) {
-            give(ctx, u8_at(rt, peeked));
-            return;
-        }
-        underflow = word(rt, word(rt, self) + 0x24u);
-        give(ctx, underflow);
-    }
-    tail_call(ctx, underflow, {self});
-}
-
 } // namespace st_08C6F458
 } // namespace gt::game
 
-GT_DECOMP(0x08C6F458u, gt::game::st_08C6F458::func_08C6F458, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C6F458;
+
+// Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
+GT_FUNCTION(0x08C6F458u, func_08C6F458, Word, (Game &game, u32 self, u32 buffer, u32 a2)) {
+    Frame frame(game, 0x10u);
+    const u32 count = func_08B78850(game, buffer, 1u, a2, word(game, self + 0x20u));
+    if (signed_of(count) > 0) {
+        put(game, self + 0x24u, u8_at(game, buffer + count - 1u));
+    } else {
+        put(game, self + 0x24u, 0xFFFFFFFFu);
+    }
+    return count;
+}
+
+// Takes the next byte of the stream buffer a0: virtual +0x24 answering -1 means none. Returns the byte or -1.
+GT_FUNCTION(0x08C72FC4u, func_08C72FC4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    u32 byte = 0xFFFFFFFFu;
+    if (call_virtual(game, self, 0x24u, {self}).v0 != 0xFFFFFFFFu) {
+        const u32 next = word(game, self + 8u);
+        byte = u8_at(game, next);
+        put(game, self + 8u, next + 1u);
+    }
+    return byte;
+}
+
+// Skips one byte of the stream buffer a0 (cursor +8, end +0xC; virtual +0x28 when empty) and peeks the next (virtual +0x24 when empty).
+GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, u32 self)) {
+    u32 underflow = 0u;
+    {
+        Frame frame(game, 0x10u);
+        const u32 next = word(game, self + 8u);
+        u32 skipped;
+        if (next < word(game, self + 0xCu)) {
+            skipped = u8_at(game, next);
+            put(game, self + 8u, next + 1u);
+        } else {
+            skipped = call_virtual(game, self, 0x28u, {self, next + 1u}).v0;
+        }
+        if (skipped + 1u == 0u) {
+            return 0xFFFFFFFFu;
+        }
+        const u32 peeked = word(game, self + 8u);
+        if (peeked < word(game, self + 0xCu)) {
+            return u8_at(game, peeked);
+        }
+        underflow = word(game, word(game, self) + 0x24u);
+        low_word_before(game, underflow);
+    }
+    return call_address(game, underflow, {self}).v0;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08C700E8u, gt::game::st_08C6F458::func_08C700E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C70190u, gt::game::st_08C6F458::func_08C70190, gt::ReturnKind::Word);
 GT_DECOMP(0x08C70314u, gt::game::st_08C6F458::func_08C70314, gt::ReturnKind::Word);
 GT_DECOMP(0x08C703ACu, gt::game::st_08C6F458::func_08C703AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C72FC4u, gt::game::st_08C6F458::func_08C72FC4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C733ECu, gt::game::st_08C6F458::func_08C733EC, gt::ReturnKind::Word);

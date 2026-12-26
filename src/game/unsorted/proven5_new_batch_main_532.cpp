@@ -142,10 +142,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- the wrapper family -------------------------------------------------------------------------------------------
 
-void func_08A7150C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A70F28u, 0x08A7107Cu, 0x08CB0A14u, frame, 0u, 4u);
-}
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 
@@ -155,22 +151,6 @@ void func_08A7150C(Runtime &rt, AllegrexContext &ctx) {
 // aside, func_089A8B80(object), then the object's virtual slot 0x10C with a1 = word(0x08C8CC00), a2 = 2, a3 = the
 // frame record {0, 0, first $f0, second $f0} and t0 = t1 = 0. The `bne` self-loop in the original only burns v0, which
 // the `lui` right after overwrites.
-
-// 0x08A19BA0 (self, value, holder): self->+0x28 = value; the object at *holder answers self->+0x2C through its virtual
-// slot 0xDC (a1 = 0) and self->+0x30 is its word at +0x1C. A null *holder trips 0x08CA9DAC both times.
-void func_08A19BA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self + 0x28u, ctx.gpr[5]);
-    const u32 first = word(rt, holder);
-    if (first == 0u) call(rt, ctx, kAssert, {0x08CA9DACu});
-    put(rt, self + 0x2Cu, call_slot(rt, ctx, first, 0xDCu, {first, 0u}));
-    const u32 second = word(rt, holder);
-    if (second == 0u) call(rt, ctx, kAssert, {0x08CA9DACu});
-    ctx.gpr[2] = word(rt, second + 0x1Cu);
-    put(rt, self + 0x30u, ctx.gpr[2]);
-}
 
 // 0x08B26D0C(base, first, index, link) → index, or `first` on the one path where the `bltzl` skips its delay: the
 // insert of node `index` (16-byte nodes, key at +0 compared unsigned, signed 16-bit link at +6) into the tree rooted at
@@ -210,31 +190,8 @@ void func_08A19BA0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089BA264: the temporary at frame+0, the object's virtual slot 0x114 at frame+4, the slot at frame+8.
 
-// 0x089BEE8C (a1 = the key, a2 = the count, a3 = the source): with a positive count the object at *a3 decides the flag
-// through its virtual slot 0x3C (non-zero answers 1; a null object trips 0x08CA5E6C); the record func_089BEE4C(frame,
-// key) then gets the flag at +0x2AC (a null one trips 0x08CA5EB4) and is destroyed.
-void func_089BEE8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    u32 flag = 1u;
-    if (count > 0) {
-        const u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, kAssert, {0x08CA5E6Cu});
-        flag = 0u < call_slot(rt, ctx, object, 0x3Cu, {object}) ? 1u : 0u;
-    }
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0u), key});
-    const u32 record = word(rt, frame.at(0u));
-    if (record == 0u) call(rt, ctx, kAssert, {0x08CA5EB4u});
-    rt.memory().store8(record + 0x2ACu, static_cast<std::uint8_t>(flag));
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-}
 } // namespace
 } // namespace new_batch_main_532_p5
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p5::name, gt::ReturnKind::kind)
-NEW532(0x089BEE8Cu, func_089BEE8C, Word);
-NEW532(0x08A19BA0u, func_08A19BA0, Word);
-NEW532(0x08A7150Cu, func_08A7150C, Word);

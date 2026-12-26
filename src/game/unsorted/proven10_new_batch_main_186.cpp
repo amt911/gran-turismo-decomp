@@ -172,8 +172,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
     call(rt, ctx, 0x08ACC0F4u, {frame.at(8u)});
 }
 
-void func_08A2ABF0(Runtime &rt, AllegrexContext &ctx) { optional_value_test(rt, ctx, 0x08ACBFF0u); }
-
 // 0x08A33C70 (a0 = the destination): func_08B2DEE4()'s two-word answer goes to func_08B1B740, whose two words then
 // fill the frame's four cells (+4/+8 and +0x10/+0x14 — the original re-composes them from halves, a no-op);
 // func_08A337A8(sp) fills the holder at sp, reported through func_08A5BB7C(0x08CACCEC) when null and read anyway,
@@ -196,35 +194,6 @@ void func_08A2ABF0(Runtime &rt, AllegrexContext &ctx) { optional_value_test(rt, 
 // func_08B28C44([a0 + 4]), func_08B34888(worker), func_08B34B24(worker), func_08B2E0EC(reporter), the callback
 // (a0 = its argument) when non-null, the byte at +0xD cleared, then func_08B34888(worker), func_08B28BE8(worker)
 // (the clear sits in that call's delay slot) and func_08B34B24(worker) again. v0 = 0 on the way out (the byte).
-
-// 0x08B301C4 (a0 = an object with a state byte at +4, a lock at +0x8FC and a handle at +0x12A8): func_08B30110(a0)
-// first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / func_08B344E0 lock sequence, func_08C7AE88,
-// func_08B2F17C(0x1800, 1) stored at 0x08D69164, func_08B3457C, and func_08B2E0A4 — which takes the *older*
-// answer, the delay slot's `move s1, v0` runs before func_08B35214 (the trap this body keeps). Then the lock at
-// +0x8FC, func_08B2F548(a0), the handle -1, and the byte at +4 and the word at +0x14 cleared. Ends in a tail call
-// of func_08B3457C(lock).
-void func_08B301C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08B30110u, {self});
-        if (rt.memory().load8(self + 4u) != 0u) {
-            const u32 previous = call(rt, ctx, 0x08B2E0B0u);
-            const u32 thread = call(rt, ctx, 0x08B35214u);
-            call(rt, ctx, 0x08B344E0u, {thread});
-            call(rt, ctx, 0x08C7AE88u, {thread});
-            put(rt, 0x08D69164u, call(rt, ctx, 0x08B2F17Cu, {0x1800u, 1u}));
-            call(rt, ctx, 0x08B3457Cu, {thread});
-            call(rt, ctx, 0x08B2E0A4u, {previous});
-        }
-        call(rt, ctx, 0x08B344E0u, {self + 0x8FCu});
-        call(rt, ctx, 0x08B2F548u, {self});
-        put(rt, self + 0x12A8u, 0xFFFFFFFFu);
-        rt.memory().store8(self + 4u, 0u);
-        put(rt, self + 0x14u, 0u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x8FCu});
-}
 
 // 0x08B62260 (a0 = the argument func_08B62178 takes): the holder func_08B62178 answers is cleared and its object
 // freed through func_08B733F0(object + 0x30) unless the object carries the C++ ABI's string id (0x432B2B00 at
@@ -331,5 +300,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p10::name, gt::ReturnKind::kind)
-NEW186(0x08A2ABF0u, func_08A2ABF0, Word);
-NEW186(0x08B301C4u, func_08B301C4, Word);

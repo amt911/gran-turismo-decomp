@@ -93,54 +93,6 @@ void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
 // 0xA, 0xB of the block at this + 4 (0x0890B030), then 0x0890AEAC gets (enabled, status & 1) and 0x0890B014's answer for index 2 goes
 // to the byte at this + 0x15.
 
-// --- 0x08B40514: reload a 0x230-byte parameter block into this ------------------------------------------------------------
-// a0 = this, a1 = the block. The virtual at +0x9C of *this gates the whole thing; then, when the byte at block + 4 is set, the
-// virtual at +0x54 of the object at this + 0xB0 is asked for (0x4E9B, 0, 1) and a negative answer aborts. The 0x348 bytes at
-// this + 0x990 are cleared, the words at block + 5 (0x20 bytes) go to this + 0x998 and the 0x200 bytes at block + 0x25 to
-// this + 0x9B8; the halfword at block + 0x22C becomes this + 0xBCE and 1 this + 0xBD0. Then this + 0x12C is locked, 0x08B402E4
-// runs on (this, this + 0xBB8, -1, 1, 0), unlocked again, and the bytes at this + 0xB6, +0xB7, +0xBA become 1 with this + 0x93C = 0.
-void func_08B40514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 block = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (call_indirect(rt, ctx, word(rt, word(rt, self) + 0x9Cu), {self}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 0x944u, word(rt, block));
-    const bool reload = rt.memory().load8(block + 4u) != 0u;
-    if (reload) {
-        const u32 owner = word(rt, self + 0xB0u);
-        if (static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, owner) + 0x54u), {owner, 0x4E9Bu, 0u, 1u})) < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call(rt, ctx, 0x08B36018u, {self + 0x990u, 0u, 0x348u});
-        call(rt, ctx, 0x08B7C830u, {self + 0x998u, block + 5u, 0x20u});
-        u32 source_address = block + 0x25u;
-        for (u32 destination_address = self + 0x9B8u; source_address != block + 0x225u;
-             source_address += 0x10u, destination_address += 0x10u) {
-            // the source is at an odd offset of the block: the original copies it with lwl / lwr
-            put(rt, destination_address, structured::unaligned_word(rt, source_address));
-            put(rt, destination_address + 4u, structured::unaligned_word(rt, source_address + 4u));
-            put(rt, destination_address + 8u, structured::unaligned_word(rt, source_address + 8u));
-            put(rt, destination_address + 0xCu, structured::unaligned_word(rt, source_address + 0xCu));
-        }
-        const u32 halfword = rt.memory().load16(block + 0x22Cu);
-        rt.memory().store16(self + 0xBD0u, 1u);
-        rt.memory().store16(self + 0xBCEu, halfword);
-    }
-    const u32 lock = self + 0x12Cu;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    call(rt, ctx, 0x08B402E4u, {self, self + 0xBB8u, 0xFFFFFFFFu, 1u, 0u});
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    rt.memory().store8(self + 0xBAu, 1u);
-    rt.memory().store8(self + 0xB6u, 1u);
-    put(rt, self + 0x93Cu, 0u);
-    rt.memory().store8(self + 0xB7u, 1u);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
 // --- 0x0884F138: copy a 0x80-byte message of a named object ---------------------------------------------------------------
 // a0 = the destination string, a1 = passed on to 0x0884D660 (the string constructor's source), a2 = a signed count, a3 = a pointer to
 // the object pointer. The string looked up in 0x0884D660 is released right after 0x0884D3D8 takes the message object out of it.
@@ -203,4 +155,3 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197::name, gt::ReturnKind::kind)
-NEW197(0x08B40514u, func_08B40514, Word);

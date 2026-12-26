@@ -76,18 +76,6 @@ private:
 // the function returns that answer in v0 with the float in f0. Otherwise it asks again about the same object and tail-calls
 // 0x088FB0C8 with the second answer as a0, the float in f12 and in f0.
 void func_088D2BC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0u), G[16]); G[16] = G[4]; put_float(rt, frame.at(0x10u), F[20]); F[20] = F[12]; put(rt, frame.at(4u), G[31]); G[4] = word(rt, G[4]); call_here(rt, ctx, 0x088DB5C4u); F[0] = F[20]; if (G[2] == 0u) { G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x10u)); return; } G[4] = word(rt, G[16]); call_here(rt, ctx, 0x088DB5C4u); F[12] = F[20]; G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x10u)); G[4] = G[2]; } jump(ctx, 0x088FB0C8u); } }
-// 0x08B48D68 (a0 = the object; v0 = a rodata address): the object's code at +0x10 (0..4) indexes the five-entry table at 0x08C95448, whose
-// handlers each return one rodata address: 0 -> 0x08CB56D4, 1 and 2 -> 0x08CB56DC, 3 -> 0x08CB56E0, 4 -> 0x08CB56C4; any other code returns 0x08CB56D0.
-void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 code = word(rt, ctx.gpr[4] + 0x10u);
-    if (code >= 5u) {
-        ctx.gpr[2] = 0x08CB56D0u;
-        return;
-    }
-    // the same five entries the jump table at 0x08C95448 holds, in index order
-    const u32 results[5] = {0x08CB56D4u, 0x08CB56DCu, 0x08CB56DCu, 0x08CB56E0u, 0x08CB56C4u};
-    ctx.gpr[2] = results[code];
-}
 #undef G
 #undef load8
 #undef load16
@@ -99,4 +87,3 @@ void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT262(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_262::name, gt::ReturnKind::kind)
 // HOT262(0x088D2BC8u, func_088D2BC8, Float);  // no comparable synthetic case yet
-HOT262(0x08B48D68u, func_08B48D68, Word);

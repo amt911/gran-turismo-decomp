@@ -48,66 +48,7 @@ void release_member(Runtime &rt, AllegrexContext &ctx, u32 object) {
     }
 }
 
-void func_08913BEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x0891352Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-
-        // Four blocks of the array at self + 0x800 .. 0x8FF, walked downwards in 0x40 steps from 0x900.
-        const u32 sentinel = self + 0x800u;
-        if (sentinel != 0u) {
-            u32 block = self + 0x900u;
-            while (block != sentinel) {
-                block -= 0x40u;
-                release_member(rt, ctx, word(rt, block + 0x34u));
-                release_member(rt, ctx, word(rt, block + 0x2Cu));
-                release_member(rt, ctx, word(rt, block + 0x1Cu));
-                release_member(rt, ctx, word(rt, block + 0xCu));
-            }
-        }
-
-        release_member(rt, ctx, word(rt, self + 0x110u));
-        release_member(rt, ctx, word(rt, self + 0x108u));
-        release_member(rt, ctx, word(rt, self + 0x100u));
-        release_member(rt, ctx, word(rt, self + 0xF8u));
-        release_member(rt, ctx, word(rt, self + 0xF0u));
-
-        // Array at self + 0xE4 .. 0xEC: walked downwards in 8-byte steps, the member at slot + 4.
-        const u32 array_end = self + 0xE4u;
-        if (array_end != 0u) {
-            u32 slot = self + 0xECu;
-            while (slot != array_end) {
-                slot -= 8u;
-                release_member(rt, ctx, word(rt, slot + 4u));
-            }
-        }
-
-        // Array at self + 0xDC .. 0xE4, walked from its end the same way.
-        const u32 second_end = self + 0xDCu;
-        if (second_end != 0u) {
-            u32 slot = array_end;
-            while (slot != second_end) {
-                slot -= 8u;
-                release_member(rt, ctx, word(rt, slot + 4u));
-            }
-        }
-
-        release_member(rt, ctx, word(rt, self + 0xD8u));
-
-        call(rt, ctx, 0x08AB9194u, {self + 0xB0u});
-        call(rt, ctx, 0x08AB9194u, {self + 0x8Cu});
-        call(rt, ctx, 0x08AB9194u, {self + 0x68u});
-        call(rt, ctx, 0x08AB9194u, {self + 0x44u});
-
-        release_member(rt, ctx, word(rt, self + 0x40u));
-        release_member(rt, ctx, word(rt, self + 0x38u));
-    }
-    tail_call(ctx, 0x08B28DC4u, {self});
-}
-
 } // namespace
 } // namespace big_08913BEC
 } // namespace gt::game
 
-GT_DECOMP(0x08913BECu, gt::game::big_08913BEC::func_08913BEC, gt::ReturnKind::Word);

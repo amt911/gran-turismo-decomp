@@ -144,10 +144,6 @@ void destroy_with_held_members(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08BAF4A8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC2FE0, the object held at +0x2C is dropped
-// (a lock-free decrement of its count at +4; at zero its virtual +8, then when its count at +8 reaches zero too, its virtual +0xC), the one at +0x24
-// (count at +8) runs its virtual +0xC, and the vtable word becomes 0x08CC3000.
-void func_08BAF4A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC2FE0u); }
 void func_08BAF3C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC2FE0u); }
 // 0x08BAF3C4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC2FE0 at +0 and releases the child at
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
@@ -185,14 +181,6 @@ void func_08970A94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 0xE4u) | 0x20u;
     put(rt, object + 0xE4u, ctx.gpr[2]);
 }
-void func_08BC03C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5220u); }
-void func_08BD0230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC53C0u); }
-void func_08BD3B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5550u); }
-void func_08BD6CA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
-void func_08BD6D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
-void func_08BD72A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5628u); }
-void func_08BE0CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC6888u); }
-void func_08BE12FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC68F0u); }
 // 0x08BC02E4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5220 at +0 and releases the child at
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
 // releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
@@ -222,17 +210,8 @@ void func_08A394CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT222(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_222::name, gt::ReturnKind::kind)
-HOT222(0x08BAF4A8u, func_08BAF4A8, Word);
 HOT222(0x08BAF3C4u, func_08BAF3C4, Word);
 // HOT222(0x089C2AC8u, func_089C2AC8, Word);  // no comparable synthetic case yet
-HOT222(0x08BC03C8u, func_08BC03C8, Word);
-HOT222(0x08BD0230u, func_08BD0230, Word);
-HOT222(0x08BD3B5Cu, func_08BD3B5C, Word);
-HOT222(0x08BD6CA4u, func_08BD6CA4, Word);
-HOT222(0x08BD6D84u, func_08BD6D84, Word);
-HOT222(0x08BD72A8u, func_08BD72A8, Word);
-HOT222(0x08BE0CF8u, func_08BE0CF8, Word);
-HOT222(0x08BE12FCu, func_08BE12FC, Word);
 HOT222(0x08BC02E4u, func_08BC02E4, Word);
 HOT222(0x08BD014Cu, func_08BD014C, Word);
 HOT222(0x08BD3A78u, func_08BD3A78, Word);

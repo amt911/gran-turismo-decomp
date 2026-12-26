@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A63C5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -15,17 +17,6 @@ static void retire_top_entry_811(Runtime &rt, AllegrexContext &ctx, u32 stack, u
     const u32 entry = word(rt, word(rt, stack + 4u) - 4u);
     call_virtual(rt, ctx, entry, 0xCu, {entry, owner});
     call_virtual(rt, ctx, entry, 4u, {entry});
-}
-
-// Writes the tag byte at +4 (clearing the upper bits of that word), a byte value at +8 and the vtable at +0.
-static void init_byte_value_811(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 4u, tag);
-    const u32 header = word(rt, object + 4u) & 0xFFu;
-    put8(rt, object + 8u, argument(ctx, 1));
-    put(rt, object + 4u, header);
-    put(rt, object, vtable);
-    give(ctx, vtable);
 }
 
 // Writes the tag byte at +4 (clearing the upper bits of that word), a word at +8 and the vtable at +0.
@@ -138,28 +129,6 @@ void func_08A63C5C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, self + 0x50u));
 }
 
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-void func_08A644FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 4u, argument(ctx, 1));
-    const u32 header = word(rt, object + 4u) & 0xFFu;
-    put(rt, object, 0x08CD2868u);
-    put(rt, object + 4u, header);
-    give(ctx, object);
-    tail_call(ctx, 0x08A6972Cu, {object + 8u, argument(ctx, 2)});
-}
-
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-void func_08A64528(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 4u, argument(ctx, 1));
-    const u32 header = word(rt, object + 4u) & 0xFFu;
-    put(rt, object, 0x08CD2868u);
-    put(rt, object + 4u, header);
-    give(ctx, object);
-    tail_call(ctx, 0x08A6972Cu, {object + 8u, argument(ctx, 2)});
-}
-
 // Constructs the value object in a0: tag 0, the word a1 at +8, vtable 0x08CD2890.
 void func_08A64C80(Runtime &rt, AllegrexContext &ctx) {
     init_word_value_811(rt, ctx, 0u, argument(ctx, 1), 0x08CD2890u);
@@ -180,50 +149,75 @@ void func_08A65658(Runtime &rt, AllegrexContext &ctx) {
     init_word_value_811(rt, ctx, 9u, bits_of(float_argument(ctx, 0)), 0x08CD29F8u);
 }
 
-// Sets tag 0x22 and vtable 0x08CD2DE0 of the object in a0, then continues in 0x08A6972C on object+8.
-void func_08A66AD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 4u, 0x22u);
-    const u32 header = word(rt, object + 4u) & 0xFFu;
-    put(rt, object, 0x08CD2DE0u);
-    put(rt, object + 4u, header);
-    give(ctx, 0x08CD2DE0u);
-    tail_call(ctx, 0x08A6972Cu, {object + 8u, argument(ctx, 1), header});
-}
-
-// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
-void func_08A68B2C(Runtime &rt, AllegrexContext &ctx) {
-    init_byte_value_811(rt, ctx, 0x41u, 0x08CD35E8u);
-}
-
-// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
-void func_08A68B54(Runtime &rt, AllegrexContext &ctx) {
-    init_byte_value_811(rt, ctx, 0x41u, 0x08CD35E8u);
-}
-
-// Calls 0x08A68DA4 with the fixed arguments 1 and 0xFFFF.
-void func_08A68DF4(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A68DA4u, {1u, 0xFFFFu});
-}
-
-// Calls 0x08A69208 on the object whose pointer is in the global at 0x08CFF304.
-void func_08A69330(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08D00000u);
-    tail_call(ctx, 0x08A69208u, {word(rt, 0x08CFF304u)});
-}
-
 } // namespace st_08A63C5C
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A63C5C;
+
+// Writes the tag byte at +4 (clearing the upper bits of that word), a byte value at +8 and the vtable at +0.
+static u32 init_byte_value_811(Game &game, u32 object, u32 a1, u32 tag, u32 vtable) {
+    put8(game, object + 4u, tag);
+    const u32 header = word(game, object + 4u) & 0xFFu;
+    put8(game, object + 8u, a1);
+    put(game, object + 4u, header);
+    put(game, object, vtable);
+    return vtable;
+}
+
+// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
+GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+    put8(game, object + 4u, a1);
+    const u32 header = word(game, object + 4u) & 0xFFu;
+    put(game, object, 0x08CD2868u);
+    put(game, object + 4u, header);
+    func_08A6972C(game, object + 8u, a2);
+}
+
+// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
+GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
+    put8(game, object + 4u, a1);
+    const u32 header = word(game, object + 4u) & 0xFFu;
+    put(game, object, 0x08CD2868u);
+    put(game, object + 4u, header);
+    return func_08A6972C(game, object + 8u, a2);
+}
+
+// Sets tag 0x22 and vtable 0x08CD2DE0 of the object in a0, then continues in 0x08A6972C on object+8.
+GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, u32 object, u32 a1)) {
+    put8(game, object + 4u, 0x22u);
+    const u32 header = word(game, object + 4u) & 0xFFu;
+    put(game, object, 0x08CD2DE0u);
+    put(game, object + 4u, header);
+    func_08A6972C(game, object + 8u, a1);
+}
+
+// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
+GT_FUNCTION(0x08A68B2Cu, func_08A68B2C, Word, (Game &game, u32 object, u32 a1)) {
+    return init_byte_value_811(game, object, a1, 0x41u, 0x08CD35E8u);
+}
+
+// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
+GT_FUNCTION(0x08A68B54u, func_08A68B54, Void, (Game &game, u32 object, u32 a1)) {
+    init_byte_value_811(game, object, a1, 0x41u, 0x08CD35E8u);
+}
+
+// Calls 0x08A68DA4 with the fixed arguments 1 and 0xFFFF.
+GT_FUNCTION(0x08A68DF4u, func_08A68DF4, Word, (Game &game)) {
+    return func_08A68DA4(game, 1u, 0xFFFFu);
+}
+
+// Calls 0x08A69208 on the object whose pointer is in the global at 0x08CFF304.
+GT_FUNCTION(0x08A69330u, func_08A69330, Word, (Game &game)) {
+    return func_08A69208(game, word(game, 0x08CFF304u));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A63C5Cu, gt::game::st_08A63C5C::func_08A63C5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A644FCu, gt::game::st_08A63C5C::func_08A644FC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A64528u, gt::game::st_08A63C5C::func_08A64528, gt::ReturnKind::Word);
 GT_DECOMP(0x08A64C80u, gt::game::st_08A63C5C::func_08A64C80, gt::ReturnKind::Word);
 GT_DECOMP(0x08A64CA4u, gt::game::st_08A63C5C::func_08A64CA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A65630u, gt::game::st_08A63C5C::func_08A65630, gt::ReturnKind::Word);
 GT_DECOMP(0x08A65658u, gt::game::st_08A63C5C::func_08A65658, gt::ReturnKind::Word);
-GT_DECOMP(0x08A66AD0u, gt::game::st_08A63C5C::func_08A66AD0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A68B2Cu, gt::game::st_08A63C5C::func_08A68B2C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A68B54u, gt::game::st_08A63C5C::func_08A68B54, gt::ReturnKind::Word);
-GT_DECOMP(0x08A68DF4u, gt::game::st_08A63C5C::func_08A68DF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A69330u, gt::game::st_08A63C5C::func_08A69330, gt::ReturnKind::Word);

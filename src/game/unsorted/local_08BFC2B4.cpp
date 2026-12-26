@@ -1,0 +1,53 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Body of func_08BFC2B4 alone: the same flow as adjusted_member_call, but the asm sets v0 to the constant 0x08D74FD0
+// before its `s0 != 0x08D74FD0` test, so on the equal path v0 leaves the function as that constant (the calls
+// overwrite v0 on the other path, as in the shared helper).
+void adjusted_member_call_v0(Game &game, u32 self, u32 a1, u32 out) {
+    Frame frame(game, 0x30u);
+    const u32 sp = frame.at(0u);
+    const u32 tmp = sp + 4u;
+
+    const u32 flags = word(game, self + 0x18u);
+    const u32 this_base = word(game, a1);
+    const u32 adjust = word(game, self + 0x14u);
+    const u32 this_adj = this_base + static_cast<u32>(static_cast<s32>(flags) >> 1);
+    const u32 fn = (flags & 1u) ? word(game, word(game, this_adj) + adjust) : adjust;
+    const u32 result = call_address(game, fn, {this_adj}).v0;
+
+    const u32 field28 = word(game, self + 0x28u);
+    const u32 field24 = word(game, self + 0x24u);
+    const u32 shifted28 = static_cast<u32>(static_cast<s32>(field28) >> 1);
+    const u32 s2 = (field28 & 1u) ? word(game, word(game, result + shifted28) + field24) : field24;
+
+    func_08BE9070(game, tmp, out);
+    call_address(game, s2, {result + shifted28, tmp});
+
+    const u32 v1 = word(game, tmp);
+    const u32 s0 = v1 - 0xCu;
+    if (s0 != 0x08D74FD0u) {
+        const u32 r = func_08B60804(game, v1 - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(r) <= 0) {
+            func_08B8542C(game, s0);
+        }
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BFC2B4u, func_08BFC2B4, Void, (Game &game, u32 self, u32 a1, u32 out)) {
+    adjusted_member_call_v0(game, self, a1, out);
+}
+
+} // namespace gt::game

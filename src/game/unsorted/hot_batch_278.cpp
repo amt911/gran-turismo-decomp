@@ -81,27 +81,6 @@ static u32 mt_twist(u32 upper, u32 lower, u32 far, u32 seed0, u32 seed1) {
     const u32 mag = (y & 1u) ? seed1 : seed0;
     return far ^ (y >> 1) ^ mag;
 }
-void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 seed0 = word(rt, 0x08C93344u);
-    const u32 seed1 = word(rt, 0x08C93348u);
-    put(rt, frame.at(0u), seed0);
-    put(rt, frame.at(4u), seed1);
-    const u32 state = G[4];
-    for (u32 k = 0; k < 0xE3u; ++k) {
-        const u32 at = state + 4u * k;
-        put(rt, at, mt_twist(word(rt, at), word(rt, at + 4u), word(rt, at + 0x634u), seed0, seed1));
-    }
-    for (u32 k = 0; k < 0x18Cu; ++k) {
-        const u32 at = state + 0x38Cu + 4u * k;
-        put(rt, at, mt_twist(word(rt, at), word(rt, at + 4u), word(rt, state + 4u * k), seed0, seed1));
-    }
-    const u32 upper = word(rt, state + 0x9BCu);
-    const u32 lower = word(rt, state);
-    put(rt, state + 0x9BCu, mt_twist(upper, lower, word(rt, state + 0x630u), seed0, seed1));
-    put(rt, state + 0x9C0u, 0u);
-    G[2] = frame.at(0u) + ((((upper & 0x80000000u) | (lower & 0x7FFFFFFFu)) & 1u) << 2);
-}
 #undef G
 #undef load8
 #undef load16
@@ -114,4 +93,3 @@ void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT278(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_278::name, gt::ReturnKind::kind)
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet
-HOT278(0x08B1EDE8u, func_08B1EDE8, Word);

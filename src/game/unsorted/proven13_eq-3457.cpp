@@ -31,29 +31,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08B245FC: sets *a0 = 64-bit-low sum of a1+0x10 and a1+8*a1+0x14 (mult-add, low word), calls 0x08B24AE8 for the high word; v0 = a0.
 
-// 0x088E5750: calls the vtable slot 0x38 of *(*a0); when true and the record at **a0 has its flag set, returns 0 for the
-// range test (v1 = the field at +0x548 when read), else 1.
-void func_088E5750(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 obj = word(rt, self);
-    const u32 vtable = word(rt, obj);
-    const u32 fn = word(rt, vtable + 0x38u);
-    const u32 answer = call(rt, ctx, fn, {obj, ctx.gpr[5]});
-    u32 result = 1u;
-    if (answer != 0u) {
-        const u32 record = word(rt, self);
-        if (rt.memory().load8(record + 0x523u) != 0u) {
-            const u32 v3 = word(rt, record + 0x548u);
-            ctx.gpr[3] = v3;
-            if (v3 != 0xFFFFFFFFu && v3 == word(rt, record + 0x54Cu)) {
-                result = static_cast<s32>(word(rt, record + 0x550u)) >= 2 ? 0u : 1u;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AB47A0: writes the vtable 0x08CD4A58 to *a0; when the object at a0+0x24 is not 0x08D74FD0 it runs 0x08B60804 and, if that
 // is <= 0, 0x08B8542C; then calls 0x08B1E9F0 (a0+0x14) and tail-returns the result of 0x08A780B0 (a0).
 
@@ -89,4 +66,3 @@ void func_088E5750(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p13::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x088E5750u, func_088E5750, Word);

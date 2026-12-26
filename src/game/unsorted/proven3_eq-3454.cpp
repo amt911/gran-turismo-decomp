@@ -85,51 +85,8 @@ void indexed_entry(Runtime &rt, AllegrexContext &ctx, u32 worker) {
     ctx.gpr[2] = result;
 }
 
-void func_08A7C910(Runtime &rt, AllegrexContext &ctx) { stack_pair_chain(rt, ctx, 0x08A69654u, 0x08A74A4Cu); }
-void func_08A7C97C(Runtime &rt, AllegrexContext &ctx) { stack_pair_chain(rt, ctx, 0x08A69B3Cu, 0x08A74F00u); }
-void func_08A7C9E8(Runtime &rt, AllegrexContext &ctx) { stack_pair_chain(rt, ctx, 0x08A69B3Cu, 0x08A74A4Cu); }
-
-void func_089C2120(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x089C16F4u); }
-void func_08841934(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08841774u); }
-void func_08A699A0(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A69590u); }
-void func_08A221A4(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A21E34u); }
-void func_08A5F9C0(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A5F380u); }
-void func_089D89E8(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x089D8380u); }
-void func_08A1C1F8(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A1C0BCu); }
-void func_08A87208(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A86D8Cu); }
-void func_08845A0C(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08845790u); }
-void func_08A9BA28(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A9B7A4u); }
-void func_08A80A34(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A803D4u); }
-void func_089E5A44(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x089E4D54u); }
-void func_089F6A7C(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x089F60F0u); }
-void func_08A56ABC(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A561A0u); }
-void func_08A8A34C(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A8A178u); }
-void func_08A2A364(Runtime &rt, AllegrexContext &ctx) { finder_check_apply(rt, ctx, 0x08A2A14Cu); }
-
-void func_08B5A204(Runtime &rt, AllegrexContext &ctx) { indexed_entry(rt, ctx, 0x08B5A018u); }
-
 } // namespace
 } // namespace new_batch_main_3454_p3
 } // namespace gt::game
 
 #define NEW3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3454_p3::name, gt::ReturnKind::kind)
-NEW3(0x08A7C910u, func_08A7C910, Word);
-NEW3(0x089C2120u, func_089C2120, Word);
-NEW3(0x08841934u, func_08841934, Word);
-NEW3(0x08A7C97Cu, func_08A7C97C, Word);
-NEW3(0x08A699A0u, func_08A699A0, Word);
-NEW3(0x08A221A4u, func_08A221A4, Word);
-NEW3(0x08A5F9C0u, func_08A5F9C0, Word);
-NEW3(0x089D89E8u, func_089D89E8, Word);
-NEW3(0x08A7C9E8u, func_08A7C9E8, Word);
-NEW3(0x08A1C1F8u, func_08A1C1F8, Word);
-NEW3(0x08B5A204u, func_08B5A204, Word);
-NEW3(0x08A87208u, func_08A87208, Word);
-NEW3(0x08845A0Cu, func_08845A0C, Word);
-NEW3(0x08A9BA28u, func_08A9BA28, Word);
-NEW3(0x08A80A34u, func_08A80A34, Word);
-NEW3(0x089E5A44u, func_089E5A44, Word);
-NEW3(0x089F6A7Cu, func_089F6A7C, Word);
-NEW3(0x08A56ABCu, func_08A56ABC, Word);
-NEW3(0x08A8A34Cu, func_08A8A34C, Word);
-NEW3(0x08A2A364u, func_08A2A364, Word);

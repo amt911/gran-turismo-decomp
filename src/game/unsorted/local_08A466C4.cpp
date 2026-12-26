@@ -1,0 +1,50 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// func_0885A6BC, func_0885AEF0, func_08A466C4: build a 0x38-byte entry for a type name, link it, then walk a 3-entry
+// table of (object, callback) pairs and release the list head.
+u32 walk_table_entries(Game &game, u32 owner, u32 type_name, u32 table_begin, u32 table_end, u32 error_text) {
+    Frame frame(game, 0x40u);
+    const u32 sp = frame.at(0);
+    func_08A69B3C(game, sp, type_name);
+    const u32 entry = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, entry, sp);
+    put(game, sp + 4u, entry);  // sw s0, 4(sp) in the next jal's delay slot: s0 = the new entry, not the call's answer
+    func_08A76AB4(game, sp + 0xCu, sp + 4u);
+    func_08A69D68(game, sp);
+    u32 cursor = table_begin;
+    do {
+        const u32 head = word(game, sp + 0xCu);
+        if (head == 0u) gt_core_null_object_check(game);
+        const u32 object = word(game, cursor);
+        const u32 argument_value = word(game, cursor + 4u);
+        cursor += 8u;
+        adhoc_new_integer_object(game, sp + 8u, argument_value);
+        func_08B86E98(game, head, object, sp + 8u);
+        gt_core_holder_destroy(game, sp + 8u);
+    } while (cursor != table_end);
+    const u32 owned = word(game, owner);
+    if (owned == 0u) gt_core_null_object_check(game);
+    func_08A7CE50(game, owned, sp + 0xCu);
+    return gt_core_holder_destroy(game, sp + 0xCu);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A466C4u, func_08A466C4, Word, (Game &game, u32 owner)) {
+    return walk_table_entries(game, owner, 0x08CAE414u, 0x08CDEFD8u, 0x08CDF018u, 0x08CAE370u);
+}
+
+} // namespace gt::game

@@ -237,14 +237,8 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
 }
-void func_08843DF4(Runtime &rt, AllegrexContext &ctx) { handle_member_copy(rt, ctx, 0x7Cu); }
-
 // 0x08C4F268 (a0 = first, a1 = last, a2 = destination; stride 0x10): copies the elements {word at +0 = a byte buffer of
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
-
-
-
-void func_08C5CE48(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_a(rt, ctx, 0x08CDB800u, 0x08CDB8C8u, 0x08B60C98u); }
 
 
 
@@ -441,5 +435,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p11::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08843DF4u, func_08843DF4, Word);
-NEW_MAIN56(0x08C5CE48u, func_08C5CE48, Word);

@@ -77,23 +77,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 // merge_count, compare) and then a tail jump to func_08C2E8F4(begin, end, compare). An empty range returns at once
 // and leaves v0 alone. merge_count is 0 for one word, otherwise twice the number of halvings that reach one.
 
-// 0x08AAE994(self): destructor-shaped. Stores the vtable 0x08CD5618 at +0, runs func_08C2ADCC from the three words at
-// +0x3C, +0x40, +0x44 into the frame, frees the array those delimit (last - first as a word count times 4, when the
-// first is not null), releases the member pair around +0x24, runs func_08AAE904 and frees self (0x48 bytes,
-// alignment 4).
-void func_08AAE994(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CD5618u);
-    call(rt, ctx, 0x08C2ADCCu, {word(rt, self + 0x3Cu), word(rt, self + 0x40u), frame.at(0u)});
-    const u32 first = word(rt, self + 0x3Cu);
-    const u32 count = static_cast<u32>(signed_of(word(rt, self + 0x44u) - first) >> 2);
-    if (first != 0u) call(rt, ctx, 0x08A5BC54u, {first, count << 2, 4u});
-    call(rt, ctx, 0x08C2AE10u, {self + 0x24u, word(rt, self + 0x2Cu)});
-    call(rt, ctx, 0x08AAE904u, {self});
-    call(rt, ctx, 0x08A5BC54u, {self, 0x48u, 4u});
-}
-
 // 0x08B10DC4(self, other): takes the lock at self + 0x14, refills the list at self + 0x40 from other's list at +0x3C,
 // takes other's lock at +4, flags other + 0xA4 = 1, refills the list at self + 0x4C, releases other's lock, runs
 // func_08B28C74(self + 0x64) and tail jumps to the release of self's lock at +0x14.
@@ -186,5 +169,4 @@ void swapped_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW942(address, name) GT_DECOMP(address, gt::game::new_batch_main_942::name, gt::ReturnKind::Word)
-NEW942(0x08AAE994u, func_08AAE994);
 #undef NEW942

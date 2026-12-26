@@ -207,8 +207,6 @@ void convert_and_assign_loading_a1(Runtime &rt, AllegrexContext &ctx, u32 set, u
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_0884B8C0(Runtime &rt, AllegrexContext &ctx) { convert_and_assign_loading_a1(rt, ctx, 0x088D500Cu, 0x088D4FFCu, true); }
-
 // --- the destructors ------------------------------------------------------------------------------------------
 // 0x089D05FC (a0 = this): stores the two vtables (0 and +0x38), releases the four handles at +0x188..+0x17C, then walks the
 // two 0xC-byte elements at +0x16C and +0x160 downwards from end (+0x178) to begin (+0x160) releasing each one's block,
@@ -228,4 +226,3 @@ void func_0884B8C0(Runtime &rt, AllegrexContext &ctx) { convert_and_assign_loadi
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p19::name, gt::ReturnKind::kind)
-NEW192(0x0884B8C0u, func_0884B8C0, Word);

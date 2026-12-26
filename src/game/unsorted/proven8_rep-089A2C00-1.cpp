@@ -67,43 +67,6 @@ struct NamedEntry {
     u32 label;
     u32 slot;
 };
-void func_089A2C00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 phase = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    static const NamedEntry entries[] = {
-        {0x08C8C5E8u, 0x08CF4938u, 0x08CA4C08u, 0x68u}, {0x08C8C5E0u, 0x08CF4928u, 0x08CA4C14u, 0x60u},
-        {0x08C8C5D8u, 0x08CF4918u, 0x08CA4C28u, 0x58u}, {0x08C8C5D0u, 0x08CF4908u, 0x08CA4C38u, 0x50u},
-        {0x08C8C5C8u, 0x08CF48F8u, 0x08CA4C4Cu, 0x48u}, {0x08C8C5C0u, 0x08CF48E8u, 0x08CA4C50u, 0x40u},
-        {0x08C8C5B8u, 0x08CF48D8u, 0x08CA4C58u, 0x38u}, {0x08C8C5B0u, 0x08CF48C8u, 0x08CA4C6Cu, 0x30u},
-        {0x08C8C5A8u, 0x08CF48B8u, 0x08CA4C74u, 0x28u}, {0x08C8C5A0u, 0x08CF48A8u, 0x08CA4C8Cu, 0x20u},
-        {0x08C8C598u, 0x08CF4898u, 0x08CA4CA0u, 0x18u}, {0x08C8C590u, 0x08CF4888u, 0x08CA4CB4u, 0x10u},
-        {0x08C8C588u, 0x08CF4878u, 0x08CA4CCCu, 0x08u}, {0x08C8C580u, 0x08CF4868u, 0x08CA4CE0u, 0x00u},
-    };
-    GuestFrame frame(ctx, 0x80u);
-    ctx.gpr[2] = 1u;
-    if (phase != 1u) {
-        // 0x089A2F7C `ori v0, zero, 0xFFFF` is the delay slot of `bnez a0`, so it runs on both paths (phase 0 and the others).
-        ctx.gpr[2] = 0xFFFFu;
-        if (phase != 0u) return;
-        if (key != 0xFFFFu) return;
-        tail_call(ctx, 0x08B28DC4u, {0x08CF4950u});
-        return;
-    }
-    ctx.gpr[2] = 0xFFFFu;
-    if (key != 0xFFFFu) return;
-    call(rt, ctx, 0x08B28DCCu, {0x08CF4950u});
-    call(rt, ctx, 0x08B2095Cu, {0x08CF4948u, 0x08C8C55Cu, 3u});
-    call(rt, ctx, 0x08A92114u, {0x08CF484Cu, 0x08CA4BFCu, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u});
-    call(rt, ctx, 0x0897D534u, {0x08CF483Cu, 0x08CA4BFCu, 0x089A4C9Cu, 0x089A4C58u});
-    for (const NamedEntry &entry : entries) {
-        const u32 low = word(rt, entry.source);
-        const u32 high = word(rt, entry.source + 4u);
-        put(rt, frame.at(entry.slot), low);
-        put(rt, frame.at(entry.slot + 4u), high);
-        call(rt, ctx, 0x08BF5AC0u, {entry.name, entry.label, frame.at(entry.slot), 0x08CF483Cu});
-    }
-}
-
 // 0x088627F4 (a0 = object): when the world at object[0] + 0x3F80 passes the two checks, builds the three transforms (sp, sp+8, sp+0x10),
 // then for each of the byte-swapped count of entries at the record's +0xD8 builds two 0x30-byte slots, runs 0x08862150 and destroys them;
 // v0 = 0 when a check fails or an entry fails, else the result of 0x088622CC (a failed entry leaves 0).
@@ -145,4 +108,3 @@ void assign_records(Runtime &rt, AllegrexContext &ctx, u32 list, u32 begin, u32 
 } // namespace gt::game
 
 #define NEW114(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_114_p8::name, gt::ReturnKind::kind)
-NEW114(0x089A2C00u, func_089A2C00, Word);

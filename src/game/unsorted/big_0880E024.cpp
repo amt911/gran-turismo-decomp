@@ -31,28 +31,7 @@ s32 trunc_w_s(float value) {
     return static_cast<s32>(value);
 }
 
-void func_0880E024(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 number = ctx.gpr[7];
-    const float first = ctx.fpr[12];
-    const float second = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, holder);
-    const s32 count = trunc_w_s(float_at(rt, table + 8u));
-    const u32 record = table + ((number - static_cast<u32>(count - 1)) << 4);
-    (void)call_guest(rt, ctx, kFirstWriter, {target, index},
-                     {float_at(rt, record), float_at(rt, record + 4u), float_at(rt, record + 8u), float_at(rt, record + 0xCu)});
-    const u32 current = word(rt, holder);
-    const float third = psp_mul(float_at(rt, record + 8u), float_at(rt, current));
-    const float fourth = psp_mul(float_at(rt, record + 0xCu), float_at(rt, current + 4u));
-    (void)call_guest(rt, ctx, kSecondWriter, {target, index}, {first, second, third, fourth});
-    ctx.fpr[0] = psp_mul(float_at(rt, record + 8u), float_at(rt, word(rt, holder)));
-}
-
 } // namespace
 } // namespace big_0880E024
 } // namespace gt::game
 
-GT_DECOMP(0x0880E024u, gt::game::big_0880E024::func_0880E024, gt::ReturnKind::Float);

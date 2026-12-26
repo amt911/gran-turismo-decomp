@@ -41,19 +41,8 @@ void call_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
     tail_call(ctx, second, {object, argument});
 }
 
-void func_089D4F58(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089FF120u, 0x089D4EACu); }
-void func_089F5D9C(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089FF120u, 0x089F5BC8u); }
-void func_08A1B5B0(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A76AB4u, 0x08A1B4C4u); }
-void func_08A325D8(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A76AB4u, 0x08A324ECu); }
-void func_08A5A724(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A52AB0u, 0x08A5A638u); }
-
 } // namespace
 } // namespace new_batch_main_3563_p3
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3563_p3::name, gt::ReturnKind::kind)
-NEWM(0x089D4F58u, func_089D4F58, Word);
-NEWM(0x089F5D9Cu, func_089F5D9C, Word);
-NEWM(0x08A1B5B0u, func_08A1B5B0, Word);
-NEWM(0x08A325D8u, func_08A325D8, Word);
-NEWM(0x08A5A724u, func_08A5A724, Word);

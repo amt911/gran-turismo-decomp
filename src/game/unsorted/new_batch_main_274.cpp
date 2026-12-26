@@ -215,10 +215,6 @@ void release_held_then_base(Runtime &rt, AllegrexContext &ctx, u32 first_vtable,
     }
     tail_call(ctx, tail, {self});
 }
-void func_0880BD5C(Runtime &rt, AllegrexContext &ctx) {
-    release_held_then_base(rt, ctx, 0x08CBA148u, 0xE8u, 0x08CBA380u, 0x0896BC0Cu);
-}
-
 // 0x08BF8B64 (a0 = the list's sentinel): every node before the sentinel has the object at +8 released (0x08A5B9EC) and
 // the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. An empty list (the sentinel
 // first) returns without touching anything, v0 left as it came in.
@@ -280,7 +276,6 @@ void func_0880BD5C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
-NEW176(0x0880BD5Cu, func_0880BD5C, Word);
 
 // ---- from main-session batch 177 (draft 7b2fd177f629c05fe261b4fc7a1584b750208041) ----
 // New batch main 177: 27 functions the extra seeds made emittable, hand-written as structured C from `tools.disasm`
@@ -437,18 +432,6 @@ void report_transformed_float(Runtime &rt, AllegrexContext &ctx, u32 transform) 
 
 enum class Reported { Word, Float };
 
-// 0x08AA22BC (a0 = out, a1 = a holder): slot 0x54 of the holder's object answers a float, reported through
-// 0x08A87EEC and handed to out by 0x08A76ABC; v0 = out.
-void func_08AA22BC(Runtime &rt, AllegrexContext &ctx) {
-    report_holder(rt, ctx, 0x54u, Report::Float, 0x08CB2B50u, 0x08A76ABCu);
-}
-
-// 0x08AA2494 (a0 = out, a1 = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
-// 0x08A76ABC; v0 = out.
-void func_08AA2494(Runtime &rt, AllegrexContext &ctx) {
-    report_holder(rt, ctx, 0x3Cu, Report::Word, 0x08CB2B50u, 0x08A76ABCu);
-}
-
 // 0x08B2DEE4: 0x08C7B008(sp) and 0x08C7B010(sp+0x10, sp+8) gate the body — a nonzero answer either time returns -1 in
 // v0 and v1; 0x08C7B000(sp, sp+8) runs in between and 0x08B2DE94(sp+0x10) finishes, its 64-bit answer returned.
 
@@ -479,22 +462,7 @@ void func_08AA2494(Runtime &rt, AllegrexContext &ctx) {
 // ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
 // temporary) and 0x08A5B9EC releases it; v0 is the last call's answer.
 
-// 0x08AA3758: the same as 0x08AA3568 with 0x08B66D54 in place of 0x08B66524.
-void func_08AA3758(Runtime &rt, AllegrexContext &ctx) {
-    report_transformed_float(rt, ctx, 0x08B66D54u);
-}
-
 // 0x08AA37D4: the same as 0x08AA3568 with 0x08B65F0C in place of 0x08B66524.
-
-// 0x08AA3CD8: the same as 0x08AA3568 with 0x08B6759C in place of 0x08B66524.
-void func_08AA3CD8(Runtime &rt, AllegrexContext &ctx) {
-    report_transformed_float(rt, ctx, 0x08B6759Cu);
-}
-
-// 0x08AA3E4C: the same as 0x08AA3568 with 0x08B664A0 in place of 0x08B66524.
-void func_08AA3E4C(Runtime &rt, AllegrexContext &ctx) {
-    report_transformed_float(rt, ctx, 0x08B664A0u);
-}
 
 // 0x08B33218: 0x08C7ABE8(1) and 0x08C7ABF8(0) run, then the one-time block at 0x08D691D8: when its word +8 is zero,
 // the record {0x08B33534, &block} is built at sp, its byte +0xC is cleared, 0x08B2E314(3, 0), 0x08B2E134(answer) and
@@ -546,11 +514,6 @@ void func_08AA3E4C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08AA22BCu, func_08AA22BC, Word);
-NEWMAIN177(0x08AA2494u, func_08AA2494, Word);
-NEWMAIN177(0x08AA3758u, func_08AA3758, Word);
-NEWMAIN177(0x08AA3CD8u, func_08AA3CD8, Word);
-NEWMAIN177(0x08AA3E4Cu, func_08AA3E4C, Word);
 
 // ---- from main-session batch 178 (draft fde014bc1bfd71e7030a01d0522f6c9be7f425ff) ----
 // New batch main 178 (main session): the thirty functions of the two reported-object families that the earlier batch
@@ -980,26 +943,6 @@ constexpr u32 kCheck = 0x08A5BB7Cu;    // the empty release-build null check, ca
 // ---------------------------------------------------------------------------------------------------------------
 // Destructors: vtable stores, a container destroyed, its storage released, then the base destructor.
 
-// 0x08A05908 (a0 = the object, a destructor): vtable 0x08CC71A0 at +0 and 0x08CC738C at +0x38; the 0x20-byte-element
-// range at +0xA8 (end +0xAC, limit +0xB0) destroyed through func_08BE5C58(begin, end, sp) and its storage released by
-// func_08A5BC54(begin, (limit - begin) rounded down to 0x20, 4) when begin is non-null; func_089D8D30(self) ends it.
-void func_08A05908(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC71A0u);
-    put(rt, self + 0x38u, 0x08CC738Cu);
-    const u32 range = self + 0xA8u;  // s0 in the asm: begin at +0, end at +4, limit at +8
-    const u32 begin = word(rt, range);
-    const u32 end = word(rt, range + 4u);
-    call_set(rt, ctx, 0x08BE5C58u, {begin, end, frame.at(0u)});
-    const u32 limit = word(rt, range + 8u);
-    if (begin != 0u) {
-        const u32 size = static_cast<u32>(static_cast<s32>(limit - begin) >> 5) << 5;
-        call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    }
-    call_set(rt, ctx, 0x089D8D30u, {self});
-}
-
 // 0x08AAEAAC (a0 = the object, a destructor): vtable 0x08CD5618 at +0; the 4-byte-element range at +0x3C (end +0x40,
 // limit +0x44) through func_08C2ADCC(begin, end, sp) and its storage released (size rounded down to 4) when begin is
 // non-null; then func_08C2AE10(self + 0x24, word +0x2C) and func_08AAE904(self).
@@ -1012,50 +955,6 @@ void func_08A05908(Runtime &rt, AllegrexContext &ctx) {
 // both paths); the block at +0x44 released when its -0xC is not the shared empty 0x08D74FD0 (func_08B60804(block - 4,
 // -1) and, unless that answered positive, func_08B8542C(block - 0xC, sp)); then func_08B87B60(self + 0x2C, word +0x34),
 // func_08B87AB0(self + 0x14, word +0x1C) and func_08A780B0(self).
-
-// 0x08918734 (a0 = the object, a constructor): vtable 0x08CC58E0 at +0 and 0x08CC5AD0 at +0x1C, +0xC cleared, +0x20
-// pointing at the object; func_08B62344(0x21B0) allocates the record stored at +8 and +0xC, func_08928E24(record)
-// constructs it, its byte at +0x2180 is set to 1, the words at +0x10 / +0x14 to 1 and the bytes at +0x18..+0x1B
-// cleared; v0 = 1.
-void func_08918734(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC58E0u);
-    put(rt, self + 0x1Cu, 0x08CC5AD0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x20u, self);  // the jal's delay slot
-    const u32 record = call_set(rt, ctx, 0x08B62344u, {0x21B0u});
-    call_set(rt, ctx, 0x08928E24u, {record});
-    put(rt, self + 8u, record);
-    put(rt, self + 0xCu, record);
-    put8(rt, record + 0x2180u, 1u);
-    put(rt, self + 0x14u, 1u);
-    put8(rt, self + 0x1Bu, 0u);
-    put(rt, self + 0x10u, 1u);
-    put8(rt, self + 0x18u, 0u);
-    put8(rt, self + 0x19u, 0u);
-    put8(rt, self + 0x1Au, 0u);
-    ctx.gpr[2] = 1u;
-}
-
-// 0x08ADFC64 (a0 = the object): func_08ADDCD4(a0, 0x08C9113C) answers a record; a null one leaves v0 = 0. When bit 3
-// of its byte at +0x8B is clear: func_08AEB808, bit 3 set in the bytes at +0x8A and +0x8B, func_08AEB82C. Then
-// func_08AEB808, bit 3 set in the word at +0xC, func_08AEB82C.
-void func_08ADFC64(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call_set(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C9113Cu});
-    if (record == 0u) return;
-    const u32 flags = record + 0x8Au;
-    if ((byte_u(rt, flags + 1u) & 8u) == 0u) {
-        call_set(rt, ctx, 0x08AEB808u, {});
-        put8(rt, flags, byte_u(rt, flags) | 8u);
-        put8(rt, flags + 1u, byte_u(rt, flags + 1u) | 8u);
-        call_set(rt, ctx, 0x08AEB82Cu, {});
-    }
-    call_set(rt, ctx, 0x08AEB808u, {});
-    put(rt, record + 0xCu, word(rt, record + 0xCu) | 8u);
-    call_set(rt, ctx, 0x08AEB82Cu, {});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The std::string wrappers (the 0x08A5xxxx value-object library builds the string, which is assigned and released).
@@ -1105,54 +1004,6 @@ void func_08ADFC64(Runtime &rt, AllegrexContext &ctx) {
 // ---------------------------------------------------------------------------------------------------------------
 // The rest.
 
-// 0x088FAD1C (a0 = the output record, a1 = the source): a 12-byte value is copied into a0 from a frame temporary that
-// func_08900D94(frame, source->+4, a2) builds when source->+4 is set, else func_089032FC(frame + 0x10, source->+0, a2)
-// when source->+0 is set (neither set leaves a0 untouched); v0 = a0.
-void func_088FAD1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pointer = word(rt, source + 4u);
-    if (pointer != 0u) {
-        call_set(rt, ctx, 0x08900D94u, {frame.at(0u), pointer, argument});
-        put(rt, target + 4u, word(rt, frame.at(4u)));
-        put(rt, target, word(rt, frame.at(0u)));
-        put(rt, target + 8u, word(rt, frame.at(8u)));
-    } else {
-        const u32 other = word(rt, source);
-        if (other != 0u) {
-            call_set(rt, ctx, 0x089032FCu, {frame.at(0x10u), other, argument});
-            put(rt, target + 4u, word(rt, frame.at(0x14u)));
-            put(rt, target, word(rt, frame.at(0x10u)));
-            put(rt, target + 8u, word(rt, frame.at(0x18u)));
-        }
-    }
-    ctx.gpr[2] = target;
-}
-
-// 0x089FA398 (a0 = the output record, a1 = the source range): a buffer of (source->+4 - source->+0) bytes rounded down
-// to 0x20 is allocated by func_08B35840(0x10, size); the record gets {buffer, buffer, buffer + size, -1} and
-// func_08C0D7F8(source->+0, source->+4, buffer, sp) copies the range in, its answer going to +4; v0 = that answer.
-void func_089FA398(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 range = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 begin = word(rt, range);
-    const u32 end = word(rt, range + 4u);
-    const u32 size = (end - begin) & ~31u;
-    put(rt, target + 4u, 0u);
-    put(rt, target, 0u);
-    put(rt, target + 8u, 0u);
-    const u32 buffer = call_set(rt, ctx, 0x08B35840u, {0x10u, size});
-    put(rt, target, buffer);
-    put(rt, target + 4u, buffer);
-    put(rt, target + 8u, buffer + size);
-    const u32 written = call_set(rt, ctx, 0x08C0D7F8u, {word(rt, range), word(rt, range + 4u), buffer, frame.at(0u)});
-    put(rt, target + 0xCu, 0xFFFFFFFFu);
-    put(rt, target + 4u, written);
-}
-
 // 0x08B10EF0: a one-shot table walk. When the flag byte at 0x08D47494 is already set it is a tail jump to
 // func_08B2E064 (v0 = the byte). Otherwise it is set, func_08B17924 runs, and the lists at 0x08D77350 (next at +0,
 // value at +4 through func_08B10E58) and at 0x08D47460 (next at +8, value at +0 through func_08B10598) are walked.
@@ -1176,9 +1027,4 @@ void func_089FA398(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW180(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_180::name, gt::ReturnKind::kind)
-NEW180(0x088FAD1Cu, func_088FAD1C, Word);
-NEW180(0x08918734u, func_08918734, Word);
-NEW180(0x089FA398u, func_089FA398, Word);
-NEW180(0x08A05908u, func_08A05908, Word);
-NEW180(0x08ADFC64u, func_08ADFC64, Word);
 

@@ -227,29 +227,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // makes a value and its word is read in the destroy call's delay slot; 0x089AB370(sp, key) then makes the record at
 // sp (asserted at 0x08CA50C4) and 0x089AAB80(record, value) gets it, then sp is destroyed.
 
-// 0x08A13900 (a0 = the object, a2 / a3 = arguments): under 0x08B34888(object + 0x10), 0x08ACCE9C(object + 0x240, 0,
-// a2, a3); a non-null answer sets the bytes at +0x1F7 / +0x1F8 and clears the four bytes at +0x1FA; v0 = the answer,
-// read after 0x08B34B24 releases the guard.
-void func_08A13900(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 guard = self + 0x10u;
-    call_set(rt, ctx, 0x08B34888u, {guard});
-    const u32 answer = call_set(rt, ctx, 0x08ACCE9Cu, {self + 0x240u, 0u, third, fourth});
-    if (answer != 0u) {
-        put_byte(rt, self + 0x1F8u, 1u);
-        put(rt, self + 0x1FCu, 0u);
-        put_byte(rt, self + 0x1F7u, 1u);
-        put_byte(rt, self + 0x1FAu, 0u);
-        put_byte(rt, self + 0x1FBu, 0u);
-    }
-    call_set(rt, ctx, 0x08B34B24u, {guard});
-    ctx.gpr[2] = answer;
-}
-
 // 0x08A5ECF4 (a0 = the object, a1 = the destination, a3 = the source): the 64-bit word at +0x18 of the object ANDed
 // with what the object at *a3 returns from its virtual at +0x50 (v0 / v1); 0x08A5DEE8(sp, a1, low, high) builds the
 // value, then it is assigned into *a1 and destroyed.
@@ -303,4 +280,3 @@ void func_08A13900(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p6::name, gt::ReturnKind::kind)
-MAIN181(0x08A13900u, func_08A13900, Word);

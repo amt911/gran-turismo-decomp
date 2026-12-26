@@ -143,9 +143,6 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 
 // 0x08A66F3C: tag 0x25, vtable 0x08CD2E58, then func_08A75D04 on the object + 8.
 
-// 0x08A72600: func_08A5D444(a0, a1) then func_08A8DC58(a1, its answer).
-void func_08A72600(Runtime &rt, AllegrexContext &ctx) { swap_into_tail(rt, ctx, 0x08A8DC58u); }
-
 // 0x08A98290: func_08A5D444(a0, a1) then func_08A8DC88(a1, its answer).
 
 // 0x08AC4440: five zero words at +0x120..+0x130 of the object, then func_08B0C99C on the object + 8 (tail call).
@@ -177,4 +174,3 @@ void func_08A72600(Runtime &rt, AllegrexContext &ctx) { swap_into_tail(rt, ctx, 
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p4::name, gt::ReturnKind::kind)
-NEW919(0x08A72600u, func_08A72600, Word);

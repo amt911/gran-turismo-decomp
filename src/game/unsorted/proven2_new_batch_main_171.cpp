@@ -106,19 +106,6 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- the self-call: 0x08B52A48 ----------------------------------------------------------------------
 
-// 0x08B52A48: 0x10-byte frame, ra spilled, `jal` to its own entry with a nop delay slot. Nothing can
-// follow it; the reference loops here (the jal resolves to a label of the same function) until the
-// guest stack runs out, which is what the jump models without exhausting the host stack.
-// 0x08B52D24: the same frame and a jal to 0x08B52A48, which never returns; the epilogue's `jr ra`
-// would hand the caller the callee's v0, exactly what the tail call does.
-// 0x08AFA498 (a0 = object): 0x08B52A48(a0 + 0x2C); v0 = (0 < result) unsigned.
-// 0x08AFA6AC: the same through 0x08B52D24.
-void func_08AFA6AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 answer = call_set(rt, ctx, 0x08B52D24u, {ctx.gpr[4] + 0x2Cu});
-    ctx.gpr[2] = answer != 0u ? 1u : 0u;
-}
-
 // --- tail calls: the arguments are in place at the jump, the frame is gone --------------------------
 
 // 0x08C76328 (a0 = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
@@ -143,4 +130,3 @@ void func_08AFA6AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p2::name, gt::ReturnKind::kind)
-MAIN171(0x08AFA6ACu, func_08AFA6AC, Word);

@@ -66,33 +66,8 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
 
 // --- single-dereference forwarders: lw a0, 0(a0) in the jal's delay slot ----------------------------
 
-// 0x088750E4 (a0 = pointer to the argument): 0x08875CD0(*a0); v0 = its result.
-void func_088750E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08875CD0u, {word(rt, ctx.gpr[4])});
-}
-// 0x08892084 (a0 = pointer to the object): 0x08891F04(*a0); v0 = its result.
-void func_08892084(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08891F04u, {word(rt, ctx.gpr[4])});
-}
 // --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
-// 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
-// 0x08930844: 0x089306DC(1, 0); v0 = its result.
-void func_08930844(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x089306DCu, {1u, 0u});
-}
-// 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
-// 0x08AE30C0 (a0 = object, a1 = second argument): 0x08ADA9A0(signed half at a0+0x1C, a1), then
-// v0 = the unsigned byte at the record it answers.
-void func_08AE30C0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const s16 index = static_cast<s16>(rt.memory().load16(ctx.gpr[4] + 0x1Cu));
-    const u32 record = call_set(rt, ctx, 0x08ADA9A0u, {static_cast<u32>(static_cast<s32>(index)), ctx.gpr[5]});
-    ctx.gpr[2] = rt.memory().load8(record);
-}
 // --- the self-call: 0x08B52A48 ----------------------------------------------------------------------
 
 // 0x08B52A48: 0x10-byte frame, ra spilled, `jal` to its own entry with a nop delay slot. Nothing can
@@ -105,46 +80,8 @@ void func_08AE30C0(Runtime &rt, AllegrexContext &ctx) {
 
 // --- tail calls: the arguments are in place at the jump, the frame is gone --------------------------
 
-// 0x08C76328 (a0 = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *a0 (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-// 0x08869CCC (a0 = holder, a1 = value): store a1 at +0 of the object the word at a0+4 points to, then
-// 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
-// 0x08869CE8: the same with the store and the value at +4 of that object and a1 = 1.
-// 0x088A258C (a0 = table holder, a1 = index, a2 = value): a0 = word(a0+4) + index * 124 (the
-// `sll 7` minus `sll 2`), a1 = value, then 0x088A2544.
-void func_088A258C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 4u);
-    const u32 index = ctx.gpr[5];
-    const u32 entry = base + (index << 7) - (index << 2);
-    ctx.gpr[2] = base;
-    tail_call(ctx, 0x088A2544u, {entry, ctx.gpr[6]});
-}
-// 0x08AC3340: the object held by the global 0x08CFFCB0; zero answers v0 = 0 and returns, otherwise
-// the global is cleared in the `j`'s delay slot and the object goes to 0x08AC3324.
-// 0x08B0B34C (a0 = holder, a1 = output, a2 = second output): v0 = 0; a null word at +4 returns,
-// otherwise 0x08B0B2E0(member, a1, a2), which writes the +4 word at a1 and (when not null) the +8
-// word at a2.
-// 0x088E46BC (a0 = pointer to the object): the object's vtable slot 0x7C, called with the object as
-// a0, a2 = a3 = t0 = 0 and t1 = -1; v0 is the vtable word the asm loads.
-// 0x08A66F3C (a0 = object): tag byte 0x25 at +4, vtable 0x08CD2E58 at +0, the tag word reloaded and
-// its upper three bytes cleared by `ins`, then 0x08A75D04(object + 8, a1).
-void func_08A66F3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    rt.memory().store8(self + 4u, 0x25u);
-    ctx.gpr[2] = 0x08CD2E58u;
-    put(rt, self, 0x08CD2E58u);
-    put(rt, self + 4u, 0x25u);  // the word reloaded with only its low byte kept
-    tail_call(ctx, 0x08A75D04u, {self + 8u, ctx.gpr[5]});
-}
-
 } // namespace
 } // namespace new_batch_main_171
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171::name, gt::ReturnKind::kind)
-MAIN171(0x088750E4u, func_088750E4, Word);
-MAIN171(0x08892084u, func_08892084, Word);
-MAIN171(0x088A258Cu, func_088A258C, Word);
-MAIN171(0x08930844u, func_08930844, Word);
-MAIN171(0x08A66F3Cu, func_08A66F3C, Word);
-MAIN171(0x08AE30C0u, func_08AE30C0, Word);

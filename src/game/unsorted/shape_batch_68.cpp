@@ -26,77 +26,8 @@ using s32 = std::int32_t;
     return result.v0;
 }
 
-// 0x08A6E5B0 (a0 = out, a1 = a, a2 = count, a3 = b): compares two sequences obtained by virtual +0x0C into the frame;
-// stores whether the shorter prefix matches into out as a string (0x08A97A6C), releasing temporaries.
-void func_08A6E5B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 b = ctx.gpr[7];
-    GuestFrame gframe(ctx, 0x40u);
-    u32 flag = 0u;
-    if (count > 0) {
-        u32 x = word(rt, a);
-        if (x == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-        call_indirect(rt, ctx, word(rt, word(rt, x) + 0x0Cu), {gframe.at(8), x});
-        u32 y = word(rt, b);
-        if (y == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-        call_indirect(rt, ctx, word(rt, word(rt, y) + 0x0Cu), {gframe.at(0x0Cu), y});
-        u32 p1 = word(rt, gframe.at(0x0Cu));
-        u32 n1 = word(rt, p1 - 0x0Cu);
-        if (n1 == 0u) {
-            flag = 1u;
-        } else {
-            u32 p2 = word(rt, gframe.at(8));
-            u32 n2 = word(rt, p2 - 0x0Cu);
-            if (n2 == 0u) {
-                flag = 0u;
-            } else if (static_cast<s32>(n2) < static_cast<s32>(n1)) {
-                flag = (static_cast<s32>(n1) <= 0) ? 1u : 0u;
-            } else {
-                u32 i = 0u;
-                s32 off2 = static_cast<s32>(n2) - 1;
-                s32 off1 = static_cast<s32>(n1) - 1;
-                for (;;) {
-                    u32 w = word(rt, p2 - 4);
-                    i += 1u;
-                    if (static_cast<s32>(w) >= 0) {
-                        call(rt, ctx, 0x08B88FF8u, {gframe.at(8)});
-                        p1 = word(rt, gframe.at(0x0Cu));
-                        p2 = word(rt, gframe.at(8));
-                    }
-                    u32 w2 = word(rt, p1 - 4);
-                    const s32 ch1 = static_cast<std::int8_t>(rt.memory().load8(p2 + off2));
-                    off2 -= 1;
-                    if (static_cast<s32>(w2) >= 0) {
-                        call(rt, ctx, 0x08B88FF8u, {gframe.at(0x0Cu)});
-                        p1 = word(rt, gframe.at(0x0Cu));
-                    }
-                    const s32 ch2 = static_cast<std::int8_t>(rt.memory().load8(p1 + off1));
-                    off1 -= 1;
-                    if (ch1 != ch2) { flag = 0u; break; }
-                    if (n1 == i) { flag = 1u; break; }
-                    p2 = word(rt, gframe.at(8));
-                }
-            }
-        }
-        const u32 p1b = word(rt, gframe.at(0x0Cu));
-        if (p1b - 0x0Cu != 0x08D74FD0u) {
-            if (call(rt, ctx, 0x08B60804u, {p1b - 4, 0xFFFFFFFFu}) <= 0) call(rt, ctx, 0x08B8542Cu, {p1b - 0x0Cu, gframe.at(1)});
-        }
-        const u32 p2b = word(rt, gframe.at(8));
-        if (p2b - 0x0Cu != 0x08D74FD0u) {
-            if (call(rt, ctx, 0x08B60804u, {p2b - 4, 0xFFFFFFFFu}) <= 0) call(rt, ctx, 0x08B8542Cu, {p2b - 0x0Cu, gframe.at(0)});
-        }
-    }
-    call(rt, ctx, 0x08A97A6Cu, {gframe.at(4), flag});
-    if (out != gframe.at(4)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, gframe.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {gframe.at(4)});
-}
-
 } // namespace
 } // namespace shape_batch_68
 } // namespace gt::game
 
 #define SHAPE68(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_68::name, gt::ReturnKind::kind)
-SHAPE68(0x08A6E5B0u, func_08A6E5B0, Void);

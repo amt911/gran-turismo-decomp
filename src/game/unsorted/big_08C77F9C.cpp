@@ -45,71 +45,7 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_li
     return result.v0;
 }
 
-void func_08C77F9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-
-    const u32 converting = word(rt, self + 0x2Cu) & 0x10u;
-    const u32 holder = word(rt, self + 0x90u);
-    if (holder == 0u) {
-        (void)call_set(rt, ctx, kThrow, {holder});
-        return;
-    }
-    const u32 yes = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x18u), {holder});
-    bool buffered = (yes == 0u) || (converting == 0u);
-    if (!buffered) buffered = rt.memory().load8(self + 0x81u) != 0u;
-    if (!buffered) {
-        const u32 pending_end = word(rt, self + 0x14u);
-        const u32 room_span = word(rt, self + 0x18u) - pending_end;
-        const u32 limit_slot = frame.at(0u);
-        const u32 room_slot = frame.at(4u);
-        put(rt, limit_slot, 0x400u);
-        put(rt, room_slot, room_span);
-        if (rt.memory().load8(self + 0x82u) == 0u) {
-            const u32 reserve = word(rt, self + 0x7Cu);
-            if (reserve >= 2u) put(rt, room_slot, reserve - 1u);
-        }
-        const s32 room = static_cast<s32>(word(rt, room_slot));
-        const s32 limit = (room < 0x400) ? room : 0x400;
-        if (static_cast<s32>(count) < limit) {
-            buffered = true;
-        } else {
-            const u32 pending_start = word(rt, self + 0x10u);
-            const u32 pending = pending_end - pending_start;
-            const u32 written = call_set(rt, ctx, kCodecWrite, {self + 0x24u, pending_start, pending, text, count});
-            const auto accepted = [&]() -> u32 {
-                return (static_cast<s32>(pending) < static_cast<s32>(written)) ? written - pending : 0u;
-            };
-            if (written != count + pending) {
-                ctx.gpr[2] = accepted();
-                return;
-            }
-            const u32 base = word(rt, self + 0x78u);
-            put(rt, self + 4u, base);
-            put(rt, self + 8u, base);
-            put(rt, self + 0xCu, base);
-            if ((word(rt, self + 0x2Cu) & 0x10u) != 0u && word(rt, self + 0x7Cu) >= 2u) {
-                const u32 reserve = word(rt, self + 0x7Cu);
-                put(rt, self + 0x18u, base + reserve - 1u);
-                put(rt, self + 0x14u, base);
-                put(rt, self + 0x10u, base);
-            } else {
-                put(rt, self + 0x14u, 0u);
-                put(rt, self + 0x10u, 0u);
-                put(rt, self + 0x18u, 0u);
-            }
-            rt.memory().store8(self + 0x82u, 1u);
-            ctx.gpr[2] = accepted();
-            return;
-        }
-    }
-    (void)call_set(rt, ctx, kBufferedWrite, {self, text, count});
-}
-
 }  // namespace
 }  // namespace big_08C77F9C
 }  // namespace gt::game
 
-GT_DECOMP(0x08C77F9Cu, gt::game::big_08C77F9C::func_08C77F9C, gt::ReturnKind::Word);

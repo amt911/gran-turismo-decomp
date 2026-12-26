@@ -169,29 +169,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
 // build the result (int or float).
 
-// 0x08C2E724 (a0 = first, a1 = end, a2 = object): walk the slots from first-4 downward while the object's +8 virtual
-// (object, end, slot) answers non-zero, copying each accepted slot into the previous one (0x08A5BAD8). On a zero answer
-// return when the hole is at the end, else tail-call 0x08A5BAD8 to copy the end slot into it.
-void func_08C2E724(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 object = ctx.gpr[6];
-    u32 hole = first;       // s1
-    u32 slot = first - 4u;  // s0
-    for (;;) {
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 8u);
-        ctx.gpr[2] = method;
-        ctx.gpr[3] = table;
-        if (call_keep(rt, ctx, method, {object, end, slot}).v0 == 0u) break;
-        if (hole != slot) call(rt, ctx, 0x08A5BAD8u, {hole, word(rt, slot)});
-        hole = slot;
-        slot -= 4u;
-    }
-    if (hole != end) tail_call(ctx, 0x08A5BAD8u, {hole, word(rt, end)});
-}
-
 // 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68, then copy `count`
 // bytes from a3 to word(a0)+a1 (one byte directly when count is 1); v0 = a0.
 
@@ -238,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p25::name, gt::ReturnKind::kind)
-NEW535(0x08C2E724u, func_08C2E724, Word);

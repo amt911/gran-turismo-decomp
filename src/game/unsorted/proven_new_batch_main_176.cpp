@@ -89,10 +89,6 @@ void release_held_then_base(Runtime &rt, AllegrexContext &ctx, u32 first_vtable,
     }
     tail_call(ctx, tail, {self});
 }
-void func_08809FDC(Runtime &rt, AllegrexContext &ctx) {
-    release_held_then_base(rt, ctx, 0x08CB9C78u, 0x118u, 0x08CB9ED0u, 0x08A0298Cu);
-}
-
 // 0x08BF8B64 (a0 = the list's sentinel): every node before the sentinel has the object at +8 released (0x08A5B9EC) and
 // the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. An empty list (the sentinel
 // first) returns without touching anything, v0 left as it came in.
@@ -155,4 +151,3 @@ void func_08809FDC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
-NEW176(0x08809FDCu, func_08809FDC, Word);

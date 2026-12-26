@@ -119,8 +119,6 @@ void predicate_pair_object(Runtime &rt, AllegrexContext &ctx, u32 message, u32 c
     if (destination != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0))});
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
 }
-void func_08A8B36C(Runtime &rt, AllegrexContext &ctx) { predicate_pair_object(rt, ctx, 0x08CB1BE8u, 0x08B71394u); }
-
 // 0x08A8B858: the same pair, but the answer is combined by 0x08B71B30 and the bool at sp is
 // `!(v0 < 0)` (slti v0, v0, 0; xori a1, v0, 1).
 
@@ -260,4 +258,3 @@ void copy_record(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW945(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_945::name, gt::ReturnKind::kind)
-NEW945(0x08A8B36Cu, func_08A8B36C, Word);

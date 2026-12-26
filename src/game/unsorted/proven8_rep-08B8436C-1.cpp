@@ -40,15 +40,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---- 0x08B567B0: the 0x40-byte record selected by a0->+0xD10 at a0 + 0xD00 is copied to a1 (a column a row at a time,
 // svl/svr); v0 = a0 + the index * 4. ----
 
-// ---- 0x08B8436C: a1 = 0x80420100 (lui 0x8042 + ori 0x100, in the bne delay slot); when the global word 0x08D740F8 is
-// 1, v0 = 0x08C7B0B8(0x08D74100, a1, 1) and a1 = v0; v0 = a1 in both cases. ----
-void func_08B8436C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0x80420100u;
-    if (word(rt, 0x08D740F8u) == 1u) result = call(rt, ctx, 0x08C7B0B8u, {0x08D74100u, 0x80420100u, 1u, 1u});
-    ctx.gpr[2] = result;
-}
-
 // ---- 0x08B84324: when the global word 0x08D740F8 is 1, v0 = 0x08C7B0C8(0x08D74100, a0, 0x08042100, 1); otherwise
 // v0 = 0x08042100. ----
 
@@ -124,4 +115,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p8::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08B8436Cu, func_08B8436C, Word);

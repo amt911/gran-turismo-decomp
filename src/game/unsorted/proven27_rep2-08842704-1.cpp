@@ -373,37 +373,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 
 // --- the text-builder pairs ---
 
-// --- the indexed table readers ---
-// As indexed_byte_text, with the table word at +0x88 byte-swapped whole (`wsbw`) before it is appended.
-void func_08842704(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {31u, 0x24u}});
-    const u32 text = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    const u32 buffer = ctx.gpr[29];
-    const u32 handle = buffer + 4u;
-    call(rt, ctx, 0x088418B4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9C584u});
-    const u32 object = call(rt, ctx, 0x0884177Cu, {owner});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 table = call(rt, ctx, 0x0888EB9Cu, {object});
-    u32 index = call(rt, ctx, 0x0888EB74u, {object});
-    if (static_cast<s32>(count) > 0) {
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9C520u});
-        ctx.gpr[3] = word(rt, subject);
-        index = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x3Cu), {subject});
-    }
-    if (static_cast<s32>(index) < 0) index = 0u;
-    const u32 entry = word(rt, table + index * 4u + 0x88u);
-    const u32 swapped = (entry << 24) | ((entry & 0xFF00u) << 8) | ((entry >> 8) & 0xFF00u) | (entry >> 24);
-    call(rt, ctx, 0x08A85B1Cu, {buffer, swapped});
-    if (text != buffer) call(rt, ctx, 0x08A5BAD8u, {text, word(rt, buffer)});
-    call_keeping_v1(rt, ctx, 0x08A5B9ECu, {buffer});
-}
-
 // 0x08842804: the same reader over a halfword table at +0x70, indexed by two bytes per entry; the value is the loaded
 // halfword's low byte sign-extended (`wsbw`) and then shifted right 16 (arithmetic), as the asm does.
 
@@ -438,4 +407,3 @@ void func_08842704(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p27::name, gt::ReturnKind::kind)
-NEW20(0x08842704u, func_08842704, Word);

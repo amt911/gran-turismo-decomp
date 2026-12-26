@@ -89,62 +89,6 @@ u32 copy_elements_backward(Runtime &rt, AllegrexContext &ctx, u32 end, u32 desti
     return destination;
 }
 } // namespace
-void func_08BF9C34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_begin = ctx.gpr[4];
-    const u32 first_end = ctx.gpr[5];
-    const u32 second_begin = ctx.gpr[6];
-    const u32 second_end = ctx.gpr[7];
-    u32 destination = ctx.gpr[8];
-    const auto count_of = [](u32 end, u32 begin) { return static_cast<s32>(end - begin) >> 3; };
-    if (first_begin == first_end) {
-        ctx.gpr[2] = copy_elements_backward(rt, ctx, second_end, destination, count_of(second_end, second_begin));
-        return;
-    }
-    if (second_begin == second_end) {
-        ctx.gpr[2] = copy_elements_backward(rt, ctx, first_end, destination, count_of(first_end, first_begin));
-        return;
-    }
-    u32 first_last = first_end - 8u;
-    u32 second_last = second_end - 8u;
-    for (;;) {
-        const u32 second_object = word(rt, second_last);
-        const u32 first_object = word(rt, first_last);
-        const s32 second_key = static_cast<s32>(word(rt, second_object + 0x134u));
-        const s32 first_key = static_cast<s32>(word(rt, first_object + 0x134u));
-        bool take_first;
-        if (second_key < first_key) take_first = true;
-        else if (first_key < second_key) take_first = false;
-        else take_first = static_cast<s32>(word(rt, second_last + 4u)) < static_cast<s32>(word(rt, first_last + 4u));
-        if (take_first) {
-            const u32 first_word = word(rt, first_last);
-            const u32 second_word = word(rt, first_last + 4u);
-            destination -= 8u;
-            put(rt, destination, first_word);
-            put(rt, destination + 4u, second_word);
-            ctx.gpr[3] = second_word;
-            if (first_last == first_begin) {
-                ctx.gpr[2] = copy_elements_backward(rt, ctx, second_last + 8u, destination,
-                                                    count_of(second_last + 8u, second_begin));
-                return;
-            }
-            first_last -= 8u;
-        } else {
-            const u32 first_word = word(rt, second_last);
-            const u32 second_word = word(rt, second_last + 4u);
-            destination -= 8u;
-            put(rt, destination, first_word);
-            put(rt, destination + 4u, second_word);
-            if (second_last == second_begin) {
-                ctx.gpr[3] = first_last + 8u;
-                ctx.gpr[2] = copy_elements_backward(rt, ctx, first_last + 8u, destination,
-                                                    count_of(first_last + 8u, first_begin));
-                return;
-            }
-            second_last -= 8u;
-        }
-    }
-}
-
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
 // a0 = this, a1 = object, a2 = a byte. The virtual at +0x5C of the object's vtable answers a status word: bit 0x400 disables and so
 // does a zero byte. The virtual at +0x50 answers a flag word whose bits 1, 4, 8, 0x10, 0x20 are written as the five values 2, 7, 3,
@@ -219,4 +163,3 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197_f1::name, gt::ReturnKind::kind)
-NEW197(0x08BF9C34u, func_08BF9C34, Word);

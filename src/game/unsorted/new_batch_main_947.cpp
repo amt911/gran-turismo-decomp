@@ -186,42 +186,6 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
 // equals the key's ends the walk. A non-zero compare advances to the node's next word. v0 = the node reached (a0 +
 // 0x98 when the walk runs off the end).
 
-// 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is set up by func_088D6AD0, then at most 0x1C2
-// rounds wait for it: func_088D6B38 answers 1 (return 1), func_08B1A844 answers non-zero (return 0), the poll
-// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and func_08B2E2B8(0x186A0)
-// ends each round. A loop that runs out answers 0.
-void func_0885FCA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, word(rt, holder) + 0x5ACu);
-    call(rt, ctx, 0x088D6AD0u, {object});
-    u32 rounds = 0u;
-    for (;;) {
-        ++rounds;  // the delay slot of the call below
-        if (call(rt, ctx, 0x088D6B38u, {object}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        if (call(rt, ctx, 0x08B1A844u) != 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 owner = word(rt, word(rt, holder) + 0x5ACu);
-        if (call(rt, ctx, 0x088D4C9Cu, {owner + 4u}) != 0u) {
-            const u32 field = word(rt, word(rt, holder) + 0x5ACu);
-            if (byte_at(rt, field + 0x5BCu) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-        call(rt, ctx, 0x08B2E2B8u, {0x186A0u});
-        if (rounds == 0x1C2u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-
 // 0x0886E648 (a0 = object): the destructor. Store the vtable 0x08CBF770, run func_0886A8B8(self, index 0..2, 0) and
 // func_0886AA0C for 2, 5 and 6, then release the member at +0x74 through its vtable slot 0 (a1 = the word at +0x70)
 // when it is set; continue in the tail call func_0886A858(self).
@@ -232,24 +196,6 @@ void func_0885FCA4(Runtime &rt, AllegrexContext &ctx) {
 // table (words at +0x10 / +0x14) and the record's word at index * 4 + 0x100. v0 = the direction ? entry_first -
 // object_word : object_word - entry_first; v1 (and a3) = the direction ? record_word - pair_second : pair_second -
 // record_word.
-
-// 0x088B3D38 (a0 = a source, a1 = a destination sink): func_08BB15E4(sink, frame) with the source's count at +4
-// stored at the frame first; each of that many entries (the word at +0 plus the index) goes through
-// func_08BB1610(sink, entry); then func_088BA424(sink, word at +8, ((word at +0xC + 0x1F) >> 5) << 2),
-// func_08BB1610(sink, +0x12) and func_08BB163C(that answer, +0x13). v0 = the last answer.
-void func_088B3D38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 sink = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), word(rt, self + 4u));  // the delay slot of the call below
-    call(rt, ctx, 0x08BB15E4u, {sink, frame.at(0u)});
-    const u32 count = word(rt, self + 4u);
-    for (u32 index = 0u; index < count; ++index) call(rt, ctx, 0x08BB1610u, {sink, word(rt, self) + index});
-    const u32 span = word(rt, self + 0xCu);
-    call(rt, ctx, 0x088BA424u, {sink, word(rt, self + 8u), ((span + 0x1Fu) >> 5) << 2});
-    const u32 record = call(rt, ctx, 0x08BB1610u, {sink, self + 0x12u});
-    ctx.gpr[2] = call(rt, ctx, 0x08BB163Cu, {record, self + 0x13u});
-}
 
 // 0x088EC56C (a0 = argument, a1, a2 = object): the object's word at +0x538 is asked through its virtual at +0x74;
 // when the object's word at +0xB4 exists, a 0x1C-byte descriptor on the frame (built from that word at +0xC0 and the
@@ -276,21 +222,8 @@ void func_088B3D38(Runtime &rt, AllegrexContext &ctx) {
 // asm's sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(frame, count & 0x20, low, high) builds
 // a value object that func_08A5BAD8 assigns to a1 unless it is the frame address; func_08A5B9EC destroys it.
 
-// --- the per-function wrappers ------------------------------------------------------------------------------
-void func_08A1B4C4(Runtime &rt, AllegrexContext &ctx) { map_insert(rt, ctx, 0x08A1B318u); }
-void func_08A71D64(Runtime &rt, AllegrexContext &ctx) { map_insert(rt, ctx, 0x08A719B8u); }
-
-
-
-void func_08A83A10(Runtime &rt, AllegrexContext &ctx) { pair_compare_emit(rt, ctx, 0x08CB168Cu, 0x40u, PairTest::NotLessA, true); }
-
 } // namespace
 } // namespace new_batch_main_947
 } // namespace gt::game
 
 #define NEW947(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_947::name, gt::ReturnKind::kind)
-NEW947(0x08A1B4C4u, func_08A1B4C4, Word);
-NEW947(0x08A71D64u, func_08A71D64, Word);
-NEW947(0x0885FCA4u, func_0885FCA4, Word);
-NEW947(0x088B3D38u, func_088B3D38, Word);
-NEW947(0x08A83A10u, func_08A83A10, Word);

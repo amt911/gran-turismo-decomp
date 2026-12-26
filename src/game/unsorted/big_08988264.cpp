@@ -51,42 +51,7 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 allocator_slot) {
         call_full(rt, ctx, kStringRepDestroy, {rep, allocator_slot});
 }
 
-void func_08988264(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lookup = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    call_full(rt, ctx, kStringCopy, {frame.at(0x8u), self + 4u});
-    call_full(rt, ctx, kStringFromCString, {frame.at(0x4u), kText, frame.at(0x3u)});
-
-    const u32 key = word(rt, frame.at(0x8u));
-    const u32 text = word(rt, frame.at(0x4u));
-    const u32 key_length = word(rt, key - 0xCu);
-    const u32 text_length = word(rt, text - 0xCu);
-    put(rt, frame.at(0xCu), key_length);
-    put(rt, frame.at(0x10u), text_length);
-    const u32 shorter = text_length < key_length ? frame.at(0x10u) : frame.at(0xCu);
-    u32 difference = key_length - text_length;
-    const u32 compared = call_full(rt, ctx, kMemcmp, {key, text, word(rt, shorter), key_length}).v0;
-    if (compared != 0u) difference = compared;
-    release(rt, ctx, text, frame.at(0x2u));
-    release(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0x1u));
-    if (difference != 0u) return;
-
-    put(rt, frame.at(0x14u), kEmptyStringRep + 0xCu);
-    call_full(rt, ctx, kFind, {lookup, frame.at(0x14u)});
-    const u32 found = call_full(rt, ctx, kFind, {lookup, frame.at(0x14u)}).v0;
-    if (found == 0x101u) {
-        const u32 entry = word(rt, frame.at(0x14u));
-        const u32 dst = word(rt, self + 0xCu);
-        const u32 value = call_full(rt, ctx, kValue, {entry}).v0;
-        put_half(rt, dst, value);
-    }
-    call_full(rt, ctx, kClose, {lookup, 1u});
-    release(rt, ctx, word(rt, frame.at(0x14u)), frame.at(0x0u));
-}
-
 } // namespace
 } // namespace big_08988264
 } // namespace gt::game
 
-GT_DECOMP(0x08988264u, gt::game::big_08988264::func_08988264, gt::ReturnKind::Word);

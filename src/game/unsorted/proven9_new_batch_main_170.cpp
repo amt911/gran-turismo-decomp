@@ -107,10 +107,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
     tail_call(ctx, target, {ctx.gpr[4]});
 }
 
-// 0x08C78738: `addiu a0, a0, -8`, then 0x08C78744(a0 - 8) — a second-base adjustment with nothing loaded (the offset
-// member at -0xC of the first base is not read here). v0 is not written.
-void func_08C78738(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08C78744u, {ctx.gpr[4] - 8u}); }
-
 // 0x088A5CC0 (a0 = a holder): v0 = *a0; a0 = *(v0 + 0x4C8) + 0x690; tail call 0x08944AAC(a0).
 
 // 0x08A1C1E0: drops a0 and shifts the arguments down — 0x08B2D61C(a1, a2, a3). Nothing is read or written.
@@ -124,9 +120,6 @@ void func_08C78738(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08C78744u
 // 0x0885EA48 (a0 = a holder): v0 = *a0; a0 = *(v0 + 0x5AC); a2 = a3 = -1; tail call 0x088DA2F4(object, a1, -1, -1).
 
 // 0x0885F43C (a0 = a holder): re-enters 0x0885F430 with a0 = *a0 (an 8-byte entry, see the header).
-
-// 0x0886006C (a0 = a holder): the virtual at slot 0x20 of the object's vtable, called with the object.
-void func_0886006C(Runtime &rt, AllegrexContext &ctx) { deref_virtual_tail(rt, ctx, 0x20u); }
 
 // 0x088E46DC: the same dispatch through slot 0x80.
 
@@ -142,9 +135,6 @@ void func_0886006C(Runtime &rt, AllegrexContext &ctx) { deref_virtual_tail(rt, c
 // 0x08B1C47C: 0x08B1C590(0x08D68A70, a1, -5, -1) — only the first argument is built here.
 
 // 0x08C7506C: the replace with a signed-byte source length (see relative_tail_with_signed_length), through 0x08C74FAC.
-
-// 0x08C76214: the five-argument replace through 0x08C75FF8.
-void func_08C76214(Runtime &rt, AllegrexContext &ctx) { relative_tail_with_length(rt, ctx, 0x08C75FF8u); }
 
 // 0x08C76228: an identical body to 0x08C76214.
 
@@ -178,6 +168,3 @@ void func_08C76214(Runtime &rt, AllegrexContext &ctx) { relative_tail_with_lengt
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p9::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x0886006Cu, func_0886006C, Word);
-NEW_MAIN170(0x08C76214u, func_08C76214, Word);
-NEW_MAIN170(0x08C78738u, func_08C78738, Word);

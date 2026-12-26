@@ -465,28 +465,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 // func_08A97A6C stores the result in a record at sp+4; the output is released when it is not sp+4, then the record and
 // the handle are destroyed. v0 = the last destruction's answer.
 
-// 0x08A9AF28 (a0 = a vector at +0x14, a1 = a wanted count): round the capacity up from 1 by doubling until it covers
-// a1 + 1, then grow the vector: func_08B85798 moves the elements (capacity >= count) or func_08B85F30 grows it
-// (capacity < count). The temporary from func_08A76AA0 is destroyed; v0 = that destruction's answer.
-void func_08A9AF28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 wanted = ctx.gpr[5] + 1u;
-    GuestFrame frame(ctx, 0x20u);
-    u32 capacity = 1u;
-    if (wanted >= 2u) {
-        do {
-            capacity <<= 1;
-        } while (capacity < wanted);
-    }
-    call_set(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    const u32 begin = word(rt, self + 0x14u);
-    const u32 end = word(rt, self + 0x18u);
-    const u32 count = static_cast<u32>(signed_of(end - begin) >> 2);
-    if (capacity >= count) call_set(rt, ctx, 0x08B85F30u, {self + 0x14u, end, capacity - count, frame.at(0u)});
-    else call_set(rt, ctx, 0x08B85798u, {self + 0x14u, begin + (capacity << 2), end});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08AD83B8 (a0 = the buffer, a1 = a text, a2, a3, t0, t1 = the arguments after the format): the text's first '/'
 // is skipped (func_08B7C9E4 with 0x2F) and func_08B37640 formats into 0x400 bytes at sp with the table 0x08C9084C and
 // the va-list words at sp+0x820; func_08B373EC then func_08AD8464 finish it. v0 = the last answer.
@@ -564,4 +542,3 @@ void func_08A9AF28(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p7::name, gt::ReturnKind::kind)
-NEW13(0x08A9AF28u, func_08A9AF28, Word);

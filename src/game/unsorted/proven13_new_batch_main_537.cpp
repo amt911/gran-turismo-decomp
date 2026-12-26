@@ -121,26 +121,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // the poll func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC non-zero returns 0, and
 // func_08B2E2B8(0x186A0) ends each round. A loop that runs out answers 0.
 
-// 0x0886E648 (a0 = object): the destructor. Store the vtable 0x08CBF770, run func_0886A8B8(+0, index 0..2, 0),
-// func_0886AA0C for 2, 5 and 6, then release the member at +0x70 through the virtual at its vtable +0 (a1 = the
-// word at +0x70) when +0x74 holds one; continue in the tail call func_0886A858(a0).
-void func_0886E648(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CBF770u);
-    for (u32 index = 0u; index != 3u; ++index) call_set(rt, ctx, 0x0886A8B8u, {self, index, 0u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 2u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 5u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 6u});
-    const u32 member = word(rt, self + 0x70u + 4u);
-    if (member != 0u) {
-        call_virtual(rt, ctx, word(rt, word(rt, member)), {member, word(rt, self + 0x70u)});
-        put(rt, self + 0x70u + 4u, 0u);
-        put(rt, self + 0x70u, 0u);
-    }
-    tail_call(ctx, 0x0886A858u, {self});
-}
-
 // 0x0888CAFC (a0 = object, a1 = the relation's index, a2 = a selector, a3 = a direction): func_088DA788(a0's word
 // at +4) answers a record whose word at +0x618 is the table. Selector 1 reads the pair at +0x210 / +0x214 and the
 // object's word at +0x70; any other selector's index at +0x30 picks a 0xC-byte entry into that table (words at
@@ -293,4 +273,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p13::name, gt::ReturnKind::kind)
-NEW537(0x0886E648u, func_0886E648, Word);

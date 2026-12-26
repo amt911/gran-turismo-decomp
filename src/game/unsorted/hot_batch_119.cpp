@@ -207,102 +207,6 @@ void func_089AD0E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_0892331C(self, matrix): the body-tilt matrix of a car view. The owner (self+8)->+0x244 gives its velocity
-// (slot 0x24 into a 4-float vector) and speed (slot 0x14); func_08926488(self+0x48, {0x08CF3668 x/y/z, 0x08CDDD38
-// +0xC..+0x14}, 0) and the velocity turned by self+0xC (func_08B4A8D4) and scaled by 0x08CDDD68 (func_08B4A6D4) give
-// two vectors whose lanes are compressed by func_08B67418(|v| / 9.81 + 1) and func_08B67418(|v| x 0.5 + 1), sign
-// kept. Those drive the filtered angles self+0x1C / +0x48 / +0x74 / +0xA0 / +0xCC (func_0892690C), faded in below
-// speed 5 and boosted up to x4 above 100; the matrix gets the two roll offsets, the yaw (func_08B4F47C) and pitch
-// (func_08B4F2E4) and the offset back. Ends storing the slot-0x24 vector at self+0xC.
-void func_0892331C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t matrix = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x130u);
-    const auto at = [&](std::uint32_t offset) { return frame.at(offset); };
-    const auto copy4 = [&](std::uint32_t to, std::uint32_t from) {
-        for (std::uint32_t i = 0u; i < 16u; i += 4u) put(rt, at(to + i), word(rt, at(from + i)));
-    };
-    const float gravity = std::bit_cast<float>(0x411CF5C3u);
-    const std::uint32_t owner = word(rt, word(rt, self + 8u) + 0x244u);
-    const std::uint32_t turn = self + 0xCu;
-    put(rt, at(0xD0u), self + 0x48u);
-    call_virtual_at(rt, ctx, owner, 0x24u, {at(0x30u), owner});
-    call_virtual_at(rt, ctx, owner, 0x14u, {owner});
-    const float speed = ctx.fpr[0];
-    const std::uint32_t tuning = 0x08CF3668u;
-    const std::uint32_t table = 0x08CDDD38u;
-    put(rt, at(0x7Cu), word(rt, table + 0xCu));
-    put(rt, at(0x80u), word(rt, table + 0x10u));
-    put(rt, at(0x84u), word(rt, table + 0x14u));
-    put(rt, at(0x78u), word(rt, tuning + 8u));
-    const float lift = float_at(rt, tuning + 0x18u);
-    const float pitch_gain = float_at(rt, tuning + 0x28u);
-    put(rt, at(0x70u), word(rt, tuning));
-    put(rt, at(0x74u), word(rt, tuning + 4u));
-    call_set(rt, ctx, 0x08926488u, {word(rt, at(0xD0u)), at(0x70u), 0u});
-    copy4(0x10u, 0x30u);
-    call_set(rt, ctx, 0x08B4A8D4u, {at(0x10u), at(0x10u), turn});
-    copy4(0x20u, 0x10u);
-    call_setf(rt, ctx, 0x08B4A6D4u, {at(0x20u)}, {float_at(rt, 0x08CDDD68u)});
-    copy4(0x50u, 0x20u);
-    for (std::uint32_t i = 0u; i < 3u; ++i) {
-        const float a = float_at(rt, at(0x30u + i * 4u));
-        const float ratio = a / gravity;
-        put_float(rt, at(0x40u + i * 4u), ratio);
-        call_setf(rt, ctx, 0x08B67418u, {}, {std::fabs(ratio) + 1.0f});
-        put_float(rt, at(0x40u + i * 4u), a < 0.0f ? -ctx.fpr[0] : ctx.fpr[0]);
-        const float b = float_at(rt, at(0x50u + i * 4u));
-        call_setf(rt, ctx, 0x08B67418u, {}, {psp_mul(std::fabs(b), 0.5f) + 1.0f});
-        put_float(rt, at(0x60u + i * 4u), b < 0.0f ? -ctx.fpr[0] : ctx.fpr[0]);
-    }
-    float slope = float_at(rt, at(0x48u));
-    slope = psp_mul(slope, std::bit_cast<float>(0.0f <= slope ? 0x3D0EFA35u : 0x3D567750u));
-    const float pitch_scale = psp_mul(pitch_gain, std::bit_cast<float>(0x3C8EFA35u));
-    const float forward = psp_mul(float_at(rt, at(0x40u)), pitch_scale);
-    float pitch = call_setf(rt, ctx, 0x0892690Cu, {self + 0x1Cu}, {slope}).f0;
-    float yaw = call_setf(rt, ctx, 0x0892690Cu, {word(rt, at(0xD0u))}, {forward}).f0;
-    const float roll_input = psp_mul(float_at(rt, at(0x68u)), std::bit_cast<float>(0x3C0EFA35u));
-    float side = psp_mul(float_at(rt, at(0x60u)), std::bit_cast<float>(0xBA83126Fu));
-    float lean = psp_mul(float_at(rt, at(0x64u)), std::bit_cast<float>(0x3A83126Fu));
-    if (100.0f < speed) {
-        float boost = speed / 100.0f;
-        if (boost < 0.0f) boost = 0.0f;
-        else if (4.0f < boost) boost = 4.0f;
-        lean = psp_mul(lean, boost);
-    }
-    pitch = pitch + call_setf(rt, ctx, 0x0892690Cu, {self + 0x74u}, {roll_input}).f0;
-    if (speed < 5.0f) {
-        float fade = speed / 5.0f;
-        fade = psp_mul(fade, fade);
-        lean = psp_mul(lean, fade);
-        yaw = psp_mul(yaw, fade);
-        pitch = psp_mul(pitch, fade);
-        side = psp_mul(side, fade);
-    }
-    call_virtual_at(rt, ctx, owner, 0x24u, {at(0u), owner});
-    put(rt, turn + 4u, word(rt, at(4u)));
-    put(rt, turn + 8u, word(rt, at(8u)));
-    put(rt, turn + 0xCu, word(rt, at(0xCu)));
-    put(rt, turn, word(rt, at(0u)));
-    const float side_angle = call_setf(rt, ctx, 0x0892690Cu, {self + 0xA0u}, {side}).f0;
-    const float lean_angle = call_setf(rt, ctx, 0x0892690Cu, {self + 0xCCu}, {lean}).f0;
-    const std::uint32_t local = at(0x90u);
-    const auto identity_with = [&](std::uint32_t c0, std::uint32_t c4, std::uint32_t c8) {
-        for (const std::uint32_t one : {0x90u, 0xA4u, 0xB8u, 0xCCu}) put_float(rt, at(one), 1.0f);
-        for (const std::uint32_t zero : {0xA0u, 0xB0u, 0x94u, 0xB4u, 0x98u, 0xA8u, 0x9Cu, 0xACu, 0xBCu}) put(rt, at(zero), 0u);
-        put(rt, at(0xC0u), c0);
-        put(rt, at(0xC4u), c4);
-        put(rt, at(0xC8u), c8);
-        call_set(rt, ctx, 0x08B4E9D4u, {matrix, local});
-    };
-    identity_with(std::bit_cast<std::uint32_t>(side_angle), std::bit_cast<std::uint32_t>(lean_angle), 0u);
-    identity_with(0u, std::bit_cast<std::uint32_t>(-lift), 0x3D75C28Fu);
-    call_setf(rt, ctx, 0x08B4F47Cu, {matrix}, {yaw});
-    call_setf(rt, ctx, 0x08B4F2E4u, {matrix}, {pitch});
-    identity_with(0u, std::bit_cast<std::uint32_t>(lift), 0xBD75C28Fu);
-}
-
-
 // A static object built once behind its guard (func_08B6441C acquires, func_08B64494 releases).
 template <typename Init>
 inline void once(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t guard, Init init) {
@@ -828,7 +732,6 @@ void func_0891F6CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT119(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_119::name, gt::ReturnKind::kind)
 HOT119(0x089AD0E0u, func_089AD0E0, Word);
-HOT119(0x0892331Cu, func_0892331C, Word);
 // HOT119(0x088E29DCu, func_088E29DC, Word);  // batch 119: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT119(0x08B907F8u, func_08B907F8, Word);  // batch 119: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT119(0x08828D74u, func_08828D74, Word);  // batch 119: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -392,36 +392,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // forward with 0x0896418C, the vtable 0x08CCFF88 at 0, word 0x30 taken from the source's 0x30 and 0x50. v0 = the
 // destination end.
 
-// 0x08BE5A78 (a0 = a vector {begin, end, ...}, a1 = the destination, a2 = the source): removes the elements of 0x30 bytes
-// between the source and the destination — the count is ((end - source) >> 4) * 0xAAAAAAAB (the low word of the product,
-// exact because the distance is a multiple of 0x30) — moves them up with a word-by-word copy of offsets 4..0x2C, calls
-// 0x08BE58F0(destination advanced by 0x30 per element, old end, frame) and lowers the vector's end by
-// (source - destination) with its low 4 bits cleared. v0 = the destination.
-void func_08BE5A78(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
-    const u32 vector = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 words = static_cast<u32>(static_cast<s32>(word(rt, vector + 4u) - source) >> 4);
-    const u32 elements = words * 0xAAAAAAABu;
-    // a0 walks the destination inside the loop and is the pointer 0x08BE58F0 is given afterwards; with a count <= 0 it stays
-    // at the destination, as the `blez` delay slot leaves it.
-    u32 destination_end = destination;
-    if (static_cast<s32>(elements) > 0) {
-        for (s32 i = 0; i < static_cast<s32>(elements); ++i) {
-            const u32 from = source + static_cast<u32>(i) * 0x30u;
-            const u32 to = destination + static_cast<u32>(i) * 0x30u;
-            for (u32 offset = 4u; offset <= 0x2Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-            destination_end = to + 0x30u;
-        }
-    }
-    call(rt, ctx, 0x08BE58F0u, {destination_end, word(rt, vector + 4u), ctx.gpr[29]});
-    const u32 removed = (source - destination) & 0xFFFFFFF0u;
-    put(rt, vector + 4u, word(rt, vector + 4u) - removed);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08B1C590 (a0 = a counter {word +0x10, word +0x14, handle +0x18, ...}, a1 unused, a2 = a low word, a3 = a high word):
 // takes a timestamp in the frame (0x08B28D34), locks a0 + 4 (0x08B34D40) and waits until the counter has passed the given
 // 64-bit target (a negative or zero high word means "add the target to the counter first"). When it has, the handle at
@@ -433,4 +403,3 @@ void func_08BE5A78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_f14::name, gt::ReturnKind::kind)
-NEW20(0x08BE5A78u, func_08BE5A78, Word);

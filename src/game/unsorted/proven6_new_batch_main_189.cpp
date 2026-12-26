@@ -157,49 +157,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // object's own virtual +0x24 with the byte at +0x68 cleared instead and keeps that byte. When it was set the work goes
 // on in 0x08B0DEB0(this).
 
-// 0x212 (0x08B327AC, a0 = object, a1 = a kind): a repeat of the kind recorded at 0x08D69168 answers 1 at once; otherwise
-// 0x08B324CC runs and kind 0 takes 0x08B2DBF0 with the word at 0x08CE0C80, kind 1 / 2 ask 0x08B322CC / 0x08B3265C about
-// the object (0 answers 0), anything else (and a positive answer) runs 0x08B2DC70, raises 0x08CE0C80 to the signed
-// maximum with 0xDE as 0x08B2DBF0's argument and records the kind. v0 = 1 or 0.
-void func_08B327AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (word(rt, 0x08D69168u) == kind) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call(rt, ctx, 0x08B324CCu, {self, kind});
-    u32 result = 1u;
-    bool proceed = false;
-    if (kind == 0u) {
-        call(rt, ctx, 0x08B2DBF0u, {word(rt, 0x08CE0C80u)});
-    } else if (kind == 1u) {
-        if (call(rt, ctx, 0x08B322CCu, {self}) != 0u) {
-            proceed = true;
-        } else {
-            result = 0u;
-        }
-    } else if (kind == 2u) {
-        if (call(rt, ctx, 0x08B3265Cu, {self}) == 0u) {
-            result = 0u;
-        } else {
-            proceed = true;
-        }
-    } else {
-        proceed = true;
-    }
-    if (proceed) {
-        const s32 value = static_cast<s32>(call(rt, ctx, 0x08B2DC70u, {self}));
-        const s32 current = static_cast<s32>(word(rt, 0x08CE0C80u));
-        put(rt, 0x08CE0C80u, static_cast<u32>(value < current ? current : value));
-        call(rt, ctx, 0x08B2DBF0u, {0xDEu});
-        put(rt, 0x08D69168u, kind);
-        result = 1u;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x212 (0x08B895E0) and 0x212 (0x08C0DBBC): the 0x20-byte element twin of 0x08C122C8.
 
 // 0x216 (0x089C1368, a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC
@@ -265,4 +222,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p6::name, gt::ReturnKind::kind)
-NEW189(0x08B327ACu, func_08B327AC, Word);

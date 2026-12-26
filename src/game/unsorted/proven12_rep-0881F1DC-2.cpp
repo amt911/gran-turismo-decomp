@@ -391,42 +391,6 @@ u32 call_indirect_track(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
     return result.v0;
 }
 
-// 0x0881F1DC (a0 = the text, a2 = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
-// Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $a1
-// on as the previous callee left it.
-void func_0881F1DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = ctx.gpr[29] + 8u;
-        call_track(rt, ctx, 0x0881BD98u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call_track(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-        const u32 object = call_track(rt, ctx, 0x0881B068u, {owner});
-        call_track(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call_track(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-        ctx.gpr[3] = word(rt, subject);
-        const u32 value = call_indirect_track(rt, ctx, word(rt, ctx.gpr[3] + 0x3Cu), {subject});
-        put(rt, object + 0x20u, value);
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = ctx.gpr[29] + 4u;
-    call_track(rt, ctx, 0x0881BD98u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call_track(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 object = call_track(rt, ctx, 0x0881B068u, {owner});
-    call_track(rt, ctx, 0x08A5B9ECu, {handle});
-    call_track(rt, ctx, 0x08A85B1Cu, {ctx.gpr[29], word(rt, object + 0x20u)});
-    const u32 appended = word(rt, ctx.gpr[29]);
-    ctx.gpr[5] = appended;  // the beq's delay slot (lw $a1) runs whether or not the branch is taken
-    if (text != ctx.gpr[29]) call_track(rt, ctx, 0x08A5BAD8u, {text, appended});
-    call_track(rt, ctx, 0x08A5B9ECu, {ctx.gpr[29]});
-}
-
 // --- the text-builder pairs ---
 
 // --- the indexed table readers ---
@@ -465,4 +429,3 @@ void func_0881F1DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p12::name, gt::ReturnKind::kind)
-NEW20(0x0881F1DCu, func_0881F1DC, Word);

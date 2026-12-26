@@ -274,23 +274,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // virtual at +0x3C(member, a1) answers v0 / v1, stored at the output's +8 and +0xC; 0x08B3FF90(sp, a1 + 0x12) and
 // 0x08B3FA3C(sp, 0x4E9D) build the argument at sp, and the member's virtual at +0x64(member, output, sp, flag) ends it.
 
-// 0x08B641D0: 0x08C7AAD0(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
-// becomes the node (its word at +4 the old head), the head being empty first built by 0x08B77B1C(0x08B64188).
-// v0 = 0x08D721B8.
-void func_08B641D0(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x10u);
-    const u32 node = call_set(rt, ctx, 0x08C7AAD0u, {0x08CB5B6Cu, 0x200u, 0u, 0u});
-    put(rt, 0x08D721B8u, node);
-    u32 head = word(rt, 0x08CE1F30u);
-    if (head == 0u) {
-        call_set(rt, ctx, 0x08B77B1Cu, {0x08B64188u});
-        head = word(rt, 0x08CE1F30u);
-    }
-    put(rt, 0x08CE1F30u, 0x08D721B8u);
-    put(rt, 0x08D721B8u + 0x4u, head);
-    ctx.gpr[2] = 0x08D721B8u;
-}
 } // namespace
 } // namespace new_batch_main_181_p2
 } // namespace gt::game
@@ -298,4 +281,3 @@ void func_08B641D0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p2::name, gt::ReturnKind::kind)
-MAIN181(0x08B641D0u, func_08B641D0, Word);

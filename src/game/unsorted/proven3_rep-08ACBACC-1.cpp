@@ -135,36 +135,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 
 // --- predicates, refcounts and copies ---
 
-// 0x08ACBACC (a0 = object): under the lock at a0+0xA8, 0x08C7B198's state with the byte at +0xA5 set and a state of
-// 1..4 goes to 0x08C7B188 on +0x60 (a non-negative answer sets the byte at +0xA4); otherwise state 2 asks 0x08C7B1B0
-// and states 3 or a negative answer ask 0x08C7B1E8, after whose success a zero state clears +0xA4 through 0x08B34CA0.
-// The lock is always released by the tail call 0x08B34B24.
-void func_08ACBACC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lock = self + 0xA8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        const u32 state = call(rt, ctx, 0x08C7B198u);
-        if (rt.memory().load8(self + 0xA5u) != 0u && !(state - 1u < 4u)) {
-            const s32 answer = static_cast<s32>(call(rt, ctx, 0x08C7B188u, {self + 0x60u}));
-            if (answer >= 0) put8(rt, self + 0xA4u, 1u);
-            put8(rt, self + 0xA5u, 0u);
-        } else {
-            u32 compared = 0u;
-            if (state == 2u) compared = call(rt, ctx, 0x08C7B1B0u, {1u});
-            const bool proceed = state == 3u || static_cast<s32>(compared) < 0
-                                     ? static_cast<s32>(call(rt, ctx, 0x08C7B1E8u)) >= 0
-                                     : true;
-            if (proceed && state == 0u && rt.memory().load8(self + 0xA4u) != 0u) {
-                put8(rt, self + 0xA4u, 0u);
-                call(rt, ctx, 0x08B34CA0u, {lock});
-            }
-        }
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // 0x08BBE774 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
 // [a2, word(a0+4)) in 16-byte elements through 0x08B957D8 (which takes the first word) plus the three words after it,
 // appends through 0x08BBE6F0 and shrinks the container's size by the copied byte count with the low four bits cleared.
@@ -216,4 +186,3 @@ void func_08ACBACC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p3::name, gt::ReturnKind::kind)
-NEW540(0x08ACBACC, func_08ACBACC, Word);

@@ -230,29 +230,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
 // and clears *a2 when it is one of the two Sony error codes (answer + 0x7F9CFFDD < 2), else answers 2 and sets
 // the byte at +0x28.
 
-// 0x08B471FC (a0 = object, a1 = holder pointer, a2 = a flag byte): func_08B3FA98(sp + 8, a1) then
-// func_08B3F8A0(sp + 8) names the record func_08C7AE50(holder's object, name, sp, a0 + 0x8D, sp + 4, 0, 1)
-// reads (sp + 4 = 0x2400). A non-negative answer with a clear flag calls the object's virtual +0xB0 with
-// (object, sp + 8, a0 + 0x8D, sp + 4); otherwise v0 stays the call's answer.
-void func_08B471FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    call_set(rt, ctx, 0x08B3FA98u, {frame.at(8u), holder});
-    const u32 object = word(rt, holder);
-    put(rt, frame.at(4u), 0x2400u);
-    const u32 name = call_set(rt, ctx, 0x08B3F8A0u, {frame.at(8u)});
-    const u32 answer = call_set(rt, ctx, 0x08C7AE50u,
-                                {object, name, frame.at(0u), self + 0x8Du, frame.at(4u), 0u, 1u});
-    if (static_cast<s32>(answer) >= 0 && flag == 0u) {
-        call_virtual(rt, ctx, word(rt, word(rt, self) + 0xB0u),
-                     {self, frame.at(8u), self + 0x8Du, word(rt, frame.at(4u))});
-        return;
-    }
-    ctx.gpr[2] = answer;
-}
-
 // 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, a2 = a byte selector): a frame pair is filled
 // with a tag (0x08CBE7B0 when a2, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
 // 0x08CBE7C8; a null object is reported through func_08A5BB7C(0x08C99660) and used. v0 = 0x08CBE7C8.
@@ -295,4 +272,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p2::name, gt::ReturnKind::kind)
-NEW537(0x08B471FCu, func_08B471FC, Word);

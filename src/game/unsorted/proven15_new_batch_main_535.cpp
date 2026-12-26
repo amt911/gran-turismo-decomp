@@ -185,26 +185,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // with a0+4, write 0x0002BF20 at the a0+0x28 object's +8 when the a0+0xC float is at least 13.89f, and set a0+0x120 to
 // 1.0f when 0x088B19F4(a0+4) returns zero.
 
-// 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
-// slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
-void func_088EC328(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 index = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 self = ctx.gpr[6];
-    const u32 block = self + 0xECu;
-    const u32 slot = self + (index << 2);
-    const u32 object = word(rt, self + 0x538u);
-    const GuestResult result = call_keep(rt, ctx, word(rt, word(rt, object) + 0x74u), {object});
-    call(rt, ctx, 0x08B344E0u, {block});
-    put(rt, slot + 0x598u, value);
-    put(rt, slot + 0x5A8u, result.v0);  // the sw sits in the 0x08B3457C call's delay slot: written before it runs
-    call(rt, ctx, 0x08B3457Cu, {block});
-    const u32 writer = call(rt, ctx, 0x08B0979Cu, {block});
-    const u32 entry = word(rt, slot + 0x5A8u);
-    tail_call(ctx, 0x08B0A338u, {writer, entry + 0xBu, word(rt, entry + 0x38u)});
-}
-
 // 0x0891AB20 (a0 = object, a1 = value): advance the a0+0x1F8 object's timer by 0.2 and set its float, store a1 at its
 // +8, then run 0x0892632C(a0+0x10) and 0x08B4A774(a0+0x1E4, a0+0x10, {0,0,0,1.0f}).
 
@@ -235,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p15::name, gt::ReturnKind::kind)
-NEW535(0x088EC328u, func_088EC328, Word);

@@ -34,59 +34,7 @@ constexpr u32 kSqrt = 0x08B49D7Cu;          // f12: its square root
 float float_at(Runtime &rt, u32 address) { return std::bit_cast<float>(word(rt, address)); }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 
-void func_088BCE94(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 follower = ctx.gpr[4];
-    const float speed = ctx.fpr[12];
-    const u32 info = word(rt, follower + 0x24u);
-    const u32 iterator = frame.at(0u);
-    call_guest(rt, ctx, kIteratorInit, {iterator, word(rt, follower + 0x1Cu), byte_at(rt, info + 0x10u)}, {});
-    const u32 start = byte_at(rt, info + 0x11u);
-    const u32 from = (word(rt, frame.at(0u)) ^ start) == 0u ? 0u : start;
-    const u32 next = call_guest(rt, ctx, kNextPoint, {iterator, from}, {}).v0;
-    const u32 point = call_guest(rt, ctx, kPointAt, {iterator, next}, {}).v0;
-    const u32 target = word(rt, follower + 8u);
-    const float dy = float_at(rt, point + 8u) - float_at(rt, target + 0x14u);
-    const float dx = float_at(rt, point + 4u) - float_at(rt, target + 0x10u);
-    float distance = call_guest(rt, ctx, kSqrt, {}, {dx * dx + dy * dy}).f0;
-    const std::int32_t level = static_cast<std::int8_t>(byte_at(rt, point + 1u));
-    float scale = static_cast<float>(level) * 0.01f;
-    scale = scale + 1.0f;
-    const float scale_squared = scale * scale;
-    if (1.0f < scale) distance = distance / scale_squared;
-    const float two = call_guest(rt, ctx, kTwo, {follower}, {}).f0;
-    const float reserve = static_cast<float>(byte_at(rt, info + 0x50u));
-    const float room = distance - two * reserve;
-    float answer = 1.0f;
-    if (!(room <= 0.0f)) {
-        const float doubled = room + room;
-        const float speed_squared = speed * speed;
-        const float limit = float_at(rt, target + 0x6C4u);
-        const u32 vehicle = word(rt, follower + 4u);
-        float gain = float_at(rt, vehicle + 0x13ACu);
-        float decel = (speed_squared - limit * limit) / doubled;
-        gain = gain + gain;
-        float first = gain * -decel;
-        if (1.0f < first) first = 1.0f;
-        else if (first < 0.0f) first = 0.0f;
-        float shifted = float_at(rt, target + 0x6B4u) - decel;
-        const float base = float_at(rt, target + 0x538u);
-        shifted = gain * shifted;
-        shifted = shifted + 0.05f;
-        shifted = shifted * 0.4f;
-        float second = base + shifted;
-        if (1.0f < second) second = 1.0f;
-        else if (second < 0.0f) second = 0.0f;
-        const float gap = first - second;
-        if (0.35f < gap) answer = first;
-        else if (gap < -0.35f) answer = first;
-        else answer = second;
-    }
-    ctx.fpr[0] = answer;
-}
-
 } // namespace
 } // namespace big_088BCE94
 } // namespace gt::game
 
-GT_DECOMP(0x088BCE94u, gt::game::big_088BCE94::func_088BCE94, gt::ReturnKind::Float);

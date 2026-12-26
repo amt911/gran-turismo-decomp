@@ -135,9 +135,6 @@ void lookup_or_create(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_089C8C70(Runtime &rt, AllegrexContext &ctx) { lookup_or_create(rt, ctx); }
-
 } // namespace big_089C8C70
 } // namespace gt::game
 
-GT_DECOMP(0x089C8C70u, gt::game::big_089C8C70::func_089C8C70, gt::ReturnKind::Void);

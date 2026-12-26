@@ -208,82 +208,8 @@ void merge_node(Runtime &rt, AllegrexContext &ctx, u32 dest_node, u32 source, u3
     }
 }
 
-// 0x08B3A778 (a0 = destination list header, a1 = a node's +8 view): merges a1's range into a0's sorted list while
-// coalescing overlaps, accumulating the split parts in the scratch list at the frame's +8 and merging that into a0 at the
-// end.
-void func_08B3A778(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 entry = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-
-    const u32 list_a = frame.at(0x00u);    // the accumulator: copies of the merged ranges (header is its own marker)
-    const u32 result = frame.at(0x08u);    // the split parts of every destination node
-    const u32 list_b = frame.at(0x10u);    // the copy of the current destination node
-    const u32 temp_a = frame.at(0x18u);    // split parts to merge back into list_a
-    const u32 temp_b = frame.at(0x20u);    // split parts to merge back into list_b
-    const u32 cursor_slot = frame.at(0x30u);  // 0x30($sp): the accumulator node being compared
-    const u32 dest_slot = frame.at(0x34u);    // 0x34($sp): the destination node being copied
-
-    put(rt, list_a, list_a);
-    put(rt, list_a + 4u, list_a);
-    push_node_fields(rt, ctx, list_a, entry);
-
-    if (word(rt, destination) == destination) {  // 0x08B3A84C: an empty destination still releases the copy
-        destroy_list(rt, ctx, list_a);
-        return;
-    }
-    put(rt, result, result);
-    put(rt, result + 4u, result);
-
-    u32 dest_node = word(rt, destination);
-    put(rt, dest_slot, dest_node);
-    while (true) {
-        // --- 0x08B3A864: copy the destination node into list_b.
-        put(rt, list_b, list_b);
-        put(rt, list_b + 4u, list_b);
-        push_node_fields(rt, ctx, list_b, dest_node + 8u);
-
-        // --- 0x08B3A918: walk the accumulator (0x30) from its head.
-        u32 source = word(rt, list_a);
-        put(rt, temp_a, temp_a);
-        put(rt, temp_a + 4u, temp_a);
-        put(rt, cursor_slot, source);
-        while (source != list_a) {
-            // --- 0x08B3A930: merge every node of list_b against this accumulator node.
-            put(rt, temp_b, temp_b);
-            put(rt, temp_b + 4u, temp_b);
-            for (u32 node = word(rt, list_b); node != list_b; node = word(rt, node))
-                merge_node(rt, ctx, node, source, result, temp_a, temp_b);
-
-            // --- 0x08B3B83C: the accumulator advances (`lw v1,0x0(v1)` of the cursor, stored back at 0x30($sp)).
-            merge_lists(rt, ctx, list_b, temp_b);
-            destroy_list(rt, ctx, temp_b);
-            source = word(rt, source);
-            put(rt, cursor_slot, source);
-        }
-
-        // --- 0x08B3B84C: the accumulator is exhausted; temp_a's nodes go back into it and list_b's into the result.
-        merge_lists(rt, ctx, list_a, temp_a);
-        if (word(rt, list_b) != list_b) splice_list(rt, ctx, result, word(rt, list_b), list_b);
-        destroy_list(rt, ctx, temp_a);
-        destroy_list(rt, ctx, list_b);
-
-        // --- 0x08B3B880: the next destination node (`lw v1,0x0(v1)` of 0x34($sp), compared with the header).
-        dest_node = word(rt, dest_node);
-        put(rt, dest_slot, dest_node);
-        if (dest_node == destination) break;
-    }
-
-    // --- 0x08B3B894: hand the result back and release the scratch lists.
-    merge_lists(rt, ctx, destination, result);
-    destroy_list(rt, ctx, result);
-    destroy_list(rt, ctx, list_a);
-}
-
 } // namespace
 } // namespace big_08B3A778
 } // namespace gt::game
 
 #define NEW1085(address, name, kind) GT_DECOMP(address, gt::game::big_08B3A778::name, gt::ReturnKind::kind)
-NEW1085(0x08B3A778u, func_08B3A778, Word);

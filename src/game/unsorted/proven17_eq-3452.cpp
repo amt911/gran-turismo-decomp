@@ -50,20 +50,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08B0D120 (no arguments): walks the list at 0x08D7734C; each item's virtual at +0x3C must answer nonzero for every item; v0 = 1 when
 // all answer nonzero (or the list is empty), else the first 0 answer.
 
-// 0x08B0D414 (no arguments): the same walk as 0x08B0D120 over the list at 0x08D7734C, with the virtual at +0x1C.
-void func_08B0D414(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = 1u;
-    u32 node = word(rt, 0x08D7734Cu);
-    while (node != 0u) {
-        const u32 item = word(rt, node + 4u);
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, item) + 0x1Cu), {item});
-        if (answer == 0u) return;
-        node = word(rt, node);
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08A75AE0 (a0 = object): 0x08C24F04(word +0, word +4, sp); begin = word +0; end = word +8; when begin != 0, 0x08A5BC54(begin,
 // (end - begin) rounded down to 4 (arithmetic shifts), 4). v0 = begin unless that call runs.
 
@@ -72,4 +58,3 @@ void func_08B0D414(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3452_p17::name, gt::ReturnKind::kind)
-NEWM(0x08B0D414u, func_08B0D414, Word);

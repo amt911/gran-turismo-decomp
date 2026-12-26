@@ -293,28 +293,6 @@ s32 scaled_by_100(s32 value, u32 factor) {
 // 0x08AC0388 (a0 = an object): two virtual calls (slots 0x0C and 0x10), 0x08B15B10(object->+8, object + 0x10, -1), then a
 // tail call through the vtable slot 0x08 of object->+8.
 
-// 0x08B0DA60: walks the global list at 0x08D7734C, asking each node's object at +4 for its vtable slot 0x3C; the first
-// answer that is zero ends the walk with v0 = 0, a null node ends it with v0 = 1 (and so does an empty list).
-void func_08B0DA60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 head = word(rt, 0x08D7734Cu);
-    ctx.gpr[2] = 1u;
-    if (head == 0u) return;
-    u32 node = head;
-    for (;;) {
-        const u32 object = word(rt, node + 4u);
-        if (call_virtual(rt, ctx, object, 0x3Cu, {object}).v0 == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        node = word(rt, node);
-        if (node == 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-}
-
 // 0x08B0E560 (a0 = an object, a1 = another object): 0x08B34888(object + 4), other->+0x58 = object,
 // 0x08B1FBEC(object + 0xF8, other + 0x5C), object->+0xA4 = 0, tail call 0x08B34B24(object + 4).
 
@@ -439,4 +417,3 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p21::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08B0DA60u, func_08B0DA60, Word);

@@ -49,33 +49,7 @@ void set_element(Runtime &rt, AllegrexContext &ctx, u32 temp, u32 array_ref, u32
     (void)call(rt, ctx, kDestroy, {temp});
 }
 
-void func_0884B224(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 result = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 object_ref = frame.at(0x18u);
-    (void)call(rt, ctx, kGetObjectRef, {object_ref, self_ref});
-    u32 object = word(rt, object_ref);
-    if (object == 0u) (void)call(rt, ctx, kNullCheck, {kObjectText});
-    object = call(rt, ctx, kRecordOf, {object});
-    (void)call(rt, ctx, kDestroy, {object_ref});
-    u32 values[6];
-    values[0] = call(rt, ctx, kValueA, {object, 0u});
-    values[1] = call(rt, ctx, kValueA, {object, 1u});
-    values[2] = call(rt, ctx, kValueB, {object, 0u});
-    values[3] = call(rt, ctx, kValueB, {object, 1u});
-    values[4] = call(rt, ctx, kValueC, {object, 0u});
-    values[5] = call(rt, ctx, kValueC, {object, 1u});
-    const u32 array_ref = frame.at(0x1Cu);
-    (void)call(rt, ctx, kNewArray, {array_ref, 6u});
-    static constexpr u32 kTemps[6] = {0x14u, 0x10u, 0x0Cu, 0x08u, 0x04u, 0x00u};
-    for (u32 k = 0u; k != 6u; ++k) set_element(rt, ctx, frame.at(kTemps[k]), array_ref, 4u * k, values[k]);
-    if (result != array_ref) (void)call(rt, ctx, kAssign, {result, word(rt, array_ref)});
-    (void)call(rt, ctx, kDestroy, {array_ref});
-}
-
 } // namespace
 } // namespace big_0884B224
 } // namespace gt::game
 
-GT_DECOMP(0x0884B224u, gt::game::big_0884B224::func_0884B224, gt::ReturnKind::Word);

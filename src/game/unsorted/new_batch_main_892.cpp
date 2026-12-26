@@ -53,45 +53,8 @@ void construct_then_forward(Runtime &rt, AllegrexContext &ctx, u32 base, u32 tai
     tail_call(ctx, tail, {self, argument});
 }
 
-void func_089ED758(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089FE8D8u, 0x089ED64Cu); }
-void func_089EE180(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089E119Cu, 0x089EE028u); }
-void func_089F6BD4(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A0FD20u, 0x089F6AE8u); }
-void func_089FC630(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A0D868u, 0x089FC524u); }
-void func_089FE238(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089FF120u, 0x089FE18Cu); }
-void func_089FF0C8(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08965854u, 0x089FEFDCu); }
-void func_08A01378(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08969190u, 0x08A0128Cu); }
-void func_08A037EC(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A013D0u, 0x08A036E0u); }
-void func_08A03E98(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A76AB4u, 0x08A03DACu); }
-void func_08A05144(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089D8A60u, 0x08A05058u); }
-void func_08A0C2F8(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A0CB9Cu, 0x08A0C1ECu); }
-void func_08A0C754(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A0CB9Cu, 0x08A0C648u); }
-void func_08A0CB44(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08965854u, 0x08A0CA58u); }
-void func_08A0D810(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A013D0u, 0x08A0D724u); }
-void func_08A122A0(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A76AB4u, 0x08A120A4u); }
-void func_08A14738(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A2A218u, 0x08A14564u); }
-void func_08A1D54C(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A76AB4u, 0x08A1D460u); }
-void func_08A20D08(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A76AB4u, 0x08A20C1Cu); }
-
 } // namespace
 } // namespace new_batch_main_892
 } // namespace gt::game
 
 #define NEW892(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_892::name, gt::ReturnKind::kind)
-NEW892(0x089ED758u, func_089ED758, Word);
-NEW892(0x089EE180u, func_089EE180, Word);
-NEW892(0x089F6BD4u, func_089F6BD4, Word);
-NEW892(0x089FC630u, func_089FC630, Word);
-NEW892(0x089FE238u, func_089FE238, Word);
-NEW892(0x089FF0C8u, func_089FF0C8, Word);
-NEW892(0x08A01378u, func_08A01378, Word);
-NEW892(0x08A037ECu, func_08A037EC, Word);
-NEW892(0x08A03E98u, func_08A03E98, Word);
-NEW892(0x08A05144u, func_08A05144, Word);
-NEW892(0x08A0C2F8u, func_08A0C2F8, Word);
-NEW892(0x08A0C754u, func_08A0C754, Word);
-NEW892(0x08A0CB44u, func_08A0CB44, Word);
-NEW892(0x08A0D810u, func_08A0D810, Word);
-NEW892(0x08A122A0u, func_08A122A0, Word);
-NEW892(0x08A14738u, func_08A14738, Word);
-NEW892(0x08A1D54Cu, func_08A1D54C, Word);
-NEW892(0x08A20D08u, func_08A20D08, Word);

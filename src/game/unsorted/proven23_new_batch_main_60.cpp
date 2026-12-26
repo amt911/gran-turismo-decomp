@@ -203,60 +203,6 @@ void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
 // character when full): runs of two or more go through slot 0x30, single characters straight to the put area or slot 0x34;
 // stops at an end-of-input (-1), a short write or a refused character. v0 = the number of characters copied.
 
-// 0x08C252FC (a0 = this vector of words, a1 = other): the vector copy assignment. Words are copied with 0x08A6A23C(dest, source);
-// when the other has more elements than this one has room for, a new block is allocated (0x08A5BC20(bytes, 4)), filled by
-// 0x08C250A0, the old range destroyed (0x08C24F04) and freed (0x08A5BC54); otherwise the elements are copied over this one's and
-// the rest is constructed (0x08C250A0) or the surplus destroyed (0x08C24F98). End pointer = begin + count * 4. v0 = this.
-void func_08C252FC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    ctx.gpr[2] = self;
-    if (other == self) return;
-    u32 source = word(rt, other);
-    const u32 source_end = word(rt, other + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(source_end - source) >> 2);
-    const u32 room = static_cast<u32>(static_cast<s32>(word(rt, self + 8u) - word(rt, self)) >> 2);
-    u32 bytes;
-    if (room < count) {
-        bytes = count << 2;
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        call(rt, ctx, 0x08C250A0u, {source, source_end, block, frame.at(0u)});
-        call(rt, ctx, 0x08C24F04u, {word(rt, self), word(rt, self + 4u), frame.at(3u)});
-        const u32 old = word(rt, self);
-        const u32 old_bytes = static_cast<u32>(static_cast<s32>(word(rt, self + 8u) - old) >> 2) << 2;
-        if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_bytes, 4u});
-        put(rt, self + 8u, block + bytes);
-        put(rt, self, block);
-    } else {
-        const u32 size = static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - word(rt, self)) >> 2);
-        if (size >= count) {
-            u32 destination = word(rt, self);
-            for (u32 index = 0u; static_cast<s32>(count) > 0 && index != count; ++index) {
-                call(rt, ctx, 0x08A6A23Cu, {destination, source});
-                source += 4u;
-                destination += 4u;
-            }
-            call(rt, ctx, 0x08C24F98u, {destination, word(rt, self + 4u), frame.at(2u)});
-        } else {
-            u32 destination = word(rt, self);
-            if (static_cast<s32>(size) > 0) {
-                for (u32 index = 0u; index != size; ++index) {
-                    call(rt, ctx, 0x08A6A23Cu, {destination, source});
-                    source += 4u;
-                    destination += 4u;
-                }
-                source = word(rt, other);
-            }
-            const u32 rest = (word(rt, self + 4u) - word(rt, self)) & ~3u;
-            call(rt, ctx, 0x08C250A0u, {source + rest, word(rt, other + 4u), word(rt, self + 4u), frame.at(1u)});
-        }
-        bytes = count << 2;
-    }
-    put(rt, self + 4u, word(rt, self) + bytes);
-    ctx.gpr[2] = self;
-}
-
 // 0x08A1CECC (a0 = this, a1, a2 = parameter block, a3, t0 = result slot pointer, t1 = flag): initialises a session object: 0x08A1CDBC(this + 8),
 // three strings of the block copied into this + 0x44 / +0x54 / +0x6C (0x08B7C830, 0xD / 0x14 / 0xD bytes), a1 / a3 stored at
 // +0x38 / +0x68, a 16-byte constant (0x08C8E450) copied to +0x5E4, two block words at +0x7C / +0x80, zero at +0x5F4; then
@@ -331,65 +277,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // each 0x20-byte slot made by 0x08AD408C) and the free list (capacity words, slot addresses); the entry at free_list[used] is taken and
 // used incremented. 0x08B3457C(this + 0x11C) unlocks; a found entry is initialised by 0x08AD401C(entry, this, pool index).
 // v0 = the entry (0 when every pool is full).
-
-// 0x08C2F130 (a0 = this vector of strings, a1 = other): the vector copy assignment of 0x08C252FC for string elements: elements are
-// assigned with 0x08A5BAD8(dest, source word) (skipped when both are the same address); the new block is filled by 0x08C2DC4C, the old
-// range destroyed by 0x08B856B0 and the surplus by 0x08B85754. v0 = this.
-void func_08C2F130(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    ctx.gpr[2] = self;
-    if (other == self) return;
-    u32 source = word(rt, other);
-    const u32 source_end = word(rt, other + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(source_end - source) >> 2);
-    const u32 room = static_cast<u32>(static_cast<s32>(word(rt, self + 8u) - word(rt, self)) >> 2);
-    u32 bytes;
-    if (room < count) {
-        bytes = count << 2;
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        call(rt, ctx, 0x08C2DC4Cu, {source, source_end, block, frame.at(0u)});
-        call(rt, ctx, 0x08B856B0u, {word(rt, self), word(rt, self + 4u), frame.at(3u)});
-        const u32 old = word(rt, self);
-        const u32 old_bytes = static_cast<u32>(static_cast<s32>(word(rt, self + 8u) - old) >> 2) << 2;
-        if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_bytes, 4u});
-        put(rt, self + 8u, block + bytes);
-        put(rt, self, block);
-    } else {
-        const u32 size = static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - word(rt, self)) >> 2);
-        if (size >= count) {
-            u32 destination = word(rt, self);
-            if (static_cast<s32>(count) > 0) {
-                u32 index = 0u;
-                do {
-                    ++index;
-                    if (source != destination) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, source)});
-                    source += 4u;
-                    destination += 4u;
-                } while (count != index);
-            }
-            call(rt, ctx, 0x08B85754u, {destination, word(rt, self + 4u), frame.at(2u)});
-        } else {
-            u32 destination = word(rt, self);
-            if (static_cast<s32>(size) > 0) {
-                u32 index = 0u;
-                do {
-                    ++index;
-                    if (source != destination) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, source)});
-                    source += 4u;
-                    destination += 4u;
-                } while (size != index);
-                source = word(rt, other);
-            }
-            const u32 rest = (word(rt, self + 4u) - word(rt, self)) & ~3u;
-            call(rt, ctx, 0x08C2DC4Cu, {source + rest, word(rt, other + 4u), word(rt, self + 4u), frame.at(1u)});
-        }
-        bytes = count << 2;
-    }
-    put(rt, self + 4u, word(rt, self) + bytes);
-    ctx.gpr[2] = self;
-}
 
 // 0x088F0064 (a0 = this, a1 = a stream value): reads a record from the stream block at sp + 4 (0x08BB8B40 four bytes at this + 0xC8 .. 0xCB,
 // the byte at +0xC9 copied to +0xB7; the second read's result is the stream of the third), then 0x08BB8B6C reads a count n into sp + 8;
@@ -670,5 +557,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p23::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08C252FCu, func_08C252FC, Word);
-NEW_MAIN60(0x08C2F130u, func_08C2F130, Word);

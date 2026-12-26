@@ -149,59 +149,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // object's virtual +0xC called with the flag; with an empty list and a set flag the object's own virtual +0x24 runs with
 // the byte at +0x68 cleared. When that byte was set the work goes on in 0x08B0DEB0.
 
-// 0x08B1916C (a0 = object, a1 = a begin, a2 = an end or 0): 0x08B19154 seeds a walk at sp; every node's string at +8
-// is compared byte for byte with [a1, a2) (or, with a2 == 0, checked by 0x08B35FD8), the node answers the address when
-// it matches and 0x08B18CEC moves to the next node. v0 = the node or 0.
-void func_08B1916C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08B19154u, {frame.at(0u), word(rt, ctx.gpr[4])});
-    if (word(rt, frame.at(8u)) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 node = word(rt, frame.at(0xCu));
-        const u32 text = word(rt, node + 8u);
-        // The registers the original sets before the mismatch jump to 0x08B18CEC: a1 = the right-hand cursor, a2 = begin - end.
-        bool compared = false;
-        u32 cursor = text;
-        if (end != 0u) {
-            if (end == begin) {
-                ctx.gpr[2] = node;
-                return;
-            }
-            u32 left = begin;
-            u32 right = text;
-            bool equal = true;
-            compared = true;
-            do {
-                if (rt.memory().load8(left) != rt.memory().load8(right)) {
-                    equal = false;
-                    cursor = right;
-                    break;
-                }
-                ++left;
-                ++right;
-            } while (left != end);
-            if (equal) {
-                ctx.gpr[2] = node;
-                return;
-            }
-        } else if (call(rt, ctx, 0x08B35FD8u, {begin, text}) == 0u) {
-            ctx.gpr[2] = node;
-            return;
-        }
-        if (compared) call(rt, ctx, 0x08B18CECu, {frame.at(0u), cursor, begin - end});
-        else call(rt, ctx, 0x08B18CECu, {frame.at(0u)});
-        if (word(rt, frame.at(8u)) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-
 // 0x08B94DF8 (a0 = tree with the root at +8 and its end node at +0xC, a1 = pointer to a key): a signed binary search on
 // the key words at +0x10; an existing key answers its node, a new one is created by 0x08B94D30 (through 0x08B5F174
 // when the walk lands on a node whose key is above the sought one) when the walk lands on the tree's end node. v0 =
@@ -241,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_f17::name, gt::ReturnKind::kind)
-NEW539(0x08B1916Cu, func_08B1916C, Word);

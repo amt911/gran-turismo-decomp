@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089A900C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 #include "gt/vfpu.hpp"
 
@@ -131,12 +133,6 @@ void func_089A9064(Runtime &rt, AllegrexContext &ctx) {
     v::store_quad(rt, ctx, C010, result);
 }
 
-// Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
-void func_08B53D2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = argument(ctx, 2);
-    if (count != 0u) draw_points_h00(rt, ctx, argument(ctx, 0), argument(ctx, 1), count, argument(ctx, 3), argument(ctx, 4));
-}
-
 // Can any of `count` (a0) points (a1, x y z each, at any alignment) be inside the view? 0 when all of them are outside one same plane of
 // the view volume, by the matrix 0x08B56C34 gives.
 void func_08B543B4(Runtime &rt, AllegrexContext &ctx) {
@@ -212,8 +208,19 @@ void func_08B54D28(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089A900C
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089A900C;
+
+// Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
+GT_FUNCTION(0x08B53D2Cu, func_08B53D2C, Void, (Game &game, u32 a0, u32 a1, u32 count, u32 a3, u32 a4)) {
+    if (count != 0u) draw_points_h00(game.rt, game.ctx, a0, a1, count, a3, a4);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x089A900Cu, gt::game::st_089A900C::func_089A900C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A9064u, gt::game::st_089A900C::func_089A9064, gt::ReturnKind::Word);
-GT_DECOMP(0x08B53D2Cu, gt::game::st_089A900C::func_08B53D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B543B4u, gt::game::st_089A900C::func_08B543B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B54D28u, gt::game::st_089A900C::func_08B54D28, gt::ReturnKind::Word);

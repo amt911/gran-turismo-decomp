@@ -29,56 +29,7 @@ constexpr u32 kFree = 0x08B35254u;
 constexpr u32 kEraseElement = 0x08BBD1B8u;   // (element list header, pointer to {element, previous})
 constexpr u32 kUnlinkNode = 0x08B5C094u;
 
-void func_08BBEA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-
-    u32 node = word(rt, sentinel);
-    if (node == sentinel) return;
-    for (;;) {
-        const u32 next = word(rt, node);
-        const bool keep = rt.memory().load8(node + 0x14u) != 0u ||
-                          (word(rt, node + 0x10u) != 0u && word(rt, word(rt, node + 0x10u) + 4u) != 0u);
-        if (keep) {
-            if (next == sentinel) return;
-            node = next;
-            continue;
-        }
-        (void)call_guest(rt, ctx, kUnlinkNode, {node});
-        // Destroy the node's elements.
-        u32 element = word(rt, node + 0x18u);
-        u32 previous = 0u;
-        while (element != 0u) {
-            const u32 following = word(rt, element + 4u);
-            put(rt, frame.at(4u), element);
-            put(rt, frame.at(8u), previous);
-            (void)call_guest(rt, ctx, kEraseElement, {node + 0x18u, frame.at(4u)});
-            (void)call_indirect(rt, ctx, word(rt, word(rt, element) + 4u), {element});
-            previous = element;
-            element = following;
-        }
-        // Drop the owner's use count; the last user makes the owner run its virtual slot 0xC.
-        const u32 owner = word(rt, node + 0x10u);
-        if (owner != 0u) {
-            const u32 before = word(rt, owner + 8u);
-            put(rt, owner + 8u, before - 1u);
-            // a1 still holds the use count the ll read (1) when the owner's virtual runs.
-            if (before == 1u) (void)call_indirect(rt, ctx, word(rt, word(rt, owner) + 0xCu), {owner, before});
-        }
-        const u32 text = word(rt, node + 8u);
-        const u32 rep = text - 0xCu;
-        if (rep != kEmptyText) {
-            const s32 count = static_cast<s32>(call_guest(rt, ctx, kExchangeAndAdd, {text - 4u, 0xFFFFFFFFu}));
-            if (count <= 0) (void)call_guest(rt, ctx, kTextDestroy, {rep, frame.at(0u)});
-        }
-        (void)call_guest(rt, ctx, kFree, {node});
-        if (next == sentinel) return;
-        node = next;
-    }
-}
-
 } // namespace
 } // namespace big_08BBEA18
 } // namespace gt::game
 
-GT_DECOMP(0x08BBEA18u, gt::game::big_08BBEA18::func_08BBEA18, gt::ReturnKind::Void);

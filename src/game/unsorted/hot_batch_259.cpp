@@ -100,34 +100,16 @@ private:
 
 void func_0889367C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tail_with_a0(ctx, word(rt, ctx.gpr[4]), 0x08893258u); }
 void func_08896EE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[4] + 8u, 0x08896ED8u); }
-void func_088B18B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; jump(ctx, 0x088B18B0u); }
 void func_089260F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tail_with_a0(ctx, word(rt, ctx.gpr[4] + 0x1E0u), 0x0892779Cu); }
 void func_089272F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[4] + 0x1FD4u, 0x08925BA4u); }
 void func_08AC3384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tail_with_a0(ctx, word(rt, ctx.gpr[4]), 0x08AC328Cu); }
-void func_08B097A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; ctx.gpr[5] &= 0xFFu; jump(ctx, 0x08B09520u); }
 void func_08B1BE30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[5], 0x08B1BE28u); }
 void func_08B2DBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, 6u, 0x08B2DBD8u); }
 void func_08C53F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[4] + 0x24u, 0x08B6166Cu); }
-void func_089961CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
-// func_089961CC with other constants:
-void func_089961B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
 void func_08ACCD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { G[2] = G[5]; G[7] = word(rt, G[7]); G[5] = word(rt, G[5] + 0xB8u); G[4] = word(rt, G[2] + 0xB0u); jump(ctx, 0x08C7AD78u); } }
-// 0x088E89CC: sets the two flag bytes at +0x13 and +0x14 of the object, then jumps into 0x088D08B0 with the
-// sub-object at +0x30 as a0 (tail call; v0 = the object, v1 = 1 as the asm leaves them).
-void func_088E89CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[2] = object;
-    ctx.gpr[3] = 1u;
-    store8(object + 0x14u, 1u);
-    store8(object + 0x13u, 1u);
-    tail_call(ctx, 0x088D08B0u, {object + 0x30u});
-}
 void func_08C01DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; distance_plus_one(ctx); }
 void func_08C249F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; distance_plus_one(ctx); }
 void func_08C24A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; distance_plus_one(ctx); }
-void func_08965BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_float_and_flag(rt, ctx, 0x70u); }
-void func_08965C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_float_and_flag(rt, ctx, 0x74u); }
-
 #undef G
 #undef load8
 #undef load16
@@ -140,20 +122,13 @@ void func_08965C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { se
 #define HOT259(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_259::name, gt::ReturnKind::kind)
 HOT259(0x0889367Cu, func_0889367C, Word);
 HOT259(0x08896EE0u, func_08896EE0, Word);
-HOT259(0x088B18B8u, func_088B18B8, Word);
 HOT259(0x089260F4u, func_089260F4, Word);
 HOT259(0x089272F4u, func_089272F4, Word);
 HOT259(0x08AC3384u, func_08AC3384, Word);
-HOT259(0x08B097A4u, func_08B097A4, Word);
 HOT259(0x08B1BE30u, func_08B1BE30, Word);
 HOT259(0x08B2DBE8u, func_08B2DBE8, Word);
 HOT259(0x08C53F8Cu, func_08C53F8C, Word);
-HOT259(0x089961CCu, func_089961CC, Word);
-HOT259(0x089961B4u, func_089961B4, Word);
 // HOT259(0x08ACCD54u, func_08ACCD54, Word);  // no comparable synthetic case yet
-HOT259(0x088E89CCu, func_088E89CC, Word);
 HOT259(0x08C01DDCu, func_08C01DDC, Word);
 HOT259(0x08C249F8u, func_08C249F8, Word);
 HOT259(0x08C24A18u, func_08C24A18, Word);
-HOT259(0x08965BE8u, func_08965BE8, Word);
-HOT259(0x08965C14u, func_08965C14, Word);

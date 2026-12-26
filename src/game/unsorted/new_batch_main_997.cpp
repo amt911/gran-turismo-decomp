@@ -67,81 +67,6 @@ u32 trunc_word(float value) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// ---------------------------------------------------------------------------------------------------
-// 0x0891EE68 (a0 = output, a1 = the pose state, a2 = flag byte): a small state machine on state[0x21C].
-// 0: progress = state[0x218] / 180; when state[0x224] is negative it is cleared, a random half is drawn
-// (0x08B1ED60(0x08CF28A8), 0x08B1EFF8 of it, doubled, truncated) and kept at state[0x228] (or 1 with the flag,
-// which also makes the 180 check use the elapsed time again); 180 <= elapsed then clears state[0x220] and bumps
-// the state. 1: 0x220/0xC0 set once, progress = (elapsed - 180) / 120, 0x224 = 1 and, at 300, state 2.
-// 2: 0x220/0xC0 set once, progress = (elapsed - 300) / 180, 0x224 = 2 and, at 480, 0x089281E4(state[0x1E0], 3)
-// then state 3. Any other state: progress 0. Progress is capped at 1, the 0x48-byte table entry
-// (0x08CF22A4 when state[0x228] == 1, else 0x08CF237C, at 0x48 * state[0x224]) is copied to the frame and
-// 0x0891E2A8(output, state, frame, progress) runs; v0 = output.
-void func_0891EE68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x80u);
-    float progress = 0.0f;
-    const u32 mode = word(rt, state + 0x21Cu);
-    if (mode == 1u) {
-        if (word(rt, state + 0x220u) == 0u) {
-            put8(rt, state + 0xC0u, 1u);
-            put(rt, state + 0x220u, 1u);
-        }
-        const float elapsed = float_at(rt, state + 0x218u);
-        progress = (elapsed - 180.0f) / 120.0f;
-        put(rt, state + 0x224u, mode);
-        if (300.0f <= elapsed) {
-            put(rt, state + 0x21Cu, 2u);
-            put(rt, state + 0x220u, 0u);
-        }
-    } else if (mode == 2u) {
-        if (word(rt, state + 0x220u) == 0u) {
-            put(rt, state + 0x220u, 1u);
-            put8(rt, state + 0xC0u, 1u);
-        }
-        const float elapsed = float_at(rt, state + 0x218u);
-        progress = (elapsed - 300.0f) / 180.0f;
-        put(rt, state + 0x224u, mode);
-        if (480.0f <= elapsed) {
-            (void)call(rt, ctx, 0x089281E4u, {word(rt, state + 0x1E0u), 3u});
-            put(rt, state + 0x220u, 0u);
-            put(rt, state + 0x21Cu, word(rt, state + 0x21Cu) + 1u);
-        }
-    } else if (mode != 0u) {
-        progress = 0.0f;
-    } else {
-        const float elapsed = float_at(rt, state + 0x218u);
-        const s32 pending = signed_of(word(rt, state + 0x224u));
-        progress = elapsed / 180.0f;
-        if (pending < 0) {
-            put(rt, state + 0x224u, 0u);
-            const u32 seed = call(rt, ctx, 0x08B1ED60u, {0x08CF28A8u});
-            float drawn = call_keep(rt, ctx, 0x08B1EFF8u, {seed}).f0;
-            drawn = drawn + drawn;
-            const u32 truncated = trunc_word(drawn);
-            put(rt, state + 0x228u, truncated);
-            if (flag != 0u) {
-                put(rt, state + 0x228u, 1u);
-            }
-        }
-        put(rt, state + 0x224u, 0u);
-        if (180.0f <= elapsed) {
-            put(rt, state + 0x220u, 0u);
-            put(rt, state + 0x21Cu, word(rt, state + 0x21Cu) + 1u);
-        }
-    }
-    if (1.0f < progress) progress = 1.0f;
-    const u32 table = word(rt, state + 0x228u) == 1u ? 0x08CF22A4u : 0x08CF237Cu;
-    const u32 entry = table + word(rt, state + 0x224u) * 0x48u;
-    const u32 buffer = frame.at(0u);
-    for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(rt, buffer + offset, word(rt, entry + offset));
-    (void)call(rt, ctx, 0x0891E2A8u, {output, state, buffer}, {progress});
-    ctx.gpr[2] = output;
-}
-
-// ---------------------------------------------------------------------------------------------------
 // 0x08AD28A8 (a0 = self, a1 = a record {vtable, inner}): the record's 0xC virtual slot gets a speed. The
 // record's 8 virtual runs with (record, 0, inner[0x54]); record[0x10] = inner[0x30] and the result of
 // 0x08AD11E4(self[0x210], self[0x234], inner[0x20]) goes to record[0x14]. A cross product
@@ -243,70 +168,9 @@ void func_08AD2438(Runtime &rt, AllegrexContext &ctx) {
 // whose 0x54 virtual answers the float at the element's +0 (0x08A5B9EC releases them); then the first temporary's
 // 0x84 (source, 1) and 0x54 give the element's +4. Both temporaries are released each round.
 
-// ---------------------------------------------------------------------------------------------------
-// 0x089DC564 (a0 = destination, a1 = the argument of 0x089DB3B4, a2 = mode, a3 = source): the temporary built by
-// 0x089DB3B4(frame + 0x14, a1). Mode 0 copies the four floats of 0x089DA8FC(temporary[0]) into a frame vector:
-// for each index a shared value is built at frame +0x10/0xC/8/4 from the float (0x08A87EEC), the vector's old
-// cell (its +0x14 word for index 0, that word plus 4 * index otherwise) is released (0x08A5BAD8(old, temp[0]))
-// when it is not the temporary, and the temporary is released (0x08A5B9EC); the vector is then assigned to the
-// destination (release 0x08A5BAD8 unless it is the frame vector, then 0x08A5B9EC). Mode 1 fills the four floats of
-// frame +0x20 from the 0x54 virtual of the 0x84 virtual of a3's object for each index below its 0x7C count (and
-// below 4) and hands them to 0x089DB5CC(a3's object, frame + 0x20). Any other mode only releases the temporary.
-void func_089DC564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 mode = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x70u);
-    (void)call(rt, ctx, 0x089DB3B4u, {frame.at(0x14u), ctx.gpr[5]});
-    if (mode == 0u) {
-        (void)call(rt, ctx, 0x08A98C1Cu, {frame.at(0x20u), 4u});
-        u32 object = word(rt, frame.at(0x14u));
-        if (object == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        const u32 values = call(rt, ctx, 0x089DA8FCu, {object});
-        const u32 vector = frame.at(0x20u);
-        for (u32 index = 0u; index != 4u; ++index) {
-            const u32 temporary = frame.at(0x10u - index * 4u);
-            const float value = float_at(rt, values + index * 4u);
-            const u32 base = word(rt, vector);
-            const u32 previous = index == 0u ? word(rt, base + 0x14u) : word(rt, base + 0x14u) + index * 4u;
-            (void)call(rt, ctx, 0x08A87EECu, {temporary}, {value});
-            if (previous != temporary) (void)call(rt, ctx, 0x08A5BAD8u, {previous, word(rt, temporary)});
-            (void)call(rt, ctx, 0x08A5B9ECu, {temporary});
-        }
-        if (destination != vector) (void)call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, vector)});
-        (void)call(rt, ctx, 0x08A5B9ECu, {vector});
-    } else if (mode == 1u) {
-        u32 object = word(rt, source);
-        if (object == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA74F8u});
-        const u32 count = virtual_call(rt, ctx, object, 0x7Cu, {object}).v0;
-        const u32 buffer = frame.at(0x20u);
-        put_float(rt, buffer, 1.0f);
-        put_float(rt, buffer + 4u, 1.0f);
-        put_float(rt, buffer + 8u, 1.0f);
-        put_float(rt, buffer + 0x0Cu, 1.0f);
-        put(rt, buffer + 0x10u, 0xFFFFFFFFu);
-        for (u32 index = 0u; index != count && index != 4u; ++index) {
-            u32 current = word(rt, source);
-            if (current == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA74F8u});
-            (void)virtual_call(rt, ctx, current, 0x84u, {frame.at(0u), current, index});
-            current = word(rt, frame.at(0u));
-            if (current == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA74F8u});
-            const float value = call_keep(rt, ctx, word(rt, word(rt, current) + 0x54u), {current}).f0;
-            put_float(rt, buffer + index * 4u, value);
-            (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        }
-        u32 built = word(rt, frame.at(0x14u));
-        if (built == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        (void)call(rt, ctx, 0x089DB5CCu, {built, buffer});
-    }
-    (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-}
-
 } // namespace
 } // namespace new_batch_main_997
 } // namespace gt::game
 
 #define NEW997(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_997::name, gt::ReturnKind::kind)
-NEW997(0x0891EE68u, func_0891EE68, Word);
 NEW997(0x08AD2438u, func_08AD2438, Void);
-NEW997(0x089DC564u, func_089DC564, Void);

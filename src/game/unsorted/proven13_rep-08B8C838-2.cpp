@@ -190,8 +190,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 upper = 0x00
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-void func_08B8C838(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x08CBE938u, 0x08B80000u); }
-
 // --- singletons ----------------------------------------------------------------------------------------------------
 // 0x088F9B68 (a0 = a fresh record, a1 = the owner): stores the two vtables 0x08CC3F38 (at +0) and 0x08CC3F68 (at
 // word(a0 + 8)), allocates 0x4C bytes (0x08B62344) as the sub-record: its vtables 0x08CC3F68 / 0x08CC3FA0 / 0x08CC3FBC,
@@ -230,4 +228,3 @@ void func_08B8C838(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p13::name, gt::ReturnKind::kind)
-MAIN193(0x08B8C838u, func_08B8C838, Word);

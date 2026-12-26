@@ -1,33 +1,33 @@
 // Structured rewrites of functions from 089C1E34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_089C1E34 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Destructor: stores the vtable 0x08CCD338, releases the member at this+0x240 through its first virtual unless it is the
 // inline object at this+0x4D0, destroys this+0x208, calls 0x08978B04(this), then tail-calls
 // 0x08A5BC54(this, 0x4D0, 4).
-void func_089C6AB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, u32 self)) {
     const u32 inline_member = self + 0x4D0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCD338u);
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CCD338u);
         const u32 member = self + 0x240u;
         if (member != 0u && member != inline_member) {
-            call_virtual(rt, ctx, member, 0u, {member});
+            call_virtual(game, member, 0u, {member});
         }
-        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
-        call(rt, ctx, 0x08978B04u, {self});
+        func_08B22AF0(game, self + 0x208u);
+        func_08978B04(game, self);
     }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x4D0u, 4u});
+    func_08A5BC54(game, self);
 }
 
-} // namespace st_089C1E34
 } // namespace gt::game
-
-GT_DECOMP(0x089C6AB4u, gt::game::st_089C1E34::func_089C6AB4, gt::ReturnKind::Word);

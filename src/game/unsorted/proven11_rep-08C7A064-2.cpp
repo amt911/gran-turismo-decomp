@@ -309,38 +309,6 @@ void exception_pair(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B61BC8u, {frame.at(0u)});
 }
 
-// 0x08C7A064 (a0 = the destination, a1 = the source record): copy-constructor with vtable-relative field offsets - the four
-// words the source's +0, +4, +8 and +0x10 objects hold at -0xC are the destinations' offsets, +4 is zeroed, then the words at
-// source +0xC, +0x14, +0x18, +0x20 and +0x24 and the source's own first word are stored through those offsets;
-// 0x08C771D4(&this[0xC]) and 0x08C54A7C(this + offset, &this[0xC]).
-void func_08C7A064(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    // The asm reads the pointer words and offset_eighth before it zeroes self + 4, and the other three offsets after it.
-    const u32 offset_eighth = word(rt, word(rt, source + 8u) - 0xCu);
-    const u32 first_word = word(rt, source);
-    const u32 fourth_pointer = word(rt, source + 4u);
-    const u32 tenth_pointer = word(rt, source + 0x10u);
-    put(rt, self + 4u, 0u);
-    const u32 offset_tenth = word(rt, tenth_pointer - 0xCu);
-    const u32 offset_fourth = word(rt, fourth_pointer - 0xCu);
-    const u32 offset_first = word(rt, first_word - 0xCu);
-    const u32 value_24 = word(rt, source + 0x24u);
-    const u32 value_c = word(rt, source + 0xCu);
-    const u32 value_14 = word(rt, source + 0x14u);
-    const u32 value_18 = word(rt, source + 0x18u);
-    const u32 value_20 = word(rt, source + 0x20u);
-    put(rt, self + offset_eighth, value_c);
-    put(rt, self + offset_tenth + 8u, value_14);
-    put(rt, self + offset_fourth, value_18);
-    put(rt, self, first_word);
-    put(rt, self + offset_first, value_20);
-    put(rt, self + 8u, value_24);
-    call(rt, ctx, 0x08C771D4u, {self + 0xCu});
-    call(rt, ctx, 0x08C54A7Cu, {self + word(rt, word(rt, self) - 0xCu), self + 0xCu});
-}
-
 // 0x088618E8 (a0 = self, a1 = a flag byte): 0x0888B208(self[0x5B8]); 0x088DAFBC(self[0x5AC], self[0x5B8]); when the flag is 1,
 // 0x08891534(self + 0x3F80); 0x0888AB4C on each of the two 0x1C38-byte members from +0x608 with a1 = 0; the four halfwords at
 // +0x3E84 and the four bytes at +0x3E8C are set to 0xFFFF / 0; +0x3E78, +0x3FD4 and +0x3FDB are cleared. v0 = 0.
@@ -494,4 +462,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x08C7A064u, func_08C7A064, Word);

@@ -1,4 +1,16 @@
 // Structured rewrites of functions from 08A2AEDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,315 +40,271 @@ static void release_string_088(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
+} // namespace st_08A2AEDC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A2AEDC;
+
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
 // sets it with the second one's float (virtual +0x54) and gives the float 0x08C1A13C reads back.
-void func_08A2C754(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x50u);
     if (count < 2) return;
 
     const u32 text = frame.at(8u);
-    const u32 source = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, source, 0xCu, {text, source});
-    const u32 number = script_object_088(rt, ctx, arguments + 4u);
-    const float amount = call_float(rt, ctx, word(rt, word(rt, number) + 0x54u), {number});
+    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, source, 0xCu, {text, source});
+    const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const float amount = call_address(game, word(game, word(game, number) + 0x54u), {number}).f0;
 
     const u32 record = frame.at(0xCu);
-    call(rt, ctx, 0x08C1A1E4u, {record, word(rt, text)});
-    call(rt, ctx, 0x08C1A168u, {record}, {amount});
-    const float answer = call_float(rt, ctx, 0x08C1A13Cu, {record});
+    func_08C1A1E4(game, record, word(game, text));
+    func_08C1A168(game, record, amount);
+    const float answer = func_08C1A13C(game, record);
 
     const u32 value = frame.at(4u);
-    call(rt, ctx, guest::new_float_object, {value}, {answer});
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, 0x08C1A2C4u, {record});
+    adhoc_new_float_object(game, value, answer);
+    if (result != value) gt_core_holder_reset(game, result, word(game, value));
+    gt_core_holder_destroy(game, value);
+    func_08C1A2C4(game, record);
 
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);
-    release_string_088(rt, ctx, characters, frame.at(0u));
+    const u32 characters = word(game, text);
+    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
 // sets a flag on it from the second one (virtual +0x3C) and gives the integer 0x08C19BEC reads back.
-void func_08A2C87C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x50u);
     if (count < 2) return;
 
     const u32 text = frame.at(8u);
-    const u32 source = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, source, 0xCu, {text, source});
-    const u32 option = script_object_088(rt, ctx, arguments + 4u);
-    const u32 enabled = call_virtual(rt, ctx, option, 0x3Cu, {option});
+    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, source, 0xCu, {text, source});
+    const u32 option = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const u32 enabled = call_virtual(game, option, 0x3Cu, {option}).v0;
 
     const u32 record = frame.at(0xCu);
-    call(rt, ctx, 0x08C19C20u, {record, word(rt, text)});
-    call(rt, ctx, 0x08C1A114u, {record, enabled != 0u ? 1u : 0u});
-    const u32 answer = call(rt, ctx, 0x08C19BECu, {record});
+    func_08C19C20(game, record, word(game, text));
+    func_08C1A114(game, record, enabled != 0u ? 1u : 0u);
+    const u32 answer = func_08C19BEC(game, record);
 
     const u32 value = frame.at(4u);
-    call(rt, ctx, guest::new_integer_object, {value, answer});
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, 0x08C19C60u, {record});
+    adhoc_new_integer_object(game, value, answer);
+    if (result != value) gt_core_holder_reset(game, result, word(game, value));
+    gt_core_holder_destroy(game, value);
+    func_08C19C60(game, record);
 
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);
-    release_string_088(rt, ctx, characters, frame.at(0u));
+    const u32 characters = word(game, text);
+    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): feeds the strings of two arguments to a scratch object; if it
 // then yields text, that text is made into an object (0x08A6D2D4) and given as the result.
-void func_08A2C9A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x50u);
     if (count < 2) return;
 
     const u32 first_text = frame.at(0xCu);
     const u32 second_text = frame.at(0x10u);
-    const u32 first = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, first, 0xCu, {first_text, first});
-    const u32 second = script_object_088(rt, ctx, arguments + 4u);
-    call_virtual(rt, ctx, second, 0xCu, {second_text, second});
+    const u32 first = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, first, 0xCu, {first_text, first});
+    const u32 second = script_object_088(game.rt, game.ctx, arguments + 4u);
+    call_virtual(game, second, 0xCu, {second_text, second});
 
     const u32 scratch = frame.at(0x14u);
-    call(rt, ctx, 0x08C1A21Cu, {scratch, word(rt, first_text)});
-    call(rt, ctx, 0x08C1A0F0u, {scratch, word(rt, second_text)});
-    const u32 combined = call(rt, ctx, 0x08C1A0C4u, {scratch});
+    func_08C1A21C(game, scratch, word(game, first_text));
+    func_08C1A0F0(game, scratch, word(game, second_text));
+    const u32 combined = func_08C1A0C4(game, scratch);
     if (combined != 0u) {
         const u32 text = frame.at(4u);
         const u32 value = frame.at(8u);
-        call(rt, ctx, 0x08B85EB8u, {text, combined, frame.at(3u)});
-        call(rt, ctx, 0x08A6D2D4u, {value, text});
-        if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-        call(rt, ctx, guest::holder_destroy, {value});
-        const u32 characters = word(rt, text);
-        give(ctx, 0x08D70000u);
-        release_string_088(rt, ctx, characters, frame.at(2u));
-    } else {
-        give(ctx, 0x08D70000u);
+        func_08B85EB8(game, text, combined, frame.at(3u));
+        func_08A6D2D4(game, value, text);
+        if (result != value) gt_core_holder_reset(game, result, word(game, value));
+        gt_core_holder_destroy(game, value);
+        const u32 characters = word(game, text);
+        release_string_088(game.rt, game.ctx, characters, frame.at(2u));
     }
-    call(rt, ctx, 0x08C1A2D4u, {scratch});
-    release_string_088(rt, ctx, word(rt, second_text), frame.at(1u));
-    release_string_088(rt, ctx, word(rt, first_text), frame.at(0u));
+    func_08C1A2D4(game, scratch);
+    release_string_088(game.rt, game.ctx, word(game, second_text), frame.at(1u));
+    release_string_088(game.rt, game.ctx, word(game, first_text), frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): converts the strings of two arguments to values and, if the first
 // value is not zero, gives what 0x08A44D9C builds from the two.
-void func_08A2CB48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x60u);
+GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x60u);
     if (count < 2) return;
 
     const u32 first_text = frame.at(8u);
-    const u32 first_object = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, first_object, 0xCu, {first_text, first_object});
+    const u32 first_object = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, first_object, 0xCu, {first_text, first_object});
     const u32 first_parser = frame.at(0x28u);
-    call(rt, ctx, 0x08C1A254u, {first_parser, word(rt, first_text)});
-    const u32 first = call(rt, ctx, 0x08C1A18Cu, {first_parser});
-    call(rt, ctx, 0x08C1A2E4u, {first_parser});
+    func_08C1A254(game, first_parser, word(game, first_text));
+    const u32 first = func_08C1A18C(game, first_parser);
+    func_08C1A2E4(game, first_parser);
 
     const u32 second_text = frame.at(0xCu);
-    const u32 second_object = script_object_088(rt, ctx, arguments + 4u);
-    call_virtual(rt, ctx, second_object, 0xCu, {second_text, second_object});
+    const u32 second_object = script_object_088(game.rt, game.ctx, arguments + 4u);
+    call_virtual(game, second_object, 0xCu, {second_text, second_object});
     const u32 second_parser = frame.at(0x10u);
-    call(rt, ctx, 0x08C1A28Cu, {second_parser, word(rt, second_text)});
-    const u32 second = call(rt, ctx, 0x08C1A1B8u, {second_parser});
-    call(rt, ctx, 0x08C1A2F4u, {second_parser});
+    func_08C1A28C(game, second_parser, word(game, second_text));
+    const u32 second = func_08C1A1B8(game, second_parser);
+    func_08C1A2F4(game, second_parser);
 
     if (first != 0u) {
         const u32 value = frame.at(4u);
-        call(rt, ctx, 0x08A44D9Cu, {value, first, second, 0u});
-        if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-        call(rt, ctx, guest::holder_destroy, {value});
+        func_08A44D9C(game, value, first, second, 0u);
+        if (result != value) gt_core_holder_reset(game, result, word(game, value));
+        gt_core_holder_destroy(game, value);
     }
 
-    const u32 second_characters = word(rt, second_text);
-    give(ctx, 0x08D70000u);
-    release_string_088(rt, ctx, second_characters, frame.at(1u));
-    release_string_088(rt, ctx, word(rt, first_text), frame.at(0u));
+    const u32 second_characters = word(game, second_text);
+    release_string_088(game.rt, game.ctx, second_characters, frame.at(1u));
+    release_string_088(game.rt, game.ctx, word(game, first_text), frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a float (the
 // second argument's virtual +0x54, or 0) and gives the float 0x08C1A13C reads from it.
-void func_08A2CCC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x60u);
+GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x60u);
     if (count <= 0) return;
 
     const u32 text = frame.at(8u);
-    const u32 source = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, source, 0xCu, {text, source});
+    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, source, 0xCu, {text, source});
     float amount = 0.0f;
     if (count >= 2) {
-        const u32 number = script_object_088(rt, ctx, arguments + 4u);
-        amount = call_float(rt, ctx, word(rt, word(rt, number) + 0x54u), {number});
+        const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
+        amount = call_address(game, word(game, word(game, number) + 0x54u), {number}).f0;
     }
 
     const u32 record = frame.at(0xCu);
-    call(rt, ctx, 0x08C1A4B8u, {record, word(rt, text)}, {amount});
-    const float answer = call_float(rt, ctx, 0x08C1A13Cu, {record});
-    call(rt, ctx, 0x08C1A39Cu, {record});
+    func_08C1A4B8(game, record, word(game, text), amount);
+    const float answer = func_08C1A13C(game, record);
+    func_08C1A39C(game, record);
 
     const u32 value = frame.at(4u);
-    call(rt, ctx, guest::new_float_object, {value}, {answer});
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
+    adhoc_new_float_object(game, value, answer);
+    if (result != value) gt_core_holder_reset(game, result, word(game, value));
+    gt_core_holder_destroy(game, value);
 
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);
-    release_string_088(rt, ctx, characters, frame.at(0u));
+    const u32 characters = word(game, text);
+    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a flag (the
 // second argument's virtual +0x3C, off when the count is 1) and gives the integer 0x08C19BEC reads from it.
-void func_08A2CDFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x50u);
     if (count <= 0) return;
 
     const u32 text = frame.at(8u);
-    const u32 source = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, source, 0xCu, {text, source});
+    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, source, 0xCu, {text, source});
     u32 enabled = 0u;
     if (count != 1) {
-        const u32 option = script_object_088(rt, ctx, arguments + 4u);
-        enabled = call_virtual(rt, ctx, option, 0x3Cu, {option}) != 0u ? 1u : 0u;
+        const u32 option = script_object_088(game.rt, game.ctx, arguments + 4u);
+        enabled = call_virtual(game, option, 0x3Cu, {option}).v0 != 0u ? 1u : 0u;
     }
 
     const u32 record = frame.at(0xCu);
-    call(rt, ctx, 0x08C1A538u, {record, word(rt, text), enabled});
-    const u32 answer = call(rt, ctx, 0x08C19BECu, {record});
-    call(rt, ctx, 0x08C1A348u, {record});
+    func_08C1A538(game, record, word(game, text), enabled);
+    const u32 answer = func_08C19BEC(game, record);
+    func_08C1A348(game, record);
 
     const u32 value = frame.at(4u);
-    call(rt, ctx, guest::new_integer_object, {value, answer});
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
+    adhoc_new_integer_object(game, value, answer);
+    if (result != value) gt_core_holder_reset(game, result, word(game, value));
+    gt_core_holder_destroy(game, value);
 
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);
-    release_string_088(rt, ctx, characters, frame.at(0u));
+    const u32 characters = word(game, text);
+    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
 }
 
 // Script method (result holder, argument count, arguments): passes the first argument's string through a scratch object; if it
 // yields text, that text is made into an object (0x08A6D2D4) and given as the result.
-void func_08A2CF30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
+    Frame frame(game, 0x40u);
     if (count <= 0) return;
 
     const u32 input = frame.at(0xCu);
-    const u32 source = script_object_088(rt, ctx, arguments);
-    call_virtual(rt, ctx, source, 0xCu, {input, source});
+    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    call_virtual(game, source, 0xCu, {input, source});
 
     const u32 scratch = frame.at(0x10u);
-    call(rt, ctx, 0x08C1A21Cu, {scratch, word(rt, input)});
-    const u32 converted = call(rt, ctx, 0x08C1A0C4u, {scratch});
-    call(rt, ctx, 0x08C1A2D4u, {scratch});
+    func_08C1A21C(game, scratch, word(game, input));
+    const u32 converted = func_08C1A0C4(game, scratch);
+    func_08C1A2D4(game, scratch);
     if (converted != 0u) {
         const u32 text = frame.at(4u);
         const u32 value = frame.at(8u);
-        call(rt, ctx, 0x08B85EB8u, {text, converted, frame.at(2u)});
-        call(rt, ctx, 0x08A6D2D4u, {value, text});
-        if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-        call(rt, ctx, guest::holder_destroy, {value});
-        const u32 characters = word(rt, text);
-        give(ctx, 0x08D70000u);
-        release_string_088(rt, ctx, characters, frame.at(1u));
-    } else {
-        give(ctx, 0x08D70000u);
+        func_08B85EB8(game, text, converted, frame.at(2u));
+        func_08A6D2D4(game, value, text);
+        if (result != value) gt_core_holder_reset(game, result, word(game, value));
+        gt_core_holder_destroy(game, value);
+        const u32 characters = word(game, text);
+        release_string_088(game.rt, game.ctx, characters, frame.at(1u));
     }
-    release_string_088(rt, ctx, word(rt, input), frame.at(0u));
+    release_string_088(game.rt, game.ctx, word(game, input), frame.at(0u));
 }
 
 // Script method (result holder, -, argument count, arguments): with two or more, calls 0x08B31000 on a service with one value
 // from the first argument (virtual +0x3C) and two from the object built at arguments + 4, and gives its answer as a bool.
-void func_08A30468(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Game &game, u32 result, u32, s32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
     if (count < 2) return;
 
     const u32 target = frame.at(4u);
-    call(rt, ctx, 0x08A94DA0u, {target, arguments + 4u, 0u});
-    const u32 service = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
+    func_08A94DA0(game, target, arguments + 4u);
+    const u32 service = func_08B09A04(game, word(game, 0x08CF6648u));
 
-    const u32 first = word(rt, arguments);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC378u});
-    const u32 key = call_virtual(rt, ctx, first, 0x3Cu, {first});
+    const u32 first = word(game, arguments);
+    if (first == 0u) gt_core_null_object_check(game);
+    const u32 key = call_virtual(game, first, 0x3Cu, {first}).v0;
 
-    u32 object = word(rt, target);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC7E0u});
-    const u32 field_dc = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
+    u32 object = word(game, target);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 field_dc = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
 
-    object = word(rt, target);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC7E0u});
-    const u32 field_d8 = call_virtual(rt, ctx, object, 0xD8u, {object});
+    object = word(game, target);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 field_d8 = call_virtual(game, object, 0xD8u, {object}).v0;
 
-    const u32 answer = call(rt, ctx, 0x08B31000u, {service, key, field_dc, field_d8});
+    const u32 answer = func_08B31000(game, service, key, field_dc, field_d8);
     const u32 value = frame.at(0u);
-    call(rt, ctx, guest::new_bool_object, {value, answer});
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, guest::holder_destroy, {target});
+    adhoc_new_bool_object(game, value, answer);
+    if (result != value) gt_core_holder_reset(game, result, word(game, value));
+    gt_core_holder_destroy(game, value);
+    gt_core_holder_destroy(game, target);
 }
 
 // Appends `length` bytes of `source` to a fixed text buffer (enabled byte at +0, used size at +4, characters at +8) and
 // terminates it. Returns 0 when it fills up (the last byte, +0x407, is zeroed), otherwise 1.
-void func_08A322A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const s32 length = signed_of(argument(ctx, 2));
-    if (u8_at(rt, buffer) == 0u) {
-        give(ctx, 1u);
+GT_FUNCTION(0x08A322A8u, func_08A322A8, Void, (Game &game, u32 buffer, u32 source, s32 length)) {
+    if (u8_at(game, buffer) == 0u) {
         return;
     }
 
-    u32 used = word(rt, buffer + 4u);
+    u32 used = word(game, buffer + 4u);
     if (length > 0) {
         s32 index = 0;
         do {
             if (signed_of(used) >= 0x3FF) {
-                put8(rt, buffer + 0x407u, 0u);
-                give(ctx, 0u);
+                put8(game, buffer + 0x407u, 0u);
                 return;
             }
-            put8(rt, buffer + 8u + used, u8_at(rt, source + static_cast<u32>(index)));
+            put8(game, buffer + 8u + used, u8_at(game, source + static_cast<u32>(index)));
             ++index;
             ++used;
-            put(rt, buffer + 4u, used);
+            put(game, buffer + 4u, used);
         } while (index != length);
     }
-    put8(rt, buffer + 8u + used, 0u);
-    give(ctx, 1u);
+    put8(game, buffer + 8u + used, 0u);
 }
 
-} // namespace st_08A2AEDC
 } // namespace gt::game
-
-GT_DECOMP(0x08A2C754u, gt::game::st_08A2AEDC::func_08A2C754, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2C87Cu, gt::game::st_08A2AEDC::func_08A2C87C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2C9A4u, gt::game::st_08A2AEDC::func_08A2C9A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2CB48u, gt::game::st_08A2AEDC::func_08A2CB48, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2CCC8u, gt::game::st_08A2AEDC::func_08A2CCC8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2CDFCu, gt::game::st_08A2AEDC::func_08A2CDFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2CF30u, gt::game::st_08A2AEDC::func_08A2CF30, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30468u, gt::game::st_08A2AEDC::func_08A30468, gt::ReturnKind::Word);
-GT_DECOMP(0x08A322A8u, gt::game::st_08A2AEDC::func_08A322A8, gt::ReturnKind::Word);

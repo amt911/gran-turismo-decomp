@@ -113,11 +113,8 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 
 
 
-void func_08AB1D0C(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::Product, 0x08CB3AF0u, 0x08A85B1Cu); }
-
 } // namespace
 } // namespace new_batch_main_530_p10
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p10::name, gt::ReturnKind::kind)
-NEW530(0x08AB1D0Cu, func_08AB1D0C, Word);

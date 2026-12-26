@@ -75,9 +75,6 @@ void construct_with_lookup(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08B5A9FCu, {index_again, ctx.gpr[5]});
 }
-void func_08C77004(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt, ctx); }
-void func_08C771D4(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt, ctx); }
-
 // --- reading the registry values of one object (a0 = this, a1 = the registry owner) ------------------------------------
 // --- the init/shutdown of the global object at 0x08D405D0 -------------------------------------------------------------
 // Flag word F = 0x08D405D0 (the first word), G = 0x08CDFB3C (flag bits), 0x08CDFB40 the object for the error call.
@@ -88,5 +85,3 @@ void func_08C771D4(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt
 
 #define NEWMAIN1625(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1625::name, gt::ReturnKind::kind)
 
-NEWMAIN1625(0x08C77004u, func_08C77004, Word);
-NEWMAIN1625(0x08C771D4u, func_08C771D4, Word);

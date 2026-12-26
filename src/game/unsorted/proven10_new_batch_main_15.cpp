@@ -181,13 +181,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
     callf(rt, ctx, target.function, {target.pointer, frame.at(0u)}, {});
 }
 
-void func_08C05BCC(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08C0A460(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08C0BC20(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08C1E858(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08C076C8(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-void func_08C1344C(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // Divide a field of a0 by a virtual getter's answer. `holder` (a3) is the object whose slot `vtable_offset` gives both the
 // dividend's source (queried twice, guarded when null) and the divisor; the field at +0x14 of a0 is loaded in the second guard
@@ -394,25 +387,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // 0x0882D4BC (a0 = a record, a1 = a first key, a2 = a second key, a3 = a third): 0x08B85EB8(&temporary, a2, &byte),
 // 0x0899C764(&value, a0, a1, &temporary, a3), 0x089A9324(a0, &value), release the value and the temporary.
 
-// 0x0884B9D0 (a0 = a factory): 0x08847008(&temporary), 0x08846E50(temporary), release it, 0x088D47EC() as the size,
-// 0x08B2B4D8(0x10, size), 0x088D51BC(first, block), 0x08A44D9C(&temporary, block, size, 1), release the temporary.
-void func_0884B9D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 factory = ctx.gpr[4];
-    const u32 slot = frame.at(4u);
-    call(rt, ctx, 0x08847008u, {slot});
-    const u32 holder = word(rt, slot);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 first = call(rt, ctx, 0x08846E50u, {holder});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 size = call(rt, ctx, 0x088D47ECu, {});
-    const u32 block = call(rt, ctx, 0x08B2B4D8u, {0x10u, size});
-    call(rt, ctx, 0x088D51BCu, {first, block});
-    call(rt, ctx, 0x08A44D9Cu, {frame.at(0u), block, size, 1u});
-    if (factory != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {factory, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08877354 (a0 = a factory): 0x08AB85F0 / 0x08AB856C on a temporary, 0x08B77BF4(key) whose v0/v1 pair goes to
 // 0x08B71EC8(v0, v1) as a float; when the temporary's +0xC is positive, 0x088757B0(factory, 0x08CA0074) and its +0xC member
 // through 0x08AF4458 with the float; then release the temporary.
@@ -489,10 +463,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p10::name, gt::ReturnKind::kind)
-NEW15(0x0884B9D0u, func_0884B9D0, Word);
-NEW15(0x08C05BCCu, func_08C05BCC, Word);
-NEW15(0x08C076C8u, func_08C076C8, Word);
-NEW15(0x08C0A460u, func_08C0A460, Word);
-NEW15(0x08C0BC20u, func_08C0BC20, Word);
-NEW15(0x08C1344Cu, func_08C1344C, Word);
-NEW15(0x08C1E858u, func_08C1E858, Word);

@@ -109,37 +109,6 @@ void substring_t1(Runtime &rt, AllegrexContext &ctx, u32 message) {
 void func_08B9479C(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08C9F6F4u, 0x08B946E4u); }
 void func_08C76860(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 void func_08C768C8(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
-void func_08C76978(Runtime &rt, AllegrexContext &ctx) { substring_t1(rt, ctx, 0x08CB594Cu); }
-
-// The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
-// 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
-void func_08C54D8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 bits = ctx.gpr[5];
-    const u32 state = word(rt, object + 0x14u) | bits;
-    ctx.gpr[3] = bits & word(rt, object + 0x10u);
-    put(rt, object + 0x14u, state);
-    ctx.gpr[2] = state;
-    if (ctx.gpr[3] != 0u) {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B6250Cu);
-    }
-}
-
-// 0x08C54CFC: stores the bits at +0x14 (with bit 0 set when the word at +0x78 is 0) and throws (0x08B5AA30) when any of them is
-// in the mask at +0x10; v0 = that intersection.
-void func_08C54CFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 bits = ctx.gpr[5];
-    put(rt, object + 0x14u, word(rt, object + 0x78u) == 0u ? (bits | 1u) : bits);
-    ctx.gpr[3] = word(rt, object + 0x14u);
-    ctx.gpr[2] = word(rt, object + 0x10u) & ctx.gpr[3];
-    if (ctx.gpr[2] != 0u) {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B5AA30u, {0x08CB57D0u});
-    }
-}
-
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
 // answers the shared empty representation's data (0x08D77498 + 12); a null start with a non-null end throws the logic error
 // (0x08B5AADC); else a representation is allocated for the length (0x08C74398(length, 0)), the characters copied (a byte, or
@@ -191,8 +160,5 @@ void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ct
 NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);
-NEW1(0x08C76978u, func_08C76978, Word);
-NEW1(0x08C54D8Cu, func_08C54D8C, Word);
-NEW1(0x08C54CFCu, func_08C54CFC, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);

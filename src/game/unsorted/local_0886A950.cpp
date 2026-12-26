@@ -1,0 +1,90 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+u32 compare_with_virtual(Game &game, u32 self, u32 other, u32 absent) {
+    Frame frame(game, 0x10u);
+    u32 result = absent;
+    if (other != 0u) {
+        const u32 value = call_pointer(game, word(game, word(game, self) + 0xCu), {self}).v0;
+        result = static_cast<u32>(func_08B7B8C4(game, value, other)) == 0u ? 1u : 0u;
+    }
+    return result;
+}
+
+u32 make_listener(Game &game, u32 a0, u32 a1, u32 factory, u32 vtable) {
+    u32 answer = 0u;
+    Frame frame(game, 0x10u);
+    answer = 1u;
+    if (a0 == 1u) {
+        low_word_before(game, 0xFFFFu); answer = 0xFFFFu;
+        if (a1 == 0xFFFFu) {
+            const u32 object = call_address(game, factory, {a0, a1}).v0;
+            put(game, object + 8u, func_08B9BF48(game));
+            put(game, object + 4u, vtable);
+            answer = vtable;
+        }
+    }
+    return answer;
+}
+
+} // namespace
+
+GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 a0, u32 a1)) {
+    return compare_with_virtual(game, a0, a1, 0u);
+}
+
+GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, u32 a0, u32 a1)) {
+    return compare_with_virtual(game, a0, a1, 1u);
+}
+
+GT_FUNCTION(0x088F29ECu, func_088F29EC, Word, (Game &game, u32 a0, u32 a1)) {
+    return make_listener(game, a0, a1, 0x08BB9194u, 0x08CA0B70u);
+}
+
+GT_FUNCTION(0x088F4104u, func_088F4104, Word, (Game &game, u32 a0, u32 a1)) {
+    return make_listener(game, a0, a1, 0x08BB9194u, 0x08CA0B88u);
+}
+
+GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
+    return make_listener(game, a0, a1, 0x08BBD4A4u, 0x08CA1660u);
+}
+
+// 0x08AAB760: formats a1's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to
+// 0x08BEED1C(a0, sp, text) and returns a0.
+GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
+    const u32 buffer = frame.at(0u);
+    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFu, 8u));
+    const u32 text = gt_libc_strlen(game, buffer);
+    func_08BEED1C(game, self, buffer, text);
+}
+
+// 0x08AAB800: the same with a1's sign-extended half and 0x08CB3190.
+GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
+    const u32 buffer = frame.at(0u);
+    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
+    const u32 text = gt_libc_strlen(game, buffer);
+    func_08BEED1C(game, self, buffer, text);
+}
+
+} // namespace gt::game

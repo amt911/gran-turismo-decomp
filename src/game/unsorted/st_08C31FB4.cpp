@@ -1,4 +1,13 @@
 // Structured rewrites of functions from 08C31FB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -27,222 +36,185 @@ static s32 compare_strings_669(Runtime &rt, AllegrexContext &ctx, u32 left, u32 
 
 } // namespace
 
+} // namespace st_08C31FB4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C31FB4;
+
 // Reads two values from the source holder (virtual +0xD8, +0xDC), hands the first to 0x08C31A00(target, value) and
 // tail-calls virtual +0x10C of the target's member at +4 with (second, first). a1 = target, a2 = source holder.
-void func_08C31FB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
+GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, u32, u32 target, u32 source)) {
     u32 destination, method, first, second;
     {
-        GuestFrame frame(ctx, 0x20u);
-        u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
-        first = call_virtual(rt, ctx, object, 0xD8u, {object});
-        call(rt, ctx, 0x08C31A00u, {target, first});
-        object = word(rt, source);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
-        second = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
-        destination = word(rt, target + 4u);
-        if (destination == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B0u});
-        method = word(rt, word(rt, destination) + 0x10Cu);
+        Frame frame(game, 0x20u);
+        u32 object = word(game, source);
+        if (object == 0u) gt_core_null_object_check(game);
+        first = call_virtual(game, object, 0xD8u, {object}).v0;
+        func_08C31A00(game, target, first);
+        object = word(game, source);
+        if (object == 0u) gt_core_null_object_check(game);
+        second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+        destination = word(game, target + 4u);
+        if (destination == 0u) gt_core_null_object_check(game);
+        method = word(game, word(game, destination) + 0x10Cu);
     }
-    give(ctx, method);
-    tail_call(ctx, method, {destination, second, first});
+    return call_pointer(game, method, {destination, second, first}).v0;
 }
 
 // Calls the member function at this+0x14 on *a2, then the one at this+0x1C on its result to get a string, converts it
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
-void func_08C37320(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 entry = word(rt, self + 0x14u);
+GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, u32 self, u32 output, u32 holder)) {
+    Frame frame(game, 0x20u);
+    const u32 adjust = word(game, self + 0x18u);
+    const u32 base = word(game, holder);
+    const u32 entry = word(game, self + 0x14u);
     const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
-    give(ctx, getter);
-    const u32 answer = call(rt, ctx, getter, {object, entry, base});
-    const u32 next_adjust = word(rt, self + 0x20u);
+    const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+    const u32 answer = call_pointer(game, getter, {object, entry, base}).v0;
+    const u32 next_adjust = word(game, self + 0x20u);
     const u32 next_object = answer + static_cast<u32>(signed_of(next_adjust) >> 1);
-    const u32 next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
-    give(ctx, (next_adjust & 1u) != 0u ? next_object : 0u);
-    call(rt, ctx, next, {frame.at(4u), next_object, answer});
-    call(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call(rt, ctx, guest::holder_reset, {output, word(rt, frame.at(8u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-    const u32 text = word(rt, frame.at(4u));
+    const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+    low_word_before(game, (next_adjust & 1u) != 0u ? next_object : 0u);
+    call_address(game, next, {frame.at(4u), next_object, answer});
+    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
+    if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
+    gt_core_holder_destroy(game, frame.at(8u));
+    const u32 text = word(game, frame.at(4u));
     const u32 block = text - 0xCu;
     if (block == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
+    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, block);
 }
 
 // Gets a pair from 0x08AA2854(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-void func_08C38048(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 2);
-    const u32 key = argument(ctx, 4);
+GT_FUNCTION(0x08C38048u, func_08C38048, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
     u64 pair;
     u32 result, next_object, next;
     {
-        GuestFrame frame(ctx, 0x20u);
-        pair = call_wide(rt, ctx, 0x08AA2854u, {key});
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 entry = word(rt, self + 0x14u);
+        Frame frame(game, 0x20u);
+        pair = func_08AA2854(game, key);
+        const u32 adjust = word(game, self + 0x18u);
+        const u32 base = word(game, holder);
+        const u32 entry = word(game, self + 0x14u);
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
-        result = call(rt, ctx, getter, {object, adjust, entry, getter});
-        const u32 next_adjust = word(rt, self + 0x20u);
-        give(ctx, next_adjust & 1u);
+        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        result = call_address(game, getter, {object, adjust, entry, getter}).v0;
+        const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
     }
-    tail_call(ctx, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
+    return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
 
 // Gets a float from 0x08AA2898(t0), calls the member function at this+0x14 on *a2 and ends in the one at this+0x1C on
 // its result with (result) and the float. a0 = this.
-void func_08C38110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 2);
-    const u32 key = argument(ctx, 4);
+GT_FUNCTION(0x08C38110u, func_08C38110, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
     float value;
     u32 result, next_object, next;
     {
-        GuestFrame frame(ctx, 0x20u);
-        value = call_float(rt, ctx, 0x08AA2898u, {key});
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 entry = word(rt, self + 0x14u);
+        Frame frame(game, 0x20u);
+        value = func_08AA2898(game, key);
+        const u32 adjust = word(game, self + 0x18u);
+        const u32 base = word(game, holder);
+        const u32 entry = word(game, self + 0x14u);
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
-        result = call(rt, ctx, getter, {object, adjust, entry, getter});
-        const u32 next_adjust = word(rt, self + 0x20u);
-        give(ctx, next_adjust & 1u);
+        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        result = call_address(game, getter, {object, adjust, entry, getter}).v0;
+        const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
     }
-    call(rt, ctx, next, {next_object, result}, {value});
+    return call_address(game, next, {next_object, result}, {value}).v0;
 }
 
 // Gets a pair from 0x08AA28DC(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-void func_08C381C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 2);
-    const u32 key = argument(ctx, 4);
+GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
     u64 pair;
     u32 result, next_object, next;
     {
-        GuestFrame frame(ctx, 0x20u);
-        pair = call_wide(rt, ctx, 0x08AA28DCu, {key});
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 entry = word(rt, self + 0x14u);
+        Frame frame(game, 0x20u);
+        pair = func_08AA28DC(game, key);
+        const u32 adjust = word(game, self + 0x18u);
+        const u32 base = word(game, holder);
+        const u32 entry = word(game, self + 0x14u);
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
-        result = call(rt, ctx, getter, {object, adjust, entry, getter});
-        const u32 next_adjust = word(rt, self + 0x20u);
-        give(ctx, next_adjust & 1u);
+        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        result = call_address(game, getter, {object, adjust, entry, getter}).v0;
+        const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
     }
-    tail_call(ctx, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
+    return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
 
 // Gets a pair from 0x08AA29EC(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-void func_08C384B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 2);
-    const u32 key = argument(ctx, 4);
+GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
     u64 pair;
     u32 result, next_object, next;
     {
-        GuestFrame frame(ctx, 0x20u);
-        pair = call_wide(rt, ctx, 0x08AA29ECu, {key});
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 entry = word(rt, self + 0x14u);
+        Frame frame(game, 0x20u);
+        pair = func_08AA29EC(game, key);
+        const u32 adjust = word(game, self + 0x18u);
+        const u32 base = word(game, holder);
+        const u32 entry = word(game, self + 0x14u);
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
-        result = call(rt, ctx, getter, {object, adjust, entry, getter});
-        const u32 next_adjust = word(rt, self + 0x20u);
-        give(ctx, next_adjust & 1u);
+        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        result = call_address(game, getter, {object, adjust, entry, getter}).v0;
+        const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
     }
-    tail_call(ctx, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
+    return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
 
 // Destructor: sets vtable 0x08CD5E30, destroys the holder at +0xC and the base, then tail-calls 0x08A5BC54(this, 0x14, 4).
-void func_08C3BDB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        give(ctx, 0x08CD5E30u);
-        put(rt, self, 0x08CD5E30u);
-        call(rt, ctx, guest::holder_destroy, {self + 0xCu});
-        call(rt, ctx, 0x08A5BB5Cu, {self});
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CD5E30u);
+        gt_core_holder_destroy(game, self + 0xCu);
+        func_08A5BB5C(game, self);
     }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x14u, 4u});
+    func_08A5BC54(game, self);
 }
 
 // Constructor: base 0x08B1E334(this, a1, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).
-void func_08C3C1F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B1E334u, {self, argument(ctx, 1), argument(ctx, 2) & 0xFFu});
-        put(rt, self, 0x08CD1DB8u);
-        put(rt, self + 0x14u, 0u);
+        Frame frame(game, 0x10u);
+        func_08B1E334(game, self, a1, a2 & 0xFFu);
+        put(game, self, 0x08CD1DB8u);
+        put(game, self + 0x14u, 0u);
     }
-    give(ctx, 0x08CD1DB8u);
-    tail_call(ctx, 0x08B1E1C0u, {self});
+    func_08B1E1C0(game, self);
 }
 
 // Tail-calls virtual +8 of the object at this+0x14; returns 0 when there is none. a0 = this.
-void func_08C3CEDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 child = word(rt, argument(ctx, 0) + 0x14u);
+GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, u32 a0)) {
+    const u32 child = word(game, a0 + 0x14u);
     if (child == 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    const u32 table = word(rt, child);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 8u), {child});
+    const u32 table = word(game, child);
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 8u), {child}).v0;
 }
 
 // Erases [first, end_of_range) from the buffer: moves the tail down and shrinks the length at +4 by the span in
 // whole words. a0 = object, a1 = first, a2 = end of the erased range. Returns first.
-void func_08C3D0C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::memmove, {first, second, word(rt, object + 4u) - second});
+GT_FUNCTION(0x08C3D0C8u, func_08C3D0C8, Void, (Game &game, u32 object, u32 first, u32 second)) {
+    Frame frame(game, 0x10u);
+    gt_libc_memmove(game, first, second, word(game, object + 4u) - second);
     const u32 span = (second - first) & ~3u;
-    put(rt, object + 4u, word(rt, object + 4u) - span);
-    give(ctx, first);
+    put(game, object + 4u, word(game, object + 4u) - span);
 }
 
-} // namespace st_08C31FB4
 } // namespace gt::game
-
-GT_DECOMP(0x08C31FB4u, gt::game::st_08C31FB4::func_08C31FB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C37320u, gt::game::st_08C31FB4::func_08C37320, gt::ReturnKind::Word);
-GT_DECOMP(0x08C38048u, gt::game::st_08C31FB4::func_08C38048, gt::ReturnKind::Word);
-GT_DECOMP(0x08C38110u, gt::game::st_08C31FB4::func_08C38110, gt::ReturnKind::Word);
-GT_DECOMP(0x08C381C8u, gt::game::st_08C31FB4::func_08C381C8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C384B8u, gt::game::st_08C31FB4::func_08C384B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3BDB0u, gt::game::st_08C31FB4::func_08C3BDB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3C1F4u, gt::game::st_08C31FB4::func_08C3C1F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3CEDCu, gt::game::st_08C31FB4::func_08C3CEDC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3D0C8u, gt::game::st_08C31FB4::func_08C3D0C8, gt::ReturnKind::Word);

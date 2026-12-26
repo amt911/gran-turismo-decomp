@@ -1,0 +1,118 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+#include <bit>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+float sine_polynomial(float x) {
+    float f2 = hot::psp_mul(x, x);
+    float f1 = hot::psp_mul(f2, float_of(0x362E9C4Au));
+    float f0 = hot::psp_mul(x, f2);
+    f1 = f1 - float_of(0x394FB221u);
+    f1 = hot::psp_mul(f2, f1);
+    f1 = f1 + float_of(0x3C08873Eu);
+    f2 = hot::psp_mul(f2, f1);
+    f2 = f2 - float_of(0x3E2AAAA4u);
+    f0 = hot::psp_mul(f0, f2);
+    return x + f0;
+}
+
+void release_string(Game &game, u32 chars, u32 scratch, u32 skipped_v0) {
+    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    const u32 rep = chars - 0xCu;
+    if (rep == kStringEmpty) return;
+    const u32 count = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(count) <= 0) (void)func_08B8542C(game, rep);
+}
+
+u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
+    return (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
+}
+
+} // namespace
+
+// func_08B499B8(x): sin(x) for a float x: |x| reduced modulo 2 pi (trunc(|x| / 2 pi) periods subtracted), folded to |.. - pi| - pi/2 and the polynomial above. Result in f0 (f12 = the reduced angle).
+// Branches: none, the function is straight-line.
+GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float f0)) {
+    float x = std::bit_cast<float>(std::bit_cast<u32>((f0)) & 0x7FFFFFFFu);
+    const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
+    const u32 periods = truncated_word(scaled);
+    x = x + hot::psp_mul(static_cast<float>(static_cast<s32>(periods)), float_of(0xC0C90FDBu));
+    x = x - float_of(0x40490FDBu);
+    x = std::bit_cast<float>(std::bit_cast<u32>(x) & 0x7FFFFFFFu);
+    x = x - float_of(0x3FC90FDBu);
+    return sine_polynomial(x);
+}
+
+// func_08B49CC8(x): cos(x): the same reduction of |x - pi/2|. Result in f0 (f12 = the reduced angle).
+// Branches: none, the function is straight-line.
+GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float f0)) {
+    const float half_pi = float_of(0x3FC90FDBu);
+    float x = std::bit_cast<float>(std::bit_cast<u32>((f0 - half_pi)) & 0x7FFFFFFFu);
+    const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
+    const u32 periods = truncated_word(scaled);
+    x = x + hot::psp_mul(static_cast<float>(static_cast<s32>(periods)), float_of(0xC0C90FDBu));
+    x = x - float_of(0x40490FDBu);
+    x = std::bit_cast<float>(std::bit_cast<u32>(x) & 0x7FFFFFFFu);
+    x = x - half_pi;
+    return sine_polynomial(x);
+}
+
+// func_08C137D4(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
+// {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); func_089FA280(out, r2). v0 = out.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
+GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, u32 out, u32 descriptor, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 adjust = word(game, descriptor + 0x18u);
+    const u32 receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
+    const u32 pointer = word(game, descriptor + 0x14u);
+    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer}).v0;
+    const u32 adjust2 = word(game, descriptor + 0x20u);
+    const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
+    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, descriptor + 0x1Cu), adjust2), {receiver2, first}).v0;
+    func_089FA280(game, out, second);
+    return out;
+}
+
+// func_08C21118(this, object): s = a string built from object[5] (the C string at that pointer; a null pointer uses the string at 0x08CB02B4) by func_08B85EB8(&s, text, &frame + 1); a holder h is filled by
+// func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in func_08C2273C). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
+GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, u32 object)) {
+    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    Frame frame(game, 0x20u);
+    u32 text = word(game, object + 0x14u);
+    if (text == 0u) text = 0x08CB02B4u;
+    func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
+    func_08AAF890(game, frame.at(8u), frame.at(4u), word(game, object + 0x18u));
+    func_08A61584(game, object, frame.at(8u));
+    gt_core_holder_destroy(game, frame.at(8u));
+    release_string(game, word(game, frame.at(4u)), frame.at(0u), kStringEmpty);
+}
+
+// func_08C2273C(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, func_08B60804(data - 4, -1),
+// and is freed with func_08B8542C(rep, &frame + 1 / &frame) when the count is not positive); this[0] = the base vtable and the block is freed with func_08A5BC54(this, 0x24, 4). v0 = the free's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
+GT_FUNCTION(0x08C2273Cu, func_08C2273C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CD36C0u);
+    release_string(game, word(game, self + 0x1Cu), frame.at(1u), 0x08CD36C0u);
+    release_string(game, word(game, self + 0x18u), frame.at(0u), word(game, self + 0x18u));
+    put(game, self, 0x08CD3680u);
+    func_08A5BC54(game, self);
+}
+
+} // namespace gt::game

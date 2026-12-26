@@ -205,27 +205,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 
 // 0x089C0008: the same wrapper, reading through func_089BF2A0.
 
-// 0x08A3F458 (a0 = the destination, a1 = the record whose byte table sits at +0x14, a2 = the holder of the object):
-// the virtual slot 0x3C of *a2 is looked up in the byte table of a1+0x14 by func_08B21590, func_08A85B1C formats the
-// answer into the string at sp, func_08A76ABC hands that string to a0 and it is destroyed. v0 = a0. A null *a2 trips
-// the assert at 0x08CADA48.
-void func_08A3F458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 member = ctx.gpr[5] + 0x14u;
-    const u32 object = word(rt, ctx.gpr[6]);
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    if (object == 0u) call_set(rt, ctx, kAssert, {0x08CADA48u});
-    ctx.gpr[3] = word(rt, object);
-    const u32 slot = word(rt, ctx.gpr[3] + 0x3Cu);
-    const u32 raw = call_set(rt, ctx, slot, {object});
-    const u32 text = call_set(rt, ctx, 0x08B21590u, {member, raw});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    call_set(rt, ctx, 0x08A76ABCu, {target, frame.at(0u)});
-    call_set(rt, ctx, kDestroy, {frame.at(0u)});
-    ctx.gpr[2] = target;
-}
-
 // 0x08A79420 (a0 = the destination, a1 = the holder of the object, a2 = second, a3 = third): the virtual slot 0xB0 of
 // *a1 is called as (sp, object, a2, a3) and fills the string at sp, which is assigned to a0 and destroyed. A null *a1
 // trips the assert at 0x08CB0E38.
@@ -269,4 +248,3 @@ void func_08A3F458(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p6::name, gt::ReturnKind::kind)
-NEW939(0x08A3F458u, func_08A3F458, Word);

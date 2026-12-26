@@ -201,13 +201,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // 0x089BFEF0 (a0 = the destination string): func_089BEE4C fills a temporary at sp (assert at 0x08CA5EB4 when null),
 // func_089BF1B0 answers the 64-bit value v0/v1 and func_08A83160 formats it into the string at sp + 4.
 
-// 0x089BFF7C: the same wrapper, reading through func_089BF228.
-void func_089BFF7C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    string_of_pair(rt, ctx, 0x089BEE4Cu, 0x089BF228u, 0x08CA5EB4u, frame, 0u, 4u);
-}
-
 // 0x089C0008: the same wrapper, reading through func_089BF2A0.
 
 // 0x08A3F458 (a0 = the destination, a1 = the record whose byte table sits at +0x14, a2 = the holder of the object):
@@ -258,4 +251,3 @@ void func_089BFF7C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p15::name, gt::ReturnKind::kind)
-NEW939(0x089BFF7Cu, func_089BFF7C, Word);

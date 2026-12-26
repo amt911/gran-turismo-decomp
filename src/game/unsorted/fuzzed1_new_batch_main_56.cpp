@@ -268,33 +268,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
 // 0x08A5BC54(this, 0x210, 4).
 
-// 0x089C677C (a0 = this, a1 = pointer to a key): under the lock 0x08CF4E98 (0x08B344E0 / 0x08B3457C), the list at +0x4C
-// (first node at +0x54, next through 0x08B5F100) is searched for a node whose object (+0x14; null asserts with 0x08CA638C)
-// accepts the key through 0x089F0B0C; v0 = 1 when one does, else 0.
-void func_089C677C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sentinel = self + 0x4Cu;
-    call(rt, ctx, 0x08B344E0u, {0x08CF4E98u});
-    u32 node = word(rt, self + 0x54u);
-    u32 found = 0u;
-    if (node != sentinel) {
-        for (;;) {
-            const u32 object = word(rt, node + 0x14u);
-            if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA638Cu});
-            if (call(rt, ctx, 0x089F0B0Cu, {object, word(rt, key)}) != 0u) {
-                found = 1u;
-                break;
-            }
-            node = call(rt, ctx, 0x08B5F100u, {node});
-            if (node == sentinel) break;
-        }
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CF4E98u});
-    ctx.gpr[2] = found;
-}
-
 // 0x089EF980 (a0 = this): destructor body: vtables 0x08CBF080 at +0 and 0x08CBF2BC at +0x38, 0x08A5B9EC(+0x244), (+0x240),
 // then the two reference-counted strings at +0x23C and +0x238 (a count word at -4, the string at -0xC; the shared empty
 // string 0x08D74FD0 is skipped) are released through 0x08B8542C when 0x08B60804 reports no users, and 0x089E2430(this).
@@ -432,34 +405,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // the flags word at a3+0xC has its mask 0x4A cleared and bit 3 set while 0x08C6C56C(a0, frame pair, frame pair, a3, t0, frame) runs;
 // the result pair is kept in the frame and returned; unless bit 2 of *t0 is set the frame's first word goes to *t1.
 
-// 0x0885C8A8 (a0 = this): under the lock at this+8 (0x08B344E0 / 0x08B3457C), for each record of 0x188 bytes in the list at *this whose
-// id (+0x1C) is not -1, a frame object is built (0x088A79AC(frame, 0)), 0x08861C2C(this->+4, id, frame) runs and the frame object is
-// released with 0x088A7548; then 0x0885C3C8(this).
-void func_0885C8A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = self + 8u;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    u32 list = word(rt, self);
-    if (static_cast<s32>(word(rt, list + 4u)) > 0) {
-        s32 index = 0;
-        u32 offset = 0u;
-        do {
-            const u32 id = word(rt, word(rt, list) + offset + 0x1Cu);
-            ++index;
-            offset += 0x188u;
-            if (id != 0xFFFFFFFFu) {
-                call(rt, ctx, 0x088A79ACu, {frame.at(0), 0u});
-                call(rt, ctx, 0x08861C2Cu, {word(rt, self + 4u), id, frame.at(0)});
-                call(rt, ctx, 0x088A7548u, {frame.at(0)});
-                list = word(rt, self);
-            }
-        } while (index < static_cast<s32>(word(rt, list + 4u)));
-    }
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    call(rt, ctx, 0x0885C3C8u, {self});
-}
-
 // 0x0885FE4C (a0 = this, a1 = a flag byte): the owner object at *this has a helper at +0x5AC. With the flag clear the helper is
 // started (0x088D6E58) and polled (0x088D9E58, 0x08B1A844 giving up, 0x08B2E2B8(0x2710) between tries), then 0x088D78EC(helper,
 // helper + 4, 0) and 0x0885EBDC(this) are polled (0x08B2E2B8(0x3E80) between tries); the answer is 1 only when all succeeded; the
@@ -486,5 +431,3 @@ void func_0885C8A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_f1::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x089C677Cu, func_089C677C, Word);
-NEW_MAIN56(0x0885C8A8u, func_0885C8A8, Word);

@@ -64,38 +64,6 @@ constexpr u32 kS0S2S3 = 0xDu;
 
 // 0x08C7A710 (a0 = object): v0 = *(*(a0) - 0xC) (the virtual-base offset), a0 += v0, tail call 0x08C7A730.
 
-// 0x08B557B0: the four float arguments are copied into a 0x20-byte frame and handed to 0x08B5A878 as two pointers
-// (sp, sp+8); v0 = its result.
-void func_08B557B0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0x0u), ctx.fpr[12]);
-    put_float(rt, frame.at(0x4u), ctx.fpr[13]);
-    put_float(rt, frame.at(0x8u), ctx.fpr[14]);
-    put_float(rt, frame.at(0xCu), ctx.fpr[15]);
-    call(rt, ctx, 0x08B5A878u, {frame.at(0x0u), frame.at(0x8u)});
-}
-
-// 0x08ADF83C (a0, f12): found = 0x08ADDD88(a0, 0x08C91130, f12); when it is non-null, 0x08ADF670(found, 0, f12);
-// v0 = the second call's result, or 0 when the lookup found nothing. f20 holds f12 across the first call.
-void func_08ADF83C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float argument = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.fpr[20] = argument;
-        const u32 found = call_float(rt, ctx, 0x08ADDD88u, {self, 0x08C91130u}, {argument});
-        ctx.fpr[12] = argument;
-        result = found;
-        if (found != 0u) {
-            result = call_float(rt, ctx, 0x08ADF670u, {found, 0u}, {argument});
-        }
-    }
-    ctx.fpr[20] = saved_f20;
-    ctx.gpr[2] = result;
-}
-
 // 0x0899485C / 0x089947C4 (a0 = object): the word at +0x11C / +0x118, read between the lock and the unlock of
 // 0x08CF4470 (the load sits in the unlock call's delay slot).
 void locked_word_reader(Runtime &rt, AllegrexContext &ctx, u32 offset) {
@@ -113,9 +81,6 @@ void locked_word_reader(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     }
     ctx.gpr[2] = value;
 }
-void func_0899485C(Runtime &rt, AllegrexContext &ctx) { locked_word_reader(rt, ctx, 0x11Cu); }
-void func_089947C4(Runtime &rt, AllegrexContext &ctx) { locked_word_reader(rt, ctx, 0x118u); }
-
 // 0x089B7124 (a0 = this): vtable 0x08CCAC10, a second vtable 0x08CCAE6C at +0x38, 0x08A5B9EC on +0x134, +0x130 and
 // +0x12C in that order, then 0x089A29E4(this) finishes (tail call).
 
@@ -139,9 +104,6 @@ void initialise_three_arguments(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08931D70u, {self, ctx.gpr[5], second, third});
 }
-void func_08931F48(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
-void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
-
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the member at +0x14 released (object at +0x18), then 0x08A780B0(this).
 
 // 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the member at +0x14 released (object at +0x18), then
@@ -159,9 +121,3 @@ void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_argumen
 } // namespace gt::game
 
 #define NEW2075(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2075::name, gt::ReturnKind::kind)
-NEW2075(0x08B557B0u, func_08B557B0, Word);
-NEW2075(0x08ADF83Cu, func_08ADF83C, Word);
-NEW2075(0x0899485Cu, func_0899485C, Word);
-NEW2075(0x089947C4u, func_089947C4, Word);
-NEW2075(0x08931F48u, func_08931F48, Word);
-NEW2075(0x08931F9Cu, func_08931F9C, Word);

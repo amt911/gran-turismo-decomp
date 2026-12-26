@@ -54,37 +54,6 @@ u32 release_chain(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 self, u
     return s3;
 }
 
-// 0x08A90488 (172 B): the release_chain shape written out. The asm leaves a1 = v (the word at sp) for the last call on
-// both paths (the delay slot of `beqz v0`), so that call passes v explicitly; the branch to 0x08A5BAD8 keeps a1 = v too.
-void func_08A90488(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    const u32 s0 = word(rt, slot);
-    if (s0 == 0u) {
-        call(rt, ctx, 0x08A5BAD8u, {self, 0u});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 a = call(rt, ctx, 0x08A90368u, {self, 0u});
-    const u32 b = call(rt, ctx, 0x08A76F20u, {s0, a});
-    if (b != 0u) {
-        call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call(rt, ctx, 0x08A76AA0u, {sp, a});
-    u32 s3 = 0u;
-    const u32 v = word(rt, sp);
-    if (v != 0u) {
-        call(rt, ctx, 0x08A5BAD8u, {self, v});
-        s3 = 1u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {sp, v});
-    ctx.gpr[2] = s3;
-}
-
 // 0x08AAC570 (172 B): see release_chain.
 
 // 0x0886E6F8 (176 B): stores the vtable, three calls with a1 = 0..2 and a2 = 0, three calls with a1 = 2, 5, 6, then a release of
@@ -113,4 +82,3 @@ void func_08A90488(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3462_p4::name, gt::ReturnKind::kind)
-NEWM(0x08A90488u, func_08A90488, Word);

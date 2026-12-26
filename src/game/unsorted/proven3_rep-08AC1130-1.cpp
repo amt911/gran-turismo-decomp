@@ -32,18 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08B2BCA0 (a0 = object, a1): 0x08B344E0(a0, a1); 0x08B2BC5C(a0, a1); tail 0x08B3457C(a0, a1).
 
-// 0x08AC1130 (a0..a2, a3 = byte): 0x08AC1060(a0, a1, a2, &block, a3 & 0xFF) with block = {0, 0, 0, 0} (16 bytes at sp).
-void func_08AC1130(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 mode = ctx.gpr[7] & 0xFFu;
-    const u32 block = ctx.gpr[29];
-    put(rt, block, 0u);
-    put(rt, block + 4u, 0u);
-    put(rt, block + 8u, 0u);
-    put(rt, block + 0xCu, 0u);
-    call(rt, ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], block, mode});
-}
-
 // 0x08AC1164 (t0 = source record, a0..a3, t1 = byte): copies the two words of the record into a local block with zeros
 // after them and calls 0x08AC0F08(a0, a1, a2, a3, &block, t1 & 0xFF).
 
@@ -75,4 +63,3 @@ void func_08AC1130(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3446_p3::name, gt::ReturnKind::kind)
-NEWM(0x08AC1130u, func_08AC1130, Word);

@@ -71,21 +71,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08926140 (f12 = x): calls 0x08B66604 with x / 2 * 0x3C8EFA35 (pi / 180); takes 1 / its result, times 0x3ED1F42C and
-// 0x4013CD46, as 1 / that, the argument of 0x08B65F0C; answers twice that result times 0x42652EE1 (180 / pi).
-void func_08926140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, frame.at(0u), ctx.gpr[31]);
-    const float half_input = ctx.fpr[12] * 0.5f;
-    ctx.fpr[12] = half_input * std::bit_cast<float>(0x3C8EFA35u);
-    call_here(rt, ctx, 0x08B66604u);
-    const float inverse = 1.0f / ctx.fpr[0];
-    const float scale = (inverse * std::bit_cast<float>(0x3ED1F42Cu)) * std::bit_cast<float>(0x4013CD46u);
-    ctx.fpr[12] = 1.0f / scale;
-    call_here(rt, ctx, 0x08B65F0Cu);
-    const float doubled = ctx.fpr[0] + ctx.fpr[0];
-    ctx.fpr[0] = doubled * std::bit_cast<float>(0x42652EE1u);
-}
 // 0x08949D40 (a0 = a record: +0x8 the object, +0xC the sub-object): f0 = 0.0, then for the sub-object's kind byte (+0x270, below
 // 12; the jump table at 0x08C8B3B8 gives the handler) the float: 0x08949D78 takes object +0x600, 0x08949D80 object +0x5FC,
 // 0x08949D88 (object +0x5FC + object +0x600) * 0.5, 0x08949DA4 object +0x600 + (sub-object +0x278) * (object +0x5FC - object +0x600).
@@ -110,9 +95,6 @@ void func_08949D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     default: break;
     }
 }
-void func_08B2F774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = ctx.gpr[5] < 0xEu ? ctx.gpr[5] : 0u;
-}
 #undef G
 #undef load8
 #undef load16
@@ -123,6 +105,4 @@ void func_08B2F774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT263(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_263::name, gt::ReturnKind::kind)
-HOT263(0x08926140u, func_08926140, Float);
 HOT263(0x08949D40u, func_08949D40, Float);
-HOT263(0x08B2F774u, func_08B2F774, Word);

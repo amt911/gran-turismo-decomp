@@ -51,61 +51,6 @@ constexpr u32 with_low24(u32 command, u32 value) { return (command & 0xFF000000u
 
 } // namespace
 
-void func_08B57420(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const u32 mode = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    const u32 floats = ctx.gpr[6];
-    if (mode == 2u) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    if (selector >= 12u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = kJumpTable + selector * 4u;
-    switch (selector) {
-    case 0u: {
-        const u32 packed = pack_floats(rt, ctx, floats);
-        append(rt, ctx, {with_low24(0x55000000u, packed)});
-        return;
-    }
-    case 1u: {
-        const u32 packed = pack_floats(rt, ctx, floats);
-        append(rt, ctx, {with_low24(0x56000000u, packed), 0x58000000u | (packed >> 24)});
-        return;
-    }
-    case 2u: {
-        const u32 packed = pack_floats(rt, ctx, floats);
-        append(rt, ctx, {with_low24(0x55000000u, packed), with_low24(0x56000000u, packed), 0x58000000u | (packed >> 24)});
-        return;
-    }
-    case 3u: {
-        const u32 packed = pack_floats(rt, ctx, floats);
-        append(rt, ctx, {with_low24(0x54000000u, packed)});
-        return;
-    }
-    case 4u: {
-        const u32 packed = pack_floats(rt, ctx, floats);
-        append(rt, ctx, {with_low24(0x57000000u, packed)});
-        return;
-    }
-    case 11u: {
-        const u32 raw = word(rt, floats);
-        const u32 command = with_low24(0x5B000000u, raw >> 8);
-        u32 list = word(rt, kListPointer);
-        put(rt, list, command);
-        put(rt, kListPointer, list + 4u);
-        ctx.gpr[2] = command;
-        return;
-    }
-    default:
-        return;
-    }
-}
-
 } // namespace big_08B57420
 } // namespace gt::game
 
-GT_DECOMP(0x08B57420u, gt::game::big_08B57420::func_08B57420, gt::ReturnKind::Word);

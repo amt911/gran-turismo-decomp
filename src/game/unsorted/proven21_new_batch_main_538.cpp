@@ -108,26 +108,6 @@ s32 trunc_w_s(float value) {
 // a0 to a1 the descriptor's function is called with (block + stride/2), or with the target
 // [word(argument) + function] when the stride's low bit is set. v0 = the function, v1 = the stride.
 
-// 0x08BE864C (a0 = first, a1 = end, a2 = destination): copies 0x40-byte records from a0 to the destination (words
-// at +4 and +8, the float words +0xC..+0x1C and the vtable 0x08CCFC90 at +0) while both advance, calling
-// func_089FA280 on the sub-objects at +0x20 and +0x30; a null destination is skipped. v0 = the destination.
-void func_08BE864C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 in = begin; in != end; in += 0x40u, out += 0x40u) {
-        if (out == 0u) continue;
-        put(rt, out + 4u, word(rt, in + 4u));
-        put(rt, out + 8u, word(rt, in + 8u));
-        for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(rt, out + offset, word(rt, in + offset));
-        put(rt, out, 0x08CCFC90u);
-        call(rt, ctx, 0x089FA280u, {out + 0x20u, in + 0x20u});
-        call(rt, ctx, 0x089FA280u, {out + 0x30u, in + 0x30u});
-    }
-    ctx.gpr[2] = out;
-}
-
 // 0x08BEBF8C (a0 = the answer, a1 = an object with the tagged pairs at +0x14/+0x18 and +0x1C/+0x20, a2 = a base
 // pointer): each pair is a tagged pointer — a clear low bit calls the word at +0x14 (resp. +0x1C) with
 // base + (tag >> 1), a set one calls [word(argument) + that word]; the first call also gets the pair's word in a1,
@@ -255,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p21::name, gt::ReturnKind::kind)
-NEW538(0x08BE864Cu, func_08BE864C, Word);

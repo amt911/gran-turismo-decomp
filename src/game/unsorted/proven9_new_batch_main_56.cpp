@@ -88,10 +88,6 @@ void keyed_constructor_a(Runtime &rt, AllegrexContext &ctx, u32 first_vtable, u3
 
 
 
-void func_08C5CD5C(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_a(rt, ctx, 0x08CDB838u, 0x08CDB890u, 0x08B60910u); }
-
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -126,28 +122,6 @@ void func_08C5CD5C(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_a(rt, 
 // finishes the item that was current (0x08C2BA70(item, item->+8), 0x08B64654(item)), makes the new top current (or clears it
 // when the stack is empty) and ends in a tail call: 0x08A8C688(this) when empty or when the old item's flag byte (+0x20) was
 // clear, else 0x08A8C628(this, 0x08A67DE4(this->0x60->+8, 0x08A8BFE8(this))).
-
-// 0x08AA2F1C (a0 = a result object, a1 = pointer to a holder): the holder (null asserts with 0x08CB2B50) fills a frame
-// string through its vtable slot 0xC, 0x08A6D2D4 / 0x08A76ABC turn it into the result, the frame strings are released and
-// the shared-string header is dropped through 0x08B8542C; v0 = the result object.
-void func_08AA2F1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 holder_pointer = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = word(rt, holder_pointer);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2B50u});
-    call_virtual(rt, ctx, holder, 0xCu, {frame.at(4), holder});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8), frame.at(4)});
-    call(rt, ctx, 0x08A76ABCu, {result, frame.at(8)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8)});
-    const u32 text = word(rt, frame.at(4));
-    const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x08B126BC (a0 = an object): a 64-bit saturating difference: (object's slot 0xD0 answer + 0x100000) minus the answer of
 // 0x08B122C4 on a frame buffer (0 when that answer is negative), 0 when it would be negative. v0 / v1 = low / high.
@@ -206,53 +180,9 @@ void func_08AA2F1C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A76AA0(+4)), 0x08A76AAC(+8, frame word = a1), an empty list at +0xC (head +0x10) filled by 0x08A7D1F8(a1, list); the first
 // and last links go to +0x24 / +0x28 and 0x08A851CC(result, object) takes it; v0 = the result.
 
-// 0x08A83758 (a0 = a pair holder, a1 = a result slot, a3 = pointer to an object): the 64-bit values map through 0x08B6EE80 /
-// 0x08B6683C / 0x08B6F300 and 0x08A83160(frame, ..., result) builds a frame string that is copied to the slot and released;
-// the object (null asserts with 0x08CB168C) supplies the second operand through its vtable slot 0x40.
-void func_08A83758(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    const u32 object_pointer = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const GuestResult left = call_full(rt, ctx, 0x08B6EE80u, {word(rt, holder + 0x18u), word(rt, holder + 0x1Cu)});
-    const u32 object = word(rt, object_pointer);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    const GuestResult asked = call_virtual(rt, ctx, object, 0x40u, {object});
-    const GuestResult right = call_full(rt, ctx, 0x08B6EE80u, {asked.v0, asked.v1});
-    const GuestResult sum = call_full(rt, ctx, 0x08B6683Cu, {left.v0, left.v1, right.v0, right.v1});
-    const GuestResult mapped = call_full(rt, ctx, 0x08B6F300u, {sum.v0, sum.v1});
-    call(rt, ctx, 0x08A83160u, {frame.at(0), sum.v1, mapped.v0, mapped.v1});
-    if (slot != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-
 // 0x08A882A0 (a0 = a descriptor with a float at +0x14, a1 = a result slot, a3 = pointer to an object): the object (null asserts with
 // 0x08CB195C) is asked twice through its vtable slot 0x54; the second answer (float) and the descriptor's float go to
 // 0x08B6728C and its result to 0x08A87EEC(frame), whose string is copied to the slot (unless it is the slot) and released.
-
-// 0x08B17924: creates two global handles once. 0x08D62B40 from the record {0x08B17444, 0x08D6112C, 0, 0x2800} through
-// 0x08B2E314(3, 2) / 0x08B2E134 / 0x08B1B92C, then 0x08D62B3C from {0x08B174C8, 0x08D6112C} through 0x08B2E314(3, -1) / 0x08B2E134 /
-// 0x08B1B96C. v0 is the second handle.
-void func_08B17924(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    if (word(rt, 0x08D62B40u) == 0u) {
-        put(rt, frame.at(0), 0x08B17444u);
-        put(rt, frame.at(4), 0x08D6112Cu);
-        put(rt, frame.at(0xC), 0x2800u);
-        put(rt, frame.at(8), 0u);
-        const u32 token = call(rt, ctx, 0x08B2E314u, {3u, 2u});
-        const u32 thread = call(rt, ctx, 0x08B2E134u, {token});
-        put(rt, 0x08D62B40u, call(rt, ctx, 0x08B1B92Cu, {frame.at(0), frame.at(8), thread, 0u}));
-    }
-    ctx.gpr[2] = word(rt, 0x08D62B3Cu);
-    if (word(rt, 0x08D62B3Cu) == 0u) {
-        put(rt, frame.at(0xC), 0x08D6112Cu);
-        put(rt, frame.at(8), 0x08B174C8u);
-        const u32 token = call(rt, ctx, 0x08B2E314u, {3u, 0xFFFFFFFFu});
-        const u32 thread = call(rt, ctx, 0x08B2E134u, {token});
-        put(rt, 0x08D62B3Cu, call(rt, ctx, 0x08B1B96Cu, {frame.at(8), thread, 0u}));
-    }
-}
 
 // 0x08B47708 (a0 = this, a1 = a key, a2, a3 = optional pointers): this vtable slot 0x14 runs; the list at +0x30 is searched for the
 // entry whose first word equals the key; a hit copies a2 / a3 with 0x08B3F7CC (to entry+4 / entry+0x1A when non-null), runs this vtable
@@ -303,7 +233,3 @@ void func_08B17924(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p9::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C5CD5Cu, func_08C5CD5C, Word);
-NEW_MAIN56(0x08AA2F1Cu, func_08AA2F1C, Word);
-NEW_MAIN56(0x08A83758u, func_08A83758, Word);
-NEW_MAIN56(0x08B17924u, func_08B17924, Word);

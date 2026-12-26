@@ -125,29 +125,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // 0x089C121C (a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC fills
 // sp+4, 0x08B855E0 turns it into the target, the head at sp+4 drops its count and the temporary at sp+8 is destroyed.
 
-// 0x08A52EC4 (a0 = output, a1, a2 = a count, a3 = pointer to a source): with a positive count the source's virtual +0x3C
-// gives a value (else -1), 0x08A52A18 fills sp, 0x08A52D3C builds the result at sp+4 from it, which is assigned to a0
-// when a0 is not sp+4; both temporaries are destroyed. v0 = the last destroy's.
-void func_08A52EC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    u32 value = 0xFFFFFFFFu;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, ctx.gpr[7]);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF4B8u});
-        value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
-    }
-    call(rt, ctx, 0x08A52A18u, {frame.at(0u), arg1});
-    const u32 first = word(rt, frame.at(0u));
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF4A8u});
-    call(rt, ctx, 0x08A52D3Cu, {frame.at(4u), first, value, 0u, 0u});
-    if (out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A5EEA4 (a0 = object with a 64-bit value at +0x18/+0x1C, a1 = output, a3 = pointer to a source): the source's
 // virtual +0x50 is the shift amount, the value is shifted left into (low, high), 0x08B6EE4C runs, and 0x08A5DEE8 builds
 // the result at sp, which is assigned to a1 when a1 is not sp and destroyed. v0 = the destroy's.
@@ -211,4 +188,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p18::name, gt::ReturnKind::kind)
-NEW539(0x08A52EC4u, func_08A52EC4, Word);

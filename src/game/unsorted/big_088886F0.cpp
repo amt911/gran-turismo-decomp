@@ -29,26 +29,6 @@ u32 decrement_count(Runtime &rt, AllegrexContext &ctx, u32 address) {
 
 } // namespace
 
-void func_088886F0(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const u32 pair = ctx.gpr[4];
-    const u32 owner = word(rt, pair);
-    if (owner != 0u) call_indirect(rt, ctx, word(rt, word(rt, owner) + 8u), {owner});
-
-    const u32 control = word(rt, pair + 4u);
-    if (control == 0u) return;
-    if (decrement_count(rt, ctx, control + 4u) != 1u) return;
-
-    call_indirect(rt, ctx, word(rt, word(rt, control) + 8u), {control});
-    if (decrement_count(rt, ctx, control + 8u) != 1u) return;
-
-    const u32 vtable = word(rt, control);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[3] = control + 8u;
-    tail_call(ctx, word(rt, vtable + 0xCu), {control});
-}
-
 } // namespace big_088886F0
 } // namespace gt::game
 
-GT_DECOMP(0x088886F0u, gt::game::big_088886F0::func_088886F0, gt::ReturnKind::Word);

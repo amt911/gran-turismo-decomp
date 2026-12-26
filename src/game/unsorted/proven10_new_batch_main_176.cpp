@@ -140,8 +140,6 @@ void destroy_then_free(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     }
     tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
 }
-void func_08A1D6B8(Runtime &rt, AllegrexContext &ctx) { destroy_then_free(rt, ctx, 0x08CD0A28u); }
-
 // 0x08BF8B64 (a0 = the list's sentinel): every node before the sentinel has the object at +8 released (0x08A5B9EC) and
 // the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. An empty list (the sentinel
 // first) returns without touching anything, v0 left as it came in.
@@ -220,10 +218,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
     if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A79040(Runtime &rt, AllegrexContext &ctx) {
-    assign_member_from_holder(rt, ctx, 0x48u, 0x08AB022Cu);
-}
-
 // --- small actions -----------------------------------------------------------------------------------------------------
 // 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
@@ -273,5 +267,3 @@ void func_08A79040(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p10::name, gt::ReturnKind::kind)
-NEW176(0x08A1D6B8u, func_08A1D6B8, Word);
-NEW176(0x08A79040u, func_08A79040, Word);

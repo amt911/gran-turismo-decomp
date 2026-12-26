@@ -67,42 +67,6 @@ void held_object_action(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u3
     call(rt, ctx, kReleaseHolder, {holder});
 }
 
-// --- 0x089A53B0: MRootWindow::setPreloadAfterRealized (adhoc native, registrar 0x383108) ---
-// --- 0x089BF92C: MMovieFace::clearKey (adhoc native, registrar 0x383108) ---
-// --- 0x089C11D0: MMovieFace::unload (adhoc native, registrar 0x383108) ---
-// --- 0x089C2278: MMoveActor::resetGeometry (adhoc native, registrar 0x383108) ---
-void func_089C2278(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x089C2238u, 0x08CA6164u, 0x089C1AE0u, 0u); }
-// --- 0x089C22C4: MMoveActor::doFlip (adhoc native, registrar 0x383108) ---
-// --- 0x089C5CB8: MManager::finishProject (adhoc native, registrar 0x383108) ---
-// --- 0x08A146EC: MMenuGameObjectManager::finalize (adhoc native, registrar 0x383108) ---
-// --- 0x08A14FF0: MMenuGameObjectManager::initialize (adhoc native, registrar 0x383108) ---
-// --- 0x08A20D48: MStreamPlayer::unload (adhoc native, registrar 0x383108) ---
-void func_08A20D48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A20CC8u, 0x08CAA7F4u, 0x08A20858u, 0u); }
-// --- 0x08A23D78: MEngineSound::stop (adhoc native, registrar 0x383108) ---
-// --- 0x08A23DC4: MEngineSound::play (adhoc native, registrar 0x383108) ---
-// --- 0x08A34404: MThread::join (adhoc native, registrar 0x383108) ---
-// --- 0x08A34450: MThread::start (adhoc native, registrar 0x383108) ---
-// --- 0x08A355FC: MSound::unload (adhoc native, registrar 0x383108) ---
-void func_08A355FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A354ECu, 0x08CACF04u, 0x08A35114u, 0u); }
-// --- 0x08A35694: MSound::stopStream (adhoc native, registrar 0x383108) ---
-// --- 0x08A39230: MProgress::warp (adhoc native, registrar 0x383108) ---
-// --- 0x08A3927C: MProgress::complete (adhoc native, registrar 0x383108) ---
-// --- 0x08A3ABF4: MMusic::unload (adhoc native, registrar 0x383108) ---
-// The MMonitor family (0x08A3CDB8 .. 0x08A3D018): the action is one of the monitor's thread helpers at 0x08B3xxxx and
-// gets the member at object + 0x14, not the object itself.
-// --- 0x08A3CDB8: MMonitor::puls2 (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CE04: MMonitor::wait2 (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CE50: MMonitor::clear2 (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CE9C: MMonitor::pulsAll (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CEE8: MMonitor::puls (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CF34: MMonitor::wait (adhoc native, registrar 0x383108) ---
-void func_08A3CF34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A3CD78u, 0x08CAD754u, 0x08B34B2Cu, 0x14u); }
-// --- 0x08A3CF80: MMonitor::unlock (adhoc native, registrar 0x383108) ---
-// --- 0x08A3CFCC: MMonitor::trylock (adhoc native, registrar 0x383108) ---
-// --- 0x08A3D018: MMonitor::lock (adhoc native, registrar 0x383108) ---
-// --- 0x08A3F7AC: MGamePort::update (adhoc native, registrar 0x383108) ---
-void func_08A3F7AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A3F76Cu, 0x08CADA50u, 0x08A3EC10u, 0u); }
-
 // 0x08A8123C (a0 = object): a destructor — vtable 0x08CB8798 at +0, the members at +0x30 and +0x2C released
 // (0x08A5B9EC), then 0x08C28648(self + 0x14, word(self + 0x1C)); the word is loaded in the call's delay slot, before
 // it, from a0 = self + 0x14 (a0 + 8). Ends in a tail call to 0x08A780B0 with the object.
@@ -112,8 +76,3 @@ void func_08A3F7AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define MAIN174(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_174_p2::name, gt::ReturnKind::kind)
-MAIN174(0x089C2278u, func_089C2278, Word);
-MAIN174(0x08A20D48u, func_08A20D48, Word);
-MAIN174(0x08A355FCu, func_08A355FC, Word);
-MAIN174(0x08A3CF34u, func_08A3CF34, Word);
-MAIN174(0x08A3F7ACu, func_08A3F7AC, Word);

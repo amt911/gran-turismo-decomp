@@ -52,46 +52,9 @@ void forward_third_constant(Runtime &, AllegrexContext &ctx, u32 target, u32 val
 
 // --- the two-instruction forwarders ---
 
-// 0x088057A0: j 0x08A4D37C; nop
-// 0x0885C0D4: j 0x08864A74; lw a0, 0x4(a0)
-// 0x0885F428: j 0x0885F3FC; lw a0, 0x0(a0)
-// 0x08891560: j 0x088910E4; lw a0, 0x0(a0)
-void func_08891560(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 0x088910E4u, 0x0u); }
-// 0x088A3710: j 0x088A5E5C; addiu a0, a0, 0x8
-// 0x089F0AF4: j 0x08B0B8CC; addiu a0, a0, 0xC
-// 0x08A8DB8C: j 0x08A8DAB4; addiu a2, zero, 0x5
-void func_08A8DB8C(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A8DAB4u, 0x5u); }
-// func_08A8DB8C with other constants:
-void func_08876B74(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x088762F8u, 0x1u); }
-// func_08876B74 with other constants:
-void func_08A8DAAC(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A8D574u, 0x5u); }
-void func_08A087A4(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A086B0u, 0xFFFFFFFFu); }
-// 0x08ACC0EC: j 0x08ACBC10; lw a0, 0x0(a0)
-void func_08ACC0EC(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 0x08ACBC10u, 0x0u); }
-// 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
-// 0x08AD096C: j 0x08B2E9F8; nop
-// 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
-void func_08B19FEC(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 0x08B19FB0u, 0x0u); }
-// 0x08B2E2B8: j 0x08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import
-// 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
-// implementation the caller's a0 unchanged, as the original does)
-// 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
-// 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j 0x08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
-// a0-a3 go to the host HLE implementation unchanged)
-// 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
-void func_08BBFF7C(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08BBFE68u, 0x98u); }
 // 0x08C501D8: j 0x08C50034; nop
 
 // --- the three-instruction forwarders ---
-
-// 0x0885E83C (a0 = holder): v0 = *a0 — at the `j` v0 is the outer object, which is also what the original leaves in
-// v0 for a target that never writes it — and *(v0 + 0x5AC) becomes a0 of 0x088D80D4 (the load is the delay slot).
-void func_0885E83C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object;
-    tail_call(ctx, 0x088D80D4u, {word(rt, object + 0x5ACu)});
-}
 
 // 0x0886A020: a0 = *(a0 + 4) + 0x4238; j 0x0886B9A4 (the add is the delay slot, applied to the loaded member).
 
@@ -101,41 +64,15 @@ void func_0885E83C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ABFE64: a1 = a0, a0 = *(a0 + 0xC); j 0x08ABFDD0.
 
-// 0x08AC0B5C: lui a0, 0x2; j 0x08B0E234; addiu a0, a0, 0x3680 -> a0 = 0x08CFFB80 (the relocated global), nothing
-// else changes.
-void func_08AC0B5C(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B0E234u, {0x08CFFB80u}); }
-
-// 0x08AD0830: lui a0, 0x9; j 0x08B3252C; addiu a0, a0, -0x3390 -> a0 = 0x08D69170.
-void func_08AD0830(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B3252Cu, {0x08D69170u}); }
-
 // 0x08B0DF0C: a1 = a0, a0 = *(a0 + 0x38); j 0x08B10C74.
 
 // 0x08B2E224: a0 = *a0; j 0x08C7A9D8; a1 = 0 — 0x08C7A9D8 is a `.sceStub.text` entry (host HLE import).
-
-// 0x08C75504 (a2 = holder): a2 = *a2, a3 = *(a2 - 0xC); j 0x08C752BC — a0-a1 pass through, a2 is the unwrapped
-// object and a3 the word before it (the load is the delay slot).
-void func_08C75504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[6]);
-    tail_call(ctx, 0x08C752BCu, {ctx.gpr[4], ctx.gpr[5], object, word(rt, object - 0xCu)});
-}
 
 } // namespace
 } // namespace new_batch_main_169_p5
 } // namespace gt::game
 
 #define NEW_MAIN169(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_169_p5::name, gt::ReturnKind::kind)
-NEW_MAIN169(0x08891560u, func_08891560, Word);
-NEW_MAIN169(0x08A8DB8Cu, func_08A8DB8C, Word);
-NEW_MAIN169(0x08876B74u, func_08876B74, Word);
-NEW_MAIN169(0x08A8DAACu, func_08A8DAAC, Word);
-NEW_MAIN169(0x08A087A4u, func_08A087A4, Word);
-NEW_MAIN169(0x08ACC0ECu, func_08ACC0EC, Word);
-NEW_MAIN169(0x08B19FECu, func_08B19FEC, Word);
-NEW_MAIN169(0x08BBFF7Cu, func_08BBFF7C, Word);
-NEW_MAIN169(0x0885E83Cu, func_0885E83C, Word);
-NEW_MAIN169(0x08AC0B5Cu, func_08AC0B5C, Word);
-NEW_MAIN169(0x08AD0830u, func_08AD0830, Word);
-NEW_MAIN169(0x08C75504u, func_08C75504, Word);
 
 // ---- from main-session batch 170 (draft 20572e09d5c09af9862c99ab4ddd9d7949ad91d1) ----
 // New batch, main session 170: 30 short functions, written by hand as structured C from `tools.disasm`. All of them are

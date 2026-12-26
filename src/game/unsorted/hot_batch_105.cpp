@@ -58,230 +58,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
 
 
 
-// func_08B4E724: tail jump to func_08B4E700 with the caller's registers.
-void func_08B4E724(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B4E700u, {}); }
-
-// func_08B4D0C8(v): swaps the floats at v + 4 and v + 8 (f0 / f1 keep the two loaded values).
-void func_08B4D0C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t v = ctx.gpr[4];
-    ctx.fpr[0] = float_at(rt, v + 8u);
-    ctx.fpr[1] = float_at(rt, v + 4u);
-    put_float(rt, v + 4u, ctx.fpr[0]);
-    put_float(rt, v + 8u, ctx.fpr[1]);
-}
-
-// func_08B4ABCC(a, b) -> a.x * b.x + a.y * b.y (two-component dot product, in f0).
-void func_08B4ABCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
-    ctx.fpr[3] = float_at(rt, b + 4u);
-    ctx.fpr[2] = float_at(rt, b);
-    ctx.fpr[1] = psp_mul(float_at(rt, a + 4u), ctx.fpr[3]);
-    ctx.fpr[0] = psp_mul(float_at(rt, a), ctx.fpr[2]) + ctx.fpr[1];
-}
-
-// func_08B4AC54(out, a, b): out = (a.x * b.x, a.y * b.y); each component is stored before the next is loaded.
-void func_08B4AC54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6];
-    put_float(rt, out, psp_mul(float_at(rt, a), float_at(rt, b)));
-    ctx.fpr[1] = float_at(rt, b + 4u);
-    ctx.fpr[0] = psp_mul(float_at(rt, a + 4u), ctx.fpr[1]);
-    put_float(rt, out + 4u, ctx.fpr[0]);
-}
-
-// func_08B4AD90(a0, a1, v): copies the two floats of v to a frame and calls func_08B4AC9C(a0, a1, frame).
-void func_08B4AD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t v = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[0] = float_at(rt, v + 4u);
-    ctx.fpr[1] = float_at(rt, v);
-    put_float(rt, frame.at(4u), ctx.fpr[0]);
-    put_float(rt, frame.at(0u), ctx.fpr[1]);  // the jal's delay slot
-    (void)call_set(rt, ctx, 0x08B4AC9Cu, {ctx.gpr[4], ctx.gpr[5], frame.at(0u)});
-}
-
-// func_08B4BB00(out, axis, f12 = angle): func_08B498AC(&s, &c) with angle * 0.5 gives s and c (in a frame);
-// out = (axis.x * s, axis.y * s, axis.z * s, c), stored in the original's order.
-void func_08B4BB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], axis = ctx.gpr[5];
-    ctx.fpr[0] = 0.5f;
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], 0.5f);
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)});
-    ctx.fpr[2] = float_at(rt, frame.at(0u));
-    ctx.fpr[3] = float_at(rt, frame.at(4u));
-    put_float(rt, out, psp_mul(float_at(rt, axis), ctx.fpr[2]));
-    ctx.fpr[0] = psp_mul(float_at(rt, axis + 4u), ctx.fpr[2]);
-    put_float(rt, out + 4u, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, axis + 8u);
-    put_float(rt, out + 12u, ctx.fpr[3]);
-    ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[2]);
-    put_float(rt, out + 8u, ctx.fpr[1]);
-}
-
-// func_08B4C0F8(out, f12 = a, f13 = b): func_08B498AC gives (s1, c1) for a * 0.5 and (s2, c2) for b * 0.5 in a frame;
-// out = (s1 * c2, c1 * s2, -(s1 * s2), c2 * c1), stored at +0, +0xC, +4, +8 in the original's order.
-void func_08B4C0F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const float b = ctx.fpr[13];
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], 0.5f);
-    GuestFrame frame(ctx, 0x30u);
-    (void)call_set(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)});
-    ctx.fpr[12] = psp_mul(b, 0.5f);
-    (void)call_set(rt, ctx, 0x08B498ACu, {frame.at(8u), frame.at(0xCu)});
-    const float s1 = float_at(rt, frame.at(0u)), c1 = float_at(rt, frame.at(4u));
-    const float s2 = float_at(rt, frame.at(8u)), c2 = float_at(rt, frame.at(0xCu));
-    ctx.fpr[4] = s2;
-    ctx.fpr[3] = -psp_mul(s1, s2);
-    ctx.fpr[2] = psp_mul(s1, c2);
-    ctx.fpr[0] = psp_mul(c2, c1);
-    ctx.fpr[1] = psp_mul(c1, s2);
-    put_float(rt, out, ctx.fpr[2]);
-    put_float(rt, out + 0xCu, ctx.fpr[0]);
-    put_float(rt, out + 4u, ctx.fpr[1]);
-    put_float(rt, out + 8u, ctx.fpr[3]);
-}
-
-// func_08B54288: loads the vector at 0x08CB6A80 into VFPU C000 and tail-calls func_08B54104(a0, the words at
-// 0x08D6DDE0 / 0x08D6DDE4, f12 = the float at 0x08CE0DD0).
-void func_08B54288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    gt::vfpu::load_column(rt, ctx, 0u, 0u, 0x08CB6A80u);
-    ctx.gpr[2] = kGuState;
-    ctx.gpr[6] = word(rt, kGuState + 0xFE4u);
-    ctx.gpr[3] = lui_of(0x08CE0DD0u);
-    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
-    ctx.gpr[5] = word(rt, kGuState + 0xFE0u);
-    tail_call(ctx, 0x08B54104u, {});
-}
-// func_08B54288 with other constants:
-void func_08B54264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    gt::vfpu::load_column(rt, ctx, 0u, 0u, 0x08CB6A70u);
-    ctx.gpr[2] = kGuState;
-    ctx.gpr[6] = word(rt, kGuState + 0xFE4u);
-    ctx.gpr[3] = lui_of(0x08CE0DD0u);
-    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
-    ctx.gpr[5] = word(rt, kGuState + 0xFE0u);
-    tail_call(ctx, 0x08B54104u, {});
-}
-
-// func_08B58EE4: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
-// (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
-// past them; +0x2D0 = the next entry of the list it points to ((+0x2D0)->+4), and when there is one, its +0xC
-// object gets the two words that point the GE at the new write pointer (0x10 with the high byte, 0x08 with the low 24
-// bits). When +0x64 is 0 it tail-calls the import at 0x08C7AAD8 (after vflush / sync, which a host does not need).
-void func_08B58EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_set(rt, ctx, 0x08B59ED0u, {kGuBlock2});
-    const std::uint32_t state = kGuState;
-    ctx.gpr[6] = state;
-    const std::uint32_t list = word(rt, state + 0x5Cu);
-    put(rt, state + 0x2D4u, word(rt, state + 0x2D0u));
-    const std::uint32_t next = list + 8u;
-    put(rt, list, 0x0F000000u);
-    put(rt, list + 4u, 0x0C000000u);
-    ctx.gpr[4] = list;
-    ctx.gpr[5] = next;
-    ctx.gpr[3] = next >> 24;
-    ctx.gpr[8] = 0x10000000u | ((next >> 24) & 0xFFu) << 16;
-    ctx.gpr[7] = 0x08000000u | (next & 0x00FFFFFFu);
-    std::uint32_t entry = word(rt, word(rt, state + 0x2D0u) + 4u);
-    put(rt, state + 0x2D0u, entry);
-    if (entry != 0u) {
-        const std::uint32_t target = word(rt, entry + 0xCu);
-        put(rt, target + 4u, ctx.gpr[7]);
-        put(rt, target, ctx.gpr[8]);
-        entry = target;
-    }
-    ctx.gpr[2] = word(rt, state + 0x64u);
-    put(rt, state + 0x5Cu, next);
-    if (ctx.gpr[2] != 0u) return;
-    tail_call(ctx, 0x08C7AAD8u, {});
-}
-
-// func_08B4E648(m): m = the 4x4 identity, built in VFPU M000 (vmidt.q, left there) and stored column by column in the
-// original's order (C030, C000, C010, C020).
-void func_08B4E648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t m = ctx.gpr[4];
-    gt::vfpu::matrix_init(ctx, 0u, 4u, 3u);
-    gt::vfpu::store_quad(rt, ctx, 3u, m + 0x30u);
-    gt::vfpu::store_quad(rt, ctx, 0u, m);
-    gt::vfpu::store_quad(rt, ctx, 1u, m + 0x10u);
-    gt::vfpu::store_quad(rt, ctx, 2u, m + 0x20u);
-}
-
-// func_08B4E734(to, from): copies a 4x4 matrix through VFPU M000 (left loaded), stored C030, C000, C010, C020.
-void func_08B4E734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t to = ctx.gpr[4], from = ctx.gpr[5];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, column, from + 0x10u * column);
-    gt::vfpu::store_quad(rt, ctx, 3u, to + 0x30u);
-    gt::vfpu::store_quad(rt, ctx, 0u, to);
-    gt::vfpu::store_quad(rt, ctx, 1u, to + 0x10u);
-    gt::vfpu::store_quad(rt, ctx, 2u, to + 0x20u);
-}
-
-// func_08B4A774(out, m, v): out = m x v for a 4x4 matrix and a 4-vector (vtfm4.q C010, E100, C000: m in M100, v in
-// C000, the result in C010), stored with svl.q / svr.q (unaligned out).
-void func_08B4A774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], v = ctx.gpr[6];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
-    for (std::uint32_t row = 0u; row < 4u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, v + 4u * row);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
-}
-// func_08B4A774 with other constants:
-void func_08B4ADEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], v = ctx.gpr[6];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
-    for (std::uint32_t row = 0u; row < 4u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, v + 4u * row);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
-}
-
-// func_08B4ACE0(out, m, p): out = m x (p, 1) for a 4x4 matrix and a point (vhtfm4.q C010, E100, C000); the first three
-// lanes are stored (+8, +0, +4, in the original's order).
-void func_08B4ACE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], p = ctx.gpr[6];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 3u);
-    gt::vfpu::store_scalar(rt, ctx, 0x41u, out + 8u);
-    gt::vfpu::store_scalar(rt, ctx, 0x01u, out);
-    gt::vfpu::store_scalar(rt, ctx, 0x21u, out + 4u);
-}
-// func_08B4ACE0 with other constants:
-void func_08B4ADBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], p = ctx.gpr[6];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 3u);
-    gt::vfpu::store_scalar(rt, ctx, 0x41u, out + 8u);
-    gt::vfpu::store_scalar(rt, ctx, 0x01u, out);
-    gt::vfpu::store_scalar(rt, ctx, 0x21u, out + 4u);
-}
-
-// func_08B4E994(out, a, b): out = a x b for 4x4 matrices: a in M200, b in M000, vmmul.q M100, E200, M000, the result
-// stored C130, C100, C110, C120 (all left in the VFPU).
-void func_08B4E994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6];
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 8u + column, a + 0x10u * column);
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, column, b + 0x10u * column);
-    gt::vfpu::matrix_multiply(ctx, 4u, 0x28u, 0u, 4u);
-    gt::vfpu::store_quad(rt, ctx, 7u, out + 0x30u);
-    gt::vfpu::store_quad(rt, ctx, 4u, out);
-    gt::vfpu::store_quad(rt, ctx, 5u, out + 0x10u);
-    gt::vfpu::store_quad(rt, ctx, 6u, out + 0x20u);
-}
-
-// func_08B54474(a, b): a in VFPU C000 (S000..S002), b in C010 (S010..S012), then func_08B55BC0(0x08D6D0E0).
-void func_08B54474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, a + 4u * row);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, 1u + row * 0x20u, b + 4u * row);
-    (void)call_set(rt, ctx, 0x08B55BC0u, {kGuCommandBlock});
-}
-
 // func_08B5A838(f12..f15 = r, g, b, a): the colour clamped to [0, 1], scaled by 255, rounded and packed into bytes
 // (vsat0, vfim 255, vscl, vf2in 23, vi2uc), stored as the word at 0x08D6D0C4.
 void func_08B5A838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -302,37 +78,6 @@ void func_08B5A838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     gt::vfpu::store_scalar(rt, ctx, 0u, 0x08D6D0C4u);
 }
 
-// func_08B580F0(f12 = angle, s_out, c_out): the angle times 0x3C360B61 (2 / pi) reduced by a multiple of 4 (vf2iz of a
-// quarter, times 4) and turned into sin and cos by vrot.p [S, C]; S000 to s_out, S001 to c_out.
-void func_08B580F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
-    ctx.gpr[2] = 0x3C360B61u;
-    gt::vfpu::move_to(ctx, ctx.gpr[3], 0x00u);
-    gt::vfpu::move_to(ctx, ctx.gpr[2], 0x20u);
-    gt::vfpu::binary(ctx, gt::vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);  // vmul.s S002, S000, S001
-    gt::vfpu::load_half(ctx, 0x00u, 0x3400u);                                // vfim.s S000, 0.25
-    gt::vfpu::binary(ctx, gt::vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);  // vmul.s S001, S002, S000
-    gt::vfpu::float_to_int(ctx, 17u, 0x20u, 0x20u, 0u, 1u);                  // vf2iz.s S001, S001, 0
-    gt::vfpu::int_to_float(ctx, 0x20u, 0x20u, 0u, 1u);                       // vi2f.s S001, S001, 0
-    gt::vfpu::load_half(ctx, 0x00u, 0x4400u);                                // vfim.s S000, 4
-    gt::vfpu::binary(ctx, gt::vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);  // vmul.s S001, S001, S000
-    gt::vfpu::binary(ctx, gt::vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);  // vsub.s S002, S002, S001
-    gt::vfpu::rotation(ctx, 0u, 0x40u, 2u, 1u);                              // vrot.p C000, S002, [S, C]
-    gt::vfpu::store_scalar(rt, ctx, 0x00u, ctx.gpr[4]);
-    gt::vfpu::store_scalar(rt, ctx, 0x20u, ctx.gpr[5]);
-}
-
-// func_08B5436C: copies the 4x4 matrix func_08B56C34(0x08D6D0E0) returns to the state block's +0x1290, through VFPU
-// M000 (left loaded); v0 = the state block (0x08D6CE00).
-void func_08B5436C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t matrix = call_set(rt, ctx, 0x08B56C34u, {kGuCommandBlock});
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, column, matrix + 0x10u * column);
-    ctx.gpr[2] = kGuState;
-    for (std::uint32_t column = 0u; column < 4u; ++column)
-        gt::vfpu::store_quad(rt, ctx, column, kGuState + 0x1290u + 0x10u * column);
-}
-
 // The current matrix of the state block's stack: the word at +0xFE0 + 4 x (the index at +0xFF0). v0 / v1 / a2 keep
 // the pointers the original leaves.
 std::uint32_t current_matrix(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -340,59 +85,6 @@ std::uint32_t current_matrix(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     ctx.gpr[2] = (word(rt, kGuState + 0xFF0u) << 2) + kGuState;
     ctx.gpr[6] = word(rt, ctx.gpr[2] + 0xFE0u);
     return ctx.gpr[6];
-}
-
-// func_08B5A7A8(out, p): out = current matrix x (p, 1) (vtfm4.q C010, E100, C000 with S003 = 1), stored svl / svr.
-void func_08B5A7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], p = ctx.gpr[5];
-    const std::uint32_t matrix = current_matrix(rt, ctx);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
-    gt::vfpu::vector_init(ctx, 0x60u, 1u, true);
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
-}
-
-// func_08B5A7F0(out, v): out = current matrix x v (a 4-vector), stored svl / svr.
-void func_08B5A7F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], v = ctx.gpr[5];
-    const std::uint32_t matrix = current_matrix(rt, ctx);
-    for (std::uint32_t row = 0u; row < 4u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, v + 4u * row);
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
-}
-
-// func_08B5A75C(out, p): out = the first three lanes of current matrix x (p, 1).
-void func_08B5A75C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], p = ctx.gpr[5];
-    const std::uint32_t matrix = current_matrix(rt, ctx);
-    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
-    gt::vfpu::vector_init(ctx, 0x60u, 1u, true);
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_scalar(rt, ctx, 0x01u, out);
-    gt::vfpu::store_scalar(rt, ctx, 0x21u, out + 4u);
-    gt::vfpu::store_scalar(rt, ctx, 0x41u, out + 8u);
-}
-
-// func_08B5A668(a0, out, v, transpose, t0 = flag): out = M x v for the 4x4 matrix func_08B56FAC(0x08D6D0E0, a0,
-// (t0 & 0xFF) != 0) returns, M taken as stored (vtfm4.q C010, M100, C000, in the bnez's delay slot, so always) and,
-// when the low byte of `transpose` is 0, transposed after it (E100), as the asm does.
-void func_08B5A668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], out = ctx.gpr[5], v = ctx.gpr[6];
-    const std::uint32_t transpose = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[8] &= 0xFFu;
-    const std::uint32_t matrix = call_set(rt, ctx, 0x08B56FACu, {kGuCommandBlock, first, ctx.gpr[8] != 0u ? 1u : 0u});
-    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    for (std::uint32_t row = 0u; row < 4u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, v + 4u * row);
-    gt::vfpu::transform(ctx, 1u, 0x04u, 0u, 4u, 4u);
-    if (transpose == 0u) gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
 }
 
 // func_08B498AC(f12 = angle, s_out, c_out): sine and cosine of the angle by a polynomial (coefficients at 0x08CB69B0) on
@@ -614,14 +306,6 @@ void func_08B542AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     finish(v::condition(ctx, 4u) ? 0u : 1u);
 }
 
-// func_08B5606C: sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B55FD0(0x08D6D0E0).
-void func_08B5606C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = kGuState;
-    ctx.gpr[3] = word(rt, kGuFlags) | 2u;
-    put(rt, kGuFlags, ctx.gpr[3]);
-    tail_call(ctx, 0x08B55FD0u, {kGuCommandBlock});
-}
-
 }  // namespace
 }  // namespace hot_batch_105
 }  // namespace gt::game
@@ -629,37 +313,12 @@ void func_08B5606C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT105(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_105::name, gt::ReturnKind::kind)
 
 // HOT105REGS
-HOT105(0x08B4E724u, func_08B4E724, Word);
-HOT105(0x08B4D0C8u, func_08B4D0C8, Word);
-HOT105(0x08B4ABCCu, func_08B4ABCC, Float);
-HOT105(0x08B4AC54u, func_08B4AC54, Word);
-HOT105(0x08B4AD90u, func_08B4AD90, Word);
-HOT105(0x08B4BB00u, func_08B4BB00, Word);
-HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
-HOT105(0x08B54288u, func_08B54288, Word);
-HOT105(0x08B54264u, func_08B54264, Word);
-HOT105(0x08B58EE4u, func_08B58EE4, Word);
-HOT105(0x08B4E648u, func_08B4E648, Word);
-HOT105(0x08B4E734u, func_08B4E734, Word);
-HOT105(0x08B4A774u, func_08B4A774, Word);
-HOT105(0x08B4ADECu, func_08B4ADEC, Word);
-HOT105(0x08B4ACE0u, func_08B4ACE0, Word);
-HOT105(0x08B4ADBCu, func_08B4ADBC, Word);
-HOT105(0x08B4E994u, func_08B4E994, Word);
-HOT105(0x08B54474u, func_08B54474, Word);
 HOT105(0x08B5A838u, func_08B5A838, Word);
-HOT105(0x08B580F0u, func_08B580F0, Word);
-HOT105(0x08B5436Cu, func_08B5436C, Word);
-HOT105(0x08B5A7A8u, func_08B5A7A8, Word);
-HOT105(0x08B5A7F0u, func_08B5A7F0, Word);
-HOT105(0x08B5A75Cu, func_08B5A75C, Word);
-HOT105(0x08B5A668u, func_08B5A668, Word);
 HOT105(0x08B498ACu, func_08B498AC, Word);
 HOT105(0x08B4F2E4u, func_08B4F2E4, Word);
 HOT105(0x08B4F3B0u, func_08B4F3B0, Word);
 HOT105(0x08B4F47Cu, func_08B4F47C, Word);
 HOT105(0x08B4F174u, func_08B4F174, Word);
 HOT105(0x08B542ACu, func_08B542AC, Word);
-HOT105(0x08B5606Cu, func_08B5606C, Word);
 // HOT105(0x08B5A344u, func_08B5A344, Word);  // not written: the graphics library one-time init (11 calls, at boot), which registers GE callbacks through imports a case refuses
 // HOT105(0x08B599E0u, func_08B599E0, Word);  // not written: it waits for vblank (0x08C7AC18) a0 times, which a case refuses

@@ -50,36 +50,7 @@ void destroy_vector(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 scratch) 
     if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(bytes) << 2, 4u});
 }
 
-void func_08991140(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 ref = frame.at(0x4u);
-    put(rt, self, 0x08CCC840u);
-    put(rt, self + 0x38u, 0x08CCCA9Cu);
-    call(rt, ctx, 0x08A399C0u, {ref, 0x08CF6ED8u});
-    if (self + 0x12Cu != ref) call(rt, ctx, 0x08A5BAD8u, {self + 0x12Cu, word(rt, ref)});
-    call(rt, ctx, 0x08A5B9ECu, {ref});
-
-    const u32 first = self + 0x228u;
-    const u32 end = self + 0x428u;
-    if (first != 0u && first != end) {
-        u32 slot = end;
-        do {
-            slot -= 4u;
-            release_string(rt, ctx, word(rt, slot), frame.at(0x3u));
-        } while (first != slot);
-    }
-    put(rt, self + 0x130u, 0x08CCE158u);
-    destroy_vector(rt, ctx, self + 0x214u, frame.at(0x2u));
-    destroy_vector(rt, ctx, self + 0x1FCu, frame.at(0x1u));
-    release_string(rt, ctx, word(rt, self + 0x160u), frame.at(0x0u));
-    call(rt, ctx, 0x0897D548u, {self + 0x130u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x12Cu});
-    call(rt, ctx, 0x08995714u, {self});
-}
-
 } // namespace
 } // namespace big_08991140
 } // namespace gt::game
 
-GT_DECOMP(0x08991140u, gt::game::big_08991140::func_08991140, gt::ReturnKind::Word);

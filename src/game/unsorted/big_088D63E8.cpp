@@ -77,26 +77,6 @@ void copy_record(Runtime &rt, u32 holder, u32 source_slot) {
 
 } // namespace
 
-void func_088D63E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 source_slot = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-
-    const u32 record = call_set(rt, ctx, kOperatorNew, {0x118u}).v0;
-    (void)call_set(rt, ctx, kInitField, {record + 0x82u});
-    put(rt, holder, record);
-    // The function-local static: constructed on first use.
-    if (static_cast<std::int8_t>(rt.memory().load8(kGuard)) == 0) {
-        if (call_set(rt, ctx, kGuardAcquire, {kGuard}).v0 != 0u) {
-            put(rt, kStatic, kStaticVtable);
-            (void)call_set(rt, ctx, kGuardRelease, {kGuard});
-        }
-    }
-    put(rt, holder + 4u, kStatic);
-    copy_record(rt, holder, source_slot);
-}
-
 } // namespace big_088D63E8
 } // namespace gt::game
 
-GT_DECOMP(0x088D63E8u, gt::game::big_088D63E8::func_088D63E8, gt::ReturnKind::Void);

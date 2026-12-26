@@ -39,45 +39,7 @@ u32 current_object(Runtime &rt, AllegrexContext &ctx, u32 list) {
     return object;
 }
 
-void func_08A61018(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 sentinel = list + 0x18u;
-    const u32 slot = list + 0x14u;
-    call_keep(rt, ctx, 0x08A76AA0u, {result});
-    u32 node = word(rt, sentinel);
-    while (node != sentinel) {
-        if (slot != node + 8u) {
-            call_keep(rt, ctx, 0x08A5BAD8u, {slot, word(rt, node + 8u)});
-            node = word(rt, sentinel);
-        }
-        call_keep(rt, ctx, 0x08B5C094u, {node});
-        call_keep(rt, ctx, 0x08A5B9ECu, {node + 8u});
-        call_keep(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        const u32 state = call_keep(rt, ctx, 0x08A63F1Cu, {current_object(rt, ctx, list), 0u}).v0;
-        if (state == 1u) {
-            const u32 text = call_keep(rt, ctx, 0x08A6158Cu, {current_object(rt, ctx, list)}).v0;
-            if (result != text) call_keep(rt, ctx, 0x08A5BAD8u, {result, word(rt, text)});
-        } else if (state == 0u) {
-            const u32 text = call_keep(rt, ctx, 0x08A615C4u, {current_object(rt, ctx, list)}).v0;
-            if (result != text) call_keep(rt, ctx, 0x08A5BAD8u, {result, word(rt, text)});
-        } else if (state == 2u) {
-            const u32 fresh = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u}).v0;
-            if (fresh + 8u != 0u) call_keep(rt, ctx, 0x08A61BD0u, {fresh + 8u, slot});
-            call_keep(rt, ctx, 0x08B5C078u, {fresh, sentinel});
-            const u32 object = current_object(rt, ctx, list);
-            call_keep(rt, ctx, 0x08A76AA0u, {frame.at(0)});
-            call_keep(rt, ctx, 0x08A61E3Cu, {object, frame.at(0)});
-            call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-        }
-        node = word(rt, sentinel);
-    }
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace big_08A61018
 } // namespace gt::game
 
-GT_DECOMP(0x08A61018u, gt::game::big_08A61018::func_08A61018, gt::ReturnKind::Word);

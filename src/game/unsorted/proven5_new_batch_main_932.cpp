@@ -117,10 +117,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u3
     if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08AA257C(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[5], 0x38u, 0x08A7334Cu, 0x08CB2B50u);
-}
-
 // --- 0x08ABAB9C: links the node into the list at +0x44/+0x48 of this once (its byte at +0x10 guards it), then
 // finishes on the lock at +0x14 with v0 = its answer.
 
@@ -166,35 +162,6 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 // is copied and 0x08A76ABC copies +8). Answers the output pointer; a zero destination skips the copy but still
 // advances, and a0 == a1 answers the output untouched.
 
-// --- 0x08C48FC4: inserts the halfword index a1 into the sorted run that ends at a0, comparing against the floats at
-// +0x98 of the records *(a2) (a count, times four) in the table *(a2 + 4) index by record index. The run is walked
-// backwards from a0 - 2, shifting a neighbour up while the new element's float is below it. v0 = the last
-// neighbour's record address (table + neighbour * 0xF0 + count * 4), as the original leaves it.
-void func_08C48FC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[4];
-    const u32 index = sext16(ctx.gpr[5]);
-    const u32 count_offset = word(rt, ctx.gpr[6]) << 2u;
-    const u32 table_base = word(rt, ctx.gpr[6] + 4u);
-    const u32 new_offset = (index << 8u) - (index << 4u);  // the asm's `sll 8` / `sll 4` difference
-    u32 hole = end;
-    u32 position = end - 2u;
-    for (;;) {
-        const u32 neighbour = sext16(rt.memory().load16(position));
-        const u32 table = word(rt, table_base);  // reloaded every pass, as the original does
-        const u32 theirs_at = table + ((neighbour << 8u) - (neighbour << 4u)) + count_offset;
-        const u32 ours_at = table + new_offset + count_offset;
-        ctx.gpr[2] = theirs_at;
-        ctx.gpr[3] = ours_at;
-        const float theirs = float_at(rt, theirs_at + 0x98u);
-        const float ours = float_at(rt, ours_at + 0x98u);
-        rt.memory().store16(hole, static_cast<std::uint16_t>(neighbour));  // the branch's delay slot
-        if (!(ours < theirs)) break;
-        hole = position;
-        position -= 2u;
-    }
-    rt.memory().store16(hole, static_cast<std::uint16_t>(index));  // the jr's delay slot
-}
-
 // --- 0x0885E940: ten steps on the handle at +0x5AC of *(this), each taking the previous one's answer, then
 // 0x08866FA8(*this) finishes: 0x088D6E9C(handle), 0x088CBFD4, 0x088CBE6C(v0), 0x088CA548, 0x088C9780(v0),
 // 0x08916474, 0x08916194(v0), 0x088C7F64, 0x088C78B4(v0), 0x08B1C47C.
@@ -211,5 +178,3 @@ void func_08C48FC4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW932(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_932_p5::name, gt::ReturnKind::kind)
-NEW932(0x08AA257Cu, func_08AA257C, Word);
-NEW932(0x08C48FC4u, func_08C48FC4, Word);

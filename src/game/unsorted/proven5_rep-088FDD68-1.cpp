@@ -127,18 +127,6 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 // 0x088BF94C (a0 = a byte, a1 = object): the object at word(a1 + 0x24) gets the byte at +0x15 and +0x10, and zero words at
 // +0x84, +0x20, +0x54, +0x7C and +0x80; then func_088BF82C runs with the object (tail call).
 
-// 0x088FDD68: func_088FD9AC(a0) runs under a 0x10 frame; v1 = the word at +8 of its answer, byte-reversed (`wsbw v1, v1`),
-// and f0 = those bits as a float (`mtc1 v1, f0`).
-void func_088FDD68(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x088FD9ACu, {ctx.gpr[4]});
-    }
-    ctx.gpr[3] = wsbw(word(rt, object + 8u));
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[3]);
-}
-
 // 0x08930864: func_089306DC(0, 0) runs under a 0x10 frame; v0 = 1 when it answered non-zero (`sltu v0, zero, v0`).
 
 // 0x08A17E90 (a0 = object, a1 / a2 / a3 = arguments): with word(word(a0)) zero the arguments go on as (a1, a2, a3), else as
@@ -185,4 +173,3 @@ void func_088FDD68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p5::name, gt::ReturnKind::kind)
-NEW919(0x088FDD68u, func_088FDD68, Float);

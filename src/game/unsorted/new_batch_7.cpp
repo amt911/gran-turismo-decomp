@@ -65,22 +65,6 @@ void gated_by_nonzero_with_two_arguments(Runtime &rt, AllegrexContext &ctx, u32 
     if (word(rt, kGateWord) != 0u) result = call(rt, ctx, target, {kTable, first, second, result});
     ctx.gpr[2] = result;
 }
-void func_08B843F8(Runtime &rt, AllegrexContext &ctx) { gated_by_one(rt, ctx, 0x08C7B0D8u); }
-void func_08B83EB8(Runtime &rt, AllegrexContext &ctx) { gated_by_nonzero_with_two_arguments(rt, ctx, 0x08C7B080u); }
-void func_08B841D0(Runtime &rt, AllegrexContext &ctx) { gated_by_nonzero_with_two_arguments(rt, ctx, 0x08C7B060u); }
-
-// --- lookups that act on a field of the object found -------------------------------------------------------------------------------
-// 0x08AE1BF0: looks the name 0x08C9137C up (0x08ADDCD4(a0, name)); an object whose halfword at +0x22 is not negative is passed on
-// (0x08ADAEBC); v0 = the last value computed (the lookup's answer, the halfword, or the call's result).
-void func_08AE1BF0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C9137Cu});
-    if (found == 0u) return;
-    const s32 index = signed_half_at(rt, found + 0x22u);
-    ctx.gpr[2] = static_cast<u32>(index);
-    if (index < 0) return;
-    call(rt, ctx, 0x08ADAEBCu, {static_cast<u32>(index)});
-}
 // 0x08AE1C2C and 0x08AE1C74: the same with another name and callee, returning -1 when nothing is found, 0 for a negative index and
 // the call's result otherwise.
 void lookup_index_then_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 callee) {
@@ -95,9 +79,6 @@ void lookup_index_then_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 cal
     }
     ctx.gpr[2] = result;
 }
-void func_08AE1C2C(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(rt, ctx, 0x08C9138Cu, 0x08ADAA90u); }
-void func_08AE1C74(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(rt, ctx, 0x08C9139Cu, 0x08ADAB0Cu); }
-
 // --- objects with a held pointer ---------------------------------------------------------------------------------------------------
 // --- constructors and destructors that pass their arguments on -----------------------------------------------------------------------
 // 0x08808908 and 0x0881BF1C (a0 = this, a1 = an argument): 0x08A76AB4(this, 0x08CF6ED8), then the work goes on in a tail call with
@@ -114,9 +95,6 @@ void call_then_tail_with_argument(Runtime &rt, AllegrexContext &ctx, u32 tail_ta
     }
     tail_call(ctx, tail_target, {self, argument});
 }
-void func_08808908(Runtime &rt, AllegrexContext &ctx) { call_then_tail_with_argument(rt, ctx, 0x0880881Cu); }
-void func_0881BF1C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_with_argument(rt, ctx, 0x0881BCECu); }
-
 // 0x08931EC0 and 0x08931F04 (the same code twice; a0 = this, a1 = an argument): the vtable word 0x08CC67A8 is stored, 0x0893168C(this) runs,
 // then 0x08931E54(this, argument) finishes.
 void construct_with_argument(Runtime &rt, AllegrexContext &ctx) {
@@ -133,21 +111,8 @@ void construct_with_argument(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08931E54u, {self, argument});
 }
-void func_08931EC0(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
-void func_08931F04(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
-
 } // namespace
 } // namespace new_batch_7
 } // namespace gt::game
 
 #define NEW7(address, name, kind) GT_DECOMP(address, gt::game::new_batch_7::name, gt::ReturnKind::kind)
-NEW7(0x08808908u, func_08808908, Word);
-NEW7(0x0881BF1Cu, func_0881BF1C, Word);
-NEW7(0x08931EC0u, func_08931EC0, Word);
-NEW7(0x08931F04u, func_08931F04, Word);
-NEW7(0x08AE1BF0u, func_08AE1BF0, Word);
-NEW7(0x08AE1C2Cu, func_08AE1C2C, Word);
-NEW7(0x08AE1C74u, func_08AE1C74, Word);
-NEW7(0x08B83EB8u, func_08B83EB8, Word);
-NEW7(0x08B841D0u, func_08B841D0, Word);
-NEW7(0x08B843F8u, func_08B843F8, Word);

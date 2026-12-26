@@ -114,9 +114,6 @@ void rb_find_insert(Runtime &rt, AllegrexContext &ctx, u32 insert) {
     ctx.gpr[3] = word(rt, frame.at(0xCu));
 }
 
-void func_08BF6F58(Runtime &rt, AllegrexContext &ctx) { rb_find_insert(rt, ctx, 0x08BF6E48u); }
-void func_08C334A0(Runtime &rt, AllegrexContext &ctx) { rb_find_insert(rt, ctx, 0x08C333A0u); }
-
 // --- Shared release of a counted block (base = pointer - 0xC): skipped when it is the shared empty block 0x08D74FD0,
 // otherwise freed when func_08B60804(pointer - 4, -1) answers <= 0. v0 stays the last executed call's.
 void release_counted(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
@@ -170,5 +167,3 @@ void release_counted_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 mark
 }  // namespace gt::game
 
 #define NEW974(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_974::name, gt::ReturnKind::kind)
-NEW974(0x08BF6F58u, func_08BF6F58, DoubleWord);
-NEW974(0x08C334A0u, func_08C334A0, DoubleWord);

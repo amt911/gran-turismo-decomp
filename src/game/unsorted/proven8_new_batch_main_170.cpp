@@ -134,19 +134,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 
 // 0x089338B0: the same pair, at +0xC8 and +0xCC.
 
-// 0x08B1C3E4 (a0, a1): 0x08B1C590(0x08D68A50, a1, a0, a1) — the constant goes to a0, a2 takes the original a0 and a3 the
-// original a1.
-void func_08B1C3E4(Runtime &, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B1C590u, {0x08D68A50u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
-}
-// func_08B1C3E4 with other constants:
-void func_08AB95FC(Runtime &, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B1C590u, {0x08CFF9F0u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
-}
-void func_08B1C360(Runtime &, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B1C590u, {0x08D68A30u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
-}
-
 // 0x08B1C47C: 0x08B1C590(0x08D68A70, a1, -5, -1) — only the first argument is built here.
 
 // 0x08C7506C: the replace with a signed-byte source length (see relative_tail_with_signed_length), through 0x08C74FAC.
@@ -162,9 +149,6 @@ void func_08B1C360(Runtime &, AllegrexContext &ctx) {
 // 0x08C78724 (a0 = an object of a virtual base): tail call 0x08C78744(this + *(*(this) - 0xC)).
 
 // 0x08C79814: the same adjustment, tail call 0x08C79828.
-
-// 0x08C798E8: the same adjustment, tail call 0x08C798FC.
-void func_08C798E8(Runtime &rt, AllegrexContext &ctx) { adjust_and_jump(rt, ctx, 0x08C798FCu); }
 
 // 0x08C79EC4: the same adjustment, tail call 0x08C79ED8.
 
@@ -186,7 +170,3 @@ void func_08C798E8(Runtime &rt, AllegrexContext &ctx) { adjust_and_jump(rt, ctx,
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p8::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x08B1C3E4u, func_08B1C3E4, Word);
-NEW_MAIN170(0x08AB95FCu, func_08AB95FC, Word);
-NEW_MAIN170(0x08B1C360u, func_08B1C360, Word);
-NEW_MAIN170(0x08C798E8u, func_08C798E8, Word);

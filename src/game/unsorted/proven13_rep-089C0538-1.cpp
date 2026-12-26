@@ -84,42 +84,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
 // 0x088F8D58 answer, the 0x088DAF88 answer), then +0x44 gets a1 and the scale times 0x3E8E38E4, then the 0x088F8D58 answer's
 // +0x1C gets 1, and the function ends in a tail call of that answer's +0x10 with 0.
 
-// 0x089C0538 (a0 = the output string, a1 = source object, a2 = a count, a3 = pointer to the held object): with a positive
-// count the held object's virtual +0x3C is stored as a flag byte at +0x260 of the object 0x089BEE4C looks up (asserted
-// non-null); with a count of at most 0 that flag goes the other way round into the output through 0x08A85B1C. v0 = the last
-// release.
-void func_089C0538(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5E6Cu});
-        const u32 flag = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}) != 0u ? 1u : 0u;
-        const u32 local = frame.at(8u);
-        call(rt, ctx, 0x089BEE4Cu, {local, source});
-        const u32 looked_up = word(rt, local);
-        if (looked_up == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-        put8(rt, looked_up + 0x260u, flag);
-        ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {local});
-        return;
-    }
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0u), source});
-    const u32 looked_up = word(rt, frame.at(0u));
-    if (looked_up == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-    const u32 flag = rt.memory().load8(looked_up + 0x260u);
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08A85B1Cu, {text, flag != 0u ? 1u : 0u});
-    // The asm's `lw $a1, 4($sp)` sits in the delay slot of the `beq`, so a1 holds word(text) on both paths.
-    const u32 text_word = word(rt, text);
-    ctx.gpr[5] = text_word;
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, text_word});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x089D9850 (a0 = destination object, a1 = pointer to the source object): builds the 0x18-byte wrapper at sp+4 (vtable
 // 0x08CCD9D8 then 0x08CCD990, the shared empty block at +4/+0xC, -1 at +0x10, its own address at +0x14), lets the source's
 // virtual +8 fill it, releases the block it names (0x08B60804/0x08B8542C when it is not the empty one), runs 0x089D86E8 with
@@ -156,4 +120,3 @@ void func_089C0538(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_p13::name, gt::ReturnKind::kind)
 
-NEW957(0x089C0538u, func_089C0538, Word);

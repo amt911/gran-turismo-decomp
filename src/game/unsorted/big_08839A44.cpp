@@ -37,36 +37,7 @@ void store_flag(Runtime &rt, AllegrexContext &ctx, u32 element, u32 temporary, u
     call_keep(rt, ctx, 0x08A5B9ECu, {temporary});
 }
 
-void func_08839A44(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 result = ctx.gpr[4];
-    const u32 cast = frame.at(0x20u);
-    call_keep(rt, ctx, 0x08838FBCu, {cast, ctx.gpr[5]});
-    const u32 self = word(rt, cast);
-    if (self == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9BBF8u});
-    const u32 record = call_keep(rt, ctx, 0x08838DC4u, {self}).v0;
-    call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-    const u32 outer = frame.at(0x24u);  // the Array of four
-    const u32 inner = frame.at(0x28u);  // the Array of two, rebuilt for every pair
-    call_keep(rt, ctx, 0x08A98C1Cu, {outer, 4u});
-    static constexpr u32 kFirst[4] = {0x08931724u, 0x08931730u, 0x0893173Cu, 0x08931748u};
-    static constexpr u32 kSecond[4] = {0x08931754u, 0x08931760u, 0x0893176Cu, 0x08931778u};
-    static constexpr u32 kFirstTemp[4] = {0x1Cu, 0x14u, 0x0Cu, 0x04u};
-    static constexpr u32 kSecondTemp[4] = {0x18u, 0x10u, 0x08u, 0x00u};
-    for (u32 pair = 0; pair < 4u; ++pair) {
-        call_keep(rt, ctx, 0x08A98C1Cu, {inner, 2u});
-        store_flag(rt, ctx, word(rt, word(rt, inner) + 0x14u), frame.at(kFirstTemp[pair]), kFirst[pair], record);
-        store_flag(rt, ctx, word(rt, word(rt, inner) + 0x14u) + 4u, frame.at(kSecondTemp[pair]), kSecond[pair], record);
-        const u32 slot = word(rt, word(rt, outer) + 0x14u) + pair * 4u;
-        if (slot != inner) call_keep(rt, ctx, 0x08A5BAD8u, {slot, word(rt, inner)});
-        call_keep(rt, ctx, 0x08A5B9ECu, {inner});
-    }
-    if (result != outer) call_keep(rt, ctx, 0x08A5BAD8u, {result, word(rt, outer)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {outer});
-}
-
 } // namespace
 } // namespace big_08839A44
 } // namespace gt::game
 
-GT_DECOMP(0x08839A44u, gt::game::big_08839A44::func_08839A44, gt::ReturnKind::Word);

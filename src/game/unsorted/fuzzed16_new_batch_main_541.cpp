@@ -42,41 +42,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08AB4168 (a0 = returned object, a1 = an argument, a2 = pointer to the source object): builds a temporary from
 // the source's virtual slot 0x3C, gives it to a1, releases it, then returns a0.
 
-// 0x08BE5DC0 (a0 = container, a1 = destination, a2 = source): copes `count` 0x28-byte records from a2 into a1, where
-// count = (*(a0+4) - a2) / 0x28, then finishes the tail with 0x08BE593C; v0 = a1.
-void func_08BE5DC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    const s32 difference = static_cast<s32>(word(rt, self + 4u) - source);
-    const s32 count = static_cast<s32>(static_cast<u32>(difference >> 3) * 0xCCCCCCCDu);
-    u32 out = destination;
-    if (count > 0) {
-        u32 in = source;
-        s32 index = 0;
-        do {
-            put(rt, out + 4u, word(rt, in + 4u));
-            put(rt, out + 8u, word(rt, in + 8u));
-            put_float(rt, out + 0xCu, float_at(rt, in + 0xCu));
-            put_float(rt, out + 0x10u, float_at(rt, in + 0x10u));
-            put_float(rt, out + 0x14u, float_at(rt, in + 0x14u));
-            put_float(rt, out + 0x18u, float_at(rt, in + 0x18u));
-            put_float(rt, out + 0x1Cu, float_at(rt, in + 0x1Cu));
-            put_float(rt, out + 0x20u, float_at(rt, in + 0x20u));
-            put_float(rt, out + 0x24u, float_at(rt, in + 0x24u));
-            ++index;
-            in += 0x28u;
-            out += 0x28u;
-        } while (index != count);
-    }
-    call(rt, ctx, 0x08BE593Cu, {out, word(rt, self + 4u), sp});
-    const u32 delta = (source - destination) & ~7u;
-    put(rt, self + 4u, word(rt, self + 4u) - delta);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08BECA44 (a0 = container, a1 = element buffer): drops the record at a1 by shifting the following 0x30-byte
 // records down one slot, then destroys the vacated last record through its virtual slot 0; v0 = a1.
 
@@ -181,6 +146,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_f16::name, gt::ReturnKind::kind)
-NEW541(0x08BE5DC0u, func_08BE5DC0, Word);
 } // namespace new_batch_main_541_f16
 } // namespace gt::game

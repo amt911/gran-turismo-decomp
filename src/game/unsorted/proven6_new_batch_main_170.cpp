@@ -112,11 +112,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 
 // 0x088A5CC0 (a0 = a holder): v0 = *a0; a0 = *(v0 + 0x4C8) + 0x690; tail call 0x08944AAC(a0).
 
-// 0x08A1C1E0: drops a0 and shifts the arguments down — 0x08B2D61C(a1, a2, a3). Nothing is read or written.
-void func_08A1C1E0(Runtime &, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B2D61Cu, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // 0x08ACFFC4: v0 = 0x08CD6B88 (its vtable) is stored at *a0, then the base destructor 0x08AC0194 runs on the object.
 
 // 0x08AD414C: the same shape with vtable 0x08CD6DA8 and base destructor 0x08AD4430.
@@ -160,9 +155,6 @@ void func_08A1C1E0(Runtime &, AllegrexContext &ctx) {
 
 // 0x08C79EC4: the same adjustment, tail call 0x08C79ED8.
 
-// 0x08C79F90: the same adjustment, tail call 0x08C79FA4.
-void func_08C79F90(Runtime &rt, AllegrexContext &ctx) { adjust_and_jump(rt, ctx, 0x08C79FA4u); }
-
 // 0x088E43A8 (a0 = a holder, a1 = a value): the virtual at slot 0x18 with a0 = the object and a1 truncated to a byte.
 
 // 0x088E444C: the same dispatch through slot 0x20, a1 untouched.
@@ -179,5 +171,3 @@ void func_08C79F90(Runtime &rt, AllegrexContext &ctx) { adjust_and_jump(rt, ctx,
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p6::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x08A1C1E0u, func_08A1C1E0, Word);
-NEW_MAIN170(0x08C79F90u, func_08C79F90, Word);

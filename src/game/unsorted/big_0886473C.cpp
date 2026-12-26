@@ -75,43 +75,7 @@ void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
     put(rt, slot, value);
 }
 
-void func_0886473C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temporary = frame.at(0x10u);
-    for (u32 i = 0u; i < 7u; ++i) put(rt, temporary + i * 4u, 0u);
-    if (self + 0x44A0u != temporary) {
-        const u32 first = word(rt, self + 0x44A0u);
-        const u32 second = word(rt, self + 0x44A4u);
-        const u32 third = word(rt, self + 0x44A8u);
-        put(rt, self + 0x44A0u, 0u);
-        put(rt, self + 0x44A4u, 0u);
-        put(rt, self + 0x44A8u, 0u);
-        put(rt, frame.at(0x0Cu), third);
-        put(rt, frame.at(0x04u), first);
-        put(rt, frame.at(0x08u), second);
-        ctx.gpr[2] = first;
-        call(rt, ctx, kDestroyRange, {first, second, frame.at(0x01u), third});
-        const u32 begin = word(rt, frame.at(0x04u));
-        if (begin != 0u) call(rt, ctx, kFreeBlock, {begin, temporary});
-        call(rt, ctx, kClearRange, {self + 0x44A0u, temporary});
-        ctx.gpr[2] = word(rt, frame.at(0x1Cu));
-        put(rt, self + 0x44ACu, ctx.gpr[2]);
-        assign_holder(rt, ctx, self + 0x44B0u, word(rt, frame.at(0x20u)));
-        ctx.gpr[2] = word(rt, frame.at(0x24u));
-        put(rt, self + 0x44B4u, ctx.gpr[2]);
-        assign_holder(rt, ctx, self + 0x44B8u, word(rt, frame.at(0x28u)));
-    }
-    release_holder(rt, ctx, word(rt, frame.at(0x28u)));
-    release_holder(rt, ctx, word(rt, frame.at(0x20u)));
-    call(rt, ctx, kDestroyRange, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(0x00u)});
-    const u32 begin = word(rt, frame.at(0x10u));
-    if (begin != 0u) call(rt, ctx, kFreeBlock, {begin, word(rt, frame.at(0x14u))});
-    call(rt, ctx, kDestroySub, {self + 0x4490u});
-}
-
 } // namespace
 } // namespace big_0886473C
 } // namespace gt::game
 
-GT_DECOMP(0x0886473Cu, gt::game::big_0886473C::func_0886473C, gt::ReturnKind::Word);

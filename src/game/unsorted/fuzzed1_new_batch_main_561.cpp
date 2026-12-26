@@ -129,33 +129,6 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 // bit 17); then, for each of `count` indices, [+0x1C] = slot 0x34(index) and [+0x5C] = slot 0x38(index) with the
 // record advancing 4 bytes per index. v0 = the last getter's answer (the 0x60 one when the loop does not run).
 
-// 0x088D8CA8 (a0 = the destination record, a1 = the source record): the record's four refcounted members. The plain
-// words at +0x678 / +0x680 / +0x688 / +0x690 come from the source's +0 / +8 / +0x10 / +0x18, and the pointers at
-// +0x67C / +0x684 / +0x68C / +0x694 from the source's +4 / +0xC / +0x14 / +0x1C through the counted assignment (the
-// source's count raised first, the old pointer's dropped, its destructor slots 0x8 / 0xC run when its two counts
-// reach zero). Then the two members at +0x698 / +0x69C... are 0x08B90024's business: the function ends with a tail
-// jump to it with destination + 0x698 and source + 0x20.
-void func_088D8CA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const auto assign_ref = [&](u32 target, u32 value) {
-        if (word(rt, target) == value) return;
-        if (value != 0u) atomic_add(rt, value + 4u, 1);
-        const u32 previous = word(rt, target);
-        if (previous != 0u && atomic_add(rt, previous + 4u, -1) == 1u) {
-            call_virtual(rt, ctx, previous, 0x08u, {previous});
-            if (atomic_add(rt, previous + 8u, -1) == 1u) call_virtual(rt, ctx, previous, 0x0Cu, {previous});
-        }
-        put(rt, target, value);
-    };
-    for (unsigned index = 0u; index < 4u; ++index) {
-        put(rt, self + 0x678u + index * 8u, word(rt, source + index * 8u));
-        assign_ref(self + 0x67Cu + index * 8u, word(rt, source + 4u + index * 8u));
-    }
-    tail_call(ctx, 0x08B90024u, {self + 0x698u, source + 0x20u});
-}
-
 // 0x088B1F60 (a0 = the object, a1 = the parent, a2 = the source record): the object's init. The source's first word,
 // when present, is asked through its own vtable slot 0x8 and a non-zero answer sets the flag at +0x328 (otherwise
 // +0x328 = 0 and +0x329 = 2). The source's +4 goes to +0xC, 0x088BA61C's answer and 1 go to 088BADB4(self + 0x10),
@@ -202,4 +175,3 @@ void func_088D8CA8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace new_batch_main_561_f1
 } // namespace gt::game
 #define NEW561(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_561_f1::name, gt::ReturnKind::kind)
-NEW561(0x088D8CA8u, func_088D8CA8, Word);

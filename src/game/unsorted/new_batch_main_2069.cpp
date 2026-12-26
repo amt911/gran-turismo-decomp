@@ -51,43 +51,8 @@ void release_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 &a1) {
     (void)call_virtual(rt, ctx, word(rt, word(rt, object) + 0xCu), object, a1);
 }
 
-// 0x089614D8: nothing to do when the dirty byte at +0x14 is 0 (v0 keeps the lbu, i.e. 0). Under the mutex at +0x18 the
-// pending pointer at +0xC becomes current at +4, the +0x10 pointer is published over the +0x8 one (a reference for the
-// new, a release for the old), the dirty byte clears and the object's vtable slot +8 runs; when that answers 0 the
-// pending pointers are dropped, and the mutex is released as a tail call.
-void func_089614D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    if (rt.memory().load8(self + 0x14u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    GuestFrame frame(ctx, 0x20u);
-    const u32 mutex = self + 0x18u;
-    (void)call(rt, ctx, 0x08B344E0u, {mutex});
-    u32 a1 = 1u;  // func_08B344E0 sets $a1 = 1 / $a2 = 0 itself before the jump to the lock import
-    const u32 current = word(rt, self + 0xCu);
-    const u32 next = word(rt, self + 0x10u);
-    const u32 published = word(rt, self + 8u);
-    put(rt, self + 4u, current);
-    if (next != published) {
-        if (next != 0u) put(rt, next + 4u, word(rt, next + 4u) + 1u);
-        release_object(rt, ctx, published, a1);
-        put(rt, self + 8u, next);
-    }
-    const u32 target = word(rt, word(rt, self) + 8u);
-    store8(rt, self + 0x14u, 0u);
-    if (call_virtual(rt, ctx, target, self, a1) == 0u) {
-        const u32 dropped = word(rt, self + 0x10u);
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-        release_object(rt, ctx, dropped, a1);
-    }
-    tail_call(ctx, 0x08B3457Cu, {mutex});
-}
-
 } // namespace
 } // namespace new_batch_main_2069
 } // namespace gt::game
 
 #define NEW2069(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2069::name, gt::ReturnKind::kind)
-NEW2069(0x089614D8u, func_089614D8, Word);

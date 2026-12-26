@@ -81,13 +81,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
     call(rt, ctx, kRelease, {object_slot});
 }
 
-void func_08A39C4C(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A39AF0u, 0x08CAD480u, 0x08A85B1Cu, Reported::Word, 0x20u, true);
-}
-void func_08A4163C(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A40E90u, 0x08CADBFCu, 0x08A41554u, Reported::Object, 0u, true);
-}
-
 // --- the boxed binary functors ---
 
 enum class Operand { Word, SignedHalf, SignedByte, UnsignedHalf, UnsignedByte };
@@ -202,5 +195,3 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
 } // namespace gt::game
 
 #define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178_p10::name, gt::ReturnKind::kind)
-NEWMAIN178(0x08A39C4Cu, func_08A39C4C, Word);
-NEWMAIN178(0x08A4163Cu, func_08A4163C, Word);

@@ -348,40 +348,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // the frame; the use counter pair at owner->0x34 + 0x1560 + 0x1B0 * a1 is advanced (the second half moves to the first, the
 // first + 1 goes to the second) and 0x088936A4(owner->0x18, record) consumes the record.
 
-// 0x088A3070 (a0 = this): destructor: vtable 0x08CC27E8; 0x08B61FC0 frees the buffer at +0xC; the object at +8 is released
-// through its vtable slot 4; the array at +4 (count in the word before it, elements of 0x7C bytes) is destroyed last to first
-// through each element's vtable slot 0 and its header freed with 0x08B61FC0; vtable 0x08CC2990.
-void func_088A3070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 buffer = word(rt, self + 0xCu);
-    put(rt, self, 0x08CC27E8u);
-    if (buffer != 0u) call(rt, ctx, 0x08B61FC0u, {buffer});
-    const u32 held = word(rt, self + 8u);
-    if (held != 0u) call_virtual(rt, ctx, held, 4u, {held});
-    const u32 array = word(rt, self + 4u);
-    if (array != 0u) {
-        const u32 count = word(rt, array - 4u);
-        const u32 end = array + count * 0x7Cu;
-        u32 current = end;
-        if (array != end) {
-            u32 element = end - 0x7Cu;
-            do {
-                current = element;
-                const u32 table = word(rt, element);
-                const u32 target = word(rt, table);
-                ctx.gpr[3] = target;
-                ctx.gpr[2] = table;
-                call_full(rt, ctx, target, {element});
-                element -= 0x7Cu;
-            } while (word(rt, self + 4u) != current);
-        }
-        call(rt, ctx, 0x08B61FC0u, {current - 4u});
-    }
-    put(rt, self, 0x08CC2990u);
-    ctx.gpr[2] = 0x08CC2990u;
-}
-
 // 0x088BF760 (a0 = this, a1 = a request): when the byte at request->+4 + 0x69E is set and this vtable slot 0x18(this, 3) is
 // non-zero the answer is 3; otherwise the request's pair 0x088DF13C(+8, +0xC) and the request's own floats go to a tail call
 // 0x088BBED4(this, 0; f12, f13, f14) (flag set) or 0x088BDC24(this, 0; f12..f15) (flag clear).
@@ -469,4 +435,3 @@ void func_088A3070(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p31::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x088A3070u, func_088A3070, Word);

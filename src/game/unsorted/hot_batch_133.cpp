@@ -453,103 +453,6 @@ void func_0892F0A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_0892C9F0(source, out, buffer): one of func_0892E51C's section parsers: copies 3 fields of the loaded section into `out` (a leaf).
-void func_0892C9F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put8(rt, out + 0x178u, byte_u(rt, buffer + 0x3u));
-    put8(rt, out + 0x179u, byte_u(rt, buffer + 0x4u));
-    put8(rt, out + 0x17Au, byte_u(rt, buffer + 0x5u));
-}
-
-// func_0892CA0C(source, out, buffer): one of func_0892E51C's section parsers: copies 40 fields of the loaded section into `out` (a leaf).
-void func_0892CA0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put8(rt, out + 0x182u, 0x6u);
-    put8(rt, out + 0x28u, byte_u(rt, source + 0x155u));
-    put8(rt, out + 0x19Cu, byte_u(rt, buffer + 0xDu));
-    put8(rt, out + 0x19Du, byte_u(rt, buffer + 0xEu));
-    put8(rt, out + 0x19Eu, byte_u(rt, buffer + 0xFu));
-    put8(rt, out + 0x19Fu, byte_u(rt, buffer + 0x10u));
-    put8(rt, out + 0x1A0u, byte_u(rt, buffer + 0x11u));
-    put8(rt, out + 0x1A1u, byte_u(rt, buffer + 0x12u));
-    put8(rt, out + 0x1A2u, byte_u(rt, buffer + 0x13u));
-    put8(rt, out + 0x1A3u, byte_u(rt, buffer + 0x14u));
-    put8(rt, out + 0x1A4u, byte_u(rt, buffer + 0x15u));
-    put8(rt, out + 0x1A5u, byte_u(rt, buffer + 0x16u));
-    put8(rt, out + 0x1A6u, byte_u(rt, buffer + 0x17u));
-    put8(rt, out + 0x180u, 0x6u);
-    put8(rt, out + 0x1A7u, byte_u(rt, buffer + 0x18u));
-    put8(rt, out + 0x184u, byte_u(rt, buffer + 0x1u));
-    put8(rt, out + 0x185u, byte_u(rt, buffer + 0x2u));
-    put8(rt, out + 0x186u, byte_u(rt, buffer + 0x3u));
-    put8(rt, out + 0x187u, byte_u(rt, buffer + 0x4u));
-    put8(rt, out + 0x188u, byte_u(rt, buffer + 0x5u));
-    put8(rt, out + 0x189u, byte_u(rt, buffer + 0x6u));
-    put8(rt, out + 0x18Au, byte_u(rt, buffer + 0x7u));
-    put8(rt, out + 0x18Bu, byte_u(rt, buffer + 0x8u));
-    put8(rt, out + 0x18Cu, byte_u(rt, buffer + 0x9u));
-    put8(rt, out + 0x18Du, byte_u(rt, buffer + 0xAu));
-    put8(rt, out + 0x18Eu, byte_u(rt, buffer + 0xBu));
-    put8(rt, out + 0x181u, 0x6u);
-    put8(rt, out + 0x18Fu, byte_u(rt, buffer + 0xCu));
-    put8(rt, out + 0x190u, byte_u(rt, buffer + 0x19u));
-    put8(rt, out + 0x191u, byte_u(rt, buffer + 0x1Au));
-    put8(rt, out + 0x192u, byte_u(rt, buffer + 0x1Bu));
-    put8(rt, out + 0x193u, byte_u(rt, buffer + 0x1Cu));
-    put8(rt, out + 0x194u, byte_u(rt, buffer + 0x1Du));
-    put8(rt, out + 0x195u, byte_u(rt, buffer + 0x1Eu));
-    put8(rt, out + 0x196u, byte_u(rt, buffer + 0x1Fu));
-    put8(rt, out + 0x197u, byte_u(rt, buffer + 0x20u));
-    put8(rt, out + 0x198u, byte_u(rt, buffer + 0x21u));
-    put8(rt, out + 0x199u, byte_u(rt, buffer + 0x22u));
-    put8(rt, out + 0x19Au, byte_u(rt, buffer + 0x23u));
-    put8(rt, out + 0x19Bu, byte_u(rt, buffer + 0x24u));
-}
-
-// func_0892CD18(source, out, buffer): one of func_0892E51C's section parsers: copies 11 fields of the loaded section into `out` (a leaf).
-void func_0892CD18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put8(rt, out + 0x12Cu, byte_u(rt, buffer + 0x12u));
-    put8(rt, out + 0x12Du, byte_u(rt, buffer + 0x13u));
-    put8(rt, out + 0x12Au, byte_u(rt, source + 0x126u));
-    put8(rt, out + 0x128u, byte_u(rt, buffer + 0x10u));
-    put8(rt, out + 0x129u, byte_u(rt, buffer + 0x11u));
-    put16(rt, out + 0xBAu, half_u(rt, buffer + 0x2u));
-    put16(rt, out + 0x174u, half_u(rt, buffer + 0x4u));
-    put16(rt, out + 0x176u, half_u(rt, buffer + 0x6u));
-    put16(rt, out + 0x164u, half_u(rt, buffer + 0x8u));
-    put16(rt, out + 0x166u, half_u(rt, buffer + 0xAu));
-    put16(rt, out + 0xB8u, half_u(rt, buffer));
-}
-
-// func_0892CDD4(source, out, buffer): one of func_0892E51C's section parsers: copies 8 fields of the loaded section into `out` (a leaf).
-void func_0892CDD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put8(rt, out + 0x168u, byte_u(rt, buffer + 0x3u));
-    put8(rt, out + 0x169u, byte_u(rt, buffer + 0xFu));
-    put8(rt, out + 0x16Au, byte_u(rt, source + 0x148u));
-    put8(rt, out + 0x16Bu, byte_u(rt, source + 0x149u));
-    put8(rt, out + 0x16Cu, byte_u(rt, source + 0x14Au));
-    put8(rt, out + 0x16Du, byte_u(rt, source + 0x14Bu));
-    put8(rt, out + 0x16Eu, byte_u(rt, source + 0x14Cu));
-    put8(rt, out + 0x16Fu, byte_u(rt, source + 0x14Du));
-}
-
-// func_0892D700(source, out, buffer): one of func_0892E51C's section parsers: copies 2 fields of `source` into `out` (a leaf).
-void func_0892D700(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    put8(rt, out + 0x5u, byte_u(rt, source + 0x153u));
-    put8(rt, out + 0x6u, byte_u(rt, source + 0x154u));
-}
-
 // func_0892D71C(source, out, buffer): one of func_0892E51C's section parsers: copies 2 fields of the loaded section into `out` (a leaf).
 void func_0892D71C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t source = ctx.gpr[4];
@@ -568,58 +471,17 @@ void func_0892CE18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put8(rt, out + 0x24u, unsigned_percent(byte_u(rt, out + 0x24u) * byte_u(rt, buffer + 5u)));
 }
 
-// func_0892CE74(source, out, buffer): func_0892CE18's scaling (with the byte +0x17) and 17 more fields copied from the
-// section and from source+0x129 / +0x12A.
-void func_0892CE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put16(rt, out + 0x20u, signed_permille(sext16(half_u(rt, out + 0x20u)) * half_u(rt, buffer)));
-    put8(rt, out + 0x24u, unsigned_percent(byte_u(rt, out + 0x24u) * byte_u(rt, buffer + 0x17u)));
-    put8(rt, out + 0x42u, byte_u(rt, buffer + 0xCu));
-    put16(rt, out + 0x1Cu, half_u(rt, buffer + 2u));
-    put16(rt, out + 0x1Eu, half_u(rt, buffer + 4u));
-    put8(rt, out + 0x43u, byte_u(rt, source + 0x129u));
-    put8(rt, out + 0x44u, byte_u(rt, source + 0x12Au));
-    for (std::uint32_t index = 0u; index < 4u; ++index) put8(rt, out + 0x96u + index, byte_u(rt, buffer + 0x13u + index));
-    for (std::uint32_t index = 0u; index < 5u; ++index) put8(rt, out + 0x4Cu + index, byte_u(rt, buffer + 0x18u + index));
-}
-
 // func_0892CF40, func_0892D108, func_0892D164, func_0892D5EC, func_0892D648, func_0892D6A4 (source, out, buffer): six
 // identical section parsers of func_0892E51C: the limits out+0x10A / +0x10C scaled by the section's halfwords +0 / +2.
 void func_0892CF40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
 void func_0892D108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
 void func_0892D164(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
-void func_0892D5EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
 void func_0892D648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
 void func_0892D6A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_limits(rt, ctx.gpr[5], ctx.gpr[6], 0u); }
-
-// func_0892D32C(source, out, buffer): the limits scaled by the section's halfwords +4 / +6, the byte +9 to out+0x113,
-// its bytes +0x10 / +0x11 added to out+0xBD / +0xBE, and six bytes of source+0x12B.. to out+0x116..+0x11B (in the order
-// 0x118, 0x116, 0x11A, 0x119, 0x117, 0x11B).
-void func_0892D32C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    const std::uint32_t bonus_a = byte_u(rt, out + 0xBDu);
-    const std::uint32_t bonus_b = byte_u(rt, out + 0xBEu);
-    scale_limits(rt, out, buffer, 4u);
-    put8(rt, out + 0x113u, byte_u(rt, buffer + 9u));
-    put8(rt, out + 0xBDu, bonus_a + byte_u(rt, buffer + 0x10u));
-    put8(rt, out + 0xBEu, bonus_b + byte_u(rt, buffer + 0x11u));
-    static constexpr std::uint32_t kTargets[] = {0x118u, 0x116u, 0x11Au, 0x119u, 0x117u, 0x11Bu};
-    for (std::uint32_t index = 0u; index < 6u; ++index) put8(rt, out + kTargets[index], byte_u(rt, source + 0x12Bu + index));
-}
 
 // func_0892D3E0(source, out, buffer): out+0xBA / +0xB8 scaled by the section's bytes +4 / +3 (unsigned percent) and the
 // signed out+0x174 / +0x176 by its bytes +5 / +6 (percent).
 void func_0892D3E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_handling(rt, ctx.gpr[5], ctx.gpr[6]); }
-
-// func_0892D47C(source, out, buffer): func_0892D3E0's scaling, then the section's byte +7 to out+0x161.
-void func_0892D47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    scale_handling(rt, ctx.gpr[5], ctx.gpr[6]);
-    put8(rt, ctx.gpr[5] + 0x161u, byte_u(rt, ctx.gpr[6] + 7u));
-}
 
 // func_0892D520(source, out, buffer): out+0xBA scaled by the section's byte +3 (unsigned percent), the signed out+0x174,
 // +0x176, +0x164, +0x166 by its bytes +4 .. +7 (percent).
@@ -632,56 +494,12 @@ void func_0892D520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put16(rt, out + kTargets[index], signed_percent(sext16(half_u(rt, out + kTargets[index])) * byte_u(rt, buffer + 4u + index)));
 }
 
-// func_0892CD74(source, out, buffer): copies the section's halfword +0x1E and byte +0x29, source's 12 halfwords at
-// +0x108 to out+0x138.., its +0x120 / +0x122 and the section's bytes +0x24 / +0x23 (out+0x156 cleared).
-void func_0892CD74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    put16(rt, out + 0x152u, half_u(rt, buffer + 0x1Eu));
-    put8(rt, out + 0x154u, byte_u(rt, buffer + 0x29u));
-    for (std::uint32_t index = 0u; index < 12u; ++index) put16(rt, out + 0x138u + index * 2u, half_u(rt, source + 0x108u + index * 2u));
-    put16(rt, out + 0x150u, half_u(rt, source + 0x120u));
-    put8(rt, out + 0x157u, byte_u(rt, source + 0x122u));
-    put8(rt, out + 0x156u, 0u);
-    put8(rt, out + 0x155u, byte_u(rt, buffer + 0x24u));
-    put8(rt, out + 0x158u, byte_u(rt, buffer + 0x23u));
-}
-
 // func_0892CF9C(source, out, buffer): the levels out+0xC0.. raised by the section's byte +7, out+0xBD by +8, the limits
 // scaled by its halfwords +0 / +2.
 void func_0892CF9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { raise_levels(rt, ctx.gpr[5], ctx.gpr[6], 7u, 8u, 0u); }
 
 // func_0892D1C0(source, out, buffer): func_0892CF9C with the section's bytes +9 / +0xA and halfwords +4 / +6.
 void func_0892D1C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { raise_levels(rt, ctx.gpr[5], ctx.gpr[6], 9u, 0xAu, 4u); }
-
-// func_0892DBB4(source, out, buffer): out+0x1A8 / +0x1A9 from func_089324F8(source, b, c, a, d) with the section's bytes
-// +4, +5, +3 and source+0x127, then +8, +9, +7 and source+0x128.
-void func_0892DBB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    put8(rt, out + 0x1A8u, call_set(rt, ctx, 0x089324F8u, {source, byte_u(rt, buffer + 4u), byte_u(rt, buffer + 5u),
-                                                           byte_u(rt, buffer + 3u), byte_u(rt, source + 0x127u)}));
-    put8(rt, out + 0x1A9u, call_set(rt, ctx, 0x089324F8u, {source, byte_u(rt, buffer + 8u), byte_u(rt, buffer + 9u),
-                                                           byte_u(rt, buffer + 7u), byte_u(rt, source + 0x128u)}));
-}
-
-// func_0892D730(source, out, buffer): the section's byte +5 to out+0x1C2, out+0x1C0 from func_089324F8(source, +9, +0xA,
-// +8, source+0x14E or 1 when that is 0), its bytes +4 / +6 to out+0x1C1 / +0x1C3.
-void func_0892D730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    put8(rt, out + 0x1C2u, byte_u(rt, buffer + 5u));
-    const std::uint32_t rank = byte_u(rt, source + 0x14Eu);
-    put8(rt, out + 0x1C0u, call_set(rt, ctx, 0x089324F8u, {source, byte_u(rt, buffer + 9u), byte_u(rt, buffer + 0xAu),
-                                                           byte_u(rt, buffer + 8u), rank != 0u ? rank : 1u}));
-    put8(rt, out + 0x1C1u, byte_u(rt, buffer + 4u));
-    put8(rt, out + 0x1C3u, byte_u(rt, buffer + 6u));
-}
 
 // func_0892DC20(source, out, buffer): copies the section's fields to out (+0xE / +0x10 with 0x7C added; +0x1A / +0x1B
 // plus source+0x15E); when func_08932D40(source) / func_08932DA0(source) answer 6..10, its bytes +0x18 / +0x19 also go
@@ -713,43 +531,6 @@ void func_0892DC20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put8(rt, out + 0x1E3u, b(0x18u));
         put8(rt, out + 0x1E5u, b(0x19u));
     }
-}
-
-// func_0892D794(source, out, buffer): out+0x1BA..+0x1BF from four func_089324F8(source, b, c, a, d) answers and two
-// copied bytes (d = source+0x14F or 1, +0x150, +0x151 or 1, +0x152), and out+0x1B8 packing the low two bits of the
-// section's bytes +3, +9, +0xE, +0x14.
-void func_0892D794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const auto b = [&](std::uint32_t offset) { return byte_u(rt, buffer + offset); };
-    const auto or_one = [](std::uint32_t value) { return value != 0u ? value : 1u; };
-    put8(rt, out + 0x1BAu, call_set(rt, ctx, 0x089324F8u, {source, b(5u), b(6u), b(4u), or_one(byte_u(rt, source + 0x14Fu))}));
-    put8(rt, out + 0x1BBu, b(8u));
-    put8(rt, out + 0x1BCu, call_set(rt, ctx, 0x089324F8u, {source, b(0xBu), b(0xCu), b(0xAu), byte_u(rt, source + 0x150u)}));
-    put8(rt, out + 0x1BDu, call_set(rt, ctx, 0x089324F8u, {source, b(0x10u), b(0x11u), b(0xFu), or_one(byte_u(rt, source + 0x151u))}));
-    put8(rt, out + 0x1BEu, b(0x13u));
-    put8(rt, out + 0x1BFu, call_set(rt, ctx, 0x089324F8u, {source, b(0x16u), b(0x17u), b(0x15u), byte_u(rt, source + 0x152u)}));
-    put8(rt, out + 0x1B8u, ((b(0x14u) & 3u) << 6) | ((b(0xEu) & 3u) << 4) | ((b(9u) & 3u) << 2) | (b(3u) & 3u));
-}
-
-// func_0892CB48(source, out, buffer): the section's 24 halfwords +0x24.. to out+0xD8.., its 24 bytes +0x5A.. to the
-// levels out+0xC0.., its byte +0x74 times 10 to out+0x108, and single fields to out+0x160, +0x120, +0xBD..+0xBF, +0x110,
-// +0x111.
-void func_0892CB48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    for (std::uint32_t index = 0u; index < 24u; ++index) put16(rt, out + 0xD8u + index * 2u, half_u(rt, buffer + 0x24u + index * 2u));
-    for (std::uint32_t index = 0u; index < 24u; ++index) put8(rt, out + 0xC0u + index, byte_u(rt, buffer + 0x5Au + index));
-    put16(rt, out + 0x108u, byte_u(rt, buffer + 0x74u) * 10u);
-    put8(rt, out + 0x160u, byte_u(rt, buffer + 0x58u));
-    put16(rt, out + 0x120u, half_u(rt, buffer + 0x22u));
-    put8(rt, out + 0xBDu, byte_u(rt, buffer + 0x57u));
-    put8(rt, out + 0xBEu, byte_u(rt, buffer + 0x56u));
-    put8(rt, out + 0xBFu, byte_u(rt, buffer + 0x59u));
-    put8(rt, out + 0x110u, byte_u(rt, buffer + 0x72u));
-    put8(rt, out + 0x111u, byte_u(rt, buffer + 0x73u));
 }
 
 // func_0892E424(source, out, buffer): four floats of the section (+4, +8, +0xC, +0x10) to the halfwords out+0x16, +0x18,
@@ -786,120 +567,24 @@ void func_0892E2A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     load_blocks(rt, ctx, frame, source, out, buffer, 0x210u, {0x1CAu, 0x1C8u, 0x1CCu, 0x1CEu});
 }
 
-// func_0892D898(source, out, buffer): the per-corner settings: 44 fields copied from the section and from source+0x131..
-// +0x13D, ten func_089324F8(source, b, c, a, d) answers (in pairs sharing `a`, with d = source+0x13E .. +0x147), the
-// section's byte +0x7A, source's halfwords +0x134 / +0x136 unless the section's byte +0x7D is set and its bytes +0x13A /
-// +0x13B (widened) unless its byte +0x7B is set, then the byte +0x90 and source's halfwords +0x164 / +0x166.
-void func_0892D898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t buffer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    put8(rt, out + 0x92u, byte_u(rt, buffer + 0x39u));
-    put8(rt, out + 0x93u, byte_u(rt, buffer + 0x3Au));
-    put8(rt, out + 0x94u, byte_u(rt, buffer + 0x3Du));
-    put8(rt, out + 0x95u, byte_u(rt, buffer + 0x3Eu));
-    put8(rt, out + 0x5Au, byte_u(rt, buffer + 0x48u));
-    put8(rt, out + 0x72u, byte_u(rt, buffer + 0x49u));
-    put8(rt, out + 0x1D0u, byte_u(rt, buffer + 0x23u));
-    put8(rt, out + 0x1D1u, byte_u(rt, buffer + 0x24u));
-    put8(rt, out + 0x1D2u, byte_u(rt, buffer + 0x25u));
-    put8(rt, out + 0x1D3u, byte_u(rt, buffer + 0x26u));
-    put8(rt, out + 0x1D8u, byte_u(rt, buffer + 0x27u));
-    put8(rt, out + 0x1D9u, byte_u(rt, buffer + 0x28u));
-    put8(rt, out + 0x1DAu, byte_u(rt, buffer + 0x29u));
-    put8(rt, out + 0x1DBu, byte_u(rt, buffer + 0x2Au));
-    put8(rt, out + 0x1D4u, byte_u(rt, buffer + 0x2Bu));
-    put8(rt, out + 0x1D5u, byte_u(rt, buffer + 0x2Cu));
-    put8(rt, out + 0x1D6u, byte_u(rt, buffer + 0x2Du));
-    put8(rt, out + 0x1D7u, byte_u(rt, buffer + 0x2Eu));
-    put8(rt, out + 0x1DCu, byte_u(rt, buffer + 0x2Fu));
-    put8(rt, out + 0x1DDu, byte_u(rt, buffer + 0x30u));
-    put8(rt, out + 0x1DEu, byte_u(rt, buffer + 0x31u));
-    put8(rt, out + 0x1DFu, byte_u(rt, buffer + 0x32u));
-    put8(rt, out + 0x90u, byte_u(rt, buffer + 0x21u));
-    put8(rt, out + 0x91u, byte_u(rt, buffer + 0x22u));
-    put8(rt, out + 0x5Bu, byte_u(rt, buffer + 0x70u));
-    put8(rt, out + 0x73u, byte_u(rt, buffer + 0x71u));
-    put8(rt, out + 0x5Cu, byte_u(rt, buffer + 0x4Cu));
-    put8(rt, out + 0x5Eu, byte_u(rt, buffer + 0x4Eu));
-    put8(rt, out + 0x60u, byte_u(rt, buffer + 0x50u));
-    put8(rt, out + 0x62u, byte_u(rt, buffer + 0x52u));
-    put8(rt, out + 0x74u, byte_u(rt, buffer + 0x4Du));
-    put8(rt, out + 0x76u, byte_u(rt, buffer + 0x4Fu));
-    put8(rt, out + 0x78u, byte_u(rt, buffer + 0x51u));
-    put8(rt, out + 0x7Au, byte_u(rt, buffer + 0x53u));
-    put16(rt, out + 0x66u, byte_u(rt, buffer + 0x3Bu));
-    put16(rt, out + 0x7Eu, byte_u(rt, buffer + 0x3Cu));
-    put8(rt, out + 0x65u, byte_u(rt, buffer + 0x4Au));
-    put8(rt, out + 0x7Du, byte_u(rt, buffer + 0x4Bu));
-    put8(rt, out + 0x88u, byte_u(rt, source + 0x131u));
-    put8(rt, out + 0x89u, byte_u(rt, source + 0x132u));
-    put8(rt, out + 0x8Eu, byte_u(rt, source + 0x138u));
-    put8(rt, out + 0x8Fu, byte_u(rt, source + 0x139u));
-    put8(rt, out + 0x8Cu, byte_u(rt, source + 0x13Cu));
-    put8(rt, out + 0x8Du, byte_u(rt, source + 0x13Du));
-    const auto b = [&](std::uint32_t offset) { return byte_u(rt, buffer + offset); };
-    const auto rate = [&](std::uint32_t target, std::uint32_t first, std::uint32_t second, std::uint32_t shared, std::uint32_t own) {
-        put8(rt, out + target, call_set(rt, ctx, 0x089324F8u, {source, b(first), b(second), b(shared), byte_u(rt, source + own)}));
-    };
-    rate(0x5Du, 0x55u, 0x56u, 0x54u, 0x13Eu);
-    rate(0x5Fu, 0x58u, 0x59u, 0x54u, 0x13Fu);
-    rate(0x61u, 0x5Cu, 0x5Du, 0x5Bu, 0x13Eu);
-    rate(0x63u, 0x5Fu, 0x60u, 0x5Bu, 0x13Fu);
-    rate(0x75u, 0x63u, 0x64u, 0x62u, 0x142u);
-    rate(0x77u, 0x66u, 0x67u, 0x62u, 0x143u);
-    rate(0x79u, 0x6Au, 0x6Bu, 0x69u, 0x144u);
-    rate(0x7Bu, 0x6Du, 0x6Eu, 0x69u, 0x145u);
-    rate(0x59u, 0x73u, 0x74u, 0x72u, 0x146u);
-    rate(0x71u, 0x77u, 0x78u, 0x76u, 0x147u);
-    put8(rt, out + 0xA8u, b(0x7Au));
-    if (b(0x7Du) == 0u) {
-        put16(rt, out + 0x9Au, half_u(rt, source + 0x134u));
-        put16(rt, out + 0x9Cu, half_u(rt, source + 0x136u));
-    }
-    if (b(0x7Bu) == 0u) {
-        put16(rt, out + 0x68u, byte_u(rt, source + 0x13Au));
-        put16(rt, out + 0x80u, byte_u(rt, source + 0x13Bu));
-    }
-    put8(rt, out + 0x29u, b(0x90u));
-    put16(rt, out + 0x6Au, half_u(rt, source + 0x164u));
-    put16(rt, out + 0x82u, half_u(rt, source + 0x166u));
-}
-
 } // namespace hot_batch_133
 } // namespace gt::game
 
 #define HOT133(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_133::name, gt::ReturnKind::kind)
 HOT133(0x08831648u, func_08831648, Word);
 HOT133(0x0892F0A8u, func_0892F0A8, Word);
-HOT133(0x0892C9F0u, func_0892C9F0, Void);
-HOT133(0x0892CA0Cu, func_0892CA0C, Void);
-HOT133(0x0892CD18u, func_0892CD18, Void);
-HOT133(0x0892CDD4u, func_0892CDD4, Void);
-HOT133(0x0892D700u, func_0892D700, Void);
 // HOT133(0x0892D71Cu, func_0892D71C, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892CE18u, func_0892CE18, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
-HOT133(0x0892CE74u, func_0892CE74, Void);
 // HOT133(0x0892CF40u, func_0892CF40, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892D108u, func_0892D108, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892D164u, func_0892D164, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
-HOT133(0x0892D5ECu, func_0892D5EC, Void);
 // HOT133(0x0892D648u, func_0892D648, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892D6A4u, func_0892D6A4, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
-HOT133(0x0892D32Cu, func_0892D32C, Void);
 // HOT133(0x0892D3E0u, func_0892D3E0, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
-HOT133(0x0892D47Cu, func_0892D47C, Void);
 // HOT133(0x0892D520u, func_0892D520, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892CF9Cu, func_0892CF9C, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
 // HOT133(0x0892D1C0u, func_0892D1C0, Void);  // batch 133: compared 0 in the fast gate (an optional profile section the routes do not load)
-HOT133(0x0892DBB4u, func_0892DBB4, Void);
-HOT133(0x0892D730u, func_0892D730, Void);
 HOT133(0x0892DC20u, func_0892DC20, Void);
-HOT133(0x0892D794u, func_0892D794, Void);
-HOT133(0x0892CB48u, func_0892CB48, Void);
 HOT133(0x0892E424u, func_0892E424, Void);
 HOT133(0x0892E12Cu, func_0892E12C, Void);
 HOT133(0x0892E2A4u, func_0892E2A4, Void);
-HOT133(0x0892D898u, func_0892D898, Void);
-HOT133(0x0892CD74u, func_0892CD74, Void);

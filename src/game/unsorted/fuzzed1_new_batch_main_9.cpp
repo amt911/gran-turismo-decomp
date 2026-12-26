@@ -303,24 +303,6 @@ void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 // (vtable 0x08CC3BA8, +0x404 cleared), the marker 0x12345678 at +0x840, func_088F5AFC(self+0x844), -1 at +0x9C8 and the
 // bytes at +0x9CC / +0x9C4, the words at +0x9B8 / +0x9BC cleared. v0 ends at -1.
 
-// func_0891FE68(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
-// slot and are cleared; then func_08925FF8(self) and a tail jump to func_08B64654(self).
-void func_0891FE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC5DC8u);
-    std::uint32_t slot = self;
-    for (std::uint32_t i = 0u; i != 13u; ++i, slot += 4u) {
-        const std::uint32_t object = word(rt, slot + 0x250u);
-        if (object != 0u) {
-            call_vtable_in_v0(rt, ctx, object, 4u, {object});
-            put(rt, slot + 0x250u, 0u);
-        }
-    }
-    call_set(rt, ctx, 0x08925FF8u, {self});
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // func_08930F8C(self, second) -> 1 when func_08938CB4(func_089363FC(), func_08936578(it, ?, pair.v0, pair.v1), second) is
 // non-zero: the pair comes from func_08931900(self), and a pair of -1/-1 answers 0 without any of the three calls.
 
@@ -413,4 +395,3 @@ void func_0891FE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_f1::name, gt::ReturnKind::kind)
-NEW9(0x0891FE68u, func_0891FE68, Word);

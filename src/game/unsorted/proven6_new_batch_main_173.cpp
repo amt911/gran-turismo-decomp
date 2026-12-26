@@ -112,11 +112,8 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
     call(rt, ctx, action, {object});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_0897DB90(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x0897DB50u, 0x08CA334Cu, 0x0897D738u); }
-
 } // namespace
 } // namespace new_batch_main_173_p6
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p6::name, gt::ReturnKind::kind)
-NEWMAIN173(0x0897DB90u, func_0897DB90, Word);

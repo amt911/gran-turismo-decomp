@@ -59,13 +59,8 @@ void build_2c_and_store(Runtime &rt, AllegrexContext &ctx, u32 builder) {
     call(rt, ctx, 0x089BA130u, {slot, sp});
 }
 
-void func_0899C7F4(Runtime &rt, AllegrexContext &ctx) { build_2c_and_store(rt, ctx, 0x0899C6E0u); }
-void func_0899CA0C(Runtime &rt, AllegrexContext &ctx) { build_2c_and_store(rt, ctx, 0x0899C900u); }
-
 } // namespace
 } // namespace new_batch_main_1733
 } // namespace gt::game
 
 #define NEW1733(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1733::name, gt::ReturnKind::kind)
-NEW1733(0x0899C7F4u, func_0899C7F4, Word);
-NEW1733(0x0899CA0Cu, func_0899CA0C, Word);

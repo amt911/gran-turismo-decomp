@@ -242,30 +242,6 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// 0x089B8DA0 (a0 = self, a1 = a flag, a2 = an object, a3 = an extra value): 0x08A5BA28(object); the object's +0x48 member
-// through 0x089B8BB4(member, flag, object) when set; with the flag, 0x089BA6CC(object, self), 0x089BAA60(object, flag) and
-// 0x089BA6CC(object, 0); 0x089B8C6C(self, object, extra); the virtual +0x190 of the object at self's +4 with (it, object); then
-// the tail call 0x08A5B970(object).
-void func_089B8DA0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 object = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    call(rt, ctx, 0x08A5BA28u, {object});
-    const u32 member = word(rt, object + 0x48u);
-    if (member != 0u) call(rt, ctx, 0x089B8BB4u, {member, flag, object});
-    if (flag != 0u) {
-        call(rt, ctx, 0x089BA6CCu, {object, self});
-        call(rt, ctx, 0x089BAA60u, {object, flag});
-        call(rt, ctx, 0x089BA6CCu, {object, 0u});
-    }
-    call(rt, ctx, 0x089B8C6Cu, {self, object, extra});
-    const u32 owner = word(rt, self + 4u);
-    virtual_call(rt, ctx, owner, 0x190u, {owner, object});
-    tail_call(ctx, 0x08A5B970u, {object});
-}
-
 // 0x089C946C (a0 = object): the ring at +0x48 (its sentinel at +0x4C) is emptied under the global lock 0x08CF4E98: every node
 // from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through func_08A5BB7C(0x08CA638C)) and the
 // next node comes from 0x08B5F100; then 0x08C01C34(ring, ring's +8), the ring reset to empty and the lock released by tail call.
@@ -288,4 +264,3 @@ void func_089B8DA0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p9::name, gt::ReturnKind::kind)
-NEW949(0x089B8DA0u, func_089B8DA0, Word);

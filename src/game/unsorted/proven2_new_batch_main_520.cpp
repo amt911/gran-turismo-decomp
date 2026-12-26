@@ -58,17 +58,6 @@ void init_with_zero_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 // --- a value taken from a pointer, then a tail call ----------------------------------------------------------
 
-// 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
-// the call's delay slot); func_08909AF0(object, value) is a tail call.
-// 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
-// object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
-// 0x08AA643C (a0 = object): func_08AA61D8(a0, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
-// read back big-endian.
-void func_08AA643C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    (void)call(rt, ctx, 0x08AA61D8u, {ctx.gpr[4], frame.at(0u), 0x2u});
-    ctx.gpr[2] = (byte_u(rt, frame.at(0x1u)) << 8) | byte_u(rt, frame.at(0x0u));
-}
 // 0x08ABCE64: func_08ABCD8C(), func_08ABBBB8(), func_08ABC584(singleton 0x08CFFAA8), then func_08ABC69C as a tail
 // call with the singleton (the last call's registers are what it gets; a0 is modelled as the value it was called
 // with).
@@ -161,4 +150,3 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p2::name, gt::ReturnKind::kind)
-NEW520(0x08AA643Cu, func_08AA643C, Word);

@@ -38,54 +38,7 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 address, std::initi
     return result;
 }
 
-void func_088D4014(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    s32 step = static_cast<s32>(ctx.gpr[6]);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 record = frame.at(0u);
-
-    (void)call_full(rt, ctx, 0x088D2F9Cu, {record});
-    const u32 part = call_full(rt, ctx, 0x088DB5C4u, {word(rt, object)}).v0;
-    const u32 count = call_full(rt, ctx, 0x088D9F80u, {word(rt, object)}).v0;
-    if (part == 0u) {
-        (void)call_full(rt, ctx, 0x088D3E98u, {output, object, static_cast<u32>(step), 0xFFFFFFFFu});
-        ctx.gpr[2] = output;
-        return;
-    }
-    // v0 stays the count's value for the clamp below (a non-positive count answers 1).
-    float divisor = static_cast<float>(static_cast<s32>(count));
-    u32 limit = count;
-    if (static_cast<s32>(count) <= 0) {
-        limit = 1u;
-        divisor = 1.0f;
-    }
-    const s32 clamped = (step < static_cast<s32>(limit)) ? step : static_cast<s32>(limit) - 1;
-    const float base = call_full(rt, ctx, 0x088FB028u, {part, object, static_cast<u32>(step), 0xFFFFFFFFu}).f0;
-    step = clamped;
-    const float distance = psp_mul(base / divisor, static_cast<float>(step));
-    put_float(rt, record + 0x18u, distance);
-    const u32 holder = word(rt, word(rt, object) + 0x61Cu);
-    (void)call_full(rt, ctx, 0x088D390Cu, {holder, record, record + 0xCu, 6u}, {distance, 0.0f});
-
-    const u32 w0 = word(rt, record), w1 = word(rt, record + 4u), w2 = word(rt, record + 8u), w3 = word(rt, record + 0xCu);
-    const u32 w4 = word(rt, record + 0x10u), w5 = word(rt, record + 0x14u), w6 = word(rt, record + 0x18u);
-    const u32 w7 = word(rt, record + 0x1Cu);
-    put(rt, output, w0);
-    put(rt, output + 4u, w1);
-    put(rt, output + 8u, w2);
-    put(rt, output + 0xCu, w3);
-    put(rt, output + 0x14u, w5);
-    put(rt, output + 0x10u, w4);
-    rt.memory().store8(output + 0x20u, 1u);
-    put(rt, output + 0x18u, w6);
-    put(rt, output + 0x1Cu, w7);
-    rt.memory().store8(record + 0x20u, 1u);
-    ctx.gpr[2] = output;
-}
-
 }  // namespace
 }  // namespace big_088D4014
 }  // namespace gt::game
 
-GT_DECOMP(0x088D4014u, gt::game::big_088D4014::func_088D4014, gt::ReturnKind::Word);

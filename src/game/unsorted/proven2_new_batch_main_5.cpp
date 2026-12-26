@@ -126,17 +126,6 @@ void unwrapped_call(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u3
 }
 
 
-// 0x089897D0: a temporary on the stack (0x089896CC fills it), its word must be non-null (0x08CA39F0 names it), the
-// region at +0xF0 of it is reset (0x089833D0(object, 0, 0)) and the temporary is destroyed.
-void func_089897D0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x089896CCu, {sp});
-    const u32 object = word(rt, sp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA39F0u});
-    call(rt, ctx, 0x089833D0u, {object + 0xF0u, 0u, 0u});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // --- the guarded object accessors ----------------------------------------------------------------------------------
 
 // a1 = a holder whose word at +0xC (at +0 for the 0x08B86B68 / 0x08B88xxx ones) must be non-null (`name` reports it):
@@ -226,18 +215,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 
 // 0x089B7178 (a0 = this): the vtable word at +0, its second vtable word at +0x38, the three members +0x134, +0x130
 // and +0x12C destroyed, then the base destructor in a tail call.
-
-// 0x089BFDA0 (a0 = this): the vtable word at +0 and its second one at +0x38, 0x08B28DC4(this + 0x2B0),
-// 0x08A5B9EC(this + 0x264), 0x08A19DD4(this + 0x22C), then the base destructor in a tail call.
-void func_089BFDA0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CCA568u);
-    put(rt, self + 0x38u, 0x08CCA7A8u);
-    call(rt, ctx, 0x08B28DC4u, {self + 0x2B0u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x264u});
-    call(rt, ctx, 0x08A19DD4u, {self + 0x22Cu});
-    tail_call(ctx, 0x089E2430u, {self});
-}
 
 // --- single-shape functions ---------------------------------------------------------------------------------------
 
@@ -363,11 +340,6 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A70338u, 0x08CB0928u, 0x10Cu); }
-// func_08A704C8 with other constants:
-void func_08A70F80(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A70F28u, 0x08CB0A14u, 0x10Cu); }
-void func_08A71EC8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A71E70u, 0x08CB0A94u, 0x11Cu); }
-
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4
 // zeroed, then 0x08AC718C(this + 0x5BC), 0x08C3CCD0(this + 0x578), 0x08B0C808(this + 0x438) and the tail call
 // 0x08B28BE0(this + 8).
@@ -387,8 +359,3 @@ void func_08A71EC8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p2::name, gt::ReturnKind::kind)
-NEW5(0x089897D0u, func_089897D0, Word);
-NEW5(0x089BFDA0u, func_089BFDA0, Word);
-NEW5(0x08A704C8u, func_08A704C8, Word);
-NEW5(0x08A70F80u, func_08A70F80, Word);
-NEW5(0x08A71EC8u, func_08A71EC8, Word);

@@ -125,8 +125,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt, ctx); }
-
 // --- 08B20330: initializes a state block: -1 at +0 and zeros at +4..+0xC, two 0x100-byte tables copied in at +0x10
 // --- 08B3265C: starts a subsystem: asks 0x08B321C8 whether it is available, opens 0x08D69110, then copies this's 9-byte
 // descriptor at +0xC into a local (its first word goes to 0x08B2E0B0), allocates a 0x2C00-byte pool (0x08C7AF18) and
@@ -154,4 +152,3 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 } // namespace gt::game
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
-NEW972(0x0898325Cu, func_0898325C, Void);

@@ -166,31 +166,11 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in [first, end), running 0x08BDD7C8 on the two words
 // at +0x10/+0x14, releasing the +0x10 object, then 0x08BDD7B8 on the two words at +0 and +4 and releasing the +0 object.
 
-// 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
-// build the result (int or float).
-void func_08C0AF24(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx, 0x089EE140u, 0x08A85B1Cu, false); }
-
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from a0-4 downward; a
 // non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and tail-calls 0x08A5BAD8 with the end.
 
 // 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68, then copy `count`
 // bytes from a3 to word(a0)+a1 (one byte directly when count is 1); v0 = a0.
-
-// 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
-// when non-null build the result at sp through 0x08A44D9C and store it.
-void func_08833954(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 destination = ctx.gpr[4];
-    call(rt, ctx, 0x088297A8u, {frame.at(4)});
-    const u32 handle = word(rt, frame.at(4));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 inner = call(rt, ctx, 0x088294D0u, {handle});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    const u32 value = call(rt, ctx, 0x0885EE7Cu, {inner, frame.at(8)});
-    if (value == 0u) return;
-    call(rt, ctx, 0x08A44D9Cu, {frame.at(0), value, word(rt, frame.at(8)), 0u});
-    release_result(rt, ctx, destination, frame.at(0));
-}
 
 // 0x0887F458 (a0 = object): store the two vtables, run 0x0886AA0C with modes 5, 2, 4 and 3, release the member at
 // +0x74 through its first virtual, store the final vtable and tail-call 0x0886A858.
@@ -232,5 +212,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p8::name, gt::ReturnKind::kind)
-NEW535(0x08833954u, func_08833954, Word);
-NEW535(0x08C0AF24u, func_08C0AF24, Word);

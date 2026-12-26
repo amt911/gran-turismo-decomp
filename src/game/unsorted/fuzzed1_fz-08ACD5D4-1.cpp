@@ -139,84 +139,6 @@ u32 swap_relocate(Runtime &rt, u32 address, u32 delta) {
 // 0x08C14850 from the 64-bit constants at 0x08C8E110..0x08C8E138); mode 0 with 0xFFFF ends in a tail call of
 // 0x08B28DC4 with the state 0x08CF61B0; every other combination returns 0xFFFF.
 
-// 0x08ACD5D4 (a0 = the owner, a1 = the object): a state-machine step of a loader: while the flag byte at object + 0xE8
-// is set, it locks the object's mutex (0x08B344E0 / 0x08B3457C around the work), asks 0x08C7ADE8 for a status from
-// the words at + 0xB4 / + 0xBC / + 0xC0, and either appends a 0xC-byte record to the list its arithmetic on the words
-// at + 4 / + 0x10 / + 0x14 addresses (0x08B79A88 sizes the buffer), waits (0x08B2E2B8) and repeats, or clears the
-// flag and returns. Status 0x80618001 with the owner's byte at + 0x304 set raises the hurry flag at + 0xE1 and waits
-// 10000, otherwise it waits 1000 or runs 0x08ACD4A8. v0 = the last callee's result.
-void func_08ACD5D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 mutex = object + 0x84u;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    for (;;) {
-        call_set(rt, ctx, 0x08B344E0u, {mutex});
-        if (byte_u(rt, object + 0xE8u) == 0u) {
-            call_set(rt, ctx, 0x08B3457Cu, {mutex});
-            return;
-        }
-        call_set(rt, ctx, 0x08B3457Cu, {mutex});
-        const u32 inner = word(rt, object + 0xB0u) + 0x164u;
-        call_set(rt, ctx, 0x08B344E0u, {inner});
-        const u32 hurry = byte_u(rt, owner + 0x304u) & 0xFFu;
-        const u32 status = call_set(rt, ctx, 0x08C7ADE8u,
-                                    {word(rt, object + 0xB4u), word(rt, object + 0xC0u), word(rt, object + 0xBCu), sp});
-        call_set(rt, ctx, 0x08B3457Cu, {inner});
-        if (status != 0u) {
-            if (status != 0x80618001u) {
-                ctx.gpr[2] = 0x80618001u;  // the delay-slot lui / ori left v0 = 0x80618001
-                put8(rt, object + 0xE8u, 0u);
-                return;
-            }
-            if (hurry != 0u) {
-                call_set(rt, ctx, 0x08B2E2B8u, {0x2710u});
-                put8(rt, object + 0xE1u, 1u);
-            } else {
-                call_set(rt, ctx, 0x08ACD4A8u, {owner, object});
-            }
-            continue;
-        }
-        const u32 list = word(rt, object + 0xBCu);
-        u32 record = word(rt, list + 4u);
-        const u32 extra = word(rt, object + 0xDCu);
-        if (record == 0xFFFFFFFFu) record = word(rt, object + 0xD4u) + 0xBBBu;
-        put(rt, object + 0xD4u, record);
-        if (call_set(rt, ctx, 0x08ACCD34u, {owner, object, extra, sp + 4u}) != 0u) {
-            ctx.gpr[2] = word(rt, sp + 4u);  // the branch's delay slot `lw v0, 4(sp)`
-            put8(rt, object + 0xE8u, 0u);
-            return;
-        }
-        if (word(rt, sp + 4u) == 0u) {
-            call_set(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-            continue;
-        }
-        call_set(rt, ctx, 0x08B34888u, {object});
-        u32 table = word(rt, object + 0xACu);
-        if (word(rt, table + 0x18u) == word(rt, table + 0xCu)) {
-            call_set(rt, ctx, 0x08B34B2Cu, {object});
-            call_set(rt, ctx, 0x08B344E0u, {mutex});
-            if (byte_u(rt, object + 0xE8u) == 0u) {
-                call_set(rt, ctx, 0x08B3457Cu, {mutex});
-                call_set(rt, ctx, 0x08B34B24u, {object});
-                return;
-            }
-            call_set(rt, ctx, 0x08B3457Cu, {mutex});
-            table = word(rt, object + 0xACu);
-        }
-        const u32 slot = word(rt, table + 0x10u) + word(rt, table + 4u) * word(rt, table + 0x14u);
-        const u32 stride = (word(rt, owner + 0x518u) << 17) + (word(rt, owner + 0x518u) << 13);
-        call_set(rt, ctx, 0x08B79A88u, {word(rt, slot), word(rt, object + 0xDCu), stride});
-        put(rt, slot + 8u, record);
-        put(rt, slot + 0xCu, word(rt, object + 0xD8u));
-        put(rt, object + 0xD8u, word(rt, object + 0xD8u) + 1u);
-        call_set(rt, ctx, 0x08B24A8Cu, {word(rt, object + 0xACu), 1u});
-        call_set(rt, ctx, 0x08B34B24u, {object});
-        call_set(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-    }
-}
-
 // 0x0887B768 (a0 = the pool, a1 = an argument for 0x088A5820): takes the first free bit of the 0x18-slot bitmap at
 // + 0x28 (0x18 when all are used), builds a slot record (0x38 bytes each, the word at + 0x60 is the handle
 // 0x088A26E0 returns) and, when the slot is real, sets its bit, bumps the 24-bit sequence at + 0x24 and hands the
@@ -357,4 +279,3 @@ inline void unswap_sub(Runtime &rt, u32 address, u32 delta) {
 } // namespace gt::game
 
 #define MAIN22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_22_f1::name, gt::ReturnKind::kind)
-MAIN22(0x08ACD5D4u, func_08ACD5D4, Word);

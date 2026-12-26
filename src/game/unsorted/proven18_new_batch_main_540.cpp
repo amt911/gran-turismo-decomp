@@ -140,39 +140,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // and states 3 or a negative answer ask 0x08C7B1E8, after whose success a zero state clears +0xA4 through 0x08B34CA0.
 // The lock is always released by the tail call 0x08B34B24.
 
-// 0x08BBE774 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
-// [a2, word(a0+4)) in 16-byte elements through 0x08B957D8 (which takes the first word) plus the three words after it,
-// appends through 0x08BBE6F0 and shrinks the container's size by the copied byte count with the low four bits cleared.
-// v0 = a1, v1 = the new size.
-void func_08BBE774(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 count = static_cast<s32>(sra(word(rt, self + 4u) - source, 4));
-    u32 out = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 i = 0; i < count; ++i) {
-            call(rt, ctx, 0x08B957D8u, {out, from});
-            const u32 first = word(rt, from + 4u);
-            const u32 second = word(rt, from + 8u);
-            const u32 third = word(rt, from + 0xCu);
-            put(rt, out + 4u, first);
-            put(rt, out + 8u, second);
-            put(rt, out + 0xCu, third);
-            from += 0x10u;
-            out += 0x10u;
-        }
-    }
-    call(rt, ctx, 0x08BBE6F0u, {out, word(rt, self + 4u), frame.at(0u)});
-    const u32 size = word(rt, self + 4u);
-    const u32 new_size = size - ((source - destination) & ~15u);
-    put(rt, self + 4u, new_size);
-    ctx.gpr[2] = destination;
-    ctx.gpr[3] = new_size;
-}
-
 // 0x08BCF9E4 (a0 = first, a1 = second, a2 = third, a3 = fourth, t0 = fifth, t1 = pointer to a pair of words): the pair
 // is copied to sp (the word at +4, when not null, has its count at +4 bumped first) and 0x08961928 is called with
 // a0-a3, t0, t1 = fifth and t2 = sp; the word at sp+4 then gives up a reference at +4 and, when that was the last, its
@@ -219,4 +186,3 @@ void func_08BBE774(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p18::name, gt::ReturnKind::kind)
-NEW540(0x08BBE774, func_08BBE774, Word);

@@ -83,11 +83,6 @@ void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, 
 
 // 0x08A5176C: func_08B2E924(this) runs under a 0x10 frame with s0 = this, then func_08A5159C(this) takes over.
 
-// 0x08A64E60: tag 3, vtable 0x08CD2908, then func_08A75D04 on the object + 8.
-void func_08A64E60(Runtime &rt, AllegrexContext &ctx) {
-    tagged_object_tail(rt, ctx, 0x3u, 0x08CD2908u, 0x08A75D04u);
-}
-
 // 0x08A65EE0: tag 0x15, vtable 0x08CD2BD8, then func_08A75D04 on the object + 8.
 
 // 0x08A66F3C: tag 0x25, vtable 0x08CD2E58, then func_08A75D04 on the object + 8.
@@ -97,18 +92,6 @@ void func_08A64E60(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A98290: func_08A5D444(a0, a1) then func_08A8DC88(a1, its answer).
 
 // 0x08AC4440: five zero words at +0x120..+0x130 of the object, then func_08B0C99C on the object + 8 (tail call).
-
-// 0x08ACCD34 (a0, a1 = object, a2 = a word, a3 = an argument): a2 is stored at the global 0x08D00408 and its address becomes
-// a3; the tail call func_08C7AD20 gets word(a1+0xB4), word(a1+0xBC), word(a1+0xD0), 0x08D00408 and a3 as t0.
-void func_08ACCD34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 last = ctx.gpr[7];
-    put(rt, 0x08D00408u, ctx.gpr[6]);
-    const u32 argument3 = word(rt, object + 0xD0u);
-    const u32 argument0 = word(rt, object + 0xB4u);
-    const u32 argument1 = word(rt, object + 0xBCu);  // the jump's delay slot runs before the tail call
-    tail_call(ctx, 0x08C7AD20u, {argument0, argument1, argument3, 0x08D00408u, last});
-}
 
 // 0x08AD0878: func_08B2F0D4(a0..a3) runs under a 0x10 frame, then slot 0x24 of the vtable of the singleton word 0x08CFFAAC
 // is tail-called with the singleton as a0.
@@ -139,6 +122,4 @@ void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p7::name, gt::ReturnKind::kind)
-NEW919(0x08A64E60u, func_08A64E60, Word);
-NEW919(0x08ACCD34u, func_08ACCD34, Word);
 NEW919(0x08B322A0u, func_08B322A0, Word);

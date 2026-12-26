@@ -60,35 +60,7 @@ FlagBit last_flag(Runtime &rt, u32 manager) {
     return {address, static_cast<u32>(remainder)};
 }
 
-void func_08978D3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 manager = ctx.gpr[4];
-    const u32 cls = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 mutex = manager + 0x20u;
-    const u32 list = frame.at(0u);
-    put(rt, list, list);
-    put(rt, list + 4u, list);
-
-    call_keep(rt, ctx, kLock, {mutex});
-    call_keep(rt, ctx, kMoveMatching, {manager + 0x18u, cls, list});
-    call_keep(rt, ctx, kUnlock, {mutex});
-
-    for (u32 node = word(rt, list); node != list; node = word(rt, node)) {
-        const bool same_start = word(rt, manager + 0x74u) == word(rt, manager + 0x7Cu);
-        const bool same_offset = word(rt, manager + 0x78u) == word(rt, manager + 0x80u);
-        if (same_start && same_offset) continue;
-        const FlagBit flag = last_flag(rt, manager);
-        if (((1u << (flag.bit & 31u)) & word(rt, flag.word_address)) == 0u) continue;
-        const u32 object = word(rt, node + 8u);
-        if (object == 0u) call_keep(rt, ctx, kNullError, {kNullText});
-        const u32 table = word(rt, object);
-        call_keep(rt, ctx, word(rt, table + kRunSlot), {object});
-    }
-    call_keep(rt, ctx, kReleaseList, {list});
-}
-
 } // namespace
 } // namespace big_08978D3C
 } // namespace gt::game
 
-GT_DECOMP(0x08978D3Cu, gt::game::big_08978D3C::func_08978D3C, gt::ReturnKind::Word);

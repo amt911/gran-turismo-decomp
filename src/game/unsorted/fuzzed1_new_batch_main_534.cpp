@@ -99,28 +99,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-// 0x08B61484(stream, position, remaining): feeds [position, position + remaining) to func_08B7E89C until it consumed
-// everything. A -1 answer asks func_08B77D40, whose word at +0 must be 4 to go on, otherwise the loop ends.
-// v0 = total - the bytes still unconsumed.
-void func_08B61484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = ctx.gpr[4];
-    u32 position = ctx.gpr[5];
-    u32 remaining = ctx.gpr[6];
-    const u32 total = remaining;
-    GuestFrame frame(ctx, 0x20u);
-    for (;;) {
-        const u32 consumed = call(rt, ctx, 0x08B7E89Cu, {stream, position, remaining});
-        if (consumed == 0xFFFFFFFFu) {
-            if (word(rt, call(rt, ctx, 0x08B77D40u)) != 4u) break;
-        } else {
-            remaining -= consumed;
-            position += consumed;
-            if (remaining == 0u) break;
-        }
-    }
-    ctx.gpr[2] = total - remaining;
-}
-
 // 0x08C792EC(self, source): clears the member word at self + 4, stores the three source words through the offsets
 // their own words at -0xC give (the first into self, the fourth into the object at source + 4), then initializes the
 // object at self + 8 and hands it to func_08C54A7C with self + [self - 0xC].
@@ -253,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_f1::name, gt::ReturnKind::kind)
-NEW534(0x08B61484u, func_08B61484, Word);

@@ -112,21 +112,6 @@ u32 copy_blocks_in_chunks(Runtime &rt, u32 source, u32 limit, u32 destination) {
 
 // --- 0x089BF71C: a member's virtual, between two locks of the block at +0x2B0 --------------------------------------------
 
-// --- 0x089E63F0: three calls on a temporary, then two state words -------------------------------------------------------
-void func_089E63F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), third);  // the first `jal`'s delay slot
-    call(rt, ctx, 0x08969188u, {frame.at(4u), frame.at(0u), third});
-    call(rt, ctx, 0x089E6218u, {self, argument, frame.at(4u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    put(rt, self + 0x1D8u, 2u);
-    put(rt, self + 0x1A4u, word(rt, self + 0x19Cu));
-    ctx.gpr[2] = 2u;
-}
-
 // --- 0x08A1D6B8: releases the reference at +0x14 through its virtual, resets the base, then frees -------------------------
 
 // --- 0x08A39B70: locks a block, clears three members of the object the accessor answers ----------------------------------
@@ -191,4 +176,3 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW931(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_931_p6::name, gt::ReturnKind::kind)
-NEW931(0x089E63F0u, func_089E63F0, Word);

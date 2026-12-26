@@ -380,47 +380,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 
 // --- the attribute accessors (one per field) ---
 
-// --- the word-field accessors ---
-// 0x0881F2D8: `member_accessor` with field 0x24, written out here because the shape reads a1 across its calls. a1 is
-// caller-saved, so every call below that does not set it runs with the previous callee's a1 (`call_keeping_a1` hands it
-// back), and the exit's v0 / v1 / f0 are the last callee's. In the read path the `beq`'s delay slot (0881F3A4) loads
-// a1 = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
-// path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its a1 instead.
-void func_0881F2D8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = ctx.gpr[29] + 8u;
-        call_keeping_a1(rt, ctx, 0x0881BD98u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-        const u32 object = call_keeping_a1(rt, ctx, 0x0881B068u, {owner});  // s1 = its v0, in the next call's delay slot
-        call_keeping_a1(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 subject = word(rt, holder);
-        // `bnel`: with a subject the delay slot loads v1 = word(subject) and the error call is skipped; with none the
-        // error call runs first and v1 is loaded afterwards, from address 0.
-        if (subject == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-        ctx.gpr[3] = word(rt, subject);
-        const u32 value = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x3Cu), {subject});
-        put(rt, object + 0x24u, value);
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = ctx.gpr[29] + 4u;
-    call_keeping_a1(rt, ctx, 0x0881BD98u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 object = call_keeping_a1(rt, ctx, 0x0881B068u, {owner});
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {handle});
-    call_keeping_a1(rt, ctx, 0x08A85B1Cu, {ctx.gpr[29], word(rt, object + 0x24u)});
-    const u32 appended = word(rt, ctx.gpr[29]);
-    if (text != ctx.gpr[29]) call_keeping_a1(rt, ctx, 0x08A5BAD8u, {text, appended});
-    else ctx.gpr[5] = appended;  // the delay slot's a1, for the case the beq skips 0x08A5BAD8
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {ctx.gpr[29]});
-}
-
 // --- the text-builder pairs ---
 
 // --- the indexed table readers ---
@@ -459,4 +418,3 @@ void func_0881F2D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p23::name, gt::ReturnKind::kind)
-NEW20(0x0881F2D8u, func_0881F2D8, Word);

@@ -37,25 +37,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08AB47A0: writes the vtable 0x08CD4A58 to *a0; when the object at a0+0x24 is not 0x08D74FD0 it runs 0x08B60804 and, if that
 // is <= 0, 0x08B8542C; then calls 0x08B1E9F0 (a0+0x14) and tail-returns the result of 0x08A780B0 (a0).
 
-// 0x08B2D234: calls 0x08B34D40(a0+0x58), sums (end - node - 0x10) over the 16 list heads at a0+0x10+4k and each node chain,
-// calls 0x08B34D80(a0+0x58), v0 = the sum.
-void func_08B2D234(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 lock = self + 0x58u;
-    call(rt, ctx, 0x08B34D40u, {lock});
-    u32 sum = 0u;
-    for (u32 k = 0; k < 16u; ++k) {
-        u32 node = word(rt, self + 4u * k + 0x10u);
-        while (node != 0u) {
-            sum = sum + (word(rt, node + 0x4u) - node) - 0x10u;
-            node = word(rt, node + 0xCu);
-        }
-    }
-    call(rt, ctx, 0x08B34D80u, {lock, 16u, 16u});  // a1/a2 = the loop's final counter and bound
-    ctx.gpr[2] = sum;
-}
-
 // 0x08B242AC: calls 0x08B344E0(a0+0x1C); when a1 != 0 calls 0x08B24A8C(a0, a1); calls 0x08B3457C(a0+0x1C); when *(a0+0xC) != 0
 // tail-calls 0x08B28C74(a0+0x44).
 
@@ -85,4 +66,3 @@ void func_08B2D234(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_f17::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x08B2D234u, func_08B2D234, Word);

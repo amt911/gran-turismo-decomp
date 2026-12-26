@@ -1,0 +1,96 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0898.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 get_char(Game &game, u32 source) {
+    return func_089EC9C8(game, source);
+}
+
+} // namespace
+
+GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, u32 source)) {
+    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEndOfInput = 0xFFFFFFFFu;
+    Frame frame(game, 0x40u);
+    const u32 string_slot = frame.at(4u);
+
+    u32 current = get_char(game, source);
+    if (current != 0x2Fu) {
+        if (current != 0x23u) {
+            return current;
+        }
+        // '#': collect the line into a std::string.
+        put(game, string_slot, kEmptyRep + 0xCu);
+        for (;;) {
+            u32 characters = word(game, string_slot);
+            const u32 next_length = word(game, characters - 0xCu) + 1u;
+            if (word(game, characters - 8u) < next_length || static_cast<s32>(word(game, characters - 4u)) > 0) {
+                func_08B864EC(game, string_slot, next_length);
+                characters = word(game, string_slot);
+            }
+            put8(game, characters + word(game, characters - 0xCu), static_cast<u8>(current));
+            characters = word(game, string_slot);
+            put(game, characters - 0xCu, next_length);
+            put(game, characters - 4u, 0u);
+            put8(game, characters + next_length, 0u);
+            current = get_char(game, source);
+            if (current == kEndOfInput || current == 0x0Au) break;
+        }
+        func_089861BC(game, source, string_slot);
+        const u32 rep = word(game, string_slot) - 0xCu;
+        if (rep != kEmptyRep) {
+            const u32 count = func_08B60804(game, rep + 8u, kEndOfInput);
+            if (static_cast<s32>(count) <= 0) func_08B8542C(game, rep);
+        }
+        return current;
+    }
+
+    const u32 second = get_char(game, source);
+    if (second == 0x2Fu) {
+        // "//": skip to the end of the line.
+        do {
+            current = get_char(game, source);
+        } while (current != kEndOfInput && current != 0x0Au);
+        return current;
+    }
+    if (second != 0x2Au) {
+        func_089EC958(game, source, second);
+        return 0x2Fu;
+    }
+
+    // "/*": the end of input inside the first two characters gives everything back.
+    const u32 first = get_char(game, source);
+    if (first == kEndOfInput) {
+        func_089EC958(game, source, kEndOfInput);
+        func_089EC958(game, source, 0x2Au);
+        return 0x2Fu;
+    }
+    u32 previous = first;
+    current = get_char(game, source);
+    if (current == kEndOfInput) {
+        func_089EC958(game, source, kEndOfInput);
+        func_089EC958(game, source, previous);
+        func_089EC958(game, source, 0x2Au);
+        return 0x2Fu;
+    }
+    s32 depth = 1;
+    for (;;) {
+        if (previous == 0x2Au && current == 0x2Fu) depth -= 1;
+        if (previous == 0x2Fu && current == 0x2Au) depth += 1;
+        previous = current;
+        current = get_char(game, source);
+        if (current == kEndOfInput || depth == 0) break;
+    }
+    return current;
+}
+
+} // namespace gt::game

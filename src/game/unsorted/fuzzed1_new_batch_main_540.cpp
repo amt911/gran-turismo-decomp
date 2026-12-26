@@ -77,30 +77,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 // 0x08917A98 classifies it; the answer picks the result at sp+4 (0) or sp (1), which 0x08A85B1C builds and which is
 // assigned to a0 when it is not that temporary. v0 = the last destroy's.
 
-// 0x08936ED0 (a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and +0x13C
-// (four bytes apart), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0 and the work goes on in 0x08938FCC(+0x1F4).
-void func_08936ED0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CC67B8u);
-        u32 cursor = self;
-        for (u32 i = 0; i < 0x2Cu; ++i) {
-            const u32 first = word(rt, cursor + 0x8Cu);
-            if (first != 0u) call_indirect_result(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-            const u32 second = word(rt, cursor + 0x13Cu);
-            cursor += 4u;
-            if (second != 0u) call_indirect_result(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-        }
-        const u32 first = word(rt, self + 0x1ECu);
-        if (first != 0u) call_indirect_result(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-        const u32 second = word(rt, self + 0x1F0u);
-        if (second != 0u) call_indirect_result(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-        call(rt, ctx, 0x08938FCCu, {self + 0x2D0u});
-    }
-    tail_call(ctx, 0x08938FCCu, {self + 0x1F4u});
-}
-
 // 0x089C0EA8 (a0 = output, a3 unused): a temporary at sp+0xC comes from 0x089BEE4C, 0x089BFE58 builds sp+4 from it,
 // 0x08A6D2D4 builds sp+8 from that, which is assigned to a0 when a0 is not sp+8; both temporaries are destroyed.
 
@@ -212,4 +188,3 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_f1::name, gt::ReturnKind::kind)
-NEW540(0x08936ED0u, func_08936ED0, Word);

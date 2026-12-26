@@ -59,75 +59,6 @@ float dot3(float a0, float b0, float a1, float b1, float a2, float b2) {
     return sum;
 }
 
-// --- 0x08AFE3F8 ---
-// (a0 = object, a1 = output 3x3, a2 = a source). The math library returns two matrices (+0 and +4 of one record); their
-// product (left columns 4 apart, right rows 0x10 apart) is built with the asm's three-term dot, then 0x08C467DC fills the
-// second operand at sp+0xC0 from word(word(sp+0x74)) and the product of that with the first one is written to a1.
-void func_08AFE3F8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x150u);
-    const u32 object = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 product_target = frame.at(0x9Cu);
-
-    const u32 source = call(rt, ctx, 0x08C45EC0u, {ctx.gpr[6]});
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    put(rt, product_target, first);
-    put(rt, product_target + 4u, second);
-    put(rt, product_target + 8u, third);
-    put(rt, product_target + 0xCu, fourth);
-    call(rt, ctx, 0x08C460E4u, {frame.at(0x78u), product_target, second, third, fourth});
-
-    const u32 scene = call(rt, ctx, 0x08C45D74u, {word(rt, object + 0xD8u) + 0x30u});
-    const GuestResult pair = call_full(rt, ctx, 0x08C45FA4u, {frame.at(0x78u), scene});
-    put(rt, frame.at(0x68u), pair.v0);
-    put(rt, frame.at(0x6Cu), pair.v1);
-    put(rt, frame.at(0u), call(rt, ctx, 0x08C45F9Cu, {frame.at(0x78u)}));
-    const GuestResult operands = call_full(rt, ctx, 0x08C45DACu, {frame.at(0x68u), frame.at(0u)});
-    put(rt, frame.at(0x70u), operands.v0);
-    put(rt, frame.at(0x74u), operands.v1);
-    const u32 left = word(rt, operands.v0);
-    const u32 right = word(rt, operands.v0 + 4u);
-
-    // The product goes to a temporary when its target would overwrite one of its operands (sp+0x9C compared with both).
-    const bool aliased = product_target == left || product_target == right;
-    const u32 product = aliased ? frame.at(0xE4u) : product_target;
-    for (u32 row = 0; row < 3u; ++row) {
-        for (u32 column = 0; column < 3u; ++column) {
-            const u32 a = left + row * 4u;
-            const u32 b = right + column * 0x10u;
-            put_float(rt, product + row * 4u + column * 0xCu,
-                      dot3(float_at(rt, a), float_at(rt, b), float_at(rt, a + 0xCu), float_at(rt, b + 4u),
-                           float_at(rt, a + 0x18u), float_at(rt, b + 8u)));
-        }
-    }
-    if (aliased) {
-        for (u32 index = 0; index < 9u; ++index) put(rt, product_target + index * 4u, word(rt, product + index * 4u));
-    }
-
-    ctx.gpr[2] = frame.at(0x70u);
-    ctx.gpr[3] = word(rt, frame.at(0x74u));
-    call(rt, ctx, 0x08C467DCu, {frame.at(0xC0u), word(rt, word(rt, frame.at(0x74u)))});
-
-    // out = the first product times the matrix just built at sp+0xC0 (both packed: rows 0xC apart, columns 4).
-    float result[9];
-    for (u32 row = 0; row < 3u; ++row) {
-        for (u32 column = 0; column < 3u; ++column) {
-            const u32 a = product_target + row * 4u;
-            const u32 b = frame.at(0xC0u) + column * 0xCu;
-            result[row + column * 3u] = dot3(float_at(rt, a), float_at(rt, b), float_at(rt, a + 0xCu), float_at(rt, b + 4u),
-                                             float_at(rt, a + 0x18u), float_at(rt, b + 8u));
-        }
-    }
-    for (u32 row = 0; row < 3u; ++row) {
-        for (u32 column = 0; column < 3u; ++column) {
-            put_float(rt, out + row * 4u + column * 0xCu, result[row + column * 3u]);
-        }
-    }
-}
-
 // --- 0x088C0738 ---
 // (a0 = self, a1 = target: {x, y, "passed" word at +0x18}). Word(self+8) is the car (byte +3 the mode, byte +0xE, the
 // four wheels at +0x15D + 0x118*i, floats +0x10/+0x14, +0x1C/+0x20 and +0x6C4), word(self+0x24) the state record (the
@@ -416,5 +347,4 @@ void vector_destroy(Runtime &rt, AllegrexContext &ctx, u32 vector) {
 } // namespace gt::game
 
 #define NEW1036(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1036::name, gt::ReturnKind::kind)
-NEW1036(0x08AFE3F8u, func_08AFE3F8, Word);
 NEW1036(0x088C0738u, func_088C0738, Word);

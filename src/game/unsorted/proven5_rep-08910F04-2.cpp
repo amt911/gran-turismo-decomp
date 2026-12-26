@@ -82,34 +82,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 
 
 
-// Written out here, not through guarded_singleton: the asm sets v0 to the vtable (lui/addiu at 08910F70/74) before the
-// release call at 08910F7C, and the shared helper leaves v0 as the guard call's answer there.
-void func_08910F04(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 guard = 0x08D769F8u;
-    const u32 slot = 0x08D76A00u;
-    const u32 vtable = 0x08CC57C8u;
-    const u32 obj = call(rt, ctx, 0x08B62344u, {0x0018u});
-    call(rt, ctx, 0x08910EE0u, {obj});
-    put(rt, self, obj);
-    // The two relocated `lui`s (08910F34/38) leave v1 and v0 at the high half of the guard / slot addresses.
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = 0x08D70000u;
-    if (signed_byte(rt, guard) == 0) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B6441Cu, {guard});
-        if (ctx.gpr[2] != 0u) {
-            put(rt, slot, vtable);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[2] = call(rt, ctx, 0x08B64494u, {guard});
-        }
-    }
-    put(rt, self + 4u, slot);
-}
-
 } // namespace
 } // namespace new_batch_main_3460_p5
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p5::name, gt::ReturnKind::kind)
-NEWM(0x08910F04u, func_08910F04, Word);

@@ -119,27 +119,6 @@ void copy_field_at_14(Runtime &rt, AllegrexContext &ctx, Field kind) {
 
 } // namespace
 
-// 0x0899AF8C: jal 0x089948F4(a0, 0x08CF6ED8); then tail 0x0899AEA0(a0, a1).
-void func_0899AF8C(Runtime &rt, AllegrexContext &ctx) { forward_after_call(rt, ctx, 0x089948F4u, 0x08CF6ED8u, 0x0899AEA0u); }
-
-// 0x08A94FAC: jal 0x08A76AB4(a0, 0x08CF6ED8); then tail 0x08A94CF4(a0, a1).
-void func_08A94FAC(Runtime &rt, AllegrexContext &ctx) { forward_after_call(rt, ctx, 0x08A76AB4u, 0x08CF6ED8u, 0x08A94CF4u); }
-
-// 0x08A377BC: jal 0x08A76AB4(a0, 0x08CF6ED8); then tail 0x08A376D0(a0, a1).
-void func_08A377BC(Runtime &rt, AllegrexContext &ctx) { forward_after_call(rt, ctx, 0x08A76AB4u, 0x08CF6ED8u, 0x08A376D0u); }
-
-// 0x08A317C8: jal 0x08A76AB4(a0, 0x08CF6ED8); then tail 0x08A3171C(a0, a1).
-void func_08A317C8(Runtime &rt, AllegrexContext &ctx) { forward_after_call(rt, ctx, 0x08A76AB4u, 0x08CF6ED8u, 0x08A3171Cu); }
-
-// 0x0890B158: release the member at +4 (no first call).
-void func_0890B158(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
-// func_0890B158 with other constants:
-void func_088D5CAC(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
-void func_08ACB004(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
-
-// 0x08AC32C4: release the member at +4 (no first call).
-void func_08AC32C4(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
-
 // 0x08ACC13C: jal 0x08ACC0EC(this), then release the member at +4.
 void func_08ACC13C(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC0ECu); }
 // func_08ACC13C with other constants:
@@ -148,36 +127,12 @@ void func_08ACB5BC(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, 
 // 0x08ACC9D0: jal 0x08ACC6B4(this), then release the member at +4.
 void func_08ACC9D0(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC6B4u); }
 
-// 0x08A97484: copy the byte at +0x14 of a1 to a0 (a0 != a1 after 0x08A781D4); v0 = a0.
-void func_08A97484(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx, Field::UnsignedByte); }
-
-// 0x08A5F4C0: copy the word at +0x14 of a1 to a0; v0 = a0.
-void func_08A5F4C0(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx, Field::Word); }
-
-// 0x08AAFCC0: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-void func_08AAFCC0(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx, Field::Half); }
-
-// 0x08A72E00: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-void func_08A72E00(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx, Field::Half); }
-
 // 0x08A877D0: copy the float at +0x14 of a1 to a0 (f0); v0 = a0.
 
 // 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3450::name, gt::ReturnKind::kind)
-NEWM(0x0899AF8Cu, func_0899AF8C, Word);
-NEWM(0x08A94FACu, func_08A94FAC, Word);
-NEWM(0x08A377BCu, func_08A377BC, Word);
-NEWM(0x08A317C8u, func_08A317C8, Word);
-NEWM(0x0890B158u, func_0890B158, Word);
-NEWM(0x088D5CACu, func_088D5CAC, Word);
-NEWM(0x08ACB004u, func_08ACB004, Word);
-NEWM(0x08AC32C4u, func_08AC32C4, Word);
-NEWM(0x08A97484u, func_08A97484, Word);
-NEWM(0x08A5F4C0u, func_08A5F4C0, Word);
-NEWM(0x08AAFCC0u, func_08AAFCC0, Word);
-NEWM(0x08A72E00u, func_08A72E00, Word);
 NEWM(0x08ACC13Cu, func_08ACC13C, Word);
 NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);

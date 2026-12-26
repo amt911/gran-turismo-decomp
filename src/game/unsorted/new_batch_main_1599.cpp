@@ -46,23 +46,8 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
-// 0x088D51BC (a0 = the holder of the source blob, a1 = the destination): 0x088D47EC gives the blob's size, the
-// destination is zeroed (0x08B36018) when that is longer than the 0x116 bytes copied, the blob (the word the holder
-// points at) is copied and v0 = destination + size.
-void func_088D51BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 size = call_set(rt, ctx, 0x088D47ECu, {holder});
-    if (static_cast<s32>(size) > 0x116) call_set(rt, ctx, 0x08B36018u, {destination, 0u, size});
-    const u32 source = word(rt, holder);
-    for (u32 i = 0; i < 0x116u; ++i) put8(rt, destination + i, byte_u(rt, source + i));
-    ctx.gpr[2] = destination + size;
-}
-
 }  // namespace
 }  // namespace new_batch_main_1599
 }  // namespace gt::game
 
 #define MAIN1599(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1599::name, gt::ReturnKind::kind)
-MAIN1599(0x088D51BCu, func_088D51BC, Word);

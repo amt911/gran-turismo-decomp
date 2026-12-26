@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B56530 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,65 +30,6 @@ void func_08B56530(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B5661Cu, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
                                  argument(ctx, 4), argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
-}
-
-// Sets bit 1 of the graphics state's flag word (0x08D6CE00 + 0x6C, also left in v0) and tail-calls 0x08B56530(0x08D6D0E0, a0).
-void func_08B565F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flags = word(rt, hot::kGuFlags) | 2u;
-    put(rt, hot::kGuFlags, flags);
-    give(ctx, flags);
-    tail_call(ctx, 0x08B56530u, {hot::kGuCommandBlock, argument(ctx, 0), argument(ctx, 2), argument(ctx, 3)});
-}
-
-// Dispatches a selector (a1) below 16 on object a0 through the table at 0x08C95674: some entries return a word field or an interior
-// address of the object, eight tail-call a handler with a0 = object, any other entry or a selector >= 16 returns 0.
-void func_08B56E20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 selector = argument(ctx, 1);
-    if (selector >= 0x10u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 entry = word(rt, 0x08C95674u + selector * 4u);
-    switch (entry) {
-    case 0x08B56E50u: give(ctx, word(rt, object + 0xD00u)); return;
-    case 0x08B56E58u: give(ctx, word(rt, object + 0xD04u)); return;
-    case 0x08B56E60u: give(ctx, word(rt, object + 0xD08u)); return;
-    case 0x08B56E68u: give(ctx, word(rt, object + 0xD0Cu)); return;
-    case 0x08B56E80u: give(ctx, object + 0x700u); return;
-    case 0x08B56EB8u: give(ctx, object + 0x8C0u); return;
-    case 0x08B56E70u: tail_call(ctx, 0x08B56C34u, {object}); return;
-    case 0x08B56E78u: tail_call(ctx, 0x08B56C94u, {object}); return;
-    case 0x08B56E88u: tail_call(ctx, 0x08B56F34u, {object}); return;
-    case 0x08B56E90u: tail_call(ctx, 0x08B56CF4u, {object}); return;
-    case 0x08B56E98u: tail_call(ctx, 0x08B56A88u, {object}); return;
-    case 0x08B56EA0u: tail_call(ctx, 0x08B56D4Cu, {object}); return;
-    case 0x08B56EA8u: tail_call(ctx, 0x08B56DC0u, {object}); return;
-    case 0x08B56EB0u: tail_call(ctx, 0x08B56B10u, {object}); return;
-    default: give(ctx, 0u); return;
-    }
-}
-
-// Ors a0 into the graphics state's word at +0x27C and sets bit 7 of its flag word at +0x6C; v0 ends at the state address.
-void func_08B571D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = hot::kGuState;
-    const u32 value = word(rt, state + 0x27Cu) | argument(ctx, 0);
-    put(rt, state + 0x6Cu, word(rt, state + 0x6Cu) | 0x80u);
-    put(rt, state + 0x27Cu, value);
-    give(ctx, state);
-}
-
-// Appends one word command to the display list at a0 + 0x5C: top byte (a1 + 3 * a2) << 24 with the low 24 bits of a3; v0 is the word.
-void func_08B577D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = argument(ctx, 0);
-    const u32 a = argument(ctx, 1);
-    const u32 b = argument(ctx, 2);
-    const u32 c = argument(ctx, 3);
-    const u32 command = ((a + b * 3u) << 24) | bit_field(c, 0u, 24u);
-    const u32 cursor = word(rt, state + 0x5Cu);
-    put(rt, cursor, command);
-    put(rt, state + 0x5Cu, cursor + 4u);
-    give(ctx, command);
 }
 
 // Moves the four float arguments f12..f15 into VFPU S000..S003 (the first also left in v0) and tail-calls 0x08B57DF4
@@ -165,44 +108,92 @@ void func_08B58874(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x8002u);
 }
 
+} // namespace st_08B56530
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B56530;
+
+// Sets bit 1 of the graphics state's flag word (0x08D6CE00 + 0x6C, also left in v0) and tail-calls 0x08B56530(0x08D6D0E0, a0).
+GT_FUNCTION(0x08B565F8u, func_08B565F8, Void, (Game &game, u32 a0)) {
+    const u32 flags = word(game, hot::kGuFlags) | 2u;
+    put(game, hot::kGuFlags, flags);
+    func_08B56530(game, hot::kGuCommandBlock, a0);
+}
+
+// Dispatches a selector (a1) below 16 on object a0 through the table at 0x08C95674: some entries return a word field or an interior
+// address of the object, eight tail-call a handler with a0 = object, any other entry or a selector >= 16 returns 0.
+GT_FUNCTION(0x08B56E20u, func_08B56E20, Word, (Game &game, u32 object, u32 selector)) {
+    if (selector >= 0x10u) {
+        return 0u;
+    }
+    const u32 entry = word(game, 0x08C95674u + selector * 4u);
+    switch (entry) {
+    case 0x08B56E50u: return word(game, object + 0xD00u);
+    case 0x08B56E58u: return word(game, object + 0xD04u);
+    case 0x08B56E60u: return word(game, object + 0xD08u);
+    case 0x08B56E68u: return word(game, object + 0xD0Cu);
+    case 0x08B56E80u: return object + 0x700u;
+    case 0x08B56EB8u: return object + 0x8C0u;
+    case 0x08B56E70u: return func_08B56C34(game, object);
+    case 0x08B56E78u: return func_08B56C94(game, object);
+    case 0x08B56E88u: return func_08B56F34(game, object);
+    case 0x08B56E90u: return func_08B56CF4(game, object);
+    case 0x08B56E98u: return func_08B56A88(game, object);
+    case 0x08B56EA0u: return func_08B56D4C(game, object);
+    case 0x08B56EA8u: return func_08B56DC0(game, object);
+    case 0x08B56EB0u: return func_08B56B10(game, object);
+    default: return 0u;
+    }
+}
+
+// Ors a0 into the graphics state's word at +0x27C and sets bit 7 of its flag word at +0x6C; v0 ends at the state address.
+GT_FUNCTION(0x08B571D0u, func_08B571D0, Void, (Game &game, u32 a0)) {
+    const u32 state = hot::kGuState;
+    const u32 value = word(game, state + 0x27Cu) | a0;
+    put(game, state + 0x6Cu, word(game, state + 0x6Cu) | 0x80u);
+    put(game, state + 0x27Cu, value);
+}
+
+// Appends one word command to the display list at a0 + 0x5C: top byte (a1 + 3 * a2) << 24 with the low 24 bits of a3; v0 is the word.
+GT_FUNCTION(0x08B577D0u, func_08B577D0, Void, (Game &game, u32 state, u32 a, u32 b, u32 c)) {
+    const u32 command = ((a + b * 3u) << 24) | bit_field(c, 0u, 24u);
+    const u32 cursor = word(game, state + 0x5Cu);
+    put(game, cursor, command);
+    put(game, state + 0x5Cu, cursor + 4u);
+}
+
 // If the callback at a1 + 0x12E0 is set, tail-calls it with the same a0 and a1 = a2.
-void func_08B5A2F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, argument(ctx, 1) + 0x12E0u);
-    if (callback != 0u) tail_call(ctx, callback, {argument(ctx, 0), argument(ctx, 2), argument(ctx, 2), argument(ctx, 3)});
+GT_FUNCTION(0x08B5A2F8u, func_08B5A2F8, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const u32 callback = word(game, a1 + 0x12E0u);
+    if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 
 // If the callback at a1 + 0x12E4 is set, tail-calls it with the same a0 and a1 = a2.
-void func_08B5A314(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, argument(ctx, 1) + 0x12E4u);
-    if (callback != 0u) tail_call(ctx, callback, {argument(ctx, 0), argument(ctx, 2), argument(ctx, 2), argument(ctx, 3)});
+GT_FUNCTION(0x08B5A314u, func_08B5A314, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const u32 callback = word(game, a1 + 0x12E4u);
+    if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 
 // Walks the ring of nodes starting at a0, swapping each node's next (+0) and previous (+4) links until it comes back to a0.
-void func_08B5C054(Runtime &rt, AllegrexContext &ctx) {
-    const u32 head = argument(ctx, 0);
+GT_FUNCTION(0x08B5C054u, func_08B5C054, Word, (Game &game, u32 head)) {
     u32 node = head;
     u32 next = 0u;
     u32 previous = 0u;
     do {
-        next = word(rt, node);
-        previous = word(rt, node + 4u);
-        put(rt, node + 4u, next);
-        put(rt, node, previous);
+        next = word(game, node);
+        previous = word(game, node + 4u);
+        put(game, node + 4u, next);
+        put(game, node, previous);
         node = next;
     } while (next != head);
-    give(ctx, next);
+    return next;
 }
 
-} // namespace st_08B56530
 } // namespace gt::game
 
 GT_DECOMP(0x08B56530u, gt::game::st_08B56530::func_08B56530, gt::ReturnKind::Word);
-GT_DECOMP(0x08B565F8u, gt::game::st_08B56530::func_08B565F8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B56E20u, gt::game::st_08B56530::func_08B56E20, gt::ReturnKind::Word);
-GT_DECOMP(0x08B571D0u, gt::game::st_08B56530::func_08B571D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B577D0u, gt::game::st_08B56530::func_08B577D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B57E40u, gt::game::st_08B56530::func_08B57E40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B58874u, gt::game::st_08B56530::func_08B58874, gt::ReturnKind::Word);
-GT_DECOMP(0x08B5A2F8u, gt::game::st_08B56530::func_08B5A2F8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B5A314u, gt::game::st_08B56530::func_08B5A314, gt::ReturnKind::Word);
-GT_DECOMP(0x08B5C054u, gt::game::st_08B56530::func_08B5C054, gt::ReturnKind::Word);

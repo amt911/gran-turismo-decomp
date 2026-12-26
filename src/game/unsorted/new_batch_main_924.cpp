@@ -96,33 +96,6 @@ void guarded_action_member(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 as
 
 // 0x08A3927C: the same object, the guarded action 0x08A38B14.
 
-// 0x088B13CC (a0 = object, a1 = a byte): builds the block {0x08CC3020, 7, byte a1} on the frame and calls the virtual
-// at +0x30 of the object's vtable (word(a0)) with (that object, the object's +4 word, the block).
-void func_088B13CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, self);
-    rt.memory().store8(frame.at(8u), static_cast<std::uint8_t>(value));
-    put(rt, frame.at(4u), 7u);
-    put(rt, frame.at(0u), 0x08CC3020u);
-    const u32 target = word(rt, word(rt, object) + 0x30u);
-    call_indirect(rt, ctx, target, {object, word(rt, self + 4u), frame.at(0u)});
-}
-
-// 0x088B160C: the same with the block {0x08CC3050, 5, word a1}.
-void func_088B160C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, self);
-    put(rt, frame.at(8u), value);
-    put(rt, frame.at(4u), 5u);
-    put(rt, frame.at(0u), 0x08CC3050u);
-    const u32 target = word(rt, word(rt, object) + 0x30u);
-    call_indirect(rt, ctx, target, {object, word(rt, self + 4u), frame.at(0u)});
-}
-
 // 0x08A139E4 (a0 = object): locks object + 0x10, reads the byte at +0x782 (in the unlock call's delay slot, so before
 // it), unlocks and returns it zero-extended.
 
@@ -138,5 +111,3 @@ void func_088B160C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW924(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_924::name, gt::ReturnKind::kind)
-NEW924(0x088B13CCu, func_088B13CC, Word);
-NEW924(0x088B160Cu, func_088B160C, Word);

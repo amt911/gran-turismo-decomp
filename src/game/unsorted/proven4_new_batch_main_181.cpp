@@ -129,19 +129,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // 0x089B4008 (a0 = the object): the vtables 0x08CBB320 at *this and 0x08CBB578 at +0x38, 0x08B48804(this + 0x120),
 // 0x08A5B9EC(this + 0x11C), the block at +0x118 released, then 0x08A0298C(this).
 
-// 0x089D8C20 (a0 = the object): the vtables 0x08CBCDE0 at *this and 0x08CBCFCC at +0x38, the block at +0x78
-// released, then 0x08A101F8(this) and 0x08A5BC54(this, 0xA8, 4).
-void func_089D8C20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CBCDE0u);
-    put(rt, self + 0x38u, 0x08CBCFCCu);
-    release_block(rt, ctx, self, 0x78u);
-    call_set(rt, ctx, 0x08A101F8u, {self});
-    call_set(rt, ctx, 0x08A5BC54u, {self, 0xA8u, 4u});
-}
-
 // 0x08AA9744 (a0 = the object): the vtable 0x08CD5358 at *this, 0x08C2FBF8 over the three words at +0x38 / +0x3C /
 // +0x40 (sp is its scratch), then the vector at +0x38 freed with 0x08A5BC54 (its size from the word distance, rounded
 // down to a multiple of four), the containers at +0x20 and +8 destroyed with their words at +8, and +4 with 0x08A5B9EC.
@@ -180,48 +167,11 @@ void func_089D8C20(Runtime &rt, AllegrexContext &ctx) {
 // with what the object at *a3 returns from its virtual at +0x50 (v0 / v1); 0x08A5DEE8(sp, a1, low, high) builds the
 // value, then it is assigned into *a1 and destroyed.
 
-// 0x08A5EE14: the same with an exclusive OR.
-void func_08A5EE14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, source);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    ctx.gpr[3] = word(rt, object);  // the vtable: the high word of a method that returns none
-    const GuestResult limits = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
-    call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), limits.a1, low ^ limits.v0, high ^ limits.v1});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A83FB8: the exclusive OR again, with 0x08A83160 making the value and this module's assert text.
 
 // 0x08A886C8 (a0 = the object, a1 = the destination, a3 = the source): the flag is "the object's float at +0x14 is
 // <= what the object at *a3 returns from its virtual at +0x54" ($f20 is saved and restored); 0x08A97A6C(sp, flag)
 // makes the value, which is then assigned into *a1 and destroyed.
-
-// 0x08A9D8AC (a0 = the key, a1 = the object, a2 = the value): under the object's +0x4C lock, 0x08A76AB4(key,
-// 0x08CF6ED8) and 0x08A7BFD0(object's word at +0x38, key, value) (asserted at 0x08CB2570); v0 = the key after the lock
-// releases.
-void func_08A9D8AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = object + 0x4Cu;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    call_set(rt, ctx, 0x08A76AB4u, {key, 0x08CF6ED8u});
-    const u32 member = word(rt, object + 0x38u);
-    if (member == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_set(rt, ctx, 0x08A7BFD0u, {member, key, value});
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = key;
-}
 
 // 0x08AD156C (a0 = the object): the object holds at most four records of 80 bytes from +0x80. When the count at
 // +0x1C0 is below four it is incremented (the store sits in the call's delay slot), 0x08B4E734(new, previous) runs on
@@ -238,31 +188,6 @@ void func_08A9D8AC(Runtime &rt, AllegrexContext &ctx) {
 // nothing else runs and v0 = 0. Otherwise the object's virtual at +0x6C(self, inner), 0x08B10CC4(self, inner),
 // 0x08B10A40(inner), 0x08B0E31C(inner) and a tail call of inner's virtual at +0x24.
 
-// 0x08B32138 (a1 = the output): 0x08C7AF10(sp) answers a status; a negative one leaves v0 = 0. Otherwise the word at
-// sp goes to the output, the words at sp + 4 and sp + 8 to +4 and +8, the word at sp + 0x8C to +0xC and the two bytes
-// at sp + 0x90 to +0x10 and +0x11 (the `lwl`/`lwr` and `swl`/`swr` pairs are aligned copies), and v0 = 1.
-void func_08B32138(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16, 31});
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 status = call_set(rt, ctx, 0x08C7AF10u, {frame.at(0u)});
-    if (static_cast<s32>(status) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 first = frame.at(0u);
-    const u32 second = first + 0x4u;
-    const u32 out_second = out + 0x4u;
-    const u32 out_tail = out + 0xCu;
-    put(rt, out, word(rt, first));
-    put(rt, out_second, word(rt, second));
-    put(rt, out_second + 0x4u, word(rt, second + 0x4u));
-    put(rt, out_tail, word(rt, frame.at(0x8Cu)));
-    put_byte(rt, out_tail + 0x4u, rt.memory().load8(frame.at(0x90u)));
-    put_byte(rt, out_tail + 0x5u, rt.memory().load8(frame.at(0x91u)));
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08B42618 (a0 = the object, a1 = the first argument, a2 = the output, a3 = a flag byte): the member at +0xB0's
 // virtual at +0x3C(member, a1) answers v0 / v1, stored at the output's +8 and +0xC; 0x08B3FF90(sp, a1 + 0x12) and
 // 0x08B3FA3C(sp, 0x4E9D) build the argument at sp, and the member's virtual at +0x64(member, output, sp, flag) ends it.
@@ -277,7 +202,3 @@ void func_08B32138(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p4::name, gt::ReturnKind::kind)
-MAIN181(0x089D8C20u, func_089D8C20, Word);
-MAIN181(0x08A5EE14u, func_08A5EE14, Word);
-MAIN181(0x08A9D8ACu, func_08A9D8AC, Word);
-MAIN181(0x08B32138u, func_08B32138, Word);

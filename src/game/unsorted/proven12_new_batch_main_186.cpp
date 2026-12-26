@@ -172,8 +172,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
     call(rt, ctx, 0x08ACC0F4u, {frame.at(8u)});
 }
 
-void func_08A2ACA8(Runtime &rt, AllegrexContext &ctx) { optional_value_test(rt, ctx, 0x08ACBF70u); }
-
 // 0x08A33C70 (a0 = the destination): func_08B2DEE4()'s two-word answer goes to func_08B1B740, whose two words then
 // fill the frame's four cells (+4/+8 and +0x10/+0x14 — the original re-composes them from halves, a no-op);
 // func_08A337A8(sp) fills the holder at sp, reported through func_08A5BB7C(0x08CACCEC) when null and read anyway,
@@ -309,4 +307,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p12::name, gt::ReturnKind::kind)
-NEW186(0x08A2ACA8u, func_08A2ACA8, Word);

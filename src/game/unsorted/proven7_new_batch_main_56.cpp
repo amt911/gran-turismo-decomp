@@ -156,36 +156,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // object with 0x08A6972C) goes through 0x08A76AB4 into a frame slot that is copied to the result (unless it is the result) and released;
 // the frame object is released with 0x08A69D68.
 
-// 0x08A7D418 (a0 = a result, a1 = an argument): a new 0x2C-byte object (0x08B62344), vtable 0x08CD4108 (after 0x08CD1F30 for
-// 0x08A76AA0(+4)), 0x08A76AAC(+8, frame word = a1), an empty list at +0xC (head +0x10) filled by 0x08A7D1F8(a1, list); the first
-// and last links go to +0x24 / +0x28 and 0x08A851CC(result, object) takes it; v0 = the result.
-void func_08A7D418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x2Cu});
-    put(rt, object, 0x08CD1F30u);
-    call(rt, ctx, 0x08A76AA0u, {object + 4u});
-    const u32 list = object + 0xCu;
-    const u32 head = object + 0x10u;
-    put(rt, object, 0x08CD4108u);
-    put(rt, frame.at(0), argument);
-    call(rt, ctx, 0x08A76AACu, {object + 8u, frame.at(0)});
-    put(rt, list + 0xCu, head);
-    put(rt, list + 0x10u, head);
-    put(rt, list + 0x14u, 0u);
-    put(rt, list + 4u, 0u);
-    put(rt, list + 8u, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object + 0x28u, 0u);
-    call(rt, ctx, 0x08A7D1F8u, {argument, list});
-    const u32 first = word(rt, list + 0xCu);
-    put(rt, object + 0x28u, head);
-    put(rt, object + 0x24u, first);
-    call(rt, ctx, 0x08A851CCu, {result, object});
-    ctx.gpr[2] = result;
-}
-
 // 0x08A83758 (a0 = a pair holder, a1 = a result slot, a3 = pointer to an object): the 64-bit values map through 0x08B6EE80 /
 // 0x08B6683C / 0x08B6F300 and 0x08A83160(frame, ..., result) builds a frame string that is copied to the slot and released;
 // the object (null asserts with 0x08CB168C) supplies the second operand through its vtable slot 0x40.
@@ -247,4 +217,3 @@ void func_08A7D418(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p7::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08A7D418u, func_08A7D418, Word);

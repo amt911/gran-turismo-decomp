@@ -269,26 +269,6 @@ bool stream_step(Runtime &rt, AllegrexContext &ctx, u32 player, u32 locals, u32 
     return true;
 }
 
-void func_08AED0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x2090u);
-    const u32 buffer = frame.at(0x3Fu) & ~63u;
-    const u32 player = word(rt, holder);
-    while (word(rt, player + 0x10u) != 0u) {
-        (void)call(rt, ctx, kWaitSema, {word(rt, player + 0x18u), 1u, 0u});
-        (void)call(rt, ctx, kSignalSema, {word(rt, player + 0x18u), 1u});
-        if (word(rt, player + 0x10u) == 0u) break;
-        if (stream_step(rt, ctx, player, frame.at(0x2040u), buffer)) {
-            (void)call(rt, ctx, kDelayThread, {kPollMicroseconds});
-        }
-    }
-    if ((word(rt, kDebugFlags) & 4u) != 0u) {
-        const u32 value = call(rt, ctx, 0x08C7AA28u, {0u});
-        (void)call(rt, ctx, 0x08AD8464u, {0x08C92260u, value, word(rt, 0x08D41F40u)});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // ---------------------------------------------------------------------------------------------------------
 void func_08B2E620(Runtime &rt, AllegrexContext &ctx) {
     const u32 parameters = ctx.gpr[5];
@@ -321,99 +301,6 @@ constexpr u32 kAlloc = 0x08B15490u;  // (bytes, flag)
 constexpr u32 kReadAt = 0x08B11F30u;  // (object, offset, destination, bytes)
 constexpr u32 kSwap = 0x08B1222Cu;    // (destination, source, bytes)
 
-void func_08B13388(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xF0u);
-    const u32 handle = self + 0xACu;
-    const u32 request = frame.at(8u);
-    (void)call(rt, ctx, 0x08B33790u, {handle});
-    rt.memory().store8(self + 0x12Cu, 0u);
-    put(rt, request, self + 0x12Cu);
-    put(rt, request + 4u, 0x80u);
-    put(rt, request + 8u, 0u);
-    const u32 path = call(rt, ctx, 0x08B1262Cu, {request});
-    (void)call(rt, ctx, 0x08B23A70u, {path, 0x08CB4BD4u});
-    for (;;) {
-        if (call(rt, ctx, 0x08C7A848u, {handle, request}) == 0u) {
-            put(rt, self + 0x1B0u, word(rt, frame.at(0x48u)));
-            const u32 fd = call(rt, ctx, 0x08B33C0Cu, {handle, 1u, 0u});
-            put(rt, self + 0x1B4u, fd);
-            if (static_cast<s32>(fd) >= 0) break;
-        }
-        (void)call(rt, ctx, 0x08B2E064u, {});
-    }
-
-    const u32 header = frame.at(0x9Fu) & ~63u;
-    (void)call(rt, ctx, kReadAt, {self, 0u, header, 0x40u});
-    const u32 file_magic = word(rt, header);
-    if (file_magic != kMagicOld && file_magic != kMagicNew) {
-        ctx.gpr[2] = kMagicNew;
-        ctx.gpr[3] = file_magic;
-        return;
-    }
-    constexpr u32 kFields[7][2] = {{0x04u, 4u}, {0x08u, 8u}, {0x10u, 4u}, {0x14u, 4u},
-                                   {0x18u, 4u}, {0x1Cu, 4u}, {0x20u, 4u}};
-    for (const auto &field : kFields) {
-        (void)call(rt, ctx, kSwap, {header + field[0], header + field[0], field[1]});
-    }
-    for (u32 offset = 0u; offset < 0x20u + 8u; offset += 4u) put(rt, self + 0x208u + offset, word(rt, header + offset));
-
-    put(rt, self + 0x230u, 1u);
-    put(rt, self + 0x234u, 0x800u);
-    put(rt, self + 0x238u, 0xFFFFFFFFu);
-    const u32 magic = word(rt, self + 0x208u);
-    const u32 sector = call(rt, ctx, kAlloc, {0x800u, 1u});
-    const u32 base = word(rt, self + 0x230u) + word(rt, self + 0x218u);
-    put(rt, self + 0x23Cu, sector);
-    put(rt, self + 0x244u, base << 11);
-    put(rt, self + 0x240u, base);
-
-    if (magic != kMagicNew) {
-        const u32 bytes = (word(rt, self + 0x220u) << 1) + 2u;
-        const u32 table = call(rt, ctx, kAlloc, {bytes, 1u});
-        const u32 offset = word(rt, self + 0x244u);
-        put(rt, self + 0x248u, table);
-        (void)call(rt, ctx, kReadAt, {self, offset, table, bytes});
-        const u32 loaded = word(rt, self + 0x248u);
-        (void)call(rt, ctx, kSwap, {loaded, loaded, bytes});
-    } else {
-        const u32 bytes = word(rt, self + 0x224u);
-        const u32 table = call(rt, ctx, kAlloc, {bytes, 1u});
-        const u32 offset = word(rt, self + 0x244u);
-        put(rt, self + 0x248u, table);
-        (void)call(rt, ctx, kReadAt, {self, offset, table, bytes});
-        const u32 count = word(rt, self + 0x220u);
-        put(rt, self + 0x98u, 0x2800u);
-        const u32 swap_bytes = (count << 2) + 4u;
-        const u32 loaded = word(rt, self + 0x248u);
-        (void)call(rt, ctx, kSwap, {loaded, loaded, swap_bytes});
-    }
-
-    const u32 work = call(rt, ctx, kAlloc, {0xC000u, 1u});
-    put(rt, self + 0x24Cu, work);
-    put(rt, frame.at(0u), work);
-    put(rt, frame.at(4u), 0xC000u);
-    (void)call(rt, ctx, 0x08B2B918u, {self + 0x280u, frame.at(0u)});
-
-    const u32 bits = word(rt, self + 0x228u);
-    const u32 end = word(rt, self + 0x240u) + word(rt, self + 0x21Cu);
-    const u32 flag_bytes = (bits + 7u) >> 3;
-    put(rt, self + 0x260u, 0xFFFFFFFFu);
-    put(rt, self + 0x250u, end);
-    put(rt, self + 0x25Cu, 0xFFFFFFFFu);
-    put(rt, self + 0x264u, flag_bytes);
-    put(rt, self + 0x254u, end << 11);
-    put(rt, self + 0x2D0u, 0u);
-    put(rt, self + 0x4D4u, 0u);
-    rt.memory().store8(self + 0x258u, 0u);
-    const u32 first_map = call(rt, ctx, 0x08B2B5E0u, {flag_bytes});
-    put(rt, self + 0x268u, first_map);
-    const u32 second_map = call(rt, ctx, 0x08B2B5E0u, {word(rt, self + 0x264u)});
-    put(rt, self + 0x26Cu, second_map);
-    put(rt, self + 0x270u, call(rt, ctx, kAlloc, {0x800u, 1u}));
-    (void)call(rt, ctx, 0x08B11E3Cu, {self});
-}
-
 // ---------------------------------------------------------------------------------------------------------
 constexpr u32 kSaveName = 0x08CB4BA0u;
 constexpr u32 kEntryName = 0x08CB4BD4u;
@@ -425,6 +312,4 @@ constexpr u32 kChunkBytes = 0x20000u;
 }  // namespace walls_b2
 }  // namespace gt::game
 
-GT_DECOMP(0x08AED0ACu, gt::game::walls_b2::func_08AED0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2E620u, gt::game::walls_b2::func_08B2E620, gt::ReturnKind::Word);
-GT_DECOMP(0x08B13388u, gt::game::walls_b2::func_08B13388, gt::ReturnKind::Word);

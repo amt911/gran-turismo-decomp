@@ -77,30 +77,6 @@ void func_08B1B074(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = r.v0;
 }
 
-// 0x08931350: two text-reader calls, then a lookup on the result; v0 is 0 when the lookup finds nothing, else the value
-// at the object's +0x1EC through the last call.
-void func_08931350(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 r0 = call(rt, ctx, 0x089363FCu, {self, a1, a2, a3});
-    // 0x08931380: s0 = what 0x08936578 returns (the delay slot of the next call), 0x08936544's a1
-    const u32 found = call(rt, ctx, 0x08936578u, {r0, a1, self, a1});
-    const u32 r2 = call(rt, ctx, 0x089363FCu);
-    const u32 sp = ctx.gpr[29];
-    const u32 r4 = call(rt, ctx, 0x08936544u, {r2, found, 0x22u, sp});
-    u32 result = 0u;
-    if (r4 != 0u) {
-        const u32 r5 = call(rt, ctx, 0x089363FCu);
-        const u32 arg0 = word(rt, r5 + 0x1ECu);
-        const u32 arg1 = word(rt, sp + 4u);
-        result = call(rt, ctx, 0x08937D90u, {arg0, arg1});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08BB1B9C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1B8C; v0 = a1.
 
 // 0x08BB1C2C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1C1C.
@@ -132,89 +108,6 @@ void func_08B2B55C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08AF4580: calls the object's virtual slot 3 (with f12 kept in f20), then 0x08AF4478, slots 2 and 0x08AF4504.
 
-// 0x0893215C: two calls chained through v0/v1, then 0x089320A4 and 0x08932748; v0 is the value of the 0x08935640 call.
-void func_0893215C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const GuestResult r1 = call_result(rt, ctx, 0x08932100u, {self, a1, a2, a3});
-    const GuestResult r2 = call_result(rt, ctx, 0x08935640u, {a2, a1, r1.v0, r1.v1});
-    const u32 s3 = r2.v0;
-    const GuestResult r3 = call_result(rt, ctx, 0x089320A4u, {self, a1, r1.v0, r1.v1});
-    const u32 a1f = (r3.v0 == 0xFFFFFFFFu && r3.v1 == 0xFFFFFFFFu) ? 0xFFFFFFFFu : r3.v0 - 1u;
-    call(rt, ctx, 0x08932748u, {a2, a1f, 0xFFFFFFFFu, r1.v1});
-    ctx.gpr[2] = s3;
-}
-
-// 0x089FA1F4: the same shape as 0x08A75C80 with a 16-byte allocation of the range rounded to 32, then 0x08C0D7F8.
-void func_089FA1F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 range = ctx.gpr[5];
-    const u32 end = word(rt, range + 4u);
-    const u32 begin = word(rt, range);
-    put(rt, self + 4u, 0u);
-    const u32 size = (end - begin) & ~0x1Fu;
-    put(rt, self, 0u);
-    put(rt, self + 8u, 0u);
-    const u32 block = call(rt, ctx, 0x08B35840u, {0x10u, size});
-    const u32 cursor_end = block + size;
-    put(rt, self, block);
-    put(rt, self + 4u, block);
-    put(rt, self + 8u, cursor_end);
-    const u32 ret = call(rt, ctx, 0x08C0D7F8u, {word(rt, range), word(rt, range + 4u), block, ctx.gpr[29]});
-    put(rt, self + 0xCu, 0xFFFFFFFFu);
-    put(rt, self + 4u, ret);
-    ctx.gpr[2] = ret;
-}
-
-// 0x08AA462C: looks a string up through the vtable of the object at a1 (the word at -0xC); returns a0 (= the first argument).
-void func_08AA462C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 result = ctx.gpr[4];
-    const u32 s0 = ctx.gpr[5];
-    const u32 vt = word(rt, s0);
-    const u32 offset = word(rt, vt - 0xCu);
-    if (offset == 0u) {
-        call(rt, ctx, 0x08B88F44u, {result, s0});
-    } else {
-        const u32 r = call(rt, ctx, 0x08BFD224u, {s0, 0x2Eu, 0xFFFFFFFFu});
-        if (r == 0xFFFFFFFFu) {
-            call(rt, ctx, 0x08B88F44u, {result, s0});
-        } else {
-            const u32 vt2 = word(rt, s0);
-            const u32 offset2 = word(rt, vt2 - 0xCu);
-            u32 a0 = result;
-            if (offset2 < r) {
-                a0 = 0x08CB2D84u;
-                call(rt, ctx, 0x08B5AEDCu, {0x08CB2D84u, s0});
-            }
-            call(rt, ctx, 0x08B8D96Cu, {a0, s0, r, 0xFFFFFFFFu});
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x08890A1C: looks up a word-swapped field through the table at +0xDC of the record a0 holds; the result is that value
-// plus (a2 << 4). The branches add the object's own word at +0 when the record's first table entry is zero.
-void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 r = call(rt, ctx, 0x0888F548u, {self, a1, a2, ctx.gpr[7]});
-    const u32 first = bswap32(word(rt, r + 4u));
-    const u32 a2v = (first == 0u) ? bswap32(word(rt, r + 0xDCu)) + word(rt, self)
-                                  : bswap32(word(rt, r + 0xDCu));
-    const u32 a3v = a2v + (a1 << 5);
-    const u32 second = bswap32(word(rt, r + 4u));
-    const u32 v1 = (second == 0u) ? bswap32(word(rt, a3v + 0x14u)) + word(rt, self)
-                                  : bswap32(word(rt, a3v + 0x14u));
-    ctx.gpr[2] = v1 + (a2 << 4);
-}
-
 // 0x08B0FCA4: the source pair is the a3 record; t0 is masked; the callee 0x08B0F4E0 fills the output.
 
 // 0x0886C3A4: reads a table through two callees (0x08B93CD8, 0x08B93D94) and the record's +4 field; returns the word at +0x14
@@ -228,9 +121,4 @@ void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW2081(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2081::name, gt::ReturnKind::kind)
 NEW2081(0x08B1B074u, func_08B1B074, Word);
-NEW2081(0x08931350u, func_08931350, Word);
 NEW2081(0x08B2B55Cu, func_08B2B55C, Word);
-NEW2081(0x0893215Cu, func_0893215C, Word);
-NEW2081(0x089FA1F4u, func_089FA1F4, Word);
-NEW2081(0x08AA462Cu, func_08AA462C, Word);
-NEW2081(0x08890A1Cu, func_08890A1C, Word);

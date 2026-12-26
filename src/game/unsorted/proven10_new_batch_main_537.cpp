@@ -173,37 +173,6 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {first_cell});
 }
 
-void func_08A3FB80(Runtime &rt, AllegrexContext &ctx) {
-    frame_pair_assign(rt, ctx, 0x08A3F684u, 0x08CADA84u);
-}
-
-// 0x08A411A8 (a0 = object with a word vector at +0x14/+0x18, a1 = holder pointer, a2 = a value): the holder's
-// index (virtual +0x3C) picks an element of the vector (each 4 bytes); a negative index leaves v0 = the index
-// and an index past the end leaves v0 = the vector's begin (the asm's v0 at that point); otherwise
-// func_08A40E90(sp, a2) fills a value object that func_08A5BAD8 assigns to the element unless it is the frame
-// address, and func_08A5B9EC releases it.
-void func_08A411A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder_ref = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = word(rt, holder_ref);
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});
-    const s32 index = static_cast<s32>(call_virtual(rt, ctx, word(rt, word(rt, holder) + 0x3Cu), {holder}));
-    if (index < 0) return;
-    const u32 begin = word(rt, self + 0x14u);
-    const u32 end = word(rt, self + 0x18u);
-    const u32 element = begin + (static_cast<u32>(index) << 2);
-    const s32 count = static_cast<s32>(end - begin) >> 2;
-    if (!(index < count)) {
-        ctx.gpr[2] = begin;
-        return;
-    }
-    call_set(rt, ctx, 0x08A40E90u, {frame.at(0u), argument});
-    if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the counted-value emitters (6 instances) -------------------------------------------------------------
 // (a0 = the counted value: low word +0x18, high word +0x1C; a1 = the destination; a3 = a pointer to the holder
 // pointer). The holder's object is reported through func_08A5BB7C when null and then read through anyway; its
@@ -241,10 +210,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
     call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), less ? 1u : 0u, loaded.v0});
     if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-void func_08A83960(Runtime &rt, AllegrexContext &ctx) {
-    pair_compare_emit(rt, ctx, 0x08CB168Cu, 0x40u, PairOrder::SignedLess);
 }
 
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
@@ -305,6 +270,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p10::name, gt::ReturnKind::kind)
-NEW537(0x08A3FB80u, func_08A3FB80, Word);
-NEW537(0x08A411A8u, func_08A411A8, Word);
-NEW537(0x08A83960u, func_08A83960, Word);

@@ -100,37 +100,6 @@ void store_record_byte(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 // --- functions ----------------------------------------------------------------------------------------------------
 
-// 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
-void func_08A4D2D4(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08A50758u, 0x78u); }
-// func_08A4D2D4 with other constants:
-void func_0885E2D4(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x088DB800u, 0x5ACu); }
-void func_08AD609C(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08ABC138u, 0x28u); }
-// 0x08AC3308: 0x08AC31B4(word(a0)).
-void func_08AC3308(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08AC31B4u, 0x0u); }
-// func_08AC3308 with other constants:
-void func_0885F094(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x0885E2D4u, 0x0u); }
-// 0x08B1A06C: 0x08B1A02C(word(a0)).
-// 0x08B779F0: 0x08C7A838(a0).
-// 0x08B77AAC: 0x08C7AB10(a0).
-// 0x08B77AC8: 0x08C7AB00(a0).
-// 0x08C314BC: 0x08AA29A8(a0).
-void func_08C314BC(Runtime &rt, AllegrexContext &ctx) { call_with_self(rt, ctx, 0x08AA29A8u); }
-
-// 0x0885E81C (a0 = object, word(a0) = inner object): 0x088DB810(word(inner + 0x5AC)); the delay slot reads the inner object from v0.
-void func_0885E81C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = object;
-    call(rt, ctx, 0x088DB810u, {word(rt, object + 0x5ACu)});
-}
-
-// 0x0887F7C8: 0x08886DE0(word(a0 + 0x74) + 4).
-void func_0887F7C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x74u);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08886DE0u, {member + 4u});
-}
-
 // 0x088A62C4: signed halfword at +0x192 of the record.
 void func_088A62C4(Runtime &rt, AllegrexContext &ctx) {
     const Record r = locate_record(rt, ctx.gpr[4]);
@@ -162,15 +131,8 @@ void func_088A63D4(Runtime &rt, AllegrexContext &ctx) {
 // 0x088A63F4: a1 stored as the byte at +0x198; v0 = table.
 void func_088A63F4(Runtime &rt, AllegrexContext &ctx) { store_record_byte(rt, ctx, 0x198u); }
 
-// 0x08AA60AC: 0x08AA5DE4(a0); v0 = a0.
-void func_08AA60AC(Runtime &rt, AllegrexContext &ctx) { call_and_return_self(rt, ctx, 0x08AA5DE4u); }
-// 0x08AA60D4: 0x08AA5E24(a0); v0 = a0.
-// 0x08AA60FC: 0x08AA5E24(a0); v0 = a0.
-void func_08AA60FC(Runtime &rt, AllegrexContext &ctx) { call_and_return_self(rt, ctx, 0x08AA5E24u); }
 // 0x08AA6150: 0x08AA5E24(a0); v0 = a0.
 
-// 0x08AC735C: 0x08AC7140(a0); then 0x08B28DC4(a0) as a tail call.
-void func_08AC735C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_call(rt, ctx, 0x08AC7140u, 0x08B28DC4u); }
 // 0x08ACC980: 0x08ACC8C0(a0); then 0x08ACC944(a0) as a tail call.
 // 0x08ACC9A8: 0x08ACC8D8(a0); then 0x08ACC944(a0) as a tail call.
 
@@ -181,14 +143,6 @@ void func_08AC735C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_call(rt, 
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1607::name, gt::ReturnKind::kind)
-NEWM(0x08A4D2D4u, func_08A4D2D4, Word);
-NEWM(0x0885E2D4u, func_0885E2D4, Word);
-NEWM(0x08AD609Cu, func_08AD609C, Word);
-NEWM(0x08AC3308u, func_08AC3308, Word);
-NEWM(0x0885F094u, func_0885F094, Word);
-NEWM(0x08C314BCu, func_08C314BC, Word);
-NEWM(0x0885E81Cu, func_0885E81C, Word);
-NEWM(0x0887F7C8u, func_0887F7C8, Word);
 NEWM(0x088A62C4u, func_088A62C4, Word);
 NEWM(0x088A62E4u, func_088A62E4, Word);
 NEWM(0x088A6304u, func_088A6304, Word);
@@ -196,6 +150,3 @@ NEWM(0x088A6324u, func_088A6324, Word);
 NEWM(0x088A6344u, func_088A6344, Word);
 NEWM(0x088A63D4u, func_088A63D4, Word);
 NEWM(0x088A63F4u, func_088A63F4, Word);
-NEWM(0x08AA60ACu, func_08AA60AC, Word);
-NEWM(0x08AA60FCu, func_08AA60FC, Word);
-NEWM(0x08AC735Cu, func_08AC735C, Word);

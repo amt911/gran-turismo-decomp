@@ -34,20 +34,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08AD0900: 0x08B1A8BC(0x08AD093C); 0x08B2ECAC(0x08CB4A18, 0x08AD08D8, 0); tail 0x08C7A8C0(that). ----
 
-// ---- 0x08B32950: self = a0; *self = 0x08CDA730; 0x08B3252C(self); 0x08B31918(self + 0x18); *self = 0x08CDA7A8;
-// v0 = 0x08CDA7A8. ----
-void func_08B32950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CDA730u);
-        call(rt, ctx, 0x08B3252Cu, {self});
-        call(rt, ctx, 0x08B31918u, {self + 0x18u});
-    }
-    put(rt, self, 0x08CDA7A8u);
-    ctx.gpr[2] = 0x08CDA7A8u;
-}
-
 // ---- 0x08B567B0: the 0x40-byte record selected by a0->+0xD10 at a0 + 0xD00 is copied to a1 (a column a row at a time,
 // svl/svr); v0 = a0 + the index * 4. ----
 
@@ -129,4 +115,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p2::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08B32950u, func_08B32950, Word);

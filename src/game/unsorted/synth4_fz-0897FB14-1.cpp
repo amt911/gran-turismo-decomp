@@ -222,8 +222,6 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 list_call)
     }
 }
 
-void func_0897FB14(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x0896BF44u, 0x08BEEA3Cu); }
-
 // 0x08B945C4 (a0 = a string holder, a1 = a source begin, a2 = a count): assigns the count bytes at `begin` to the
 // string. The count above 0x3FFFFFFC asserts (0x08B5ADDC). When the source is outside the string's own buffer or the
 // buffer reports spare room at word(data - 4), 0x08B94540(self, 0, word(data - 0xC), begin, count) takes over (tail call).
@@ -592,4 +590,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_s4::name, gt::ReturnKind::kind)
-NEW19(0x0897FB14u, func_0897FB14, Word);

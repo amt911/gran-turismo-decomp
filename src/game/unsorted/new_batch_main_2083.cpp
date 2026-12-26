@@ -25,40 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// 088B1254: constructor of a two-part record. a0 = the object, a1 and a2 = two sources; each source's word at +4 is a
-// counted pointer (its count at +4 is bumped). v0 ends as the vtable word 0x08D752A4.
-void func_088B1254(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AC0640u, {self, first});
-    put(rt, self + 0x30u, 0x088B0C18u);
-    put(rt, self + 0x00u, 0x08CC2FC0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, word(rt, first));
-    const u32 first_ref = word(rt, first + 4u);
-    put(rt, self + 0x3Cu, first_ref);
-    if (first_ref != 0u) {
-        put(rt, first_ref + 4u, word(rt, first_ref + 4u) + 1u);
-    }
-    put(rt, self + 0x48u, word(rt, second));
-    const u32 second_ref = word(rt, second + 4u);
-    put(rt, self + 0x4Cu, second_ref);
-    if (second_ref != 0u) {
-        put(rt, second_ref + 4u, word(rt, second_ref + 4u) + 1u);
-    }
-    put(rt, self + 0x58u, 0x08D752A4u);
-    put(rt, self + 0x5Cu, 0u);
-    put(rt, self + 0x50u, 0u);
-    put(rt, self + 0x54u, 0u);
-    ctx.gpr[2] = 0x08D752A4u;
-}
-
 // 0886AC1C: constructor. a0 = this, a1 = a name string (may be null), a2 = a value stored at +0x1C. v0 = the last call's answer.
 
 // Shared body of 0888A6AC and 0888A78C: allocates the 0x120-byte block, fills its tables, stores it at *a0 and returns the
@@ -116,4 +82,3 @@ void build_block_0888(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2083(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2083::name, gt::ReturnKind::kind)
-NEW2083(0x088B1254u, func_088B1254, Word);

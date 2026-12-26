@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089D31C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089D.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -108,32 +111,35 @@ void func_089D31C0(Runtime &rt, AllegrexContext &ctx) {
     add_with_pairs_073(rt, ctx, 0x08C02EE0u, object, 0x08CA68A4u, frame.at(0x10u), 0x08C8CE08u);
 }
 
-// Has the source (a1) write a text into a stack buffer through its virtual at +8, hands that text to 0x08B855E0 for the
-// object (a0) at +0x150, and releases the temporaries.
-void func_089D43F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 text = frame.at(4u);
-    const u32 stream = frame.at(8u);
-    const u32 empty = 0x08D74FD0u + 0xCu;
-    const u32 table = word(rt, source);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0xCu), empty);
-    put(rt, text, empty);
-    put(rt, stream, 0x08CCD9D8u);
-    put(rt, frame.at(0x14u), text);
-    call_pointer(rt, ctx, word(rt, table + 8u), {source, stream, table});
-    const u32 written = word(rt, frame.at(0xCu));
-    put(rt, stream, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
-    release_text_073(rt, ctx, written, frame.at(1u));
-    call(rt, ctx, 0x08B855E0u, {object + 0x150u, text});
-    release_text_073(rt, ctx, word(rt, text), frame.at(0u));
-}
-
 } // namespace st_089D31C0
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089D31C0;
+
+// Has the source (a1) write a text into a stack buffer through its virtual at +8, hands that text to 0x08B855E0 for the
+// object (a0) at +0x150, and releases the temporaries.
+GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, u32 object, u32 source)) {
+    Frame frame(game, 0x40u);
+    const u32 text = frame.at(4u);
+    const u32 stream = frame.at(8u);
+    const u32 empty = 0x08D74FD0u + 0xCu;
+    const u32 table = word(game, source);
+    put(game, frame.at(0x10u), 0xFFFFFFFFu);
+    put(game, frame.at(0xCu), empty);
+    put(game, text, empty);
+    put(game, stream, 0x08CCD9D8u);
+    put(game, frame.at(0x14u), text);
+    call_pointer(game, word(game, table + 8u), {source, stream, table});
+    const u32 written = word(game, frame.at(0xCu));
+    put(game, stream, 0x08CCD990u);
+    release_text_073(game.rt, game.ctx, written, frame.at(1u));
+    func_08B855E0(game, object + 0x150u, text);
+    release_text_073(game.rt, game.ctx, word(game, text), frame.at(0u));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x089D31C0u, gt::game::st_089D31C0::func_089D31C0, gt::ReturnKind::Word);
-GT_DECOMP(0x089D43F8u, gt::game::st_089D31C0::func_089D43F8, gt::ReturnKind::Word);

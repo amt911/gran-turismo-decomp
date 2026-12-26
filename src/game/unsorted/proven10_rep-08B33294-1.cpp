@@ -74,19 +74,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08B32598 (a0 = object): constructor — vtable 0x08CDA730, the base at 0x08B3252C, 0x08B31918(object + 0x18), vtable
 // 0x08CDA7A8, then a tail call of 0x08B64654(object).
 
-// 0x08B33294: when the word at 0x08D691D8 + 8 exists, flag +0xC, release it twice (the second call reads the slot
-// again) and clear it. v0 = 0x00090000 on the empty path, the last call's result otherwise.
-void func_08B33294(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08D70000u;  // the `lui v0` (relocated HI of 0x08D691D8, carry-adjusted for LO 0x91D8): the early exit answers with it
-    const u32 object = word(rt, 0x08D691D8u + 8u);
-    GuestFrame frame(ctx, 0x10u);
-    if (object == 0u) return;
-    rt.memory().store8(0x08D691D8u + 0xCu, 1u);
-    call(rt, ctx, 0x08B2E224u, {object});
-    call(rt, ctx, 0x08B2E28Cu, {word(rt, 0x08D691D8u + 8u)});
-    put(rt, 0x08D691D8u + 8u, 0u);
-}
-
 // 0x08B64188: releases word(node) for every node of the list 0x08CE1F30 (next at +4), then clears the head.
 
 // 0x0880AE0C: the singleton accessor — 0x0880AD24 fills the frame guard, its word is the object (assert 0x08C98334),
@@ -119,4 +106,3 @@ void func_08B33294(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p10::name, gt::ReturnKind::kind)
-NEW522(0x08B33294u, func_08B33294, Word);

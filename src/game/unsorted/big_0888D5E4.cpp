@@ -74,55 +74,6 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-void func_0888D5E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 manager = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    u32 ids = ctx.gpr[6];
-    const s32 total = static_cast<s32>(ctx.gpr[7]);
-    GuestFrame frame(ctx, 0x60u);
-    if (total <= 0) return;
-
-    for (s32 index = 0; index != total; ++index, ids += 2u) {
-        const u32 id = rt.memory().load16(ids);
-        const u32 record = call_set(rt, ctx, kRecordOf, {word(rt, manager + 4u), id}).v0;
-        const float measured = float_at(rt, record);
-        const u32 block = call_set(rt, ctx, kFlagBlock, {word(rt, manager + 0xCu)}).v0;
-        if (word(rt, block) != 1u) continue;
-
-        const float low = static_cast<float>(static_cast<s32>(call_set(rt, ctx, kHalfword, {holder, 0u}).v0));
-        const float high = static_cast<float>(static_cast<s32>(call_set(rt, ctx, kHalfword, {holder, 1u}).v0));
-        const u32 entry = call_set(rt, ctx, kEntryOf, {word(rt, manager + 4u), id}).v0;
-        const s32 samples = static_cast<s32>(virtual_call(rt, ctx, entry, 0x8Cu, {entry}));
-        if (samples > 0) {
-            put(rt, frame.at(0x10u), 1u);
-            for (s32 sample = 0; sample != samples; ++sample) {
-                const u32 object = call_set(rt, ctx, kEntryOf, {word(rt, manager + 4u), id}).v0;
-                (void)virtual_call(rt, ctx, object, 0xA0u, {object, frame.at(0u), static_cast<u32>(sample)});
-                const float value =
-                    call_set(rt, ctx, kMeasure, {word(rt, word(rt, manager + 4u) + 0x61Cu), frame.at(0u)}, {measured}).f0;
-                if (value < low) put(rt, frame.at(0x10u), 0u);
-                if (high < value) put(rt, frame.at(0x10u), 0u);
-            }
-            if (word(rt, frame.at(0x10u)) == 0u) continue;
-        }
-
-        const u32 object = call_set(rt, ctx, kEntryOf, {word(rt, manager + 4u), id}).v0;
-        (void)virtual_call(rt, ctx, object, 0x24u, {frame.at(0u), object});
-        const float x = float_at(rt, frame.at(0u));
-        const float y = float_at(rt, frame.at(4u));
-        const float z = float_at(rt, frame.at(8u));
-        const float length = std::sqrt(x * x + y * y + z * z);
-        const s32 scaled = trunc_w_s(length / std::bit_cast<float>(0x3E8E38E4u) * std::bit_cast<float>(0x42480000u));
-        u32 sum = word(rt, record + 0x74u);
-        const u32 second = call_set(rt, ctx, kSecond, {word(rt, manager + 4u), id}).v0;
-        sum += static_cast<u32>(scaled);
-        (void)call_set(rt, ctx, kStore, {manager, record, sum, second});
-        rt.memory().store8(word(rt, word(rt, manager + 4u) + 0x618u), 0u);
-        (void)call_set(rt, ctx, kFinish, {manager, holder, id, sum, 0u});
-    }
-}
-
 } // namespace big_0888D5E4
 } // namespace gt::game
 
-GT_DECOMP(0x0888D5E4u, gt::game::big_0888D5E4::func_0888D5E4, gt::ReturnKind::Void);

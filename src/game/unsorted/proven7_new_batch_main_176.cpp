@@ -219,10 +219,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
     if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A78E6C(Runtime &rt, AllegrexContext &ctx) {
-    assign_member_from_holder(rt, ctx, 0x38u, 0x08A7334Cu);
-}
-
 // --- small actions -----------------------------------------------------------------------------------------------------
 // 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
@@ -272,4 +268,3 @@ void func_08A78E6C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p7::name, gt::ReturnKind::kind)
-NEW176(0x08A78E6Cu, func_08A78E6C, Word);

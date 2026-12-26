@@ -111,8 +111,6 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = leftover;
     if (leftover != 0u) call(rt, ctx, 0x08B35254u, {leftover});
 }
-void func_08C4B740(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C498B4u); }
-
 // --- 100-byte functions -----------------------------------------------------------------------------------------------
 
 // 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
@@ -134,6 +132,5 @@ void func_08C4B740(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 
 } // namespace
 
 #define NEW928(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_928::name, gt::ReturnKind::kind)
-NEW928(0x08C4B740u, func_08C4B740, Word);
 } // namespace new_batch_main_928
 } // namespace gt::game

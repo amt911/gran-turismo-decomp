@@ -328,45 +328,6 @@ void register_indexed_object(Runtime &rt, AllegrexContext &ctx, u32 size, u32 in
 // 8 (0x08A97A6C with 0) and a nonzero one takes 0x08A2AA84(&state) and the holder at sp + 4 (0x08A97A6C with 1); the
 // chosen holder is handed to this (0x08A5BAD8) and released, and 0x08ACC0F4(&state) ends the call.
 
-// 0x08A38418 (a0 = this, a1 = a holder, a2 = a count, a3 = an object): with a positive count 0x08A85940(&entry, a3) takes
-// an entry, its +0x3C virtual is asked, 0x08A38038(&element, holder) takes an element and 0x08B1ED7C(element + 0x14, answer)
-// receives it; both temporaries are released. Without a count the element's word +0x9D8 is copied into a stack holder
-// (0x08A85B1C) that this receives (0x08A5BAD8) and releases.
-void func_08A38418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 object = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = holder;
-    if (signed_less(0u, count)) {
-        call_set(rt, ctx, 0x08A85940u, {frame.at(0xCu), object});
-        const u32 entry = word(rt, frame.at(0xCu));
-        if (entry == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD294u});
-        const u32 answer = call_virtual(rt, ctx, entry, 0x3Cu, {entry}).v0;
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        call_set(rt, ctx, 0x08A38038u, {frame.at(0x8u), holder});
-        const u32 element = word(rt, frame.at(0x8u));
-        if (element == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD29Cu});
-        call_set(rt, ctx, 0x08B1ED7Cu, {element + 0x14u, answer});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-        return;
-    }
-    call_set(rt, ctx, 0x08A38038u, {frame.at(0x4u), holder});
-    const u32 element = word(rt, frame.at(0x4u));
-    if (element == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD29Cu});
-    const u32 value = word(rt, element + 0x9D8u);
-    put(rt, frame.at(0x10u), value);
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    // The original reloads the spilled word from the frame after the release (`lw $a1, 0x10($sp)` in the jal's delay
-    // slot), so what it passes is the frame's content at that point, not the value it stored before the call.
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), word(rt, frame.at(0x10u))});
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A8D1E0 (a0 = this, a1 = a value, a2 = a second value): four stack holders. 0x08A9DD14(&first) answers an object,
 // 0x08A9BC30(object) a property that 0x08A7C0F0(&second, property) holds; 0x08A7B544(&third, 0x08CF6F04, &second) builds
 // the third, whose +0x28 virtual receives (this); 0x08A8CE2C(&fourth, this, a2) answers a holder whose +0x1C virtual
@@ -620,4 +581,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p33::name, gt::ReturnKind::kind)
-NEW19(0x08A38418u, func_08A38418, Word);

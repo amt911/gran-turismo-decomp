@@ -70,29 +70,6 @@ constexpr u32 kRegistrations[][2] = {
     {0x08CAC710u, 0x08A2DFA8u},
 };
 
-void func_08A2E8CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 table = word(rt, self);
-    const u32 make = word(rt, table + 0x108u);  // the slot, read before the call (its delay slot)
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CAC3BCu, frame.at(1u)});
-    call_indirect(rt, ctx, make, {self, frame.at(4u)});
-    const u32 made = word(rt, frame.at(4u));
-    if (made - 0xCu != 0x08D74FD0u) {
-        // Not the static block: 0x08B60804 says whether the payload may be freed (a count); 0 when it may.
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {made - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {made - 0xCu, frame.at(0u)});
-    }
-    const u32 holder = call(rt, ctx, 0x08A76A94u);
-    if (holder != 0u) call(rt, ctx, 0x08A5BA08u, {holder});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, 0x08A5B930u, {previous, kAllocateMode2});
-    put(rt, self + 0x38u, holder);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08C1AA40u});
-    for (const auto &registration : kRegistrations)
-        call(rt, ctx, 0x08B87108u, {self, registration[0], registration[1]});
-}
-
 // --- 0x08C41D90: a1 = a two-word block the opcode handlers fill, a3 = the object (its +0xC is the case table, its +4 a
 
 // --- 0x0888EE48: a0 = the object, a1 / a2 = the two arguments of the loader. The loader primitive 0x0888FC28 decides
@@ -113,68 +90,6 @@ u32 word_unaligned(Runtime &rt, u32 address) {
            (byte_at(rt, address + 3u) << 24);
 }
 
-void func_0888EE48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_argument = ctx.gpr[5];
-    const u32 second_argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    if (call(rt, ctx, 0x0888FC28u, {first_argument, second_argument}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (byte_at(rt, self + 0x1D4u) != 0u) call(rt, ctx, 0x0888EA68u, {self});
-    call(rt, ctx, 0x0888F3CCu, {frame.at(0u)});
-    call(rt, ctx, 0x0888F53Cu, {frame.at(0u), first_argument, second_argument});
-    const u32 value = word(rt, frame.at(4u));
-    put(rt, self, value);
-    const u32 first = call(rt, ctx, 0x08890068u, {frame.at(0u)});
-    put(rt, frame.at(0x10u), first);
-    const u32 source = call(rt, ctx, 0x0888F548u, {frame.at(0u)});
-    copy_words(rt, self + 8u, source, 94u);
-    // The record count is stored big-endian: `wsbw $s0, word(+0xF0)`.
-    const u32 count = __builtin_bswap32(word(rt, self + 0xF0u));
-    put(rt, self + 0x180u, count);
-    if (static_cast<s32>(count) <= 0) {
-        put(rt, self + 0x184u, 0u);
-    } else {
-        const u32 records = call(rt, ctx, 0x08B6461Cu, {count << 5u});
-        put(rt, self + 0x184u, records);
-        const u32 base = __builtin_bswap32(word(rt, self + 0xF4u));
-        for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(word(rt, self + 0x180u)); ++index) {
-            const u32 target = records + index * 0x20u;
-            const u32 from = base + index * 0x20u;
-            for (u32 word_index = 0u; word_index != 8u; ++word_index)
-                put(rt, target + word_index * 4u, word_unaligned(rt, from + word_index * 4u));
-            put(rt, target + 8u, 0u); // the original swaps the index before the loop, so always 0
-        }
-    }
-    call(rt, ctx, 0x08890478u, {frame.at(0u), self + 0x188u});
-    call(rt, ctx, 0x08890448u, {frame.at(0u), self + 0x190u});
-    call(rt, ctx, 0x08890418u, {frame.at(0u), self + 0x198u});
-    for (u32 slot = 0u; slot != 4u; ++slot) {
-        if (call(rt, ctx, 0x0888FF7Cu, {frame.at(0u), slot}) == 0u) continue;
-        const u32 registered = call(rt, ctx, 0x08B62344u, {8u});
-        call(rt, ctx, 0x088A79ACu, {registered, 0u});
-        put(rt, self + 0x1A0u + slot * 4u, registered);
-        call(rt, ctx, 0x088902ECu, {frame.at(0u), slot, registered});
-        if (static_cast<s32>(word(rt, self + 0x1D0u)) < 0) {
-            if (call(rt, ctx, 0x088A5928u, {word(rt, self + 0x1A0u + slot * 4u)}) != 0u)
-                put(rt, self + 0x1D0u, slot);
-        }
-        for (u32 part = 0u; part != 2u; ++part) {
-            if (call(rt, ctx, 0x08890004u, {frame.at(0u), slot, part}) == 0u) continue;
-            const u32 block = call(rt, ctx, 0x08B62344u, {0x30u});
-            call(rt, ctx, 0x08897B8Cu, {block});
-            put(rt, self + 0x1B0u + slot * 8u + part * 4u, block);
-            call(rt, ctx, 0x08890330u, {frame.at(0u), slot, part, block});
-        }
-    }
-    if (word(rt, frame.at(0x10u)) != 0u) call(rt, ctx, 0x08890554u, {frame.at(0u)});
-    rt.memory().store8(self + 0x1D4u, 1u);
-    call(rt, ctx, 0x0888F3E0u, {frame.at(0u)});
-    ctx.gpr[2] = 1u;
-}
-
 // --- 0x0881FEF4: a1 = a mode (5 and above does nothing), a2 = the output block (a pointer at +0, four smart-pointer
 
 
@@ -188,5 +103,3 @@ void func_0888EE48(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW49(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_49::name, gt::ReturnKind::kind)
-NEW49(0x08A2E8CCu, func_08A2E8CC, Word);
-NEW49(0x0888EE48u, func_0888EE48, Word);

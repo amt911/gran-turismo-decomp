@@ -53,75 +53,6 @@ struct SavedS {
 // 0x089C3B74 (a0 = out, a1, a2 = args, f12 / f13 = floats): allocates 0x2C bytes, calls the builder with the block,
 // a1, a2 and the two floats, stores its result for the final callee (a0 = out, a1 = frame slot); f20 / f21 kept.
 
-// 0x08B56FD8 (a0 = a 4x4 float matrix, with the rows at +0, +4 ... +0x2C): copies twelve of its floats into a frame
-// block with the constant at 0x08CB61C0 and three zeroed words, then calls 0x08B566BC with that block and a1..a3.
-void func_08B56FD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mat = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 sp = frame.at(0);
-    const float m00 = float_at(rt, mat + 0x00u);
-    const float m2c = float_at(rt, mat + 0x2Cu);
-    const float m10 = float_at(rt, mat + 0x10u);
-    const float m20 = float_at(rt, mat + 0x20u);
-    const float m04 = float_at(rt, mat + 0x04u);
-    const float m14 = float_at(rt, mat + 0x14u);
-    const float m24 = float_at(rt, mat + 0x24u);
-    const float m08 = float_at(rt, mat + 0x08u);
-    const float m18 = float_at(rt, mat + 0x18u);
-    const float m28 = float_at(rt, mat + 0x28u);
-    const float m0c = float_at(rt, mat + 0x0Cu);
-    const float m1c = float_at(rt, mat + 0x1Cu);
-    const float constant = float_at(rt, 0x08CB61C0u);
-    put_float(rt, sp + 0x00u, m00);
-    put_float(rt, sp + 0x04u, m10);
-    put_float(rt, sp + 0x08u, m20);
-    put(rt, sp + 0x0Cu, 0u);
-    put_float(rt, sp + 0x10u, m04);
-    put_float(rt, sp + 0x14u, m14);
-    put_float(rt, sp + 0x18u, m24);
-    put(rt, sp + 0x1Cu, 0u);
-    put_float(rt, sp + 0x20u, m08);
-    put_float(rt, sp + 0x24u, m18);
-    put_float(rt, sp + 0x28u, m28);
-    put(rt, sp + 0x2Cu, 0u);
-    put_float(rt, sp + 0x30u, m0c);
-    put_float(rt, sp + 0x34u, m1c);
-    put_float(rt, sp + 0x38u, m2c);
-    put_float(rt, sp + 0x3Cu, constant);
-    call(rt, ctx, 0x08B566BCu, {sp, a1, a2, a3});
-}
-
-// 0x088F78CC (f12 = x, f13 = offset, f14 = scale): calls 0x088F7878 with f12, then reduces
-// offset + scale * result into [0, 360) by adding or subtracting 360 until it lies there; f0 = the result.
-void func_088F78CC(Runtime &rt, AllegrexContext &ctx) {
-    const float x = ctx.fpr[12];
-    const float offset = ctx.fpr[13];
-    const float scale = ctx.fpr[14];
-    const float keep20 = ctx.fpr[20];
-    const float keep21 = ctx.fpr[21];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[20] = scale;
-    ctx.fpr[21] = offset;
-    const float period = std::bit_cast<float>(0x43B40000u);
-    const float zero = 0.0f;
-    const float r = call_indirect(rt, ctx, 0x088F7878u, {}, {x, offset, scale}).f0;
-    float y = offset + psp_mul(r, scale);
-    if (y < zero) {
-        y = y + period;
-        while (y < zero) y = y + period;
-    }
-    if (period < y) {
-        y = y - period;
-        while (period < y) y = y - period;
-    }
-    ctx.fpr[0] = y;
-    ctx.fpr[20] = keep20;
-    ctx.fpr[21] = keep21;
-}
-
 // 0x08AFB6B4 and 0x08AFB74C (identical bodies): the base constructor on a0, the vtable, two frame-local helpers
 // (0x08AFB4B4 and 0x08AFB0F8 with the frame), then the final call with a0 and the six argument registers.
 void build_pair(Runtime &rt, AllegrexContext &ctx) {
@@ -146,9 +77,6 @@ void build_pair(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AFB0F8u, {sp});
     call(rt, ctx, 0x08AFAE68u, {self, a1, a2, a3, t0, t1});
 }
-void func_08AFB6B4(Runtime &rt, AllegrexContext &ctx) { build_pair(rt, ctx); }
-void func_08AFB74C(Runtime &rt, AllegrexContext &ctx) { build_pair(rt, ctx); }
-
 // 0x08B4F548 (a0 = object, a1 = source pointer): f0 = 0x08C524CC(a1); the two 3-float results go through the frame
 // and the 0.9 branch picks the callees; v0 = the last callee's result.
 void lerp_pair(Runtime &rt, AllegrexContext &ctx, u32 source, u32 target, u32 below_target, u32 above_target, u32 done) {
@@ -180,9 +108,5 @@ void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x08B56FD8u, func_08B56FD8, Word);
-NEW1620(0x088F78CCu, func_088F78CC, Float);
-NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
-NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);

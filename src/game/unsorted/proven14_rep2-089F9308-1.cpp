@@ -232,35 +232,9 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = call(rt, ctx, 0x089F9B74u, {frame.at(4u)});
 }
 
-void func_089F9308(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temporary = frame.at(4u);
-    const u32 record = frame.at(0x14u);
-    call(rt, ctx, 0x089FA09Cu, {temporary});
-    // The vtable is read before the record is written, its slot after.
-    const u32 vtable = word(rt, source);
-    put(rt, frame.at(0x18u), 0x08D74FD0u + 0xCu);
-    put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(rt, record, 0x08CCFCB0u);
-    put(rt, frame.at(0x20u), temporary);
-    call_indirect_result(rt, ctx, word(rt, vtable + 8u), {source, record, vtable});
-    const u32 header = word(rt, frame.at(0x18u));
-    put(rt, record, 0x08CCD990u);
-    const u32 head = header - 0xCu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call_result(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(remaining) <= 0) call_result(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call_result(rt, ctx, 0x089F7BD4u, {self, temporary});
-    call_result(rt, ctx, 0x089F9B74u, {temporary});
-}
-
 } // namespace
 } // namespace new_batch_main_538_p14
 } // namespace gt::game
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p14::name, gt::ReturnKind::kind)
-NEW538(0x089F9308u, func_089F9308, Word);

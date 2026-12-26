@@ -183,48 +183,8 @@ void destroy_object(Runtime &rt, AllegrexContext &ctx, u32 first_vtable, u32 rel
 // (0x08B71328 with a3 = 0x40700000 when the byte is negative), a byte, a byte, a halfword, a halfword, a word, a
 // word, a word pair, a word pair, a byte, a byte. v0 = 1 when something was stored, 0 when no type matched.
 
-// --- 0x08A0F5D4 ---
-// a0 = a mode, a1 = a selector: mode 1 with selector 0xFFFF runs the init batch (0x08A92114 with six arguments,
-// 0x08B28DCC, 0x08B2095C, 0x0897D534, then six 64-bit constants copied to the frame and formatted by 0x08C14850);
-// mode 0 with selector 0xFFFF ends in a tail call of 0x08B28DC4 with the state 0x08CF61B0; every other combination
-// returns 0xFFFF (the init batch returns the last 0x08C14850's result).
-void func_08A0F5D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegs saved(ctx);
-    if (mode == 1u) {
-        if (selector != 0xFFFFu) {
-            ctx.gpr[2] = 0xFFFFu;
-            return;
-        }
-        call(rt, ctx, 0x08A92114u,
-             {0x08CF612Cu, 0x08CA96B4u, 0x78u, 0x08A0F050u, 0x08A11700u, 0x08A0F074u});
-        call(rt, ctx, 0x08B28DCCu, {0x08CF61B0u});
-        call(rt, ctx, 0x08B2095Cu, {0x08CF61A8u, 0x08C8E004u, 0x10u});
-        call(rt, ctx, 0x0897D534u, {0x08CF611Cu, 0x08CA96B4u, 0x08A101D8u, 0x08A10194u});
-        static constexpr u32 kValues[] = {0x08C8E138u, 0x08C8E130u, 0x08C8E128u,
-                                          0x08C8E120u, 0x08C8E118u, 0x08C8E110u};
-        static constexpr u32 kDestinations[] = {0x08CF6198u, 0x08CF6188u, 0x08CF6178u,
-                                                0x08CF6168u, 0x08CF6158u, 0x08CF6148u};
-        static constexpr u32 kFormats[] = {0x08CA96BCu, 0x08CA96CCu, 0x08CA96D4u,
-                                           0x08CA9604u, 0x08CA96E4u, 0x08CA96FCu};
-        static constexpr u32 kSlots[] = {0x28u, 0x20u, 0x18u, 0x10u, 0x8u, 0x0u};
-        for (unsigned i = 0; i < 6u; ++i) {
-            put(rt, frame.at(kSlots[i]), word(rt, kValues[i]));
-            put(rt, frame.at(kSlots[i]) + 4u, word(rt, kValues[i] + 4u));
-            call(rt, ctx, 0x08C14850u,
-                 {kDestinations[i], kFormats[i], frame.at(kSlots[i]), 0x08CF611Cu});
-        }
-        return;
-    }
-    ctx.gpr[2] = 0xFFFFu;
-    if (mode == 0u && selector == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CF61B0u});
-}
-
 } // namespace
 } // namespace new_batch_main_701
 } // namespace gt::game
 
 #define NEW701(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_701::name, gt::ReturnKind::kind)
-NEW701(0x08A0F5D4u, func_08A0F5D4, Word);

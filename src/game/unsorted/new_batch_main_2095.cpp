@@ -51,35 +51,6 @@ void copy_tail(Runtime &rt, u32 dst, u32 rec) {
     put(rt, dst + 0xA0u, word(rt, rec + 0xA0u));
 }
 
-void func_08AB7988(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    if (static_cast<s32>(word(rt, src + 0x1480u)) <= 0) return;
-    u32 i = 0u;
-    do {
-        const u32 rec = src + i * 0xA4u;
-        const u32 n = word(rt, self + 0x1480u);
-        if (static_cast<s32>(n) < 0x20) {
-            u32 j = 0u;
-            while (static_cast<s32>(j) < static_cast<s32>(n) &&
-                   call(rt, ctx, 0x08B35FD8u, {self + j * 0xA4u, rec}) != 0u) {
-                ++j;
-            }
-            if (static_cast<s32>(j) < static_cast<s32>(n)) {
-                copy_tail(rt, self + j * 0xA4u, rec);
-            } else {
-                const u32 dst = self + n * 0xA4u;
-                call(rt, ctx, 0x08B7C830u, {dst, rec, 0x80u});
-                copy_tail(rt, dst, rec);
-                put(rt, self + 0x1480u, n + 1u);
-            }
-        }
-        ++i;
-    } while (static_cast<s32>(i) < static_cast<s32>(word(rt, src + 0x1480u)));
-    ctx.gpr[2] = 0u;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08915970 (178 insns): classifies the entry a1 (its bit in the table at 0x08CDD93C) for the stores at a3 (an int) and
 // t0 (a float). Entries 1, 4, 6 and 7 tail-call the three helpers; the others pick a mode from a bit of the entry's
@@ -96,4 +67,3 @@ void func_08AB7988(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2095(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2095::name, gt::ReturnKind::kind)
-NEW2095(0x08AB7988u, func_08AB7988, Word);

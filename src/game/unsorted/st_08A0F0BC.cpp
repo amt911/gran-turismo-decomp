@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A0F0BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -34,23 +40,6 @@ void func_08A0F0BC(Runtime &rt, AllegrexContext &ctx) {
 // Runs the virtual +0x1A8 of `self` as a tail call with (self, 1).
 void func_08A0F15C(Runtime &rt, AllegrexContext &ctx) {
     tail_virtual_578(rt, ctx, argument(ctx, 0), 0x1A8u, 1u);
-}
-
-// Runs the virtual +0x1A4 of `self`, then tail-calls its virtual +0x1A8 (read before the call) with (self, answer ^ 1).
-void func_08A0F16C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 tail;
-    u32 tail_argument;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 table = word(rt, self);
-        const u32 method = word(rt, table + 0x1A4u);
-        tail = word(rt, table + 0x1A8u);
-        const u32 answer = call(rt, ctx, method, {self}) ^ 1u;
-        give(ctx, answer);
-        tail_argument = answer & 0xFFu;
-    }
-    tail_call(ctx, tail, {self, tail_argument});
 }
 
 // (self): reads the kind in bits 20..23 of the word at +0x60; kind 0 returns the jump-table address 0x08C8E090, otherwise
@@ -99,110 +88,122 @@ void func_08A0F344(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, position == 3u ? 0x08A0F0CCu : 0x08A0F114u, {self});
 }
 
+} // namespace st_08A0F0BC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A0F0BC;
+
+// Runs the virtual +0x1A4 of `self`, then tail-calls its virtual +0x1A8 (read before the call) with (self, answer ^ 1).
+GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, u32 self)) {
+    u32 tail;
+    u32 tail_argument;
+    {
+        Frame frame(game, 0x10u);
+        const u32 table = word(game, self);
+        const u32 method = word(game, table + 0x1A4u);
+        tail = word(game, table + 0x1A8u);
+        const u32 answer = call_address(game, method, {self}).v0 ^ 1u;
+        low_word_before(game, answer);
+        tail_argument = answer & 0xFFu;
+    }
+    return call_address(game, tail, {self, tail_argument}).v0;
+}
+
 // (self): walks the nodes from word(self + 0x4C); the first whose virtual +0x174 answers 0 is tail-called through its
 // virtual +0x168 with (node), else the chain continues through the node's +0x4C and 0 is returned when it runs out.
-void func_08A0F858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 node = word(rt, self + 0x4Cu);
+GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
+    u32 node = word(game, self + 0x4Cu);
     if (node == 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
     u32 target = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
+        Frame frame(game, 0x10u);
         for (;;) {
-            const u32 table = word(rt, node);
-            const u32 method = word(rt, table + 0x174u);
-            if (call(rt, ctx, method, {node}) == 0u) {
-                target = word(rt, word(rt, node) + 0x168u);
+            const u32 table = word(game, node);
+            const u32 method = word(game, table + 0x174u);
+            if (call_address(game, method, {node}).v0 == 0u) {
+                target = word(game, word(game, node) + 0x168u);
                 break;
             }
-            node = word(rt, node + 0x4Cu);
+            node = word(game, node + 0x4Cu);
             if (node == 0u) break;
         }
     }
     if (node == 0u) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    tail_call(ctx, target, {node});
+    return call_address(game, target, {node}).v0;
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).
-void func_08A12150(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
+GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, u32 out, u32 source)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
+        Frame frame(game, 0x10u);
+        func_08A76AB4(game, out, 0x08CF6ED8u);
     }
-    tail_call(ctx, 0x08A120A4u, {out, source});
+    func_08A120A4(game, out, source);
 }
 
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),
 // unlocks and returns it.
-void func_08A135B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, u32 self)) {
     const u32 mutex = self + 0x10u;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B34888u, {mutex});
-    const u32 value = word(rt, self + 0x1C0u);
-    call(rt, ctx, 0x08B34B24u, {mutex});
-    give(ctx, value);
+    Frame frame(game, 0x10u);
+    func_08B34888(game, mutex);
+    const u32 value = word(game, self + 0x1C0u);
+    func_08B34B24(game, mutex);
+    return value;
 }
 
 // (self): runs 0x08B2E924(self), then tail-calls 0x08A14B14(self).
-void func_08A14D6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2E924u, {self});
+        Frame frame(game, 0x10u);
+        func_08B2E924(game);
     }
-    tail_call(ctx, 0x08A14B14u, {self});
+    return func_08A14B14(game, self);
 }
 
 // (holder, min_x, min_y, max_x, max_y; five output pointers): rotates the four corners and the midpoints of the box
 // (min x, min y) / (max x, max y) by the angle in `holder` (word +0 clear: cosine at +4, negated sine at +8; else
 // identity) and grows the box around the rotated points. The box floats are stored at the five output pointers.
 // v0 is the frame's end address.
-void func_08A153C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 min_x = argument(ctx, 1);
-    const u32 min_y = argument(ctx, 2);
-    const u32 max_x = argument(ctx, 3);
-    const u32 max_y = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, u32 holder, u32 min_x, u32 min_y, u32 max_x, u32 max_y)) {
+    Frame frame(game, 0x20u);
     float cosine = 1.0f;
     float sine = 0.0f;
-    if (word(rt, holder) == 0u) {
-        cosine = float_at(rt, holder + 0x4u);
-        sine = neg_s_578(float_at(rt, holder + 0x8u));
+    if (word(game, holder) == 0u) {
+        cosine = float_at(game, holder + 0x4u);
+        sine = neg_s_578(float_at(game, holder + 0x8u));
     }
-    const float x0 = float_at(rt, min_x);
-    const float x1 = float_at(rt, max_x);
-    const float y0 = float_at(rt, min_y);
-    const float y1 = float_at(rt, max_y);
+    const float x0 = float_at(game, min_x);
+    const float x1 = float_at(game, max_x);
+    const float y0 = float_at(game, min_y);
+    const float y1 = float_at(game, max_y);
     const float mid_x = psp_mul(x0 + x1, 0.5f);
     const float mid_y = psp_mul(y0 + y1, 0.5f);
-    put_float(rt, min_x, 999999.0f);
-    put_float(rt, max_x, -999999.0f);
-    put_float(rt, frame.at(0x8u), x1);
-    put_float(rt, min_y, 999999.0f);
-    put_float(rt, frame.at(0x10u), mid_x);
-    put_float(rt, frame.at(0x14u), y1);
-    put_float(rt, frame.at(0x18u), x0);
-    put_float(rt, frame.at(0x1Cu), mid_y);
-    put_float(rt, frame.at(0x0u), mid_x);
-    put_float(rt, max_y, -999999.0f);
-    put_float(rt, frame.at(0x4u), y0);
-    put_float(rt, frame.at(0xCu), mid_y);
+    put_float(game, min_x, 999999.0f);
+    put_float(game, max_x, -999999.0f);
+    put_float(game, frame.at(0x8u), x1);
+    put_float(game, min_y, 999999.0f);
+    put_float(game, frame.at(0x10u), mid_x);
+    put_float(game, frame.at(0x14u), y1);
+    put_float(game, frame.at(0x18u), x0);
+    put_float(game, frame.at(0x1Cu), mid_y);
+    put_float(game, frame.at(0x0u), mid_x);
+    put_float(game, max_y, -999999.0f);
+    put_float(game, frame.at(0x4u), y0);
+    put_float(game, frame.at(0xCu), mid_y);
     const u32 end = frame.at(0x20u);
     u32 cursor = frame.at(0x0u);
     do {
-        const float point_x = float_at(rt, cursor);
-        const float point_y = float_at(rt, cursor + 0x4u);
-        const float current_min_x = float_at(rt, min_x);
+        const float point_x = float_at(game, cursor);
+        const float point_y = float_at(game, cursor + 0x4u);
+        const float current_min_x = float_at(game, min_x);
         float rotated_x = psp_mul(cosine, point_x);
         const float sine_y = psp_mul(sine, point_y);
         float rotated_y = psp_mul(sine, point_x);
@@ -210,39 +211,27 @@ void func_08A153C4(Runtime &rt, AllegrexContext &ctx) {
         rotated_x = rotated_x - sine_y;
         const bool below = rotated_x < current_min_x;
         rotated_y = rotated_y + cosine_y;
-        if (below) put_float(rt, min_x, rotated_x);
-        if (float_at(rt, max_x) < rotated_x) put_float(rt, max_x, rotated_x);
-        if (rotated_y < float_at(rt, min_y)) put_float(rt, min_y, rotated_y);
-        if (float_at(rt, max_y) < rotated_y) put_float(rt, max_y, rotated_y);
+        if (below) put_float(game, min_x, rotated_x);
+        if (float_at(game, max_x) < rotated_x) put_float(game, max_x, rotated_x);
+        if (rotated_y < float_at(game, min_y)) put_float(game, min_y, rotated_y);
+        if (float_at(game, max_y) < rotated_y) put_float(game, max_y, rotated_y);
         cursor += 0x8u;
     } while (cursor != end);
-    give(ctx, end);
 }
 
 // (holder, first, second): runs 0x08A153C4(holder, first, first+4, first+8, first+0xC), then tail-calls it with the four
 // words at `second`.
-void func_08A154E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
+GT_FUNCTION(0x08A154E4u, func_08A154E4, Void, (Game &game, u32 holder, u32 first, u32 second)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A153C4u, {holder, first, first + 4u, first + 8u, first + 0xCu});
+        Frame frame(game, 0x10u);
+        func_08A153C4(game, holder, first, first + 4u, first + 8u, first + 0xCu);
     }
-    tail_call(ctx, 0x08A153C4u, {holder, second, second + 4u, second + 8u, second + 0xCu});
+    func_08A153C4(game, holder, second, second + 4u, second + 8u, second + 0xCu);
 }
 
-} // namespace st_08A0F0BC
 } // namespace gt::game
 
 GT_DECOMP(0x08A0F0BCu, gt::game::st_08A0F0BC::func_08A0F0BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A0F15Cu, gt::game::st_08A0F0BC::func_08A0F15C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F16Cu, gt::game::st_08A0F0BC::func_08A0F16C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A0F1B4u, gt::game::st_08A0F0BC::func_08A0F1B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A0F344u, gt::game::st_08A0F0BC::func_08A0F344, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F858u, gt::game::st_08A0F0BC::func_08A0F858, gt::ReturnKind::Word);
-GT_DECOMP(0x08A12150u, gt::game::st_08A0F0BC::func_08A12150, gt::ReturnKind::Void);
-GT_DECOMP(0x08A135B8u, gt::game::st_08A0F0BC::func_08A135B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A14D6Cu, gt::game::st_08A0F0BC::func_08A14D6C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A153C4u, gt::game::st_08A0F0BC::func_08A153C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A154E4u, gt::game::st_08A0F0BC::func_08A154E4, gt::ReturnKind::Word);

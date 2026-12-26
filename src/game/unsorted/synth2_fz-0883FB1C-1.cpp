@@ -139,90 +139,6 @@ void counted_assign(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 incoming) {
 // with one, the two pieces around it go to 0x0886B9A4(target, before, after). The object that answers gets its virtual +0x28
 // called with (object, out, text + colon + 1, or 0 when there was no ':'); v0 = that answer (0 when no object).
 
-// 0x0883FB1C (a0 = out, a1 = mode, a2 = pair of objects): nothing for mode < 2. Otherwise the count is the first object's virtual
-// +0x7C; the second object's virtual +0xC fills a list at sp+4 (then 0x08A98A70(sp+8)). For each index below the count the first
-// object's virtual +0x84 builds a value at sp+0xC, 0x0883B7F8 and 0x08B85EB8 make a string at sp+0x10 and 0x08B36170 compares it
-// with the list's: when it answers 0 and the lengths agree, the entry of the object at sp+8 is assigned (0x08B8A03C) or appended
-// (0x08A76ABC). Then the object at a0 is assigned from sp+8 (0x08A5BAD8) and the list released.
-void func_0883FB1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[5]);
-    const u32 pair = ctx.gpr[6];  // s5
-    GuestFrame frame(ctx, 0x60u);
-    if (mode < 2) return;
-    put(rt, frame.at(0x20u), out);
-    u32 object = word(rt, pair);  // s0
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    const u32 count = virtual_call(rt, ctx, object, 0x7Cu);  // s6
-    object = word(rt, pair + 4u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    {
-        const u32 vtable = word(rt, object);
-        const u32 function = word(rt, vtable + 0xCu);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        call_set(rt, ctx, function, {frame.at(4u), object});
-    }
-    const u32 slot_8 = frame.at(8u);     // s7
-    const u32 scratch = frame.at(0xCu);  // s4
-    call_set(rt, ctx, 0x08A98A70u, {slot_8});
-    if (count != 0u) {
-        u32 index = 0u;  // s3
-        do {
-            object = word(rt, pair);
-            if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-            {
-                const u32 vtable = word(rt, object);
-                const u32 function = word(rt, vtable + 0x84u);
-                ctx.gpr[3] = vtable;
-                ctx.gpr[2] = function;
-                call_set(rt, ctx, function, {scratch, object, index});
-            }
-            const u32 key = call_set(rt, ctx, 0x0883B7F8u, {1u, scratch});
-            call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), key, frame.at(2u)});
-            const u32 listed = word(rt, frame.at(4u));  // a0
-            u32 candidate = word(rt, frame.at(0x10u));  // s2
-            u32 listed_length = word(rt, listed - 0xCu);       // s1
-            put(rt, frame.at(0x14u), listed_length);
-            u32 candidate_length = word(rt, candidate - 0xCu);  // s0
-            const u32 shorter = (candidate_length < listed_length) ? frame.at(0x18u) : frame.at(0x14u);  // a3 (movz)
-            put(rt, frame.at(0x18u), candidate_length);
-            const u32 answer = call_set(rt, ctx, 0x08B36170u, {listed, candidate, word(rt, shorter), shorter});
-            if (answer == 0u) {
-                const u32 previous_length = listed_length;
-                listed_length = word(rt, slot_8);  // s1 (the delay slot loads it on both paths)
-                if (previous_length == candidate_length) {
-                    if (listed_length == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C42Cu});
-                    const u32 entry = listed_length + 0x14u;  // s0
-                    u32 end = word(rt, entry + 4u);
-                    const u32 limit = word(rt, entry + 8u);
-                    if (end == limit) {
-                        call_set(rt, ctx, 0x08B8A03Cu, {entry, word(rt, listed_length + 0x18u), scratch});
-                    } else {
-                        if (end != 0u) {
-                            call_set(rt, ctx, 0x08A76ABCu, {end, scratch});
-                            end = word(rt, entry + 4u);
-                        }
-                        put(rt, entry + 4u, end + 4u);
-                    }
-                    candidate = word(rt, frame.at(0x10u));
-                }
-            }
-            const u32 header = candidate - 0xCu;  // s0
-            if (header != kEmptyString) {
-                const u32 references = call_set(rt, ctx, 0x08B60804u, {candidate - 4u, 0xFFFFFFFFu});
-                if (static_cast<s32>(references) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(1u)});
-            }
-            ++index;
-            call_set(rt, ctx, 0x08A5B9ECu, {scratch});
-        } while (count != index);
-    }
-    const u32 saved_out = word(rt, frame.at(0x20u));
-    if (saved_out != slot_8) call_set(rt, ctx, 0x08A5BAD8u, {saved_out, word(rt, slot_8)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot_8});
-    release_string(rt, ctx, word(rt, frame.at(4u)), kEmptyString, frame.at(0u), 0x08B8542Cu);
-}
-
 // 0x089112C8 (a0 = phase, a1 = key): static-initialiser shape. Phase 1 with key 0xFFFF initialises the tables at 0x08CF1B10..:
 // two 0x08B84C84 copies (0x300 and 0x80 bytes), the unit vectors at 0x08CF1BA8.., four 0x08911214 and four 0x08911244 calls, and
 // 16 groups of 3 blocks of 8 records (0x4C bytes, the record's word +0x40 pointing at itself) cleared from 0x08CEA190 (v0 = 0x08CF1B10).
@@ -328,4 +244,3 @@ void func_0883FB1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW119(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_119_s2::name, gt::ReturnKind::kind)
-NEW119(0x0883FB1Cu, func_0883FB1C, Word);

@@ -209,28 +209,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // The one-off bodies.
 // ---------------------------------------------------------------------------------------------------------------
 
-// 0x08C2C4E0 (a0 = first, a1 = last, a2 = source): every 0xC-byte element from first on (stopping at last) gets
-// 0x08A6A23C(element, source), the source's word at +4 at +4 and — unless the element's +8 already is the source's —
-// the source's word at +8 through 0x08A5BAD8(element + 8, that word). v0 is the last call's answer, or element + 8 when
-// the assign was skipped (the `addiu v0` before the branch).
-void func_08C2C4E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16, 17, 18, 19, 20});
-    GuestFrame frame(ctx, 0x20u);
-    if (first == last) return;
-    u32 cursor = first;
-    do {
-        call_set(rt, ctx, 0x08A6A23Cu, {cursor, source});
-        put(rt, cursor + 0x4u, word(rt, source + 0x4u));
-        const u32 slot = cursor + 0x8u;
-        ctx.gpr[2] = slot;
-        if (slot != source + 0x8u) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, source + 0x8u)});
-        cursor += 0xCu;
-    } while (cursor != last);
-}
-
 // 0x08875CD0 (a0 = the owner): 0x08B796C4(owner)'s word at +4 is formatted into a 0x400-byte buffer with 0x08B78180,
 // its length comes from 0x08B35F60 and, while the cursor stays inside the buffer, the trailing bytes below 0x21 are
 // zeroed walking back from the end; 0x08875AD8(owner, buffer) then gets it (v0 = its answer).
@@ -301,4 +279,3 @@ void func_08C2C4E0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p37::name, gt::ReturnKind::kind)
-MAIN181(0x08C2C4E0u, func_08C2C4E0, Word);

@@ -163,8 +163,6 @@ void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 t
     ctx.gpr[2] = self;
 }
 
-void func_08AB6F7C(Runtime &rt, AllegrexContext &ctx) { member_two_argument_call(rt, ctx, 0x08CB4250u, 0x08AAECB0u); }
-
 // --- the release / copy loops --------------------------------------------------------------------------------------
 
 // 0x08C2F9A4 (a0 = the head of a circular list whose last node points back at the head): every node but the head is
@@ -280,30 +278,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x08B10C74 (a0 = object, a1 = another object): under 0x08B34888 / 0x08B34B24 on the lock at +0x14, the words at
 // +0x40 of a0 and +0x3C of a1 go through 0x08B1FCD4.
 
-// 0x08B15360 (a0 = an argument of the first call, a1 = a holder): 0x08B104F8(a0, a1), then the status
-// 0x08B33A24(a1[4]); a negative status is turned into a value by 0x08B1830C that goes to a1[1]. v0 = the status.
-void func_08B15360(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    call(rt, ctx, 0x08B104F8u, {self, holder});
-    const u32 status = call(rt, ctx, 0x08B33A24u, {word(rt, holder + 0x10u)});
-    if (static_cast<s32>(status) < 0) {
-        const u32 converted = call(rt, ctx, 0x08B1830Cu, {status});
-        put(rt, holder + 4u, converted);
-    }
-    ctx.gpr[2] = status;
-}
-
-// 0x08B2235C (a0 = object, a1 = another object): under 0x08B344E0 / 0x08B3457C on the lock at +4, the words at
-// +0x2C of a0 and +0x34 of a1 go through 0x08B1FCD4.
-void func_08B2235C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    call(rt, ctx, 0x08B344E0u, {self + 4u});
-    call(rt, ctx, 0x08B1FCD4u, {self + 0x2Cu, other + 0x34u});
-    tail_call(ctx, 0x08B3457Cu, {self + 4u});
-}
-
 // 0x08B31A64 (a0 = object): with the state test 0x08B319FC(a0) equal to 3, the word at +0x18 is used as it is when it
 // is not null, else filled by 0x08B318E4(0x2C00); the answer is `slt $a0, $zero, $v0` (signed: above zero), and 1 when
 // the state is not 3. v0 = a0 = the answer.
@@ -370,8 +344,6 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-void func_08A71F1C(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A71E70u, 0x08CB0A94u, 0x120u); }
-
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4
 // zeroed, then 0x08AC718C(this + 0x5BC), 0x08C3CCD0(this + 0x578), 0x08B0C808(this + 0x438) and the tail call
 // 0x08B28BE0(this + 8).
@@ -391,10 +363,6 @@ void func_08A71F1C(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p7::name, gt::ReturnKind::kind)
-NEW5(0x08AB6F7Cu, func_08AB6F7C, Word);
-NEW5(0x08B15360u, func_08B15360, Word);
-NEW5(0x08B2235Cu, func_08B2235C, Word);
-NEW5(0x08A71F1Cu, func_08A71F1C, Word);
 NEW5(0x08B86B68u, func_08B86B68, Word);
 NEW5(0x08A5F7ACu, func_08A5F7AC, Word);
 NEW5(0x08A8583Cu, func_08A8583C, Word);

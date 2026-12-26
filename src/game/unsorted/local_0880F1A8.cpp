@@ -1,0 +1,39 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0880.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 held_object(Game &game, u32 a1, u32 holder) {
+    func_0880F0C0(game, holder, a1);
+    const u32 object = word(game, holder);
+    if (object == 0u) (void)gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+// func_0880F1A8(): func_0880DE40(object->+0xE8) on the held object.
+GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 a1)) {
+    Frame frame(game, 0x20u);
+    const u32 object = held_object(game, a1, frame.at(0u));
+    func_0880DE40(game, word(game, object + 0xE8u));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// func_0880F27C(): clears the byte at (object->+0xE8)+8 on the held object.
+GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 a1)) {
+    u32 answer = 0u;
+    Frame frame(game, 0x20u);
+    const u32 object = held_object(game, a1, frame.at(0u));
+    answer = word(game, object + 0xE8u);
+    put8(game, answer + 8u, 0u);
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace gt::game

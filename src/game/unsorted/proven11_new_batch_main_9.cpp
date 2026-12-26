@@ -291,20 +291,6 @@ void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 // self->+0x24->+0x11 words, func_088C5324 feeds it `count` times and func_088C50C4 finishes it. A negative count skips the
 // loop and only finishes.
 
-// func_088DA8DC(self, index): func_088E89CC hands back the 760-byte record at self->+0xC0 + 760*index, then the object
-// func_088F8D58(self->+0x14C, index) is locked by func_088F8938, its first virtual slot is called with 0, and slot 0x1C is
-// the tail call (0 as well).
-void func_088DA8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x088E89CCu, {word(rt, self + 0xC0u) + index * 760u});
-    const std::uint32_t object = call_set(rt, ctx, 0x088F8D58u, {word(rt, self + 0x14Cu), index});
-    call_set(rt, ctx, 0x088F8938u, {object});
-    call_virtual_at(rt, ctx, object, 0x10u, {object, 0u});
-    tail_call(ctx, word(rt, word(rt, object) + 0x1Cu), {object, 0u});
-}
-
 // func_088E698C(self, value): when self->+0->+0x52F (signed byte) is not `value`: under the lock at self->+0 + 0xEC, the
 // virtual slot 0x50 (with -1) answers the record whose byte +8 and self->+0->+0x52F are set to `value`; the unlock is the
 // tail call. An unchanged value leaves the signed byte in v0.
@@ -408,4 +394,3 @@ void func_088DA8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p11::name, gt::ReturnKind::kind)
-NEW9(0x088DA8DCu, func_088DA8DC, Word);

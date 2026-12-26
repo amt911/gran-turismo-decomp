@@ -90,30 +90,6 @@ private:
 // 0x08B340D0: a counter at 0x08D69274: while it is positive, the block (0x08CB54FC, 0x02415822, &local, 4, 0, 0) is finished by
 // 0x08C7A820 and the counter's value is released by 0x08C7A9C0, then the counter is cleared.
 
-// 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
-// positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
-void func_08B3EA88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 count = static_cast<s32>(word(rt, self + 0x644u));
-    const s32 value = static_cast<s32>(ctx.gpr[5]);
-    ctx.fpr[1] = static_cast<float>(value);
-    ctx.fpr[0] = static_cast<float>(value);
-    ctx.fpr[2] = static_cast<float>(count);
-    ctx.fpr[1] = 100.0f;
-    ctx.fpr[0] = psp_mul(ctx.fpr[0] / ctx.fpr[2], ctx.fpr[1]);
-    const s32 scaled = trunc_w_s(ctx.fpr[0]);
-    ctx.fpr[0] = std::bit_cast<float>(static_cast<u32>(scaled));  // `trunc.w.s` leaves the integer's bits in f0 (`mfc1`)
-    s32 index;
-    if (scaled > 0) {
-        index = scaled < count ? scaled : count - 1;
-    } else {
-        index = 1;
-    }
-    const u32 element = self + static_cast<u32>(index) * 8u;
-    ctx.gpr[2] = word(rt, element + 0x320u);
-    ctx.gpr[3] = word(rt, element + 0x324u);
-}
-
 // 0x08C15DB8 (a0 = this): constructor - vtable word 0x08CD04B0, field +0x14 cleared, two members set up (0x08B28BE0 at +0xD8 and
 // +0xAC), 0x08A1A9A0 at +0x18, the base (0x08A2A4B0), and a release of 0x1B0 bytes with alignment 4 as a tail call.
 
@@ -138,10 +114,6 @@ void facet(Runtime &rt, AllegrexContext &ctx, u32 key) {
     }
     call(rt, ctx, 0x08B5A9FCu, {index});
 }
-void func_08C5AC7C(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D77484u); }
-void func_08C5AD90(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D7747Cu); }
-void func_08C5ADEC(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D77480u); }
-
 // --- 96-byte functions ----------------------------------------------------------------------------------------------
 
 // 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30, the
@@ -165,32 +137,6 @@ void keyed_lookup(Runtime &rt, AllegrexContext &ctx, u32 pair_of, u32 lookup) {
         call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
 }
-void func_0883D8C8(Runtime &rt, AllegrexContext &ctx) { keyed_lookup(rt, ctx, 0x0883B848u, 0x08930E28u); }
-void func_0883F8E8(Runtime &rt, AllegrexContext &ctx) { keyed_lookup(rt, ctx, 0x0883B950u, 0x0893067Cu); }
-
-// 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
-// and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
-void func_088824F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 handler = word(rt, self + 0xCu);
-    if (source == 0u) {
-        const u32 flags = word(rt, handler + 0x16E0u);
-        ctx.gpr[2] = flags & ~0x10u;  // `ins v0, zero, 4, 1`
-        ctx.gpr[3] = handler;
-        put(rt, handler + 0x16E0u, flags & ~0x10u);
-        return;
-    }
-    put(rt, handler + 0x16E0u, word(rt, handler + 0x16E0u) | 0x10u);
-    put_float(rt, word(rt, self + 0xCu) + 0xDA8u, float_at(rt, source));
-    put_float(rt, word(rt, self + 0xCu) + 0xE60u, float_at(rt, source + 4u));
-    put_float(rt, word(rt, self + 0xCu) + 0xF18u, float_at(rt, source + 8u));
-    ctx.fpr[0] = float_at(rt, source + 0xCu);
-    ctx.gpr[2] = word(rt, self + 0xCu);
-    ctx.gpr[3] = word(rt, self + 0xCu);  // v1 = the handler, as the third store's `lw v1, 0xC(a2)` leaves it
-    put_float(rt, word(rt, self + 0xCu) + 0xFD0u, ctx.fpr[0]);
-}
-
 // 0x088BBCF8 (a0 unused, a1 = an object, a2 = an output float or 0): 0x088BBC40(a1) decides; when it answers, an output is asked
 // for through 0x088BBC70(a1, 1) and the object's float field copied to it, and f0 = the float at word(a1 + 0x24) + 0x1C. Nothing
 // found leaves f0 = 0.
@@ -212,8 +158,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
     ctx.gpr[2] = holder;
     ctx.fpr[0] = float_at(rt, holder + field);
 }
-void func_088BBD58(Runtime &rt, AllegrexContext &ctx) { float_field_copy(rt, ctx, 0u, 0x18u); }
-
 // 0x088E4754 (a0 = object holding a lock at +0, a1 = an offset): the lock at word(self) + 0x1C8 is taken (0x08B344E0), the signed
 // byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte, sign-extended.
 
@@ -252,37 +196,6 @@ void func_088BBD58(Runtime &rt, AllegrexContext &ctx) { float_field_copy(rt, ctx
 // 0x08C3EB78 (a0 = first slot, a1 = end, a2 = an argument): each 8-byte slot's object at +0 answers its first virtual, called
 // with (object, a2); v0 = a2.
 
-// 0x08C4B568 (a0 = first record, a1 = end, a2 = destination or 0): copies records of 0x18 bytes from [a0, a1) to a2 (a null
-// destination skips the copy of its first record) and answers the end of the destination.
-void func_08C4B568(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (source != end) {
-        for (;;) {
-            const u32 next = source + 0x18u;
-            if (destination != 0u) {
-                const u32 w0 = word(rt, source);
-                const u32 w1 = word(rt, source + 4u);
-                const u32 w2 = word(rt, source + 8u);
-                const u32 w3 = word(rt, source + 0xCu);
-                const u32 w4 = word(rt, source + 0x10u);
-                const u32 w5 = word(rt, source + 0x14u);
-                put(rt, destination, w0);
-                put(rt, destination + 4u, w1);
-                put(rt, destination + 8u, w2);
-                put(rt, destination + 0xCu, w3);
-                put(rt, destination + 0x10u, w4);
-                put(rt, destination + 0x14u, w5);
-            }
-            source = next;
-            destination += 0x18u;
-            if (end == next) break;
-        }
-    }
-    ctx.gpr[2] = destination;
-}
-
 // Four functions (a0 = a 3-word container): the container is emptied into a local {unused, word +0, word +4, word +8} and the
 // target gets (word +0, word +4, &local); the word at +0 the call leaves in the local is released by 0x08B35254 when it is set.
 void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
@@ -302,9 +215,6 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = leftover;  // `lw v0, 0x4(sp)` before the release branch
     if (leftover != 0u) call(rt, ctx, 0x08B35254u, {leftover});
 }
-void func_08C4B800(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C498D4u); }
-void func_08C4B860(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C499B0u); }
-
 // --- 100-byte functions ---------------------------------------------------------------------------------------------
 
 // 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
@@ -318,86 +228,6 @@ void func_08C4B860(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 
 
 // 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
 // null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
-
-// 0x0889722C (a0 = holder, a1 and a2 = two values): a1 lands at word(a0) + 0xAB and a2 at +0xA8, each 10 below 10, its low
-// byte below 201 and 200 from 201 on (the `movn` pair); the six bytes between the two are cleared.
-void func_0889722C(Runtime &rt, AllegrexContext &ctx) {
-    const s32 first = static_cast<s32>(ctx.gpr[5]);
-    const s32 second = static_cast<s32>(ctx.gpr[6]);
-    const u32 first_byte = ctx.gpr[5] & 0xFFu;
-    const u32 second_byte = ctx.gpr[6] & 0xFFu;
-    u32 at_offset_3;
-    if (first < 10) {
-        at_offset_3 = 10u;
-    } else {
-        at_offset_3 = 200u;
-        if (first < 201) at_offset_3 = first_byte;  // `movn a3, a1 & 0xFF, (a1 < 201)`
-    }
-    u32 at_offset_0;
-    if (second < 10) {
-        at_offset_0 = 10u;
-    } else {
-        at_offset_0 = 200u;
-        if (second < 201) at_offset_0 = second_byte;  // `movn a1, a2 & 0xFF, (a2 < 201)`
-    }
-    const u32 base = word(rt, ctx.gpr[4]);
-    const u32 record = base + 0xA8u;
-    rt.memory().store8(record + 3u, at_offset_3);
-    rt.memory().store8(record, at_offset_0);
-    rt.memory().store8(record + 7u, 0u);
-    rt.memory().store8(record + 1u, 0u);
-    rt.memory().store8(record + 2u, 0u);
-    rt.memory().store8(record + 4u, 0u);
-    rt.memory().store8(record + 5u, 0u);
-    rt.memory().store8(record + 6u, 0u);
-    ctx.gpr[2] = record;
-}
-
-// 0x088F9C80 (a0 = holder of a table, a1 = a key): the table's records are at word(holder) + 4 .. + 8, four bytes each with a
-// signed halfword key at +0 and a value at +2. v0 = the value (its low 17 bits sign-extended) of the first record whose key is
-// `key`, -1 when none is.
-void func_088F9C80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5];
-    const u32 container = word(rt, ctx.gpr[4]);
-    const u32 end = word(rt, container + 8u);
-    u32 record = word(rt, container + 4u);
-    if (record == end) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    for (;;) {
-        ctx.gpr[3] = record + 4u;
-        if (static_cast<u32>(signed_half_at(rt, record)) == key) {
-            const u32 value = rt.memory().load16(record + 2u);
-            ctx.gpr[2] = static_cast<u32>(static_cast<s32>(value << 17) >> 17);
-            return;
-        }
-        const u32 next = record + 4u;
-        if (end == next) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        record = next;
-    }
-}
-
-// 0x088FD9F0 (a0 = a header {count, base}, a1 = an addend): the base word at +4 is a big-endian offset, its own value plus the
-// addend, and then for every index below a big-endian count the big-endian word of the table at base + index * 4 is increased by
-// the addend (the engine's out-of-order record array; entries that are zero stay zero).
-void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 addend = ctx.gpr[5];
-    put(rt, self + 4u, wsbw(wsbw(word(rt, self + 4u)) + addend));
-    u32 count_word = word(rt, self);
-    for (u32 index = 0u; wsbw(count_word) > index; ++index) {
-        const u32 at = index * 4u + wsbw(word(rt, self + 4u));
-        const u32 entry = wsbw(word(rt, at));
-        if (entry == 0u) continue;
-        put(rt, at, wsbw(addend + entry));
-        count_word = word(rt, self);
-    }
-    ctx.gpr[2] = 0u;  // the loop test's `sltu` result on the way out
-}
 
 // 0x089405AC (a0, a1, a2 passed on): 0x0894052C(a0, a1, a2), 0x08940328(a0, a1, a2), 0x08940290(a0, a1), then
 // 0x08940218(a0, a1, 1) as a tail call.
@@ -423,17 +253,3 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13::name, gt::ReturnKind::kind)
-NEW13(0x08B3EA88u, func_08B3EA88, DoubleWord);
-NEW13(0x08C5AC7Cu, func_08C5AC7C, Word);
-NEW13(0x08C5AD90u, func_08C5AD90, Word);
-NEW13(0x08C5ADECu, func_08C5ADEC, Word);
-NEW13(0x0883D8C8u, func_0883D8C8, Word);
-NEW13(0x0883F8E8u, func_0883F8E8, Word);
-NEW13(0x088824F8u, func_088824F8, Word);
-NEW13(0x088BBD58u, func_088BBD58, Float);
-NEW13(0x08C4B568u, func_08C4B568, Word);
-NEW13(0x08C4B800u, func_08C4B800, Word);
-NEW13(0x08C4B860u, func_08C4B860, Word);
-NEW13(0x0889722Cu, func_0889722C, Word);
-NEW13(0x088F9C80u, func_088F9C80, Word);
-NEW13(0x088FD9F0u, func_088FD9F0, Word);

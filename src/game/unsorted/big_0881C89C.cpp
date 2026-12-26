@@ -52,67 +52,7 @@ u32 holder_object(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 text) {
     return object;
 }
 
-void func_0881C89C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    const u32 table = ctx.gpr[5];
-    const bool first_only = (ctx.gpr[6] & 0xFFu) != 0u;
-    const u32 key_slot = frame.at(0x18u);
-    const u32 text_slot = frame.at(0xCu);
-    const s32 count = static_cast<s32>(word(rt, table));
-    (void)call(rt, ctx, kConstruct, {self});
-    if (count > 0) {
-        for (s32 index = 0; index != count; ++index) {
-            const u32 records = word(rt, table + 0x30u);
-            const u32 record = records + 0x22u * static_cast<u32>(index);
-            u32 weight = 0u;
-            bool any = false;
-            for (u32 byte = 0u; byte != 0x20u; ++byte) {
-                const u32 nibble = rt.memory().load8(record + byte + 2u) & 0xFu;
-                if (static_cast<s32>(nibble) > 0) {
-                    weight += nibble;
-                    any = true;
-                    if (first_only) {
-                        weight = 1u;
-                        break;
-                    }
-                }
-            }
-            if (!any) continue;
-            (void)call(rt, ctx, kLookup, {rt.memory().load16(record), 0u, frame.at(0x10u), frame.at(0x14u)});
-            const u32 text = call(rt, ctx, kKeyText, {word(rt, frame.at(0x14u))});
-            (void)call(rt, ctx, kStringFromCString, {text_slot, text, frame.at(1u)});
-            (void)call(rt, ctx, kNewStringObject, {key_slot, text_slot});
-            // ~std::string of the key text.
-            const u32 chars = word(rt, text_slot);
-            if (chars - 0xCu != kEmptyStringRep) {
-                const s32 old = static_cast<s32>(call(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu}));
-                if (old <= 0) (void)call(rt, ctx, kStringRepDestroy, {chars - 0xCu, frame.at(0u)});
-            }
-            u32 object = holder_object(rt, ctx, self, kHolderText);
-            u32 table_of = word(rt, object);
-            if (call_indirect(rt, ctx, word(rt, table_of + 0x98u), {object, key_slot}) != 0u) {
-                object = holder_object(rt, ctx, self, kHolderText);
-                table_of = word(rt, object);
-                (void)call_indirect(rt, ctx, word(rt, table_of + 0x9Cu), {frame.at(8u), object, key_slot});
-                const u32 value = holder_object(rt, ctx, frame.at(8u), kValueText);
-                const u32 value_number = call_indirect(rt, ctx, word(rt, word(rt, value) + 0x3Cu), {value});
-                (void)call(rt, ctx, kHolderDestroy, {frame.at(8u)});
-                weight += value_number;
-            }
-            object = holder_object(rt, ctx, self, kHolderText);
-            const u32 store = word(rt, word(rt, object) + 0xA0u);
-            (void)call(rt, ctx, kNewIntObject, {frame.at(4u), weight});
-            (void)call_indirect(rt, ctx, store, {object, key_slot, frame.at(4u)});
-            (void)call(rt, ctx, kHolderDestroy, {frame.at(4u)});
-            (void)call(rt, ctx, kHolderDestroy, {key_slot});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 } // namespace
 } // namespace big_0881C89C
 } // namespace gt::game
 
-GT_DECOMP(0x0881C89Cu, gt::game::big_0881C89C::func_0881C89C, gt::ReturnKind::Word);

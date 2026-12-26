@@ -192,38 +192,6 @@ inline void class_registration(psprecomp::Runtime &rt, psprecomp::AllegrexContex
     ctx.gpr[2] = self;
 }
 
-// func_08A29588(this): the text D_08CAB93C, the message D_08CAB950 and the three registrations (D_08CAB958, D_08A29540), (D_08CAB964, D_08A29530), (D_08CAB970, D_08A29538).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0] is never null (the func_08A5BB7C assertion calls are skipped by the `bnez`).
-void func_08A29588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kNames[3] = {0x08CAB958u, 0x08CAB964u, 0x08CAB970u};
-    static constexpr std::uint32_t kHandlers[3] = {0x08A29540u, 0x08A29530u, 0x08A29538u};
-    class_registration(rt, ctx, 0x08CAB93Cu, 0x08CAB950u, kNames, kHandlers, 3u);
-}
-
-// func_08A3D394(this): the text D_08CAD800, the message D_08CAD808 and the three registrations (D_08CAD810, D_08A3D61C), (D_08CAD81C, D_08A3D588), (D_08CAD828, D_08A3D494).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-void func_08A3D394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kNames[3] = {0x08CAD810u, 0x08CAD81Cu, 0x08CAD828u};
-    static constexpr std::uint32_t kHandlers[3] = {0x08A3D61Cu, 0x08A3D588u, 0x08A3D494u};
-    class_registration(rt, ctx, 0x08CAD800u, 0x08CAD808u, kNames, kHandlers, 3u);
-}
-
-// func_08AA6D68(this): the text D_08CB2F60, the message D_08CB2F68 and the two registrations (D_08CB2F70, D_08AA8088), (D_08CB2F78, D_08AA8D20).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-void func_08AA6D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kNames[2] = {0x08CB2F70u, 0x08CB2F78u};
-    static constexpr std::uint32_t kHandlers[2] = {0x08AA8088u, 0x08AA8D20u};
-    class_registration(rt, ctx, 0x08CB2F60u, 0x08CB2F68u, kNames, kHandlers, 2u);
-}
-
-// func_08AB6AD0(this): the text D_08CB41BC, the message D_08CB41C4 and the two registrations (D_08CB41CC, D_08AB6E80), (D_08CB41D8, D_08AB6BA0).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-void func_08AB6AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kNames[2] = {0x08CB41CCu, 0x08CB41D8u};
-    static constexpr std::uint32_t kHandlers[2] = {0x08AB6E80u, 0x08AB6BA0u};
-    class_registration(rt, ctx, 0x08CB41BCu, 0x08CB41C4u, kNames, kHandlers, 2u);
-}
-
 // func_08827E7C / func_08827F50 (out): the holder h (sp + 4) is filled by func_088248E4(h); o = h[0] (null: func_08A5BB7C(D_08C99B4C) runs first), s = o[0x14]; func_08A5B9EC(h); r = `convert`(s); func_08824774(sp + 8);
 // q = word at sp + 8 (null: func_08A5BB7C(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp func_08A5BAD8(out, [sp]) copies; func_08A5B9EC(sp) and func_08A5B9EC(sp + 8) end it. v0 is the last call's.
 inline void convert_and_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t convert) {
@@ -267,14 +235,6 @@ inline void convert_and_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
 }
 
-// func_08827E7C(out): convert_and_copy with func_0885C380.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the holder object and the object at sp + 8 are never null (the func_08A5BB7C assertion calls are skipped by the `bnez` at 0x08827EB0 and 0x08827EE8) and `out` is never sp (the copy func_08A5BAD8 always runs; `beq s2, sp` at 0x08827F14 would skip it).
-void func_08827E7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_and_copy(rt, ctx, 0x0885C380u); }
-
-// func_08827F50(out): convert_and_copy with func_0885C38C.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08827E7C (the same words with func_0885C38C): the null checks are not hit and `out` is never sp.
-void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_and_copy(rt, ctx, 0x0885C38Cu); }
-
 }  // namespace
 }  // namespace hot_batch_86
 }  // namespace gt::game
@@ -303,13 +263,7 @@ HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C0DBBCu, func_08C0DBBC, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT86(0x08A13844u, func_08A13844, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x0892FCE0u, func_0892FCE0, Word);
-HOT86(0x08A29588u, func_08A29588, Word);
-HOT86(0x08A3D394u, func_08A3D394, Word);
-HOT86(0x08AA6D68u, func_08AA6D68, Word);
-HOT86(0x08AB6AD0u, func_08AB6AD0, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08BC1FE8u, func_08BC1FE8, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08B95120u, func_08B95120, Word);
 // Not registered (no compared case changed memory: its stores wrote the values already there): HOT86(0x08B043D8u, func_08B043D8, Word);
 // Not registered (compared only on the early return after the first two tests): HOT86(0x08900350u, func_08900350, Word);
-HOT86(0x08827E7Cu, func_08827E7C, Word);
-HOT86(0x08827F50u, func_08827F50, Word);

@@ -57,64 +57,7 @@ u32 compare(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 result, u32 argv, 
     return answer;
 }
 
-void func_08C28AC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 map = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    const auto sp = [&](u32 offset) { return frame.at(offset); };
-    const u32 result_ref = sp(0x0u);
-    const u32 argv = sp(0xCu);
-    const u32 flag_slot = sp(0x8u);
-
-    put(rt, sp(0x20u), 0u);
-    put(rt, sp(0x24u), 0u);
-    u32 parent = map + 4u;
-    u32 node = word(rt, map + 8u);
-    u32 inserted = 1u;
-    bool descend_done = false;
-    if (node != 0u) {
-        u32 answer;
-        for (;;) {
-            answer = compare(rt, ctx, word(rt, map), result_ref, argv, key, node + 0x10u) & 0xFFu;
-            const u32 next = word(rt, node + (answer == 0u ? 0xCu : 0x8u));
-            if (next == 0u) break;
-            node = next;
-        }
-        parent = node;
-        if (answer == 0u) {
-            descend_done = true;  // straight to the second comparison
-        }
-    }
-    bool need_compare = descend_done;
-    if (!descend_done) {
-        // Empty map, or a true result on the last step: insert at once when the parent is the leftmost node.
-        if (parent == word(rt, map + 0xCu)) {
-            node = call_set(rt, ctx, 0x08C28918u, {map, 0u, parent, key});
-            inserted = 1u;
-        } else {
-            node = call_set(rt, ctx, 0x08B5F174u, {parent});
-            need_compare = true;
-        }
-    }
-    if (need_compare) {
-        const u32 answer = compare(rt, ctx, word(rt, map), result_ref, argv, node + 0x10u, key);
-        if (answer == 0u) {
-            inserted = 0u;
-        } else {
-            node = call_set(rt, ctx, 0x08C28918u, {map, 0u, parent, key});
-            inserted = 1u;
-        }
-    }
-    rt.memory().store8(flag_slot, static_cast<std::uint8_t>(inserted));
-    const u32 flag_word = word(rt, flag_slot);
-    put(rt, sp(0x20u), node);
-    put(rt, sp(0x24u), flag_word);
-    ctx.gpr[2] = word(rt, sp(0x20u));
-    ctx.gpr[3] = word(rt, sp(0x24u));
-}
-
 }  // namespace
 }  // namespace big_08C28AC0
 }  // namespace gt::game
 
-GT_DECOMP(0x08C28AC0u, gt::game::big_08C28AC0::func_08C28AC0, gt::ReturnKind::DoubleWord);

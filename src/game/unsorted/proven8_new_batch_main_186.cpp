@@ -269,8 +269,6 @@ void tagged_pair_call(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-void func_08C13230(Runtime &rt, AllegrexContext &ctx) { tagged_pair_call(rt, ctx); }
-
 // A tagged pair whose second half is the tail call (three instances: 0x08C25A3C and 0x08C2CDC4 with 0x08AA2920,
 // 0x08C37E8C with 0x08AA2AFC; a0 = the pair object, a2 = a pointer to the argument object, t0 = the first free
 // argument). `prepare(t0, a1)` runs first, then the two tagged calls described at tagged_pair_call — the pairs at
@@ -309,4 +307,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p8::name, gt::ReturnKind::kind)
-NEW186(0x08C13230u, func_08C13230, Word);

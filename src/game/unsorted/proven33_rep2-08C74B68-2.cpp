@@ -250,67 +250,6 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // is short or the word -4 of the data is positive) at data + (length + 1) and the piece moves past its NUL
 // (func_08B35F60). The temporary format at frame +4 is released at the end. v0 = output.
 
-// --- the length/byte step of a string replace (0x08C74B68) ---------------------------------------------------------------
-// func_08C74B68(self = a0, position = a1, count = a2, inserted = a3): the new length is length + inserted - count; when the
-// capacity is short or the word -4 of the data is positive, func_08C74398(new length, capacity, frame) reallocates and the
-// head [0, position) and the tail [position + count, ..) (one byte inline, else func_08B79A88) move into the new block;
-// otherwise, with inserted equal to count the tail already sits right, else it moves by (inserted - count) bytes
-// (func_08B79BAC). The old rep is released (empty rep 0x08D77498) and the new length and the terminator byte at
-// 0x08CDBE28 are stored. v0 = data + new length.
-void func_08C74B68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 inserted = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    const u32 capacity = word(rt, data - 8u);
-    const u32 new_length = length + inserted - count;
-    const u32 tail = (length - position) - count;
-    u32 result;
-    if (capacity < new_length || signed_of(word(rt, data - 4u)) > 0) {
-        const u32 block = call_set(rt, ctx, 0x08C74398u, {new_length, capacity, frame.at(0u)});
-        // The asm loads self's data word again after each call (the callees may write it), so every use below reads it
-        // at the same point the asm does; the value is the one the caller had unless a callee changed it.
-        if (position != 0u) {
-            if (position == 1u) put8(rt, block + 0xCu, byte_u(rt, word(rt, self)));
-            else call_set(rt, ctx, 0x08B79A88u, {block + 0xCu, word(rt, self), position});
-        }
-        const u32 text = word(rt, self);
-        if (tail != 0u) {
-            if (tail == 1u) put8(rt, block + 0xCu + position + inserted, byte_u(rt, text + position + count));
-            else call_set(rt, ctx, 0x08B79A88u, {block + 0xCu + position + inserted, text + position + count, tail});
-        }
-        const u32 old_text = word(rt, self);
-        const u32 old_rep = old_text - 0xCu;
-        if (old_rep != 0x08D77498u) {
-            if (signed_of(call_set(rt, ctx, 0x08B60804u, {old_text - 4u, 0xFFFFFFFFu})) <= 0) {
-                call_set(rt, ctx, 0x08C74884u, {old_rep, frame.at(0u)});
-            }
-        }
-        put(rt, self, block + 0xCu);
-        put(rt, block + 0xCu - 4u, 0u);
-        put(rt, block + 0xCu - 0xCu, new_length);
-        put8(rt, block + 0xCu + new_length, byte_u(rt, 0x08CDBE28u));
-        result = block + 0xCu;
-    } else {
-        if (tail != 0u && inserted != count) {
-            if (tail == 1u) put8(rt, data + position + inserted, byte_u(rt, data + position + count));
-            else call_set(rt, ctx, 0x08B79BACu, {data + position + inserted, data + position + count, tail});
-        }
-        const u32 text = word(rt, self);  // reloaded after the copy, as the asm does
-        put(rt, text - 4u, 0u);
-        put(rt, text - 0xCu, new_length);
-        put8(rt, text + new_length, byte_u(rt, 0x08CDBE28u));
-        result = text;
-    }
-    // Every exit passes the `lui $v1, 0x4D` before the fill byte (the asm's last write to v1): v1 = 0x08CDBE28 - 0x7E28.
-    ctx.gpr[3] = 0x08CD4000u;
-    ctx.gpr[2] = result + new_length;
-}
-
 // --- a constructor of two shared-pointer pairs and a 0x3C-byte member (0x0889F010) ---------------------------------------
 // func_0889F010(self = a0, first = a1, source_a = a2, source_b = a3, second = t0, third = t1): the vtable word 0x08CC2420,
 // two {pointer, control block} pairs from source_a (+0/+4, +8/+0xC) at self +4/+8 and +0xC/+0x10, two more from source_b
@@ -333,4 +272,3 @@ void func_08C74B68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199_p33::name, gt::ReturnKind::kind)
-MAIN199(0x08C74B68u, func_08C74B68, Word);

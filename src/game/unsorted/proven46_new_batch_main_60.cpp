@@ -265,53 +265,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // 0x110 of the object answers a handle stored at +0x180 (0x08A5BA28), 0x089A94B8(handle, block of (0, 0, word 0x08CDE764, word
 // 0x08CDE760)), virtual slot 0x18C of the handle, and the byte at +0x1B4 is cleared. v0 = the last virtual call's result.
 
-// 0x089B80AC (a0 = this, a1 = a handle, a2 = flag byte): takes a frame string (0x08A36C3C; null reports 0x08A5BB7C) and hands it to
-// 0x08A34DA8(string, 0x08CA5918); the object 0x089BD4DC(this) is updated by the flag: set copies this + 0x138 from word +0x15C
-// (0x08B207A4), clear runs 0x089AA910(a1) and, when the object has bit 0x80 at +0x138, 0x089A3130 / 0x089B5CD4 / 0x08B207A4, then
-// 0x089B7A08 and 0x089B6E88 with a1; both end with 0x089A301C(object, this) and 0x089AB114(a1, 0). The bytes +0x158 / +0x159 are
-// cleared and, with an object at +0x130, a frame string made of a1 is passed to its virtual slot 0xCC (object, string, 1, string).
-// v0 = the last call's result (0 without the object).
-void func_089B80AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 handle = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    call(rt, ctx, 0x08A36C3Cu, {frame.at(8u)});
-    u32 string = word(rt, frame.at(8u));
-    if (string == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5910u});
-    call(rt, ctx, 0x08A34DA8u, {string, 0x08CA5918u});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 object = call(rt, ctx, 0x089BD4DCu, {self});
-    if (flag != 0u) {
-        call(rt, ctx, 0x08B207A4u, {self + 0x138u, word(rt, self + 0x15Cu)});
-    } else {
-        if (call(rt, ctx, 0x089AA910u, {handle}) != 0u && (word(rt, object + 0x138u) & 0x80u) != 0u) {
-            const u32 index = call(rt, ctx, 0x089A3130u, {object});
-            const s32 slot = static_cast<s32>(call(rt, ctx, 0x089B5CD4u, {self, index}));
-            if (slot >= 0) call(rt, ctx, 0x08B207A4u, {self + 0x138u, static_cast<u32>(slot)});
-        }
-        call(rt, ctx, 0x089B7A08u, {self, handle});
-        call(rt, ctx, 0x089B6E88u, {self, handle});
-    }
-    call(rt, ctx, 0x089A301Cu, {object, self});
-    call(rt, ctx, 0x089AB114u, {handle, 0u});
-    ctx.gpr[2] = word(rt, self + 0x130u);
-    put_byte(rt, self + 0x158u, 0u);
-    put_byte(rt, self + 0x159u, 0u);
-    if (ctx.gpr[2] == 0u) return;
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0xCu)});
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0x10u)});
-    put(rt, frame.at(0u), handle);
-    call(rt, ctx, 0x08A76AACu, {frame.at(4u), frame.at(0u)});
-    if (frame.at(0x10u) != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {frame.at(0x10u), word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 target = word(rt, self + 0x130u);
-    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5908u});
-    call_virtual(rt, ctx, target, 0xCCu, {target, frame.at(0xCu), 1u, frame.at(0x10u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x089DC10C (a0 = result string, a2 = mode, a3 = pointer to an object): the frame object at sp + 0xC is made by 0x089DB3B4. Mode 0 reads a
 // number from the member at +0xE8 of it (0x08B20920 / 0x08B20968) and formats it into a0 (0x08B85EB8, 0x08A6D2D4, 0x08A5BAD8); mode 1
 // takes the object (null reports 0x08A5BB7C), asks slot 0xC for a string and parses it into +0xE8 (0x08B20A54); other modes do nothing.
@@ -550,53 +503,6 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 // cross-product test (A.x * B.y - A.y * B.x style, signs checked on both) gives v0 = 1 when the products are both negative / positive as in
 // the original (see the asm), else 0.
 
-// 0x089CA288 (a0 = this, a1 = pointer to an object, a2, a3): makes a frame string from (a2, a3) (0x089C8818), a handle block from it
-// (0x08A69654, 0x08A5BC20(0x38, 4), 0x08A7E914, 0x08A76AB4 into frame + 0x10, 0x08A69D68) and, between 0x089C843C(this) and 0x089C83A4(this), lets
-// 0x089C9CE4(string, object) accept it: then both the object's and the member +0x3C's handles get 0x08A7CE50, the object's virtual slots 0x12C and
-// 0x130 run and 0x08A7DE18(member, 0x08A7BCC0(handle)) ends. v0 = 1 when accepted, else 0.
-void func_089CA288(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 text = frame.at(0xCu);
-    const u32 handle_slot = frame.at(0x10u);
-    call(rt, ctx, 0x089C8818u, {text, ctx.gpr[6], ctx.gpr[7]});
-    call(rt, ctx, 0x08A69654u, {frame.at(4u), text});
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call(rt, ctx, 0x08A7E914u, {block, frame.at(4u)});
-    put(rt, frame.at(8u), block);
-    call(rt, ctx, 0x08A76AB4u, {handle_slot, frame.at(8u)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(4u)});
-    call(rt, ctx, 0x089C843Cu, {self});
-    u32 accepted = 0u;
-    if (call(rt, ctx, 0x089C9CE4u, {text, holder}) != 0u) {
-        u32 handle = word(rt, handle_slot);
-        if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-        call(rt, ctx, 0x08A7CE50u, {handle, holder});
-        u32 member = word(rt, self + 0x3Cu);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-        call(rt, ctx, 0x08A7CE50u, {member, handle_slot});
-        u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6444u});
-        call_virtual(rt, ctx, object, 0x12Cu, {object});
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6444u});
-        call_virtual(rt, ctx, object, 0x130u, {object});
-        member = word(rt, self + 0x3Cu);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-        handle = word(rt, handle_slot);
-        if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-        call(rt, ctx, 0x08A7DE18u, {member, call(rt, ctx, 0x08A7BCC0u, {handle})});
-        accepted = 1u;
-    }
-    call(rt, ctx, 0x089C83A4u, {self});
-    call(rt, ctx, 0x08A5B9ECu, {handle_slot});
-    ctx.gpr[2] = kEmptyString;
-    release_counted(rt, ctx, word(rt, text), frame.at(0u));
-    ctx.gpr[2] = accepted;
-}
-
 // 0x08A1F5D4 (a0 = result string, a1 = mode, a2 = array of object pointers): mode 1 asks the first object (null reports 0x08A5BB7C) for a string (virtual slot
 // 0xC into the frame), mode 2 also the second object (word +4); the global at 0x08CF68E8 and the string(s) go to 0x08A4D2D4, its answer through 0x08A97A6C into
 // a0 (0x08A5BAD8) and the frame strings are released (0x08A5B9EC; the shared empty string 0x08D74FD0 aside, 0x08B60804 / 0x08B8542C).
@@ -648,5 +554,3 @@ void func_089CA288(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p46::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x089B80ACu, func_089B80AC, Word);
-NEW_MAIN60(0x089CA288u, func_089CA288, Word);

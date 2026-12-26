@@ -42,31 +42,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x089B1CC8 (a0 = object, a1, a2): 0x089B1874(object, object + 0x30, a1, a2); tail 0x089AFA10(object, object + 0x30,
 // object + 0x18).
 
-// 0x089B1FCC (a0 = object, a1): 0x089B1874(object, object + 0x30, 0, a1); the same tail call.
-void func_089B1FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 block = self + 0x30u;
-    const u32 second = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x089B1874u, {self, block, 0u, second});
-    }
-    tail_call(ctx, 0x089AFA10u, {self, block, self + 0x18u});
-}
-
-// 0x089C6B90 (a0 = object): vtable 0x08CCD190 stored at +0, 0x08AFB0F8(object + 0x188), 0x089AE074(object), then a tail
-// call of 0x08A5BC54(object, 0x260, 4).
-void func_089C6B90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCD190u);
-        call(rt, ctx, 0x08AFB0F8u, {self + 0x188u});
-        call(rt, ctx, 0x089AE074u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x260u, 4u});
-}
-
 // 0x08A13654 (a0 = object, a1 = byte): lock object + 0x10, store a1 & 0xFF at +0x1F6, tail call the unlock
 // 0x08B34B24(object + 0x10).
 
@@ -87,16 +62,6 @@ void func_089C6B90(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B094AC: releases the object in 0x08D4744C (its slot is cleared first) and the one in 0x08D47448, clearing both.
 // v0 = the 0x08B35254 call's.
-
-// 0x08B2D2CC (a0): 0x08C7A828(a0, 0x03416102, &out = 0, 4, 0, 0); a negative answer sets the word at 0x08D68CF8 to 7.
-// v0 = the call's result.
-void func_08B2D2CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), 0u);
-    const u32 result = call(rt, ctx, 0x08C7A828u, {ctx.gpr[4], 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (static_cast<s32>(result) < 0) put(rt, 0x08D68CF8u, 7u);
-    ctx.gpr[2] = result;
-}
 
 // 0x08B32598 (a0 = object): constructor — vtable 0x08CDA730, the base at 0x08B3252C, 0x08B31918(object + 0x18), vtable
 // 0x08CDA7A8, then a tail call of 0x08B64654(object).
@@ -136,6 +101,3 @@ void func_08B2D2CC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p6::name, gt::ReturnKind::kind)
-NEW522(0x089B1FCCu, func_089B1FCC, Word);
-NEW522(0x089C6B90u, func_089C6B90, Word);
-NEW522(0x08B2D2CCu, func_08B2D2CC, Word);

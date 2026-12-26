@@ -129,65 +129,6 @@ void func_088D12AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_088DE740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0x0u), G[16]); G[5] = 0u; G[6] = 0u; G[7] = 0xFFFFFFFFu; G[20] = 1u; G[19] = 0u; G[18] = 0u; G[17] = G[4]; call_here(rt, ctx, 0x088D6FD4u); while (true) { G[4] = G[17]; call_here(rt, ctx, 0x088D9F80u); G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[5] = 1u; G[6] = 0u; G[4] = G[17]; G[18] += 1u; if (G[2] == 0u) break; G[2] = word(rt, G[17] + 0xC0u); G[16] = G[19] + G[2]; call_here(rt, ctx, 0x088DE24Cu); G[3] = load8(G[16] + 0x2B4u); G[4] = G[16]; G[19] += 0x2F8u; if (G[3] != 0u) { call_here(rt, ctx, 0x088E85E8u); G[4] = G[17]; if (G[2] != 0u) { put(rt, G[16] + 0x2C8u, G[20]); G[6] = word(rt, G[17] + 0x90u); G[7] = word(rt, G[17] + 0x94u); call_here(rt, ctx, 0x088D9C24u); put(rt, G[16] + 0x2D0u, G[2]); put(rt, G[16] + 0x2D4u, G[3]); store8(G[16] + 0x2B4u, 0u); } } G[4] = G[17]; G[5] = 0u; G[6] = 0u; call_here(rt, ctx, 0x088D9BBCu); } G[4] = word(rt, G[17] + 0x594u); if (G[4] != 0u) call_here(rt, ctx, 0x088E7690u); G[4] = G[17]; G[5] = 3u; call_here(rt, ctx, 0x088DC1B8u); G[4] = word(rt, G[17] + 0x148u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x6Cu); call_here(rt, ctx, G[2]); G[4] = word(rt, G[17] + 0x14Cu); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x18u); call_here(rt, ctx, G[2]); } store8(G[17] + 0x21u, 0u); store8(G[17] + 0x1Eu, 0u); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); }  } }
 void func_088EAC34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x260u); put(rt, frame.at(0x254u), G[21]); put(rt, frame.at(0x250u), G[20]); put(rt, frame.at(0x258u), G[31]); put(rt, frame.at(0x24Cu), G[19]); put(rt, frame.at(0x248u), G[18]); put(rt, frame.at(0x244u), G[17]); put(rt, frame.at(0x240u), G[16]); G[20] = G[4]; G[4] = word(rt, G[4] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x9Cu); G[21] = G[5] & 0xFFu; call_here(rt, ctx, G[2]); G[5] = 0u; G[6] = 0x234u; G[4] = frame.at(0u); G[3] = 0u; if (G[2] != 0u) { call_here(rt, ctx, 0x08B36018u); G[4] = word(rt, G[20] + 0xA8u); call_here(rt, ctx, 0x08B08A88u); G[4] = word(rt, G[20] + 0xA8u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08B089F8u); G[5] = 0x08C89F2Cu; G[6] = 0x20u; G[4] = frame.at(5u); store8(frame.at(4u), G[2]); call_here(rt, ctx, 0x08B7C830u); call_here(rt, ctx, 0x088D4808u); G[4] = word(rt, G[20] + 0xA8u); G[18] = G[2]; call_here(rt, ctx, 0x08B08AC0u); G[5] = G[2]; G[6] = G[18]; G[4] = frame.at(0x25u); call_here(rt, ctx, 0x08B79A88u); G[4] = word(rt, G[20] + 0xA8u); put(rt, frame.at(0x228u), G[18]); call_here(rt, ctx, 0x08B08A70u); G[17] = word(rt, G[20] + 0x538u); store16(frame.at(0x22Cu), G[2]); put(rt, frame.at(0x230u), G[20]); G[16] = word(rt, G[20] + 0xA8u); G[2] = word(rt, G[17]); G[4] = G[16]; G[19] = word(rt, G[2] + 0x28u); call_here(rt, ctx, 0x08B08AC0u); G[7] = G[2]; G[4] = G[17]; G[5] = frame.at(0u); G[6] = G[16]; G[8] = G[18]; G[9] = G[21]; call_here(rt, ctx, G[19]); G[3] = 0u; if (G[2] != 0u) { G[3] = 1u; put(rt, G[20] + 0x574u, 0u); put(rt, G[20] + 0x560u, 0u); put(rt, G[20] + 0x564u, 0u); put(rt, G[20] + 0x568u, 0u); put(rt, G[20] + 0x570u, 0u); } } G[2] = G[3]; G[21] = word(rt, frame.at(0x254u)); G[20] = word(rt, frame.at(0x250u)); G[19] = word(rt, frame.at(0x24Cu)); G[18] = word(rt, frame.at(0x248u)); G[17] = word(rt, frame.at(0x244u)); G[16] = word(rt, frame.at(0x240u)); }  } }
-// 0x08907910 (a0 = a table of 0x10-byte rows with its count in word +0, f12 = a float; f0 = the interpolated float): the row pair is chosen from the count and
-// the float. Below 2 rows the single row is 0 with its neighbour -1 (count 1) or 2 with 0 (0 rows). Otherwise the floats at base +0x14, +0x24, +0x34, … are
-// searched for the first above f12: the found step i gives rows i (at base + (i << 4)) and i - 1 (at base + ((2 i) << 3)), and a float below all of them gives
-// the last pair (count - 1, count - 2). The two rows' +4 words are the span's ends: the difference, 1.0 when it is zero, plus the two rows' +8 and +0xC words
-// and the +0x10 word of the first feed a cubic (the -2.0 and 3.0 coefficients), added to the second row's +8 word times the span.
-void func_08907910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    const u32 count = word(rt, base);
-    u32 low_index, high_index;
-    if (static_cast<s32>(count) < 2) {
-        if (count == 1u) {
-            low_index = 0u;
-            high_index = 0xFFFFFFFFu;
-        } else {
-            low_index = 2u;
-            high_index = 0u;
-        }
-    } else {
-        u32 position = count - 1u;
-        u32 cursor = base + 0x14u;
-        for (u32 step = 1u; step < count; ++step) {
-            if (value < float_at(rt, cursor)) {
-                position = step;
-                break;
-            }
-            cursor += 0x10u;
-        }
-        low_index = position << 1u;
-        high_index = position - 1u;
-    }
-    const u32 high = base + (high_index << 4u);
-    const u32 low = base + (low_index << 3u);
-    const float high_begin = float_at(rt, high + 0x4u);
-    const float low_begin = float_at(rt, low + 0x4u);
-    float span = low_begin - high_begin;
-    if (span == 0.0f) span = 1.0f;
-    const float high_start = float_at(rt, high + 0x8u);
-    const float low_start = float_at(rt, low + 0x8u);
-    const float offset = value - high_begin;
-    const float control = float_at(rt, high + 0x10u);
-    const float slope = low_start - high_start;
-    const float low_end = float_at(rt, low + 0xCu);
-    const float t = offset / span;
-    const float slope_t = slope / span;
-    const float doubled = psp_mul(control, -2.0f);
-    const float sum = control + low_end;
-    const float doubled_t = doubled - low_end;
-    const float scaled = psp_mul(slope_t, -2.0f);
-    const float triple = psp_mul(slope_t, 3.0f);
-    const float a = sum + scaled;
-    const float b = doubled_t + triple;
-    const float c = psp_mul(t, a);
-    const float d = b + c;
-    const float e = psp_mul(t, d);
-    const float f = control + e;
-    const float g = psp_mul(t, f);
-    ctx.fpr[0] = high_start + psp_mul(span, g);
-}
 // Binary search of a code table at `base` (`count` rows of 8 bytes, sorted by (length, code): length byte at +0, value byte at
 // +1, code word at +4) for (length, code). On a hit `value` is the row's value byte. `probed` gets the value byte of each row read.
 bool find_code_row(psprecomp::Runtime &rt, u32 base, u32 count, u32 length, u32 code, u32 &value, u32 &probed) {
@@ -233,12 +174,6 @@ u32 search_code_table(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u
     return 0u;
 }
 
-// 0x0893923C: the same code search as 0x089382B0, over the table at self+0xC with rows at self+0x14.
-void func_0893923C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}, {19, 0xCu}, {20, 0x10u}, {21, 0x14u}});
-    ctx.gpr[2] = search_code_table(rt, ctx, ctx.gpr[4], 0xCu, 0x14u);
-}
 // Copies `words` guest words from `from` to `to`, the copy loops the asm makes through the stack.
 void copy_guest_words(psprecomp::Runtime &rt, u32 from, u32 to, unsigned words) {
     for (unsigned i = 0; i < words; ++i) put(rt, to + 4u * i, word(rt, from + 4u * i));
@@ -258,5 +193,3 @@ void copy_guest_words(psprecomp::Runtime &rt, u32 from, u32 to, unsigned words) 
 HOT297(0x088D12ACu, func_088D12AC, Word);
 // HOT297(0x088DE740u, func_088DE740, Word);  // no comparable synthetic case yet
 // HOT297(0x088EAC34u, func_088EAC34, Word);  // no comparable synthetic case yet
-HOT297(0x08907910u, func_08907910, Float);
-HOT297(0x0893923Cu, func_0893923C, Word);

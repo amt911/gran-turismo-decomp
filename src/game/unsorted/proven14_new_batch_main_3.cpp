@@ -111,18 +111,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08B599E0: waits for vblank (0x08C7AC18) a0 times; v0 = the word at 0x08D6CE00 + 0x20. ----
 
-// ---- 0x08BBC0A0: frees every node of the ring this->0 until it comes back to this (0x08B35254 each). ----
-void func_08BBC0A0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    u32 node = word(rt, self);
-    while (node != self) {
-        const u32 next = word(rt, node);
-        call(rt, ctx, 0x08B35254u, {node});
-        if (self == next) break;
-        node = next;
-    }
-}
-
 // ---- 0x08C21258: 0x08A8B098(&local, a1, this->+8, this->+0xC); 0x08A61584(a1, &local); 0x08A5B9EC(&local). ----
 
 // ---- 0x08C24F98: 0x08A69D68 on every word from a0 up to (not including) a1. ----
@@ -217,4 +205,3 @@ void func_08BBC0A0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p14::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08BBC0A0u, func_08BBC0A0, Word);

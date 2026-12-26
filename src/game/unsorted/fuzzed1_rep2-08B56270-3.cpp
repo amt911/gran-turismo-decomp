@@ -260,43 +260,8 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // v0 is the raw count word when the count is not positive, the last callback's result otherwise, and untouched when
 // there is no callback.
 
-// 0x08B56270 (a0 = a matrix holder, f12 / f13 / f14 = three scales): the matrix is the word at
-// a0 + 0xD00 + 4 * word(a0 + 0xD10); its column C020 is scaled by f12, C030 by f13 and C010 by f14, and the four words
-// at +0xD18..+0xD24 are ORed in pairs (v0 = the first pair, v1 = the second). No frame.
-void func_08B56270(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 matrix = word(rt, self + word(rt, self + 0xD10u) * 4u + 0xD00u);
-    vfpu::move_to(ctx, std::bit_cast<u32>(ctx.fpr[12]), 0u);        // mtv v0, S000
-    vfpu::load_quad(rt, ctx, 2u, matrix);                           // lv.q C020, 0x0
-    vfpu::move_to(ctx, std::bit_cast<u32>(ctx.fpr[13]), 32u);       // mtv a1, S001
-    vfpu::load_quad(rt, ctx, 3u, matrix + 0x10u);                   // lv.q C030, 0x10
-    vfpu::load_quad(rt, ctx, 1u, matrix + 0x20u);                   // lv.q C010, 0x20
-    vfpu::move_to(ctx, std::bit_cast<u32>(ctx.fpr[14]), 64u);       // mtv a1, S002
-    const u32 low = word(rt, self + 0xD18u);
-    const u32 high = word(rt, self + 0xD1Cu);
-    vfpu::scale(ctx, 1u, 1u, 64u, 4u);                              // vscl.q C010, C010, S002
-    const u32 extra_low = word(rt, self + 0xD20u);
-    vfpu::scale(ctx, 2u, 2u, 0u, 4u);                               // vscl.q C020, C020, S000
-    const u32 extra_high = word(rt, self + 0xD24u);
-    vfpu::scale(ctx, 3u, 3u, 32u, 4u);                              // vscl.q C030, C030, S001
-    ctx.gpr[2] = low | extra_low;
-    ctx.gpr[3] = high | extra_high;
-    put(rt, self + 0xD18u, low | extra_low);
-    put(rt, self + 0xD1Cu, high | extra_high);
-    vfpu::store_quad(rt, ctx, 1u, matrix + 0x20u);
-    vfpu::store_quad(rt, ctx, 2u, matrix);
-    vfpu::store_quad(rt, ctx, 3u, matrix + 0x10u);
-    // The registers the asm leaves behind on the exit: a1 = f14's bits (the last `mfc1 a1, f14`), a2 = the
-    // second word of the first OR, a3 = the second word of the second OR, t0 = the matrix pointer.
-    ctx.gpr[5] = std::bit_cast<u32>(ctx.fpr[14]);
-    ctx.gpr[6] = extra_low;
-    ctx.gpr[7] = extra_high;
-    ctx.gpr[8] = matrix;
-}
-
 } // namespace
 } // namespace new_batch_main_176_f1
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_f1::name, gt::ReturnKind::kind)
-NEW176(0x08B56270u, func_08B56270, Word);

@@ -70,29 +70,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
 // (0x088294D0), asks 0x08891608 whether there is anything to write - if not, v0 = 0 - sizes it with 0x08892138 into
 // 0x08B2B5E0, fills it with 0x08B79A88 from 0x088915E0's count and formats it into the output with 0x08A44D9C.
 
-// 0x0885FD54 (a0 = self, a2 = third, a3 = fourth): sets the flag byte at +0x3FDB of the object at word(a0), takes the handle
-// at that object's +0x5AC, waits the two conditions out (0x0885EBDC, then 0x088D6E9C and 0x0885E9B8, sleeping 0x3E80 with
-// 0x08B2E2B8), then hands the handle+4 with a2/a3 and t0 = 0 to 0x088D5ED0 and finishes it with 0x088DE9CC/0x088D9FB4/0x088D8154.
-// v0 = 1.
-void func_0885FD54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self);
-    const u32 handle = word(rt, owner + 0x5ACu);
-    put8(rt, owner + 0x3FDBu, 1u);
-    call(rt, ctx, 0x088D7158u, {handle, 0u});
-    while (call(rt, ctx, 0x0885EBDCu, {self}) != 0u) call(rt, ctx, 0x08B2E2B8u, {0x3E80u});
-    call(rt, ctx, 0x088D6E9Cu, {handle});
-    while (call(rt, ctx, 0x0885E9B8u, {self}) != 0u) call(rt, ctx, 0x08B2E2B8u, {0x3E80u});
-    call(rt, ctx, 0x08B1C47Cu, {0x3E80u});
-    call(rt, ctx, 0x088D5ED0u, {handle + 4u, 0u, third, fourth, 0u});
-    if (call(rt, ctx, 0x088DE9CCu, {handle}) != 0u) call(rt, ctx, 0x088D9FB4u, {handle, handle + 4u});
-    call(rt, ctx, 0x088D8154u, {handle, 1u});
-    ctx.gpr[2] = 1u;
-}
-
 // 0x088AAE08 (a0 = self, a1 = second, a2 = third): makes a 0x20-byte local from 0x088A6088/0x088A0DD4, runs 0x08BAC9EC on the
 // object's +0x4C and, when it produced an object (sp+4), decrements its counters at +4 and then at +8 (a counter that was 1
 // runs the vtable's +8 / +0xC). v0 = 0 without an object, 1 when a counter was not the last, else the +0xC virtual's result.
@@ -143,4 +120,3 @@ void func_0885FD54(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_f14::name, gt::ReturnKind::kind)
 
-NEW957(0x0885FD54u, func_0885FD54, Word);

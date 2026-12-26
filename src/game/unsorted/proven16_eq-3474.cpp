@@ -31,34 +31,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 scratch) {
     if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// 0x08A755B4 (a0 = out, a1 = source, a2 = arg, a3 = last): three temporaries at sp+4, sp+8 and sp+0xC, released in that order.
-void func_08A755B4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 arg = ctx.gpr[6];
-    const u32 last = ctx.gpr[7];
-    const u32 sp = ctx.gpr[29];
-    const u32 t1 = sp + 4u;
-    const u32 t2 = sp + 8u;
-    const u32 t3 = sp + 0xCu;
-    call(rt, ctx, 0x08A98220u);
-    put(rt, out, 0x08CD3AE8u);
-    call(rt, ctx, 0x08A7F8E8u, {t1, arg, 0u, 0x08CB0D94u});
-    call(rt, ctx, 0x08B88F44u, {t2, t1});
-    call(rt, ctx, 0x08BEED1Cu, {t2, 0x08CB0D94u, 2u});
-    const u32 inner = word(rt, source);
-    const u32 s2 = word(rt, inner + 4u);
-    call(rt, ctx, 0x08B88F44u, {t3, t2});
-    const u32 r = call(rt, ctx, 0x08B35F60u, {s2});
-    call(rt, ctx, 0x08BEED1Cu, {t3, s2, r});
-    call(rt, ctx, 0x08A69654u, {out + 0x14u, t3});
-    release_block(rt, ctx, word(rt, t3), sp + 2u);
-    release_block(rt, ctx, word(rt, t2), sp + 1u);
-    release_block(rt, ctx, word(rt, t1), sp);
-    call(rt, ctx, 0x08A76ABCu, {out + 0x18u, last});
-}
-
 // 0x08A8DE58 (a0 = out, a1 = object): releases the members at +0x68, +0x60, +0x58 and the list at +0x28..+0x50; v0 = out.
 
 // 0x08A9FE54 (a0 = out, a1 = arg): returns 1 when the third temporary was released, else 0.
@@ -72,4 +44,3 @@ void func_08A755B4(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW_MAIN(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3474_p16::name, gt::ReturnKind::kind)
-NEW_MAIN(0x08A755B4u, func_08A755B4, Word);

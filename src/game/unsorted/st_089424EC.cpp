@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089424EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0895.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -9,141 +12,6 @@ namespace gt::game {
 namespace st_089424EC {
 
 using namespace gt::game::structured;
-
-// Looks something up with 0x08944A70(a0..a3), configures the result and a1 by a3, then continues in 0x089426C4 with a0, a1,
-// the result and a2.
-void func_08944100(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0), second = argument(ctx, 1), third = argument(ctx, 2), kind = argument(ctx, 3);
-    u32 found;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        found = call(rt, ctx, 0x08944A70u, {first, second, third, kind});
-        call(rt, ctx, 0x089466A0u, {found, kind, (kind + 1u) != 0u ? 1u : 0u});
-        call(rt, ctx, 0x08957478u, {second, 0x7Fu, kind, 0x08CA2298u});
-    }
-    tail_call(ctx, 0x089426C4u, {first, second, 0u, 0u, 0x7Fu, found, third});
-}
-
-// For the four records of object a0: takes the length of the pair at +0x2C / +0x30, stores a 0..1 intensity at +0x70 and,
-// when it is not zero, the result of 0x08B4A430(-first, second) at +0x28 (else 0).
-void func_08946C70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const float slope = float_of(0x3ECCCCCDu);  // 0.4
-    const float high = float_of(0x4031C71Du);   // 2.7778
-    for (u32 index = 0u; index != 4u; ++index) {
-        const u32 record = call(rt, ctx, 0x08955300u, {object, index});
-        const float along = float_at(rt, record + 0x30u);
-        const float across = float_at(rt, record + 0x2Cu);
-        const float length = call_float(rt, ctx, 0x08B49D7Cu, {}, {across * across + along * along});
-        float intensity = 1.0f;
-        if (!(high <= length)) {
-            const float low = float_of(0x3E8E38E4u);  // 0.2778
-            intensity = length <= low ? 0.0f : (length - low) * slope;
-        }
-        put_float(rt, record + 0x70u, intensity);
-        float angle = 0.0f;
-        if (!(intensity == 0.0f)) angle = call_float(rt, ctx, 0x08B4A430u, {}, {-across, along});
-        put_float(rt, record + 0x28u, angle);
-    }
-}
-
-// Adds the magnitudes of the float at +0x34 of records 0 and 1 of a0, stores a level derived from their mean at a1 and
-// returns a quarter of the float at +0x5F4 of the car (word at a0 + 8).
-void func_08947918(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 car = word(rt, object + 8u);
-    float total = 0.0f;
-    for (u32 index = 0u; index != 2u; ++index) {
-        const u32 record = call(rt, ctx, 0x08955300u, {object, index});
-        float value = float_at(rt, record + 0x34u);
-        if (value < 0.0f) value = -value;
-        total = total + value;
-    }
-    put_float(rt, out, total * 0.5f * float_of(0x3C449BA5u) + float_of(0x3ECCCCCDu));
-    give_float(ctx, float_at(rt, car + 0x5F4u) * 0.25f);
-}
-
-// Adds f12, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the object at a0 + 8, clamped to
-// -100..100.
-void func_08947B50(Runtime &rt, AllegrexContext &ctx) {
-    const float factor = float_at(rt, 0x08CF2EC0u);
-    const u32 block = word(rt, argument(ctx, 0) + 8u) + 0x778u;
-    const u32 current = static_cast<u32>(s8_at(rt, block + 5u));
-    const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, float_argument(ctx, 0))));
-    const s32 sum = signed_of(current + delta);
-    s32 clamped = 100;
-    if (sum < 101) clamped = sum < -100 ? -100 : static_cast<s8>(sum);
-    put8(rt, block + 5u, static_cast<u32>(clamped));
-    give(ctx, sum < -100 ? 1u : 0u);
-}
-
-// Unless 0x0895E3F4(a0) answers -1, updates the state bytes +0x5F9 / +0x74F of the car at a0 + 8 from that answer and
-// continues in 0x0895DCAC(a0, answer).
-void func_08949F44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 wanted;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 car = word(rt, object + 8u);
-        wanted = call(rt, ctx, 0x0895E3F4u, {object});
-        if (wanted == 0xFFFFFFFFu) return;
-        const u32 state = u8_at(rt, car + 0x5F9u);
-        give(ctx, state);
-        if (state != 0u) {
-            give(ctx, 2u);
-            if (wanted == 0u || u8_at(rt, car + 0x5F8u) == 0u) {
-                put8(rt, car + 0x5F9u, 2u);
-            } else {
-                const u32 answer = call(rt, ctx, 0x0895BBB4u, {word(rt, object + 0xCu) + 0x270u});
-                if (answer == 0u) put8(rt, car + 0x5F9u, 3u);
-                const s32 current = signed_of(u8_at(rt, car + 0x5F8u));
-                if (current < signed_of(wanted)) {
-                    put8(rt, car + 0x74Fu, 1u);
-                    give(ctx, 1u);
-                } else {
-                    const bool lower = signed_of(wanted) < current;
-                    give(ctx, lower ? 1u : 0u);
-                    if (lower) put8(rt, car + 0x74Fu, 0xFFu);
-                }
-            }
-        }
-    }
-    tail_call(ctx, 0x0895DCACu, {object, wanted});
-}
-
-// Builds the array of a1 elements (0x2100 bytes each, count stored before the first) for the container a0: constructs each
-// element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
-void func_0894CD28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 block = call(rt, ctx, 0x08B6461Cu, {count * 0x2100u + 8u});
-    const u32 elements = block + 8u;
-    put(rt, block + 4u, count);
-    if (count != 0u) {
-        for (u32 index = 0u; index != count; ++index) {
-            const u32 element = elements + index * 0x2100u;
-            put(rt, element, 0x08CC6828u);
-            put(rt, element + 8u, 0u);
-            call(rt, ctx, 0x08958324u, {element + 0x19B0u});
-            for (u32 part = 0u; part != 4u; ++part) call(rt, ctx, 0x089545BCu, {element + 0x1E70u + part * 0x38u});
-            call(rt, ctx, 0x08949AECu, {element + 0x2000u});
-        }
-    }
-    put(rt, container + 4u, elements);
-    put(rt, container + 8u, count);
-    if (signed_of(count) <= 0) return;
-    for (u32 index = 0u; index != count; ++index) {
-        const u32 offset = index * 0x2100u;
-        put(rt, word(rt, container + 4u) + offset + 4u, 0u);
-        const u32 element = word(rt, container + 4u) + offset;
-        put(rt, element + 8u, 0u);
-        give(ctx, element);
-    }
-}
 
 // Places entry a1 of the list a0: at position a2 (z negated) with heading a3[1], advanced by t0 steps when t0 > 0.
 // Returns 1, or 0 when the index is out of range or the system (0x0894CF40) is not ready.
@@ -177,40 +45,6 @@ void func_0894D484(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08956B20u, {object});
     call(rt, ctx, 0x0895900Cu, {list, index});
     give(ctx, 1u);
-}
-
-// Updates the type byte (+3 of the record) of entry a1 of the list a0 to what 0x0894D2C0(a2) says, notifying the list when
-// type 4 is left or entered; with a3 != 0 also calls 0x089405AC(entry, a3, t0). Returns 1, or 0 when it cannot.
-void func_0894D9D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0), index = argument(ctx, 1), source = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3), extra_option = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    if (signed_of(index) >= s32_at(rt, list + 8u)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 system = call(rt, ctx, 0x0894CF40u);
-    if (word(rt, system + 4u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 entry = call(rt, ctx, 0x0894CFF8u, {list, index});
-    const u32 record = word(rt, entry + 8u);
-    const u32 type = call(rt, ctx, 0x0894D2C0u, {source});
-    const s32 old_type = s8_at(rt, record + 3u);
-    if (type != static_cast<u32>(old_type)) {
-        if (old_type == 4) {
-            call(rt, ctx, 0x08958DF8u, {list, index});
-        } else if (type == 4u) {
-            call(rt, ctx, 0x08958E98u, {list, index});
-        }
-        put8(rt, record + 3u, type);
-    }
-    give(ctx, 1u);
-    if (extra != 0u) {
-        call(rt, ctx, 0x089405ACu, {entry, extra, extra_option});
-        give(ctx, 1u);
-    }
 }
 
 } // namespace st_089424EC
@@ -247,11 +81,166 @@ GT_FUNCTION(0x0894499Cu, func_0894499C, Void, (Game &game, u32 table, s32 channe
 
 } // namespace gt::game
 
-GT_DECOMP(0x08944100u, gt::game::st_089424EC::func_08944100, gt::ReturnKind::Word);
-GT_DECOMP(0x08946C70u, gt::game::st_089424EC::func_08946C70, gt::ReturnKind::Word);
-GT_DECOMP(0x08947918u, gt::game::st_089424EC::func_08947918, gt::ReturnKind::Float);
-GT_DECOMP(0x08947B50u, gt::game::st_089424EC::func_08947B50, gt::ReturnKind::Word);
-GT_DECOMP(0x08949F44u, gt::game::st_089424EC::func_08949F44, gt::ReturnKind::Word);
-GT_DECOMP(0x0894CD28u, gt::game::st_089424EC::func_0894CD28, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089424EC;
+
+// Looks something up with 0x08944A70(a0..a3), configures the result and a1 by a3, then continues in 0x089426C4 with a0, a1,
+// the result and a2.
+GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const u32 first = a0, second = a1, third = a2, kind = a3;
+    u32 found;
+    {
+        Frame frame(game, 0x20u);
+        found = func_08944A70(game);
+        func_089466A0(game, found, kind, (kind + 1u) != 0u ? 1u : 0u);
+        func_08957478(game, second, 0x7Fu, kind);
+    }
+    func_089426C4(game, first, second, 0u, 0u, 0x7Fu, found, third);
+}
+
+// For the four records of object a0: takes the length of the pair at +0x2C / +0x30, stores a 0..1 intensity at +0x70 and,
+// when it is not zero, the result of 0x08B4A430(-first, second) at +0x28 (else 0).
+GT_FUNCTION(0x08946C70u, func_08946C70, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x30u);
+    const float slope = float_of(0x3ECCCCCDu);  // 0.4
+    const float high = float_of(0x4031C71Du);   // 2.7778
+    for (u32 index = 0u; index != 4u; ++index) {
+        const u32 record = func_08955300(game, object, index);
+        const float along = float_at(game, record + 0x30u);
+        const float across = float_at(game, record + 0x2Cu);
+        const float length = func_08B49D7C(game, across * across + along * along);
+        float intensity = 1.0f;
+        if (!(high <= length)) {
+            const float low = float_of(0x3E8E38E4u);  // 0.2778
+            intensity = length <= low ? 0.0f : (length - low) * slope;
+        }
+        put_float(game, record + 0x70u, intensity);
+        float angle = 0.0f;
+        if (!(intensity == 0.0f)) angle = func_08B4A430(game, -across, along);
+        put_float(game, record + 0x28u, angle);
+    }
+}
+
+// Adds the magnitudes of the float at +0x34 of records 0 and 1 of a0, stores a level derived from their mean at a1 and
+// returns a quarter of the float at +0x5F4 of the car (word at a0 + 8).
+GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, u32 object, u32 out)) {
+    Frame frame(game, 0x30u);
+    const u32 car = word(game, object + 8u);
+    float total = 0.0f;
+    for (u32 index = 0u; index != 2u; ++index) {
+        const u32 record = func_08955300(game, object, index);
+        float value = float_at(game, record + 0x34u);
+        if (value < 0.0f) value = -value;
+        total = total + value;
+    }
+    put_float(game, out, total * 0.5f * float_of(0x3C449BA5u) + float_of(0x3ECCCCCDu));
+    return float_at(game, car + 0x5F4u) * 0.25f;
+}
+
+// Adds f12, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the object at a0 + 8, clamped to
+// -100..100.
+GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, u32 a0, float f0)) {
+    const float factor = float_at(game, 0x08CF2EC0u);
+    const u32 block = word(game, a0 + 8u) + 0x778u;
+    const u32 current = static_cast<u32>(s8_at(game, block + 5u));
+    const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, f0)));
+    const s32 sum = signed_of(current + delta);
+    s32 clamped = 100;
+    if (sum < 101) clamped = sum < -100 ? -100 : static_cast<s8>(sum);
+    put8(game, block + 5u, static_cast<u32>(clamped));
+}
+
+// Unless 0x0895E3F4(a0) answers -1, updates the state bytes +0x5F9 / +0x74F of the car at a0 + 8 from that answer and
+// continues in 0x0895DCAC(a0, answer).
+GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, u32 object)) {
+    u32 wanted;
+    {
+        Frame frame(game, 0x20u);
+        const u32 car = word(game, object + 8u);
+        wanted = func_0895E3F4(game, object);
+        if (wanted == 0xFFFFFFFFu) return;
+        const u32 state = u8_at(game, car + 0x5F9u);
+        if (state != 0u) {
+            if (wanted == 0u || u8_at(game, car + 0x5F8u) == 0u) {
+                put8(game, car + 0x5F9u, 2u);
+            } else {
+                const u32 answer = func_0895BBB4(game, word(game, object + 0xCu) + 0x270u);
+                if (answer == 0u) put8(game, car + 0x5F9u, 3u);
+                const s32 current = signed_of(u8_at(game, car + 0x5F8u));
+                if (current < signed_of(wanted)) {
+                    put8(game, car + 0x74Fu, 1u);
+                } else {
+                    const bool lower = signed_of(wanted) < current;
+                    if (lower) put8(game, car + 0x74Fu, 0xFFu);
+                }
+            }
+        }
+    }
+    func_0895DCAC(game, object, wanted);
+}
+
+// Builds the array of a1 elements (0x2100 bytes each, count stored before the first) for the container a0: constructs each
+// element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
+GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, u32 container, u32 count)) {
+    Frame frame(game, 0x30u);
+    const u32 block = static_cast<u32>(func_08B6461C(game, count * 0x2100u + 8u));
+    const u32 elements = block + 8u;
+    put(game, block + 4u, count);
+    if (count != 0u) {
+        for (u32 index = 0u; index != count; ++index) {
+            const u32 element = elements + index * 0x2100u;
+            put(game, element, 0x08CC6828u);
+            put(game, element + 8u, 0u);
+            func_08958324(game, element + 0x19B0u);
+            for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, element + 0x1E70u + part * 0x38u);
+            func_08949AEC(game, element + 0x2000u);
+        }
+    }
+    put(game, container + 4u, elements);
+    put(game, container + 8u, count);
+    if (signed_of(count) <= 0) return;
+    for (u32 index = 0u; index != count; ++index) {
+        const u32 offset = index * 0x2100u;
+        put(game, word(game, container + 4u) + offset + 4u, 0u);
+        const u32 element = word(game, container + 4u) + offset;
+        put(game, element + 8u, 0u);
+    }
+}
+
+// Updates the type byte (+3 of the record) of entry a1 of the list a0 to what 0x0894D2C0(a2) says, notifying the list when
+// type 4 is left or entered; with a3 != 0 also calls 0x089405AC(entry, a3, t0). Returns 1, or 0 when it cannot.
+GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const u32 list = a0, index = a1, source = a2;
+    const u32 extra = a3, extra_option = a4;
+    Frame frame(game, 0x20u);
+    if (signed_of(index) >= s32_at(game, list + 8u)) {
+        return 0u;
+    }
+    const u32 system = func_0894CF40(game, a0, a1);
+    if (word(game, system + 4u) == 0u) {
+        return 0u;
+    }
+    const u32 entry = func_0894CFF8(game, list, index);
+    const u32 record = word(game, entry + 8u);
+    const u32 type = func_0894D2C0(game, source);
+    const s32 old_type = s8_at(game, record + 3u);
+    if (type != static_cast<u32>(old_type)) {
+        if (old_type == 4) {
+            func_08958DF8(game, list, index);
+        } else if (type == 4u) {
+            func_08958E98(game, list, index);
+        }
+        put8(game, record + 3u, type);
+    }
+    if (extra != 0u) {
+        func_089405AC(game, entry, extra, extra_option);
+        return 1u;
+    }
+    return 1u;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x0894D484u, gt::game::st_089424EC::func_0894D484, gt::ReturnKind::Word);
-GT_DECOMP(0x0894D9D0u, gt::game::st_089424EC::func_0894D9D0, gt::ReturnKind::Word);

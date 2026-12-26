@@ -176,32 +176,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // 0x220 (0x088692E8, a0 = object): sets a 0x1000-byte allocation up around the object's +0x74 / +0x1B0 halves through
 // the 0x0886xxxx helpers and goes on in 0x08869D58 with +0x1B0.
 
-// 0x220 (0x08936DF4, a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and
-// at +0x13C (four bytes apart, the first one before the count), then of +0x1EC and +0x1F0; 0x08938FCC runs on +0x2D0
-// and the work goes on in it with +0x1F4.
-void func_08936DF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 lock = self + 0x2D0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CC67B8u);
-        u32 cursor = self;
-        for (u32 index = 0; index != 0x2Cu; ++index) {
-            const u32 first = word(rt, cursor + 0x8Cu);
-            if (first != 0u) call_indirect(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-            const u32 second = word(rt, cursor + 0x13Cu);
-            cursor += 4u;
-            if (second != 0u) call_indirect(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-        }
-        const u32 first = word(rt, self + 0x1ECu);
-        if (first != 0u) call_indirect(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-        const u32 second = word(rt, self + 0x1F0u);
-        if (second != 0u) call_indirect(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-        call(rt, ctx, 0x08938FCCu, {lock});
-    }
-    tail_call(ctx, 0x08938FCCu, {self + 0x1F4u});
-}
-
 // 0x220 (0x08A90B18, a0 = object): stores the vtable 0x08CB6C98 at +0, runs 0x08A90888, destroys the member at +0x30
 // and releases the two vectors at +0x24 and +0x18 (0x08C2AE8C / 0x08A5BC54), then the member at +0x14 when it is not
 // null (0x08A5B930) and goes on in 0x08A780B0(object). v0 = its answer.
@@ -249,4 +223,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_f1::name, gt::ReturnKind::kind)
-NEW189(0x08936DF4u, func_08936DF4, Word);

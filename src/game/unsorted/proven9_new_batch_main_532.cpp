@@ -142,24 +142,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- the wrapper family -------------------------------------------------------------------------------------------
 
-void func_089F2C30(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F174Cu, 0x08CA8158u, frame, 4u, 0u);
-}
-void func_08A71594(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    string_of_getter(rt, ctx, 0x08A70F28u, 0x08A710DCu, 0x08CB0A14u, frame, 0u, 4u);
-}
-// 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
-// string at frame+0 with a 0x80-byte buffer at frame+8.
-void func_08A406E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 object = produce(rt, ctx, 0x08A3F684u, frame.at(4u), 0x08CADA84u);
-    call(rt, ctx, 0x08A4064Cu, {frame.at(0u), object, frame.at(8u), 0x80u});
-    keep_string(rt, ctx, target, frame.at(0u), frame.at(4u));
-}
-
 // --- one-off bodies -----------------------------------------------------------------------------------------------
 
 // 0x08A073E0 (the object arrives in a0 AND a1; a1 is the one that is kept): func_089A8B68(object) with its $f0 kept
@@ -232,6 +214,3 @@ void func_0884BB28(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p9::name, gt::ReturnKind::kind)
 NEW532(0x0884BB28u, func_0884BB28, Word);
-NEW532(0x089F2C30u, func_089F2C30, Word);
-NEW532(0x08A406E4u, func_08A406E4, Word);
-NEW532(0x08A71594u, func_08A71594, Word);

@@ -517,8 +517,6 @@ void release_shared_object_08BD6274(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08BAEF88u, {self});
 }
-void func_08BD6274(Runtime &rt, AllegrexContext &ctx) { release_shared_object_08BD6274(rt, ctx); }
-
 // 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
 // The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
 // with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
@@ -654,4 +652,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p23::name, gt::ReturnKind::kind)
-NEW19(0x08BD6274u, func_08BD6274, Word);

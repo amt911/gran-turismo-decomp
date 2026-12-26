@@ -300,9 +300,6 @@ void apply_member_values_with_tail(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 
 void func_08A27538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_member_percentage(rt, ctx); }
 void func_08A290B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_string_member(rt, ctx, 0x08B1DA9Cu); }
-void func_08B94000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08B93F38u, true); }
-// 0x08BF98E4: the unique tree insert (insert 0x08BF981C, unsigned keys); see insert_unique.
-void func_08BF98E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08BF981Cu, false); }
 void func_08BAACA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_element_array(rt, ctx); }
 void func_08BECB24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); G[18] = G[4]; G[4] = G[8]; G[16] = G[8]; G[17] = G[6]; call_here(rt, ctx, 0x08AA2A30u); G[4] = frame.at(0u); G[5] = G[16] + 4u; G[19] = G[2]; call_here(rt, ctx, 0x089761DCu); G[5] = word(rt, G[18] + 0x18u); G[17] = word(rt, G[17]); G[6] = word(rt, G[18] + 0x14u); G[4] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[17] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[18] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[18] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[18] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[19]; G[6] = frame.at(0u); call_here(rt, ctx, G[2]); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0x1Cu)); G[17] = word(rt, frame.at(0x14u)); } }
 void func_08A27610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_member_percentage(rt, ctx); }
@@ -310,17 +307,13 @@ void func_08A276E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A29190(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_string_member(rt, ctx, 0x08B1D9C8u); }
 // 0x08B94DF8: the unique tree insert (insert 0x08B94D30, signed keys); see insert_unique.
 void func_08B94DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08B94D30u, true); }
-void func_08C1EE14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C1ED4Cu, true); }
 void func_08BAAEF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_element_array(rt, ctx); }
 // 0x08BFE9FC: the unique tree insert (insert 0x08BFE92C, unsigned keys); see insert_unique.
 void func_08BFE9FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08BFE92Cu, false); }
 // 0x08BFEAD4: the unique tree insert (insert 0x08BFE808, unsigned keys); see insert_unique.
 void func_08BFEAD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08BFE808u, false); }
-// 0x08C01474: the unique tree insert (insert 0x08C013AC, unsigned keys); see insert_unique.
-void func_08C01474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C013ACu, false); }
 // 0x08C1D458: the unique tree insert (insert 0x08C1D2DC, unsigned keys); see insert_unique.
 void func_08C1D458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C1D2DCu, false); }
-void func_08C25D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C25B2Cu, false); }
 // 0x08C2BC8C: the unique tree insert (insert 0x08C2BB8C, unsigned keys); see insert_unique.
 void func_08C2BC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C2BB8Cu, false); }
 // 0x08C35350: the unique tree insert (insert 0x08C35280, unsigned keys); see insert_unique.
@@ -373,21 +366,16 @@ void func_089C121C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT219(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_219::name, gt::ReturnKind::kind)
 HOT219(0x08A27538u, func_08A27538, Word);
 HOT219(0x08A290B8u, func_08A290B8, Word);
-HOT219(0x08B94000u, func_08B94000, DoubleWord);
-HOT219(0x08BF98E4u, func_08BF98E4, DoubleWord);
 HOT219(0x08BAACA0u, func_08BAACA0, Word);
 // HOT219(0x08BECB24u, func_08BECB24, Word);  // no comparable synthetic case yet
 HOT219(0x08A27610u, func_08A27610, Word);
 HOT219(0x08A276E8u, func_08A276E8, Word);
 HOT219(0x08A29190u, func_08A29190, Word);
 // HOT219(0x08B94DF8u, func_08B94DF8, DoubleWord);  // no comparable synthetic case yet
-HOT219(0x08C1EE14u, func_08C1EE14, DoubleWord);
 HOT219(0x08BAAEF0u, func_08BAAEF0, Word);
 // HOT219(0x08BFE9FCu, func_08BFE9FC, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08BFEAD4u, func_08BFEAD4, DoubleWord);  // no comparable synthetic case yet
-HOT219(0x08C01474u, func_08C01474, DoubleWord);
 // HOT219(0x08C1D458u, func_08C1D458, DoubleWord);  // no comparable synthetic case yet
-HOT219(0x08C25D8Cu, func_08C25D8C, DoubleWord);
 // HOT219(0x08C2BC8Cu, func_08C2BC8C, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C35350u, func_08C35350, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C10B60u, func_08C10B60, Word);  // no comparable synthetic case yet

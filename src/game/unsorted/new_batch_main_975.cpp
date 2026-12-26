@@ -75,48 +75,6 @@ private:
 // a plain scan; a longer one scans for the first character and, when the rest fails, retries from the position after that
 // match. v0 = the position found, or last.
 
-// 0x08C4B5C8 (a0 = this, a1 = a 3-float vector, a2 = a 3x3 matrix): the matrix times the vector, row after row
-// (`v0 * m[r0] + v1 * m[r1] + v2 * m[r2]`, the first product added to zero), stored into this. The original has two copies
-// because this may be the matrix itself: when it is, every element is read before the stores and v0/v1 end as the first
-// and third results; otherwise each row is stored before the next row is read and v0/v1 keep the entry values.
-void func_08C4B5C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 vector = ctx.gpr[5];
-    const u32 matrix = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const float x = float_at(rt, vector);
-    const float y = float_at(rt, vector + 4u);
-    const float z = float_at(rt, vector + 8u);
-    if (self == matrix) {
-        float elements[9];
-        for (unsigned index = 0u; index < 9u; ++index) elements[index] = float_at(rt, matrix + index * 4u);
-        float result[3];
-        for (unsigned row = 0u; row < 3u; ++row) {
-            float value = psp_mul(x, elements[row * 3u]) + 0.0f;
-            value = value + psp_mul(y, elements[row * 3u + 1u]);
-            result[row] = value + psp_mul(z, elements[row * 3u + 2u]);
-        }
-        put_float(rt, self, result[0]);
-        put_float(rt, self + 4u, result[1]);
-        put_float(rt, self + 8u, result[2]);
-        ctx.gpr[2] = std::bit_cast<u32>(result[0]);
-        ctx.gpr[3] = std::bit_cast<u32>(result[2]);
-        return;
-    }
-    for (unsigned row = 0u; row < 3u; ++row) {
-        const float a = float_at(rt, matrix + row * 0xCu);
-        const float b = float_at(rt, matrix + row * 0xCu + 4u);
-        const float c = float_at(rt, matrix + row * 0xCu + 8u);
-        const float px = float_at(rt, vector);
-        const float py = float_at(rt, vector + 4u);
-        const float pz = float_at(rt, vector + 8u);
-        float value = psp_mul(px, a) + 0.0f;
-        value = value + psp_mul(py, b);
-        value = value + psp_mul(pz, c);
-        put_float(rt, self + row * 4u, value);
-    }
-}
-
 // 0x088726B8 (a0 = this, a1 = a position, a2 = three floats, f12 = an angle that is negated first): a 4x4 matrix at sp
 // (the negated angle at +8, ones at +0xC and +0x14) is built with 0x08B4E648(matrix, a1) and a second at sp + 0x60 (ones
 // on its diagonal, the three floats in its last column) with 0x08B4E9D4(matrix, &second); the three rotations
@@ -181,8 +139,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CD63D8u);
     ctx.gpr[2] = 0x08CD63D8u;
 }
-void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, ctx); }
-
 // 0x08865FF4 (a0 = this): nothing when this's word +8 or its byte +0x18 is clear; with the byte +0x19 set,
 // 0x0892BB10() answers a state whose words +0x20 and +0x28 are taken, and bit 7 of (the state's +0x20 except this's
 // +0x1C) selects whether 0x088DE9CC(this's word +8) and 0x088D9CCC answer a positive flag (else the byte +0x24); without
@@ -195,5 +151,3 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 } // namespace gt::game
 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
-NEW975(0x08ABEF54u, func_08ABEF54, Word);
-NEW975(0x08C4B5C8u, func_08C4B5C8, Word);

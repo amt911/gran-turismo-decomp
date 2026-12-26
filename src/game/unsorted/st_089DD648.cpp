@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089DD648 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -19,21 +22,21 @@ static u32 take_flag_r123(Runtime &rt, u32 address) {
 
 } // namespace
 
-// Resets the shared pointer at self->+0x20[index] to the one at `source`, unless they are the same slot; tail-calls 0x08A5BAD8.
-void func_089F107C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 slot = word(rt, self + 0x20u) + index * 4u;
-    if (slot == source) {
-        give(ctx, slot);
-        return;
-    }
-    give(ctx, slot);
-    tail_call(ctx, 0x08A5BAD8u, {slot, word(rt, source)});
-}
-
 } // namespace st_089DD648
 } // namespace gt::game
 
-GT_DECOMP(0x089F107Cu, gt::game::st_089DD648::func_089F107C, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089DD648;
+
+// Resets the shared pointer at self->+0x20[index] to the one at `source`, unless they are the same slot; tail-calls 0x08A5BAD8.
+GT_FUNCTION(0x089F107Cu, func_089F107C, Void, (Game &game, u32 self, u32 index, u32 source)) {
+    const u32 slot = word(game, self + 0x20u) + index * 4u;
+    if (slot == source) {
+        return;
+    }
+    gt_core_holder_reset(game, slot, word(game, source));
+}
+
+} // namespace gt::game

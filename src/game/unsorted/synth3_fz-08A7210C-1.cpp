@@ -57,56 +57,6 @@ void release_result(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 temp
 // +0x12C of the record 0x089896CC returns (-1 when the byte is 0); mode 1 asks the object a3 points to (virtual 0x3C) and stores
 // the answer into that record (byte 1 and the value, or byte 0 when negative); other modes return v0 = 1.
 
-// 0x08A7210C (a0 = destination, a1 = name, a2 = mode, a3 = pair of objects): mode 3 clamps the length of one object (+4's virtual
-// 0x3C) plus the other's (+8) against the size (virtual 0xD8) of the one at sp+8 built by 0x08A76ABC, and hands the slice (virtual
-// 0xDC at the start) to the builder 0x08A71E70 makes; the result (0 when the start is past the end) goes into the destination.
-void func_08A7210C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 destination = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 pair = ctx.gpr[7];
-    if (mode != 3u) {
-        ctx.gpr[2] = 3u;
-        return;
-    }
-    const u32 source_slot = frame.at(8);
-    call(rt, ctx, 0x08A76ABCu, {source_slot, pair});
-    u32 first = word(rt, pair + 4u);
-    require(rt, ctx, first, 0x08CB0A60u);
-    const u32 start = call_virtual(rt, ctx, first, 0x3Cu, {first}).v0;
-    u32 second = word(rt, pair + 8u);
-    require(rt, ctx, second, 0x08CB0A60u);
-    u32 length = call_virtual(rt, ctx, second, 0x3Cu, {second}).v0;
-    u32 source = word(rt, source_slot);
-    require(rt, ctx, source, 0x08CB0A60u);
-    u32 size = call_virtual(rt, ctx, source, 0xD8u, {source}).v0;
-    u32 value = 0u;
-    if (start < size) {
-        source = word(rt, source_slot);
-        require(rt, ctx, source, 0x08CB0A60u);
-        size = call_virtual(rt, ctx, source, 0xD8u, {source, 0u}).v0;  // a1 = 0 from the delay slot at 0x08A721D8
-        if (size < start + length) {
-            source = word(rt, source_slot);
-            require(rt, ctx, source, 0x08CB0A60u);
-            length = call_virtual(rt, ctx, source, 0xD8u, {source, 0u}).v0 - start;
-        }
-        const u32 builder_slot = frame.at(4);
-        call(rt, ctx, 0x08A71E70u, {builder_slot, name});
-        const u32 builder = word(rt, builder_slot);
-        require(rt, ctx, builder, 0x08CB0A94u);
-        const u32 build = word(rt, word(rt, builder) + 0x10Cu);
-        source = word(rt, source_slot);
-        require(rt, ctx, source, 0x08CB0A60u);
-        const u32 piece = call_virtual(rt, ctx, source, 0xDCu, {source, start}).v0;
-        value = call(rt, ctx, build, {builder, piece, length});
-        call(rt, ctx, 0x08A5B9ECu, {builder_slot});
-    }
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), value});
-    release_result(rt, ctx, destination, frame.at(0));
-    call(rt, ctx, 0x08A5B9ECu, {source_slot});
-}
-
 // trunc.w.s: round toward zero, saturating like the FPU.
 u32 trunc_word(float value) {
     if (!(value < 2147483648.0f)) return 0x7FFFFFFFu;
@@ -136,4 +86,3 @@ void release_rep(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_rep, u32
 } // namespace gt::game
 
 #define NEW126(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_126_s3::name, gt::ReturnKind::kind)
-NEW126(0x08A7210Cu, func_08A7210C, Word);

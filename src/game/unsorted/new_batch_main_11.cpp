@@ -113,29 +113,6 @@ void release_cell(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag, u32 emp
 // when the base is not null), releases the member pair around +0x24, then the plain members, then frees self (0x48
 // bytes, alignment 4).
 
-// 0x08ABFDD0(self, key): takes the lock at self + 0xC, walks the binary tree at self + 4 down its +0x10 keys (signed)
-// looking for the first node whose key is not below key->+0x10, then func_08B1FA04(self, node, key) and a tail call of
-// the unlock func_08B3457C(self + 0xC). A missing tree calls with a null node.
-void func_08ABFDD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {self + 0xCu});
-        u32 node = word(rt, self + 4u);
-        if (node != 0u) {
-            const s32 wanted = signed_of(word(rt, key + 0x10u));
-            for (;;) {
-                if (wanted < signed_of(word(rt, node + 0x10u))) break;
-                node = word(rt, node + 8u);
-                if (node == 0u) break;
-            }
-        }
-        call(rt, ctx, 0x08B1FA04u, {self, node, key});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0xCu});
-}
-
 // 0x08B10DC4(self, other): runs the lock at self + 0x14, refills the two lists at self + 0x40 and self + 0x4C from
 // other's list at +0x3C, flags other->+0xA4 = 1, unlocks other + 4, releases self + 0x64, then a tail jump to the
 // unlock of self + 0x14.
@@ -176,9 +153,6 @@ void text_lookup(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
     release_cell(rt, ctx, word(rt, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     ctx.gpr[2] = result;
 }
-void func_0880D148(Runtime &rt, AllegrexContext &ctx) { text_lookup(rt, ctx, 0x089A33F0u); }
-void func_0880D1E0(Runtime &rt, AllegrexContext &ctx) { text_lookup(rt, ctx, 0x089A32C4u); }
-
 // 0x0882F708(target): a value object at frame +4 (word reported as 0x08C9A2F8 when null) gives func_088294D0, is
 // destroyed, func_0885EBD0's 64-bit answer (and its a1) goes into func_08A5DEE8 at frame +0, which is assigned to the
 // target and destroyed.
@@ -206,40 +180,12 @@ void func_0880D1E0(Runtime &rt, AllegrexContext &ctx) { text_lookup(rt, ctx, 0x0
 // (self->+0x34), stores that node's +8 at self + 0x2C, runs func_08B5C094(node) and tail jumps to the free of the node
 // (0xC bytes, alignment 4). The empty case stores 0 at self + 0x2C and answers v0 = self + 0x30.
 
-// 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
-// releases the string at self->+0x64 (0x08D74FD0 / func_08B8542C), runs func_089BBAC8(self) and frees self (0x6C bytes).
-void func_089FD040(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC7808u);
-    put(rt, self + 0x38u, 0x08CC79A4u);
-    call(rt, ctx, kDestroy, {self + 0x68u});
-    release_cell(rt, ctx, word(rt, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
-    call(rt, ctx, 0x089BBAC8u, {self});
-    call(rt, ctx, 0x08A5BC54u, {self, 0x6Cu, 4u});
-}
-
 // 0x089FD794(self): destructor of a list holder at self + 4. Stores the vtable 0x08CCFD88 at +0; from the first node
 // self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
 // until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
 
 // 0x08A025F4(target): a value object at frame +8 (message 0x08CA8B14) unwrapped by func_08A0095C, its word into the
 // argument word at frame +0, func_08A76AAC builds the value object at frame +4 for the target; both are destroyed.
-
-// 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
-// and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / func_08B8542C), runs func_089B8884(self + 0xE8)
-// and func_0896BC0C(self).
-void func_08A028F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CB9A00u);
-    put(rt, self + 0x38u, 0x08CB9C58u);
-    call(rt, ctx, kDestroy, {self + 0x10Cu});
-    call(rt, ctx, kDestroy, {self + 0x108u});
-    release_cell(rt, ctx, word(rt, self + 0x104u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
-    call(rt, ctx, 0x089B8884u, {self + 0xE8u});
-    call(rt, ctx, 0x0896BC0Cu, {self});
-}
 
 // 0x08A4064C(target, formatter, argument): the formatter's function at +0x14 runs with (its halfword +0x1A, argument,
 // 4), func_08B85EB8 makes a string at frame +4 from its answer, func_08A6D2D4 gives it to target, and the string is
@@ -275,9 +221,6 @@ void value_add_sub(Runtime &rt, AllegrexContext &ctx, bool subtract) {
     call(rt, ctx, 0x08A5DEE8u, {frame.at(0u), addend.a1, sum_low, sum_high});
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
-void func_08A5E164(Runtime &rt, AllegrexContext &ctx) { value_add_sub(rt, ctx, false); }
-void func_08A5E1FC(Runtime &rt, AllegrexContext &ctx) { value_add_sub(rt, ctx, true); }
-
 // 0x08A8DAB4(first, second, third): the vector at first + 0x14 gets one more element: when its end (+4) differs from its
 // limit (+8) the slot is built by func_08AAE3A8(end, first + 0x20) and the end steps by 4, otherwise func_08C2B298
 // grows it; then a tail jump to func_08A8D574(first, second, third).
@@ -290,20 +233,6 @@ void func_08A5E1FC(Runtime &rt, AllegrexContext &ctx) { value_add_sub(rt, ctx, t
 // virtual slot 0x38 with (object, out, first, second, third); the first non-zero answer ends the walk and is 1. A walk
 // that finds nothing stores a 0 byte at out and answers 0.
 
-// 0x08B10204(target, attribute, byte): like 0x08B10170 but func_08B100D0 gets (frame + 0x10, attribute,
-// &{0, 0}, byte & 0xFF) and copies 0x3C bytes of the record to target; v0 = target.
-void func_08B10204(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 attribute = ctx.gpr[5];
-    const u32 value = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08B100D0u, {frame.at(0x10u), attribute, frame.at(0u), value});
-    for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) put(rt, target + offset, word(rt, frame.at(0x10u + offset)));
-    ctx.gpr[2] = target;
-}
-
 // 0x08B10FE8: when the flag at 0x08D47494 is clear, a tail jump to func_08B2E064 answers. Otherwise it walks the list at
 // 0x08D47460 (next at +8, word at +0) running func_08B105D0, then the list at 0x08D77350 (next at +0, word at +4)
 // running func_08B10F7C, then func_08B174D4, and clears the flag.
@@ -315,26 +244,6 @@ void func_08B10204(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B61484(stream, position, remaining): feeds [position, position + remaining) to func_08B7E89C(stream, ...) until it
 // consumed everything. A -1 answer asks func_08B77D40 whose word at +0 must be 4 to go on, otherwise the loop ends.
 // v0 = remaining bytes not consumed.
-
-// 0x08BBB6F8(self, destination, source): copies (word(self + 4) - source) / 4 records of two halfwords each from source
-// to destination, advances destination by 4 until it equals word(self + 4) (func_08BBB6E8), and subtracts
-// (source - destination) rounded down to 4 from word(self + 4). v0 = destination.
-void func_08BBB6F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const s32 count = static_cast<s32>(word(rt, self + 4u) - source) >> 2;
-    u32 at = destination;
-    for (s32 index = 0; index < count; ++index) {
-        put16(rt, at, half_u(rt, source + 4u * static_cast<u32>(index)));
-        put16(rt, at + 2u, half_u(rt, source + 4u * static_cast<u32>(index) + 2u));
-        at += 4u;
-    }
-    call(rt, ctx, 0x08BBB6E8u, {at, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
-    ctx.gpr[2] = destination;
-}
 
 // 0x08C064C8(self, argument, second): a double dispatch through two tables. The entry at self + 0x18 picks the first
 // function: with its low bit clear the function is self + 0x14, otherwise word(self + 0x14 + word(argument + (entry >> 1)));
@@ -372,28 +281,6 @@ void func_08BBB6F8(Runtime &rt, AllegrexContext &ctx) {
 // (signed) is scaled by the byte at record + 4, + 3, + 5, + 6 and divided by 100 (the low 32 bits of the multiply by
 // 0x51EB851F shifted by 37, with the sign fix for the signed ones). A leaf.
 
-// 0x08936C84(self): constructor. Stores the vtable 0x08CC67B8 at +0, runs func_08938EAC on self + 0x1F4 and self + 0x2D0,
-// sets +8 = -1 and +4 = 0, zeroes the 0x2C words at +0x8C and at +0x13C, zeroes +0x1EC and +0x1F0, and copies the two
-// words at 0x08CA21E4 to self + 0x10 (self + 0xC first). v0 = self + 0xC.
-void func_08936C84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC67B8u);
-    call(rt, ctx, 0x08938EACu, {self + 0x1F4u});
-    call(rt, ctx, 0x08938EACu, {self + 0x2D0u});
-    put(rt, self + 8u, 0xFFFFFFFFu);
-    put(rt, self + 4u, 0u);
-    for (u32 index = 0u; index != 0x2Cu; ++index) {
-        put(rt, self + 0x8Cu + index * 4u, 0u);
-        put(rt, self + 0x13Cu + index * 4u, 0u);
-    }
-    put(rt, self + 0x1ECu, 0u);
-    put(rt, self + 0x1F0u, 0u);
-    put(rt, self + 0xCu, word(rt, 0x08CA21E4u));
-    put(rt, self + 0x10u, word(rt, 0x08CA21E8u));
-    ctx.gpr[2] = self + 0xCu;
-}
-
 // 0x089C95D4(self): constructor/destructor pair. Stores the vtable 0x08CBB888 at +0, runs func_08C012FC(self + 0x14,
 // word(self + 0x1C)), makes self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it,
 // +8 and +0x14 are 0), runs func_089C946C(self), func_08C01C34(self + 0x48, word(self + 0x50)), destroys self + 0x40,
@@ -406,33 +293,6 @@ void func_08936C84(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A14650(hole, argument, count, holder): with count > 0 the holder's object (null reported as 0x08CA9A08) answers
 // its virtual slot 0x3C and that is the flag (1 when non-zero), else 1. func_08A14610 builds a value object at frame +0
 // (message 0x08CA9A6C) that func_08A14374 gets with the flag, then it is destroyed.
-
-// 0x08A238A8(self): for each of the two objects at self + 0x5C and self + 0x60, when present: func_08ABB72C(f12 =
-// self->+0x74 for the first, +0x80 for the second), func_08ABB6D4(f12, f13 = +0x7C / +0x84, +0x88) and
-// func_08ABB6A4(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
-void func_08A238A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        u32 object = word(rt, self + 0x5Cu);
-        if (object != 0u) {
-            call_keep(rt, ctx, 0x08ABB72Cu, {object}, {float_at(rt, self + 0x74u)});
-            object = word(rt, self + 0x5Cu);
-            call_keep(rt, ctx, 0x08ABB6D4u, {object}, {float_at(rt, self + 0x78u), float_at(rt, self + 0x7Cu)});
-            object = word(rt, self + 0x5Cu);
-            call(rt, ctx, 0x08ABB6A4u, {object, static_cast<u32>(trunc_w_s(float_at(rt, self + 0x70u)))});
-        }
-        object = word(rt, self + 0x60u);
-        if (object == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_keep(rt, ctx, 0x08ABB72Cu, {object}, {float_at(rt, self + 0x80u)});
-        object = word(rt, self + 0x60u);
-        call_keep(rt, ctx, 0x08ABB6D4u, {object}, {float_at(rt, self + 0x84u), float_at(rt, self + 0x88u)});
-    }
-    tail_call(ctx, 0x08ABB6A4u, {word(rt, self + 0x60u), static_cast<u32>(trunc_w_s(float_at(rt, self + 0x70u)))});
-}
 
 // 0x08A33BD4(target): a value object at frame +4 (message 0x08CACCEC), func_08B1B668(self + 0x14) answers a 64-bit word
 // that func_08A83160 turns into the value object at frame +0 (with its a1) for the target; the first temporary is
@@ -451,14 +311,3 @@ void func_08A238A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11::name, gt::ReturnKind::Word)
-MAIN11(0x08ABFDD0u, func_08ABFDD0);
-MAIN11(0x0880D148u, func_0880D148);
-MAIN11(0x0880D1E0u, func_0880D1E0);
-MAIN11(0x089FD040u, func_089FD040);
-MAIN11(0x08A028F4u, func_08A028F4);
-MAIN11(0x08A5E164u, func_08A5E164);
-MAIN11(0x08A5E1FCu, func_08A5E1FC);
-MAIN11(0x08B10204u, func_08B10204);
-MAIN11(0x08BBB6F8u, func_08BBB6F8);
-MAIN11(0x08936C84u, func_08936C84);
-MAIN11(0x08A238A8u, func_08A238A8);

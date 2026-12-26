@@ -212,17 +212,6 @@ void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 
 // ---- the std::string wrappers --------------------------------------------------------------------------------------
 
-// func_08843E7C(target): func_088435A8 builds an object in the frame, func_08843404(object) an entry whose byte at +0x80
-// goes into func_08A97A6C(string, byte); the string is assigned to target, then both temporaries are destroyed.
-void func_08843E7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t object = produce(rt, ctx, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
-    const std::uint32_t entry = call_set(rt, ctx, 0x08843404u, {object});
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(4u), byte_u(rt, entry + 0x80u)});
-    keep_string(rt, ctx, target, frame.at(4u), frame.at(0u));
-}
-
 // func_08843F04(target): the same wrapper reading the byte at +0x81.
 
 
@@ -406,4 +395,3 @@ void func_08843E7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p10::name, gt::ReturnKind::kind)
-NEW9(0x08843E7Cu, func_08843E7C, Word);

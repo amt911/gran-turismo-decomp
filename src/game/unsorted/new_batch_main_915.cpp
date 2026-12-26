@@ -50,29 +50,6 @@ u32 release(Runtime &rt, u32 address) {
 // a 1.0 after 0x088854DC(object, block, 0) — then passes it to 0x08B4A774(block, ...) and copies its three floats
 // to a1. v0 = the last call's.
 
-// 0x08BA8AA8 (a0 = object): teardown. Stores 0x08CC18E0 at +0, drops the reference at +0x1C (its +4, then its +8
-// when the first drop emptied it), calling the control block's vtable +8 / +0xC on the last reference, passes
-// word(+0x8) / word(+0xC) / sp to 0x08B8E5D8, frees word(+0x8) through 0x08B35254 and leaves 0x08CBF518 at +0.
-void func_08BA8AA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 control = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (control != 0u) {
-        if (release(rt, control + 4u) == 1u) {
-            indirect(rt, ctx, word(rt, word(rt, control) + 8u), {control});
-            if (release(rt, control + 8u) == 1u) {
-                indirect(rt, ctx, word(rt, word(rt, control) + 0xCu), {control});
-            }
-        }
-    }
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 owned = word(rt, self + 8u);
-    if (owned != 0u) call(rt, ctx, 0x08B35254u, {owned});
-    put(rt, self, 0x08CBF518u);
-    ctx.gpr[2] = 0x08CBF518u;
-}
-
 // 0x08BDFA4C (a0 = object, a1 = destination, a2 = source): moves (word(a0+4) - a2) >> 4 records of 0x10 bytes —
 // the halfword at +0 and 0x08BDF848(dst + 4, src + 4, a2) — then hands the end to 0x08BDDC68(end, word(a0+4), sp),
 // shrinks the count word at a0+4 by the 16-byte-aligned byte count and answers a1.
@@ -106,48 +83,9 @@ void member_call_pair(Runtime &rt, AllegrexContext &ctx, u32 finish) {
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-void func_08BEE6AC(Runtime &rt, AllegrexContext &ctx) { member_call_pair(rt, ctx, 0x08BE9040u); }
-void func_08BFF2CC(Runtime &rt, AllegrexContext &ctx) { member_call_pair(rt, ctx, 0x08B8C564u); }
-
 // 0x0885C8A8 (a0 = object): takes the guard at +0x8, walks the container at +0 (base at +0, count at +4) in
 // 0x188-byte entries; every entry whose +0x1C is not -1 goes through 0x088A79AC(sp, 0), 0x08861C2C(word(+0x4),
 // id, sp) and 0x088A7548(sp). Releases with 0x08B3457C(+0x8) and 0x0885C3C8(a0); v0 = the last call's.
-
-// 0x0885FE4C (a0 = object, a1 = a byte): with the byte clear, drains the queue at word(word(a0) + 0x5AC):
-// 0x088D6E58(queue), then per round 0x088D9E58(queue); a non-zero answer goes to 0x088D78EC(queue, queue+4, 0),
-// and while 0x0885EBDC(a0) stays 0 the round is deferred with 0x08B2E2B8(0x3E80) (answer 1). A zero answer
-// retries the round after 0x08B1A844(queue) / 0x08B2E2B8(queue). A set byte answers 0. Always 0x088DB974(queue),
-// a zero byte at word(a0) + 0x3FDB, and v0 = the answer.
-void func_0885FE4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 control = word(rt, word(rt, self) + 0x5ACu);
-    const u32 queue = control + 4u;
-    u32 result = 0u;
-    if (flag == 0u) {
-        call(rt, ctx, 0x088D6E58u, {control});
-        for (;;) {
-            if (call(rt, ctx, 0x088D9E58u, {control}) != 0u) {
-                if (call(rt, ctx, 0x088D78ECu, {control, queue, 0u}) != 0u) {
-                    for (;;) {
-                        if (call(rt, ctx, 0x0885EBDCu, {self}) != 0u) {
-                            result = 1u;
-                            break;
-                        }
-                        call(rt, ctx, 0x08B2E2B8u, {0x3E80u});
-                    }
-                }
-                break;
-            }
-            if (call(rt, ctx, 0x08B1A844u, {control}) != 0u) break;
-            call(rt, ctx, 0x08B2E2B8u, {0x2710u}); // 10 ms, set in the branch's delay slot
-        }
-    }
-    call(rt, ctx, 0x088DB974u, {control});
-    rt.memory().store8(word(rt, self) + 0x3FDBu, 0);
-    ctx.gpr[2] = result;
-}
 
 // 0x08878D44 (a0 = object): builds a temporary at sp+4 through 0x08AB85F0, feeds 0x088755B4(a0, 0x08AB856C(temp)),
 // looks 0x08CA008C up with 0x088756F0(a0, name, 0x08AB856C(temp)) and, when found, 0x0886A9A0(found, 2) then
@@ -158,31 +96,6 @@ void func_0885FE4C(Runtime &rt, AllegrexContext &ctx) {
 // the object at a1+0x38 answers its vtable slot 0x120, that times a3 indexes into either word(a2+0x1C) or, when
 // that is zero, word(a2+0x18) plus the offset at its +0xC. 0x08A57B54(sp, a1+0x38, a2+0x18, index) builds a
 // temporary, 0x08A76ABC(a0, sp) takes it and 0x08A5B9EC(sp) releases it. v0 = a0.
-
-// 0x08AB7190 (a0 = object, a1 = destination): two temporaries — 0x08AB7054(sp+8, a0) and 0x08AB7004(sp+4, a0) —
-// then 0x08A767EC(a1, 0x08CB4280, word(sp+8), word(sp+4)), and both are dropped: 0x08B60804(temp-4, -1) and, when
-// that was not positive, 0x08B8542C(temp-0xC, sp+1 / sp). v0 = word(sp+8) unless a drop overwrote it.
-void func_08AB7190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08AB7054u, {sp + 8u, self});
-    const u32 first = word(rt, sp + 8u);
-    call(rt, ctx, 0x08AB7004u, {sp + 4u, self});
-    call(rt, ctx, 0x08A767ECu, {out, 0x08CB4280u, first, word(rt, sp + 4u)});
-    const u32 lower = word(rt, sp + 4u);
-    if (lower - 0xCu != 0x08D74FD0u) {
-        if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {lower - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {lower - 0xCu, sp + 1u});
-    }
-    const u32 upper = word(rt, sp + 8u);
-    ctx.gpr[2] = upper;
-    if (upper - 0xCu != 0x08D74FD0u) {
-        if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {upper - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {upper - 0xCu, sp});
-    }
-}
 
 // 0x08ACBD20 (a0 = object, a1 = a buffer (may be null), a2 = a word handed on): 0x08B31990(0x08D69170, a1) and,
 // when that answered zero, 0x08B327AC(0x08D69170, 2) must not; then 0x08ACB910(a0, sp+0xC). On success the request
@@ -234,8 +147,3 @@ void func_08AB7190(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW915(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_915::name, gt::ReturnKind::kind)
-NEW915(0x0885FE4Cu, func_0885FE4C, Word);
-NEW915(0x08AB7190u, func_08AB7190, Word);
-NEW915(0x08BA8AA8u, func_08BA8AA8, Word);
-NEW915(0x08BEE6ACu, func_08BEE6AC, Word);
-NEW915(0x08BFF2CCu, func_08BFF2CC, Word);

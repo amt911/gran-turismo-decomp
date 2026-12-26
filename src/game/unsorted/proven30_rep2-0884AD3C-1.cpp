@@ -252,11 +252,8 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot, bool rer
         call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
 }
-void func_0884AD3C(Runtime &rt, AllegrexContext &ctx) { set_three_halves(rt, ctx, 0u, true); }
-
 } // namespace
 } // namespace new_batch_main_964_p30
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p30::name, gt::ReturnKind::kind)
-NEW964(0x0884AD3Cu, func_0884AD3C, Word);

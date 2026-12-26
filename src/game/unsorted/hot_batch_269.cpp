@@ -86,37 +86,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 writer = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}});
-    // `ext rt, rs, position, size`: the `size` bits of rs from `position`
-    const auto extract = [](u32 source, unsigned position, unsigned size) {
-        return (source >> position) & ((1u << size) - 1u);
-    };
-    if (value < 0x80u) {
-        store8(frame.at(0u), value & 0x7Fu);
-        call_set(rt, ctx, 0x08AA5D2Cu, {writer, frame.at(0u), 1u});
-    } else if (value < 0x4000u) {
-        store8(frame.at(0u), extract(value, 8u, 6u) | 0xFFFFFF80u);
-        store8(frame.at(1u), value);
-        call_set(rt, ctx, 0x08AA5D2Cu, {writer, frame.at(0u), 2u});
-    } else if (value <= 0x1FFFFFu) {
-        store8(frame.at(0u), extract(value, 16u, 5u) | 0xFFFFFFC0u);
-        store8(frame.at(1u), value >> 8);
-        store8(frame.at(2u), value);
-        call_set(rt, ctx, 0x08AA5D2Cu, {writer, frame.at(0u), 3u});
-    } else if (value <= 0x0FFFFFFFu) {
-        store8(frame.at(0u), extract(value, 24u, 4u) | 0xFFFFFFE0u);
-        store8(frame.at(1u), value >> 16);
-        store8(frame.at(2u), value >> 8);
-        store8(frame.at(3u), value);
-        call_set(rt, ctx, 0x08AA5D2Cu, {writer, frame.at(0u), 4u});
-    } else {
-        ctx.gpr[2] = value >> 8;
-    }
-}
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
 // an integral value comes back unchanged, a fraction is cleared (magnitude increased by one unit when the
 // value is negative), and a NaN or infinity is doubled and returned. The mask shifted by the exponent picks
@@ -182,7 +151,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
-HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet
 // HOT269(0x08851670u, func_08851670, Word);  // no comparable synthetic case yet

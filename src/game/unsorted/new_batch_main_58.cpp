@@ -55,69 +55,9 @@ struct Saved {
 // helper's virtual +0xA0 answers non-zero it is given the two halves at +0x558 / +0x55C and the word at +0xA8 (virtuals +0x84, +0x84, +0x58);
 // the object's virtual +0x50(a1) result r is looked up: s2 = word +0x38 of r when r != 0; tail call 0x08B09FA0(0x08B0979C(), s2).
 
-// 0x089ECD64 (a0 = this): destructor of a container-like object: stores the vtable 0x08CCFA30, runs 0x089EC798(this), releases the vector at +0x14
-// (0x08C0A850 over [+0x14 .. +0x1C), then 0x08A5BC54 with the byte size when it is non-null), the member at +0x10, and two reference-counted
-// strings at +8 and +4 (header at pointer - 0xC; count word at -4 via 0x08B60804, freed through 0x08B8542C when it is not above zero).
-void func_089ECD64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 members = self + 0x14u;
-    put(rt, self, 0x08CCFA30u);
-    call(rt, ctx, 0x089EC798u, {self});
-    call(rt, ctx, 0x08C0A850u, {word(rt, self + 0x14u), word(rt, members + 4u), frame.at(0x2u)});
-    const u32 begin = word(rt, self + 0x14u);
-    const u32 end = word(rt, members + 8u);
-    const u32 byte_size = static_cast<u32>(static_cast<s32>(end - begin) >> 2) << 2;
-    ctx.gpr[2] = begin;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, byte_size, 4u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x10u});
-    const u32 empty = 0x08D74FD0u;
-    u32 header = word(rt, self + 8u) - 0xCu;
-    ctx.gpr[2] = 0x08D70000u;
-    if (header != empty) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x1u)});
-    }
-    ctx.gpr[2] = word(rt, self + 4u);
-    header = ctx.gpr[2] - 0xCu;
-    if (header != empty) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-    }
-}
-
 // 0x08C2A304 (a0 = pointer-to-member holder, a1 = out, a2 = pointer to an object, t0): temporary at sp+4 (0x08A87380(sp+4, t0)); a first
 // pointer-to-member call (words +0x14 / +0x18 of a0: bit 0 of +0x18 selects a virtual slot through the vtable) on *a2 gives r; a second one
 // (+0x1C / +0x20) on r takes sp+4; the result is assigned (0x08B8C564) into the temporary at sp, copied to a1 unless equal; both are destroyed.
-
-// 0x08C2A444 (a0 = target, a1 = argument, a2 = pair, a3 = pair): allocates a 0x24-byte node (0x08A5BC20), constructs it (0x08A80214) with the
-// vtable 0x08CD4300 and the fields +0x14 = a2[0], +0x18 = a2[1], +0x1C = a3[0], +0x20 = a3[1], wraps it in a holder at sp (0x08A5D414 with
-// sp+4) and hands it on (0x08A7C5C8(a0, sp+4)).
-void func_08C2A444(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 pair_a = ctx.gpr[6];
-    const u32 pair_b = ctx.gpr[7];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = frame.at(0x4u);
-    const u32 a_second = word(rt, pair_a + 4u);
-    const u32 a_first = word(rt, pair_a);
-    const u32 b_first = word(rt, pair_b);
-    const u32 b_second = word(rt, pair_b + 4u);
-    const u32 node = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A80214u, {node, argument});
-    put(rt, node, 0x08CD4300u);
-    put(rt, node + 0x18u, a_second);
-    put(rt, node + 0x14u, a_first);
-    put(rt, node + 0x20u, b_second);
-    put(rt, node + 0x1Cu, b_first);
-    put(rt, frame.at(0x0u), node);
-    call(rt, ctx, 0x08A5D414u, {holder, frame.at(0x0u), a_first});
-    call(rt, ctx, 0x08A7C5C8u, {target, holder});
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
 
 // 0x08867150 (a0 = object, a1 = index, a2 = float[3], a3 = out float[2], t0 = out float or null): transforms (x, y, z, 1) by the two 4x4
 // matrices at +0x4390 and +0x4290 of the object (64 bytes each, `index` << 6) through 0x08346774; stores z at *t0 when t0 is set; z < 0 gives
@@ -126,57 +66,6 @@ void func_08C2A444(Runtime &rt, AllegrexContext &ctx) {
 // 0x08875138 (a0 = pointer to an object): releases the five reference-counted holders at +0x834 .. +0x854 of *a0 (weak count at +4, use count at +8;
 // the virtual +8 runs when the first count reaches 0, the virtual +0xC when the second does), then 0x08077EB0(+0x814), 0x082CC574(+0x3E0),
 // 0x082CC700(+0x10) and a tail call of 0x08360654(*a0). Null *a0: returns with v0 untouched.
-
-// 0x0890F90C (a0 = object, a1 = argument, a2 = holder with a vtable, f12 = scale): the holder's virtuals +0x6C and +0x7C and the object's bytes
-// +0 / +1 pick a pair (f1, f2): (10, 0) | (0.5, 1) | (1, 0); it is stored at +0x18 + {0xC, 4, 8}; then 0x082B47B4(a1, f12 = x * x * y with
-// x = +0x18, y = +4), 0x082B4BDC(a0 + 8, scale) and a tail call of 0x082B4BDC(a0 + 0x18, scale).
-void func_0890F90C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const float scale = ctx.fpr[12];
-    const u32 block = object + 0x18u;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        float f1;
-        float f2;
-        const GuestResult first = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x6Cu), {holder}, {scale});
-        bool far_pair = false;
-        if (first.v0 == 0u) {
-            far_pair = true;
-        } else {
-            const GuestResult second = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x7Cu), {holder}, {});
-            if (second.v0 != 0u) {
-                far_pair = true;
-            } else if (rt.memory().load8(object) != 0u) {
-                far_pair = true;
-            }
-        }
-        if (far_pair) {
-            f1 = 10.0f;
-            f2 = 0.0f;
-        } else if (rt.memory().load8(object + 1u) != 0u) {
-            f1 = 0.5f;
-            f2 = 1.0f;
-        } else {
-            f1 = 1.0f;
-            f2 = 0.0f;
-        }
-        put_float(rt, block + 0xCu, f1);
-        put_float(rt, block + 0x4u, f2);
-        put_float(rt, block + 0x8u, f1);
-        const float x = float_at(rt, object + 0x18u);
-        const float y = float_at(rt, object + 0x4u);
-        const float product = psp_mul(x, psp_mul(x, y));
-        const GuestResult r = call_guest(rt, ctx, 0x08AB87B4u, {argument}, {product});
-        ctx.gpr[2] = r.v0;
-        const GuestResult r2 = call_guest(rt, ctx, 0x08AB8BDCu, {object + 8u}, {scale});
-        ctx.gpr[2] = r2.v0;
-    }
-    ctx.fpr[12] = scale;
-    tail_call(ctx, 0x08AB8BDCu, {block});
-}
 
 // 0x0892A698 (a0 = vector of 16-byte elements {begin, end}, a1 = {count, array of words}): builds a temporary at sp+4 (0x0812668C); when
 // count < size the range [begin + count * 16, end) goes to 0x083DBA4C, else 0x083DBB84(a0, end, count - size, tmp) appends; then 0x083D97D8 finishes
@@ -271,84 +160,8 @@ void object_pair_to_strings(Runtime &rt, AllegrexContext &ctx, u32 holder_error,
     }
     call(rt, ctx, 0x08A5B9ECu, {holder_slot});
 }
-void func_0897AAB4(Runtime &rt, AllegrexContext &ctx) { object_pair_to_strings(rt, ctx, 0x08CA3268u, 0x08CA2F84u); }
-void func_089AEF20(Runtime &rt, AllegrexContext &ctx) { object_pair_to_strings(rt, ctx, 0x08CA518Cu, 0x08CA50BCu); }
-
-// 0x08C4636C (a0 = out float[9], a1 = float[9]): inverse of a 3x3 matrix (m0..m8 row-major): the determinant m0(m4 m8 - m5 m7) ... computed in the original's
-// operation order; a determinant of exactly 0 leaves the output untouched, else each cofactor is multiplied by 1 / det.
-void func_08C4636C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 in = ctx.gpr[5];
-    const float m6 = float_at(rt, in + 0x18u);
-    const float m3 = float_at(rt, in + 0xCu);
-    const float m4 = float_at(rt, in + 0x10u);
-    const float neg_m6 = -m6;
-    const float m7 = float_at(rt, in + 0x1Cu);
-    const float f18 = psp_mul(m3, m7);
-    float f21 = psp_mul(m4, neg_m6);
-    const float m2 = float_at(rt, in + 0x8u);
-    const float m1 = float_at(rt, in + 0x4u);
-    const float m5 = float_at(rt, in + 0x14u);
-    float f1 = psp_mul(m2, f21);
-    float f17 = psp_mul(m1, m6);
-    float f0 = psp_mul(m2, f18);
-    const float m0 = float_at(rt, in + 0x0u);
-    float f11 = psp_mul(m1, m3);
-    float f9 = psp_mul(m5, f17);
-    const float f15 = psp_mul(m0, m7);
-    f1 = f1 + f0;
-    const float m8 = float_at(rt, in + 0x20u);
-    float f16 = psp_mul(m0, m4);
-    float f6 = psp_mul(m5, f15);
-    f1 = f1 + f9;
-    f11 = psp_mul(m8, f11);
-    f9 = psp_mul(m2, m7);
-    const float f14 = psp_mul(m4, m2);
-    f1 = f1 - f6;
-    const float f19 = psp_mul(m0, m5);
-    f6 = psp_mul(m1, m8);
-    float f13 = psp_mul(m2, neg_m6);
-    const float f7 = psp_mul(m0, m8);
-    float f2 = psp_mul(m2, m3);
-    float f10 = psp_mul(m4, m8);
-    f1 = f1 - f11;
-    const float f20 = psp_mul(m3, m1);
-    float f4 = psp_mul(m3, m8);
-    f0 = psp_mul(m8, f16);
-    float f8 = psp_mul(m7, m5);
-    float f12 = psp_mul(m5, m6);
-    float f3 = psp_mul(m1, m5);
-    f1 = f1 + f0;
-    f10 = f10 - f8;
-    f12 = f12 - f4;
-    f21 = f21 + f18;
-    f9 = f9 - f6;
-    f13 = f13 + f7;
-    f17 = f17 - f15;
-    f8 = f3 - f14;
-    const float f11b = f2 - f19;
-    f16 = f16 - f20;
-    if (f1 == 0.0f) return;
-    const float inverse = 1.0f / f1;
-    put_float(rt, out + 0x20u, psp_mul(inverse, f16));
-    put_float(rt, out + 0x0u, psp_mul(inverse, f10));
-    put_float(rt, out + 0xCu, psp_mul(inverse, f12));
-    put_float(rt, out + 0x18u, psp_mul(inverse, f21));
-    put_float(rt, out + 0x4u, psp_mul(inverse, f9));
-    put_float(rt, out + 0x10u, psp_mul(inverse, f13));
-    put_float(rt, out + 0x1Cu, psp_mul(inverse, f17));
-    put_float(rt, out + 0x8u, psp_mul(inverse, f8));
-    put_float(rt, out + 0x14u, psp_mul(inverse, f11b));
-}
-
 } // namespace
 } // namespace new_batch_main_58
 } // namespace gt::game
 
 #define NEW58(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_58::name, gt::ReturnKind::kind)
-NEW58(0x089ECD64u, func_089ECD64, Word);
-NEW58(0x08C2A444u, func_08C2A444, Word);
-NEW58(0x0890F90Cu, func_0890F90C, Word);
-NEW58(0x0897AAB4u, func_0897AAB4, Word);
-NEW58(0x089AEF20u, func_089AEF20, Word);
-NEW58(0x08C4636Cu, func_08C4636C, Word);

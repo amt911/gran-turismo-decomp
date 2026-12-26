@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A1F174 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -44,87 +49,78 @@ static u32 get_slot_dc_086(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 cl
 
 } // namespace
 
+} // namespace st_08A1F174
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A1F174;
+
 // (out, a1, level, ref): with level > 0, stores the float that virtual +0x54 of the object at *ref returns into +0x1C of
 // the object of 0x08A20CC8's holder and destroys it; otherwise copies that object's +0x1C float into `out` as a float object.
-void func_08A20EC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 level = signed_of(argument(ctx, 2));
-    const u32 reference = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 level, u32 reference)) {
+    Frame frame(game, 0x20u);
     if (level > 0) {
         const u32 holder = frame.at(8u);
-        call(rt, ctx, 0x08A20CC8u, {holder});
-        const u32 object = checked_object_086(rt, ctx, word(rt, holder), 0x08CAA7F4u);
-        const u32 source = checked_object_086(rt, ctx, word(rt, reference), 0x08CAA7ECu);
-        const u32 table = word(rt, source);
-        const u32 method = word(rt, table + 0x54u);
-        give_pair(ctx, method, table);
-        const float value = call_float(rt, ctx, method, {source});
-        put_float(rt, object + 0x1Cu, value);
-        call(rt, ctx, guest::holder_destroy, {holder});
-        return;
+        func_08A20CC8(game, holder, a1);
+        const u32 object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
+        const u32 source = checked_object_086(game.rt, game.ctx, word(game, reference), 0x08CAA7ECu);
+        const u32 table = word(game, source);
+        const u32 method = word(game, table + 0x54u);
+        low_word_before(game, method);
+        const float value = call_pointer(game, method, {source}).f0;
+        put_float(game, object + 0x1Cu, value);
+        return gt_core_holder_destroy(game, holder);
     }
     const u32 holder = frame.at(0u);
-    call(rt, ctx, 0x08A20CC8u, {holder});
-    const u32 object = checked_object_086(rt, ctx, word(rt, holder), 0x08CAA7F4u);
+    func_08A20CC8(game, holder, a1);
+    const u32 object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
     const u32 result = frame.at(4u);
-    call(rt, ctx, guest::new_float_object, {result}, {float_at(rt, object + 0x1Cu)});
-    move_holder_086(rt, ctx, out, result);
-    call(rt, ctx, guest::holder_destroy, {holder});
+    adhoc_new_float_object(game, result, float_at(game, object + 0x1Cu));
+    move_holder_086(game.rt, game.ctx, out, result);
+    return gt_core_holder_destroy(game, holder);
 }
 
 // (out, a1, argc, args): with argc > 0, reads a string (virtual +0xC) from args[0], looks the string up in the object of
 // 0x08A20CC8(a1), stores the boolean answer as an object in `out` and releases the string.
-void func_08A213C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const s32 argc = signed_of(argument(ctx, 2));
-    const u32 args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key, s32 argc, u32 args)) {
+    Frame frame(game, 0x30u);
     if (argc <= 0) return;
     const u32 text_holder = frame.at(0xCu), lookup_holder = frame.at(4u), result_holder = frame.at(8u);
-    const u32 argument = checked_object_086(rt, ctx, word(rt, args), 0x08CAA7ECu);
-    const u32 table = word(rt, argument);
-    const u32 method = word(rt, table + 0xCu);
-    give_pair(ctx, method, table);
-    call(rt, ctx, method, {text_holder, argument});
-    call(rt, ctx, 0x08A20CC8u, {lookup_holder, key});
-    const u32 lookup = checked_object_086(rt, ctx, word(rt, lookup_holder), 0x08CAA7F4u);
-    const u32 answer = call(rt, ctx, 0x08A20AA4u, {lookup, word(rt, text_holder)});
-    call(rt, ctx, guest::new_bool_object, {result_holder, answer});
-    move_holder_086(rt, ctx, out, result_holder);
-    call(rt, ctx, guest::holder_destroy, {lookup_holder});
-    release_string_086(rt, ctx, word(rt, text_holder), frame.at(0u));
+    const u32 argument = checked_object_086(game.rt, game.ctx, word(game, args), 0x08CAA7ECu);
+    const u32 table = word(game, argument);
+    const u32 method = word(game, table + 0xCu);
+    call_pointer(game, method, {text_holder, argument});
+    func_08A20CC8(game, lookup_holder, key);
+    const u32 lookup = checked_object_086(game.rt, game.ctx, word(game, lookup_holder), 0x08CAA7F4u);
+    const u32 answer = func_08A20AA4(game, lookup, word(game, text_holder));
+    adhoc_new_bool_object(game, result_holder, answer);
+    move_holder_086(game.rt, game.ctx, out, result_holder);
+    gt_core_holder_destroy(game, lookup_holder);
+    release_string_086(game.rt, game.ctx, word(game, text_holder), frame.at(0u));
 }
 
 // (out, a1, count, source): builds a temporary holder at 0x08A21818; with count > 0 stores virtual +0x54 of the object at
 // *source into its object's +0x1C, otherwise makes a float object from +0x1C and assigns it to `out`; destroys both.
-void func_08A21928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 a1, s32 count, u32 source)) {
+    Frame frame(game, 0x30u);
     const u32 result = frame.at(0u), holder = frame.at(4u);
-    call(rt, ctx, 0x08A21818u, {holder});
-    const u32 temporary = word(rt, holder);
+    func_08A21818(game, holder, a1);
+    const u32 temporary = word(game, holder);
     if (count > 0) {
-        const u32 object = checked_object_086(rt, ctx, word(rt, source), 0x08CAA8B4u);
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x54u);
-        give_pair(ctx, method, table);
-        const float value = call_float(rt, ctx, method, {object});
-        put_float(rt, temporary + 0x1Cu, value);
+        const u32 object = checked_object_086(game.rt, game.ctx, word(game, source), 0x08CAA8B4u);
+        const u32 table = word(game, object);
+        const u32 method = word(game, table + 0x54u);
+        low_word_before(game, method);
+        const float value = call_pointer(game, method, {object}).f0;
+        put_float(game, temporary + 0x1Cu, value);
     } else {
-        if (temporary == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA91Cu});
-        call(rt, ctx, guest::new_float_object, {result}, {float_at(rt, temporary + 0x1Cu)});
-        move_holder_086(rt, ctx, out, result);
+        if (temporary == 0u) gt_core_null_object_check(game);
+        adhoc_new_float_object(game, result, float_at(game, temporary + 0x1Cu));
+        move_holder_086(game.rt, game.ctx, out, result);
     }
-    call(rt, ctx, guest::holder_destroy, {holder});
+    return gt_core_holder_destroy(game, holder);
 }
 
-} // namespace st_08A1F174
 } // namespace gt::game
-
-GT_DECOMP(0x08A20EC0u, gt::game::st_08A1F174::func_08A20EC0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A213C0u, gt::game::st_08A1F174::func_08A213C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A21928u, gt::game::st_08A1F174::func_08A21928, gt::ReturnKind::Word);

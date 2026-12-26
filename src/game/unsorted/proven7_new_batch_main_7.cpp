@@ -150,31 +150,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
 // node's word at +8 is non-zero — then hands +0xC to 0x08B3457C (a tail call). The `beql` at 08BE4030 runs its delay
 // slot (`a0 = word(self+8)`) only when it is taken, so the word is not read on the walk path.
 
-// 0x08C20AD0 (a0 = object, a1 = holder): with the signed count at +8 positive, passes it to 0x08A6159C(holder, count),
-// re-reads it (a positive one spins v0 up to it), and reports it through a temporary at sp: 0x08A85B1C(sp, count),
-// 0x08A61584(holder, sp), 0x08A5B9EC(sp).
-void func_08C20AD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 count = word(rt, self + 8u);
-    if (static_cast<s32>(count) > 0) {
-        call(rt, ctx, 0x08A6159Cu, {holder, count});
-        count = word(rt, self + 8u);
-        if (static_cast<s32>(count) > 0) {
-            u32 spun = 1u;
-            for (;;) {
-                const bool again = count != spun;
-                spun = spun + 1u;
-                if (!again) break;
-            }
-        }
-    }
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), count});
-    call(rt, ctx, 0x08A61584u, {holder, frame.at(0)});
-    call(rt, ctx, kRelease, {frame.at(0)});
-}
-
 // 0x08C24A70 (a0 = owner, a1 = begin, a2 = end): moves [end, word(owner+4)) down to begin with 0x08B79BAC(begin, end,
 // word(owner+4) - end), then 0x08C24A18(begin + that length, word(owner+4), sp); the count at +4 drops by (end - begin);
 // v0 = begin.
@@ -266,4 +241,3 @@ void func_08C20AD0(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN7(0x08C20AD0u, func_08C20AD0, Word);

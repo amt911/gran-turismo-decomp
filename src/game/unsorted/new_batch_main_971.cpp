@@ -100,96 +100,6 @@ private:
 // 0x20) and s4 there. 0x08C7A8A8() runs next; a zero s2 ends the loop with its answer, else 0x08B2E0A4(s4) (flag only)
 // and 0x08C7AA98() run and the loop retries.
 
-// 0x08B6C020 (f12 = the value): integer square root. |x| above the largest finite float goes through x + x * x; zero
-// returns x; a negative one is (x - x) / (x - x), which the PSP answers as the negative quiet NaN 0xFFC00000. The
-// normal / subnormal paths normalise the mantissa, halve the exponent and run 25 restoring-division steps, then build
-// the result from the mantissa (rounded by its lowest bit when the remainder is non-zero) and half the exponent.
-void func_08B6C020(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    const u32 bits = std::bit_cast<u32>(ctx.fpr[12]);
-    const float value = ctx.fpr[12];
-    const u32 magnitude = bits & ~(1u << 31u);
-    if (magnitude > 0x7F7FFFFFu) {
-        ctx.fpr[12] = value + psp_mul(value, value);
-        ctx.fpr[0] = ctx.fpr[12];
-        return;
-    }
-    if (magnitude == 0u) {
-        ctx.fpr[0] = value;
-        return;
-    }
-    if (static_cast<s32>(bits) < 0) {
-        ctx.fpr[12] = std::bit_cast<float>(0xFFC00000u);
-        ctx.fpr[0] = ctx.fpr[12];
-        return;
-    }
-    u32 exponent = bits >> 23;
-    u32 mantissa = bits;
-    if (magnitude <= 0x007FFFFFu) {
-        u32 shifts = 0u;
-        if ((bits & 0x00800000u) == 0u) {
-            do {
-                mantissa = mantissa << 1;
-                ++shifts;
-            } while ((mantissa & 0x00800000u) == 0u);
-        }
-        exponent = (exponent - shifts) + 1u;
-    }
-    mantissa &= 0x007FFFFFu;
-    u32 root = (mantissa | 0x00800000u);
-    const u32 biased = exponent - 0x7Fu;
-    if ((biased & 1u) != 0u) root = root << 1;
-    u32 remainder = root << 1;
-    const u32 half = static_cast<u32>(static_cast<s32>(biased) >> 1);
-    u32 trial = 0u;
-    u32 answer = 0u;
-    u32 bit = 0x01000000u;
-    for (u32 steps = 0x19u; steps != 0u; steps = steps - 1u) {
-        const u32 next = trial + bit;
-        if (!(static_cast<s32>(remainder) < static_cast<s32>(next))) {
-            remainder = remainder - next;
-            answer = answer + bit;
-            trial = next + bit;
-        }
-        remainder = remainder << 1;
-        bit = bit >> 1;
-    }
-    if (remainder != 0u) answer = answer + (answer & 1u);
-    const u32 result = (static_cast<u32>(static_cast<s32>(answer) >> 1) + 0x3F000000u) + (half << 23);
-    ctx.fpr[12] = std::bit_cast<float>(result);
-    ctx.fpr[0] = ctx.fpr[12];
-}
-
-// 0x08ACB910 (a1 = the record): memset(0x44), then word(+4) is a 13-entry table lookup of the global 0x08D69524 (0
-// above 12). 0x08B2ED74(9, record + 8) failing leaves v1 = 0; otherwise word(record) = 0x44 and 0x08B2E314(1, 1), (1,
-// 3), (1, 2) and (1, 0) fill +0xC, +0x10, +0x14 and +0x18, the words at +0x20, +0x24, +0x28, +0x2C, +0x38 and +0x40
-// are cleared and v1 = 1. v0 = v1.
-void func_08ACB910(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    static const u32 kIds[13] = {0u, 1u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
-    const u32 record = ctx.gpr[5];
-    call_set(rt, ctx, 0x08B36018u, {record, 0u, 0x44u});
-    const u32 state = word(rt, 0x08D69524u);
-    put(rt, record + 4u, state < 13u ? kIds[state] : 0u);
-    if (call_set(rt, ctx, 0x08B2ED74u, {9u, record + 8u}) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, record, 0x44u);
-    put(rt, record + 0xCu, call_set(rt, ctx, 0x08B2E314u, {1u, 1u}));
-    put(rt, record + 0x10u, call_set(rt, ctx, 0x08B2E314u, {1u, 3u}));
-    put(rt, record + 0x14u, call_set(rt, ctx, 0x08B2E314u, {1u, 2u}));
-    put(rt, record + 0x18u, call_set(rt, ctx, 0x08B2E314u, {1u, 0u}));
-    put(rt, record + 0x40u, 0u);
-    put(rt, record + 0x20u, 0u);
-    put(rt, record + 0x24u, 0u);
-    put(rt, record + 0x28u, 0u);
-    put(rt, record + 0x2Cu, 0u);
-    put(rt, record + 0x38u, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08C2E3D8 (a0 = this, a1 = the output handle, a2 = the container, t0 = the argument of 0x08AA27A4): the tagged word
 // at +0x18 is halved and added to word(a2) as the receiver; an even tag calls word(+0x14) directly with a1 = word(+0x14),
 // an odd one word(word(receiver) + word(+0x14)). The same with +0x20 / +0x1C gives the second target (even: word(+0x1C)
@@ -220,61 +130,6 @@ void func_08ACB910(Runtime &rt, AllegrexContext &ctx) {
 // callback at sp + 0xEB4 is called with sp: a non-zero answer makes it 3, otherwise 5 stays and any other code runs
 // 0x08B75204 and asks 0x08B7394C again. v0 = word(sp + 0xEB0).
 
-// 0x088E9258 (a0 / a2 = the two records, a1 = the selector 0..5): the two are compared field by field - 0: the flag
-// pair (word(+0xC) != 0 and word(+4) == 1 and 0x088E85E8) of each, signed; 1: word(+0x48), signed; 2: float(+0x30);
-// 3: word(+0xAC), unsigned; 4: 0x088D09CC(+0x30) of each, unsigned; 5: 0x088A595C(word(+0xC) + 8) of each, signed.
-// Selectors above 5 answer 0.
-void func_088E9258(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    u32 answer = 0u;
-    switch (ctx.gpr[5]) {
-    case 0u: {
-        u32 left = 0u;
-        if (word(rt, first + 0xCu) != 0u && word(rt, first + 4u) == 1u)
-            left = call_set(rt, ctx, 0x088E85E8u, {first}) != 0u ? 1u : 0u;
-        const u32 masked = left & 0xFFu;
-        u32 right = 0u;
-        if (word(rt, second + 0xCu) != 0u && word(rt, second + 4u) == 1u)
-            right = call_set(rt, ctx, 0x088E85E8u, {second}) != 0u ? 1u : 0u;
-        answer = static_cast<s32>(right) < static_cast<s32>(masked) ? 1u : 0u;
-        break;
-    }
-    case 1u:
-        answer = static_cast<s32>(word(rt, second + 0x48u)) < static_cast<s32>(word(rt, first + 0x48u)) ? 1u : 0u;
-        break;
-    case 2u:
-        answer = float_at(rt, second + 0x30u) < float_at(rt, first + 0x30u) ? 1u : 0u;
-        break;
-    case 3u:
-        answer = word(rt, first + 0xACu) < word(rt, second + 0xACu) ? 1u : 0u;
-        break;
-    case 4u: {
-        const u32 left = call_set(rt, ctx, 0x088D09CCu, {first + 0x30u});
-        const u32 right = call_set(rt, ctx, 0x088D09CCu, {second + 0x30u});
-        answer = left < right ? 1u : 0u;
-        break;
-    }
-    case 5u: {
-        const u32 left = word(rt, first + 0xCu);
-        if (left != 0u) {
-            const u32 right = word(rt, second + 0xCu);
-            if (right != 0u) {
-                const u32 left_key = call_set(rt, ctx, 0x088A595Cu, {left + 8u});
-                const u32 right_key = call_set(rt, ctx, 0x088A595Cu, {right + 8u});
-                answer = static_cast<s32>(left_key) < static_cast<s32>(right_key) ? 1u : 0u;
-            }
-        }
-        break;
-    }
-    default:
-        break;
-    }
-    ctx.gpr[2] = answer;
-}
-
 // 0x08B2A0EC (a0 / a1 / a2 = three output floats, f12 = the phase, f13 = the amount, f14 = the scale): with f13 zero
 // all three get f14. The phase is wrapped into [0, 1), 3 * phase picks one of six rotations (trunc(3 * phase) mod 6,
 // its fraction the rise) and the three channels are the scale times (1 - amount * fraction), (1 - amount * (1 -
@@ -286,6 +141,3 @@ void func_088E9258(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW971(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_971::name, gt::ReturnKind::kind)
-NEW971(0x08B6C020u, func_08B6C020, Float);
-NEW971(0x08ACB910u, func_08ACB910, Word);
-NEW971(0x088E9258u, func_088E9258, Word);

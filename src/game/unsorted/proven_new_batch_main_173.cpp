@@ -65,8 +65,6 @@ void name_assign(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
     if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A27460(Runtime &rt, AllegrexContext &ctx) { name_assign(rt, ctx, 0x08B0DA60u, 0x08A97A6Cu); }
-
 // The checked forwarders: object = this->+4; a null one is reported through the empty assert at 0x08CB30B0; then the
 // original tail-calls `target` with (object, a1) after popping its frame.
 void forward_checked(Runtime &rt, AllegrexContext &ctx, u32 target) {
@@ -113,18 +111,8 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
     call(rt, ctx, action, {object});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_0897E948(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x0897E844u, 0x08CA3400u, 0x0897E2E0u); }
-void func_08990144(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x0898E170u, 0x08CA3CB8u, 0x0899000Cu); }
-void func_089A415C(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x089A354Cu, 0x08CA4D28u, 0x089A4070u); }
-void func_089A4D6C(Runtime &rt, AllegrexContext &ctx) { singleton_action(rt, ctx, 0x089A354Cu, 0x08CA4D28u, 0x089A4CBCu); }
-
 } // namespace
 } // namespace new_batch_main_173
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173::name, gt::ReturnKind::kind)
-NEWMAIN173(0x0897E948u, func_0897E948, Word);
-NEWMAIN173(0x08990144u, func_08990144, Word);
-NEWMAIN173(0x089A415Cu, func_089A415C, Word);
-NEWMAIN173(0x089A4D6Cu, func_089A4D6C, Word);
-NEWMAIN173(0x08A27460u, func_08A27460, Word);

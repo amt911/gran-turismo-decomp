@@ -412,26 +412,8 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B2DD2C: when the global at 0x08D68D64 is not positive, 0x08B2ECAC(0x08CB546C, 0x08B2DC98, 0) creates it,
 // 0x08C7AF60(-1, created) gets a handle, and both are stored (the handle also at 0x08CE0C78).
 
-// 0x08B2DF58: 0x08C7B008(frame) then 0x08C7B010(frame + 8, frame); either failure answers v0 = v1 = -1, success runs
-// 0x08B2DE94(frame + 8) and keeps its v0 / v1.
-void func_08B2DF58(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    if (call(rt, ctx, 0x08C7B008u, {frame.at(0)}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    if (call(rt, ctx, 0x08C7B010u, {frame.at(8), frame.at(0)}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    call(rt, ctx, 0x08B2DE94u, {frame.at(8)});
-}
-
 } // namespace
 } // namespace new_batch_main_6_f1
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_f1::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08B2DF58u, func_08B2DF58, Word);

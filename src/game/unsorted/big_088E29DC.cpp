@@ -214,12 +214,6 @@ void construct(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_088E29DC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx); }
-// func_088E29DC with other constants:
-void func_088E2438(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx); }
-
 } // namespace big_088E29DC
 } // namespace gt::game
 
-GT_DECOMP(0x088E29DCu, gt::game::big_088E29DC::func_088E29DC, gt::ReturnKind::Word);
-GT_DECOMP(0x088E2438u, gt::game::big_088E29DC::func_088E2438, gt::ReturnKind::Word);

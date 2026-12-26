@@ -339,25 +339,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
     if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// 0x08850684 (a0 = a result slot): 0x088547C4(frame) fills a handle (null asserts with 0x08C9D3BC); 0x08854678(handle) and
-// 0x088A6C68 give a value that 0x08B2B5E0 maps; 0x088A748C(object, mapped, value) and 0x08A44D9C(frame + 4, mapped, value, 1)
-// build a frame string that is copied into the slot (unless it is the slot) and released.
-void func_08850684(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088547C4u, {frame.at(0)});
-    const u32 handle = word(rt, frame.at(0));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 object = call(rt, ctx, 0x08854678u, {handle});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    const u32 value = call(rt, ctx, 0x088A6C68u, {object});
-    const u32 mapped = call(rt, ctx, 0x08B2B5E0u, {value});
-    call(rt, ctx, 0x088A748Cu, {object, mapped, value});
-    call(rt, ctx, 0x08A44D9Cu, {frame.at(4), mapped, value, 1u});
-    if (slot != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-}
-
 // 0x0888BF70 (a0 = a table owner, a1 = an index, a2 = a flag, a3 = a descriptor, t0 = an optional named object): a record
 // {3, a1, flag byte, 0x088A5EE0's pair, the name (0x08896FB8 of t0 + 0x20, copied with 0x08B7C830, or an empty string)} is built on
 // the frame; the use counter pair at owner->0x34 + 0x1560 + 0x1B0 * a1 is advanced (the second half moves to the first, the
@@ -445,42 +426,8 @@ void func_08850684(Runtime &rt, AllegrexContext &ctx) {
 // 0x08AB7190 (a0 = a source, a1 = a result): 0x08AB7054(frame + 8, a0), 0x08AB7004(frame + 4) and 0x08A767EC(a1, 0x08CB4280, first,
 // second) build the result; the two frame strings are released like shared strings.
 
-// 0x08ACEF04 (a0 = this): destructor: vtable 0x08CD6B28; 0x08ACDD14(this), 0x08C7AD80(), the three 0x08B2EE2C members (+0x2C, +0x18,
-// +4), the two inline tables at +0x420 / +0x334 (each with its own two sub-tables, unless it is null or the table after it) and
-// 0x08B28DC4(+0x164); ends with a tail call 0x08B0C808(this + 0x40).
-void func_08ACEF04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = self + 0x420u;
-        const u32 second = self + 0x334u;
-        put(rt, self, 0x08CD6B28u);
-        call(rt, ctx, 0x08ACDD14u, {self});
-        call(rt, ctx, 0x08C7AD80u);
-        call(rt, ctx, 0x08B2EE2Cu, {self + 0x2Cu});
-        call(rt, ctx, 0x08B2EE2Cu, {self + 0x18u});
-        call(rt, ctx, 0x08B2EE2Cu, {self + 4u});
-        if (first != 0u && first != self + 0x510u) {
-            call(rt, ctx, 0x08B28DC4u, {self + 0x4A0u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x474u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x448u});
-            call(rt, ctx, 0x08B28DC4u, {first});
-        }
-        if (second != 0u && second != first) {
-            call(rt, ctx, 0x08B28DC4u, {self + 0x3B8u});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x38Cu});
-            call(rt, ctx, 0x08B28BE0u, {self + 0x360u});
-            call(rt, ctx, 0x08B28BE0u, {second});
-        }
-        call(rt, ctx, 0x08B28DC4u, {self + 0x164u});
-    }
-    tail_call(ctx, 0x08B0C808u, {self + 0x40u});
-}
-
 } // namespace
 } // namespace new_batch_main_56_p12
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p12::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08850684u, func_08850684, Word);
-NEW_MAIN56(0x08ACEF04u, func_08ACEF04, Word);

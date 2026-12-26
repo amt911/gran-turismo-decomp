@@ -182,19 +182,7 @@ void finish_request(Runtime &rt, AllegrexContext &ctx, u32 self, u32 request) {
     if (flag != 0u) ctx.gpr[2] = call_set(rt, ctx, 0x088936DCu, {word(rt, self + 0x18u)});
 }
 
-void func_0888D9A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];      // s1
-    const u32 argument = ctx.gpr[5];  // fp
-    const u32 request = ctx.gpr[6];   // s0
-    GuestFrame frame(ctx, 0x100u);
-    const u32 table = word(rt, self + 0x34u);
-    if (table != 0u && byte_at(rt, table + 0x1C34u) != 0u)
-        update_request_entry(rt, ctx, self, argument, request, frame.at(0u));
-    finish_request(rt, ctx, self, request);
-}
-
 } // namespace
 } // namespace big_0888D9A8
 } // namespace gt::game
 
-GT_DECOMP(0x0888D9A8u, gt::game::big_0888D9A8::func_0888D9A8, gt::ReturnKind::Word);

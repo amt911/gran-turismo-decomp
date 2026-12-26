@@ -78,35 +78,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 
 
 
-// Same shape as guarded_singleton, written out: the asm's `lui $v0/$v1, 0xA` (relocated, high half of
-// 0x08D75Fxx) is the value both registers keep, so v0 on the guard-set path is 0x08D70000, not the raw 0x08D70000.
-void func_088AB2F0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 obj = call(rt, ctx, 0x08B62344u, {0x02E0u});
-    call(rt, ctx, 0x088AB1F0u, {obj});
-    put(rt, self, obj);
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = 0x08D70000u;
-    const u32 guard = 0x08D75F38u;
-    const u32 slot = 0x08D75F40u;
-    if (signed_byte(rt, guard) == 0) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B6441Cu, {guard});
-        if (ctx.gpr[2] != 0u) {
-            put(rt, slot, 0x08CC2EA8u);
-            ctx.gpr[2] = call(rt, ctx, 0x08B64494u, {guard});
-        }
-    }
-    put(rt, self + 4u, slot);
-}
-
-
-
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x088AB2F0u, func_088AB2F0, Word);

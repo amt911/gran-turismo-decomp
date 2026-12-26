@@ -99,15 +99,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // nothing follows the loop. Each round's a0 is what the previous call left in the original, which a decompiled caller
 // cannot see: the argument registers keep what this body last passed, as a callee that preserves them would.
 
-// ---- 0x08A21A4C ----
-// Constructor: vtable 0x08CD0808 at +0 (in the first call's delay slot), 0x08A2159C(this), then 0x08A780B0(this).
-void func_08A21A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CD0808u);
-    call_set(rt, ctx, 0x08A2159Cu, {self});
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // ---- 0x08ACEFD4 ----
 // 0x08B5A344(0) and 0x08AF4EA8(this + 0xFC) run, then 0x08B599E0(1) finishes (the argument is loaded before the frame
 // is popped).
@@ -130,19 +121,6 @@ void func_08A21A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // ---- the member-only destructors ----
 
-// ---- 0x08ABCE2C ----
-// An initializer: 0x08ABC650(), 0x08ABC318(0x08CB438C, 1), its result stored at 0x08CFFAA8 (in the next call's delay
-// slot), 0x08ABBC10(), then 0x08ABCDE0() finishes. The two calls that set no a0 run with what the previous callee left
-// there, which a decompiled caller cannot see: it passes the a0 it received instead.
-void func_08ABCE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_set(rt, ctx, 0x08ABC650u, {self});
-    const u32 handle = call_set(rt, ctx, 0x08ABC318u, {0x08CB438Cu, 1u});
-    put(rt, 0x08CFFAA8u, handle);
-    call_set(rt, ctx, 0x08ABBC10u, {self});
-    tail_call(ctx, 0x08ABCDE0u, {self});
-}
-
 // ---- 0x08B10348 ----
 // Release the global pointer at 0x08D4749C (both accesses are `lui $s0, 0x7` relative in the original), clear it, and
 // return the word at 0x08D47498.
@@ -160,12 +138,6 @@ void func_08ABCE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // ---- 0x08B0EBF0 ----
 // Five initializers with the caller's a0, then 0x08B0E9DC(a0) finishes.
-
-// ---- the `as class` casts ----
-// (a0 = the output holder, a1 = the source holder.)
-void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    as_class(rt, ctx, 0x089FC5D0u, 0x08999A28u);
-}
 
 // ---- 0x08A61240 ----
 // vtable 0x08CD2468 at +0; 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), then 0x08A780B0(this).
@@ -201,6 +173,3 @@ void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p2::name, gt::ReturnKind::kind)
-NEW172(0x08A21A4Cu, func_08A21A4C, Word);
-NEW172(0x08ABCE2Cu, func_08ABCE2C, Word);
-NEW172(0x08999AD4u, func_08999AD4, Word);

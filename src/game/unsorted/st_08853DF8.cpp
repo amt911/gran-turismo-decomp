@@ -1,4 +1,14 @@
 // Structured rewrites of functions from 08853DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -162,99 +172,96 @@ void func_08854EB4(Runtime &rt, AllegrexContext &ctx) {
     method(0x08C9E4CCu, 0x0885468Cu);
 }
 
+} // namespace st_08853DF8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08853DF8;
+
 // (output, key, count, object_pointer): with count > 0 looks the object up in the key's entry, by number or by text
 // according to its class, and gives `output` a bool object with the answer (false for a null object).
-void func_08855990(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 object_pointer = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output, u32 key, s32 count, u32 object_pointer)) {
+    Frame frame(game, 0x40u);
     if (count <= 0) return;
-    const u32 object = word(rt, object_pointer);
+    const u32 object = word(game, object_pointer);
     if (object == 0u) {
-        call(rt, ctx, guest::new_bool_object, {frame.at(0x10u), 0u});
-        hand_over_018(rt, ctx, output, frame.at(0x10u));
+        adhoc_new_bool_object(game, frame.at(0x10u), 0u);
+        hand_over_018(game.rt, game.ctx, output, frame.at(0x10u));
         return;
     }
-    const u32 text_class = call(rt, ctx, 0x08A6BF34u);
+    const u32 text_class = func_08A6BF34(game);
     u32 answer;
-    if (call(rt, ctx, guest::isInstanceOf, {object, text_class}) == 0u) {
-        const u32 entry = looked_up_018(rt, ctx, frame.at(0xCu), key, 0x08C9E188u);
-        const u32 number = word(rt, object_pointer);
-        if (number == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-        const u32 low = call_virtual(rt, ctx, number, 0x50u, {number});
-        const u32 high = given_high(ctx);
-        answer = call(rt, ctx, 0x088A58A4u, {entry, 0u, low, high});
+    if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
+        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, 0x08C9E188u);
+        const u32 number = word(game, object_pointer);
+        if (number == 0u) gt_core_null_object_check(game);
+        const GuestResult both = call_virtual(game, number, 0x50u, {number});
+        const u32 low = both.v0;
+        const u32 high = both.v1;
+        answer = func_088A58A4(game, entry, 0u, low, high);
     } else {
-        const u32 entry = looked_up_018(rt, ctx, frame.at(8u), key, 0x08C9E188u);
-        const u32 source = word(rt, object_pointer);
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
+        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
+        const u32 source = word(game, object_pointer);
+        if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
-        call_virtual(rt, ctx, source, 0xCu, {text, source});
-        answer = call(rt, ctx, 0x088A5820u, {entry, word(rt, text)});
-        release_string_018(rt, ctx, text, frame.at(0u));
+        call_virtual(game, source, 0xCu, {text, source});
+        answer = func_088A5820(game, entry, word(game, text));
+        release_string_018(game.rt, game.ctx, text, frame.at(0u));
     }
-    call(rt, ctx, guest::new_bool_object, {frame.at(4u), answer});
-    hand_over_018(rt, ctx, output, frame.at(4u));
+    adhoc_new_bool_object(game, frame.at(4u), answer);
+    hand_over_018(game.rt, game.ctx, output, frame.at(4u));
 }
 
 // (output, key): gives `output` a two-element list holding the front and rear tire categories of the key's entry.
-void func_08855C68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32 output, u32 key)) {
+    Frame frame(game, 0x40u);
     const u32 front = frame.at(0xCu);
     const u32 rear = frame.at(0x10u);
     const u32 list = frame.at(0x14u);
-    const u32 entry = looked_up_018(rt, ctx, frame.at(8u), key, 0x08C9E188u);
-    call(rt, ctx, guest::tire_categories, {entry, front, rear});
-    call(rt, ctx, 0x08A98C1Cu, {list, 2u});
+    const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
+    CarParameter_tire_categories(game, entry, front, rear);
+    func_08A98C1C(game, list, 2u);
 
-    const u32 front_element = word(rt, word(rt, list) + 0x14u);
-    call(rt, ctx, guest::new_integer_object, {frame.at(4u), word(rt, front)});
-    if (front_element != frame.at(4u)) call(rt, ctx, guest::holder_reset, {front_element, word(rt, frame.at(4u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
+    const u32 front_element = word(game, word(game, list) + 0x14u);
+    adhoc_new_integer_object(game, frame.at(4u), word(game, front));
+    if (front_element != frame.at(4u)) gt_core_holder_reset(game, front_element, word(game, frame.at(4u)));
+    gt_core_holder_destroy(game, frame.at(4u));
 
-    const u32 elements = word(rt, word(rt, list) + 0x14u);
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), word(rt, rear)});
+    const u32 elements = word(game, word(game, list) + 0x14u);
+    adhoc_new_integer_object(game, frame.at(0u), word(game, rear));
     const u32 rear_element = elements + 4u;
-    if (rear_element != frame.at(0u)) call(rt, ctx, guest::holder_reset, {rear_element, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+    if (rear_element != frame.at(0u)) gt_core_holder_reset(game, rear_element, word(game, frame.at(0u)));
+    gt_core_holder_destroy(game, frame.at(0u));
 
-    if (output != list) call(rt, ctx, guest::holder_reset, {output, word(rt, list)});
-    call(rt, ctx, guest::holder_destroy, {list});
+    if (output != list) gt_core_holder_reset(game, output, word(game, list));
+    return gt_core_holder_destroy(game, list);
 }
 
 // (output, key): gives `output` a string object with the weight of the key's entry, formatted into a text.
-void func_08856D40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0xB0u);
+GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 output, u32 key)) {
+    Frame frame(game, 0xB0u);
     const u32 buffer = frame.at(0x10u);
     const u32 holder = frame.at(0xCu);
     const u32 text = frame.at(4u);
     const u32 result = frame.at(8u);
-    call(rt, ctx, 0x088547C4u, {holder, key});
-    const u32 found = word(rt, holder);
-    if (found == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E188u});
-    const u32 entry = call(rt, ctx, 0x08854678u, {found});
-    const u32 weight = call(rt, ctx, guest::weight, {entry});
-    call(rt, ctx, guest::snprintf, {buffer, 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    call(rt, ctx, 0x08B85EB8u, {text, buffer, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {result, text});
-    if (output != result) call(rt, ctx, guest::holder_reset, {output, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    release_string_018(rt, ctx, text, frame.at(0u));
+    func_088547C4(game, holder, key);
+    const u32 found = word(game, holder);
+    if (found == 0u) gt_core_null_object_check(game);
+    const u32 entry = func_08854678(game, found);
+    const u32 weight = CarParameter_weight(game, entry);
+    gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu);
+    gt_core_holder_destroy(game, holder);
+    func_08B85EB8(game, text, buffer, frame.at(1u));
+    func_08A6D2D4(game, result, text);
+    if (output != result) gt_core_holder_reset(game, output, word(game, result));
+    gt_core_holder_destroy(game, result);
+    release_string_018(game.rt, game.ctx, text, frame.at(0u));
 }
 
-} // namespace st_08853DF8
 } // namespace gt::game
 
 GT_DECOMP(0x08853DF8u, gt::game::st_08853DF8::func_08853DF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08853EFCu, gt::game::st_08853DF8::func_08853EFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08854EB4u, gt::game::st_08853DF8::func_08854EB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08855990u, gt::game::st_08853DF8::func_08855990, gt::ReturnKind::Word);
-GT_DECOMP(0x08855C68u, gt::game::st_08853DF8::func_08855C68, gt::ReturnKind::Word);
-GT_DECOMP(0x08856D40u, gt::game::st_08853DF8::func_08856D40, gt::ReturnKind::Word);

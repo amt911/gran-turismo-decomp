@@ -72,11 +72,6 @@ void construct_with_stack_word(Runtime &rt, AllegrexContext &ctx, u32 base, u32 
     ctx.gpr[2] = self;
 }
 
-void func_0882214C(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B1Cu); }
-// func_0882214C with other constants:
-void func_08829458(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B90u); }
-void func_08822184(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B18u); }
-
 void func_08854CAC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CBD238u, 0x18u, 0x14u); }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x0C / +0x10.
@@ -118,9 +113,6 @@ void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A
 } // namespace gt::game
 
 #define NEW888(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_888::name, gt::ReturnKind::kind)
-NEW888(0x0882214Cu, func_0882214C, Word);
-NEW888(0x08829458u, func_08829458, Word);
-NEW888(0x08822184u, func_08822184, Word);
 NEW888(0x08854CACu, func_08854CAC, Word);
 NEW888(0x0886FA20u, func_0886FA20, Word);
 NEW888(0x0886FBCCu, func_0886FBCC, Word);

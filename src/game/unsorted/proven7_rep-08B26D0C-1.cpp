@@ -155,50 +155,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 // 0x08A19BA0 (self, value, holder): self->+0x28 = value; the object at *holder answers self->+0x2C through its virtual
 // slot 0xDC (a1 = 0) and self->+0x30 is its word at +0x1C. A null *holder trips 0x08CA9DAC both times.
 
-// 0x08B26D0C(base, first, index, link) → index, or `first` on the one path where the `bltzl` skips its delay: the
-// insert of node `index` (16-byte nodes, key at +0 compared unsigned, signed 16-bit link at +6) into the tree rooted at
-// `first`. `first` < 0 is the empty tree; otherwise the walk starts at node[first] and follows the links while the key
-// does not sort before a node's, then the parent's link is rewritten with `index` and node[index] inherits the link it
-// displaced. v0 is `first` on the normal path (a1 is still `first`: the bltzl delay slot is annulled), and `index` only on the unreachable negative-parent path.
-void func_08B26D0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const s32 first = static_cast<s32>(ctx.gpr[5]);
-    const u32 index = ctx.gpr[6];
-    const u32 node = base + index * 16u;
-    const u32 key = word(rt, node);
-    if (first < 0) {
-        rt.memory().store16(node + 6u, static_cast<std::uint16_t>(static_cast<u32>(first)));
-        ctx.gpr[2] = index;
-        return;
-    }
-    u32 current = base + static_cast<u32>(first) * 16u;
-    if (key < word(rt, current)) {
-        rt.memory().store16(node + 6u, static_cast<std::uint16_t>(static_cast<u32>(first)));
-        ctx.gpr[2] = index;
-        ctx.gpr[3] = current;
-        return;
-    }
-    s32 parent = first;
-    s32 link = static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(current + 6u)));
-    while (link >= 0) {
-        current = base + static_cast<u32>(link) * 16u;
-        if (key < word(rt, current)) break;
-        parent = link;
-        link = static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(current + 6u)));
-    }
-    ctx.gpr[3] = base + static_cast<u32>(link) * 16u;
-    if (parent < 0) {
-        // Unreachable from a non-negative first: parent only takes values >= 0. Kept as the asm's bltzl path:
-        // its delay slot (a1 = index) runs only when taken, so v0 = index here.
-        rt.memory().store16(node + 6u, static_cast<std::uint16_t>(static_cast<u32>(link)));
-        ctx.gpr[2] = index;
-        return;
-    }
-    rt.memory().store16(base + static_cast<u32>(parent) * 16u + 6u, static_cast<std::uint16_t>(index));
-    rt.memory().store16(node + 6u, static_cast<std::uint16_t>(static_cast<u32>(link)));
-    ctx.gpr[2] = static_cast<u32>(first);
-}
-
 // 0x08B63A70(self, key, value, bias) → 1 when a record matched, 0 when the walk ran out: func_08B63614 decodes the
 // handle at self->+0xC - bias - 1 into frame+0, func_08B63924(class, handle) makes the object, func_08B639D8(object,
 // key, &value) tests it, and the decode restarts from the answer until one fails.
@@ -239,4 +195,3 @@ void func_08B26D0C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p7::name, gt::ReturnKind::kind)
-NEW532(0x08B26D0Cu, func_08B26D0C, Word);

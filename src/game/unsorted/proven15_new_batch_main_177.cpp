@@ -233,19 +233,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes (a tail
 // call). Every invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
 
-// 0x08864A74 (a0 = object): a teardown — 0x088D9B1C on the word at +0x5AC of the object's first word with a1 = 1,
-// then four calls on the object, then 0x0885F428 on it (a tail call).
-void func_08864A74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x088D9B1Cu, {word(rt, word(rt, self) + 0x5ACu), 1u});
-    call_set(rt, ctx, 0x0885E4ACu, {self});
-    call_set(rt, ctx, 0x08864A40u, {self});
-    call_set(rt, ctx, 0x08863D58u, {self});
-    call_set(rt, ctx, 0x0885F3C8u, {self});
-    tail_call(ctx, 0x0885F428u, {self});
-}
-
 // 0x0889D6B8 (a0 = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
 // +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
@@ -285,4 +272,3 @@ void func_08864A74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p15::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08864A74u, func_08864A74, Word);

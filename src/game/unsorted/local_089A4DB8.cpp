@@ -1,0 +1,115 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_string(Game &game, u32 holder, u32 scratch) {
+    constexpr u32 kEmptyString = 0x08D74FD0u;
+    const u32 data = word(game, holder);
+    const u32 rep = data - 0x0Cu;
+    if (rep == kEmptyString) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, rep);
+}
+
+} // namespace
+
+// Formats a message from the object's two strings and a counter, reloads the resource at self+0x150 and passes it on.
+GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0xB0u);
+    const u32 buffer = frame.at(0x10u);
+    const u32 first_text = frame.at(0x0Cu);
+    const u32 second_text = frame.at(8u);
+
+    const u32 number = func_08B49634(game, word(game, 0x08D69524u));
+    const u32 source = func_089BD608(game, self);
+    func_089B3560(game, first_text, source);
+    const u32 first = word(game, first_text);
+    func_08B88F44(game, second_text, self + 0x130u);
+    const u32 second = word(game, second_text);
+    gt_libc_snprintf(game, buffer, 0x80u, 0x08CA4EE8u, first, number, second);
+    release_string(game, second_text, frame.at(1u));
+    release_string(game, first_text, frame.at(0u));
+
+    const u32 loaded = frame.at(4u);
+    const u32 member = self + 0x150u;
+    func_089F0AA4(game, loaded);
+    if (member != loaded) gt_core_holder_reset(game, member, word(game, loaded));
+    gt_core_holder_destroy(game, loaded);
+    const u32 resource = word(game, self + 0x150u);
+    if (resource == 0u) gt_core_null_object_check(game);
+    func_089F0AF4(game, resource, buffer);
+}
+
+// Destructor: sets the two vtables, destroys the members and three strings, then the base.
+GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+
+    put(game, self, 0x08CBAD20u);
+    put(game, self + 0x38u, 0x08CBAF78u);
+    func_08BF7980(game, self + 0x16Cu, word(game, self + 0x174u));
+    func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
+    gt_core_holder_destroy(game, self + 0x150u);
+    const u32 owned = word(game, self + 0x144u);
+    if (owned != 0u) gt_core_object_release_weak(game, owned);
+    func_08BF5ADC(game, self + 0x13Cu);
+    release_string(game, self + 0x130u, frame.at(2u));
+    release_string(game, self + 0x12Cu, frame.at(1u));
+    release_string(game, self + 0x128u, frame.at(0u));
+    return func_089A29E4(game, self);
+}
+
+// Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
+GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
+    Frame frame(game, 0x40u);
+    const u32 text = frame.at(8u);
+
+    func_08B85EB8(game, text, key, frame.at(1u));
+    const u32 found = func_08A69530(game, text);
+    release_string(game, text, frame.at(0u));
+
+    u32 handed = 0u;
+    if (found != 0u) {
+        const u32 module = frame.at(0x0Cu);
+        const u32 result = frame.at(0x10u);
+        func_08A9DD14(game, module);
+        func_08A85C88(game, result);
+        const u32 instance = word(game, module);
+        if (instance == 0u) gt_core_null_object_check(game);
+        const u32 slot = func_08A9BD30(game, instance);
+        const u32 loader = word(game, slot);
+        if (loader == 0u) gt_core_null_object_check(game);
+        const u32 name = frame.at(4u);
+        func_08A69B3C(game, name, key);
+        func_08A7BFD0(game, loader, result, name);
+        func_08A69D68(game, name);
+        const u32 object = word(game, result);
+        if (object != 0u) {
+            func_08A855D8(game, object, self);
+            handed = 1u;
+        }
+        gt_core_holder_destroy(game, result);
+        gt_core_holder_destroy(game, module);
+    }
+    return handed;
+}
+
+} // namespace gt::game

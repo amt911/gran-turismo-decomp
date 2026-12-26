@@ -73,77 +73,6 @@ s32 truncate(AllegrexContext &ctx, float value) { return static_cast<s32>(ctx.fp
 // -1 / +1) and wrapped into [0, count-1], and moved on while 0x088E1ADC refuses the entry; when the position changed
 // the entry is handed to 0x08927440 and the byte at +0x1FC5 becomes 1. v0 = 1 when it changed, else 0.
 
-// 0x0892B268 (a0 = vector of byte pairs (begin, end), a1, a2 = parameters): stores 0.1f at (a2 + 0x2C) + 4; when a pair of type 0x10
-// has a later pair with the same value class (0x0892B240) and a non-zero type, stores 0.5f there instead; then calls
-// 0x0892AE14 once per pair with a block of (2, 0x20) on the frame, the pair's index (0x08B21590) looking up a halfword in one of two
-// tables (type 1 reads the signed table negated, unless the halfword at a2 + 4 is set, which skips the call).
-// v0 = a2 + 0x2C for an empty vector, else the end word read last.
-void func_0892B268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 parameters = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 extra = parameters + 0x2Cu;
-    put(rt, frame.at(0x10u), extra);
-    put(rt, frame.at(0x14u), source);
-    put(rt, extra + 4u, 0x3DCCCCCDu);
-    u32 begin = word(rt, self);
-    u32 end = word(rt, self + 4u);
-    ctx.gpr[2] = extra;
-    if (begin != end) {
-        bool found = false;
-        u32 outer = begin;
-        do {
-            if (byte_at(rt, outer) == 0x10u) {
-                const u32 kind = byte_at(rt, outer + 1u);
-                const s32 class_of_kind = static_cast<s32>(call(rt, ctx, 0x0892B240u, {kind}));
-                if (class_of_kind >= 0) {
-                    u32 inner = begin;
-                    do {
-                        const u32 other_kind = byte_at(rt, inner + 1u);
-                        const u32 flag = byte_at(rt, inner);
-                        inner += 2u;
-                        if (kind != other_kind) {
-                            const s32 other_class = static_cast<s32>(call(rt, ctx, 0x0892B240u, {other_kind}));
-                            if (class_of_kind == other_class && flag != 0u) {
-                                ctx.gpr[2] = word(rt, frame.at(0x10u));  // re-read: a callee may have changed the slot
-                                put(rt, ctx.gpr[2] + 4u, 0x3F000000u);
-                                begin = word(rt, self);
-                                end = word(rt, self + 4u);
-                                found = true;
-                                break;
-                            }
-                        }
-                    } while (inner != end);
-                    if (found) break;
-                }
-            }
-            outer += 2u;
-        } while (outer != end);
-    }
-    if (begin == end) return;
-    u32 cursor = begin;
-    do {
-        put(rt, frame.at(0u), 2u);
-        put(rt, frame.at(4u), 0x20u);
-        const u32 kind = byte_at(rt, cursor + 1u);
-        const u32 type = byte_at(rt, cursor);
-        const u32 index = call(rt, ctx, 0x08B21590u, {word(rt, frame.at(0x14u)), kind});
-        u32 amount = 0u;
-        bool run = true;
-        if (type != 1u) {
-            amount = half_at(rt, 0x08CC6538u + index * 2u);
-        } else if (signed_half_at(rt, parameters + 4u) != 0) {
-            run = false;
-        } else {
-            amount = 0u - static_cast<u32>(signed_half_at(rt, 0x08CC6338u + index * 2u));
-        }
-        if (run) call(rt, ctx, 0x0892AE14u, {0u, frame.at(0u), parameters, type, amount, 0u});
-        cursor += 2u;
-        ctx.gpr[2] = word(rt, self + 4u);
-    } while (cursor != ctx.gpr[2]);
-}
-
 // 0x08991140 and 0x089912E8 (a0 = this): the same destructor. Stores two vtable words, takes a string slot of the frame (0x08A399C0 with 0x08CF6ED8), hands
 // it to the member at +0x12C (0x08A5BAD8), releases the 128 shared strings of the array at +0x228 (0x08B60804 / 0x08B8542C) unless
 // their header is the shared empty one at 0x08D74FD0, frees the two arrays at +0x214 and +0x1FC (0x08BEEA84 / 0x08A5BC54), releases the
@@ -631,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_s3::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x0892B268u, func_0892B268, Word);

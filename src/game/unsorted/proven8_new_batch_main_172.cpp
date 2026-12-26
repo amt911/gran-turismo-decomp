@@ -122,11 +122,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // +0x6C, called with a0 = holder and a1 = object, answers a float that is stored at *a0. Registered Float, as batch
 // 149 had it (the value is f0; v0 is the callee's).
 
-// ---- the member-only destructors ----
-void func_08BF97A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    destroy_member(rt, ctx, 0x08CCED68u, 0x1Cu, 0x08A5B9ECu, 0x089FD82Cu);
-}
-
 // ---- 0x08ABCE2C ----
 // An initializer: 0x08ABC650(), 0x08ABC318(0x08CB438C, 1), its result stored at 0x08CFFAA8 (in the next call's delay
 // slot), 0x08ABBC10(), then 0x08ABCDE0() finishes. The two calls that set no a0 run with what the previous callee left
@@ -187,4 +182,3 @@ void func_08BF97A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p8::name, gt::ReturnKind::kind)
-NEW172(0x08BF97A4u, func_08BF97A4, Word);

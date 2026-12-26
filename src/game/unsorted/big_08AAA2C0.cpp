@@ -51,52 +51,8 @@ void add_entry(Runtime &rt, AllegrexContext &ctx, u32 map, u32 name_slot, u32 de
     release_string(rt, ctx, text_slot, scratch - 0x12u);
 }
 
-// 0x08AAA2C0 (this = a0): func_08AA97D4(this) resets this + 8's map, then the 17 name entries of the table 0x08CDF7C4 ..
-// 0x08CDF804 are inserted in ascending address order (each with its own descriptor word 0x08CD53A8 + 0x20 * i, its own
-// string temporary at frame + 0x68 - 4 * i and its own scratch byte at frame + 0x23 - i for the constructor, frame + 0x11 - i
-// for the release), and finally the index loop over the second table 0x08CFF7D8 (count re-read from 0x08CDF7C0 every round)
-// writes the position into each node's second word.
-// v0 = 0 on every exit: the count it loads when that is already 0, the `sltu` that ends the loop otherwise.
-void func_08AAA2C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 map = self + 8u;
-    (void)call(rt, ctx, 0x08AA97D4u, {self});
-    add_entry(rt, ctx, map, 0x08CDF804u, 0x08CD53A8u, frame.at(0x68u), frame.at(0x23u));
-    add_entry(rt, ctx, map, 0x08CDF800u, 0x08CD53C8u, frame.at(0x64u), frame.at(0x22u));
-    add_entry(rt, ctx, map, 0x08CDF7FCu, 0x08CD53E8u, frame.at(0x60u), frame.at(0x21u));
-    add_entry(rt, ctx, map, 0x08CDF7F8u, 0x08CD5408u, frame.at(0x5Cu), frame.at(0x20u));
-    add_entry(rt, ctx, map, 0x08CDF7F4u, 0x08CD5428u, frame.at(0x58u), frame.at(0x1Fu));
-    add_entry(rt, ctx, map, 0x08CDF7F0u, 0x08CD5448u, frame.at(0x54u), frame.at(0x1Eu));
-    add_entry(rt, ctx, map, 0x08CDF7ECu, 0x08CD5468u, frame.at(0x50u), frame.at(0x1Du));
-    add_entry(rt, ctx, map, 0x08CDF7E8u, 0x08CD5488u, frame.at(0x4Cu), frame.at(0x1Cu));
-    add_entry(rt, ctx, map, 0x08CDF7E4u, 0x08CD54A8u, frame.at(0x48u), frame.at(0x1Bu));
-    add_entry(rt, ctx, map, 0x08CDF7E0u, 0x08CD54C8u, frame.at(0x44u), frame.at(0x1Au));
-    add_entry(rt, ctx, map, 0x08CDF7DCu, 0x08CD54E8u, frame.at(0x40u), frame.at(0x19u));
-    add_entry(rt, ctx, map, 0x08CDF7D8u, 0x08CD5508u, frame.at(0x3Cu), frame.at(0x18u));
-    add_entry(rt, ctx, map, 0x08CDF7D4u, 0x08CD5528u, frame.at(0x38u), frame.at(0x17u));
-    add_entry(rt, ctx, map, 0x08CDF7D0u, 0x08CD5548u, frame.at(0x34u), frame.at(0x16u));
-    add_entry(rt, ctx, map, 0x08CDF7CCu, 0x08CD5568u, frame.at(0x30u), frame.at(0x15u));
-    add_entry(rt, ctx, map, 0x08CDF7C8u, 0x08CD5588u, frame.at(0x2Cu), frame.at(0x14u));
-    add_entry(rt, ctx, map, 0x08CDF7C4u, 0x08CD55A8u, frame.at(0x28u), frame.at(0x13u));
-    u32 index = 0u;
-    u32 table = 0x08CFF7D8u;
-    if (word(rt, 0x08CDF7C0u) != 0u) {
-        do {
-            (void)call(rt, ctx, 0x08B85EB8u, {frame.at(0x24u), word(rt, table), frame.at(0x12u)});
-            const u32 cell = call(rt, ctx, 0x08C338D4u, {map, frame.at(0x24u)});
-            put(rt, word(rt, cell) + 4u, index);
-            release_string(rt, ctx, frame.at(0x24u), frame.at(0u));
-            ++index;
-            table += 4u;
-        } while (index < word(rt, 0x08CDF7C0u));
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace big_08AAA2C0
 } // namespace gt::game
 
 #define BIG08AAA2C0(address, name, kind) GT_DECOMP(address, gt::game::big_08AAA2C0::name, gt::ReturnKind::kind)
-BIG08AAA2C0(0x08AAA2C0u, func_08AAA2C0, Word);

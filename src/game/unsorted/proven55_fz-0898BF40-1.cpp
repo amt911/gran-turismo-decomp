@@ -235,8 +235,6 @@ void flag_or_factor(Runtime &rt, AllegrexContext &ctx, u32 finder, u32 message, 
     put_float(rt, found + field, answer == 0u ? 1.0f : 0.0f);
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_0898BF40(Runtime &rt, AllegrexContext &ctx) { flag_or_factor(rt, ctx, 0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x160u); }
-
 // The counted-pointer release behind 0x08A43288: `slot` holds a shared block whose header sits 0xC bytes before the
 // payload; the special header 0x08D74FD0 is never freed, and 0x08B60804(payload - 4, -1) answering positive means the
 // block is still referenced.
@@ -302,4 +300,3 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p55::name, gt::ReturnKind::kind)
-NEW965(0x0898BF40u, func_0898BF40, Word);

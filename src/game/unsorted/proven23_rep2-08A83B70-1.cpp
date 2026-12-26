@@ -218,27 +218,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A83B70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_ref = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, pair + 0x18u);
-    const u32 high = word(rt, pair + 0x1Cu);
-    const u32 object = word(rt, holder_ref);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    // `lw v1, 0(s0)` loads the vtable into v1 and `lw v0, 0x40(v1)` the slot into v0 before the `jalr`: the callee
-    // enters with v1 = vtable, v0 = its own address, a0 = the object.
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    const GuestResult loaded = call_virtual_result(rt, ctx, word(rt, vtable + 0x40u), {object});
-    // The asm sets a1 = 0 when loaded < pair (signed high word, then unsigned low word) and a1 = 1 otherwise.
-    const bool less = static_cast<s32>(loaded.v1) < static_cast<s32>(high) || (loaded.v1 == high && loaded.v0 < low);
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), less ? 0u : 1u, loaded.v0});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
 // pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
 // sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
@@ -297,4 +276,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p23::name, gt::ReturnKind::kind)
-NEW537(0x08A83B70u, func_08A83B70, Word);

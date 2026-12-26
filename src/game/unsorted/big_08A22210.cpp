@@ -37,28 +37,7 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     return result;
 }
 
-void func_08A22210(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 argc = ctx.gpr[6];
-    const u32 argv = ctx.gpr[7];
-    call_keep(rt, ctx, 0x08A22050u, {frame.at(0), ctx.gpr[5]});  // the cast of self: the Ref at sp
-    const u32 self = word(rt, frame.at(0));
-    if (self == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAAA84u});
-    const u32 destination = self + 0x14u;  // the release call's delay slot reads it
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    if (static_cast<s32>(argc) <= 0) return;
-    const u32 object = word(rt, argv);
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});
-    const u32 table = word(rt, object);          // lw v1, 0x0(s0)
-    const u32 method = word(rt, table + 0x54u);  // lw v0, 0x54(v1): the jalr's target
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = method;
-    const GuestResult value = call_keep(rt, ctx, method, {object});
-    call_keepf(rt, ctx, 0x08AB87B4u, {destination}, {value.f0});
-}
-
 } // namespace
 } // namespace big_08A22210
 } // namespace gt::game
 
-GT_DECOMP(0x08A22210u, gt::game::big_08A22210::func_08A22210, gt::ReturnKind::Word);

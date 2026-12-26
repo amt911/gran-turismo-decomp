@@ -205,32 +205,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // when the list is empty). Branches: the null node, the empty cell, the count test.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08BDD7D8 (a0 = first record, a1 = one past the last): destroy the 0x1C-byte records of [first, last). For each
-// record, with s0 = record + 4: 0x08BDD7C8(s0->+0xC, s0->+0x10, sp+1), release s0->+0xC when not null (0x08B35254),
-// 0x08BDD7B8(s0->+0, s0->+4, sp) and release s0->+0 when not null. An empty range does nothing and leaves v0 alone.
-// v0 = the last 0x08B35254 result (or the last 0x08BDD7B8 when the final head word is null).
-void func_08BDD7D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    if (first == last) return;
-    GuestFrame frame(ctx, 0x30u);
-    u32 cursor = first;
-    u32 slot = first + 4u;
-    for (;;) {
-        call_set(rt, ctx, 0x08BDD7C8u, {word(rt, slot + 0xCu), word(rt, slot + 0x10u), frame.at(1u)});
-        cursor += 0x1Cu;
-        const u32 second = word(rt, slot + 0xCu);
-        if (second != 0u) call_set(rt, ctx, 0x08B35254u, {second});
-        call_set(rt, ctx, 0x08BDD7B8u, {word(rt, slot), word(rt, slot + 4u), frame.at(0u)});
-        const u32 head = word(rt, slot);
-        ctx.gpr[2] = head;  // lw v0, 0(s0): a null head leaves v0 = 0, not the 0x08BDD7B8 result
-        slot += 0x1Cu;
-        if (head != 0u) call_set(rt, ctx, 0x08B35254u, {head});
-        if (cursor == last) return;
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x0887F3B4 (a0 = the object): destructor-shaped. Store 0x08CC1130 at +0 and 0x08CC116C at +0x70, run
 // 0x0886AA0C(a0, 5), (a0, 2), (a0, 4) and (a0, 3), then when +0x78 is not null call its first virtual with
 // a1 = word(a0 + 0x74) and clear +0x78 / +0x74; store 0x08CC1180 at +0x70 and tail-jump to 0x0886A858(a0).
@@ -274,4 +248,3 @@ void func_08BDD7D8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_f17::name, gt::ReturnKind::kind)
-NEW183(0x08BDD7D8u, func_08BDD7D8, Word);

@@ -39,20 +39,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x089894E4 (a0 = object, a1): the object at +0x1E0 is null-checked (assert 0x08CA39B4), then a tail call of
 // 0x089CC7A8(object, a1).
 
-// 0x089B1CC8 (a0 = object, a1, a2): 0x089B1874(object, object + 0x30, a1, a2); tail 0x089AFA10(object, object + 0x30,
-// object + 0x18).
-void func_089B1CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 block = self + 0x30u;
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x089B1874u, {self, block, second, third});
-    }
-    tail_call(ctx, 0x089AFA10u, {self, block, self + 0x18u});
-}
-
 // 0x089B1FCC (a0 = object, a1): 0x089B1874(object, object + 0x30, 0, a1); the same tail call.
 
 // 0x089C6B90 (a0 = object): vtable 0x08CCD190 stored at +0, 0x08AFB0F8(object + 0x188), 0x089AE074(object), then a tail
@@ -82,20 +68,6 @@ void func_089B1CC8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B2D2CC (a0): 0x08C7A828(a0, 0x03416102, &out = 0, 4, 0, 0); a negative answer sets the word at 0x08D68CF8 to 7.
 // v0 = the call's result.
 
-// 0x08B32598 (a0 = object): constructor — vtable 0x08CDA730, the base at 0x08B3252C, 0x08B31918(object + 0x18), vtable
-// 0x08CDA7A8, then a tail call of 0x08B64654(object).
-void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CDA730u);
-        call(rt, ctx, 0x08B3252Cu, {self});
-        call(rt, ctx, 0x08B31918u, {self + 0x18u});
-        put(rt, self, 0x08CDA7A8u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08B33294: when the word at 0x08D691D8 + 8 exists, flag +0xC, release it twice (the second call reads the slot
 // again) and clear it. v0 = 0x00090000 on the empty path, the last call's result otherwise.
 
@@ -121,16 +93,6 @@ void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ABCDE0: the same over 0x08D77190 (object at +4, next at +0) with the virtual at +8, then a tail call of 0x08ABB298.
 
-// 0x08ACAC0C (a0 = object): 0x08ACA30C(object, frame, 0x40) fills a 0x40-byte block; when that did not fail it goes on to
-// 0x08ACAA20(object, frame, object, 8, object + 0x220). v0 is the failed read's result on the early exit.
-void func_08ACAC0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 result = call(rt, ctx, 0x08ACA30Cu, {self, frame.at(0u), 0x40u});
-    if (static_cast<s32>(result) < 0) return;
-    call(rt, ctx, 0x08ACAA20u, {self, frame.at(0u), self, 8u, self + 0x220u});
-}
-
 // 0x08ACBBA8 (a0 = object): lock object + 0xA8, 0x08C7B1E8 asks for a value, unlock; v0 = the negation of its sign bit.
 
 } // namespace
@@ -138,6 +100,3 @@ void func_08ACAC0C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p2::name, gt::ReturnKind::kind)
-NEW522(0x089B1CC8u, func_089B1CC8, Word);
-NEW522(0x08ACAC0Cu, func_08ACAC0C, Word);
-NEW522(0x08B32598u, func_08B32598, Word);

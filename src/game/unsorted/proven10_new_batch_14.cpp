@@ -99,8 +99,6 @@ void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
     }
     ctx.gpr[2] = destination;
 }
-void func_08C2DC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_elements(rt, ctx, 4u, 0x08A76ABCu); }
-
 // 0x08B89238 (a0 = first, a1 = end, a2 = destination): the same walk over 32-byte elements, where each copied element also
 // takes the word at +0x10 verbatim. v0 ends as the advanced destination.
 
@@ -447,4 +445,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p10::name, gt::ReturnKind::kind)
-NEW14(0x08C2DC4Cu, func_08C2DC4C, Word);

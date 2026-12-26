@@ -123,43 +123,6 @@ void func_08B89EFC(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, 
 
 // --- single-shape functions ---------------------------------------------------------------------------------------
 
-// 0x08C553B0 (a0 = a destination block, a1 = a record of six words): the words at +0, +4 and +0xC of the record are
-// addresses, and the word at -0xC of each relocates a place inside the block (the compiler's "base of the subobject"):
-// the record's +0x14 goes to that place of a1[0], the block's +4 is zeroed and its +8 keeps a1[0xC], the record's
-// +0x10 goes at +8 of the place of a1[0xC], a1[4] to the block's +0 and a1[8] to the place of a1[4].
-// v0 = the first of those places, v1 = the word from +0x14.
-void func_08C553B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 word_00 = word(rt, record);
-    const u32 word_04 = word(rt, record + 4u);
-    const u32 word_08 = word(rt, record + 8u);
-    const u32 word_0C = word(rt, record + 0xCu);
-    const u32 word_10 = word(rt, record + 0x10u);
-    const u32 word_14 = word(rt, record + 0x14u);
-    const u32 place_00 = self + word(rt, word_00 - 0xCu);
-    const u32 place_04 = self + word(rt, word_04 - 0xCu);
-    const u32 place_0C = self + word(rt, word_0C - 0xCu);
-    put(rt, place_00, word_14);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, word_0C);
-    put(rt, place_0C + 8u, word_10);
-    put(rt, self, word_04);
-    put(rt, place_04, word_08);
-    ctx.gpr[3] = word_14;
-    ctx.gpr[2] = place_00;
-}
-
-// 0x08C6F4DC (a0 = object, a1 = an argument): 0x08C5477C(a0 + word(*a0 - 0xC), 0xA) then the tail call
-// 0x08B5F7EC(a0, a1, that result).
-void func_08C6F4DC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 adjust = word(rt, word(rt, self) - 0xCu);
-    const u32 answer = call(rt, ctx, 0x08C5477Cu, {self + adjust, 0xAu});
-    tail_call(ctx, 0x08B5F7ECu, {self, argument, answer});
-}
-
 // 0x08C782C4 (a0 = object): 0x08C78130(a0 + 4); a non-zero answer is the result, otherwise the object's subobject
 // (base of *a0 at -0xC) sets bit 2 of its word at +0x14 and goes on in the tail call 0x08C54CFC.
 
@@ -226,8 +189,6 @@ void close_off_tail(Runtime &rt, AllegrexContext &ctx, u32 length) { GuestFrame 
     ctx.gpr[2] = refreshed + offset;
 }
 
-void func_08C751C8(Runtime &rt, AllegrexContext &ctx) { close_off_tail(rt, ctx, ctx.gpr[6] - ctx.gpr[5]); }
-
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
 // and the original leaves a0 alone between the calls.
 
@@ -264,7 +225,4 @@ void func_08C751C8(Runtime &rt, AllegrexContext &ctx) { close_off_tail(rt, ctx, 
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p8::name, gt::ReturnKind::kind)
-NEW5(0x08C553B0u, func_08C553B0, Word);
-NEW5(0x08C6F4DCu, func_08C6F4DC, Word);
-NEW5(0x08C751C8u, func_08C751C8, Word);
 NEW5(0x08B89EFCu, func_08B89EFC, Word);

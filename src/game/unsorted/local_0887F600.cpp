@@ -1,0 +1,211 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+bool once_begin(Game &game, u32 object) {
+    if (u8_at(game, object) != 0) return false;
+    return static_cast<u32>(func_08B6441C(game, object)) != 0u;
+}
+
+void init_node(Runtime &rt, u32 node, u32 vtable, u32 payload) {
+    put(rt, node + 8u, vtable);
+    put(rt, node + 4u, payload);
+    put(rt, node, 0u);
+}
+
+u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_payload) {
+    constexpr u32 kP = 0x08D750F0u;
+    constexpr u32 kA = 0x08D752A8u;
+    if (once_begin(game, g)) {
+        if (once_begin(game, kP)) {
+            init_node(game, kA, 0x08CBF670u, 0x08D752B4u);
+            func_08B64494(game, kP);
+        }
+        put(game, tail, kA);
+        func_08B64494(game, g);
+    }
+    if (once_begin(game, x)) {
+        init_node(game, y, y_vtable, y_payload);
+        func_08B64494(game, x);
+    }
+    return y;
+}
+
+// 0x08A8C828 / 0x08A8C72C (a0 = this, a1 = the argument): for each element of the vector at (*(this + slot) + 0xC) call
+// 0x08A65A54(arg, element) and 0x08A8C5D0(this, *element, result); then build the pointed-to record's list and return the
+// result of 0x08A5BC54.
+void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
+    Frame frame(game, 0x30u);
+    const u32 vec = word(game, self + s5_off + 0x4u) + 0xCu;
+    u32 i = 0;
+    for (;;) {
+        const u32 begin = word(game, vec);
+        const u32 end = word(game, vec + 0x4u);
+        const u32 elem = begin + i * 4u;
+        const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
+        const bool more = i < count;
+        ++i;
+        if (!more) break;
+        const u32 value = word(game, elem);
+        const u32 result = func_08A65A54(game, arg);
+        func_08A8C5D0(game, self, value, result);
+    }
+    const u32 p = word(game, self + s5_off + 0x4u);
+    func_08B5C094(game, p);
+    const u32 q = p + 0xCu;
+    func_08C2AA40(game, word(game, p + 0xCu), word(game, q + 0x4u));
+    const u32 begin2 = word(game, p + 0xCu);
+    if (begin2 != 0u) func_08A5BC54(game, begin2);
+    func_08A69D68(game, p + 0x8u);
+    func_08A5BC54(game, p);
+}
+
+} // namespace
+
+// 0x0887F600 (a0 = this): the vtables at +0 and +0x70, a 0x54-byte object at +0x74 built by four calls, the one-time entry
+// 0x08D75E00 (vtable 0x08CC1198 on the first init) at +0x78; then two calls on this and the object, and a tail call.
+GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    func_0886AD04(game, self, a1, a2);
+    put(game, self, 0x08CC1130u);
+    put(game, self + 0x70u, 0x08CC116Cu);
+    const u32 node = static_cast<u32>(func_08B62344(game, 0x54u));
+    func_08884420(game, node);
+    func_0886FC04(game, node + 0x14u);
+    func_088710DC(game, node + 0x28u);
+    func_08884AC8(game, node + 0x3Cu);
+    put(game, self + 0x74u, node);
+    const u32 obj = 0x08D75E00u;
+    if (once_begin(game, 0x08D75DF8u)) {
+        put(game, obj, 0x08CC1198u);
+        func_08B64494(game, 0x08D75DF8u);
+    }
+    put(game, self + 0x74u + 0x4u, obj);
+    func_0886AAA4(game, self, word(game, self + 0x74u) + 0x3Cu);
+    func_0886AAA4(game, self, word(game, self + 0x74u));
+    frame.close();
+    func_0886AAA4(game, self, word(game, self + 0x74u) + 0x28u);
+}
+
+// 0x088FF120 (a0 = out): a 0x64-byte object (vtable at its +0 from the one-time entry 0x08D76988 / 0x08D76990) is cleared
+// (memset 0x08B36018 on its +0x44, 0x20 bytes), stored at *out, and the object's flags are set; then a tail call 0x08B28DCC.
+GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 node = static_cast<u32>(func_08B62344(game, 0x64u));
+    put(game, node + 0x30u, 0xFFFFFFFFu);
+    for (u32 offset = 0; offset <= 0x2Cu; offset += 4u) put(game, node + offset, 0u);
+    put(game, node + 0x34u, 0u);
+    put(game, node + 0x38u, 0u);
+    put(game, node + 0x3Cu, 0u);
+    put(game, node + 0x40u, 0u);
+    gt_libc_memset(game, node + 0x44u, 0u, 0x20u);
+    put(game, self, node);
+    const u32 obj = 0x08D76990u;
+    if (once_begin(game, 0x08D76988u)) {
+        put(game, obj, 0x08CC5370u);
+        func_08B64494(game, 0x08D76988u);
+    }
+    put(game, self + 0x4u, obj);
+    put8(game, self + 0x9u, 1u);
+    put8(game, self + 0x8u, 0u);
+    put8(game, self + 0xAu, 0u);
+    put8(game, self + 0xBu, 0u);
+    put8(game, self + 0xCu, 0u);
+    frame.close();
+    return func_08B28DCC(game, self + 0x10u);
+}
+
+// 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
+// gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
+GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_08B225FC(game, self);
+    put(game, self, 0x08CC6740u);
+    const u32 node = static_cast<u32>(func_08B62344(game, 0x9Cu));
+    func_0892991C(game, node + 0x4u);
+    func_0892B758(game, node + 0x78u);
+    put(game, node + 0x90u, 0u);
+    put(game, node + 0x94u, 0u);
+    const u32 obj = 0x08D76A20u;
+    put(game, self + 0x260u, node);
+    if (once_begin(game, 0x08D76A18u)) {
+        put(game, obj, 0x08CC6768u);
+        func_08B64494(game, 0x08D76A18u);
+    }
+    const u32 head = word(game, self + 0x260u);
+    put(game, self + 0x260u + 0x4u, obj);
+    put(game, head, 0u);
+    func_08929980(game, head + 0x4u);
+    func_08B20BA0(game, head + 0x40u);
+    func_08B20BA0(game, head + 0x5Cu);
+    put(game, head + 0x98u, 0xFFFFFFFFu);
+    return 0xFFFFFFFFu;
+}
+
+GT_FUNCTION(0x08A8C828u, func_08A8C828, Void, (Game &game, u32 self, u32 arg)) {
+    walk_list(game, self, arg, 0x3Cu);
+}
+
+// 0x08B9363C: the family with its tail at 0x08D752C4 and the second node at 0x08D752B8.
+GT_FUNCTION(0x08B9363Cu, func_08B9363C, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D75068u, 0x08D752C4u, 0x08D75060u, 0x08D752B8u, 0x08CBF670u, 0x08D752C4u);
+}
+
+// 0x08B95B58: the family with its tail at 0x08D7531C and the second node at 0x08D75310.
+GT_FUNCTION(0x08B95B58u, func_08B95B58, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D750C8u, 0x08D7531Cu, 0x08D750C0u, 0x08D75310u, 0x08CBF92Cu, 0x08D7531Cu);
+}
+
+// 0x08B95D48: the family with its tail at 0x08D75344 and the second node at 0x08D75338.
+GT_FUNCTION(0x08B95D48u, func_08B95D48, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08D75344u);
+}
+
+// 0x08B96C44: the family with its tail at 0x08D7538C and the second node at 0x08D75380.
+GT_FUNCTION(0x08B96C44u, func_08B96C44, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D75078u, 0x08D7538Cu, 0x08D75070u, 0x08D75380u, 0x08CBF9F0u, 0x08D7538Cu);
+}
+
+// 0x08B980D0: the family with its tail at 0x08D753E0 and the second node at 0x08D753D4.
+GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D750B8u, 0x08D753E0u, 0x08D750B0u, 0x08D753D4u, 0x08CBFCD0u, 0x08D753E0u);
+}
+
+// 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
+GT_FUNCTION(0x08BA4064u, func_08BA4064, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08D75DE0u);
+}
+
+// 0x08BA6A68: the family with its tail at 0x08D75E64 and the second node at 0x08D75E58.
+GT_FUNCTION(0x08BA6A68u, func_08BA6A68, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return init_family(game, 0x08D750E8u, 0x08D75E64u, 0x08D750E0u, 0x08D75E58u, 0x08CC1850u, 0x08D75E64u);
+}
+
+} // namespace gt::game

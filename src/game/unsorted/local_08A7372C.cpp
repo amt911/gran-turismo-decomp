@@ -1,0 +1,75 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 signed_quotient(s32 dividend, s32 divisor) {
+    if (divisor == 0) return dividend >= 0 ? 0xFFFFFFFFu : 1u;
+    if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0x80000000u;
+    return static_cast<u32>(dividend / divisor);
+}
+
+u32 signed_remainder(s32 dividend, s32 divisor) {
+    if (divisor == 0) return static_cast<u32>(dividend);
+    if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0u;
+    return static_cast<u32>(dividend % divisor);
+}
+
+u32 unsigned_quotient(u32 dividend, u32 divisor) {
+    if (divisor == 0u) return 0xFFFFFFFFu;
+    return dividend / divisor;
+}
+
+u32 unsigned_remainder(u32 dividend, u32 divisor) {
+    if (divisor == 0u) return dividend;
+    return dividend % divisor;
+}
+
+enum class Field { Word, SignedHalf, UnsignedHalf, SignedByte, UnsignedByte };
+
+u32 field_at(Runtime &rt, u32 address, Field kind) {
+    switch (kind) {
+    case Field::Word: return word(rt, address);
+    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, address))));
+    case Field::UnsignedHalf: return u16_at(rt, address);
+    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(rt, address))));
+    case Field::UnsignedByte: return u8_at(rt, address);
+    }
+    return 0u;
+}
+
+u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
+    Frame frame(game, 0x30u);
+    u32 holder = word(game, a3);
+    if (holder == 0u) gt_core_null_object_check(game);
+    call_virtual(game, holder, vtable_offset, {holder});
+    holder = word(game, a3);
+    const u32 dividend = field_at(game, self + 0x14u, kind);
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 divisor = call_virtual(game, holder, vtable_offset, {holder}).v0;
+    u32 value;
+    if (quotient) {
+        value = is_signed ? signed_quotient(static_cast<s32>(dividend), static_cast<s32>(divisor))
+                          : unsigned_quotient(dividend, divisor);
+    } else {
+        value = is_signed ? signed_remainder(static_cast<s32>(dividend), static_cast<s32>(divisor))
+                          : unsigned_remainder(dividend, divisor);
+    }
+    call_address(game, builder, {frame.at(0u), value});
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A7372Cu, func_08A7372C, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
+    return divide_through(game, self, out, a3, 0x38u, 0x08CB0BA8u, Field::SignedHalf, true, true, 0x08A85B1Cu);
+}
+
+} // namespace gt::game

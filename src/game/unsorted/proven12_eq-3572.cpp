@@ -99,56 +99,7 @@ void append_node(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
     call_set(rt, ctx, 0x08A6A23Cu, {word(rt, list + 4u) + 8u, extra});
 }
 
-void func_08A8C924(Runtime &rt, AllegrexContext &ctx) { append_node(rt, ctx, 0x34u); }
-
-void func_08A8CCF0(Runtime &rt, AllegrexContext &ctx) { append_node(rt, ctx, 0x3Cu); }
-
 // Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
-
-// Replaces the child at self+0x24 with its successor, after registering a new entry and notifying the child.
-void func_08C27E30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(0x0Cu);
-    const u32 argument = frame.at(4u);
-    const u32 created = frame.at(8u);
-
-    call_set(rt, ctx, 0x08A98C1Cu, {holder, 2u});
-    u32 value = word(rt, holder);
-    ctx.gpr[2] = value;
-    const u32 child = word(rt, self + 0x24u);
-    const u32 map = word(rt, value + 0x14u);
-    const u32 entry = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_set(rt, ctx, 0x08A76ACCu, {entry});
-    ctx.gpr[2] = 0x08CB6B88u;
-    put(rt, entry, 0x08CB6B88u);
-    call_set(rt, ctx, 0x08A6972Cu, {entry + 0x14u, child + 0x10u});
-    put(rt, frame.at(0u), entry);
-    call_set(rt, ctx, 0x08A76AB4u, {created, frame.at(0u)});
-    if (map != created) call_set(rt, ctx, 0x08A5BAD8u, {map, word(rt, created)});
-    call_set(rt, ctx, 0x08A5B9ECu, {created});
-
-    value = word(rt, self + 0x24u);
-    ctx.gpr[2] = value;
-    const u32 target = word(rt, value + 0x14u);
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1358u});
-    value = word(rt, holder);
-    const u32 table = word(rt, target);
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = table;
-    const u32 source = word(rt, value + 0x14u);
-    const u32 method = word(rt, table + 0x1Cu);
-    call_set(rt, ctx, 0x08A76AA0u, {argument});
-    call_set(rt, ctx, method, {target, source + 4u, argument});
-    call_set(rt, ctx, 0x08A5B9ECu, {argument});
-
-    const u32 slot = self + 4u;
-    ctx.gpr[2] = slot;
-    if (slot != holder) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, holder)});
-    const u32 next = call_set(rt, ctx, 0x08B5F16Cu, {word(rt, self + 0x24u)});
-    put(rt, self + 0x24u, next);
-    call_set(rt, ctx, 0x08A5B9ECu, {holder});
-}
 
 // Projects `position` with the matrix of entry `index` into the 0..1 screen square at `out`; v0 = 0 when behind.
 
@@ -159,6 +110,3 @@ void func_08C27E30(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3572_p12::name, gt::ReturnKind::kind)
-NEW3572(0x08A8C924u, func_08A8C924, Word);
-NEW3572(0x08A8CCF0u, func_08A8CCF0, Word);
-NEW3572(0x08C27E30u, func_08C27E30, Word);

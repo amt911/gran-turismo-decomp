@@ -114,9 +114,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 
 // 0x08A1C1E0: drops a0 and shifts the arguments down — 0x08B2D61C(a1, a2, a3). Nothing is read or written.
 
-// 0x08ACFFC4: v0 = 0x08CD6B88 (its vtable) is stored at *a0, then the base destructor 0x08AC0194 runs on the object.
-void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(rt, ctx, 0x08CD6B88u, 0x08AC0194u); }
-
 // 0x08AD414C: the same shape with vtable 0x08CD6DA8 and base destructor 0x08AD4430.
 
 // 0x08C76264: the replace of count bytes at a1 (an address inside the data of the holder a0) with t0 bytes of a3.
@@ -176,4 +173,3 @@ void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(r
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p2::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x08ACFFC4u, func_08ACFFC4, Word);

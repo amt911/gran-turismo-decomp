@@ -107,31 +107,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
 // words for the handle at +0x2C into the frame, they are copied to the outputs on success (byte +0x28 set on failure),
 // and the object is unlocked. v0 = 1 on success, 0 otherwise.
 
-// 0x08B28524 (a0 = object): the +4 count must be positive; 0x08B28470 answering non-zero gives 1. Otherwise, when +0x64 is
-// above 0xFFFF it is clamped and 0x8000 bytes from the buffer at +0x5C (starting 0x7FFF in) are pushed through
-// 0x08B272D4 one at a time. v0 = 0x08B279BC's answer, or 1 on the early exit.
-void func_08B28524(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    u32 result;
-    if (static_cast<s32>(word(rt, self + 4u)) > 0 && call(rt, ctx, 0x08B28470u, {self}) != 0u) {
-        result = 1u;
-    } else {
-        if (static_cast<s32>(word(rt, self + 4u)) > 0 && 0xFFFFu < word(rt, self + 0x64u)) {
-            put(rt, self + 0x64u, 0xFFFFu);
-            put_byte(rt, self + 0x58u, 0u);
-            call(rt, ctx, 0x08B272A0u, {self});
-            u32 cursor = word(rt, self + 0x5Cu) + 0x7FFFu;
-            for (u32 remaining = 0x8000u; remaining != 0u; --remaining) {
-                call(rt, ctx, 0x08B272D4u, {self, rt.memory().load8(cursor)});
-                ++cursor;
-            }
-        }
-        result = call(rt, ctx, 0x08B279BCu, {self});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08B2D4E0: a three-step open sequence. Each step records its number in 0x08D68CFC before the call; a negative answer
 // unwinds through 0x08B2D45C (which reads that word, not its own arguments). v0 = the last status read (s0).
 
@@ -305,4 +280,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p4::name, gt::ReturnKind::kind)
-NEW536(0x08B28524u, func_08B28524, Word);

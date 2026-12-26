@@ -42,47 +42,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 u32 record_count(u32 begin, u32 end) { return static_cast<u32>(static_cast<s32>(end - begin) >> 2) * kRecordInverse; }
 
-void func_0888A2A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x180u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 vector = self + 0x40u;
-    if (source == 0u) {
-        const u32 begin = word(rt, vector);
-        const u32 end = word(rt, vector + 4u);
-        const u32 size = record_count(begin, end);
-        put(rt, frame.at(0x150u), kTemplateVtable);
-        put(rt, frame.at(0x154u), 0u);
-        if (size != 0u) call(rt, ctx, kErase, {vector, begin, end});
-        else call(rt, ctx, kInsert, {vector, end, 0u, frame.at(0xACu)});
-        put(rt, frame.at(0x150u), kRecordVtable);
-    }
-    call(rt, ctx, kCopyHeader, {self, source});
-    const u32 count = call_indirect(rt, ctx, word(rt, word(rt, source) + 8u), {source});
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 size = record_count(begin, end);
-    put(rt, frame.at(0xA4u), kTemplateVtable);
-    put(rt, frame.at(0xA8u), 0u);
-    if (count < size) call(rt, ctx, kErase, {vector, begin + count * kRecordSize, end});
-    else call(rt, ctx, kInsert, {vector, end, count - size, frame.at(0u)});
-    put(rt, frame.at(0xA4u), kRecordVtable);
-    u32 offset = 0u;
-    for (s32 index = 0;; ++index) {
-        const u32 first = word(rt, vector);
-        const u32 record = first + offset;
-        offset += kRecordSize;
-        if (!(index < static_cast<s32>(record_count(first, word(rt, vector + 4u))))) break;
-        const u32 object = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x18u), {source});
-        if (object == 0u) continue;
-        const u32 value = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x3Cu), {source});
-        call(rt, ctx, kCopyRecord, {record, object, value});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace big_0888A2A8
 } // namespace gt::game
 
-GT_DECOMP(0x0888A2A8u, gt::game::big_0888A2A8::func_0888A2A8, gt::ReturnKind::Word);

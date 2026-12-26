@@ -230,34 +230,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // otherwise func_08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
 // func_08BDA4F0(element, sp, element + 8), the pair copied to sp first. v0 = the last call's answer.
 
-// 0x08BEE82C (a0 = the list head, a1 = the key): walks the list from word(a0) while func_089FD6E0(key, node's word at
-// +8) answers nonzero: func_08B5C094(node), func_08A5B9EC(node + 8) and func_08A5BC54(node, 0xC, 4) free it. A head that
-// is the list itself returns it; otherwise v0 = the node that closed the walk.
-void func_08BEE82C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, list);
-    if (node == list) {
-        ctx.gpr[2] = node;
-        return;
-    }
-    for (;;) {
-        const u32 next = word(rt, node);
-        if (call_set(rt, ctx, 0x089FD6E0u, {key, word(rt, node + 8u)}) != 0u) {
-            call_set(rt, ctx, 0x08B5C094u, {node});
-            call_set(rt, ctx, kDestroy, {node + 8u});
-            call_set(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        }
-        node = next;
-        if (node == list) {
-            ctx.gpr[2] = node;
-            return;
-        }
-    }
-}
-
 // 0x08C2C4E0 (a0 = first, a1 = last, a2 = source): every 0xC-byte element from first on (stopping at last) gets
 // func_08A6A23C(element, source), the source's word at +4 at +4, and — unless the element is the source — the source's
 // word at +8 through func_08A5BAD8(element + 8, that word). v0 = element + 8 on that skipped path, else the assign's.
@@ -277,4 +249,3 @@ void func_08BEE82C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_f1::name, gt::ReturnKind::kind)
-NEW939(0x08BEE82Cu, func_08BEE82C, Word);

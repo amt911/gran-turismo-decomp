@@ -75,58 +75,6 @@ private:
     float saved_[12];
 };
 
-// 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers f21. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
-// answering 0, 0x08B663A4(f12) is compared with the float at 0x08CB62B4: above it the 0x28-byte request at sp is built (1
-// at +0, 0x08CB5E3C at +4, 0 at +0x20, then 0x08B70F28(f12)'s answer at +8 and +0x10, 1 at +0xC and +0x14, 0 at +0x18 and
-// +0x1C) and 0x08B6E524(sp) decides, a mode of 2 skipping that call: the 0x21 case (mode 2 or a zero answer) puts 0x21 in
-// the slot 0x08B77D40 answers, a non-zero word(sp + 0x20) overwrites it with that word, and 0x08B71EC8(word(sp + 0x18),
-// word(sp + 0x1C)) finishes. f0 = f21 on the early exits, else its f0.
-void func_08B66D54(Runtime &rt, AllegrexContext &ctx) {
-    SavedFloats floats(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const float f20 = ctx.fpr[12];
-    const u32 argument0 = ctx.gpr[4];
-    const u32 argument1 = ctx.gpr[5];
-    const u32 argument2 = ctx.gpr[6];
-    const u32 argument3 = ctx.gpr[7];
-    const float f21 = call_float(rt, ctx, 0x08B6A1ACu, {argument0, argument1, argument2, argument3}, {f20}).f0;
-    const u32 mode = word(rt, 0x08C96698u);
-    if (mode == 0xFFFFFFFFu) {
-        ctx.fpr[0] = f21;
-        return;
-    }
-    if (call(rt, ctx, 0x08B6ECB0u, {argument0, argument1, argument2, argument3}) != 0u) {
-        ctx.fpr[0] = f21;
-        return;
-    }
-    const float probe = call_float(rt, ctx, 0x08B663A4u, {argument0, argument1, argument2, argument3}, {f20}).f0;
-    if (!(float_at(rt, 0x08CB62B4u) < probe)) {
-        ctx.fpr[0] = f21;
-        return;
-    }
-    put(rt, frame.at(0u), 1u);
-    put(rt, frame.at(4u), 0x08CB5E3Cu);
-    put(rt, frame.at(0x20u), 0u);
-    const u32 request = call_float(rt, ctx, 0x08B70F28u, {argument0, argument1, argument2, argument3}, {f20}).v0;
-    put(rt, frame.at(8u), request);
-    put(rt, frame.at(0x10u), request);
-    put(rt, frame.at(0xCu), 1u);
-    put(rt, frame.at(0x14u), 1u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    bool skipped = mode == 2u;
-    if (!skipped) skipped = call(rt, ctx, 0x08B6E524u, {frame.at(0u)}) == 0u;
-    if (skipped) {
-        const u32 slot = call(rt, ctx, 0x08B77D40u, {});
-        put(rt, slot, 0x21u);
-    }
-    if (word(rt, frame.at(0x20u)) != 0u) {
-        const u32 slot = call(rt, ctx, 0x08B77D40u, {});
-        put(rt, slot, word(rt, frame.at(0x20u)));
-    }
-    ctx.fpr[0] = call_float(rt, ctx, 0x08B71EC8u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu))}, {}).f0;
-}
-
 // 0x08ACEBC4 (a0 = this): the constructor. Vtable 0x08CD6B28 at +0, 0x08B2EE10(this + 4, 2, 0x300) and
 // 0x08B2EE10(this + 0x18, 2, 0x303), 0x08B2EDD4(this + 0x2C, 0x08CB49D4), 0x08B0CC04(this + 0x40), two zero bytes at +0x160
 // and +0x162, 0x08B28DCC(this + 0x164), this + 0x240 stored at +0x244, zeros at +0x300, +0x30C, +0x314, +0x31C, +0x328,
@@ -175,60 +123,8 @@ void func_08B66D54(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A5B9EC(temp). 0x08A983E8(sp, sp + 0x28) then moves into the object (0x08A5BAD8 when they differ) and the three locals
 // are released. v0 = the last release's answer.
 
-// 0x08BD48FC switches on the word at +0x10: 3 hands the float at +0x18 with (a1, this) to 0x08AF2978 and returns; anything
-// but 2 goes to 0x08AF213C(this). For 2 it reads the table held at word(this + 4) (word +0x30 entries, u16 +0x10 of
-// 0x30-byte records), asks 0x089063A8 whether the key matches one record (the signed byte at +0x14 when the word at +0x0C is
-// negative, or its value as an index) and then formats that record's float at +4 through 0x08906304 into 0x08AF2978(a1,
-// record). The split when the word at +0x0C is negative is "every record" (0x08BD2EB4 supplies the index each time) against
-// one record. v0 = the last call's answer (the table span when the loop is empty).
-void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 kind = word(rt, self + 0x10u);
-    if (kind == 3u) {
-        call_float(rt, ctx, 0x08AF2978u, {argument, self}, {float_at(rt, self + 0x18u)});
-        return;
-    }
-    if (kind != 2u) {
-        call(rt, ctx, 0x08AF213Cu, {self});
-        return;
-    }
-    const u32 formatter = call(rt, ctx, 0x08BD2E04u, {frame.at(4u), argument, 0u});
-    const u32 key = call(rt, ctx, 0x08BD2DDCu, {argument, static_cast<u32>(signed_byte_at(rt, self + 0x14u))});
-    const u32 index = word(rt, self + 0xCu);
-    const u32 object = word(rt, word(rt, self + 4u));
-    if (static_cast<s32>(index) >= 0) {
-        if (call(rt, ctx, 0x089063A8u, {object, key, index}) == 0u) return;
-        const u32 record = word(rt, object + 0x30u) + index * 48u;
-        const GuestResult formatted = call_float(rt, ctx, 0x08906304u, {formatter, record + 4u}, {});
-        call_float(rt, ctx, 0x08AF2978u, {argument, self}, {formatted.f0});
-        return;
-    }
-    const u32 entries = word(rt, object + 0x30u);
-    const u32 span = static_cast<u32>(rt.memory().load16(object + 0x10u)) * 48u;
-    u32 record = entries;
-    const u32 end = entries + span;
-    u32 entry_index = 0u;
-    ctx.gpr[2] = span;
-    if (record == end) return;
-    do {
-        if (call(rt, ctx, 0x089063A8u, {object, key, entry_index}) != 0u) {
-            put(rt, frame.at(0u), entry_index);
-            const u32 value = call(rt, ctx, 0x08BD2EB4u, {self, frame.at(0u), entry_index});
-            const GuestResult formatted = call_float(rt, ctx, 0x08906304u, {formatter, record + 4u}, {});
-            call_float(rt, ctx, 0x08AF2978u, {argument, value}, {formatted.f0});
-        }
-        record += 0x30u;
-        ++entry_index;
-    } while (record != end);
-}
-
 } // namespace
 } // namespace new_batch_main_1886
 } // namespace gt::game
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
-NEW1624(0x08B66D54u, func_08B66D54, Float);
-NEW1624(0x08BD48FCu, func_08BD48FC, Word);

@@ -264,8 +264,6 @@ void build_float_strings4(Runtime &rt, AllegrexContext &ctx) {
     if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, array_value});
     call_set(rt, ctx, 0x08A5B9ECu, {array, array_value});
 }
-void func_0882EF30(Runtime &rt, AllegrexContext &ctx) { build_float_strings4(rt, ctx); }
-
 // --- 0x08830350 (a0 = the output object) ----------------------------------------------------------------------
 // 0x0885EC1C(0x088294D0(...)) answers a count; 0x088D6294(object + 4, index) fills an array at sp + 8 with that many
 // strings, each assigned to the same element of the array at word(sp + 8) + 0x14. The array is assigned to a0.
@@ -354,4 +352,3 @@ void func_0882EF30(Runtime &rt, AllegrexContext &ctx) { build_float_strings4(rt,
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_f14::name, gt::ReturnKind::kind)
 
-NEW551(0x0882EF30u, func_0882EF30, Word);

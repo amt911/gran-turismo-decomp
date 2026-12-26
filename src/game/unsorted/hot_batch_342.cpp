@@ -93,9 +93,6 @@ void find_unrolled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = last;
 }
-void func_08C47208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_unrolled(rt, ctx); }
-void func_08C47338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_unrolled(rt, ctx); }
-
 // The tree insert with a position hint over keys that are strings (a string's characters at word +0x10 of a node, its length at
 // characters - 0xC). Its callees are insert a key without a hint (0x08B948FC), insert next to a node (0x08B947FC), memcmp
 // and the neighbour of a node (0x08B5F174 before, 0x08B5F100 after). Words of the tree: +4 is the header node, +0xC / +0x10 the first / last
@@ -144,8 +141,6 @@ void hint_insert(Runtime &rt, AllegrexContext &ctx, const HintInsert &callees) {
     SavedRegisters saved(ctx);
     ctx.gpr[2] = insert_with_hint(rt, ctx, callees);
 }
-void func_08B94A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, {0x08B948FCu, 0x08B947FCu}); }
-
 // Static initialisers: when a0 is 1 and a1 is 0xFFFF, 0x08A92114 registers the object O (a0 = the table's first word, size a2)
 // and 0x0897D534 on it, then each row copies two words from a table into the frame (a pair) and calls the row callee with
 // (entry, name, &pair, O); rows run from the last frame slot down to offset 0. v0 is 1 (a0 differs), 0xFFFF (a1 differs) or the
@@ -216,36 +211,8 @@ const StaticRow kRows089F63BC[] = {{0x08CF5A6Cu, 0x08CA8378u, 0x08C8D9D4u}, {0x0
                                    {0x08CF5A2Cu, 0x08CA83A0u, 0x08C8D9B4u}, {0x08CF5A1Cu, 0x08CA83A8u, 0x08C8D9ACu},
                                    {0x08CF5A0Cu, 0x08CA83B4u, 0x08C8D9A4u}, {0x08CF59FCu, 0x08CA83B8u, 0x08C8D99Cu}};
 
-void func_089890C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF42D0u, 0x08CA3970u, 0x200u, 0x08988EECu,
-                                 0x0898A0C0u, 0x08988F10u, 0x0898AB10u, 0x0898AACCu, 0x08BEFD08u, kRows089890C8, 5u};
-    static_init(rt, ctx, init);
-}
-void func_089CA7B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF4EC0u, 0x08CA66A0u, 0x170u, 0x089CA6D4u,
-                                 0x089CAF80u, 0x089CA6F8u, 0x089CB144u, 0x089CB100u, 0x08C01DC0u, kRows089CA7B0, 5u};
-    static_init(rt, ctx, init);
-}
-void func_0899D690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CA0000u, false, 0x08CF46E8u, 0x08CA48A0u, 0x170u, 0x0899D014u,
-                                 0x0899E65Cu, 0x0899D038u, 0x0899E22Cu, 0x0899E1E8u, 0x08BF40C0u, kRows0899D690, 8u};
-    static_init(rt, ctx, init);
-}
-void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CB0000u, false, 0x08CF59D0u, 0x08CA836Cu, 0xA0u, 0x089F60F8u,
-                                 0x089F7534u, 0x089F611Cu, 0x089F7098u, 0x089F6F30u, 0x08C0B584u, kRows089F63BC, 8u};
-    static_init(rt, ctx, init);
-}
-
 } // namespace
 } // namespace hot_batch_342
 } // namespace gt::game
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
-HOT342(0x08C47208u, func_08C47208, Word);
-HOT342(0x08C47338u, func_08C47338, Word);
-HOT342(0x08B94A58u, func_08B94A58, Word);
-HOT342(0x089890C8u, func_089890C8, Word);
-HOT342(0x089CA7B0u, func_089CA7B0, Word);
-HOT342(0x0899D690u, func_0899D690, Word);
-HOT342(0x089F63BCu, func_089F63BC, Word);

@@ -150,9 +150,6 @@ inline void type_key_cast(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     }
     ctx.gpr[2] = word(rt, self) + 4u;
 }
-void func_08BB9C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { type_key_cast(rt, ctx, 0x08D76050u, 0x08D76084u); }
-void func_08BB9E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { type_key_cast(rt, ctx, 0x08D76048u, 0x08D76078u); }
-
 // func_08B893E8 / func_08B894E4 (a family: the element size 1 << Shift, the largest element count, the range copy and the range destroy differ): std::vector<T>::reserve(this, n) with an allocator (func_08A5BC20(bytes, 4) / func_08A5BC54(block, bytes, 4)).
 // n above the largest count calls func_08B5ADDC(D_08C986E4) (the length_error throw: it does not return); when the capacity (this[2] - this[0]) >> Shift is below n: a new block of n elements is allocated, [this[0], this[1]) is copied into it by copy(begin, end, block, sp) and
 // the old elements destroyed by destroy(this[0], this[1], sp + 1), the old block is freed when set, and this[0..2] = (block, block + size, block + n elements). v0 = the new end, or the capacity compare (0) when nothing had to grow.
@@ -318,8 +315,6 @@ inline void bool_property_a(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     ctx.gpr[4] = frame.at(0u);
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_088342F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bool_property_a(rt, ctx, 0x0885EF50u, 0x0885EF44u, 0x0885EF24u); }
-
 // func_0884A5CC / func_0884A6DC (a family: the two accessors differ): a boolean script property of o = func_08846E50(the object that func_08847008 fills in; null: func_08A5BB7C(D_08C9CBBC) first). With argc > 0 a setter: the argument object *args (null: func_08A5BB7C(D_08C9CB80)
 // first) answers its virtual slot 0x3C and set(o, answer != 0) stores it; otherwise a getter: func_08A85B1C(sp, get(o)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed. v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the setter half (argc > 0, 0x0884A5E8 / 0x0884A6F8), the null-object assertion of the getter and `out` being the holder never ran: only the getter was compared.
@@ -382,9 +377,6 @@ inline void bool_property_b(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     ctx.gpr[4] = frame.at(0u);
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_0884A5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bool_property_b(rt, ctx, 0x088D4C60u, 0x088D4C50u); }
-void func_0884A6DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bool_property_b(rt, ctx, 0x088D4DACu, 0x088D4D9Cu); }
-
 }  // namespace
 }  // namespace hot_batch_88
 }  // namespace gt::game
@@ -395,8 +387,6 @@ void func_0884A6DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bo
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
 // Not registered (every case reaches an import stub (not comparable: sceUtility)): HOT88(0x08AB9B04u, func_08AB9B04, Word);
-HOT88(0x08BB9C24u, func_08BB9C24, Word);
-HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);
 HOT88(0x08B893E8u, func_08B893E8, Word);
 HOT88(0x08B894E4u, func_08B894E4, Word);
@@ -407,9 +397,6 @@ HOT88(0x08828ABCu, func_08828ABC, Word);
 // Not registered (no compared case changed memory): HOT88(0x088285ACu, func_088285AC, Word);
 // Not registered (no compared case changed memory): HOT88(0x088286B8u, func_088286B8, Word);
 // Not registered (no compared case changed memory): HOT88(0x088341ECu, func_088341EC, Word);
-HOT88(0x088342F4u, func_088342F4, Word);
-HOT88(0x0884A5CCu, func_0884A5CC, Word);
-HOT88(0x0884A6DCu, func_0884A6DC, Word);
 // Not registered (no compared case changed memory): HOT88(0x0883365Cu, func_0883365C, Word);
 // Not registered (no compared case changed memory): HOT88(0x08845BA8u, func_08845BA8, Word);
 // Not registered (no compared case changed memory): HOT88(0x0898BAB4u, func_0898BAB4, Word);

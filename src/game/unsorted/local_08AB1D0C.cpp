@@ -1,0 +1,59 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+enum class FieldKind { SignedByte, UnsignedByte, SignedHalf, UnsignedHalf, Word };
+
+enum class CompareOp { Equal, NotEqual, FieldAtLeast, ResultAtLeast, FieldAtLeastUnsigned, ResultAtLeastUnsigned, Product };
+
+u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
+    switch (kind) {
+    case FieldKind::SignedByte: return static_cast<u32>(s8_at(rt, address));
+    case FieldKind::UnsignedByte: return u8_at(rt, address);
+    case FieldKind::SignedHalf: return static_cast<u32>(s16_at(rt, address));
+    case FieldKind::UnsignedHalf: return u16_at(rt, address);
+    case FieldKind::Word: return word(rt, address);
+    }
+    return 0u;
+}
+
+// The Adhoc comparison family. `self + 0x14` holds the left operand; a3 is a holder whose word 0 is the right
+// operand's object, called through vtable `slot`. `emit` is new_bool_object (0x08A97A6C), new_integer_object
+// (0x08A85B1C) or new_day_object (0x08A5FA8C); the caller's holder (a1) is reset from the stack holder, which is
+// then destroyed. v0 ends as the destroy's result.
+u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, a3);
+    const u32 field = load_field(game, a0 + 0x14u, kind);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 result = call_pointer(game, word(game, table + slot), {object}).v0;
+    u32 argument_value = 0u;
+    switch (op) {
+    case CompareOp::Equal: argument_value = (field ^ result) == 0u ? 1u : 0u; break;
+    case CompareOp::NotEqual: argument_value = (field ^ result) != 0u ? 1u : 0u; break;
+    case CompareOp::FieldAtLeast: argument_value = static_cast<s32>(field) >= static_cast<s32>(result) ? 1u : 0u; break;
+    case CompareOp::ResultAtLeast: argument_value = static_cast<s32>(result) >= static_cast<s32>(field) ? 1u : 0u; break;
+    case CompareOp::FieldAtLeastUnsigned: argument_value = field >= result ? 1u : 0u; break;
+    case CompareOp::ResultAtLeastUnsigned: argument_value = result >= field ? 1u : 0u; break;
+    case CompareOp::Product: argument_value = static_cast<u32>(static_cast<s32>(field) * static_cast<s32>(result)); break;
+    }
+    call_address(game, emit, {frame.at(0u), argument_value});
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+GT_FUNCTION(0x08AB1D0Cu, func_08AB1D0C, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
+    return compare_field(game, a0, out, a3, 0x44u, FieldKind::UnsignedByte, CompareOp::Product, 0x08CB3AF0u, 0x08A85B1Cu);
+}
+
+} // namespace gt::game

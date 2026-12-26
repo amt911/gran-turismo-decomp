@@ -354,31 +354,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // else 0x0892FBE0(map), the table again and 0x08937918(table, key pair, &value) - a hit stores +0x10/+0x14 and the pair and
 // answers 1.
 
-// 0x08975F1C (a0 = self, a1 = an object): fill a temporary request at +0xC..+0x18 (0x08D74FD0+0xC, -1, 0x08CCDA08, and an
-// output slot) and hand it to the object's virtual at +8; then release the first temporary and 0x08974698(self, &output).
-void func_08975F1C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 out = frame.at(4u);
-    put(rt, frame.at(0x10u), 0x08D74FD0u + 0xCu);
-    put(rt, frame.at(0x14u), 0xFFFFFFFFu);
-    put(rt, frame.at(0xCu), 0x08CCDA08u);
-    put(rt, frame.at(0x18u), out);
-    call_slot(rt, ctx, object, 8u, {object, frame.at(0xCu)});
-    const u32 link = word(rt, frame.at(0x10u));
-    const u32 block = link - 0xCu;
-    ctx.gpr[3] = link;
-    ctx.gpr[2] = 0x08CCD990u;
-    put(rt, frame.at(0xCu), 0x08CCD990u);
-    if (block != 0x08D74FD0u) {
-        // The asm's delay slot passes v1 - 4 (the link word minus 4), not the block address.
-        const u32 status = call(rt, ctx, 0x08B60804u, {link - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(status) <= 0) call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08974698u, {self, out});
-}
-
 // 0x08A514DC (a0 = the object): mark +0x5C, 0x08B28C74(a0+0x30), 0x08B2E224 and 0x08B2E28C on the +0x2C owner, release the
 // +0x28, +0xC and +0x10 blocks, take the global lock, release and clear the +0 and +4 blocks, and tail-call the unlock.
 
@@ -489,4 +464,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p10::name, gt::ReturnKind::kind)
-NEW15(0x08975F1Cu, func_08975F1C, Word);

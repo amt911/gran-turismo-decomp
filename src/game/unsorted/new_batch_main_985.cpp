@@ -38,92 +38,6 @@ u32 mult_low(u32 a, u32 b) {
 // the halfword pair at +0xA8, choosing between the "update" and the "clear" half by the bits of +0x98 and +0x9C at the
 // signed byte +0xB. v0 = the word at +0x9C of the outer object when the chain is empty, else the last branch's value.
 
-// 0x08B8B9E8 (a0 = first element, a1 = one past the last; 24 bytes each): the destructor of an array of elements. For
-// every element but the last (the count is (byte length >> 3) / 3 through the 0xAAAAAAAB magic) it copies the pair at
-// 0x08B8B9E8's own words 0/4 into the element's words 0/4, runs 0x08B8A654 over a fresh 0x08A5BC20 block, destroys the
-// element with 0x08B8AD88, and finally 0x08B8A644 / 0x08A5BC54 release the two blocks. v0 = the loop test that ended it.
-void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 s4 = end - begin;
-    const u32 s7 = begin + 8u;
-    const u32 s6 = begin;
-    u32 s5 = s4 - 0x18u;
-    u32 s3 = end - 0x18u;
-    u32 s2 = end;
-    u32 v0 = 0u;
-    constexpr u32 kMagic = 0xAAAAAAABu;
-    for (;;) {
-        s2 -= 0x18u;
-        const u32 element = s2 + 8u;
-        const u32 quotient = mult_low(arithmetic_shift(s4, 3u), kMagic);
-        v0 = (static_cast<s32>(quotient) < 2) ? 1u : 0u;
-        if (v0 != 0u) break;
-        s4 -= 0x18u;
-        const u32 low = word(rt, s3);
-        const u32 high = word(rt, s3 + 4u);
-        put(rt, frame.at(0x30u), 0u);
-        put(rt, frame.at(0x24u), high);
-        put(rt, frame.at(0x20u), low);
-        const u32 from = word(rt, s2 + 8u);
-        const u32 to = word(rt, element + 4u);
-        put(rt, frame.at(0x2Cu), 0u);
-        const u32 size = (to - from) & ~1u;
-        put(rt, frame.at(0x28u), 0u);
-        ctx.gpr[2] = size;
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {size, 4u});
-        put(rt, frame.at(0x28u), block);
-        put(rt, frame.at(0x2Cu), block);
-        put(rt, frame.at(0x30u), block + size);
-        ctx.gpr[2] = block;
-        const u32 copied = call(rt, ctx, 0x08B8A654u, {word(rt, s2 + 8u), word(rt, element + 4u), block, frame.at(3u)});
-        const u32 own = word(rt, s6);
-        const u32 own_high = word(rt, s6 + 4u);
-        put(rt, s3, own);
-        put(rt, s3 + 4u, own_high);
-        s3 -= 0x18u;
-        put(rt, frame.at(0x2Cu), copied);
-        if (element != s7) call(rt, ctx, 0x08B8AD88u, {element, s7});
-        const u32 count = mult_low(arithmetic_shift(s5, 3u), kMagic);
-        const u32 base = word(rt, frame.at(0x28u));
-        const u32 held = word(rt, frame.at(0x2Cu));
-        const u32 third = word(rt, frame.at(0x24u));
-        const u32 first = word(rt, frame.at(0x20u));
-        const u32 inner = (held - base) & ~1u;
-        put(rt, frame.at(0xCu), third);
-        s5 -= 0x18u;
-        put(rt, frame.at(8u), first);
-        put(rt, frame.at(0x10u), 0u);
-        put(rt, frame.at(0x14u), 0u);
-        put(rt, frame.at(0x18u), 0u);
-        ctx.gpr[2] = inner;
-        const u32 block2 = call(rt, ctx, 0x08A5BC20u, {inner, 4u});
-        put(rt, frame.at(0x18u), block2 + inner);
-        put(rt, frame.at(0x10u), block2);
-        put(rt, frame.at(0x14u), block2);
-        ctx.gpr[2] = block2;
-        const u32 copied2 = call(rt, ctx, 0x08B8A654u,
-                                 {word(rt, frame.at(0x28u)), word(rt, frame.at(0x2Cu)), block2, frame.at(2u)});
-        put(rt, frame.at(0x14u), copied2);
-        const u32 limit2 = block2 + inner;
-        // The end stays `copied2` (saved above): 0x08B8B7B4 answers nothing the original keeps.
-        call(rt, ctx, 0x08B8B7B4u, {s6, 0u, count, frame.at(8u), limit2});
-        call(rt, ctx, 0x08B8A644u, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(1u)});
-        const u32 live2 = word(rt, frame.at(0x10u));
-        const u32 limit3 = word(rt, frame.at(0x18u));
-        const u32 size2 = arithmetic_shift(limit3 - live2, 1u) << 1;
-        if (live2 != 0u) call(rt, ctx, 0x08A5BC54u, {live2, size2, 4u});
-        const u32 held2 = word(rt, frame.at(0x28u));
-        call(rt, ctx, 0x08B8A644u, {held2, word(rt, frame.at(0x2Cu)), frame.at(0u)});
-        const u32 live = word(rt, frame.at(0x28u));
-        const u32 limit = word(rt, frame.at(0x30u));
-        const u32 size3 = arithmetic_shift(limit - live, 1u) << 1;
-        if (live != 0u) call(rt, ctx, 0x08A5BC54u, {live, size3, 4u});
-    }
-    ctx.gpr[2] = v0;
-}
-
 // 0x08C32AFC (a1 = a container, a2 = a pointer to a holder word): 0x08C319D8 prepares the local at sp+4; when the
 // holder is null the iterator pair at sp is built with 0x08A98C1C / 0x08A5BAD8 / 0x08A5B9EC and each element runs
 // through the virtual slot 0x88 of the object the holder points at; when it is not, slot 0x78 decides between a loop
@@ -174,4 +88,3 @@ void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW985(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_985::name, gt::ReturnKind::kind)
-NEW985(0x08B8B9E8u, func_08B8B9E8, Word);

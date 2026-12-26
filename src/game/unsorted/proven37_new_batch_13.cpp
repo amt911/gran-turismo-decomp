@@ -109,38 +109,6 @@ private:
 // 0x08C47150 (a0 = container with an end pointer at +4, a1 = an element): when the container's end is not a1 + 4, the range
 // [a1 + 4, end) is moved down over a1 (0x08B79BAC), then the end shrinks by one element; v0 = a1.
 
-// 0x08C4AD04 (a0 = source, a1 = end, a2 = destination): copies records of 0x70 bytes from [a0, a1) to a2 and answers the end of
-// the destination. A null destination skips its first record (the asm tests the destination at the loop head only once) and
-// writes from 0x70 on; v0 = a2 + records * 0x70.
-void func_08C4AD04(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (source == end) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    for (;;) {
-        const u32 source_end = source + 0x70u;
-        if (destination != 0u) {
-            for (u32 offset = 0u; offset < 0x70u; offset += 0x10u) {
-                const u32 w0 = word(rt, source + offset);
-                const u32 w1 = word(rt, source + offset + 4u);
-                const u32 w2 = word(rt, source + offset + 8u);
-                const u32 w3 = word(rt, source + offset + 0xCu);
-                put(rt, destination + offset, w0);
-                put(rt, destination + offset + 4u, w1);
-                put(rt, destination + offset + 8u, w2);
-                put(rt, destination + offset + 0xCu, w3);
-            }
-        }
-        destination += 0x70u;
-        source = source_end;
-        if (end == source_end) break;
-    }
-    ctx.gpr[2] = destination;
-}
-
 // An adjustor call: 0x08C5477C(self + the vtable's -0xC word, 0xA) answers a value that 0x08B5FB4C(self, a1, a2, value) gets as
 // its fourth argument (a tail call).
 void adjusted_tail(Runtime &rt, AllegrexContext &ctx, u32 tail_target) {
@@ -484,4 +452,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p37::name, gt::ReturnKind::kind)
-NEW13(0x08C4AD04u, func_08C4AD04, Word);

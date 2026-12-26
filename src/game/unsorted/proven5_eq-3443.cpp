@@ -106,52 +106,6 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 
 // func_08A467F0(holder = a0): the list build with 0x08CAE464 and the 4 entries at 0x08CDF018.
 
-// func_0880FEE4(this = a0): 0x0896BDF8(this), vtables 0x08CB97A8 at +0 and 0x08CB99E0 at +0x38, a 0x2E0-byte block
-// (0x08B62344) cleared and set up (its +0x230 and +0x23C pairs zeroed, +0x26C = -1, +0x290 = 0x5B8D7F,
-// +0x2CA = 4, +0x2D4 = 1.0f, +0x2C8 = 0, then 0x08A76AA0(block + 0x2D8)) and stored at +0xE8; the static at
-// 0x08D75110 (vtable 0x08CBCFE8) behind the guard 0x08D75108 goes at +0xEC.
-void func_0880FEE4(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGuard = 0x08D75108u;
-    constexpr u32 kStatic = 0x08D75110u;
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CB97A8u);
-    put(rt, self + 0x38u, 0x08CB99E0u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x2E0u});
-    put(rt, block, 0u);
-    put(rt, block + 4u, 0u);
-    rt.memory().store8(block + 8u, 0u);
-    rt.memory().store8(block + 9u, 0u);
-    put(rt, block + 0x10u, 0u);
-    put(rt, block + 0x234u, 0u);
-    put(rt, block + 0x238u, 0u);
-    put(rt, block + 0x230u, 0u);
-    put(rt, block + 0x244u, 0u);
-    put(rt, block + 0x240u, 0u);
-    put(rt, block + 0x26Cu, 0xFFFFFFFFu);
-    put(rt, block + 0x290u, 0x5B8D7Fu);
-    rt.memory().store16(block + 0x2CAu, 4u);
-    put_float(rt, block + 0x2D4u, 1.0f);
-    put(rt, block + 0x23Cu, 0u);
-    put(rt, block + 0x270u, 0u);
-    put(rt, block + 0x274u, 0u);
-    put(rt, block + 0x278u, 0u);
-    put(rt, block + 0x294u, 0u);
-    rt.memory().store16(block + 0x2C8u, 0u);
-    (void)call(rt, ctx, 0x08A76AA0u, {block + 0x2D8u});
-    put(rt, self + 0xE8u, block);
-    ctx.gpr[2] = lui_of(kStatic);
-    if (signed_byte(rt, kGuard) == 0) {
-        const u32 granted = call(rt, ctx, 0x08B6441Cu, {kGuard});
-        if (granted != 0u) {
-            put(rt, kStatic, 0x08CBCFE8u);
-            (void)call(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    put(rt, self + 0xECu, kStatic);
-}
-
 // func_08AF2D98(out = a0, first = a1, second = a2): a 0xA8-byte block (0x08B62344) taking (first, second) at +0/+4,
 // 0.5f at +0x18, 2000.0f at +0x60, 1.0f at +0x50/+0x58/+0x5C, bytes 1 at +0x4C/+0x54/+0x55 and its words zeroed,
 // stored at *out; the static 0x08D77288 (vtable 0x08CD7138) behind the guard 0x08D77280 goes at out + 4.
@@ -170,4 +124,3 @@ void func_0880FEE4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p5::name, gt::ReturnKind::kind)
-NEW3443(0x0880FEE4u, func_0880FEE4, Word);

@@ -139,12 +139,6 @@ void func_08BC5178(Runtime &rt, AllegrexContext &ctx) { variadic_init(rt, ctx, 0
 // 0x08BC60E4: the same with the initializer 0x08BC6018.
 void func_08BC60E4(Runtime &rt, AllegrexContext &ctx) { variadic_init(rt, ctx, 0x08BC6018u); }
 
-// 0x08C1E04C: a half at +0x14 from the object's vtable slot 0x38.
-void func_08C1E04C(Runtime &rt, AllegrexContext &ctx) { store_scalar_from_virtual(rt, ctx, 0x08CAF6D0u, 0x38u, 0x14u, Scalar::Half); }
-
-// 0x08C1E458: a byte at +0x14 from the object's vtable slot 0x34.
-void func_08C1E458(Runtime &rt, AllegrexContext &ctx) { store_scalar_from_virtual(rt, ctx, 0x08CAFA78u, 0x34u, 0x14u, Scalar::Byte); }
-
 // 0x08C24790: a half at +0x14 from the object's vtable slot 0x48.
 
 // 0x08C247E4: a byte at +0x14 from the object's vtable slot 0x44.
@@ -188,57 +182,6 @@ void func_08C1E458(Runtime &rt, AllegrexContext &ctx) { store_scalar_from_virtua
 // 0x088479B0: action 0x088D59B8.
 
 // 0x088548B0: 0x088547C4(scope), 0x08854678(scope) -> 0x088A719C.
-
-// 0x0885FC4C (a0 = a holder): runs three calls on the object it holds -- 0x08866918 on the object, then 0x088D6E58 and
-// 0x088D5EAC on the word at the object's +0x5AC (the second with +4) -- and ends in a tail call 0x088F27F8(object + 0x45A4,
-// result of the third call).
-void func_0885FC4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    u32 member = 0u;
-    u32 argument = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08866918u, {word(rt, holder)});
-        const u32 object = word(rt, holder);
-        call(rt, ctx, 0x088D6E58u, {word(rt, object + 0x5ACu)});
-        const u32 again = word(rt, holder);
-        member = again + 0x45A4u;
-        argument = call(rt, ctx, 0x088D5EACu, {word(rt, again + 0x5ACu) + 4u});
-    }
-    tail_call(ctx, 0x088F27F8u, {member, argument});
-}
-
-// 0x088E4464 (a0 = a holder): while the object at *a0 answers non-zero from its vtable slot 0x4C, 0x08B1A844 is asked; a
-// non-zero answer ends the loop, otherwise 0x08B2E2B8(0x7D0) runs and the object is asked again.
-void func_088E4464(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    for (;;) {
-        const u32 object = word(rt, holder);
-        if (call_virtual(rt, ctx, object, 0x4Cu, {object}).v0 == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (call(rt, ctx, 0x08B1A844u) != 0u) return;
-        call(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-    }
-}
-
-// 0x088ED0D4 (a0 = an object, a1 = a byte, a2 = 8 bytes of data): the two words at a2 and the byte go to a 9-byte block on
-// the frame, then the object's vtable slot 0xF4 runs with (object, 0, -1, 0xB, block, 0xC).
-void func_088ED0D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = structured::unaligned_word(rt, source);  // the eight bytes may start anywhere
-    const u32 second = structured::unaligned_word(rt, source + 4u);
-    put_byte(rt, frame.at(0x08), value);
-    put(rt, frame.at(0x04), second);
-    put(rt, frame.at(0x00), first);
-    const u32 object = word(rt, self + 0x538u);
-    call_virtual(rt, ctx, object, 0xF4u, {object, 0u, 0xFFFFFFFFu, 0x0Bu, frame.at(0), 0x0Cu});
-}
 
 // 0x089190BC (a0 = an object, a1, a2 = a lookup's arguments, a3 = an output float): 0x088DF13C(a1, a2) gives a pair
 // (float +0, word +0x18); 0x08918FB0(object, word, float) turns it into a float that goes to *a3 and into f12, and the
@@ -285,21 +228,6 @@ void func_089190BC(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A94B90 (a0 = a container, a1 = a byte offset, a2 = pointer to an object): stores the object's virtual getter's
 // byte result at *(container + 0x14 + a1); a null object asserts with 0x08CB211C.
 
-// 0x08AA91A0 (a0 = a holder, a1, a2, a3): tail-calls 0x08C31374(member at +4, a1, a2, a3); a null member asserts with
-// 0x08CB30B0.
-void func_08AA91A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    u32 member = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        member = word(rt, ctx.gpr[4] + 4u);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, 0x08C31374u, {member, second, third, fourth});
-}
-
 // 0x08AC0388 (a0 = an object): two virtual calls (slots 0x0C and 0x10), 0x08B15B10(object->+8, object + 0x10, -1), then a
 // tail call through the vtable slot 0x08 of object->+8.
 
@@ -312,69 +240,6 @@ void func_08AA91A0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B173EC (a0 = an object): 0x08B28C44(object + 0x18D4) and, while the byte at +0x19DC stays non-zero,
 // 0x08B17240(object) and 0x08B28C74(object + 0x1900); v0 is the byte that ended the loop (0).
 
-// 0x08B48EAC (a0 = pointer to a mode, f12 = a value): mode 0 scales by 0x40666666 (3.6), mode 1 also by 0x3F1F136A,
-// anything else passes the value through; f0 (and f12) is the result, v0 = 1.
-void func_08B48EAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = 1u;
-    float value = ctx.fpr[12];
-    if (mode == 0u) {
-        value = psp_mul(value, float_bits(0x40666666u));
-    } else if (mode == 1u) {
-        value = psp_mul(psp_mul(value, float_bits(0x40666666u)), float_bits(0x3F1F136Au));
-    }
-    ctx.fpr[12] = value;
-    ctx.fpr[0] = value;
-}
-
-// 0x08B5420C (a0 = an object): 0x08B56E20(0x08D6D0E0) after taking the global handle at 0x08D6DDE0, then the constant at
-// 0x08CE0DD0 into f12, four words of 0x08CB6A60 into C000, and a tail call 0x08B54104(object, handle, result).
-void func_08B5420C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 handle = 0u;
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        handle = word(rt, 0x08D6DDE0u);
-        result = call(rt, ctx, 0x08B56E20u, {0x08D6D0E0u});
-    }
-    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
-    gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A60u);
-    tail_call(ctx, 0x08B54104u, {self, handle, result});
-}
-// func_08B5420C with other constants:
-void func_08B541B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 handle = 0u;
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        handle = word(rt, 0x08D6DDE0u);
-        result = call(rt, ctx, 0x08B56E20u, {0x08D6D0E0u});
-    }
-    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
-    gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A50u);
-    tail_call(ctx, 0x08B54104u, {self, handle, result});
-}
-
-// 0x08B5661C (a0 = an object): the 4x4 matrix at the object's +0xD00 + 4 * word(+0xD10) is multiplied by M000
-// (vmmul.q M100, M200, M000) and stored back; the words at +0xD18 / +0xD1C are OR'ed with +0xD20 / +0xD24.
-void func_08B5661C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = word(rt, self + 0xD10u);
-    const u32 flags_a = word(rt, self + 0xD18u);
-    const u32 flags_b = word(rt, self + 0xD1Cu);
-    const u32 matrix = word(rt, self + 0xD00u + index * 4u);
-    const u32 extra_a = word(rt, self + 0xD20u);
-    const u32 extra_b = word(rt, self + 0xD24u);
-    for (u32 column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 8u + column, matrix + 0x10u * column);
-    gt::vfpu::matrix_multiply(ctx, 4u, kTransposedMatrix2, 0u, 4u);
-    put(rt, self + 0xD18u, flags_a | extra_a);
-    put(rt, self + 0xD1Cu, flags_b | extra_b);
-    for (u32 column = 0u; column < 4u; ++column) gt::vfpu::store_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    ctx.gpr[2] = flags_a | extra_a;
-}
-
 // 0x08B877D4: the object's vtable slot 0x50 gives two words for +0x18 / +0x1C.
 void func_08B877D4(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C97FCCu, 0x50u); }
 // func_08B877D4 with other constants:
@@ -384,25 +249,7 @@ void func_08A82E68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(
 // 0x08B8897C: the object's vtable slot 0x40 gives two words for +0x18 / +0x1C.
 void func_08B8897C(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C9832Cu, 0x40u); }
 
-// 0x08B88AB0: the object's vtable slot 0x30 gives a flag at +0x14 (1 when non-zero).
-void func_08B88AB0(Runtime &rt, AllegrexContext &ctx) { store_flag_from_virtual(rt, ctx, 0x08C98418u, 0x30u); }
-
 // 0x08C1FF18: the object's vtable slot 0x58 (taken through a1) gives two words for +0x18 / +0x1C.
-
-// 0x08C37CC0 (a0 = an object, a1 = a word, a2 unused): the word goes to a 4-byte block on the frame, most significant
-// byte first when the word at +0x1C is zero and least significant first otherwise, then the object's vtable slot 0x108
-// runs with (object, block, 4).
-void func_08C37CC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const bool low_first = word(rt, self + 0x1Cu) == 0u;
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 index = 0u; index != 4u; ++index) {
-        const u32 shift = (low_first ? index : 3u - index) * 8u;
-        put_byte(rt, frame.at(index), value >> shift);
-    }
-    call_virtual(rt, ctx, self, 0x108u, {self, frame.at(0), 4u});
-}
 
 // 0x08C4B078 (a0 = destination, a1 = source, a2 = a base address): copies 0x70-byte blocks from a2 to a0, advancing both
 // by 0x70, until the destination reaches a1 (a self-check first: equal pointers copy nothing).
@@ -423,19 +270,6 @@ void func_08C37CC0(Runtime &rt, AllegrexContext &ctx) {
 // 0x088FE308 (a0 = an object): 0x08B344E0(object + 0x10), byte +0xB = 0, 0x0896275C(object->+0x10), 0x08B36018 of
 // object->+0x44 with (0, 0x20), then a tail call 0x08B3457C(object + 0x10).
 
-// 0x0892CE18 (a1 = a record, a2 = a factor block): the signed half at +0x20 and the byte at +0x24 are each scaled by the
-// record's factors (u16 at +0, byte at +5) and divided by 1000 and 100; v0 is the first result.
-void func_0892CE18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    const u32 factors = ctx.gpr[6];
-    const s32 half = scaled_by_1000(static_cast<s32>(signed_half(rt.memory().load16(self + 0x20u))),
-                                    rt.memory().load16(factors));
-    put_half(rt, self + 0x20u, static_cast<u32>(half));
-    const u32 byte_product = byte_at(rt, self + 0x24u) * byte_at(rt, factors + 5u);
-    put_byte(rt, self + 0x24u, byte_product / 100u);
-    ctx.gpr[2] = 0x51EB851Fu;  // the scaled-by-100 magic left in v0 by the `lui`/`ori` pair
-}
-
 // --- 0x0892CF40 / 0x0892D108 / 0x0892D164 / 0x0892D648 / 0x0892D6A4: the u16 at +0x10A and +0x10C are each scaled by
 // (u16 at a2 + 0) / (u16 at a2 + 2), as a signed 32-bit product divided by 100; v0 is the first result.
 void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
@@ -449,37 +283,6 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
     put_half(rt, self + 0x10Cu, static_cast<u32>(second));
     ctx.gpr[2] = static_cast<u32>(first);
 }
-// 0x0892CF40.
-void func_0892CF40(Runtime &rt, AllegrexContext &ctx) { scale_two_halves(rt, ctx); }
-
-// 0x0892D108: byte-identical to 0x0892CF40.
-void func_0892D108(Runtime &rt, AllegrexContext &ctx) { scale_two_halves(rt, ctx); }
-
-// 0x0892D164: byte-identical to 0x0892CF40.
-void func_0892D164(Runtime &rt, AllegrexContext &ctx) { scale_two_halves(rt, ctx); }
-
-// 0x0892D648: byte-identical to 0x0892CF40.
-void func_0892D648(Runtime &rt, AllegrexContext &ctx) { scale_two_halves(rt, ctx); }
-
-// 0x0892D6A4: byte-identical to 0x0892CF40.
-void func_0892D6A4(Runtime &rt, AllegrexContext &ctx) { scale_two_halves(rt, ctx); }
-
-// 0x0899E2A8 (a0 = an object): installs the vtables 0x08CCB5F8 and 0x08CCB850 (at +0x38), closes the members at +0x16C,
-// +0x168, +0x164 and +0x160 and ends in a tail call 0x089A29E4(object).
-void func_0899E2A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCB5F8u);
-        put(rt, self + 0x38u, 0x08CCB850u);
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x16Cu});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x168u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x164u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x160u});
-    }
-    tail_call(ctx, 0x089A29E4u, {self});
-}
-
 // 0x089C6A58 (a0 = an object): installs the vtable 0x08CCD338, destroys the member at +0x240 through its first vtable
 // word (unless it is empty or the end marker at +0x4D0), 0x08B22AF0(object + 0x208), tail call 0x08978B04(object).
 
@@ -492,18 +295,6 @@ void func_0899E2A8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A64198 (a0 = an argument): 0x08A61C18(scope) gives an object (assert 0x08CB02D0 when null), 0x08A640EC(object, a0),
 // scope closed.
 
-// 0x08A9DD14 (a0 = an argument): 0x08A9DCB0(0) gives a word that goes to the frame, 0x08A5BAB8(a0, frame); when the byte
-// at +0x7C of a second 0x08A9DCB0(0) is zero, 0x08A9C340(that object).
-void func_08A9DD14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0), call(rt, ctx, 0x08A9DCB0u, {0u}));
-    call(rt, ctx, 0x08A5BAB8u, {self, frame.at(0)});
-    const u32 object = call(rt, ctx, 0x08A9DCB0u, {0u});
-    if (byte_at(rt, object + 0x7Cu) != 0u) return;
-    call(rt, ctx, 0x08A9C340u, {call(rt, ctx, 0x08A9DCB0u, {0u})});
-}
-
 // 0x08AAD860 (a0 = a base address): 0x08AAD7A0(); for 0x800 blocks from base + 0x7FF0 down, 0x08A5B9EC(block + 0xC) and
 // 0x08A69D68(block + 8).
 
@@ -512,78 +303,6 @@ void func_08A9DD14(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08AF1068 (a0 = a pair of words, a1 = an argument, a2 = a mode byte): a non-zero mode converts the pair with
 // 0x08C3EACC(frame + 4, frame, a1, a1), mode 0 with 0x08C3EB78(word, second word, a1).
-
-// 0x08B053E8 (a0 = a container): 0x08B05370 on each of the lhu(+0x7E) elements of 0x200 bytes starting at +0x80 (v0 = 0).
-void func_08B053E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = rt.memory().load16(self + 0x7Eu);
-    if (count == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 element = self + 0x80u;
-    for (u32 index = 0u;;) {
-        call(rt, ctx, 0x08B05370u, {element});
-        const u32 elements = rt.memory().load16(self + 0x7Eu);
-        index += 1u;
-        if (index >= elements) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        element += 0x200u;
-    }
-}
-
-// 0x08B0C71C (a0 = an object): with the byte at +0x16 zero it answers -1; otherwise it clears the byte, 0x08B0C43C(object)
-// and, when that answers non-null, a tail call through its vtable slot 0x78 with (object, object).
-void func_08B0C71C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (byte_at(rt, self + 0x16u) == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        put_byte(rt, self + 0x16u, 0u);
-        member = call(rt, ctx, 0x08B0C43Cu, {self});
-        if (member == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        target = word(rt, word(rt, member) + 0x78u);
-    }
-    tail_call(ctx, target, {member, self});
-}
-
-// 0x08B1FC78 (a0 = a list head, a1 and a2 = two nodes): splices the node at a1's +4 out of the chain through +8 and the
-// node at a2's +8 out of the chain through +4, then clears both; v0 = the word at a2 + 8.
-void func_08B1FC78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 head = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 first_link = word(rt, first + 4u);
-    u32 first_successor = 0u;
-    if (first_link != 0u) first_successor = word(rt, first_link + 4u);
-    const u32 second_link = word(rt, second + 8u);
-    u32 second_successor = 0u;
-    if (second_link != 0u) second_successor = word(rt, second_link + 8u);
-    if (first_link == 0u) {
-        put(rt, head + 4u, second_successor);
-    } else if (first_successor != 0u) {
-        put(rt, first_successor + 8u, second_successor);
-    }
-    if (second_link == 0u) {
-        put(rt, head + 8u, first_successor);
-    } else if (second_successor != 0u) {
-        put(rt, second_successor + 4u, first_successor);
-    }
-    put(rt, first + 4u, 0u);
-    put(rt, second + 8u, 0u);
-    ctx.gpr[2] = second_link;
-}
 
 // 0x08B2DD2C: when the global at 0x08D68D64 is not positive, 0x08B2ECAC(0x08CB546C, 0x08B2DC98, 0) creates it,
 // 0x08C7AF60(-1, created) gets a handle, and both are stored (the handle also at 0x08CE0C78).
@@ -598,31 +317,8 @@ void func_08B1FC78(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6::name, gt::ReturnKind::kind)
 NEW_MAIN6(0x08BC5178u, func_08BC5178, Word);
 NEW_MAIN6(0x08BC60E4u, func_08BC60E4, Word);
-NEW_MAIN6(0x08C1E04Cu, func_08C1E04C, Word);
-NEW_MAIN6(0x08C1E458u, func_08C1E458, Word);
-NEW_MAIN6(0x0885FC4Cu, func_0885FC4C, Word);
-NEW_MAIN6(0x088E4464u, func_088E4464, Word);
-NEW_MAIN6(0x088ED0D4u, func_088ED0D4, Word);
 NEW_MAIN6(0x089190BCu, func_089190BC, Word);
-NEW_MAIN6(0x08AA91A0u, func_08AA91A0, Word);
-NEW_MAIN6(0x08B48EACu, func_08B48EAC, Float);
-NEW_MAIN6(0x08B5420Cu, func_08B5420C, Word);
-NEW_MAIN6(0x08B541B4u, func_08B541B4, Word);
-NEW_MAIN6(0x08B5661Cu, func_08B5661C, Word);
 NEW_MAIN6(0x08B877D4u, func_08B877D4, Word);
 NEW_MAIN6(0x08A5DBF0u, func_08A5DBF0, Word);
 NEW_MAIN6(0x08A82E68u, func_08A82E68, Word);
 NEW_MAIN6(0x08B8897Cu, func_08B8897C, Word);
-NEW_MAIN6(0x08B88AB0u, func_08B88AB0, Word);
-NEW_MAIN6(0x08C37CC0u, func_08C37CC0, Word);
-NEW_MAIN6(0x0892CE18u, func_0892CE18, Word);
-NEW_MAIN6(0x0892CF40u, func_0892CF40, Word);
-NEW_MAIN6(0x0892D108u, func_0892D108, Word);
-NEW_MAIN6(0x0892D164u, func_0892D164, Word);
-NEW_MAIN6(0x0892D648u, func_0892D648, Word);
-NEW_MAIN6(0x0892D6A4u, func_0892D6A4, Word);
-NEW_MAIN6(0x0899E2A8u, func_0899E2A8, Word);
-NEW_MAIN6(0x08A9DD14u, func_08A9DD14, Word);
-NEW_MAIN6(0x08B053E8u, func_08B053E8, Word);
-NEW_MAIN6(0x08B0C71Cu, func_08B0C71C, Word);
-NEW_MAIN6(0x08B1FC78u, func_08B1FC78, Word);

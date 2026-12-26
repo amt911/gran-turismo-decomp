@@ -186,9 +186,6 @@ void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = target;
 }
 
-void func_08BA7EE4(Runtime &rt, AllegrexContext &ctx) { copy_counted_pairs(rt, ctx); }
-void func_08BC099C(Runtime &rt, AllegrexContext &ctx) { copy_counted_pairs(rt, ctx); }
-
 // 0x08C50744 (a0 = first slot, a1 = one past the last): every 0x10-byte slot whose first word is not null has that
 // word released (0x08B61FC0). v0 is the word the loop looked at last (the null one), or the last call's result.
 
@@ -368,5 +365,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p12::name, gt::ReturnKind::kind)
-NEW5(0x08BA7EE4u, func_08BA7EE4, Word);
-NEW5(0x08BC099Cu, func_08BC099C, Word);

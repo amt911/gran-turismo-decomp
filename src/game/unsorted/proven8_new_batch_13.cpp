@@ -108,8 +108,6 @@ void adjusted_tail(Runtime &rt, AllegrexContext &ctx, u32 tail_target) {
     }
     tail_call(ctx, tail_target, {self, second, third, adjusted});
 }
-void func_08C555D8(Runtime &rt, AllegrexContext &ctx) { adjusted_tail(rt, ctx, 0x08B5FB4Cu); }
-
 // --- 96-byte functions ----------------------------------------------------------------------------------------------
 
 // 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30, the
@@ -130,8 +128,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
     call(rt, ctx, convert, {found});
     call(rt, ctx, finish, {ctx.gpr[2]});
 }
-void func_08829D98(Runtime &rt, AllegrexContext &ctx) { slot_conversion(rt, ctx, 0x0885EDF8u, 0x088E0C50u); }
-
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 
@@ -243,8 +239,6 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
         call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, object + offset)});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A35978(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ctx, 0x08A354ECu, 0x08CACF04u, 0x14u); }
-
 // 0x0899315C (a0 = this): destructor - vtable word 0x08CCC098, second vtable word 0x08CCC2F0 at +0x38, the members at +0x130
 // and +0x12C released by 0x08A5B930 when set, then 0x08A0DD40(self) as a tail call.
 
@@ -272,6 +266,3 @@ void func_08A35978(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p8::name, gt::ReturnKind::kind)
-NEW13(0x08C555D8u, func_08C555D8, Word);
-NEW13(0x08829D98u, func_08829D98, Word);
-NEW13(0x08A35978u, func_08A35978, Word);

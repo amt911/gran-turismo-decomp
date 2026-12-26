@@ -517,92 +517,6 @@ void insert_with_hint(Runtime &rt, AllegrexContext &ctx, u32 insert_unique, u32 
     }
 }
 
-void func_08BAFA9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    insert_with_hint(rt, ctx, 0x08BAF940u, 0x08BAF828u);
-}
-void func_08C335FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    insert_with_hint(rt, ctx, 0x08C334A0u, 0x08C333A0u);
-}
-void func_08C4ECB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    insert_with_hint(rt, ctx, 0x08C4EB54u, 0x08C4EA54u);
-}
-
-// --- a vector of 32-byte elements: insert `count` copies of a value at a position ---
-//
-// a0 = the vector {begin, finish, end of storage}, a1 = the position, a2 = the count, a3 = the value.
-// With room left past the finish, the elements after the position move up and the new range is filled; otherwise a
-// new block is allocated (max(size, count) more elements), the head, the fill and the tail are built into it and
-// the old block is destroyed and freed.
-void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    const u32 vector = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    put(rt, frame.at(0x30u), count);
-    if (count == 0u) return;  // v0 is still the caller's then; the original writes nothing either
-    const u32 start = word(rt, vector);
-    const u32 finish = word(rt, vector + 4u);
-    const u32 after = static_cast<u32>(static_cast<s32>(finish - position) >> 5);  // elements after the position
-    if ((static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - finish) >> 5)) < count) {
-        // No room: the new capacity is max(size, count) elements more than the size (the size of a vector whose
-        // largest possible capacity would overflow reports through 0x08B5ADDC first).
-        const u32 size = static_cast<u32>(static_cast<s32>(finish - start) >> 5);
-        put(rt, frame.at(8u), size);
-        if (0x07FFFFFFu - size < count) (void)call(rt, ctx, 0x08B5ADDCu, {0x08CA0C58u});
-        const u32 wanted = word(rt, size < count ? frame.at(0x30u) : frame.at(8u));
-        const u32 grown = size + wanted;
-        // The overflow arm of the capacity check asks for a negative byte count, as the original does.
-        const u32 bytes = grown < size ? 0xFFFFFFE0u : grown << 5;
-        const u32 fresh = bytes != 0u ? call(rt, ctx, 0x08B35DA0u, {bytes}) : 0u;
-        const u32 old_start = bytes != 0u ? word(rt, vector) : start;  // read again after the allocation
-        const u32 head_end = call(rt, ctx, 0x08BBA7E4u, {old_start, position, fresh, frame.at(3u)});
-        // Each result kept here is the one of the call before the next `jal`: its delay slot saves v0.
-        (void)call(rt, ctx, 0x08BBA854u, {head_end, word(rt, frame.at(0x30u)), value, frame.at(2u)});
-        const u32 ended = call(rt, ctx, 0x08BBA7E4u,
-                               {position, word(rt, vector + 4u), head_end + (word(rt, frame.at(0x30u)) << 5), frame.at(1u)});
-        (void)call(rt, ctx, 0x08BBAE24u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-        if (word(rt, vector) != 0u) (void)call(rt, ctx, 0x08B35254u, {word(rt, vector)});
-        const u32 new_end = fresh + bytes;
-        ctx.gpr[2] = new_end;
-        put(rt, vector + 8u, new_end);
-        put(rt, vector + 4u, ended);
-        put(rt, vector, fresh);
-        return;
-    }
-    // The value is copied out first: the callees that fill read it from the frame, never from the caller's object.
-    for (u32 word_index = 0; word_index < 8u; ++word_index)
-        put(rt, frame.at(0x0Cu) + 4u * word_index, word(rt, value + 4u * word_index));
-    if (count < after) {
-        // The elements after the position move up by `count`: the last `count` into unused storage, the rest down
-        // from there.
-        (void)call(rt, ctx, 0x08BBAE34u, {finish - (count << 5), finish, finish, frame.at(6u)});
-        const u32 shift = word(rt, frame.at(0x30u)) << 5;
-        const u32 centre = finish - shift;
-        put(rt, vector + 4u, word(rt, vector + 4u) + shift);
-        const s32 moves = static_cast<s32>(centre - position) >> 5;
-        u32 source = centre;
-        u32 target = finish;
-        for (s32 moved = 0; moved < moves; ++moved) {
-            target -= 0x20u;
-            source -= 0x20u;
-            for (u32 word_index = 0; word_index < 8u; ++word_index)
-                put(rt, target + 4u * word_index, word(rt, source + 4u * word_index));
-            ctx.gpr[2] = word(rt, source);  // the copy loads through v0, which the fill can leave
-        }
-        (void)call(rt, ctx, 0x08BBA77Cu, {position, position + (word(rt, frame.at(0x30u)) << 5), frame.at(0x0Cu)});
-        return;
-    }
-    // The position is close enough to the finish that the new elements run past it: move the elements after the
-    // position to the end of the new range, fill the gap, then copy the value into the elements that stay.
-    (void)call(rt, ctx, 0x08BBAEA0u, {finish, count - after, frame.at(0x0Cu), frame.at(5u)});
-    const u32 extended = word(rt, vector + 4u) + ((word(rt, frame.at(0x30u)) - after) << 5);
-    put(rt, vector + 4u, extended);
-    (void)call(rt, ctx, 0x08BBAF0Cu, {position, finish, extended, frame.at(4u)});
-    put(rt, vector + 4u, word(rt, vector + 4u) + (after << 5));
-    ctx.gpr[2] = after << 5;  // 0x08BBB318
-    (void)call(rt, ctx, 0x08BBA77Cu, {position, finish, frame.at(0x0Cu)});
-}
-
 // --- a boxed value asked for a float ---
 //
 // a0 = the box {type tag at +0, value pointer at +4}, a1 = where the float goes. Each arm compares the tag with
@@ -712,69 +626,6 @@ void func_08C4DC48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     ctx.gpr[2] = 0u;
 }
 
-// --- a 4x4 linear solve with partial pivoting ---
-//
-// a0 = the matrix (its 4x4 floats copied into the frame), a1 = the four floats the solution is written to, a2 =
-// the four right-hand values. The frame holds four columns of four floats 0x10 bytes apart (column c, row r at
-// 0x10 + 0x10c + 4r) and the right-hand side at sp; the pivot search swaps rows in every column, the elimination
-// factors the rows below the pivot, and the back substitution divides by the diagonal. v0 = 1 when it solved, 0 at
-// a zero pivot.
-void func_08C52F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u);
-    const u32 matrix = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 rhs = ctx.gpr[6];
-    const u32 columns = frame.at(0x10u);
-    const u32 solution = frame.at(0u);
-    put(rt, frame.at(0x50u), out);
-    (void)call(rt, ctx, 0x08B4E734u, {columns, matrix});
-    for (u32 row = 0u; row < 4u; ++row) put_float(rt, solution + 4u * row, float_at(rt, rhs + 4u * row));
-    for (u32 column = 0u; column < 4u; ++column) {
-        const bool rows_below = column + 1u < 4u;
-        float pivot = std::fabs(float_at(rt, columns + 0x14u * column));
-        if (rows_below) {
-            for (u32 row = column + 1u; row < 4u; ++row) {
-                const float candidate = std::fabs(float_at(rt, columns + 0x10u * column + 4u * row));
-                if (pivot < candidate) {
-                    for (u32 each = 0u; each < 4u; ++each) {
-                        const u32 lane = columns + 0x10u * each;
-                        const float below = float_at(rt, lane + 4u * column);
-                        const float above = float_at(rt, lane + 4u * row);
-                        put_float(rt, lane + 4u * column, above);
-                        put_float(rt, lane + 4u * row, below);
-                    }
-                    const float lower = float_at(rt, solution + 4u * column);
-                    const float upper = float_at(rt, solution + 4u * row);
-                    put_float(rt, solution + 4u * column, upper);
-                    put_float(rt, solution + 4u * row, lower);
-                    pivot = candidate;
-                }
-            }
-        }
-        if (pivot == 0.0f) {  // a singular matrix (a NaN pivot continues, as the equality does)
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (!rows_below) continue;
-        for (u32 row = column + 1u; row < 4u; ++row) {
-            const float factor =
-                -float_at(rt, columns + 0x10u * column + 4u * row) / float_at(rt, columns + 0x14u * column);
-            (void)call_keepf(rt, ctx, 0x08B4E24Cu, {columns, row, column}, factor);
-            put_float(rt, solution + 4u * row,
-                      float_at(rt, solution + 4u * row) + psp_mul(factor, float_at(rt, solution + 4u * column)));
-        }
-    }
-    for (s32 index = 3; index >= 0; --index) {
-        const u32 row = static_cast<u32>(index);
-        float total = float_at(rt, solution + 4u * row);
-        put_float(rt, out + 4u * row, total);
-        for (u32 later = row + 1u; later < 4u; ++later)
-            total -= psp_mul(float_at(rt, out + 4u * later), float_at(rt, columns + 0x10u * later + 4u * row));
-        if (row + 1u < 4u) put_float(rt, out + 4u * row, total);
-        put_float(rt, out + 4u * row, total / float_at(rt, columns + 0x14u * row));
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // --- a four-value builder: a temporary object, four values, moved into the caller's holder ---
 //
 // a0 = the caller's holder, a1 = the second argument the temporary's constructor is handed (the original leaves
@@ -788,91 +639,12 @@ constexpr u32 kValueRelease = 0x08A5B9ECu;  // (slot)
 constexpr u32 kNullObject = 0x08A5BB7Cu;    // (message)
 
 
-// --- a record parser with a variable-length stack array ---
-//
-// a0 = the caller's holder. A temporary object (0x08A98A70) and a 0x290-byte text buffer are made; 0x08B31FAC
-// fills the buffer and answers how many records it holds. Each record is 0x14 bytes of the buffer and one word of
-// a stack array whose size the count picks (the original's `subu $sp`): the three 0x08A6BBE8 call sites take the
-// record's string, its second string and its third field, each moved into the object the call answers unless that
-// is the frame slot itself, and 0x08B8A03C stores the record into the object's list at +0x14. The array and the
-// temporary are released at the end. v0 is the last release's.
-void func_08A2BA74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x70u);
-    const u32 fp = frame.at(0u);  // the original's frame pointer; the two frames below it must not move it
-    const u32 holder = ctx.gpr[4];
-    const u32 object_slot = fp + 0x18u;
-    put(rt, fp + 0x24u, holder);
-    (void)call(rt, ctx, 0x08A98A70u, {object_slot});
-    GuestFrame text_frame(ctx, 0x290u);
-    const u32 text = text_frame.at(0u);
-    const s32 count = static_cast<s32>(call(rt, ctx, 0x08B31FACu, {0x08D69170u, text, 0x20u}));
-    if (count > 0) {
-        const u32 offsets = static_cast<u32>(count - 1) * 4u;
-        put(rt, fp + 0x20u, offsets);
-        GuestFrame array_frame(ctx, (offsets + 0x22u) & ~15u);
-        const u32 array = array_frame.at(0u);
-        put(rt, fp + 0x2Cu, array);
-        for (s32 made = 0; made != count; ++made) (void)call(rt, ctx, 0x08A6BA44u, {array + 4u * static_cast<u32>(made)});
-        for (s32 index = 0; index != count; ++index) {
-            const u32 record = text + 0x14u * static_cast<u32>(index);
-            const u32 element = array + 4u * static_cast<u32>(index);
-            u32 moved_to = call(rt, ctx, 0x08A6BBE8u, {element, 0x08CAC004u});
-            (void)call(rt, ctx, kValueCtor, {fp + 0x14u, word(rt, record)});
-            if (moved_to != fp + 0x14u) (void)call(rt, ctx, kValueMove, {moved_to, word(rt, fp + 0x14u)});
-            (void)call(rt, ctx, kValueRelease, {fp + 0x14u});
-            moved_to = call(rt, ctx, 0x08A6BBE8u, {element, 0x08CAC00Cu});
-            (void)call(rt, ctx, 0x08B85EB8u, {fp + 0x0Cu, record + 4u, fp + 1u});
-            (void)call(rt, ctx, 0x08A6D2D4u, {fp + 0x10u, fp + 0x0Cu});
-            if (moved_to != fp + 0x10u) (void)call(rt, ctx, kValueMove, {moved_to, word(rt, fp + 0x10u)});
-            (void)call(rt, ctx, kValueRelease, {fp + 0x10u});
-            const u32 characters = word(rt, fp + 0x0Cu);
-            if (characters - 0x0Cu != 0x08D74FD0u) {  // the shared empty string is not released
-                const s32 shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-                if (shared <= 0) (void)call(rt, ctx, 0x08B8542Cu, {characters - 0x0Cu, fp});
-            }
-            moved_to = call(rt, ctx, 0x08A6BBE8u, {element, 0x08CAC018u});
-            (void)call(rt, ctx, 0x08A950D0u, {fp + 0x8u, record + 0x0Cu, 6u, 0x10u});
-            if (moved_to != fp + 0x8u) (void)call(rt, ctx, kValueMove, {moved_to, word(rt, fp + 0x8u)});
-            (void)call(rt, ctx, kValueRelease, {fp + 0x8u});
-            const u32 object = word(rt, object_slot);
-            if (object == 0u) (void)call(rt, ctx, kNullObject, {0x08CAC044u});
-            const u32 list = object + 0x14u;
-            (void)call(rt, ctx, 0x08A76ABCu, {fp + 0x4u, element});
-            const u32 first = word(rt, list + 4u);
-            if (first == word(rt, list + 8u)) {
-                (void)call(rt, ctx, 0x08B8A03Cu, {list, word(rt, object + 0x18u), fp + 0x4u});
-            } else if (first == 0u) {
-                put(rt, list + 4u, 4u);
-            } else {
-                (void)call(rt, ctx, 0x08A76ABCu, {first, fp + 0x4u});
-                put(rt, list + 4u, word(rt, list + 4u) + 4u);
-            }
-            (void)call(rt, ctx, kValueRelease, {fp + 0x4u});
-        }
-        if (word(rt, fp + 0x24u) != object_slot)
-            (void)call(rt, ctx, kValueMove, {word(rt, fp + 0x24u), word(rt, object_slot)});
-        // The array's elements are released from the last one down to the first.
-        for (u32 element = array + offsets;; element -= 4u) {
-            (void)call(rt, ctx, kValueRelease, {element});
-            if (element == array) break;
-        }
-    } else if (word(rt, fp + 0x24u) != object_slot) {
-        (void)call(rt, ctx, kValueMove, {word(rt, fp + 0x24u), word(rt, object_slot)});
-    }
-    (void)call(rt, ctx, kValueRelease, {object_slot});
-}
-
 } // namespace
 } // namespace new_batch_main_226
 } // namespace gt::game
 
 #define MAIN226(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_226::name, gt::ReturnKind::kind)
-MAIN226(0x08A2BA74u, func_08A2BA74, Word);
-MAIN226(0x08BAFA9Cu, func_08BAFA9C, Word);
-MAIN226(0x08BBB178u, func_08BBB178, Word);
-MAIN226(0x08C335FCu, func_08C335FC, Word);
 MAIN226(0x08C4DC48u, func_08C4DC48, Word);
-MAIN226(0x08C4ECB0u, func_08C4ECB0, Word);
-MAIN226(0x08C52F8Cu, func_08C52F8C, Word);
 
 // ---- from main-session batch 227 (draft 1fed1ba202f578b0a991949d5153db9f1cabe608) ----
 // New batch 227 (main session): functions emitted by the recompiler that no src/ file defines or
@@ -1502,22 +1274,12 @@ u32 buffered_read(Runtime &rt, AllegrexContext &ctx) {
 }
 
 } // namespace
-void func_08B39148(Runtime &rt, AllegrexContext &ctx) { token_dispatch(rt, ctx); }
-void func_08AC48D0(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = buffered_read(rt, ctx); }
-void func_08B477D4(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = reply_exchange(rt, ctx); }
 void func_08A30594(Runtime &rt, AllegrexContext &ctx) { shared_object_text(rt, ctx); }
-void func_089DC808(Runtime &rt, AllegrexContext &ctx) { image_shape_floats(rt, ctx); }
-void func_089BAF40(Runtime &rt, AllegrexContext &ctx) { scene_lookup(rt, ctx); }
 } // namespace new_batch_main_227
 } // namespace gt::game
 
 #define MAIN227(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_227::name, gt::ReturnKind::kind)
-MAIN227(0x08B39148u, func_08B39148, Word);
-MAIN227(0x08AC48D0u, func_08AC48D0, Word);
-MAIN227(0x08B477D4u, func_08B477D4, Word);
 MAIN227(0x08A30594u, func_08A30594, Word);
-MAIN227(0x089DC808u, func_089DC808, Word);
-MAIN227(0x089BAF40u, func_089BAF40, Word);
 
 // ---- from main-session batch 228 (draft 354eb505c9a2008ff3b314c77e2569720bcdc4df) ----
 // New batch 228 (main session): functions the recompiler emitted that no src/ file defines or registers. Written by
@@ -1564,122 +1326,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 0x089966DC (self, other, outX, outY): two floats derived from `other`'s transform, written through outX/outY.
-//
-// `other` is a scene object: 0x08965CE0(other) is its word at +0x4C (an anchor), and 0x0896A35C / 0x08969B98 fill four
-// floats from a transform (position at the quad's +0/+4, size at +8/+0xC). When the anchor is not self's +0x130 word
-// the quad is taken relative to that anchor (the 0x10/0x14 quad is subtracted from the 0x20/0x24 one). Then
-// 0x0896A35C(self->+0x130) fills the 0/4/8/C quad and 0x0896A35C(self, 0, 0, sp+0x38, sp+0x3C) the 0x38/0x3C pair.
-//
-// With the quad's lower value (0x38/0x3C) below its upper one (0x8/0xC) the output is an interpolation (bit 0 of the
-// flags at +0x12C for X, bit 1 for Y):
-//   bit set:   scale = the quad's +0x20 value plus the delta (+0 / +4); a negative sum is 0, a sum that reaches the
-//              distance (lower - sp+0x28 / sp+0x2C) is skipped (X: outX is left untouched and the Y half runs; Y: the
-//              function returns with outY untouched), otherwise 1; then (limit < scale * distance - level) keeps
-//              limit (lower - upper) and the result is stored only when negative (0 otherwise);
-//   bit clear: (distance * 0.5 - level) clamped up to the limit and stored only when negative.
-// With the lower value not below the upper one the quad's fourth word (sp+0x30 / sp+0x34) is stored unchanged.
-// v0 ends as the flags word masked with the bit of the half that ran (0x12C & 1, & 2), as the asm leaves it; the
-// `other == 0` early return leaves v0 alone.
-void func_089966DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 out_x = ctx.gpr[6];
-    const u32 out_y = ctx.gpr[7];
-    if (other == 0u) return;
-    put_float(rt, frame.at(0x20u), 0.0f);
-    put_float(rt, frame.at(0x2Cu), 0.0f);
-    put_float(rt, frame.at(0x24u), 0.0f);
-    put_float(rt, frame.at(0x28u), 0.0f);  // the jal's delay slot
-    const u32 anchor_of_other = call(rt, ctx, 0x08965CE0u, {other});
-    if (anchor_of_other == word(rt, self + 0x130u)) {
-        (void)call(rt, ctx, 0x0896A35Cu,
-                   {other, frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu)});
-    } else {
-        (void)call(rt, ctx, 0x08969B98u,
-                   {other, frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu)});
-        (void)call(rt, ctx, 0x08969B98u, {word(rt, self + 0x130u), frame.at(0x10u), frame.at(0x14u), 0u, 0u});
-        put_float(rt, frame.at(0x20u), float_at(rt, frame.at(0x20u)) - float_at(rt, frame.at(0x10u)));
-        put_float(rt, frame.at(0x24u), float_at(rt, frame.at(0x24u)) - float_at(rt, frame.at(0x14u)));
-    }
-    (void)call(rt, ctx, 0x0896A35Cu,
-               {word(rt, self + 0x130u), frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)});
-    put(rt, frame.at(0x38u), 0u);
-    put(rt, frame.at(0x3Cu), 0u);
-    put(rt, frame.at(0x34u), 0u);
-    put(rt, frame.at(0x30u), 0u);  // the jal's delay slot
-    (void)call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0x38u), frame.at(0x3Cu)});
-
-    const float low_x = float_at(rt, frame.at(0x38u));
-    const float high_x = float_at(rt, frame.at(8u));
-    const float level_x = float_at(rt, frame.at(0x20u));
-    bool store_x = true;
-    float x_value = 0.0f;
-    if (!(low_x < high_x)) {
-        x_value = float_at(rt, frame.at(0x30u));  // the bc1f's delay slot; v0 keeps the last call's result
-    } else {
-        const u32 flags_x = word(rt, self + 0x12Cu);
-        ctx.gpr[2] = flags_x & 1u;
-        if ((flags_x & 1u) != 0u) {
-            const float distance = low_x - float_at(rt, frame.at(0x28u));
-            float scale = level_x + float_at(rt, frame.at(0u));
-            bool computed = true;
-            if (scale < 0.0f) {
-                scale = 0.0f;
-            } else if (!(distance < scale)) {
-                computed = false;  // the bc1fl leaves outX untouched
-                store_x = false;
-            } else {
-                scale = 1.0f;
-            }
-            if (computed) {
-                float result = scale * distance - level_x;
-                const float limit = low_x - high_x;
-                if (!(limit < result)) result = limit;  // the bc1fl's delay slot moves the limit in
-                x_value = result < 0.0f ? result : 0.0f;
-            }
-        } else {
-            const float distance = low_x - float_at(rt, frame.at(0x28u));
-            float result = distance * 0.5f - level_x;
-            const float limit = low_x - high_x;
-            if (!(limit < result)) result = limit;
-            x_value = result < 0.0f ? result : 0.0f;
-        }
-    }
-    if (store_x) put_float(rt, out_x, x_value);
-
-    const float low_y = float_at(rt, frame.at(0x3Cu));
-    const float high_y = float_at(rt, frame.at(0xCu));
-    if (!(low_y < high_y)) {
-        put_float(rt, out_y, float_at(rt, frame.at(0x34u)));  // the bc1f's delay slot
-    } else {
-        const u32 flags_y = word(rt, self + 0x12Cu);
-        ctx.gpr[2] = flags_y & 2u;
-        const float level_y = float_at(rt, frame.at(0x24u));
-        const float distance = low_y - float_at(rt, frame.at(0x2Cu));
-        if ((flags_y & 2u) != 0u) {
-            float scale = level_y + float_at(rt, frame.at(4u));
-            if (scale < 0.0f) {
-                scale = 0.0f;
-            } else if (!(distance < scale)) {
-                return;  // the bc1f ends the function with outY untouched
-            } else {
-                scale = 1.0f;
-            }
-            float result = scale * distance - level_y;
-            const float limit = low_y - high_y;
-            if (!(limit < result)) result = limit;
-            put_float(rt, out_y, result < 0.0f ? result : 0.0f);
-        } else {
-            float result = distance * 0.5f - level_y;
-            const float limit = low_y - high_y;
-            if (!(limit < result)) result = limit;
-            put_float(rt, out_y, result < 0.0f ? result : 0.0f);
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1716,5 +1362,4 @@ void func_089966DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW228(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_228::name, gt::ReturnKind::kind)
-NEW228(0x089966DCu, func_089966DC, Word);
 

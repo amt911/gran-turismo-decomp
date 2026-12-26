@@ -1,0 +1,68 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088B.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_record(Game &game, u32 record) {
+    u32 answer_2 = 0u;
+    u32 answer = 0u;
+    if (record == 0u) return;
+    const u32 first = word(game, record + 4u);
+    put(game, record + 4u, first - 1u);
+    if (first != 1u) return;
+    answer = word(game, word(game, record) + 8u);
+    call_pointer(game, answer, {record});
+    const u32 second = word(game, record + 8u);
+    put(game, record + 8u, second - 1u);
+    if (second != 1u) return;
+    answer_2 = word(game, word(game, record) + 0xCu);
+    call_pointer(game, answer_2, {record});
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, u32 pair_value)) {
+    Frame frame(game, 0x30u);
+    const u32 first_block = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    func_088B1214(game, first_block);
+    put(game, frame.at(8u), first_block);
+    const u32 first_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, first_record, 0x08CC0F70u);
+    put(game, first_record + 4u, 1u);
+    put(game, first_record + 8u, 1u);
+    put(game, first_record + 0xCu, first_block);
+    put(game, frame.at(0xCu), first_record);
+    func_08B8E380(game, frame.at(0xCu), first_block, first_block, 1u);
+    const u32 control = word(game, pair_value + 4u);
+    put(game, frame.at(0x14u), control);
+    put(game, frame.at(0x10u), word(game, pair_value));
+    if (control != 0u) {
+        put(game, control + 4u, word(game, control + 4u) + 1u);
+          // the sc's success flag
+    }
+    const u32 block = static_cast<u32>(func_08B62344(game, 0x68u));
+    func_088B0418(game, block, frame.at(0x10u), frame.at(8u));
+    put(game, frame.at(0u), block);
+    const u32 second_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, second_record + 4u, 1u);
+    put(game, second_record + 0xCu, block);
+    put(game, second_record, 0x08CBFBF8u);
+    put(game, second_record + 8u, 1u);
+    put(game, frame.at(4u), second_record);
+    func_08B97820(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
+    func_088B0C18(game, word(game, frame.at(0u)));
+    release_record(game, word(game, frame.at(4u)));
+    release_record(game, word(game, frame.at(0x14u)));
+    release_record(game, word(game, frame.at(0xCu)));
+}
+
+} // namespace gt::game

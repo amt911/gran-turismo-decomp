@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089B7A08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -32,28 +36,30 @@ static void release_text_r62(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
 
 } // namespace
 
-// (object, count, holder): for count > 0 calls 0x08AC32A4(object), reads the object at the holder (null check
-// 0x08CAA6B4), calls its virtual +0x54, and tail-calls 0x08AC337C with the first result and f0 as f12.
-void func_08A1FF94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object_arg = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 holder = argument(ctx, 2);
-    u32 kept = 0u;
-    float level = 0.0f;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (count <= 0) return;
-        kept = call(rt, ctx, 0x08AC32A4u, {object_arg});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA6B4u});
-        const u32 method = word(rt, word(rt, object) + 0x54u);
-        give(ctx, method);
-        level = call_float(rt, ctx, method, {object});
-    }
-    call(rt, ctx, 0x08AC337Cu, {kept}, {level});
-}
-
 } // namespace st_089B7A08_r62
 } // namespace gt::game
 
-GT_DECOMP(0x08A1FF94u, gt::game::st_089B7A08_r62::func_08A1FF94, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089B7A08_r62;
+
+// (object, count, holder): for count > 0 calls 0x08AC32A4(object), reads the object at the holder (null check
+// 0x08CAA6B4), calls its virtual +0x54, and tail-calls 0x08AC337C with the first result and f0 as f12.
+GT_FUNCTION(0x08A1FF94u, MSystemBGM_setVolume, Void, (Game &game, u32 object_arg, s32 count, u32 holder)) {
+    u32 kept = 0u;
+    float level = 0.0f;
+    {
+        Frame frame(game, 0x10u);
+        if (count <= 0) return;
+        kept = func_08AC32A4(game);
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 method = word(game, word(game, object) + 0x54u);
+        low_word_before(game, method);
+        level = call_pointer(game, method, {object}).f0;
+    }
+    func_08AC337C(game, kept, level);
+}
+
+} // namespace gt::game

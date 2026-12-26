@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088A693C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -33,58 +38,6 @@ static void copy_chunks_r273(Runtime &rt, u32 to, u32 from, u32 bytes) {
 }
 
 } // namespace
-
-// `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
-// 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
-void func_088A693C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 buffer = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    const u32 size = call(rt, ctx, 0x088A5740u, {record});
-    call(rt, ctx, guest::memset, {buffer, 0u, size});
-    copy_chunks_r273(rt, buffer, record + 4u, 0x30u);
-    const s32 level = s8_at(rt, record + 8u);
-    const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
-    copy_chunks_r273(rt, buffer + 0x30u, block + 8u, 0x180u);
-    give(ctx, buffer + size);
-}
-
-// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-void func_088A8F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
-    give(ctx, object);
-    give_float(ctx, 0.0f);
-    if (object == 0u) return;
-    tail_call(ctx, 0x0895596Cu, {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-}
-
-// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-void func_088A8F90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
-    give(ctx, object);
-    give_float(ctx, 0.0f);
-    if (object == 0u) return;
-    tail_call(ctx, 0x08955960u, {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-}
-
-// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-void func_088A902C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
-    give(ctx, object);
-    give_float(ctx, 0.0f);
-    if (object == 0u) return;
-    tail_call(ctx, 0x08955334u, {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-}
-
-// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-void func_088A93F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
-    give(ctx, object);
-    give_float(ctx, 0.0f);
-    if (object == 0u) return;
-    tail_call(ctx, 0x08946688u, {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-}
 
 // Advances the object's (a0) point at +0x3E0 along the direction of the entry at self + 0x70 + word(self + 0x3E8) * 68: builds vectors A
 // and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls 0x088AB798(self, self + 4, 1)
@@ -136,9 +89,53 @@ void func_088AD340(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088A693C
 } // namespace gt::game
 
-GT_DECOMP(0x088A693Cu, gt::game::st_088A693C::func_088A693C, gt::ReturnKind::Word);
-GT_DECOMP(0x088A8F70u, gt::game::st_088A693C::func_088A8F70, gt::ReturnKind::Float);
-GT_DECOMP(0x088A8F90u, gt::game::st_088A693C::func_088A8F90, gt::ReturnKind::Float);
-GT_DECOMP(0x088A902Cu, gt::game::st_088A693C::func_088A902C, gt::ReturnKind::Float);
-GT_DECOMP(0x088A93F0u, gt::game::st_088A693C::func_088A93F0, gt::ReturnKind::Float);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088A693C;
+
+// `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
+// 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
+GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, u32 record, u32 buffer)) {
+    Frame frame(game, 0x10u);
+    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const u32 size = func_088A5740(game);
+    gt_libc_memset(game, buffer, 0u, size);
+    copy_chunks_r273(game, buffer, record + 4u, 0x30u);
+    const s32 level = s8_at(game, record + 8u);
+    const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
+    copy_chunks_r273(game, buffer + 0x30u, block + 8u, 0x180u);
+    return buffer + size;
+}
+
+// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
+GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
+    if (object == 0u) return 0.0f;
+    return func_0895596C(game, object);
+}
+
+// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
+GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
+    if (object == 0u) return 0.0f;
+    return func_08955960(game, object);
+}
+
+// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
+GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
+    if (object == 0u) return 0.0f;
+    return func_08955334(game, object);
+}
+
+// Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
+GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
+    if (object == 0u) return 0.0f;
+    return func_08946688(game);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088AD340u, gt::game::st_088A693C::func_088AD340, gt::ReturnKind::Word);

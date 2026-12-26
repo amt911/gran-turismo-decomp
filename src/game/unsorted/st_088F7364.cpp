@@ -1,4 +1,14 @@
 // Structured rewrites of functions from 088F7364 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BD.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -70,75 +80,6 @@ static void draw_outlined_sprite_r2194(Runtime &rt, AllegrexContext &ctx, u32 se
 }
 
 } // namespace
-
-// Copies the 16 bytes src -> dst, writes dst+0x10..+0x18 from pair and dst+0x1C..+0x2C from ext, clears word dst+0x30
-// and bytes dst+0xFC/+0xFD, sets bit 8 / clears bit 9 of word dst+0x100, and returns that word.
-void func_088F7364(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 src = argument(ctx, 1);
-    const u32 pair = argument(ctx, 2);
-    const u32 ext = argument(ctx, 3);
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(rt, dst + offset, float_at(rt, src + offset));
-    const float ext0 = float_at(rt, ext);  // all five are read before any is stored (the ranges may overlap)
-    const float ext1 = float_at(rt, ext + 4u);
-    const float ext2 = float_at(rt, ext + 8u);
-    const float ext3 = float_at(rt, ext + 0xCu);
-    const float ext4 = float_at(rt, ext + 0x10u);
-    put_float(rt, dst + 0x2Cu, ext4);
-    put_float(rt, dst + 0x24u, ext2);
-    put_float(rt, dst + 0x20u, ext1);
-    put_float(rt, dst + 0x28u, ext3);
-    put_float(rt, dst + 0x1Cu, ext0);
-    put_float(rt, dst + 0x10u, float_at(rt, pair));
-    put_float(rt, dst + 0x14u, float_at(rt, pair + 4u));
-    put_float(rt, dst + 0x18u, float_at(rt, pair + 8u));
-    const u32 old_flags = word(rt, dst + 0x100u);
-    put(rt, dst + 0x30u, 0u);
-    const u32 flags = with_bit_field(old_flags | 0x100u, 0u, 9u, 1u);
-    put(rt, dst + 0x100u, flags);
-    put8(rt, dst + 0xFCu, 0u);
-    put8(rt, dst + 0xFDu, 0u);
-    give(ctx, flags);
-}
-
-// a0 = vector of 28-byte elements, a1 = record {count, list}: resizes the vector to `count` elements (erasing the tail or
-// appending copies of a temporary built from the record), then hands element i the i-th word of the list.
-void func_0892A454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 prototype = frame.at(4u);
-    const u32 wanted = word(rt, record);  // read before the call (its delay slot)
-    call(rt, ctx, 0x0892A424u, {prototype, record});
-    const u32 end = word(rt, vector + 4u);
-    const u32 begin = word(rt, vector);
-    const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * 0xB6DB6DB7u;  // / 28, exact
-    if (wanted < size) {
-        call(rt, ctx, 0x08BDEE7Cu, {vector, begin + wanted * 28u, end, end});
-    } else {
-        call(rt, ctx, 0x08BDF434u, {vector, end, wanted - size, prototype});
-    }
-    call(rt, ctx, 0x08BDD7C8u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(1u)});
-    const u32 second_buffer = word(rt, frame.at(0x14u));
-    if (second_buffer != 0u) call(rt, ctx, 0x08B35254u, {second_buffer});
-    call(rt, ctx, 0x08BDD7B8u, {word(rt, frame.at(8u)), word(rt, frame.at(0xCu)), frame.at(0u)});
-    const u32 first_buffer = word(rt, frame.at(8u));
-    if (first_buffer != 0u) call(rt, ctx, 0x08B35254u, {first_buffer});
-    const u32 count = word(rt, record);
-    if (count == 0u) {
-        give(ctx, count);
-        return;
-    }
-    u32 index = 0u;
-    u32 offset = 0u;
-    do {
-        const u32 value = word(rt, word(rt, record + 4u) + index * 4u);
-        call(rt, ctx, 0x0892A37Cu, {word(rt, vector) + offset, value});
-        ++index;
-        offset += 28u;
-    } while (index < word(rt, record));
-    give(ctx, 0u);  // the failed `index < count` test
-}
 
 // The sprite-list update of the layout object at self: a1 / a2 are masked flag bytes, +0x58's 0x300 field picks the
 // scroll handling, and the entries at +0x98 (count at +0x9C) are drawn with a scroll offset carried in +0x28 / +0x2C.
@@ -285,33 +226,97 @@ void func_08A4E6F4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0x2Cu, next_y);
 }
 
-// Initialiser for the object at self: formats 0x08CB3E70 into a text, passes it to the object's virtual +0x108, releases the
-// text, stores a fresh handle at +0x38 (retaining it, releasing the old one), then registers two callbacks (0x08B87108).
-// Returns what the last 0x08B87108 call returns.
-void func_08AB4EE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = frame.at(4u);
-    const u32 method = word(rt, word(rt, self) + 0x108u);  // read before the first call
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB3E70u, frame.at(1u)});
-    call_pointer(rt, ctx, method, {self, text});
-    const u32 data = word(rt, frame.at(4u));
-    if (data - 0xCu != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame.at(0u)});
-    }
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, 0x08A5BA08u, {handle});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, handle);
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3E78u, 0x08AB4E18u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3E80u, 0x08AB4CECu});
-}
-
 } // namespace st_088F7364
 } // namespace gt::game
 
-GT_DECOMP(0x088F7364u, gt::game::st_088F7364::func_088F7364, gt::ReturnKind::Word);
-GT_DECOMP(0x0892A454u, gt::game::st_088F7364::func_0892A454, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088F7364;
+
+// Copies the 16 bytes src -> dst, writes dst+0x10..+0x18 from pair and dst+0x1C..+0x2C from ext, clears word dst+0x30
+// and bytes dst+0xFC/+0xFD, sets bit 8 / clears bit 9 of word dst+0x100, and returns that word.
+GT_FUNCTION(0x088F7364u, func_088F7364, Void, (Game &game, u32 dst, u32 src, u32 pair, u32 ext)) {
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(game, dst + offset, float_at(game, src + offset));
+    const float ext0 = float_at(game, ext);  // all five are read before any is stored (the ranges may overlap)
+    const float ext1 = float_at(game, ext + 4u);
+    const float ext2 = float_at(game, ext + 8u);
+    const float ext3 = float_at(game, ext + 0xCu);
+    const float ext4 = float_at(game, ext + 0x10u);
+    put_float(game, dst + 0x2Cu, ext4);
+    put_float(game, dst + 0x24u, ext2);
+    put_float(game, dst + 0x20u, ext1);
+    put_float(game, dst + 0x28u, ext3);
+    put_float(game, dst + 0x1Cu, ext0);
+    put_float(game, dst + 0x10u, float_at(game, pair));
+    put_float(game, dst + 0x14u, float_at(game, pair + 4u));
+    put_float(game, dst + 0x18u, float_at(game, pair + 8u));
+    const u32 old_flags = word(game, dst + 0x100u);
+    put(game, dst + 0x30u, 0u);
+    const u32 flags = with_bit_field(old_flags | 0x100u, 0u, 9u, 1u);
+    put(game, dst + 0x100u, flags);
+    put8(game, dst + 0xFCu, 0u);
+    put8(game, dst + 0xFDu, 0u);
+}
+
+// a0 = vector of 28-byte elements, a1 = record {count, list}: resizes the vector to `count` elements (erasing the tail or
+// appending copies of a temporary built from the record), then hands element i the i-th word of the list.
+GT_FUNCTION(0x0892A454u, func_0892A454, Word, (Game &game, u32 vector, u32 record)) {
+    Frame frame(game, 0x40u);
+    const u32 prototype = frame.at(4u);
+    const u32 wanted = word(game, record);  // read before the call (its delay slot)
+    func_0892A424(game, prototype);
+    const u32 end = word(game, vector + 4u);
+    const u32 begin = word(game, vector);
+    const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * 0xB6DB6DB7u;  // / 28, exact
+    if (wanted < size) {
+        func_08BDEE7C(game, vector, begin + wanted * 28u, end);
+    } else {
+        func_08BDF434(game, vector, end, wanted - size, prototype);
+    }
+    func_08BDD7C8(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)));
+    const u32 second_buffer = word(game, frame.at(0x14u));
+    if (second_buffer != 0u) gt_libc_free(game, second_buffer);
+    func_08BDD7B8(game, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+    const u32 first_buffer = word(game, frame.at(8u));
+    if (first_buffer != 0u) gt_libc_free(game, first_buffer);
+    const u32 count = word(game, record);
+    if (count == 0u) {
+        return count;
+    }
+    u32 index = 0u;
+    u32 offset = 0u;
+    do {
+        const u32 value = word(game, word(game, record + 4u) + index * 4u);
+        func_0892A37C(game, word(game, vector) + offset, value);
+        ++index;
+        offset += 28u;
+    } while (index < word(game, record));
+    return 0u;  // the failed `index < count` test
+}
+
+// Initialiser for the object at self: formats 0x08CB3E70 into a text, passes it to the object's virtual +0x108, releases the
+// text, stores a fresh handle at +0x38 (retaining it, releasing the old one), then registers two callbacks (0x08B87108).
+// Returns what the last 0x08B87108 call returns.
+GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 text = frame.at(4u);
+    const u32 method = word(game, word(game, self) + 0x108u);  // read before the first call
+    func_08B85EB8(game, text, 0x08CB3E70u, frame.at(1u));
+    call_pointer(game, method, {self, text});
+    const u32 data = word(game, frame.at(4u));
+    if (data - 0xCu != 0x08D74FD0u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, data - 0xCu);
+    }
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, handle);
+    func_08B87108(game, self, 0x08CB3E78u, 0x08AB4E18u);
+    return func_08B87108(game, self, 0x08CB3E80u, 0x08AB4CECu);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A4E6F4u, gt::game::st_088F7364::func_08A4E6F4, gt::ReturnKind::Void);
-GT_DECOMP(0x08AB4EE8u, gt::game::st_088F7364::func_08AB4EE8, gt::ReturnKind::Word);

@@ -117,8 +117,6 @@ void insert_range_move(Runtime &rt, AllegrexContext &ctx, u32 move, unsigned mas
     ctx.gpr[2] = start;
 }
 
-void func_08C49DC0(Runtime &rt, AllegrexContext &ctx) { insert_range_move(rt, ctx, 0x08C46FD4u, 2u); }
-
 // --- the element copy loop ---
 
 // 0x08BE6CC4 (a0 = first source element, a1 = one past the last, a2 = destination): no frame of its own. Each 0x28-byte
@@ -179,28 +177,6 @@ void describe_scene(Runtime &rt, AllegrexContext &ctx, u32 type) {
 // gets 0x0886F89C(sub, 0.0f) when both are set. Then 0x0886B1A0(object) as a tail call. The count is compared unsigned and
 // the index is incremented before the test, as the `bne` at the loop's end does.
 
-// 0x088A35C8 (a0 = object): a derived destructor: the vtable word 0x08CC2800 at +0 and 0x08CC2898 at +4 (stored in the
-// call's delay slot, before the base destructor runs); 0x088A322C(object); the member at +0x5C released through its own
-// vtable slot 0 with +0x58 as the argument (both cleared after), then the class's base vtable words 0x08CC28F8 at +0 and
-// 0x08CC28E0 at +4. v0 = 0x08CC28F8, the word the original ends with.
-void func_088A35C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member_slot = self + 0x58u;  // the original takes s1 = a0 + 0x58 and addresses the pair through it
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC2800u);
-    put(rt, self + 4u, 0x08CC2898u);
-    call(rt, ctx, 0x088A322Cu, {self});
-    const u32 member = word(rt, member_slot + 4u);
-    if (member != 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, member)), {member, word(rt, member_slot)});
-        put(rt, member_slot, 0u);
-        put(rt, member_slot + 4u, 0u);
-    }
-    put(rt, self, 0x08CC28F8u);
-    put(rt, self + 4u, 0x08CC28E0u);
-    ctx.gpr[2] = 0x08CC28F8u;
-}
-
 // 0x089A1298 / 0x089F86F8 (a0 = object): a destructor of an object with an embedded vector at +0xA8 (begin, finish, end
 // of storage). The two vtable words at +0 and +0x38; the element range destroyed by 0x08BE5C0C(begin, finish, sp); the
 // storage freed with 0x08A5BC54(begin, (end - begin) rounded down to the element size, 4) when begin is set; then
@@ -226,7 +202,5 @@ void destroy_with_vector(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 seco
 #define NEWMAIN179(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_179::name, gt::ReturnKind::kind)
 // The boxed operators.
 // The insert-range helpers.
-NEWMAIN179(0x08C49DC0u, func_08C49DC0, Word);
 // The element copy loop.
 // The one-offs.
-NEWMAIN179(0x088A35C8u, func_088A35C8, Word);

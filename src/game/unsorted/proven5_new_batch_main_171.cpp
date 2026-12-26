@@ -80,33 +80,11 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- single-dereference forwarders: lw a0, 0(a0) in the jal's delay slot ----------------------------
 
-// 0x088750E4 (a0 = pointer to the argument): 0x08875CD0(*a0); v0 = its result.
-// 0x08892084 (a0 = pointer to the object): 0x08891F04(*a0); v0 = its result.
-// 0x08ACBBF4 (a0 = pointer to the object): 0x08ACBBA8(*a0); v0 = its result.
-void func_08ACBBF4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08ACBBA8u, {word(rt, ctx.gpr[4])});
-}
 // 0x08ACC624 (a0 = pointer to the object): 0x08ACC5DC(*a0); v0 = its result.
 // 0x08860FD8 (a0 = pointer to the object, a1 = index): 0x08860C80(*a0, a1, a2, -1); v0 = its result.
 
 // --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
-// 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
-void func_08B14708(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B144F0u, {ctx.gpr[4]});
-}
-// 0x08930844: 0x089306DC(1, 0); v0 = its result.
-// 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
-// 0x08AE30C0 (a0 = object, a1 = second argument): 0x08ADA9A0(signed half at a0+0x1C, a1), then
-// v0 = the unsigned byte at the record it answers.
-// 0x08B31960: 0x08C7B1F8(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
-void func_08B31960(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 answer = call_set(rt, ctx, 0x08C7B1F8u, {});
-    ctx.gpr[2] = answer == 1u ? 1u : 0u;
-}
 // 0x08B61F9C: 0x08B7E89C(2, 0x08CB5B50, 0x1B) (a forwarder into 0x08B778B0), then the fatal
 // 0x08B6459C; no epilogue.
 // 0x08B645CC: a0 = the word at 0x08CE0E08 (another function pointer), 0x08B645B4(a0); then
@@ -129,23 +107,6 @@ void func_08B31960(Runtime &rt, AllegrexContext &ctx) {
 
 // --- tail calls: the arguments are in place at the jump, the frame is gone --------------------------
 
-// 0x08C76328 (a0 = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *a0 (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-// 0x08869CCC (a0 = holder, a1 = value): store a1 at +0 of the object the word at a0+4 points to, then
-// 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
-// 0x08869CE8: the same with the store and the value at +4 of that object and a1 = 1.
-// 0x088A258C (a0 = table holder, a1 = index, a2 = value): a0 = word(a0+4) + index * 124 (the
-// `sll 7` minus `sll 2`), a1 = value, then 0x088A2544.
-// 0x08AC3340: the object held by the global 0x08CFFCB0; zero answers v0 = 0 and returns, otherwise
-// the global is cleared in the `j`'s delay slot and the object goes to 0x08AC3324.
-void func_08AC3340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 global = 0x08CFFCB0u;
-    const u32 object = word(rt, global);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    put(rt, global, 0u);
-    tail_call(ctx, 0x08AC3324u, {object});
-}
 // 0x08B0B34C (a0 = holder, a1 = output, a2 = second output): v0 = 0; a null word at +4 returns,
 // otherwise 0x08B0B2E0(member, a1, a2), which writes the +4 word at a1 and (when not null) the +8
 // word at a2.
@@ -159,7 +120,3 @@ void func_08AC3340(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p5::name, gt::ReturnKind::kind)
-MAIN171(0x08AC3340u, func_08AC3340, Word);
-MAIN171(0x08ACBBF4u, func_08ACBBF4, Word);
-MAIN171(0x08B14708u, func_08B14708, Word);
-MAIN171(0x08B31960u, func_08B31960, Word);

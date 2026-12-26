@@ -111,8 +111,6 @@ u32 dispatch_pair(Runtime &rt, AllegrexContext &ctx, u32 last_call) {
     return holder;
 }
 
-void func_08A31E30(Runtime &rt, AllegrexContext &ctx) { holder_cast(rt, ctx, 0x08A31CC8u, kNilHolder, false); }
-void func_08A55984(Runtime &rt, AllegrexContext &ctx) { holder_cast(rt, ctx, 0x08A55884u, kNilHolder, false); }
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
 
 
@@ -181,5 +179,3 @@ void func_08A55984(Runtime &rt, AllegrexContext &ctx) { holder_cast(rt, ctx, 0x0
 } // namespace gt::game
 
 #define MAIN185(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_185::name, gt::ReturnKind::kind)
-MAIN185(0x08A31E30u, func_08A31E30, Word);
-MAIN185(0x08A55984u, func_08A55984, Word);

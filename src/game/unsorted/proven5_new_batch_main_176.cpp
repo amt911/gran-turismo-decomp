@@ -93,8 +93,6 @@ void drain_container(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = held;
     if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
 }
-void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx, 0x08C498C4u); }
-
 // --- members locked, used and released -------------------------------------------------------------------------------
 // 0x089BFB70 (a0 = this): 0x089E0288(this) first, then the block at +0x2B0 is locked (0x08B344E0); with the word at
 // +0x264 zero the record at +0x22C is moved to the stack by 0x089C5680(sp, this + 0x22C), the moved-to reference is
@@ -141,4 +139,3 @@ void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx,
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x08C4B7A0u, func_08C4B7A0, Word);

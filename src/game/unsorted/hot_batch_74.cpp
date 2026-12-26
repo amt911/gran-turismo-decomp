@@ -374,81 +374,20 @@ void clamp_step(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace
 
-// func_XXXXXXXX (empty container accessor): see get_empty_container.
-void func_08BEE9BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D76A98u, 0x08D76AA0u, 0x0897D65Cu); }
-void func_08BF0A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D76B80u, 0x08D76B8Cu, 0x089959C4u); }
-void func_08BF37C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D76BF8u, 0x08D76C04u, 0x0899B170u); }
-void func_08BFE5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D76D08u, 0x08D76D14u, 0x089B9C6Cu); }
-void func_08C0F084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D76FD0u, 0x08D76FDCu, 0x089FFF5Cu); }
-void func_08C10DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { get_empty_container(rt, ctx, 0x08D77020u, 0x08D77038u, 0x08A05BD4u); }
-
-// func_XXXXXXXX (target setting): see target_setting_row.
-void func_0882EB50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x08C9A2B4u, 0x0885E734u, 0x0885E728u); }
-
-void func_08848EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A24u, 0x088D62FCu); }
-void func_08848FC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A14u, 0x088D6358u); }
-void func_088490D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A04u, 0x088D63D4u); }
-void func_088491E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D59F4u, 0x088D6204u); }
-void func_08849518(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5958u, 0x088D5E70u); }
-void func_0884996C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A70u, 0x088D5DA8u); }
-void func_0884A8FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D4CC4u, 0x088D4CB8u); }
-
-// func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value.
-void func_08BF23A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08BE9068u); }
-void func_08C03E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08B8C590u); }
-void func_08C0A70C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08BE9068u); }
-void func_08C2CF48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08BF3BF8u); }
-
 // func_XXXXXXXX (static record): see static_object_record.
 void func_08B9E208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D754D0u, 0x08D75AACu, 0x08C89848u, 0x08CC01D0u); }
 void func_08BBD034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D761C0u, 0x08D7644Cu, 0x08C8A47Cu, 0x08CC43B8u); }
-void func_08BC3FE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D76160u, 0x08D7649Cu, 0x08C8A47Cu, 0x08CC5160u); }
-
 // func_XXXXXXXX (range erase): see erase_range.
 void func_08BBB908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_range(rt, ctx, 0x08BBB8F8u); }
-void func_08BEF1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_range(rt, ctx, 0x08BEF140u); }
 void func_08C49DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_range(rt, ctx, 0x08C46FD4u); }
-
-// func_XXXXXXXX (convert, then tail): see convert_tail.
-void func_08C31A28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_tail(rt, ctx, 0x08BF3BF8u, 0x08C31A00u); }
-void func_08C31BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_tail(rt, ctx, 0x08C31534u, 0x08C31B84u); }
-void func_08C31CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_tail(rt, ctx, 0x08C3157Cu, 0x08C31C8Cu); }
-
-// func_XXXXXXXX (call with a constant): see call_with_constant.
-void func_08BB0E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_constant(rt, ctx, 8u); }
-void func_08BB0E78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_constant(rt, ctx, 1u); }
-void func_08BB15E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_constant(rt, ctx, 4u); }
-void func_08BB163C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_constant(rt, ctx, 1u); }
 
 // func_XXXXXXXX (holder conversion): see holder_conversion.
 void func_08829E58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_conversion(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885F46Cu); }
 void func_0882A068(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_conversion(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885E940u); }
-void func_0882A1C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_conversion(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885E848u); }
-
-// func_XXXXXXXX (base constructor, then two stores): see base_then_stores.
-void func_08B84C34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84BC4u, 0x08CB6AC8u, 0x00000010u); }
 void func_08B84C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84BF4u, 0x08CB6AF8u, 0x00000010u); }
 void func_08B84E84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84E14u, 0x08CB6B28u, 0x00000010u); }
 void func_08B84ED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84E44u, 0x08CB6B58u, 0x00000010u); }
 void func_08B88CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B88C94u, 0x08CBCD48u, 0x00000010u); }
-
-// func_XXXXXXXX (target setting, bool): see target_setting_bool_row.
-void func_088343FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_bool_row(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x08C9A2B4u, 0x0885EF78u, 0x0885EF5Cu); }
-void func_0884E180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_bool_row(rt, ctx, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08896FECu, 0x08896FDCu); }
-
-// func_XXXXXXXX (map find): see map_find.
-void func_08C00DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { map_find(rt, ctx); }
-void func_08C1B954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { map_find(rt, ctx); }
-
-// func_XXXXXXXX (getter, then setter with arguments): see getter_then_setter_args.
-void func_08C29904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_args(rt, ctx); }
-// func_XXXXXXXX (static linked object): see static_object_linked.
-void func_08B9ADA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_linked(rt, ctx, 0x08D75628u, 0x08D757D0u, 0x08C89848u); }
-void func_08B9BFC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_linked(rt, ctx, 0x08D75638u, 0x08D758E8u, 0x08C89848u); }
-
-// func_XXXXXXXX (destroy range): see destroy_range.
-void func_08BE5B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_range(rt, ctx, 64u); }
-void func_08BE5C58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_range(rt, ctx, 96u); }
 
 // func_XXXXXXXX (clamp step): see clamp_step.
 void func_08C401C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_step(rt, ctx); }
@@ -472,50 +411,12 @@ void func_088565D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ta
 } // namespace gt::game
 
 #define HOT74(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_74::name, gt::ReturnKind::kind)
-HOT74(0x08BEE9BCu, func_08BEE9BC, Word);
-HOT74(0x08BF0A98u, func_08BF0A98, Word);
-HOT74(0x08BF37C0u, func_08BF37C0, Word);
-HOT74(0x08BFE5F4u, func_08BFE5F4, Word);
-HOT74(0x08C0F084u, func_08C0F084, Word);
-HOT74(0x08C10DE0u, func_08C10DE0, Word);
-HOT74(0x0882EB50u, func_0882EB50, Void);
-HOT74(0x08848EB8u, func_08848EB8, Void);
-HOT74(0x08848FC8u, func_08848FC8, Void);
-HOT74(0x088490D8u, func_088490D8, Void);
-HOT74(0x088491E8u, func_088491E8, Void);
-HOT74(0x08849518u, func_08849518, Void);
-HOT74(0x0884996Cu, func_0884996C, Void);
-HOT74(0x0884A8FCu, func_0884A8FC, Void);
-HOT74(0x08BF23A8u, func_08BF23A8, Word);
-HOT74(0x08C03E9Cu, func_08C03E9C, Word);
-HOT74(0x08C0A70Cu, func_08C0A70C, Word);
-HOT74(0x08C2CF48u, func_08C2CF48, Word);
 HOT74(0x08B9E208u, func_08B9E208, Word);
 HOT74(0x08BBD034u, func_08BBD034, Word);
-HOT74(0x08BC3FE4u, func_08BC3FE4, Word);
-HOT74(0x08BEF1A8u, func_08BEF1A8, Word);
-HOT74(0x08C31A28u, func_08C31A28, Word);
-HOT74(0x08C31BB0u, func_08C31BB0, Word);
-HOT74(0x08C31CB8u, func_08C31CB8, Word);
-HOT74(0x08BB0E4Cu, func_08BB0E4C, Word);
-HOT74(0x08BB0E78u, func_08BB0E78, Word);
-HOT74(0x08BB15E4u, func_08BB15E4, Word);
-HOT74(0x08BB163Cu, func_08BB163C, Word);
-HOT74(0x0882A1C8u, func_0882A1C8, Word);
-HOT74(0x08B84C34u, func_08B84C34, Void);
 HOT74(0x08B84C84u, func_08B84C84, Void);
 HOT74(0x08B84E84u, func_08B84E84, Void);
 HOT74(0x08B84ED4u, func_08B84ED4, Void);
 HOT74(0x08B88CD4u, func_08B88CD4, Void);
-HOT74(0x088343FCu, func_088343FC, Void);
-HOT74(0x0884E180u, func_0884E180, Void);
-HOT74(0x08C00DB4u, func_08C00DB4, Word);
-HOT74(0x08C1B954u, func_08C1B954, Word);
-HOT74(0x08C29904u, func_08C29904, Word);
-HOT74(0x08B9ADA8u, func_08B9ADA8, Word);
-HOT74(0x08B9BFC0u, func_08B9BFC0, Word);
-HOT74(0x08BE5B74u, func_08BE5B74, Word);
-HOT74(0x08BE5C58u, func_08BE5C58, Word);
 // Written but not registered:
 // func_08829E58 and func_0882A068 (holder conversion): their only call (on the options route) is "not comparable" (it reaches a Sony import the harness can neither replay nor record) and no route compares them (compared 0).
 // HOT74(0x08829E58u, func_08829E58, Word);

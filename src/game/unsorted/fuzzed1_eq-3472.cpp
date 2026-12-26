@@ -192,20 +192,7 @@ void walk_pairs(Runtime &rt, AllegrexContext &ctx) {
 // 0x088CF168 (a0 = self, a1 = other): n = other->vt[0x8C](other); n <= 0 gives 1. Else count, over i < n, the non-zero
 // results of other's vt[0x9C], [0x90], [0x94], [0x98]; then the first counts decide 1, 2 or the float test on self.
 
-void func_08BDE18C(Runtime &rt, AllegrexContext &ctx) { relocate_records(rt, ctx); }
-void func_08BDE44C(Runtime &rt, AllegrexContext &ctx) { relocate_records(rt, ctx); }
-void func_08BDEAD8(Runtime &rt, AllegrexContext &ctx) { relocate_records(rt, ctx); }
-
-
-void func_08BA9498(Runtime &rt, AllegrexContext &ctx) { copy_counted(rt, ctx, 0x08BA8F6Cu); }
-void func_08BDC6EC(Runtime &rt, AllegrexContext &ctx) { copy_counted(rt, ctx, 0x08BDC0D0u); }
-
 } // namespace new_batch_main_3472_f1
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3472_f1::name, gt::ReturnKind::kind)
-NEWM(0x08BDE18Cu, func_08BDE18C, Word);
-NEWM(0x08BDE44Cu, func_08BDE44C, Word);
-NEWM(0x08BDEAD8u, func_08BDEAD8, Word);
-NEWM(0x08BA9498u, func_08BA9498, Word);
-NEWM(0x08BDC6ECu, func_08BDC6EC, Word);

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B53898 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 #include "gt/vfpu.hpp"
 
@@ -121,86 +124,74 @@ void func_08B55218(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B552ECu, {kGraphicsState_r185, first_corner, second_corner, first_texture, second_texture});
 }
 
+} // namespace st_08B53898
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B53898;
+
 // object (a0), mask (a1): clears the mask's bits in word(object + 0x6C); for each bit that was set, from the highest down,
 // calls the handler word at 0x08CE0E50 - 4 * (leading zeros of the rest) with (object, handler). Returns the leading-zero
 // count of the last bits (32 after the last bit); nothing to clear leaves v0 untouched.
-void func_08B59118(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, u32 object, u32 mask)) {
     const auto clz = [](u32 x) { return x == 0u ? 32u : static_cast<u32>(__builtin_clz(x)); };
-    const u32 object = argument(ctx, 0);
-    const u32 mask = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 flags = word(rt, object + 0x6Cu);
+    Frame frame(game, 0x10u);
+    const u32 flags = word(game, object + 0x6Cu);
     u32 bits = flags & mask;
     if (bits == 0u) return;
-    put(rt, object + 0x6Cu, ~mask & flags);
+    put(game, object + 0x6Cu, ~mask & flags);
     u32 entry = 0x08CE0E54u;
     u32 shift = clz(bits);
     do {
         entry -= shift * 4u + 4u;  // one entry back per bit, the clear ones above included
-        const u32 handler = word(rt, entry);
+        const u32 handler = word(game, entry);
         bits = (bits << shift) << 1;
-        call(rt, ctx, handler, {object, handler});
+        call_address(game, handler, {object, handler});
         shift = clz(bits);
     } while (bits != 0u);
-    give(ctx, shift);
 }
 
 // Calls 0x08B62884(self, first, second, third); when it answers zero the object at *(self + 8) runs its slot 0x18 with
 // the same arguments. Returns 1 or that slot's answer (both in v0 and v1).
-void func_08B628BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handled = call(rt, ctx, 0x08B62884u, {self, first, second, third});
+GT_FUNCTION(0x08B628BCu, func_08B628BC, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
+    Frame frame(game, 0x20u);
+    const u32 handled = func_08B62884(game, self, first, second, third);
     if (handled == 0u) {
-        const u32 object = word(rt, self + 8u);
-        const u32 answer = call_virtual(rt, ctx, object, 0x18u, {object, first, second, third});
-        give_pair(ctx, answer, answer);
+        const u32 object = word(game, self + 8u);
+        const u32 answer = call_virtual(game, object, 0x18u, {object, first, second, third}).v0;
+        return answer;
     } else {
-        give_pair(ctx, 1u, 1u);
+        return 1u;
     }
 }
 
 // Compares the keys (a0[4], a3[4]): equal records t0, a2 and a category in t3; otherwise, when t0 == t2 and t1[4] ==
 // a0[4], records a2 in t3[8]; else calls the virtual +0x1C of the object in a0[8]. Answers 0 or that call's result.
-void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 fourth = argument(ctx, 4);
-    const u32 fifth = argument(ctx, 5);
-    const u32 sixth = argument(ctx, 6);
-    const u32 record = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x10u);
-    if (word(rt, self + 4u) == word(rt, third + 4u)) {
+GT_FUNCTION(0x08B62934u, func_08B62934, Word,
+            (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 record)) {
+    Frame frame(game, 0x10u);
+    if (word(game, self + 4u) == word(game, third + 4u)) {
         const u32 category = sixth == fourth + first ? 6u : 1u;
-        put(rt, record + 4u, second);
-        put(rt, record + 0u, fourth);
+        put(game, record + 4u, second);
+        put(game, record + 0u, fourth);
         if (signed_of(first) >= 0) {
-            put(rt, record + 0xCu, category);
+            put(game, record + 0xCu, category);
         } else if (first == 0xFFFFFFFEu) {
-            put(rt, record + 0xCu, 1u);
+            put(game, record + 0xCu, 1u);
         }
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    if (fourth == sixth && word(rt, fifth + 4u) == word(rt, self + 4u)) {
-        put(rt, record + 8u, second);
-        give(ctx, 0u);
-        return;
+    if (fourth == sixth && word(game, fifth + 4u) == word(game, self + 4u)) {
+        put(game, record + 8u, second);
+        return 0u;
     }
-    const u32 holder = word(rt, self + 8u);
-    give(ctx, call_virtual(rt, ctx, holder, 0x1Cu, {holder}));
+    const u32 holder = word(game, self + 8u);
+    return call_virtual(game, holder, 0x1Cu, {holder}).v0;
 }
 
-} // namespace st_08B53898
 } // namespace gt::game
 
 GT_DECOMP(0x08B53898u, gt::game::st_08B53898::func_08B53898, gt::ReturnKind::Word);
 GT_DECOMP(0x08B55218u, gt::game::st_08B53898::func_08B55218, gt::ReturnKind::Word);
-GT_DECOMP(0x08B59118u, gt::game::st_08B53898::func_08B59118, gt::ReturnKind::Word);
-GT_DECOMP(0x08B628BCu, gt::game::st_08B53898::func_08B628BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62934u, gt::game::st_08B53898::func_08B62934, gt::ReturnKind::Word);

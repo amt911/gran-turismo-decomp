@@ -54,33 +54,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08C0D458 (a0 = container, a1 = position, a2 = source record): inserts a 0x40-byte record before `position`,
 // growing through 0x08C0D100 when the range is empty or the position is not the tail; v0 = the slot address.
 
-// 0x08C20910 (a0 = object, a1 = list): for every pair in the object's +8 count, stores two words of the list into
-// whatever the temporary at sp holds through its virtual slot 0xA0.
-void func_08C20910(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08A813F4u, {sp});
-    u32 buffer = call(rt, ctx, 0x08A6159Cu, {list, word(rt, object + 8u) << 1});
-    const s32 limit = static_cast<s32>(word(rt, object + 8u) << 1);
-    if (limit > 0) {
-        s32 index = 0;
-        do {
-            const u32 element = word(rt, sp);
-            if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB029Cu});
-            const u32 target = word(rt, word(rt, element) + 0xA0u);
-            const u32 first = buffer;
-            const u32 second = buffer + 4u;
-            buffer += 8u;
-            call_indirect(rt, ctx, target, {element, first, second});
-            index += 2;
-        } while (index < static_cast<s32>(word(rt, object + 8u) << 1));
-    }
-    call(rt, ctx, 0x08A61584u, {list, sp});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // 0x08C49C28 (a0 = container, a1 = destination, a2 = source): copies `count` 0x54-byte records from a2 to a1 with
 // count = (*(a0+4) - a2) / 0x54, then releases the tail with 0x08C47024; v0 = a1.
 
@@ -126,45 +99,6 @@ void float_member(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 assert_obje
 // 0x08A41554 (a0 = object returned and read at +0, a1 = list): walks the list from *(a1+0x38) to the sentinel
 // a1+0x30; for each node builds a temporary from its +0x10 and pushes it into the vector at (*(a0))+0x14.
 
-// 0x08BBF7E8 (a0 = source begin, a1 = source end, a2 = destination): copy-constructs every 0x14-byte element of the
-// source range into the destination, cloning the 16-byte sub-vector at +4..+0xF; v0 = the destination end.
-void func_08BBF7E8(Runtime &rt, AllegrexContext &ctx) {
-    u32 in = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    while (in != end) {
-        const u32 slot = out + 4u;
-        if (out != 0u) {
-            call(rt, ctx, 0x08B9432Cu, {out, in});
-            const u32 source_begin = word(rt, in + 4u);
-            const u32 source_end = word(rt, in + 8u);
-            put(rt, out + 4u, 0u);
-            u32 allocated = 0u;
-            s32 size = static_cast<s32>(source_end - source_begin) >> 4;
-            put(rt, slot + 4u, 0u);
-            put(rt, slot + 8u, 0u);
-            if (size != 0) {
-                allocated = call(rt, ctx, 0x08B35DA0u, {static_cast<u32>(size) << 4});
-            }
-            put(rt, slot + 4u, allocated);
-            const u32 capacity_end = allocated + (static_cast<u32>(size) << 4);
-            put(rt, slot, allocated);
-            // The range is read again, and the capacity end is stored before the copy (delay slot 0x08BBF888).
-            const u32 from = word(rt, in + 4u);
-            const u32 to = word(rt, in + 8u);
-            put(rt, slot + 8u, capacity_end);
-            const u32 copied = call(rt, ctx, 0x08BBEC68u, {from, to, allocated, sp});
-            put(rt, slot + 4u, copied);
-            put(rt, out + 0x10u, word(rt, in + 0x10u));
-        }
-        in += 0x14u;
-        out += 0x14u;
-    }
-    ctx.gpr[2] = out;
-}
-
 // The two-step property accessor (0x08828BA4 / 0x08828C8C): a2 > 0 writes a boolean from the source's virtual slot
 // 0x3C through set_fn, else reads through get_fn into the output built by 0x08A97A6C.
 void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
@@ -209,7 +143,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p22::name, gt::ReturnKind::kind)
-NEW541(0x08BBF7E8u, func_08BBF7E8, Word);
-NEW541(0x08C20910u, func_08C20910, Void);
 } // namespace new_batch_main_541_p22
 } // namespace gt::game

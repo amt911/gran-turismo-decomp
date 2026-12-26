@@ -105,77 +105,9 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
 // 0x08B2C42C/0x08B2C504 rebalance and give the target. Then a target whose +4 is within the limit of the mask is the answer,
 // else 0x08B2C42C/0x08B2C504 rebalance again. v0 = the target.
 
-// 0x08BBF9B8 (a0 = first source record, a1 = one past the last, a2 = destination): copies the 0x14-byte records with
-// 0x08B9432C; after each, the destination's inner vector (+4: the word at +4 comes from the source's +4) is cleared, given
-// (count << 4) bytes from 0x08B35DA0 where the count is the source's (end - begin)/0x10, filled with the source's range by
-// 0x08BBEC68 and the record's +0x10 word copied. v0 = the destination past the last copied record.
-void func_08BBF9B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    if (begin == end) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    u32 source = begin;
-    while (source != end) {
-        const u32 next_source = source + 0x14u;
-        if (destination != 0u) {
-            const u32 vector = destination + 4u;
-            call(rt, ctx, 0x08B9432Cu, {destination, source});
-            const u32 count = sra(word(rt, source + 8u) - word(rt, source + 4u), 4);
-            put(rt, destination + 4u, 0u);
-            put(rt, vector + 4u, 0u);
-            put(rt, vector + 8u, 0u);
-            u32 buffer = 0u;
-            u32 capacity_end = 0u;
-            if (count != 0u) {
-                buffer = call(rt, ctx, 0x08B35DA0u, {count << 4});
-                capacity_end = buffer + (count << 4);
-            }
-            put(rt, vector + 4u, buffer);
-            put(rt, vector, buffer);
-            put(rt, vector + 8u, capacity_end);
-            const u32 finish =
-                call(rt, ctx, 0x08BBEC68u, {word(rt, source + 4u), word(rt, source + 8u), buffer, frame.at(0u)});
-            put(rt, vector + 4u, finish);
-            put(rt, destination + 0x10u, word(rt, source + 0x10u));
-        }
-        source = next_source;
-        destination += 0x14u;
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x08BF8ECC (a0 = first 8-byte element, a1 = one past the last): an insertion step of a sort. Each element from a0+8 on is
 // keyed by its word's +0x134 (ties by its +4); one that compares below the first element's is shifted to the front by moving
 // [begin, element) up one slot, otherwise 0x08BF8E6C places it. Nothing is returned (the asm never writes v0).
-
-// 0x08C2C1FC (a0 = container, a1 = destination, a2 = source): moves the (end - source)/12 elements from source to destination
-// (0x08A6A23C plus the word at +4 and, when the addresses differ, the smart pointer at +8 through 0x08A5BAD8), lets 0x08C2B500
-// fix what is left, and shrinks the container's end (+4) by (source - destination) with its low two bits cleared.
-// v0 = the entry destination.
-void func_08C2C1FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry_destination = ctx.gpr[5];
-    const u32 entry_source = ctx.gpr[6];
-    u32 destination = entry_destination;
-    u32 source = entry_source;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 scaled = static_cast<u32>(sra(word(rt, self + 4u) - entry_source, 2)) * 0xAAAAAAABu;
-    const s32 count = static_cast<s32>(scaled);
-    for (s32 i = 0; i < count; ++i) {
-        call(rt, ctx, 0x08A6A23Cu, {destination, source});
-        put(rt, destination + 4u, word(rt, source + 4u));
-        if (destination + 8u != source + 8u) call(rt, ctx, 0x08A5BAD8u, {destination + 8u, word(rt, source + 8u)});
-        destination += 0xCu;
-        source += 0xCu;
-    }
-    call(rt, ctx, 0x08C2B500u, {destination, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((entry_source - entry_destination) & ~3u));
-    ctx.gpr[2] = entry_destination;
-}
 
 } // namespace
 } // namespace new_batch_main_957_p23
@@ -183,5 +115,3 @@ void func_08C2C1FC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_p23::name, gt::ReturnKind::kind)
 
-NEW957(0x08BBF9B8u, func_08BBF9B8, Word);
-NEW957(0x08C2C1FCu, func_08C2C1FC, Word);

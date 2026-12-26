@@ -1,48 +1,40 @@
 // Structured rewrites of functions from 088A8EE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088A8EE4 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Asks the object at +0xC (a1 = 0), or answers 0.0 without one.
-void func_088A8EE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
+GT_FUNCTION(0x088A8EE4u, func_088A8EE4, Float, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
     if (object == 0u) {
-        give(ctx, 0u);
-        give_float(ctx, 0.0f);
-        return;
+        return 0.0f;
     }
-    give(ctx, object);
-    tail_call(ctx, 0x089558C8u, {object, 0u});
+    return func_089558C8(game, object, 0u);
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-void func_088A9180(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
+GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
     if (object == 0u) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
-    tail_call(ctx, 0x0895534Cu, {object});
+    return func_0895534C(game, object);
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-void func_088A91D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0xCu);
+GT_FUNCTION(0x088A91D4u, func_088A91D4, Word, (Game &game, u32 a0)) {
+    const u32 object = word(game, a0 + 0xCu);
     if (object == 0u) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
-    tail_call(ctx, 0x08955540u, {object});
+    return func_08955540(game, object);
 }
 
-} // namespace st_088A8EE4
 } // namespace gt::game
-
-GT_DECOMP(0x088A8EE4u, gt::game::st_088A8EE4::func_088A8EE4, gt::ReturnKind::Float);
-GT_DECOMP(0x088A9180u, gt::game::st_088A8EE4::func_088A9180, gt::ReturnKind::Word);
-GT_DECOMP(0x088A91D4u, gt::game::st_088A8EE4::func_088A91D4, gt::ReturnKind::Word);

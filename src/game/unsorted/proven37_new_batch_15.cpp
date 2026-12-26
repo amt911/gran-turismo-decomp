@@ -103,10 +103,6 @@ u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u3
     }
 }
 
-void func_08C4B0D0(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = copy_blocks_of_0x70_in_16_byte_chunks(rt, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]);
-}
-
 // --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
 
 // --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual ---------------------------------
@@ -382,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p37::name, gt::ReturnKind::kind)
-NEW15(0x08C4B0D0u, func_08C4B0D0, Word);

@@ -70,12 +70,8 @@ void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address,
 
 // 0x08C78738: tail call 0x08C78744(a0 - 8).
 
-// 0x08C7A724: tail call 0x08C7A730(a0 - 8).
-void func_08C7A724(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08C7A730u, {ctx.gpr[4] - 8u}); }
-
 } // namespace
 } // namespace new_batch_main_44_p9
 } // namespace gt::game
 
 #define NEW_MAIN44(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_44_p9::name, gt::ReturnKind::kind)
-NEW_MAIN44(0x08C7A724u, func_08C7A724, Word);

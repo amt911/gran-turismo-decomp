@@ -166,11 +166,6 @@ void pair_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup
 // 0x08843D64 (a0 = the destination): the temporary at sp, the value at sp + 4: 0x088435A8(sp, a1), 0x08843404,
 // 0x088D46B8 and 0x08A85B1C(sp + 4, value).
 
-// 0x08851390: the same with 0x088547C4 / 0x08854678 / 0x088A5A90.
-void func_08851390(Runtime &rt, AllegrexContext &ctx) {
-    pair_insert(rt, ctx, {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, 0x08C9D3BCu});
-}
-
 // 0x08856CB0: the same call chain again; only the assert's text is this table's.
 
 // 0x088579E8: the float variant of that chain (0x088A5AE4 returns $f0, 0x08A87EEC takes it in $f12).
@@ -287,4 +282,3 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p5::name, gt::ReturnKind::kind)
-MAIN181(0x08851390u, func_08851390, Word);

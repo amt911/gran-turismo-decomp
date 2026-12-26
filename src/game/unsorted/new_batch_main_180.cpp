@@ -96,25 +96,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 // limit +0x44) through func_08C2ADCC(begin, end, sp) and its storage released (size rounded down to 4) when begin is
 // non-null; then func_08C2AE10(self + 0x24, word +0x2C) and func_08AAE904(self).
 
-// 0x089FCF30 (a0 = the object, a destructor): vtable 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, the holder at +0x68
-// destroyed, and the block at +0x64 released (its -0xC not being the shared empty 0x08D74FD0: func_08B60804(block - 4,
-// -1) and, unless that answered positive, func_08B8542C(block - 0xC, sp)); func_089BBAC8(self) ends it.
-void func_089FCF30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CC7808u);
-    put(rt, self + 0x38u, 0x08CC79A4u);
-    call_set(rt, ctx, kDestroy, {self + 0x68u});
-    const u32 block = word(rt, self + 0x64u);
-    const u32 shared = block - 0xCu;
-    if (shared != 0x08D74FD0u) {
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-            call_set(rt, ctx, 0x08B8542Cu, {shared, frame.at(0u)});
-        }
-    }
-    call_set(rt, ctx, 0x089BBAC8u, {self});
-}
-
 // 0x08B87CAC (a0 = the object, a destructor): vtable 0x08CB88A8 at +0 (in the delay slot of the block's test, so on
 // both paths); the block at +0x44 released when its -0xC is not the shared empty 0x08D74FD0 (func_08B60804(block - 4,
 // -1) and, unless that answered positive, func_08B8542C(block - 0xC, sp)); then func_08B87B60(self + 0x2C, word +0x34),
@@ -261,4 +242,3 @@ void string_of_pair(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 getter,
 } // namespace gt::game
 
 #define NEW180(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_180::name, gt::ReturnKind::kind)
-NEW180(0x089FCF30u, func_089FCF30, Word);

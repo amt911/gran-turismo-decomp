@@ -29,31 +29,7 @@ constexpr u32 kExchangeAndAdd = 0x08B60804u;    // (int *, int): the old value
 constexpr u32 kStringRepDestroy = 0x08B8542Cu;  // (rep, allocator *)
 constexpr u32 kNumberToken = 0x101u;
 
-void func_08987C7C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 stream = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 text = frame.at(4u);
-    rt.memory().store32(text, kEmptyStringRep + 0xCu);
-    const u32 token = call_guest(rt, ctx, kNextToken, {stream, text}, {}).v0;
-    u32 is_number = 0u;
-    if (token == kNumberToken) {
-        is_number = 1u;
-        const GuestResult number = call_guest(rt, ctx, kStringToDouble, {rt.memory().load32(text)}, {});
-        const GuestResult narrowed = call_guest(rt, ctx, kDoubleToFloat, {number.v0, number.v1}, {});
-        rt.memory().store32(out, std::bit_cast<u32>(narrowed.f0));
-    }
-    const u32 chars = rt.memory().load32(text);
-    const u32 rep = chars - 0xCu;
-    if (rep != kEmptyStringRep) {
-        const std::int32_t old = static_cast<std::int32_t>(call_guest(rt, ctx, kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu}, {}).v0);
-        if (old <= 0) call_guest(rt, ctx, kStringRepDestroy, {rep, frame.at(0u)}, {});
-    }
-    ctx.gpr[2] = is_number;
-}
-
 } // namespace
 } // namespace big_08987C7C
 } // namespace gt::game
 
-GT_DECOMP(0x08987C7Cu, gt::game::big_08987C7C::func_08987C7C, gt::ReturnKind::Word);

@@ -46,52 +46,6 @@ constexpr u32 kIteratorText = 0x08CB1604u;
 
 } // namespace
 
-void func_08A819B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 scope = ctx.gpr[4];
-    const u32 iterable_ref = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 value = frame.at(0x0u);     // the value Ref
-    const u32 key = frame.at(0x4u);       // the key Ref
-    const u32 iterator = frame.at(0x8u);  // the iterator Ref
-    const u32 current = frame.at(0xCu);   // the current Ref
-    const u32 found = frame.at(0x10u);    // the lookup's Ref
-
-    u32 iterable = word(rt, iterable_ref);
-    if (iterable == 0u) (void)call_set(rt, ctx, kNullRef, {kIterableText});
-    (void)call_set(rt, ctx, word(rt, word(rt, iterable) + 0xA8u), {iterator, iterable});
-
-    for (;;) {
-        u32 holder = word(rt, iterator);
-        if (holder == 0u) (void)call_set(rt, ctx, kNullRef, {kIteratorText});
-        u32 inner = word(rt, holder + 0x14u);
-        if (call_set(rt, ctx, word(rt, word(rt, inner) + 0x8u), {inner}).v0 == 0u) break;
-        inner = word(rt, holder + 0x14u);
-        (void)call_set(rt, ctx, word(rt, word(rt, inner) + 0xCu), {inner});
-
-        holder = word(rt, iterator);
-        if (holder == 0u) (void)call_set(rt, ctx, kNullRef, {kIteratorText});
-        (void)call_set(rt, ctx, kCopyRef, {current, word(rt, holder + 0x14u) + 4u});
-        u32 object = word(rt, current);
-        if (object == 0u) (void)call_set(rt, ctx, kNullRef, {kIterableText});
-        (void)call_set(rt, ctx, word(rt, word(rt, object) + 0x84u), {key, object, 0u});
-        (void)call_set(rt, ctx, kLookup, {found, scope, key});
-        (void)call_set(rt, ctx, kReleaseRef, {key});
-
-        if (word(rt, found) != 0u) {
-            object = word(rt, current);
-            const u32 setter = word(rt, word(rt, scope) + 0xA0u);
-            if (object == 0u) (void)call_set(rt, ctx, kNullRef, {kIterableText});
-            (void)call_set(rt, ctx, word(rt, word(rt, object) + 0x84u), {value, object, 1u});
-            (void)call_set(rt, ctx, setter, {scope, found, value});
-            (void)call_set(rt, ctx, kReleaseRef, {value});
-        }
-        (void)call_set(rt, ctx, kReleaseRef, {found});
-        (void)call_set(rt, ctx, kReleaseRef, {current});
-    }
-    (void)call_set(rt, ctx, kReleaseRef, {iterator});
-}
-
 } // namespace big_08A819B4
 } // namespace gt::game
 
-GT_DECOMP(0x08A819B4u, gt::game::big_08A819B4::func_08A819B4, gt::ReturnKind::Word);

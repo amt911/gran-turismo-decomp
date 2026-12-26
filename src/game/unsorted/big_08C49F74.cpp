@@ -19,26 +19,7 @@ using u32 = std::uint32_t;
 
 constexpr u32 kRecordBytes = 0xF0u;
 
-void func_08C49F74(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    u32 target = ctx.gpr[6];
-    if (source != last) {
-        do {
-            if (target != 0u) {
-                for (u32 offset = 0u; offset < kRecordBytes; ++offset) {
-                    rt.memory().store8(target + offset, static_cast<std::uint8_t>(rt.memory().load8(source + offset)));
-                }
-            }
-            source += kRecordBytes;
-            target += kRecordBytes;
-        } while (source != last);
-    }
-    ctx.gpr[2] = target;
-}
-
 } // namespace
 } // namespace big_08C49F74
 } // namespace gt::game
 
-GT_DECOMP(0x08C49F74u, gt::game::big_08C49F74::func_08C49F74, gt::ReturnKind::Word);

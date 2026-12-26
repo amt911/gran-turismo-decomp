@@ -269,40 +269,6 @@ void destroy_embedded_run(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first
 // Word 0 is 2: 0x08C7B168(word(this + 0xC)) answers a code - 0x80111102 returns 0x80020000, 0x80020139 returns itself, a
 // non-negative code sets byte(this + 4) = 1 and returns 0x80020139. Any other state returns 2.
 
-// 0x08C2E1DC (a0 = this, a1/a2 = two holders): three word slots on the stack are cleared (0x08A76AA0), a1's value is
-// copied into the first and a2's into the second (0x08A5BAD8, skipped when the holder is the slot), the third is cleared,
-// and word(this + 4)'s +0xCC virtual (third slot, 2, first slot) fills the third; its +0x30 virtual answers v0, after
-// which the third, second and first slots are released.
-void func_08C2E1DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_holder = ctx.gpr[5];
-    const u32 second_holder = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0x4u);
-    const u32 second = frame.at(0x8u);
-    ctx.gpr[19] = first;
-    ctx.gpr[21] = frame.at(0xCu);
-    ctx.gpr[20] = self;
-    ctx.gpr[18] = second_holder;
-    ctx.gpr[17] = first_holder;
-    call_set(rt, ctx, 0x08A76AA0u, {first});
-    call_set(rt, ctx, 0x08A76AA0u, {second});
-    if (first_holder != first) call_set(rt, ctx, 0x08A5BAD8u, {first, word(rt, first_holder)});
-    if (second != second_holder) call_set(rt, ctx, 0x08A5BAD8u, {second, word(rt, second_holder)});
-    call_set(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    const u32 object = word(rt, self + 4u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2328u});
-    call_virtual(rt, ctx, object, 0xCCu, {object, frame.at(0u), 2u, first});
-    const u32 produced = word(rt, frame.at(0u));
-    if (produced == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2328u});
-    const u32 result = call_virtual(rt, ctx, produced, 0x30u, {produced}).v0;
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {second});
-    call_set(rt, ctx, 0x08A5B9ECu, {first});
-    ctx.gpr[2] = result;
-}
-
 // 0x08C7240C (a0 = this, a1 = passed to the virtual, a2 = a key): 0x08C70314(&probe, this, key) settles whether a lookup
 // happened. With byte(probe) set, the object at word(base + 0x78) (base = this + word(word(this) - 0xC), the
 // this-adjustment) is asked through its +0x30 virtual (a1, key); when the answer differs from key the adjustment's word
@@ -615,4 +581,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p34::name, gt::ReturnKind::kind)
-NEW19(0x08C2E1DCu, func_08C2E1DC, Word);

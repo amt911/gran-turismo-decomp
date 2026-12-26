@@ -41,86 +41,9 @@ u32 all_items_answer(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     return 1u;
 }
 
-// 0x08AE0DF8 (a0 = object, a1, a2): lookup 0x08ADDCD4(a0, 0x08C91298); when found, +0xE7 gets a2 and +0xE6 gets a1, both -1 when
-// a1 | a2 is negative (the sign of the OR decides, the a2 store is skipped on that path). v0 = the found pointer.
-void func_08AE0DF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 s1 = ctx.gpr[5];
-    u32 s0 = ctx.gpr[6];
-    const u32 found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C91298u});
-    if (found != 0u) {
-        if ((s0 | s1) & 0x80000000u) {
-            s0 = 0xFFFFFFFFu;
-            s1 = 0xFFFFFFFFu;
-            put8(rt, found + 0xE7u, 0xFFu);
-        } else {
-            put8(rt, found + 0xE7u, s0);
-        }
-        put8(rt, found + 0xE6u, s1);
-    }
-    ctx.gpr[2] = found;
-}
-
-// 0x08AF9E30 (a0 = object, a1 = key): the slot table at +0x54 indexed by the halfword at +0x2A; v0 = 0 when no table or the
-// lookup answers the slot itself, else the word the answer points at.
-void func_08AF9E30(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 table = word(rt, object + 0x54u);
-    if (table == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 slot = table + (static_cast<u32>(rt.memory().load16(object + 0x2Au)) << 2);
-    const u32 found = call(rt, ctx, 0x08C42530u, {table, slot, key});
-    ctx.gpr[2] = found == slot ? 0u : word(rt, found);
-}
-
 // 0x08B0A400 (a0 = self): the global at 0x08D473BC is cleared when it equals self (it keeps its value otherwise, xored with self
 // first); a nonzero object at +4 gets its vtable slot 0 called with the object and the word +0, then self's +0 and +4 are zeroed.
 // v0 = 0x00070000 on the paths without the call.
-
-// The eight list-of-items answers (0x08B0D0C8 slot 0x50, 0x08B0D120 0x3C, 0x08B0D25C 0x14, 0x08B0D2B4 0x18, 0x08B0D30C 0x2C,
-// 0x08B0D364 0x28, 0x08B0D3BC 0x24, 0x08B0D414 0x1C): all_items_answer over the global list.
-void func_08B0D0C8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x50u);
-}
-void func_08B0D25C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x14u);
-}
-void func_08B0D2B4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x18u);
-}
-void func_08B0D30C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x2Cu);
-}
-void func_08B0D364(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x28u);
-}
-void func_08B0D3BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = all_items_answer(rt, ctx, 0x24u);
-}
-
-// 0x08B3FB28 (a0 = table, a1, a2 = key halfword): the key is a2 with its two bytes swapped (wsbh); lookup 0x08B3FAC4(a0, a1, a2);
-// v0 = 1 when found and the halfword at +2 of a0 equals the swapped key, else 0.
-void func_08B3FB28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 key = ((a2 & 0xFFu) << 8) | ((a2 >> 8) & 0xFFu);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x08B3FAC4u, {a0, a1, a2});
-    u32 result = 0u;
-    if (found != 0u && static_cast<u32>(rt.memory().load16(a0 + 2u)) == key) result = 1u;
-    ctx.gpr[2] = result;
-}
 
 // 0x08967324 (a0 = self, a1 = out1, a2 = out2): a nonzero out1 gets the byte from 0x0896716C(a0, a1, a2); a nonzero out2 gets the
 // byte from 0x089671B4(a0). v0 is the last call's answer (the entry v0 when neither store happens).
@@ -141,15 +64,6 @@ void chain_walk(Runtime &rt, AllegrexContext &ctx, u32 visit, u32 step) {
         node = next;
     }
 }
-void func_0896A040(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    chain_walk(rt, ctx, 0x08969F64u, 0x08968A38u);
-}
-void func_0896A300(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    chain_walk(rt, ctx, 0x0896A254u, 0x08968A38u);
-}
-
 // 0x0899360C / 0x08999970 (a0 = self): 0x08B344E0(key) first; the node at +off is kept when its word +4 is nonzero (else 0);
 // 0x08B3457C(key) last, v0 = the node.
 void keyed_node(Runtime &rt, AllegrexContext &ctx, u32 key, u32 offset) {
@@ -184,50 +98,16 @@ void find_in_chain(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
-void func_089B89B4(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
-void func_089B8A10(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
-
 // 0x08A9A6A8 (a0 = self, a1 = other): self == other returns self; else 0x08A781D4(self, other), the +0x14 blocks copied by
 // 0x08C2F130 when they differ, then self +0x20 is cleared. v0 = self.
 
 // 0x08AADA3C (a0 = base): 0x08AAD7A0(base) first. A null base gives v0 = 0x8000; else 0x800 pairs of calls walk down the block
 // from base + 0x8000 - 0x10 in steps of 0x10: 0x08A5B9EC(p + 0xC), then 0x08A69D68(p + 8).
 
-// 0x08AB97E0: the list at 0x08D7717C (node: next +0, item +4); the vtable slot 0x24 of each item answering nonzero gives 1; else 0.
-void func_08AB97E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7717Cu);
-    ctx.gpr[2] = 0u;
-    while (node != 0u) {
-        const u32 item = word(rt, node + 4u);
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, item) + 0x24u), {item});
-        if (answer != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_1570
 } // namespace gt::game
 
 #define NEW1570(address, name) GT_DECOMP(address, gt::game::new_batch_main_1570::name, gt::ReturnKind::Word)
-NEW1570(0x08AE0DF8u, func_08AE0DF8);
-NEW1570(0x08AF9E30u, func_08AF9E30);
-NEW1570(0x08B0D0C8u, func_08B0D0C8);
-NEW1570(0x08B0D25Cu, func_08B0D25C);
-NEW1570(0x08B0D2B4u, func_08B0D2B4);
-NEW1570(0x08B0D30Cu, func_08B0D30C);
-NEW1570(0x08B0D364u, func_08B0D364);
-NEW1570(0x08B0D3BCu, func_08B0D3BC);
-NEW1570(0x08B3FB28u, func_08B3FB28);
-NEW1570(0x0896A040u, func_0896A040);
-NEW1570(0x0896A300u, func_0896A300);
 NEW1570(0x0899360Cu, func_0899360C);
 NEW1570(0x08999970u, func_08999970);
-NEW1570(0x089B89B4u, func_089B89B4);
-NEW1570(0x089B8A10u, func_089B8A10);
-NEW1570(0x08AB97E0u, func_08AB97E0);

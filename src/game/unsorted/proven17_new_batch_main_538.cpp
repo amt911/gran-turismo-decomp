@@ -93,71 +93,11 @@ s32 trunc_w_s(float value) {
 // callback at [word(node + 4) + 8] with [entry + 0xC] and the finalizer at 0x08D68A28 is a tail call when non-null.
 // v0 = 0x00090000 when there is no finalizer (both codes are this function's own).
 
-// 0x08B28470 (a0 = object with a buffer at +0x5C and a length at +0x64, a1 = a value): func_08B273CC(a0, a1),
-// func_08B27384(a0) and func_08B27460(a0) start it; while bytes remain, func_08B2811C(a0, cursor, remaining)
-// consumes them (a negative answer answers 0); then func_08B273A0(a0, 0x100) gates func_08B2740C / func_08B27780 /
-// func_08B27C28, whose non-zero answer is 1. v0 = 0 or 1.
-void func_08B28470(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B273CCu, {self, ctx.gpr[5]});
-    call(rt, ctx, 0x08B27384u, {self});
-    call(rt, ctx, 0x08B27460u, {self});
-    u32 remaining = word(rt, self + 0x64u);
-    u32 cursor = word(rt, self + 0x5Cu);
-    while (remaining != 0u) {
-        const s32 got = static_cast<s32>(call(rt, ctx, 0x08B2811Cu, {self, cursor, remaining}));
-        remaining -= static_cast<u32>(got);
-        if (got < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        cursor += static_cast<u32>(got);
-    }
-    u32 result = 0u;
-    if (call(rt, ctx, 0x08B273A0u, {self, 0x100u}) != 0u) {
-        call(rt, ctx, 0x08B2740Cu, {self, 0x100u});
-        call(rt, ctx, 0x08B27780u, {self});
-        result = call(rt, ctx, 0x08B27C28u, {self}) != 0u ? 1u : 0u;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08B30110 (a0 = object with a thread handle at +0xC and a block at +0x964C): a negative handle returns it;
 // else func_08C7AE78(handle), func_08B2E0B0()'s answer kept for later, func_08B35214()'s answer is locked
 // (func_08B344E0), func_08C7AEB8(handle) runs, func_08B2F17C(0x4C00, 0) allocates the block when it is null
 // (then func_08B35238(0)), the lock is released (func_08B3457C) and func_08B2E0A4 undoes func_08B2E0B0; the
 // handle becomes -1 and v0 = -1.
-
-// 0x08BB0D40 (a0 = first, a1 = end, a2 = descriptor: function at +0, stride at +4): for each 0x400-byte block from
-// a0 to a1 the descriptor's function is called with (block + stride/2), or with the target
-// [word(argument) + function] when the stride's low bit is set. v0 = the function, v1 = the stride.
-void func_08BB0D40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 descriptor = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 function = word(rt, descriptor);
-    const u32 stride = word(rt, descriptor + 4u);
-    if (begin == end) {
-        ctx.gpr[2] = function;
-        ctx.gpr[3] = stride;
-        return;
-    }
-    const u32 half = sra(stride, 1);
-    const bool indirect = (stride & 1u) != 0u;
-    u32 source = begin;
-    u32 object = begin + half;
-    do {
-        u32 target = function;
-        if (indirect) target = word(rt, word(rt, object) + function);
-        source += 0x400u;
-        call_indirect(rt, ctx, target, {object});
-        object += 0x400u;
-    } while (end != source);
-    ctx.gpr[2] = function;
-    ctx.gpr[3] = stride;
-}
 
 // 0x08BE864C (a0 = first, a1 = end, a2 = destination): copies 0x40-byte records from a0 to the destination (words
 // at +4 and +8, the float words +0xC..+0x1C and the vtable 0x08CCFC90 at +0) while both advance, calling
@@ -290,5 +230,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p17::name, gt::ReturnKind::kind)
-NEW538(0x08B28470u, func_08B28470, Word);
-NEW538(0x08BB0D40u, func_08BB0D40, Word);

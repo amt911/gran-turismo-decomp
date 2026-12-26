@@ -40,26 +40,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) 
     call_set(rt, ctx, 0x08B8542Cu, {rep, scratch});
 }
 
-// Destructor: sets the two vtables, destroys the members and three strings, then the base.
-void func_089A5994(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-
-    put(rt, self, 0x08CBAD20u);
-    put(rt, self + 0x38u, 0x08CBAF78u);
-    ctx.gpr[2] = 0x08CBAF78u;
-    call_set(rt, ctx, 0x08BF7980u, {self + 0x16Cu, word(rt, self + 0x174u)});
-    call_set(rt, ctx, 0x08BF738Cu, {self + 0x154u, word(rt, self + 0x15Cu)});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x150u});
-    const u32 owned = word(rt, self + 0x144u);
-    if (owned != 0u) call_set(rt, ctx, 0x08A5B930u, {owned});
-    call_set(rt, ctx, 0x08BF5ADCu, {self + 0x13Cu});
-    release_string(rt, ctx, self + 0x130u, frame.at(2u));
-    release_string(rt, ctx, self + 0x12Cu, frame.at(1u));
-    release_string(rt, ctx, self + 0x128u, frame.at(0u));
-    call_set(rt, ctx, 0x089A29E4u, {self});
-}
-
 // Picks the largest positive of `count` floats, notifies a change of the best index, then drives the object's three
 // virtuals with it.
 
@@ -119,81 +99,12 @@ void append_node(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
 
 
 
-// Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
-void func_08AA03E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 text = frame.at(8u);
-
-    call_set(rt, ctx, 0x08B85EB8u, {text, key, frame.at(1u)});
-    const u32 found = call_set(rt, ctx, 0x08A69530u, {text});
-    release_string(rt, ctx, text, frame.at(0u));
-
-    u32 handed = 0u;
-    if (found != 0u) {
-        const u32 module = frame.at(0x0Cu);
-        const u32 result = frame.at(0x10u);
-        call_set(rt, ctx, 0x08A9DD14u, {module});
-        call_set(rt, ctx, 0x08A85C88u, {result});
-        const u32 instance = word(rt, module);
-        if (instance == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB277Cu});
-        const u32 slot = call_set(rt, ctx, 0x08A9BD30u, {instance});
-        const u32 loader = word(rt, slot);
-        if (loader == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2784u});
-        const u32 name = frame.at(4u);
-        call_set(rt, ctx, 0x08A69B3Cu, {name, key});
-        call_set(rt, ctx, 0x08A7BFD0u, {loader, result, name});
-        call_set(rt, ctx, 0x08A69D68u, {name});
-        const u32 object = word(rt, result);
-        if (object != 0u) {
-            call_set(rt, ctx, 0x08A855D8u, {object, self});
-            handed = 1u;
-        }
-        call_set(rt, ctx, 0x08A5B9ECu, {result});
-        call_set(rt, ctx, 0x08A5B9ECu, {module});
-    }
-    ctx.gpr[2] = handed;
-}
-
 // Replaces the child at self+0x24 with its successor, after registering a new entry and notifying the child.
 
 // Projects `position` with the matrix of entry `index` into the 0..1 screen square at `out`; v0 = 0 when behind.
-
-// Formats a message from the object's two strings and a counter, reloads the resource at self+0x150 and passes it on.
-void func_089A4DB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 buffer = frame.at(0x10u);
-    const u32 first_text = frame.at(0x0Cu);
-    const u32 second_text = frame.at(8u);
-
-    ctx.gpr[2] = 0x08D70000u;
-    const u32 number = call_set(rt, ctx, 0x08B49634u, {word(rt, 0x08D69524u)});
-    const u32 source = call_set(rt, ctx, 0x089BD608u, {self});
-    call_set(rt, ctx, 0x089B3560u, {first_text, source});
-    const u32 first = word(rt, first_text);
-    call_set(rt, ctx, 0x08B88F44u, {second_text, self + 0x130u});
-    const u32 second = word(rt, second_text);
-    call_set(rt, ctx, 0x08B3767Cu, {buffer, 0x80u, 0x08CA4EE8u, first, number, second});
-    release_string(rt, ctx, second_text, frame.at(1u));
-    release_string(rt, ctx, first_text, frame.at(0u));
-
-    const u32 loaded = frame.at(4u);
-    const u32 member = self + 0x150u;
-    call_set(rt, ctx, 0x089F0AA4u, {loaded});
-    if (member != loaded) call_set(rt, ctx, 0x08A5BAD8u, {member, word(rt, loaded)});
-    call_set(rt, ctx, 0x08A5B9ECu, {loaded});
-    const u32 resource = word(rt, self + 0x150u);
-    if (resource == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA4D10u});
-    call_set(rt, ctx, 0x089F0AF4u, {resource, buffer});
-}
 
 } // namespace
 } // namespace new_batch_main_3572_p13
 } // namespace gt::game
 
 #define NEW3572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3572_p13::name, gt::ReturnKind::kind)
-NEW3572(0x089A5994u, func_089A5994, Word);
-NEW3572(0x08AA03E8u, func_08AA03E8, Word);
-NEW3572(0x089A4DB8u, func_089A4DB8, Word);

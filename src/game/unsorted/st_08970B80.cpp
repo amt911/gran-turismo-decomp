@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08970B80 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,45 +36,45 @@ static void destroy_reader_r264(Runtime &rt, AllegrexContext &ctx, u32 reader, u
 
 } // namespace
 
-// (out, a1, count, holder, source, offset): opens a block from 0x08ABC2B8(source) filled by 0x08ABC608; with count > 0
-// stores virtual +0x54 of *holder's object into block+offset (and notifies 0x08ABBE30 when it changed), else makes a float
-// object from that slot and assigns it to `out`.
-void func_08A22CF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    const u32 source = argument(ctx, 4);
-    const u32 offset = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    const u32 handle = call(rt, ctx, 0x08ABC2B8u, {source});
-    if (handle == 0u) return;
-    const u32 block = frame.at(4u);
-    if (call(rt, ctx, 0x08ABC608u, {handle, block}) == 0u) return;
-    const u32 slot = block + offset;
-    if (count > 0) {
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA48u});
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x54u);
-        give(ctx, table);
-        const float answer = call_float(rt, ctx, method, {object});
-        if (answer == float_at(rt, slot)) return;
-        put_float(rt, slot, answer);
-        call(rt, ctx, 0x08ABBE30u, {handle, block});
-        return;
-    }
-    const u32 result = frame.at(0u);
-    call(rt, ctx, guest::new_float_object, {result}, {float_at(rt, slot)});
-    if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-}
-
 } // namespace st_08970B80
 } // namespace gt::game
 
-GT_DECOMP(0x08A22CF0u, gt::game::st_08970B80::func_08A22CF0, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08970B80;
+
+// (out, a1, count, holder, source, offset): opens a block from 0x08ABC2B8(source) filled by 0x08ABC608; with count > 0
+// stores virtual +0x54 of *holder's object into block+offset (and notifies 0x08ABBE30 when it changed), else makes a float
+// object from that slot and assigns it to `out`.
+GT_FUNCTION(0x08A22CF0u, func_08A22CF0, Void, (Game &game, u32 out, u32, s32 count, u32 holder, u32 source, u32 offset)) {
+    Frame frame(game, 0x40u);
+    put(game, frame.at(4u), 0u);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    put(game, frame.at(0x10u), 0u);
+    put(game, frame.at(0x14u), 0u);
+    const u32 handle = func_08ABC2B8(game, source);
+    if (handle == 0u) return;
+    const u32 block = frame.at(4u);
+    if (func_08ABC608(game, handle, block) == 0u) return;
+    const u32 slot = block + offset;
+    if (count > 0) {
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 table = word(game, object);
+        const u32 method = word(game, table + 0x54u);
+        low_word_before(game, table);
+        const float answer = call_address(game, method, {object}).f0;
+        if (answer == float_at(game, slot)) return;
+        put_float(game, slot, answer);
+        func_08ABBE30(game, handle, block);
+        return;
+    }
+    const u32 result = frame.at(0u);
+    adhoc_new_float_object(game, result, float_at(game, slot));
+    if (out != result) gt_core_holder_reset(game, out, word(game, result));
+    gt_core_holder_destroy(game, result);
+}
+
+} // namespace gt::game

@@ -245,29 +245,6 @@ void dispose_vector(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 scratch) 
     const s32 count = static_cast<s32>(word(rt, vector + 8u) - begin) >> 2;
     if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(count) << 2, 4u});
 }
-void func_089AE3C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CBB598u);
-    call(rt, ctx, 0x08B35254u, {word(rt, self + 0xB0u)});
-    call(rt, ctx, 0x08B35254u, {word(rt, self + 0x58u)});
-    call(rt, ctx, 0x08BF8B64u, {self + 0x178u});
-    const u32 vector = self + 0x12Cu;  // s0
-    call(rt, ctx, 0x08BF919Cu, {word(rt, vector), word(rt, vector + 4u), frame.at(3u)});
-    const u32 begin = word(rt, vector);
-    const s32 count = static_cast<s32>(word(rt, vector + 8u) - begin) >> 2;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(count) << 2, 4u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0xB8u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x68u});
-    for (u32 offset = 0x54u; offset >= 0x40u; offset -= 4u) release_if_held(rt, ctx, self + offset);
-    dispose_vector(rt, ctx, self + 0x30u, frame.at(2u));
-    dispose_vector(rt, ctx, self + 0x24u, frame.at(1u));
-    dispose_vector(rt, ctx, self + 0x18u, frame.at(0u));
-    call(rt, ctx, 0x08A780B0u, {self});
-    call(rt, ctx, 0x08A5BC54u, {self, 0x180u, 4u});
-}
-
 // --- the flag words of a pad object written from its two virtuals (a0 = this, a1 = object, a2 = a byte) ------------------
 // 0x08916AC0 asks the object's virtual +0x5C for a status word: bit 0x400 or a zero byte gate the writes, and a second virtual
 // +0x50 supplies the bits 1, 4, 8, 0x10, 0x20 that become the five flag values 2, 7, 3, 0xA, 0xB of the writer 0x0890B030;
@@ -290,4 +267,3 @@ void write_pad_flag(Runtime &rt, AllegrexContext &ctx, u32 state, u32 index, boo
 } // namespace gt::game
 
 #define NEW23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_23_f1::name, gt::ReturnKind::kind)
-NEW23(0x089AE3C4u, func_089AE3C4, Word);

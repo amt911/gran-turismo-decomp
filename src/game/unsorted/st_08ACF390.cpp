@@ -1,48 +1,50 @@
 // Structured rewrites of functions from 08ACF390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08ACF390 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Refresh handler for the object at a0: notifies the +0xFC tracker, swaps the global token at 0x08D00414, samples the timer at
 // +0xB8 into +0xF0/+0xF4, flips the flag at +0xF8, asks the vtable slot +8 whether to tear down, and reports the timer in seconds.
-void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, u32 object)) {
     const u32 tracker = object + 0xFCu;
     const u32 timer = object + 0xB8u;
     const u32 slot = 0x08D00414u;
     u32 token;
     {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved callers(rt, ctx, frame, {{31u, 0x14u}});
-        call(rt, ctx, 0x08AF4F24u, {tracker, word(rt, object + 0xF8u)});
-        token = call(rt, ctx, 0x08C7AA88u);
-        call(rt, ctx, 0x08C7AA50u, {0u, 0x10u});
-        const u32 old = word(rt, slot);
-        const u32 swapped = call(rt, ctx, 0x08B59A24u, {word(rt, object + 0x18u), old, 1u});
-        put(rt, slot, swapped);
-        call(rt, ctx, 0x08B1B1E4u, {timer});
-        const GuestResult pair = call_full(rt, ctx, 0x08B1B198u, {timer});
-        put(rt, object + 0xF0u, pair.v0);
-        put(rt, object + 0xF4u, pair.v1);
-        const u32 flag = word(rt, object + 0xF8u) ^ 1u;
-        put(rt, object + 0xF8u, flag);
-        call(rt, ctx, 0x08AF4F90u, {tracker, flag});
-        if (call_virtual(rt, ctx, object, 8u, {object}) != 0u) call(rt, ctx, 0x08B58E84u, {0u});
-        call(rt, ctx, 0x08B2E314u, {6u, 0u});
-        call(rt, ctx, 0x08B2E0A4u, {given(ctx)});
+        Frame frame(game, 0x20u);
+        const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
+        func_08AF4F24(game, tracker, word(game, object + 0xF8u));
+        token = call_address(game, 0x08C7AA88u, {}).v0;
+        call_address(game, 0x08C7AA50u, {0u, 0x10u});
+        const u32 old = word(game, slot);
+        const u32 swapped = func_08B59A24(game, word(game, object + 0x18u), old, 1u);
+        put(game, slot, swapped);
+        func_08B1B1E4(game, timer);
+        const u64 pair = func_08B1B198(game, timer);
+        put(game, object + 0xF0u, static_cast<u32>(pair));
+        put(game, object + 0xF4u, static_cast<u32>(pair >> 32));
+        const u32 flag = word(game, object + 0xF8u) ^ 1u;
+        put(game, object + 0xF8u, flag);
+        func_08AF4F90(game, tracker, flag);
+        if (call_virtual(game, object, 8u, {object}).v0 != 0u) func_08B58E84(game, 0u);
+        const u32 answer = func_08B2E314(game, 6u, 0u);
+        func_08B2E0A4(game, answer);
         const float micro = float_of(0x358637BDu);
-        const float scale = static_cast<float>(s32_at(rt, object + 0xF0u));
-        call_float(rt, ctx, 0x08AB978Cu, {}, {psp_mul(scale, micro)});
+        const float scale = static_cast<float>(s32_at(game, object + 0xF0u));
+        func_08AB978C(game, psp_mul(scale, micro));
     }
-    tail_call(ctx, 0x08C7AA50u, {0u, token}, {});
+    return call_address(game, 0x08C7AA50u, {0u, token}).v0;
 }
 
-} // namespace st_08ACF390
 } // namespace gt::game
-
-GT_DECOMP(0x08ACF390u, gt::game::st_08ACF390::func_08ACF390, gt::ReturnKind::Word);

@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 089AD2F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -27,31 +34,37 @@ static void release_text_r230(Runtime &rt, AllegrexContext &ctx, u32 characters,
 
 } // namespace
 
+} // namespace st_089AD2F8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089AD2F8;
+
 // Pushes a clip box (x, y, w, h floats) on the object's stack (top index +0x5C, boxes +0x58), intersected with the
 // previous one, and applies it through virtual +0x144 when it is not empty.
-void func_089AD2F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 box = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x089A8EA8u, {object, box}) == 0u) return;
-    u32 top_index = word(rt, object + 0x5Cu) + 1u;
-    put(rt, object + 0x5Cu, top_index);
+GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, u32 object, u32 box)) {
+    Frame frame(game, 0x20u);
+    if (func_089A8EA8(game, object) == 0u) return;
+    u32 top_index = word(game, object + 0x5Cu) + 1u;
+    put(game, object + 0x5Cu, top_index);
     u32 boxes = 0u;
     if (signed_of(top_index) > 0) {
-        boxes = word(rt, object + 0x58u);
+        boxes = word(game, object + 0x58u);
         const u32 entry = boxes + top_index * 16u;
         const u32 previous = entry - 16u;
-        const float x = float_at(rt, box);
-        const float previous_x = float_at(rt, previous);
+        const float x = float_at(game, box);
+        const float previous_x = float_at(game, previous);
         const float left = previous_x < x ? x : previous_x;
-        const float y = float_at(rt, box + 4u);
-        const float previous_y = float_at(rt, previous + 4u);
+        const float y = float_at(game, box + 4u);
+        const float previous_y = float_at(game, previous + 4u);
         const float top = previous_y < y ? y : previous_y;
-        const float previous_right = previous_x + float_at(rt, previous + 8u);
-        const float box_right = x + float_at(rt, box + 8u);
+        const float previous_right = previous_x + float_at(game, previous + 8u);
+        const float box_right = x + float_at(game, box + 8u);
         const float right = previous_right < box_right ? previous_right : box_right;
-        const float previous_bottom = previous_y + float_at(rt, previous + 0xCu);
-        const float box_bottom = y + float_at(rt, box + 0xCu);
+        const float previous_bottom = previous_y + float_at(game, previous + 0xCu);
+        const float box_bottom = y + float_at(game, box + 0xCu);
         const float bottom = previous_bottom < box_bottom ? previous_bottom : box_bottom;
         float width = right - left;
         float height = bottom - top;
@@ -59,94 +72,83 @@ void func_089AD2F8(Runtime &rt, AllegrexContext &ctx) {
             width = 0.0f;
             height = 0.0f;
         }
-        put_float(rt, frame.at(0u), left);
-        put_float(rt, frame.at(4u), top);
-        put_float(rt, frame.at(8u), width);
-        put_float(rt, frame.at(0xCu), height);
+        put_float(game, frame.at(0u), left);
+        put_float(game, frame.at(4u), top);
+        put_float(game, frame.at(8u), width);
+        put_float(game, frame.at(0xCu), height);
         if (entry != frame.at(0u)) {
-            put_float(rt, entry + 0xCu, height);
-            put_float(rt, entry, left);
-            put_float(rt, entry + 4u, top);
-            put_float(rt, entry + 8u, width);
-            top_index = word(rt, object + 0x5Cu);
-            boxes = word(rt, object + 0x58u);
+            put_float(game, entry + 0xCu, height);
+            put_float(game, entry, left);
+            put_float(game, entry + 4u, top);
+            put_float(game, entry + 8u, width);
+            top_index = word(game, object + 0x5Cu);
+            boxes = word(game, object + 0x58u);
         }
     } else {
-        const u32 entry = word(rt, object + 0x58u) + top_index * 16u;
+        const u32 entry = word(game, object + 0x58u) + top_index * 16u;
         if (entry != box) {
-            const float height = float_at(rt, box + 0xCu);
-            const float x = float_at(rt, box);
-            const float y = float_at(rt, box + 4u);
-            const float width = float_at(rt, box + 8u);
-            put_float(rt, entry + 0xCu, height);
-            put_float(rt, entry, x);
-            put_float(rt, entry + 4u, y);
-            put_float(rt, entry + 8u, width);
+            const float height = float_at(game, box + 0xCu);
+            const float x = float_at(game, box);
+            const float y = float_at(game, box + 4u);
+            const float width = float_at(game, box + 8u);
+            put_float(game, entry + 0xCu, height);
+            put_float(game, entry, x);
+            put_float(game, entry + 4u, y);
+            put_float(game, entry + 8u, width);
         }
-        call_virtual(rt, ctx, object, 0x13Cu, {object});
-        top_index = word(rt, object + 0x5Cu);
-        boxes = word(rt, object + 0x58u);
+        call_virtual(game, object, 0x13Cu, {object});
+        top_index = word(game, object + 0x5Cu);
+        boxes = word(game, object + 0x58u);
     }
     const u32 current = boxes + top_index * 16u;
-    give(ctx, top_index * 16u);
-    if (!(0.0f < float_at(rt, current + 8u))) return;
-    if (!(0.0f < float_at(rt, current + 0xCu))) return;
-    call_virtual(rt, ctx, object, 0x144u, {object, current});
+    if (!(0.0f < float_at(game, current + 8u))) return;
+    if (!(0.0f < float_at(game, current + 0xCu))) return;
+    call_virtual(game, object, 0x144u, {object, current});
 }
 
 // a0 = output, a2 = selector, a3 = pointer to the source object: selector > 0 stores the source's virtual slot 0x3C at
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
-void func_089C0450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source_holder = argument(ctx, 3);
-    const s32 selector = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 selector, u32 source_holder)) {
+    Frame frame(game, 0x20u);
     if (selector > 0) {
-        call(rt, ctx, 0x089BEE4Cu, {frame.at(8u)});
-        const u32 object = word(rt, frame.at(8u));
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EB4u});
-        const u32 node = word(rt, source_holder);
-        if (node == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5E6Cu});
-        const u32 vtable = word(rt, node);
-        const u32 value = call_pointer(rt, ctx, word(rt, vtable + 0x3Cu), {node});
-        put(rt, object + 0x22Cu + 0x1Cu, value);
-        call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
+        func_089BEE4C(game, frame.at(8u), a1);
+        const u32 object = word(game, frame.at(8u));
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 node = word(game, source_holder);
+        if (node == 0u) gt_core_null_object_check(game);
+        const u32 vtable = word(game, node);
+        const u32 value = call_pointer(game, word(game, vtable + 0x3Cu), {node}).v0;
+        put(game, object + 0x22Cu + 0x1Cu, value);
+        gt_core_holder_destroy(game, frame.at(8u));
         return;
     }
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EB4u});
-    const u32 value = word(rt, object + 0x248u);
+    func_089BEE4C(game, frame.at(0u), a1);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 value = word(game, object + 0x248u);
     const u32 text = frame.at(4u);
-    call(rt, ctx, guest::new_integer_object, {text, value});
-    if (out != frame.at(4u)) call(rt, ctx, guest::holder_reset, {out, word(rt, text)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+    adhoc_new_integer_object(game, text, value);
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, text));
+    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. v0 ends as 0x08CF0000.
-void func_089C4590(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x089B0EACu, {self});
-    put(rt, self, 0x08CCD190u);
-    put(rt, self + 0x180u, 0xFFFFFFFFu);
-    put(rt, self + 0x184u, 2u);
-    call(rt, ctx, 0x08AFB4B4u, {self + 0x188u});
-    put(rt, self + 0x25Cu, 0u);
-    const float first_whole = static_cast<float>(gt::trunc_word(float_at(rt, 0x08CDE760u)));
-    const float second_whole = static_cast<float>(gt::trunc_word(float_at(rt, 0x08CDE764u)));
-    const u32 target = word(rt, 0x08CF68E8u);
-    put_float(rt, target + 0xCu, first_whole);
-    put_float(rt, target + 8u, second_whole);
-    give(ctx, 0x08CF0000u);
+GT_FUNCTION(0x089C4590u, func_089C4590, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x10u);
+    func_089B0EAC(game, self, a1);
+    put(game, self, 0x08CCD190u);
+    put(game, self + 0x180u, 0xFFFFFFFFu);
+    put(game, self + 0x184u, 2u);
+    func_08AFB4B4(game, self + 0x188u);
+    put(game, self + 0x25Cu, 0u);
+    const float first_whole = static_cast<float>(gt::trunc_word(float_at(game, 0x08CDE760u)));
+    const float second_whole = static_cast<float>(gt::trunc_word(float_at(game, 0x08CDE764u)));
+    const u32 target = word(game, 0x08CF68E8u);
+    put_float(game, target + 0xCu, first_whole);
+    put_float(game, target + 8u, second_whole);
 }
 
-} // namespace st_089AD2F8
 } // namespace gt::game
-
-GT_DECOMP(0x089AD2F8u, gt::game::st_089AD2F8::func_089AD2F8, gt::ReturnKind::Word);
-GT_DECOMP(0x089C0450u, gt::game::st_089AD2F8::func_089C0450, gt::ReturnKind::Void);
-GT_DECOMP(0x089C4590u, gt::game::st_089AD2F8::func_089C4590, gt::ReturnKind::Word);

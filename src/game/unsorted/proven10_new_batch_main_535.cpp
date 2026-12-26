@@ -155,14 +155,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // +0xC selects, build a temporary and assign it into the entry. v0 = the loaded count when it starts non-positive, 0
 // (the loop's slt) once the loop ends.
 
-// 0x08A8B678: v0 < 1 (unsigned).
-// 0x08A8B718: 0 < v0 (unsigned).
-// 0x08A8B7B8: 0 < v0 (signed).
-// 0x08A8B8FC: v0 < 0.
-void func_08A8B8FC(Runtime &rt, AllegrexContext &ctx) {
-    predicate_pair_compare(rt, ctx, 0x08CB1BE8u, 0x08B71BD0u, PairOrder::Negative);
-}
-
 // 0x08B47FD8 (a0 = object, a1/a2/a3 = record words): allocate two 0x10-byte blocks, fill the first with the record, hand
 // both to 0x08C524C4, then tail-call 0x08B1FBEC with the second.
 
@@ -221,4 +213,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p10::name, gt::ReturnKind::kind)
-NEW535(0x08A8B8FCu, func_08A8B8FC, Word);

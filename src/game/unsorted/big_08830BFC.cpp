@@ -50,45 +50,6 @@ constexpr u32 kNullRef = 0x08A5BB7Cu;
 
 } // namespace
 
-void func_08830BFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const s32 argc = static_cast<s32>(ctx.gpr[6]);
-    const u32 argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result = frame.at(0u);  // the boxed result
-    const u32 holder = frame.at(4u);  // the first argument cast
-    const u32 self = frame.at(8u);    // `self` cast
-
-    (void)call_set(rt, ctx, kCastToSelf, {self, self_ref, static_cast<u32>(argc), argv});
-    if (word(rt, self) == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9A2F8u});
-    const u32 viewer = call_set(rt, ctx, kViewer, {word(rt, self)}).v0;
-    (void)call_set(rt, ctx, kReleaseRef, {self});
-
-    u32 count = 0u;
-    if (argc >= 2) {
-        const u32 second = word(rt, argv + 4u);
-        if (second == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9A2B4u});
-        count = call_set(rt, ctx, word(rt, word(rt, second) + 0x3Cu), {second}).v0;
-    }
-
-    u32 answer;
-    if (argc > 0 && word(rt, argv) != 0u) {
-        (void)call_set(rt, ctx, kCastToHolder, {holder, argv});
-        if (word(rt, holder) == 0u) (void)call_set(rt, ctx, kNullRef, {0x08C9A30Cu});
-        const u32 value = call_set(rt, ctx, kHolderValue, {word(rt, holder)}).v0;
-        answer = call_set(rt, ctx, kApply, {viewer, value, 0u, count != 0u ? 1u : 0u}).v0;
-        (void)call_set(rt, ctx, kReleaseRef, {holder});
-    } else {
-        answer = call_set(rt, ctx, kApply, {viewer, 0u, 1u, count != 0u ? 1u : 0u}).v0;
-    }
-
-    (void)call_set(rt, ctx, kBoxBool, {result, answer != 0u ? 1u : 0u});
-    if (result_slot != result) (void)call_set(rt, ctx, kAssignRef, {result_slot, word(rt, result)});
-    (void)call_set(rt, ctx, kReleaseRef, {result});
-}
-
 } // namespace big_08830BFC
 } // namespace gt::game
 
-GT_DECOMP(0x08830BFCu, gt::game::big_08830BFC::func_08830BFC, gt::ReturnKind::Word);

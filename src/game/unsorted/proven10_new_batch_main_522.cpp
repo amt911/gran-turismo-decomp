@@ -97,20 +97,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08ABA3AC: the same over 0x08CFFA28 (next at +4) with the virtual at +0x14.
 
-// 0x08ABCDE0: the same over 0x08D77190 (object at +4, next at +0) with the virtual at +8, then a tail call of 0x08ABB298.
-void func_08ABCDE0(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        u32 node = word(rt, 0x08D77190u);
-        while (node != 0u) {
-            const u32 object = word(rt, node + 4u);
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-            node = word(rt, node);
-        }
-    }
-    tail_call(ctx, 0x08ABB298u, {});
-}
-
 // 0x08ACAC0C (a0 = object): 0x08ACA30C(object, frame, 0x40) fills a 0x40-byte block; when that did not fail it goes on to
 // 0x08ACAA20(object, frame, object, 8, object + 0x220). v0 is the failed read's result on the early exit.
 
@@ -121,4 +107,3 @@ void func_08ABCDE0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p10::name, gt::ReturnKind::kind)
-NEW522(0x08ABCDE0u, func_08ABCDE0, Word);

@@ -99,32 +99,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // `lw s0, 0x0(sp)` (tools.sp_loads) is the frame slot the first callee filled, not a register reload: it is the
 // `word(rt, handle)` below.
 
-// 0x088D0CCC (a0 = the output object, a1 = an index the first callee reads, a2 = a value): 0x088DCD28(a2, a1) names
-// an object; its virtual at vtable +0x8C gives a count, and for every index below it the virtual at vtable +0x90
-// runs: a non-zero answer increments the word at +0x5C of the output, a zero answer lowers the flag (s4) to 0. The
-// byte at +0x5B becomes the flag, and v0 = the last virtual answer or the incremented counter.
-void func_088D0CCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = call(rt, ctx, 0x088DCD28u, {ctx.gpr[6], ctx.gpr[5]});
-    u32 flag = 1u;
-    ctx.gpr[2] = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x8Cu), {object});
-    if (static_cast<s32>(ctx.gpr[2]) > 0) {  // blez: the signed count
-        const u32 count = ctx.gpr[2];
-        for (u32 index = 0u; index != count; ++index) {
-            // the vtable word is reloaded every iteration (the loop's back-branch delay slot)
-            const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x90u), {object, index});
-            if (answer != 0u) {
-                ctx.gpr[2] = word(rt, self + 0x5Cu) + 1u;
-                put(rt, self + 0x5Cu, ctx.gpr[2]);
-            } else {
-                flag = 0u;
-            }
-        }
-    }
-    rt.memory().store8(self + 0x5Bu, static_cast<std::uint8_t>(flag));
-}
-
 // 0x088E649C (a0 = a holder, a1 = a byte): with the lock 0x08B344E0 taken on the first object's block at +0xEC, its
 // virtual at vtable +0x50 (a1 = -1) answers an object whose byte at +0xA takes the value; unlocked with 0x08B3457C.
 // When the second object at +4 exists the same runs on its block, and the work continues in the tail call
@@ -187,4 +161,3 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p22::name, gt::ReturnKind::kind)
-MAIN184(0x088D0CCCu, func_088D0CCC, Word);

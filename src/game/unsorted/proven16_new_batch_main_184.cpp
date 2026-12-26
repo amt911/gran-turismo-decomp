@@ -142,39 +142,6 @@ void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089C16C8u, {self});
 }
 
-// 0x08A142C8 (a0 = object, a1 = a string cell): lock 0x08B34888(object + 0xAC); the word at +0x108 is compared and
-// set to 1 with an ll/sc pair, and a non-zero word yields the lock back through 0x08B34B2C first. 0x08B7C830
-// copies 0x1F bytes of the cell (the word at +(a1)) into +0x18D, 0x08B34B24 unlocks, 0x08B28C74 runs on +0xD8, and the
-// work continues in the tail call 0x08B28C44(object + 0xAC).
-void func_08A142C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 cell = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 lock = self + 0xACu;
-        const u32 counter = self + 0x108u;
-        call(rt, ctx, 0x08B34888u, {lock});
-        // The original's ll/sc compare-and-set of the word at +0x108 to 1: a non-zero word yields the lock back
-        // (0x08B34B2C) once and re-reads it, then the store-conditional runs while the word still matches. One guest
-        // thread runs, so the round succeeds at once and a zero word is set without the yield.
-        u32 expected = word(rt, counter);
-        for (;;) {
-            if (expected != 0u) {
-                call(rt, ctx, 0x08B34B2Cu, {lock});
-                expected = word(rt, counter);
-            }
-            const u32 observed = word(rt, counter);  // ll
-            if (observed == expected) break;         // sc succeeds
-            expected = observed;
-        }
-        put(rt, counter, 1u);
-        call(rt, ctx, 0x08B7C830u, {self + 0x18Du, word(rt, cell), 0x1Fu});
-        call(rt, ctx, 0x08B34B24u, {lock});
-        call(rt, ctx, 0x08B28C74u, {self + 0xD8u});
-    }
-    tail_call(ctx, 0x08B28C44u, {self + 0xACu});
-}
-
 // 0x08C53A04 (a0 = the parameter block, a1/a2/a3 = float outputs): a2 takes the clamped value, a3 the second angle
 // on the non-zero path, and a1 the final angle on both paths. f0 = the last 0x08B4A430 result.
 
@@ -194,4 +161,3 @@ void func_08A142C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p16::name, gt::ReturnKind::kind)
-MAIN184(0x08A142C8u, func_08A142C8, Word);

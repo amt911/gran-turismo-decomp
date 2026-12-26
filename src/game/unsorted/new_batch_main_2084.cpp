@@ -89,55 +89,6 @@ void init_family(Runtime &rt, AllegrexContext &ctx, u32 g, u32 tail, u32 x, u32 
     ctx.gpr[2] = y;
 }
 
-// 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
-void func_08BA4064(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08D75DE0u);
-}
-
-// 0x08B980D0: the family with its tail at 0x08D753E0 and the second node at 0x08D753D4.
-void func_08B980D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D750B8u, 0x08D753E0u, 0x08D750B0u, 0x08D753D4u, 0x08CBFCD0u, 0x08D753E0u);
-}
-
-// 0x08BA6A68: the family with its tail at 0x08D75E64 and the second node at 0x08D75E58.
-void func_08BA6A68(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D750E8u, 0x08D75E64u, 0x08D750E0u, 0x08D75E58u, 0x08CC1850u, 0x08D75E64u);
-}
-
-// 0x08B95B58: the family with its tail at 0x08D7531C and the second node at 0x08D75310.
-void func_08B95B58(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D750C8u, 0x08D7531Cu, 0x08D750C0u, 0x08D75310u, 0x08CBF92Cu, 0x08D7531Cu);
-}
-
-// 0x08B96C44: the family with its tail at 0x08D7538C and the second node at 0x08D75380.
-void func_08B96C44(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D75078u, 0x08D7538Cu, 0x08D75070u, 0x08D75380u, 0x08CBF9F0u, 0x08D7538Cu);
-}
-
-// 0x08B95D48: the family with its tail at 0x08D75344 and the second node at 0x08D75338.
-void func_08B95D48(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08D75344u);
-}
-
-// 0x08B9363C: the family with its tail at 0x08D752C4 and the second node at 0x08D752B8.
-void func_08B9363C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    init_family(rt, ctx, 0x08D75068u, 0x08D752C4u, 0x08D75060u, 0x08D752B8u, 0x08CBF670u, 0x08D752C4u);
-}
-
 // 0x08A7E4F0 / 0x08A7E5E8 (a0 = the new node, a1 = the node copied from): a vtable at +0, a serial from the counter at
 // 0x08CFF05C, the copies of the children (0x08A6972C, 0x08A5BA08), then one list built from the source's list at +0x28 (walked
 // through +8 and +0xC) and the source's word at +0x34.
@@ -212,8 +163,6 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 s5_off) {
     call(rt, ctx, 0x08A5BC54u, {p, 0x18u, 4u});
 }
 
-void func_08A8C828(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x3Cu); }
-
 // 0x08BE78E8 (a0 = the destination elements, a1 = how many, a2 = the element copied from): each element is 0x60 bytes —
 // words 4 and 8, words 0xC..0x1C, the vtable 0x08CCFF88 at 0 — and each half (destination + 0x20 and + 0x40) is copied with
 // 0x0896418C, the halves' word 0x10 taken from the source's 0x30 and 0x50. v0 ends as the source's 0x50 word of the last
@@ -225,90 +174,6 @@ void func_08A8C828(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x3Cu
 // 0x08998560 (a0 = this): sets the vtables at +0 and +0x38, the float fields 0.3 and 10.0 at +0x124 / +0x128, the flags word at
 // +0x12C (bits 0..4 become 0x10), clears 0x120..0x154 and the 2 records of 3 words at +0x158, copies two words from 0x08C8C260,
 // then calls 0x08A76AA0(this + 0x180) and 0x089D8A54(this + 0x184) (v0 = the last one's result).
-
-// 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
-// gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
-void func_0892BD4C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08B225FCu, {self});
-    put(rt, self, 0x08CC6740u);
-    const u32 node = call(rt, ctx, 0x08B62344u, {0x9Cu});
-    call(rt, ctx, 0x0892991Cu, {node + 0x4u});
-    call(rt, ctx, 0x0892B758u, {node + 0x78u});
-    put(rt, node + 0x90u, 0u);
-    put(rt, node + 0x94u, 0u);
-    const u32 obj = 0x08D76A20u;
-    put(rt, self + 0x260u, node);
-    if (once_begin(rt, ctx, 0x08D76A18u)) {
-        put(rt, obj, 0x08CC6768u);
-        once_end(rt, ctx, 0x08D76A18u);
-    }
-    const u32 head = word(rt, self + 0x260u);
-    put(rt, self + 0x260u + 0x4u, obj);
-    put(rt, head, 0u);
-    call(rt, ctx, 0x08929980u, {head + 0x4u});
-    call(rt, ctx, 0x08B20BA0u, {head + 0x40u});
-    call(rt, ctx, 0x08B20BA0u, {head + 0x5Cu});
-    put(rt, head + 0x98u, 0xFFFFFFFFu);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
-// 0x0887F600 (a0 = this): the vtables at +0 and +0x70, a 0x54-byte object at +0x74 built by four calls, the one-time entry
-// 0x08D75E00 (vtable 0x08CC1198 on the first init) at +0x78; then two calls on this and the object, and a tail call.
-void func_0887F600(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x0886AD04u, {self});
-    put(rt, self, 0x08CC1130u);
-    put(rt, self + 0x70u, 0x08CC116Cu);
-    const u32 node = call(rt, ctx, 0x08B62344u, {0x54u});
-    call(rt, ctx, 0x08884420u, {node});
-    call(rt, ctx, 0x0886FC04u, {node + 0x14u});
-    call(rt, ctx, 0x088710DCu, {node + 0x28u});
-    call(rt, ctx, 0x08884AC8u, {node + 0x3Cu});
-    put(rt, self + 0x74u, node);
-    const u32 obj = 0x08D75E00u;
-    if (once_begin(rt, ctx, 0x08D75DF8u)) {
-        put(rt, obj, 0x08CC1198u);
-        once_end(rt, ctx, 0x08D75DF8u);
-    }
-    put(rt, self + 0x74u + 0x4u, obj);
-    call(rt, ctx, 0x0886AAA4u, {self, word(rt, self + 0x74u) + 0x3Cu});
-    call(rt, ctx, 0x0886AAA4u, {self, word(rt, self + 0x74u)});
-    tail_call(ctx, 0x0886AAA4u, {self, word(rt, self + 0x74u) + 0x28u});
-}
-
-// 0x088FF120 (a0 = out): a 0x64-byte object (vtable at its +0 from the one-time entry 0x08D76988 / 0x08D76990) is cleared
-// (memset 0x08B36018 on its +0x44, 0x20 bytes), stored at *out, and the object's flags are set; then a tail call 0x08B28DCC.
-void func_088FF120(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    const u32 node = call(rt, ctx, 0x08B62344u, {0x64u});
-    put(rt, node + 0x30u, 0xFFFFFFFFu);
-    for (u32 offset = 0; offset <= 0x2Cu; offset += 4u) put(rt, node + offset, 0u);
-    put(rt, node + 0x34u, 0u);
-    put(rt, node + 0x38u, 0u);
-    put(rt, node + 0x3Cu, 0u);
-    put(rt, node + 0x40u, 0u);
-    call(rt, ctx, 0x08B36018u, {node + 0x44u, 0u, 0x20u});
-    put(rt, self, node);
-    const u32 obj = 0x08D76990u;
-    if (once_begin(rt, ctx, 0x08D76988u)) {
-        put(rt, obj, 0x08CC5370u);
-        once_end(rt, ctx, 0x08D76988u);
-    }
-    put(rt, self + 0x4u, obj);
-    rt.memory().store8(self + 0x9u, 1u);
-    rt.memory().store8(self + 0x8u, 0u);
-    rt.memory().store8(self + 0xAu, 0u);
-    rt.memory().store8(self + 0xBu, 0u);
-    rt.memory().store8(self + 0xCu, 0u);
-    tail_call(ctx, 0x08B28DCCu, {self + 0x10u});
-}
 
 // 0x089E67FC (a0 = this): the vtables at +0 and +0x38; a check of the 0x1E0 pointer (a 0x08B60804 / 0x08B8542C pair unless it is
 // the sentinel 0x08D74FD0); four calls 0x08A5B9EC on this's members; then a walk over the 12-byte entries of 0x168..0x180 with
@@ -323,14 +188,3 @@ void func_088FF120(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2084(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2084::name, gt::ReturnKind::kind)
-NEW2084(0x08BA4064u, func_08BA4064, Word);
-NEW2084(0x08B980D0u, func_08B980D0, Word);
-NEW2084(0x08BA6A68u, func_08BA6A68, Word);
-NEW2084(0x08B95B58u, func_08B95B58, Word);
-NEW2084(0x08B96C44u, func_08B96C44, Word);
-NEW2084(0x08B95D48u, func_08B95D48, Word);
-NEW2084(0x08B9363Cu, func_08B9363C, Word);
-NEW2084(0x08A8C828u, func_08A8C828, Word);
-NEW2084(0x0892BD4Cu, func_0892BD4C, Word);
-NEW2084(0x0887F600u, func_0887F600, Word);
-NEW2084(0x088FF120u, func_088FF120, Word);

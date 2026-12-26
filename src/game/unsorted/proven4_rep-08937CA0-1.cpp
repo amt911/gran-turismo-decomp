@@ -114,45 +114,6 @@ s32 rope_byte(Runtime &rt, AllegrexContext &ctx, u32 node, u32 index) {
 // sp + 0xC) with two zero floats. Then [world] + 0x14C's func_088F8D58(value) answer has its virtual +0x1C and
 // then +0x10 called with (it, 1); v0 = the last of them.
 
-// 0x08937CA0 (a0 = the answer, a1-a3 = the descriptor, t0 is forced to 1): func_08B10170(sp + 0x40, a1, a2, a3, 1)
-// fills a 0x3C-byte record that is copied down to sp (0x30 bytes in 0x10-byte steps, then three words); a2 lands
-// at +4 and a3 at +8 of the answer; func_08937B0C(answer, the copied word at sp + 0x34) runs and a non-zero answer
-// makes v0 = a3, else -1 (the original's `movn`).
-void func_08937CA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0xA0u);
-    call(rt, ctx, 0x08B10170u, {frame.at(0x40u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], 1u});
-    // The original copies from $s0 (sp + 0x40) up to $a3 (sp + 0x70) down to sp in 0x10-byte steps, then the three
-    // words at sp + 0x70.
-    u32 from = frame.at(0x40u);
-    const u32 from_end = frame.at(0x70u);
-    u32 at = frame.at(0u);
-    while (from != from_end) {
-        const u32 w0 = word(rt, from);
-        const u32 w1 = word(rt, from + 4u);
-        const u32 w2 = word(rt, from + 8u);
-        const u32 w3 = word(rt, from + 0xCu);
-        put(rt, at, w0);
-        put(rt, at + 4u, w1);
-        put(rt, at + 8u, w2);
-        put(rt, at + 0xCu, w3);
-        from += 0x10u;
-        at += 0x10u;
-    }
-    put(rt, at, word(rt, from));
-    put(rt, at + 4u, word(rt, from + 4u));
-    put(rt, at + 8u, word(rt, from + 8u));
-    // The original loads the record's word +4 (its $a1) before it stores the answer's +4 and +8 below, so read it first:
-    // the answer may alias the frame.
-    const u32 record_a1 = word(rt, from + 4u);
-    put(rt, self + 4u, second);
-    put(rt, self + 8u, third);
-    const u32 answer = call(rt, ctx, 0x08937B0Cu, {self, record_a1});
-    ctx.gpr[2] = answer != 0u ? third : 0xFFFFFFFFu;
-}
-
 // 0x08978B04 and 0x08978BBC (a0 = an object; the two bodies are byte-identical): a destructor. Vtable 0x08CBB740
 // at +0; the four reference cells at +0x1A8, +0x1A4, +0x1A0 and +0x19C are released with func_08A5B9EC in that
 // (descending) order; func_08BEDDC4 runs on +0x18C and +0x184; the block at +0x74, its end at +0x84 rounded down
@@ -342,4 +303,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p4::name, gt::ReturnKind::kind)
-NEW186(0x08937CA0u, func_08937CA0, Word);

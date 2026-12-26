@@ -115,9 +115,6 @@ void invoke_member(Runtime &rt, AllegrexContext &ctx, u32 convert, bool float_va
     }
 }
 
-void func_08BF2A78(Runtime &rt, AllegrexContext &ctx) { invoke_member(rt, ctx, 0x08B8C590u, false); }
-void func_08B8CDC4(Runtime &rt, AllegrexContext &ctx) { invoke_member(rt, ctx, 0x08B8C5D4u, true); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08C56A90 (a0 = object, a1 = a key, a2 = the value): clears the word at +4, then 0x08C55FDC(&byte, object, 1)
 // decides. When the byte is set, the object at [object + vtable[-0xC] + 0x78] has its virtual +0x20 called with
@@ -224,5 +221,3 @@ void divide_through(Runtime &rt, AllegrexContext &ctx, u32 vtable_offset, u32 gu
 } // namespace gt::game
 
 #define MAIN187(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_187::name, gt::ReturnKind::kind)
-MAIN187(0x08B8CDC4u, func_08B8CDC4, Word);
-MAIN187(0x08BF2A78u, func_08BF2A78, Word);

@@ -39,55 +39,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
-void func_088EC61C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 argument = ctx.gpr[5];
-    const u32 state = ctx.gpr[6];
-    const u32 guard = state + kGuardOffset;
-    for (;;) {
-        const u32 current = word(rt, guard);
-        if (current == 0u) {
-            put(rt, guard, 2u);
-            break;
-        }
-        if (current == 4u) break;
-        call(rt, ctx, kSleep, {0x1F4u});
-    }
-    const u32 holder = word(rt, state + 0x538u);
-    const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x74u), {holder, argument});
-    u32 index = word(rt, state + 0x4ECu);
-    if (index != word(rt, state + 0x4F0u)) {
-        for (;;) {
-            const u32 entry = state + index * 40u + 4u;
-            if (word(rt, entry) == answer) {
-                put(rt, entry, 0u);
-                break;
-            }
-            index = static_cast<u32>((static_cast<s32>(index) + 1) % 4);
-            if (index == word(rt, state + 0x4F0u)) break;
-        }
-    }
-    if (answer != 0u) {
-        const s32 which = signed_byte(rt, answer);
-        if (which >= 0 && which < 4) {
-            const u32 lock = state + 0xC4u;
-            const u32 callback = word(rt, state + 0xB8u);
-            if (callback != 0u) call_indirect(rt, ctx, callback, {static_cast<u32>(which), word(rt, state + 0xBCu)});
-            call(rt, ctx, kLock, {lock});
-            const u32 table = word(rt, state + 0x11Cu);
-            rt.memory().store16(table + static_cast<u32>(signed_byte(rt, answer)) * 2u, 0xFFFFu);
-            rt.memory().store8(word(rt, state + 0x11Cu) + 0x1Au, 0u);
-            call(rt, ctx, kUnlock, {lock});
-            const u32 slot = call(rt, ctx, kSlotAddress, {word(rt, state + 0x118u), static_cast<u32>(signed_byte(rt, answer))});
-            put(rt, slot, 0u);
-        }
-    }
-    if (word(rt, guard) == 2u) put(rt, guard, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace big_088EC61C
 } // namespace gt::game
 
-GT_DECOMP(0x088EC61Cu, gt::game::big_088EC61C::func_088EC61C, gt::ReturnKind::Word);

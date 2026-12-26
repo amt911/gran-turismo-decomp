@@ -97,24 +97,6 @@ void forward_after_base(Runtime &rt, AllegrexContext &ctx) {
 // 0x088A2198 (a0 = object, a1 = count, a2 = owner): 0x08B083E4(a0, a1, a2); this->vtable = 0x08CC27D0; +0x3C = owner; +0x38 =
 // count; for each i < count: word(word(this + 0x3C) + 0x7C * i + 4) = this. v0 = the last element, or the vtable if count <= 0.
 
-// 0x08882D4C: this->vtable = 0x08CC1460; 0x08882854(word(this + 0xC), word(this + 8)); member = word(this + 0x10); if member != 0:
-// word(word(member))(member, word(this + 0xC)), then word(this + 0xC) = 0 and word(this + 0x10) = 0. Then this->vtable = 0x08CBF428.
-void func_08882D4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC1460u);
-    call(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    const u32 member = word(rt, self + 0x10u);
-    if (member != 0u) {
-        call(rt, ctx, word(rt, word(rt, member)), {member, word(rt, self + 0xCu)});
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    // The asm reloads v0 with the new vtable (lui/addiu) before the epilogue on both paths.
-    ctx.gpr[2] = 0x08CBF428u;
-}
-
 // 0x08985F70: the release_inner_block shape with link 0x30, vtable 0x08CCE1A8, finish 0x089ECC78.
 
 // 0x08A40178: the release_inner_block shape with link 0x108, vtable 0x08CD12A0, finish 0x08A780B0.
@@ -130,4 +112,3 @@ void func_08882D4C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWMAIN3456(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3456_p4::name, gt::ReturnKind::kind)
-NEWMAIN3456(0x08882D4Cu, func_08882D4C, Word);

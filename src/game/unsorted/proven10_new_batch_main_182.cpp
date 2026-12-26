@@ -78,46 +78,8 @@ void insert_converted(Runtime &rt, AllegrexContext &ctx, const Plan &plan) {
     (void)call_set(rt, ctx, kReleaseHolder, {result});
 }
 
-// 0x0882F674: create 0x088297A8, lookup 0x088294D0 (`*(object + 0x18)`), convert 0x0885EA5C, insert 0x08A97A6C.
-// 0x0882FCF4: the same plan, convert 0x0885EBDC.
-// 0x0882FD88: convert 0x0885EBFC.
-// 0x08833AFC: convert 0x08862A90.
-// 0x08839204: create 0x08838FBC, lookup 0x08838DC4, convert 0x08931784, insert 0x08A85B1C, text 0x08C9BBF8.
-// 0x08839298: convert 0x0893205C.
-// 0x08839440: convert 0x08931790.
-// 0x088394D4: convert 0x0893170C.
-// 0x08839568: convert 0x089318B8.
-// 0x088395FC: convert 0x089318C4.
-// 0x088398D4: convert 0x089316DC.
-// 0x08841C70: create 0x088418B4, lookup 0x0884177C, convert 0x0888EB90, insert 0x08A5FA8C, text 0x08C9C584.
-// 0x088421FC: convert 0x0888EBBC, insert 0x08848DB8.
-// 0x08842290: convert 0x0888EBC8, insert 0x0884642C.
-// 0x08842324: convert 0x0888EBD4, insert 0x08845694.
-// 0x08844C88: create 0x088447E8, lookup 0x08844634, convert 0x08893D14, insert 0x08A85B1C, text 0x08C9C948.
-// 0x0884DD14: create 0x0884D660, lookup 0x0884D3D8, convert 0x0889779C, insert 0x08A85B1C, text 0x08C9D198.
-// 0x0884E468: convert 0x08897094.
-// 0x088556D8: create 0x088547C4, lookup 0x08854678, convert 0x088A6028, insert 0x08A85B1C, text 0x08C9E188.
-// 0x088564B0: convert 0x088A6144.
-// 0x08856544: convert 0x088A5984.
-// 0x088574F0: convert 0x088A5804.
-// 0x08857704: convert 0x088A7618.
-// 0x08A1B720: create 0x08A1B570, lookup 0x08A1B3CC, convert 0x08A1B388, insert 0x08A85B1C, text 0x08CAA104.
-// 0x08A1B7B4: convert 0x08A1B390.
-void func_08A1B7B4(Runtime &rt, AllegrexContext &ctx) {
-    insert_converted(rt, ctx, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B390u, 0x08A85B1Cu, 0x08CAA104u});
-}
-// 0x08A1B848: convert 0x08A1B398.
-// 0x08A1B8DC: convert 0x08A1B3A0.
-// 0x08A1B970: convert 0x08A1B3A8.
-// 0x08A1BA04: convert 0x08A1B3B0.
-// 0x08A1BC30: convert 0x08A1B3C4.
-void func_08A1BC30(Runtime &rt, AllegrexContext &ctx) {
-    insert_converted(rt, ctx, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B3C4u, 0x08A85B1Cu, 0x08CAA104u});
-}
 } // namespace
 } // namespace new_batch_main_182_p10
 } // namespace gt::game
 
 #define NEW182(address, name) GT_DECOMP(address, gt::game::new_batch_main_182_p10::name, gt::ReturnKind::Word)
-NEW182(0x08A1B7B4u, func_08A1B7B4);
-NEW182(0x08A1BC30u, func_08A1BC30);

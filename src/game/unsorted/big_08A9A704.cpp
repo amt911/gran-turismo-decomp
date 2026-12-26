@@ -64,60 +64,8 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 string, u32 scratch) {
     call_set(rt, ctx, kFree, {rep, scratch});
 }
 
-void func_08A9A704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(8u);
-    const u32 temporary = frame.at(4u);
-    const u32 scratch = frame.at(0u);
-
-    call_set(rt, ctx, kInit, {text});
-    const u32 first = call_set(rt, ctx, kAppend, {text, kLiteralHead});
-    const u32 target = word(rt, word(rt, list) + 0x24u);
-    const u32 named = call_indirect(rt, ctx, target, {list});
-    const u32 name = call_set(rt, ctx, kNameOf, {named});
-    call_set(rt, ctx, kAppend, {first, name});
-    const u32 stream = call_set(rt, ctx, kAppend, {text, kLiteralHead});
-    const u32 begin = word(rt, list + 0x14u);
-    const u32 end = word(rt, list + 0x18u);
-    const u32 counted = call_set(rt, ctx, kAppendCount, {stream, static_cast<u32>(static_cast<int32_t>(end - begin) >> 2)});
-    call_set(rt, ctx, kAppend, {counted, kLiteralCount});
-    call_set(rt, ctx, kAppend, {text, kLiteralOpen});
-
-    u32 cursor = word(rt, list + 0x14u);
-    if (cursor != word(rt, list + 0x18u)) {
-        for (;;) {
-            if (word(rt, list + 0x14u) != cursor) call_set(rt, ctx, kAppend, {text, kLiteralSeparator});
-            const u32 element = word(rt, cursor);
-            if (element == 0u) {
-                call_set(rt, ctx, kAppend, {text, kLiteralNull});
-            } else {
-                call_indirect(rt, ctx, word(rt, word(rt, element) + 0xCu), {temporary, element});
-                call_set(rt, ctx, kAppendString, {text, temporary});
-                release(rt, ctx, temporary, frame.at(1u));
-            }
-            const u32 so_far = call_set(rt, ctx, kSelf, {text});
-            const u32 length = word(rt, word(rt, so_far) - 0xCu);
-            if (length >= 0x81u) {
-                call_set(rt, ctx, kAppend, {text, kLiteralLong});
-                break;
-            }
-            cursor += 4u;
-            if (cursor == word(rt, list + 0x18u)) break;
-        }
-    }
-    call_set(rt, ctx, kAppend, {text, kLiteralClose});
-    call_set(rt, ctx, kAppend, {text, kLiteralEnd});
-    const u32 whole = call_set(rt, ctx, kSelf, {text});
-    call_set(rt, ctx, kAssign, {output, whole});
-    release(rt, ctx, text, scratch);
-    ctx.gpr[2] = output;
-}
-
 } // namespace
 } // namespace big_08A9A704
 } // namespace gt::game
 
 #define BIG08A9A704(address, name, kind) GT_DECOMP(address, gt::game::big_08A9A704::name, gt::ReturnKind::kind)
-BIG08A9A704(0x08A9A704u, func_08A9A704, Word);

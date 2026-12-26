@@ -234,9 +234,6 @@ void release_reference_range(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08B8ECAC(Runtime &rt, AllegrexContext &ctx) { release_reference_range(rt, ctx); }
-void func_08BA8FB0(Runtime &rt, AllegrexContext &ctx) { release_reference_range(rt, ctx); }
-
 // 0x08BBC804 (a0 unused, a1 = a pointer to the holder pointer, a2 = the source): func_08B62344(0x4B0) allocates
 // the object, its vtable 0x08CC43E8 is stored and 0x4AC bytes (0x4A0 in 0x10-byte steps, then three words) are
 // copied from the source; the holder takes the new object and a previous one, when non-null, is released through
@@ -310,5 +307,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_f14::name, gt::ReturnKind::kind)
-NEW186(0x08B8ECACu, func_08B8ECAC, Word);
-NEW186(0x08BA8FB0u, func_08BA8FB0, Word);

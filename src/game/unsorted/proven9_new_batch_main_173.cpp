@@ -65,8 +65,6 @@ void name_assign(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
     if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08A274F0(Runtime &rt, AllegrexContext &ctx) { name_assign(rt, ctx, 0x08B0D510u, 0x08A85B1Cu); }
-
 // The checked forwarders: object = this->+4; a null one is reported through the empty assert at 0x08CB30B0; then the
 // original tail-calls `target` with (object, a1) after popping its frame.
 void forward_checked(Runtime &rt, AllegrexContext &ctx, u32 target) {
@@ -119,4 +117,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p9::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08A274F0u, func_08A274F0, Word);

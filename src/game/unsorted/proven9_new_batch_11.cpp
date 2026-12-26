@@ -176,10 +176,6 @@ void call_with_masked_then_self(psprecomp::Runtime &rt, psprecomp::AllegrexConte
     (void)call_set(rt, ctx, target, {self, ctx.gpr[5] & mask});
     ctx.gpr[2] = self;
 }
-void func_08C31B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_with_masked_then_self(rt, ctx, 0x08AA9360u, 0xFFFFu);
-}
-
 // --- a stack record handed to a callee -------------------------------------------------------------------------------------
 
 // 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
@@ -269,24 +265,6 @@ void sign_and_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std:
     }
     ctx.gpr[2] = 0u;
 }
-// 0x08B2ECAC (a0, a1, a2): the three arguments go to sp+4..+0xC, func_08B2EBE4(0x08B2E930, &sp) runs and fills sp+0, which is
-// the return value.
-// 0x08B48BFC (a0 = holder): v0 = one of three words next to 0x08CB5660 by the holder's first word: 1 -> 0x08CB5660,
-// 0 -> 0x08CB5668, anything else -> 0x08CB5664.
-// 0x08B76A8C (a0 = holder): with the holder's word zero v0 = 0 and the function returns; otherwise func_08B76A84() runs and
-// func_08B35254(its result) is a tail call.
-void func_08B76A8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t value;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        value = word(rt, self);
-        ctx.gpr[2] = value;
-        if (value == 0u) return;
-        value = call_set(rt, ctx, 0x08B76A84u, {self});
-    }
-    tail_call(ctx, 0x08B35254u, {value});
-}
 // 0x08BBD380 (a0 = output slot, a1, a2, a3): func_08BBD2DC(a1, (s8) a2, a3) runs under a 0x10 frame and its result goes to
 // a0's word; v0 = it.
 // 0x08BEFE30 (a0 = object): func_0896418C(object, 0) runs, then the word at address 0x10 goes to object + 0x10 and v0 = object.
@@ -320,5 +298,3 @@ void call_through_second(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
 } // namespace gt::game
 
 #define NEW11(address, name, kind) GT_DECOMP(address, gt::game::new_batch_11_p9::name, gt::ReturnKind::kind)
-NEW11(0x08C31B00u, func_08C31B00, Word);
-NEW11(0x08B76A8Cu, func_08B76A8C, Word);

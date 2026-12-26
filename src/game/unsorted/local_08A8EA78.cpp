@@ -1,0 +1,80 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// A constructor-shaped teardown: the vtable word goes to this, two 4-byte records are filled by calls and then torn down, the list
+// head at this+0x74 is released unless it is the empty sentinel, and the members are destroyed in order. The last call is the result.
+// 08A8EA78 and 08A8EC08 are the same code at two addresses.
+u32 teardown_chain(Game &game, u32 self) {
+    Frame frame(game, 0x30u);
+    const u32 rec_a = frame.at(0x8u);
+    const u32 rec_b = frame.at(0x4u);
+
+    put(game, self, 0x08CCD480u);
+    func_08AAE204(game, rec_a, 0x08CF6ED8u);
+    const u32 left_rec_a = word(game, rec_a);  // a1, loaded in the beq delay slot
+    if (self + 0x20u != rec_a) gt_core_holder_reset(game, self + 0x20u, left_rec_a);
+    gt_core_holder_destroy(game, rec_a);  // a1 still holds it when the call above was skipped
+
+    func_08AAE204(game, rec_b, 0x08CF6ED8u);
+    const u32 left_rec_b = word(game, rec_b);  // a1, loaded in the beq delay slot
+    if (self + 0x24u != rec_b) gt_core_holder_reset(game, self + 0x24u, left_rec_b);
+    gt_core_holder_destroy(game, rec_b);  // a1 still holds it when the call above was skipped
+
+    const u32 list = word(game, self + 0x74u);
+    const u32 node = list - 0xCu;
+    if (node != 0x08D74FD0u) {
+        const u32 r = func_08B60804(game, list - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(r) <= 0) func_08B8542C(game, node);
+    }
+
+    func_08C2AB00(game, self + 0x6Cu);
+    func_08C2AB4C(game, self + 0x64u);
+    func_08C2AB4C(game, self + 0x5Cu);
+    func_08C2AB98(game, self + 0x54u);
+
+    const u32 first = word(game, self + 0x44u);
+    func_08C2AA30(game, first, word(game, self + 0x48u));
+    const u32 first_after = word(game, self + 0x44u);
+    const u32 last = word(game, self + 0x4Cu);
+    if (first_after != 0u) {
+        const u32 bytes = static_cast<u32>(static_cast<s32>(last - first_after) >> 2) << 2;  // a0 is re-read after the call
+        func_08A5BC54(game, first_after);
+    }
+    func_08C2B458(game, self + 0x3Cu);
+    func_08C2B458(game, self + 0x34u);
+    gt_core_holder_destroy(game, self + 0x30u);
+    func_08C2AF5C(game, self + 0x28u);
+    gt_core_holder_destroy(game, self + 0x24u);
+    gt_core_holder_destroy(game, self + 0x20u);
+
+    const u32 head = word(game, self + 0x14u);
+    const u32 head_end = word(game, self + 0x18u);
+    func_08C2AD44(game, head, head_end, frame.at(0x0u));
+    const u32 head_first = word(game, self + 0x14u);
+    if (head_first != 0u) {
+        const u32 bytes = static_cast<u32>(static_cast<s32>(word(game, self + 0x1Cu) - head_first) >> 2) << 2;
+        func_08A5BC54(game, head_first);
+    }
+    return func_08A780B0(game, self);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A8EA78u, func_08A8EA78, Word, (Game &game, u32 self)) {
+    return teardown_chain(game, self);
+}
+
+} // namespace gt::game

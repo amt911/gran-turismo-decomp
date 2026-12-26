@@ -85,44 +85,9 @@ void forward_third_constant(Runtime &, AllegrexContext &ctx, u32 target, u32 val
 // 0x0885E83C (a0 = holder): v0 = *a0 — at the `j` v0 is the outer object, which is also what the original leaves in
 // v0 for a target that never writes it — and *(v0 + 0x5AC) becomes a0 of 0x088D80D4 (the load is the delay slot).
 
-// 0x0886A020: a0 = *(a0 + 4) + 0x4238; j 0x0886B9A4 (the add is the delay slot, applied to the loaded member).
-void func_0886A020(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x0886B9A4u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
-}
-
 // 0x08892468: a0 = *a0, t2 = 1; j 0x088921E0 — a0-a3 and t0-t1 pass through, t2 is the only other change.
 
 // 0x089B17AC: a2 = a0 + 0x18, a1 = a0 + 0x30; j 0x089B14F0 (a2 first, a1 in the delay slot; a0 unchanged).
-
-// 0x08ABFA0C: a1 = a0, a0 = *(a0 + 0xC); j 0x08B1FA64 (a1 is the original object, a0 the member at +0xC).
-void func_08ABFA0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08B1FA64u, {word(rt, self + 0xCu), self});
-}
-// func_08ABFA0C with other constants:
-void func_08ACE6D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08ACE5CCu, {word(rt, self + 0xACu), self});
-}
-// func_08ABFA0C with other constants:
-void func_08ACD7E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08ACD5D4u, {word(rt, self + 0xB0u), self});
-}
-void func_08ACDBF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08ACD920u, {word(rt, self + 0xACu), self});
-}
-void func_08AD3FF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08ABEA40u, {word(rt, self + 0x14u), self});
-}
-
-// 0x08ABFE64: a1 = a0, a0 = *(a0 + 0xC); j 0x08ABFDD0.
-void func_08ABFE64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    tail_call(ctx, 0x08ABFDD0u, {word(rt, self + 0xCu), self});
-}
 
 // 0x08AC0B5C: lui a0, 0x2; j 0x08B0E234; addiu a0, a0, 0x3680 -> a0 = 0x08CFFB80 (the relocated global), nothing
 // else changes.
@@ -141,10 +106,3 @@ void func_08ABFE64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN169(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_169::name, gt::ReturnKind::kind)
-NEW_MAIN169(0x0886A020u, func_0886A020, Word);
-NEW_MAIN169(0x08ABFA0Cu, func_08ABFA0C, Word);
-NEW_MAIN169(0x08ACE6D4u, func_08ACE6D4, Word);
-NEW_MAIN169(0x08ACD7E8u, func_08ACD7E8, Word);
-NEW_MAIN169(0x08ACDBF4u, func_08ACDBF4, Word);
-NEW_MAIN169(0x08AD3FF8u, func_08AD3FF8, Word);
-NEW_MAIN169(0x08ABFE64u, func_08ABFE64, Word);

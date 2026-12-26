@@ -183,8 +183,6 @@ void build_value_from_temporaries(Runtime &rt, AllegrexContext &ctx, u32 accesso
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
 }
 
-void func_088280F8(Runtime &rt, AllegrexContext &ctx) { build_value_from_temporaries(rt, ctx, 0x0885C3A4u); }
-
 // 0x0886A464 (a0 = owner whose +4 is a ring buffer base, a1 = data, a2 = a kind byte, a3 = a value word): kind 0
 // hands the object at base+8 to func_088750AC; otherwise it appends an entry to the ring (index at table+0x4200,
 // tail index at +0x4202, 132-byte slots at base+0xC) — which func_08B7C830 fills, when the ring is not full — and
@@ -240,4 +238,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p8::name, gt::ReturnKind::kind)
-NEW538(0x088280F8u, func_088280F8, Word);

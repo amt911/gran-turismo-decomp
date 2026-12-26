@@ -118,18 +118,6 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 
 // --- the bodies -----------------------------------------------------------------------------------------------------------
 
-// 0x08805774: func_08AB7754(a0..a3) runs under a 0x10 frame, then the table word 0x08D6950C and the pointer word 0x08D69524
-// go to func_08B49414 as a0 / a1 (tail call).
-void func_08805774(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08AB7754u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    }
-    ctx.gpr[2] = 0x08D70000u;  // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
-    const u32 second = word(rt, 0x08D69524u);
-    tail_call(ctx, 0x08B49414u, {0x08D6950Cu, second});
-}
-
 // 0x0885C1FC (a0, a1 = index, a2 = base): v0 = the byte at a2 + word(word(a0)) + a1 * 392 + 0x40. The index arithmetic is
 // the original's (`sll` by 6 and 3, `subu` -> 56, `sll` by 3, `subu` -> 392), all unsigned.
 
@@ -185,4 +173,3 @@ void func_08805774(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919::name, gt::ReturnKind::kind)
-NEW919(0x08805774u, func_08805774, Void);  // its tail callee 0x08B49414 returns nothing and the only caller (088056F8) drops v0

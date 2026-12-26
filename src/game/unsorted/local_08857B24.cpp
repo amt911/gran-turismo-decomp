@@ -1,0 +1,48 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
+    u32 answer_2 = 0u;
+    u32 answer = 0u;
+    answer = ((storage + 0x8000u) & 0xFFFF0000u);
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return answer;
+    if ((answer_2 = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+        put(game, storage, vtable);
+        answer_2 = static_cast<u32>(func_08B64494(game, guard));
+    }
+    return answer_2;
+}
+
+} // namespace
+
+// 0x088452D4 (a0 = object, a1 = argument): base init (func_08A76ACC), vtable 0x08CBD788, an 8-byte node from
+// func_08B62344 initialised by func_08893F7C and func_08893C40(node, argument) stored at +0x14, then the +0x18 slot gets
+// the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
+// 0x08857B24 (a0 = object, a1 = argument, a2 = a byte): the same constructor shape as 0x088452D4: base init, vtable
+// 0x08CBD238, an 8-byte node initialised by func_088A7B3C(node, argument, byte) at +0x14, and the function-local static
+// (guard 0x08D751E0, storage 0x08D751E8, vtable 0x08CBF2D8) at +0x18.
+GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, u32 self, u32 argument_value, u32 a2)) {
+    u32 result = 0u;
+    const u32 flag = a2 & 0xFFu;
+    Frame frame(game, 0x20u);
+    func_08A76ACC(game, self);
+    put(game, self, 0x08CBD238u);
+    const u32 node = static_cast<u32>(func_08B62344(game, 8u));
+    func_088A7B3C(game, node, argument_value, flag);
+    put(game, self + 0x14u, node);
+    (void)(result = singleton_once(game, 0x08D751E0u, 0x08D751E8u, 0x08CBF2D8u));
+    put(game, self + 0x14u + 4u, 0x08D751E8u);
+    return result;
+}
+
+} // namespace gt::game

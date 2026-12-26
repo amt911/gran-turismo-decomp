@@ -275,25 +275,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 bytes) {
         done += chunk;
     }
 }
-void func_088D2098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    rt.memory().store8(destination, rt.memory().load8(source));
-    copy_bytes(rt, destination + 4u, source + 1u, 4u);
-    copy_bytes(rt, destination + 8u, source + 5u, 4u);
-    const u32 head = source + 9u;
-    copy_bytes(rt, destination + 0x0Cu, head, 0xC0u);
-    const u32 middle = head + 0xC0u;
-    copy_bytes(rt, destination + 0xCCu, middle, 0x40u);
-    const u32 late = middle + 0x40u;
-    copy_bytes(rt, destination + 0x14Cu, late, 0xC0u);
-    copy_bytes(rt, destination + 0x20Cu, late + 0xC0u, 0x0Cu);
-    copy_bytes(rt, destination + 0x218u, late + 0xCCu, 4u);
-    copy_bytes(rt, destination + 0x220u, late + 0xD0u, 0x0Cu);
-    copy_bytes(rt, destination + 0x304u, late + 0xDCu, 0x10u);
-    ctx.gpr[2] = late + 0xECu;
-}
-
 // ---- 0x088CA2BC: sample a direction and a pair from the object at a0 ---------------------------------------
 // a0 = object, a1 = mode, a2/a3 = the first 64-bit pair, t0 = a three-float output vector, t1 = a direction
 // output, f12/f13 = two floats. The record at sp (0x089545BC) carries the output; the record at sp+0x38 (fp) is
@@ -313,7 +294,6 @@ void func_088D2098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW454(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_454::name, gt::ReturnKind::kind)
-NEW454(0x088D2098u, func_088D2098, Word);
 
 // ---- from main-session batch 455 (draft c8c9a6be398871832efb7397fe4b3a87c3e7e8f9) ----
 // Main-session batch 455: functions earlier drafters skipped twice. Structured C written by hand from

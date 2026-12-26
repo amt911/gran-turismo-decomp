@@ -1,0 +1,77 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+enum class Field { UnsignedByte, SignedByte, UnsignedHalf };
+
+void store_field(Runtime &rt, u32 address, u32 value, Field kind) {
+    if (kind == Field::UnsignedHalf) put16(rt, address, static_cast<u16>(value));
+    else put8(rt, address, static_cast<u8>(value));
+}
+
+u32 load_field(Runtime &rt, u32 address, Field kind) {
+    switch (kind) {
+    case Field::SignedByte:
+        return static_cast<u32>(s8_at(rt, address));
+    case Field::UnsignedHalf:
+        return u16_at(rt, address);
+    case Field::UnsignedByte:
+        break;
+    }
+    return u8_at(rt, address);
+}
+
+// One managed-attribute accessor: a2 > 0 writes, anything else reads, a3 points at the holder of the object.
+u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field, Field kind) {
+    u32 kept_v1 = 0u;
+    Frame frame(game, 0x20u);
+    if (static_cast<s32>(a2) > 0) {
+        const u32 handle = frame.at(8u);
+        func_088547C4(game, handle, a1);
+        const u32 owner = word(game, handle);
+        if (owner == 0u) gt_core_null_object_check(game);
+        const u32 converted = func_08854678(game, owner);
+        gt_core_holder_destroy(game, handle);
+        const u32 object = CarParameter_selected_block_address(game, converted);
+        const u32 subject = word(game, holder);
+        if (subject == 0u) gt_core_null_object_check(game);
+        kept_v1 = word(game, subject);
+        const u32 value = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
+        store_field(game, object + field, value, kind);
+        return value;
+    }
+    const u32 handle = frame.at(4u);
+    func_088547C4(game, handle, a1);
+    const u32 owner = word(game, handle);
+    if (owner == 0u) gt_core_null_object_check(game);
+    const u32 converted = func_08854678(game, owner);
+    gt_core_holder_destroy(game, handle);
+    const u32 object = func_088A65E8(game, converted);
+    const u32 appended = frame.at(0u);
+    adhoc_new_integer_object(game, appended, load_field(game, object + field, kind));
+    const u32 line = word(game, appended);
+    if (text != appended) gt_core_holder_reset(game, text, line);
+    return gt_core_holder_destroy(game, appended);
+}
+
+} // namespace
+
+// --- the attribute accessors (one per field) ---
+// func_08852598 is the same 65 instructions as func_0885269C (diffed instruction by instruction: only the field turns
+// up as `sb $v0, 0x138` and `lb $a1, 0x138` here against 0x139 there), so it is the shared body with that field. Its
+// `jalr` goes through the vtable slot as `call_indirect`, which starts the callee with v0 = its own address as the
+// `lw v0, 0x3C(v1); jalr v0` does — through the plain `call` a virtual that never writes v0 returned a stale v0.
+GT_FUNCTION(0x08852598u, func_08852598, Word, (Game &game, u32 text, u32 a1, u32 a2, u32 holder)) {
+    return attribute_accessor(game, text, a1, a2, holder, 0x138u, Field::SignedByte);
+}
+
+} // namespace gt::game

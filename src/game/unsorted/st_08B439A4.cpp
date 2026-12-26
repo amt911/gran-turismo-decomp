@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B439A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -40,63 +43,61 @@ static void drop_vector_r12(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 p
 
 } // namespace
 
+} // namespace st_08B439A4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B439A4;
+
 // Finds the id with the largest key in the list of the object's +0x8DC block; when virtual +0x90 returns that id, goes on to 0x08B437C0.
-void func_08B439A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
+        Frame frame(game, 0x10u);
         u32 best_id = 0u;
         u32 answer = 0u;
-        u32 node = call(rt, ctx, 0x08B3F3C8u, {object + 0x8DCu});
+        u32 node = func_08B3F3C8(game, object + 0x8DCu);
         if (node == 0u) {
-            answer = call_virtual(rt, ctx, object, 0x90u, {object});
+            answer = call_virtual(game, object, 0x90u, {object}).v0;
         } else {
             u32 best_key = 0u;
             u32 candidate = 0u;
             u32 item = 0u;
             do {
-                item = word(rt, node);
-                const u32 key = u16_at(rt, item + 2u);
-                node = word(rt, node + 8u);
+                item = word(game, node);
+                const u32 key = u16_at(game, item + 2u);
+                node = word(game, node + 8u);
                 if (best_key < key) {
-                    candidate = u16_at(rt, item);
+                    candidate = u16_at(game, item);
                     best_key = key;
                 }
             } while (node != 0u);
             best_id = candidate;
             // The scan's registers are still the second to fourth arguments of the virtual.
-            answer = call_virtual(rt, ctx, object, 0x90u, {object, item, best_key, candidate});
+            answer = call_virtual(game, object, 0x90u, {object, item, best_key, candidate}).v0;
         }
         if (answer != best_id) return;
     }
-    tail_call(ctx, 0x08B437C0u, {object});
+    func_08B437C0(game, object);
 }
 
 // Builds a request on the stack from a1-a3 and hands it, with a local address, to the virtual +0xB0 of the object a0.
-void func_08B48258(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x570u);
+GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, u32 object, u32 first, u32 second, u32 third)) {
+    Frame frame(game, 0x570u);
     const u32 address = frame.at(0u);
     const u32 request = frame.at(0x18u);
-    call(rt, ctx, 0x08B47AB8u, {request});
-    put(rt, frame.at(0x2Cu), first);
-    call(rt, ctx, 0x08B47AE8u, {request, second, third});
-    call(rt, ctx, 0x08B3FA98u, {address});
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0xB0u);
-    give(ctx, table);
-    const u32 data = call(rt, ctx, 0x08B47BC0u, {request, 0u});
-    const u32 size = call(rt, ctx, 0x08B47BB4u, {request});
+    func_08B47AB8(game, request);
+    put(game, frame.at(0x2Cu), first);
+    func_08B47AE8(game, request, second, third);
+    func_08B3FA98(game, address);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0xB0u);
+    const u32 data = func_08B47BC0(game, request, 0u);
+    const u32 size = func_08B47BB4(game, request);
     // v0 is still the size when the virtual starts, which an empty one gives back.
-    call(rt, ctx, method, {object, address, data, size});
-    call(rt, ctx, 0x08B47ACCu, {request});
+    call_address(game, method, {object, address, data, size});
+    func_08B47ACC(game);
 }
 
-} // namespace st_08B439A4
 } // namespace gt::game
-
-GT_DECOMP(0x08B439A4u, gt::game::st_08B439A4::func_08B439A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B48258u, gt::game::st_08B439A4::func_08B48258, gt::ReturnKind::Word);

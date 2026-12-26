@@ -35,32 +35,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // the low half is negative (the read the asm's already-initialised path returns).
 inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
-// func_0884F2C4(this = a0, argument = a1): 0x08A76ACC, the vtable 0x08CBD018 at +0x18, a 0x30-byte block
-// (0x08B62344) built by 0x08897D9C(block, argument) and stored at +0x14; the function-local static at 0x08D751D8
-// (its vtable 0x08CBEDC8 set once behind the guard byte 0x08D751D0 through 0x08B6441C / 0x08B64494) at +0x18.
-// v0 is the guard call's answer, or the lui's high half when the guard was already set.
-void func_0884F2C4(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGuard = 0x08D751D0u;
-    constexpr u32 kStatic = 0x08D751D8u;
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08A76ACCu, {self, argument});
-    put(rt, self, 0x08CBD018u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x30u});
-    (void)call(rt, ctx, 0x08897D9Cu, {block, argument});
-    put(rt, self + 0x14u, block);
-    ctx.gpr[2] = lui_of(kStatic);
-    if (signed_byte(rt, kGuard) == 0) {
-        const u32 granted = call(rt, ctx, 0x08B6441Cu, {kGuard});
-        if (granted != 0u) {
-            put(rt, kStatic, 0x08CBEDC8u);
-            (void)call(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    put(rt, self + 0x18u, kStatic);
-}
-
 // func_08857D64(this = a0, flag = a1 as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
 
@@ -71,32 +45,6 @@ void func_0884F2C4(Runtime &rt, AllegrexContext &ctx) {
 // scratch buffer (the word at 0x08D4069C entries, rounded up to 16) on the stack: 0x08ADE4AC(buffer, this, 0)
 // fills it and 0x08AEB82C(buffer) makes the reader; the amount is clamped to [-0x80, 0x80], 0x08ADFC5C(clamped)
 // converts it, and 0x08AE0F64(buffer, filled, converted, scale) is the result.
-
-// func_08A90F2C(this = a0, value = a1): 0x08A76ACC, vtable 0x08CB6C98, +0x14/+0x18 and +0x24 (their words +0x1C/+0x20
-// and +0x28/+0x2C) cleared; 0x08A5BC20(0x3C, 4) and 0x08AB50FC(value) build a value object, 0x08A5BAB8(+0x30, sp)
-// assigns it to the member at +0x30 (reported through 0x08A5BB7C(0x08CB1E08) when null), whose +0x34 becomes value.
-// v0 is the assignment's answer (the report's when the member was null).
-void func_08A90F2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    (void)call(rt, ctx, 0x08A76ACCu, {self, value});
-    put(rt, self, 0x08CB6C98u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x3Cu, 4u});
-    (void)call(rt, ctx, 0x08AB50FCu, {object});
-    put(rt, frame.at(0u), object);
-    (void)call(rt, ctx, 0x08A5BAB8u, {self + 0x30u, frame.at(0u)});
-    const u32 member = word(rt, self + 0x30u);
-    if (member == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CB1E08u});
-    put(rt, member + 0x34u, value);
-}
 
 // func_08A94498(this = a0, first = a1, count = a2, pointer = a3): 0x08A76ACC, vtable 0x08CBE0E0, +0x14 = 0,
 // +0x18 = +0x1C = count, +0x20 = pointer; nothing more when count is 0 (v0 = the vtable). Otherwise
@@ -171,5 +119,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p3::name, gt::ReturnKind::kind)
-NEW3443(0x0884F2C4u, func_0884F2C4, Word);
-NEW3443(0x08A90F2Cu, func_08A90F2C, Word);

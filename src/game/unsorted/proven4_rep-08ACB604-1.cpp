@@ -80,37 +80,8 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 
 
 
-// Written out (not via guarded_singleton): the asm loads the HI half of the guard/slot address (0x08D70000) into
-// v0 and v1 at 0x08ACB634/638, and the guard calls' own v0/v1 are the exit values; the helper's 0x08D70000 is wrong here.
-void func_08ACB604(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 obj = call(rt, ctx, 0x08B62344u, {0x0098u});
-    call(rt, ctx, 0x08ACB168u, {obj});
-    put(rt, self, obj);
-    const u32 guard = 0x08D771C8u;
-    const u32 slot = 0x08D77238u;
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = 0x08D70000u;
-    if (signed_byte(rt, guard) == 0) {
-        const auto init = call_guest(rt, ctx, 0x08B6441Cu, {guard}, {});
-        ctx.gpr[2] = init.v0;
-        ctx.gpr[3] = init.v1;
-        if (init.v0 != 0u) {
-            put(rt, slot, 0x08CD69E8u);
-            const auto release = call_guest(rt, ctx, 0x08B64494u, {guard}, {});
-            ctx.gpr[2] = release.v0;
-            ctx.gpr[3] = release.v1;
-        }
-    }
-    put(rt, self + 4u, slot);
-}
-
-
-
 } // namespace
 } // namespace new_batch_main_3460_p4
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08ACB604u, func_08ACB604, Word);

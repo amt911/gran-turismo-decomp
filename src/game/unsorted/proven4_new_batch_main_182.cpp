@@ -78,12 +78,6 @@ void insert_converted(Runtime &rt, AllegrexContext &ctx, const Plan &plan) {
     (void)call_set(rt, ctx, kReleaseHolder, {result});
 }
 
-// 0x0882F674: create 0x088297A8, lookup 0x088294D0 (`*(object + 0x18)`), convert 0x0885EA5C, insert 0x08A97A6C.
-// 0x0882FCF4: the same plan, convert 0x0885EBDC.
-// 0x0882FD88: convert 0x0885EBFC.
-void func_0882FD88(Runtime &rt, AllegrexContext &ctx) {
-    insert_converted(rt, ctx, {0x088297A8u, 0x088294D0u, 0x0885EBFCu, 0x08A97A6Cu, 0x08C9A2F8u});
-}
 // 0x08833AFC: convert 0x08862A90.
 // 0x08839204: create 0x08838FBC, lookup 0x08838DC4, convert 0x08931784, insert 0x08A85B1C, text 0x08C9BBF8.
 // 0x08839298: convert 0x0893205C.
@@ -116,4 +110,3 @@ void func_0882FD88(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW182(address, name) GT_DECOMP(address, gt::game::new_batch_main_182_p4::name, gt::ReturnKind::Word)
-NEW182(0x0882FD88u, func_0882FD88);

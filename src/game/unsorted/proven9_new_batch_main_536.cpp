@@ -278,11 +278,8 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
     ctx.gpr[2] = result;
 }
 
-void func_08C3267C(Runtime &rt, AllegrexContext &ctx) { tree_insert(rt, ctx, 0x08C31B5Cu, 0x08C31550u, KeyKind::SignedHalf); }
-
 } // namespace
 } // namespace new_batch_main_536_p9
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p9::name, gt::ReturnKind::kind)
-NEW536(0x08C3267Cu, func_08C3267C, Word);

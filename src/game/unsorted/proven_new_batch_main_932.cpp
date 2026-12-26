@@ -117,10 +117,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u3
     if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08AA2508(Runtime &rt, AllegrexContext &ctx) {
-    apply_member_from_holder(rt, ctx, ctx.gpr[5], 0x48u, 0x08AB022Cu, 0x08CB2B50u);
-}
-
 // --- 0x08ABAB9C: links the node into the list at +0x44/+0x48 of this once (its byte at +0x10 guards it), then
 // finishes on the lock at +0x14 with v0 = its answer.
 
@@ -187,4 +183,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW932(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_932::name, gt::ReturnKind::kind)
-NEW932(0x08AA2508u, func_08AA2508, Word);

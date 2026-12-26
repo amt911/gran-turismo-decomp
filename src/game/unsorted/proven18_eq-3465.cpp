@@ -104,40 +104,6 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 // 08BFAD84: two list operations through a0, then a virtual call on the object at +0x1C; v0 is that call's result.
 
-// 0892A698: sets up a range of 16-byte elements from a list header and calls the element helpers.
-void func_0892A698(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    const u32 s3 = sp + 4u;
-    const u32 want = word(rt, list);
-    call(rt, ctx, 0x0892A68Cu, {s3, list});
-    const u32 begin = word(rt, self);
-    const u32 end = word(rt, self + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
-    if (want < count) {
-        call(rt, ctx, 0x08BDFA4Cu, {self, begin + (want << 4), end});
-    } else {
-        call(rt, ctx, 0x08BDFB84u, {self, end, want - count, s3});
-    }
-    call(rt, ctx, 0x08BDD7D8u, {word(rt, sp + 8u), word(rt, sp + 0xCu), sp});
-    const u32 p8 = word(rt, sp + 8u);
-    if (p8 != 0u) call(rt, ctx, 0x08B35254u, {p8});
-    const u32 n = word(rt, list);
-    if (n != 0u) {
-        u32 i = 0u;
-        do {
-            const u32 base = word(rt, list + 4u);
-            const u32 a2v = word(rt, self);
-            const u32 a1v = word(rt, base + (i << 2));
-            call(rt, ctx, 0x0892A58Cu, {a2v + (i << 4), a1v, a2v});
-            ++i;
-        } while (i < word(rt, list));
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 08A8C72C: walks the list at +0x34 and, per element, calls two helpers; then frees the tail node's block.
 
 // 089E67FC: destructor-shaped: resets the vtable, releases the tail chain and the members, then the base.
@@ -152,4 +118,3 @@ void func_0892A698(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p18::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x0892A698u, func_0892A698, Word);

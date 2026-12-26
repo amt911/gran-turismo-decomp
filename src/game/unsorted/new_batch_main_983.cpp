@@ -109,74 +109,6 @@ struct SavedFloat20 {
 void copy_element_2c(Runtime &rt, u32 destination, u32 source) {
     for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
 }
-// --- 0x08C47728 ---
-// A vector of 6-byte elements (1.5 words: two halfwords and a halfword, copied with lwl/lwr): a0 = the vector
-// (begin/end/capacity at +0/+4/+8), a1 = the insertion position, a2 = the element. With room it copies the last
-// element over the end, shifts the tail right and stores the element; without, it reallocates at twice the count
-// (or 1) and copies through 08C470B4 / 08C470A4. v0 is the value's first word in place, the new capacity in the
-// grow path.
-void func_08C47728(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 end = word(rt, self + 4u);
-    if (end == word(rt, self + 8u)) {
-        const u32 begin = word(rt, self);
-        const u32 count = divide_by_six(end - begin);
-        if (count == 0x2AAAAAAAu) call(rt, ctx, 0x08B5ADDCu, {0x08CB4AD4u});
-        u32 length = 1u;
-        u32 bytes = 6u;
-        if (count != 0u) {
-            length = count * 2u;
-            bytes = length < count ? 0xFFFFFFFCu : 6u * length;  // the overflow arm allocates 0xFFFFFFFC
-        }
-        const u32 buffer = call(rt, ctx, 0x08B35DA0u, {bytes});
-        const u32 middle = call(rt, ctx, 0x08C470B4u, {word(rt, self), position, buffer, frame.at(0x02u)});
-        if (middle != 0u) {
-            put16(rt, middle + 4u, half(rt, value + 4u));
-            put16(rt, middle, half(rt, value));
-            put16(rt, middle + 2u, half(rt, value + 2u));
-        }
-        const u32 new_end = call(rt, ctx, 0x08C470B4u, {position, word(rt, self + 4u), middle + 6u, frame.at(0x01u)});
-        call(rt, ctx, 0x08C470A4u, {word(rt, self), word(rt, self + 4u), frame.at(0x00u)});
-        if (word(rt, self) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self)});
-        put(rt, self + 8u, buffer + bytes);
-        put(rt, self + 4u, new_end);
-        put(rt, self, buffer);
-        ctx.gpr[2] = buffer + bytes;
-        return;
-    }
-
-    // Room left: the last element is copied over the end, then the tail moves right and the element goes in.
-    if (end != 0u) {
-        const u32 last = end - 6u;
-        put16(rt, end + 4u, half(rt, last + 4u));
-        put16(rt, end, half(rt, last));
-        put16(rt, end + 2u, half(rt, last + 2u));
-    }
-    const u32 destination = word(rt, self + 4u) - 6u;
-    const u32 shifts = divide_by_six(destination - position);
-    put(rt, self + 4u, word(rt, self + 4u) + 6u);  // the asm bumps the end before reading the value
-    put(rt, frame.at(0x04u), word(rt, value));
-    put16(rt, frame.at(0x08u), half(rt, value + 4u));
-    if (static_cast<s32>(shifts) > 0) {
-        u32 source = destination;
-        u32 target = destination;
-        for (u32 moved = 0u; moved != shifts; moved += 1u) {
-            source -= 6u;
-            put16(rt, target, half(rt, source));
-            put16(rt, target + 2u, half(rt, source + 2u));
-            put16(rt, target + 4u, half(rt, source + 4u));
-            target -= 6u;
-        }
-    }
-    put(rt, position, word(rt, frame.at(0x04u)));
-    put16(rt, position + 4u, half(rt, frame.at(0x08u)));
-    ctx.gpr[2] = word(rt, value);
-}
-
 // --- 0x08911B80 ---
 // a0 = an object (the byte at +0x31 and the two 0x10-byte blocks at +0x34 and +0x3C), a1 / a2 = the two arguments
 // the block fillers take, a3 = an object whose vtable slots 0x108 and 0x10C answer two parts. Formats the two names
@@ -295,4 +227,3 @@ void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
 } // namespace gt::game
 
 #define NEW983(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_983::name, gt::ReturnKind::kind)
-NEW983(0x08C47728u, func_08C47728, Word);

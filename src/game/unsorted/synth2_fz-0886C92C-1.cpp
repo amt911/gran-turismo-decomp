@@ -80,61 +80,6 @@ void release_rep(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_rep, u32
     if (rep == empty_rep) return;
     if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {rep, allocator});
 }
-void func_0886C92C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 destination = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    put(rt, destination, 0u);
-    put(rt, destination + 4u, 0u);
-    put(rt, destination + 8u, 0u);
-    put(rt, destination + 12u, 0u);
-    if (text == 0u || static_cast<std::int8_t>(rt.memory().load8(text)) == 0) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 whole = frame.at(4);
-    const u32 field = frame.at(8);
-    call(rt, ctx, 0x08B93CD8u, {whole, text, frame.at(2)});
-    u32 start = 0u;
-    u32 fields = 0u;
-    u32 out = destination;
-    u32 empty_rep;
-    for (;;) {
-        const u32 comma = call(rt, ctx, 0x08B93BCCu, {whole, 0x2Cu, start});
-        const u32 span = comma - start;
-        const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
-        // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
-        if (word(rt, word(rt, whole) - 0xCu) < start) call(rt, ctx, 0x08B5AEDCu, {0x08C9F728u, span, start, count});
-        call(rt, ctx, 0x08B9479Cu, {field, whole, start, count});
-        start = 0xFFFFFFFFu;
-        u32 space;
-        u32 spare_a3 = count;  // a3 as the inner loop's first pass sees it; the erase call below sets it to 0
-        while ((space = call(rt, ctx, 0x08B93BCCu, {field, 0x20u, 0u})) != start) {
-            const u32 length = word(rt, word(rt, field) - 0xCu);
-            u32 rest = length - space;
-            if (length < space) rest = call(rt, ctx, 0x08B5AEDCu, {0x08C9F740u, 0x20u, 0u, spare_a3});
-            call(rt, ctx, 0x08B943A0u, {field, space, rest < 2u ? rest : 1u, 0u});
-            spare_a3 = 0u;
-        }
-        const GuestResult number = call_keep(rt, ctx, 0x08B77BF4u, {word(rt, field)});
-        const GuestResult single = call_keep(rt, ctx, 0x08B71EC8u, {number.v0, number.v1});
-        put_float(rt, out, single.f0);
-        if (comma == space) {
-            empty_rep = 0x08D75298u;
-            release_rep(rt, ctx, word(rt, field), empty_rep, frame.at(1));
-            break;
-        }
-        empty_rep = word(rt, 0x08CB6050u);
-        start = comma + 1u;
-        release_rep(rt, ctx, word(rt, field), empty_rep, frame.at(1));
-        ++fields;
-        out += 4u;
-        if (fields == 4u) break;
-    }
-    release_rep(rt, ctx, word(rt, whole), empty_rep, frame.at(0));
-    ctx.gpr[2] = destination;
-}
-
 // 0x0888D5E4 (a0 = object, a1 = view, a2 = u16 ids, a3 = count): for each id whose record 0x088DA788 is of kind 1 and whose
 // positions (the object's virtual 0xA0 samples, through 0x088D2C8C) all lie in [f21, f22] (the view's two 0x088D6218 numbers),
 // takes the distance of the virtual 0x24 vector (scaled by 50 / 0.2777778), and hands it on to 0x0888C228 / 0x0888D088.
@@ -144,4 +89,3 @@ void func_0886C92C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW126(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_126_s2::name, gt::ReturnKind::kind)
-NEW126(0x0886C92Cu, func_0886C92C, Word);

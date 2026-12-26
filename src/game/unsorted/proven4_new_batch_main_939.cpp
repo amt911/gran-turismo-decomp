@@ -210,24 +210,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // answer into the string at sp, func_08A76ABC hands that string to a0 and it is destroyed. v0 = a0. A null *a2 trips
 // the assert at 0x08CADA48.
 
-// 0x08A79420 (a0 = the destination, a1 = the holder of the object, a2 = second, a3 = third): the virtual slot 0xB0 of
-// *a1 is called as (sp, object, a2, a3) and fills the string at sp, which is assigned to a0 and destroyed. A null *a1
-// trips the assert at 0x08CB0E38.
-void func_08A79420(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 object = word(rt, ctx.gpr[5]);
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    GuestFrame frame(ctx, 0x30u);
-    if (object == 0u) call_set(rt, ctx, kAssert, {0x08CB0E38u});
-    ctx.gpr[3] = word(rt, object);
-    const u32 slot = word(rt, ctx.gpr[3] + 0xB0u);
-    call_set(rt, ctx, slot, {frame.at(0u), object, second, third});
-    if (target != frame.at(0u)) call_set(rt, ctx, kAssign, {target, word(rt, frame.at(0u))});
-    call_set(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
 // 0x08B10EF0 (no arguments): a one-shot table walk. When the flag byte at 0x08D47494 is already set the body is a tail
 // jump to func_08B2E064. Otherwise the byte is set, func_08B17924 runs, and the lists at 0x08D77350 (next at +0, value at
 // +4 through func_08B10E58) and at 0x08D47460 (next at +8, value at +0 through func_08B10598) are walked. v0 = 0.
@@ -267,4 +249,3 @@ void func_08A79420(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p4::name, gt::ReturnKind::kind)
-NEW939(0x08A79420u, func_08A79420, Word);

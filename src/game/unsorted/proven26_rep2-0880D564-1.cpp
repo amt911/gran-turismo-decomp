@@ -246,47 +246,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 
 
-// 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
-// still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
-// static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
-// 0x08CBCD90) and its address is stored at +0xEC. Unless the construction ran, v0 and v1 are the relocated `lui` leftover
-// 0x08D70000.
-void func_0880D564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x0896D6A4u, {self, argument});
-    const u32 member = self + 0xE8u;
-    call(rt, ctx, 0x0880C020u, {word(rt, member), argument});
-    const u32 current = word(rt, member);
-    if (current == 0u) return;
-    const u32 held = word(rt, member + 4u);
-    if (held != 0u) {
-        call_virtual(rt, ctx, held, 0u, {held, current});
-        put(rt, member + 4u, 0u);
-        put(rt, member, 0u);
-        put(rt, member, 0u);
-    } else {
-        put(rt, member, 0u);
-    }
-    constexpr u32 guard = 0x08D750F8u;
-    constexpr u32 instance = 0x08D75100u;
-    constexpr u32 upper = 0x08D70000u; // `lui` of the guard / instance address
-    const u32 created = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(byte_at(rt, guard))));
-    ctx.gpr[2] = created;
-    ctx.gpr[3] = upper;
-    if (created == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-        ctx.gpr[3] = upper;
-        ctx.gpr[2] = 0x08CBCD90u;
-        put(rt, instance, 0x08CBCD90u);
-        call(rt, ctx, 0x08B64494u, {guard});
-    } else {
-        ctx.gpr[2] = upper;
-        ctx.gpr[3] = upper;
-    }
-    put(rt, member + 4u, instance);
-}
-
 // 0x088EBAC8 (a0 = an object): 0x08B08754(member at +0x538, 0x088EE14C); the member's vtable slot 0xD4; when the byte at +0x521
 // is set: this vtable slot 0x10, then the member's 0x08B08544 / 0x08B0859C / 0x08B085F4 with (0, 0), its vtable slot 0xF8 with
 // (0, 0), and +0x578 / +0x57C / +0x580 = -1, byte +0x588 = 0; ends in a tail call through the member's vtable slot 0xD8.
@@ -475,4 +434,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p26::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x0880D564u, func_0880D564, Word);

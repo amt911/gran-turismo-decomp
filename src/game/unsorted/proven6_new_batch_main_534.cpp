@@ -137,32 +137,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // func_088A5D50 runs; then func_0892F95C(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with
 // func_088A5748, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
 
-// 0x089C95D4(self): stores the vtable 0x08CBB888 at +0, runs func_08C012FC(self + 0x14, word(self + 0x1C)), makes
-// self + 0x18 the list sentinel of the member at self + 0x14 (+0x10 and +0xC point at it, +8 and +0x14 are 0), runs
-// func_089C946C(self) and func_08C01C34(self + 0x48, word(self + 0x48 + 8)), destroys self + 0x40 / +0x3C / +0x38, runs
-// func_08C00980(self + 0x30) and func_08C012FC(self + 0x14, its +8), then tail-jumps to func_08A780B0(self).
-void func_089C95D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 list = self + 0x14u;
-        put(rt, self, 0x08CBB888u);
-        call(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
-        put(rt, list + 0x10u, self + 0x18u);
-        put(rt, list + 0xCu, self + 0x18u);
-        put(rt, list + 8u, 0u);
-        put(rt, list + 0x14u, 0u);  // the delay slot of the call below
-        call(rt, ctx, 0x089C946Cu, {self});
-        call(rt, ctx, 0x08C01C34u, {self + 0x48u, word(rt, self + 0x48u + 8u)});
-        call(rt, ctx, kDestroy, {self + 0x40u});
-        call(rt, ctx, kDestroy, {self + 0x3Cu});
-        call(rt, ctx, kDestroy, {self + 0x38u});
-        call(rt, ctx, 0x08C00980u, {self + 0x30u});
-        call(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A14650(hole, argument, count, holder): with count > 0 the holder's object (a null one reported as 0x08CA9A08)
 // answers its virtual slot 0x3C and that is the flag (1 when non-zero), otherwise the flag stays 1. func_08A14610
 // builds the value object at frame +0 (message 0x08CA9A6C) that func_08A14374 gets with the flag, then it is
@@ -252,4 +226,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p6::name, gt::ReturnKind::kind)
-NEW534(0x089C95D4u, func_089C95D4, Word);

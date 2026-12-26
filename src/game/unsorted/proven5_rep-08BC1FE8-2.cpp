@@ -131,30 +131,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08BC1FE8 (a0 = the object): s0 = object->+0x10, lock = s0 + 0x6C, table = s0 + 8. Lock (0x08B34888), refill
-// the table with object->+0xC (0x08B2CE7C), and when 0x08B2D1A8(table) equals s0->+0x68 run 0x08B34CA0(lock);
-// unlock (0x08B34B24). Then a tail jump to 0x08BBEA18(object->+0x10 + 0x98, s0).
-// Branches: the equality (0x08B34CA0 is not run when they differ).
-void func_08BC1FE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 owner;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        owner = word(rt, self + 0x10u);
-        const u32 source = word(rt, self + 0xCu);  // s2: loaded before the lock call
-        const u32 lock = owner + 0x6Cu;
-        call_set(rt, ctx, 0x08B34888u, {lock});
-        call_set(rt, ctx, 0x08B2CE7Cu, {owner + 8u, source});
-        const u32 table_answer = call_set(rt, ctx, 0x08B2D1A8u, {owner + 8u});
-        if (table_answer == word(rt, owner + 0x68u)) {  // the asm loads owner->+0x68 after the call returns
-            call_set(rt, ctx, 0x08B34CA0u, {lock});
-        }
-        call_set(rt, ctx, 0x08B34B24u, {lock});
-    }
-    tail_call(ctx, 0x08BBEA18u, {word(rt, self + 0x10u) + 0x98u, owner});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08C064C8 (a0 = self, a1 = the object, a2 = the extra argument): the two-table dispatch of a pointer-to-member
 // call. The word at self+0x18 is the this-adjustment: with its low bit clear the first callee is self->+0x14,
 // otherwise word(self->+0x14 + word(object + (adjustment >> 1))); it runs with a0 = object + (adjustment >> 1),
@@ -272,4 +248,3 @@ void func_08BC1FE8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p5::name, gt::ReturnKind::kind)
-NEW183(0x08BC1FE8u, func_08BC1FE8, Word);

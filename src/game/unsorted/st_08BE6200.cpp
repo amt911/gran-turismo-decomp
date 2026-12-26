@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08BE6200 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,19 +13,6 @@ namespace gt::game {
 namespace st_08BE6200 {
 
 using namespace gt::game::structured;
-
-// Copies the object at `source` into the field at `object + 0x140`: runs 0x089641C4 on the destination
-// first and copies the word at +0x10 when the source differs from the destination.
-void func_08BE6200(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0) + 0x140u;
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (source != slot) {
-        call(rt, ctx, 0x089641C4u, {slot});
-        const u32 value = word(rt, source + 0x10u);
-        put(rt, slot + 0x10u, value);
-    }
-}
 
 // Copies `count` 0x28-byte records from `source` into the array at `dest` (a null dest skips the copy, the pointer
 // still advances); each record gets the vtable 0x08CCE6E0 at +0 and the fields +4/+8 and floats +0xC..+0x24.
@@ -64,125 +57,118 @@ void func_08BE6C50(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, value0, value1);
 }
 
-// Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-void func_08BE73DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 member = word(rt, object + 0x24u);
-        put(rt, object, 0x08CC9628u);
-        if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
+} // namespace st_08BE6200
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BE6200;
+
+// Copies the object at `source` into the field at `object + 0x140`: runs 0x089641C4 on the destination
+// first and copies the word at +0x10 when the source differs from the destination.
+GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, u32 a0, u32 source)) {
+    const u32 slot = a0 + 0x140u;
+    Frame frame(game, 0x10u);
+    if (source != slot) {
+        func_089641C4(game, slot, source);
+        const u32 value = word(game, source + 0x10u);
+        put(game, slot + 0x10u, value);
     }
-    tail_call(ctx, 0x08965A3Cu, {object});
+}
+
+// Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
+GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, u32 object)) {
+    {
+        Frame frame(game, 0x10u);
+        const u32 member = word(game, object + 0x24u);
+        put(game, object, 0x08CC9628u);
+        if (member != 0u) gt_core_object_release_weak(game, member);
+    }
+    return func_08965A3C(game, object);
 }
 
 // Deleting destructor: vtable 0x08CCBA90, destroys the members at +0x3C and +0x38, the vector at +0x2C (elements via
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
-void func_08BE764C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, object, 0x08CCBA90u);
-    call(rt, ctx, 0x08A5B9ECu, {object + 0x3Cu});
-    call(rt, ctx, 0x08A5B9ECu, {object + 0x38u});
-    call(rt, ctx, 0x08B856B0u, {word(rt, object + 0x2Cu), word(rt, object + 0x30u), frame.at(0u)});
-    const u32 storage = word(rt, object + 0x2Cu);
-    const u32 end = word(rt, object + 0x34u);
-    const u32 size = static_cast<u32>(static_cast<s32>(end - storage) >> 2) << 2;
-    if (storage != 0u) call(rt, ctx, 0x08A5BC54u, {storage, size, 4u});
-    call(rt, ctx, 0x08974124u, {object});
-    call(rt, ctx, 0x08A5BC54u, {object, 0x48u, 4u});
+GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CCBA90u);
+    gt_core_holder_destroy(game, object + 0x3Cu);
+    gt_core_holder_destroy(game, object + 0x38u);
+    func_08B856B0(game, word(game, object + 0x2Cu), word(game, object + 0x30u), frame.at(0u));
+    const u32 storage = word(game, object + 0x2Cu);
+    if (storage != 0u) func_08A5BC54(game, storage);
+    func_08974124(game, object);
+    func_08A5BC54(game, object);
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-void func_08BE8B34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 member = word(rt, object + 0x24u);
-        put(rt, object, 0x08CC9628u);
-        if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
+        Frame frame(game, 0x10u);
+        const u32 member = word(game, object + 0x24u);
+        put(game, object, 0x08CC9628u);
+        if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    tail_call(ctx, 0x08965A3Cu, {object});
+    return func_08965A3C(game, object);
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-void func_08BE8BCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 member = word(rt, object + 0x24u);
-        put(rt, object, 0x08CC9628u);
-        if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
+        Frame frame(game, 0x10u);
+        const u32 member = word(game, object + 0x24u);
+        put(game, object, 0x08CC9628u);
+        if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    tail_call(ctx, 0x08965A3Cu, {object});
+    return func_08965A3C(game, object);
 }
 
 // Stores the float argument f12 in a stack slot and calls 0x08966E24(a0, 0, &slot).
-void func_08BE8E4C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put_float(rt, frame.at(0u), float_argument(ctx, 0));
-    call(rt, ctx, 0x08966E24u, {argument(ctx, 0), 0u, frame.at(0u)});
+GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, u32 a0, float f0)) {
+    Frame frame(game, 0x20u);
+    put_float(game, frame.at(0u), f0);
+    return func_08966E24(game, a0, 0u, frame.at(0u));
 }
 
 // Calls 0x0896A860(a0, 0, &slot) and returns the float it left in the slot.
-void func_08BE93A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0896A860u, {argument(ctx, 0), 0u, frame.at(0u)});
-    give_float(ctx, float_at(rt, frame.at(0u)));
+GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, u32 a0)) {
+    Frame frame(game, 0x20u);
+    func_0896A860(game, a0, 0u, frame.at(0u));
+    return float_at(game, frame.at(0u));
 }
 
 // Calls 0x0896A860(a0, &slot, 0) and returns the float it left in the slot.
-void func_08BE93C8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0896A860u, {argument(ctx, 0), frame.at(0u), 0u});
-    give_float(ctx, float_at(rt, frame.at(0u)));
+GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, u32 a0)) {
+    Frame frame(game, 0x20u);
+    func_0896A860(game, a0, frame.at(0u), 0u);
+    return float_at(game, frame.at(0u));
 }
 
 // Fills the float array [first, end) with the float at *source; v0 = the final `first`.
-void func_08BEF068(Runtime &rt, AllegrexContext &ctx) {
-    u32 first = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    const float value = float_at(rt, argument(ctx, 2));
-    give_float(ctx, value);
+GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, u32 first, u32 end, u32 a2)) {
+    const float value = float_at(game, a2);
     if (end == first) return;
     do {
-        put_float(rt, first, value);
+        put_float(game, first, value);
         first += 4u;
-        give(ctx, first);
     } while (end != first);
 }
 
 // Copies the float array [first, end) to `dest` when dest is non-null; v0 = dest + 4 * count, v1 = the source end read.
-void func_08BEF0BC(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 dest = argument(ctx, 2);
-    give(ctx, dest);
+GT_FUNCTION(0x08BEF0BCu, func_08BEF0BC, Void, (Game &game, u32 source, u32 end, u32 dest)) {
     if (source == end) return;
     do {
         const u32 next_source = source + 4u;
         if (dest != 0u) {
-            const float value = float_at(rt, source);
-            give_float(ctx, value);
-            put_float(rt, dest, value);
+            const float value = float_at(game, source);
+            put_float(game, dest, value);
         }
         source = next_source;
-        give(ctx, dest + 4u);
         dest += 4u;
     } while (source != end);
 }
 
-} // namespace st_08BE6200
 } // namespace gt::game
 
-GT_DECOMP(0x08BE6200u, gt::game::st_08BE6200::func_08BE6200, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE6C50u, gt::game::st_08BE6200::func_08BE6C50, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE73DCu, gt::game::st_08BE6200::func_08BE73DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE764Cu, gt::game::st_08BE6200::func_08BE764C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE8B34u, gt::game::st_08BE6200::func_08BE8B34, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE8BCCu, gt::game::st_08BE6200::func_08BE8BCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE8E4Cu, gt::game::st_08BE6200::func_08BE8E4C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE93A4u, gt::game::st_08BE6200::func_08BE93A4, gt::ReturnKind::Float);
-GT_DECOMP(0x08BE93C8u, gt::game::st_08BE6200::func_08BE93C8, gt::ReturnKind::Float);
-GT_DECOMP(0x08BEF068u, gt::game::st_08BE6200::func_08BEF068, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEF0BCu, gt::game::st_08BE6200::func_08BEF0BC, gt::ReturnKind::Word);

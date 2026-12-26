@@ -84,25 +84,8 @@ bool probe_record(Runtime &rt, AllegrexContext &ctx, u32 obj, u32 sp, s32 r1) {
     return true;
 }
 
-void func_08AC6FE0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 obj = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 sp = ctx.gpr[29];
-    probe_call(rt, ctx, 0x08B344E0u, {obj, arg1});
-    store_byte(rt, obj + 0x28u, 1u);
-    bool ok = false;
-    const s32 r1 = static_cast<s32>(probe_call(rt, ctx, 0x08C7AB50u, {arg1, arg2}));
-    if (r1 >= 0) ok = probe_record(rt, ctx, obj, sp, r1);
-    if (ok) store_byte(rt, obj + 0x28u, 0u);
-    probe_call(rt, ctx, 0x08B3457Cu, {obj});
-    ctx.gpr[2] = ok ? 1u : 0u;
-}
-
 }  // namespace
 }  // namespace new_batch_main_3471_p17
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3471_p17::name, gt::ReturnKind::kind)
-NEWM(0x08AC6FE0u, func_08AC6FE0, Word);

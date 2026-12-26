@@ -66,24 +66,6 @@ struct SavedS0 {
 
 // 0x08C16084: the same loop with the comparison's operands swapped (a1 != v1 instead of v1 != a1).
 
-// 0x08C55C24 (a0 = object, a1 = a source object, a2 = an argument): stores the source's vtable word at *this and its
-// +4 word at this + vtable[-0xC], clears +4, then calls 0x08C54A7C(this + vtable[-0xC], a2, vtable).
-void func_08C55C24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 vtable = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 offset = word(rt, vtable - 0xCu);
-    put(rt, self, vtable);
-    put(rt, self + offset, second);
-    const u32 stored = word(rt, self);
-    put(rt, self + 4u, 0u);
-    const u32 inner = word(rt, stored - 0xCu);
-    call(rt, ctx, 0x08C54A7Cu, {self + inner, argument, stored});
-}
-
 // 0x08C754BC (a0, a1, a2 = a container, a3 = a count, t0 = a limit): when the container's size (word(a2)[-0xC]) is at
 // least the count, tail-calls 0x08C752BC with the container advanced by the count and the length min(limit, size-count).
 // Otherwise the original reports the error through 0x08B5AEDC, which does not return.
@@ -167,4 +149,3 @@ void func_08C55C24(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4_p5::name, gt::ReturnKind::kind)
-MAIN4(0x08C55C24u, func_08C55C24, Word);

@@ -244,20 +244,6 @@ void insert_word(Runtime &rt, AllegrexContext &ctx, const InsertPolicy &policy) 
     put(rt, vector, storage);
 }
 
-void func_08C47468(Runtime &rt, AllegrexContext &ctx) {
-    insert_word(rt, ctx, {0x08B79BACu, 0x08C46FE4u, 0x08C46FD4u, 0x08B35DA0u, false, 0x08B35254u, false, 0x08CB4AD4u, true});
-}
-void func_08C475C8(Runtime &rt, AllegrexContext &ctx) {
-    insert_word(rt, ctx, {0x08B79BACu, 0x08C46F64u, 0x08BBB8F8u, 0x08B35DA0u, false, 0x08B35254u, false, 0x08CB4AD4u, true});
-}
-// 0x08C2B0D4 / 0x08BFB9D8: the same insert with the sized allocator 0x08A5BC20(bytes, 4) and release 0x08A5BC54(block, bytes, 4).
-void func_08C2B0D4(Runtime &rt, AllegrexContext &ctx) {
-    insert_word(rt, ctx, {0x08B79BACu, 0x08C2AAD0u, 0x08C2AAC0u, 0x08A5BC20u, true, 0x08A5BC54u, true, 0x08CB1CA0u, false});
-}
-void func_08BFB9D8(Runtime &rt, AllegrexContext &ctx) {
-    insert_word(rt, ctx, {0x08B79BACu, 0x08BF91E8u, 0x08BF91D8u, 0x08A5BC20u, true, 0x08A5BC54u, true, 0x08CA5140u, false});
-}
-
 // The atomic counters as the compiler left the registers: `ll`/`sc` leave v0 = 1 and v1 = the address; a decrement also leaves the old value in a0.
 void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
     atomic_add(rt, address, 1u);
@@ -319,41 +305,6 @@ void func_088FEFC0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C54A7C initialises the virtual base with a null buffer, 0x08C771D4 the member at +0xC, 0x08C7835C(member, a2, a3) decides:
 // success calls 0x08C54CFC(base, 0), failure 0x08C54CFC(base, state | 4). v0 = the last call's.
 
-// 0x08B5BE8C (a0 = a force flag): the byte at 0x08CE0E0C says the three streams are still to be set up; a set flag or a clear
-// byte answers the byte. Otherwise 0x08B5BB0C(frame) runs, the byte is cleared, three vtable words at 0x08D72930 / 0x08D72908 /
-// 0x08D728E0 are set to 0x08CDBDF0 and the members at +0x1C are initialised with 0x08B5D34C, three buffers are filled from the
-// words 8 / 4 / 0xC of the object 0x08B796C4 answers (0x08C54438), four stream pairs are joined with 0x08C54D44 and
-// 0x08B5B714(frame) closes. v0 = the byte.
-void func_08B5BE8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 force = ctx.gpr[4] & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pending = byte_at(rt, 0x08CE0E0Cu);
-    if (force != 0u || pending == 0u) {
-        ctx.gpr[2] = pending;
-        return;
-    }
-    call(rt, ctx, 0x08B5BB0Cu, {frame.at(0)});
-    put(rt, 0x08D72930u, 0x08CDBDF0u);
-    put_byte(rt, 0x08CE0E0Cu, 0u);
-    call(rt, ctx, 0x08B5D34Cu, {0x08D72930u + 0x1Cu});
-    put(rt, 0x08D72908u, 0x08CDBDF0u);
-    call(rt, ctx, 0x08B5D34Cu, {0x08D72908u + 0x1Cu});
-    put(rt, 0x08D728E0u, 0x08CDBDF0u);
-    call(rt, ctx, 0x08B5D34Cu, {0x08D728E0u + 0x1Cu});
-    u32 object = call(rt, ctx, 0x08B796C4u);
-    call(rt, ctx, 0x08C54438u, {0x08D7283Cu, word(rt, object + 8u), 0x10u, 0x400u});
-    object = call(rt, ctx, 0x08B796C4u);
-    call(rt, ctx, 0x08C54438u, {0x08D72798u, word(rt, object + 4u), 8u, 0x400u});
-    object = call(rt, ctx, 0x08B796C4u);
-    call(rt, ctx, 0x08C54438u, {0x08D726F4u, word(rt, object + 0xCu), 0x10u, 0x400u});
-    call(rt, ctx, 0x08C54D44u, {0x08D72A74u, 0x08D7283Cu, 0x10u, 0x400u});
-    call(rt, ctx, 0x08C54D44u, {0x08D72B04u, 0x08D72798u, 0x10u, 0x400u});
-    call(rt, ctx, 0x08C54D44u, {0x08D729E8u, 0x08D726F4u, 0x10u, 0x400u});
-    call(rt, ctx, 0x08C54D44u, {0x08D7295Cu, 0x08D726F4u, 0x10u, 0x400u});
-    call(rt, ctx, 0x08B5B714u, {frame.at(0)});
-    ctx.gpr[2] = pending;
-}
-
 // A 64-bit value (low, high) made exact or halved: 0x08B6EE4C(value, 0) answers its sign; positive goes straight to
 // 0x08B6EE80(value); otherwise the value is halved with the lost bit kept (logical shifts), passed to 0x08B6EE80 and finished with
 // 0x08B71328(result, result). Returns the result pair; the registers a2 / a3 the original leaves are the pair too.
@@ -379,40 +330,6 @@ Pair scale_pair(Runtime &rt, AllegrexContext &ctx, u32 low, u32 high) {
 // second object): scales the object's value, scales the 64-bit answer of the second object's vtable slot 0x50, combines both with
 // 0x08B6683C and 0x08B6F1B8, builds the result in a frame holder with 0x08A5DEE8 and assigns it to a1 (0x08A5BAD8) unless it is
 // the frame's own, then releases the frame holder (0x08A5B9EC). A null second holder is reported first (0x08A5BB7C).
-
-// 0x08844EF0 (a0 = an object): fills a string holder on the frame with 0x08B85EB8(holder, 0x08C9C948, frame + 1), runs the
-// object's vtable slot 0x108 on it (the slot is read before that call), releases the holder's buffer unless it is the shared
-// empty one (0x08D74FD0; 0x08B60804 / 0x08B8542C), replaces the object's word at +0x38 with the object 0x08A76A94 returns
-// (0x08A5BA08 takes a reference to the new one, 0x08A5B930 drops the old) and registers one property (0x08B8850C) and eight
-// handlers (0x08B87108) on it. v0 = the last call's.
-void func_08844EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 target = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4), 0x08C9C948u, frame.at(1)});
-    ctx.gpr[2] = target;
-    call(rt, ctx, target, {self, frame.at(4)});
-    const u32 text = word(rt, frame.at(4));
-    const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-        if (!(count > 0)) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
-    }
-    const u32 created = call(rt, ctx, 0x08A76A94u);
-    if (created != 0u) call(rt, ctx, 0x08A5BA08u, {created});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, created);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08845494u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9A0u, 0x0884463Cu});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9ACu, 0x08844644u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9B8u, 0x08844924u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9C0u, 0x08844C88u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9CCu, 0x08844D1Cu});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9D4u, 0x08844828u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9E0u, 0x088451C0u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08C9C9F8u, 0x0884509Cu});
-}
 
 // 0x08AC6FE0 (a0 = an object, a1, a2 = the arguments of the open call 0x08C7AB50): marks the object busy (byte +0x28), opens
 // a handle (stored at +0x2C), validates it with 0x08C7AB80, reads its size (0x08C7AB68 into a frame word; a negative size counts
@@ -482,10 +399,4 @@ void destroy_holder_object(Runtime &rt, AllegrexContext &ctx, bool deleting) {
 } // namespace gt::game
 
 #define NEW_MAIN59(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_59::name, gt::ReturnKind::kind)
-NEW_MAIN59(0x08C47468u, func_08C47468, Word);
-NEW_MAIN59(0x08C475C8u, func_08C475C8, Word);
-NEW_MAIN59(0x08C2B0D4u, func_08C2B0D4, Word);
-NEW_MAIN59(0x08BFB9D8u, func_08BFB9D8, Word);
 NEW_MAIN59(0x088FEFC0u, func_088FEFC0, Word);
-NEW_MAIN59(0x08B5BE8Cu, func_08B5BE8C, Word);
-NEW_MAIN59(0x08844EF0u, func_08844EF0, Word);

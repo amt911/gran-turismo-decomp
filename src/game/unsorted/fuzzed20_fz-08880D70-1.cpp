@@ -91,97 +91,6 @@ constexpr float kTwoPi = 6.28318548202514648f;   // 0x40C90FDB
 // src[0x40..0x48] in its last column) and turned by func_08B4F3B0 (f12 = self[0x10]) and func_08B4F2E4 (f12 = self[0xC]).
 // v0 is the last callee's.
 
-// 0x08880D70 (self = a0, arg = a1): the refcounted reset of the holder at self. self[0] is its state: 2 runs the whole
-// pass (state becomes 1), 1 runs the shorter one, anything else answers 0. The short one releases and rebuilds the
-// object at self[0x30] through func_088FC080 / func_088FC1B4, drops the slot at self[0x38]'s bit 0 and answers 1.
-// The long one builds two {pointer, control block} pairs in the frame with func_08963418 (from {0x00800000, 0x000F0000}),
-// assigns them into self+0xC..+0x18 with the shared-pointer semantics (use count up, old block released), releases the
-// two temporaries, allocates a 0x18-byte object (vtable 0x08CC4200, its two members 0x08CC4250 / 0x08CC4264) and a
-// 0x10-byte control block (vtable 0x08CC13A8, counts 1/1, the object at +0xC) linked by func_08B8E380, moves the pair into
-// self+0x30/+0x34 (releasing the previous block) and calls func_088FD508(self[0x30], self+0xC, self+0x20); a non-zero
-// answer leaves v0 = 0 and clears self[0], otherwise func_0886BAF8(arg) runs. v0 = 0 on every path but the short one's 1.
-void func_08880D70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 state = static_cast<s32>(word(rt, self));
-    if (state <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (state < 2) {
-        const u32 owner = word(rt, self + 0x30u);
-        if (owner == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (call(rt, ctx, 0x088FC080u, {owner}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 found = call(rt, ctx, 0x0886AFA8u, {arg});
-        const u32 level = call(rt, ctx, 0x088FC1B4u, {word(rt, self + 0x30u)});
-        (void)call(rt, ctx, 0x0887CC34u, {found, level});
-        const u32 flags = word(rt, self + 0x38u) | 1u;
-        put(rt, self, 0u);
-        put(rt, self + 0x38u, flags);
-        (void)call(rt, ctx, 0x0886BAF8u, {arg});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    // 0x08880DB4: `sw v1, 0(a0)` sits in the delay slot of the `bne`, so self[0] = state - 1 is stored on both paths.
-    put(rt, self, static_cast<u32>(state - 1));
-    if (state != 2) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, frame.at(8u), 0x00800000u);
-    put(rt, frame.at(0xCu), 0x000F0000u);
-    (void)call(rt, ctx, 0x08963418u, {frame.at(0x10u), frame.at(8u)});
-    const u32 pair = self + 0xCu;
-    const u32 first_block = word(rt, frame.at(0x14u));
-    put(rt, pair, word(rt, frame.at(0x10u)));
-    assign_block(rt, ctx, pair, first_block);
-    const u32 second_block = word(rt, frame.at(0x1Cu));
-    put(rt, pair + 8u, word(rt, frame.at(0x18u)));
-    assign_block(rt, ctx, pair + 8u, second_block);
-    // The two temporaries' own references go away.
-    release_shared(rt, ctx, word(rt, frame.at(0x1Cu)));
-    release_shared(rt, ctx, word(rt, frame.at(0x14u)));
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x18u});
-    put(rt, object, 0x08CC4200u);
-    put(rt, object + 0xCu, 0x08CC4264u);
-    put(rt, object + 8u, 0x08CC4250u);
-    put(rt, object + 4u, 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x14u, 0u);
-    put(rt, frame.at(0u), object);
-    const u32 control = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, control, 0x08CC13A8u);
-    put(rt, control + 4u, 1u);
-    put(rt, control + 0xCu, object);
-    put(rt, control + 8u, 1u);
-    put(rt, frame.at(4u), control);
-    (void)call(rt, ctx, 0x08B8E380u, {frame.at(4u), object, object, 1u});
-    // Through the frame slots the callee of 0x08B8E380 filled in (0x08881064..0x08881088).
-    const u32 previous_object = word(rt, self + 0x30u);
-    const u32 previous_other = word(rt, self + 0x34u);
-    const u32 built_object = word(rt, frame.at(0u));
-    const u32 built_control = word(rt, frame.at(4u));
-    put(rt, frame.at(0u), previous_object);
-    put(rt, self + 0x34u, built_control);
-    put(rt, self + 0x30u, built_object);
-    put(rt, frame.at(4u), previous_other);
-    release_shared(rt, ctx, previous_other);
-    if (call(rt, ctx, 0x088FD508u, {word(rt, self + 0x30u), pair, self + 0x20u}) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self, 0u);
-    (void)call(rt, ctx, 0x0886BAF8u, {arg});
-    ctx.gpr[2] = 0u;
-}
-
 // One 16-byte element of a shared-pointer array copied: the pointer first, then the block through the assignment above.
 void assign_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
     put(rt, destination, word(rt, source));
@@ -282,4 +191,3 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 } // namespace gt::game
 
 #define MAIN39(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_39_f20::name, gt::ReturnKind::kind)
-MAIN39(0x08880D70u, func_08880D70, Word);

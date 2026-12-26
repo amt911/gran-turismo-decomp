@@ -225,9 +225,6 @@ void divide_through(Runtime &rt, AllegrexContext &ctx, u32 vtable_offset, u32 gu
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A964A0(Runtime &rt, AllegrexContext &ctx) { divide_through(rt, ctx, 0x34u, 0x08CB21E8u, Field::SignedByte, true, true, 0x08A85B1Cu); }
-void func_08AB06CC(Runtime &rt, AllegrexContext &ctx) { divide_through(rt, ctx, 0x48u, 0x08CB3A78u, Field::UnsignedHalf, false, false, 0x08A85B1Cu); }
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08ACBDF0 / 0x08ACBEB0 (a1 = the request text, a2 = 0): take a global lock (0x08D69170), build a stack request with its mode,
 // chain it through 0x08ACBC78, release. Returns 0 when the lock or the chain refuses, else 0x08ACBC78's answer.
@@ -469,5 +466,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p10b::name, gt::ReturnKind::kind)
-NEW15(0x08A964A0u, func_08A964A0, Word);
-NEW15(0x08AB06CCu, func_08AB06CC, Word);

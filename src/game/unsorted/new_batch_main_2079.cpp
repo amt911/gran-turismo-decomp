@@ -68,86 +68,10 @@ void flagged_ctor(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08AB994C: walks the list at 0x08D7717C (object at node+4, next at node+0), virtual +0x34. Empty: v0 = 0x08D70000.
 
-// 0x08AB9740: the same list, virtual +0x1C.
-void func_08AB9740(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    walk_list_calls(rt, ctx, 0x08D7717Cu, 4u, 0u, 0x1Cu, 0x08D70000u);
-}
-
 // 0x08AB9FC0: walks the list at 0x08CFFA28 (object at node+0, next at node+4), virtual +0x14. Empty: v0 = 0x00020000.
-
-// 0x08A8A970 (a0 = destination, a1 = source): copies +0x18 and +0x1C of the source to the destination unless they are
-// the same record; v0 = the destination.
-void func_08A8A970(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (dst != src) {
-        call(rt, ctx, 0x08A781D4u, {dst, src});
-        const u32 first = word(rt, src + 0x18u);
-        const u32 second = word(rt, src + 0x1Cu);
-        put(rt, dst + 0x18u, first);
-        put(rt, dst + 0x1Cu, second);
-    }
-    ctx.gpr[2] = dst;
-}
-
-// 0x08A82BD8: the same copy.
-void func_08A82BD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    if (dst != src) {
-        call(rt, ctx, 0x08A781D4u, {dst, src});
-        const u32 first = word(rt, src + 0x18u);
-        const u32 second = word(rt, src + 0x1Cu);
-        put(rt, dst + 0x18u, first);
-        put(rt, dst + 0x1Cu, second);
-    }
-    ctx.gpr[2] = dst;
-}
 
 // 0x08A8522C (a0 = object): vtable 0x08CBEA58, the member at +0x14 released (vtable +4) if set, then a tail call
 // 0x08A780B0 with the object. v0 is the vtable word when the member is null.
-
-// 0x08A34AB8 (a0 = object): vtable 0x08CD1B20, the member at +0x14 released by 0x08B2E28C if set, 0x08A5B9EC on the
-// member at +0x18, then a tail call 0x08A780B0 with the object.
-void func_08A34AB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 member = word(rt, self + 0x14u);
-    put(rt, self, 0x08CD1B20u);
-    if (member != 0u) call(rt, ctx, 0x08B2E28Cu, {member});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x18u});
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
-// 0x088D4310 (a0 = array base): for a non-null base, calls 0x08B09290 on the three 0x28-byte elements at base+0x50,
-// base+0x28 and base+0x00 in that order. v0 is unchanged for a null base.
-void func_088D4310(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    if (base != 0u) {
-        u32 element = base + 0x50u;
-        for (u32 remaining = 3u; remaining > 0u; --remaining) {
-            call(rt, ctx, 0x08B09290u, {element});
-            element -= 0x28u;
-        }
-    }
-}
-
-// 0x088F1358 (a0 = object): r = 0x088EF910(object+0x18); r < 5 gives 0, else 0x088EF918(object+0x18) == 0 gives 1.
-void func_088F1358(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 r = call(rt, ctx, 0x088EF910u, {word(rt, self + 0x18u)});
-    u32 result = 0u;
-    if (r >= 5u) {  // sltiu: r below 5 leaves the result 0
-        const u32 s = call(rt, ctx, 0x088EF918u, {word(rt, self + 0x18u)});
-        result = (s == 0u) ? 1u : 0u;
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x088CB474 (a1 = value): for index 0..3, stores the value at +0x600 of the object 0x088CB360(index).
 void func_088CB474(Runtime &rt, AllegrexContext &ctx) {
@@ -159,18 +83,6 @@ void func_088CB474(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08A58518 (a0 = holder): object = word(holder+0x14) (the assert 0x08A5BB7C with 0x08CAF798 if null), then the
-// virtual at +0x120 on the object; v0 = (result + 15) rounded down to 16.
-void func_08A58518(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder + 0x14u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 method = word(rt, word(rt, object) + 0x120u);
-    call(rt, ctx, method, {object});
-    ctx.gpr[2] = (ctx.gpr[2] + 0xFu) & 0xFFFFFFF0u;  // ins $v0, $zero, 0, 4
-}
-
 // 0x08A66D6C: a constructor (see flagged_ctor).
 
 // 0x08A66DB8: a constructor (see flagged_ctor).
@@ -180,22 +92,6 @@ void func_08A58518(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08994DC4 (a0 = object): a destructor: two vtable words, two member releases (0x08A5B9EC at +0x11C and +0x118),
 // then a tail call 0x08A0298C with the object.
-
-// 0x08A57EE0 (a0 = object): vtable 0x08CD2100; if the hook at +0x14 is set, v0 = the member at +0xC and, when that is
-// set, the hook is called with it; then a tail call 0x08A5BB5C with the object.
-void func_08A57EE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 hook = word(rt, self + 0x14u);
-    put(rt, self, 0x08CD2100u);
-    ctx.gpr[2] = 0x08CD2100u;
-    if (hook != 0u) {
-        const u32 member = word(rt, self + 0xCu);
-        ctx.gpr[2] = member;
-        if (member != 0u) call(rt, ctx, hook, {member});
-    }
-    tail_call(ctx, 0x08A5BB5Cu, {self});
-}
 
 // 0x08A3F898: factory: alloc 0x38, init 0x08A3EADC, store 0x08A76AB4.
 
@@ -232,12 +128,4 @@ void func_08A57EE0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN2079(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2079::name, gt::ReturnKind::kind)
-MAIN2079(0x08A8A970u, func_08A8A970, Word);
-MAIN2079(0x08A34AB8u, func_08A34AB8, Word);
-MAIN2079(0x088D4310u, func_088D4310, Word);
-MAIN2079(0x088F1358u, func_088F1358, Word);
-MAIN2079(0x08A82BD8u, func_08A82BD8, Word);
 MAIN2079(0x088CB474u, func_088CB474, Word);
-MAIN2079(0x08A58518u, func_08A58518, Word);
-MAIN2079(0x08A57EE0u, func_08A57EE0, Word);
-MAIN2079(0x08AB9740u, func_08AB9740, Word);

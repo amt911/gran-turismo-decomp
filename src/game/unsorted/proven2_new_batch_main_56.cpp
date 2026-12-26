@@ -285,40 +285,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // string through its vtable slot 0xC, 0x08A6D2D4 / 0x08A76ABC turn it into the result, the frame strings are released and
 // the shared-string header is dropped through 0x08B8542C; v0 = the result object.
 
-// 0x08B126BC (a0 = an object): a 64-bit saturating difference: (object's slot 0xD0 answer + 0x100000) minus the answer of
-// 0x08B122C4 on a frame buffer (0 when that answer is negative), 0 when it would be negative. v0 / v1 = low / high.
-void func_08B126BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xA0u);
-    const GuestResult now = call_virtual(rt, ctx, self, 0xD0u, {self});
-    const u32 low = now.v0 + 0x100000u;
-    const u32 carry = low < now.v0 ? 1u : 0u;
-    const u32 high = carry + now.v1;
-    put(rt, frame.at(0), frame.at(0xC));
-    put(rt, frame.at(4), 0x80u);
-    put(rt, frame.at(8), 0u);
-    put_byte(rt, frame.at(0xC), 0u);
-    const u32 buffer = call(rt, ctx, 0x08B1262Cu, {frame.at(0)});
-    call(rt, ctx, 0x08B23A70u, {buffer, 0x08CB4BD4u});
-    const GuestResult other = call_full(rt, ctx, 0x08B122C4u, {word(rt, frame.at(0))});
-    u32 other_low = 0u;
-    u32 other_high = 0u;
-    if (static_cast<s32>(other.v1) >= 0) {
-        other_low = other.v0;
-        other_high = other.v1;
-    }
-    const u32 difference_low = low - other_low;
-    const u32 difference_high = high - other_high - (low < difference_low ? 1u : 0u);
-    u32 result_low = 0u;
-    u32 result_high = 0u;
-    if (other_high < high || (other_high == high && other_low < low)) {
-        result_low = difference_low;
-        result_high = difference_high;
-    }
-    ctx.gpr[2] = result_low;
-    ctx.gpr[3] = result_high;
-}
-
 // 0x08B617E4 (a0, a1, a2 = count, a3, t0): when a2 is non-zero, 0x08B61484(0x08B61664(a0), a1, a2) is tried first and its
 // result is the answer if it differs from a2; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
 
@@ -470,4 +436,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p2::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08B126BCu, func_08B126BC, DoubleWord);

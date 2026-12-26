@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C37078 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -10,44 +14,6 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Calls 0x08AA2920/0x08AA29A8-style `first` on argument 4, then the member function (+0x14, +0x18) of the object on
-// *argument 2, and tail calls the member function (+0x1C, +0x20) of what that returns, passing on the first result.
-static void member_chain_tail_r519(Runtime &rt, AllegrexContext &ctx, u32 first) {
-    const u32 object = argument(ctx, 0);
-    const u32 holder = argument(ctx, 2);
-    u32 self = 0u;
-    u32 target = 0u;
-    u32 value = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        value = call(rt, ctx, first, {argument(ctx, 4), argument(ctx, 1), holder, argument(ctx, 3)});
-        const u32 adjust = word(rt, object + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 function = word(rt, object + 0x14u);
-        const u32 receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
-        u32 method = function;
-        if ((adjust & 1u) != 0u) {
-            const u32 entry = word(rt, receiver) + function;
-            give(ctx, entry);
-            method = word(rt, entry);
-        }
-        const u32 result = call(rt, ctx, method, {receiver, adjust, function, method});
-
-        const u32 next_adjust = word(rt, object + 0x20u);
-        self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        if ((next_adjust & 1u) != 0u) {
-            const u32 offset = word(rt, object + 0x1Cu);
-            const u32 entry = word(rt, self) + offset;
-            give(ctx, entry);
-            target = word(rt, entry);
-        } else {
-            give(ctx, 0u);
-            target = word(rt, object + 0x1Cu);
-        }
-    }
-    tail_call(ctx, target, {self, value});
-}
-
 // One component of `vector * matrix` for a 3x3 float matrix with rows at +0, +0xC and +0x18.
 static float transformed_axis_r519(Runtime &rt, u32 matrix, u32 axis, float x, float y, float z) {
     const u32 column = matrix + axis * 4u;
@@ -58,51 +24,86 @@ static float transformed_axis_r519(Runtime &rt, u32 matrix, u32 axis, float x, f
 
 } // namespace
 
-// Chains two member functions of the object (+0x14/+0x18 on *a2, then +0x1C/+0x20 on its result), builds a temporary
-// from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
-void func_08C37078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, object + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 function = word(rt, object + 0x14u);
-    const u32 receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
-    u32 method = function;
-    if ((adjust & 1u) != 0u) method = word(rt, word(rt, receiver) + function);
-    const u32 result = call_pointer(rt, ctx, method, {receiver, function, base, adjust});
-
-    const u32 next_adjust = word(rt, object + 0x20u);
-    const u32 self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-    u32 next_method = 0u;
-    if ((next_adjust & 1u) != 0u) {
-        const u32 offset = word(rt, object + 0x1Cu);
-        next_method = word(rt, word(rt, self) + offset);
-    } else {
-        next_method = word(rt, object + 0x1Cu);
-    }
-    const u32 value = call_pointer(rt, ctx, next_method, {self, result});
-
-    const u32 temporary = frame.at(0u);
-    call(rt, ctx, 0x08BF3BD0u, {temporary, value});
-    if (destination != temporary) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
-// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.
-void func_08C38290(Runtime &rt, AllegrexContext &ctx) {
-    member_chain_tail_r519(rt, ctx, 0x08AA2920u);
-}
-
-// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA29A8(t0) returned.
-void func_08C38400(Runtime &rt, AllegrexContext &ctx) {
-    member_chain_tail_r519(rt, ctx, 0x08AA29A8u);
-}
-
 } // namespace st_08C37078
 } // namespace gt::game
 
-GT_DECOMP(0x08C37078u, gt::game::st_08C37078::func_08C37078, gt::ReturnKind::Word);
-GT_DECOMP(0x08C38290u, gt::game::st_08C37078::func_08C38290, gt::ReturnKind::Word);
-GT_DECOMP(0x08C38400u, gt::game::st_08C37078::func_08C38400, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C37078;
+
+// Calls 0x08AA2920/0x08AA29A8-style `first` on argument 4, then the member function (+0x14, +0x18) of the object on
+// *argument 2, and tail calls the member function (+0x1C, +0x20) of what that returns, passing on the first result.
+static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4, u32 first) {
+    u32 self = 0u;
+    u32 target = 0u;
+    u32 value = 0u;
+    {
+        Frame frame(game, 0x10u);
+        value = call_address(game, first, {a4, a1, holder, a3}).v0;
+        const u32 adjust = word(game, object + 0x18u);
+        const u32 base = word(game, holder);
+        const u32 function = word(game, object + 0x14u);
+        const u32 receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
+        u32 method = function;
+        if ((adjust & 1u) != 0u) {
+            const u32 entry = word(game, receiver) + function;
+            method = word(game, entry);
+        }
+        const u32 result = call_address(game, method, {receiver, adjust, function, method}).v0;
+
+        const u32 next_adjust = word(game, object + 0x20u);
+        self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+        if ((next_adjust & 1u) != 0u) {
+            const u32 offset = word(game, object + 0x1Cu);
+            const u32 entry = word(game, self) + offset;
+            low_word_before(game, entry);
+            target = word(game, entry);
+        } else {
+            low_word_before(game, 0u);
+            target = word(game, object + 0x1Cu);
+        }
+    }
+    return call_address(game, target, {self, value}).v0;
+}
+
+// Chains two member functions of the object (+0x14/+0x18 on *a2, then +0x1C/+0x20 on its result), builds a temporary
+// from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
+GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, u32 object, u32 destination, u32 holder)) {
+    Frame frame(game, 0x20u);
+    const u32 adjust = word(game, object + 0x18u);
+    const u32 base = word(game, holder);
+    const u32 function = word(game, object + 0x14u);
+    const u32 receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
+    u32 method = function;
+    if ((adjust & 1u) != 0u) method = word(game, word(game, receiver) + function);
+    const u32 result = call_pointer(game, method, {receiver, function, base, adjust}).v0;
+
+    const u32 next_adjust = word(game, object + 0x20u);
+    const u32 self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+    u32 next_method = 0u;
+    if ((next_adjust & 1u) != 0u) {
+        const u32 offset = word(game, object + 0x1Cu);
+        next_method = word(game, word(game, self) + offset);
+    } else {
+        next_method = word(game, object + 0x1Cu);
+    }
+    const u32 value = call_pointer(game, next_method, {self, result}).v0;
+
+    const u32 temporary = frame.at(0u);
+    func_08BF3BD0(game, temporary, value);
+    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
+    return gt_core_holder_destroy(game, temporary);
+}
+
+// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.
+GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4)) {
+    return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA2920u);
+}
+
+// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA29A8(t0) returned.
+GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4)) {
+    return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA29A8u);
+}
+
+} // namespace gt::game

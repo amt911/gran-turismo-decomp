@@ -81,16 +81,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
     call(rt, ctx, kRelease, {object_slot});
 }
 
-void func_08A3F9D8(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A3F544u, 0x08CADA5Cu, 0x08A85B1Cu, Reported::UnsignedHalf, 0x16u, false);
-}
-void func_08A3FA58(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A3F5E4u, 0x08CADA70u, 0x08A85B1Cu, Reported::UnsignedByte, 0x18u, false);
-}
-void func_08A992AC(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08A98674u, 0x08CB23CCu, 0x08A983F0u, Reported::Object, 0u, false);
-}
-
 // --- the boxed binary functors ---
 
 enum class Operand { Word, SignedHalf, SignedByte, UnsignedHalf, UnsignedByte };
@@ -164,22 +154,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
     call(rt, ctx, kRelease, {frame.at(0)});
 }
 
-void func_08A601EC(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::Word, 0x4Cu, Binary::ValueBelowField, 0x08A97A6Cu, 0x08CB00F8u);
-}
-void func_08A86848(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::Word, 0x4Cu, Binary::ShiftRightArithmetic, 0x08A85B1Cu, 0x08CB181Cu);
-}
-void func_08A9639C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedByte, 0x34u, Binary::Subtract, 0x08A85B1Cu, 0x08CB21E8u);
-}
-void func_08AB0488(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedHalf, 0x48u, Binary::Add, 0x08A85B1Cu, 0x08CB3A78u);
-}
-void func_08AB0508(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::UnsignedHalf, 0x48u, Binary::Subtract, 0x08A85B1Cu, 0x08CB3A78u);
-}
-
 // Input shapes for the synthetic generator (config/synth_shapes.txt, one line per address; the generator takes one
 // `reg:` per function, so the register whose dereference decides whether the original returns at all is the one laid
 // out). Every function of this file stores through a0 — the reporters always (0x08A5BAD8 when the holder is not the
@@ -220,11 +194,3 @@ void func_08AB0508(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178_p5::name, gt::ReturnKind::kind)
-NEWMAIN178(0x08A3F9D8u, func_08A3F9D8, Word);
-NEWMAIN178(0x08A3FA58u, func_08A3FA58, Word);
-NEWMAIN178(0x08A992ACu, func_08A992AC, Word);
-NEWMAIN178(0x08A601ECu, func_08A601EC, Word);
-NEWMAIN178(0x08A86848u, func_08A86848, Word);
-NEWMAIN178(0x08A9639Cu, func_08A9639C, Word);
-NEWMAIN178(0x08AB0488u, func_08AB0488, Word);
-NEWMAIN178(0x08AB0508u, func_08AB0508, Word);

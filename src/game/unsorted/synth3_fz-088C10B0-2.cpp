@@ -157,80 +157,6 @@ u32 stream_take(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
 // counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
 
-// 0x088C10B0 (a0 = a wheel-like object: +8 is a settings block, +0x24 a state block; a1 = an output block: word +0xC
-// and +0x10 cleared, the float answer at +8): 0x08B4A430(self, out, -a1[0], a1[4]) answers a float that 0x0893C60C
-// (sp + 4, sp) turns into the stored value. With the state block's byte +0xF equal to 1 the settings' +0x6C4 picks a
-// steering angle (0.1745, or 0.1745 - x*0.8727/8.3333 when it is below -8.3333, with the output word at +0xC = -1 or
-// the settings pointer); otherwise the magnitude of the answer against 1.0472 and the byte +0xF == 2 select a branch
-// that sets +0xC / +0x10 from the same value's sign. A non-zero counter at state +0x6C is decremented and returned;
-// else 0x088C0DCC(self, 0, state[0x97] & 1, state[0x97] & 2) with the angle in f13 decides, and v0 = -0x4C.
-void func_088C10B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 state = word(rt, self + 0x24u);
-    const float input = float_at(rt, out);
-    const float other = float_at(rt, out + 4u);
-    put(rt, out + 0xCu, 0u);
-    put(rt, out + 0x10u, 0u);
-    const float accumulated = call_setf_keep(rt, ctx, 0x08B4A430u, {self, out}, {-input, other}).f0;
-    put_float(rt, frame.at(4u), accumulated);
-    put_float(rt, frame.at(0u),
-              float_at(rt, word(rt, self + 8u) + 0x704u));  // lw v0, 4(s1) at 0x088C10F4
-    call_set_keep(rt, ctx, 0x0893C60Cu, {frame.at(4u), frame.at(0u)});
-    const float answer = ctx.fpr[0];
-    put_float(rt, out + 8u, answer);
-    const float magnitude = std::fabs(answer);
-    const u32 settings = word(rt, self + 8u);  // lw v0, 4(s1) at 0x088C1118
-    const u32 mode = rt.memory().load8(state + 0xFu);
-    const float measured = float_at(rt, settings + 0x6C4u);
-    const float kHigh = std::bit_cast<float>(0x3F860A92u);
-    const float kLow = std::bit_cast<float>(0x3E32B8C2u);
-    float angle;  // f13 as the asm leaves it for the call below
-    if (mode == 1u) {
-        // v0 = -1 is set in the delay slot at 0x088C1144 and stays through the whole branch.
-        if (0.0f <= measured) {
-            angle = kLow;
-            put(rt, out + 0xCu, 0xFFFFFFFFu);
-        } else if (!(std::bit_cast<float>(0xC1055556u) < measured)) {
-            angle = kHigh;  // mtc1 at 0x088C115C runs before the likely branch
-            put(rt, out + 0xCu, 0xFFFFFFFFu);
-        } else {
-            angle = kLow - psp_mul(measured, std::bit_cast<float>(0x3F5F66F3u)) / std::bit_cast<float>(0x41055556u);
-            put(rt, out + 0xCu, 0xFFFFFFFFu);
-        }
-    } else {
-        angle = kHigh;  // mtc1 at 0x088C11A8
-        if (!(magnitude < kHigh) && mode != 2u) {
-            if (std::bit_cast<float>(0x3F0E38E4u) < measured) {
-                put(rt, out + 0x10u, 1u);
-            } else {
-                put(rt, out + 0xCu, 0xFFFFFFFFu);
-            }
-        } else if (!(std::bit_cast<float>(0xBF0E38E4u) < measured)) {
-            put(rt, out + 0x10u, 1u);
-        } else {
-            put(rt, out + 0xCu, 1u);  // the delay slot of the next test, always
-            if (!(0.0f <= measured) && rt.memory().load8(word(rt, self + 8u) + 0x5F9u) == 0u) put(rt, out + 0x10u, 1u);
-        }
-    }
-    const u32 counter = rt.memory().load8(state + 0x6Cu);
-    if (counter != 0u) {
-        put8(rt, state + 0x6Cu, counter - 1u);
-        ctx.gpr[2] = counter - 1u;
-        return;
-    }
-    const u32 bits = rt.memory().load8(state + 0x97u);
-    call_setf_keep(rt, ctx, 0x088C0DCCu, {self, 0u, bits & 1u, bits & 2u}, {magnitude, angle});
-    const u32 verdict = ctx.gpr[2];
-    const u32 previous = rt.memory().load8(state + 0xFu);
-    if (verdict != previous) {
-        put8(rt, state + 0x6Cu, 0xFFFFFFB4u);  // the asm's v0 = -0x4C, stored as a byte
-        put8(rt, state + 0xFu, verdict);
-    }
-    ctx.gpr[2] = 0xFFFFFFB4u;  // the delay slot of the compare (addiu v0, zero, -0x4C) runs whether or not it branches
-}
-
 // 0x088C6CB8 (a0 = a record: word +0 the element count, +4 the array of 0x40-byte elements whose float at +0x14 is
 // ordered, 0x088C50C4(elements, index) answering an element; a1 = the start index, a2 / a3 = two output words, f12 =
 // the value being located): with fewer than 2 elements it tail-calls 0x088C6B34 with the same arguments (f12 too).
@@ -285,4 +211,3 @@ void func_088C10B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define MAIN201(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_201_s3::name, gt::ReturnKind::kind)
-MAIN201(0x088C10B0u, func_088C10B0, Word);

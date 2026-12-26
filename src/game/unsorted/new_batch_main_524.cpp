@@ -154,11 +154,8 @@ void call_through_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = ctx.gpr[16];
     ctx.gpr[3] = word(rt, frame.at(4u));
 }
-void func_08C67778(Runtime &rt, AllegrexContext &ctx) { call_through_pair(rt, ctx, 0x08C67404u); }
-
 } // namespace
 } // namespace new_batch_main_524
 } // namespace gt::game
 
 #define NEW524(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_524::name, gt::ReturnKind::kind)
-NEW524(0x08C67778u, func_08C67778, DoubleWord);

@@ -1,68 +1,56 @@
 // Structured rewrites of functions from 08B08D30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B08D30 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // If `flag` (a1) is set, tail-calls 0x08B08B60 with the word at *`object` (a0) as its argument.
-void func_08B08D30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
+GT_FUNCTION(0x08B08D30u, func_08B08D30, Void, (Game &game, u32 object, u32 flag)) {
     if (flag == 0u) return;
-    tail_call(ctx, 0x08B08B60u, {word(rt, object)});
+    func_08B08B60(game, word(game, object), flag);
 }
 
 // Maps the mode in a1: 0x10 gives 4, 0x100 gives 5, others 1, returned in both v0 and v1.
-void func_08B093A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1);
+GT_FUNCTION(0x08B093A4u, func_08B093A4, DoubleWord, (Game &, u32, u32 mode)) {
     u32 kind = 1u;
     if (mode == 0x10u) kind = 4u;
     else if (mode == 0x100u) kind = 5u;
-    give_pair(ctx, kind, kind);
+    return pair(kind, kind);
 }
 
 // Calls 0x08B3453C on the string at 0x08D473E8 and returns the low byte of its result.
-void func_08B0976C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, call(rt, ctx, 0x08B3453Cu, {0x08D473E8u}) & 0xFFu);
+GT_FUNCTION(0x08B0976Cu, func_08B0976C, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    return func_08B3453C(game, 0x08D473E8u) & 0xFFu;
 }
 
 // Returns slot `index` (a1) at +0xC4 of the object at *a0 when index < 4, otherwise 1.
-void func_08B099A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
+GT_FUNCTION(0x08B099A4u, func_08B099A4, Word, (Game &game, u32 object, u32 index)) {
     if (index >= 4u) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
-    give(ctx, word(rt, word(rt, object) + index * 4u + 0xC4u));
+    return word(game, word(game, object) + index * 4u + 0xC4u);
 }
 
 // Locks the heap mutex 0x08D473C0, clears the byte at +0x28 of the sub-object at +0xD4 when its +0x29 byte is set,
 // and tail-calls guest::heap_unlock with the same mutex.
-void func_08B09A7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08B09A7Cu, func_08B09A7C, Word, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        Saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        call(rt, ctx, guest::heap_lock, {0x08D473C0u});
-        const u32 sub = word(rt, object) + 0xD4u;
-        if (u8_at(rt, sub + 0x29u) != 0u) {
-            if (u8_at(rt, sub + 0x28u) != 0u) put8(rt, sub + 0x28u, 0u);
+        Frame frame(game, 0x10u);
+        Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
+        const u32 sub = word(game, object) + 0xD4u;
+        if (u8_at(game, sub + 0x29u) != 0u) {
+            if (u8_at(game, sub + 0x28u) != 0u) put8(game, sub + 0x28u, 0u);
         }
     }
-    tail_call(ctx, guest::heap_unlock, {0x08D473C0u});
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08D473C0u));
 }
 
-} // namespace st_08B08D30
 } // namespace gt::game
-
-GT_DECOMP(0x08B08D30u, gt::game::st_08B08D30::func_08B08D30, gt::ReturnKind::Word);
-GT_DECOMP(0x08B093A4u, gt::game::st_08B08D30::func_08B093A4, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B0976Cu, gt::game::st_08B08D30::func_08B0976C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B099A4u, gt::game::st_08B08D30::func_08B099A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B09A7Cu, gt::game::st_08B08D30::func_08B09A7C, gt::ReturnKind::Word);

@@ -159,16 +159,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // ---- 0x08A4C7B8: value = 0x08B35444(this); 0x08A5FA8C(&local, value); assign local into this; release it. ----
 
-// ---- 0x08AA634C: 0x08AA61D8(a0, &local, 4); v0 = the 4 bytes big-endian. ----
-void func_08AA634C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AA61D8u, {ctx.gpr[4], frame.at(0u), 4u});
-    const u32 b0 = rt.memory().load8(frame.at(0u));
-    const u32 b1 = rt.memory().load8(frame.at(1u));
-    const u32 b2 = rt.memory().load8(frame.at(2u));
-    const u32 b3 = rt.memory().load8(frame.at(3u));
-    ctx.gpr[2] = b0 | (b1 << 8u) | (b2 << 16u) | (b3 << 24u);
-}
-
 // ---- 0x08AA8F88: obj = this->+4 (checked, 0x08CB30B0 when null); tail 0x08C313AC(obj, a1). ----
 
 // ---- 0x08AA9028: obj = this->+4 (checked, 0x08CB30B0 when null); tail 0x08C3139C(obj, a1). ----
@@ -215,4 +205,3 @@ void func_08AA634C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p7::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08AA634Cu, func_08AA634C, Word);

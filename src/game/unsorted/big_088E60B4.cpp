@@ -55,65 +55,7 @@ GuestResult call_pointer(Runtime &rt, AllegrexContext &ctx, u32 target, std::ini
 }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
-void func_088E60B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    call_full(rt, ctx, kLock, {word(rt, self) + 0xC4u});
-    if (word(rt, self + 4u) != 0u) call_full(rt, ctx, kLock, {word(rt, self + 4u) + 0xC4u});
-    const auto unlock = [&] {
-        const u32 other = word(rt, self + 4u);
-        if (other != 0u) call_full(rt, ctx, kUnlock, {other + 0xC4u});
-        call_full(rt, ctx, kUnlock, {word(rt, self) + 0xC4u});
-    };
-    const u32 entry = call_full(rt, ctx, kCurrentEntry, {word(rt, self)}).v0;
-    if (entry == 0u) {
-        unlock();
-        return;
-    }
-    if (rt.memory().load8(entry + 8u) == 0u) {
-        call_full(rt, ctx, kDropEntry, {word(rt, self), word(rt, entry + 4u)});
-        call_full(rt, ctx, kClose, {word(rt, self)});
-        unlock();
-        return;
-    }
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    u32 second = 0u;
-    if (call_full(rt, ctx, kHasCursor, {word(rt, self)}).v0 == 0u) {
-        const u32 holder = word(rt, self);
-        second = call_virtual(rt, ctx, holder, 0x54u, {holder, entry, frame.at(0u), frame.at(4u)}).v0;
-    }
-    u32 host = word(rt, self);
-    if (second != 0u) {
-        const u32 marker = word(rt, host + 0x548u);
-        if (marker != 0xFFFFFFFFu && marker == word(rt, host + 0x54Cu)) call_full(rt, ctx, kRewind, {host, marker});
-        host = word(rt, self);
-    }
-    const u32 callback = word(rt, host + 0xB4u);
-    if (callback != 0u) {
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), word(rt, host + 0xC0u));
-        const u32 cursor = word(rt, frame.at(4u));
-        put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x14u), word(rt, entry + 4u));
-        put8(rt, frame.at(0x20u), 0u);
-        if (cursor == 0u || second == 0u) {
-            put(rt, frame.at(0x10u), word(rt, entry));
-            put(rt, frame.at(0x1Cu), 0u);
-            call_pointer(rt, ctx, callback, {0u, frame.at(8u), word(rt, host + 0xBCu), host});
-        } else {
-            put(rt, frame.at(0x10u), word(rt, frame.at(0u)));
-            put(rt, frame.at(0x1Cu), cursor);
-            call_full(rt, ctx, kApply, {host, second, frame.at(8u), host});
-        }
-        host = word(rt, self);
-    }
-    call_full(rt, ctx, kClose, {host});
-    unlock();
-}
-
 } // namespace
 } // namespace big_088E60B4
 } // namespace gt::game
 
-GT_DECOMP(0x088E60B4u, gt::game::big_088E60B4::func_088E60B4, gt::ReturnKind::Word);

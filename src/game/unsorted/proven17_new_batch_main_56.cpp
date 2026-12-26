@@ -242,11 +242,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
 
 
-void func_08C24FDC(Runtime &rt, AllegrexContext &ctx) { vector_move_down(rt, ctx, 0x08A6A23Cu, 0x08C24F98u); }
-
-
-
-
 // 0x0880D564 (a0 = this, a1 = an argument): 0x0896D6A4(this, a1) and 0x0880C020(this->0xE8, a1); when the member at +0xE8 is
 // still set, the object at +0xEC is released through its vtable slot 0 and both members are cleared; then the function-local
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
@@ -276,47 +271,6 @@ void func_08C24FDC(Runtime &rt, AllegrexContext &ctx) { vector_move_down(rt, ctx
 // 0x089EF980 (a0 = this): destructor body: vtables 0x08CBF080 at +0 and 0x08CBF2BC at +0x38, 0x08A5B9EC(+0x244), (+0x240),
 // then the two reference-counted strings at +0x23C and +0x238 (a count word at -4, the string at -0xC; the shared empty
 // string 0x08D74FD0 is skipped) are released through 0x08B8542C when 0x08B60804 reports no users, and 0x089E2430(this).
-
-// 0x08A8DFC8 (a0 = a stack-like object: top pointer at +0x48 (end at +0x44), current item at +0x50): pops the top slot (-4),
-// finishes the item that was current (0x08C2BA70(item, item->+8), 0x08B64654(item)), makes the new top current (or clears it
-// when the stack is empty) and ends in a tail call: 0x08A8C688(this) when empty or when the old item's flag byte (+0x20) was
-// clear, else 0x08A8C628(this, 0x08A67DE4(this->0x60->+8, 0x08A8BFE8(this))).
-void func_08A8DFC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 stack = self + 0x44u;
-    u32 tail = 0u;
-    u32 argument = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 old_item = word(rt, self + 0x50u);
-        u32 top = word(rt, stack + 4u) - 4u;
-        const u32 flag = byte_at(rt, old_item + 0x20u);
-        put(rt, stack + 4u, top);
-        const u32 item = word(rt, self + 0x50u);
-        if (item != 0u) {
-            call(rt, ctx, 0x08C2BA70u, {item, word(rt, item + 8u)});
-            call(rt, ctx, 0x08B64654u, {item});
-            top = word(rt, stack + 4u);
-        }
-        if (word(rt, self + 0x44u) == top) {
-            put(rt, self + 0x50u, 0u);
-            tail = 0x08A8C688u;
-        } else {
-            put(rt, self + 0x50u, word(rt, top - 4u));
-            if (flag == 0u) {
-                tail = 0x08A8C688u;
-            } else {
-                const u32 owner = word(rt, self + 0x60u);
-                const u32 base = word(rt, owner + 8u);
-                const u32 first = call(rt, ctx, 0x08A8BFE8u, {self});
-                argument = call(rt, ctx, 0x08A67DE4u, {base, first});
-                tail = 0x08A8C628u;
-            }
-        }
-    }
-    if (tail == 0x08A8C628u) tail_call(ctx, tail, {self, argument});
-    else tail_call(ctx, tail, {self});
-}
 
 // 0x08AA2F1C (a0 = a result object, a1 = pointer to a holder): the holder (null asserts with 0x08CB2B50) fills a frame
 // string through its vtable slot 0xC, 0x08A6D2D4 / 0x08A76ABC turn it into the result, the frame strings are released and
@@ -359,8 +313,6 @@ void flag_convert(Runtime &rt, AllegrexContext &ctx, bool full_when_set, u32 ful
         call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
     }
 }
-void func_08C216A4(Runtime &rt, AllegrexContext &ctx) { flag_convert(rt, ctx, false, 0u, 1u); }
-
 // 0x08C38048 (a0 = this, a2 = pointer to a base pointer, t0 = an argument): 0x08AA2854(t0) gives a pair; the member pointer at
 // this+0x14/+0x18 is called on the base, the one at +0x1C/+0x20 is tail-called on its result with (first result, pair).
 
@@ -513,7 +465,4 @@ void func_088BF760(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p17::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08C24FDCu, func_08C24FDC, Word);
-NEW_MAIN56(0x08A8DFC8u, func_08A8DFC8, Word);
-NEW_MAIN56(0x08C216A4u, func_08C216A4, Word);
 NEW_MAIN56(0x088BF760u, func_088BF760, Word);

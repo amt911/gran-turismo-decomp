@@ -94,38 +94,6 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 // 0x08B60804 / 0x08B8542C release it. Either way 0x0892EE54(sentinel or 0) runs; the tail of the function releases sp+8 the
 // same way, and v0 is whichever of 0x0892EE54 / 0x08B60804 / 0x08B8542C ran last.
 
-// 0x0886A464 (a0 = self, a1 = an argument kept for 0x08B7C830, a2 = a flag byte, a3 = a value): with a zero flag the function
-// is a tail call to 0x088750AC(self[4] + 8). Otherwise it locks self[4]+0x4210 through 0x08B344E0, takes the 16-bit index at
-// self[4]+0x420C and the tag at +0x420E, picks element self[4]+0xC+index*0x84: when the tag differs from (index+1)&0x7F its
-// byte +4 is cleared, 0x08B7C830(byte +5, a1, 0x7E) runs, a3 goes to its first word and the index advances; then it tail calls
-// 0x08B3457C(lock).
-void func_0886A464(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 kept = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    const u32 value = ctx.gpr[7];
-    if (flag == 0u) {
-        tail_call(ctx, 0x088750ACu, {word(rt, self + 4u) + 8u});
-        return;
-    }
-    const u32 base = word(rt, self + 4u);
-    const u32 lock = base + 0x4210u;
-    const u32 record = base + 0xCu;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    const u32 index = load16(rt, record + 0x4200u);
-    const u32 tag = load16(rt, record + 0x4202u);
-    const u32 element = record + (index << 7) + (index << 2);
-    const u32 next = (index + 1u) & 0x7Fu;
-    if (tag != next) {
-        put8(rt, element + 4u, 0u);
-        call(rt, ctx, 0x08B7C830u, {element + 5u, kept, 0x7Eu});
-        put(rt, element, value);
-        put16(rt, record + 0x4200u, next);
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // 0x088BF978 (a0 = the value 0x088BF82C echoes, a1 = a flag byte, a2 = a record): a2[0x1C]'s virtual at +0x24 is called with
 // (a0 = a2, a1 = the first argument) and the word at a2[0x24] is its owner. A result of -1 answers 0. With the flag set,
 // 0x088BF94C(result, a2); else the owner's byte +0x15 equal to the first argument flips its +0x20 float (1 - x, else 1), its
@@ -145,4 +113,3 @@ void func_0886A464(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW951(address, name) GT_DECOMP(address, gt::game::new_batch_main_951::name, gt::ReturnKind::Word)
-NEW951(0x0886A464u, func_0886A464);

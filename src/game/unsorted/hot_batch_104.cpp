@@ -99,130 +99,6 @@ inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 
 
 
-// func_089593DC(this = a0, index = a1): initialises records of 0xD4 bytes of the pool this (record i is func_08959180(this, i); this[2] is the count). An index outside [-1, count) counts as -1; -1 initialises every record 0 .. count - 1 (each cleared with func_08B36018 first), any other index only that record (not cleared). Each record then gets [0x74] = 1, [0x9C] = [0] = [4] = [0x38] = [0x3C] = [0x70] = -1, the bytes [0x75..0x78] = 0 and func_089593B8(record). v0 = 1 after a loop, otherwise the compare result the early exit leaves (-1 for an index below the count, 0 for one at or above it).
-void func_089593DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::int32_t requested = signed_of(ctx.gpr[5]);
-    const std::int32_t count = signed_of(word(rt, self + 8u));
-    const bool below_count = requested < count;
-    ctx.gpr[2] = below_count ? 0xFFFFFFFFu : 0u;
-    std::int32_t only = -1;  // s3
-    std::int32_t first = 0, last = 0;  // s2, s4
-    if (below_count && requested >= -1) {
-        only = requested;
-        first = requested;
-        last = requested;
-    }
-    if (only == -1) {
-        last = count - 1;
-        if (last < 0) return;
-        first = 0;
-    }
-    for (;;) {
-        const std::uint32_t record = call_set(rt, ctx, 0x08959180u, {self, static_cast<std::uint32_t>(first)});
-        ++first;
-        if (only == -1) (void)call_set(rt, ctx, 0x08B36018u, {record, 0u, 0xD4u});
-        put8(rt, record + 0x74u, 1u);
-        put(rt, record + 0x9Cu, 0xFFFFFFFFu);
-        put(rt, record, 0xFFFFFFFFu);
-        put8(rt, record + 0x76u, 0u);
-        put(rt, record + 4u, 0xFFFFFFFFu);
-        put(rt, record + 0x38u, 0xFFFFFFFFu);
-        put(rt, record + 0x3Cu, 0xFFFFFFFFu);
-        put(rt, record + 0x70u, 0xFFFFFFFFu);
-        put8(rt, record + 0x75u, 0u);
-        put8(rt, record + 0x77u, 0u);
-        put8(rt, record + 0x78u, 0u);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x089593B8u, {record});
-        ctx.gpr[2] = last < first ? 1u : 0u;
-        if (last < first) break;
-    }
-}
-
-// func_08B79F58(key = a0, value = a1): a table of 32 slots per cell (cell[0] = next cell, value at cell + 4 + 4 * (key % 32), key at cell + 0x84 + 4 * (key % 32)), the first cell at D_08D72D1C, filled under sceKernelCpuSuspendIntr: value[0x37C] = key; the first cell whose slot is empty takes (value, key) and answers 0, a cell whose slot already holds the key answers -1 (nothing changes), and when the chain ends a new 0x104-byte cell (func_08B35DAC(D_08CE0E60, 0x104), cleared with func_08B36018) takes the pair and is linked at the last cell's [0] under a second suspend / resume.
-void func_08B79F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t key = ctx.gpr[4], value = ctx.gpr[5];
-    const std::uint32_t mask = call_set(rt, ctx, 0x08C7A888u, {});
-    const std::uint32_t sign = static_cast<std::uint32_t>(signed_of(key) >> 31) >> 27;
-    const std::uint32_t slot = ((key + sign) & 0x1Fu) - sign;
-    const std::uint32_t offset = slot << 2;  // s2
-    std::uint32_t cell = 0x08D72D1Cu;
-    put(rt, value + 0x37Cu, key);
-    for (;;) {
-        const std::uint32_t entry = cell + offset;
-        const std::uint32_t stored = word(rt, entry + 0x84u);
-        if (stored == 0u) {
-            put(rt, entry + 4u, value);
-            put(rt, entry + 0x84u, key);
-            (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (key == stored) {
-            (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        const std::uint32_t next = word(rt, cell);
-        if (next == 0u) break;
-        cell = next;
-    }
-    (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-    const std::uint32_t fresh = call_set(rt, ctx, 0x08B35DACu, {word(rt, 0x08CE0E60u), 0x104u});
-    (void)call_set(rt, ctx, 0x08B36018u, {fresh, 0u, 0x104u});
-    put(rt, fresh + offset + 4u, value);
-    put(rt, fresh + offset + 0x84u, key);
-    const std::uint32_t second = call_set(rt, ctx, 0x08C7A888u, {});
-    put(rt, cell, fresh);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08C7A8A8u, {second});
-    ctx.gpr[2] = 0u;
-}
-
-
-// func_0887B2EC(this = a0): func_0887B0DC(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, func_08B8ED98(r + 0x1C), func_08B8FE44(r[4], r[5], sp), the block r[4] (when not null) freed with func_08B35254 and func_08B8ED98(r). v0 is the last call's.
-void func_0887B2EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    (void)call_set(rt, ctx, 0x0887B0DCu, {self});
-    const std::uint32_t begin = self + 0x2Cu;
-    std::uint32_t record = self + 0x56Cu;
-    if (begin == record) return;
-    for (std::uint32_t remaining = 0x18u; remaining != 0u; --remaining) {
-        record -= 0x38u;
-        (void)call_set(rt, ctx, 0x08B8ED98u, {record + 0x1Cu});
-        (void)call_set(rt, ctx, 0x08B8FE44u, {word(rt, record + 0x10u), word(rt, record + 0x14u), frame.at(0u)});
-        const std::uint32_t block = word(rt, record + 0x10u);
-        if (block != 0u) (void)call_set(rt, ctx, 0x08B35254u, {block});
-        (void)call_set(rt, ctx, 0x08B8ED98u, {record});
-    }
-}
-
-// func_0887AF08(this = a0): this[0] = the vtable 0x08CBFDA8; this[1] = a new 0x56C-byte object (func_08B62344, initialised by func_0887AE54); this[2] = the function-local static D_08D753F0, which the first call builds under the guard D_08D753E8 (func_08B6441C acquires it: when granted the static word becomes 0x08CBFE28 and func_08B64494 releases the guard).
-void func_0887AF08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    put(rt, self, 0x08CBFDA8u);
-    const std::uint32_t object = call_set(rt, ctx, 0x08B62344u, {0x56Cu});
-    (void)call_set(rt, ctx, 0x0887AE54u, {object});
-    put(rt, self + 4u, object);
-    constexpr std::uint32_t guard = 0x08D753E8u, instance = 0x08D753F0u;
-    ctx.gpr[2] = lui_of(guard);  // the relocated lui that builds the guard's address leaves v1 = v0 = 0x08D70000
-    ctx.gpr[3] = lui_of(guard);
-    if (sext8(byte_u(rt, guard)) == 0u) {
-        const std::uint32_t granted = call_set(rt, ctx, 0x08B6441Cu, {guard});
-        if (granted != 0u) {
-            ctx.gpr[2] = 0x08CBFE28u;
-            put(rt, instance, 0x08CBFE28u);
-            (void)call_set(rt, ctx, 0x08B64494u, {guard});
-        }
-    }
-    put(rt, self + 8u, instance);
-}
-
-
-
 // func_08B1A3F4(this = a0): func_08B19F60(this), then every node func_08B1F2B8(this + 0x2C) answers is taken apart: func_08B1A174(node), the counted pointer node[5] (when not null) loses a reference (at +4 and, at zero, virtual slot 8, then +8 and slot 0xC), func_08B34DA0(node + 8) and the node is freed with func_08B64654. At the end func_08B34DA0 runs on this + 0x54, + 0x44 and + 0x34 and the tail jump func_08B28BE0(this) finishes. v0 is the tail's.
 void func_08B1A3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t self;
@@ -275,27 +151,6 @@ void func_08B1A644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08B568DC(matrix = a0): the graphics library's flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56858(0x08D6D0E0, matrix) follows (v1 = 0x08D6CE00, v0 = the new flags).
-void func_08B568DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t flags = word(rt, kGuFlags) | 2u;
-    ctx.gpr[3] = kGuState;
-    ctx.gpr[2] = flags;
-    const std::uint32_t matrix = ctx.gpr[4];
-    put(rt, kGuFlags, flags);
-    tail_call(ctx, 0x08B56858u, {kGuCommandBlock, matrix});
-}
-
-// func_08B564A8(): the flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56468(0x08D6D0E0) follows (v0 = 0x08D6CE00, v1 = the new flags).
-void func_08B564A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t flags = word(rt, kGuFlags) | 2u;
-    ctx.gpr[2] = kGuState;
-    ctx.gpr[3] = flags;
-    put(rt, kGuFlags, flags);
-    tail_call(ctx, 0x08B56468u, {kGuCommandBlock});
-}
-
-
-
 // ---- end of functions ----
 }  // namespace
 }  // namespace hot_batch_104
@@ -306,13 +161,7 @@ void func_08B564A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // HOT104REGS
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
-HOT104(0x089593DCu, func_089593DC, Word);
-HOT104(0x08B79F58u, func_08B79F58, Word);
-HOT104(0x0887B2ECu, func_0887B2EC, Word);
-HOT104(0x0887AF08u, func_0887AF08, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
 HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
 HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)
-HOT104(0x08B568DCu, func_08B568DC, Word);
-HOT104(0x08B564A8u, func_08B564A8, Word);

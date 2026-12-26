@@ -52,77 +52,6 @@ void copy_record(Runtime &rt, u32 source, u32 destination) {
     }
 }
 
-// 0x0887EEF0 (a0 = object, a1 = key, a2 = text): the key goes to the two handlers behind the object's +0x74 first;
-// when neither takes it, the four-character tag of the text picks the parse and store helper. v0 is the last call's
-// answer, or the tag the chain compared last when nothing handled it.
-void func_0887EEF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 text = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    const u32 parsed = call(rt, ctx, 0x0886A9A0u, {self, 5u});
-    if (call(rt, ctx, 0x08870A38u, {word(rt, self + 0x74u) + 0x28u, key, text}) != 0u) return;
-    if (call(rt, ctx, 0x08884788u, {word(rt, self + 0x74u) + 0x3Cu, key, text}) != 0u) return;
-    const u32 tag = call(rt, ctx, 0x08AC2690u, {text});
-    if (tag == 0x43525354u) { // "CRST"
-        const u32 temporary = frame.at(0x10);
-        call(rt, ctx, 0x08AC2730u, {temporary, text, 0u});
-        const float value = call_result(rt, ctx, 0x08AC28E8u, {temporary}).f0;
-        call(rt, ctx, 0x08AC26DCu, {temporary});
-        call_result(rt, ctx, 0x08881D04u, {word(rt, self + 0x74u)}, {value});
-        return;
-    }
-    if (tag > 0x43525354u) {
-        if (tag == 0x4357484Cu) { // "CWHL"
-            const u32 temporary = frame.at(0xCu);
-            call(rt, ctx, 0x08AC2730u, {temporary, text, 0u});
-            call(rt, ctx, 0x08AC2A8Cu, {temporary, frame.at(0x18), 0u});
-            const u32 second = frame.at(8);
-            call(rt, ctx, 0x08AC26DCu, {temporary});
-            call(rt, ctx, 0x08AC2730u, {second, text, 1u});
-            call(rt, ctx, 0x08AC2910u, {second, frame.at(0), 0u});
-            call(rt, ctx, 0x08AC26DCu, {second});
-            const u32 list = word(rt, frame.at(0x18));
-            if (list == 0u) return;
-            const u32 flag = rt.memory().load8(frame.at(0));
-            call(rt, ctx, 0x08881D84u, {word(rt, self + 0x74u), list, flag});
-            return;
-        }
-        if (tag == 0x494E544Du) { // "INMT"
-            const u32 temporary = frame.at(0x14);
-            call(rt, ctx, 0x08AC2730u, {temporary, text, 0u});
-            const u32 value = call(rt, ctx, 0x08AC2894u, {temporary});
-            call(rt, ctx, 0x08AC26DCu, {temporary});
-            call(rt, ctx, 0x08881D28u, {word(rt, self + 0x74u), value});
-            return;
-        }
-        ctx.gpr[2] = 0x494E544Du;
-        return;
-    }
-    if (tag == 0x414E494Du) { // "ANIM"
-        const u32 temporary = frame.at(0x1Cu);
-        if (parsed == 0u) {
-            ctx.gpr[2] = word(rt, temporary);
-            return;
-        }
-        const u32 flags = word(rt, temporary);
-        put(rt, temporary, (flags & ~0xE0u) | 0x20u);
-        ctx.gpr[2] = (flags & ~0xE0u) | 0x20u;  // the callees write no v0 on this path
-        call(rt, ctx, 0x0886F854u, {temporary, key, text});
-        call(rt, ctx, 0x0886F894u, {parsed, temporary});
-        return;
-    }
-    if (tag != 0x434F5341u) { // not "COSA"
-        ctx.gpr[2] = 0x434F5341u;
-        return;
-    }
-    const u32 temporary = frame.at(4);
-    call(rt, ctx, 0x08AC2730u, {temporary, text, 0u});
-    const float value = call_result(rt, ctx, 0x08AC28E8u, {temporary}).f0;
-    call(rt, ctx, 0x08AC26DCu, {temporary});
-    call_result(rt, ctx, 0x08881A5Cu, {word(rt, self + 0x74u)}, {value});
-}
-
 // 0x0884B224 (a0 = output string container; a1-a3 are the first call's leftovers): builds six strings from the
 // facility reachable through the temporary at +0x18 and assigns them into the container handed at a0 (by way of a
 // temporary array at +0x1C). v0 is the last destructor call's answer.
@@ -144,4 +73,3 @@ void func_0887EEF0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW988(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_988::name, gt::ReturnKind::kind)
-NEW988(0x0887EEF0u, func_0887EEF0, Word);
