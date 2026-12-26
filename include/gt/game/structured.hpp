@@ -15,6 +15,10 @@
 #include <initializer_list>
 #include <utility>
 
+namespace gt {
+struct Game;  // host/direct_call.hpp
+}
+
 namespace gt::game::structured {
 
 using psprecomp::AllegrexContext;
@@ -164,6 +168,7 @@ public:
     Saved(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
         for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
     }
+    inline Saved(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
 };
 // As Saved, and the end of the scope reads the registers back from their slots, as the original's epilogue does: a callee that
 // is handed a wild pointer can write over them.
@@ -176,6 +181,7 @@ class SavedAndReloaded {
             slots_[count_++] = {reg, frame.at(offset)};
         }
     }
+    inline SavedAndReloaded(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
     ~SavedAndReloaded() {
         for (unsigned n = 0u; n < count_; ++n) ctx_.gpr[slots_[n].first] = word(rt_, slots_[n].second);
     }
@@ -195,6 +201,7 @@ class VisibleRegisters {
     explicit VisibleRegisters(AllegrexContext &ctx) : ctx_(ctx) {
         for (unsigned n = 0u; n < 9u; ++n) callers_[n] = ctx.gpr[number(n)];
     }
+    inline explicit VisibleRegisters(Game &game);  // typed.hpp
     ~VisibleRegisters() {
         for (unsigned n = 0u; n < 9u; ++n) ctx_.gpr[number(n)] = callers_[n];
     }

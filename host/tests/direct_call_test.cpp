@@ -23,6 +23,7 @@ GT_DECLARE(0x08900500u, tail, Word, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x08900B00u, hands_on, Word, (Game &game, u32 a0, u32 a1, float f0), (game, a0, a1, f0))
 GT_DECLARE(0x08900D00u, ends_in_a_method, Void, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x08900E00u, ends_in_a_function, Void, (Game &game, u32 a0), (game, a0))
+GT_DECLARE_VARIADIC(0x08901000u, sum_of, Word, (Game &game, u32 a0, auto... more), (game, a0, more...), (Game &game, u32 a0), (game, a0))
 GT_DECLARE_GUEST(0x08900600u, guest_add, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE_GUEST(0x08900600u, guest_more, Word, (Game &game, u32 a0, auto... more), (game, a0, more...))  // as a function with `...`
 
@@ -57,6 +58,12 @@ GT_FUNCTION(0x08900B00u, hands_on, Word, (Game &game, u32 object, u32, float)) {
 // Declared without a result, but the original jumps to the last callee: what that one returns is what the caller gets.
 GT_FUNCTION(0x08900D00u, ends_in_a_method, Void, (Game &game, u32 object)) { gt::game::structured::call_address(game, kGivesAll, {object}); }
 GT_FUNCTION(0x08900E00u, ends_in_a_function, Void, (Game &game, u32 value)) { (void)factorial(game, value); }
+// sum_of(count, ...): as printf finds what follows its format.
+GT_FUNCTION(0x08901000u, sum_of, Word, (Game &game, u32 count)) {
+    u32 sum = 0u;
+    for (u32 n = 0u; n < count; ++n) sum += gt::game::structured::later_argument(game, n + 1u);
+    return sum;
+}
 GT_FUNCTION(0x08900500u, tail, Word, (Game &game, u32 value)) {
     gt::Frame frame(game, 0x40u);
     const u32 sum = guest_add(game, value, 1u);
@@ -158,13 +165,14 @@ int main() {
     rt.register_function(kGivesAll, &gives_all, "gives_all");
     rt.register_function(0x08900D00u, &installed<&ends_in_a_method_entry, 0x08900D00u>, "ends_in_a_method");
     rt.register_function(0x08900E00u, &installed<&ends_in_a_function_entry, 0x08900E00u>, "ends_in_a_function");
+    rt.register_function(0x08901000u, &installed<&sum_of_entry, 0x08901000u>, "sum_of");
     rt.register_function(kBlocking, &blocking, "blocking");
     rt.register_function(kAfterWake, &after_wake, "after_wake");
     rt.register_function(kThreadB, &thread_b, "thread_b");
     psprecomp::set_runtime_thread_identity(1, "A");
 
     const auto &registered = gt::decompiled_functions();
-    check(registered.size() == 9u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
+    check(registered.size() == 10u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
               std::string(registered[1].name) == "wide", "a converted function registers itself like any decompiled one");
 
     // From guest code: the adapter reads integers from a0.. and floats from f12.., numbered apart, and stores the result.
@@ -198,6 +206,33 @@ int main() {
     gt::allow_direct_calls(0x08900B00u);
     on_a_fiber(rt, [&](Game &game) { on_direct = hands_on(game, 1u, 2u, 3.0f); });
     check(on_through == 123u && on_direct == 123u, "the arguments of a direct call are in the registers too");
+
+    // A function with `...` finds what follows its parameters in the registers, however it is called.
+    u32 sum_through = 0u, sum_direct = 0u;
+    on_a_fiber(rt, [&](Game &game) { sum_through = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
+    gt::allow_direct_calls(0x08901000u);
+    check(sum_of_direct, "a function with `...` can be called directly");
+    on_a_fiber(rt, [&](Game &game) { sum_direct = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
+    check(sum_through == 166u && sum_direct == 166u, "and reads all of them, through the dispatcher and directly");
+
+    // The registers of the caller that a few functions store where another one reads them.
+    {
+        psprecomp::AllegrexContext caller{};
+        caller.gpr[29] = 0x09F00000u, caller.gpr[16] = 0x1111u, caller.gpr[31] = 0x2222u, caller.fpr[20] = 1.5f, caller.fpr[21] = 2.5f;
+        Game game{rt, caller};
+        gt::Frame frame(game, 0x20u);
+        {
+            const gt::game::structured::Saved saved(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
+            gt::game::structured::save_floats(game, frame, 0x18u, 2u);
+            gt::game::structured::VisibleRegisters visible(game);
+            visible.set(0u, 0x3333u);
+            check(caller.gpr[16] == 0x3333u, "a register shown to the callees holds the given value");
+        }
+        check(caller.gpr[16] == 0x1111u, "and the caller's again afterwards");
+        check(rt.memory().load32(frame.at(0x10u)) == 0x1111u && rt.memory().load32(frame.at(0x14u)) == 0x2222u &&
+                  rt.memory().load32(frame.at(0x18u)) == 0x3FC00000u && rt.memory().load32(frame.at(0x1Cu)) == 0x40200000u,
+              "the saved registers are in their slots of the frame");
+    }
 
     // And so is a result: a function that ends with another hands on what that one returned, declared or not.
     const auto handed_on = [&](bool directly) {

@@ -74,8 +74,6 @@ def _check(definition: Definition, signature: Signature, name: str) -> None:
         raise ValueError(f"{where} is called {definition.name}, {SYMBOLS} says {name}")
     if definition.kind != KINDS[signature.result]:
         raise ValueError(f"{where} returns {definition.kind}, the table says {KINDS[signature.result]}")
-    if signature.variadic:
-        raise ValueError(f"{where} takes `...`, which a function with real parameters cannot read")
     if (ints, floats) != (signature.ints, signature.floats):
         raise ValueError(f"{where} takes {ints} integers and {floats} float{'s' * (floats != 1)}, the table says "
                          f"{signature.ints} and {signature.floats}")
@@ -95,8 +93,11 @@ def pages(table: Mapping[int, Signature], names: Mapping[int, str], defined: Map
         macro = "GT_DECLARE" if address in defined else "GT_DECLARE_GUEST"
         typed = ", ".join(["Game &game", *(f"{kind} {name}" for kind, name in takes)] + ["auto... more"] * signature.variadic)
         passed = ", ".join(["game", *(name for _, name in takes)] + ["more..."] * signature.variadic)
+        named = ""
+        if signature.variadic and address in defined:  # the body has the named parameters and finds the others in their registers
+            macro, named = "GT_DECLARE_VARIADIC", f", ({typed.removesuffix(', auto... more')}), ({passed.removesuffix(', more...')})"
         lines.setdefault(f"{address >> 16:04X}.hpp", []).append(
-            f"{macro}(0x{address:08X}u, {names[address]}, {KINDS[signature.result]}, ({typed}), ({passed}))\n")
+            f"{macro}(0x{address:08X}u, {names[address]}, {KINDS[signature.result]}, ({typed}), ({passed}){named})\n")
     return {name: f"// Written by tools/signature_header.py; do not edit it.\n// The functions from {name[:4]}0000 on.\n#pragma once\n\n"
                   f'#include "direct_call.hpp"\n\nnamespace gt::game {{\n\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n\n'
                   f"{''.join(body)}\n}} // namespace gt::game\n" for name, body in lines.items()}

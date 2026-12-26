@@ -162,6 +162,19 @@ void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, 
         }                                                                          \
         return ::gt::Through<::gt::ReturnKind::kind>{address} arguments;           \
     }
+// One that takes more integers after its parameters (`...`), as many as each caller passes. The body has the named ones; the others are in
+// their registers, a direct call too (gt::game::structured::later_argument).
+#define GT_DECLARE_VARIADIC(address, name, kind, parameters, arguments, named_parameters, named_arguments) \
+    inline constexpr std::uint32_t name##_address = (address);                     \
+    extern bool name##_direct;                                                     \
+    ::gt::Result<::gt::ReturnKind::kind> name##_body named_parameters;             \
+    inline ::gt::Result<::gt::ReturnKind::kind> name parameters {                  \
+        if (name##_direct) [[likely]] {                                            \
+            ::gt::before_direct_call arguments;                                    \
+            GT_DIRECT_##kind(name##_body named_arguments)                          \
+        }                                                                          \
+        return ::gt::Through<::gt::ReturnKind::kind>{address} arguments;           \
+    }
 #define GT_DIRECT_Void(call) call; ::gt::after_direct_call(game); return;
 #define GT_DIRECT_Word(call) const auto direct_result = call; ::gt::after_direct_call(game); ::gt::leave_result(game, direct_result); return direct_result;
 #define GT_DIRECT_DoubleWord(call) GT_DIRECT_Word(call)

@@ -64,6 +64,28 @@ inline GuestResult call_slot(Game &game, u32 object, u32 slot, std::initializer_
     return call_table(game, word(game, object), slot, arguments, floats);
 }
 
+// ---- What a few functions see of the console's registers besides their parameters.
+inline Saved::Saved(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) : Saved(game.rt, game.ctx, frame, slots) {}
+inline SavedAndReloaded::SavedAndReloaded(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
+    : SavedAndReloaded(game.rt, game.ctx, frame, slots) {}
+inline VisibleRegisters::VisibleRegisters(Game &game) : VisibleRegisters(game.ctx) {}
+// The float registers f20... of the caller in the frame slots where the original's prologue stores them: `count` of them from `offset` on.
+inline void save_floats(Game &game, const GuestFrame &frame, u32 offset, unsigned count) {
+    for (unsigned n = 0u; n < count; ++n) put_float(game, frame.at(offset + 4u * n), game.ctx.fpr[20u + n]);
+}
+// The integer argument with this number (0: the first, at most 7) of a function that takes more than it names (`...`), or that passes on
+// one its own caller never set. Read it before the first call: a call leaves its own arguments there.
+inline u32 later_argument(Game &game, unsigned number) { return game.ctx.gpr[4u + number]; }
+// What v0 holds at the start of a function that gives it back untouched, or after a call that returns nothing.
+inline u32 low_word_left(Game &game) { return game.ctx.gpr[2]; }
+// The control block of the running thread (k0).
+inline u32 thread_block(Game &game) { return game.ctx.gpr[26]; }
+// A frame of `bytes` with room below it that is only measured while the function runs (`alloca`): alloca_bytes(n, add, align_bits).
+class VariableFrame : public GuestVarFrame {
+  public:
+    VariableFrame(Game &game, u32 bytes) : GuestVarFrame(game.ctx, bytes) {}
+};
+
 // ---- Counters changed with `ll` / `sc`.
 inline void count_up(Game &game, u32 counter) { put(game, counter, word(game, counter) + 1u); }
 // True when this was the last use (the count was 1).
