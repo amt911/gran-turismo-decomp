@@ -9,7 +9,7 @@ so the game runs on PC from day one; then each translated function is replaced b
 checked to behave exactly like the original. A byte-identical binary is not the goal (Sony's exact
 compilers are not public).
 
-> **Status (2026-12-25)**
+> **Status (2026-12-26)**
 >
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
@@ -25,6 +25,9 @@ compilers are not public).
 >   four instructions long. `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
 >   101 bodies are still written in terms of PSP registers. Nearly all of them already have a structured version that waits for its
 >   checks: no scene, route or ten-minute fuzzing run exercises it enough yet.
+> - **🔌 Direct calls:** 35,710 functions are ordinary C++ functions with parameters and a result now, and call each other directly instead of
+>   through the emulated registers (#1626, 2026-12-26). The other 299 are the 22 above and 277 still to convert, several
+>   of which work on the console's stack or registers (exceptions, variable argument lists, saved registers that another function reads).
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
@@ -38,7 +41,7 @@ compilers are not public).
 | 1. Runs on PC | the original code, translated by a program, runs natively | done |
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
-| 4. No emulation | no emulated PSP memory, processor or system calls | designed, not started |
+| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,710 of 36,009 functions take real parameters and call each other directly; memory and the PSP's own libraries are next |
 | 5. Understood | real names and types, so that anyone can change the game | 1,680 of 36,009 functions named (4.7 %) |
 
 ## Map of what is left
