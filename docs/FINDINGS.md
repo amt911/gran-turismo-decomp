@@ -4733,3 +4733,30 @@ Two functions mismatch in one case of one scene for reasons that are not theirs,
 `0x08AB5F54` (a stack word that nobody wrote reaches a vector register).
 
 Found: 2026-12-26 · host/guest_call.cpp, host/tests/direct_call_test.cpp
+
+## A method that returns nothing hands back what v0 held at the call (2026-12-26)
+
+Many methods of the game's tables are empty (`jr $ra`), and some callers return or test the value of such a call. On the console that value is whatever `v0` / `v1` / `f0` held at the `jalr`, and
+the way GCC loaded the method decides what it is:
+
+| The original | v0 at the call | In `src/` |
+| --- | --- | --- |
+| `lw $v1, 0(obj)`; `lw $v0, K($v1)`; `jalr $v0` | the method (v1: its table) | `call_virtual` |
+| `lw $v0, 0(obj)`; `lw $t9, K($v0)`; `jr $t9` | the table | `call_slot`, `call_table` |
+| target loaded before another call, `jalr $s1` | the result of that last call | `call_address` |
+| `lw $v0, K(ptr)`; `jalr $v0` with no table | the method | `call_pointer` |
+
+`low_word_before`, `high_word_before` and `float_before` set the register for the other cases.
+
+**No scene sees it**, because the objects of a scene have methods that return something. The random inputs do when an unknown call leaves the registers alone. That run, over the 3,000 functions that
+call through a table, also found wrong bodies that main had carried for weeks, in branches that no scene and no route enters:
+
+- 089C5D80 unloaded the second argument's object, not the project's; 088DC804 passed the kind where the listener expects the value.
+- 08A6E5B0 compared a reference count without its sign, so a count below zero kept the object alive.
+- 08B0A744 returned the method table as the high half of a 64-bit value; 08B82420 cleared 511 of 512 bytes.
+- 08840C7C, 0892FA50, 08B66D54 and 08A72AF4 differed in a value or an argument.
+
+**Rule:** "compared in the scenes, 0 mismatches" speaks for the branches the scenes enter. For the rest, run random inputs with unknown calls that return nothing, and read each difference
+against the asm: about one in ten is an error, the others are states the game cannot reach (overlapping objects, a getter that returns nothing, stack words nobody wrote).
+
+Found: 2026-12-26 · include/gt/game/typed.hpp
