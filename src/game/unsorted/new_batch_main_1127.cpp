@@ -52,40 +52,6 @@ float signed_to_float(u32 value) { return static_cast<float>(static_cast<s32>(va
 // trunc(f20 x 64) / 64 clamped to [0, 1] (below 1 but not below 0 becomes 1.0f, as the asm); +0x84 = f20, +0x90 = 0,
 // 0x08B1BC8C(a0+0x78) and the tail 0x08B3457C(a0).
 
-// 0x08B4E780 (out = a0, matrix = a1, vector = a2): 0x08B4E734(out, matrix, vector) first; then out's +0x30..+0x3C gets
-// the columns of the 3x4 matrix (the transpose: out += matrix^T x vector) added. v0 = 0x08B4E734's.
-void func_08B4E780(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4], matrix = ctx.gpr[5], vector = ctx.gpr[6];
-    (void)call(rt, ctx, 0x08B4E734u, {out, matrix, vector});
-    const float m0 = float_at(rt, matrix), m1 = float_at(rt, matrix + 4u), m2 = float_at(rt, matrix + 8u),
-                m3 = float_at(rt, matrix + 0xCu), m4 = float_at(rt, matrix + 0x10u), m5 = float_at(rt, matrix + 0x14u),
-                m6 = float_at(rt, matrix + 0x18u), m7 = float_at(rt, matrix + 0x1Cu), m8 = float_at(rt, matrix + 0x20u),
-                m9 = float_at(rt, matrix + 0x24u), m10 = float_at(rt, matrix + 0x28u), m11 = float_at(rt, matrix + 0x2Cu);
-    const float c0 = float_at(rt, vector + 0x30u), c1 = float_at(rt, vector + 0x34u), c2 = float_at(rt, vector + 0x38u);
-    const float o0 = float_at(rt, out + 0x30u), o1 = float_at(rt, out + 0x34u), o2 = float_at(rt, out + 0x38u),
-                o3 = float_at(rt, out + 0x3Cu);
-    const float x = ((psp_mul(m0, c0) + psp_mul(m4, c1)) + psp_mul(m8, c2)) + o0;
-    const float y = ((psp_mul(m1, c0) + psp_mul(m5, c1)) + psp_mul(m9, c2)) + o1;
-    const float z = ((psp_mul(m2, c0) + psp_mul(m6, c1)) + psp_mul(m10, c2)) + o2;
-    const float w = ((psp_mul(m3, c0) + psp_mul(m7, c1)) + psp_mul(m11, c2)) + o3;
-    put_float(rt, out + 0x30u, x);
-    put_float(rt, out + 0x3Cu, w);
-    put_float(rt, out + 0x34u, y);
-    put_float(rt, out + 0x38u, z);
-}
-
-// 0x08B2A230: 0x08B2A0EC(sp + 0, sp + 4, sp + 8) fills three floats; each x 255.0f is truncated and the bytes pack as
-// (c0 & 0xFF) | ((c1 & 0xFF) << 8) | ((c2 & 0xFF) << 16) | 0xFF000000.
-void func_08B2A230(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    (void)call(rt, ctx, 0x08B2A0ECu, {frame.at(0u), frame.at(4u), frame.at(8u)});
-    const u32 c0 = ctx.fpu_float_to_word(psp_mul(float_at(rt, frame.at(0u)), 255.0f), 1u);
-    const u32 c1 = ctx.fpu_float_to_word(psp_mul(float_at(rt, frame.at(4u)), 255.0f), 1u);
-    const u32 c2 = ctx.fpu_float_to_word(psp_mul(float_at(rt, frame.at(8u)), 255.0f), 1u);
-    ctx.gpr[2] = (c0 & 0xFFu) | ((c1 & 0xFFu) << 8) | ((c2 & 0xFFu) << 16) | 0xFF000000u;
-}
-
 // 0x08B193CC (a0 = object): 0x08B1935C(a0) answers the second argument of the tail 0x08B18C78(a0, answer).
 
 // 0x08B4E878 (matrix = a0, vector = a1, out = a2): 0x08B4E734(a0, a1, a2) first; then each row of the matrix dotted with
@@ -101,5 +67,3 @@ void func_08B2A230(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1127(address, name) GT_DECOMP(address, gt::game::new_batch_main_1127::name, gt::ReturnKind::Word)
-NEW1127(0x08B4E780u, func_08B4E780);
-NEW1127(0x08B2A230u, func_08B2A230);

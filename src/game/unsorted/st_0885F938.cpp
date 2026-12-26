@@ -26,16 +26,6 @@ static void tail_call_float_r2192(AllegrexContext &ctx, u32 address, std::initia
 
 } // namespace
 
-// Tails to 0x08957930(object, a1, f12 = self[0x34]) where object = self[0xC]; without one returns 0 in v0 and 0.0 in f0.
-void func_088A9060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = word(rt, self + 0xCu);
-    give_float(ctx, 0.0f);
-    give(ctx, object);
-    if (object == 0u) return;
-    tail_call_float_r2192(ctx, 0x08957930u, {object, argument(ctx, 1)}, {float_at(rt, self + 0x34u)});
-}
-
 } // namespace st_0885F938
 } // namespace gt::game
 
@@ -88,4 +78,3 @@ GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, u32 holder, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x088A9060u, gt::game::st_0885F938::func_088A9060, gt::ReturnKind::Float);

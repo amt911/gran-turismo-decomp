@@ -50,20 +50,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 
 // 0x089A1298 (a0 = object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; then the shared range reset (shift 3, constructor 0x08BE5C0C).
 
-// 0x08AAEAAC (a0 = object): vtable 0x08CD5618; the range at +0x3C is constructed by 0x08C2ADCC, released and reset (shift 2) on 0x08A5BC54,
-// then 0x08C2AE10 on (object+0x24, word +0x2C) and 0x08AAE904 on the object.
-void func_08AAEAAC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    put(rt, object, 0x08CD5618u);
-    call(rt, ctx, 0x08C2ADCCu, {word(rt, object + 0x3Cu), word(rt, object + 0x40u)});
-    const u32 begin = word(rt, object + 0x3Cu);
-    const s32 bytes = static_cast<s32>(word(rt, object + 0x44u) - begin);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(bytes >> 2) << 2, 4u});
-    call(rt, ctx, 0x08C2AE10u, {object + 0x24u, word(rt, object + 0x2Cu)});
-    call(rt, ctx, 0x08AAE904u, {object});
-}
-
 // 0x08A75C80 (a0 = object, a1 = range pointer): resets the object, allocates the range size (rounded down to 4) through 0x08A5BC20,
 // and fills it through 0x08C250A0 with a3 = the frame's scratch word; v0 = that result.
 
@@ -82,4 +68,3 @@ void func_08AAEAAC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p3::name, gt::ReturnKind::kind)
-NEWM(0x08AAEAACu, func_08AAEAAC, Word);

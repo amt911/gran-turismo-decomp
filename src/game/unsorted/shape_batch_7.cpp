@@ -32,40 +32,8 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
-void func_089C1AB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = rt.memory().load8(self + 0xC8u);
-    float factor = 1.0f;
-    u32 vector = self + 0x80u;
-    ctx.gpr[2] = flag;
-    if (flag == 0u) {
-        factor = float_at(rt, self + 0xA0u);
-        vector = self + 0x90u;
-    }
-    ctx.fpr[12] = factor;
-    gt::tail_call(ctx, 0x089C1A1Cu, {self, vector});
-}
-
-// Picks one of two vectors (and its factor) by the flag at +0xC8 and applies it.
-void func_089C1A88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = rt.memory().load8(self + 0xC8u);
-    float factor = 1.0f;
-    u32 vector = self + 0x80u;
-    ctx.gpr[2] = flag;
-    if (flag != 0u) {
-        factor = float_at(rt, self + 0xA0u);
-        vector = self + 0x90u;
-    }
-    ctx.fpr[12] = factor;
-    gt::tail_call(ctx, 0x089C1A1Cu, {self, vector});
-}
-
 } // namespace shape_batch_7
 } // namespace gt::game
 
 #define SHAPE7(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_7::name, gt::ReturnKind::kind)
 
-SHAPE7(0x089C1AB0u, func_089C1AB0, Word);
-SHAPE7(0x089C1A88u, func_089C1A88, Word);

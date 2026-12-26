@@ -54,11 +54,6 @@ static void assign_spare_slot_432(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Assigns the {value, shared block} pair at a1 to the spare one of the two slots of the object in a0.
-void func_08BA68F0(Runtime &rt, AllegrexContext &ctx) {
-    assign_spare_slot_432(rt, ctx);
-}
-
 } // namespace st_08B9FEE4
 } // namespace gt::game
 
@@ -259,4 +254,3 @@ GT_FUNCTION(0x08BA9388u, func_08BA9388, Void, (Game &game, u32 first, u32 end, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BA68F0u, gt::game::st_08B9FEE4::func_08BA68F0, gt::ReturnKind::Word);

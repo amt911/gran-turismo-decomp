@@ -51,31 +51,6 @@ static u32 reverse_bytes_707(u32 value) {
 
 } // namespace
 
-// Puts into the holder `target` (a0) a new integer object with the value 0x0888FC14 gives for the object that
-// 0x088418B4 reads from a1.
-void func_08841BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x088418B4u, {frame.at(4u), argument(ctx, 1)});
-    const u32 object = unwrap_707(rt, ctx, frame.at(4u));
-    const u32 record = call(rt, ctx, 0x0888EB9Cu, {object});
-    const u32 value = call(rt, ctx, 0x0888FC14u, {record});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), value});
-    move_to_holder_707(rt, ctx, target, frame.at(0u));
-}
-
-// Puts into the holder `target` (a0) a new integer object with the byte-reversed word at +0xE0 of the record of the
-// object that 0x088418B4 reads from a1.
-void func_08842018(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x088418B4u, {frame.at(4u), argument(ctx, 1)});
-    const u32 object = unwrap_707(rt, ctx, frame.at(4u));
-    const u32 record = call(rt, ctx, 0x0888EB9Cu, {object});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), reverse_bytes_707(word(rt, record + 0xE0u))});
-    move_to_holder_707(rt, ctx, target, frame.at(0u));
-}
-
 } // namespace st_0883A3DC
 } // namespace gt::game
 
@@ -212,5 +187,3 @@ GT_FUNCTION(0x08844174u, func_08844174, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08841BD4u, gt::game::st_0883A3DC::func_08841BD4, gt::ReturnKind::Word);
-GT_DECOMP(0x08842018u, gt::game::st_0883A3DC::func_08842018, gt::ReturnKind::Word);

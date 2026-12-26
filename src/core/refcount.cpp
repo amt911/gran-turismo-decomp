@@ -15,114 +15,124 @@
 // holder reset call dispose and then carry on, which works because decompiled code runs on fibers
 // (host/fiber.hpp). Where the original ends in a tail call (weak release -> delete, holder destroy ->
 // strong release), the decompiled code does the same with gt::tail_call.
+#include "gt/functions/08A5.hpp"
+#include "gt/game/typed.hpp"
 
-#include "decomp_registry.hpp"
-#include "guest_call.hpp"
 
-namespace gt::core {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-constexpr std::uint32_t kReleaseWeak = 0x08A5B930u;
-constexpr std::uint32_t kRelease = 0x08A5B970u;  // strong release (object_release below)
-constexpr std::uint32_t kStrong = 4u;
-constexpr std::uint32_t kWeak = 8u;
-constexpr std::uint32_t kDeleteSlot = 1u;
-constexpr std::uint32_t kDisposeSlot = 2u;
+// Reference counting of the engine's shared objects and of the smart pointer that holds them.
+// Every counted object starts with +0 vtable, +4 strong count, +8 weak count; the first strong
+// reference also takes a weak one, the last strong release disposes of the contents (vtable slot 2)
+// and then drops that weak reference, and the last weak release deletes the object (vtable slot 1).
 
-std::uint32_t virtual_function(psprecomp::Runtime &rt, std::uint32_t object, std::uint32_t slot) {
-    return rt.memory().load32(rt.memory().load32(object) + slot * 4u);
+[[maybe_unused]] constexpr u32 kReleaseWeak = 0x08A5B930u;
+[[maybe_unused]] constexpr u32 kRelease = 0x08A5B970u;  // strong release (object_release below)
+constexpr u32 kStrong = 4u;
+constexpr u32 kWeak = 8u;
+constexpr u32 kDeleteSlot = 1u;
+constexpr u32 kDisposeSlot = 2u;
+
+u32 virtual_function(Game &game, u32 object, u32 slot) {
+    return word(game, word(game, object) + slot * 4u);
 }
 
 // Adds `delta` to the count at object + offset and returns the count before.
-std::uint32_t bump(psprecomp::Runtime &rt, std::uint32_t object, std::uint32_t offset, std::uint32_t delta) {
-    const std::uint32_t before = rt.memory().load32(object + offset);
-    rt.memory().store32(object + offset, before + delta);
+u32 bump(Game &game, u32 object, u32 offset, u32 delta) {
+    const u32 before = word(game, object + offset);
+    put(game, object + offset, before + delta);
     return before;
 }
 
-void retain_weak(psprecomp::Runtime &rt, std::uint32_t object) { (void)bump(rt, object, kWeak, 1u); }
+void retain_weak(Game &game, u32 object) { (void)bump(game, object, kWeak, 1u); }
 
-void retain(psprecomp::Runtime &rt, std::uint32_t object) {
-    if (bump(rt, object, kStrong, 1u) == 0u) retain_weak(rt, object);
-}
-
-// Strong release; the last one disposes of the contents, then drops the object's weak reference
-// (the weak release at 0x08A5B930, called through the guest so its delete tail call works).
-// Returns v0 as the original leaves it: 1 when it isn't the last reference, else the weak release's result.
-std::uint32_t release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    if (bump(rt, object, kStrong, ~0u) != 1u) return 1u;
-    (void)call_guest(rt, ctx, virtual_function(rt, object, kDisposeSlot), {object});
-    return call_guest(rt, ctx, kReleaseWeak, {object});
+u32 retain(Game &game, u32 object) {
+    if (bump(game, object, kStrong, 1u) == 0u) return gt_core_object_retain_weak(game, object);
+    return 1u;
 }
 
 } // namespace
 
-// Object entry points: a0 = object.
-void object_retain_weak(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { retain_weak(rt, ctx.gpr[4]); }
-void object_retain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { retain(rt, ctx.gpr[4]); }
-
-void object_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    ctx.gpr[2] = 1u;  // the ll/sc success flag the original leaves in v0 (callers read it)
-    if (bump(rt, object, kStrong, ~0u) != 1u) return;
-    (void)call_guest(rt, ctx, virtual_function(rt, object, kDisposeSlot), {object});
-    tail_call(ctx, kReleaseWeak, {object});  // the original's `j` into the weak release
+// object_retain_weak(object *): adds one weak reference at +8; returns the ll/sc success flag (1).
+GT_FUNCTION(0x08A5BA08u, gt_core_object_retain_weak, Word, (Game &game, u32 object)) {
+    retain_weak(game, object);
+    return 1u;
 }
 
-// The last weak release deletes the object: a tail call to its virtual delete.
-void object_release_weak(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    ctx.gpr[2] = 1u;  // the ll/sc success flag the original leaves in v0 (callers read it)
-    if (bump(rt, object, kWeak, ~0u) == 1u && object != 0u)
-        tail_call(ctx, virtual_function(rt, object, kDeleteSlot), {object});
+// object_retain(object *): adds one strong reference; on the first, also takes a weak reference. Returns 1.
+GT_FUNCTION(0x08A5BA28u, gt_core_object_retain, Word, (Game &game, u32 object)) {
+    return retain(game, object);
+}
+
+// Strong release: the last reference disposes of the object (vtable slot 2), then drops the weak reference.
+GT_FUNCTION(0x08A5B970u, gt_core_object_release, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    put(game, frame.at(0u), object);
+    if (bump(game, object, kStrong, ~0u) != 1u) return 1u;
+    (void)call_pointer(game, virtual_function(game, object, kDisposeSlot), {object});
+    frame.close();
+    return gt_core_object_release_weak(game, object);
+}
+
+// Weak release: the last one deletes the object through vtable slot 1 (tail call); otherwise returns 1.
+GT_FUNCTION(0x08A5B930u, gt_core_object_release_weak, Word, (Game &game, u32 object)) {
+    const u32 before = bump(game, object, kWeak, ~0u);
+    if (before != 1u || object == 0u) return 1u;
+    return call_pointer(game, virtual_function(game, object, kDeleteSlot), {object}).v0;
 }
 
 // holder_copy(holder *to, const holder *from): *to = *from, retaining the object.
-void holder_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = rt.memory().load32(ctx.gpr[5]);
-    rt.memory().store32(ctx.gpr[4], object);
-    if (object != 0u) retain(rt, object);
+GT_FUNCTION(0x08A5BA78u, gt_core_holder_copy, Word, (Game &game, u32 target, u32 source)) {
+    const u32 object = word(game, source);
+    put(game, target, object);
+    if (object == 0u) return 0u;
+    return gt_core_object_retain(game, object);
 }
-// holder_copy with other constants:
-void func_08A5BA58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = rt.memory().load32(ctx.gpr[5]);
-    rt.memory().store32(ctx.gpr[4], object);
-    if (object != 0u) retain(rt, object);
+
+// holder_copy_2(holder *to, const holder *from): identical instantiation of holder_copy.
+GT_FUNCTION(0x08A5BAB8u, gt_core_holder_copy_2, Word, (Game &game, u32 target, u32 source)) {
+    const u32 object = word(game, source);
+    put(game, target, object);
+    if (object == 0u) return 0u;
+    return gt_core_object_retain(game, object);
 }
-void func_08A5BA98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = rt.memory().load32(ctx.gpr[5]);
-    rt.memory().store32(ctx.gpr[4], object);
-    if (object != 0u) retain(rt, object);
+
+// holder copy with other constants: *to = *from, retaining the object.
+GT_FUNCTION(0x08A5BA58u, func_08A5BA58, Void, (Game &game, u32 target, u32 source)) {
+    const u32 object = word(game, source);
+    put(game, target, object);
+    if (object != 0u) (void)gt_core_object_retain(game, object);
+}
+
+// holder copy with other constants: *to = *from, retaining the object.
+GT_FUNCTION(0x08A5BA98u, func_08A5BA98, Void, (Game &game, u32 target, u32 source)) {
+    const u32 object = word(game, source);
+    put(game, target, object);
+    if (object != 0u) (void)gt_core_object_retain(game, object);
 }
 
 // holder_reset(holder *h, object *p): retains p, releases the previous object, stores p.
-void holder_reset(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t holder = ctx.gpr[4];
-    const std::uint32_t object = ctx.gpr[5];
-    if (object != 0u) retain(rt, object);
-    const std::uint32_t previous = rt.memory().load32(holder);
-    ctx.gpr[2] = previous;  // v0 ends as the previous object, or as the strong release's 1
-    if (previous != 0u) ctx.gpr[2] = release(rt, ctx, previous);
-    rt.memory().store32(holder, object);
+GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, u32 holder, u32 object)) {
+    Frame frame(game, 0x10u);
+    put(game, frame.at(4u), holder);
+    put(game, frame.at(0u), object);
+    if (object != 0u) (void)gt_core_object_retain(game, object);
+    const u32 previous = word(game, holder);
+    u32 result = previous;
+    if (previous != 0u) result = gt_core_object_release(game, previous);
+    put(game, holder, object);
+    return result;
 }
 
 // holder_destroy(holder *h): releases the held object, if any (the word itself is left as is).
-void holder_destroy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = rt.memory().load32(ctx.gpr[4]);
-    ctx.gpr[2] = object;  // v0 holds the object when the tail call starts
-    if (object != 0u) tail_call(ctx, kRelease, {object});
+GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, u32 holder)) {
+    const u32 object = word(game, holder);
+    if (object != 0u) return gt_core_object_release(game, object);
+    return object;
 }
 
-} // namespace gt::core
-
-GT_DECOMP(0x08A5B930u, gt::core::object_release_weak, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5B970u, gt::core::object_release, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5B9ECu, gt::core::holder_destroy, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5BA08u, gt::core::object_retain_weak, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BA28u, gt::core::object_retain, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BA78u, gt::core::holder_copy, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BA58u, gt::core::func_08A5BA58, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BA98u, gt::core::func_08A5BA98, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BAB8u, gt::core::holder_copy, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5BAD8u, gt::core::holder_reset, gt::ReturnKind::Word);
+} // namespace gt::game

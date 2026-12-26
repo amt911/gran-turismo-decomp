@@ -42,31 +42,8 @@ using s32 = std::int32_t;
 } // namespace
 
 
-void func_08B330E0(Runtime &rt, AllegrexContext &ctx) {
-    // Static constructor (a0 == 1) and destructor (a0 == 0) of this unit, both with a1 == 0xFFFF.
-    const u32 what = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (what == 1u) {
-            if (priority != 0xFFFFu) return;
-            call(rt, ctx, 0x08B32EC4u, {0x08D691B4u});
-            call(rt, ctx, 0x08B218D4u, {0x08D691D0u, word(rt, 0x08CE0D9Cu), 0x08D691B4u});
-            const u32 head = word(rt, 0x08D773F0u);
-            put(rt, 0x08D773F0u, 0x08D691C8u);
-            put(rt, 0x08D691C8u, head);
-            put(rt, 0x08D691C8u + 4u, 0x08D691D0u);
-            return;
-        }
-        if (what != 0u || priority != 0xFFFFu) return;
-        call(rt, ctx, 0x08B218E8u, {0x08D691D0u});
-    }
-    tail_call(ctx, 0x08B32F64u, {0x08D691B4u});
-}
-
 } // namespace shape_batch_15
 } // namespace gt::game
 
 #define SHAPE15(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_15::name, gt::ReturnKind::kind)
 
-SHAPE15(0x08B330E0u, func_08B330E0, Void);

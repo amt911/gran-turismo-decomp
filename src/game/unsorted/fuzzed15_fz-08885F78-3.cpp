@@ -165,33 +165,6 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
     }
 }
 
-// 0x08885F78(self = a0, listener = a1, first_value = a2, report = a3): with a listener, reports `self` to it through
-// 0x08BA6614(&self) and 0x08AF1DC8(listener, answer, first_value) — through the stack slot at 0xC, or at +4 when
-// self[0x48] is set — and with `report` set runs the collection pass (see collection_pass) over the same slots (items at
-// +8 / +0). A null listener answers 0.
-void func_08885F78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 listener = ctx.gpr[5];
-    const u32 first_value = ctx.gpr[6];
-    const u32 report = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    if (listener == 0u) return;  // v0 stays what the caller left (the delay slot only saves ra)
-    const bool has_object = word(rt, self + 0x48u) != 0u;
-    ctx.gpr[2] = word(rt, self + 0x48u);
-    u32 a1 = listener;
-    const u32 temp_slot = has_object ? frame.at(4u) : frame.at(0xCu);
-    const u32 item_slot = has_object ? frame.at(0u) : frame.at(8u);
-    if (first_value != 0u) {
-        put(rt, temp_slot, self);
-        const u32 value = call(rt, ctx, 0x08BA6614u, {temp_slot});
-        const GuestResult reported = call_guest(rt, ctx, 0x08AF1DC8u, {listener, value, first_value}, {});
-        ctx.gpr[2] = reported.v0;
-        a1 = reported.a1;  // a1 as the callee left it, live into the collection pass
-    }
-    if (report == 0u) return;
-    ctx.gpr[2] = collection_pass(rt, ctx, self, listener, report, item_slot, frame.at(0x10u), a1);
-}
-
 // 0x08882B20(out = a0, source = a1, text = a2): names one entry of source[0xC]'s descriptor list by `text` and builds
 // its handle. A null text, a null source[0xC] or a descriptor 0x0889DD64(source[0xC][0x4C]) with no entries answer 0 in
 // both words of `out`. Otherwise the entry list source[0xC] + 0x9C (count at +0x98) is searched with 0x08B35FD8(entry[1],
@@ -308,4 +281,3 @@ void func_08885F78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_f15::name, gt::ReturnKind::kind)
-NEW113(0x08885F78u, func_08885F78, Word);

@@ -834,9 +834,7 @@ void copy_block(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08958410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { interpolate_record(rt, ctx); }
 void func_08A23ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { start_handles(rt, ctx); }
-void func_08B436DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_entry_and_update(rt, ctx); }
 // 0x08BBF7E8 (a0 = source records, a1 = their end, a2 = destination records, 0x14 bytes each): each source record from a0 up to a1
 // fills the destination record at the same index unless that destination is 0. The count is (+0x8 - +0x4 of the source) >> 4; a block
 // of count << 4 bytes comes from 0x08B35DA0 (0 for an empty count), +0x4 gets the block, +0xC its end, and 0x08BBEC68 builds the
@@ -859,8 +857,6 @@ void func_0885017C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT267(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_267::name, gt::ReturnKind::kind)
-HOT267(0x08958410u, func_08958410, Float);
 HOT267(0x08A23ABCu, func_08A23ABC, Word);
-HOT267(0x08B436DCu, func_08B436DC, Word);
 // HOT267(0x08BBF7E8u, func_08BBF7E8, Word);  // no comparable synthetic case yet
 // HOT267(0x0885017Cu, func_0885017C, Word);  // no comparable synthetic case yet

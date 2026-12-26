@@ -7,6 +7,7 @@
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
@@ -36,6 +37,136 @@ GT_FUNCTION(0x089A415Cu, MRootWindow_buildDefaultList, Word, (Game &game, u32, u
     if (object == 0u) gt_core_null_object_check(game);
     func_089A4070(game, object);
     return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Registers the root window's script handlers and static label entries, returning the last registration call's result.
+// Takes the root window object.
+GT_FUNCTION(0x089A4648u, func_089A4648, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0xA0u);
+    Game &context_game = game;
+    SavedAndReloaded saved(context_game.rt, context_game.ctx, frame,
+                           {{31, 0x9Cu}, {18, 0x98u}, {16, 0x90u}, {17, 0x94u}});
+    const u32 vtable = word(game, object);
+    const u32 handler = word(game, vtable + 0x108u);
+    const u32 slot = frame.at(4u);
+    func_08B85EB8(game, slot, 0x08CA4D28u, frame.at(1u));
+    (void)call_pointer(game, handler, {object, slot});
+    const u32 built = word(game, frame.at(4u));
+    const u32 representation = built - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const u32 remaining = func_08B60804(game, built - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_089A24E4(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x089A5D40u);
+    func_08B8A004(game, object, 0x08CF6F24u, 0x089A361Cu);
+    func_08B87108(game, object, 0x08CA4DFCu, 0x089A358Cu);
+    func_08B87108(game, object, 0x08CA4E08u, 0x089A3F54u);
+    func_08B878E8(game, object, 0x08CA4E1Cu, 0x089A3F54u, 0x089A358Cu);
+    {
+        const u32 first = word(game, 0x08C8C6A0u);
+        const u32 second = word(game, 0x08C8C6A4u);
+        const u32 third = word(game, 0x08C8C698u);
+        const u32 fourth = word(game, 0x08C8C69Cu);
+        put(game, frame.at(0x80u), first);
+        put(game, frame.at(0x84u), second);
+        put(game, frame.at(0x78u), third);
+        put(game, frame.at(0x7Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4CCCu, frame.at(0x80u), frame.at(0x78u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C690u);
+        const u32 second = word(game, 0x08C8C694u);
+        const u32 third = word(game, 0x08C8C688u);
+        const u32 fourth = word(game, 0x08C8C68Cu);
+        put(game, frame.at(0x70u), first);
+        put(game, frame.at(0x74u), second);
+        put(game, frame.at(0x68u), third);
+        put(game, frame.at(0x6Cu), fourth);
+        func_08BF6108(game, object, 0x08CA4C28u, frame.at(0x70u), frame.at(0x68u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C680u);
+        const u32 second = word(game, 0x08C8C684u);
+        const u32 third = word(game, 0x08C8C678u);
+        const u32 fourth = word(game, 0x08C8C67Cu);
+        put(game, frame.at(0x60u), first);
+        put(game, frame.at(0x64u), second);
+        put(game, frame.at(0x58u), third);
+        put(game, frame.at(0x5Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4C74u, frame.at(0x60u), frame.at(0x58u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C670u);
+        const u32 second = word(game, 0x08C8C674u);
+        const u32 third = word(game, 0x08C8C668u);
+        const u32 fourth = word(game, 0x08C8C66Cu);
+        put(game, frame.at(0x50u), first);
+        put(game, frame.at(0x54u), second);
+        put(game, frame.at(0x48u), third);
+        put(game, frame.at(0x4Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4C8Cu, frame.at(0x50u), frame.at(0x48u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C660u);
+        const u32 second = word(game, 0x08C8C664u);
+        const u32 third = word(game, 0x08C8C658u);
+        const u32 fourth = word(game, 0x08C8C65Cu);
+        put(game, frame.at(0x40u), first);
+        put(game, frame.at(0x44u), second);
+        put(game, frame.at(0x38u), third);
+        put(game, frame.at(0x3Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4CA0u, frame.at(0x40u), frame.at(0x38u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C650u);
+        const u32 second = word(game, 0x08C8C654u);
+        const u32 third = word(game, 0x08C8C648u);
+        const u32 fourth = word(game, 0x08C8C64Cu);
+        put(game, frame.at(0x30u), first);
+        put(game, frame.at(0x34u), second);
+        put(game, frame.at(0x28u), third);
+        put(game, frame.at(0x2Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4CB4u, frame.at(0x30u), frame.at(0x28u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C640u);
+        const u32 second = word(game, 0x08C8C644u);
+        const u32 third = word(game, 0x08C8C638u);
+        const u32 fourth = word(game, 0x08C8C63Cu);
+        put(game, frame.at(0x20u), first);
+        put(game, frame.at(0x24u), second);
+        put(game, frame.at(0x18u), third);
+        put(game, frame.at(0x1Cu), fourth);
+        func_08BF5F8C(game, object, 0x08CA4C38u, frame.at(0x20u), frame.at(0x18u));
+    }
+    {
+        const u32 first = word(game, 0x08C8C630u);
+        const u32 second = word(game, 0x08C8C634u);
+        const u32 third = word(game, 0x08C8C628u);
+        const u32 fourth = word(game, 0x08C8C62Cu);
+        put(game, frame.at(0x10u), first);
+        put(game, frame.at(0x14u), second);
+        put(game, frame.at(0x08u), third);
+        put(game, frame.at(0x0Cu), fourth);
+        func_08BF5E10(game, object, 0x08CA4CE0u, frame.at(0x10u), frame.at(0x08u));
+    }
+    func_08B87108(game, object, 0x08CA4E2Cu, 0x089A3F54u);
+    func_08B87108(game, object, 0x08CA4E3Cu, 0x089A358Cu);
+    func_08B87108(game, object, 0x08CA4E4Cu, 0x089A415Cu);
+    func_08B87108(game, object, 0x08CA4E60u, 0x089A2B94u);
+    func_08B87108(game, object, 0x08CA4E68u, 0x089A2B9Cu);
+    func_08B87108(game, object, 0x08CA4E70u, 0x089A2BA4u);
+    func_08B87108(game, object, 0x08CA4E7Cu, 0x089A3FECu);
+    func_08B87108(game, object, 0x08CA4E88u, 0x089A4D6Cu);
+    func_08BE6154(game, object, 0x08CA4E98u, 0u, 0x089A324Cu);
+    func_08B87108(game, object, 0x08CA4EB0u, 0x089A53B0u);
+    func_08B87108(game, object, 0x08CA4EC8u, 0x089A43E8u);
+    return func_08B87108(game, object, 0x08CA4ED8u, 0x089A44F0u);
 }
 
 GT_FUNCTION(0x089A4C08u, func_089A4C08, Void, (Game &game)) {

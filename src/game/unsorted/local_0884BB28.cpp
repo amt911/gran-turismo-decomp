@@ -1,0 +1,154 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/0891.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Online hash code of a race parameter: builds a temporary from source, looks up its object (asserting when null),
+// converts it to a 64-bit value and stores that in a slot, then releases both temporaries and returns the last
+// release's result. The source word and the slot object are passed on.
+GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game, u32 destination, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 temporary = frame.at(0u);
+    const u32 slot = frame.at(4u);
+    func_08847008(game, temporary, source);
+    const u32 object = word(game, temporary);
+    if (object == 0u) gt_core_null_object_check(game);
+    const GuestResult found = call_address(game, 0x08846E50u, {object});
+    const u64 value = func_088D4810(game, found.v0);
+    const u32 low = static_cast<u32>(value), high = static_cast<u32>(value >> 32);
+    adhoc_new_long_object(game, slot, found.a1, low, high);
+    if (destination != slot) gt_core_holder_reset(game, destination, word(game, slot));
+    gt_core_holder_destroy(game, slot);
+    return gt_core_holder_destroy(game, temporary);
+}
+
+// Destroys the object at self: frees the blocks at +0xC and +8 (when set, clearing +4 first and the slot after), then
+// calls the vtable slot +0 of each 0x440-byte element of the array at +0x10 from the last to the first and frees the
+// array block (array - 4); +0x10 becomes 0.
+GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 first_block = word(game, self + 0xCu);
+    put(game, self + 4u, 0u);
+    if (first_block != 0u) {
+        func_08B61FC0(game, first_block);
+        put(game, self + 0xCu, 0u);
+    }
+    const u32 second_block = word(game, self + 8u);
+    if (second_block != 0u) {
+        func_08B61FC0(game, second_block);
+        put(game, self + 8u, 0u);
+    }
+    const u32 array = word(game, self + 0x10u);
+    if (array == 0u) return;
+    const u32 count = word(game, array - 4u);
+    const u32 end = array + count * 0x440u;
+    u32 element = end;
+    if (array != end) {
+        for (;;) {
+            element -= 0x440u;
+            call_virtual(game, element, 0u, {element});
+            if (word(game, self + 0x10u) == element) break;
+        }
+    }
+    func_08B61FC0(game, element - 4u);
+    put(game, self + 0x10u, 0u);
+}
+
+// Checks the record with func_089261BC(self, record, fourth); when that answers nonzero, releases the string at
+// record + 0x5C8 and tail-calls func_089281E4(self->field_1E0, 0); otherwise copies 0x1D0 bytes from the table's
+// +0x10 to self + 0x10, clears the byte at record + 0x1FC5 when it is 1 and returns 1.
+GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, u32 self, u32 record, u32, u32 fourth)) {
+    Frame frame(game, 0x10u);
+    if (func_089261BC(game, self, record, fourth) != 0u) {
+        func_08918298(game, word(game, record + 0x5C8u), 0u, 0u, 0u);
+        frame.close();
+        return func_089281E4(game, word(game, self + 0x1E0u), 0u);
+    }
+    const u32 holder = word(game, self + 0x1E0u);
+    const u32 table = word(game, holder + 0x1FB4u);
+    const u32 end = table + 0x1E0u;
+    u32 from = table + 0x10u;
+    u32 to = self + 0x10u;
+    do {
+        const u32 w0 = word(game, from);
+        const u32 w1 = word(game, from + 4u);
+        const u32 w2 = word(game, from + 8u);
+        const u32 w3 = word(game, from + 0xCu);
+        put(game, to, w0);
+        put(game, to + 4u, w1);
+        put(game, to + 8u, w2);
+        put(game, to + 0xCu, w3);
+        from += 0x10u;
+        to += 0x10u;
+    } while (from != end);
+    const u32 flag = u8_at(game, holder + 0x1FC5u);
+    if (flag == 1u) put8(game, holder + 0x1FC5u, 0u);
+    return 1u;
+}
+
+// Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54
+// and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call func_08C22DDC(self+0x24, 0xA).
+GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 sub = self + 0x24u;
+    func_08A76ACC(game, self);
+    put(game, self, 0x08CCB980u);
+    put(game, self + 0x14u, 0u);
+    put(game, self + 0x18u, 0u);
+    put(game, self + 0x1Cu, 0u);
+    put(game, self + 0x20u, func_08A5CB28(game));
+    put(game, sub + 4u, 0u);
+    put(game, sub + 8u, 0u);
+    put(game, sub, 0u);
+    put(game, self + 0x30u, 0u);
+    put(game, self + 0x34u, 0u);
+    put(game, self + 0x38u, 0u);
+    put(game, self + 0x3Cu, func_08A72818(game, 0u, 0u, 0u, 1u));
+    put(game, self + 0x40u, 0u);
+    put(game, self + 0x44u, 0u);
+    put(game, self + 0x48u, 0u);
+    func_08A76AA0(game, self + 0x4Cu);
+    put(game, self + 0x50u, 0u);
+    gt_core_holder_copy_2(game, self + 0x54u, 0x08CF6ED8u);
+    put8(game, self + 0x58u, u8_at(game, 0x08CFF20Cu));
+    frame.close();
+    func_08C22DDC(game, sub, 0xAu);
+}
+
+// Sets the four float arguments (f12-f15) from the flag bit 4 at self+0xE2 (identity or swap), calls 0x08B5A838,
+// 0x08B569A0, builds a 64-bit value from 0x08C45F08(self, self+0x20) into the frame records for 0x08C46184, runs
+// 0x08B566BC on the record and finishes with 0x08B053E8(self->0xD8) and 0x08B56940.
+GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x70u);
+    const bool flagged = (u16_at(game, self + 0xE2u) & 4u) != 0u;
+    func_08B5A838(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
+    func_08B569A0(game);
+    const u64 value = func_08C45F08(game, self, self + 0x20u);
+    const u32 low = static_cast<u32>(value), high = static_cast<u32>(value >> 32);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    put(game, frame.at(0u), low);
+    put(game, frame.at(4u), high);
+    func_08C46184(game, frame.at(8u), low, high);
+    func_08B566BC(game, frame.at(8u));
+    func_08B053E8(game, word(game, self + 0xD8u));
+    func_08B56940(game);
+}
+
+} // namespace gt::game

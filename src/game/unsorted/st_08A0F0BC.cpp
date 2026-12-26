@@ -32,62 +32,6 @@ static void tail_virtual_578(Runtime &rt, AllegrexContext &ctx, u32 self, u32 sl
 
 } // namespace
 
-// Runs the virtual +0x1A8 of `self` as a tail call with (self, 0).
-void func_08A0F0BC(Runtime &rt, AllegrexContext &ctx) {
-    tail_virtual_578(rt, ctx, argument(ctx, 0), 0x1A8u, 0u);
-}
-
-// Runs the virtual +0x1A8 of `self` as a tail call with (self, 1).
-void func_08A0F15C(Runtime &rt, AllegrexContext &ctx) {
-    tail_virtual_578(rt, ctx, argument(ctx, 0), 0x1A8u, 1u);
-}
-
-// (self): reads the kind in bits 20..23 of the word at +0x60; kind 0 returns the jump-table address 0x08C8E090, otherwise
-// runs one of three prefix hooks by the kind's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8 (positions
-// 1-3 of the group) or 0x08A0F0CC / 0x08A0F114 (positions 4 and 5) with (self).
-void func_08A0F1B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = bit_field(word(rt, self + 0x60u), 20u, 4u);
-    give(ctx, 0x08C8E090u + kind * 4u);
-    if (kind == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 group = (kind - 1u) / 5u;
-        if (group == 0u) call(rt, ctx, 0x08A0F0BCu, {self});
-        else if (group == 1u) call(rt, ctx, 0x08A0F15Cu, {self});
-        else call(rt, ctx, 0x08A0F16Cu, {self});
-    }
-    const u32 position = (kind - 1u) % 5u;
-    if (position < 3u) {
-        tail_virtual_578(rt, ctx, self, 0x1B0u + position * 4u, self);
-        return;
-    }
-    tail_call(ctx, position == 3u ? 0x08A0F0CCu : 0x08A0F114u, {self});
-}
-
-// (self): reads the mode in the low nibble of the byte at +0x63; mode 0 returns the jump-table address 0x08C8E0D0,
-// otherwise runs one of three prefix hooks by the mode's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8
-// (positions 1-3 of the group) or 0x08A0F0CC / 0x08A0F114 (positions 4 and 5) with (self).
-void func_08A0F344(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 mode = u8_at(rt, self + 0x63u) & 0xFu;
-    give(ctx, 0x08C8E0D0u + mode * 4u);
-    if (mode == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 group = (mode - 1u) / 5u;
-        if (group == 0u) call(rt, ctx, 0x08A0F0BCu, {self});
-        else if (group == 1u) call(rt, ctx, 0x08A0F15Cu, {self});
-        else call(rt, ctx, 0x08A0F16Cu, {self});
-    }
-    const u32 position = (mode - 1u) % 5u;
-    if (position < 3u) {
-        tail_virtual_578(rt, ctx, self, 0x1B0u + position * 4u, self);
-        return;
-    }
-    tail_call(ctx, position == 3u ? 0x08A0F0CCu : 0x08A0F114u, {self});
-}
-
 } // namespace st_08A0F0BC
 } // namespace gt::game
 
@@ -231,7 +175,3 @@ GT_FUNCTION(0x08A154E4u, func_08A154E4, Void, (Game &game, u32 holder, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A0F0BCu, gt::game::st_08A0F0BC::func_08A0F0BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F15Cu, gt::game::st_08A0F0BC::func_08A0F15C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F1B4u, gt::game::st_08A0F0BC::func_08A0F1B4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F344u, gt::game::st_08A0F0BC::func_08A0F344, gt::ReturnKind::Word);

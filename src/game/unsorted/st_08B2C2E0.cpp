@@ -11,15 +11,6 @@ namespace st_08B2C2E0 {
 
 using namespace gt::game::structured;
 
-// Returns the 64-bit result of 0x08B2DF58 plus 0x7E90.
-void func_08B2E030(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_wide(rt, ctx, 0x08B2DF58u);
-    const u64 result = static_cast<u64>(given_high(ctx)) << 32 | given(ctx);
-    const u64 sum = result + 0x7E90u;
-    give_pair(ctx, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
-}
-
 } // namespace st_08B2C2E0
 } // namespace gt::game
 
@@ -96,4 +87,3 @@ GT_FUNCTION(0x08B2EA7Cu, func_08B2EA7C, Void, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B2E030u, gt::game::st_08B2C2E0::func_08B2E030, gt::ReturnKind::DoubleWord);

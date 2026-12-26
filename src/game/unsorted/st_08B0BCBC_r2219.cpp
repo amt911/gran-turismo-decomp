@@ -29,15 +29,6 @@ static void copy_record_r2219(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Polls 0x08B2DE00 until it returns zero, waiting with 0x08B2E2B8(100000) between polls. The first poll takes this function's
-// own a0, the later ones whatever the wait left in a0.
-void func_08B33AF4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    while (call(rt, ctx, 0x08B2DE00u, {argument(ctx, 0)}) != 0u) {
-        call(rt, ctx, 0x08B2E2B8u, {100000u});
-    }
-}
-
 } // namespace st_08B0BCBC_r2219
 } // namespace gt::game
 
@@ -304,4 +295,3 @@ GT_FUNCTION(0x08B4B4A0u, func_08B4B4A0, Void, (Game &game, u32 quaternion, u32 o
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B33AF4u, gt::game::st_08B0BCBC_r2219::func_08B33AF4, gt::ReturnKind::Word);

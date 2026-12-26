@@ -4,6 +4,8 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
@@ -334,6 +336,49 @@ GT_FUNCTION(0x088855A0u, func_088855A0, Void, (Game &game, u32 self)) {
 
 GT_FUNCTION(0x0888598Cu, func_0888598C, Void, (Game &game, u32 self)) {
     func_088858B0(game, word(game, self + 0x0000000Cu));
+}
+
+// With a listener: when `first_value` is set, reports `self` (through a stack slot) to it; when `report` is set, then reports to it every
+// item of `self` whose flag 4 at +0x2E is clear. The count and the item order come from the object at self+0x48, or else from self+0x40.
+GT_FUNCTION(0x08885F78u, func_08885F78, Void, (Game &game, u32 self, u32 listener, u32 first_value, u32 report)) {
+    Frame frame(game, 0x40u);
+    if (listener == 0u) return;
+    const bool has_object = word(game, self + 0x48u) != 0u;
+    const u32 temp_slot = has_object ? frame.at(4u) : frame.at(0xCu);
+    const u32 item_slot = has_object ? frame.at(0u) : frame.at(8u);
+    const u32 counter_slot = frame.at(0x10u);
+    u32 second_argument = listener;  // still in a1 when the count method is called
+    if (first_value != 0u) {
+        put(game, temp_slot, self);
+        const u32 value = func_08BA6614(game, temp_slot);
+        second_argument = call_address(game, 0x08AF1DC8u, {listener, value, first_value}).a1;
+    }
+    if (report == 0u) return;
+    u32 count = 0u;
+    const u32 object = word(game, self + 0x48u);
+    if (object != 0u) {
+        count = call_virtual(game, object, 0x48u, {object, second_argument}).v0;
+    } else {
+        const u32 container = word(game, self + 0x40u);
+        if (container != 0u) count = u16_at(game, container + 0x10u);
+    }
+    if (static_cast<s32>(count) <= 0) return;
+    put(game, counter_slot, 0u);
+    u32 counter = 0u;
+    for (;;) {
+        u32 index = counter;
+        const u32 mapper = word(game, self + 0x48u);
+        if (mapper != 0u) index = call_virtual(game, mapper, 0x4Cu, {mapper, index, index}).v0;
+        const u32 entry = word(game, word(game, self + 0x40u) + 0x30u) + index * 0x30u;
+        if (entry != 0u && (u16_at(game, entry + 0x2Eu) & 4u) == 0u) {
+            put(game, item_slot, self);
+            const u32 answer = func_08BA6BA4(game, item_slot, counter_slot);
+            func_08AF1DC8(game, listener, answer, report);
+        }
+        counter = word(game, counter_slot) + 1u;
+        put(game, counter_slot, counter);
+        if (static_cast<s32>(counter) >= static_cast<s32>(count)) return;
+    }
 }
 
 // 0x0888619C (a0 = object, a1 = handler table, a2 = key, a3 = entity): refresh the object from the entity's records when both
@@ -699,12 +744,105 @@ GT_FUNCTION(0x0888712Cu, func_0888712C, Word, (Game &game, u32 out, u32 self, u3
     return out;
 }
 
+// Walks the items 0 .. count-1 of `collection` (count from virtual 0x24, items as {object, counted block} from virtual 0x28). An item whose
+// `source` entry accepts it has its object's virtual 0x10 run, is handed to the global manager (0x08CFFAAC, virtual 0x1C) and released.
+// `argument` is passed on to the collection and the object; `source` or `key` null does nothing.
+GT_FUNCTION(0x088871DCu, func_088871DC, Void, (Game &game, u32 collection, u32 argument, u32 source, u32 key)) {
+    if (source == 0u || key == 0u) return;
+    Frame frame(game, 0x60u);
+    const u32 count = call_virtual(game, collection, 0x24u, {collection, argument, source, key}).v0;
+    if (signed_of(count) <= 0) return;
+    for (u32 index = 0u; index != count; ++index) {
+        call_virtual(game, collection, 0x28u, {frame.at(0x10u), collection, index, key});
+        bool accepted = false;
+        if (word(game, frame.at(0x10u)) != 0u) {
+            const u32 entry = call_virtual(game, source, 0x18u, {source, index, index, key}).v0;
+            accepted = call_virtual(game, entry, 0xCu, {entry, index, index, key}).v0 != 0u &&
+                       call_virtual(game, entry, 0x10u, {entry, index, index, key}).v0 != 0u;
+        }
+        if (accepted) {
+            const u32 selected = call_virtual(game, source, 0x20u, {source, index, index, key}).v0;
+            const u32 selected_other = call_virtual(game, source, 0x24u, {source, index, index, key}).v0;
+            put(game, frame.at(0x28u), selected_other);
+            if (selected != 0u) {
+                put(game, frame.at(0x20u), 0u);
+                const u32 kind = call_virtual(game, key, 0x64u, {key}).v0;
+                put(game, frame.at(0x24u), index == kind ? 1u : 0u);
+                const u32 holder = word(game, collection + 0x24u);
+                if (holder != 0u) {
+                    call_virtual(game, holder, 0xCu, {frame.at(8u), holder, index});
+                    put(game, frame.at(0x20u), word(game, frame.at(8u)));
+                    release_block(game, word(game, frame.at(0xCu)));
+                }
+                const u32 object = word(game, frame.at(0x10u));
+                const u32 other = word(game, frame.at(0x28u));
+                call_virtual(game, object, 0x10u,
+                             {object, argument, selected, other, key, word(game, frame.at(0x20u)), word(game, frame.at(0x24u))});
+                const u32 manager = word(game, 0x08CFFAACu);
+                put(game, frame.at(0u), word(game, frame.at(0x10u)));
+                put(game, frame.at(4u), word(game, frame.at(0x14u)));
+                retain_block(game, word(game, frame.at(4u)));
+                call_virtual(game, manager, 0x1Cu, {manager, frame.at(0u)});
+                release_block(game, word(game, frame.at(4u)));
+            }
+        }
+        release_block(game, word(game, frame.at(0x14u)));
+    }
+}
+
 GT_FUNCTION(0x088877D4u, func_088877D4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
     func_08887678(game, a0, a1, a2);
 }
 
 GT_FUNCTION(0x08887F0Cu, func_08887F0C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
     func_088877DC(game, a0, a1, a2);
+}
+
+// Refills the vector of {word, shared holder} elements at +8 of the slot the container picks: it is resized to the
+// source's count, then every element is assigned from the source's element. The third argument only goes on to func_08887F0C.
+GT_FUNCTION(0x08887F14u, func_08887F14, Void, (Game &game, u32 self, u32 request, u32 extra)) {
+    Frame frame(game, 0x40u);
+    func_08887F0C(game, self, request, extra);
+    const u32 key = word(game, request + 0x10u);
+    if (key == 0u) return;
+
+    const u32 container = self + 0x4Cu;
+    func_08B1BEEC(game, container, key);
+    const u32 slot_index = word(game, container + 4u);
+    const u32 slot = self + slot_index * 12u + 0x20u;
+    func_08B1C324(game, container, slot_index);
+    const u32 count = func_088870A4(game, self);
+    const u32 elements = slot + 8u;
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    const u32 end = word(game, elements + 4u);
+    const u32 begin = word(game, slot + 8u);
+    const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
+    if (count < size) {
+        func_08BA7D2C(game, elements, begin + count * 8u, word(game, slot + 0xCu));
+    } else {
+        func_08BA86F4(game, elements, word(game, slot + 0xCu), count - size, frame.at(0u));
+    }
+    release_block(game, word(game, frame.at(4u)));
+
+    if (static_cast<s32>(count) <= 0) return;
+    u32 index = 0u;
+    do {
+        const u32 source = func_08887094(game, self, index);
+        const u32 holder = word(game, source + 4u);
+        const u32 payload = word(game, source);
+        retain_block(game, holder);
+        const u32 element = word(game, elements) + index * 8u;
+        const u32 current = word(game, element + 4u);
+        put(game, element, payload);
+        if (holder != current) {
+            retain_block(game, holder);
+            release_block(game, word(game, element + 4u));
+            put(game, element + 4u, holder);
+        }
+        release_block(game, holder);
+        ++index;
+    } while (count != index);
 }
 
 } // namespace gt::game

@@ -94,78 +94,8 @@ inline void unswap_sub(Runtime &rt, u32 address, u32 delta) {
     put(rt, address, swapped(swapped(word(rt, address)) + delta));
 }
 
-// ---- 0x088800F4 ----
-// a0 = the object (whose word at +0x74 is a resource), a1 / a2 = two arguments for the builders. Two probes refuse the
-// call (their non-zero answer is returned). Otherwise a local holder is set up (0x08AC26D4), the word at self+0x38 is
-// fetched and the tag of a2 selects a builder: MVAR walks it through 0x088852B4, SLOD / TWLM through the string
-// helpers, ANIM sets bits 5..7 of a stack word and (when the fetched object is live) builds with it, and anything
-// else builds nothing. Every temporary is destroyed (0x08AC26DC); v0 = what the chosen path left (the destructor is an empty function).
-void func_088800F4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument1 = ctx.gpr[5];
-    const u32 argument2 = ctx.gpr[6];
-    u32 result = call_set(rt, ctx, 0x08870A38u, {word(rt, self + 0x74u) + 0x3Cu, argument1, argument2});
-    if (result != 0u) {
-        ctx.gpr[2] = result;
-        return;
-    }
-    result = call_set(rt, ctx, 0x08884788u, {word(rt, self + 0x74u) + 0x28u, argument1, argument2});
-    if (result != 0u) {
-        ctx.gpr[2] = result;
-        return;
-    }
-    const u32 holder = frame.at(0x14u);
-    call_set(rt, ctx, 0x08AC26D4u, {holder, 0u});
-    const u32 fetched = call_set(rt, ctx, 0x0886A9A0u, {self, 5u});
-    const u32 live = call_set(rt, ctx, 0x08BA4A78u, {fetched});
-    const u32 tag = call_set(rt, ctx, 0x08AC2690u, {argument2});
-    auto destroy = [&](u32 offset) { call_set(rt, ctx, 0x08AC26DCu, {frame.at(offset)}); };
-    u32 value;
-    if (tag == 0x4D564152u) {
-        call_set(rt, ctx, 0x08AC2730u, {frame.at(4u), argument2, 0u});
-        call_set(rt, ctx, 0x08AC2964u, {frame.at(4u), frame.at(0x18u), 0u});
-        destroy(4u);
-        value = call_set(rt, ctx, 0x088852B4u, {word(rt, self + 0x74u) + 4u, word(rt, frame.at(0x18u))});
-    } else if (tag > 0x4D564152u) {
-        if (tag == 0x534C4F44u) {
-            call_set(rt, ctx, 0x08AC2730u, {frame.at(0xCu), argument2, 0u});
-            call_set(rt, ctx, 0x08AC2910u, {frame.at(0xCu), frame.at(0u), 0u});
-            destroy(0xCu);
-            call_set(rt, ctx, 0x08AC2730u, {frame.at(8u), argument2, 1u});
-            call_set(rt, ctx, 0x08AC2964u, {frame.at(8u), frame.at(0x18u), 0u});
-            destroy(8u);
-            const u32 has_value = byte_u(rt, frame.at(0u));
-            const u32 stored = word(rt, frame.at(0x18u));
-            const u32 argument = has_value != 0u ? stored : 0xFFFFFFFFu;
-            value = call_set(rt, ctx, 0x088852DCu, {word(rt, self + 0x74u) + 4u, argument});
-        } else if (tag == 0x54574C4Du) {
-            call_set(rt, ctx, 0x08AC2730u, {frame.at(0x10u), argument2, 0u});
-            call_set(rt, ctx, 0x08AC2910u, {frame.at(0x10u), frame.at(0u), 1u});
-            destroy(0x10u);
-            value = call_set(rt, ctx, 0x08885288u, {word(rt, self + 0x74u) + 4u, byte_u(rt, frame.at(0u))});
-        } else {
-            value = 0x54574C4Du;
-        }
-    } else if (tag == 0x414E494Du) {
-        const u32 object = frame.at(0x1Cu);
-        value = word(rt, object);
-        if (live != 0u) {
-            put(rt, object, (value & ~0xE0u) | 0x20u);
-            call_set(rt, ctx, 0x0886F854u, {object, argument1, argument2});
-            value = call_set(rt, ctx, 0x0886F894u, {live, object});
-        }
-    } else {
-        value = 0x414E494Du;
-    }
-    ctx.gpr[2] = value;
-    destroy(0x14u);
-}
-
 } // namespace
 } // namespace new_batch_main_869
 } // namespace gt::game
 
 #define MAIN869(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_869::name, gt::ReturnKind::kind)
-MAIN869(0x088800F4u, func_088800F4, Word);

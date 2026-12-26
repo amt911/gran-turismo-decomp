@@ -88,30 +88,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x08AB6E80 (a0, a1, a2 = pointer to a source): the source's virtual +0xC fills sp+4, 0x08AB6A50 turns it into the
-// result at sp+8, which is assigned to a0 when a0 is not sp+8; both temporaries drop their counts. v0 = the last
-// destroy's.
-void func_08AB6E80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = word(rt, ctx.gpr[6]);
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB419Cu});
-    const GuestResult inner =
-        call_indirect_result(rt, ctx, word(rt, word(rt, source) + 0xCu), {frame.at(4u), source});
-    // a1 of the next two calls is the preceding callee's leftover (the asm never sets it again).
-    const GuestResult middle = call_result(rt, ctx, 0x08AB6A50u, {frame.at(4u), inner.a1});
-    call_result(rt, ctx, 0x08A83160u, {frame.at(8u), middle.a1, middle.v0, middle.v1});
-    if (self != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;  // the shared static head's address also lands in v0 here
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-}
-
 // 0x08C206DC (a0 = object, a1 = output): 0x08A98C1C fills sp from the object's +8, 0x08A6159C builds a list of that
 // many entries, and the object at sp runs its virtual +0x88 once per entry; 0x08A61584 hands the list back and the
 // temporary at sp is destroyed.
@@ -204,4 +180,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p9::name, gt::ReturnKind::kind)
-NEW539(0x08AB6E80u, func_08AB6E80, Word);

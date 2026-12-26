@@ -10,6 +10,7 @@
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
@@ -244,6 +245,182 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
     if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
     return gt_core_holder_destroy(game, vec_a);
+}
+
+// Sends a game event (type at event+0, fields from +8) to the script side; returns 1 when sent. The target and source objects are the live
+// ones behind 0x08CE2B60 / 0x08CE2B5C (read under the lock 0x08CE2B64). Each field becomes a script value assigned into the next element of
+// an 8-value argument array. Types 30-32 and 40+ send nothing.
+GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, u32 event)) {
+    Frame frame(game, 0x180u);
+    constexpr u32 guard = 0x08CE2B64u;
+    const auto live = [&](u32 global) {
+        gt_libc_page_heap_heap_lock(game, guard);
+        const u32 object = word(game, global);
+        const u32 result = (object != 0u && word(game, object + 4u) != 0u) ? object : 0u;
+        gt_libc_page_heap_heap_unlock(game, guard);
+        return result;
+    };
+    const u32 target = live(0x08CE2B60u);
+    if (target == 0u) return 0u;
+    const u32 source = live(0x08CE2B5Cu);
+    if (source == 0u) return 0u;
+    const u32 args = frame.at(0x130u);
+    // The second argument register, as the last call left it: the 64-bit conversions are handed it unchanged.
+    u32 spare = call_address(game, 0x08A98C1Cu, {args, 8u}).a1;
+    u32 next = 0u;
+    // Where the next value goes. The original reads the array's storage before it makes the conversion.
+    const auto storage = [&] { return word(game, word(game, args) + 0x14u); };
+    // The converted value in `slot_at` goes into the next element of the array.
+    const auto store = [&](u32 elements, u32 slot_at) {
+        const u32 element = elements + next * 4u;
+        ++next;
+        if (element != slot_at) gt_core_holder_reset(game, element, word(game, slot_at));
+        spare = call_address(game, 0x08A5B9ECu, {slot_at}).a1;
+    };
+    const auto field = [&](u32 offset) { return word(game, event + offset); };
+    const auto byte_field = [&](u32 offset) { return u8_at(game, event + offset); };
+    const auto byte_value = [&](u32 offset, u32 value) {
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        adhoc_new_bool_object(game, slot_at, value);
+        store(elements, slot_at);
+    };
+    const auto word_value = [&](u32 offset, u32 value) {
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        adhoc_new_integer_object(game, slot_at, value);
+        store(elements, slot_at);
+    };
+    const auto long_value = [&](u32 offset, u32 low, u32 high) {
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        adhoc_new_long_object(game, slot_at, spare, low, high);
+        store(elements, slot_at);
+    };
+    const auto ulong_value = [&](u32 offset, u32 value) {
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        func_08A83160(game, slot_at, spare, value, 0u);
+        store(elements, slot_at);
+    };
+    const auto float_value = [&](u32 offset, float value) {
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        adhoc_new_float_object(game, slot_at, value);
+        store(elements, slot_at);
+    };
+    const auto string_value = [&](u32 text_offset, u32 offset, u32 tag) {
+        const u32 text = frame.at(text_offset);
+        const u32 slot_at = frame.at(offset);
+        const u32 elements = storage();
+        func_08B85EB8(game, text, event + 0x18u, frame.at(tag));
+        func_08A6D2D4(game, slot_at, text);
+        store(elements, slot_at);
+        const u32 characters = word(game, text);
+        const u32 rep = characters - 0xCu;
+        if (rep == 0x08D74FD0u) return;
+        if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
+        func_08B8542C(game, rep);
+    };
+    const auto sext = [](u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 31); };
+    u32 name = 0u;
+    switch (field(0u) < 40u ? field(0u) : 30u) {
+    case 0: {
+        const u32 first = byte_field(8u);
+        const u32 second = byte_field(9u);
+        byte_value(0x12Cu, first); byte_value(0x128u, second); name = 0x08C9B200u; break;
+    }
+    case 1: name = 0x08C9B20Cu; break;
+    case 2:
+        word_value(0x124u, field(8u)); byte_value(0x120u, byte_field(0xCu)); long_value(0x11Cu, field(0x10u), field(0x14u));
+        string_value(0x114u, 0x118u, 3u); name = 0x08C9B220u; break;
+    case 3:
+        word_value(0x110u, field(8u)); byte_value(0x10Cu, byte_field(0xCu)); long_value(0x108u, field(0x10u), field(0x14u));
+        string_value(0x100u, 0x104u, 2u); name = 0x08C9B22Cu; break;
+    case 4: name = 0x08C9B238u; break;
+    case 5: name = 0x08C9B248u; break;
+    case 6: {
+        const u32 value = field(8u);
+        float converted = static_cast<float>(static_cast<s32>(value));
+        if (static_cast<s32>(value) < 0) {
+            const float half = static_cast<float>(static_cast<s32>((value >> 1) | (value & 1u)));
+            converted = half + half;
+        }
+        float_value(0xFCu, converted / 1000.0f);
+        name = 0x08C9B258u;
+        break;
+    }
+    case 7: word_value(0xF8u, field(8u)); name = 0x08C9B26Cu; break;
+    case 8: word_value(0xF4u, field(8u)); name = 0x08C9B278u; break;
+    case 9: word_value(0xECu, field(8u)); name = 0x08C9B298u; break;
+    case 10: long_value(0xF0u, field(8u), field(0xCu)); name = 0x08C9B28Cu; break;
+    case 11: byte_value(0xE8u, byte_field(8u)); word_value(0xE4u, field(0xCu)); name = 0x08C9B2A8u; break;
+    case 12: {
+        const u32 first = field(8u), second = field(0x10u), third = field(0xCu), flag = byte_field(0x14u);
+        word_value(0xE0u, first); word_value(0xDCu, second); word_value(0xD8u, third); byte_value(0xD4u, flag);
+        name = 0x08C9B2B8u; break;
+    }
+    case 13: {
+        const u32 first = field(8u), second = field(0xCu), third = byte_field(0x10u), fourth = byte_field(0x11u);
+        word_value(0xD0u, first); word_value(0xCCu, second); byte_value(0xC8u, third); byte_value(0xC4u, fourth);
+        name = 0x08C9B2C4u; break;
+    }
+    case 14: {
+        const u32 first = field(8u), second = field(0xCu), third = field(0x10u);
+        word_value(0xC0u, first); word_value(0xBCu, second); word_value(0xB8u, third); name = 0x08C9B2D0u; break;
+    }
+    case 15: {
+        const u32 first = field(8u), second = field(0xCu);
+        word_value(0xB4u, first); word_value(0xB0u, second); name = 0x08C9B2DCu; break;
+    }
+    case 16: word_value(0xACu, field(8u)); name = 0x08C9B2F0u; break;
+    case 17: word_value(0xA8u, field(8u)); name = 0x08C9B304u; break;
+    case 18: word_value(0xA4u, field(8u)); word_value(0xA0u, field(0xCu)); word_value(0x9Cu, field(0x10u)); word_value(0x98u, field(0x14u));
+        name = 0x08C9B31Cu; break;
+    case 19: {
+        const u32 first = field(8u), second = field(0xCu), third = field(0x10u);
+        const float fourth = float_at(game, event + 0x14u);
+        const float fifth = float_at(game, event + 0x18u);
+        word_value(0x94u, first); word_value(0x90u, second); word_value(0x8Cu, third);
+        float_value(0x88u, fourth); float_value(0x84u, fifth); name = 0x08C9B32Cu; break;
+    }
+    case 20: {
+        const u32 first = field(8u), second = field(0xCu);
+        word_value(0x80u, first); word_value(0x7Cu, second); name = 0x08C9B340u; break;
+    }
+    case 21: ulong_value(0x78u, field(8u)); ulong_value(0x74u, field(0xCu)); name = 0x08C9B35Cu; break;
+    case 22: ulong_value(0x70u, field(8u)); ulong_value(0x6Cu, field(0xCu)); name = 0x08C9B368u; break;
+    case 23: word_value(0x68u, field(0x10u)); word_value(0x64u, field(8u)); word_value(0x60u, field(0xCu)); name = 0x08C9B378u; break;
+    case 24: word_value(0x5Cu, field(8u)); word_value(0x58u, field(0xCu)); name = 0x08C9B390u; break;
+    case 25: name = 0x08C9B3A4u; break;
+    case 26: name = 0x08C9B41Cu; break;
+    case 27: name = 0x08C9B3B8u; break;
+    case 28: word_value(0x54u, field(8u)); word_value(0x50u, field(0xCu)); name = 0x08C9B3CCu; break;
+    case 29: word_value(0x18u, field(8u)); word_value(0x14u, field(0xCu)); word_value(0x10u, field(0x10u)); name = 0x08C9B440u; break;
+    case 33: word_value(0x34u, field(8u)); name = 0x08C9B3ECu; break;
+    case 34: word_value(0x30u, field(8u)); name = 0x08C9B3F4u; break;
+    case 35: word_value(0x2Cu, field(8u)); name = 0x08C9B400u; break;
+    case 36:
+        word_value(0x4Cu, field(8u)); word_value(0x48u, field(0xCu)); word_value(0x44u, field(0x10u)); word_value(0x40u, field(0x14u));
+        word_value(0x3Cu, field(0x18u)); word_value(0x38u, field(0x1Cu)); name = 0x08C9B3DCu; break;
+    case 37: {
+        const u32 first = field(8u), second = field(0xCu), third = byte_field(0x10u), fourth = byte_field(0x11u);
+        word_value(0x28u, first); word_value(0x24u, second); byte_value(0x20u, third); byte_value(0x1Cu, fourth);
+        name = 0x08C9B40Cu; break;
+    }
+    case 38:
+        long_value(0xCu, field(8u), field(0xCu)); long_value(8u, field(0x10u), sext(field(0x10u)));
+        long_value(4u, field(0x14u), sext(field(0x14u))); name = 0x08C9B450u; break;
+    case 39: name = 0x08C9B430u; break;
+    default: break;  // 30-32 (and 40+): nothing to send
+    }
+    u32 sent = 0u;
+    if (name != 0u) {
+        func_0882D4BC(game, target, source, name, args);
+        sent = 1u;
+    }
+    gt_core_holder_destroy(game, args);
+    return sent;
 }
 
 // func_08832C48(result, source, count, values): copies the 0x26D0-byte block func_08893768 of the object found

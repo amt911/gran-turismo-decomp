@@ -8,6 +8,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -1028,6 +1029,49 @@ GT_FUNCTION(0x08A6A2A0u, func_08A6A2A0, Void, (Game &game, u32 self, u32 a1)) {
     call_pointer(game, word(game, word(game, object) + 0x5Cu), {frame.at(0u), object});
     (void)func_08A6A23C(game, self + 20u, frame.at(0u));
     func_08A69D68(game, frame.at(0u));
+}
+
+// Registers a script handler on the object at a0: builds its text, swaps the handle at +0x38,
+// registers two callbacks and six word-pair tables, then registers a final callback.
+GT_FUNCTION(0x08A6A94Cu, func_08A6A94C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x50u);
+    const u32 slot = frame.at(4u);
+    const u32 vtable = word(game, self);
+    const u32 method = word(game, vtable + 0x108u);
+    func_08B85EB8(game, slot, 0x08CB04F4u, frame.at(1u));
+    call_pointer(game, method, {self, slot});
+    const u32 data = word(game, slot);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08A6AB68u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x08A6A308u);
+    put(game, frame.at(0x30u), word(game, 0x08C8EDBCu));
+    put(game, frame.at(0x34u), word(game, 0x08C8EDC0u));
+    func_08C2441C(game, self, 0x08CF6FC0u, frame.at(0x30u));
+    put(game, frame.at(0x28u), word(game, 0x08C8EDB4u));
+    put(game, frame.at(0x2Cu), word(game, 0x08C8EDB8u));
+    func_08C2441C(game, self, 0x08CF6F9Cu, frame.at(0x28u));
+    put(game, frame.at(0x20u), word(game, 0x08C8EDACu));
+    put(game, frame.at(0x24u), word(game, 0x08C8EDB0u));
+    func_08C2441C(game, self, 0x08CF6FB8u, frame.at(0x20u));
+    put(game, frame.at(0x18u), word(game, 0x08C8EDA4u));
+    put(game, frame.at(0x1Cu), word(game, 0x08C8EDA8u));
+    func_08C2441C(game, self, 0x08CF6FBCu, frame.at(0x18u));
+    put(game, frame.at(0x10u), word(game, 0x08C8ED9Cu));
+    put(game, frame.at(0x14u), word(game, 0x08C8EDA0u));
+    func_08C2441C(game, self, 0x08CF6FA8u, frame.at(0x10u));
+    put(game, frame.at(0x8u), word(game, 0x08C8ED94u));
+    put(game, frame.at(0xCu), word(game, 0x08C8ED98u));
+    func_08C2441C(game, self, 0x08CF6FB0u, frame.at(0x8u));
+    return func_08B878E8(game, self, 0x08CB04FCu, 0x08A69598u, 0x08A69598u);
 }
 
 GT_FUNCTION(0x08A6AB68u, func_08A6AB68, Void, (Game &game, u32 result)) {

@@ -27,74 +27,6 @@ static void initialise_scaled_object_836(Runtime &rt, u32 object) {
 
 } // namespace
 
-// Picks the pair of record indices (bytes +9 and +0x19) of the object in argument 0 for the value at +0x2C (at least 200),
-// from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
-void func_08AD8094(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    s32 level = s32_at(rt, self + 0x2Cu);
-    const s32 count = s32_at(rt, self + 0x28u);
-    u32 record = word(rt, self + 0x24u);
-    if (level < 200) level = 200;
-
-    if (count > 0) {
-        u32 previous = 0u;
-        s32 index = 0;
-        do {
-            const bool below = level < s16_at(rt, record + 2u);
-            if (!below && s16_at(rt, record + 4u) >= level) {
-                put8(rt, self + 9u, static_cast<u32>(index));
-                put8(rt, self + 0x19u, 0xFFFFFFFFu);
-                break;
-            }
-            if (previous != 0u && s16_at(rt, previous + 4u) < level && below) {
-                const s32 upper = static_cast<s8>(index);
-                put8(rt, self + 9u, static_cast<u32>(upper - 1));
-                put8(rt, self + 0x19u, static_cast<u32>(upper));
-                break;
-            }
-            ++index;
-            previous = record;
-            record += 0x10u;
-        } while (index != count);
-    }
-
-    const s32 chosen = s8_at(rt, self + 9u);
-    const s32 active = s8_at(rt, self + 0x18u);
-    const u32 other = u8_at(rt, self + 0x19u);
-    if (active == chosen || static_cast<s8>(other) == s8_at(rt, self + 8u)) {
-        put8(rt, self + 9u, other);
-        put8(rt, self + 0x19u, static_cast<u32>(chosen));
-    }
-
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 entry = self + 4u + i * 0x10u;
-        const s32 next = s8_at(rt, entry + 5u);
-        const s32 old = s8_at(rt, entry + 4u);
-        give(ctx, static_cast<u32>(old));
-        put8(rt, entry + 4u, static_cast<u32>(next));
-        if (next >= 0) {
-            const u32 known = call_virtual(rt, ctx, self, 0x18u, {self, static_cast<u32>(old), static_cast<u32>(next)});
-            if (known != 0u) {
-                call(rt, ctx, 0x08AD800Cu, {self, i, static_cast<u32>(level), 1u});
-                call_virtual(rt, ctx, self, 0x20u, {self, i});
-            } else {
-                // v0 holds the table, not the method, during this call.
-                const u32 table = word(rt, self);
-                give(ctx, table);
-                call(rt, ctx, word(rt, table + 0x28u), {self, i, static_cast<u32>(level), 1u});
-                call(rt, ctx, 0x08AD800Cu, {self, i, static_cast<u32>(level), 0u});
-                call_virtual(rt, ctx, self, 0x1Cu, {self, entry, static_cast<u32>(next)});
-                call_virtual(rt, ctx, self, 0x24u, {self, i});
-            }
-        } else if (old >= 0) {
-            const u32 table = word(rt, self);
-            give(ctx, table);
-            call(rt, ctx, word(rt, table + 0x28u), {self, i, static_cast<u32>(next)});
-        }
-    }
-}
-
 } // namespace st_08AD6CC4
 } // namespace gt::game
 
@@ -233,4 +165,3 @@ GT_FUNCTION(0x08ADB03Cu, func_08ADB03C, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD8094u, gt::game::st_08AD6CC4::func_08AD8094, gt::ReturnKind::Word);

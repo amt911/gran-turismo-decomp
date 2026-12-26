@@ -56,56 +56,6 @@ static bool key_is_062(Runtime &rt, AllegrexContext &ctx, u32 node, u32 name) {
 
 } // namespace
 
-// Script-binding setup of the object `self`: names it, stores a retained object at +0x38, then registers its properties
-// and methods.
-void func_08998CF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0xF0u);
-
-    const u32 name = frame.at(4u);
-    const u32 table = word(rt, self);
-    const u32 set_name = word(rt, table + 0x108u);
-    give(ctx, table);
-    call(rt, ctx, 0x08B85EB8u, {name, 0x08CA43BCu, frame.at(1u)});
-    call(rt, ctx, set_name, {self, name});
-
-    // The temporary string is released unless it is the shared empty one.
-    const u32 characters = word(rt, name);
-    const u32 header = characters - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header != 0x08D74FD0u) {
-        const s32 uses_before = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (uses_before <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-
-    const u32 object = call(rt, ctx, 0x08994488u);
-    if (object != 0u) call(rt, ctx, guest::object_retain_weak, {object});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, object);
-
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x089987A8u});
-    bind_value_062(rt, ctx, 0x08BF3104u, self, 0x08CA4444u, frame.at(0xD8u), 0x08C8C350u);
-    bind_value_062(rt, ctx, 0x08BF2294u, self, 0x08CA4454u, frame.at(0xD0u), 0x08C8C348u);
-    bind_values_062(rt, ctx, 0x08BF2130u, self, 0x08CA4300u, frame.at(0xC8u), 0x08C8C340u, frame.at(0xC0u), 0x08C8C338u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA4314u, frame.at(0xB8u), 0x08C8C330u, frame.at(0xB0u), 0x08C8C328u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA4328u, frame.at(0xA8u), 0x08C8C320u, frame.at(0xA0u), 0x08C8C318u);
-    bind_values_062(rt, ctx, 0x08BF1FB4u, self, 0x08CA434Cu, frame.at(0x98u), 0x08C8C310u, frame.at(0x90u), 0x08C8C308u);
-    bind_values_062(rt, ctx, 0x08BF1FB4u, self, 0x08CA435Cu, frame.at(0x88u), 0x08C8C300u, frame.at(0x80u), 0x08C8C2F8u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA445Cu, frame.at(0x78u), 0x08C8C2F0u, frame.at(0x70u), 0x08C8C2E8u);
-    bind_value_062(rt, ctx, 0x08BF32A0u, self, 0x08CA4474u, frame.at(0x68u), 0x08C8C2E0u);
-    bind_value_062(rt, ctx, 0x08BF32A0u, self, 0x08CA4488u, frame.at(0x60u), 0x08C8C2D8u);
-    call(rt, ctx, 0x08B87108u, {self, 0x08CA449Cu, 0x08996DF4u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CA44B0u, 0x089976ACu});
-    bind_value_062(rt, ctx, 0x08BF3104u, self, 0x08CA44C0u, frame.at(0x58u), 0x08C8C2D0u);
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA44D0u, 0x08996F6Cu, 0x08996F6Cu});
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA44E4u, frame.at(0x50u), 0x08C8C2C8u, frame.at(0x48u), 0x08C8C2C0u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA44F4u, frame.at(0x40u), 0x08C8C2B8u, frame.at(0x38u), 0x08C8C2B0u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA4504u, frame.at(0x30u), 0x08C8C2A8u, frame.at(0x28u), 0x08C8C2A0u);
-    bind_values_062(rt, ctx, 0x08BF1E38u, self, 0x08CA4514u, frame.at(0x20u), 0x08C8C298u, frame.at(0x18u), 0x08C8C290u);
-    bind_values_062(rt, ctx, 0x08BF1CBCu, self, 0x08CA42F4u, frame.at(0x10u), 0x08C8C288u, frame.at(0x08u), 0x08C8C280u);
-}
-
 } // namespace st_08996DF4
 } // namespace gt::game
 
@@ -322,4 +272,3 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, u32 self, u32 skip)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08998CF4u, gt::game::st_08996DF4::func_08998CF4, gt::ReturnKind::Word);

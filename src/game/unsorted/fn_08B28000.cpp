@@ -125,6 +125,135 @@ GT_FUNCTION(0x08B28704u, func_08B28704, Void, (Game &game, u32 a0, u32 record, u
     put8(game, record + 8u, kind);
 }
 
+// One read step of the platform's binary stream reader: consumes buffered bytes into records, updates checksums and
+// returns 1 when progress was made, 0 when a virtual check or the buffer space fails. Argument: self (the reader).
+GT_FUNCTION(0x08B28768u, func_08B28768, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put8(game, self + 0x98u, 0u);
+    u32 pending = u8_at(game, self + 0x56u);
+    if (pending != 0u) {
+        if (call_virtual(game, self, 8u, {self}).v0 == 0u) return 0u;
+        func_08B272A0(game, self);
+        pending = u8_at(game, self + 0x56u);
+    }
+    const u32 mode_entry = word(game, 0x08C93798u + word(game, self + 4u) * 4u);
+    const u32 buffer = word(game, self + 0x88u);
+    const u32 end = buffer + word(game, self + 0x8Cu);
+    put(game, self + 0x30u, mode_entry);
+    u32 consumed = word(game, self + 0x68u);
+    u32 left = word(game, self + 0x6Cu);
+    u32 at = buffer;
+    if ((pending & 0xFFu) != 0u) {
+        const u32 state = word(game, self + 8u);
+        put8(game, self + 0x56u, 0u);
+        if (state == 2u) {
+            if (signed_of(end - at) < 2) {
+                call_virtual(game, self, 0xCu, {self});
+                return 0u;
+            }
+            func_08B27E00(game, self, at);
+            at += 2u;
+        } else if (state == 3u) {
+            if (signed_of(end - at) < 8) {
+                call_virtual(game, self, 0xCu, {self});
+                return 0u;
+            }
+            func_08B286BC(game, self, at);
+            at += 8u;
+        } else if (state == 1u) {
+            if (signed_of(end - at) < 0xA) {
+                call_virtual(game, self, 0xCu, {self});
+                return 0u;
+            }
+            func_08B28704(game, self, at, word(game, self + 0xCu));
+            at += 0xAu;
+        }
+    }
+    for (;;) {
+        u32 credit = word(game, self + 0x60u);
+        if (0xFFFDu < credit - 1u) credit = 0xFFFFu;  // 0 or above 0xFFFE
+        const bool fits = !(credit < left);
+        const u32 remaining = end - at;
+        put(game, self + 0x5Cu, consumed);
+        put8(game, self + 0x58u, 0u);
+        if (u8_at(game, self + 0x57u) != 0u) {
+            if (fits) {
+                put8(game, self + 0x58u, 1u);
+                credit = left;
+            }
+        } else {
+            credit = left;
+        }
+        put(game, self + 0x64u, credit);
+        put(game, self + 0x7Cu, remaining);
+        put(game, self + 0x74u, at);
+        if (func_08B28524(game, self) == 0u) {
+            call_virtual(game, self, 0xCu, {self});
+            return 0u;
+        }
+        const u32 taken = word(game, self + 0x64u);
+        put8(game, self + 0x90u, u8_at(game, self + 0x84u));
+        at = word(game, self + 0x80u);
+        left -= taken;
+        consumed += taken;  // the delay slot of the loop test
+        if (left != 0u) continue;
+        break;
+    }
+    put(game, self + 0x70u, word(game, self + 0x70u) + word(game, self + 0x6Cu));
+    put(game, self + 0x7Cu, end - at);
+    put(game, self + 0x74u, at);
+    left = at;
+    if (u8_at(game, self + 0x58u) != 0u) {
+        func_08B27874(game, self, 0u);
+        if (func_08B2797C(game, self) == 0u) {
+            call_virtual(game, self, 0xCu, {self});
+            return 0u;
+        }
+        at = word(game, self + 0x80u);
+        left = at;
+    }
+    const u32 state = word(game, self + 8u);
+    if (state == 1u) {
+        const u32 answer = gt_game_crc32(game, word(game, self + 0xA0u), word(game, self + 0x68u), word(game, self + 0x6Cu));
+        put(game, self + 0xA0u, answer);
+        if (u8_at(game, self + 0x58u) != 0u) {
+            if (signed_of(end - left) < 8) {
+                call_virtual(game, self, 0xCu, {self});
+                return 0u;
+            }
+            put8(game, at + 0u, answer & 0xFFu);
+            put8(game, at + 1u, (answer >> 8u) & 0xFFu);
+            put8(game, at + 2u, (answer >> 16u) & 0xFFu);
+            put8(game, at + 3u, answer >> 24u);
+            const u32 total = word(game, self + 0x70u);
+            put8(game, at + 4u, total & 0xFFu);
+            put8(game, at + 5u, (total >> 8u) & 0xFFu);
+            put8(game, at + 6u, (total >> 16u) & 0xFFu);
+            put8(game, at + 7u, total >> 24u);
+            at += 8u;
+        }
+    } else if (state == 2u) {
+        const u32 answer = func_08B27E80(game, word(game, self + 0x9Cu), word(game, self + 0x68u), word(game, self + 0x6Cu));
+        put(game, self + 0x9Cu, answer);
+        if (u8_at(game, self + 0x58u) != 0u) {
+            if (signed_of(end - left) < 4) {
+                call_virtual(game, self, 0xCu, {self});
+                return 0u;
+            }
+            put8(game, at + 0u, answer >> 24u);
+            put8(game, at + 1u, (answer >> 16u) & 0xFFu);
+            put8(game, at + 2u, (answer >> 8u) & 0xFFu);
+            put8(game, at + 3u, answer & 0xFFu);
+            at += 4u;
+        }
+    }
+    if (u8_at(game, self + 0x58u) != 0u) call_virtual(game, self, 0xCu, {self});
+    const u32 written = at - word(game, self + 0x88u);
+    put8(game, self + 0x98u, 1u);
+    put(game, self + 0x94u, written);
+    return 1u;
+}
+
 GT_FUNCTION(0x08B28ACCu, func_08B28ACC, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0)) {
     {
         Frame frame(game, 0x20u);

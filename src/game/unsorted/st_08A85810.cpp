@@ -31,39 +31,6 @@ static void call_slot_120_817(Runtime &rt, AllegrexContext &ctx, u32 self) {
 
 } // namespace
 
-// 0x08A86078(holder, target, -, other): 0x08B67720 gets holder+0x14 and the result of other's virtual slot 0x3C, both as
-// floats; its answer, truncated, becomes a new integer object that goes to target.
-void func_08A86078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 other = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const float first = static_cast<float>(s32_at(rt, holder + 0x14u));
-    const u32 object = word(rt, other);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB181Cu});
-    const s32 second = signed_of(call_virtual(rt, ctx, object, 0x3Cu, {object}));
-    const float answer = call_float(rt, ctx, 0x08B67720u, {}, {first, static_cast<float>(second)});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), static_cast<u32>(gt::trunc_word(answer))});
-    hand_over_817(rt, ctx, target, frame.at(0u));
-}
-
-// 0x08A885A8(self, target, -, other): makes a bool object telling whether other's virtual slot 0x54 (a float) is <= the
-// float at self+0x14, and hands it to target.
-void func_08A885A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 other = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, other);
-    const float limit = float_at(rt, self + 0x14u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB195Cu});
-    const u32 method = word(rt, word(rt, object) + 0x54u);
-    give(ctx, method);
-    const float value = call_float(rt, ctx, method, {object});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), value <= limit ? 1u : 0u});
-    hand_over_817(rt, ctx, target, frame.at(0u));
-}
-
 } // namespace st_08A85810
 } // namespace gt::game
 
@@ -150,5 +117,3 @@ GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A86078u, gt::game::st_08A85810::func_08A86078, gt::ReturnKind::Word);
-GT_DECOMP(0x08A885A8u, gt::game::st_08A85810::func_08A885A8, gt::ReturnKind::Word);

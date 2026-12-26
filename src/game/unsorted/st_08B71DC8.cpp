@@ -37,83 +37,6 @@ static u32 selector_converter_427(u32 code) {
 
 } // namespace
 
-// Packs the unpacked number at `record` (+0 class, +4 sign, +8 exponent, +0x10 64-bit significand) into an IEEE double
-// (v0 low word, v1 high word): classes 0-1 NaN, 2 zero, 4 infinity, else rounded, with denormals.
-void func_08B72030(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 kind = word(rt, record);
-    const u32 low = word(rt, record + 0x10u);
-    const u32 high = word(rt, record + 0x14u);
-    const u32 sign = word(rt, record + 4u);
-    if (kind < 2u) {
-        give_double_427(ctx, sign, 0x7FFu, high | 0x7FFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    if (kind == 4u) {
-        give_double_427(ctx, sign, 0x7FFu, 0u, 0u);
-        return;
-    }
-    if (kind == 2u || (low | high) == 0u) {
-        give_double_427(ctx, sign, 0u, 0u, 0u);
-        return;
-    }
-    const s32 exponent = s32_at(rt, record + 8u);
-    u64 significand = static_cast<u64>(high) << 32 | low;
-    if (exponent >= -0x3FE) {
-        if (exponent >= 0x400) {
-            give_double_427(ctx, sign, 0x7FFu, 0u, 0u);
-            return;
-        }
-        u32 biased = static_cast<u32>(exponent) + 0x3FFu;
-        significand = round_low_byte_427(significand);
-        if (0x1FFFFFFFu < static_cast<u32>(significand >> 32)) {
-            significand >>= 1;
-            biased = static_cast<u32>(exponent) + 0x400u;
-        }
-        const u32 upper = static_cast<u32>(significand >> 32);
-        give_double_427(ctx, sign, biased, upper >> 8, upper << 24 | static_cast<u32>(significand) >> 8);
-        return;
-    }
-    // Below the normal range: shifted right into a denormal, keeping a sticky bit for what falls off.
-    const u32 shift = static_cast<u32>(-0x3FE) - static_cast<u32>(exponent);
-    if (signed_of(shift) < 0x39) {
-        const u64 dropped = significand & ((u64{1} << (shift & 63u)) - 1u);
-        significand = significand >> (shift & 63u) | (dropped != 0u ? 1u : 0u);
-    } else {
-        significand = 0u;
-    }
-    significand = round_low_byte_427(significand);
-    const u32 upper = static_cast<u32>(significand >> 32);
-    give_double_427(ctx, sign, 0x0FFFFFFFu < upper ? 1u : 0u, upper >> 8, upper << 24 | static_cast<u32>(significand) >> 8);
-}
-
-// Heap sort of the words at record+8 (their count at record+4); 0x08B76150(first, second, items, root, count) sifts
-// one entry down, `first` and `second` being passed through to it.
-void func_08B76274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 record = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 count = word(rt, record + 4u);
-    const u32 half = count >> 1;
-    const u32 items = record + 8u;
-    for (s32 root = signed_of(half - 1u); root >= 0; --root) {
-        call(rt, ctx, 0x08B76150u, {first, second, items, static_cast<u32>(root), count});
-    }
-    const u32 remaining = count - 1u;
-    give(ctx, remaining * 4u);
-    if (signed_of(remaining) <= 0) return;
-    u32 last = items + remaining * 4u;
-    for (u32 done = 0u; done != remaining; ++done, last -= 4u) {
-        const u32 bottom = word(rt, last);
-        const u32 top = word(rt, items);
-        put(rt, items, bottom);
-        put(rt, last, top);
-        give(ctx, bottom);
-        call(rt, ctx, 0x08B76150u, {first, second, items, 0u, remaining - done});
-    }
-}
-
 } // namespace st_08B71DC8
 } // namespace gt::game
 
@@ -326,5 +249,3 @@ GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, u32 object, u32 path,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B72030u, gt::game::st_08B71DC8::func_08B72030, gt::ReturnKind::Word);
-GT_DECOMP(0x08B76274u, gt::game::st_08B71DC8::func_08B76274, gt::ReturnKind::Word);

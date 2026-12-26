@@ -12,47 +12,6 @@ namespace st_08A91AEC_zr458 {
 
 using namespace gt::game::structured;
 
-// `self` (a0) and `holder` (a1, points to an object): calls virtual +0x58 of *holder (assert 0x08CB2B50 when null), passes
-// its 64-bit result with the method address to 0x08A8B098 to build a temporary holder in a stack slot, assigns that slot
-// to self (0x08A76ABC), destroys the temporary; returns self.
-void func_08AA2244(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2B50u});
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0x58u);
-    give(ctx, table);  // an empty method hands this back as its result
-    call_full(rt, ctx, method, {object, method});
-    const u32 slot = frame.at(0u);
-    const u32 low = given(ctx), high = given_high(ctx);
-    call(rt, ctx, 0x08A8B098u, {slot, argument(ctx, 1), low, high});
-    call(rt, ctx, 0x08A76ABCu, {self, slot});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    give(ctx, self);
-}
-
-// Takes self (a0) and three floats x, y, z: 0x08B847A8(self) gets (y / z, y, z), then 0x08AD77F0(self) runs with
-// (x, sqrt(y * z), the first result), as the last thing the function does.
-void func_08AD78C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float x = float_argument(ctx, 0);
-    const float y = float_argument(ctx, 1);
-    const float z = float_argument(ctx, 2);
-    const float root = std::sqrt(psp_mul(y, z));
-    float result = 0.0f;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        put_float(rt, frame.at(0x10u), float_argument(ctx, 8));  // the caller's f20 and f21
-        put_float(rt, frame.at(0x14u), float_argument(ctx, 9));
-        result = call_float(rt, ctx, 0x08B847A8u, {self}, {y / z, y, z});
-    }
-    call(rt, ctx, 0x08AD77F0u, {self}, {x, root, result});
-}
-
 } // namespace st_08A91AEC_zr458
 } // namespace gt::game
 
@@ -103,5 +62,3 @@ GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, u32 list))
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AA2244u, gt::game::st_08A91AEC_zr458::func_08AA2244, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD78C8u, gt::game::st_08A91AEC_zr458::func_08AD78C8, gt::ReturnKind::Word);

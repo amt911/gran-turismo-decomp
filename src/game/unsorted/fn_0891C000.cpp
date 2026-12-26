@@ -3,10 +3,14 @@
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
+
+#include <bit>
+#include <cmath>
 
 namespace gt::game {
 
@@ -525,6 +529,113 @@ GT_FUNCTION(0x0891EB20u, func_0891EB20, Void, (Game &game, u32 self, u32 ramp, u
     const u32 entry = base + word(game, ramp + 0x224u) * 72u;
     for (u32 offset = 0u; offset <= 0x44u; offset += 4u) put(game, frame.at(offset), word(game, entry + offset));
     func_0891E2A8(game, self, ramp, frame.at(0u), progress);
+}
+
+// One camera update for `self` from `car`, `info` and `index`: adds info+0xC to the float self+0x218, picks a pose from the
+// camera mode self+0x230 (checking the car name against five strings), builds the object/look matrices and view self+0x10,
+// clamps the field of view self+0x80 and fills self+0x1E4 / +0x50 / +0x60. Returns self+0x1E4.
+GT_FUNCTION(0x0891F6CCu, func_0891F6CC, Word, (Game &game, u32 self, u32 car, u32 info, u32 index)) {
+    Frame frame(game, 0x1C0u);
+    const auto at = [&](u32 offset) { return frame.at(offset); };
+    const float pi = std::bit_cast<float>(0x40490FDBu);
+    const float two_pi = std::bit_cast<float>(0x40C90FDBu);
+    put_float(game, self + 0x218u, float_at(game, self + 0x218u) + static_cast<float>(signed_of(word(game, info + 0xCu))));
+    for (u32 i = 0u; i < 5u; ++i) put(game, at(0x2Cu + i * 4u), word(game, 0x08C8A620u + i * 4u));
+    u32 listed = 0u;
+    for (u32 i = 0u; i < 5u; ++i) {
+        const u32 name = func_088DA458(game, car);
+        if (static_cast<u32>(gt_libc_strcmp(game, name, word(game, at(0x2Cu + i * 4u)))) == 0u) listed = 1u;
+    }
+    u32 pose;
+    const u32 mode = word(game, self + 0x230u);
+    if (mode == 1u) {
+        pose = at(0x60u);
+        func_0891E93C(game, pose, self, car);
+    } else if (mode == 2u) {
+        pose = at(0x40u);
+        func_0891E5BC(game, pose, self, car, index);
+    } else if (func_089273B4(game, word(game, self + 0x1E0u)) != 0u) {
+        pose = at(0xA0u);
+        func_0891EB20(game, pose, self, listed);
+    } else {
+        pose = at(0x80u);
+        func_0891EE68(game, pose, self, listed);
+    }
+    const u32 eye = self + 0x1F8u;
+    for (u32 i = 0u; i < 6u; ++i) put(game, eye + i * 4u, word(game, pose + i * 4u));
+    put(game, self + 0x210u, word(game, pose + 0x1Cu));
+    put(game, self + 0x214u, word(game, pose + 0x18u));
+    const u32 view = self + 0x10u;
+    const u32 object_matrix = at(0xC0u);
+    const u32 look_matrix = at(0x100u);
+    func_08B4E648(game, view);
+    func_08B4E648(game, object_matrix);
+    func_08B4E648(game, look_matrix);
+    const u32 out = self + 0x1E4u;
+    const auto clear = [&] {
+        put(game, out, 0u);
+        put(game, out + 0xCu, 0u);
+        put(game, out + 4u, 0u);
+        put(game, out + 8u, 0u);
+    };
+    if (signed_of(index) < 0 || func_088DC90C(game, car, index) != 1u) {
+        clear();
+        return out;
+    }
+    const u32 point = func_088DCD90(game, car, index);
+    if (point == 0u) {
+        clear();
+        return out;
+    }
+    const u32 position = call_virtual(game, point, 0x38u, {point}).v0;
+    for (u32 i = 0u; i < 4u; ++i) put(game, at(0xCu + i * 4u), word(game, position + i * 4u));
+    const u32 direction = call_virtual(game, point, 0x3Cu, {point}).v0;
+    for (u32 i = 0u; i < 4u; ++i) put(game, at(0x1Cu + i * 4u), word(game, direction + i * 4u));
+    const u32 translate = at(0x140u);
+    const auto translation = [&](u32 x, u32 y, u32 z) {
+        put(game, at(0x170u), x);
+        put(game, at(0x174u), y);
+        put(game, at(0x178u), z);
+        for (const u32 one : {0x140u, 0x154u, 0x168u, 0x17Cu}) put_float(game, at(one), 1.0f);
+        for (const u32 zero : {0x150u, 0x160u, 0x144u, 0x164u, 0x148u, 0x158u, 0x14Cu, 0x15Cu, 0x16Cu})
+            put(game, at(zero), 0u);
+    };
+    translation(word(game, at(0xCu)), word(game, at(0x10u)), word(game, at(0x14u)));
+    func_08B4E9D4(game, object_matrix, translate);
+    func_08B4F3B0(game, object_matrix, float_at(game, at(0x20u)));
+    func_08B4F2E4(game, object_matrix, float_at(game, at(0x1Cu)));
+    func_08B4F47C(game, object_matrix, -float_at(game, at(0x24u)));
+    const u32 delta = at(0u);
+    put(game, delta + 4u, word(game, self + 0x208u));
+    put(game, delta + 8u, word(game, self + 0x20Cu));
+    put(game, delta, word(game, self + 0x204u));
+    func_08B4AA68(game, delta, delta, eye);
+    const float length = func_08B4A720(game, delta);
+    func_08B4A5E8(game, delta, 1.0f / std::sqrt(length));
+    put_float(game, at(0x1Cu), func_08B66E88(game, float_at(game, delta + 4u)));
+    const float heading = func_08B66FBC(game, float_at(game, delta), float_at(game, delta + 8u)) - pi;
+    put_float(game, at(0x20u), heading);
+    put_float(game, at(0x24u), psp_mul(float_at(game, self + 0x214u), std::bit_cast<float>(0x3C8EFA35u)));
+    if (pi < heading) put_float(game, at(0x20u), heading - two_pi);
+    else if (heading < -pi) put_float(game, at(0x20u), heading + two_pi);
+    const float roll = float_at(game, self + 0x210u);
+    put_float(game, self + 0x80u, roll);
+    if (roll < std::bit_cast<float>(0x3DCCCCCDu)) put(game, self + 0x80u, 0x3DCCCCCDu);
+    if (80.0f < float_at(game, self + 0x80u)) put_float(game, self + 0x80u, 80.0f);
+    translation(word(game, eye), word(game, eye + 4u), word(game, eye + 8u));
+    func_08B4E9D4(game, look_matrix, translate);
+    func_08B4F3B0(game, look_matrix, float_at(game, at(0x20u)));
+    func_08B4F2E4(game, look_matrix, float_at(game, at(0x1Cu)));
+    func_08B4F47C(game, look_matrix, float_at(game, at(0x24u)));
+    func_08B4E9D4(game, view, object_matrix);
+    func_08B4E9D4(game, view, look_matrix);
+    for (u32 i = 0u; i < 4u; ++i) put(game, out + i * 4u, word(game, view + 0x30u + i * 4u));
+    for (u32 i = 0u; i < 4u; ++i) put(game, self + 0x50u + i * 4u, word(game, out + i * 4u));
+    put(game, self + 0x60u, word(game, at(0x1Cu)));
+    put(game, self + 0x64u, word(game, at(0x20u)));
+    put(game, self + 0x68u, word(game, at(0x24u)));
+    put(game, self + 0x6Cu, 0u);
+    return out;
 }
 
 // func_0891FC94(this, a, b): constructor — base func_08925FE4(this, a, b), vtable 0x08CC5F00, +0x8 = b,

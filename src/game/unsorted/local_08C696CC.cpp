@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C6.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+using PairFinisher = void (*)(Game &game, u32 text, u32 out, u32 state);
+
+// Extracts a range of a stream into a temporary string and lets `finisher` convert that text into `out`.
+// `begin` and `end` point to two-word positions; returns the position the extraction reached.
+static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out, PairFinisher finisher) {
+    constexpr u32 kEmptyString = 0x08D77498u;
+    Frame frame(game, 0x70u);
+    const u32 end_low = word(game, end);
+    const u32 begin_high = word(game, begin + 4u);
+    const u32 begin_low = word(game, begin);
+    const u32 end_high = word(game, end + 4u);
+    put(game, frame.at(0x20u), begin_high);
+    put(game, frame.at(0x18u), end_high);
+    put(game, frame.at(0x1Cu), begin_low);
+    put(game, frame.at(0x14u), end_low);
+    put(game, frame.at(8u), kEmptyString + 0xCu);
+    func_08C75840(game, frame.at(8u), 0x20u);
+    const u64 reached = func_08C684A4(game, object, frame.at(0x1Cu), frame.at(0x14u), stream, state, frame.at(8u));
+    put(game, frame.at(0x1Cu), static_cast<u32>(reached));
+    put(game, frame.at(0x20u), static_cast<u32>(reached >> 32));
+    put(game, frame.at(0x30u), static_cast<u32>(reached));
+    put(game, frame.at(0x34u), static_cast<u32>(reached >> 32));
+    const u32 text = word(game, frame.at(8u));
+    put(game, frame.at(4u), func_08B5C230(game));
+    finisher(game, text, out, state);
+    const u32 current = word(game, frame.at(8u));
+    const u32 result_low = word(game, frame.at(0x1Cu));
+    const u32 result_high = word(game, frame.at(0x20u));
+    const u32 header = current - 0xCu;
+    put(game, frame.at(0xCu), result_low);
+    put(game, frame.at(0x10u), result_high);
+    if (header != kEmptyString) {
+        if (static_cast<s32>(func_08B60804(game, current - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
+    }
+    const u32 low = word(game, frame.at(0xCu));
+    const u32 high = word(game, frame.at(0x10u));
+    return pair(low, high);
+}
+
+} // namespace
+
+// Extracts the text between `begin` and `end` and converts it into `out` with func_08B61CDC.
+GT_FUNCTION(0x08C696CCu, func_08C696CC, DoubleWord, (Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out)) {
+    return build_pair(game, object, begin, end, stream, state, out, func_08B61CDC);
+}
+
+// Extracts the text between `begin` and `end` and converts it into `out` with func_08B61A80.
+GT_FUNCTION(0x08C69864u, func_08C69864, DoubleWord, (Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out)) {
+    return build_pair(game, object, begin, end, stream, state, out, func_08B61A80);
+}
+
+} // namespace gt::game

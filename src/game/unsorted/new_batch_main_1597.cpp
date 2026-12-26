@@ -50,43 +50,6 @@ s32 scaled_coord(u32 value) {
 
 // 0x088845A0: destructor — three slots at +0x40, two arrays of subobjects, then the intrusive pointer at +0x50.
 
-// 0x0890B7AC: destructor — one intrusive pointer at +0x100, five owned members at +0x28..+0x8, then +0x4.
-void func_0890B7AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = call(rt, ctx, 0x0890B3D0u, {self});
-    const u32 owner = word(rt, self + 0x100u);
-    if (owner != 0u) {
-        const u32 first = word(rt, owner + 4u);
-        put(rt, owner + 4u, first - 1u);
-        if (first != 1u) {
-            result = 1u;
-        } else {
-            result = call_vtable_slot(rt, ctx, owner, 8u);
-            const u32 second = word(rt, owner + 8u);
-            put(rt, owner + 8u, second - 1u);
-            result = (second != 1u) ? 1u : call_vtable_slot(rt, ctx, owner, 0xCu);
-        }
-    }
-    // Each element is destroyed through vtable slot 0 with a1 = the member word it came from.
-    const u32 offsets[] = {0x28u, 0x20u, 0x18u, 0x10u, 0x8u};
-    for (const u32 offset : offsets) {
-        const u32 element = word(rt, self + offset + 4u);
-        if (element != 0u) {
-            result = call_indirect(rt, ctx, word(rt, word(rt, element)), {element, word(rt, self + offset)});
-            put(rt, self + offset + 4u, 0u);
-            put(rt, self + offset, 0u);
-        }
-    }
-    const u32 last = word(rt, self + 4u);
-    if (last != 0u) {
-        result = call_indirect(rt, ctx, word(rt, word(rt, last)), {last, word(rt, self)});
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08A755B4: constructor — vtable, two temporary strings, the member at +0x14 and the tail object at +0x18.
 
 // 0x089773D0: bump the four counters selected by the bit mask, decay the others, then hand a direction to 0x089AAA94.
@@ -149,54 +112,7 @@ u32 parse_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 source, u32 pa
     return result;
 }
 
-void func_08987DC0(Runtime &rt, AllegrexContext &ctx) { parse_member(rt, ctx, ctx.gpr[4], ctx.gpr[5], 0x08985D14u, false); }
-void func_08988708(Runtime &rt, AllegrexContext &ctx) { parse_member(rt, ctx, ctx.gpr[4], ctx.gpr[5], 0x08985DBCu, true); }
-void func_08988898(Runtime &rt, AllegrexContext &ctx) { parse_member(rt, ctx, ctx.gpr[4], ctx.gpr[5], 0x08985DC8u, true); }
-
 // 0x08A8EA78: destructor — two temporary strings, the pointer at +0x74, and the members at +0x54..+0x14.
-
-// 0x089313D0: look the record up (id 0x29), copy its five floats and six fields through a1, answer 1 on success.
-void func_089313D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const GuestResult opened = call_full(rt, ctx, 0x08930074u, {0x29u, argument});
-    u32 result = 0u;
-    if (opened.v0 != 0xFFFFFFFFu || opened.v1 != 0xFFFFFFFFu) {
-        const u32 context = call(rt, ctx, 0x089363FCu, {});
-        const u32 found = call(rt, ctx, 0x08936584u,
-                               {context, opened.a1, opened.v0, opened.v1, frame.at(0)});
-        if (found != 0u) {
-            const u32 record = word(rt, frame.at(0));
-            put_float(rt, out + 4u, float_at(rt, frame.at(4)));
-            put_float(rt, out + 8u, float_at(rt, frame.at(8)));
-            put_float(rt, out + 0xCu, float_at(rt, frame.at(0xCu)));
-            put_float(rt, out + 0x10u, float_at(rt, frame.at(0x10u)));
-            put_float(rt, out + 0x14u, float_at(rt, frame.at(0x14u)));
-            put(rt, out, record);
-            for (u32 i = 0; i < 6u; ++i) {
-                const u32 current = call(rt, ctx, 0x089363FCu, {});
-                const u32 converted = call(rt, ctx, 0x08937D90u,
-                                           {word(rt, current + 0x1ECu), word(rt, frame.at(0x18u + 4u * i))});
-                call(rt, ctx, 0x08B7BB6Cu, {out + 0x18u + 8u * i, converted});
-            }
-            const u32 half = rt.memory().load16(frame.at(0x34u));
-            const u32 byte36 = rt.memory().load8(frame.at(0x36u));
-            const u32 byte37 = rt.memory().load8(frame.at(0x37u));
-            const u32 byte38 = rt.memory().load8(frame.at(0x38u));
-            const u32 byte39 = rt.memory().load8(frame.at(0x39u));
-            const u32 byte3A = rt.memory().load8(frame.at(0x3Au));
-            store16(rt, out + 0x4Eu, half);
-            store8(rt, out + 0x48u, byte36);
-            store8(rt, out + 0x49u, byte37);
-            store8(rt, out + 0x4Au, byte38);
-            store8(rt, out + 0x4Bu, byte39);
-            store8(rt, out + 0x4Cu, byte3A);
-            result = 1u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x089614D8: reset the shared pointer chain and re-init; always ends by handing the member at +0x18 to 0x08B3457C.
 
@@ -205,8 +121,3 @@ void func_089313D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1597(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1597::name, gt::ReturnKind::kind)
-NEW1597(0x0890B7ACu, func_0890B7AC, Word);
-NEW1597(0x08987DC0u, func_08987DC0, Word);
-NEW1597(0x08988708u, func_08988708, Word);
-NEW1597(0x08988898u, func_08988898, Word);
-NEW1597(0x089313D0u, func_089313D0, Word);

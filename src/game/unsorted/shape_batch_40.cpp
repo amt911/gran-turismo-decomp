@@ -30,21 +30,8 @@ using s32 = std::int32_t;
 [[maybe_unused]] s32 half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 } // namespace
 
-// Copies twelve words of the object's data out.
-void func_08C59FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 source = word(rt, self + 0x8u);
-    for (u32 offset = 0u; offset < 0x30u; offset += 4u) {
-        const u32 value = word(rt, source + 0x64u + offset);
-        ctx.gpr[(offset & 4u) != 0u ? 3 : 2] = value;
-        put(rt, out + offset, value);
-    }
-}
-
 } // namespace shape_batch_40
 } // namespace gt::game
 
 #define SHAPE40(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_40::name, gt::ReturnKind::kind)
 
-SHAPE40(0x08C59FCCu, func_08C59FCC, Void);

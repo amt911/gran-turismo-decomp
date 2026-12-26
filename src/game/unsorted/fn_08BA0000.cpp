@@ -1092,4 +1092,50 @@ GT_FUNCTION(0x08BA3C50u, func_08BA3C50, Word, (Game &game, u32 a0)) {
     return call_address(game, kept_r25, {object}).v0;
 }
 
+// Slot update: the slot of the object at +0x25's opposite selection takes the {value, block} pair at `source`; the previous
+// block loses a use, and then the use held by the given pair is dropped, with a tail call when it was the last.
+GT_FUNCTION(0x08BA3EECu, func_08BA3EEC, Word, (Game &game, u32 object, u32 source)) {
+    Frame frame(game, 0x10u);
+    const u32 pick = u8_at(game, object + 0x25u);
+    const u32 block = word(game, source + 4u);
+    const u32 value = word(game, source);
+    u32 second = value;
+    const u32 slot = object + (1u - pick) * 8u + 0x14u;
+    retain_block(game, block);
+    const u32 previous = word(game, slot + 4u);
+    put(game, slot, value);
+    u32 result = previous;
+    if (block != previous) {
+        retain_block(game, block);
+        if (block != 0u) result = 1u;
+        const u32 old = word(game, slot + 4u);
+        if (old != 0u) {
+            if (count_down(game, old + 4u)) {
+                const GuestResult disposed = call_virtual(game, old, 8u, {old, second});
+                second = disposed.a1;
+                result = disposed.v0;
+                if (count_down(game, old + 8u)) {
+                    const GuestResult destroyed = call_virtual(game, old, 0xCu, {old, second});
+                    second = destroyed.a1;
+                    result = destroyed.v0;
+                } else {
+                    result = 1u;
+                }
+            } else {
+                result = 1u;
+            }
+        }
+        put(game, slot + 4u, block);
+    }
+    if (block == 0u) return result;
+    if (!count_down(game, block + 4u)) return 1u;
+    const GuestResult disposed = call_virtual(game, block, 8u, {block, second});
+    second = disposed.a1;
+    if (!count_down(game, block + 8u)) return 1u;
+    const u32 table = word(game, block);
+    frame.close();
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 0xCu), {block, second}).v0;
+}
+
 } // namespace gt::game

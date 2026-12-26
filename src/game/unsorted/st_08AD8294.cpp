@@ -36,16 +36,6 @@ static void move_to_front_109(Runtime &rt, u32 node, u32 anchor) {
 
 } // namespace
 
-// Fills two 0x10-byte records of `object`: for index 0 and 1 runs virtual slot +0x28 with (object, index), then marks byte +8 with 0xFF.
-void func_08AD8294(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 index = 0u; index != 2u; ++index) {
-        call_virtual(rt, ctx, object, 0x28u, {object, index});
-        put8(rt, object + index * 0x10u + 8u, 0xFFu);
-    }
-}
-
 // Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
 // if there is none), expands it with the values at sp+0x820 and hands the result to 0x08AD8464.
 void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
@@ -69,54 +59,6 @@ void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
          {frame.at(0x400u), frame.at(0u), frame.at(0x820u), name, first, second, extra_a, extra_b});
 }
 
-// Drains queue number `index` (+0 entries of 0x10 bytes, +4 count, +0xC head): sends each entry's four words through 0x08AD98F0,
-// then, under the lock, drops it and advances the head modulo the capacity.
-void func_08AD9958(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    constexpr u32 manager = 0x08D405D0u;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 queue = word(rt, manager + 0x18u) + index * 16u;
-    s32 count = s32_at(rt, queue + 4u);
-    while (count > 0) {
-        const u32 head = word(rt, queue + 0xCu);
-        const u32 entry = word(rt, queue) + head * 16u;
-        call(rt, ctx, 0x08AD98F0u,
-             {word(rt, entry), word(rt, entry + 4u), word(rt, entry + 8u), word(rt, entry + 0xCu)});
-        call(rt, ctx, 0x08AEB808u);
-        const s32 next = signed_of(word(rt, queue + 0xCu) + 1u);
-        const s32 capacity = s32_at(rt, manager + 0x1Cu);
-        if (capacity == 0) {
-            rt.unsupported(0x08AD99C8u, 0x000001CDu, "break 0, 7: queue capacity is zero");
-            return;
-        }
-        put(rt, queue + 4u, word(rt, queue + 4u) - 1u);
-        const u32 new_head = static_cast<u32>(remainder(next, capacity));
-        put(rt, queue + 0xCu, new_head);
-        call(rt, ctx, 0x08AEB82Cu, {new_head});
-        count = s32_at(rt, queue + 4u);
-    }
-    give(ctx, static_cast<u32>(count));
-}
-
-// Creates an entry for `id` with 0x08ADB278: marks it (+0x10 = 1), starts it, moves it to the front of the list at 0x08D40644,
-// then runs 0x08ADD674 on it and, if its +0x70 is set, 0x08AE2088(1).
-void func_08ADBA04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 id = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 node = call(rt, ctx, 0x08ADB278u, {id, 0x08C90DECu});
-    if (node == 0u) return;
-    put8(rt, node + 0x10u, 1u);
-    call(rt, ctx, 0x08ADF910u, {id, 0u});
-    call(rt, ctx, 0x08ADC27Cu, {id, 1u});
-    call(rt, ctx, 0x08AEB808u);
-    move_to_front_109(rt, node, 0x08D40644u);
-    const u32 child = word(rt, node + 0x70u);
-    give(ctx, word(rt, node));
-    call(rt, ctx, 0x08ADD674u, {node});
-    call(rt, ctx, 0x08AEB82Cu);
-    if (child != 0u) call(rt, ctx, 0x08AE2088u, {1u});
-}
-
 // Looks `name` up among the entries listed by 0x08ADB39C (into a stack array): returns word +8 of the first entry whose name
 // (+0x18) is equal, or 0.
 void func_08ADBD84(Runtime &rt, AllegrexContext &ctx) {
@@ -135,32 +77,6 @@ void func_08ADBD84(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     give(ctx, 0u);
-}
-
-// (a, b, round, limit, scale): 64-bit integer of the entry's word +0xC times `scale` (soft double), passed through 0x08ADCF48
-// when `round` is set; -1 when there is no entry.
-void func_08ADD114(Runtime &rt, AllegrexContext &ctx) {
-    const u32 round = argument(ctx, 2);
-    const u32 limit = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 entry = call(rt, ctx, 0x08ADBE98u, {argument(ctx, 0), argument(ctx, 1), 0u});
-    if (entry == 0u) {
-        give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    const GuestResult value = call_full(rt, ctx, 0x08B71CE0u, {word(rt, entry + 0xCu)});
-    const GuestResult factor = call_full(rt, ctx, 0x08B70F28u, {}, {scale});
-    const GuestResult product = call_full(rt, ctx, 0x08B71394u, {value.v0, value.v1, factor.v0, factor.v1});
-    const GuestResult integer = call_full(rt, ctx, 0x08B6F300u, {product.v0, product.v1});
-    u32 low = integer.v0;
-    u32 high = integer.v1;
-    if (round != 0u) {
-        // a1 is not set here: the callee gets what 0x08B6F300 left in it.
-        low = call(rt, ctx, 0x08ADCF48u, {entry, integer.a1, integer.v0, integer.v1, limit});
-        high = static_cast<u32>(signed_of(low) >> 31);
-    }
-    give_pair(ctx, low, high);
 }
 
 } // namespace st_08AD8294
@@ -310,9 +226,5 @@ GT_FUNCTION(0x08ADB138u, func_08ADB138, Word, (Game &game, u32 id)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD8294u, gt::game::st_08AD8294::func_08AD8294, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD83B8u, gt::game::st_08AD8294::func_08AD83B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD9958u, gt::game::st_08AD8294::func_08AD9958, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADBA04u, gt::game::st_08AD8294::func_08ADBA04, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADBD84u, gt::game::st_08AD8294::func_08ADBD84, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADD114u, gt::game::st_08AD8294::func_08ADD114, gt::ReturnKind::DoubleWord);

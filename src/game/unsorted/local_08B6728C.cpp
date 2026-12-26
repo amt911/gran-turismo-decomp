@@ -1,0 +1,105 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The end of the SVID error handling: errno gets `code` (0: none), then the record's own nonzero err; the result is (float) retval.
+float finish_math_error(Game &game, u32 record, u32 code) {
+    if (code != 0u) put(game, func_08B77D40(game), code);
+    if (word(game, record + 0x20u) != 0u) {
+        const u32 slot = func_08B77D40(game);
+        put(game, slot, word(game, record + 0x20u));
+    }
+    return func_08B71EC8(game, word(game, record + 0x18u), word(game, record + 0x1Cu));
+}
+
+} // namespace
+
+// The libm two-argument wrapper (domain error when y = 0) with SVID error handling: r = func_08B6AD94(x, y); unless the mode word at
+// 0x08C96698 is -1, y or x is NaN (func_08B6ECB0) or y is not 0, a record {type 1, name 0x08CB5E5C, arg1 = x, arg2 = y, err 0} gets
+// retval = x in mode 0, else 0.0 / 0.0; in mode 2, or when matherr (func_08B6E524) does not handle it, errno = EDOM.
+GT_FUNCTION(0x08B6728Cu, func_08B6728C, Float, (Game &game, float x, float y)) {
+    Frame frame(game, 0x50u);
+    const float result = func_08B6AD94(game, x, y);
+    const u32 mode = word(game, 0x08C96698u);
+    if (mode == 0xFFFFFFFFu) return result;
+    if (func_08B6ECB0(game, y) != 0u) return result;
+    if (func_08B6ECB0(game, x) != 0u) return result;
+    if (!(y == 0.0f)) return result;
+    const u32 record = frame.at(0u);
+    put(game, record, 1u);
+    put(game, record + 4u, 0x08CB5E5Cu);
+    put(game, record + 0x20u, 0u);
+    const u64 wide_x = func_08B70F28(game, x);
+    const u32 x_low = static_cast<u32>(wide_x);
+    const u32 x_high = static_cast<u32>(wide_x >> 32);
+    put(game, record + 8u, x_low);
+    put(game, record + 0xCu, x_high);
+    const u64 wide_y = func_08B70F28(game, y);
+    put(game, record + 0x10u, static_cast<u32>(wide_y));
+    put(game, record + 0x14u, static_cast<u32>(wide_y >> 32));
+    bool raise = false;
+    if (mode == 0u) {
+        put(game, record + 0x18u, x_low);
+        put(game, record + 0x1Cu, x_high);
+    } else {
+        const u64 not_a_number = func_08B71720(game, 0u, 0u, 0u, 0u);
+        put(game, record + 0x18u, static_cast<u32>(not_a_number));
+        put(game, record + 0x1Cu, static_cast<u32>(not_a_number >> 32));
+        raise = mode == 2u;
+    }
+    u32 code = 0u;
+    if (raise || func_08B6E524(game) == 0u) code = 0x21u;
+    return finish_math_error(game, record, code);
+}
+
+// The libm logarithm wrapper with SVID error handling: r = func_08B6AF7C(x); unless the mode word at 0x08C96698 is -1, x is NaN or
+// x > 0, a record {name 0x08CB5E64, arg1 = arg2 = x, retval = the double at 0x08CB6608 in mode 0, else minus that at 0x08C96690}
+// gets type 2 (x = 0; mode 2: errno 0x22) or 1 (x < 0); else matherr decides and errno = 0x21 when unhandled (or x < 0 in mode 2).
+GT_FUNCTION(0x08B67418u, func_08B67418, Float, (Game &game, float x)) {
+    Frame frame(game, 0x50u);
+    const float result = func_08B6AF7C(game, x);
+    const u32 mode = word(game, 0x08C96698u);
+    if (mode == 0xFFFFFFFFu) return result;
+    if (func_08B6ECB0(game, x) != 0u) return result;
+    if (0.0f < x) return result;
+    const u32 record = frame.at(0u);
+    put(game, record + 4u, 0x08CB5E64u);
+    put(game, record + 0x20u, 0u);
+    const u64 wide = func_08B70F28(game, x);
+    const u32 low = static_cast<u32>(wide);
+    const u32 high = static_cast<u32>(wide >> 32);
+    put(game, record + 8u, low);
+    put(game, record + 0xCu, high);
+    put(game, record + 0x10u, low);
+    put(game, record + 0x14u, high);
+    if (mode == 0u) {
+        put(game, record + 0x18u, word(game, 0x08CB6608u));
+        put(game, record + 0x1Cu, word(game, 0x08CB660Cu));
+    } else {
+        put(game, record + 0x18u, word(game, 0x08C96690u));
+        put(game, record + 0x1Cu, word(game, 0x08C96694u) ^ 0x80000000u);
+    }
+    u32 code = 0u;
+    if (x == 0.0f) {
+        put(game, record, 2u);
+        if (mode == 2u) {
+            code = 0x22u;
+        } else if (func_08B6E524(game) == 0u) {
+            code = 0x21u;
+        }
+    } else {
+        put(game, record, 1u);
+        if (mode == 2u || func_08B6E524(game) == 0u) code = 0x21u;
+    }
+    return finish_math_error(game, record, code);
+}
+
+} // namespace gt::game

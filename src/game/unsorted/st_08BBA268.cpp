@@ -58,34 +58,6 @@ static void destroy_members_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32
 
 } // namespace
 
-// Destructor of the object `self` without freeing it: releases its two members and leaves the base vtable.
-void func_08BBBD1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    destroy_members_434(rt, ctx, self, frame.at(0u));
-}
-
-// Pops the front node of `list` (head +0, tail +4, count +8). `pair` holds {that node, the node before it or 0}.
-// Returns the node after the popped one and the node before it.
-void func_08BBD1B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0);
-    const u32 pair = argument(ctx, 1);
-    const u32 node = word(rt, pair);
-    const u32 count = word(rt, list + 8u);
-    const u32 previous = word(rt, pair + 4u);
-    const u32 next = word(rt, node != 0u ? node + 4u : 0u);
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, list + 8u, count - 1u);
-    if (previous != 0u) {
-        put(rt, previous + 4u, next);
-        if (next == 0u) put(rt, list + 4u, previous);
-    } else {
-        put(rt, list, next);
-        if (next == 0u) put(rt, list + 4u, 0u);
-    }
-    give_pair(ctx, next, previous);
-}
-
 } // namespace st_08BBA268
 } // namespace gt::game
 
@@ -224,5 +196,3 @@ GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 coun
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BBBD1Cu, gt::game::st_08BBA268::func_08BBBD1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBD1B8u, gt::game::st_08BBA268::func_08BBD1B8, gt::ReturnKind::DoubleWord);

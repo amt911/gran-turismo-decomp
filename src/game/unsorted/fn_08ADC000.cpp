@@ -1,6 +1,7 @@
 // Functions from 08ADC000 on, in address order.
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
@@ -45,6 +46,77 @@ GT_FUNCTION(0x08ADC230u, func_08ADC230, Word, (Game &game, u32 x)) {
     const u32 record = func_08ADB278(game, x, 0u);
     if (record != 0u) put(game, record + 0x198u, word(game, record + 0x198u) - 1u);
     return func_08AEB82C(game);
+}
+
+// Looks the name `key` up in the sorted table of `owner` (8-byte entries, binary search); returns 1 when it was found and known.
+// Types 3-6 store 0 / 0x10 / 0x11 / 0x12 in out_type and the halfword +0 in out_index; types 1-2 store the type in out_type,
+// the low 12 bits of the halfword +2 in out_index and the halfword +0 in out_value. A null or empty key returns 0 at once.
+GT_FUNCTION(0x08ADC4E0u, func_08ADC4E0, Word, (Game &game, u32 owner, u32 key, u32 out_type, u32 out_index, u32 out_value)) {
+    Frame frame(game, 0x40u);
+    put(game, frame.at(4u), out_index);
+    put(game, frame.at(8u), out_value);
+    put(game, frame.at(0u), owner);
+    put(game, frame.at(0xCu), 0u);  // the answer
+    if (key == 0u || u8_at(game, key) == 0u) return 0u;
+    const auto finish = [&]() {
+        func_08ADC230(game, word(game, frame.at(0u)));
+        return word(game, frame.at(0xCu));
+    };
+    if (func_08ADC1CC(game, owner) == 0u) return finish();
+    const u32 block = func_08ADB278(game, word(game, frame.at(0u)), 0x08C90EECu);
+    if (block == 0u || word(game, block + 0x3Cu) == 0u) return finish();
+    if (out_type != 0u) put(game, out_type, 0xFFFFFFFFu);
+    // The two other outputs live in the frame, where the callees may change them: read them again at every use.
+    if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), 0u);
+    if (word(game, frame.at(8u)) != 0u) put(game, word(game, frame.at(8u)), 0u);
+    s32 high = signed_of(word(game, block + 0x40u) - 1u);
+    if (high < 0) return finish();
+    s32 low = 0;
+    u32 middle = 0u;
+    u32 entry_field = 0u;
+    for (;;) {
+        middle = static_cast<u32>(low) + static_cast<u32>(signed_of(static_cast<u32>(high) - static_cast<u32>(low)) >> 1);
+        entry_field = word(game, block + 0x3Cu) + middle * 8u + 8u;
+        const s32 order = signed_of(gt_libc_strcmp(game, word(game, block + 0x14u) + word(game, entry_field + 4u), key));
+        if (order > 0) {
+            high = signed_of(middle - 1u);
+        } else {
+            low = signed_of(middle + 1u);
+            if (order == 0) break;
+        }
+        if (high < low) return finish();
+    }
+    u32 field = entry_field;
+    u32 kind = word(game, field) >> 28;
+    if (kind == 0u) {
+        bool found = false;
+        if (static_cast<s32>(middle) > 0) {
+            const u32 previous = word(game, block + 0x3Cu) + middle * 8u;
+            if (gt_libc_strcmp(game, word(game, block + 0x14u) + word(game, previous + 4u), key) == 0u) {
+                field = previous;
+                kind = word(game, field) >> 28;
+                found = true;
+            }
+        }
+        if (!found) {
+            if (!(static_cast<s32>(middle) < signed_of(word(game, block + 0x40u) - 1u))) return finish();
+            field = word(game, block + 0x3Cu) + middle * 8u + 0x10u;
+            if (gt_libc_strcmp(game, word(game, block + 0x14u) + word(game, field + 4u), key) != 0u) return finish();
+            kind = word(game, field) >> 28;
+        }
+    }
+    if (kind >= 7u) return finish();
+    if (kind == 1u || kind == 2u) {
+        if (out_type != 0u) put(game, out_type, kind == 1u ? 1u : 2u);
+        if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), static_cast<u32>(s16_at(game, field + 2u)) & 0xFFFu);
+        if (word(game, frame.at(8u)) != 0u) put(game, word(game, frame.at(8u)), u16_at(game, field));
+        put(game, frame.at(0xCu), 1u);
+    } else if (kind >= 3u && kind <= 6u) {
+        if (out_type != 0u) put(game, out_type, kind == 3u ? 0u : 0xCu + kind);
+        if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), u16_at(game, field));
+        put(game, frame.at(0xCu), 1u);
+    }
+    return finish();
 }
 
 // Whether the chosen count of an entry is positive.
@@ -349,6 +421,48 @@ GT_FUNCTION(0x08ADD800u, func_08ADD800, Word, (Game &game, u32 key, u32 value)) 
         result = static_cast<s32>(fallback) < 0 ? 0x80u : fallback;
     }
     return result;
+}
+
+// Looks name up in table table_id (func_08ADB278) and copies its text into the string at output: a name in [word +0x3C, word +0x4C)
+// is used as is, others are strcmp'd against the word +0x40 entries. Copies name+strlen+1 if word +0x44, then word +0x48.
+GT_FUNCTION(0x08ADD8D8u, func_08ADD8D8, Void, (Game &game, u32 table_id, u32 name, u32 output)) {
+    Frame frame(game, 0x20u);
+    const u32 guard = (table_id >> 31u) | (name < 1u ? 1u : 0u);
+    put(game, output, 0u);
+    if (guard != 0u) return;
+    const u32 table = func_08ADB278(game, table_id, 0u);
+    if (table == 0u) return;
+    if (word(game, table + 0x3Cu) == 0u) return;
+    const s32 name_number = signed_of(name);
+    // Names from the first count up to the second one are used as they are; the others are searched.
+    const bool direct = name_number >= s32_at(game, table + 0x3Cu) && name_number < s32_at(game, table + 0x4Cu);
+    if (!direct) {
+        s32 count = s32_at(game, table + 0x40u);
+        s32 index = 0;
+        bool matched = false;
+        while (!matched && index < count) {
+            const u32 entries = word(game, table + 0x3Cu);
+            const u32 text = word(game, entries + static_cast<u32>(index) * 8u + 0xCu);
+            const u32 candidate = text != 0u ? word(game, table + 0x14u) + text : 0x08C90E14u;
+            const u32 compared = gt_libc_strcmp(game, candidate, name);
+            count = s32_at(game, table + 0x40u);
+            if (compared == 0u) {
+                name = candidate;
+                matched = true;
+            } else {
+                ++index;
+            }
+        }
+        if (index >= count) return;
+    }
+    if (word(game, table + 0x44u) != 0u) {
+        u32 end = name;
+        while (u8_at(game, end) != 0u) ++end;
+        func_08ADDBE8(game, output, end + 1u);
+    }
+    const u32 alternative = word(game, table + 0x48u);
+    if (alternative == 0u) return;
+    func_08ADDBE8(game, output, alternative);
 }
 
 // The looked-up value when its flag bit is set, else a default string.

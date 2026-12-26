@@ -381,8 +381,6 @@ void check_record_kind(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08B2E064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0u), G[31]); call_here(rt, ctx, 0x08C7A9E8u); } G[3] = 0x80020064u; G[4] = 0x7D0u; if (G[2] == G[3]) { jump(ctx, 0x08B32A34u); return; } jump(ctx, 0x08C7A988u); } }
-void func_08B55924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pack_bit_widths(rt, ctx); }
-void func_08B53210(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; pick_offset(ctx); }
 #undef G
 #undef load8
 #undef load16
@@ -394,5 +392,3 @@ void func_08B53210(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (v
 
 #define HOT260(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_260::name, gt::ReturnKind::kind)
 // HOT260(0x08B2E064u, func_08B2E064, Word);  // no comparable synthetic case yet
-HOT260(0x08B55924u, func_08B55924, Word);
-HOT260(0x08B53210u, func_08B53210, Word);

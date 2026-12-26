@@ -484,6 +484,141 @@ GT_FUNCTION(0x089CB144u, func_089CB144, Void, (Game &game)) {
     func_089CAF8C(game, object);
 }
 
+// func_089CB534(self): after func_08A00AB0(self), nothing when func_08968DE4(self) is 0. With n = self->+0x120 and rows s2 =
+// (self->+0xF0 - 1) / n + 1 (the quotient is kept at frame +0x30) the four vectors at +0x144 (bytes, n), +0x12C (floats, n), +0x150
+// (bytes, s2) and +0x138 (floats, s2) are resized (func_08C01FB8 / 08C01DFC for bytes, func_08BEF324 / 08BEF1A8 for floats; new
+// items 0) and cleared. Over the chain self->+0xF4, func_08968A38(...), whose items func_08A00448(self, item) accepts, the
+// item's extents (func_0896B7AC, func_08966B20) are added to the per-column maximum floats [+0x12C][s6] and per-row maxima
+// [+0x138][fp] (and the flag bytes set when func_089670DC / func_08967124 say so) with s6 counting columns and fp rows. Then the
+// counts +0x15C / +0x160 of flagged columns / rows and the sums f22 / f20 of the maxima are formed, adjusted by func_08A0D048's
+// margins (+0x124 and +0x128 spacings) when positive, and func_08966CF0(self) is called with f12 = f22, f13 = f20.
+GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, u32 self, u32 extra)) {
+    Frame frame(game, 0x80u);
+    func_08A00AB0(game, self, extra);
+    if (func_08968DE4(game, self) == 0u) return;
+    const u32 bytes_a = self + 0x144u;
+    const u32 floats_b = self + 0x12Cu;
+    const u32 bytes_c = self + 0x150u;
+    const u32 floats_d = self + 0x138u;
+    const s32 dividend = signed_of(word(game, self + 0xF0u)) - 1;
+    const s32 divisor = signed_of(word(game, self + 0x120u));
+    const s32 last_row = quotient(dividend, divisor);
+    put(game, frame.at(0x30u), static_cast<u32>(last_row));
+    const u32 rows = static_cast<u32>(last_row) + 1u;
+    // vector<byte> resized to `wanted` items: grown with func_08C01FB8(vector, end, missing, &0),
+    // shrunk with func_08C01DFC(vector, begin + wanted, end).
+    const auto resize_bytes = [&](u32 vector, u32 wanted, u32 fill) {
+        const u32 begin = word(game, vector);
+        const u32 end = word(game, vector + 4u);
+        const u32 size = end - begin;
+        if (wanted == size) return;
+        put8(game, fill, 0u);
+        if (wanted < size) func_08C01DFC(game, vector, begin + wanted, end);
+        else func_08C01FB8(game, vector, end, wanted - size, fill);
+    };
+    const auto resize_floats = [&](u32 vector, u32 wanted, u32 fill) {
+        const u32 begin = word(game, vector);
+        const u32 end = word(game, vector + 4u);
+        const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
+        if (wanted == size) return;
+        put(game, fill, 0u);
+        if (wanted < size) func_08BEF1A8(game, vector, begin + (wanted << 2), end);
+        else func_08BEF324(game, vector, end, wanted - size, fill);
+    };
+    resize_bytes(bytes_a, word(game, self + 0x120u), frame.at(1u));
+    resize_floats(floats_b, word(game, self + 0x120u), frame.at(8u));
+    resize_bytes(bytes_c, rows, frame.at(0u));
+    resize_floats(floats_d, rows, frame.at(4u));
+    for (s32 index = 0; index < signed_of(word(game, self + 0x120u)); ++index) {
+        put(game, word(game, floats_b) + static_cast<u32>(index) * 4u, 0u);
+        put8(game, word(game, bytes_a) + static_cast<u32>(index), 0u);
+    }
+    for (u32 index = 0u; signed_of(rows) > 0 && index != rows; ++index) {
+        put(game, word(game, floats_d) + index * 4u, 0u);
+        put8(game, word(game, bytes_c) + index, 0u);
+    }
+    u32 item = word(game, self + 0xF4u);
+    if (item != 0u) {
+        u32 column = 0u;
+        u32 row = 0u;
+        do {
+            if (func_08A00448(game, self, item) != 0u) {
+                func_0896B7AC(game, item, frame.at(0xCu), frame.at(0x10u));
+                func_08966B20(game, item, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u));
+                const u32 width = word(game, frame.at(0x14u)) + word(game, frame.at(0x18u));
+                float f2 = static_cast<float>(signed_of(width));
+                const u32 height = word(game, frame.at(0x1Cu)) + word(game, frame.at(0x20u));
+                float f1 = static_cast<float>(signed_of(height));
+                f2 = f2 + float_at(game, frame.at(0xCu));
+                float f3 = f1 + float_at(game, frame.at(0x10u));
+                put_float(game, frame.at(0xCu), f2);
+                put_float(game, frame.at(0x10u), f3);
+                const u32 column_slot = word(game, floats_b) + column * 4u;
+                if (float_at(game, column_slot) < f2) {
+                    put_float(game, column_slot, f2);
+                    f3 = float_at(game, frame.at(0x10u));
+                }
+                const u32 row_slot = word(game, floats_d) + row * 4u;
+                if (float_at(game, row_slot) < f3) put_float(game, row_slot, f3);
+                if (func_089670DC(game, item) != 0u) put8(game, word(game, bytes_a) + column, 1u);
+                if (func_08967124(game, item) != 0u) put8(game, word(game, bytes_c) + row, 1u);
+                ++column;
+                if (column == word(game, self + 0x120u)) {
+                    ++row;
+                    column = 0u;
+                }
+            }
+            item = func_08968A38(game, item);
+        } while (item != 0u);
+    }
+    put(game, self + 0x15Cu, 0u);
+    float f22 = 0.0f;
+    const s32 columns = signed_of(word(game, self + 0x120u));
+    if (columns > 0) {
+        for (s32 index = 0; index < columns; ++index) {
+            const float value = float_at(game, word(game, floats_b) + static_cast<u32>(index) * 4u);
+            const s32 flagged = s8_at(game, word(game, bytes_a) + static_cast<u32>(index));
+            f22 = f22 + value;
+            if (flagged != 0) put(game, self + 0x15Cu, word(game, self + 0x15Cu) + 1u);
+        }
+    }
+    put(game, self + 0x160u, 0u);
+    float f20 = 0.0f;
+    if (signed_of(rows) > 0) {
+        for (u32 index = 0u; index != rows; ++index) {
+            const float value = float_at(game, word(game, floats_d) + index * 4u);
+            const s32 flagged = s8_at(game, word(game, bytes_c) + index);
+            f20 = f20 + value;
+            if (flagged != 0) put(game, self + 0x160u, word(game, self + 0x160u) + 1u);
+        }
+    }
+    const float zero = 0.0f;
+    if (zero < f22 || zero < f20) {
+        func_08A0D048(game, self, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u));
+        if (zero < f22) {
+            const u32 before = word(game, frame.at(0x14u));
+            const u32 count = word(game, self + 0x120u) - 1u;
+            const float spacing = float_at(game, self + 0x124u);
+            float f1 = static_cast<float>(signed_of(count));
+            const u32 sum = before + word(game, frame.at(0x18u));
+            f1 = psp_mul(f1, spacing);
+            const float f2 = static_cast<float>(signed_of(sum));
+            f1 = f1 + f22;
+            f22 = f1 + f2;
+        }
+        if (zero < f20) {
+            const u32 before = word(game, frame.at(0x1Cu));
+            const u32 sum = before + word(game, frame.at(0x20u));
+            float f1 = static_cast<float>(last_row);
+            f1 = psp_mul(f1, float_at(game, self + 0x128u));
+            f1 = f1 + f20;
+            const float f2 = static_cast<float>(signed_of(sum));
+            f20 = f1 + f2;
+        }
+    }
+    func_08966CF0(game, self, f22, f20);
+}
+
 // A constructor: 0x08A0D658(self), the vtables 0x08CC9FD8 at *self and 0x08CCA230 at self + 0x38, the constant 2 at
 // self + 0x120, and self + 0x124 .. self + 0x160 zeroed (the four three-word groups at +0x12C, +0x138, +0x144 and +0x150
 // among them).

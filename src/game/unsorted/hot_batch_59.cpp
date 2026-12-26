@@ -36,21 +36,6 @@ void finish_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std:
 
 // --- Node initialisers: this[0] = a, this[1] = *p, this[2] = p[1], this[3] = 0, then a per-type routine (tail call) ---
 
-void node_init_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const std::unordered_map<std::uint32_t, std::uint32_t> kTargets = {
-        {0x08BE8E0Cu, 0x08BE8DE8u}, {0x08BEF04Cu, 0x08BEF030u}, {0x08C0800Cu, 0x08C07FE8u}, {0x08C02424u, 0x08C02400u},
-        {0x08C12044u, 0x08C12020u}, {0x08C09694u, 0x08C09670u}, {0x08BF5AC0u, 0x08BF5A9Cu}, {0x08C0645Cu, 0x08C06438u},
-        {0x08C18EB0u, 0x08C18E94u}, {0x08C14738u, 0x08C14714u}, {0x08C0B44Cu, 0x08C0B428u},
-    };
-    const std::uint32_t self = ctx.gpr[4], pair = ctx.gpr[6];
-    const std::uint32_t first = word(rt, pair), second = word(rt, pair + 4u);
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 8u, second);
-    put(rt, self + 4u, first);
-    put(rt, self + 12u, 0u);
-    tail_call(ctx, kTargets.at(ctx.pc), {});
-}
-
 // --- Wrappers that build a value into a local holder (sp + 0), assign it to a1's holder and destroy it ---
 
 // --- Float getters: func_0896A35C / func_08969B98 (they look like layout routines) fill the float at sp + 0 (the other out parameters are 0) ---
@@ -111,30 +96,10 @@ void func_08B1B99C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B2E28Cu, {o});
 }
-// func_08B851D0 / func_08B87514(o, p) -> o: the virtual +0x9C of p, called with (o, p).
-void virtual_of_second(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t o = ctx.gpr[4], p = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, p) + 156u), {o, p});
-    ctx.gpr[2] = o;
-}
 } // namespace hot_batch_59
 } // namespace gt::game
 
 #define HOT59(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_59::name, gt::ReturnKind::kind)
-HOT59(0x08BE8E0Cu, node_init_then, Word);
-HOT59(0x08BEF04Cu, node_init_then, Word);
-HOT59(0x08C0800Cu, node_init_then, Word);
-HOT59(0x08C02424u, node_init_then, Word);
-HOT59(0x08C12044u, node_init_then, Word);
-HOT59(0x08C09694u, node_init_then, Word);
-HOT59(0x08BF5AC0u, node_init_then, Word);
-HOT59(0x08C0645Cu, node_init_then, Word);
-HOT59(0x08C18EB0u, node_init_then, Word);
-HOT59(0x08C14738u, node_init_then, Word);
-HOT59(0x08C0B44Cu, node_init_then, Word);
-HOT59(0x08B851D0u, virtual_of_second, Word);
-HOT59(0x08B87514u, virtual_of_second, Word);
 // Written but not registered: compared 0 in every fast run (no route calls func_08AD95A0, func_08B28CD4, func_08B34DC0 or
 // func_08B1B99C from outside their generated unit), so nothing could verify them.
 // HOT59(0x08B28CD4u, func_08B28CD4, Word);

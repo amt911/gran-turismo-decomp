@@ -39,43 +39,6 @@ bool guard_acquire(Runtime &rt, AllegrexContext &ctx, u32 guard) {
     return byte_at(rt, guard) == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
 }
 
-// 0x08860740
-void func_08860740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    const u32 entry_offset = index * 0x50u + 0x4120u;
-    const u32 entry = self + entry_offset;
-    u32 v0 = entry_offset;
-    if (byte_at(rt, entry + 0x18u) == 0u) {
-        const u32 record_block = word(rt, word(rt, self + 0x3F50u)) + static_cast<u32>(signed_half_at(rt, entry + 0x1Eu)) * 0x188u;
-        const u32 before = word(rt, record_block + 0x28u);
-        v0 = call(rt, ctx, 0x0885D478u, {record_block, argument});
-        const u32 after = word(rt, record_block + 0x28u);
-        if (before != after) {
-            const u32 workspace = frame.at(0x0u);
-            const u32 pair = frame.at(0x8u);
-            const u32 first = frame.at(0x40u);
-            const u32 end = frame.at(0xA0u);
-            call(rt, ctx, 0x088A79ACu, {workspace, 0u});
-            for (u32 part = first; part != end; part += 0x30u) call(rt, ctx, 0x08897B8Cu, {part});
-            call(rt, ctx, 0x08866510u, {word(rt, entry + 0x44u), word(rt, entry + 0x48u), pair, workspace, first});
-            const u32 flag = static_cast<u32>(static_cast<std::int8_t>(byte_at(rt, frame.at(0x12u))));
-            set_byte(rt, frame.at(0x13u), after);
-            call(rt, ctx, 0x088661B8u, {word(rt, entry + 0x44u), word(rt, entry + 0x48u), pair, workspace, flag, first});
-            call(rt, ctx, 0x08860664u, {self, index, after});
-            call(rt, ctx, 0x0885DFE4u, {self, index});
-            for (u32 part = end - 0x30u;; part -= 0x30u) {
-                call(rt, ctx, 0x088978B4u, {part});
-                if (part == first) break;
-            }
-            v0 = call(rt, ctx, 0x088A7548u, {workspace});
-        }
-    }
-    ctx.gpr[2] = v0;
-}
-
 // 0x0887FFBC.
 void construct_pair_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -146,21 +109,9 @@ void append_fill(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 le
     }
     ctx.gpr[2] = self;
 }
-void func_08B86598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    append_fill(rt, ctx, 0x08C97C00u, 0x08B864ECu, 0x08CB7430u);
-}
-void func_08B99D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    append_fill(rt, ctx, 0x08C9FFB4u, 0x08B951FCu, 0x08CBF760u);
-}
-
 } // namespace
 
 } // namespace hot_batch_337
 } // namespace gt::game
 
 #define HOT337(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_337::name, gt::ReturnKind::kind)
-HOT337(0x08860740u, func_08860740, Word);
-HOT337(0x08B86598u, func_08B86598, Word);
-HOT337(0x08B99D6Cu, func_08B99D6C, Word);

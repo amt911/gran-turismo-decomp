@@ -214,46 +214,6 @@ void release_reference_as_original(Runtime &rt, AllegrexContext &ctx, u32 object
     if (weak != 1u) return;
     (void)call_virtual(rt, ctx, object, 0xCu, {object});
 }
-void func_08B98FB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 inner = call_set(rt, ctx, 0x08B62344u, {0x30u});
-    (void)call_set(rt, ctx, 0x088B11D4u, {inner});
-    put(rt, inner, 0x08CBFCA8u);
-    put8(rt, inner + 0x2Cu, 0u);
-    put(rt, frame.at(8u), inner);
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first, 0x08CBFCC0u);
-    put(rt, first + 4u, 1u);
-    put(rt, first + 8u, 1u);
-    put(rt, first + 0xCu, inner);
-    put(rt, frame.at(0xCu), first);
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), inner, inner, 1u});
-    put(rt, frame.at(0x10u), word(rt, self));
-    const u32 strong = word(rt, self + 4u);
-    put(rt, frame.at(0x14u), strong);
-    if (strong != 0u) {
-        const u32 count = word(rt, strong + 4u);
-        put(rt, strong + 4u, count + 1u);
-    }
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0x68u});
-    (void)call_set(rt, ctx, 0x088B0418u, {second, frame.at(0x10u), frame.at(8u)});
-    put(rt, frame.at(0u), second);
-    const u32 third = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, third, 0x08CBFBF8u);
-    put(rt, third + 4u, 1u);
-    put(rt, third + 8u, 1u);
-    put(rt, third + 0xCu, second);
-    put(rt, frame.at(4u), third);
-    (void)call_set(rt, ctx, 0x08B97820u, {frame.at(4u), second == 0u ? 0u : second + 0x20u, second});
-    // `lw a0, 0(sp)` in the delay slot: the object's VALUE, not the address of the slot.
-    (void)call_set(rt, ctx, 0x088B0C18u, {word(rt, frame.at(0u))});
-    release_reference_as_original(rt, ctx, word(rt, frame.at(4u)));
-    release_reference_as_original(rt, ctx, word(rt, frame.at(0x14u)));
-    release_reference_as_original(rt, ctx, word(rt, frame.at(0xCu)));
-}
-
 // The original's null-object debug assert: 0x08A5BB7C(message) before the dereference that will fault anyway.
 inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
     if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
@@ -323,4 +283,3 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_f14::name, gt::ReturnKind::kind)
-MAIN23(0x08B98FB8u, func_08B98FB8, Word);

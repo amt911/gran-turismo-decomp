@@ -35,31 +35,6 @@ u32 call_a0(Runtime &rt, AllegrexContext &ctx, u32 address, u32 a0, u32 a1 = 0u)
 
 } // namespace
 
-void func_08B40F28(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 handler = ctx.gpr[5];
-
-    const u32 source = word(rt, self + 0xB0u);
-    const u32 vtable = word(rt, source);
-    ctx.gpr[3] = vtable;  // a virtual that sets no v1 leaves the vtable there: the key's high word
-    const u32 key_low = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {source});
-    const u32 key_high = ctx.gpr[3];
-
-    u32 node = call_a0(rt, ctx, 0x08B3F360u, self + 0x8DCu);
-    while (node != 0u) {
-        const u32 entry = word(rt, node);
-        if (word(rt, entry + 0x38u) == key_low && word(rt, entry + 0x3Cu) == key_high) {
-            (void)call_a0(rt, ctx, 0x08B3E7FCu, handler, entry);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 8u);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace big_08B40F28
 } // namespace gt::game
 
-GT_DECOMP(0x08B40F28u, gt::game::big_08B40F28::func_08B40F28, gt::ReturnKind::Word);

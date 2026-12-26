@@ -1,0 +1,101 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The object held by `holder`, which is filled from `source`; an empty one is reported.
+u32 fetch_object_066(Game &game, u32 holder, u32 source) {
+    func_089AB370(game, holder, source);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+// Stores the new value of `result` in `slot` and lets go of the two temporary holders.
+void return_value_066(Game &game, u32 slot, u32 result, u32 holder) {
+    if (slot != result) gt_core_holder_reset(game, slot, word(game, result));
+    gt_core_holder_destroy(game, result);
+    gt_core_holder_destroy(game, holder);
+}
+
+} // namespace
+
+// Script property accessor for the flag byte at +0x200: mode 0 returns it in `slot` as an integer object, mode > 0
+// sets it from the first item's virtual +0x3C.
+GT_FUNCTION(0x089ADB38u, func_089ADB38, Void, (Game &game, u32 slot, u32 source, u32 mode, u32 items)) {
+    Frame frame(game, 0x20u);
+    const u32 result = frame.at(0u);
+    const u32 holder = frame.at(4u);
+    if (mode == 0u) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const u32 info = word(game, object + 0x14u);
+        const u32 flag = u8_at(game, info + 0x200u) != 0u ? 1u : 0u;
+        adhoc_new_integer_object(game, result, flag);
+        return_value_066(game, slot, result, holder);
+    } else if (signed_of(mode) > 0) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const u32 item = word(game, items);
+        const u32 info = word(game, object + 0x14u);
+        if (item == 0u) gt_core_null_object_check(game);
+        const u32 flag = call_virtual(game, item, 0x3Cu, {item}).v0 != 0u ? 1u : 0u;
+        put8(game, info + 0x200u, flag);
+        gt_core_holder_destroy(game, holder);
+    }
+}
+
+// Script property accessor through 0x089775D8 / 0x08977610: mode 0 returns the value in `slot` as a float object,
+// mode > 0 sets it from the first item's virtual +0x54.
+GT_FUNCTION(0x089ADD40u, func_089ADD40, Void, (Game &game, u32 slot, u32 source, u32 mode, u32 items)) {
+    Frame frame(game, 0x20u);
+    const u32 result = frame.at(0u);
+    const u32 holder = frame.at(4u);
+    if (mode == 0u) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const float value = func_089775D8(game, word(game, object + 0x14u));
+        adhoc_new_float_object(game, result, value);
+        return_value_066(game, slot, result, holder);
+    } else if (signed_of(mode) > 0) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const u32 item = word(game, items);
+        const u32 info = word(game, object + 0x14u);
+        // The check's f0 stays for a method that sets none.
+        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
+        const float value = call_virtual(game, item, 0x54u, {item}).f0;
+        func_08977610(game, info, value);
+        gt_core_holder_destroy(game, holder);
+    }
+}
+
+// Script property accessor for the float at +0x170: mode 0 returns it in `slot` as a float object, mode > 0 sets it
+// from the first item's virtual +0x54.
+GT_FUNCTION(0x089ADE38u, func_089ADE38, Void, (Game &game, u32 slot, u32 source, u32 mode, u32 items)) {
+    Frame frame(game, 0x20u);
+    const u32 result = frame.at(0u);
+    const u32 holder = frame.at(4u);
+    if (mode == 0u) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const u32 info = word(game, object + 0x14u);
+        adhoc_new_float_object(game, result, float_at(game, info + 0x170u));
+        return_value_066(game, slot, result, holder);
+    } else if (signed_of(mode) > 0) {
+        const u32 object = fetch_object_066(game, holder, source);
+        const u32 item = word(game, items);
+        const u32 info = word(game, object + 0x14u);
+        // The check's f0 stays for a method that sets none.
+        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
+        const float value = call_virtual(game, item, 0x54u, {item}).f0;
+        put_float(game, info + 0x170u, value);
+        gt_core_holder_destroy(game, holder);
+    }
+}
+
+} // namespace gt::game

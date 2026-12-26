@@ -11,6 +11,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -311,6 +312,134 @@ GT_FUNCTION(0x08A2AEDCu, MSystemUtility_createAdHoc, Word, (Game &game, u32 self
     const u32 held = word(game, chosen);
     if (self != chosen) gt_core_holder_reset(game, self, held);
     gt_core_holder_destroy(game, chosen);
+    return func_08ACC0F4(game, state);
+}
+
+// Starts loading the resource named by a script value and waits for it with a timeout; the result string says what happened.
+// `result` receives the result string, `count` is the number of script values at `values`.
+GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result, u32 count, u32 values)) {
+    const s32 wanted = static_cast<s32>(count);
+    Frame frame(game, 0x80u);
+    const u32 state = frame.at(0x30u);
+    func_08ACC220(game, state);
+    // Writes a result code into `result` through a temporary string at `offset`.
+    const auto answer = [&](u32 offset, u32 code) {
+        const u32 temporary = frame.at(offset);
+        adhoc_new_bool_object(game, temporary, code);
+        if (result != temporary) gt_core_holder_reset(game, result, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    };
+    // Drops the reference of the string held at `offset`.
+    const auto release = [&](u32 offset) {
+        const u32 chars = word(game, frame.at(offset));
+        const u32 header = chars - 0xCu;
+        if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, chars - 0x4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, header);
+    };
+
+    u32 started = 0u;
+    u32 value = 0u;
+    if (wanted > 0) value = word(game, values);
+    if (value == 0u) {
+        started = func_08ACBD20(game, state, 0u, 0u);
+    } else {
+        const u32 first_class = func_08A6BF34(game);
+        if (gt_game_isInstanceOf(game, value, first_class) != 0u) {
+            u32 option = 0u;
+            if (wanted == 2) {
+                const u32 second = word(game, values + 0x4u);
+                if (second == 0u) gt_core_null_object_check(game);
+                option = call_virtual(game, second, 0x4Cu, {second}).v0;
+            }
+            value = word(game, values);
+            if (value == 0u) gt_core_null_object_check(game);
+            call_virtual(game, value, 0xCu, {frame.at(0x24u), value});
+            started = func_08ACBD20(game, state, word(game, frame.at(0x24u)), option);
+            release(0x24u);
+        } else {
+            value = word(game, values);
+            if (value == 0u) gt_core_null_object_check(game);
+            const u32 second_class = func_08A80ED0(game);
+            if (gt_game_isInstanceOf(game, value, second_class) == 0u) {
+                answer(0xCu, 0u);
+                return func_08ACC0F4(game, state);
+            }
+            func_08A6BA34(game, frame.at(0x24u), values);
+            u32 slot = func_08A6BBE8(game, frame.at(0x24u), 0x08CAC004u);
+            u32 object = word(game, slot);
+            if (object == 0u) gt_core_null_object_check(game);
+            const u32 port = call_virtual(game, object, 0x3Cu, {object}).v0;
+            put(game, frame.at(0x38u), port);
+            slot = func_08A6BBE8(game, frame.at(0x24u), 0x08CAC00Cu);
+            object = word(game, slot);
+            if (object == 0u) gt_core_null_object_check(game);
+            call_virtual(game, object, 0xCu, {frame.at(0x28u), object});
+            func_08B7C830(game, frame.at(0x3Cu), word(game, frame.at(0x28u)), 0x8u);
+            slot = func_08A6BBE8(game, frame.at(0x24u), 0x08CAC018u);
+            func_08A94DA0(game, frame.at(0x2Cu), slot);
+            object = word(game, frame.at(0x2Cu));
+            if (object == 0u) gt_core_null_object_check(game);
+            const u32 address = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+            put(game, frame.at(0x44u), unaligned_word(game, address));
+            put8(game, frame.at(0x48u), u8_at(game, address + 0x4u));
+            put8(game, frame.at(0x49u), u8_at(game, address + 0x5u));
+
+            u64 timeout = 0x989680u;
+            if (wanted == 2) {
+                const u32 second = word(game, values + 0x4u);
+                if (second == 0u) gt_core_null_object_check(game);
+                const u32 seconds = call_virtual(game, second, 0x3Cu, {second}).v0;
+                if (seconds != 0u)
+                    timeout = static_cast<u64>(static_cast<s64>(static_cast<s32>(seconds)) * 1000000);
+            }
+            const auto now = [&]() -> u64 { return func_08B2E05C(game); };
+            u64 start = now();
+            const auto expired = [&]() { return static_cast<s64>(timeout) < static_cast<s64>(now() - start); };
+
+            bool cancelled = false;
+            while (word(game, 0x08D69170u + 0x4u) == 1u) {
+                func_08B2E2B8(game, 1000u);
+                if (func_08B1A844(game) != 0u) {
+                    cancelled = true;
+                    break;
+                }
+                if (expired()) break;
+            }
+            if (!cancelled) {
+                if (func_08B3209C(game, 0x08D69170u, frame.at(0x38u)) == 0u) {
+                    answer(0x20u, 0u);
+                } else {
+                    start = now();
+                    for (;;) {
+                        if (func_08B319FC(game) == 1u || word(game, 0x08D69170u + 0x8u) != 0u) {
+                            if (func_08B319FC(game) != 1u) answer(0x14u, 0u);
+                            else answer(0x10u, 1u);
+                            break;
+                        }
+                        func_08B2E2B8(game, 1000u);
+                        if (func_08B1A844(game) != 0u) {
+                            answer(0x1Cu, 0u);
+                            break;
+                        }
+                        if (expired()) {
+                            answer(0x18u, 0u);
+                            break;
+                        }
+                    }
+                }
+            }
+            gt_core_holder_destroy(game, frame.at(0x2Cu));
+            release(0x28u);
+            gt_core_holder_destroy(game, frame.at(0x24u));
+            return func_08ACC0F4(game, state);
+        }
+    }
+    if (started == 0u) {
+        answer(0x8u, 0u);
+    } else {
+        func_08A2AA84(game, state);
+        answer(0x4u, 1u);
+    }
     return func_08ACC0F4(game, state);
 }
 

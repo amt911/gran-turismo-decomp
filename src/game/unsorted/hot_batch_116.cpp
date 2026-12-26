@@ -455,89 +455,6 @@ void func_08883E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x16ECu, word(rt, self + 0x16ECu) | 4u);
     ctx.gpr[2] = word(rt, self + 0x16F4u);
 }
-//REG HOT116(0x08883E74u, func_08883E74, Word);
-// func_08888D58(self, out, query, source): count = self's virtual slot 0x2C; nothing when it is <= 0. With index = source's
-// slot 0x64 and the query object's slot 0x1C(query, index) giving an object whose slot 0x50 fills a frame result (flag byte
-// frame +0), the value frame +0x20 is source's slot 0x60 (0 when that is 1 and the flag is set) or 4 when index is outside
-// 0 <= index < count. A frame array of `count` 20-byte entries {4 floats} is filled by self's slot 0x30(result, self, i)
-// (frame result: object +0, shared control block +4; the object's slot 0x2C gives the floats at result +8, zeros without an
-// object; the control block released), handed to func_089101F0(out->+0, array, count), then for each i: slot 0x30 again, and
-// with query's slot 0x1C(query, i) = item (non-zero) and its slot 0x18(query, i) = source2, a3 = (source2's slots 0xC and
-// 0x10 both non-zero), the result object's slot 0x18(object, out, item, a3, i == index, array byte +0x11, frame +0x20)
-// is called; the result's control block is released again.
-void func_08888D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t query = ctx.gpr[6];
-    const std::uint32_t source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t fp = frame.at(0u);
-    put(rt, fp + 0x24u, out);
-    const std::uint32_t count = call_virtual_at(rt, ctx, self, 0x2Cu, {self});
-    if (signed_of(count) <= 0) return;
-    const std::uint32_t index = call_virtual_at(rt, ctx, source, 0x64u, {source});
-    if (signed_of(index) < 0 || !(signed_of(index) < signed_of(count))) {
-        put(rt, fp + 0x20u, 4u);
-    } else {
-        std::uint32_t flag = 0u;
-        const std::uint32_t item = call_virtual_at(rt, ctx, query, 0x1Cu, {query, index});
-        if (item != 0u) {
-            call_virtual_at(rt, ctx, item, 0x50u, {item, fp});
-            flag = byte_u(rt, fp);
-        }
-        const std::uint32_t value = call_virtual_at(rt, ctx, source, 0x60u, {source});
-        put(rt, fp + 0x20u, value);
-        if (flag != 0u) {
-            std::uint32_t adjusted = value;
-            if ((value ^ 1u) == 0u) adjusted = 0u;
-            put(rt, fp + 0x20u, adjusted);
-        }
-    }
-    GuestFrame array_frame(ctx, (count * 20u + 0x22u) & ~0xFu);
-    const std::uint32_t array = array_frame.at(0u);
-    std::uint32_t entry = array;
-    for (std::uint32_t i = 0u; i != count; ++i, entry += 0x14u) {
-        call_virtual_at(rt, ctx, self, 0x30u, {fp, self, i});
-        const std::uint32_t object = word(rt, fp);
-        std::uint32_t floats[4] = {0u, 0u, 0u, 0u};
-        if (object != 0u) {
-            call_virtual_at(rt, ctx, object, 0x2Cu, {object, fp + 8u});
-            floats[0] = word(rt, fp + 8u);
-            floats[1] = word(rt, fp + 0xCu);
-            floats[2] = word(rt, fp + 0x10u);
-            floats[3] = word(rt, fp + 0x14u);
-        }
-        const std::uint32_t control = word(rt, fp + 4u);
-        put(rt, entry, floats[0]);
-        put(rt, entry + 4u, floats[1]);
-        put(rt, entry + 8u, floats[2]);
-        put(rt, entry + 0xCu, floats[3]);
-        if (control != 0u) release_shared(rt, ctx, control);
-    }
-    call_set(rt, ctx, 0x089101F0u, {word(rt, word(rt, fp + 0x24u)), array, count});
-    entry = array;
-    for (std::uint32_t i = 0u; i != count; ++i, entry += 0x14u) {
-        call_virtual_at(rt, ctx, self, 0x30u, {fp, self, i});
-        const std::uint32_t object = word(rt, fp);
-        ctx.gpr[2] = object;
-        if (object != 0u) {
-            const std::uint32_t item = call_virtual_at(rt, ctx, query, 0x1Cu, {query, i});
-            if (item != 0u) {
-                const std::uint32_t second = call_virtual_at(rt, ctx, query, 0x18u, {query, i});
-                std::uint32_t a3 = 0u;
-                if (call_virtual_at(rt, ctx, second, 0xCu, {second}) != 0u) a3 = call_virtual_at(rt, ctx, second, 0x10u, {second}) != 0u ? 1u : 0u;
-                const std::uint32_t result_object = word(rt, fp);
-                const std::uint32_t tail = sext8(byte_u(rt, entry + 0x11u));
-                const std::uint32_t destination = word(rt, fp + 0x24u);
-                const std::uint32_t value = word(rt, fp + 0x20u);
-                const std::uint32_t same = (i ^ index) < 1u ? 1u : 0u;
-                call_virtual_v1(rt, ctx, result_object, 0x18u, {result_object, destination, item, a3, same, tail, value});
-            }
-        }
-        const std::uint32_t control = word(rt, fp + 4u);
-        if (control != 0u) release_shared(rt, ctx, control);
-    }
-}
 //REG HOT116(0x08888D58u, func_08888D58, Word);
 // func_0888C750(self, item, ids, count, flag_a, flag_b): returns count when func_088D4C50(self->+4 + 4) is zero and nothing is
 // listed (count <= 0), otherwise the result of the last func_088936A4. With func_088D4C50 zero, each of the count halfwords in ids
@@ -1325,7 +1242,6 @@ void func_08C4BD80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT116(0x08861CB0u, func_08861CB0, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x0886D88Cu, func_0886D88C, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08883E74u, func_08883E74, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT116(0x08888D58u, func_08888D58, Word);
 // HOT116(0x0888C750u, func_0888C750, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08892C28u, func_08892C28, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08A4AFB4u, func_08A4AFB4, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

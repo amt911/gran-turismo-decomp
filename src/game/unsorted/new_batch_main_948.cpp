@@ -144,34 +144,6 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // negative answer answers 0); then func_08B273A0(a0, 0x100) gates func_08B2740C / func_08B27780 / func_08B27C28,
 // whose non-zero answer is the result. v0 = 0 or 1.
 
-// 0x08B30110 (a0 = object with a thread handle at +0xC and a block at +0x964C): a negative handle returns it;
-// else func_08C7AE78(handle), func_08B2E0B0()'s answer kept for later, func_08B35214()'s answer is locked
-// (func_08B344E0), func_08C7AEB8(handle) runs, func_08B2F17C(0x4C00, 0) allocates the block when it is null
-// (then func_08B35238(0)), the lock is released (func_08B3457C) and func_08B2E0A4 undoes func_08B2E0B0; the
-// handle becomes -1 and v0 = -1.
-void func_08B30110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 handle = word(rt, self + 0xCu);
-    if (static_cast<s32>(handle) < 0) {
-        ctx.gpr[2] = handle;
-        return;
-    }
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08C7AE78u, {handle});
-    const u32 first = call_set(rt, ctx, 0x08B2E0B0u);
-    const u32 thread = call_set(rt, ctx, 0x08B35214u);
-    call_set(rt, ctx, 0x08B344E0u, {thread});
-    call_set(rt, ctx, 0x08C7AEB8u, {word(rt, self + 0xCu)});
-    if (word(rt, self + 0x964Cu) == 0u) {
-        put(rt, self + 0x964Cu, call_set(rt, ctx, 0x08B2F17Cu, {0x4C00u, 0u}));
-        call_set(rt, ctx, 0x08B35238u, {0u});
-    }
-    call_set(rt, ctx, 0x08B3457Cu, {thread});
-    call_set(rt, ctx, 0x08B2E0A4u, {first});
-    put(rt, self + 0xCu, 0xFFFFFFFFu);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
 // 0x08BB0D40 (a0 = first, a1 = end, a2 = descriptor: function at +0, stride at +4): for each 0x400-byte block
 // from a0 to a1 the descriptor's function is called with (block + stride/2); a set low bit of the stride makes
 // the target [word(argument) + function] instead. v0 = the function, v1 = the stride.
@@ -259,4 +231,3 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
 } // namespace gt::game
 
 #define NEW948(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_948::name, gt::ReturnKind::kind)
-NEW948(0x08B30110u, func_08B30110, Word);

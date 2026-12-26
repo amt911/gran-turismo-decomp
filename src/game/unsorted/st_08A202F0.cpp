@@ -60,37 +60,6 @@ static void setup_text_and_handle_359(Runtime &rt, AllegrexContext &ctx, u32 obj
 
 } // namespace
 
-// Looks up an object with 0x08AC32A4, asks it for a flag through 0x08AC3360(object, a3) (0 without an object) and stores a
-// new boolean object holding it into the holder at a0.
-void func_08A202F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 key = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 found = call(rt, ctx, 0x08AC32A4u, {target, argument(ctx, 1), argument(ctx, 2), key});
-    u32 flag = 0u;
-    if (found != 0u) flag = call(rt, ctx, 0x08AC3360u, {found, key});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), flag});
-    move_holder_359(rt, ctx, target, frame.at(0u));
-}
-
-// Stores into the holder at a0 a new boolean object made from 0x08AC3308 of the object 0x08AC32A4 finds.
-void func_08A2055C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 found = call(rt, ctx, 0x08AC32A4u, {target, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-    const u32 flag = call(rt, ctx, 0x08AC3308u, {found});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), flag});
-    move_holder_359(rt, ctx, target, frame.at(0u));
-}
-
-// Stores into the holder at a0 the object 0x08A983D8 makes from 0x08CF6ED8.
-void func_08A21A04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A983D8u, {frame.at(0u), 0x08CF6ED8u});
-    move_holder_359(rt, ctx, target, frame.at(0u));
-}
-
 } // namespace st_08A202F0
 } // namespace gt::game
 
@@ -248,6 +217,3 @@ GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 a1, u32 coun
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A202F0u, gt::game::st_08A202F0::func_08A202F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2055Cu, gt::game::st_08A202F0::func_08A2055C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A21A04u, gt::game::st_08A202F0::func_08A21A04, gt::ReturnKind::Word);

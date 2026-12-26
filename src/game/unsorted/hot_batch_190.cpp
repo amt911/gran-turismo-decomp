@@ -257,36 +257,6 @@ void func_08C2DC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Moves the cursor at +4 of the object in a0 back by the length of [a1, a2), rounded down to 4 bytes. First calls
 // 0x08B79BAC(a1, a2, cursor - a2) with the cursor as it stood; the cursor is re-read after that call. v0 is a1.
 void func_08C3D0C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4]; G[17] = G[5]; G[16] = G[6]; G[2] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = G[16]; G[6] = G[2] - G[6]; call_here(rt, ctx, 0x08B79BACu); G[3] = word(rt, G[18] + 4u); G[16] = (G[16] - G[17]) >> 2 << 2; G[3] -= G[16]; put(rt, G[18] + 4u, G[3]); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Fills `count` records of 0x70 bytes from the start at a0: each record whose address is not 0 becomes a copy of the
-// 0x70-byte template at a2, copied 16 bytes at a time (the four words of a chunk are read before they are written).
-// v0 is the last template word read, or unchanged when nothing was copied.
-void func_08C4AE48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    if (count == 0u) return;
-    u32 record = ctx.gpr[4];
-    const u32 template_begin = ctx.gpr[6];
-    const u32 template_end = template_begin + 0x70u;
-    u32 last = ctx.gpr[2];
-    for (u32 index = 0u; index != count; ++index, record += 0x70u) {
-        if (record == 0u) continue;
-        u32 source = template_begin;
-        u32 destination = record;
-        do {
-            const u32 w0 = word(rt, source);
-            const u32 w1 = word(rt, source + 0x4u);
-            const u32 w2 = word(rt, source + 0x8u);
-            const u32 w3 = word(rt, source + 0xCu);
-            last = w0;
-            put(rt, destination, w0);
-            put(rt, destination + 0x4u, w1);
-            put(rt, destination + 0x8u, w2);
-            put(rt, destination + 0xCu, w3);
-            source += 0x10u;
-            destination += 0x10u;
-        } while (source != template_end);
-    }
-    ctx.gpr[2] = last;
-}
 // Walks the circular list whose head is the word at a0 (next at +0 of each node; the payload at +0x14 goes to
 // 0x08B61FC0 when set; the node itself goes to 0x08B35254). An empty list leaves v0 unchanged; otherwise v0 is the
 // result of the last call to 0x08B35254.
@@ -335,7 +305,6 @@ void func_08C79E44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // HOT190(0x08C121C8u, func_08C121C8, Word);  // no comparable synthetic case yet
 // HOT190(0x08C2DC4Cu, func_08C2DC4C, Word);  // no comparable synthetic case yet
 // HOT190(0x08C3D0C8u, func_08C3D0C8, Word);  // no comparable synthetic case yet
-HOT190(0x08C4AE48u, func_08C4AE48, Word);
 // HOT190(0x08C52288u, func_08C52288, Word);  // no comparable synthetic case yet
 // HOT190(0x08C76340u, func_08C76340, Word);  // no comparable synthetic case yet
 // HOT190(0x08C79E44u, func_08C79E44, Word);  // no comparable synthetic case yet

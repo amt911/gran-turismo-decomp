@@ -140,9 +140,6 @@ void insert_knot(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08A09AFC(Runtime &rt, AllegrexContext &ctx) { insert_knot(rt, ctx); }
-
 } // namespace big_08A09AFC
 } // namespace gt::game
 
-GT_DECOMP(0x08A09AFCu, gt::game::big_08A09AFC::func_08A09AFC, gt::ReturnKind::Void);

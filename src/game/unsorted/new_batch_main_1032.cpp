@@ -304,12 +304,7 @@ void format_value(Runtime &rt, AllegrexContext &ctx, const Formatter &formatter)
 
 } // namespace
 
-void func_08C65724(Runtime &rt, AllegrexContext &ctx) {
-    format_value(rt, ctx, {0x08D77494u, 0x08CDBAB8u, 0x08C614E4u});
-}
-
 } // namespace new_batch_main_1032
 } // namespace gt::game
 
 #define NEW1032(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1032::name, gt::ReturnKind::kind)
-NEW1032(0x08C65724u, func_08C65724, Word);

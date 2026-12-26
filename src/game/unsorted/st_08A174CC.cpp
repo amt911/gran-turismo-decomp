@@ -59,51 +59,6 @@ void func_08A4DAA0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x3Cu, saved);
 }
 
-// Hash table lookup (a0 = table, a1 = value record): probes the 16-bit keys at word(a0 + 0x10) from word(a0 + 0x20) (the
-// count), wrapping from capacity - 1 (lhu +0x1C) to 0, stopping at an empty slot or back at count - 1. A match answers
-// word(a0 + 0xC) + index * lhu(a0 + 0x1E); otherwise it inserts at the decremented count (wrapped), clears the record,
-// copies the key and the flags, sets byte +0x5D and answers the record.
-void func_08A510B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    KeptRegisters_r19 kept(ctx);
-    // The prologue's spills: a garbage index can make the probe read them.
-    put(rt, frame.at(8u), kept.before[2]);
-    put(rt, frame.at(4u), kept.before[1]);
-    put(rt, frame.at(0u), kept.before[0]);
-    put(rt, frame.at(0xCu), kept.link());
-    kept.hold(2u, source);
-    kept.hold(1u, self);
-    const u32 capacity = u16_at(rt, self + 0x1Cu);
-    const u32 count = word(rt, self + 0x20u);
-    const u32 keys = word(rt, self + 0x10u);
-    const u32 key = u16_at(rt, source);
-    const u32 stop = count + capacity - 1u;
-    const u32 previous = signed_of(stop) < signed_of(capacity) ? stop : count - 1u;
-    const u32 last = capacity - 1u;
-    u32 index = count;
-    for (;;) {
-        const u32 candidate = u16_at(rt, keys + index * 2u);
-        if (candidate == key) {
-            give(ctx, word(rt, self + 0xCu) + index * u16_at(rt, self + 0x1Eu));
-            return;
-        }
-        if (candidate == 0u || previous == index) break;
-        index = index == last ? 0u : index + 1u;
-    }
-    const u32 next_count = count != 0u ? count - 1u : capacity - 1u;
-    put(rt, self + 0x20u, next_count);
-    const u32 size = u16_at(rt, self + 0x1Eu);
-    const u32 block = word(rt, self + 0xCu) + next_count * size;
-    kept.hold(0u, block);
-    call(rt, ctx, guest::memset, {block, 0u, size, capacity, count});
-    put16(rt, word(rt, self + 0x10u) + word(rt, self + 0x20u) * 2u, u16_at(rt, source));
-    put8(rt, word(rt, self + 0x28u) + word(rt, self + 0x20u), u8_at(rt, source + 4u) * 2u);
-    put8(rt, self + 0x5Du, 1u);
-    give(ctx, block);
-}
-
 } // namespace st_08A174CC
 } // namespace gt::game
 
@@ -177,4 +132,3 @@ GT_FUNCTION(0x08A4F4D8u, func_08A4F4D8, Void, (Game &game)) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A4DAA0u, gt::game::st_08A174CC::func_08A4DAA0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A510B4u, gt::game::st_08A174CC::func_08A510B4, gt::ReturnKind::Word);

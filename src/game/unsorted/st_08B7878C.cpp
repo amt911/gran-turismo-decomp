@@ -16,27 +16,6 @@ namespace {
 
 } // namespace
 
-// Builds a string record on the stack (text, length, callback 0x08B7B5D0, the variable arguments a3 and t0-t3) and passes it
-// with arguments 0 and 2 to 0x08B7F220.
-void func_08B7B660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 format = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    for (u32 i = 0u; i < 5u; ++i) put(rt, frame.at(0x7Cu + i * 4u), argument(ctx, 3u + i));
-    put(rt, frame.at(4u), text);
-    put(rt, frame.at(0x14u), text);
-    put16(rt, frame.at(0x10u), 4u);
-    const u32 length = call(rt, ctx, guest::strlen, {text});
-    put(rt, frame.at(0x18u), length);
-    put(rt, frame.at(0x24u), 0x08B7B5D0u);
-    put(rt, frame.at(8u), length);
-    put(rt, frame.at(0x34u), 0u);
-    put(rt, frame.at(0x48u), 0u);
-    put(rt, frame.at(0u), frame.at(0x7Cu));
-    call(rt, ctx, 0x08B7F220u, {target, frame.at(4u), format, frame.at(0x7Cu), frame.at(0x7Cu)});
-}
-
 } // namespace st_08B7878C
 } // namespace gt::game
 
@@ -273,4 +252,3 @@ GT_FUNCTION(0x08B815FCu, func_08B815FC, Word, (Game &game, u32 object, u32 value
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B7B660u, gt::game::st_08B7878C::func_08B7B660, gt::ReturnKind::Word);

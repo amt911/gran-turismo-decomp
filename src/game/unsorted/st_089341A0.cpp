@@ -12,62 +12,6 @@ namespace st_089341A0 {
 
 using namespace gt::game::structured;
 
-// Sets the mode of object a0 to the one named a1 (0 if none of the nine matches) and, when it changes, gives every shown
-// widget and the title the text built from the object's prefix, the item's name and the mode's name.
-void func_08936A00(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kModeNames = 0x08CDDE0Cu;
-    constexpr u32 kItemNames = 0x08CDDE40u;
-    constexpr u32 kPageItems = 0x08CDDEF0u;  // signed bytes, ended by 0x2C
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x130u);
-
-    u32 mode = 0u;
-    for (u32 i = 0u; i != 9u; ++i) {
-        if (call(rt, ctx, guest::strcmp, {name, word(rt, kModeNames + i * 4u)}) == 0u) {
-            mode = i;
-            break;
-        }
-    }
-    if (mode == word(rt, self + 8u)) {
-        give(ctx, 0x08CE0000u);  // the high half of the tables' address, loaded in the branch's delay slot
-        return;
-    }
-    put(rt, self + 8u, mode);
-
-    const u32 text = frame.at(0u);
-    const u32 prefix = self + 0xCu;
-    const auto compose = [&](u32 item, u32 suffix) {
-        call(rt, ctx, 0x08B7BB6Cu, {text, prefix});
-        call(rt, ctx, 0x08B7B9ACu, {text, word(rt, kItemNames + item * 4u)});
-        call(rt, ctx, 0x08B7B9ACu, {text, word(rt, kModeNames + word(rt, self + 8u) * 4u)});
-        call(rt, ctx, 0x08B7B9ACu, {text, suffix});
-    };
-    const auto apply = [&](u32 function, u32 widget) {
-        call(rt, ctx, function, {widget, text, word(rt, widget + 4u), word(rt, widget + 8u)});
-    };
-
-    for (u32 item = 0u; item != 0x2Cu; ++item) {
-        if (call(rt, ctx, 0x08936498u, {self, item}) != 0u) {
-            compose(item, 0x08CA21C8u);
-            apply(0x08938B0Cu, word(rt, self + item * 4u + 0x13Cu));
-        }
-    }
-    for (u32 cursor = kPageItems;; ++cursor) {
-        const s32 item = s8_at(rt, cursor);
-        if (item == 0x2C) break;
-        const u32 index = static_cast<u32>(item);
-        if (call(rt, ctx, 0x08936498u, {self, index}) != 0u) {
-            compose(index, 0x08CA21D0u);
-            apply(0x08937F60u, word(rt, self + index * 4u + 0x8Cu));
-        }
-    }
-    call(rt, ctx, 0x08B7BB6Cu, {text, prefix});
-    call(rt, ctx, 0x08B7B9ACu, {text, word(rt, kModeNames + word(rt, self + 8u) * 4u)});
-    call(rt, ctx, 0x08B7B9ACu, {text, 0x08CA21D8u});
-    apply(0x08937CA0u, word(rt, self + 0x1F0u));
-}
-
 } // namespace st_089341A0
 } // namespace gt::game
 
@@ -200,4 +144,3 @@ GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, u32 self, u32 wanted)
 
 } // namespace gt::game
 
-GT_DECOMP(0x08936A00u, gt::game::st_089341A0::func_08936A00, gt::ReturnKind::Word);

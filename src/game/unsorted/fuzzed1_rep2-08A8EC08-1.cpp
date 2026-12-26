@@ -162,8 +162,6 @@ void teardown_chain_08A8EC08(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[7] = a3;
 }
 
-void func_08A8EC08(Runtime &rt, AllegrexContext &ctx) { teardown_chain_08A8EC08(rt, ctx); }
-
 // The lookup-and-store shape of 08988264 (halfword result) and 08987F4C (byte result). Both compare two sorted ranges through
 // 08B36170, look up the entries with 08987A74 (0x101 means found), call 08985D80 / 08985D38 for the value and store it at *(this+0xC).
 void lookup_store(Runtime &rt, AllegrexContext &ctx, bool halfword) {
@@ -232,4 +230,3 @@ void lookup_store(Runtime &rt, AllegrexContext &ctx, bool halfword) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3476_f1::name, gt::ReturnKind::kind)
-NEWM(0x08A8EC08u, func_08A8EC08, Word);

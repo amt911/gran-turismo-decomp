@@ -1,6 +1,7 @@
 // Functions from 08AE4000 on, in address order.
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -173,6 +174,70 @@ GT_FUNCTION(0x08AE65FCu, func_08AE65FC, Word, (Game &game, u32 a0)) {
     put8(game, a0 + 2u, 0x80u);
     put8(game, a0 + 4u, 0x40u);
     return 0xFFFFFF80u;
+}
+
+// Initialises the pool table at 0x08D40978 from `config`: reads four named entries, registers sixteen 6-byte records, then allocates
+// three pools and links each to its list head. Answers 1; when an allocation fails, frees the pools and answers 0.
+GT_FUNCTION(0x08AE6620u, func_08AE6620, Word, (Game &game, u32 config)) {
+    Frame frame(game, 0x10u);
+    const u32 table = 0x08D40978u;
+    gt_libc_memset(game, table, 0u, 0xC0u);
+    func_08AD8960(game, config, 0x08C91930u, table + 0x28u, 0x20u);
+    func_08AD8960(game, config, 0x08C91940u, table + 0x40u, 0x40u);
+    func_08AD8960(game, config, 0x08C91950u, table + 0x58u, 0x40u);
+    func_08AD8960(game, config, 0x08C91960u, table + 0xBCu, 0u);
+    if (word(game, table + 0xBCu) != 0u && (word(game, 0x08CDFB3Cu) & 4u) != 0u) func_08AD8464(game, 0x08C91970u);
+    u32 record = 0x08D409D4u;
+    for (s32 left = 0xF; left >= 0; --left, record += 6u) func_08AE65FC(game, record);
+
+    const auto fail = [&]() -> u32 {
+        for (const u32 slot : {0x54u, 0x3Cu, 0x24u}) {
+            const u32 pool = word(game, table + slot);
+            if (pool != 0u) func_08AD85C8(game, pool);
+        }
+        return 0u;
+    };
+    const u32 minus_one = 0xFFFFFFFFu;
+
+    u32 count = word(game, table + 0x28u);
+    u32 pool = func_08AD84B4(game, ((count << 2) + count) << 5, 1u);
+    put(game, table + 0x24u, pool);
+    if (pool == 0u) return fail();
+    const u32 first_head = table + 4u;
+    const u32 second_head = table + 0x14u;
+    put(game, table + 4u, first_head);
+    put(game, first_head + 0xCu, 0u);
+    put(game, first_head + 4u, first_head);
+    put(game, first_head + 8u, minus_one);
+    put(game, table + 0x14u, second_head);
+    put(game, second_head + 4u, second_head);
+    put(game, second_head + 8u, minus_one);
+    put(game, second_head + 0xCu, 0u);
+    func_08AD8C18(game, second_head, pool, word(game, table + 0x28u), 0xA0u);
+
+    count = word(game, table + 0x40u);
+    pool = func_08AD84B4(game, count * 0xB8u, 1u);
+    put(game, table + 0x3Cu, pool);
+    if (pool == 0u) return fail();
+    const u32 third_head = table + 0x2Cu;
+    put(game, table + 0x2Cu, third_head);
+    put(game, third_head + 4u, third_head);
+    put(game, third_head + 8u, minus_one);
+    put(game, third_head + 0xCu, 0u);
+    func_08AD8C18(game, third_head, pool, word(game, table + 0x40u), 0xB8u);
+
+    count = word(game, table + 0x58u);
+    pool = func_08AD84B4(game, ((count << 2) + count) << 3, 1u);
+    put(game, table + 0x54u, pool);
+    if (pool == 0u) return fail();
+    const u32 fourth_head = table + 0x44u;
+    put(game, table + 0x44u, fourth_head);
+    put(game, fourth_head + 8u, minus_one);
+    put(game, fourth_head + 4u, fourth_head);
+    put(game, fourth_head + 0xCu, 0u);
+    func_08AD8C18(game, fourth_head, pool, word(game, table + 0x58u), 0x28u);
+    put(game, table, 1u);
+    return 1u;
 }
 
 // Clears the header at self (two halfwords) and the 24 halfwords from +0x1A, then fills four 0xC-byte entries from

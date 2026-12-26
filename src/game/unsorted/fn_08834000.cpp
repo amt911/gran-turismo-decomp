@@ -7,11 +7,13 @@
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -403,6 +405,137 @@ GT_FUNCTION(0x0883609Cu, func_0883609C, Void, (Game &game, u32 self, u32, u32 n,
         if (self != source) (void)gt_core_holder_reset(game, self, word(game, source));
         (void)gt_core_holder_destroy(game, source);
     }
+}
+
+// Loads one car-like record (and up to eight sub-records) of a table from a data node, when its version is 4 or more.
+// `version` must be at least 4; `node` is the data node.
+GT_FUNCTION(0x08836844u, func_08836844, Void, (Game &game, u32, u32 version, u32 node)) {
+    if (static_cast<s32>(version) < 4) return;
+    Frame frame(game, 0xA0);
+    const auto require = [&](u32 value) {
+        if (value == 0u) gt_core_null_object_check(game);
+    };
+
+    const u32 tag = word(game, node + 4u);
+    require(tag);
+    const u32 expected = func_08A85454(game);
+    if (gt_game_isInstanceOf(game, tag, expected) == 0u) return;
+
+    u32 object = word(game, node);
+    require(object);
+    const u32 group = call_virtual(game, object, 0x3Cu, {object}).v0;
+    object = word(game, node + 4u);
+    require(object);
+    const u32 slot = call_virtual(game, object, 0x3Cu, {object}).v0;
+
+    const u32 root = frame.at(0x34);
+    const u32 children = frame.at(0x38);
+    const u32 field = frame.at(0x3C);
+    func_08A76ABC(game, root, node + 8u);
+    func_08A98674(game, children, node + 0xCu);
+    u32 record = 0x08CEA190u + group * 0x798u + slot * 0x288u;
+    func_08A76AA0(game, field);
+
+    // Looks `name` up under the node of `parent` into `child`; true when it is there.
+    const auto find = [&](u32 parent, u32 child, u32 key, u32 name) {
+        const u32 owner = word(game, parent);
+        require(owner);
+        func_08A69B3C(game, key, name);
+        const u32 found = func_08A774B0(game, owner, child, key);
+        func_08A69D68(game, key);
+        return found != 0u;
+    };
+    const auto integer_of = [&](u32 child) {
+        const u32 value = word(game, child);
+        require(value);
+        return call_virtual(game, value, 0x3Cu, {value}).v0;
+    };
+    const auto float_of = [&](u32 value) {
+        require(value);
+        return call_virtual(game, value, 0x54u, {value}).f0;
+    };
+
+    if (find(root, field, frame.at(0x30), 0x08C9B990u)) {
+        put8(game, record + 0xFu, integer_of(field));
+    }
+    if (find(root, field, frame.at(0x2C), 0x08C9B998u)) {
+        const u32 value = word(game, field);
+        require(value);
+        const u32 text = frame.at(0x28);
+        call_virtual(game, value, 0xCu, {text, value});
+        func_08B7C830(game, record, word(game, text), 0xEu);
+        const u32 characters = word(game, text);
+        const u32 rep = characters - 0xCu;
+        if (rep != 0x08D74FD0u) {
+            const s32 left = static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+            if (left <= 0) func_08B8542C(game, rep);
+        }
+        put8(game, record + 0xEu, 0u);
+    }
+    if (find(root, field, frame.at(0x24), 0x08C9B9A0u)) put_float(game, record + 0x18u, float_of(word(game, field)));
+    if (find(root, field, frame.at(0x20), 0x08C9B9A8u)) put_float(game, record + 0x1Cu, float_of(word(game, field)));
+
+    u32 list = word(game, children);
+    require(list);
+    const s32 available = static_cast<s32>(word(game, list + 0x18u) - word(game, list + 0x14u)) >> 2;
+    put(game, frame.at(0x18), 8u);
+    put(game, frame.at(0x1C), static_cast<u32>(available));
+    const s32 entries = available < 9 ? available : 8;
+    put(game, frame.at(0x50), static_cast<u32>(entries));
+    if (entries > 0) {
+        record += 0x20u;
+        const u32 child = frame.at(0x40);
+        const u32 value = frame.at(0x44);
+        const u32 points = frame.at(0x48);
+        const u32 point = frame.at(0x4C);
+        s32 index = 0;
+        do {
+            func_08A76ABC(game, child, word(game, word(game, children) + 0x14u) + static_cast<u32>(index) * 4u);
+            func_08A76AA0(game, value);
+            if (find(child, value, frame.at(0x14), 0x08C9B990u)) {
+                put8(game, record + 0x46u, integer_of(value));
+            }
+            if (find(child, value, frame.at(0x10), 0x08C9B9B0u)) {
+                put8(game, record + 0x47u, integer_of(value));
+            }
+            if (find(child, value, frame.at(0xC), 0x08C9B9BCu)) {
+                put8(game, record + 0x48u, integer_of(value));
+            }
+            if (find(child, value, frame.at(0x8), 0x08C9B9C4u)) {
+                put8(game, record + 0x49u, integer_of(value));
+            }
+            if (find(child, value, frame.at(0x4), 0x08C9B9CCu)) {
+                // A table of pairs of floats, its size first.
+                func_08A98674(game, points, value);
+                const u32 table = word(game, points);
+                require(table);
+                const s32 size = static_cast<s32>(word(game, table + 0x18u) - word(game, table + 0x14u)) >> 2;
+                put8(game, record + 0x44u, static_cast<u32>(size - 1));
+                for (s32 at = 0;;) {
+                    const u32 current = word(game, points);
+                    require(current);
+                    if (at >= static_cast<s32>(word(game, current + 0x18u) - word(game, current + 0x14u)) >> 2) break;
+                    func_08A98674(game, point, word(game, word(game, points) + 0x14u) + static_cast<u32>(at) * 4u);
+                    const float first = float_of(word(game, word(game, word(game, point) + 0x14u)));
+                    const float second = float_of(word(game, word(game, word(game, point) + 0x14u) + 4u));
+                    const u32 offset = static_cast<u32>(at) * 16u;
+                    put_float(game, word(game, record + 0x40u) + offset, first);
+                    ++at;
+                    put_float(game, word(game, record + 0x40u) + offset + 4u, second);
+                    gt_core_holder_destroy(game, point);
+                }
+                gt_core_holder_destroy(game, points);
+            }
+            func_08910864(game, record);
+            gt_core_holder_destroy(game, value);
+            gt_core_holder_destroy(game, child);
+            ++index;
+            record += 0x4Cu;
+        } while (index != entries);
+    }
+    gt_core_holder_destroy(game, field);
+    gt_core_holder_destroy(game, children);
+    gt_core_holder_destroy(game, root);
 }
 
 // Formats a name from two objects' strings and a measured value into the output string (only when the count is 2 or more).

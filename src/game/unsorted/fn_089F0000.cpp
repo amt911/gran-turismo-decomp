@@ -1,4 +1,5 @@
 // Functions from 089F0000 on, in address order.
+#include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089D.hpp"
@@ -11,6 +12,7 @@
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
+#include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -408,6 +410,38 @@ GT_FUNCTION(0x089F17B0u, func_089F17B0, Word, (Game &game, u32 self, u32 pointer
         low_word_before(game, adjustment); low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
+}
+
+// One-time registration, only for command 1 with priority 0xFFFF: two registry calls, then ten {word, word} rows, each copied
+// to the frame and registered in order. Returns the last registration's result; the early exits leave 1 or 0xFFFF.
+GT_FUNCTION(0x089F1850u, func_089F1850, Word, (Game &game, u32 command, u32 priority)) {
+    if (command != 1u) return 1u;
+    if (priority != 0xFFFFu) return 0xFFFFu;
+    Frame frame(game, 0x60u);
+    func_08A92114(game, 0x08CF58D8u, 0x08CA808Cu, 0x280u, 0x089F16F4u, 0x089F4500u, 0x089F1718u);
+    func_0897D534(game, 0x08CF58C8u, 0x08CA808Cu, 0x089F46C4u, 0x089F4680u);
+    struct Row {
+        u32 pair_address;
+        u32 descriptor;
+        u32 name;
+        u32 offset;
+    };
+    static constexpr Row rows[] = {
+        {0x08C8D944u, 0x08CF5984u, 0x08CA809Cu, 0x48u}, {0x08C8D93Cu, 0x08CF5974u, 0x08CA80ACu, 0x40u},
+        {0x08C8D934u, 0x08CF5964u, 0x08CA80BCu, 0x38u}, {0x08C8D92Cu, 0x08CF5954u, 0x08CA80CCu, 0x30u},
+        {0x08C8D924u, 0x08CF5944u, 0x08CA80DCu, 0x28u}, {0x08C8D91Cu, 0x08CF5934u, 0x08CA80ECu, 0x20u},
+        {0x08C8D914u, 0x08CF5924u, 0x08CA80FCu, 0x18u}, {0x08C8D90Cu, 0x08CF5914u, 0x08CA810Cu, 0x10u},
+        {0x08C8D904u, 0x08CF5904u, 0x08CA811Cu, 0x8u},  {0x08C8D8FCu, 0x08CF58F4u, 0x08CA8128u, 0x0u},
+    };
+    u32 result = 0u;
+    for (const Row &row : rows) {
+        const u32 first = word(game, row.pair_address);
+        const u32 second = word(game, row.pair_address + 4u);
+        put(game, frame.at(row.offset), first);
+        put(game, frame.at(row.offset + 4u), second);
+        result = func_08C0B44C(game, row.descriptor, row.name, frame.at(row.offset));
+    }
+    return result;
 }
 
 GT_FUNCTION(0x089F24B8u, func_089F24B8, Word, (Game &game, u32 a0, u32 a1)) {

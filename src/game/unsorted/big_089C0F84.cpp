@@ -98,10 +98,7 @@ void walk_names_pair(Runtime &rt, AllegrexContext &ctx, u32 base, u32 first) {
     }
 }
 
-void func_089C0F84(Runtime &rt, AllegrexContext &ctx) { walk_names_pair(rt, ctx, 0x089E2DB0u, 0x08BFFAD0u); }
-
 } // namespace
 } // namespace big_089C0F84
 } // namespace gt::game
 
-GT_DECOMP(0x089C0F84u, gt::game::big_089C0F84::func_089C0F84, gt::ReturnKind::Word);

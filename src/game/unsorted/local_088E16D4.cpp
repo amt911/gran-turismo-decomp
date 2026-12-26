@@ -1,0 +1,73 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0899.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Copies a pair of words from a constant table into a stack slot and registers an entry with it.
+u32 call_with_constant_pair(Game &game, u32 table, u32 copy, u32 object, u32 name) {
+    const u32 high = word(game, table + 4u);
+    const u32 low = word(game, table);
+    put(game, copy, low);
+    put(game, copy + 4u, high);
+    return func_08BF0A6C(game, object, name, copy);
+}
+
+} // namespace
+
+// Looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit difference of a
+// product and a callee's 64-bit result, or -1 on every failure exit.
+GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, u32 self, u32 entry_index)) {
+    const s32 index = static_cast<s32>(entry_index);
+    Frame frame(game, 0x20u);
+    if (index < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u32 limit = func_088D9F80(game, self);
+    if (!(index < static_cast<s32>(limit))) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (func_088DAA84(game, self) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u32 entry = word(game, self + 0xC0u) + 760u * static_cast<u32>(index);
+    if (word(game, entry + 0xCu) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (static_cast<s32>(word(game, entry + 4u)) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (func_088E85E8(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u32 scale = func_088D5D34(game, self + 4u);
+    if (static_cast<s32>(scale) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u64 position_pair = func_088D9C70(game, self);
+    const u32 position = static_cast<u32>(position_pair);
+    const u32 position_hi = static_cast<u32>(position_pair >> 32);
+    const u64 part = func_088E855C(game, entry, static_cast<u32>(index), position, position_hi);
+    const u32 lo_part = static_cast<u32>(part);
+    const u32 hi_part = static_cast<u32>(part >> 32);
+    if (static_cast<s32>(hi_part) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u64 product = static_cast<u64>(scale) * 60000u;
+    const u32 lo = static_cast<u32>(product);
+    const u32 hi = static_cast<u32>(product >> 32);
+    const u32 difference_lo = lo - lo_part;
+    const u32 borrow = lo < difference_lo ? 1u : 0u;
+    const u32 difference_hi = hi - hi_part - borrow;
+    if (static_cast<s32>(difference_hi) >= 0) return pair(difference_lo, difference_hi);
+    return pair(0u, 0u);
+}
+
+// One-time registration, run when a0 is 1 and a1 is 0xFFFF (static initialiser arguments): registers a class and three
+// of its entries, each with a pair of words taken from a constant table.
+GT_FUNCTION(0x08995188u, func_08995188, Word, (Game &game, u32 initialize, u32 priority)) {
+    Frame frame(game, 0x30u);
+    if (initialize != 1u) return 1u;
+    if (priority != 0xFFFFu) return 0xFFFFu;
+    func_08A92114(game, 0x08CF44A8u, 0x08CA4210u, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);
+    func_0897D534(game, 0x08CF4498u, 0x08CA4210u, 0x08995A58u, 0x08995A14u);
+    call_with_constant_pair(game, 0x08C8C1B4u, frame.at(0x10u), 0x08CF44E4u, 0x08CA4220u);
+    call_with_constant_pair(game, 0x08C8C1ACu, frame.at(8u), 0x08CF44D4u, 0x08CA422Cu);
+    return call_with_constant_pair(game, 0x08C8C1A4u, frame.at(0u), 0x08CF44C4u, 0x08CA423Cu);
+}
+
+} // namespace gt::game

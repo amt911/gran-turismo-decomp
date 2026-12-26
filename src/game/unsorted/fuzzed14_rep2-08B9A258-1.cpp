@@ -253,10 +253,6 @@ void make_and_release_object_b9a258(Runtime &rt, AllegrexContext &ctx, u32 table
     release_object_b9a258(rt, ctx, word(rt, frame.at(0x14u)));
     release_object_b9a258(rt, ctx, word(rt, frame.at(0xCu)));
 }
-void func_08B9A258(Runtime &rt, AllegrexContext &ctx) {
-    make_and_release_object_b9a258(rt, ctx, 0x08CBFCE0u, 0x08CBFD90u, 0x08CBFBF8u);
-}
-
 // The original's null-object debug assert: 0x08A5BB7C(message) before the dereference that will fault anyway.
 inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
     if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
@@ -326,4 +322,3 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_f14::name, gt::ReturnKind::kind)
-MAIN23(0x08B9A258u, func_08B9A258, Word);

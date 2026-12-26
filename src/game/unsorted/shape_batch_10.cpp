@@ -27,52 +27,8 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Chooses the three floats by whether +0x1EC is set and goes on to 0x089823F8.
-void func_08982BA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = word(rt, self + 0x1ECu);
-    ctx.gpr[2] = flag;
-    float f12 = 0.0f;
-    float f14 = std::bit_cast<float>(0x43000000u);
-    if (flag == 0u) {
-        f12 = std::bit_cast<float>(0x3E4CCCCDu);
-    } else {
-        f14 = std::bit_cast<float>(0x461C4000u);
-    }
-    ctx.fpr[12] = f12;
-    ctx.fpr[13] = std::bit_cast<float>(0x3F800000u);
-    ctx.fpr[14] = f14;
-    gt::tail_call(ctx, 0x089823F8u, {self});
-}
-
-// Builds a temporary from the 64-bit value of *a1, makes the a0 result from it and releases it.
-void func_088085B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult value = call_guest(rt, ctx, 0x08931014u, {word(rt, source), source}, {});
-    call(rt, ctx, 0x08A5DEE8u, {frame.at(0x0u), value.a1, value.v0, value.v1});
-    call(rt, ctx, 0x08A76ABCu, {self, frame.at(0x0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-    ctx.gpr[2] = self;
-}
-// func_088085B8 with other constants:
-void func_08808640(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult value = call_guest(rt, ctx, 0x08930170u, {word(rt, source), source}, {});
-    call(rt, ctx, 0x08A5DEE8u, {frame.at(0x0u), value.a1, value.v0, value.v1});
-    call(rt, ctx, 0x08A76ABCu, {self, frame.at(0x0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-    ctx.gpr[2] = self;
-}
-
 } // namespace shape_batch_10
 } // namespace gt::game
 
 #define SHAPE10(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_10::name, gt::ReturnKind::kind)
 
-SHAPE10(0x08982BA4u, func_08982BA4, Word);
-SHAPE10(0x088085B8u, func_088085B8, Word);
-SHAPE10(0x08808640u, func_08808640, Word);

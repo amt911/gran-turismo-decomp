@@ -12,32 +12,6 @@ namespace st_08915970 {
 
 using namespace gt::game::structured;
 
-// Tests the entry (word at a0 + a1 * 4 + 8): 1 when 0x089277BC(entry, entry address) is 0 and the object 0x08918040(a0, 0)
-// has a null word at +0x9C, or when 0x089277BC(entry, 0) is 0 and 0x0891FF94(entry) is non-zero; otherwise 0.
-// The second argument of 0x089277BC reaches the method behind it: a callee of the original sees this function's registers.
-void func_08918068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 address = array + index * 4u;
-    const u32 entry = word(rt, address + 8u);
-    if (call(rt, ctx, 0x089277BCu, {entry, address}) == 0u) {
-        const u32 found = call(rt, ctx, 0x08918040u, {array, 0u});
-        if (word(rt, found + 0x9Cu) == 0u) {
-            give(ctx, 1u);
-            return;
-        }
-    }
-    if (call(rt, ctx, 0x089277BCu, {entry, 0u}) == 0u) {
-        if (call(rt, ctx, 0x0891FF94u, {entry}) != 0u) {
-            give(ctx, 1u);
-            return;
-        }
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08915970
 } // namespace gt::game
 
@@ -220,4 +194,3 @@ GT_FUNCTION(0x08918F70u, func_08918F70, Float, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08918068u, gt::game::st_08915970::func_08918068, gt::ReturnKind::Word);

@@ -15,86 +15,6 @@ namespace st_08893DD0_r375 {
 
 using namespace gt::game::structured;
 
-// `self` (a0), `first` (a1), `second` (a2), `third` (a3), `extra` (t0), `fourth` (t1) and floats f12/f13/f14: when the
-// matrix at self+0x104 is empty and its holder's vtable float +0xC is not below f12, returns holder/vtable/float; else
-// combines the transforms of second and first, rotates third/fourth/position by the quaternion of first and passes
-// three 4-vectors to 0x0896108C(self+0x104, records), returning its result.
-void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 extra = argument(ctx, 4);
-    const u32 fourth = argument(ctx, 5);
-    const float f12 = float_argument(ctx, 0);
-    const float f13 = float_argument(ctx, 1);
-    const float f14 = float_argument(ctx, 2);
-    GuestFrame frame(ctx, 0x110u);
-    const u32 local = self + 0x104u;
-    if (word(rt, local + 8u) == word(rt, local + 4u)) {
-        const u32 holder = word(rt, local);
-        const u32 table = word(rt, holder);
-        const float probe = float_at(rt, table + 0xCu);
-        give_pair(ctx, holder, table);
-        give_float(ctx, probe);
-        if (!(probe < f12)) return;
-    }
-    // Stores the pair the last call returned in two frame slots.
-    const auto spill = [&](u32 low_slot, u32 high_slot) {
-        put(rt, frame.at(low_slot), given(ctx));
-        put(rt, frame.at(high_slot), given_high(ctx));
-    };
-
-    call(rt, ctx, 0x08BAE264u, {second + 0x50u, extra});
-    spill(0x2Cu, 0x30u);
-    spill(0xC0u, 0xC4u);
-    call(rt, ctx, 0x08BAE250u, {second + 0x38u, frame.at(0x2Cu)});
-    spill(0x34u, 0x38u);
-    spill(0xC0u, 0xC4u);
-    const u32 second_record = word(rt, frame.at(0x38u));
-    call(rt, ctx, 0x08BAE2B0u, {frame.at(0x6Cu), word(rt, second_record), word(rt, second_record + 4u)});
-    call(rt, ctx, 0x08BAE2FCu, {frame.at(0x3Cu), word(rt, frame.at(0x34u)), frame.at(0x6Cu)});
-
-    call(rt, ctx, 0x08BAE264u, {first + 0x50u, third});
-    spill(0x1Cu, 0x20u);
-    spill(0xC0u, 0xC4u);
-    call(rt, ctx, 0x08BAE250u, {first + 0x38u, frame.at(0x1Cu)});
-    spill(0x24u, 0x28u);
-    spill(0xC0u, 0xC4u);
-    const u32 first_record = word(rt, frame.at(0x28u));
-    call(rt, ctx, 0x08BAE2B0u, {frame.at(0x6Cu), word(rt, first_record), word(rt, first_record + 4u)});
-    call(rt, ctx, 0x08BAE2FCu, {frame.at(0x48u), word(rt, frame.at(0x24u)), frame.at(0x6Cu)});
-    call(rt, ctx, 0x08BAE330u, {frame.at(0x3Cu), frame.at(0x48u)});
-
-    const u32 quaternion = call(rt, ctx, 0x08BAC230u, {first});
-    put(rt, frame.at(0u), quaternion);
-    put_float(rt, frame.at(0x78u), -float_at(rt, quaternion));
-    put_float(rt, frame.at(0x7Cu), -float_at(rt, quaternion + 4u));
-    put_float(rt, frame.at(0x80u), -float_at(rt, quaternion + 8u));
-    put_float(rt, frame.at(0x84u), float_at(rt, quaternion + 0xCu));
-
-    call(rt, ctx, 0x08BAE278u, {frame.at(0x78u), third});
-    spill(0xC0u, 0xC4u);
-    spill(0x14u, 0x18u);
-    call(rt, ctx, 0x08BAC284u, {frame.at(0x54u), given(ctx), given_high(ctx)});
-    call(rt, ctx, 0x08BAE278u, {frame.at(0x78u), fourth});
-    spill(0xC0u, 0xC4u);
-    spill(0xCu, 0x10u);
-    call(rt, ctx, 0x08BAC284u, {frame.at(0x60u), given(ctx), given_high(ctx)});
-    call(rt, ctx, 0x08BAE278u, {frame.at(0x78u), frame.at(0x3Cu)});
-    spill(0xC0u, 0xC4u);
-    spill(0x4u, 0x8u);
-    call(rt, ctx, 0x08BAC284u, {frame.at(0x3Cu), given(ctx), given_high(ctx)});
-
-    call(rt, ctx, 0x08BAE294u, {frame.at(0x88u), frame.at(0x54u)});
-    call(rt, ctx, 0x08BAE294u, {frame.at(0x98u), frame.at(0x3Cu)});
-    call(rt, ctx, 0x08BAE294u, {frame.at(0xA8u), frame.at(0x60u)});
-    put_float(rt, frame.at(0x94u), f12);
-    put_float(rt, frame.at(0xA4u), f13);
-    put_float(rt, frame.at(0xB4u), f14);
-    call(rt, ctx, 0x0896108Cu, {local, frame.at(0x88u)});
-}
-
 } // namespace st_08893DD0_r375
 } // namespace gt::game
 
@@ -214,4 +134,3 @@ GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088A7F1Cu, gt::game::st_08893DD0_r375::func_088A7F1C, gt::ReturnKind::Word);

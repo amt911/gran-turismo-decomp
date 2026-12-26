@@ -47,29 +47,6 @@ static u32 ask_object_009(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 sl
 }
 } // namespace
 
-// Script native (out, context, argc, args): formats the 64-bit value of args[0] through the context's object
-// (0x0885E41C) into a new string object in out.
-void func_0882FBDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0), context = argument(ctx, 1), args = argument(ctx, 3);
-    const s32 argc = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x30u);
-    if (argc <= 0) return;
-    const u32 holder = frame.at(4u);
-    const u32 owner = context_value_009(rt, ctx, holder, context);
-    call(rt, ctx, guest::holder_destroy, {holder});
-    const u32 low = ask_object_009(rt, ctx, args, 0x50u);
-    const u32 high = given_high(ctx);
-    const u32 formatted = call(rt, ctx, 0x0885E41Cu, {owner, 0u, low, high});
-    const u32 text = frame.at(8u);
-    call(rt, ctx, 0x08829490u, {text});
-    const u32 builder = checked_object_009(rt, ctx, word(rt, text), 0x08C9B1D4u);
-    const u32 result = frame.at(0u);
-    call(rt, ctx, 0x08A52AB8u, {result, builder, formatted, 0xFFFFFFFFu, 0u, 0u});
-    if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {text});
-}
-
 } // namespace st_0882B744
 } // namespace gt::game
 
@@ -268,4 +245,3 @@ GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x0882FBDCu, gt::game::st_0882B744::func_0882FBDC, gt::ReturnKind::Word);

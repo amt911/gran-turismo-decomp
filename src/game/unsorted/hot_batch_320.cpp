@@ -189,9 +189,6 @@ static void build_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     ctx.gpr[3] = ctx.gpr[19];
 }
 
-void func_08C696CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_pair(rt, ctx, 0x08C684A4u, 0x08B61CDCu); }
-void func_08C69864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_pair(rt, ctx, 0x08C684A4u, 0x08B61A80u); }
-
 // 0x089B7CF8 (a0 = the object, a1 = a pass-through argument, a2 = a pointer to a byte array, a3 = a limit; v0 as the registers leave it, or a tail call to 0x089B7C80(object,
 // a1, 0)): with word(object + 0x124) set, walks the nodes of the list headed by word(word(object + 0x124) + 0xF4) (next node 0x08968A38) for at most min(a3, 0x08B2080C(object + 0x138))
 // steps; the node whose index equals the word +0x138 and whose byte is set marks the walk. Every node whose word +0xE0 lacks bit 0x1000 is given its byte of the array through
@@ -309,6 +306,4 @@ void func_08B059D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT320(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_320::name, gt::ReturnKind::kind)
 // HOT320(0x08978D3Cu, func_08978D3C, Word);  // no comparable synthetic case yet
-HOT320(0x08C696CCu, func_08C696CC, Word);
-HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);

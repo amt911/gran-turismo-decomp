@@ -56,16 +56,6 @@ static void run_callback_r515(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// a0 = object: runs its member-function callback under a hold of its shared block (+0x2C), then finishes it unless +0xE is set.
-void func_08BBFF84(Runtime &rt, AllegrexContext &ctx) {
-    run_callback_r515(rt, ctx);
-}
-
-// a0 = object: runs its member-function callback under a hold of its shared block (+0x2C), then finishes it unless +0xE is set.
-void func_08BE0EB8(Runtime &rt, AllegrexContext &ctx) {
-    run_callback_r515(rt, ctx);
-}
-
 } // namespace st_08BBD79C
 } // namespace gt::game
 
@@ -131,5 +121,3 @@ GT_FUNCTION(0x08BF2650u, func_08BF2650, Word, (Game &game, u32 object, u32 holde
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BBFF84u, gt::game::st_08BBD79C::func_08BBFF84, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE0EB8u, gt::game::st_08BBD79C::func_08BE0EB8, gt::ReturnKind::Word);

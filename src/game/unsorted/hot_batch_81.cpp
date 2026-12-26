@@ -71,59 +71,6 @@ inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { retu
 // Graphics state and holders
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B54FB8(state): the graphics library's enable / disable table. A state number maps to a bit of the library's state block (kGuState, the .bss block
-// of hot_common.hpp): 2 -> bit 7, 0x8002 -> bit 10, 0x64..0x6A -> bits 0..6, 0x6C / 0x6D -> bits 8 / 9, 0x6F..0x75 -> bits 11..17: the tail call
-// func_08B54F54(kGuState, 1 << bit) sets it. 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C: 0x8 / 0x200) themselves.
-// Every other state leaves without touching anything. v0 / v1 are what the instructions leave on each path (the delay slots of the tests set them: see the comments below).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the states 0 and 1 (the `bnez` to the return; its delay slot already made v0 = (index < 7) = 0), the states
-// 3..0x63 and 0x6B (the `beqz` to the same return, v0 = 0), 0x6E and 0x76 (the `bnez` not taken: return with v0 = 0, v1 = state - 0x64), 0x77 (the `beq` to the byte store and flag update; v0 = the new flags,
-// v1 = kGuState) and every state above 0x78 but 0x8002 (the `beq` not taken: return with v0 = 0x8002 and v1 = 0xA from the delay slots). The compared cases take 2, 0x64..0x6A, 0x6C, 0x6D, 0x6F..0x75, 0x78 and 0x8002.
-void func_08B54FB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t state = ctx.gpr[4];
-    const auto leave = [&](std::uint32_t v0, std::uint32_t v1) {
-        ctx.gpr[2] = v0;
-        ctx.gpr[3] = v1;
-    };
-    const auto set_flag = [&](std::uint32_t v0, std::uint32_t shift) {
-        leave(v0, shift);
-        tail_call(ctx, 0x08B54F54u, {kGuState, 1u << (shift & 31u)});
-    };
-    const auto set_state_flag = [&](std::uint32_t byte_offset, std::uint32_t flag) {
-        const std::uint32_t flags = word(rt, kGuFlags);
-        rt.memory().store8(kGuState + byte_offset, 0u);
-        put(rt, kGuFlags, flags | flag);
-        leave(flags | flag, kGuState);
-    };
-    if (state < 0x6Eu) {
-        const std::uint32_t index = state - 0x64u;  // v1, set in the delay slot of the 0x6C test
-        if (state >= 0x6Cu) {
-            set_flag(0u, index);
-        } else if (state == 2u) {
-            set_flag(0u, 7u);
-        } else if (state < 2u) {
-            leave(0u, index);  // the delay slot of the `bnez` already replaced v0 = (state < 2) with (index < 7), which is 0 for these
-        } else if (index < 7u) {
-            set_flag(1u, index);
-        } else {
-            leave(0u, index);
-        }
-        return;
-    }
-    if (state == 0x77u) {
-        set_state_flag(0x148u, 0x8u);
-    } else if (state < 0x78u) {
-        const std::uint32_t index = state - 0x64u;
-        if (state - 0x6Fu < 7u) set_flag(1u, index);
-        else leave(0u, index);
-    } else if (state == 0x78u) {
-        set_state_flag(0x240u, 0x200u);
-    } else if (state == 0x8002u) {
-        set_flag(0x8002u, 0xAu);
-    } else {
-        leave(0x8002u, 0xAu);
-    }
-}
-
 // new holder from a temporary with the extra argument taken from a3 (43 instructions): t = a temporary holder on the frame (func_08A69B3C(&t)), o = new 24-byte block
 // (func_08A5BC20(24, 4)), `ctor`(o, &t) constructs it, o[0] = vtable, o[5] = a3, the temporary is disposed (func_08A69D68(&t)); a holder slot frame[0] = o;
 // func_08A5D414(&frame[4], &frame[0]) fills the holder frame[4], func_08A7C5C8(a0, &frame[4]) hands it over and func_08A5B9EC(&frame[4]) releases it. The result is the release's.
@@ -308,27 +255,6 @@ inline std::uint32_t ptmf_function(psprecomp::Runtime &rt, std::uint32_t object,
     return (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
 }
 
-// func_08BB0C98(begin, end, pair): for_each over the array of words [begin, end): each element e runs the pointer to member function {pair[0], pair[1]} (adjust bit 0: virtual, pair[0] an offset into the
-// vtable) on e + (adjust >> 1) with no further argument. v0 = pair[0], v1 = pair[1].
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the virtual form of the pointer to member (adjust bit 0 set: `lw v0,0(a0); addu; lw v0,0(v0)`) and an empty array (the `beq` lands on the return). The compared cases walk non-empty arrays with the plain form.
-void func_08BB0C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t begin = ctx.gpr[4], end = ctx.gpr[5], pair = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t function_word = word(rt, pair), adjust = word(rt, pair + 4u);
-    if (begin != end) {
-        std::uint32_t cursor = begin;
-        do {
-            const std::uint32_t element = word(rt, cursor);
-            cursor += 4u;
-            const std::uint32_t receiver = element + static_cast<std::uint32_t>(sra1(adjust));
-            const std::uint32_t function = (adjust & 1u) != 0u ? word(rt, word(rt, receiver) + function_word) : function_word;
-            (void)call_keep(rt, ctx, function, {receiver});
-        } while (end != cursor);
-    }
-    ctx.gpr[2] = function_word;
-    ctx.gpr[3] = adjust;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // Math and graphics-state singles
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -336,47 +262,13 @@ void func_08BB0C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 inline void store16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 
-// func_08B7B8C4(a, b): strcasecmp. The ctype table at 0x08C96BD9 (bit 0: upper case) folds a byte c to c + 0x20; the loop indexes the table with the byte sign-extended (the asm's `seb`), the final
-// difference with the unsigned bytes. Walks both strings while the folded bytes are equal and the first one is not 0; v0 = fold(a[i]) - fold(b[i]) of the last pair read.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty first string (the `beqz` to the tail that reads only the second string's first byte).
-void func_08B7B8C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t table = 0x08C96BD9u;
-    std::uint32_t first = ctx.gpr[4], second = ctx.gpr[5];
-    std::uint32_t c1 = rt.memory().load8(first), c2;
-    const auto fold_signed = [&](std::uint32_t byte) {
-        const std::uint32_t extended = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(byte)));
-        return (rt.memory().load8(table + extended) & 1u) != 0u ? extended + 0x20u : extended;
-    };
-    if (static_cast<std::int8_t>(c1) == 0) {
-        c2 = rt.memory().load8(second);
-    } else {
-        for (;;) {
-            c2 = rt.memory().load8(second);
-            const std::uint32_t folded1 = fold_signed(c1), folded2 = fold_signed(c2);
-            ++first;
-            ++second;
-            if (folded1 != folded2) break;
-            c1 = rt.memory().load8(first);
-            if (static_cast<std::int8_t>(c1) == 0) {
-                c2 = rt.memory().load8(second);
-                break;
-            }
-        }
-    }
-    const auto fold = [&](std::uint32_t byte) { return (rt.memory().load8(table + byte) & 1u) != 0u ? byte + 0x20u : byte; };
-    ctx.gpr[2] = fold(c1) - fold(c2);
-}
-
 }  // namespace
 }  // namespace hot_batch_81
 }  // namespace gt::game
 
 #define HOT81(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_81::name, gt::ReturnKind::kind)
-HOT81(0x08B54FB8u, func_08B54FB8, Word);
 HOT81(0x08B4C804u, func_08B4C804, Word);
 HOT81(0x08B4CBDCu, func_08B4CBDC, Word);
 // Not registered (no compared case changed memory: the packed word was already what the call stores, so the gate cannot see its store): HOT81(0x088FA224u, func_088FA224, Word);
 // Not registered (no compared case changed memory: every compared case saw a null object, so the gate cannot see its stores): HOT81(0x088AA074u, func_088AA074, Word);
 // Not registered (no compared case changed memory: the record's words were already zero, so the gate cannot see its moves): HOT81(0x08AF2D20u, func_08AF2D20, Word);
-HOT81(0x08BB0C98u, func_08BB0C98, DoubleWord);
-HOT81(0x08B7B8C4u, func_08B7B8C4, Word);

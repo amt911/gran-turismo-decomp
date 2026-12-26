@@ -286,8 +286,6 @@ void compare_members_signed(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08A6DB54(Runtime &rt, AllegrexContext &ctx) { compare_members_signed(rt, ctx); }
-
 // 0x08AC800C (a0 = this, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): when a1 is null, v0 = 0.
 // Otherwise 0x08B344E0 / 0x08B3457C guard the region, 0x08B2B7D8 takes a shared object (0x08AC71B4 readies it),
 // a 0x34-byte object comes from 0x08B2B5E0 and is initialized with the name and three floats (0x08B7C830,
@@ -655,4 +653,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x08A6DB54u, func_08A6DB54, Word);

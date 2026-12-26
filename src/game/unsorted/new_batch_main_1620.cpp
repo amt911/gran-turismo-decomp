@@ -96,17 +96,8 @@ void lerp_pair(Runtime &rt, AllegrexContext &ctx, u32 source, u32 target, u32 be
         call_indirect(rt, ctx, 0x08B4C804u, {self}, {float_at(rt, sp), float_at(rt, sp + 4u), float_at(rt, sp + 8u)});
     }
 }
-void func_08B4F548(Runtime &rt, AllegrexContext &ctx) {
-    lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08B50994u, 0x08B5099Cu, 0x08B4C6BCu);
-}
-void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
-    lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
-}
-
 } // namespace
 } // namespace new_batch_main_1620
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x08B4F548u, func_08B4F548, Word);
-NEW1620(0x08B4F82Cu, func_08B4F82C, Word);

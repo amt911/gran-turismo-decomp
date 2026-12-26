@@ -63,26 +63,6 @@ void func_08C742D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, copied);
 }
 
-// Drops a reference of the block a0 (count at +8, via 0x08B60804(a0 + 8, -1)) unless it is the sentinel 0x08D77498, which
-// is returned at once; a positive count left returns it, else tail-calls 0x08C74884(a0, a1).
-void func_08C74B00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 argument_1 = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        if (object == 0x08D77498u) {
-            give(ctx, 0x08D77498u);
-            return;
-        }
-        HeldRegisters_r260 held(ctx);
-        held.hold(0u, object);
-        held.hold(1u, argument_1);
-        if (signed_of(call(rt, ctx, 0x08B60804u, {object + 8u, 0xFFFFFFFFu})) > 0) return;
-    }
-    tail_call(ctx, 0x08C74884u, {object, argument_1});
-}
-
 // Fills a3 bytes of the byte t0 at position a1 of the string a0: the room left (0x3FFFFFFC minus the length minus a2) must
 // cover a3, else 0x08B5ADDC; 0x08C74B68 runs, then a non-zero a3 stores one byte or calls guest::memset. Returns the string.
 void func_08C74FAC(Runtime &rt, AllegrexContext &ctx) {
@@ -260,7 +240,6 @@ void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C742D8u, gt::game::st_08C742D8_r260::func_08C742D8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74B00u, gt::game::st_08C742D8_r260::func_08C74B00, gt::ReturnKind::Word);
 GT_DECOMP(0x08C74FACu, gt::game::st_08C742D8_r260::func_08C74FAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7598Cu, gt::game::st_08C742D8_r260::func_08C7598C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C75AF8u, gt::game::st_08C742D8_r260::func_08C75AF8, gt::ReturnKind::Word);

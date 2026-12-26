@@ -368,10 +368,7 @@ void extract_unsigned_short(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08C6AC7C(Runtime &rt, AllegrexContext &ctx) { extract_unsigned_short(rt, ctx); }
-
 } // namespace new_batch_main_328
 } // namespace gt::game
 
 #define NEW328(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_328::name, gt::ReturnKind::kind)
-NEW328(0x08C6AC7Cu, func_08C6AC7C, DoubleWord);

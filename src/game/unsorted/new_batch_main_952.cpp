@@ -116,8 +116,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
     ctx.gpr[2] = destination;
 }
 
-void func_08B895E0(Runtime &rt, AllegrexContext &ctx) { copy_elements_and_shrink(rt, ctx, 0x089641C4u, 0x08B892A0u); }
-
 // 0x08C206DC (a0 = object, a1 = output): 0x08A98C1C fills sp from the object's +8, 0x08A6159C builds a list of that
 // many entries, and the object at sp runs its virtual +0x88 once per entry; 0x08A61584 hands the list back and the
 // temporary at sp is destroyed. v0 = the destroy's.
@@ -137,39 +135,6 @@ void func_08B895E0(Runtime &rt, AllegrexContext &ctx) { copy_elements_and_shrink
 // 0x08898570 (a0 = object, a1, a2, a3): 0x088F8D58 makes the base whose +0x20 0x08897470 fills from a3; with an object
 // at +0x40 and a non-null a3, a kind of 1 runs 0x0889854C and then 0x088970E0 / 0x088984E4 on the owner; anything else
 // runs the owner's virtual +0x14 with a zeroed three-word record at sp. v0 keeps the last call's on every exit.
-
-// 0x08938188 (a0 = object, a1 = key): a binary search over the table at word(a0+4) (8-byte elements, keys at +0x14)
-// narrowed by 0x08938088 about (object, key, middle, base); the found element's key answers, else -1.
-void func_08938188(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 base = call(rt, ctx, 0x08B35F60u, {key});
-    const u32 table = word(rt, self + 4u);
-    const u32 count = word(rt, table + 4u);
-    if (static_cast<s32>(count) <= 0) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 high = count;
-    u32 low = 0xFFFFFFFFu;
-    for (;;) {
-        const u32 middle = sra(low + high, 1);
-        const u32 answer = call(rt, ctx, 0x08938088u, {self, key, middle, base});
-        if (answer == 0u) {
-            if (static_cast<s32>(middle) < 0 || middle >= count) break;
-            ctx.gpr[2] = word(rt, table + middle * 8u + 0x14u);
-            return;
-        }
-        if (static_cast<s32>(answer) <= 0) {
-            high = middle;
-        } else {
-            low = middle;
-        }
-        if (high == low + 1u) break;
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
 
 // 0x0897F474 (a0 = output, a1, a2, a3 = pointer to a source): a temporary at sp+8 comes from 0x0897E844, the source's
 // virtual +0xC fills sp+4, 0x0897F34C combines them, the head at sp+4 drops its count and the temporary is destroyed.
@@ -276,8 +241,6 @@ void tree_find_or_insert_signed(Runtime &rt, AllegrexContext &ctx, u32 create) {
     ctx.gpr[2] = answer;
 }
 
-void func_08B94DF8(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert_signed(rt, ctx, 0x08B94D30u); }
-
 // The shared body of 0x08BECB24 / 0x08C10B60 (a0 = object, a2 = pointer to a base, t0 = a value): 0x08AA2A30 and the
 // site's own call make two temporaries, then the size/pointer pairs at +0x14/+0x18 and +0x1C/+0x20 select two calls of
 // the base's element (an odd size selects a word from a table), the second with the temporary's pointer.
@@ -301,63 +264,8 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 }
 
 
-// 0x08C2BC8C (a0 = tree with the root at +8 and its end node at +0xC, a1 = pointer to a key): the unsigned twin of
-// 0x08B94DF8 (its compares are `sltu`); a new node is created by 0x08C2BB8C through 0x08B5F174. The byte written at
-// sp+4 is 1 when a node was created; v1 is the word at sp+4.
-void func_08C2BC8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    u32 node = word(rt, self + 8u);
-    u32 found = self + 4u;
-    bool goes_left = false;
-    u32 answer = 0u;
-    u32 written = 0u;
-    if (node != 0u) {
-        const u32 key_value = word(rt, key);
-        for (;;) {
-            goes_left = key_value < word(rt, node + 0x10u);
-            const u32 child = goes_left ? word(rt, node + 8u) : word(rt, node + 0xCu);
-            found = node;
-            if (child == 0u) break;
-            node = child;
-        }
-        if (!goes_left) {
-            if (word(rt, node + 0x10u) < word(rt, key)) {
-                answer = call(rt, ctx, 0x08C2BB8Cu, {self, 0u, found, key});
-                written = 1u;
-            } else {
-                answer = node;
-            }
-            put8(rt, frame.at(4u), written);
-            ctx.gpr[3] = word(rt, frame.at(4u));
-            ctx.gpr[2] = answer;
-            return;
-        }
-    }
-    if (found == word(rt, self + 0xCu)) {
-        answer = call(rt, ctx, 0x08C2BB8Cu, {self, 0u, found, key});
-        written = 1u;
-    } else {
-        const u32 fetched = call(rt, ctx, 0x08B5F174u, {found});
-        if (word(rt, fetched + 0x10u) < word(rt, key)) {
-            answer = call(rt, ctx, 0x08C2BB8Cu, {self, 0u, found, key});
-            written = 1u;
-        } else {
-            answer = fetched;
-        }
-    }
-    put8(rt, frame.at(4u), written);
-    ctx.gpr[3] = word(rt, frame.at(4u));
-    ctx.gpr[2] = answer;
-}
-
 } // namespace
 } // namespace new_batch_main_952
 } // namespace gt::game
 
 #define NEW952(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_952::name, gt::ReturnKind::kind)
-NEW952(0x08938188u, func_08938188, Word);
-NEW952(0x08B895E0u, func_08B895E0, Word);
-NEW952(0x08B94DF8u, func_08B94DF8, Word);
-NEW952(0x08C2BC8Cu, func_08C2BC8C, Word);

@@ -74,23 +74,6 @@ static void blend_pairs_061(Runtime &rt, AllegrexContext &ctx, u32 from, u32 to,
 
 } // namespace
 
-// One-time registration, run when a0 is 1 and a1 is 0xFFFF (static initialiser arguments): registers a class and three
-// of its entries, each with a pair of words taken from a constant table.
-void func_08995188(Runtime &rt, AllegrexContext &ctx) {
-    const u32 initialize = argument(ctx, 0);
-    const u32 priority = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    give(ctx, 1u);
-    if (initialize != 1u) return;
-    give(ctx, 0xFFFFu);
-    if (priority != 0xFFFFu) return;
-    call(rt, ctx, 0x08A92114u, {0x08CF44A8u, 0x08CA4210u, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u});
-    call(rt, ctx, 0x0897D534u, {0x08CF4498u, 0x08CA4210u, 0x08995A58u, 0x08995A14u});
-    call_with_constant_pair_061(rt, ctx, 0x08C8C1B4u, frame.at(0x10u), 0x08CF44E4u, 0x08CA4220u);
-    call_with_constant_pair_061(rt, ctx, 0x08C8C1ACu, frame.at(8u), 0x08CF44D4u, 0x08CA422Cu);
-    call_with_constant_pair_061(rt, ctx, 0x08C8C1A4u, frame.at(0u), 0x08CF44C4u, 0x08CA423Cu);
-}
-
 } // namespace st_0898EDC8
 } // namespace gt::game
 
@@ -330,4 +313,3 @@ GT_FUNCTION(0x08996A18u, func_08996A18, Void, (Game &game, u32 out, u32 points, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08995188u, gt::game::st_0898EDC8::func_08995188, gt::ReturnKind::Word);

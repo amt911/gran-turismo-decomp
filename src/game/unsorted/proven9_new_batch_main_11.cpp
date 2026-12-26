@@ -228,21 +228,8 @@ void text_lookup(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
     ctx.gpr[2] = result;
 }
 
-// 0x0882F708(target): a value object at frame +4 (word reported as 0x08C9A2F8 when null) gives func_088294D0, is
-// destroyed, func_0885EBD0's 64-bit answer (and its a1) goes into func_08A5DEE8 at frame +0, which is assigned to the
-// target and destroyed.
-void func_0882F708(Runtime &rt, AllegrexContext &ctx) {
-    value_from_pair(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885EBD0u);
-}
-
 // 0x08833CAC(target): the same start, then func_0885EDF8 -> func_088DE9CC whose answer func_08A97A6C turns into the
 // value object at frame +4 that the target receives (the first temporary is destroyed last).
-
-// 0x0883916C(target): the value object at frame +4 (message 0x08C9BBF8) unwrapped, destroyed, and func_08931970's
-// 64-bit answer goes into func_08A5DEE8 at frame +0.
-void func_0883916C(Runtime &rt, AllegrexContext &ctx) {
-    value_from_pair(rt, ctx, 0x08838FBCu, 0x08C9BBF8u, 0x08838DC4u, 0x08931970u);
-}
 
 // 0x08841D04, 0x08841D9C, 0x08841E34, 0x08841F80, 0x088420B0, 0x08842908 (target): one shape — the value object at
 // frame +4 (message 0x08C9C584) unwrapped and destroyed, func_0888EB9C's member at `offset` byte-reversed (wsbw), which
@@ -467,5 +454,3 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p9::name, gt::ReturnKind::Word)
-MAIN11(0x0882F708u, func_0882F708);
-MAIN11(0x0883916Cu, func_0883916C);

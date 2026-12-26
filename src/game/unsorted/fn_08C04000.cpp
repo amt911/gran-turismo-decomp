@@ -2,6 +2,8 @@
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B6.hpp"
@@ -269,6 +271,35 @@ GT_FUNCTION(0x08C04FFCu, func_08C04FFC, Void, (Game &game, u32 self)) {
         result = call_address(game, 0x08A982D4u, {self});
     }
     func_08A5BC54(game, self);
+}
+
+// Builds a holder object from the owner, text and two word pairs, stores it in the frame and passes it to the callbacks.
+GT_FUNCTION(0x08C05038u, func_08C05038, Void, (Game &game, u32 self, u32 text, u32 pair_words, u32 third, u32 fourth)) {
+    Frame frame(game, 0x50u);
+    put(game, frame.at(0x10u), self);
+    const u32 temporary = frame.at(8u);
+    const u32 slot = frame.at(4u);
+    const u32 first = word(game, pair_words);
+    const u32 second = word(game, pair_words + 4u);
+    const u32 third_first = word(game, third);
+    const u32 fourth_first = word(game, fourth);
+    const u32 third_second = word(game, third + 4u);
+    const u32 fourth_second = word(game, fourth + 4u);
+    func_08A69B3C(game, temporary, text);
+    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, object, temporary);
+    put(game, object, 0x08CCF4A8u);
+    put(game, object + 0x18u, second);
+    put(game, object + 0x14u, first);
+    put(game, object + 0x20u, third_second);
+    put(game, object + 0x1Cu, third_first);
+    put(game, object + 0x28u, fourth_second);
+    put(game, object + 0x24u, fourth_first);
+    func_08A69D68(game, temporary);
+    put(game, frame.at(0u), object);
+    func_08A5D414(game, slot, frame.at(0u));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);
+    gt_core_holder_destroy(game, slot);
 }
 
 GT_FUNCTION(0x08C051B4u, func_08C051B4, Word, (Game &game, u32 self)) {

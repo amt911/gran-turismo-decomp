@@ -225,34 +225,6 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// ---- 0x089377C4 ----
-void func_089377C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 text = self + 0xCu;
-    u32 previous = 0u;
-    const auto add = [&](u32 part) {
-        previous = word(rt, self + 4u);
-        put(rt, self + 4u, part + previous);
-        ctx.gpr[2] = part + previous;
-    };
-    call(rt, ctx, 0x08B7B9ACu, {text, name != 0u ? name : 0x08CA21A8u});
-    call(rt, ctx, 0x08B7B9ACu, {text, 0x08CA221Cu});
-    put(rt, self + 4u, 0u);
-    for (u32 index = 0u; index != 0x2Cu; ++index) add(call(rt, ctx, 0x0893769Cu, {self, index}));
-    u32 cursor = 0x08CDDEF0u;
-    s32 byte = static_cast<std::int8_t>(rt.memory().load8(cursor));
-    while (byte != ',') {
-        add(call(rt, ctx, 0x08937574u, {self, static_cast<u32>(byte)}));
-        byte = static_cast<std::int8_t>(rt.memory().load8(++cursor));
-    }
-    add(call(rt, ctx, 0x08937460u, {self}));
-    add(call(rt, ctx, 0x08937098u, {self}));
-    add(call(rt, ctx, 0x089371B0u, {self}));
-    ctx.gpr[3] = previous;
-}
-
 // ---- 0x0892FDA0 ----
 // ---- 0x08990D6C ----
 s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, clamped; NaN -> 0x7FFFFFFF
@@ -261,107 +233,8 @@ s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, clamped; NaN -
     return static_cast<s32>(value);
 }
 
-void func_08990D6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const float saved_f20 = ctx.fpr[20];
-    // The count is 0x08990A1C's answer: the original saves it in the delay slot of the next call.
-    const u32 count = call(rt, ctx, 0x08990A1Cu, {self, other});
-    call(rt, ctx, 0x089AD4B8u, {other});
-    call(rt, ctx, 0x08983F74u, {self + 0x130u, other});
-    u32 cursor = word(rt, self + 0x220u);
-    u32 total = 0u;
-    put(rt, frame.at(0u), cursor);
-    if (cursor != word(rt, self + 0x224u)) {
-        do {
-            total += static_cast<u32>(static_cast<std::int8_t>(rt.memory().load8(cursor + self + 0x428u)));
-            call(rt, ctx, 0x0898D9E8u, {self, frame.at(0u), 0x80u, 1u});
-            cursor = word(rt, frame.at(0u));
-        } while (cursor != word(rt, self + 0x224u));
-    }
-    put(rt, self + 0x4A8u, total);
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, 0u, frame.at(0u)});
-    u32 global = word(rt, kGameGlobal);
-    ctx.fpr[20] = 14.0f;
-    const float divisor = psp_mul(float_at(rt, global + 0x68u) + 14.0f, float_at(rt, global + 0x24u));
-    const s32 whole = trunc_w_s(float_at(rt, frame.at(0u)) / divisor);
-    put(rt, self + 0x4ACu, static_cast<u32>(whole));
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, 0u, frame.at(0u)});
-    global = word(rt, kGameGlobal);
-    const float steps = static_cast<float>(static_cast<s32>(word(rt, self + 0x4ACu)));
-    const u32 mode = word(rt, self + 0x4B4u);
-    const float factor = psp_mul(float_at(rt, global + 0x68u) + 14.0f, float_at(rt, global + 0x24u));
-    put_float(rt, self + 0x4B0u, float_at(rt, frame.at(0u)) - psp_mul(steps, factor));
-    if (mode == 0u) {
-        call(rt, ctx, 0x0898DDB8u, {self});
-    } else if (mode == 1u) {
-        const u32 flag = rt.memory().load8(self + 0x4C0u);
-        put_float(rt, self + 0x4B8u, float_at(rt, self + 0x4B8u) + static_cast<float>(static_cast<s32>(count)));
-        if (flag != 0u) put(rt, self + 0x4BCu, count + word(rt, self + 0x4BCu));
-        call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, 0u, frame.at(0u)});
-        const float value = float_at(rt, frame.at(0u));
-        ctx.fpr[12] = value;
-        const GuestResult result = call_guest(rt, ctx, 0x0898DC1Cu, {self}, {value});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-    }
-    call(rt, ctx, 0x08983440u, {self + 0x130u});
-    call(rt, ctx, 0x089A8EB0u, {other});
-    ctx.fpr[20] = saved_f20;
-}
-
-// ---- 0x089ABDCC ----
-void func_089ABDCC(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kHeldLock = 0x08CF4ACCu;
-    constexpr u32 kNullMessage = 0x08CA50ACu;
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 previous = frame.at(4u);
-    const u32 slot = self + 0x68u;
-    call(rt, ctx, 0x089A6A7Cu, {previous, holder});
-    call(rt, ctx, kLock, {kHeldLock});
-    if (previous != slot) call(rt, ctx, 0x08A5BAD8u, {previous, word(rt, self + 0x68u)});
-    const u32 held = word(rt, frame.at(4u));
-    if (held != 0u) rt.memory().store8(self + 0x6Cu, static_cast<std::uint8_t>(call(rt, ctx, 0x089A7120u, {held})));
-    call(rt, ctx, 0x089A7644u, {frame.at(0u), 0u});
-    if (slot != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, kUnlock, {kHeldLock});
-    call(rt, ctx, 0x08B1C47Cu, {});
-    u32 old = word(rt, frame.at(4u));
-    if (old != 0u) {
-        call(rt, ctx, 0x089A81C4u, {old, self});
-        old = word(rt, frame.at(4u));
-    }
-    u32 next = word(rt, holder);
-    if (next != 0u) {
-        if (old == 0u) {
-            call(rt, ctx, kAssert, {kNullMessage});
-            next = word(rt, holder);
-        }
-        if (next == 0u) call(rt, ctx, kAssert, {kNullMessage});
-        const u32 value = call(rt, ctx, 0x089A70D4u, {next});
-        call(rt, ctx, 0x089A6C20u, {old, value});
-    } else {
-        if (old == 0u) call(rt, ctx, kAssert, {kNullMessage});
-        call(rt, ctx, 0x089A6C20u, {old, 0u});
-    }
-    const u32 current = word(rt, frame.at(4u));
-    if (current != 0u) call(rt, ctx, 0x089A71C8u, {current, self});
-    call(rt, ctx, kLock, {kHeldLock});
-    if (slot != previous) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(4u))});
-    call(rt, ctx, kUnlock, {kHeldLock});
-    call(rt, ctx, 0x08A5B9ECu, {previous});
-}
-
 }  // namespace
 }  // namespace walls_e4
 }  // namespace gt::game
 
 GT_DECOMP(0x08906A44u, gt::game::walls_e4::start_task, gt::ReturnKind::Word);
-GT_DECOMP(0x089377C4u, gt::game::walls_e4::func_089377C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08990D6Cu, gt::game::walls_e4::func_08990D6C, gt::ReturnKind::Word);
-GT_DECOMP(0x089ABDCCu, gt::game::walls_e4::func_089ABDCC, gt::ReturnKind::Word);

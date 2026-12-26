@@ -85,6 +85,194 @@ GT_FUNCTION(0x089987E8u, func_089987E8, Word, (Game &game, u32 out)) {
     return func_089948F4(game, out, block);
 }
 
+// Script-binding setup of the object `self`: names it, stores a retained object at +0x38, then registers its properties
+// and methods.
+GT_FUNCTION(0x08998CF4u, func_08998CF4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xF0u);
+
+    const u32 name = frame.at(4u);
+    const u32 table = word(game, self);
+    const u32 set_name = word(game, table + 0x108u);
+    func_08B85EB8(game, name, 0x08CA43BCu, frame.at(1u));
+    call_pointer(game, set_name, {self, name});
+
+    // The temporary string is released unless it is the shared empty one.
+    const u32 characters = word(game, name);
+    const u32 header = characters - 0xCu;
+    if (header != 0x08D74FD0u) {
+        const s32 uses_before = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses_before <= 0) func_08B8542C(game, header);
+    }
+
+    const u32 object = func_08994488(game);
+    if (object != 0u) gt_core_object_retain_weak(game, object);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, object);
+
+    func_08B8850C(game, self, 0x08CF6F14u, 0x089987A8u);
+
+    {
+        const u32 high = word(game, 0x08C8C350u + 4u);
+        const u32 low = word(game, 0x08C8C350u);
+        put(game, frame.at(0xD8u), low);
+        put(game, frame.at(0xD8u) + 4u, high);
+        func_08BF3104(game, self, 0x08CA4444u, frame.at(0xD8u));
+    }
+    {
+        const u32 high = word(game, 0x08C8C348u + 4u);
+        const u32 low = word(game, 0x08C8C348u);
+        put(game, frame.at(0xD0u), low);
+        put(game, frame.at(0xD0u) + 4u, high);
+        func_08BF2294(game, self, 0x08CA4454u, frame.at(0xD0u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C340u + 4u);
+        const u32 second_high = word(game, 0x08C8C338u + 4u);
+        const u32 first_low = word(game, 0x08C8C340u);
+        const u32 second_low = word(game, 0x08C8C338u);
+        put(game, frame.at(0xC8u), first_low);
+        put(game, frame.at(0xC8u) + 4u, first_high);
+        put(game, frame.at(0xC0u), second_low);
+        put(game, frame.at(0xC0u) + 4u, second_high);
+        func_08BF2130(game, self, 0x08CA4300u, frame.at(0xC8u), frame.at(0xC0u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C330u + 4u);
+        const u32 second_high = word(game, 0x08C8C328u + 4u);
+        const u32 first_low = word(game, 0x08C8C330u);
+        const u32 second_low = word(game, 0x08C8C328u);
+        put(game, frame.at(0xB8u), first_low);
+        put(game, frame.at(0xB8u) + 4u, first_high);
+        put(game, frame.at(0xB0u), second_low);
+        put(game, frame.at(0xB0u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA4314u, frame.at(0xB8u), frame.at(0xB0u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C320u + 4u);
+        const u32 second_high = word(game, 0x08C8C318u + 4u);
+        const u32 first_low = word(game, 0x08C8C320u);
+        const u32 second_low = word(game, 0x08C8C318u);
+        put(game, frame.at(0xA8u), first_low);
+        put(game, frame.at(0xA8u) + 4u, first_high);
+        put(game, frame.at(0xA0u), second_low);
+        put(game, frame.at(0xA0u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA4328u, frame.at(0xA8u), frame.at(0xA0u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C310u + 4u);
+        const u32 second_high = word(game, 0x08C8C308u + 4u);
+        const u32 first_low = word(game, 0x08C8C310u);
+        const u32 second_low = word(game, 0x08C8C308u);
+        put(game, frame.at(0x98u), first_low);
+        put(game, frame.at(0x98u) + 4u, first_high);
+        put(game, frame.at(0x90u), second_low);
+        put(game, frame.at(0x90u) + 4u, second_high);
+        func_08BF1FB4(game, self, 0x08CA434Cu, frame.at(0x98u), frame.at(0x90u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C300u + 4u);
+        const u32 second_high = word(game, 0x08C8C2F8u + 4u);
+        const u32 first_low = word(game, 0x08C8C300u);
+        const u32 second_low = word(game, 0x08C8C2F8u);
+        put(game, frame.at(0x88u), first_low);
+        put(game, frame.at(0x88u) + 4u, first_high);
+        put(game, frame.at(0x80u), second_low);
+        put(game, frame.at(0x80u) + 4u, second_high);
+        func_08BF1FB4(game, self, 0x08CA435Cu, frame.at(0x88u), frame.at(0x80u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C2F0u + 4u);
+        const u32 second_high = word(game, 0x08C8C2E8u + 4u);
+        const u32 first_low = word(game, 0x08C8C2F0u);
+        const u32 second_low = word(game, 0x08C8C2E8u);
+        put(game, frame.at(0x78u), first_low);
+        put(game, frame.at(0x78u) + 4u, first_high);
+        put(game, frame.at(0x70u), second_low);
+        put(game, frame.at(0x70u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA445Cu, frame.at(0x78u), frame.at(0x70u));
+    }
+    {
+        const u32 high = word(game, 0x08C8C2E0u + 4u);
+        const u32 low = word(game, 0x08C8C2E0u);
+        put(game, frame.at(0x68u), low);
+        put(game, frame.at(0x68u) + 4u, high);
+        func_08BF32A0(game, self, 0x08CA4474u, frame.at(0x68u));
+    }
+    {
+        const u32 high = word(game, 0x08C8C2D8u + 4u);
+        const u32 low = word(game, 0x08C8C2D8u);
+        put(game, frame.at(0x60u), low);
+        put(game, frame.at(0x60u) + 4u, high);
+        func_08BF32A0(game, self, 0x08CA4488u, frame.at(0x60u));
+    }
+    func_08B87108(game, self, 0x08CA449Cu, 0x08996DF4u);
+    func_08B87108(game, self, 0x08CA44B0u, 0x089976ACu);
+    {
+        const u32 high = word(game, 0x08C8C2D0u + 4u);
+        const u32 low = word(game, 0x08C8C2D0u);
+        put(game, frame.at(0x58u), low);
+        put(game, frame.at(0x58u) + 4u, high);
+        func_08BF3104(game, self, 0x08CA44C0u, frame.at(0x58u));
+    }
+    func_08B878E8(game, self, 0x08CA44D0u, 0x08996F6Cu, 0x08996F6Cu);
+    {
+        const u32 first_high = word(game, 0x08C8C2C8u + 4u);
+        const u32 second_high = word(game, 0x08C8C2C0u + 4u);
+        const u32 first_low = word(game, 0x08C8C2C8u);
+        const u32 second_low = word(game, 0x08C8C2C0u);
+        put(game, frame.at(0x50u), first_low);
+        put(game, frame.at(0x50u) + 4u, first_high);
+        put(game, frame.at(0x48u), second_low);
+        put(game, frame.at(0x48u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA44E4u, frame.at(0x50u), frame.at(0x48u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C2B8u + 4u);
+        const u32 second_high = word(game, 0x08C8C2B0u + 4u);
+        const u32 first_low = word(game, 0x08C8C2B8u);
+        const u32 second_low = word(game, 0x08C8C2B0u);
+        put(game, frame.at(0x40u), first_low);
+        put(game, frame.at(0x40u) + 4u, first_high);
+        put(game, frame.at(0x38u), second_low);
+        put(game, frame.at(0x38u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA44F4u, frame.at(0x40u), frame.at(0x38u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C2A8u + 4u);
+        const u32 second_high = word(game, 0x08C8C2A0u + 4u);
+        const u32 first_low = word(game, 0x08C8C2A8u);
+        const u32 second_low = word(game, 0x08C8C2A0u);
+        put(game, frame.at(0x30u), first_low);
+        put(game, frame.at(0x30u) + 4u, first_high);
+        put(game, frame.at(0x28u), second_low);
+        put(game, frame.at(0x28u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA4504u, frame.at(0x30u), frame.at(0x28u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C298u + 4u);
+        const u32 second_high = word(game, 0x08C8C290u + 4u);
+        const u32 first_low = word(game, 0x08C8C298u);
+        const u32 second_low = word(game, 0x08C8C290u);
+        put(game, frame.at(0x20u), first_low);
+        put(game, frame.at(0x20u) + 4u, first_high);
+        put(game, frame.at(0x18u), second_low);
+        put(game, frame.at(0x18u) + 4u, second_high);
+        func_08BF1E38(game, self, 0x08CA4514u, frame.at(0x20u), frame.at(0x18u));
+    }
+    {
+        const u32 first_high = word(game, 0x08C8C288u + 4u);
+        const u32 second_high = word(game, 0x08C8C280u + 4u);
+        const u32 first_low = word(game, 0x08C8C288u);
+        const u32 second_low = word(game, 0x08C8C280u);
+        put(game, frame.at(0x10u), first_low);
+        put(game, frame.at(0x10u) + 4u, first_high);
+        put(game, frame.at(0x08u), second_low);
+        put(game, frame.at(0x08u) + 4u, second_high);
+        return func_08BF1CBC(game, self, 0x08CA42F4u, frame.at(0x10u), frame.at(0x08u));
+    }
+}
+
 GT_FUNCTION(0x08999674u, func_08999674, Word, (Game &game)) {
     return word(game, 0x08CF45E4u);
 }

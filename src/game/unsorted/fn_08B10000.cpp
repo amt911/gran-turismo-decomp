@@ -427,6 +427,78 @@ GT_FUNCTION(0x08B114A4u, func_08B114A4, Void, (Game &game, u32 self, u32 second)
     func_08B10A40(game, second);
 }
 
+// Dispatches a request: once claimed, queues it or handles it by its type (+0x7C), runs the follow-up under the request's lock
+// (+4) and, when the request is completed, ends in its method +0x24. Returns v0 of the last call made.
+GT_FUNCTION(0x08B114CCu, func_08B114CC, Word, (Game &game, u32 dispatcher, u32 request)) {
+    Frame frame(game, 0x20u);
+    const u32 claimed = func_08B0DD88(game, request);
+    if (claimed == 0u) return claimed;
+
+    const u32 type = word(game, request + 0x7Cu);
+    bool queued = false;
+    bool completed = true;
+    if (type == 0u || type == 1u) {
+        if (call_virtual(game, dispatcher, 0x48u, {dispatcher, request}).v0 != 0u) {
+            func_08B10B38(game, dispatcher, request);
+            call_virtual(game, request, 0x1Cu, {request});
+            queued = true;
+            completed = false;
+        } else {
+            func_08B114A4(game, dispatcher, request);
+        }
+    } else {
+        u32 slot = 0u;
+        switch (type) {
+        case 2u:
+        case 3u: slot = 0x4Cu; break;
+        case 4u: slot = 0x50u; break;
+        case 5u: slot = 0x64u; break;
+        case 6u: slot = 0x54u; break;
+        case 7u: slot = 0x58u; break;
+        case 8u:
+        case 9u: slot = 0x5Cu; break;
+        case 10u:
+        case 11u: slot = 0x60u; break;
+        case 13u: slot = 0x70u; break;
+        default: break;
+        }
+        if (slot == 0u) {
+            put(game, request + 0xA8u, 2u);
+        } else {
+            // Here v0 holds the table and v1 the method, the other way round from call_virtual.
+            const u32 table = word(game, dispatcher);
+            const u32 method = word(game, table + slot);
+            low_word_before(game, table);
+            high_word_before(game, method);
+            call_address(game, method, {dispatcher, request});
+        }
+        func_08B114A4(game, dispatcher, request);
+    }
+
+    func_08B0E31C(game, request);
+    const u32 mutex = request + 4u;
+    func_08B34888(game, mutex);
+    const bool cancelled = u8_at(game, request + 0xE9u) != 0u;
+    const bool follow_up = cancelled || word(game, request + 0xA8u) != 0u;
+    if (follow_up && word(game, request + 0xA4u) != 3u) {
+        if (queued) {
+            func_08B10CC4(game, dispatcher, request);
+        } else {
+            func_08B11434(game, dispatcher, request);
+        }
+        if (word(game, request + 0xA8u) == 0u) put(game, request + 0xA8u, 1u);
+        if (!completed) func_08B10A40(game, request);
+        completed = true;
+    }
+    const u64 unlocked = func_08B34B24(game, mutex);
+    if (!completed) return static_cast<u32>(unlocked);
+
+    frame.close();
+    const u32 table = word(game, request);
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 0x24u), {request}).v0;
+}
+
 // Hands a request over under both locks.
 GT_FUNCTION(0x08B117B4u, func_08B117B4, Void, (Game &game, u32 self, u32 other)) {
     {
@@ -1072,6 +1144,81 @@ GT_FUNCTION(0x08B137E0u, func_08B137E0, Word, (Game &game, u32 self, u32 key, u3
     }
     put(game, self + 0x2D0u, buffer);
     return data;
+}
+
+// func_08B13B84(self, out, cursor): under the lock at self + 0x1B8 a table-driven scan (class bytes at 0x08C92BC0 indexed
+// by the byte a node points to). node = func_08B137E0(self, 0, 0); then repeatedly the next piece after `cursor`
+// (func_08B237A0, func_08B23778) is matched with func_08B130D4(self, node, cursor, length); a null node fails (0). A class
+// with bit 0 set in the old node chains through func_08B1257C and func_08B137E0 with a running index; otherwise the
+// matched node's class bits decide: with a non-zero byte at the piece end, bit 0 clear fails, else the scan continues
+// on the next piece; with a zero byte the result record `out` is filled (out+0 = 0, kind in +4, +8, +0x10, +0x14,
+// +0x18, +0x1C, +0x3C, from func_08B12268 on a frame word) and 1 is returned. The result is the unlock's caller value.
+GT_FUNCTION(0x08B13B84u, func_08B13B84, Word, (Game &game, u32 self, u32 out, u32 cursor)) {
+    Frame frame(game, 0x50u);
+    const u32 lock = self + 0x1B8u;
+    constexpr u32 kClass = 0x08C92BC0u;
+    const auto class_of = [&](u32 node) { return u8_at(game, kClass + u8_at(game, node)); };
+    const auto done = [&](u32 value) {
+        gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x10u)));
+        return value;
+    };
+    put(game, frame.at(0x10u), lock);
+    put(game, frame.at(0x14u), out);
+    gt_libc_page_heap_heap_lock(game, lock);
+    u32 node = func_08B137E0(game, self, 0u, 0u);
+    u32 step = 0u;
+    for (;;) {
+        const u32 piece = func_08B237A0(game, cursor);
+        const u32 end = func_08B23778(game, piece);
+        const u32 length = piece - cursor;
+        u32 chain = step;
+        bool next_piece = false;
+        while (!next_piece) {
+            const u32 old_class = class_of(node);
+            node = func_08B130D4(game, self, node, cursor, length);
+            if (node == 0u) return done(0u);
+            if ((old_class & 1u) != 0u) {
+                const u32 node_class = class_of(node);
+                const u32 chained = func_08B1257C(game, node);
+                node = func_08B137E0(game, self, class_of(chained) | (node_class << 8), chain);
+                ++chain;
+                continue;
+            }
+            const u32 chained = func_08B1257C(game, node);
+            put(game, frame.at(0u), chained);
+            const u32 bits = class_of(node);
+            if (s8_at(game, end) != 0) {
+                if ((bits & 1u) == 0u) return done(0u);
+                node = func_08B137E0(game, self, class_of(chained) | ((bits >> 2) << 8), step);
+                step += 4u;
+                cursor = end;
+                next_piece = true;
+                continue;
+            }
+            put(game, word(game, frame.at(0x14u)), 0u);
+            if ((bits & 1u) != 0u) {
+                put(game, word(game, frame.at(0x14u)) + 4u, 3u);
+                return done(1u);
+            }
+            const u32 first = func_08B12268(game, frame.at(0u));
+            const u32 second = func_08B12268(game, frame.at(0u));
+            if (((bits >> 1) & 1u) != 0u) {
+                put(game, word(game, frame.at(0x14u)) + 4u, 2u);
+                put(game, word(game, frame.at(0x14u)) + 8u, 1u);
+                const u32 third = func_08B12268(game, frame.at(0u));
+                put(game, word(game, frame.at(0x14u)) + 0x10u, third);
+                put(game, word(game, frame.at(0x14u)) + 0x14u, 0u);
+            } else {
+                put(game, word(game, frame.at(0x14u)) + 4u, 1u);
+                put(game, word(game, frame.at(0x14u)) + 0x10u, second);
+                put(game, word(game, frame.at(0x14u)) + 0x14u, 0u);
+            }
+            put(game, word(game, frame.at(0x14u)) + 0x3Cu, first);
+            put(game, word(game, frame.at(0x14u)) + 0x18u, second);
+            put(game, word(game, frame.at(0x14u)) + 0x1Cu, 0u);
+            return done(1u);
+        }
+    }
 }
 
 // func_08B13DC8(position = a0, buffer = a1, length = a2): XORs `length` bytes of the buffer with the 256-byte keystream table at 0x08C92BC0, starting at table index position & 0xFF and wrapping at 256. The original works in three stages (a head up to the next 64-byte table boundary, whole 64-byte blocks as word or lwr/lwl xors, a byte tail) and issues `cache 0x1E` hints (a no-op in the host); the effect on memory is the same as the byte loop below.

@@ -26,24 +26,6 @@ namespace {
 
 } // namespace
 
-// Sets the four halfwords at a0+0x120..+0x126 from a1, a2, a3, t0; a negative or unchanged value is skipped, a change sets
-// bit 3 of the flags at +0xE4.
-void func_0899AC9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    for (u32 index = 0u; index < 4u; ++index) {
-        const s32 value = signed_of(argument(ctx, index + 1u));
-        if (value < 0) continue;
-        const u32 field = record + 0x120u + index * 2u;
-        const s32 current = s16_at(rt, field);
-        give(ctx, static_cast<u32>(current));
-        if (value == current) continue;
-        const u32 flags = word(rt, record + 0xE4u) | 8u;
-        put16(rt, field, static_cast<u32>(value));
-        put(rt, record + 0xE4u, flags);
-        give(ctx, flags);
-    }
-}
-
 } // namespace st_089946BC
 } // namespace gt::game
 
@@ -215,4 +197,3 @@ GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, u32 self, u32 a1, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x0899AC9Cu, gt::game::st_089946BC::func_0899AC9C, gt::ReturnKind::Word);

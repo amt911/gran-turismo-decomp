@@ -596,6 +596,147 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, u32 car)) {
     put_float(game, settings + 0x5ACu, position + hot::psp_mul(velocity, sixtieth));
 }
 
+// Two passes over the pairs of 0x9C-float records of `self` (slots 0/1, then 2/3): by the mode byte of the pass it moves their +0x9C apart
+// or together, then limits, sets from the table or blends their +0x34.
+GT_FUNCTION(0x0895D7CCu, func_0895D7CC, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x60u);
+    const float half = 0.5f;
+    const u32 base = word(game, self + 0xCu) + 0x270u;
+    const u32 state = word(game, self + 8u);
+    put(game, frame.at(0x1Cu), 0u);
+    put(game, frame.at(0x10u), base);
+    const float factor = func_0895549C(game, self);
+    put(game, frame.at(0x18u), state);
+    put(game, frame.at(0x14u), state);
+    // Word +0xA8 of the pass, or of the entry that byte +2 of the base selects when byte +4 is set.
+    const auto table_value = [&](u32 scale_base, u32 base) {
+        float value = float_at(game, scale_base + 0xA8u);
+        if (u8_at(game, base + 4u) != 0u) value = float_at(game, base + u8_at(game, base + 2u) * 4u + 0xA8u);
+        return value;
+    };
+    // The index, the base and the two cursors into the state live in the frame and are read back from it after the calls.
+    u32 entry_cursor = word(game, frame.at(0x10u));
+    u32 scale_base = entry_cursor;
+    do {
+        const u32 mode = u8_at(game, entry_cursor + 0x14u);
+        const u32 slot = word(game, frame.at(0x1Cu)) * 2u;
+        const u32 other_slot = slot == 0x7Eu ? slot : slot ^ 1u;
+        const u32 first = func_08955300(game, self, slot);
+        put(game, frame.at(0x0u), first);
+        const u32 second = func_08955300(game, self, other_slot);
+        put(game, frame.at(0x4u), second);
+        float difference = float_at(game, func_08955300(game, self, slot) + 0x34u);
+        difference = difference - float_at(game, func_08955300(game, self, other_slot) + 0x34u);
+
+        bool use_table = mode == 1u;
+        bool limit_records = mode == 0u;
+        if (mode == 3u || mode == 4u) {
+            float amount = float_at(game, word(game, frame.at(0x18u)) + 0x604u);
+            float push;
+            if (0.0f <= amount) {
+                push = psp_mul(amount, float_at(game, scale_base + 0x24u));
+            } else {
+                amount = -amount;
+                push = psp_mul(float_at(game, scale_base + 0x2Cu), amount);
+            }
+            const float least = float_at(game, scale_base + 0x1Cu);
+            if (push < least) push = least;
+            if (u8_at(game, word(game, frame.at(0x14u)) + 0x60Cu) != 0u) {
+                const float gap = float_at(game, first + 0x9Cu) - float_at(game, second + 0x9Cu);
+                const float twice = push + push;
+                if (twice < gap || gap < -twice) {
+                    put8(game, word(game, frame.at(0x14u)) + 0x60Cu, 0u);
+                } else {
+                    use_table = true;
+                }
+            }
+            if (!use_table) {
+                if (0.0f < difference) {
+                    put_float(game, first + 0x9Cu, float_at(game, first + 0x9Cu) - push);
+                    put_float(game, second + 0x9Cu, push + float_at(game, second + 0x9Cu));
+                } else if (difference < 0.0f) {
+                    put_float(game, first + 0x9Cu, push + float_at(game, first + 0x9Cu));
+                    put_float(game, second + 0x9Cu, float_at(game, second + 0x9Cu) - push);
+                }
+            }
+        } else if (mode == 5u) {
+            float push = psp_mul(difference, difference);
+            const float most = float_at(game, scale_base + 0x1Cu);
+            if (most < push) push = most;
+            push = psp_mul(push, float_at(game, scale_base + 0x24u));
+            if (0.0f < difference) {
+                put_float(game, first + 0x9Cu, float_at(game, first + 0x9Cu) - push);
+                put_float(game, second + 0x9Cu, push + float_at(game, second + 0x9Cu));
+            } else if (difference < 0.0f) {
+                put_float(game, first + 0x9Cu, push + float_at(game, first + 0x9Cu));
+                put_float(game, second + 0x9Cu, float_at(game, second + 0x9Cu) - push);
+            }
+        }
+
+        if (limit_records) {
+            for (u32 pass = 0u; pass < 2u; ++pass) {
+                const u32 target = func_08955300(game, self, pass == 0u ? slot : other_slot);
+                const u32 record = word(game, frame.at(pass * 4u));
+                const float scale = float_at(game, scale_base + 0xD0u);
+                float value = float_at(game, record + 0x9Cu);
+                const float switch_value = float_at(game, record + 0x90u);
+                const float current = float_at(game, target + 0x34u);
+                value = psp_mul(value, scale);
+                value = psp_mul(factor, value);
+                value = value + current;
+                if (!(switch_value == 0.0f)) {
+                    if (0.0f < current) {
+                        if (value < 0.0f) value = 0.0f;
+                    } else if (current < 0.0f) {
+                        if (0.0f < value) value = 0.0f;
+                    } else {
+                        value = 0.0f;
+                    }
+                }
+                put_float(game, target + 0x34u, value);
+            }
+        } else if (use_table) {
+            const float entry = table_value(scale_base, word(game, frame.at(0x10u)));
+            const u32 one = func_08955300(game, self, slot);
+            const u32 two = func_08955300(game, self, other_slot);
+            const float result = psp_mul(entry, float_at(game, word(game, frame.at(0x18u)) + 0x5FCu));
+            put_float(game, two + 0x34u, result);
+            put_float(game, one + 0x34u, result);
+        } else {
+            const float second_value = float_at(game, second + 0x9Cu);
+            float blend = float_at(game, word(game, frame.at(0x0u)) + 0x9Cu);
+            const float scale = float_at(game, scale_base + 0xD0u);
+            const float half_difference = psp_mul(difference, half);
+            blend = blend - second_value;
+            blend = psp_mul(blend, scale);
+            blend = psp_mul(blend, half);
+            blend = psp_mul(factor, blend);
+            float offset = blend + half_difference;
+            if (psp_mul(difference, offset) < 0.0f) {
+                offset = 0.0f;
+                if (mode - 3u < 2u) put8(game, word(game, frame.at(0x14u)) + 0x60Cu, 1u);
+            }
+            const float entry = table_value(scale_base, word(game, frame.at(0x10u)));
+            float middle = float_at(game, word(game, frame.at(0x18u)) + 0x5FCu);
+            middle = psp_mul(entry, middle);
+            const u32 one = func_08955300(game, self, slot);
+            const float raised = offset + middle;
+            middle = middle - offset;
+            put_float(game, one + 0x34u, raised);
+            const u32 two = func_08955300(game, self, other_slot);
+            put_float(game, two + 0x34u, middle);
+        }
+        const u32 next_index = word(game, frame.at(0x1Cu)) + 1u;
+        const u32 next_words = word(game, frame.at(0x18u)) + 4u;
+        ++entry_cursor;
+        put(game, frame.at(0x1Cu), next_index);
+        const u32 next_flags = word(game, frame.at(0x14u)) + 1u;
+        put(game, frame.at(0x18u), next_words);
+        put(game, frame.at(0x14u), next_flags);
+        scale_base += 4u;
+    } while (word(game, frame.at(0x1Cu)) != 2u);
+}
+
 GT_FUNCTION(0x0895DC6Cu, func_0895DC6C, Word, (Game &game)) {
     return u8_at(game, 0x08CDE234u);
 }
@@ -637,6 +778,56 @@ GT_FUNCTION(0x0895DD80u, func_0895DD80, Word, (Game &game, u32 self, u32 a1, flo
         }
     }
     return count;
+}
+
+// A menu-cursor step for the object `self` (record at +8, list at +0xC): by the record's state byte either hands over to
+// func_0895DEC8 or returns the next item index (-1 for none), arming or counting down the repeat timer at record +0x512.
+GT_FUNCTION(0x0895E3F4u, func_0895E3F4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 record = word(game, self + 8u);
+    const u32 wait = u16_at(game, record + 0x50Cu) != 3u ? 1u : 0xCu;
+    if (u8_at(game, record + 0xEu) != 0u) {
+        frame.close();
+        return func_0895DEC8(game, self, 0u);
+    }
+    const u32 state = u8_at(game, record + 4u);
+    if (state >= 7u) return 0xFFFFFFFFu;
+    const u32 list = word(game, self + 0xCu);
+    if (state == 0u || state == 2u) {
+        frame.close();
+        return func_0895DEC8(game, self, state == 2u ? 1u : 0u);
+    }
+    const u32 item = u8_at(game, record + 0x5F8u);
+    if (state == 1u) {
+        if (s8_at(game, record + 0x510u) != 0) return item != 0u ? 0u : 0xFFFFFFFFu;
+        if (item == 0u && 0.0f < float_at(game, record + 0x530u)) {
+            const u32 answer = func_0895DD80(game, self, 0u, float_at(game, record + 0x6C4u));
+            return answer != 0u ? answer : 1u;
+        }
+    }
+    if (u8_at(game, record + 0x512u) != 0u) {
+        const u32 timer = (u8_at(game, record + 0x512u) - 1u) & 0xFFu;
+        put8(game, record + 0x512u, timer);
+        if (timer == 0u) {
+            const bool rearm = state == 1u || state == 5u ? s8_at(game, record + 0x511u) != 0 : u16_at(game, record + 0x510u) != 0u;
+            if (rearm) put8(game, record + 0x512u, 1u);
+        }
+        return 0xFFFFFFFFu;
+    }
+    if (state != 1u && state != 5u && s8_at(game, record + 0x510u) != 0) {
+        if (item == 0u) return 0xFFFFFFFFu;
+        put8(game, record + 0x512u, wait);
+        return 0u;
+    }
+    const s32 direction = s8_at(game, record + 0x511u);
+    if (direction > 0 && item < u8_at(game, list + 0x280u)) {
+        put8(game, record + 0x512u, wait);
+        return item + 1u;
+    }
+    if (direction >= 0) return 0xFFFFFFFFu;
+    if (state == 5u ? item == 0u : item < 2u) return 0xFFFFFFFFu;
+    put8(game, record + 0x512u, wait);
+    return item - 1u;
 }
 
 // func_0895E63C(this): the words and bytes of the record cleared.
@@ -937,6 +1128,58 @@ GT_FUNCTION(0x0895F4ECu, func_0895F4EC, Void, (Game &game, u32 body, u32 track))
         if (segments == static_cast<s32>(index)) break;
         base = current;
     }
+}
+
+// Zeroes the weight (float at +0x67C of its block) of every present entry of `group`. When func_0894D040 allows it, calls func_0895F4EC
+// for the near pairs of present entries (at most 200.0f apart), then clamps every present entry's weight down to 1.0f.
+GT_FUNCTION(0x0895F7C0u, func_0895F7C0, Word, (Game &game, u32 group)) {
+    Frame frame(game, 0x40u);
+    const s32 count = s32_at(game, group + 8u);
+    if (count > 0) {
+        u32 index = 0u;
+        do {
+            const u32 present = word(game, func_0894CF40(game, group, index) + 8u);
+            const u32 current = index++;
+            if (present != 0u) put(game, func_0894CFB8(game, group, current) + 0x67Cu, 0u);
+        } while (index != static_cast<u32>(count));
+    }
+    const u32 enabled = func_0894D040(game, group);
+    if (enabled == 0u) return enabled;
+    if (count <= 0) return enabled;
+    for (s32 outer = 0; outer < count; ++outer) {
+        if (word(game, func_0894CF40(game, group, static_cast<u32>(outer)) + 8u) == 0u) continue;
+        const u32 first = func_0894CFF8(game, group, static_cast<u32>(outer));
+        for (s32 inner = outer + 1; inner < count; ++inner) {
+            if (word(game, func_0894CF40(game, group, static_cast<u32>(inner)) + 8u) == 0u) continue;
+            const u32 second = func_0894CFF8(game, group, static_cast<u32>(inner));
+            const u32 first_body = word(game, first + 8u);
+            const u32 second_body = word(game, second + 8u);
+            if (func_08955774(game, first) != 0u) continue;
+            if (func_08955774(game, second) != 0u) continue;
+            if ((u8_at(game, first_body + 0xCu) & 0x10u) != (u8_at(game, second_body + 0xCu) & 0x10u)) continue;
+            float delta[3];
+            for (u32 axis = 0u; axis < 3u; ++axis) {
+                delta[axis] = float_at(game, second_body + 0x10u + 4u * axis) - float_at(game, first_body + 0x10u + 4u * axis);
+            }
+            const float squared = (psp_mul(delta[0], delta[0]) + psp_mul(delta[1], delta[1])) + psp_mul(delta[2], delta[2]);
+            const float distance = func_08B49D7C(game, squared);
+            if (200.0f < distance) continue;
+            if (s8_at(game, word(game, first + 8u) + 3u) != 4) func_0895F4EC(game, first, second);
+            if (s8_at(game, word(game, second + 8u) + 3u) != 4) func_0895F4EC(game, second, first);
+        }
+    }
+    u32 index = 0u;
+    u32 left = 0u;
+    do {
+        left = func_0894CF40(game, group, index);
+        const u32 present = word(game, left + 8u);
+        const u32 current = index++;
+        if (present != 0u) {
+            left = func_0894CFB8(game, group, current);
+            if (1.0f < float_at(game, left + 0x67Cu)) put_float(game, left + 0x67Cu, 1.0f);
+        }
+    } while (index != static_cast<u32>(count));
+    return left;
 }
 
 // func_0895FE28(this): func_0894419C(this); a non-null this also func_0895FE5C(this); then a tail call of func_0894F438(this).

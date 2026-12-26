@@ -88,6 +88,170 @@ GT_FUNCTION(0x0888C2B8u, func_0888C2B8, Word, (Game &game, u32 self, u32 key)) {
     return func_088936A4(game, word(game, self + 0x18u), frame.at(0x10));
 }
 
+// func_0888C534(self, car, time (64-bit in a2/a3)): every slot func_088DA588(self+4, i) the car belongs to
+// (func_088D2B10((self+4)+0x620, RaceParameter_start_type(car))) gets its slot 0x20 with time - func_088D9C70(self+4). When
+// func_088D2AEC passes and RaceParameter_time_to_start(car) is at least 3000, func_0889369C(self+0x18, time/1000, now/1000) unsigned.
+GT_FUNCTION(0x0888C534u, func_0888C534, Word, (Game &game, u32 self, u32 car, u32 time_low, u32 time_high)) {
+    Frame frame(game, 0xE0u);
+    const u32 count = func_088D9F80(game, word(game, self + 4u));
+    for (u32 i = 0u; signed_of(count) > 0 && i != count; ++i) {
+        const u32 slot = func_088DA588(game, word(game, self + 4u), i);
+        if (slot == 0u) continue;
+        const u32 group = word(game, word(game, self + 4u) + 0x620u);
+        if (func_088D2B10(game, group, RaceParameter_start_type(game, car)) == 0u) continue;
+        const u32 handler = word(game, word(game, slot) + 0x20u);
+        const GuestResult now = call_address(game, 0x088D9C70u, {word(game, self + 4u)});
+        const u32 low = time_low - now.v0;
+        const u32 high = time_high - now.v1 - (time_low < low ? 1u : 0u);
+        call_pointer(game, handler, {slot, now.a1, low, high});
+    }
+    const u32 group = word(game, word(game, self + 4u) + 0x620u);
+    if (func_088D2AEC(game, group, RaceParameter_start_type(game, car)) != 0u &&
+        !(RaceParameter_time_to_start(game, car) < 3000u)) {
+        const u64 now = func_088D9C70(game, word(game, self + 4u));
+        const u32 now_low = static_cast<u32>(now);
+        const u32 now_high = static_cast<u32>(now >> 32);
+        const u32 target = word(game, self + 0x18u);
+        const auto to_float = [&](u32 low, u32 high) {
+            if (signed_of(func_08B6EE4C(game, low, high, 0u, 0u)) > 0) {
+                return func_08B6EF68(game, low, high);
+            }
+            const float half = func_08B6EF68(game, (low & 1u) | (high << 31) | (low >> 1), high >> 1);
+            return half + half;
+        };
+        const float elapsed = to_float(time_low, time_high) / 1000.0f;
+        const float current = to_float(now_low, now_high) / 1000.0f;
+        func_0889369C(game, target, elapsed, current);
+    }
+    put(game, frame.at(8u), time_low);
+    put(game, frame.at(0u), 6u);
+    return func_088936A4(game, word(game, self + 0x18u), frame.at(0u));
+}
+
+// For each of the `count` halfword entry ids at `ids`: sets up the entry's record and, for entries of the group of
+// `query`, builds two pairs of differences and offers them to every item of self+8. `self` is the owner object.
+GT_FUNCTION(0x0888CBACu, func_0888CBAC, Word, (Game &game, u32 self, u32 query, u32 ids, u32 count)) {
+    Frame frame(game, 0x70u);
+    const u32 table = word(game, word(game, self + 4u) + 0x618u);
+    put(game, frame.at(0x24u), table);
+    const u32 enabled = u8_at(game, table);
+    if (enabled == 0u || signed_of(count) <= 0) return enabled;
+    u32 left = enabled;
+    for (u32 done = 0u; done != count; ++done, ids += 2u) {
+        const u32 id = u16_at(game, ids);
+        const u32 entity = func_088DA788(game, word(game, self + 4u), id);
+        if (func_088DD0E4(game, word(game, self + 4u), id) == 0u &&
+            func_088DC858(game, word(game, self + 4u), id) == 0u) {
+            const u32 second = word(game, entity + 0x140u);
+            const u32 third = word(game, entity + 0x14u);
+            put(game, frame.at(0u), id);
+            put(game, frame.at(4u), second);
+            put(game, frame.at(8u), third);
+            const u32 key = func_088D26B4(game, word(game, frame.at(0x24u)), frame.at(0u), word(game, entity + 0x30u));
+            put(game, entity + 0x38u, key);
+            const u32 records = word(game, self + 0x34u);
+            if (records != 0u && s32_at(game, entity + 0x14u) > 0) {
+                const u32 object = func_088DCD28(game, word(game, self + 4u), id);
+                const float speed = call_virtual(game, object, 0x1Cu, {object}).f0;
+                const u32 base = word(game, self + 0x34u);
+                const u32 level = word(game, entity + 0x2Cu);
+                const u32 entry = base + id * 168u + 0xD78u;
+                put8(game, entry + 0x13u, level);
+                put8(game, entry + 0x11u, 1u);
+                put8(game, entry + 0x12u, 0u);
+                const u32 row = entry + (level - 1u) * 4u;
+                const u32 position = word(game, entity + 0x14u);
+                put16(game, entry + 0x14u, position);
+                const u32 built = func_088D09A8(game, entity, level - 1u);
+                const s32 scaled = gt::trunc_word(speed * float_of(0x40666666u));
+                put(game, row + 0x28u, built);
+                put(game, row + 0x68u, static_cast<u32>(static_cast<s32>(static_cast<s16>(scaled))));
+                func_0888AD94(game, word(game, self + 0x34u), id, entry);
+                const u32 target = func_088DA7F0(game, word(game, self + 4u), id);
+                func_088D0580(game, target, word(game, entity + 0x30u), speed);
+            }
+        }
+        const u32 group = func_088DCEAC(game, word(game, self + 4u), id);
+        const u32 query_group = func_088D4FC0(game, query);
+        if (group != query_group) {
+            left = query_group;
+            continue;
+        }
+        const u32 skip = func_088DC858(game, word(game, self + 4u), id);
+        if (skip != 0u) {
+            left = skip;
+            continue;
+        }
+        for (u32 offset = 0xCu; offset != 0x1Cu; offset += 4u) put(game, frame.at(offset), 0u);
+        const u32 other = func_088DA788(game, word(game, self + 4u), id);
+        if (s32_at(game, other + 0x14u) <= 0) {
+            left = other;
+            continue;
+        }
+        const u32 reference = word(game, entity + word(game, entity + 0x30u) * 4u + 0xC0u);
+        put(game, frame.at(0x20u), reference);
+        if (RaceParameter_race_type(game, query) == 0u) {
+            if (word(game, entity + 0x38u) != 0u) {
+                const u64 gap = func_0888CAFC(game, self, id, 0u, 0u);
+                const u32 low = static_cast<u32>(gap), high = static_cast<u32>(gap >> 32);
+                put(game, frame.at(0xCu), low);
+                put(game, frame.at(0x10u), high);
+                if (signed_of(high) > 0) {
+                    put(game, frame.at(0xCu), 0u);
+                    put(game, frame.at(0x10u), 0u);
+                }
+            }
+            if (func_088DA1C8(game, word(game, self + 4u), id) == 1u) {
+                const u64 gap = func_0888CAFC(game, self, id, 0u, 1u);
+                put(game, frame.at(0x14u), static_cast<u32>(gap));
+                put(game, frame.at(0x18u), static_cast<u32>(gap >> 32));
+            }
+        } else if (func_088DF324(game, word(game, self + 4u), id, 0u) != 0x481907FFu) {
+            const u32 world = word(game, self + 4u);
+            const u32 kind = word(game, entity + 0x30u);
+            const u32 row = word(game, world + 0x618u) + kind * 12u;
+            const u32 time = word(game, entity + kind * 4u + 0xC0u);
+            put(game, frame.at(0xCu), time - word(game, row + 0x23Cu));
+        }
+        u32 mode = word(game, self + 0x1Cu);
+        bool idle = false;
+        u32 status = 0u;
+        if (mode != 2u) {
+            status = func_08917898(game, word(game, self + 8u));
+            mode = word(game, self + 0x1Cu);
+            idle = status == 0u;
+        }
+        if (mode == 2u) {
+            const u32 available = func_088D4DB8(game, query);
+            if (available == 1u) {
+                put(game, frame.at(0xCu), 0u);
+                put(game, frame.at(0x14u), 0u);
+                put(game, frame.at(0x10u), 0u);
+                put(game, frame.at(0x18u), 0u);
+            } else {
+                left = available;
+                continue;
+            }
+        } else if (!idle) {
+            left = status;
+            continue;
+        }
+        for (s32 item = 0; item < signed_of(func_08917840(game, word(game, self + 8u))); ++item) {
+            const u32 slot = static_cast<u32>(item);
+            if (func_08918438(game, word(game, self + 8u), id, slot) != 0u)
+                func_0888B24C(game, self, slot, word(game, frame.at(0x20u)), frame.at(0xCu));
+            const u32 level = word(game, entity + 0x2Cu);
+            const u32 world = word(game, self + 4u);
+            const u32 leader = word(game, word(game, world + 0x618u) + level * 12u);
+            if (func_08918438(game, word(game, self + 8u), leader, slot) != 0u &&
+                word(game, frame.at(0x18u)) == 0u)
+                func_0888B24C(game, self, slot, 0u, frame.at(0x14u));
+        }
+        left = 0u;
+    }
+    return left;
+}
+
 // 0x0888D3D0 (a0 = object, a1 = a word passed on, a2 = array of halfword ids, a3 = count): for every id looks the entry up through
 // 0x088DA788 (two floats at +0/+4) and, by the mode word of the 0x088DB5C4 record, probes 0x088FB0C8 / 0x088FB144 and dispatches the
 // object's +0x70 (mode 1) / +0x6C (mode 2) virtual or 0x0888D088.

@@ -1,0 +1,58 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0898.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+constexpr u32 kEmptyString = 0x08D74FDCu;
+constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+
+void release_string(Game &game, u32 data) {
+    const u32 rep = data - 12u;
+    if (rep == kEmptyStringRep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        func_08B8542C(game, rep);
+}
+
+template <typename Apply>
+void keyword_property(Game &game, Frame &frame, u32 self, u32 parser, u32 keyword, u32 token, Apply apply) {
+    (void)func_08B88F44(game, frame.at(8u), self + 4u);
+    (void)func_08B85EB8(game, frame.at(4u), keyword, frame.at(3u));
+    const u32 mine = word(game, frame.at(8u)), theirs = word(game, frame.at(4u));
+    const u32 mine_length = word(game, mine - 12u), their_length = word(game, theirs - 12u);
+    put(game, frame.at(12u), mine_length);
+    put(game, frame.at(16u), their_length);
+    const u32 shorter = their_length < mine_length ? their_length : mine_length;
+    u32 order = mine_length - their_length;
+    if (const u32 compared = gt_libc_memcmp(game, mine, theirs, shorter); compared != 0u) order = compared;
+    release_string(game, theirs);
+    release_string(game, word(game, frame.at(8u)));
+    if (order != 0u) return;
+    const u32 text = frame.at(20u);
+    put(game, text, kEmptyString);
+    (void)func_08987A74(game, parser, text);
+    if (func_08987A74(game, parser, text) == token) apply(word(game, self + 12u), text);
+    func_0898682C(game, parser, 1u);
+    release_string(game, word(game, text));
+}
+
+} // namespace
+
+// func_089880D8(this, parser): keyword_property for 0x08CA3960: a number (257) becomes the target's half
+// (func_08985D5C).
+GT_FUNCTION(0x089880D8u, func_089880D8, Void, (Game &game, u32 self, u32 parser)) {
+    Frame frame(game, 0x40u);
+    keyword_property(game, frame, self, parser, 0x08CA3960u, 257u, [&](u32 target, u32 text) {
+        put16(game, target, func_08985D5C(game, word(game, text)));
+    });
+}
+
+} // namespace gt::game

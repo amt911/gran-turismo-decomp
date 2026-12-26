@@ -81,71 +81,6 @@ void func_0889B0B0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0x38u, origin_z);
 }
 
-// self, second, b (a2), c (a3), flag (t0): checks the virtual +0x20 on self, +0x60/+0x5C on c and +0x30 on b;
-// unless the direct path is taken, builds an identity transform and calls 0x0889DEE4(b, ...); ends with 0x0889A968.
-void func_0889E01C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 b = argument(ctx, 2);
-    const u32 c = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    HeldRegisters_r2007 held(ctx);
-    held.s(0u, c);
-    held.s(1u, b);
-    held.s(2u, flag);
-    held.s(6u, self);
-    held.s(7u, second);
-    if (call_virtual(rt, ctx, self, 0x20u, {self}) == 0u) return;
-    const u32 kind_code = call_virtual(rt, ctx, c, 0x60u, {c});
-    held.fp(kind_code);
-    const u32 flags = call_virtual(rt, ctx, c, 0x5Cu, {c});
-    held.s(4u, flags);
-    const u32 mode_word = call_virtual(rt, ctx, b, 0x30u, {b});
-    held.s(3u, mode_word);
-    if (mode_word != 0u && (flags & 0x800u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    u32 pass_flag = 1u;
-    if (flag != 0u) pass_flag = flags & 1u;
-    held.s(5u, pass_flag);
-    u32 flag_out = 0u;
-    if ((flags & 0x400u) != 0u && flag != 0u) {
-        give(ctx, 1u);
-        if (kind_code == 1u && call_virtual(rt, ctx, b, 0xFCu, {b}) != 0u) flag_out = 1u;
-    } else {
-        call_virtual(rt, ctx, c, 0x10u, {c, frame.at(0x18u)});
-        bool bright = false;
-        if (kind_code == 1u) bright = mode_word != 0u || call_virtual(rt, ctx, b, 0x34u, {b}) == 0u;
-        float near_value, mid_value, low_value;
-        if (bright) {
-            near_value = float_of(0x40200000u);
-            mid_value = float_of(0x3D4CCCCDu);
-            low_value = 1.0f;
-        } else {
-            near_value = mid_value = low_value = float_of(0x3E4CCCCDu);
-        }
-        float floor_value = 0.0f;
-        if (flag == 0u) floor_value = float_of(0x3DCCCCCDu);
-        put(rt, frame.at(0xCu), word(rt, frame.at(0x18u)));
-        put(rt, frame.at(0x14u), word(rt, frame.at(0x20u)));
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x1Cu)));
-        const float x = low_value < floor_value ? floor_value : low_value;
-        const float y = mid_value < floor_value ? floor_value : mid_value;
-        if (!(near_value < floor_value)) floor_value = near_value;
-        put_float(rt, frame.at(0u), x);
-        put_float(rt, frame.at(4u), y);
-        put_float(rt, frame.at(8u), floor_value);
-        const u32 result = call(rt, ctx, 0x0889DEE4u, {b, frame.at(0xCu), frame.at(0u)});
-        pass_flag = (result ^ 1u) & pass_flag;
-        held.s(5u, pass_flag);
-        give(ctx, flag != 0u ? 1u : result ^ 1u);
-        if (flag != 0u && kind_code == 1u && call_virtual(rt, ctx, b, 0xFCu, {b}) != 0u) flag_out = 1u;
-    }
-    call(rt, ctx, 0x0889A968u, {self + 0x28u, second, b, flag_out, flag, (flags >> 4u) & 1u, pass_flag});
-}
-
 } // namespace st_08892C28
 } // namespace gt::game
 
@@ -209,4 +144,3 @@ GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, u32 self)) {
 } // namespace gt::game
 
 GT_DECOMP(0x0889B0B0u, gt::game::st_08892C28::func_0889B0B0, gt::ReturnKind::Word);
-GT_DECOMP(0x0889E01Cu, gt::game::st_08892C28::func_0889E01C, gt::ReturnKind::Word);

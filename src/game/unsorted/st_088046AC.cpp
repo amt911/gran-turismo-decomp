@@ -36,63 +36,6 @@ static u32 find_record_000(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 te
 
 } // namespace
 
-// (out, source, count, args): asks args[0] (virtual +0x50) for a kind below 0x5A, builds an object for it through the
-// virtual +0x9C / +0x84 methods and stores it in the holder `out`. Nothing happens when count <= 0.
-void func_0880602C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    if (count <= 0) return;
-    const u32 provider = word(rt, args);
-    if (provider == 0u) call(rt, ctx, guest::null_object_check, {0x08C97DA8u});
-    const u32 table = word(rt, provider);
-    const u32 get_key = word(rt, table + 0x50u);
-    give_pair(ctx, get_key, table);
-    const u64 key = call_wide(rt, ctx, get_key, {provider});
-    const s32 kind = signed_of(call(rt, ctx, 0x08930204u, {static_cast<u32>(key), static_cast<u32>(key >> 32)}));
-    if (kind < 0) return;
-    if (kind >= 0x5A) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 name = frame.at(0x0u);
-    const u32 pointer = frame.at(0x4u);
-    const u32 wrapper = frame.at(0x8u);
-    const u32 unit_holder = frame.at(0xCu);
-    const u32 made_holder = frame.at(0x10u);
-    const u32 result_holder = frame.at(0x14u);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08A57854u, {unit_holder, source});
-    const u32 unit = word(rt, unit_holder);
-    if (unit == 0u) call(rt, ctx, guest::null_object_check, {0x08C97DD8u});
-    const u32 unit_table = word(rt, unit);
-    const u32 make = word(rt, unit_table + 0x9Cu);
-    give(ctx, unit_table);
-    call(rt, ctx, 0x08A69B3Cu, {name, 0x08C97DE4u});
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call(rt, ctx, 0x08A76ACCu, {block});
-    put(rt, block, 0x08CB6B88u);
-    give(ctx, 0x08CB6B88u);
-    call(rt, ctx, 0x08A6972Cu, {block + 0x14u, name});
-    put(rt, pointer, block);
-    call(rt, ctx, 0x08A76AB4u, {wrapper, pointer});
-    call(rt, ctx, 0x08A69D68u, {name});
-    call(rt, ctx, make, {made_holder, unit, wrapper});
-    const u32 made = word(rt, made_holder);
-    if (made == 0u) call(rt, ctx, guest::null_object_check, {0x08C97DA8u});
-    const u32 made_table = word(rt, made);
-    const u32 build = word(rt, made_table + 0x84u);
-    give_pair(ctx, made_table, build);
-    call(rt, ctx, build, {result_holder, made, static_cast<u32>(kind)});
-    if (out != result_holder) call(rt, ctx, guest::holder_reset, {out, word(rt, result_holder)});
-    call(rt, ctx, guest::holder_destroy, {result_holder});
-    call(rt, ctx, guest::holder_destroy, {made_holder});
-    call(rt, ctx, guest::holder_destroy, {wrapper});
-    call(rt, ctx, guest::holder_destroy, {unit_holder});
-}
-
 } // namespace st_088046AC
 } // namespace gt::game
 
@@ -235,4 +178,3 @@ GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out
 
 } // namespace gt::game
 
-GT_DECOMP(0x0880602Cu, gt::game::st_088046AC::func_0880602C, gt::ReturnKind::Word);

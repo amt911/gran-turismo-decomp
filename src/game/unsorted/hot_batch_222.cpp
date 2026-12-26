@@ -144,7 +144,6 @@ void destroy_with_held_members(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08BAF3C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC2FE0u); }
 // 0x08BAF3C4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC2FE0 at +0 and releases the child at
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
 // releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
@@ -181,23 +180,6 @@ void func_08970A94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 0xE4u) | 0x20u;
     put(rt, object + 0xE4u, ctx.gpr[2]);
 }
-// 0x08BC02E4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5220 at +0 and releases the child at
-// +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
-// releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
-// jumps to 0x08B64654 with the object. v0 = 0x08CC3000.
-void func_08BC02E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5220u); }
-// 0x08BD014C (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC53C0 at +0 and releases the child at
-void func_08BD014C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC53C0u); }
-// 0x08BD3A78 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5550 at +0 and releases the child at
-void func_08BD3A78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5550u); }
-// 0x08BD6BC0 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC55A8 at +0 and releases the child at
-void func_08BD6BC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC55A8u); }
-// 0x08BD71C4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5628 at +0 and releases the child at
-void func_08BD71C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5628u); }
-// 0x08BE0C14 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC6888 at +0 and releases the child at
-void func_08BE0C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC6888u); }
-// 0x08BE1218 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC68F0 at +0 and releases the child at
-void func_08BE1218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC68F0u); }
 void func_089C2BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); G[17] = G[4]; G[16] = G[7]; if (static_cast<std::int32_t>(G[6]) > 0) { G[18] = frame.at(8u); G[4] = G[18]; call_here(rt, ctx, 0x089C2238u); G[17] = word(rt, frame.at(8u)); if (G[17] == 0u) { G[4] = 0x08CA6164u; call_here(rt, ctx, 0x08A5BB7Cu); } G[16] = word(rt, G[16]); if (G[16] == 0u) { G[4] = 0x08CA6138u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); put_float(rt, G[17] + 0x94u, ctx.fpr[0]); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x089C2238u); G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) { G[4] = 0x08CA6164u; call_here(rt, ctx, 0x08A5BB7Cu); } ctx.fpr[12] = float_at(rt, G[16] + 0x94u); G[16] = frame.at(4u); G[4] = G[16]; call_here(rt, ctx, 0x08A87EECu); G[5] = word(rt, frame.at(4u)); if (G[17] != G[16]) { G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[18] = word(rt, frame.at(0x18u)); } }
 void func_08A394CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); G[17] = G[4]; G[16] = G[7]; if (static_cast<std::int32_t>(G[6]) > 0) { G[18] = frame.at(8u); G[4] = G[18]; call_here(rt, ctx, 0x08A391F0u); G[17] = word(rt, frame.at(8u)); if (G[17] == 0u) { G[4] = 0x08CAD378u; call_here(rt, ctx, 0x08A5BB7Cu); } G[16] = word(rt, G[16]); if (G[16] == 0u) { G[4] = 0x08CAD34Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); put_float(rt, G[17] + 0x1Cu, ctx.fpr[0]); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x08A391F0u); G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) { G[4] = 0x08CAD378u; call_here(rt, ctx, 0x08A5BB7Cu); } ctx.fpr[12] = float_at(rt, G[16] + 0x1Cu); G[16] = frame.at(4u); G[4] = G[16]; call_here(rt, ctx, 0x08A87EECu); G[5] = word(rt, frame.at(4u)); if (G[17] != G[16]) { G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[18] = word(rt, frame.at(0x18u)); } }
 #undef G
@@ -210,14 +192,6 @@ void func_08A394CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT222(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_222::name, gt::ReturnKind::kind)
-HOT222(0x08BAF3C4u, func_08BAF3C4, Word);
 // HOT222(0x089C2AC8u, func_089C2AC8, Word);  // no comparable synthetic case yet
-HOT222(0x08BC02E4u, func_08BC02E4, Word);
-HOT222(0x08BD014Cu, func_08BD014C, Word);
-HOT222(0x08BD3A78u, func_08BD3A78, Word);
-HOT222(0x08BD6BC0u, func_08BD6BC0, Word);
-HOT222(0x08BD71C4u, func_08BD71C4, Word);
-HOT222(0x08BE0C14u, func_08BE0C14, Word);
-HOT222(0x08BE1218u, func_08BE1218, Word);
 // HOT222(0x089C2BB0u, func_089C2BB0, Word);  // no comparable synthetic case yet
 // HOT222(0x08A394CCu, func_08A394CC, Word);  // no comparable synthetic case yet

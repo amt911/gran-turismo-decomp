@@ -27,18 +27,8 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Feeds the 64-bit answer of 08B77BF4 to 08B71EC8.
-void func_08A697F0(Runtime &rt, AllegrexContext &ctx) {
-    gt::GuestFrame frame(ctx, 0x10u);
-    const u32 holder = word(rt, ctx.gpr[4] + 0x14u);
-    ctx.gpr[2] = holder;
-    call(rt, ctx, 0x08B77BF4u, {word(rt, holder + 0x4u)});
-    call(rt, ctx, 0x08B71EC8u, {ctx.gpr[2], ctx.gpr[3]});
-}
-
 } // namespace shape_batch_8
 } // namespace gt::game
 
 #define SHAPE8(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_8::name, gt::ReturnKind::kind)
 
-SHAPE8(0x08A697F0u, func_08A697F0, Word);

@@ -17,6 +17,70 @@ GT_FUNCTION(0x088BC0BCu, func_088BC0BC, Word, (Game &game, u32 a0, float f0)) {
     return func_088BC000(game, a0, f0);
 }
 
+// A float from the state record at word(self+0x24): state 3/9 gives 5.0; state 4 with +0x14 set compares word(self+8)+0x6C4
+// with 5.6666; modes +0x0F/+0x6D tail-call 0x088BB704/0x088BB780 with that float and object=self+0x18; otherwise the +0x08
+// countdown and +0x0E kind add a bonus, and a nonzero +0x52 byte accepted by 0x088B1A18 adds byte * 0.33333f.
+GT_FUNCTION(0x088BC31Cu, func_088BC31C, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 relative = self + 4u;
+    const u32 object = word(game, self + 0x18u);
+    const u32 record = word(game, self + 0x24u);
+    const u32 state = u8_at(game, record + 0xA5u);
+    if (state == 3u || state == 9u) {
+        return float_of(0x40A00000u);
+    }
+    if (state == 4u && u8_at(game, record + 0x14u) != 0u) {
+        const u32 scale_object = word(game, relative + 4u);
+        const float limit = float_at(game, scale_object + 0x6C4u);
+        return limit < float_of(0x41055556u) ? float_of(0x40A00000u) : float_of(0x41200000u);
+    }
+    const u32 mode = u8_at(game, record + 0x0Fu);
+    if (mode != 0u) {
+        if (mode == 1u) {
+            return float_of(0x41200000u);
+        }
+        const s32 flag = s8_at(game, object + 0x95u);
+        const u32 scale_object = word(game, relative + 4u);
+        frame.close();
+        return flag != 0 ? func_088BB780(game, object, float_at(game, scale_object + 0x6C4u))
+                         : func_088BB704(game, object, float_at(game, scale_object + 0x6C4u));
+    }
+    if (u8_at(game, record + 0x6Du) != 0u) {
+        const s32 flag = s8_at(game, object + 0x95u);
+        const u32 scale_object = word(game, relative + 4u);
+        frame.close();
+        return flag != 0 ? func_088BB780(game, object, float_at(game, scale_object + 0x6C4u))
+                         : func_088BB704(game, object, float_at(game, scale_object + 0x6C4u));
+    }
+    const s32 flag = s8_at(game, object + 0x95u);
+    const u32 scale_object = word(game, relative + 4u);
+    float result = flag != 0 ? func_088BB780(game, object, float_at(game, scale_object + 0x6C4u))
+                             : func_088BB704(game, object, float_at(game, scale_object + 0x6C4u));
+    const s32 gate = s32_at(game, record + 8u);
+    const s32 remaining = gate < 0x7531 ? (gate > 0 ? gate : 0) : 0x7530;
+    if (u8_at(game, record + 0x0Eu) == 0u) {
+        if (remaining > 0) {
+            const s32 value = 5000 - remaining / 3;
+            if (value > 0) result = result + (static_cast<float>(value) * 200.0f) / float_of(0x459C4000u);
+        }
+    } else {
+        if (remaining > 0) {
+            const s32 value = 2000 - remaining / 3;
+            if (value > 0) result = result + (static_cast<float>(value) * 40.0f) / float_of(0x44FA0000u);
+        }
+    }
+    const u32 amount = u8_at(game, record + 0x52u);
+    if (amount == 0u) {
+        return result;
+    }
+    const u32 accepted = func_088B1A18(game, word(game, self));
+    if (accepted != 0u) {
+        return result;
+    }
+    const u32 bonus = u8_at(game, record + 0x52u);  // read again after the call
+    return result + static_cast<float>(bonus) * float_of(0x3EAAD65Cu);
+}
+
 GT_FUNCTION(0x088BC56Cu, func_088BC56C, Float, (Game &game, u32 a0)) {
     return func_088BC31C(game, a0);
 }
@@ -558,6 +622,141 @@ GT_FUNCTION(0x088BF94Cu, func_088BF94C, Void, (Game &game, u32 a0, u32 self)) {
     put(game, inner + 0x7Cu, 0u);
     put(game, inner + 0x80u, 0u);  // the jump's delay slot runs before the tail call
     func_088BF82C(game, self);
+}
+
+// Per-frame tick for the object self with a byte flag: counts down the sub-object's halfword at +0xC, dispatches on
+// its +0x10 mode, drives the float thresholds from +0x44/+0x60, clamps +0x28 into [0, 1], and may tail-call func_088BF978.
+GT_FUNCTION(0x088BFA4Cu, func_088BFA4C, Void, (Game &game, u32 self, u32 flag)) {
+    const u32 flag_byte = flag & 0xFFu;
+    const u32 object = self + 4u;
+    Frame frame(game, 0x30u);
+    const u32 unit = word(game, self + 0x24u);
+    s32 count = s16_at(game, unit + 0xCu);
+    if (count > 0) {
+        count -= 1;
+        put16(game, unit + 0xCu, static_cast<u32>(count));
+    }
+    const u32 mode = u8_at(game, unit + 0x10u) & 0xFFu;
+    u32 state = 0xFFFFFFFFu;
+    if (flag_byte == 0u) state = 1u;
+    if (((mode - 8u) & 0xFFu) < 2u) return;
+    if (mode == 4u) return;
+    u32 countdown = u16_at(game, unit + 0xCu);
+    if (mode == 3u) {
+        const u32 flags = u16_at(game, unit + 0x48u);
+        bool run;
+        if ((flags & 0x18u) != 0u && (flags & 0x6u) != 0u) {
+            run = true;
+        } else {
+            run = (flags & 0x30u) != 0u && (flags & 0xCu) != 0u;
+        }
+        if (run) {
+            const float limit = float_of(0x41055556u);
+            if (float_at(game, word(game, object + 4u) + 0x6C4u) < limit) {
+                countdown = u16_at(game, unit + 0xCu);
+                state = 0u;
+                const u32 next = countdown + 1u;
+                countdown = next;
+                put16(game, unit + 0xCu, next);
+            } else {
+                countdown = u16_at(game, unit + 0xCu);
+                const float scaled = float_at(game, unit + 0x28u) * 0.5f;
+                state = 0u;
+                put_float(game, unit + 0x28u, scaled);
+            }
+        } else {
+            state = 0u;
+        }
+    }
+    const u32 fast = u8_at(game, unit + 0x6Eu) < 0x3Cu ? 1u : 0u;
+    const u32 sub = u8_at(game, unit + 0x96u);
+    if (fast == 0u) state = 0u;
+    if (sub < 6u) {
+        const u32 bit = 1u << sub;
+        if ((bit & 0x26u) != 0u) {
+            state = 0u;
+        } else if ((bit & 0x18u) != 0u && ((mode - 1u) & 0xFFu) < 2u) {
+            state = 0xFFFFFFFFu;
+        }
+    }
+    s32 value = static_cast<s32>(static_cast<s16>(countdown));
+    float f20 = float_at(game, unit + 0x44u);
+    bool to_fc8c = false;
+    if (value > 0 || flag_byte != 0u) {
+        if (float_of(0x3F666666u) < f20) {
+            const float f21 = float_at(game, unit + 0x60u);
+            const s32 signed_flag = s8_at(game, unit + 0x51u);
+            const u32 found = func_088B29FC(game, word(game, self), static_cast<u32>(signed_flag));
+            float f2 = 0.0f;
+            bool close = true;
+            if (found != 0u) {
+                const u32 inner = word(game, found + 0xCu);
+                f2 = float_at(game, inner + 0x6B4u) - float_at(game, word(game, object + 4u) + 0x6B4u);
+                close = !(f2 < float_of(0xC09CCCCDu));
+            }
+            if (close) {
+                if (float_of(0x3E99999Au) < f21) {
+                    countdown = u16_at(game, unit + 0xCu);
+                    value = static_cast<s32>(static_cast<s16>(countdown));
+                    to_fc8c = true;
+                }
+            } else {
+                const u32 base = word(game, object);
+                const float factor = float_at(game, base + 0x13ACu) * -2.0f;
+                float raised = f2 * factor;
+                if (1.0f < raised) raised = 1.0f;
+                if (float_at(game, unit + 0x2Cu) < raised) put_float(game, unit + 0x2Cu, raised);
+                f20 = 1.0f;
+            }
+        } else {
+            to_fc8c = true;
+        }
+    }
+    if (to_fc8c && value == 0) {
+        f20 -= 0.5f;
+        if (f20 < 0.0f) f20 = 0.0f;
+    }
+    const float target = float_at(game, unit + 0x20u);
+    float scale;
+    if (0.0f < target) {
+        scale = 1.0f - f20;
+        state = 0u;
+    } else if (static_cast<s32>(state) > 0) {
+        const u32 step = func_088C4A08(game, self);
+        if (step != 0u) {
+            scale = static_cast<float>(0x64u - step) * float_of(0x3C23D70Au) * float_of(0x3ECCCCCDu);
+        } else {
+            scale = float_of(0x3ECCCCCDu);
+        }
+        if (scale < f20) {
+            const u32 mode_byte = u8_at(game, unit + 0x10u);
+            const u32 reached = func_088BBA00(game, mode_byte, self);
+            if (static_cast<s32>(reached) >= 0) {
+                func_088BF978(game, reached, 0u, self);
+                put16(game, unit + 0xCu, 0xB4u);
+                scale = 1.0f;
+            } else {
+                scale = 1.0f - f20;
+            }
+        } else {
+            scale = 1.0f - f20;
+        }
+    } else {
+        scale = 1.0f - f20;
+    }
+    float scaled = float_at(game, unit + 0x28u) * scale;
+    put_float(game, unit + 0x28u, scaled);
+    if (scaled < 0.0f) {
+        scaled = 0.0f;
+        put_float(game, unit + 0x28u, 0.0f);
+    }
+    if (1.0f < scaled) put_float(game, unit + 0x28u, 1.0f);
+    if (state == 0u) return;
+    if ((u16_at(game, unit + 0x48u) & 0x3Fu) != 0u) return;
+    if (u8_at(game, unit + 0x10u) == 6u) return;
+    if (u8_at(game, unit + 0x52u) != 0u) return;
+    frame.close();
+    return func_088BF978(game, 6u, 0u, self);
 }
 
 // 0x088BFE70 (a0 = the object, a1 = the two-float position that is read and steered): the steering/obstacle pass.

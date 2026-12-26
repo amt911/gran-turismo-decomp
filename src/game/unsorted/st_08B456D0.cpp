@@ -13,17 +13,6 @@ namespace st_08B456D0 {
 
 using namespace gt::game::structured;
 
-// Calls 0x08B2E05C and passes its 64-bit result minus the object's field at +0x4890 (with borrow) to 0x08B6F518, which
-// returns the 64-bit answer. a0 = the object.
-void func_08B46270(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u64 result = call_wide(rt, ctx, 0x08B2E05Cu);
-    const u64 field = static_cast<u64>(word(rt, object + 0x4894u)) << 32 | word(rt, object + 0x4890u);
-    const u64 difference = result - field;
-    call_full(rt, ctx, 0x08B6F518u, {static_cast<u32>(difference), static_cast<u32>(difference >> 32), 1000u, 0u});
-}
-
 } // namespace st_08B456D0
 } // namespace gt::game
 
@@ -132,4 +121,3 @@ GT_FUNCTION(0x08B47CE0u, func_08B47CE0, Word, (Game &game, u32 self, u32 argumen
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B46270u, gt::game::st_08B456D0::func_08B46270, gt::ReturnKind::DoubleWord);

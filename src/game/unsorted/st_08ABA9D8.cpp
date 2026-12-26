@@ -58,35 +58,6 @@ static u32 virtual_keeping_second_r2260(Runtime &rt, AllegrexContext &ctx, u32 o
 
 } // namespace
 
-// Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
-// 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
-void func_08AD56AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 target;
-    float last_value;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        KeptRegisters_r2260 kept(ctx);
-        put_float(rt, frame.at(0x10u), kept.callers_float());
-        const float scale = float_at(rt, self + 0x1Cu);
-        const float first = float_at(rt, self + 0x20u);
-        target = word(rt, self + 0x10u);
-        kept.hold_first(self);
-        kept.hold_second(target);
-        kept.hold_float(scale);
-        call(rt, ctx, 0x08AE0520u, {target}, {psp_mul(scale, first)});
-        call(rt, ctx, 0x08AE0620u, {target}, {psp_mul(scale, float_at(rt, self + 0x24u))});
-        const u32 hook = word(rt, 0x08CDFA84u);
-        const float amount = float_at(rt, self + 0x14u);
-        give(ctx, 0x08CE0000u);
-        call(rt, ctx, hook, {target}, {psp_mul(amount, 0.25f)});
-        last_value = float_at(rt, self + 0x18u);
-    }
-    set_float_argument_r2260(ctx, last_value);
-    tail_call(ctx, 0x08AE06B8u, {target});
-}
-
 // Hands the 16-bit value (argument 1) to 0x08B41E58 as signed, then tail-calls 0x08B3F4D0 on the sub-object at +0x8DC with it unsigned.
 void func_08B41F70(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -100,46 +71,6 @@ void func_08B41F70(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B41E58u, {self, static_cast<u32>(static_cast<s16>(value))});
     }
     tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, value});
-}
-
-// Slot update: the slot of the object a0 not picked by the byte at +0x25 takes the {value, block} pair at a1; the previous
-// block loses a use, and then the use held by the given pair is dropped.
-void func_08BA3EEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    u32 block = 0u, table = 0u, second = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        KeptRegisters_r2260 kept(ctx);
-        const u32 pick = u8_at(rt, object + 0x25u);
-        block = word(rt, source + 4u);
-        const u32 value = word(rt, source);
-        second = value;
-        const u32 slot = object + (1u - pick) * 8u + 0x14u;
-        kept.hold_first(block);
-        retain_block(rt, ctx, block);
-        const u32 previous = word(rt, slot + 4u);
-        put(rt, slot, value);
-        kept.hold_third(slot + 4u);
-        give(ctx, previous);
-        if (block != previous) {
-            retain_block(rt, ctx, block);
-            const u32 old = word(rt, slot + 4u);
-            kept.hold_second(old);
-            if (old != 0u && count_down(rt, ctx, old + 4u)) {
-                second = virtual_keeping_second_r2260(rt, ctx, old, 8u, second);
-                if (count_down(rt, ctx, old + 8u)) second = virtual_keeping_second_r2260(rt, ctx, old, 0xCu, second);
-            }
-            put(rt, slot + 4u, block);
-        }
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        second = virtual_keeping_second_r2260(rt, ctx, block, 8u, second);
-        if (!count_down(rt, ctx, block + 8u)) return;
-        table = word(rt, block);
-        give(ctx, table);
-    }
-    tail_call(ctx, word(rt, table + 0xCu), {block, second});
 }
 
 } // namespace st_08ABA9D8
@@ -224,6 +155,4 @@ GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD56ACu, gt::game::st_08ABA9D8::func_08AD56AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B41F70u, gt::game::st_08ABA9D8::func_08B41F70, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA3EECu, gt::game::st_08ABA9D8::func_08BA3EEC, gt::ReturnKind::Word);

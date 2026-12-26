@@ -52,24 +52,6 @@ s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
-// 0x0887D5F4 (a0 = this): 0x0887D3BC(this) runs, the holder at +0x5C is released (ll/sc count at +4, virtual +8, weak
-// count at +8, virtual +0xC) and the holder at +0x54 is released the same way, its last virtual left as the tail call
-// (`jr $t9`).
-void func_0887D5F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 second = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x0887D3BCu, {self});
-        const u32 first = word(rt, self + 0x5Cu);
-        if (first != 0u) hot_v2::release_holder(rt, ctx, first, false);
-        second = word(rt, self + 0x54u);
-        if (second != 0u) target = hot_v2::release_holder(rt, ctx, second, true);
-    }
-    if (target != 0u) tail_call(ctx, target, {second});
-}
-
 // 0x0896167C (a0 = this, a1 = source holder): 0x08B344E0(this + 0x18) locks, +0xC takes the source's first word, the
 // source's control block (+4) gains a use when it is not the one already stored at +0x10; the old block is released
 // (virtual +8 / +0xC on its last use and weak count) and the new one stored. The virtual at +0xC of *this runs, and
@@ -97,24 +79,6 @@ void func_0887D5F4(Runtime &rt, AllegrexContext &ctx) {
 // 0x08CD7118 stored. 0x0890B62C(+0x90) runs, the holder at +0x84 is destroyed through its first vtable entry (a1 =
 // +0x80) and both words cleared, then 0x0887AD7C(+0x74), 0x08B28BE0(+0x48) and 0x08B9355C(+0x30, *(+0x38)) run; the
 // object at +0x2C loses its weak count (ll/sc at +8) and its +0xC virtual runs on zero, and 0x08B28DC4(this) ends it.
-
-// 0x08909EB0 (a0 = this): the object at +8 is passed to 0x08AF8AB0(object, 0) when nonzero, the holder at +0xC is
-// released and the holder at +4 released with its last virtual left as the tail call.
-void func_08909EB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 second = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 extra = word(rt, self + 8u);
-        if (extra != 0u) call(rt, ctx, 0x08AF8AB0u, {extra, 0u});
-        const u32 first = word(rt, self + 0xCu);
-        if (first != 0u) hot_v2::release_holder(rt, ctx, first, false);
-        second = word(rt, self + 4u);
-        if (second != 0u) target = hot_v2::release_holder(rt, ctx, second, true);
-    }
-    if (target != 0u) tail_call(ctx, target, {second});
-}
 
 // Bound-call node constructor (0x08BF3848 / 0x08BEA858 / 0x08C06C3C, the family of hot batch 161): a0 = out,
 // a1 = text, a2 / a3 / t0 = three two-word pairs. 0x08A69B3C(stack + 8, text) builds a temporary, 0x08A5BC20(0x2C, 4)
@@ -157,5 +121,3 @@ void bound_node(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 
 #define NEW2085(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2085::name, gt::ReturnKind::kind)
 
-NEW2085(0x0887D5F4u, func_0887D5F4, Word);
-NEW2085(0x08909EB0u, func_08909EB0, Word);

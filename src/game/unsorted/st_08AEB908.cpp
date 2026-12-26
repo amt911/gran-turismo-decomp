@@ -11,16 +11,6 @@ namespace st_08AEB908 {
 
 using namespace gt::game::structured;
 
-// Returns the object address plus 0x20A0 plus (word at +0x2094 + a1) / (word at +0x2098), the unsigned remainder.
-void func_08AECFE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 addend = argument(ctx, 1);
-    const u32 divisor = word(rt, object + 0x2098u);
-    if (divisor == 0u) return;  // the asm breaks before the remainder
-    const u32 offset = word(rt, object + 0x2094u) + addend;
-    give(ctx, object + static_cast<u32>(remainder(signed_of(offset), signed_of(divisor))) + 0x20A0u);
-}
-
 } // namespace st_08AEB908
 } // namespace gt::game
 
@@ -81,4 +71,3 @@ GT_FUNCTION(0x08AF0978u, func_08AF0978, Word, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AECFE4u, gt::game::st_08AEB908::func_08AECFE4, gt::ReturnKind::Word);

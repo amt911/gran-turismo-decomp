@@ -33,21 +33,6 @@ static float member_value_081(Runtime &rt, AllegrexContext &ctx, u32 holder, u32
 
 } // namespace
 
-// Stores into the float array at a0 + 0x20, element a1, what virtual slot 0x54 of the object pointed to by a2 returns.
-void func_08A03C80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table_base = argument(ctx, 0);
-    const u32 offset = argument(ctx, 1) * 4u;
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    const u32 element = table_base + 0x20u + offset;
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA8D38u});
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0x54u);
-    give_pair(ctx, method, table);
-    put_float(rt, element, call_float(rt, ctx, method, {object, offset}));
-}
-
 } // namespace st_089FF69C
 } // namespace gt::game
 
@@ -231,4 +216,3 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, u32 self, u32 source,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A03C80u, gt::game::st_089FF69C::func_08A03C80, gt::ReturnKind::Word);

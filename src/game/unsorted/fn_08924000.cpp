@@ -10,6 +10,7 @@
 #include "gt/game/typed.hpp"
 
 #include <bit>
+#include <cmath>
 
 namespace gt::game {
 
@@ -499,6 +500,51 @@ GT_FUNCTION(0x08925C98u, func_08925C98, Float, (Game &game, u32 self)) {
     return float_at(game, self + 32u);
 }
 
+// func_08925D10(self): refresh a scene object's state from its record. The record's index is
+// self[+4] + self[+0xC] * 0x268 (a zero index returns at once); 0x0892BB10 turns an index into the record.
+// Its word +0x28 and +0x24 are kept with the previous ones (the +0x14 / +0x28 words say which bits were already
+// seen), the floats at the record's +0x2C block come from 0x089299C8 / 0x089299D0, and the object's own virtual
+// slots (0x18 with 1, 2, 0x20, 4, 8 — or 0x28 with 8, 0xA, 0xC and 0x1C with 0x12 when self[+8] is set) answer
+// a feature mask at +0x30. +0x38 is the mask with the +0x34 bits cleared.
+GT_FUNCTION(0x08925D10u, func_08925D10, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const auto record_index = [&] { return word(game, self + 4u) + word(game, self + 0xCu) * 0x268u; };
+    const auto query = [&](u32 slot, u32 argument) {
+        return call_virtual(game, self, slot, {self, argument}).v0 != 0u;
+    };
+    if (record_index() == 0u) return;
+    put(game, self + 0x14u, word(game, self + 0x10u));
+    const u32 first_field = word(game, func_0892BB10(game, record_index()) + 0x28u);
+    put(game, self + 0x10u, first_field);
+    put(game, self + 0x18u, first_field & ~word(game, self + 0x14u));
+    const u32 seconds = func_0892BB10(game, record_index());
+    put_float(game, self + 0x1Cu, func_089299C8(game, seconds + 0x2Cu));
+    const u32 thirds = func_0892BB10(game, record_index());
+    put_float(game, self + 0x20u, func_089299D0(game, thirds + 0x2Cu));
+    put(game, self + 0x28u, word(game, self + 0x24u));
+    const u32 fourth_field = word(game, func_0892BB10(game, record_index()) + 0x24u);
+    put(game, self + 0x2Cu, fourth_field & ~word(game, self + 0x28u));
+    put(game, self + 0x34u, word(game, self + 0x30u));
+    put(game, self + 0x24u, fourth_field);
+    put(game, self + 0x30u, 0u);
+    if (word(game, self + 8u) == 0u) {
+        if (query(0x18u, 1u)) put(game, self + 0x30u, word(game, self + 0x30u) | 1u);
+        if (query(0x18u, 2u)) put(game, self + 0x30u, word(game, self + 0x30u) | 2u);
+        if (query(0x18u, 0x20u)) put(game, self + 0x30u, word(game, self + 0x30u) | 4u);
+        const u32 flags = word(game, self + 0x30u);
+        if ((flags & 6u) == 0u) {
+            if (query(0x18u, 4u)) put(game, self + 0x30u, word(game, self + 0x30u) | 8u);
+            if (query(0x18u, 8u)) put(game, self + 0x30u, word(game, self + 0x30u) | 0x10u);
+        }
+    } else {
+        if (query(0x28u, 8u)) put(game, self + 0x30u, word(game, self + 0x30u) | 1u);
+        if (query(0x1Cu, 0x12u)) put(game, self + 0x30u, word(game, self + 0x30u) | 2u);
+        if (query(0x28u, 0xAu)) put(game, self + 0x30u, word(game, self + 0x30u) | 0x20u);
+        if (query(0x28u, 0xCu)) put(game, self + 0x30u, word(game, self + 0x30u) | 0x80u);
+    }
+    put(game, self + 0x38u, word(game, self + 0x30u) & ~word(game, self + 0x34u));
+}
+
 GT_FUNCTION(0x08925F98u, func_08925F98, Word, (Game &game, u32 self)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
@@ -840,6 +886,47 @@ GT_FUNCTION(0x0892675Cu, func_0892675C, Word, (Game &game, u32 a0, u32 source)) 
     put(game, destination + 0x8u, word(game, source + 0x8u));
     put(game, destination + 0xCu, word(game, source + 0xCu));
     return destination;
+}
+
+// Turns the object's heading (+4) by its turn step (+0xC) times a global rate, after noting the new target angle (+8, old one to +0x10).
+// The difference between target and heading, wrapped to +-pi, goes to func_08926564. Returns the heading; a global byte freezes it.
+GT_FUNCTION(0x08926784u, func_08926784, Float, (Game &game, u32 self, float angle)) {
+    Frame frame(game, 0x10u);
+    constexpr float kPi = float_of(0x40490FDBu);
+    constexpr float kTwoPi = float_of(0x40C90FDBu);
+    if (u8_at(game, 0x08CF28ACu) != 0u) return float_at(game, self + 4u);
+    const float previous = float_at(game, self + 8u);
+    float delta = angle - float_at(game, self + 4u);
+    put_float(game, self + 8u, angle);
+    put_float(game, self + 0x10u, previous);
+    bool wrapped = false;
+    if (kPi < delta) {
+        delta -= kTwoPi;
+        wrapped = true;
+    } else if (delta < -kPi) {
+        delta += kTwoPi;
+        wrapped = true;
+    }
+    if (wrapped) {
+        if (kPi < delta) delta -= kTwoPi;
+        else if (delta < -kPi) delta += kTwoPi;
+    }
+    func_08926564(game, self, delta);
+    const float rate = float_at(game, 0x08CDDD68u);
+    const float turn = float_at(game, self + 0xCu);
+    const float step = std::isnan(turn) ? turn + turn : psp_mul(turn, rate);
+    const float base = float_at(game, self + 4u);
+    // With two NaNs the sum keeps the one of the step, as the original does.
+    float heading = std::isnan(step) ? step + step : base + step;
+    put_float(game, self + 4u, heading);
+    if (kPi < heading) {
+        heading -= kTwoPi;
+        put_float(game, self + 4u, heading);
+    } else if (heading < -kPi) {
+        heading += kTwoPi;
+        put_float(game, self + 4u, heading);
+    }
+    return heading;
 }
 
 // func_0892690C(this, target) -> this's +0x4 after one step: unless the pause flag (0x08CF28AC) is set, +0x8

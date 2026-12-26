@@ -1,7 +1,9 @@
 // Functions from 08970000 on, in address order.
+#include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
@@ -10,6 +12,71 @@
 namespace gt::game {
 
 using namespace structured;
+
+// Notifies a matching item through the owner, then optionally builds and attaches the flagged object.
+// Arguments: self is the gate object, item is the candidate, owner is the object holding the callback slot.
+GT_FUNCTION(0x089702C8u, func_089702C8, Word, (Game &game, u32 self, u32 item, u32 owner)) {
+    Frame frame(game, 0x50u);
+    const GuestResult answer = call_virtual(game, owner, 0x118u, {owner});
+    if (answer.v0 == self && item != 0u) {
+        func_08968B00(game, item, self);
+    }
+    if ((word(game, self + 0x60u) & 4u) == 0u || (word(game, self + 0xE0u) & 0x20000000u) == 0u) {
+        return 0u;
+    }
+    const u32 first = frame.at(0x14u);
+    const u32 second = frame.at(0x18u);
+    const u32 array = frame.at(0x1Cu);
+    const u32 array_end = frame.at(0x24u);
+    func_08A76AA0(game, first);
+    func_08A69B3C(game, frame.at(0x10u), 0x08CA2B64u);
+    func_08A7BFD0(game, self, first, frame.at(0x10u));
+    func_08A69D68(game, frame.at(0x10u));
+    const u32 made = word(game, first);
+    if (made == 0u) {
+        put(game, self + 0xE0u, word(game, self + 0xE0u) & ~0x20000000u);
+        gt_core_holder_destroy(game, first);
+        return 0u;
+    }
+    func_08A76AA0(game, second);
+    func_08A76AA0(game, array);
+    func_08A76AA0(game, array + 4u);
+    put(game, frame.at(8u), item);
+    func_08A76AAC(game, frame.at(0xCu), frame.at(8u));
+    if (array != frame.at(0xCu)) {
+        gt_core_holder_reset(game, array, word(game, frame.at(0xCu)));
+    }
+    gt_core_holder_destroy(game, frame.at(0xCu));
+    put(game, frame.at(0u), owner);
+    func_08A76AAC(game, frame.at(4u), frame.at(0u));
+    if (frame.at(0x20u) != frame.at(4u)) {
+        gt_core_holder_reset(game, frame.at(0x20u), word(game, frame.at(4u)));
+    }
+    gt_core_holder_destroy(game, frame.at(4u));
+    const u32 object = word(game, first);
+    if (object == 0u) {
+        gt_core_null_object_check(game);
+    }
+    call_virtual(game, object, 0xCCu, {object, second, 2u, array});
+    const u32 child = word(game, second);
+    if (child == 0u) {
+        for (u32 cursor = array_end - 4u;; cursor -= 4u) {
+            gt_core_holder_destroy(game, cursor);
+            if (cursor == array) break;
+        }
+        gt_core_holder_destroy(game, second);
+        gt_core_holder_destroy(game, first);
+        return 0u;
+    }
+    const u32 result = call_virtual(game, child, 0x3Cu, {child}).v0;
+    for (u32 cursor = array_end - 4u;; cursor -= 4u) {
+        gt_core_holder_destroy(game, cursor);
+        if (cursor == array) break;
+    }
+    gt_core_holder_destroy(game, second);
+    gt_core_holder_destroy(game, first);
+    return result;
+}
 
 GT_FUNCTION(0x08973B48u, func_08973B48, Word, (Game &game)) {
     return word(game, 0x08CF3F7Cu);

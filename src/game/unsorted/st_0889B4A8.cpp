@@ -42,64 +42,6 @@ static void copy_shared_pair_031(Runtime &rt, AllegrexContext &ctx, u32 to, u32 
 
 } // namespace
 
-// Sets the owner's selector (+0x4C) from the source, blends the two selected slots at the source's weight into a temporary,
-// copies the temporary into the owner's block at +0x3698 and destroys its entries, last first.
-void func_0889E534(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0), source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x100u);
-    const u32 selector = owner + 0x4Cu;
-    call(rt, ctx, 0x08B1C218u, {selector, word(rt, source + 0x10u)});
-    const s32 first_index = s32_at(rt, selector + 8u);
-    const s32 second_index = s32_at(rt, selector + 0xCu);
-    const u32 first_slot = first_index < 0 ? 0u : owner + static_cast<u32>(first_index) * 0xAD8u + 0x60u;
-    const u32 second_slot = second_index < 0 ? 0u : owner + static_cast<u32>(second_index) * 0xAD8u + 0x60u;
-    const u32 block = owner + 0x3698u;
-    const float weight = float_at(rt, source + 0x20u);
-    const u32 blended = frame.at(0u);
-    call(rt, ctx, 0x088A0BD8u, {blended, first_slot, second_slot}, {weight});
-
-    const u32 field_8 = word(rt, blended + 8u);
-    const u32 field_10 = word(rt, blended + 0x10u);
-    const u32 field_14 = word(rt, blended + 0x14u);
-    put(rt, block + 8u, field_8);
-    put(rt, block + 0xCu, word(rt, blended + 0xCu));
-    put(rt, block + 0x10u, field_10);
-    put(rt, block + 0x14u, field_14);
-
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 from = blended + 0x18u + i * 0x1Cu, to = block + 0x18u + i * 0x1Cu;
-        const u32 value_18 = word(rt, from + 0x18u);
-        const u32 value_4 = word(rt, from + 4u), value_8 = word(rt, from + 8u);
-        const u32 value_c = word(rt, from + 0xCu), value_10 = word(rt, from + 0x10u);
-        put(rt, to + 4u, value_4);
-        put(rt, to + 8u, value_8);
-        put(rt, to + 0xCu, value_c);
-        put(rt, to + 0x10u, value_10);
-        put(rt, to + 0x18u, value_18);
-    }
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 from = blended + 0x88u + i * 0x14u, to = block + 0x88u + i * 0x14u;
-        const u32 value_10 = word(rt, from + 0x10u);
-        const u32 value_4 = word(rt, from + 4u), value_8 = word(rt, from + 8u);
-        const u32 value_c = word(rt, from + 0xCu);
-        put(rt, to + 4u, value_4);
-        put(rt, to + 8u, value_8);
-        put(rt, to + 0xCu, value_c);
-        put(rt, to + 0x10u, value_10);
-    }
-
-    put(rt, blended, 0x08CC2590u);
-    put(rt, blended + 4u, 0x08CC26B4u);
-    // Virtual slot 0 of each entry; v0 holds the table when the callee starts.
-    const auto destroy = [&](u32 entry) {
-        const u32 table = word(rt, entry);
-        give(ctx, table);
-        call(rt, ctx, word(rt, table), {entry});
-    };
-    for (u32 i = 4u; i != 0u; --i) destroy(blended + 0x88u + (i - 1u) * 0x14u);
-    for (u32 i = 4u; i != 0u; --i) destroy(blended + 0x18u + (i - 1u) * 0x1Cu);
-}
-
 } // namespace st_0889B4A8
 } // namespace gt::game
 
@@ -306,4 +248,3 @@ GT_FUNCTION(0x088A1BC8u, func_088A1BC8, Word, (Game &game, u32 a0, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0889E534u, gt::game::st_0889B4A8::func_0889E534, gt::ReturnKind::Word);

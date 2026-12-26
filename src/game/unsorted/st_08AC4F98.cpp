@@ -24,48 +24,6 @@ static void set_stack_pointer_610(Runtime &rt, AllegrexContext &ctx, u32 value) 
 
 } // namespace
 
-// Frame loop of the object: while +0x25B3 is set, runs the pass at +0x30 and waits while +0x25B1 stays clear.
-void func_08AC50DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 stream = self + 0x30u;
-    const u32 list = self + 0x25C0u;
-    GuestFrame frame(ctx, 0x20u);
-    for (;;) {
-        if (u8_at(rt, self + 0x25B3u) == 0u) break;
-        if (u8_at(rt, self + 0x25B1u) == 0u) {
-            for (;;) {
-                call(rt, ctx, 0x08B34888u, {stream});
-                const u32 base = word(rt, list + 0x10u);
-                const u32 factor = word(rt, list + 8u);
-                const u32 other = word(rt, list + 0x14u);
-                const u32 count = word(rt, list + 0xCu);
-                const u32 amount = base + factor * other;
-                call(rt, ctx, 0x08B34B24u, {stream});
-                if (count == 0u) break;
-                float value = psp_mul(float_at(rt, self + 0x2598u), float_at(rt, self + 0x259Cu));
-                value = psp_mul(value, float_at(rt, self + 0x25A0u));
-                value = psp_mul(value, float_at(rt, self + 0x25A4u));
-                call_full(rt, ctx, 0x08AF0A74u, {word(rt, self + 0x25E0u)}, {value, value});
-                call(rt, ctx, 0x08AF0B78u, {word(rt, self + 0x25E0u), amount, 0x1000u, 1u});
-                call(rt, ctx, 0x08B34888u, {stream});
-                call(rt, ctx, 0x08B24A60u, {list, 1u});
-                if (u8_at(rt, self + 0x25DCu) != 0u) {
-                    put8(rt, self + 0x25DCu, 0u);
-                    call(rt, ctx, 0x08B34C1Cu, {stream});
-                }
-                call(rt, ctx, 0x08B34B24u, {stream});
-                call_full(rt, ctx, 0x08AC4B78u, {self}, {float_of(0x3CBE37C6u)});
-                call(rt, ctx, 0x08AC508Cu, {self, 0x400u});
-                if (u8_at(rt, self + 0x25B3u) == 0u) break;
-                if (u8_at(rt, self + 0x25B1u) != 0u) break;
-            }
-        }
-        if (u8_at(rt, self + 0x25B3u) == 0u) break;
-        call(rt, ctx, 0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08AC4F98
 } // namespace gt::game
 
@@ -247,4 +205,3 @@ GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AC50DCu, gt::game::st_08AC4F98::func_08AC50DC, gt::ReturnKind::Word);

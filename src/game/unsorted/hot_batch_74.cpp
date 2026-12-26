@@ -374,9 +374,6 @@ void clamp_step(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace
 
-// func_XXXXXXXX (static record): see static_object_record.
-void func_08B9E208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D754D0u, 0x08D75AACu, 0x08C89848u, 0x08CC01D0u); }
-void func_08BBD034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D761C0u, 0x08D7644Cu, 0x08C8A47Cu, 0x08CC43B8u); }
 // func_XXXXXXXX (range erase): see erase_range.
 void func_08BBB908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_range(rt, ctx, 0x08BBB8F8u); }
 void func_08C49DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_range(rt, ctx, 0x08C46FD4u); }
@@ -384,11 +381,6 @@ void func_08C49DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { er
 // func_XXXXXXXX (holder conversion): see holder_conversion.
 void func_08829E58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_conversion(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885F46Cu); }
 void func_0882A068(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_conversion(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885E940u); }
-void func_08B84C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84BF4u, 0x08CB6AF8u, 0x00000010u); }
-void func_08B84E84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84E14u, 0x08CB6B28u, 0x00000010u); }
-void func_08B84ED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B84E44u, 0x08CB6B58u, 0x00000010u); }
-void func_08B88CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { base_then_stores(rt, ctx, 0x08B88C94u, 0x08CBCD48u, 0x00000010u); }
-
 // func_XXXXXXXX (clamp step): see clamp_step.
 void func_08C401C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_step(rt, ctx); }
 void func_08C40FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_step(rt, ctx); }
@@ -411,12 +403,6 @@ void func_088565D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ta
 } // namespace gt::game
 
 #define HOT74(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_74::name, gt::ReturnKind::kind)
-HOT74(0x08B9E208u, func_08B9E208, Word);
-HOT74(0x08BBD034u, func_08BBD034, Word);
-HOT74(0x08B84C84u, func_08B84C84, Void);
-HOT74(0x08B84E84u, func_08B84E84, Void);
-HOT74(0x08B84ED4u, func_08B84ED4, Void);
-HOT74(0x08B88CD4u, func_08B88CD4, Void);
 // Written but not registered:
 // func_08829E58 and func_0882A068 (holder conversion): their only call (on the options route) is "not comparable" (it reaches a Sony import the harness can neither replay nor record) and no route compares them (compared 0).
 // HOT74(0x08829E58u, func_08829E58, Word);

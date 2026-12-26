@@ -31,30 +31,6 @@ static void release_string_011(Runtime &rt, AllegrexContext &ctx, u32 characters
 
 } // namespace
 
-// The 64-bit value of the object at *slot: an instance of the class of 0x08A6BF34 has its string (virtual +0xC) converted by
-// 0x08931014, any other answers through virtual +0x50. Argument: slot.
-void func_0883B950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 value = word(rt, slot);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
-    const u32 type = call(rt, ctx, 0x08A6BF34u);
-    const u32 is_instance = call(rt, ctx, guest::isInstanceOf, {value, type});
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
-    if (is_instance == 0u) {
-        call_virtual(rt, ctx, object, 0x50u, {object});
-        return;
-    }
-    const u32 text = frame.at(4u);
-    call_virtual(rt, ctx, object, 0xCu, {text, object});
-    const u64 result = call_wide(rt, ctx, 0x08931014u, {word(rt, text)});
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);
-    release_string_011(rt, ctx, characters, frame.at(0u));
-    give_pair(ctx, static_cast<u32>(result), static_cast<u32>(result >> 32));
-}
-
 } // namespace st_08835E1C
 } // namespace gt::game
 
@@ -361,4 +337,3 @@ GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0883B950u, gt::game::st_08835E1C::func_0883B950, gt::ReturnKind::Word);

@@ -34,28 +34,8 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 
 // Walks sixteen bucket heads; each node is (next at +0xC, end at +4): total of (end - node) less 0x10 per node.
 
-void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        for (u32 i = 0; i < 26u; ++i) {
-            call(rt, ctx, 0x08A696E4u, {self + 4u * i, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        }
-        put(rt, self + 0x78u, self + 0x6Cu);
-        put(rt, self + 0x7Cu, 0u);
-        put(rt, self + 0x6Cu, 0u);
-        put(rt, self + 0x70u, 0u);
-        put(rt, self + 0x74u, self + 0x6Cu);
-        put(rt, self + 0x80u, 0u);
-        call(rt, ctx, 0x08B28DCCu, {self + 0x84u});
-    }
-    tail_call(ctx, 0x08AACE40u, {self, 1u});
-}
-
-
 }  // namespace
 }  // namespace new_batch_main_1582
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1582::name, gt::ReturnKind::kind)
-NEWM(0x08AAD678u, func_08AAD678, Word);

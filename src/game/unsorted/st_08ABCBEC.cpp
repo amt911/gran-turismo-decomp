@@ -10,15 +10,6 @@ namespace st_08ABCBEC {
 
 using namespace gt::game::structured;
 
-// Calls the function of every node of the list (a0) with its argument; a node is {function, argument, next}.
-void func_08ABD144(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 node = argument(ctx, 0); node != 0u; node = word(rt, node + 8u)) {
-        const u32 function = word(rt, node);
-        call_pointer(rt, ctx, function, {word(rt, node + 4u)});
-    }
-}
-
 } // namespace st_08ABCBEC
 } // namespace gt::game
 
@@ -111,4 +102,3 @@ GT_FUNCTION(0x08ABFBD8u, func_08ABFBD8, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ABD144u, gt::game::st_08ABCBEC::func_08ABD144, gt::ReturnKind::Word);

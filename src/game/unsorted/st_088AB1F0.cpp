@@ -18,39 +18,6 @@ namespace st_088AB1F0 {
 
 using namespace gt::game::structured;
 
-// Destroys the object at a0: frees the blocks at +0xC and +8 (when set, clearing +4 first and the slot after), then calls the vtable slot
-// +0 of each 0x440-byte element of the array at +0x10 from the last to the first and frees the array block (array - 4); +0x10 becomes 0.
-void func_088AF1D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {31u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 first_block = word(rt, self + 0xCu);
-    put(rt, self + 4u, 0u);
-    if (first_block != 0u) {
-        call(rt, ctx, 0x08B61FC0u, {first_block});
-        put(rt, self + 0xCu, 0u);
-    }
-    const u32 second_block = word(rt, self + 8u);
-    if (second_block != 0u) {
-        call(rt, ctx, 0x08B61FC0u, {second_block});
-        put(rt, self + 8u, 0u);
-    }
-    const u32 array = word(rt, self + 0x10u);
-    if (array == 0u) return;
-    const u32 count = word(rt, array - 4u);
-    const u32 end = array + count * 0x440u;
-    if (array != end) {
-        u32 element = end;
-        for (;;) {
-            element -= 0x440u;
-            call_virtual(rt, ctx, element, 0u, {element});
-            if (word(rt, self + 0x10u) == element) break;
-        }
-    }
-    call(rt, ctx, 0x08B61FC0u, {end - 4u});
-    put(rt, self + 0x10u, 0u);
-}
-
 } // namespace st_088AB1F0
 } // namespace gt::game
 
@@ -227,4 +194,3 @@ GT_FUNCTION(0x088B1938u, func_088B1938, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x088AF1D0u, gt::game::st_088AB1F0::func_088AF1D0, gt::ReturnKind::Word);

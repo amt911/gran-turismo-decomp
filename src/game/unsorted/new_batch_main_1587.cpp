@@ -133,17 +133,6 @@ void guarded_init(Runtime &rt, AllegrexContext &ctx, u32 argument, u32 vtable, u
 // object's word +0x17C is called with (a1, the same virtual's answer); the same for virtual +0x16C and the word at
 // +0x170, which is the function's tail call.
 
-void func_08A2D930(Runtime &rt, AllegrexContext &ctx) {
-    guarded_init(rt, ctx, ctx.gpr[5], 0x08CBE6A0u, 0x28u, 0x08B0A0CCu, 0x08D77148u, 0x08D77150u, 0x08CD1E00u);
-}
-// func_08A2D930 with other constants:
-void func_08844180(Runtime &rt, AllegrexContext &ctx) {
-    guarded_init(rt, ctx, ctx.gpr[5], 0x08CBD898u, 0x88u, 0x088D4508u, 0x08D75190u, 0x08D75198u, 0x08CBEC08u);
-}
-void func_0884607C(Runtime &rt, AllegrexContext &ctx) {
-    guarded_init(rt, ctx, ctx.gpr[5], 0x08CBD678u, 0x8u, 0x08894574u, 0x08D751B0u, 0x08D751B8u, 0x08CBED68u);
-}
-
 // 0x08A90F2C (a0 = object, a1 = a word stored at +0x34 of the member at +0x30): vtable 0x08CB6C98, the members at +0x14
 // and +0x18 / +0x24 (words +0x1C / +0x20 and +0x28 / +0x2C) cleared, 0x08A5BC20(0x3C, 4) and 0x08AB50FC(v0) build a value
 // object, 0x08A5BAB8(+0x30, sp) assigns it, and the member at +0x30 (reported through 0x08A5BB7C(0x08CB1E08) when null) gets
@@ -218,6 +207,3 @@ void divide_through(Runtime &rt, AllegrexContext &ctx, u32 vtable_offset, u32 gu
 } // namespace gt::game
 
 #define NEW1587(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1587::name, gt::ReturnKind::kind)
-NEW1587(0x08A2D930u, func_08A2D930, Word);
-NEW1587(0x08844180u, func_08844180, Word);
-NEW1587(0x0884607Cu, func_0884607C, Word);

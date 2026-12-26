@@ -25,44 +25,6 @@ static void release_string_813(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// (holder, source): asks *source (virtual slot 0xC) for a text, removes at most one character at the match of 0x08CB07C4 and of
-// 0x08CB07C8, and stores the result in *holder.
-void func_08A6EB58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB06B8u});
-    const u32 original = frame.at(8u);
-    const u32 text = frame.at(0xCu);
-    call_virtual(rt, ctx, object, 0xCu, {original, object});
-    call(rt, ctx, 0x08B88F44u, {text, original});
-
-    for (const u32 pattern : {0x08CB07C4u, 0x08CB07C8u}) {
-        u32 position = call(rt, ctx, 0x08C008DCu, {text, pattern, 0xFFFFFFFFu, 1u});
-        if (position == 0xFFFFFFFFu) continue;
-        const u32 length = word(rt, word(rt, text) - 0xCu);
-        u32 remaining = length - position;
-        const bool past_end = length < position;
-        if (past_end) {
-            // Should the report return, its result is taken as the remaining length and a1 is whatever it left.
-            remaining = call(rt, ctx, 0x08B5AEDCu, {0x08CB0740u});
-            position = argument(ctx, 1);
-        }
-        call(rt, ctx, 0x08B8634Cu, {text, position, remaining < 2u ? remaining : 1u, 0u});
-        if (past_end) break;
-    }
-
-    const u32 result = frame.at(4u);
-    call(rt, ctx, 0x08A6D2D4u, {result, text});
-    if (holder != result) call(rt, ctx, guest::holder_reset, {holder, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    const u32 data = word(rt, text);
-    give(ctx, 0x08D70000u);
-    release_string_813(rt, ctx, data, frame.at(1u));
-    release_string_813(rt, ctx, word(rt, original), frame.at(0u));
-}
-
 } // namespace st_08A6C328
 } // namespace gt::game
 
@@ -145,4 +107,3 @@ GT_FUNCTION(0x08A71CECu, func_08A71CEC, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A6EB58u, gt::game::st_08A6C328::func_08A6EB58, gt::ReturnKind::Word);

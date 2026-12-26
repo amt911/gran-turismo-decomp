@@ -15,24 +15,6 @@ namespace st_08C28D70 {
 
 using namespace gt::game::structured;
 
-// Copies the 0x10-byte record at a2 into the one at a0: 0x08A6972C(a0) first, then the words at +0 and +4, the
-// 0x08B88F44(a0+0xC, a2+8) copy, and the word at +0xC.
-void func_08C2BB2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    call(rt, ctx, 0x08A6972Cu, {record});
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    put(rt, record + 4u, first);
-    put(rt, record + 8u, second);
-    call(rt, ctx, 0x08B88F44u, {record + 0xCu, source + 8u});
-    const u32 tail_word = word(rt, source + 0xCu);
-    put(rt, record + 0x10u, tail_word);
-    give(ctx, tail_word);
-}
-
 } // namespace st_08C28D70
 } // namespace gt::game
 
@@ -144,4 +126,3 @@ GT_FUNCTION(0x08C3131Cu, func_08C3131C, Void, (Game &game, u32 a0, u32 value)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C2BB2Cu, gt::game::st_08C28D70::func_08C2BB2C, gt::ReturnKind::Word);

@@ -94,21 +94,6 @@ static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
 
 } // namespace
 
-// Constructor of the object in a0: its 0xEC-byte shared part, default floats and flags, zeroed tables and sixteen empty
-// 6-byte records.
-void func_088865C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    construct_object_315(rt, ctx, self);
-}
-
-// Constructor of the object in a0, the same code as 0x088865C8.
-void func_08886814(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    construct_object_315(rt, ctx, self);
-}
-
 } // namespace st_088865C8
 } // namespace gt::game
 
@@ -298,5 +283,3 @@ GT_FUNCTION(0x0888FBF8u, func_0888FBF8, Void, (Game &game, u32 a0, u32 a1, u32 a
 
 } // namespace gt::game
 
-GT_DECOMP(0x088865C8u, gt::game::st_088865C8::func_088865C8, gt::ReturnKind::Word);
-GT_DECOMP(0x08886814u, gt::game::st_088865C8::func_08886814, gt::ReturnKind::Word);

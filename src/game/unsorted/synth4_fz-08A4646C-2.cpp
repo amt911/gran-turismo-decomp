@@ -100,51 +100,6 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
     (void)call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
 }
 
-// func_08A4646C(holder = a0): the list build with 0x08CAE358 and the 12 entries at 0x08CDEF40. The error call
-// (0x08A5BB7C) and the calls that set only a0 see the a1 the previous callee left.
-void func_08A4646C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kError = 0x08CAE370u;
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    (void)call(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08CAE358u});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    (void)call(rt, ctx, 0x08A7E914u, {object, frame.at(0u)});
-    put(rt, frame.at(4u), object);
-    u32 a1 = call_guest(rt, ctx, 0x08A76AB4u, {frame.at(0xCu), frame.at(4u)}, {}).a1;
-    ctx.gpr[2] = a1;
-    {
-        const GuestResult r = call_guest(rt, ctx, 0x08A69D68u, {frame.at(0u), a1}, {});
-        ctx.gpr[2] = r.v0;
-        a1 = r.a1;
-    }
-    for (u32 entry = 0x08CDEF40u; entry != 0x08CDEFA0u; entry += 8u) {
-        const u32 list = word(rt, frame.at(0xCu));
-        if (list == 0u) {
-            const GuestResult r = call_guest(rt, ctx, 0x08A5BB7Cu, {kError, a1}, {});
-            ctx.gpr[2] = r.v0;
-            a1 = r.a1;
-        }
-        const u32 name = word(rt, entry);
-        const u32 argument = word(rt, entry + 4u);
-        a1 = call_guest(rt, ctx, 0x08A85B1Cu, {frame.at(8u), argument}, {}).a1;
-        a1 = call_guest(rt, ctx, 0x08B86E98u, {list, name, frame.at(8u)}, {}).a1;
-        const GuestResult r = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(8u), a1}, {});
-        ctx.gpr[2] = r.v0;
-        a1 = r.a1;
-    }
-    const u32 member = word(rt, holder);
-    if (member == 0u) {
-        const GuestResult r = call_guest(rt, ctx, 0x08A5BB7Cu, {kError, a1}, {});
-        ctx.gpr[2] = r.v0;
-        a1 = r.a1;
-    }
-    (void)call(rt, ctx, 0x08A7CE50u, {member, frame.at(0xCu)});
-    {
-        const GuestResult r = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu), a1}, {});
-        ctx.gpr[2] = r.v0;
-    }
-}
-
 // func_08A46598(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
 
 // func_08A467F0(holder = a0): the list build with 0x08CAE464 and the 4 entries at 0x08CDF018.
@@ -172,4 +127,3 @@ void func_08A4646C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_s4::name, gt::ReturnKind::kind)
-NEW3443(0x08A4646Cu, func_08A4646C, Word);

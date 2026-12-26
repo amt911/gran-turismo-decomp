@@ -84,73 +84,6 @@ DoublePair unit_pair(Runtime &rt, AllegrexContext &ctx, float value, float &f0) 
     return {third.v0, third.v1};
 }
 
-// 0x08A517B4 (a0 = output, a1 = float table, a2 = parameter index): out[0..2] = the three components named by the block's
-// three index bytes, out[3] = 1.0. The block at 0x08C8E910 + 24 * a2 holds three byte-pairs into the table (a '-' negates),
-// a scale, and two angles; the components come out of a clamp/inverse/atan2 chain (0x08B66FBC) with a +/-pi wrap.
-void func_08A517B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 table = ctx.gpr[5];
-    const u32 field = 0x08C8E910u + ctx.gpr[6] * 24u;
-    GuestFrame frame(ctx, 0x30u);
-    float f0 = f32(0xBF800000u);  // -1.0: the first value the original writes into $f0
-
-    // The first angle, clamped and converted to a unit pair, then through 0x08B662C4 (kept for the last component).
-    (void)unit_pair(rt, ctx, table_entry(rt, table, field + 3u), f0);
-    const float kept = f0;  // the call's delay slot stores it before 0x08B662C4 runs
-    float f2 = call_f(rt, ctx, 0x08B662C4u, {}, {f0}, f0).f0;
-    if (f2 < -1.0f) {
-        f2 = -1.0f;
-    } else if (!(f2 < 1.0f)) {
-        f2 = 1.0f;
-    }
-
-    float angle = 0.0f;  // $f20 at the end: what the first component gets
-    float polar = 0.0f;  // $f22: 0x08B66FBC's result
-    if (f32(0x358637BDu) < std::fabs(f2)) {
-        const float inverse = 1.0f / f2;
-        const float first = table_entry(rt, table, field + 6u) * inverse;
-        const float second = table_entry(rt, table, field + 9u) * inverse;
-        polar = call_f(rt, ctx, 0x08B66FBCu, {}, {first, second}, f0).f0;
-        const float third = table_entry(rt, table, field + 0x0Cu) * inverse;
-        const float fourth = table_entry(rt, table, field + 0x0Fu) * inverse;
-        (void)unit_pair(rt, ctx, third, f0);
-        angle = f0;
-        if (fourth < 0.0f) {
-            // A negative angle turns a half turn before the wrap below.
-            const GuestResult half = call_f(rt, ctx, 0x08B70F28u, {0u, 0x3FF00000u}, {angle}, f0);
-            const GuestResult shifted = call_f(rt, ctx, 0x08B712B0u,
-                                               {0x54442D18u, 0x400921FBu, half.v0, half.v1}, {}, f0);
-            (void)call_f(rt, ctx, 0x08B71EC8u, {shifted.v0, shifted.v1}, {}, f0);
-            angle = f0;
-        }
-        // Wrap into [-pi, pi]: a positive difference from pi gets one 2*pi taken off.
-        const GuestResult pair = call_f(rt, ctx, 0x08B70F28u, {0u, 0x3FF00000u}, {angle}, f0);
-        const GuestResult over_pi = call_f(rt, ctx, 0x08B71A90u,
-                                           {pair.v0, pair.v1, 0x54442D18u, 0x400921FBu}, {}, f0);
-        if (static_cast<s32>(over_pi.v0) > 0) {
-            const GuestResult wrapped = call_f(rt, ctx, 0x08B712B0u,
-                                               {pair.v0, pair.v1, 0x54442D18u, 0x401921FBu}, {}, f0);
-            (void)call_f(rt, ctx, 0x08B71EC8u, {wrapped.v0, wrapped.v1}, {}, f0);
-            angle = f0;
-        }
-    } else {
-        // The near-zero path leaves $f20 at 0 and takes both angles straight from the block.
-        const float first = table_entry(rt, table, field + 0x12u);
-        const float second = table_entry(rt, table, field + 0x15u);
-        angle = 0.0f;
-        polar = call_f(rt, ctx, 0x08B66FBCu, {}, {first, second}, f0).f0;
-    }
-
-    put_float(rt, out + 0x0Cu, f32(0x3F800000u));
-    put(rt, out + 0x00u, 0u);
-    put(rt, out + 0x04u, 0u);
-    put(rt, out + 0x08u, 0u);
-    put_float(rt, out + 4u * byte(rt, field + 0u), angle);
-    put_float(rt, out + 4u * byte(rt, field + 1u), kept);
-    put_float(rt, out + 4u * byte(rt, field + 2u), polar);
-    ctx.gpr[2] = out;
-}
-
 // 0x088813A8 (a0 = a context object, a1 = the object it drives): when the driven object's flag bit 1 is set it is cleared
 // (after two 0x0886XXXX checks), then the first virtual of a1 and 0x0886B0F8 give a scale, a 0x30-byte callback block is
 // filled on the stack (scaled factor at +0x48, sub-block pointers), the driver's virtual at slot 8 consumes it, and every
@@ -161,7 +94,6 @@ void func_08A517B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN48(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_48::name, gt::ReturnKind::kind)
-MAIN48(0x08A517B4u, func_08A517B4, Word);
 
 // ===== merged from draft batch 51 (mergedrafts.sh) =====
 // New batch (main session 51): functions the extra seeds made emittable, written as structured C from
@@ -397,151 +329,11 @@ void copy_quad(Runtime &rt, u32 from, u32 to) {
 // writes two 4-vectors (0x70/0x90, 0x80, 0x60). Each of the two stages then walks the direction with 0x08B4A6A0,
 // adds the start vector (0x08B4A890) and consumes the pair (0x088C969C), writing one 3-float vector per sample.
 
-// 0x08870A38 (a0 = settings object, a2 = text line; a1 is unused): dispatches on the four-character key 0x08AC2690
-// reads from the line. Every case splits the line into tokens (0x08AC2730(out, line, index)) and reads a float
-// (0x08AC28E8), a string (0x08AC2900) or a presence flag (0x08AC2894); 0x08AC26DC after each token is a no-op.
-//   POSX/POSY/POSZ: float into +0x9C/+0xA8/+0xB4, flag into +0x98/+0xA4/+0xB0, the name through 0x08B35F60 into
-//                   0x08B945C4(object + 0xA0/+0xAC/+0xB8); without a name the object's fallback runs.
-//   DIRE / DIRY:    three floats to 0x0887051C or, when the direction token is present/non-empty, one float to +0x84.
-//   PLCK:           a presence flag, two vec4 strings (0x0886C92C, the second scaled by pi/180) and a final flag, all to
-//                   0x088708E8. Returns 1 for a known key, 0 otherwise.
-void func_08870A38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[6];
-
-    const u32 key = call(rt, ctx, 0x08AC2690u, {text});
-    if (key == 0x504C434Bu) {
-        // PLCK
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x10u), text, 0u});
-        const u32 present = call(rt, ctx, 0x08AC2894u, {frame.at(0x10u)});
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x10u)});
-        if (present == 0u) {
-            call(rt, ctx, 0x088708E8u, {self, 0u, 0u, 0u, 0u});
-        } else {
-            call(rt, ctx, 0x08AC2730u, {frame.at(0xCu), text, 1u});
-            const u32 first = call(rt, ctx, 0x08AC2900u, {frame.at(0xCu)});
-            call(rt, ctx, 0x08AC26DCu, {frame.at(0xCu)});
-            if (first == 0u || rt.memory().load8(first) == 0u) {
-                call(rt, ctx, 0x088708E8u, {self, first, 0u, 0u, 0u});
-            } else {
-                u32 points = 0u;
-                call(rt, ctx, 0x08AC2730u, {frame.at(0x8u), text, 2u});
-                const u32 second = call(rt, ctx, 0x08AC2900u, {frame.at(0x8u)});
-                call(rt, ctx, 0x08AC26DCu, {frame.at(0x8u)});
-                if (second != 0u && rt.memory().load8(second) != 0u) {
-                    call(rt, ctx, 0x0886C92Cu, {frame.at(0x60u), second});
-                    copy_quad(rt, frame.at(0x60u), frame.at(0x70u));
-                    points = frame.at(0x70u);
-                }
-                u32 angle = 0u;
-                call(rt, ctx, 0x08AC2730u, {frame.at(0x4u), text, 3u});
-                const u32 third = call(rt, ctx, 0x08AC2900u, {frame.at(0x4u)});
-                call(rt, ctx, 0x08AC26DCu, {frame.at(0x4u)});
-                if (third != 0u && rt.memory().load8(third) != 0u) {
-                    call(rt, ctx, 0x0886C92Cu, {frame.at(0x40u), third});
-                    copy_quad(rt, frame.at(0x40u), frame.at(0x50u));
-                    call_f(rt, ctx, 0x08B4A6A0u, {frame.at(0x50u)}, {std::bit_cast<float>(0x3C8EFA35u)});
-                    copy_quad(rt, frame.at(0x50u), frame.at(0x80u));
-                    angle = frame.at(0x80u);
-                }
-                call(rt, ctx, 0x08AC2730u, {frame.at(0x0u), text, 4u});
-                const u32 fourth = call(rt, ctx, 0x08AC2894u, {frame.at(0x0u)});
-                call(rt, ctx, 0x08AC26DCu, {frame.at(0x0u)});
-                call(rt, ctx, 0x088708E8u, {self, first, fourth, points, angle});
-            }
-        }
-    } else if (key == 0x44495245u) {
-        // DIRE
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x24u), text, 0u});
-        const float first = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x24u)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x24u)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x20u), text, 1u});
-        const float second = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x20u)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x20u)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x1Cu), text, 2u});
-        const float third = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x1Cu)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x1Cu)});
-        call_f(rt, ctx, 0x0887051Cu, {self}, {first, second, third});
-    } else if (key == 0x44495259u) {
-        // DIRY
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x3Cu), text, 0u});
-        const u32 present = call(rt, ctx, 0x08AC2894u, {frame.at(0x3Cu)});
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x3Cu)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x14u), text, 1u});
-        const float value = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x14u)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x14u)});
-        if (present != 0u) put_float(rt, word(rt, self + 0xCu) + 0x84u, value);
-        else call_f(rt, ctx, 0x0887051Cu, {self}, {0.0f, value, 0.0f});
-    } else if (key == 0x504F5359u) {
-        // POSY
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x34u), text, 0u});
-        const float value = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x34u)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x34u)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x30u), text, 1u});
-        const u32 name = call(rt, ctx, 0x08AC2900u, {frame.at(0x30u)});
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x30u)});
-        if (name != 0u && rt.memory().load8(name) != 0u) {
-            const u32 target = word(rt, self + 0xCu);
-            rt.memory().store8(target + 0xA4u, 1u);
-            put_float(rt, target + 0xA8u, value);
-            const u32 built = call(rt, ctx, 0x08B35F60u, {name});
-            call(rt, ctx, 0x08B945C4u, {target + 0xACu, name, built});
-        } else {
-            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
-            call(rt, ctx, 0x08870470u, {self});
-        }
-    } else if (key == 0x504F535Au) {
-        // POSZ
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x2Cu), text, 0u});
-        const float value = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x2Cu)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x2Cu)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x28u), text, 1u});
-        const u32 name = call(rt, ctx, 0x08AC2900u, {frame.at(0x28u)});
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x28u)});
-        if (name != 0u && rt.memory().load8(name) != 0u) {
-            const u32 target = word(rt, self + 0xCu);
-            rt.memory().store8(target + 0xB0u, 1u);
-            put_float(rt, target + 0xB4u, value);
-            const u32 built = call(rt, ctx, 0x08B35F60u, {name});
-            call(rt, ctx, 0x08B945C4u, {target + 0xB8u, name, built});
-        } else {
-            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
-            call(rt, ctx, 0x0887047Cu, {self});
-        }
-    } else if (key == 0x504F5358u) {
-        // POSX
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x3Cu), text, 0u});
-        const float value = call_f(rt, ctx, 0x08AC28E8u, {frame.at(0x3Cu)}, {}).f0;
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x3Cu)});
-        call(rt, ctx, 0x08AC2730u, {frame.at(0x38u), text, 1u});
-        const u32 name = call(rt, ctx, 0x08AC2900u, {frame.at(0x38u)});
-        call(rt, ctx, 0x08AC26DCu, {frame.at(0x38u)});
-        if (name != 0u && rt.memory().load8(name) != 0u) {
-            const u32 target = word(rt, self + 0xCu);
-            rt.memory().store8(target + 0x98u, 1u);
-            put_float(rt, target + 0x9Cu, value);
-            const u32 built = call(rt, ctx, 0x08B35F60u, {name});
-            call(rt, ctx, 0x08B945C4u, {target + 0xA0u, name, built});
-        } else {
-            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
-            call(rt, ctx, 0x08870464u, {self});
-        }
-    } else {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace new_batch_main_52
 } // namespace gt::game
 
 #define MAIN52(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_52::name, gt::ReturnKind::kind)
-MAIN52(0x08870A38u, func_08870A38, Word);
 
 // ===== merged from draft batch 53 (mergedrafts.sh) =====
 // New batch, main session 53. Structured C written from tools.disasm.
@@ -684,51 +476,6 @@ constexpr ScriptEntry kScriptEntries2[] = {
     {0x08CF547Cu, 0x08C8D448u, 0x08CA7760u},  // 0x00
 };
 
-// 0x089CCAA4: (1, 0xFFFF) registers the class: lock 0x08CF5134, lock 0x08CF510C, the class table
-// 0x08A92114(0x08CF4F78, 0x08CA67C0, 0x1D0, 0x089CC8A4, 0x089D3CB0, 0x089CC8C8), one 0x08B2095C entry,
-// 0x0897D534(0x08CF4F68, ...), then 23 natives through 0x08C02424 with tag 0x08CF4F68. (0, 0xFFFF) unlocks
-// 0x08CF510C and tail-calls 0x08B28DC4(0x08CF5134); every other pair answers 0xFFFF.
-void func_089CCAA4(Runtime &rt, AllegrexContext &ctx) {
-    bool unregistering = false;
-    if (!registration_mode(ctx, unregistering)) return;
-    CalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0xD0u);
-    if (unregistering) {
-        call(rt, ctx, 0x08B28DC4u, {0x08CF510Cu});
-        tail_call(ctx, 0x08B28DC4u, {0x08CF5134u});
-        return;
-    }
-    call(rt, ctx, 0x08B28DCCu, {0x08CF5134u});
-    call(rt, ctx, 0x08B28DCCu, {0x08CF510Cu});
-    call(rt, ctx, 0x08A92114u, {0x08CF4F78u, 0x08CA67C0u, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u});
-    call(rt, ctx, 0x08B2095Cu, {0x08CF5104u, 0x08C8CCC4u, 2u});
-    call(rt, ctx, 0x0897D534u, {0x08CF4F68u, 0x08CA67C0u, 0x089D0B80u, 0x089D0398u});
-    register_scripts(rt, ctx, 0x08C02424u, 0x08CF4F68u, 0xB0u, kScriptEntries1,
-                     sizeof(kScriptEntries1) / sizeof(kScriptEntries1[0]));
-}
-
-// 0x089DFAD4: the same shape for another class: lock 0x08CF55FC, the class table
-// 0x08A92114(0x08CF5460, 0x08CA7610, 0x230, 0x089DF9F8, 0x089E2DA4, 0x089DFA1C), two 0x08B2095C entries,
-// 0x0897D534(0x08CF5450, ...), then 23 natives through 0x08C0800C with tag 0x08CF5450. (0, 0xFFFF)
-// tail-calls 0x08B28DC4(0x08CF55FC) (one unlock only, where 0x089CCAA4 has two).
-void func_089DFAD4(Runtime &rt, AllegrexContext &ctx) {
-    bool unregistering = false;
-    if (!registration_mode(ctx, unregistering)) return;
-    CalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0xD0u);
-    if (unregistering) {
-        tail_call(ctx, 0x08B28DC4u, {0x08CF55FCu});
-        return;
-    }
-    call(rt, ctx, 0x08B28DCCu, {0x08CF55FCu});
-    call(rt, ctx, 0x08A92114u, {0x08CF5460u, 0x08CA7610u, 0x230u, 0x089DF9F8u, 0x089E2DA4u, 0x089DFA1Cu});
-    call(rt, ctx, 0x08B2095Cu, {0x08CF55F4u, 0x08C8D42Cu, 2u});
-    call(rt, ctx, 0x08B2095Cu, {0x08CF55ECu, 0x08C8D41Cu, 2u});
-    call(rt, ctx, 0x0897D534u, {0x08CF5450u, 0x08CA7610u, 0x089E2F68u, 0x089E2F24u});
-    register_scripts(rt, ctx, 0x08C0800Cu, 0x08CF5450u, 0xB0u, kScriptEntries2,
-                     sizeof(kScriptEntries2) / sizeof(kScriptEntries2[0]));
-}
-
 // --- constructors --------------------------------------------------------------------------------
 
 // 0x088E29DC (a0 = object, a1 = a word stored at +0): builds a large object: two member constructors at +4
@@ -748,5 +495,3 @@ void func_089DFAD4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN53(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_53::name, gt::ReturnKind::kind)
-MAIN53(0x089CCAA4u, func_089CCAA4, Word);
-MAIN53(0x089DFAD4u, func_089DFAD4, Word);

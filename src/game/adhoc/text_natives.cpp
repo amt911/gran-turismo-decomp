@@ -1,228 +1,243 @@
 // Adhoc natives that return text: spec-database labels, the system's nickname and language, unit
 // keywords, money strings, Object.toString. Each builds a std::string (from a C string or a buffer the
 // engine fills on the guest stack) and returns it as an Adhoc string (src/game/adhoc/value.cpp).
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::text {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-constexpr std::uint32_t kMemset = 0x08B36018u;
-constexpr std::uint32_t kSnprintf = 0x08B3767Cu;
-constexpr std::uint32_t kHolderReset = 0x08A5BAD8u;
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
+// Shared helpers and constants for the Adhoc text natives.
 
-constexpr std::uint32_t kLabelBytes = 0x100u;
-constexpr std::uint32_t kNoSuchCar = 0x08C8821Cu;        // "no such car" (MSpecDB)
-constexpr std::uint32_t kNoSuchCarParameter = 0x08C88F94u; // "no such car" (MCarParameter's copy)
-constexpr std::uint32_t kNoSuchCourse = 0x08C88440u;     // "no such course"
-constexpr std::uint32_t kLabelOfCode = 0x0892FFE0u;      // (u64 code, char *buffer, size): car/course label
-constexpr std::uint32_t kShortNameOfCode = 0x08930A9Cu;  // (u64 code, char *buffer, size): car short name
-constexpr std::uint32_t kCarCode = 0x0883B848u;          // (argv) -> 64-bit car code
-constexpr std::uint32_t kStringClass = 0x08A6BF34u;      // () -> Adhoc's string class
-constexpr std::uint32_t kIsInstanceOf = 0x08A76F20u;     // (object *, class *) -> bool
-constexpr std::uint32_t kSelfAsCarParameter = 0x088547C4u;
-constexpr std::uint32_t kCarParameterCore = 0x08854678u;
-constexpr std::uint32_t kCarParameterCarCode = 0x088A5EE0u;  // (engine object) -> 64-bit car code
-constexpr std::uint32_t kTunerName = 0x0883B7F8u;        // (argc, argv) -> const char *
-constexpr std::uint32_t kTunerFormat = 0x08C9C49Cu;      // "tuner_%s"
-constexpr std::uint32_t kTunerLabelFormat = 0x08C9C478u; // "%s"
-constexpr std::uint32_t kLanguageName = 0x08B49634u;     // (language) -> const char *
-constexpr std::uint32_t kCurrentLanguage = 0x08D69524u;
-constexpr std::uint32_t kSystemParamString = 0x08B2ED6Cu;  // thunk to sceUtilityGetSystemParamString(id, buf, size)
-constexpr std::uint32_t kNicknameParam = 1u;
-constexpr std::uint32_t kDefaultNickname = 0x08C8E644u;
-constexpr std::uint32_t kVersionBranch = 0x08ABD9B8u;    // () -> const char *
-constexpr std::uint32_t kProductNumberShort = 0x08ABDC6Cu;  // () -> const char *
-constexpr std::uint32_t kLengthUnit = 0x08D6950Cu;       // the chosen length unit (index)
-constexpr std::uint32_t kPowerUnit = 0x08D69510u;        // the chosen power unit (index)
-constexpr std::uint32_t kCourseLengthKeywords = 0x08CDEBBCu;  // const char *[unit]
-constexpr std::uint32_t kCourseHeightKeywords = 0x08CDEBB0u;
-constexpr std::uint32_t kPowerKeywords = 0x08CDEBD8u;
-constexpr std::uint32_t kMoneyString = 0x08ABE53Cu;      // (u64 amount, char *buffer, size)
-constexpr std::uint32_t kToLongSlot = 16u;               // u64 toLong(this)
+[[maybe_unused]] constexpr u32 kMemset = 0x08B36018u;
+[[maybe_unused]] constexpr u32 kSnprintf = 0x08B3767Cu;
+constexpr u32 kHolderReset = 0x08A5BAD8u;
+constexpr u32 kHolderDestroy = 0x08A5B9ECu;
+
+constexpr u32 kLabelBytes = 0x100u;
+constexpr u32 kNullObjectCheck = 0x08A5BB7Cu;
+constexpr u32 kStringFromCString = 0x08B85EB8u;
+constexpr u32 kNoSuchCar = 0x08C8821Cu;         // "no such car" (MSpecDB)
+constexpr u32 kNoSuchCarParameter = 0x08C88F94u; // "no such car" (MCarParameter's copy)
+constexpr u32 kNoSuchCourse = 0x08C88440u;       // "no such course"
+[[maybe_unused]] constexpr u32 kLabelOfCode = 0x0892FFE0u;      // (u64 code, char *buffer, size): car/course label
+[[maybe_unused]] constexpr u32 kShortNameOfCode = 0x08930A9Cu;  // (u64 code, char *buffer, size): car short name
+[[maybe_unused]] constexpr u32 kCarCode = 0x0883B848u;          // (argv) -> 64-bit car code
+constexpr u32 kStringClass = 0x08A6BF34u;      // () -> Adhoc's string class
+[[maybe_unused]] constexpr u32 kIsInstanceOf = 0x08A76F20u;     // (object *, class *) -> bool
+[[maybe_unused]] constexpr u32 kSelfAsCarParameter = 0x088547C4u;
+[[maybe_unused]] constexpr u32 kCarParameterCore = 0x08854678u;
+[[maybe_unused]] constexpr u32 kCarParameterCarCode = 0x088A5EE0u;  // (engine object) -> 64-bit car code
+[[maybe_unused]] constexpr u32 kTunerName = 0x0883B7F8u;        // (argc, argv) -> const char *
+constexpr u32 kTunerFormat = 0x08C9C49Cu;      // "tuner_%s"
+constexpr u32 kTunerLabelFormat = 0x08C9C478u; // "%s"
+[[maybe_unused]] constexpr u32 kLanguageName = 0x08B49634u;     // (language) -> const char *
+constexpr u32 kCurrentLanguage = 0x08D69524u;
+[[maybe_unused]] constexpr u32 kSystemParamString = 0x08B2ED6Cu;  // thunk to sceUtilityGetSystemParamString(id, buf, size)
+constexpr u32 kNicknameParam = 1u;
+constexpr u32 kDefaultNickname = 0x08C8E644u;
+[[maybe_unused]] constexpr u32 kVersionBranch = 0x08ABD9B8u;    // () -> const char *
+[[maybe_unused]] constexpr u32 kProductNumberShort = 0x08ABDC6Cu;  // () -> const char *
+constexpr u32 kLengthUnit = 0x08D6950Cu;       // the chosen length unit (index)
+constexpr u32 kPowerUnit = 0x08D69510u;        // the chosen power unit (index)
+constexpr u32 kCourseLengthKeywords = 0x08CDEBBCu;  // const char *[unit]
+constexpr u32 kCourseHeightKeywords = 0x08CDEBB0u;
+constexpr u32 kPowerKeywords = 0x08CDEBD8u;
+[[maybe_unused]] constexpr u32 kMoneyString = 0x08ABE53Cu;      // (u64 amount, char *buffer, size)
+constexpr u32 kToLongSlot = 0x40u;            // u64 toLong(this)
+constexpr u32 kToULongSlot = 0x50u;            // u64 toULong(this)
 
 // The label buffer: the default text, then zeros to kLabelBytes (as the originals fill it).
-void fill_label(psprecomp::Runtime &rt, std::uint32_t buffer, std::uint32_t text, std::uint32_t text_bytes) {
-    for (std::uint32_t i = 0u; i < kLabelBytes; ++i)
-        rt.memory().store8(buffer + i, i < text_bytes ? rt.memory().load8(text + i) : 0u);
+void fill_label(Game &game, u32 buffer, u32 text, u32 text_bytes) {
+    for (u32 i = 0u; i < text_bytes; ++i) put8(game, buffer + i, u8_at(game, text + i));
+    gt_libc_memset(game, buffer + text_bytes, 0u, kLabelBytes - text_bytes);
 }
 
-GuestResult to_ulong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    return call_guest(rt, ctx, virtual_function(rt, object, kToULongSlot), {object}, {});
+GuestResult to_ulong(Game &game, u32 object) {
+    high_word_before(game, word(game, object));
+    return call_virtual(game, object, kToULongSlot, {object});
 }
 
-void return_label(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t result, std::uint32_t lookup,
-                  GuestResult code, std::uint32_t buffer) {
-    (void)call_guest(rt, ctx, lookup, {code.v0, code.v1, buffer, kLabelBytes});
-    return_c_string(rt, ctx, result, buffer);
+void return_c_string(Game &game, u32 result, u32 text, u32 string, u32 holder, u32 allocator) {
+    call_address(game, kStringFromCString, {string, text, allocator});
+    natives::return_string(game, result, holder, string);
+    natives::release_string(game, word(game, string));
 }
 
-void return_keyword(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t table, std::uint32_t unit) {
-    const std::uint32_t result = ctx.gpr[4];
-    return_c_string(rt, ctx, result, rt.memory().load32(table + rt.memory().load32(unit) * 4u));
+void return_keyword(Game &game, u32 result, u32 table, u32 unit) {
+    Frame frame(game, 0x20u);
+    const u32 text = word(game, table + 4u * word(game, unit));
+    return_c_string(game, result, text, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 } // namespace
 
 // MSpecDB.getCarLabel(code) -> label ("no such car" when unknown). Module function: (result, argc, argv).
-void MSpecDB_getCarLabel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    GuestFrame frame(ctx, kLabelBytes);
-    fill_label(rt, frame.at(0u), kNoSuchCar, 12u);
-    return_label(rt, ctx, result, kLabelOfCode, to_ulong(rt, ctx, rt.memory().load32(argv)), frame.at(0u));
+GT_FUNCTION(0x0883BBD8u, MSpecDB_getCarLabel, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x130u);
+    const u32 buffer = frame.at(0xCu);
+    fill_label(game, buffer, kNoSuchCar, 12u);
+    const u32 object = word(game, argv);
+    if (object == 0u) call_address(game, kNullObjectCheck, {});
+    const GuestResult code = to_ulong(game, object);
+    func_0892FFE0(game, code.v0, code.v1, buffer, kLabelBytes);
+    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getCourseLabel(course) -> label; a string argument is returned as it is.
-void MSpecDB_getCourseLabel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    const std::uint32_t course = rt.memory().load32(argv);
-    if (call_guest(rt, ctx, kIsInstanceOf, {course, call_guest(rt, ctx, kStringClass, {})}) != 0u) {
-        if (argv != result) (void)call_guest(rt, ctx, kHolderReset, {result, course});
+GT_FUNCTION(0x0883E534u, MSpecDB_getCourseLabel, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x130u);
+    const u32 course = word(game, argv);
+    if (course == 0u) call_address(game, kNullObjectCheck, {});
+    const u32 string_class = call_address(game, kStringClass, {}).v0;
+    if (gt_game_isInstanceOf(game, course, string_class) != 0u) {
+        if (argv != result) call_address(game, kHolderReset, {result, word(game, argv)});
         return;
     }
-    GuestFrame frame(ctx, kLabelBytes);
-    fill_label(rt, frame.at(0u), kNoSuchCourse, 15u);
-    return_label(rt, ctx, result, kLabelOfCode, to_ulong(rt, ctx, course), frame.at(0u));
+    const u32 buffer = frame.at(0xCu);
+    fill_label(game, buffer, kNoSuchCourse, 15u);
+    const u32 target = word(game, argv);
+    if (target == 0u) call_address(game, kNullObjectCheck, {});
+    const GuestResult code = to_ulong(game, target);
+    func_0892FFE0(game, code.v0, code.v1, buffer, kLabelBytes);
+    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getCarShortName(car) -> short name.
-void MSpecDB_getCarShortName(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    GuestFrame frame(ctx, kLabelBytes);
-    fill_label(rt, frame.at(0u), kNoSuchCar, 12u);
-    (void)call_guest(rt, ctx, kCarCode, {argv}, {});  // its result is not used
-    return_label(rt, ctx, result, kShortNameOfCode, to_ulong(rt, ctx, rt.memory().load32(argv)), frame.at(0u));
+GT_FUNCTION(0x0883C1C8u, MSpecDB_getCarShortName, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x130u);
+    const u32 buffer = frame.at(0xCu);
+    fill_label(game, buffer, kNoSuchCar, 12u);
+    func_0883B848(game, argv);
+    const u32 object = word(game, argv);
+    if (object == 0u) call_address(game, kNullObjectCheck, {});
+    const GuestResult code = to_ulong(game, object);
+    func_08930A9C(game, code.v0, code.v1, buffer, kLabelBytes);
+    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MCarParameter.getCarLabel() -> the label of the parameter's car.
-void MCarParameter_getCarLabel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    std::uint32_t core = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, kSelfAsCarParameter, {frame.at(0u)});
-        core = call_guest(rt, ctx, kCarParameterCore, {rt.memory().load32(frame.at(0u))});
-        (void)call_guest(rt, ctx, kHolderDestroy, {frame.at(0u)});
-    }
-    GuestFrame frame(ctx, kLabelBytes);
-    fill_label(rt, frame.at(0u), kNoSuchCarParameter, 12u);
-    return_label(rt, ctx, result, kLabelOfCode, call_guest(rt, ctx, kCarParameterCarCode, {core}, {}), frame.at(0u));
+GT_FUNCTION(0x088557B4u, MCarParameter_getCarLabel, Void, (Game &game, u32 result, u32 source)) {
+    Frame frame(game, 0x130u);
+    func_088547C4(game, frame.at(0xCu), source);
+    const u32 holder = word(game, frame.at(0xCu));
+    if (holder == 0u) call_address(game, kNullObjectCheck, {});
+    const u32 core = func_08854678(game, holder);
+    call_address(game, kHolderDestroy, {frame.at(0xCu)});
+    const u32 buffer = frame.at(0x10u);
+    fill_label(game, buffer, kNoSuchCarParameter, 12u);
+    const u64 code = CarParameter_car_code(game, core);
+    func_0892FFE0(game, static_cast<u32>(code), static_cast<u32>(code >> 32), buffer, kLabelBytes);
+    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getTunerCode(tuner...) -> "tuner_<name>".
-void MSpecDB_getTunerCode(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    GuestFrame frame(ctx, kLabelBytes);  // before the name call, as the original (after it, getTunerLabel differed in 6 of 6 cases)
-    const std::uint32_t name = call_guest(rt, ctx, kTunerName, {static_cast<std::uint32_t>(argc), argv});
-    (void)call_guest(rt, ctx, kSnprintf, {frame.at(0u), kLabelBytes, kTunerFormat, name});
-    return_c_string(rt, ctx, result, frame.at(0u));
+GT_FUNCTION(0x0883DE98u, MSpecDB_getTunerCode, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x130u);
+    const u32 name = func_0883B7F8(game, argc, argv);
+    gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerFormat, name);
+    return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getTunerLabel(tuner...) -> the tuner's name (formatted with "%s").
-void MSpecDB_getTunerLabel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    GuestFrame frame(ctx, kLabelBytes);  // before the name call, as the original (after it, getTunerLabel differed in 6 of 6 cases)
-    const std::uint32_t name = call_guest(rt, ctx, kTunerName, {static_cast<std::uint32_t>(argc), argv});
-    (void)call_guest(rt, ctx, kSnprintf, {frame.at(0u), kLabelBytes, kTunerLabelFormat, name});
-    return_c_string(rt, ctx, result, frame.at(0u));
+GT_FUNCTION(0x0883DF78u, MSpecDB_getTunerLabel, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x130u);
+    const u32 name = func_0883B7F8(game, argc, argv);
+    gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerLabelFormat, name);
+    return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MLocale.getLanguage() -> the current language's name.
-void MLocale_getLanguage(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t result = ctx.gpr[4];
-    return_c_string(rt, ctx, result, call_guest(rt, ctx, kLanguageName, {rt.memory().load32(kCurrentLanguage)}));
+GT_FUNCTION(0x08A3D61Cu, MLocale_getLanguage, Void, (Game &game, u32 result)) {
+    Frame frame(game, 0x20u);
+    const u32 name = func_08B49634(game, word(game, kCurrentLanguage));
+    return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSystemUtility.getNickname() -> the system nickname, or a default when it can't be read.
-void MSystemUtility_getNickname(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x90u);
-    const std::uint32_t buffer = frame.at(0u);
-    (void)call_guest(rt, ctx, kMemset, {buffer, 0u, 0x80u});
-    const bool read = call_guest(rt, ctx, kSystemParamString, {kNicknameParam, buffer, 0x80u}) == 0u;
-    return_c_string(rt, ctx, result, read ? buffer : kDefaultNickname);
+GT_FUNCTION(0x08A2B928u, MSystemUtility_getNickname, Void, (Game &game, u32 result)) {
+    Frame frame(game, 0xB0u);
+    const u32 buffer = frame.at(0x14u);
+    gt_libc_memset(game, buffer, 0u, 0x80u);
+    const u32 status = func_08B2ED6C(game, kNicknameParam, buffer, 0x80u);
+    if (status == 0u) {
+        return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(2u));
+        return;
+    }
+    return_c_string(game, result, kDefaultNickname, frame.at(0xCu), frame.at(0x10u), frame.at(3u));
 }
 
-// MProductInformation.GetVersionBranch() / GetGameProductNumberShort().
-void MProductInformation_GetVersionBranch(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t result = ctx.gpr[4];
-    return_c_string(rt, ctx, result, call_guest(rt, ctx, kVersionBranch, {}));
-}
-void MProductInformation_GetGameProductNumberShort(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t result = ctx.gpr[4];
-    return_c_string(rt, ctx, result, call_guest(rt, ctx, kProductNumberShort, {}));
+// MProductInformation.GetVersionBranch().
+GT_FUNCTION(0x08A2868Cu, MProductInformation_GetVersionBranch, Void, (Game &game, u32 result)) {
+    Frame frame(game, 0x20u);
+    const u32 name = func_08ABD9B8(game);
+    return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
-// MUnit.GetUnitKeywordOfCourseLength/CourseHeight/Power(): the chosen unit's keyword.
-void MUnit_GetUnitKeywordOfCourseLength(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return_keyword(rt, ctx, kCourseLengthKeywords, kLengthUnit);
+// MProductInformation.GetGameProductNumberShort().
+GT_FUNCTION(0x08A28E18u, MProductInformation_GetGameProductNumberShort, Void, (Game &game, u32 result)) {
+    Frame frame(game, 0x20u);
+    const u32 name = func_08ABDC6C(game);
+    return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
-void MUnit_GetUnitKeywordOfCourseHeight(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return_keyword(rt, ctx, kCourseHeightKeywords, kLengthUnit);
+
+// MUnit.GetUnitKeywordOfCourseLength(): the chosen length unit's keyword.
+GT_FUNCTION(0x08A25EF0u, MUnit_GetUnitKeywordOfCourseLength, Void, (Game &game, u32 result)) {
+    return_keyword(game, result, kCourseLengthKeywords, kLengthUnit);
 }
-void MUnit_GetUnitKeywordOfPower(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return_keyword(rt, ctx, kPowerKeywords, kPowerUnit);
+
+// MUnit.GetUnitKeywordOfCourseHeight(): the chosen length unit's keyword.
+GT_FUNCTION(0x08A25E34u, MUnit_GetUnitKeywordOfCourseHeight, Void, (Game &game, u32 result)) {
+    return_keyword(game, result, kCourseHeightKeywords, kLengthUnit);
+}
+
+// MUnit.GetUnitKeywordOfPower(): the chosen power unit's keyword.
+GT_FUNCTION(0x08A26068u, MUnit_GetUnitKeywordOfPower, Void, (Game &game, u32 result)) {
+    return_keyword(game, result, kPowerKeywords, kPowerUnit);
 }
 
 // MMisc.GetMoneyString(amount) -> the amount formatted as money.
-void MMisc_GetMoneyString(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 0) return;
-    const std::uint32_t amount = rt.memory().load32(argv);
-    ctx.gpr[3] = rt.memory().load32(amount);  // v1 = the vtable at the jalr: the high word of a slot that leaves v1 alone
-    const GuestResult value = call_guest(rt, ctx, virtual_function(rt, amount, kToLongSlot), {amount}, {});
-    GuestFrame frame(ctx, 0x50u);
-    (void)call_guest(rt, ctx, kMoneyString, {value.v0, value.v1, frame.at(0u), 0x40u});
-    return_c_string(rt, ctx, result, frame.at(0u));
+GT_FUNCTION(0x08A26C38u, MMisc_GetMoneyString, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+    if (signed_of(argc) <= 0) return;
+    Frame frame(game, 0x70u);
+    const u32 amount = word(game, argv);
+    if (amount == 0u) call_address(game, kNullObjectCheck, {});
+    high_word_before(game, word(game, amount));
+    const GuestResult value = call_virtual(game, amount, kToLongSlot, {amount});
+    func_08ABE53C(game, value.v0, value.v1, frame.at(0xCu), 0x40u);
+    return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // Object.toString() -> self as a string.
-void Object_toString(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t string = frame.at(0u);
-    to_string(rt, ctx, self, string);
-    return_string(rt, ctx, result, string);
-    string_release(rt, ctx, rt.memory().load32(string));
+GT_FUNCTION(0x08A7928Cu, Object_toString, Void, (Game &game, u32 result, u32 self_slot)) {
+    Frame frame(game, 0x30u);
+    const u32 self = word(game, self_slot);
+    if (self == 0u) call_address(game, kNullObjectCheck, {});
+    high_word_before(game, word(game, self));
+    natives::to_string(game, self, frame.at(4u));
+    natives::return_string(game, result, frame.at(8u), frame.at(4u));
+    natives::release_string(game, word(game, frame.at(4u)));
 }
 
-} // namespace gt::adhoc::text
-
-GT_DECOMP(0x0883BBD8u, gt::adhoc::text::MSpecDB_getCarLabel, gt::ReturnKind::Void);
-GT_DECOMP(0x0883E534u, gt::adhoc::text::MSpecDB_getCourseLabel, gt::ReturnKind::Void);
-GT_DECOMP(0x0883C1C8u, gt::adhoc::text::MSpecDB_getCarShortName, gt::ReturnKind::Void);
-GT_DECOMP(0x088557B4u, gt::adhoc::text::MCarParameter_getCarLabel, gt::ReturnKind::Void);
-GT_DECOMP(0x0883DE98u, gt::adhoc::text::MSpecDB_getTunerCode, gt::ReturnKind::Void);
-GT_DECOMP(0x0883DF78u, gt::adhoc::text::MSpecDB_getTunerLabel, gt::ReturnKind::Void);
-GT_DECOMP(0x08A3D61Cu, gt::adhoc::text::MLocale_getLanguage, gt::ReturnKind::Void);
-GT_DECOMP(0x08A2B928u, gt::adhoc::text::MSystemUtility_getNickname, gt::ReturnKind::Void);
-GT_DECOMP(0x08A2868Cu, gt::adhoc::text::MProductInformation_GetVersionBranch, gt::ReturnKind::Void);
-GT_DECOMP(0x08A28E18u, gt::adhoc::text::MProductInformation_GetGameProductNumberShort, gt::ReturnKind::Void);
-GT_DECOMP(0x08A25EF0u, gt::adhoc::text::MUnit_GetUnitKeywordOfCourseLength, gt::ReturnKind::Void);
-GT_DECOMP(0x08A25E34u, gt::adhoc::text::MUnit_GetUnitKeywordOfCourseHeight, gt::ReturnKind::Void);
-GT_DECOMP(0x08A26068u, gt::adhoc::text::MUnit_GetUnitKeywordOfPower, gt::ReturnKind::Void);
-GT_DECOMP(0x08A26C38u, gt::adhoc::text::MMisc_GetMoneyString, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7928Cu, gt::adhoc::text::Object_toString, gt::ReturnKind::Void);
+} // namespace gt::game

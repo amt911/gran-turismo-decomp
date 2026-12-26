@@ -28,25 +28,6 @@ static u64 to_double_042(Runtime &rt, AllegrexContext &ctx, float value) {
 
 } // namespace
 
-// Calls virtual +0x3C on the two objects of each of the four slots of a0 that are not skipped. v0 is left as the last
-// load or call made it.
-void func_088F9008(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 index = 0u; index != 4u; ++index) {
-        give(ctx, self + 0x2Cu + (index >> 5) * 4u);
-        if (slot_is_skipped_042(rt, self, index)) continue;
-        for (u32 side = 0u; side != 2u; ++side) {
-            const u32 object = word(rt, self + index * 8u + 4u + side * 4u);
-            give(ctx, object);
-            if (object == 0u) continue;
-            const u32 table = word(rt, object);
-            give(ctx, table);
-            call(rt, ctx, word(rt, table + 0x3Cu), {object});
-        }
-    }
-}
-
 } // namespace st_088F381C
 } // namespace gt::game
 
@@ -185,4 +166,3 @@ GT_FUNCTION(0x088FB8F8u, func_088FB8F8, Word, (Game &game, u32 self, u32 first, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x088F9008u, gt::game::st_088F381C::func_088F9008, gt::ReturnKind::Word);

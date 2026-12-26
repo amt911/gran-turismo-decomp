@@ -13,17 +13,6 @@ namespace st_08A95DB4 {
 
 using namespace gt::game::structured;
 
-// Allocates an 8-byte-aligned pair from the arena at self+0x24, advances the arena pointer, and calls 0x08B71EC8 with
-// the pair's two words.
-void func_08A9E1B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 pair = (word(rt, self + 0x24u) + 7u) & ~7u;
-    give(ctx, pair);
-    put(rt, self + 0x24u, pair + 8u);
-    call(rt, ctx, 0x08B71EC8u, {word(rt, pair), word(rt, pair + 4u)});
-}
-
 } // namespace st_08A95DB4
 } // namespace gt::game
 
@@ -136,4 +125,3 @@ GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A9E1B0u, gt::game::st_08A95DB4::func_08A9E1B0, gt::ReturnKind::Word);

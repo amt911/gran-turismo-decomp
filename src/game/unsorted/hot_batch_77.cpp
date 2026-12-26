@@ -366,11 +366,6 @@ void record_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
 
 } // namespace
 
-// func_XXXXXXXX (member-function-pointer call, then a float tail call): see ptmf_call_float.
-void func_08BEB08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
-void func_08C03BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
-void func_08C0BA00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000020u, 0x0000001Cu); }
-
 // Batch 160: more members of the 0x08BEB08C family (tools.family_rows), verified by synthetic cases.
 void func_08B8CDC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
 void func_08BF02D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
@@ -385,9 +380,6 @@ void func_08C1344C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 } // namespace gt::game
 
 #define HOT77(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_77::name, gt::ReturnKind::kind)
-HOT77(0x08BEB08Cu, func_08BEB08C, Word);
-HOT77(0x08C03BF4u, func_08C03BF4, Word);
-HOT77(0x08C0BA00u, func_08C0BA00, Word);
 // HOT77(0x08B8CDC4u, func_08B8CDC4, Word);  // no comparable synthetic case yet
 // HOT77(0x08BF02D4u, func_08BF02D4, Word);  // no comparable synthetic case yet
 // HOT77(0x08BFC5C4u, func_08BFC5C4, Word);  // no comparable synthetic case yet

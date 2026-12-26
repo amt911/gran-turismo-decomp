@@ -267,6 +267,212 @@ GT_FUNCTION(0x08C50F00u, func_08C50F00, Word, (Game &game, u32 base, u32 argumen
     }
 }
 
+// Find in an ordered tree keyed by (flag byte, string {data, length}); tree has header at +4 and root at +8, key has flag at +0 and string at +4.
+// Returns the node found, or the tree's header when there is no match.
+GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, u32 tree, u32 key)) {
+    const u32 header = tree + 4u;
+    u32 node = word(game, tree + 8u);
+    u32 candidate = header;
+
+    while (node != 0u) {
+        const u32 key_flag = u8_at(game, key);
+        const u32 node_flag = u8_at(game, node + 0x10u);
+        const u32 node_meta = node + 0x10u;
+        bool go_right = false;
+        if (node_flag == 0u && key_flag != 0u) {
+            go_right = true;
+        } else if (node_flag != 0u && key_flag == 0u) {
+            go_right = false;
+        } else {
+            const u32 node_string = node_meta + 4u;
+            const u32 key_string = key + 4u;
+            const u32 node_length = word(game, node_string + 4u);
+            const u32 key_length = word(game, key_string + 4u);
+            if (signed_of(node_length) < signed_of(key_length)) {
+                go_right = true;
+            } else if (!(signed_of(key_length) < signed_of(node_length))) {
+                // Same length: is the node's text below the key's?
+                if (signed_of(0u) < signed_of(node_length)) {
+                    const u32 node_text = word(game, node_string);
+                    const u32 key_text = word(game, key_string);
+                    for (u32 index = 0u;;) {
+                        const u32 node_char = u8_at(game, node_text + index);
+                        const u32 key_char = u8_at(game, key_text + index);
+                        if (node_char < key_char) {
+                            go_right = true;
+                            break;
+                        }
+                        if (key_char < node_char) break;
+                        if (++index == node_length) break;
+                    }
+                }
+                // The reverse comparison: every way out of it goes left.
+                if (!go_right && signed_of(0u) < signed_of(key_length)) {
+                    const u32 key_text = word(game, key_string);
+                    const u32 node_text = word(game, node_string);
+                    for (u32 index = 0u;;) {
+                        const u32 key_char = u8_at(game, key_text + index);
+                        const u32 node_char = u8_at(game, node_text + index);
+                        if (key_char < node_char || node_char < key_char) break;
+                        if (++index == key_length) break;
+                    }
+                }
+            }
+        }
+        if (go_right) {
+            node = word(game, node + 0x0Cu);
+        } else {
+            candidate = node;
+            node = word(game, node + 8u);
+        }
+    }
+
+    u32 found = header;
+    if (candidate != header) {
+        const u32 key_flag = u8_at(game, key);
+        const u32 node_meta = candidate + 0x10u;
+        const u32 node_flag = u8_at(game, candidate + 0x10u);
+        if (key_flag == 0u && node_flag != 0u) {
+            found = header;
+        } else if (key_flag != 0u && node_flag == 0u) {
+            found = candidate;
+        } else {
+            const u32 key_string = key + 4u;
+            const u32 node_string = node_meta + 4u;
+            const u32 key_length = word(game, key_string + 4u);
+            const u32 node_length = word(game, node_string + 4u);
+            if (signed_of(key_length) < signed_of(node_length)) {
+                found = header;
+            } else if (signed_of(node_length) < signed_of(key_length)) {
+                found = candidate;
+            } else {
+                bool below = false;  // key < node
+                if (signed_of(0u) < signed_of(key_length)) {
+                    const u32 key_text = word(game, key_string);
+                    const u32 node_text = word(game, node_string);
+                    for (u32 index = 0u;;) {
+                        const u32 key_char = u8_at(game, key_text + index);
+                        const u32 node_char = u8_at(game, node_text + index);
+                        if (key_char < node_char) {
+                            below = true;
+                            break;
+                        }
+                        if (node_char < key_char) {
+                            break;
+                        }
+                        if (++index == key_length) break;
+                    }
+                }
+                found = candidate;
+                if (below) {
+                    found = header;
+                } else if (signed_of(0u) < signed_of(node_length)) {
+                    const u32 node_text = word(game, node_string);
+                    const u32 key_text = word(game, key_string);
+                    for (u32 index = 0u;;) {
+                        const u32 node_char = u8_at(game, node_text + index);
+                        const u32 key_char = u8_at(game, key_text + index);
+                        if (node_char < key_char || key_char < node_char) break;
+                        if (++index == node_length) break;
+                    }
+                }
+            }
+        }
+    }
+    return found;
+}
+
+// Inserts or finds the string `key` in the ordered tree rooted at `tree`; returns the node in v0 and a byte flag in v1.
+GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, u32 tree, u32 key)) {
+    Frame frame(game, 0x30u);
+    u32 parent = tree + 4u;
+    u32 node = word(game, tree + 8u);
+
+    const auto finish = [&](u32 result, u32 inserted) -> u64 {
+        put8(game, frame.at(4u), inserted);
+        return pair(result, word(game, frame.at(4u)));
+    };
+    const auto insert = [&]() -> u64 {
+        const u32 added = func_08C51360(game, tree, 0u, parent, key);
+        return finish(added, 1u);
+    };
+
+    bool went_left = true;
+    if (node != 0u) {
+        const u32 key_first = u8_at(game, key);
+        u32 next;
+        do {
+            const u32 value = node + 0x10u;
+            bool decided = false;
+            went_left = false;
+            if (key_first != 0u) {
+                if (u8_at(game, node + 0x10u) == 0u) decided = true;
+            } else if (u8_at(game, node + 0x10u) != 0u) {
+                decided = true;
+                went_left = true;
+            }
+            if (!decided) {
+                const u32 mine = value + 4u;
+                const u32 theirs = key + 4u;
+                const s32 key_length = static_cast<s32>(word(game, theirs + 4u));
+                const s32 node_length = static_cast<s32>(word(game, mine + 4u));
+                if (key_length < node_length) {
+                    went_left = true;
+                } else if (!(node_length < key_length)) {
+                    if (key_length > 0) {
+                        const u32 key_data = word(game, theirs);
+                        const u32 node_data = word(game, mine);
+                        s32 index = 0;
+                        do {
+                            const u32 a = u8_at(game, key_data + static_cast<u32>(index));
+                            const u32 b = u8_at(game, node_data + static_cast<u32>(index));
+                            if (a < b) {
+                                went_left = true;
+                                break;
+                            }
+                            if (b < a) break;
+                            ++index;
+                        } while (key_length != index);
+                    }
+                }
+            }
+            next = word(game, node + (went_left ? 8u : 0xCu));
+            if (next != 0u) node = next;
+        } while (next != 0u);
+        parent = node;
+    }
+
+    if (went_left) {
+        if (parent == word(game, tree + 0xCu)) return insert();
+        node = func_08B5F174(game, parent);
+    }
+
+    const u32 value = node + 0x10u;
+    if (u8_at(game, node + 0x10u) != 0u) {
+        if (u8_at(game, key) == 0u) return finish(node, 0u);
+    } else if (u8_at(game, key) != 0u) {
+        return insert();
+    }
+    const u32 mine = value + 4u;
+    const u32 theirs = key + 4u;
+    const s32 node_length = static_cast<s32>(word(game, mine + 4u));
+    const s32 key_length = static_cast<s32>(word(game, theirs + 4u));
+    if (node_length < key_length) return insert();
+    if (!(key_length < node_length) && node_length > 0) {
+        const u32 node_data = word(game, mine);
+        const u32 key_data = word(game, theirs);
+        s32 index = 0;
+        do {
+            const u32 a = u8_at(game, node_data + static_cast<u32>(index));
+            const u32 b = u8_at(game, key_data + static_cast<u32>(index));
+            if (a < b) return insert();
+            if (b < a) break;
+            ++index;
+        } while (node_length != index);
+    }
+    return finish(node, 0u);
+}
+
 GT_FUNCTION(0x08C5201Cu, func_08C5201C, Word, (Game &game, u32, u32 object)) {
     Frame frame(game, 0x10u);
     const u32 first = word(game, object);

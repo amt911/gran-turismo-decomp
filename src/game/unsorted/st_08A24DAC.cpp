@@ -30,55 +30,6 @@ static void assign_bool_582(Runtime &rt, AllegrexContext &ctx, u32 target, u32 s
 
 } // namespace
 
-// Takes the settings record reached from the object, refreshes it when its byte +4 is set, and stores the value of
-// 0x08B327AC(0x08D69170, 0) as a boolean object in the holder `object`.
-void func_08A2B5DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = call(rt, ctx, 0x08B0979Cu, {object});
-    const u32 record = call(rt, ctx, 0x08B09A04u, {owner});
-    if (u8_at(rt, record + 4u) != 0u) call(rt, ctx, 0x08B3027Cu, {record});
-    const u32 value = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 0u});
-    assign_bool_582(rt, ctx, object, frame.at(0u), value);
-}
-
-// Stores a boolean object in the holder a0. With mode (a2) 1 the value is looked up by the key that the object in the
-// holder a3 gives (virtual +0x3C), otherwise by key 0.
-void func_08A2F1C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    u32 key = 0u;
-    u32 slot = frame.at(0u);
-    give(ctx, 1u);
-    if (mode == 1u) {
-        const u32 source = word(rt, holder);
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC378u, 0u});
-        key = call_virtual(rt, ctx, source, 0x3Cu, {source, 0u});
-        slot = frame.at(4u);
-    }
-    const u32 value = call(rt, ctx, 0x08B0A83Cu, {word(rt, 0x08CF6648u), key});
-    assign_bool_582(rt, ctx, target, slot, value);
-}
-
-// Stores byte +6 of the singleton's settings record as a boolean object in the holder a0.
-void func_08A30918(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 0x08CF0000u);
-    const u32 record = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
-    assign_bool_582(rt, ctx, target, frame.at(0u), u8_at(rt, record + 6u));
-}
-
-// Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.
-void func_08A30D5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 value = call(rt, ctx, 0x08B31AB4u, {0x08D69170u});
-    assign_bool_582(rt, ctx, target, frame.at(0u), value);
-}
-
 } // namespace st_08A24DAC
 } // namespace gt::game
 
@@ -213,7 +164,3 @@ GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A2B5DCu, gt::game::st_08A24DAC::func_08A2B5DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2F1C8u, gt::game::st_08A24DAC::func_08A2F1C8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30918u, gt::game::st_08A24DAC::func_08A30918, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30D5Cu, gt::game::st_08A24DAC::func_08A30D5C, gt::ReturnKind::Word);

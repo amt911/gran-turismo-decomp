@@ -8,6 +8,7 @@
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
+#include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
@@ -18,6 +19,8 @@
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
+
+#include <bit>
 
 namespace gt::game {
 
@@ -819,6 +822,74 @@ GT_FUNCTION(0x089A3868u, func_089A3868, Word, (Game &game, u32 self, u32 a1, flo
     if (const u32 data = word(game, frame.at(76u)); data != 0u)
         (void)func_08A5BC54(game, data);
     return result;
+}
+
+// Key handling of a focus view; func_0896ED94(self, input, event) answers first (non-zero = handled). The key code event+0x28 uses
+// X11 keysym values: Return (0xFF0D) and Escape (0xFF1B) activate the target view and answer 2 or 0; arrows, diagonals, pointer motion
+// (0xFEFA) and Tab move the focus with func_089A3868 and answer 1 once it ran. Other keys answer 0.
+GT_FUNCTION(0x089A3930u, func_089A3930, Word, (Game &game, u32 self, u32 input, u32 event)) {
+    Frame frame(game, 0x50u);
+    const u32 handled = func_0896ED94(game, self, input, event);
+    if (handled != 0u) return handled;
+    const auto locked = [&] { return func_089AA910(game, input) != 0u && (word(game, self + 0x138u) & 0x80u) != 0u; };
+    const auto move = [&](u32 mode, float dx, float dy, u32 holder_offset) -> u32 {
+        if (func_089A3868(game, self, mode, dx, dy) == 0u) return 1u;
+        const u32 holder = frame.at(holder_offset);
+        func_08A36C3C(game, holder);
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        func_08A34DA8(game, object, word(game, self + 0x128u));
+        gt_core_holder_destroy(game, holder);
+        return 1u;
+    };
+    const auto step = [&](float dx, float dy, u32 holder_offset) -> u32 {
+        if (locked()) return 0u;
+        return move(0u, dx, dy, holder_offset);
+    };
+    const auto pointer = [&](float dx, float dy, u32 holder_offset) -> u32 {
+        if ((word(game, self + 0x138u) & 0x20u) == 0u) return 0u;
+        return move(0u, dx, dy, holder_offset);
+    };
+    const auto activate = [&](bool cancel) -> u32 {
+        const u32 target = func_089A3130(game, self);
+        const u32 holder = frame.at(0x2Cu);
+        const u32 view = target != 0u ? target : self;
+        if (cancel) {
+            func_08A0BE48(game, holder, input, view);
+        } else {
+            func_08A11BF0(game, holder, input, view);
+        }
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 result = call_virtual(game, object, 0x108u, {object}).v0 != 0u ? 2u : 0u;
+        gt_core_holder_destroy(game, holder);
+        return result;
+    };
+    const float diagonal = std::bit_cast<float>(0x3F3504F3u);
+    switch (word(game, event + 0x28u)) {
+    case 0xFF0Du: return activate(false);
+    case 0xFF1Bu: return activate(true);
+    case 0xFF52u:
+    case 0xFF97u: return step(0.0f, -1.0f, 0x28u);
+    case 0xFF54u:
+    case 0xFF99u: return step(0.0f, 1.0f, 0x24u);
+    case 0xFF51u:
+    case 0xFF96u: return step(-1.0f, 0.0f, 0x20u);
+    case 0xFF53u:
+    case 0xFF98u: return step(1.0f, 0.0f, 0x1Cu);
+    case 0xFEFAu: return pointer(float_at(game, event + 0x34u), float_at(game, event + 0x38u), 0x18u);
+    case 0xFEE4u: return pointer(-diagonal, -diagonal, 0x14u);
+    case 0xFEE5u: return pointer(diagonal, -diagonal, 0x10u);
+    case 0xFEE6u: return pointer(-diagonal, diagonal, 0xCu);
+    case 0xFEE7u: return pointer(diagonal, diagonal, 8u);
+    case 0xFF09u:
+        if (locked()) return 0u;
+        return move((word(game, event + 0x2Cu) & 0x20u) != 0u ? 2u : 1u, 0.0f, 0.0f, 4u);
+    case 0xFE20u:
+        if (locked()) return 0u;
+        return move(2u, 0.0f, 0.0f, 0u);
+    default: return 0u;
+    }
 }
 
 // Forwards to 089A3868 with 1 and two zero floats.

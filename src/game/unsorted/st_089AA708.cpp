@@ -12,38 +12,6 @@ namespace st_089AA708 {
 
 using namespace gt::game::structured;
 
-// When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8 (which reads the function's own arguments) at self+0x78,
-// then runs 0x089C1A1C(self, self+0x80) with f12 = 1.0f if the byte at self+0xC8 is set, else (self, self+0x90) with f12 = the float at +0xA0.
-void func_089C1E34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flags = word(rt, self + 0x60u) & 0x200u;
-    give(ctx, flags);
-    if (flags == 0u) return;
-    bool from_offset = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 value = call(rt, ctx, 0x08A0F8C8u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
-                                                      argument(ctx, 4), argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
-        from_offset = u8_at(rt, self + 0xC8u) != 0u;
-        put(rt, self + 0x78u, value);
-    }
-    const u32 source = from_offset ? self + 0x80u : self + 0x90u;
-    const float amount = from_offset ? 1.0f : float_at(rt, self + 0xA0u);
-    call_full(rt, ctx, 0x089C1A1Cu, {self, source}, {amount});
-}
-
-// Runs 0x08A3A480 on the object held at self+0x1C with the float argument, after the null-object report when it is null.
-void func_08A35040(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float amount = float_argument(ctx, 0);
-    const u32 member = word(rt, self + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (member == 0u) call(rt, ctx, guest::null_object_check, {0x08CACEC8u});
-    }
-    call_full(rt, ctx, 0x08A3A480u, {member}, {amount});
-}
-
 } // namespace st_089AA708
 } // namespace gt::game
 
@@ -129,5 +97,3 @@ GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, u32 self, float dt)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x089C1E34u, gt::game::st_089AA708::func_089C1E34, gt::ReturnKind::Word);
-GT_DECOMP(0x08A35040u, gt::game::st_089AA708::func_08A35040, gt::ReturnKind::Word);

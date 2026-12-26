@@ -21,64 +21,6 @@ static bool read_record_753(Runtime &rt, AllegrexContext &ctx, u32 low, u32 high
 
 } // namespace
 
-// The 64-bit entry of object a0 whose rank equals `key` (a1) and whose value equals `value` (a2). (0, 0x1F) when key is
-// 0x1F; (-1, -1) when there is none, giving up at the first rank above key.
-void func_0892F95C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    if (key == 0x1Fu) {
-        give_pair(ctx, 0u, 0x1Fu);
-        return;
-    }
-    const s32 count = signed_of(call(rt, ctx, 0x0892F868u, {object}));
-    for (s32 index = 0; index < count; ++index) {
-        const GuestResult entry = call_full(rt, ctx, 0x0892F878u, {object, static_cast<u32>(index)});
-        const u32 manager = call(rt, ctx, 0x089363FCu, {});
-        const u32 rank = call(rt, ctx, 0x0893656Cu, {manager, argument(ctx, 1), entry.v0, entry.v1});
-        if (key == rank && call(rt, ctx, 0x0892F890u, {object, static_cast<u32>(index)}) == value) {
-            give_pair(ctx, entry.v0, entry.v1);
-            return;
-        }
-        if (key < rank) break;
-    }
-    give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-}
-
-// Destroys the two objects of ring slot `index` (a0): each non-null one gets its virtual +4 and its slot is cleared.
-void func_08930888(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    for (const u32 slots : {0x08CF297Cu, 0x08CF296Cu}) {
-        const u32 slot = slots + index * 4u;
-        const u32 object = word(rt, slot);
-        give(ctx, object);
-        if (object != 0u) {
-            const u32 table = word(rt, object);
-            give(ctx, table);
-            call(rt, ctx, word(rt, table + 4u), {object});
-            put(rt, slot, 0u);
-        }
-    }
-}
-
-// Passes the 64-bit entry of object a0 (0x08930170, else 0x08930110) and a1 to 0x08930338; 0 when both give -1.
-void func_08930F10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 field = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    GuestResult entry = call_full(rt, ctx, 0x08930170u, {object, field, argument(ctx, 2), argument(ctx, 3)});
-    if (entry.v0 == 0xFFFFFFFFu && entry.v1 == 0xFFFFFFFFu) {
-        entry = call_full(rt, ctx, 0x08930110u, {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-        if (entry.v0 == 0xFFFFFFFFu && entry.v1 == 0xFFFFFFFFu) {
-            give(ctx, 0u);
-            return;
-        }
-    }
-    call(rt, ctx, 0x08930338u, {entry.v0, entry.v1, field, argument(ctx, 3)});
-}
-
 } // namespace st_0892F878
 } // namespace gt::game
 
@@ -214,6 +156,3 @@ GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0892F95Cu, gt::game::st_0892F878::func_0892F95C, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08930888u, gt::game::st_0892F878::func_08930888, gt::ReturnKind::Word);
-GT_DECOMP(0x08930F10u, gt::game::st_0892F878::func_08930F10, gt::ReturnKind::Word);

@@ -14,22 +14,6 @@ namespace st_088987BC {
 
 using namespace gt::game::structured;
 
-// Releases the shared pointer at this->+4: drops the strong count, disposes on zero, drops the weak count, destroys on zero.
-void func_0889A4F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 shared = word(rt, self + 4u);
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (shared == 0u) return;
-        if (!count_down(rt, ctx, shared + 4u)) return;
-        call_virtual(rt, ctx, shared, 8u, {shared});
-        if (!count_down(rt, ctx, shared + 8u)) return;
-        target = word(rt, word(rt, shared) + 0xCu);
-    }
-    tail_call(ctx, target, {shared});
-}
-
 } // namespace st_088987BC
 } // namespace gt::game
 
@@ -147,4 +131,3 @@ GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, u32 self, u32 a1, flo
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x0889A4F0u, gt::game::st_088987BC::func_0889A4F0, gt::ReturnKind::Word);

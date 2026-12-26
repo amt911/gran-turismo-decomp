@@ -67,27 +67,6 @@ static void free_block_r329(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
 
 } // namespace
 
-// Per-frame housekeeping of the allocator state (0x08D75F9C): walks the pair at +0x24/+0x28 with 08BB1B20 and frees the
-// buffer at +0x24 when set, then walks the pair at +0/+4 with 08BB1B30 (clearing +0x14) and frees the buffer at +0.
-void func_088B82DC(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D75F9Cu;
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}});
-    call(rt, ctx, 0x08BB1B20u, {word(rt, kState + 0x24u), word(rt, kState + 0x28u), frame.at(1u)});
-    u32 pointer = word(rt, kState + 0x24u);
-    if (pointer != 0u) free_block_r329(rt, ctx, pointer);
-
-    const u32 begin = word(rt, kState), end = word(rt, kState + 4u);
-    put(rt, kState + 0x14u, 0u);
-    call(rt, ctx, 0x08BB1B30u, {begin, end, frame.at(0u)});
-    pointer = word(rt, kState);
-    if (pointer != 0u) {
-        free_block_r329(rt, ctx, pointer);
-    } else {
-        give(ctx, 0x08D70000u);
-    }
-}
-
 } // namespace st_088B3DE8
 } // namespace gt::game
 
@@ -213,4 +192,3 @@ GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, u32 object, float val
 
 } // namespace gt::game
 
-GT_DECOMP(0x088B82DCu, gt::game::st_088B3DE8::func_088B82DC, gt::ReturnKind::Word);

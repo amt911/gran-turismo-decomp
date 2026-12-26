@@ -53,68 +53,6 @@ bool decrement_reaches_zero(Runtime &rt, u32 address) {
 // 0x08A21F8C(block + 8, 0x08CF6ED8) and 0x08835AA8(block + 0xC) stored at +0x18; the guarded 0x08D75160 global
 // (vtable 0x08CBE908) initialized once; +0x1C = 0x08D75168, then 0x08860050(block) answers into +0x14.
 
-// 0x089DE0D8 (a0 = self, a1 = source of float pairs, a2 = count): the vector at self + 0xEC + 12 * bit7(self+0x140)
-// grown by 0x08BF1080(begin field, begin + index, end) when it has room, else by 0x08BF1768(field, end,
-// count - room, sp); then `count` pairs copied in. v0 = self + 12 * bit7 when it copied, else the grow's result.
-void func_089DE0D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flag = (word(rt, self + 0x140u) >> 7) & 1u;
-    const u32 field = self + 0xECu + flag * 12u;
-    const u32 begin = word(rt, field);
-    const u32 end = word(rt, field + 4u);
-    const u32 room = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-    u32 answer;
-    ctx.gpr[2] = room; // v0 holds the room the grow calls get
-    if (count < room) {
-        answer = call(rt, ctx, 0x08BF1080u, {field, begin + count * 8u, end});
-    } else {
-        answer = call(rt, ctx, 0x08BF1768u, {field, end, count - room, frame.at(0u)});
-    }
-    if (count != 0u) {
-        u32 target = begin;
-        for (u32 i = 0u; i < count; ++i) {
-            put_float(rt, target, float_at(rt, source + i * 8u));
-            put_float(rt, target + 4u, float_at(rt, source + i * 8u + 4u));
-            target += 8u;
-        }
-        answer = self + flag * 12u;
-    }
-    ctx.gpr[2] = answer;
-}
-
-// 0x089DE240: the same copy through the vector at self + 0x104 + 12 * bit8(self+0x140).
-void func_089DE240(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flag = (word(rt, self + 0x140u) >> 8) & 1u;
-    const u32 field = self + 0x104u + flag * 12u;
-    const u32 begin = word(rt, field);
-    const u32 end = word(rt, field + 4u);
-    const u32 room = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-    u32 answer;
-    ctx.gpr[2] = room; // v0 holds the room the grow calls get
-    if (count < room) {
-        answer = call(rt, ctx, 0x08BF1080u, {field, begin + count * 8u, end});
-    } else {
-        answer = call(rt, ctx, 0x08BF1768u, {field, end, count - room, frame.at(0u)});
-    }
-    if (count != 0u) {
-        u32 target = begin;
-        for (u32 i = 0u; i < count; ++i) {
-            put_float(rt, target, float_at(rt, source + i * 8u));
-            put_float(rt, target + 4u, float_at(rt, source + i * 8u + 4u));
-            target += 8u;
-        }
-        answer = self + flag * 12u;
-    }
-    ctx.gpr[2] = answer;
-}
-
 // Copy-construct a vector of words (0x08B2A9D0 / 0x08B2AEC4, a0 = out, a1 = source {allocator, begin, end}):
 // length check, 0x08B62344(bytes), 0x08C503D4(block, count, &0, &byte), then the words copied while dest <= end - 4.
 // v0 = 1: the loop's final `sltu`, whose `beql` delay does not run once the branch is not taken.
@@ -177,5 +115,3 @@ void copy_vector(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2076(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2076::name, gt::ReturnKind::kind)
-NEW2076(0x089DE0D8u, func_089DE0D8, Word);
-NEW2076(0x089DE240u, func_089DE240, Word);

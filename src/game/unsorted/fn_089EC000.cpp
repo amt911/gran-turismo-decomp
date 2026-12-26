@@ -4,6 +4,7 @@
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
+#include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -880,6 +881,45 @@ GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
     put(game, list + 0xCu, list + 4u);
     put(game, list + 8u, 0u);
     return list + 4u;
+}
+
+// Registers the script class of `self`: names it (virtual slot 0x108), takes a weak reference to the object of func_089DF9E4
+// into +0x38 in place of the old one, then binds every method name to its native functions. Gives what the last binding gives.
+GT_FUNCTION(0x089EF278u, func_089EF278, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 text = frame.at(4u);
+    const u32 set_name = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, text, 0x08CA7EB4u, frame.at(1u));
+    call_address(game, set_name, {self, text});
+    const u32 data = word(game, text);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_089DF9E4(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08C0B370u);
+    func_08B878E8(game, self, 0x08CA7F3Cu, 0x089EF70Cu, 0x089EF70Cu);
+    func_08B878E8(game, self, 0x08CA7E2Cu, 0x089EE874u, 0x089EE874u);
+    func_08B878E8(game, self, 0x08CA7DC8u, 0x089EED04u, 0x089EED04u);
+    func_08BEEBB4(game, self, 0x08CA7F44u, 0u, 0x089EE1E0u);
+    func_08B87108(game, self, 0x08CA7F4Cu, 0x089EEA4Cu);
+    func_08B878E8(game, self, 0x08CA7E68u, 0x089EFF1Cu, 0x089EFF1Cu);
+    func_08B878E8(game, self, 0x08CA7E78u, 0x089F00BCu, 0x089F00BCu);
+    func_08B878E8(game, self, 0x08CA7F5Cu, 0x089EF570u, 0x089EF570u);
+    func_08B878E8(game, self, 0x08CA7E38u, 0x08C0B1D0u, 0x08C0ADECu);
+    func_08B878E8(game, self, 0x08CA7E44u, 0x08C0B19Cu, 0x08C0ADB8u);
+    func_08B878E8(game, self, 0x08CA7E50u, 0x08C0B168u, 0x08C0AD84u);
+    func_08B878E8(game, self, 0x08CA7E5Cu, 0x08C0B134u, 0x08C0AD50u);
+    func_08B878E8(game, self, 0x08CA7F68u, 0x08C0B02Cu, 0x08C0AC18u);
+    func_08B878E8(game, self, 0x08CA7F70u, 0x08C0AFF8u, 0x08C0ABE4u);
+    func_08B878E8(game, self, 0x08CA7F7Cu, 0x08C0AFC4u, 0x08C0ABB0u);
+    func_08B878E8(game, self, 0x08CA7F8Cu, 0x08C0B100u, 0x08C0AD1Cu);
+    func_08B878E8(game, self, 0x08CA7F98u, 0x089EE95Cu, 0x089EE95Cu);
+    return func_08B878E8(game, self, 0x08CA7FA0u, 0x08C0B2A4u, 0x08C0AEF0u);
 }
 
 GT_FUNCTION(0x089EFBF0u, func_089EFBF0, Void, (Game &game, u32 out)) {

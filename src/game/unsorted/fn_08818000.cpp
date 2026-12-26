@@ -1,12 +1,15 @@
 // Functions from 08818000 on, in address order.
 #include "gt/functions/0881.hpp"
+#include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
+#include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -116,6 +119,69 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     append(0x08C98EA4u, 0x10u, 0x14u, 3u, 0xCu, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x33u))); }, 0u);
     if (out != result_string) gt_core_holder_reset(game, out, word(game, result_string));
     gt_core_holder_destroy(game, result_string);
+}
+
+// Collects text and values from a record of seven virtual getters (record at a3) and passes them to 0x08818210 with the
+// id of a name (a3's list, a2 the count: a2 < 7 returns at once, v0 untouched). Returns what 0x08818210 returns.
+GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u32 source, u32 count, u32 record)) {
+    Frame frame(game, 0x60u);
+    if (signed_of(count) < 7) {
+        return;
+    }
+
+    func_08817FCC(game, frame.at(0x18u), source);
+    const u32 name = word(game, frame.at(0x18u));
+    if (name == 0u) gt_core_null_object_check(game);
+    const u32 id = func_08817A54(game, name);
+    put(game, frame.at(0x24u), id);
+    gt_core_holder_destroy(game, frame.at(0x18u));
+
+    const u32 first = word(game, record);
+    if (first == 0u) gt_core_null_object_check(game);
+    const GuestResult first_pair = call_virtual(game, first, 0x50u, {first});
+
+    const u32 second = word(game, record + 0x4u);
+    if (second == 0u) gt_core_null_object_check(game);
+    const GuestResult second_value = call_virtual(game, second, 0x4Cu, {second});
+    put(game, frame.at(0x20u), second_value.v0);
+
+    const u32 third = word(game, record + 0x8u);
+    if (third == 0u) gt_core_null_object_check(game);
+    const GuestResult third_pair = call_virtual(game, third, 0x50u, {third});
+
+    const u32 text_holder = word(game, record + 0xCu);
+    if (text_holder == 0u) gt_core_null_object_check(game);
+    call_virtual(game, text_holder, 0xCu, {frame.at(0x14u), text_holder});
+    const u32 text_result = func_08B20A54(game, 0x08CE2A9Cu, word(game, frame.at(0x14u)), 0u);
+    const u32 text = word(game, frame.at(0x14u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        const u32 left = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
+        if (signed_of(left) <= 0) func_08B8542C(game, header);
+    }
+
+    const u32 fourth = word(game, record + 0x10u);
+    if (fourth == 0u) gt_core_null_object_check(game);
+    const GuestResult fourth_value = call_virtual(game, fourth, 0x44u, {fourth});
+
+    const u32 fifth = word(game, record + 0x14u);
+    u32 fifth_value = 0u;
+    if (fifth != 0u) {
+        fifth_value = call_virtual(game, fifth, 0x44u, {fifth}).v0;
+    }
+
+    const u32 sixth = word(game, record + 0x18u);
+    if (sixth == 0u) gt_core_null_object_check(game);
+    const u32 sixth_value = call_virtual(game, sixth, 0x3Cu, {sixth}).v0;
+
+    const u32 name_id = word(game, frame.at(0x24u));
+    const u32 id_value = word(game, name_id);
+    const u32 flags = word(game, frame.at(0x20u)) & 0xFFu;
+    put(game, frame.at(0x0u), text_result);
+    put(game, frame.at(0x4u), fourth_value.v0);
+    put(game, frame.at(0x8u), fifth_value);
+    put(game, frame.at(0xCu), sixth_value);
+    func_08818210(game, name_id, id_value, first_pair.v0, first_pair.v1, flags, 0u, third_pair.v0);
 }
 
 // Sets the object's vtable (0x08CBE1F0) and a block from 0x08B62344(0x39E4) (its +4 passed to 0x08B89CD4, the block kept at +0x14).
@@ -359,6 +425,95 @@ GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, u32 self, u32 argumen
         func_08A76AB4(game, self, 0x08CF6ED8u);
     }
     return func_0881BCEC(game, self, argument_value);
+}
+
+// Classifies the object args[0] by type, writes its 64-bit car code to *out_code and an extra word to *out_extra (the second object's
+// slot 0x3C, or a colour), then checks the code: a failed check gives -1 and 0. owner->+0 bounds the index. Returns the kind, 0 if unknown.
+GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, u32 owner, u32 mode, u32 args, u32 out_code, u32 out_extra)) {
+    Frame frame(game, 0x2B0u);
+    const auto checked_object = [&](u32 slot) {
+        const u32 object = word(game, slot);
+        if (object == 0u) gt_core_null_object_check(game);
+        return object;
+    };
+    const auto put_code = [&](u64 code) {
+        put(game, out_code, static_cast<u32>(code));
+        put(game, out_code + 4u, static_cast<u32>(code >> 32));
+    };
+    u32 kind = 0u;
+    const auto put_extra_by_mode = [&]() {
+        if (static_cast<s32>(mode) < 2) {
+            kind = 1u;
+            put(game, out_extra, 0xFFFFFFFFu);
+        } else {
+            const u32 other = checked_object(args + 4u);
+            const u32 value = call_virtual(game, other, 0x3Cu, {other}).v0;
+            kind = 2u;
+            put(game, out_extra, value);
+        }
+    };
+    const auto finish = [&]() {
+        const u32 context = frame.at(0x108u);
+        func_0893600C(game, context);
+        const u32 low = word(game, out_code);
+        const u32 high = word(game, out_code + 4u);
+        if (func_08935B10(game, context, 0u, low, high) == 0u) {
+            put_code(pair(0xFFFFFFFFu, 0xFFFFFFFFu));
+            put(game, out_extra, 0u);
+        }
+        func_08932448(game);
+        return kind;
+    };
+    const auto is_a = [&](u32 object, u32 type) { return gt_game_isInstanceOf(game, object, type) != 0u; };
+
+    u32 object = checked_object(args);
+    bool direct = is_a(object, func_08A5D70C(game));
+    if (!direct) {
+        object = checked_object(args);
+        direct = is_a(object, func_08A82A5C(game));
+    }
+    if (direct) {
+        object = checked_object(args);
+        const GuestResult code = call_virtual(game, object, 0x50u, {object});
+        put_code(pair(code.v0, code.v1));
+        put_extra_by_mode();
+        return finish();
+    }
+    object = checked_object(args);
+    bool indexed = is_a(object, func_08A85448(game));
+    if (!indexed) {
+        object = checked_object(args);
+        indexed = is_a(object, func_08A5F374(game));
+    }
+    if (indexed) {
+        object = checked_object(args);
+        const u32 index = call_virtual(game, object, 0x3Cu, {object}).v0;
+        if (static_cast<s32>(index) < 0 || !(static_cast<s32>(index) < s32_at(game, owner))) {
+            put_code(pair(0xFFFFFFFFu, 0xFFFFFFFFu));
+            kind = 2u;
+            put(game, out_extra, 0xFFFFFFFFu);
+            return finish();
+        }
+        const u32 buffer = frame.at(4u);
+        func_0893119C(game, index, buffer, 0x100u);
+        put_code(func_08930170(game, buffer));
+        put_extra_by_mode();
+        return finish();
+    }
+    object = checked_object(args);
+    if (is_a(object, func_08854634(game))) {
+        const u32 holder = frame.at(0u);
+        func_088547C4(game, holder, args);
+        const u32 inner = word(game, holder);
+        if (inner == 0u) gt_core_null_object_check(game);
+        const u32 parameter = func_08854678(game, inner);
+        gt_core_holder_destroy(game, holder);
+        put_code(CarParameter_car_code(game, parameter));
+        kind = 1u;
+        const u32 color = CarParameter_color(game, parameter);
+        put(game, out_extra, color);
+    }
+    return finish();
 }
 
 } // namespace gt::game

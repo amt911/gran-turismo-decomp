@@ -97,45 +97,6 @@ void func_0885CF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // bit 30 of the flag word at +0x24 is set, calls 0887B060 for each of the +0x2C entries (38 bytes apart, the count at +0xC),
 // clears the count and the pointers at +4 / +8 and the bit.
 void func_0887B0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(4u), G[17]); G[17] = G[4]; put(rt, frame.at(0xCu), G[31]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(0u), G[16]); auto virtual_call = [&](std::uint32_t slot) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + slot); call_here(rt, ctx, G[2]); }; auto drop = [&](std::uint32_t field, std::uint32_t slot) { G[4] = word(rt, G[17] + field); if (G[4] != 0u) { virtual_call(slot); G[4] = word(rt, G[17] + field); if (G[4] != 0u) virtual_call(4u); put(rt, G[17] + field, 0u); } }; drop(4u, 0x18u); drop(0u, 0x6Cu); G[2] = word(rt, G[17] + 0x24u); G[2] = (G[2] >> 30) & 1u; if (G[2] != 0u) { G[2] = word(rt, G[17] + 0xCu); G[3] = G[17] + 0xCu; if (static_cast<std::int32_t>(G[2]) > 0) { G[18] = 0u; G[16] = G[17] + 0x2Cu; do { G[4] = G[16]; call_here(rt, ctx, 0x0887B060u); G[2] = word(rt, G[17] + 0xCu); G[18] += 1u; G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[16] += 0x38u; } while (G[2] != 0u); G[3] = G[17] + 0xCu; } put(rt, G[3] + 8u, 0u); put(rt, G[3] + 4u, 0u); G[2] = word(rt, G[17] + 0x24u); put(rt, G[17] + 0xCu, 0u); G[2] &= ~(1u << 30); put(rt, G[17] + 0x24u, G[2]); } G[31] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// Word: when the flag byte at object+0x18 is clear and at least 0x21 bytes are free in the block (object+4 - object+0xC), copies
-// 32 bytes from the unaligned source a1 to object's buffer (object+0) at the write pointer, advances the count and the pointer,
-// and returns 1; when less than 0x20 bytes remain it flushes through 08894EC4. Returns 0 otherwise.
-void func_08894F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    u32 copied = 0u;
-    if (load8(object + 0x18u) == 0u) {
-        const auto unaligned = [&](u32 at) {
-            return load8(at) | (load8(at + 1u) << 8) | (load8(at + 2u) << 16) | (static_cast<u32>(load8(at + 3u)) << 24);
-        };
-        const auto put_unaligned = [&](u32 at, u32 value) {
-            for (unsigned i = 0; i < 4u; ++i) store8(at + i, value >> (8u * i));
-        };
-        const u32 record = word(rt, object + 0xCu);
-        u32 room = word(rt, object + 4u) - record;
-        if (static_cast<s32>(room) >= 0x21) {
-            static constexpr std::uint8_t regs[8] = {3, 5, 6, 7, 8, 9, 10, 11};
-            u32 values[8];
-            for (unsigned i = 0; i < 8u; ++i) values[i] = unaligned(source + 4u * i);
-            for (unsigned i = 0; i < 8u; ++i) ctx.gpr[regs[i]] = values[i];
-            const u32 base = record + word(rt, object);
-            for (unsigned i = 0; i < 8u; ++i) put_unaligned(base + 4u * i, values[i]);
-            copied = 1u;
-            const u32 count = word(rt, object + 8u);
-            const u32 next = word(rt, object + 0xCu) + 0x20u;
-            put(rt, object + 8u, count + 1u);
-            put(rt, object + 0xCu, next);
-            room = word(rt, object + 4u) - next;
-        }
-        if (static_cast<s32>(room) < 0x20) {
-            put(rt, object + 0x10u, word(rt, object + 8u));
-            call_here(rt, ctx, 0x08894EC4u);
-        }
-    }
-    ctx.gpr[2] = copied;
-}
 // Word: waits 10 ms once (08B2E2B8), then for the two slots that the object's head (+4) and its next link (word at the object)
 // point to, when the slot is live and its ready flag +0x521 is set: clears the counter at +0x50C, waits 500 ms while +0x508 is 1,
 // runs the virtual +0xC of the first member, 088EEEB0 / 088ECB14 / 088ED6F4 on the slot, clears +0x530 and +0x525, runs
@@ -170,7 +131,6 @@ void func_08AA97D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT255(0x08BDD028u, func_08BDD028, Word);  // no comparable synthetic case yet
 // HOT255(0x0885CF00u, func_0885CF00, Word);  // no comparable synthetic case yet
 // HOT255(0x0887B0DCu, func_0887B0DC, Word);  // no comparable synthetic case yet
-HOT255(0x08894F64u, func_08894F64, Word);
 // HOT255(0x088E57CCu, func_088E57CC, Word);  // no comparable synthetic case yet
 // HOT255(0x089377C4u, func_089377C4, Word);  // no comparable synthetic case yet
 // HOT255(0x08A43288u, func_08A43288, Word);  // no comparable synthetic case yet

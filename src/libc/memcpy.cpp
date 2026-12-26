@@ -8,39 +8,42 @@
 //     words, then single bytes;
 //   - otherwise: unaligned words (lwl/lwr then swl/swr), then single bytes. The count is signed in
 //     this path (count / 4 words, count % 4 bytes).
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 
-#include "decomp_registry.hpp"
 
-namespace gt::libc {
+namespace gt::game {
 
-void memcpy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    auto &memory = rt.memory();
-    const std::uint32_t dest = ctx.gpr[4];
-    std::uint32_t to = dest;
-    std::uint32_t from = ctx.gpr[5];
-    const std::uint32_t count = ctx.gpr[6];
+using namespace structured;
+
+// memcpy from the C library statically linked into GT's executable: copies count bytes from from to dest forwards and returns dest.
+// Runtime 0x08B79A88 (ELF vaddr 0x375A88), 182 callers. Name evidence: behaviour.
+// The copy order is reproduced chunk by chunk, because it is observable when the buffers overlap:
+//   - both pointers word-aligned: 16-byte blocks (all four words read, then written), then whole
+//     words, then single bytes;
+//   - otherwise: unaligned words (lwl/lwr then swl/swr), then single bytes. The count is signed in
+//     this path (count / 4 words, count % 4 bytes).
+GT_FUNCTION(0x08B79A88u, gt_libc_memcpy, Word, (Game &game, u32 dest, u32 from, u32 count)) {
+    u32 to = dest;
     if (((to | from) & 3u) == 0u) {
-        for (std::uint32_t block = 0; block < (count >> 4u); ++block, to += 16u, from += 16u) {
-            const std::uint32_t words[4]{memory.load32(from), memory.load32(from + 4u), memory.load32(from + 8u),
-                                         memory.load32(from + 12u)};
-            for (std::uint32_t i = 0; i < 4u; ++i) memory.store32(to + 4u * i, words[i]);
+        for (u32 block = 0; block < (count >> 4u); ++block, to += 16u, from += 16u) {
+            const u32 words[4]{word(game, from), word(game, from + 4u), word(game, from + 8u), word(game, from + 12u)};
+            for (u32 i = 0; i < 4u; ++i) put(game, to + 4u * i, words[i]);
         }
-        for (std::uint32_t word = 0; word < ((count & 0xFu) >> 2u); ++word, to += 4u, from += 4u)
-            memory.store32(to, memory.load32(from));
-        for (std::uint32_t i = 0; i < (count & 3u); ++i) memory.store8(to + i, memory.load8(from + i));
+        for (u32 index = 0; index < ((count & 0xFu) >> 2u); ++index, to += 4u, from += 4u)
+            put(game, to, word(game, from));
+        for (u32 i = 0; i < (count & 3u); ++i) put8(game, to + i, u8_at(game, from + i));
     } else {
-        const auto signed_count = static_cast<std::int32_t>(count);
-        for (std::int32_t word = 0; word < signed_count / 4; ++word, to += 4u, from += 4u) {
-            std::uint8_t bytes[4];
-            for (std::uint32_t i = 0; i < 4u; ++i) bytes[i] = memory.load8(from + i);
-            for (std::uint32_t i = 0; i < 4u; ++i) memory.store8(to + i, bytes[i]);
+        const s32 signed_count = static_cast<s32>(count);
+        for (s32 index = 0; index < signed_count / 4; ++index, to += 4u, from += 4u) {
+            u8 bytes[4];
+            for (u32 i = 0; i < 4u; ++i) bytes[i] = static_cast<u8>(u8_at(game, from + i));
+            for (u32 i = 0; i < 4u; ++i) put8(game, to + i, bytes[i]);
         }
-        for (std::int32_t i = 0; i < signed_count % 4; ++i)
-            memory.store8(to + static_cast<std::uint32_t>(i), memory.load8(from + static_cast<std::uint32_t>(i)));
+        for (s32 i = 0; i < signed_count % 4; ++i)
+            put8(game, to + static_cast<u32>(i), u8_at(game, from + static_cast<u32>(i)));
     }
-    ctx.gpr[2] = dest;
+    return dest;
 }
 
-} // namespace gt::libc
-
-GT_DECOMP(0x08B79A88u, gt::libc::memcpy, gt::ReturnKind::Word);
+} // namespace gt::game

@@ -336,44 +336,12 @@ void fill_record_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
     ctx.fpr[0] = std::bit_cast<float>(word(rt, record));
 }
 
-// Owner query: vtable slot 0x50 of this + 0x264 (helper owner_slot_query).
-void func_089BF1B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_slot_query(rt, ctx, 0x50u); }
-// Owner query: vtable slot 0x54 of this + 0x264 (helper owner_slot_query).
-void func_089BF228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_slot_query(rt, ctx, 0x54u); }
-// Owner query: vtable slot 0x58 of this + 0x264 (helper owner_slot_query).
-void func_089BF2A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_slot_query(rt, ctx, 0x58u); }
-// Query of the object at *a1 (slot 0x50), its answer passed to 0x08A5DEE8; a1 = the output pointer. Helper query_cell_into.
-void func_08AA2330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_cell_into(rt, ctx, ctx.gpr[5], 0x50u, 0x08CB2B50u, 0x08A5DEE8u); }
-// Query of the object at *a1 (slot 0x40), its answer passed to 0x08A83160 (helper query_cell_into).
-void func_08AA23A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_cell_into(rt, ctx, ctx.gpr[5], 0x40u, 0x08CB2B50u, 0x08A83160u); }
 // Query of the object at *a2 (slot 0x50), its answer passed to 0x08A5DEE8 (helper query_cell_into).
 void func_08A5DF58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_cell_into(rt, ctx, ctx.gpr[6], 0x50u, 0x08CB0080u, 0x08A5DEE8u); }
-// Query of the object at *a2 (slot 0x40), its answer passed to 0x08A83160 (helper query_cell_into).
-void func_08A831D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_cell_into(rt, ctx, ctx.gpr[6], 0x40u, 0x08CB168Cu, 0x08A83160u); }
 // Vector holder destructor: vtable 0x08CB7108, fill 0x08B856B0, free the buffer, base 0x08A780B0 (helper destroy_vector_holder).
 void func_08A9893C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_vector_holder(rt, ctx, 0x08CB7108u, 0x08B856B0u); }
 // Forwards to the member at a1 + 0x14: vtable slot 0x140 with (out, member, a1, a2) (helper forward_member_call).
 void func_08A56630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x140u); }
-// Forwards to the member at a1 + 0x14: vtable slot 0x130 with (out, member, a1, a2) (helper forward_member_call).
-void func_08A56784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x130u); }
-// func_08A56784 with other constants:
-void func_08A56504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x138u); }
-void func_088753A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool take_tail;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        take_tail = query_twice(rt, ctx);
-    }
-    if (take_tail) tail_call(ctx, 0x088852BCu, {ctx.gpr[4], ctx.gpr[5]});
-}
-void func_088758FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool take_tail;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        take_tail = query_twice(rt, ctx);
-    }
-    if (take_tail) tail_call(ctx, 0x088852B4u, {ctx.gpr[4], ctx.gpr[5]});
-}
 // Calls 0886A9A0(self, 6); when it answers 0, 0886AAA4(self, block) with block = word(self + 0x70) + 0x28. Then 08874BE0(block, arg),
 // and when that answers 0, 0886AA0C(self, 6). Answers 0 when 08874BE0 answered 0, else 1.
 void func_0886DF90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[5] = 6u; G[16] = G[4]; call_here(rt, ctx, 0x0886A9A0u); G[4] = G[16]; if (G[2] == 0u) { G[5] = word(rt, G[16] + 0x70u) + 0x28u; call_here(rt, ctx, 0x0886AAA4u); } G[4] = word(rt, G[16] + 0x70u) + 0x28u; G[5] = G[17]; call_here(rt, ctx, 0x08874BE0u); G[4] = G[16]; G[5] = 6u; G[3] = 1u; if (G[2] == 0u) { call_here(rt, ctx, 0x0886AA0Cu); G[3] = 0u; } G[2] = G[3]; } G[16] = s0; G[17] = s1; }
@@ -464,19 +432,9 @@ void func_08C79ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 } // namespace gt::game
 
 #define HOT195(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_195::name, gt::ReturnKind::kind)
-HOT195(0x089BF1B0u, func_089BF1B0, DoubleWord);
-HOT195(0x089BF228u, func_089BF228, DoubleWord);
-HOT195(0x089BF2A0u, func_089BF2A0, DoubleWord);
-HOT195(0x08AA2330u, func_08AA2330, Word);
-HOT195(0x08AA23A8u, func_08AA23A8, Word);
 // HOT195(0x08A5DF58u, func_08A5DF58, Word);  // no comparable synthetic case yet
-HOT195(0x08A831D0u, func_08A831D0, Word);
 // HOT195(0x08A9893Cu, func_08A9893C, Word);  // no comparable synthetic case yet
 // HOT195(0x08A56630u, func_08A56630, Word);  // no comparable synthetic case yet
-HOT195(0x08A56784u, func_08A56784, Word);
-HOT195(0x08A56504u, func_08A56504, Word);
-HOT195(0x088753A0u, func_088753A0, Word);
-HOT195(0x088758FCu, func_088758FC, Word);
 // HOT195(0x0886DF90u, func_0886DF90, Word);  // no comparable synthetic case yet
 // HOT195(0x08882928u, func_08882928, Word);  // no comparable synthetic case yet
 // HOT195(0x088CFA9Cu, func_088CFA9C, Float);  // no comparable synthetic case yet

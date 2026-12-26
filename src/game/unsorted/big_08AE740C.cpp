@@ -44,41 +44,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 
 } // namespace
 
-void func_08AE740C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);  // the original's register save area: callees run below it
-
-    call_set(rt, ctx, kResetSubobject, {self + 0x14u});
-    for (s32 index = 0; index < signed_byte(rt, self + 0x36u); ++index) {
-        const u32 slot_address = self + 0x38u + 2u * static_cast<u32>(index);
-        const s32 slot = signed_half(rt, slot_address);
-        if (slot >= 0) {
-            call_set(rt, ctx, kReleaseEntry, {static_cast<u32>(slot), 3u, 0u, 0u});
-            call_set(rt, ctx, kClearEntryBit, {static_cast<u32>(signed_half(rt, slot_address))});
-        }
-    }
-    const s32 owner = signed_half(rt, self + 0x34u);
-    if (owner >= 0) call_set(rt, ctx, kReleaseOwner, {static_cast<u32>(owner)});
-
-    put(rt, self + 0xCu, 0u);
-    const u32 next = word(rt, self);
-    if (next != self) {
-        put(rt, next + 4u, word(rt, self + 4u));
-        const u32 previous = word(rt, self + 4u);
-        put(rt, self + 4u, self);
-        put(rt, previous, next);
-        put(rt, self, self);
-    }
-    const u32 head = word(rt, kRingHead);
-    put(rt, self + 4u, kRingHead);
-    put(rt, head + 4u, self);
-    const u32 tail = word(rt, self + 4u);
-    put(rt, self, head);
-    put(rt, tail, self);
-    ctx.gpr[2] = tail;
-}
-
 } // namespace big_08AE740C
 } // namespace gt::game
 
-GT_DECOMP(0x08AE740Cu, gt::game::big_08AE740C::func_08AE740C, gt::ReturnKind::Word);

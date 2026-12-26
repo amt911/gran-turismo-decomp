@@ -202,11 +202,6 @@ void scope_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 
 
 // 0x08B88AB0: the object's vtable slot 0x30 gives a flag at +0x14 (1 when non-zero).
 
-// 0x08C1FF18: the object's vtable slot 0x58 (taken through a1) gives two words for +0x18 / +0x1C.
-void func_08C1FF18(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual_a1(rt, ctx, 0x08CB0284u, 0x58u); }
-// func_08C1FF18 with other constants:
-void func_08A8AD68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual_a1(rt, ctx, 0x08CB1BE8u, 0x58u); }
-
 // 0x08C37CC0 (a0 = an object, a1 = a word, a2 unused): the word goes to a 4-byte block on the frame, most significant
 // byte first when the word at +0x1C is zero and least significant first otherwise, then the object's vtable slot 0x108
 // runs with (object, block, 4).
@@ -274,5 +269,3 @@ void func_08A8AD68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual_
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p9::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08C1FF18u, func_08C1FF18, Word);
-NEW_MAIN6(0x08A8AD68u, func_08A8AD68, Word);

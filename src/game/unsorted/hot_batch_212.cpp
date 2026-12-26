@@ -246,36 +246,10 @@ void copy_pairs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 spl
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08A5DAB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x18u); }
 // Opens the object at a0 with the flag a2 and the names of a1 (see open_entry).
 void func_08C5D020(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { G[2] = 0x08CE0000u; GuestFrame frame(ctx, 0x20u); G[6] = G[6] != 0u ? 1u : 0u; G[2] = 0x08CDB798u; G[17] = G[5]; G[5] = 0u; G[16] = G[4]; put(rt, G[4] + 4u, G[6]); put(rt, G[4], G[2]); put(rt, G[4] + 8u, 0u); call_here(rt, ctx, 0x08B60DB8u); G[2] = 0x08CDB930u; G[5] = 0x08CB0000u; put(rt, G[16], G[2]); G[5] = 0x08CB57E4u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); G[5] = 0x08CB0000u; if (G[2] != 0u) { G[5] = 0x08CB57E8u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); if (G[2] != 0u) { G[5] = G[17]; G[4] = frame.at(0u); G[6] = 0u; call_here(rt, ctx, 0x08B61B90u); G[4] = G[16]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08B60DB8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B61BC8u); } } } G[16] = s0; G[17] = s1; }
 // Same pair copy as 0x0892A1F4, with the callees 0x08BDDBA0 / 0x08BDE864.
 void func_0892A2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[16] = G[5]; G[7] = word(rt, G[4] + 4u); G[6] = word(rt, G[4]); G[5] = word(rt, G[5]); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[7] - G[6]) >> 1); G[3] = G[5] < G[2] ? 1u : 0u; store16(frame.at(0u), 0u); if (G[3] != 0u) { G[5] = G[6] + (G[5] << 1); G[6] = G[7]; call_here(rt, ctx, 0x08BDDBA0u); } else { G[6] = G[5] - G[2]; G[5] = G[7]; G[7] = frame.at(0u); call_here(rt, ctx, 0x08BDE864u); } G[2] = word(rt, G[16]); if (G[2] != 0u) { G[7] = 0u; G[6] = 0u; do { G[2] = word(rt, G[16] + 4u); G[4] = word(rt, G[17]); G[7] += 1u; G[2] = G[6] + G[2]; G[5] = load8(G[2]); G[4] = G[6] + G[4]; store8(G[4], G[5]); G[3] = load8(G[2] + 1u); store8(G[4] + 1u, G[3]); G[2] = word(rt, G[16]); G[2] = G[7] < G[2] ? 1u : 0u; G[6] += 2u; } while (G[2] != 0u); } } G[16] = s0; G[17] = s1; }
-// Copies from a string at a1 (copy_out, text offset 0x14), tail-calling memcpy 0x08B79A88.
-void func_08A5F674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_out(rt, ctx, 0x14u);
-}
-// Copies from a string at a1 (copy_out, text offset 0x14), tail-calling memcpy 0x08B79A88.
-void func_08A72F34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_out(rt, ctx, 0x14u);
-}
-// Copies from a string at a1 (copy_out, text offset 0x18), tail-calling memcpy 0x08B79A88.
-void func_08A82D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_out(rt, ctx, 0x18u);
-}
-void func_08A85704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x14u); }
-void func_08A87A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x14u); }
-// Copies from a string at a1 (copy_out, text offset 0x18), tail-calling memcpy 0x08B79A88.
-void func_08A8ABD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_out(rt, ctx, 0x18u);
-}
-void func_08A95CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x14u); }
-void func_08A975C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x14u); }
-void func_08AAFE14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_out(rt, ctx, 0x14u); }
-// Copies from a string at a1 (copy_out, text offset 0x14), tail-calling memcpy 0x08B79A88.
-void func_08AB1598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_out(rt, ctx, 0x14u);
-}
 // Opens the object at a0 with the flag a2 and the names of a1 (see open_entry).
 void func_08C5D104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { G[2] = 0x08CE0000u; GuestFrame frame(ctx, 0x20u); G[6] = G[6] != 0u ? 1u : 0u; G[2] = 0x08CDB798u; G[17] = G[5]; G[5] = 0u; G[16] = G[4]; put(rt, G[4] + 4u, G[6]); put(rt, G[4], G[2]); put(rt, G[4] + 8u, 0u); call_here(rt, ctx, 0x08B60DB8u); G[2] = 0x08CDB930u; G[5] = 0x08CB0000u; put(rt, G[16], G[2]); G[5] = 0x08CB57E4u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); G[5] = 0x08CB0000u; if (G[2] != 0u) { G[5] = 0x08CB57E8u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); if (G[2] != 0u) { G[5] = G[17]; G[4] = frame.at(0u); G[6] = 0u; call_here(rt, ctx, 0x08B61B90u); G[4] = G[16]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08B60DB8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B61BC8u); } } } G[16] = s0; G[17] = s1; }
 // Bit 7 of the word at self + 0x138 takes the low bit of the byte that the stream a1 yields (flag setter of the stream reader).
@@ -325,19 +299,8 @@ void func_08C7A064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 } // namespace gt::game
 
 #define HOT212(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_212::name, gt::ReturnKind::kind)
-HOT212(0x08A5DAB8u, func_08A5DAB8, Word);
 // HOT212(0x08C5D020u, func_08C5D020, Word);  // no comparable synthetic case yet
 // HOT212(0x0892A2C0u, func_0892A2C0, Word);  // no comparable synthetic case yet
-HOT212(0x08A5F674u, func_08A5F674, Word);
-HOT212(0x08A72F34u, func_08A72F34, Word);
-HOT212(0x08A82D30u, func_08A82D30, Word);
-HOT212(0x08A85704u, func_08A85704, Word);
-HOT212(0x08A87A38u, func_08A87A38, Word);
-HOT212(0x08A8ABD4u, func_08A8ABD4, Word);
-HOT212(0x08A95CA8u, func_08A95CA8, Word);
-HOT212(0x08A975C8u, func_08A975C8, Word);
-HOT212(0x08AAFE14u, func_08AAFE14, Word);
-HOT212(0x08AB1598u, func_08AB1598, Word);
 // HOT212(0x08C5D104u, func_08C5D104, Word);  // no comparable synthetic case yet
 // HOT212(0x089B8DA0u, func_089B8DA0, Word);  // no comparable synthetic case yet
 // HOT212(0x089C946Cu, func_089C946C, Word);  // no comparable synthetic case yet

@@ -911,6 +911,162 @@ GT_FUNCTION(0x08B66E88u, func_08B66E88, Float, (Game &game, float x)) {
     return func_08B71EC8(game, word(game, record + 0x18u), word(game, record + 0x1Cu));
 }
 
+// libm two-argument wrapper with SVID error handling: returns func_08B6A844(x, y). Unless the mode word at 0x08C96698 is -1
+// or x or y is NaN (func_08B6ECB0), x = y = 0 raises a domain error record: in mode 2, or when matherr (func_08B6E524) does not
+// handle it, errno = 0x21 (EDOM); a nonzero record err goes to errno too; the result is then the record's retval as a float.
+GT_FUNCTION(0x08B66FBCu, func_08B66FBC, Float, (Game &game, float x, float y)) {
+    Frame frame(game, 0x50u);
+    const float result = func_08B6A844(game, x, y);
+    const u32 mode = word(game, 0x08C96698u);
+    if (mode == 0xFFFFFFFFu) return result;
+    if (func_08B6ECB0(game, y) != 0u) return result;
+    if (func_08B6ECB0(game, x) != 0u) return result;
+    if (!(y == 0.0f) || !(x == 0.0f)) return result;
+    const u32 record = frame.at(0u);
+    const u64 wide_x = func_08B70F28(game, x);
+    put(game, record + 8u, static_cast<u32>(wide_x));
+    put(game, record + 0xCu, static_cast<u32>(wide_x >> 32));
+    const u64 wide_y = func_08B70F28(game, y);
+    put(game, record + 0x10u, static_cast<u32>(wide_y));
+    put(game, record + 0x14u, static_cast<u32>(wide_y >> 32));
+    put(game, record, 1u);
+    put(game, record + 4u, 0x08CB5E4Cu);
+    put(game, record + 0x20u, 0u);
+    put(game, record + 0x18u, 0u);
+    put(game, record + 0x1Cu, 0u);
+    if (mode == 2u || func_08B6E524(game) == 0u) {
+        const u32 error = func_08B77D40(game);
+        put(game, error, 0x21u);
+    }
+    if (word(game, record + 0x20u) != 0u) {
+        const u32 error = func_08B77D40(game);
+        const u32 code = word(game, record + 0x20u);
+        const u32 retval_low = word(game, record + 0x18u);
+        const u32 retval_high = word(game, record + 0x1Cu);
+        put(game, error, code);
+        return func_08B71EC8(game, retval_low, retval_high);
+    }
+    const u32 retval_low = word(game, record + 0x18u);
+    const u32 retval_high = word(game, record + 0x1Cu);
+    return func_08B71EC8(game, retval_low, retval_high);
+}
+
+// The libm power wrapper: r = func_08B6B354(x, y), with SVID error handling around mode word 0x08C96698.
+// Unless mode is -1 or y is NaN, fills exception record {type, name 0x08CB5E74, (double)x, (double)y, retval, err}
+// and returns (float)retval (func_08B71EC8); matherr (func_08B6E524) or errno (func_08B77D40) gets EDOM 0x21/ERANGE 0x22.
+GT_FUNCTION(0x08B67720u, func_08B67720, Float, (Game &game, float x, float y)) {
+    Frame frame(game, 0x60u);
+    const float result = func_08B6B354(game, x, y);
+    const u32 mode = word(game, 0x08C96698u);
+    const auto is_nan = [&](float value) { return func_08B6ECB0(game, value) != 0u; };
+    const auto is_finite = [&](float value) { return func_08B6EC94(game, value) != 0u; };
+    const u32 record = frame.at(0u);
+    const auto start = [&](u32 type) -> u64 {
+        put(game, record, type);
+        put(game, record + 4u, 0x08CB5E74u);
+        put(game, record + 0x20u, 0u);
+        const u64 x_bits = func_08B70F28(game, x);
+        put(game, record + 8u, static_cast<u32>(x_bits));
+        put(game, record + 0xCu, static_cast<u32>(x_bits >> 32));
+        const u64 y_bits = func_08B70F28(game, y);
+        put(game, record + 0x10u, static_cast<u32>(y_bits));
+        put(game, record + 0x14u, static_cast<u32>(y_bits >> 32));
+        return x_bits;
+    };
+    const auto retval = [&](u32 low, u32 high) {
+        put(game, record + 0x18u, low);
+        put(game, record + 0x1Cu, high);
+    };
+    const auto set_errno = [&](u32 value) { put(game, func_08B77D40(game), value); };
+    // the end every case shares: matherr (unless `direct`) or errno, the record's own err, then (float) retval
+    const auto finish = [&](bool use_matherr, u32 error) -> float {
+        if (!use_matherr) {
+            if (error != 0u) set_errno(error);
+        } else if (func_08B6E524(game) == 0u) {
+            set_errno(error);
+        }
+        const u32 err = word(game, record + 0x20u);
+        if (err != 0u) {
+            const u32 errno_address = func_08B77D40(game);
+            put(game, errno_address, word(game, record + 0x20u));
+        }
+        const u32 ret_low = word(game, record + 0x18u);
+        const u32 ret_high = word(game, record + 0x1Cu);
+        return func_08B71EC8(game, ret_low, ret_high);
+    };
+    const auto huge_retval = [&](bool negative) {
+        retval(word(game, 0x08C96690u), word(game, 0x08C96694u) ^ (negative ? 0x80000000u : 0u));
+    };
+    if (mode == 0xFFFFFFFFu || is_nan(y)) return result;
+    if (is_nan(x)) {
+        if (!(y == 0.0f)) return result;
+        const u64 x_bits = start(1u);
+        retval(static_cast<u32>(x_bits), static_cast<u32>(x_bits >> 32));
+        if (mode == 2u) {
+            retval(word(game, 0x08CB6618u), word(game, 0x08CB661Cu));
+            return finish(false, 0u);
+        }
+        return finish(true, 0x21u);
+    }
+    if (x == 0.0f) {
+        if (y == 0.0f) {
+            start(1u);
+            retval(0u, 0u);
+            if (mode == 0u) return finish(true, 0x21u);
+            retval(word(game, 0x08CB6618u), word(game, 0x08CB661Cu));
+            return finish(false, 0u);
+        }
+        if (!is_finite(y) || !(y < 0.0f)) return result;
+        start(1u);
+        if (mode == 0u) {
+            retval(0u, 0u);
+            return finish(true, 0x21u);
+        }
+        huge_retval(true);
+        return finish(mode != 2u, 0x21u);
+    }
+    if (!is_finite(result) && is_finite(x) && is_finite(y)) {
+        if (is_nan(result)) {
+            start(1u);
+            if (mode == 0u) {
+                retval(0u, 0u);
+                return finish(true, 0x21u);
+            }
+            const u64 division_bits = func_08B71720(game, 0u, 0u, 0u, 0u);
+            retval(static_cast<u32>(division_bits), static_cast<u32>(division_bits >> 32));
+            return finish(mode != 2u, 0x21u);
+        }
+        start(3u);
+        u32 huge_low = 0u;
+        u32 huge_high = 0u;
+        if (mode == 0u) {
+            retval(word(game, 0x08CB6620u), word(game, 0x08CB6624u));
+        } else {
+            huge_low = word(game, 0x08C96690u);
+            huge_high = word(game, 0x08C96694u);
+            retval(huge_low, huge_high);
+        }
+        const float half = psp_mul(y, float_at(game, 0x08CB62C4u));
+        if (x < 0.0f) {
+            const u64 half_bits = func_08B70F28(game, half);
+            const u32 low = static_cast<u32>(half_bits);
+            const u32 high = static_cast<u32>(half_bits >> 32);
+            const u64 rounded = func_08B6E52C(game, low, high);
+            const u32 rounded_low = static_cast<u32>(rounded);
+            const u32 rounded_high = static_cast<u32>(rounded >> 32);
+            if (func_08B71A08(game, low, high, rounded_low, rounded_high) != 0u) {
+                if (mode == 0u) retval(word(game, 0x08CB6628u), word(game, 0x08CB662Cu));
+                else retval(huge_low, huge_high ^ 0x80000000u);
+            }
+        }
+        return finish(mode != 2u, 0x22u);
+    }
+    if (!(result == 0.0f) || !is_finite(x) || !is_finite(y)) return result;
+    start(4u);
+    retval(0u, 0u);
+    return finish(mode != 2u, 0x22u);
+}
+
 // func_08B67C24(f12 = angle, a0 = &sin, a1 = &cos): *a0 = func_08B66524(angle), *a1 = func_08B662C4(angle). f0 = the second result.
 GT_FUNCTION(0x08B67C24u, func_08B67C24, Void, (Game &game, u32 sine_out, u32 cosine_out, float angle)) {
     const Frame original_frame(game, 0x20u);
@@ -991,6 +1147,135 @@ GT_FUNCTION(0x08B67C70u, func_08B67C70, Float, (Game &game, float incoming)) {
             result = answer();
         }
     }
+    return result;
+}
+
+// asin of a double (given and returned as low word, high word), with the shape of fdlibm's: polynomial ratio for |x| < 0.5,
+// a square root reduction above it, NaN for |x| > 1. The constants are a table at 0x08CB6640.
+GT_FUNCTION(0x08B67E04u, func_08B67E04, DoubleWord, (Game &game, u32 low, u32 high)) {
+    Frame frame(game, 0x40u);
+    const auto lo = [](u64 value) { return static_cast<u32>(value); };
+    const auto hi = [](u64 value) { return static_cast<u32>(value >> 32); };
+    const auto add = [&](u64 a, u64 b) { return func_08B71328(game, lo(a), hi(a), lo(b), hi(b)); };
+    const auto subtract = [&](u64 a, u64 b) { return func_08B712B0(game, lo(a), hi(a), lo(b), hi(b)); };
+    const auto multiply = [&](u64 a, u64 b) { return func_08B71394(game, lo(a), hi(a), lo(b), hi(b)); };
+    const auto divide = [&](u64 a, u64 b) { return func_08B71720(game, lo(a), hi(a), lo(b), hi(b)); };
+    const auto load = [&](u32 address) {
+        const u32 first = word(game, address);
+        const u32 second = word(game, address + 4u);
+        return pair(first, second);
+    };
+    const auto constant = [&](u32 offset) { return load(0x08CB6640u + offset); };
+
+    const u64 x = pair(low, high);
+    const s32 magnitude = static_cast<s32>(high & 0x7FFFFFFFu);
+    if (magnitude > 0x3FEFFFFF) { // |x| >= 1
+        if (((static_cast<u32>(magnitude) + 0xC0100000u) | low) == 0u) { // |x| == 1
+            const u64 first = multiply(x, constant(0x00u));
+            const u64 second = multiply(x, constant(0x08u));
+            return add(first, second);
+        }
+        const u64 zero = subtract(x, x);
+        return divide(zero, zero);
+    }
+
+    if (magnitude <= 0x3FDFFFFF) { // |x| < 0.5
+        if (magnitude > 0x3E3FFFFF) {
+            const u64 t = multiply(x, x);
+            u64 p = multiply(t, constant(0x20u));
+            p = add(p, constant(0x28u));
+            p = multiply(t, p);
+            p = subtract(p, constant(0x30u));
+            p = multiply(t, p);
+            p = add(p, constant(0x38u));
+            p = multiply(t, p);
+            p = subtract(p, constant(0x40u));
+            p = multiply(t, p);
+            p = add(p, constant(0x48u));
+            const u64 numerator = multiply(t, p);
+            u64 q = multiply(t, constant(0x50u));
+            q = subtract(q, constant(0x58u));
+            q = multiply(t, q);
+            q = add(q, constant(0x60u));
+            q = multiply(t, q);
+            q = subtract(q, constant(0x68u));
+            q = multiply(t, q);
+            const u64 denominator = add(q, constant(0x18u));
+            const u64 ratio = divide(numerator, denominator);
+            const u64 product = multiply(x, ratio);
+            return add(x, product);
+        }
+        // tiny x: return x when huge + x > one
+        const u64 sum = add(x, constant(0x10u));
+        const u64 one = constant(0x18u);
+        const u32 order = func_08B71A90(game, lo(sum), hi(sum), lo(one), hi(one));
+        if (static_cast<s32>(order) > 0) return x;
+    }
+
+    const u64 absolute = func_08B6E268(game, low, high);
+    const u64 one = constant(0x18u);
+    const u64 complement = subtract(one, absolute);
+    const u64 t = multiply(complement, constant(0x70u));
+    u64 p = multiply(t, constant(0x20u));
+    p = add(p, constant(0x28u));
+    p = multiply(t, p);
+    p = subtract(p, constant(0x30u));
+    p = multiply(t, p);
+    p = add(p, constant(0x38u));
+    p = multiply(t, p);
+    p = subtract(p, constant(0x40u));
+    p = multiply(t, p);
+    p = add(p, constant(0x48u));
+    p = multiply(t, p);
+    const u32 numerator_slot = frame.at(8u);
+    put(game, numerator_slot, lo(p));
+    const u64 q_first = constant(0x50u);
+    put(game, numerator_slot + 4u, hi(p));
+    u64 q = multiply(t, q_first);
+    q = subtract(q, constant(0x58u));
+    q = multiply(t, q);
+    q = add(q, constant(0x60u));
+    q = multiply(t, q);
+    q = subtract(q, constant(0x68u));
+    q = multiply(t, q);
+    const u64 denominator = add(q, one);
+    const u64 root = func_08B69EBC(game, lo(t), hi(t));
+    const u32 root_slot = frame.at(0u);
+    put(game, root_slot, lo(root));
+    put(game, root_slot + 4u, hi(root));
+
+    u64 result;
+    if (magnitude > 0x3FEF3332) { // |x| > 0.975
+        const u64 numerator = load(numerator_slot);
+        const u64 ratio = divide(numerator, denominator);
+        const u64 product = multiply(load(root_slot), ratio);
+        const u64 sum = add(load(root_slot), product);
+        const u64 twice = add(sum, sum);
+        const u64 corrected = subtract(twice, constant(0x08u));
+        result = subtract(constant(0x00u), corrected);
+    } else {
+        const u32 root_high = word(game, root_slot + 4u);
+        const u64 numerator = load(numerator_slot);
+        const u64 truncated = pair(0u, root_high);
+        const u64 ratio = divide(numerator, denominator);
+        const u64 root_again = load(root_slot);
+        const u64 doubled_root = add(root_again, root_again);
+        const u64 first = multiply(ratio, doubled_root);
+        const u64 square = multiply(truncated, truncated);
+        const u64 rest = subtract(t, square);
+        const u64 divisor = add(load(root_slot), truncated);
+        const u64 correction = divide(rest, divisor);
+        const u64 two = constant(0x78u);
+        const u64 twice_correction = multiply(correction, two);
+        const u64 low_part = add(twice_correction, constant(0x08u));
+        const u64 high_part = subtract(first, low_part);
+        const u64 twice_truncated = multiply(truncated, two);
+        const u64 quarter_pi = constant(0x80u);
+        const u64 q_part = add(twice_truncated, quarter_pi);
+        const u64 difference = subtract(high_part, q_part);
+        result = subtract(quarter_pi, difference);
+    }
+    if (static_cast<s32>(high) <= 0) return pair(lo(result), hi(result) ^ 0x80000000u);
     return result;
 }
 

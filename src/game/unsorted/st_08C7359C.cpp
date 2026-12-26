@@ -11,21 +11,6 @@ namespace st_08C7359C {
 
 using namespace gt::game::structured;
 
-// Locks the guard at self + 8 when its flag word is non-negative: tail-calls 0x08C74458(self, a1, 0) when the flag is
-// negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
-void func_08C7452C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = word(rt, self + 8u);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (static_cast<s32>(flag) < 0) {
-        tail_call(ctx, 0x08C74458u, {self, argument(ctx, 1), 0u});
-        return;
-    }
-    if (self != 0x08D77498u) call(rt, ctx, 0x08B6085Cu, {self + 8u, 1u});
-    give(ctx, self + 0xCu);
-}
-
 } // namespace st_08C7359C
 } // namespace gt::game
 
@@ -56,4 +41,3 @@ GT_FUNCTION(0x08C735D0u, func_08C735D0, Word, (Game &game, u32 slot, u32 value, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C7452Cu, gt::game::st_08C7359C::func_08C7452C, gt::ReturnKind::Word);

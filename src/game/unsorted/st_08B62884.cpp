@@ -11,31 +11,6 @@ namespace st_08B62884 {
 
 using namespace gt::game::structured;
 
-// Tail-calls 0x08C7AAC0(word at 0x08D721B8, 1).
-void func_08B64344(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    give(ctx, 0x08D70000u);
-    tail_call(ctx, 0x08C7AAC0u, {word(rt, 0x08D721B8u), 1u});
-}
-
-// this = a0. When byte this[0] is 0: 0x08B64260(), 0x08B643A8(this) and, when that answers 0, 0x08B64344(); v0 = v1 = 1 when
-// 0x08B643A8 answered non-zero, else 0. A non-zero byte leaves with v0 = v1 = 0 at once.
-void func_08B6441C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    if (s8_at(rt, self) != 0) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08B64260u);
-    if (call(rt, ctx, 0x08B643A8u, {self}) != 0u) {
-        give_pair(ctx, 1u, 1u);
-        return;
-    }
-    call(rt, ctx, 0x08B64344u);
-    give_pair(ctx, 0u, 0u);
-}
-
 } // namespace st_08B62884
 } // namespace gt::game
 
@@ -102,5 +77,3 @@ GT_FUNCTION(0x08B6E27Cu, func_08B6E27C, Word, (Game &, u32, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B64344u, gt::game::st_08B62884::func_08B64344, gt::ReturnKind::Word);
-GT_DECOMP(0x08B6441Cu, gt::game::st_08B62884::func_08B6441C, gt::ReturnKind::Word);

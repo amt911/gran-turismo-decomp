@@ -24,30 +24,6 @@ static u32 storage_bytes_439(u32 begin, u32 end) { return static_cast<u32>(signe
 
 } // namespace
 
-// Tears down the object at a0: its vtable becomes 0x08CCE158; the vectors at +0xE4 and +0xCC each go through 0x08BEEA84 and free
-// their storage (0x08A5BC54, the byte size in whole words) when the begin is not null; the owner at +0x30 is released by
-// 0x08B60804 (and 0x08B8542C when that answers 0 or less) unless it is the shared empty one. Returns 0x0897D548(object).
-void func_08BEF6F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, object, 0x08CCE158u);
-    const u32 list_e4 = object + 0xE4u;
-    call(rt, ctx, 0x08BEEA84u, {word(rt, list_e4), word(rt, list_e4 + 4u), frame.at(2u)});
-    const u32 begin_e4 = word(rt, list_e4);
-    if (begin_e4 != 0u) call(rt, ctx, 0x08A5BC54u, {begin_e4, storage_bytes_439(begin_e4, word(rt, list_e4 + 8u)), 4u});
-    const u32 list_cc = object + 0xCCu;
-    call(rt, ctx, 0x08BEEA84u, {word(rt, list_cc), word(rt, list_cc + 4u), frame.at(1u)});
-    const u32 begin_cc = word(rt, list_cc);
-    if (begin_cc != 0u) call(rt, ctx, 0x08A5BC54u, {begin_cc, storage_bytes_439(begin_cc, word(rt, list_cc + 8u)), 4u});
-    const u32 owner = word(rt, object + 0x30u);
-    const u32 header = owner - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {owner - 4u, 0xFFFFFFFFu});
-        if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    call(rt, ctx, 0x0897D548u, {object});
-}
-
 } // namespace st_08BEBF8C
 } // namespace gt::game
 
@@ -238,4 +214,3 @@ GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, u32 self, u32 destina
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BEF6F4u, gt::game::st_08BEBF8C::func_08BEF6F4, gt::ReturnKind::Word);

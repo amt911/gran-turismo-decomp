@@ -17,28 +17,6 @@ namespace st_08AA0528 {
 
 using namespace gt::game::structured;
 
-// Builds a float object at frame+0, parses first..third into it, and if that succeeds and an object exists, stores its float
-// at `out`. Returns 1 when stored, 0 otherwise; the slot is released either way.
-void func_08AA08B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call_full(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {0.0f});
-    call(rt, ctx, 0x08AA0690u, {frame.at(0u), first, second, third});
-    const bool found = given(ctx) != 0u;
-    const u32 object = word(rt, frame.at(0u));
-    u32 answer = 0u;
-    if (found && object != 0u) {
-        const float value = call_float(rt, ctx, 0x08A87824u, {object});
-        put_float(rt, out, value);
-        answer = 1u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    give(ctx, answer);
-}
-
 } // namespace st_08AA0528
 } // namespace gt::game
 
@@ -193,4 +171,3 @@ GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AA08B8u, gt::game::st_08AA0528::func_08AA08B8, gt::ReturnKind::Word);

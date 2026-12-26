@@ -95,6 +95,24 @@ GT_FUNCTION(0x08C40904u, func_08C40904, Void, (Game &game, u32 dst, u32 end, u32
     }
 }
 
+// 0x08C40938: the first pointer in [first, last) whose target has the halfword `wanted` at +4.
+GT_FUNCTION(0x08C40938u, func_08C40938, Word, (Game &game, u32 first, u32 last, u32 wanted)) {
+    const s32 blocks = static_cast<s32>(last - first) >> 4;
+    u32 cursor = first;
+    for (s32 block = 0; block < blocks; ++block) {
+        for (u32 lane = 0u; lane < 4u; ++lane) {
+            if (u16_at(game, word(game, cursor) + 4u) == wanted) return cursor;
+            cursor += 4u;
+        }
+    }
+    const s32 remaining = static_cast<s32>(last - cursor) >> 2;
+    for (s32 index = 0; index < remaining && index < 3; ++index) {
+        if (u16_at(game, word(game, cursor) + 4u) == wanted) return cursor;
+        cursor += 4u;
+    }
+    return last;
+}
+
 // func_08C40EBC(a0, array, count): func_08C40E54(a0) runs; with *array zero v0 = 0. Otherwise func_08C40DEC(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
 // after each call). v0 as the last call leaves it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop func_08C40DEC(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).

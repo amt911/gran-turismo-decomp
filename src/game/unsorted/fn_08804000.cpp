@@ -5,6 +5,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08AB.hpp"
@@ -407,6 +408,53 @@ GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &
     gt_core_holder_destroy(game, frame.at(0x8u));
 }
 
+// (out, source, count, args): asks args[0] (virtual +0x50) for a kind below 0x5A, builds an object for it through the
+// virtual +0x9C / +0x84 methods and stores it in the holder `out`. Nothing happens when count <= 0.
+GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 out, u32 source, u32 count, u32 args)) {
+    Frame frame(game, 0x50u);
+    if (signed_of(count) <= 0) return;
+    const u32 provider = word(game, args);
+    if (provider == 0u) gt_core_null_object_check(game);
+    const GuestResult key = call_virtual(game, provider, 0x50u, {provider});
+    const s32 kind = signed_of(func_08930204(game, key.v0, key.v1));
+    if (kind < 0 || kind >= 0x5A) return;
+    const u32 name = frame.at(0x0u);
+    const u32 pointer = frame.at(0x4u);
+    const u32 wrapper = frame.at(0x8u);
+    const u32 unit_holder = frame.at(0xCu);
+    const u32 made_holder = frame.at(0x10u);
+    const u32 result_holder = frame.at(0x14u);
+    low_word_before(game, 1u);
+    func_08A57854(game, unit_holder, source);
+    const u32 unit = word(game, unit_holder);
+    if (unit == 0u) gt_core_null_object_check(game);
+    const u32 unit_table = word(game, unit);
+    const u32 make = word(game, unit_table + 0x9Cu);
+    low_word_before(game, unit_table);
+    func_08A69B3C(game, name, 0x08C97DE4u);
+    const u32 block = func_08A5BC20(game, 0x18u, 4u);
+    func_08A76ACC(game, block);
+    put(game, block, 0x08CB6B88u);
+    low_word_before(game, 0x08CB6B88u);
+    func_08A6972C(game, block + 0x14u, name);
+    put(game, pointer, block);
+    func_08A76AB4(game, wrapper, pointer);
+    func_08A69D68(game, name);
+    call_address(game, make, {made_holder, unit, wrapper});
+    const u32 made = word(game, made_holder);
+    if (made == 0u) gt_core_null_object_check(game);
+    const u32 made_table = word(game, made);
+    const u32 build = word(game, made_table + 0x84u);
+    low_word_before(game, made_table);
+    high_word_before(game, build);
+    call_address(game, build, {result_holder, made, static_cast<u32>(kind)});
+    if (out != result_holder) gt_core_holder_reset(game, out, word(game, result_holder));
+    gt_core_holder_destroy(game, result_holder);
+    gt_core_holder_destroy(game, made_holder);
+    gt_core_holder_destroy(game, wrapper);
+    gt_core_holder_destroy(game, unit_holder);
+}
+
 // --- 180-byte group ---------------------------------------------------------------------------------------
 // 0x088062D0 (a0 = a pointer to the object pointer): three method registrations func_08B87108(holder, name,
 // handler) with the holder re-read (and reported through func_08A5BB7C(0x08C97DCC) when null) before each; the
@@ -425,6 +473,97 @@ GT_FUNCTION(0x088062D0u, func_088062D0, Void, (Game &game, u32 self)) {
         if (object == 0u) gt_core_null_object_check(game);
     }
     func_08B87108(game, object, 0x08C97E3Cu, 0x0880602Cu);
+}
+
+// Rebuilds the ten-entry 0x18-byte table from a holder's seven members and inserts the record (id pair, score, flags, two
+// words) into the copy of the key's table, then replaces the string in *output with the index of the inserted entry.
+// Does nothing when kind is below 7.
+GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u32 output, u32 key, u32 kind, u32 holder)) {
+    Frame frame(game, 0x60u);
+    put(game, frame.at(0x20u), output);
+    if (static_cast<s32>(kind) < 7) return;
+
+    // A member of the holder: a null one is reported, then used anyway, as the original does.
+    auto member = [&](u32 offset) {
+        const u32 object = word(game, holder + offset);
+        if (object == 0u) gt_core_null_object_check(game);
+        return object;
+    };
+    auto ask = [&](u32 object, u32 slot) { return call_virtual(game, object, slot, {object}); };
+    const u32 score = ask(member(0u), 0x3Cu).v0;
+    const auto id = ask(member(4u), 0x50u);
+    const u32 id_low = id.v0;
+    const u32 id_high = id.v1;
+    put(game, frame.at(0x1Cu), ask(member(8u), 0x3Cu).v0);
+    put(game, frame.at(0x18u), ask(member(0xCu), 0x3Cu).v0);
+    put(game, frame.at(0x14u), ask(member(0x10u), 0x3Cu).v0);
+    put(game, frame.at(0x10u), ask(member(0x14u), 0x3Cu).v0);
+    const auto extra = ask(member(0x18u), 0x40u);
+    const u32 extra_low = extra.v0;
+    const u32 extra_high = extra.v1;
+    func_08A57854(game, frame.at(4u), key);
+
+    u32 object = word(game, frame.at(4u));
+    if (object == 0u) gt_core_null_object_check(game);
+    u32 table = word(game, object + 0x1Cu);
+    if (table == 0u) {
+        object = word(game, object + 0x18u);
+        if (object == 0u) gt_core_null_object_check(game);
+        table = word(game, object + 0xCu);
+    }
+    gt_core_holder_destroy(game, frame.at(4u));
+
+    // The last entry equal to (id_low, id_high) and the first one whose word +8 is above score.
+    s32 match = 9;
+    s32 position = 10;
+    for (s32 i = 0; i != 10; ++i) {
+        const u32 entry = table + 0x18u * static_cast<u32>(i);
+        const bool earlier = i < position;
+        if (word(game, entry) == id_low && word(game, entry + 4u) == id_high) match = i;
+        if (earlier && static_cast<s32>(score) < static_cast<s32>(word(game, entry + 8u))) position = i;
+    }
+    // Nothing is inserted when the last equal entry is ahead of the place for the new one.
+    s32 shown = -1;
+    if (match >= position) {
+        for (s32 at = match; position < at; --at) {
+            const u32 from = table + 0x18u * static_cast<u32>(at - 1);
+            const u32 to = table + 0x18u * static_cast<u32>(at);
+            const u32 first_id = word(game, from);
+            const u32 second_id = word(game, from + 4u);
+            const u32 points = word(game, from + 8u);
+            const u32 flag_c = u8_at(game, from + 0xCu);
+            const u32 flag_d = u8_at(game, from + 0xDu);
+            const u32 flag_e = u8_at(game, from + 0xEu);
+            const u32 flag_f = u8_at(game, from + 0xFu);
+            const u32 first_extra = word(game, from + 0x10u);
+            const u32 second_extra = word(game, from + 0x14u);
+            put(game, to + 8u, points);
+            put(game, to, first_id);
+            put(game, to + 4u, second_id);
+            put8(game, to + 0xCu, flag_c);
+            put8(game, to + 0xDu, flag_d);
+            put8(game, to + 0xEu, flag_e);
+            put8(game, to + 0xFu, flag_f);
+            put(game, to + 0x10u, first_extra);
+            put(game, to + 0x14u, second_extra);
+        }
+        const u32 entry = table + 0x18u * static_cast<u32>(position);
+        put(game, entry + 0x10u, extra_low);
+        put(game, entry + 0x14u, extra_high);
+        put(game, entry + 8u, score);
+        put(game, entry, id_low);
+        put(game, entry + 4u, id_high);
+        put8(game, entry + 0xCu, word(game, frame.at(0x1Cu)));
+        put8(game, entry + 0xDu, word(game, frame.at(0x18u)));
+        put8(game, entry + 0xEu, word(game, frame.at(0x14u)));
+        put8(game, entry + 0xFu, word(game, frame.at(0x10u)));
+        shown = position;
+    }
+    adhoc_new_integer_object(game, frame.at(0u), static_cast<u32>(shown));
+    const u32 target = word(game, frame.at(0x20u));
+    const u32 text = word(game, frame.at(0u));
+    if (target != frame.at(0u)) gt_core_holder_reset(game, target, text);
+    gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder; v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
@@ -470,6 +609,49 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     gt_core_holder_destroy(game, result);
     gt_core_holder_destroy(game, pair_value);
     gt_core_holder_destroy(game, wrapped);
+}
+
+// Does nothing when count <= 0 or the board index read from the object at args[0] is outside 0..89. Otherwise looks up `key`,
+// calls its virtual 0x9C with a new wrapped block, then virtual 0x84 of that result with the index; the value goes to `target`.
+GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 target, u32 key, u32 count, u32 args)) {
+    if (static_cast<s32>(count) <= 0) return;
+    Frame frame(game, 0x50u);
+    u32 object = word(game, args);
+    if (object == 0u) gt_core_null_object_check(game);
+    const GuestResult id = call_virtual(game, object, 0x50u, {object});
+    const u32 index = func_08930204(game, id.v0, id.v1);
+    if (static_cast<s32>(index) < 0 || static_cast<s32>(index) >= 0x5A) return;
+    const u32 value = frame.at(0u);
+    const u32 holder = frame.at(4u);
+    const u32 wrapper = frame.at(8u);
+    const u32 source = frame.at(0xCu);
+    const u32 result = frame.at(0x10u);
+    const u32 temporary = frame.at(0x14u);
+    func_08A57854(game, source, key);
+    const u32 owner = word(game, source);
+    if (owner == 0u) gt_core_null_object_check(game);
+    const u32 method = word(game, word(game, owner) + 0x9Cu);
+    func_08A69B3C(game, value, 0x08C97E54u);
+    const u32 block = func_08A5BC20(game, 0x18u, 4u);
+    func_08A76ACC(game, block);
+    put(game, block, 0x08CB6B88u);
+    func_08A6972C(game, block + 0x14u, value);
+    put(game, holder, block);
+    func_08A76AB4(game, wrapper, holder);
+    func_08A69D68(game, value);
+    call_pointer(game, method, {result, owner, wrapper});
+    object = word(game, result);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 getter = word(game, table + 0x84u);
+    low_word_before(game, table);
+    high_word_before(game, getter);
+    call_address(game, getter, {temporary, object, index});
+    if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, result);
+    gt_core_holder_destroy(game, wrapper);
+    gt_core_holder_destroy(game, source);
 }
 
 } // namespace gt::game

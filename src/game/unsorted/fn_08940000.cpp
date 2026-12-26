@@ -280,6 +280,85 @@ GT_FUNCTION(0x089418ACu, func_089418AC, Void, (Game &game)) {
     } while (source != end);
 }
 
+// Fills the section output from the packed record, the percentage byte, the mode and the config object; scale_in is a
+// scale. Writes the height, two vector pairs and the scalar parameters.
+GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, u32 output, u32 record, u32 percentage_arg, u32 mode_arg, u32 config, float scale_in)) {
+    const u32 percentage = percentage_arg & 0xFFu;
+    const s32 mode = signed_of(mode_arg);
+    Frame frame(game, 0x70u);
+    const float factor = psp_mul(static_cast<float>(static_cast<s32>(percentage)), 0.01f);
+    const s32 first_angle = s16_at(game, record + 0x12u);
+    if ((mode == 1 || mode == 3) && first_angle > 0) {
+        func_0895EDD8(game, frame.at(0x28u), frame.at(0x2Cu), scale_in, factor,
+                      static_cast<float>(first_angle) / 100.0f);
+        put_float(game, output + 0x14u, float_at(game, frame.at(0x2Cu)));
+    } else {
+        const float other = static_cast<float>(s16_at(game, record + 0x10u));
+        put_float(game, output + 0x14u, psp_mul(factor, psp_mul(factor, other * 980.0f)));
+    }
+    const float scale = func_089416B8(game, percentage);
+    const bool spline = mode == 1 || mode == 2;
+    bool vectors_from_floats = false;
+    if (spline) {
+        const s32 high = s16_at(game, record + 0x14u);
+        if (high > 0) {
+            const s32 second_angle = s16_at(game, record + 0x16u);
+            if (second_angle > 0) {
+                func_0895EE04(game, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu),
+                              frame.at(0x20u), frame.at(0x24u), scale_in, float_at(game, output + 0x14u), factor,
+                              static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
+                put_float(game, frame.at(0x0u), float_at(game, frame.at(0x20u)));
+                put_float(game, frame.at(0x4u), float_at(game, frame.at(0x24u)));
+                put_float(game, frame.at(0x8u), float_at(game, frame.at(0x10u)));
+                put_float(game, frame.at(0xCu), float_at(game, frame.at(0x18u)));
+                vectors_from_floats = true;
+            }
+        }
+    }
+    if (!vectors_from_floats) {
+        func_089416D4(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), u8_at(game, record + 4u),
+                      u8_at(game, record + 5u), u8_at(game, record + 6u), u8_at(game, record + 7u));
+    }
+    func_08941750(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), factor, scale);
+    if (u8_at(game, 0x08CDE655u) != 0u) {
+        put_float(game, output + 0x18u, float_at(game, frame.at(0x0u)));
+        put_float(game, output + 0x1Cu, float_at(game, frame.at(0x8u)));
+        put_float(game, output + 0x20u, float_at(game, frame.at(0x4u)));
+        put_float(game, output + 0x24u, float_at(game, frame.at(0xCu)));
+    } else {
+        func_08941784(game, output + 0x18u, output + 0x1Cu, output + 0x20u, float_at(game, frame.at(0x0u)),
+                      float_at(game, frame.at(0x8u)), float_at(game, frame.at(0x4u)),
+                      float_at(game, frame.at(0xCu)));
+    }
+    if (vectors_from_floats) {
+        put_float(game, frame.at(0x0u), float_at(game, frame.at(0x20u)));
+        put_float(game, frame.at(0x4u), float_at(game, frame.at(0x24u)));
+        put_float(game, frame.at(0x8u), float_at(game, frame.at(0x14u)));
+        put_float(game, frame.at(0xCu), float_at(game, frame.at(0x1Cu)));
+    } else {
+        func_089416D4(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), u8_at(game, record + 8u),
+                      u8_at(game, record + 9u), u8_at(game, record + 0xAu), u8_at(game, record + 0xBu));
+    }
+    func_08941750(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), factor, scale);
+    if (u8_at(game, 0x08CDE655u) != 0u) {
+        put_float(game, output + 0x28u, float_at(game, frame.at(0x0u)));
+        put_float(game, output + 0x2Cu, float_at(game, frame.at(0x8u)));
+        put_float(game, output + 0x30u, float_at(game, frame.at(0x4u)));
+        put_float(game, output + 0x34u, float_at(game, frame.at(0xCu)));
+    } else {
+        func_08941784(game, output + 0x28u, output + 0x2Cu, output + 0x30u, float_at(game, frame.at(0x0u)),
+                      float_at(game, frame.at(0x8u)), float_at(game, frame.at(0x4u)),
+                      float_at(game, frame.at(0xCu)));
+    }
+    put(game, output + 0x38u, 0u);
+    put(game, output + 0x50u, 0u);
+    put8(game, output + 0x5Cu, 0u);
+    put_float(game, output + 0x38u, psp_mul(psp_mul(static_cast<float>(u8_at(game, record + 1u)), 10.0f), 9.8f));
+    const u32 second_byte = u8_at(game, record + 2u);
+    put_float(game, output + 0x3Cu, psp_mul(psp_mul(static_cast<float>(second_byte), 10000.0f), 9.8f));
+    put_float(game, output + 0x48u, psp_mul(psp_mul(static_cast<float>(u8_at(game, record + 0xDu)), 10.0f), 9.8f));
+}
+
 // func_0894268C(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at
 // +0x4A8; the byte table, rows of 0x18, at +0x1318).
 GT_FUNCTION(0x0894268Cu, func_0894268C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {

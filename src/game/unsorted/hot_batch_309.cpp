@@ -133,23 +133,6 @@ static void pair_visit(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     release_handle(rt, ctx, word(rt, out_c), frame.at(0x0u));
 }
 
-// 0x08AA53C4 (a0 = the object, a1 = the mode, a2 = a table of two records): for mode 2 (v0 = 2 otherwise) the pair is visited with
-// 0x08AA51E0 as the middle call (see pair_visit).
-void func_08AA53C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {31u, 0x30u}, {19u, 0x2Cu}, {16u, 0x20u}});
-    ctx.gpr[2] = 2u;
-    if (ctx.gpr[5] != 2u) return;
-    pair_visit(rt, ctx, frame, ctx.gpr[4], ctx.gpr[6], 0x08AA51E0u);
-}
-// 0x08AA575C (a0 = the object, a1 = the mode, a2 = a table of two records): as 0x08AA53C4, with 0x08AA553C as the middle call (see pair_visit).
-void func_08AA575C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {31u, 0x30u}, {19u, 0x2Cu}, {16u, 0x20u}});
-    ctx.gpr[2] = 2u;
-    if (ctx.gpr[5] != 2u) return;
-    pair_visit(rt, ctx, frame, ctx.gpr[4], ctx.gpr[6], 0x08AA553Cu);
-}
 // The body shared by 0x08A6ED00 and 0x08A6EE88 (their asm is the same). For a count above 0 (signed): the word at `pointer` (non-null, 0x08CB06B8
 // asserts) is an object whose virtual +0xC fills sp+8; the word at `second_pointer` (also non-null) is one whose +0xC fills sp+0xC. For a count of at least 2
 // the word at second_pointer +4 gives a value through its virtual +0x3C. 0x08B8D750(sp+8, the sp+0xC word, the value, the word before that word) gives
@@ -211,19 +194,6 @@ static void scan_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, G
     call_here(rt, ctx, 0x08A5B9ECu);
 }
 
-// 0x08A6ED00 (a0 = the object, a1 = a pointer, a2 = a count, a3 = a second pointer): see scan_pair.
-void func_08A6ED00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x24u}, {16u, 0x10u}});
-    scan_pair(rt, ctx, frame, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]);
-}
-// 0x08A6EE88 (a0 = the object, a1 = a pointer, a2 = a count, a3 = a second pointer): the same body as 0x08A6ED00 (see scan_pair).
-void func_08A6EE88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x24u}, {16u, 0x10u}});
-    scan_pair(rt, ctx, frame, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -234,7 +204,3 @@ void func_08A6EE88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT309(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_309::name, gt::ReturnKind::kind)
-HOT309(0x08AA53C4u, func_08AA53C4, Word);
-HOT309(0x08AA575Cu, func_08AA575C, Word);
-HOT309(0x08A6ED00u, func_08A6ED00, Word);
-HOT309(0x08A6EE88u, func_08A6EE88, Word);

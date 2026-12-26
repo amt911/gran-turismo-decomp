@@ -72,39 +72,6 @@ void construct_with_stack_word(Runtime &rt, AllegrexContext &ctx, u32 base, u32 
     ctx.gpr[2] = self;
 }
 
-void func_08854CAC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CBD238u, 0x18u, 0x14u); }
-
-// The 0x0887E1E0 family: vtable at +0, members at +0x0C / +0x10.
-void func_0886FA20(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF840u, 0x10u, 0x0Cu); }
-void func_0886FBCC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF868u, 0x10u, 0x0Cu); }
-void func_0886FD78(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF890u, 0x10u, 0x0Cu); }
-void func_0886FF24(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF8B8u, 0x10u, 0x0Cu); }
-void func_0886FF5C(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF8B8u, 0x10u, 0x0Cu); }
-void func_088700D0(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF8E0u, 0x10u, 0x0Cu); }
-void func_08870108(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0887E1E0u, 0x08CBF8E0u, 0x10u, 0x0Cu); }
-
-// The 0x0886AD04 family: vtable at +0, members at +0x70 / +0x74.
-void func_0887E528(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0886AD04u, 0x08CC1020u, 0x74u, 0x70u); }
-void func_0887E560(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0886AD04u, 0x08CC0FE8u, 0x74u, 0x70u); }
-void func_0887E598(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0886AD04u, 0x08CC0FE8u, 0x74u, 0x70u); }
-void func_0887E788(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0886AD04u, 0x08CC1058u, 0x74u, 0x70u); }
-void func_0887E8B8(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x0886AD04u, 0x08CC1090u, 0x74u, 0x70u); }
-
-// 0x0891C5DC: a bigger object, members at +0x1E0 / +0x1FC.
-void func_0891C5DC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08926D60u, 0x08CC5D18u, 0x1FCu, 0x1E0u); }
-
-// 0x08991634: the +0x18 member is a byte (`sb`), +0x14 a word.
-void func_08991634(Runtime &rt, AllegrexContext &ctx) {
-    construct(rt, ctx, 0x08A76ACCu, 0x08CCC620u, 0x18u, 0x14u, true);
-}
-// func_08991634 with other constants:
-void func_08A124FC(Runtime &rt, AllegrexContext &ctx) {
-    construct(rt, ctx, 0x089E4AECu, 0x08CD03E0u, 0x24u, 0x20u, true);
-}
-
-void func_089FD9B0(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CB8D28u, 0x18u, 0x14u); }
-void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CD14C0u, 0x18u, 0x14u); }
-
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
@@ -113,21 +80,3 @@ void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A
 } // namespace gt::game
 
 #define NEW888(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_888::name, gt::ReturnKind::kind)
-NEW888(0x08854CACu, func_08854CAC, Word);
-NEW888(0x0886FA20u, func_0886FA20, Word);
-NEW888(0x0886FBCCu, func_0886FBCC, Word);
-NEW888(0x0886FD78u, func_0886FD78, Word);
-NEW888(0x0886FF24u, func_0886FF24, Word);
-NEW888(0x0886FF5Cu, func_0886FF5C, Word);
-NEW888(0x088700D0u, func_088700D0, Word);
-NEW888(0x08870108u, func_08870108, Word);
-NEW888(0x0887E528u, func_0887E528, Word);
-NEW888(0x0887E560u, func_0887E560, Word);
-NEW888(0x0887E598u, func_0887E598, Word);
-NEW888(0x0887E788u, func_0887E788, Word);
-NEW888(0x0887E8B8u, func_0887E8B8, Word);
-NEW888(0x0891C5DCu, func_0891C5DC, Word);
-NEW888(0x08991634u, func_08991634, Word);
-NEW888(0x08A124FCu, func_08A124FC, Word);
-NEW888(0x089FD9B0u, func_089FD9B0, Word);
-NEW888(0x08A31848u, func_08A31848, Word);

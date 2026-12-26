@@ -11,62 +11,6 @@ namespace st_08B6D6B4 {
 
 using namespace gt::game::structured;
 
-// ldexp / scalbn on the soft-float library: (a0:a1 = a double x, a2 = n). Returns the 64-bit result in v0:v1.
-void func_08B6E74C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 n = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    u32 lo = argument(ctx, 0);
-    u32 hi = argument(ctx, 1);
-    // 0x08B71394: lo:hi = a * b.
-    const auto multiply = [&](u32 a_lo, u32 a_hi, u32 b_lo, u32 b_hi) {
-        const u64 product = call_wide(rt, ctx, 0x08B71394u, {a_lo, a_hi, b_lo, b_hi});
-        lo = static_cast<u32>(product);
-        hi = static_cast<u32>(product >> 32);
-    };
-    // copysign(c, x) * c, result in v0:v1.
-    const auto scaled = [&](u32 c_lo, u32 c_hi) {
-        const u64 signed_c = call_wide(rt, ctx, 0x08B6EE10u, {c_lo, c_hi, lo, hi});
-        multiply(static_cast<u32>(signed_c), static_cast<u32>(signed_c >> 32), c_lo, c_hi);
-        give_pair(ctx, lo, hi);
-    };
-    s32 exponent = static_cast<s32>((hi >> 20) & 0x7FFu);
-    if (exponent == 0) {
-        if (((hi & 0x7FFFFFFFu) | lo) == 0u) {
-            give_pair(ctx, lo, hi);
-            return;
-        }
-        multiply(lo, hi, word(rt, 0x08CB68E0u), word(rt, 0x08CB68E4u));
-        exponent = static_cast<s32>((hi >> 20) & 0x7FFu) - 54;
-        if (signed_of(n) < static_cast<s32>(0xFFFF3CB0u)) {
-            multiply(lo, hi, word(rt, 0x08CB68E8u), word(rt, 0x08CB68ECu));
-            give_pair(ctx, lo, hi);
-            return;
-        }
-    }
-    if (exponent == 0x7FF) {
-        const u64 sum = call_wide(rt, ctx, 0x08B71328u, {lo, hi, lo, hi});
-        give_pair(ctx, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
-        return;
-    }
-    exponent += signed_of(n);
-    if (!(exponent < 2047)) {
-        scaled(word(rt, 0x08CB68F0u), word(rt, 0x08CB68F4u));
-        return;
-    }
-    if (exponent > 0) {
-        give_pair(ctx, lo, (hi & ~0x7FF00000u) | (static_cast<u32>(exponent) << 20));
-        return;
-    }
-    if (exponent < -53) {
-        if (static_cast<s32>(0xC350u) < signed_of(n)) scaled(word(rt, 0x08CB68F0u), word(rt, 0x08CB68F4u));
-        else scaled(word(rt, 0x08CB68E8u), word(rt, 0x08CB68ECu));
-        return;
-    }
-    multiply(lo, (hi & ~0x7FF00000u) | (static_cast<u32>(exponent + 54) << 20), word(rt, 0x08CB68F8u),
-             word(rt, 0x08CB68FCu));
-    give_pair(ctx, lo, hi);
-}
-
 } // namespace st_08B6D6B4
 } // namespace gt::game
 
@@ -136,4 +80,3 @@ GT_FUNCTION(0x08B73CB8u, func_08B73CB8, Word, (Game &game, u32 record, u32 out))
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B6E74Cu, gt::game::st_08B6D6B4::func_08B6E74C, gt::ReturnKind::Word);

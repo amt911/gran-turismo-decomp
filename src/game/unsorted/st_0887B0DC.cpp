@@ -33,68 +33,6 @@ static void tail_destroy_313(Runtime &rt, AllegrexContext &ctx, u32 block) {
 
 } // namespace
 
-// Releases the shared block at +0x54 of `self` (clearing +0x50 / +0x54), then the block held by the entry of the table at
-// +0x58 that the byte at +0x25 of the table picks.
-void func_0887D3BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 held = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 block = word(rt, self + 0x54u);
-        put(rt, self + 0x50u, 0u);
-        put(rt, self + 0x54u, 0u);
-        release_block(rt, ctx, block);
-        const u32 table = word(rt, self + 0x58u);
-        const u32 offset = u8_at(rt, table + 0x25u) * 8u + 0x10u;
-        const u32 entry = table + offset;
-        held = word(rt, entry + 8u);
-        put(rt, entry + 4u, 0u);
-        put(rt, entry + 8u, 0u);
-        give(ctx, offset);
-        if (!release_until_destroy_313(rt, ctx, held)) return;
-    }
-    tail_destroy_313(rt, ctx, held);
-}
-
-// Runs 0x0887D3BC on `self`, then releases the shared blocks at +0x5C and +0x54.
-void func_0887D4EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 second = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x0887D3BCu, {self});
-        release_block(rt, ctx, word(rt, self + 0x5Cu));
-        second = word(rt, self + 0x54u);
-        if (!release_until_destroy_313(rt, ctx, second)) return;
-    }
-    tail_destroy_313(rt, ctx, second);
-}
-
-// Destructor of `self`: the owned objects at +4 / +8 (virtual +0x2C), 0x08880874, then the shared blocks at +0x34, +0x18
-// and +0x10.
-void func_088809E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 last = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        for (u32 offset = 4u; offset <= 8u; offset += 4u) {
-            const u32 owned = word(rt, self + offset);
-            if (owned == 0u) continue;
-            call_virtual(rt, ctx, owned, 0x2Cu, {owned});
-            put(rt, self + offset, 0u);
-        }
-        call(rt, ctx, 0x08880874u, {self});
-        release_block(rt, ctx, word(rt, self + 0x34u));
-        const u32 block = word(rt, self + 0x18u);
-        give(ctx, 0x08CBF368u);
-        put(rt, self + 0x20u, 0x08CBF368u);
-        release_block(rt, ctx, block);
-        last = word(rt, self + 0x10u);
-        if (!release_until_destroy_313(rt, ctx, last)) return;
-    }
-    tail_destroy_313(rt, ctx, last);
-}
-
 } // namespace st_0887B0DC
 } // namespace gt::game
 
@@ -301,6 +239,3 @@ GT_FUNCTION(0x08880808u, func_08880808, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0887D3BCu, gt::game::st_0887B0DC::func_0887D3BC, gt::ReturnKind::Word);
-GT_DECOMP(0x0887D4ECu, gt::game::st_0887B0DC::func_0887D4EC, gt::ReturnKind::Word);
-GT_DECOMP(0x088809E8u, gt::game::st_0887B0DC::func_088809E8, gt::ReturnKind::Word);

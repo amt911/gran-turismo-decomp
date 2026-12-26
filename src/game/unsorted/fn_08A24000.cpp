@@ -438,6 +438,36 @@ GT_FUNCTION(0x08A277C0u, MSystemPatch_postProcess, Word, (Game &game, u32 self))
     return gt_core_holder_destroy(game, temporary);
 }
 
+// Makes the product information script class for `holder`: the name symbol, a 0x38-byte object built from it and handed to the
+// holder, then its 32 methods registered through func_08B86FB0 (an empty holder is reported first).
+GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, u32 holder)) {
+    static constexpr u32 methods[][2] = {
+        {0x08CAB594u, 0x08A29408u}, {0x08CAB5B0u, 0x08A29338u}, {0x08CAB5CCu, 0x08A29268u},
+        {0x08CAB5E8u, 0x08A29190u}, {0x08CAB604u, 0x08A290B8u}, {0x08CAB620u, 0x08A29010u},
+        {0x08CAB638u, 0x08A28F68u}, {0x08CAB654u, 0x08A28EC0u}, {0x08CAB66Cu, 0x08A28E18u},
+        {0x08CAB688u, 0x08A28D8Cu}, {0x08CAB6A4u, 0x08A28CE4u}, {0x08CAB6B8u, 0x08A28C3Cu},
+        {0x08CAB6C4u, 0x08A28B94u}, {0x08CAB6D8u, 0x08A28AECu}, {0x08CAB6F0u, 0x08A28A44u},
+        {0x08CAB700u, 0x08A2899Cu}, {0x08CAB710u, 0x08A28884u}, {0x08CAB720u, 0x08A27F20u},
+        {0x08CAB734u, 0x08A287DCu}, {0x08CAB744u, 0x08A28734u}, {0x08CAB75Cu, 0x08A2868Cu},
+        {0x08CAB770u, 0x08A285E4u}, {0x08CAB784u, 0x08A2853Cu}, {0x08CAB798u, 0x08A28494u},
+        {0x08CAB7B0u, 0x08A283ECu}, {0x08CAB7C0u, 0x08A28344u}, {0x08CAB7D0u, 0x08A2829Cu},
+        {0x08CAB7E0u, 0x08A27F68u}, {0x08CAB7F0u, 0x08A27FB0u}, {0x08CAB808u, 0x08A281F4u},
+        {0x08CAB824u, 0x08A280D4u}, {0x08CAB838u, 0x08A2811Cu},
+    };
+    Frame frame(game, 0x20u);
+    func_08A69B3C(game, frame.at(0u), 0x08CAB578u);
+    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, object, frame.at(0u));
+    put(game, frame.at(4u), object);
+    func_08A76AB4(game, holder, frame.at(4u));
+    func_08A69D68(game, frame.at(0u));
+    for (const auto &method : methods) {
+        const u32 target = word(game, holder);
+        if (target == 0u) gt_core_null_object_check(game);
+        func_08B86FB0(game, target, method[0], method[1]);
+    }
+}
+
 GT_FUNCTION(0x08A27F68u, MProductInformation_GetSVNRevision, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     const u32 temporary = frame.at(0u);

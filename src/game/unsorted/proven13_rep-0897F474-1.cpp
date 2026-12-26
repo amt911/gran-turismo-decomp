@@ -119,34 +119,6 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // 0x08938188 (a0 = object, a1 = key): a binary search over the table at word(a0+4) (elements of 8 bytes, keys at +0x14)
 // with 0x08938088 as the comparison; the found element's key answers, else -1. v0 = the key word or -1.
 
-// 0x0897F474 (a0, a1, a2, a3 = pointer to a source): a temporary at sp+8 comes from 0x0897E844, the source's virtual
-// +0xC fills sp+4, 0x0897F34C combines them, the head at sp+4 drops its count and the temporary is destroyed.
-void func_0897F474(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = ctx.gpr[7];
-    // The asm never sets a1 between this jal and the next call that reads it (the asserts), so the callee's leftover
-    // a1 is carried on explicitly, the same way as the destroy at the end.
-    const GuestResult made = call_result(rt, ctx, 0x0897E844u, {frame.at(8u), ctx.gpr[5], ctx.gpr[6]});
-    u32 leftover_a1 = made.a1;
-    const u32 first = word(rt, frame.at(8u));
-    if (first == 0u) leftover_a1 = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA3400u, leftover_a1}).a1;
-    const u32 object = word(rt, source);
-    if (object == 0u) leftover_a1 = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA3390u, leftover_a1}).a1;
-    call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(4u), object});
-    call(rt, ctx, 0x0897F34Cu, {first, frame.at(4u)});
-    const u32 temporary = word(rt, frame.at(4u));
-    const u32 head = temporary - 0xCu;
-    // a1 at the final destroy: -1 when the head is the static one (beq taken); otherwise sp (the bgtz delay slot), or
-    // the leftover of 0x08B8542C when that destroy ran.
-    u32 final_a1 = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        final_a1 = frame.at(0u);
-        if (static_cast<s32>(remaining) <= 0) final_a1 = call_result(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)}).a1;
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), final_a1});
-}
-
 // 0x089C121C (a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC fills
 // sp+4, 0x08B855E0 turns it into the target, the head at sp+4 drops its count and the temporary at sp+8 is destroyed.
 
@@ -217,4 +189,3 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p13::name, gt::ReturnKind::kind)
-NEW539(0x0897F474u, func_0897F474, Word);

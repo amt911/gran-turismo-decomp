@@ -448,6 +448,44 @@ GT_FUNCTION(0x089D5E8Cu, func_089D5E8C, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08965854(game, a0, a1);
 }
 
+// Builds a context and two temporaries from the values, fills the context's fields from four objects through their vtables,
+// and destroys the temporaries and context. Parameters: source (passed on to the context builder), opcode (must be 6,
+// else returns 6), values (the four objects and the words copied at +0 and +4); the leading unused argument is unnamed.
+// Returns the last release's word.
+GT_FUNCTION(0x089D5E94u, func_089D5E94, Word, (Game &game, u32, u32 source, u32 opcode, u32 values)) {
+    Frame frame(game, 0x30u);
+    const u32 context = frame.at(0u);
+    const u32 first = frame.at(0x4u);
+    const u32 second = frame.at(0x8u);
+    if (opcode != 6u) return 6u;
+    func_089D5DF4(game, context, source);
+    func_089AB370(game, first, values);
+    func_089A354C(game, second, values + 0x4u);
+    u32 owner = word(game, context);
+    if (owner == 0u) gt_core_null_object_check(game);
+    put(game, owner + 0x1Cu, word(game, first));
+    owner = word(game, context);
+    if (owner == 0u) gt_core_null_object_check(game);
+    func_089D5B7C(game, owner, word(game, second));
+
+    struct Field { u32 source, slot, target; bool is_float; };
+    static constexpr Field fields[] = {
+        {0x8u, 0x3Cu, 0x28u, false}, {0xCu, 0x3Cu, 0x2Cu, false},
+        {0x10u, 0x54u, 0x34u, true}, {0x14u, 0x54u, 0x38u, true}};
+    for (const Field &field : fields) {
+        owner = word(game, context);
+        if (owner == 0u) gt_core_null_object_check(game);
+        const u32 value = word(game, values + field.source);
+        if (value == 0u) gt_core_null_object_check(game);
+        const GuestResult answer = call_virtual(game, value, field.slot, {value});
+        if (field.is_float) put_float(game, owner + field.target, answer.f0);
+        else put(game, owner + field.target, answer.v0);
+    }
+    gt_core_holder_destroy(game, second);
+    gt_core_holder_destroy(game, first);
+    return gt_core_holder_destroy(game, context);
+}
+
 // 0x089D6070: calls 0x089D5DF4(sp) (a pair of words at sp); with the first word as a pointer, calls 0x08A85B1C(sp+4, word(s0+0x2C) & 0xF),
 // 0x08A5BAD8(a0, word(sp+4)) when a0 != sp+4, then 0x08A5B9EC(sp+4) and 0x08A5B9EC(sp).
 GT_FUNCTION(0x089D6070u, func_089D6070, Word, (Game &game, u32 self, u32 a1)) {

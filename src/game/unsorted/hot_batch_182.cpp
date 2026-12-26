@@ -140,16 +140,6 @@ void release_owner(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08938940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x1F0u); G[17] = G[6]; G[6] = frame.at(0u); G[16] = G[4]; call_here(rt, ctx, 0x08938428u); G[4] = G[16]; G[5] = frame.at(0u); G[6] = G[17]; call_here(rt, ctx, 0x08938808u); } G[16] = s0; G[17] = s1; }
 void func_089B4D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCB198u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CCB3D4u; G[4] += 0x22Cu; put(rt, G[16] + 0x38u, G[2]); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x089E2430u); }
-void func_089F51E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    call_here(rt, ctx, 0x089E4AECu);
-    ctx.gpr[2] = 0x08CCFB80u;
-    put(rt, self, ctx.gpr[2]);
-    ctx.gpr[3] = word(rt, src + 0x14Cu);
-    put(rt, self + 0x20u, ctx.gpr[3]);
-}
 // Stores the word at src+0x10 into the sub-object at self+0x170 (src = a1), after the callee 0x089641C4 on that sub-object when src is not it. a0 ends as the sub-object.
 // Same as 0x089DA90C with the sub-object at self+0x190.
 // Calls 0x089E4AEC on self (a0 unchanged), stores vtable 0x08CCFB80 at self and copies the word at src+0x14C (a1) to self+0x20.
@@ -179,7 +169,6 @@ void func_08C723C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 #define HOT182(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_182::name, gt::ReturnKind::kind)
 // HOT182(0x08938940u, func_08938940, Word);  // no comparable synthetic case yet
 // HOT182(0x089B4D94u, func_089B4D94, Word);  // no comparable synthetic case yet
-HOT182(0x089F51E4u, func_089F51E4, Word);
 // HOT182(0x08A19020u, func_08A19020, Word);  // no comparable synthetic case yet
 // HOT182(0x08A215F0u, func_08A215F0, Word);  // no comparable synthetic case yet
 // HOT182(0x08AB3E04u, func_08AB3E04, Word);  // no comparable synthetic case yet

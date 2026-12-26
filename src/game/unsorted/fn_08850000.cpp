@@ -60,6 +60,108 @@ GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u3
     return gt_core_holder_destroy(game, frame.at(4));
 }
 
+// Script builtin: builds the engine data table of the car in `self_ref` into `result`. argv: use raw maxima (bool), two limits used
+// when it is false, two divisors (stored as reciprocals). Entries 0 and 1 are curves, entries 2..7 are float objects.
+GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u32 result, u32 self_ref, u32 argc, u32 argv)) {
+    Frame frame(game, 0x160u);
+    const s32 given = static_cast<s32>(argc);
+    const auto method = [&game, argv](u32 offset, u32 slot) {
+        const u32 object = word(game, argv + offset);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 table = word(game, object);
+        const u32 target = word(game, table + slot);
+        high_word_before(game, table);
+        return call_pointer(game, target, {object});
+    };
+
+    bool raw = true;
+    if (given > 0) raw = method(0u, 0x3Cu).v0 != 0u;
+    float limit_a = 1000.0f;
+    if (given > 1) limit_a = method(4u, 0x54u).f0;
+    float limit_b = 200.0f;
+    if (given > 2) limit_b = method(8u, 0x54u).f0;
+    float divisor_a = 1.0f;
+    if (given > 3) {
+        divisor_a = method(0xCu, 0x54u).f0;
+        if (divisor_a != 0.0f) divisor_a = 1.0f / divisor_a;
+    }
+    float divisor_b = 1.0f;
+    if (given > 4) {
+        divisor_b = method(0x10u, 0x54u).f0;
+        if (divisor_b != 0.0f) divisor_b = 1.0f / divisor_b;
+    }
+
+    const u32 cast_ref = frame.at(0x20u);
+    func_088547C4(game, cast_ref, self_ref);
+    const u32 self = word(game, cast_ref);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 record = func_08854678(game, self);
+    gt_core_holder_destroy(game, cast_ref);
+    const u32 curve = frame.at(0x28u);
+    func_088A5AF4(game, record, curve);
+    const u32 table_ref = frame.at(0x24u);
+    func_08A98C1C(game, table_ref, 8u);
+    const u32 samples = frame.at(0x38u);
+    const u32 last_sample = frame.at(0x34u);
+    const u32 count = u16_at(game, frame.at(0x36u));
+    const s32 points = static_cast<s32>(count);
+
+    // Curve 0 (torque values at +0x68, first maximum) and curve 1 (values at +0xC8, second maximum).
+    float peak_a = 0.0f;
+    float peak_b = 0.0f;
+    for (u32 pass = 0u; pass < 2u; ++pass) {
+        const u32 buffer = func_08B2B5E0(game, 0x804u);
+        put(game, buffer, count);
+        float top = float_at(game, curve + 4u * pass);
+        const float limit = pass == 0u ? limit_a : limit_b;
+        if (!raw && !(limit < top)) top = limit;
+        const float scale = psp_mul(pass == 0u ? divisor_a : divisor_b, top);
+        const u32 values = frame.at(pass == 0u ? 0x68u : 0xC8u);
+        float best_x = 0.0f;
+        float best_y = 0.0f;
+        for (s32 index = 0; index < points; ++index) {
+            const u32 at = static_cast<u32>(index);
+            const s32 first = s16_at(game, samples);
+            const s32 sample = s16_at(game, samples + 2u * at);
+            const s32 last = static_cast<s32>(u16_at(game, last_sample));
+            const float x = static_cast<float>(sample - first) / static_cast<float>(last - first);
+            put_float(game, buffer + 4u + 8u * at, x);
+            const float y = float_at(game, values + 4u * at) / scale;
+            put_float(game, buffer + 8u + 8u * at, y);
+            if (best_y < y) {
+                best_x = x;
+                best_y = y;
+            }
+        }
+        (pass == 0u ? peak_a : peak_b) = best_x;
+        const u32 buffer_ref = frame.at(pass == 0u ? 0x1Cu : 0x18u);
+        const u32 slot = word(game, word(game, table_ref) + 0x14u) + 4u * pass;
+        func_08A44D9C(game, buffer_ref, buffer, 0x804u, 1u);
+        if (slot != buffer_ref) gt_core_holder_reset(game, slot, word(game, buffer_ref));
+        gt_core_holder_destroy(game, buffer_ref);
+    }
+
+    for (u32 index = 0u; index < 6u; ++index) {
+        float value = 0.0f;
+        switch (index) {
+        case 0u: value = float_at(game, curve); break;
+        case 1u: value = float_at(game, curve + 4u); break;
+        case 2u: break;
+        case 3u: value = static_cast<float>(u16_at(game, last_sample)); break;
+        case 4u: value = peak_a; break;
+        default: value = peak_b; break;
+        }
+        const u32 slot = word(game, word(game, table_ref) + 0x14u) + 8u + 4u * index;
+        if (index == 2u && points > 0) value = static_cast<float>(s16_at(game, samples));
+        const u32 value_ref = frame.at(0x14u - 4u * index);
+        adhoc_new_float_object(game, value_ref, value);
+        if (slot != value_ref) gt_core_holder_reset(game, slot, word(game, value_ref));
+        gt_core_holder_destroy(game, value_ref);
+    }
+    if (result != table_ref) gt_core_holder_reset(game, result, word(game, table_ref));
+    return gt_core_holder_destroy(game, table_ref);
+}
+
 // 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
 GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &game, u32 destination, u32 a1)) {
     Frame frame(game, 0x20u);

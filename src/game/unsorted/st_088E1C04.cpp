@@ -11,15 +11,6 @@ namespace st_088E1C04 {
 
 using namespace gt::game::structured;
 
-// Forwards to the virtual at +0x18 of the object the holder a0 points at, with a1 masked to a byte.
-void func_088E43A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0));
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x18u);
-    give(ctx, target);
-    tail_call(ctx, target, {object, argument(ctx, 1) & 0xFFu});
-}
-
 } // namespace st_088E1C04
 } // namespace gt::game
 
@@ -127,4 +118,3 @@ GT_FUNCTION(0x088E4DFCu, func_088E4DFC, Void, (Game &game, u32 holder, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x088E43A8u, gt::game::st_088E1C04::func_088E43A8, gt::ReturnKind::Word);

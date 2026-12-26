@@ -12,40 +12,6 @@ namespace st_08A5EC30 {
 
 using namespace gt::game::structured;
 
-// Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54 and
-// the byte at +0x58 copied from 0x08CFF20C; ends with a tail call 0x08C22DDC(self+0x24, 0xA).
-void func_08A629FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 sub = self + 0x24u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A76ACCu);
-        put(rt, self, 0x08CCB980u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, 0u);
-        put(rt, self + 0x1Cu, 0u);
-        call(rt, ctx, 0x08A5CB28u);
-        put(rt, self + 0x20u, given(ctx));
-        put(rt, sub + 4u, 0u);
-        put(rt, sub + 8u, 0u);
-        put(rt, sub, 0u);
-        put(rt, self + 0x30u, 0u);
-        put(rt, self + 0x34u, 0u);
-        put(rt, self + 0x38u, 0u);
-        call(rt, ctx, 0x08A72818u, {0u, 0u, 0u, 1u});
-        put(rt, self + 0x3Cu, given(ctx));
-        put(rt, self + 0x40u, 0u);
-        put(rt, self + 0x44u, 0u);
-        put(rt, self + 0x48u, 0u);
-        call(rt, ctx, 0x08A76AA0u, {self + 0x4Cu});
-        put(rt, self + 0x50u, 0u);
-        call(rt, ctx, guest::holder_copy_2, {self + 0x54u, 0x08CF6ED8u});
-        give_pair(ctx, 0x08D00000u, u8_at(rt, 0x08CFF20Cu));
-        put8(rt, self + 0x58u, given_high(ctx));
-    }
-    tail_call(ctx, 0x08C22DDCu, {sub, 0xAu});
-}
-
 } // namespace st_08A5EC30
 } // namespace gt::game
 
@@ -141,4 +107,3 @@ GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, u32 self, u32 other))
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A629FCu, gt::game::st_08A5EC30::func_08A629FC, gt::ReturnKind::Word);

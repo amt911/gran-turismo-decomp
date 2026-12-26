@@ -502,6 +502,61 @@ GT_FUNCTION(0x08893280u, func_08893280, Void, (Game &game, u32 a0, u32 a1, u32 a
     put(game, answer + 0x41Cu, a2);
 }
 
+// Advances the timer object (a0) to the 64-bit tick count a2:a3, converted to seconds (ticks * 0.001). Keeps the start (+0x8458) or elapsed
+// time (+0x8450), calls the callback (+0x30) with {8 or 7, whole seconds} when a countdown second changes, and updates the time left (+0x844C).
+GT_FUNCTION(0x088932A0u, func_088932A0, Void, (Game &game, u32 object, u32, u32 tick_lo, u32 tick_hi)) {
+    Frame frame(game, 0x150u);
+    float ticks;
+    if (signed_of(func_08B6EE4C(game, tick_lo, tick_hi, 0u, 0u)) > 0) {
+        ticks = func_08B6EF68(game, tick_lo, tick_hi);
+    } else {
+        const float half = func_08B6EF68(game, (tick_lo & 1u) | ((tick_hi << 31) | (tick_lo >> 1)), tick_hi >> 1);
+        ticks = half + half;
+    }
+    const u32 at_time = object + 0x8454u;
+    const u32 at_start = object + 0x8458u;
+    const u32 at_elapsed = object + 0x8450u;
+    const u32 at_active = object + 0x8448u;
+    const u32 at_end = object + 0x845Cu;
+    const u32 at_left = object + 0x844Cu;
+    const u32 at_count = object + 0x8460u;
+    const float now = psp_mul(ticks, float_of(0x3A83126Fu));
+    if (float_at(game, at_time) == 0.0f) put_float(game, at_start, now);
+    else put_float(game, at_elapsed, now - float_at(game, at_start));
+    const u32 callback = word(game, object + 0x30u);
+    put_float(game, at_time, now);
+    if (callback == 0u) return;
+    const u32 active = u8_at(game, at_active);
+    if (active == 0u) return;
+    const u32 count = word(game, at_count);
+    if (count != 0u) {
+        const float step = psp_mul(static_cast<float>(signed_of(count)), float_of(0x3A83126Fu));
+        const u32 left = static_cast<u32>(gt::trunc_word(float_at(game, at_left) - step));
+        const u32 remaining = static_cast<u32>(gt::trunc_word((float_at(game, at_end) - now) - step));
+        if (left != remaining && signed_of(left) < 4 && signed_of(left) > 0) {
+            put(game, frame.at(0u), 8u);
+            put(game, frame.at(8u), left);
+            low_word_before(game, 8u);
+            call_address(game, callback, {word(game, object + 0x34u), frame.at(0u), callback});
+        }
+    }
+    const float remaining_time = float_at(game, at_end) - now;
+    const u32 whole_left = static_cast<u32>(gt::trunc_word(float_at(game, at_left)));
+    const u32 whole_remaining = static_cast<u32>(gt::trunc_word(remaining_time));
+    if (whole_left != whole_remaining && signed_of(whole_left) < 4 && signed_of(whole_left) > 0) {
+        const u32 handler = word(game, object + 0x30u);
+        const u32 target = word(game, object + 0x34u);
+        put(game, frame.at(0x98u), 7u);
+        put(game, frame.at(0xA0u), whole_left);
+        call_pointer(game, handler, {target, frame.at(0x98u), whole_left});
+    }
+    put_float(game, at_left, remaining_time);
+    if (remaining_time <= 0.0f) {
+        put_float(game, at_left, 0.0f);
+        put8(game, at_active, 0u);
+    }
+}
+
 GT_FUNCTION(0x0889347Cu, func_0889347C, Void, (Game &game, u32 a0, float f0, float f1)) {
     const float next_f1 = f0 - f1;
     const u32 next_a0 = a0 + (0x10000u);

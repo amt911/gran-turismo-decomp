@@ -143,48 +143,9 @@ struct IndexedLookup {
 // 0x08C26328 (a0 = lookup object, a2 = pointer to the source object, t0 = two-word argument): fills two stack temporaries
 // from t0's two words (0x08A76ABC), calls the second indexed target with them, then releases both temporaries (sp first).
 
-// 0x08A2D840 (a0 = the output string): a lookup and two conversions build a record into sp+8; a string is formatted from it
-// into the output and the record is released (0x08B60804/0x08B8542C unless it is the shared empty block). v0 = the first
-// temporary's release.
-void func_08A2D840(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    const u32 record = frame.at(8u);
-    const u32 text_local = frame.at(0xCu);
-    ctx.gpr[20] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[19] = record;
-    ctx.gpr[17] = text_local;
-    call(rt, ctx, 0x08A2D338u, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAC2A8u});
-    const u32 value = call(rt, ctx, 0x08B09658u, {call(rt, ctx, 0x08A2D1B8u, {holder})});
-    call(rt, ctx, 0x08B85EB8u, {record, value, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
-    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
-    call(rt, ctx, 0x08A5B9ECu, {text_local});
-    const u32 block = word(rt, record);
-    const u32 inner = block - 0xCu;
-    ctx.gpr[16] = inner;  // s0 = inner from here on (the asm reuses s0)
-    if (inner != 0x08D74FD0u) {
-        const s32 shared_answer = static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu}));
-        ctx.gpr[5] = frame.at(0u);  // the bgtz delay slot sets a1 = sp on both outcomes
-        if (shared_answer <= 0) call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-    } else {
-        ctx.gpr[5] = 0xFFFFFFFFu;  // the beq to the final call skips the calls: a1 = -1 from its delay slot
-    }
-    // The last call is the original's `jal 08A5B9EC` on every path: v0, v1 and f0 of its result are what the function returns
-    // (the exit reads the callee's v1 and f0 too), so it keeps all three; a1 is what the asm left there.
-    call_result(rt, ctx, 0x08A5B9ECu, {local, ctx.gpr[5]});
-}
-
 } // namespace
 } // namespace new_batch_main_956_p23
 } // namespace gt::game
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p23::name, gt::ReturnKind::kind)
-NEW956(0x08A2D840u, func_08A2D840, Word);
 

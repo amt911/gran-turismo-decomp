@@ -918,104 +918,9 @@ inline void clear_vector_words(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08A6F4D8(this, source, separator): func_08A98A70(this); the text t = func_08A6BFFC(source) is split at every occurrence of the string *separator (func_08B7CA4C(text, separator) finds the next one): each piece [start, found) is made into a string (func_08C2486C(&piece, start, found, sp + 3)), copied (func_08A6D2D4) and appended to the vector of strings at container + 0x14 with container = this[0]
-// (a null container calls func_08A5BB7C(D_08CB0774) first; a full vector goes through func_08B8A03C(vector, end, value), otherwise func_08A76ABC(end, value) constructs it in place), and the piece is released (release_cell); the rest after the last separator is appended the same way (func_08B85EB8 makes it). v0 = this on every path.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (container == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0774u});`; `if (end != 0u) (void)call_set(rt, ctx, 0x08A76ABCu, {end, copy_cell});`; `if (found != 0u)`
-void func_08A6F4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5], separator_slot = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    (void)call_set(rt, ctx, 0x08A98A70u, {self});
-    const std::uint32_t separator = word(rt, separator_slot);  // s5, the delay slot of the jal
-    const std::uint32_t text = call_set(rt, ctx, 0x08A6BFFCu, {source});
-    std::uint32_t start = text;  // s2
-    std::uint32_t found = call_set(rt, ctx, 0x08B7CA4Cu, {text, separator});  // s3
-    const auto append = [&](std::uint32_t copy_cell, std::uint32_t source_cell) {
-        const std::uint32_t container = word(rt, self);  // s0 / s1
-        if (container == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0774u});
-        const std::uint32_t vector = container + 0x14u;
-        (void)call_set(rt, ctx, 0x08A6D2D4u, {copy_cell, source_cell});
-        const std::uint32_t end = word(rt, vector + 4u), capacity = word(rt, vector + 8u);
-        if (end == capacity) {
-            (void)call_set(rt, ctx, 0x08B8A03Cu, {vector, word(rt, container + 0x18u), copy_cell});
-        } else {
-            ctx.gpr[2] = end + 4u;  // the delay slot of the beqz
-            if (end != 0u) (void)call_set(rt, ctx, 0x08A76ABCu, {end, copy_cell});
-            ctx.gpr[2] = word(rt, vector + 4u) + 4u;
-            put(rt, vector + 4u, ctx.gpr[2]);
-        }
-    };
-    if (found != 0u) {
-        const std::uint32_t separator_length = word(rt, separator - 0xCu);  // s7
-        const std::uint32_t piece = frame.at(0x10u), copy = frame.at(8u);
-        for (;;) {
-            (void)call_set(rt, ctx, 0x08C2486Cu, {piece, start, found, frame.at(3u)});
-            append(copy, piece);
-            start = found + separator_length;
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {copy});
-            found = call_set(rt, ctx, 0x08B7CA4Cu, {start, separator});
-            release_cell(rt, ctx, word(rt, piece), frame.at(1u));
-            if (found == 0u) break;
-        }
-    }
-    const std::uint32_t rest = frame.at(0xCu), copy = frame.at(4u);
-    (void)call_set(rt, ctx, 0x08B85EB8u, {rest, start, frame.at(2u)});
-    append(copy, rest);
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {copy});
-    release_cell(rt, ctx, word(rt, rest), frame.at(0u));
-    ctx.gpr[2] = self;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // The registered instances (one function per address, the row of each member in its call).
 
-void func_08975314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA2CE0u, 0x08CA2D58u>(rt, ctx); }
-void func_089A16CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA4A7Cu, 0x08CA4AF4u>(rt, ctx); }
-void func_089F8B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA84ECu, 0x08CA856Cu>(rt, ctx); }
-void func_08A05D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA8E4Cu, 0x08CA8EC4u>(rt, ctx); }
-void func_0896ED94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x40000000u, 0x08CA2AE4u>(rt, ctx); }
-void func_0896EFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x80000000u, 0x08CA2AF0u>(rt, ctx); }
-void func_0896F7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_b<0x08000000u, 0x08CA2B28u>(rt, ctx); }
-void func_089702C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { notify_then_gate_b<0x20000000u, 0x08CA2B64u, 1u>(rt, ctx); }
-void func_0896F9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B30u>(rt, ctx); }
-void func_0896FE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B48u>(rt, ctx); }
-void func_088D8F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_holder<0x65Cu, false>(rt, ctx); }
-void func_08B9A958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { assign_holder<0u, true>(rt, ctx); }
-void func_08B85F30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x08A76ABCu, 0x08B856F4u, 0x08B85B5Cu, 0x08B85AF4u, 0x08B85A90u, 0x08B859C4u, 0x08B85A28u, 0x08B856B0u, 0x08C97BD8u, 0x08A5B9ECu, 0u, 2u, 0u}>(rt, ctx);
-}
-void func_08C02A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x08A1A718u, 0x08C02658u, 0x08C02894u, 0x08C0282Cu, 0x08C027C8u, 0x08C026FCu, 0x08C02760u, 0x08C02614u, 0x08CA69C4u, 0x08A5B9ECu, 0u, 2u, 0u}>(rt, ctx);
-}
-void func_08C254A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x08A6972Cu, 0x08C25238u, 0x08C24F48u, 0x08C251D0u, 0x08C2516Cu, 0x08C25298u, 0x08C25104u, 0x08C24F04u, 0x08CB0DD4u, 0x08A69D68u, 0x08A6A23Cu, 2u, 0u}>(rt, ctx);
-}
-void func_08C0729C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x0896418Cu, 0x08C06694u, 0x08C06634u, 0x08C068C0u, 0x08C0685Cu, 0x08C06790u, 0x08C067F4u, 0x08C06684u, 0x08CA75D0u, 0u, 0x089641C4u, 4u, 0x10u, 0x50u, 0x20u, 0x10u}>(rt, ctx);
-}
-void func_08C12BDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x089FA280u, 0x08C124BCu, 0x08C1222Cu, 0x08C1251Cu, 0x08C12458u, 0x08C1238Cu, 0x08C123F0u, 0x08C12060u, 0x08CA9108u, 0x089F9B74u, 0x089FB570u, 4u, 0x10u, 0x50u, 0x20u, 0xCu}>(rt, ctx);
-}
-void func_08BDDD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_bytes<FillInsertBytesRow{0x08BDD978u, 0x08BDDA10u, 0x08BDD948u, 0x08BDDA3Cu, 0x08BDDB70u, 0x08B8CFA8u, 0x08BDD7B8u, 0x08CA1ABCu}>(rt, ctx);
-}
-void func_08BDE864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_bytes<FillInsertBytesRow{0x08BDD9DCu, 0x08BDDA74u, 0x08BDD9ACu, 0x08BDDAA0u, 0x08BDDC38u, 0x08B8CFF0u, 0x08BDD7C8u, 0x08CA1ABCu}>(rt, ctx);
-}
-void func_08B8AB38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_scalar<FillInsertScalarRow{0x08B8A6ACu, 0x08B8A6D8u, 0x08B8A684u, 0x08B8A6FCu, 0x08B8A7F8u, 0x08B8A7D0u, 0x08B8A644u, 0x08C99680u, 0u, false}>(rt, ctx);
-}
-void func_08BFB68C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_scalar<FillInsertScalarRow{0x08BF8DBCu, 0x08BF8E18u, 0x08BF8D94u, 0x08BF8E3Cu, 0x08BF91E8u, 0x08BF9218u, 0x08BF8B48u, 0x08CA5158u, 1u, false}>(rt, ctx);
-}
-void func_08BEF324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_scalar<FillInsertScalarRow{0x08BEF114u, 0x08BEF068u, 0x08BEF0ECu, 0x08BEF0BCu, 0x08BEF178u, 0x08BEF150u, 0x08BEEA84u, 0x08CA3870u, 2u, false}>(rt, ctx);
-}
-void func_08C01FB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_scalar<FillInsertScalarRow{0x08C01F20u, 0x08C01EDCu, 0x08C01F54u, 0x08C01F80u, 0x08C01EA4u, 0x08C01E78u, 0x08C01F00u, 0x08CA6734u, 3u, false}>(rt, ctx);
-}
-void func_08C4B8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    fill_insert_scalar<FillInsertScalarRow{0x08C499C0u, 0x08C4AF08u, 0x08C4AE20u, 0x08C4AF2Cu, 0x08C46FA4u, 0x08C4B13Cu, 0x08C499B0u, 0x08CB4AFCu, 0u, true}>(rt, ctx);
-}
 [[maybe_unused]] void func_089B2014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { args_to_vector<0x089B1FCCu>(rt, ctx); }
 [[maybe_unused]] void func_089B2324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { args_to_vector<0x089B22A4u>(rt, ctx); }
 
@@ -1027,30 +932,5 @@ void func_08C4B8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT93N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_93::name, gt::ReturnKind::kind)
 // Not registered (its only compared case, equal, changed no memory): HOT93(0x088EFA1Cu, func_088EFA1C, Word);
 // Not registered (its 8 compared cases, equal, changed no memory (the singleton already existed in all of them)): HOT93(0x08A17818u, func_08A17818, Word);
-HOT93(0x08A6F4D8u, func_08A6F4D8, Word);
-HOT93(0x08975314u, func_08975314, Word);
-HOT93(0x089A16CCu, func_089A16CC, Word);
-HOT93(0x089F8B2Cu, func_089F8B2C, Word);
-HOT93(0x08A05D3Cu, func_08A05D3C, Word);
-HOT93(0x0896ED94u, func_0896ED94, Word);
-HOT93(0x0896EFACu, func_0896EFAC, Word);
-HOT93(0x0896F7C4u, func_0896F7C4, Word);
-HOT93(0x089702C8u, func_089702C8, Word);
-HOT93(0x0896F9DCu, func_0896F9DC, Word);
-HOT93(0x0896FE3Cu, func_0896FE3C, Word);
-HOT93(0x088D8F8Cu, func_088D8F8C, Word);
-HOT93(0x08B9A958u, func_08B9A958, Word);
-HOT93(0x08B85F30u, func_08B85F30, Word);
-HOT93(0x08C02A4Cu, func_08C02A4C, Word);
-HOT93(0x08C254A8u, func_08C254A8, Word);
-HOT93(0x08C0729Cu, func_08C0729C, Word);
-HOT93(0x08C12BDCu, func_08C12BDC, Word);
-HOT93(0x08BDDD68u, func_08BDDD68, Word);
-HOT93(0x08BDE864u, func_08BDE864, Word);
-HOT93(0x08B8AB38u, func_08B8AB38, Word);
-HOT93(0x08BFB68Cu, func_08BFB68C, Word);
-HOT93(0x08BEF324u, func_08BEF324, Word);
-HOT93(0x08C01FB8u, func_08C01FB8, Word);
-HOT93(0x08C4B8C0u, func_08C4B8C0, Word);
 // Not registered (every case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT93(0x089B2014u, func_089B2014, Word);
 // Not registered (every case stops on the import stub sceDisplay::0x46F186C3 (not comparable), compared 0): HOT93(0x089B2324u, func_089B2324, Word);

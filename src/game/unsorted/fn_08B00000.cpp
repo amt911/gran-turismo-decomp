@@ -57,6 +57,58 @@ GT_FUNCTION(0x08B00DF0u, func_08B00DF0, Void, (Game &game, u32 element, u32 a1))
     }
 }
 
+// Removes the elements of a container's chain that the owner does not keep, updating the owner's head index.
+// `owner` is the owner object and `container` the container whose chain and records are inspected.
+GT_FUNCTION(0x08B00E90u, func_08B00E90, Void, (Game &game, u32 owner, u32 container)) {
+    Frame frame(game, 0xB0u);
+    const u32 chain = frame.at(0x60u);
+    const u32 iterator = frame.at(0x80u);
+    const u32 answer = frame.at(0x90u);
+
+    const s32 head = s16_at(game, owner + 0xECu);
+    if (head < 0) return;
+
+    // The chain block for the head element, and the iterator on it.
+    const u32 vector = container + 0x44u;
+    const u32 base = word(game, vector);
+    const u32 first = base + (static_cast<u32>(head) << 3);
+    s32 first_index = -1;
+    if (first != 0u) first_index = static_cast<std::int16_t>(static_cast<s32>(first - base) >> 3);
+    put16(game, chain, static_cast<std::uint16_t>(first_index));
+    put16(game, chain + 2u, 0xFFFFu);
+    put(game, chain + 4u, 0u);
+    put(game, chain + 8u, vector);
+    u32 element = 0u;
+    if (first_index >= 0) element = word(game, vector) + (static_cast<u32>(first_index) << 3);
+    put(game, iterator, word(game, frame.at(0x40u)));
+    put(game, iterator + 4u, vector);
+    put(game, iterator + 8u, element);
+    put(game, iterator + 0xCu, 0u);
+
+    while (element != 0u) {
+        bool keep = (u16_at(game, element) & 1u) != 0u;
+        if (!keep) {
+            const u32 record = word(game, container) + static_cast<u32>(s16_at(game, element + 2u)) * 0xF0u;
+            keep = (u16_at(game, record + 0xE2u) & u16_at(game, owner + 0xE2u) & 4u) != 0u;
+        }
+        if (!keep) {
+            func_08C46854(game, answer, chain, iterator);
+            put(game, iterator, word(game, answer));
+            put(game, iterator + 4u, word(game, answer + 4u));
+            put(game, iterator + 8u, word(game, answer + 8u));
+            put(game, iterator + 0xCu, word(game, answer + 0xCu));
+            func_08B016F4(game, container, element);
+            element = word(game, iterator + 8u);
+            continue;
+        }
+        put(game, iterator + 0xCu, element);
+        const s32 next = s16_at(game, element + 6u);
+        put(game, iterator + 8u, next >= 0 ? word(game, word(game, iterator + 4u)) + (static_cast<u32>(next) << 3) : 0u);
+        element = word(game, iterator + 8u);
+    }
+    put16(game, owner + 0xECu, static_cast<std::uint16_t>(u16_at(game, chain)));
+}
+
 // 0x08B01070 (a0 = a node holding a signed half index at +4, a1 = the container): a negative index answers itself; else
 // the record at container[+0x60] + index * 84 is walked through its signed half link at +0x52, each handed to
 // 0x08B014BC(container, record, next * 84, next); +4 becomes 0xFFFF and v0 = -1.

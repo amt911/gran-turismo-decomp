@@ -106,26 +106,6 @@ static void step_object_146(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Runs the bound method of the object in a0 once (see run_once_146).
-void func_08BD6860(Runtime &rt, AllegrexContext &ctx) {
-    run_once_146(rt, ctx);
-}
-
-// One step of the object in a0 for the request in a1 (see step_object_146).
-void func_08BD6A6C(Runtime &rt, AllegrexContext &ctx) {
-    step_object_146(rt, ctx);
-}
-
-// Runs the bound method of the object in a0 once (see run_once_146).
-void func_08BD6E64(Runtime &rt, AllegrexContext &ctx) {
-    run_once_146(rt, ctx);
-}
-
-// One step of the object in a0 for the request in a1 (see step_object_146).
-void func_08BD7070(Runtime &rt, AllegrexContext &ctx) {
-    step_object_146(rt, ctx);
-}
-
 } // namespace st_08BD64D4
 } // namespace gt::game
 
@@ -304,7 +284,3 @@ GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, u32 base, s32 hole, s
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BD6860u, gt::game::st_08BD64D4::func_08BD6860, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD6A6Cu, gt::game::st_08BD64D4::func_08BD6A6C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD6E64u, gt::game::st_08BD64D4::func_08BD6E64, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD7070u, gt::game::st_08BD64D4::func_08BD7070, gt::ReturnKind::Word);

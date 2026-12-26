@@ -117,38 +117,9 @@ s32 trunc_word(float value) {
 // 0x08A24DAC: 0x08AB9270(this), 0x08AB9284 on +0x10 and +0x34, the 0x08D74FDC members at +0x68 and +0x64, the 1.0f
 // fields, 0x08ABB9E8(0) into +0x58 and this stored at +0x20 / +0x44; v0 = the allocation.
 
-// 0x08A188E0 (a0 = object, f12/f13/f14 = three channels): 0x08B2E05C answers a 64-bit base (v0:v1) for the index
-// trunc(f12*1000) scaled by 1000 bytes; +0x280/+0x284 take that address, +0x288 and +0x28C the trunc(f13*255) and
-// trunc(f14*255) bytes; v0 is the second of them.
-void func_08A188E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float f12 = float_reg(ctx, 12);
-    const float f13 = float_reg(ctx, 13);
-    const float f14 = float_reg(ctx, 14);
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult base = call_full(rt, ctx, 0x08B2E05Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]},
-                                       {f12, f13, f14});
-    const s32 index = trunc_word(psp_mul(f12, 1000.0f));
-    const s32 green = trunc_word(psp_mul(f13, 255.0f));
-    const s32 blue = trunc_word(psp_mul(f14, 255.0f));
-    const u32 scaled = static_cast<u32>(index);
-    u32 offset = (scaled << 7) - (scaled << 2);
-    offset += scaled;
-    offset <<= 3;
-    const u32 low = base.v0 + offset;
-    const u32 carry = low < base.v0 ? 1u : 0u;
-    const u32 high = base.v1 + (static_cast<s32>(offset) < 0 ? 0xFFFFFFFFu : 0u) + carry;
-    put(rt, self + 0x28Cu, static_cast<u32>(blue) & 0xFFu);
-    put(rt, self + 0x280u, low);
-    put(rt, self + 0x284u, high);
-    put(rt, self + 0x288u, static_cast<u32>(green) & 0xFFu);
-    ctx.gpr[2] = static_cast<u32>(blue) & 0xFFu;
-}
-
 } // namespace
 
 #define NEW901(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1887::name, gt::ReturnKind::kind)
-NEW901(0x08A188E0u, func_08A188E0, Word);
 
 } // namespace new_batch_main_1887
 } // namespace gt::game

@@ -21,28 +21,6 @@ static void copy_words_121(Runtime &rt, u32 from, u32 to, u32 count) {
 
 } // namespace
 
-// Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
-// constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF.
-void func_08B187E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 0);
-    const u32 priority = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, 0xFFFFu);
-    if (priority != 0xFFFFu) return;
-    const u32 begin = 0x08D63C88u;
-    const u32 end = 0x08D68888u;
-    if (mode == 1u) {
-        give(ctx, 0x08D60000u);
-        for (u32 object = begin; object != end; object += 0x130u) call(rt, ctx, 0x08B0DC34u, {object});
-    } else if (mode == 0u) {
-        u32 object = end;
-        do {
-            object -= 0x130u;
-            call_virtual(rt, ctx, object, 0u, {object});
-        } while (object != begin);
-    }
-}
-
 } // namespace st_08B166F8
 } // namespace gt::game
 
@@ -244,4 +222,3 @@ GT_FUNCTION(0x08B1B0F4u, func_08B1B0F4, Float, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B187E4u, gt::game::st_08B166F8::func_08B187E4, gt::ReturnKind::Word);

@@ -50,79 +50,6 @@ u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(va
 // --- 0x088B1F60 (frame 0xC0): a0 = this, a1 = s3, a2 = source block.
 
 
-// --- 0x088DBC40 (frame 0x40): a0 = this. Two passes over the entries; the first classifies them into a byte array on the frame,
-// the second gives each marked entry a slot in the table at this + 0x130. v0 ends as the frame address of the byte past the last entry.
-void func_088DBC40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 count_first = call(rt, ctx, 0x088D9F80u, {self});
-    const u32 limit = call(rt, ctx, 0x088DAA8Cu, {self});
-    if (!(static_cast<s32>(limit) < static_cast<s32>(count_first))) return;
-    u32 index = 0u;
-    u32 stride = 0u;
-    for (;;) {
-        const u32 count = call(rt, ctx, 0x088D9F80u, {self});
-        if (!(static_cast<s32>(index) < static_cast<s32>(count))) break;
-        put_byte(rt, frame.at(index), 0u);
-        const u32 kind = call(rt, ctx, 0x088E4754u, {word(rt, self + 0x640u), index});
-        if (kind == 2u) {
-            call(rt, ctx, 0x088DB3CCu, {self, index});
-        } else if (kind == 3u) {
-            const GuestResult r = call_full(rt, ctx, 0x088E472Cu, {word(rt, self + 0x640u), index});
-            put(rt, self + 8u * index + 0x58u, r.v0);
-            put(rt, self + 8u * index + 0x5Cu, r.v1);
-            if (r.v0 != 0xFFFFFFFFu || r.v1 != 0xFFFFFFFFu) {
-                const u32 entry = word(rt, self + 0xC0u) + stride;
-                const u32 value = call(rt, ctx, 0x088E4744u, {word(rt, self + 0x640u), index});
-                call(rt, ctx, 0x088E7EBCu, {entry, value});
-            }
-        } else if (kind == 1u) {
-            put_byte(rt, frame.at(index), kind);
-        }
-        ++index;
-        stride += 0x2F8u;
-    }
-    const u32 slots = call(rt, ctx, 0x088DAA8Cu, {self});
-    const GuestResult pair = call_full(rt, ctx, 0x088D9C70u, {self});
-    u32 j = 0u;
-    stride = 0u;
-    for (;;) {
-        const u32 count = call(rt, ctx, 0x088D9F80u, {self});
-        ctx.gpr[2] = frame.at(j);
-        if (!(static_cast<s32>(j) < static_cast<s32>(count))) break;
-        if (byte_at(rt, frame.at(j)) != 0u) {
-            const u32 found = call(rt, ctx, 0x088E7F14u, {word(rt, self + 0xC0u) + stride});
-            u32 s0 = pair.v0;
-            u32 s1 = pair.v1;
-            u32 slot_arg = found;
-            if (found == 0xFFFFFFFFu) {
-                s0 = 0xFFFFFFFFu;
-                s1 = 0xFFFFFFFFu;
-                slot_arg = 0xFFFFFFFFu;
-                if (static_cast<s32>(slots) > 0) {
-                    const u32 table = word(rt, self + 0x130u);
-                    for (u32 k = 0; k != slots; ++k) {
-                        if (static_cast<std::int8_t>(byte_at(rt, table + 0x50u + k)) == -1) {
-                            put_byte(rt, table + 0x50u + k, j);
-                            s0 = pair.v0;
-                            s1 = pair.v1;
-                            slot_arg = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            call(rt, ctx, 0x088E5234u, {word(rt, self + 0x640u), j, slot_arg, ctx.gpr[7], s0, s1});
-            put(rt, self + 8u * j + 0x58u, s0);
-            put(rt, self + 8u * j + 0x5Cu, s1);
-        }
-        ++j;
-        stride += 0x2F8u;
-    }
-    ctx.gpr[2] = frame.at(j);
-}
-
-
 // --- 0x0881B40C (frame 0x10): a0 = destination record, a1 = source record. Header block, a counted table, two 0x190-byte blocks, then 30 chained calls.
 
 
@@ -201,5 +128,4 @@ void escape_string(Runtime &rt, AllegrexContext &ctx, const EscapeStrings &strin
 } // namespace gt::game
 
 #define NEW62(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_62::name, gt::ReturnKind::kind)
-NEW62(0x088DBC40u, func_088DBC40, Word);
 // REGS-END

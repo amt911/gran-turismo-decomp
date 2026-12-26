@@ -12,27 +12,6 @@ namespace st_088D9DD0 {
 
 using namespace gt::game::structured;
 
-// When a1 >= 0 and 0x088D9F80 answers above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls
-// 0x088F8D58(that word, a1); otherwise v0 = 0.
-void func_088DA5F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 limit = argument(ctx, 1);
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (signed_of(limit) >= 0) {
-            const u32 result = call(rt, ctx, 0x088D9F80u, {self, limit});
-            give(ctx, result);
-            if (signed_of(limit) < signed_of(result)) {
-                target = word(rt, self + 0x14Cu);
-                give(ctx, target);
-                if (target != 0u) tail_call(ctx, 0x088F8D58u, {target, limit});
-            }
-        }
-        give(ctx, 0u);
-    }
-}
-
 } // namespace st_088D9DD0
 } // namespace gt::game
 
@@ -151,4 +130,3 @@ GT_FUNCTION(0x088DC804u, func_088DC804, Word, (Game &game, u32 self, u32 kind, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x088DA5F4u, gt::game::st_088D9DD0::func_088DA5F4, gt::ReturnKind::Word);

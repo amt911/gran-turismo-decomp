@@ -258,48 +258,6 @@ u32 count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
     return old;
 }
 
-// 0x088FEFC0 (a0 = a counted pointer {pointer, control}, a1 = the destination one): the destination takes the pointer and the
-// control block (strong count +4, weak count +8, vtable slots 8 / 0xC run when a count reaches zero; the old control is released),
-// then the temporary reference this function took on the source's control is released; the last release ends in a tail call of
-// vtable slot 0xC. v0 as the registers of the original's last operation leave it.
-void func_088FEFC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 dest = ctx.gpr[5];
-    u32 control = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        control = word(rt, source + 4u);
-        const u32 pointer = word(rt, source);
-        if (control != 0u) count_up(rt, ctx, control + 4u);
-        const u32 old_control = word(rt, dest + 4u);
-        ctx.gpr[2] = old_control;
-        put(rt, dest, pointer);
-        if (control != old_control) {
-            if (control != 0u) count_up(rt, ctx, control + 4u);
-            const u32 held = word(rt, dest + 4u);
-            if (held == 0u) {
-                put(rt, dest + 4u, control);
-            } else if (count_down(rt, ctx, held + 4u) != 1u) {
-                put(rt, dest + 4u, control);
-            } else {
-                call_virtual(rt, ctx, held, 8u, {held});
-                if (count_down(rt, ctx, held + 8u) != 1u) {
-                    put(rt, dest + 4u, control);
-                } else {
-                    call_virtual(rt, ctx, held, 0xCu, {held});
-                    put(rt, dest + 4u, control);
-                }
-            }
-        }
-        if (control == 0u) return;
-        if (count_down(rt, ctx, control + 4u) != 1u) return;
-        call_virtual(rt, ctx, control, 8u, {control});
-        if (count_down(rt, ctx, control + 8u) != 1u) return;
-        ctx.gpr[2] = word(rt, control);
-    }
-    tail_call(ctx, word(rt, ctx.gpr[2] + 0xCu), {control});
-}
-
 // 0x08C7A274 (a0 = a stream object, a1 = its construction table, a2, a3 = the arguments of the final 0x08C7835C): the object
 // takes the vtable words of the table (a1+4 for the object, a1+0x18-style values through the offsets stored in the vtables),
 // 0x08C54A7C initialises the virtual base with a null buffer, 0x08C771D4 the member at +0xC, 0x08C7835C(member, a2, a3) decides:
@@ -399,4 +357,3 @@ void destroy_holder_object(Runtime &rt, AllegrexContext &ctx, bool deleting) {
 } // namespace gt::game
 
 #define NEW_MAIN59(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_59::name, gt::ReturnKind::kind)
-NEW_MAIN59(0x088FEFC0u, func_088FEFC0, Word);

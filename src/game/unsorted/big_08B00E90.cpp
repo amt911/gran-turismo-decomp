@@ -46,63 +46,6 @@ u32 half(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 
 } // namespace
 
-void func_08B00E90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 container = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 chain = frame.at(0x60u);
-    const u32 iterator = frame.at(0x80u);
-    const u32 answer = frame.at(0x90u);
-
-    const s32 head = signed_half(rt, owner + 0xECu);
-    if (head < 0) {
-        ctx.gpr[2] = static_cast<u32>(head);
-        return;
-    }
-
-    // The chain block for the head element, and the iterator on it.
-    const u32 vector = container + 0x44u;
-    const u32 base = word(rt, vector);
-    const u32 first = base + (static_cast<u32>(head) << 3);
-    s32 first_index = -1;
-    if (first != 0u) first_index = static_cast<std::int16_t>(static_cast<s32>(first - base) >> 3);
-    rt.memory().store16(chain, static_cast<std::uint16_t>(first_index));
-    rt.memory().store16(chain + 2u, 0xFFFFu);
-    put(rt, chain + 4u, 0u);
-    put(rt, chain + 8u, vector);
-    u32 element = 0u;
-    if (first_index >= 0) element = word(rt, vector) + (static_cast<u32>(first_index) << 3);
-    put(rt, iterator, word(rt, frame.at(0x40u)));
-    put(rt, iterator + 4u, vector);
-    put(rt, iterator + 8u, element);
-    put(rt, iterator + 0xCu, 0u);
-
-    while (element != 0u) {
-        bool keep = (half(rt, element) & 1u) != 0u;
-        if (!keep) {
-            const u32 record = word(rt, container) + static_cast<u32>(signed_half(rt, element + 2u)) * 0xF0u;
-            keep = (half(rt, record + 0xE2u) & half(rt, owner + 0xE2u) & 4u) != 0u;
-        }
-        if (!keep) {
-            call_set(rt, ctx, kChainRemove, {answer, chain, iterator});
-            put(rt, iterator, word(rt, answer));
-            put(rt, iterator + 4u, word(rt, answer + 4u));
-            put(rt, iterator + 8u, word(rt, answer + 8u));
-            put(rt, iterator + 0xCu, word(rt, answer + 0xCu));
-            call_set(rt, ctx, kElementRelease, {container, element});
-            element = word(rt, iterator + 8u);
-            continue;
-        }
-        put(rt, iterator + 0xCu, element);
-        const s32 next = signed_half(rt, element + 6u);
-        put(rt, iterator + 8u, next >= 0 ? word(rt, word(rt, iterator + 4u)) + (static_cast<u32>(next) << 3) : 0u);
-        element = word(rt, iterator + 8u);
-    }
-    ctx.gpr[2] = static_cast<u32>(signed_half(rt, chain));
-    rt.memory().store16(owner + 0xECu, static_cast<std::uint16_t>(half(rt, chain)));
-}
-
 } // namespace big_08B00E90
 } // namespace gt::game
 
-GT_DECOMP(0x08B00E90u, gt::game::big_08B00E90::func_08B00E90, gt::ReturnKind::Word);

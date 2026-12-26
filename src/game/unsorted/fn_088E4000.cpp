@@ -627,6 +627,73 @@ GT_FUNCTION(0x088E60B4u, func_088E60B4, Void, (Game &game, u32 self)) {
     unlock();
 }
 
+// Steps the state machine of the two objects at self + 0 and self + 4. With the mode (+0x50C) at 1, takes the lock at +0x508, dispatches on
+// the state (+0x530) to a virtual, stores the answer as the new state (non-zero: func_088ECAC8; zero: clears +0x525) and releases the lock.
+GT_FUNCTION(0x088E6250u, func_088E6250, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    u32 object = word(game, self);
+    for (u32 index = 0u; index < 2u; ++index) {
+        if (index != 0u) object = word(game, self + 4u);
+        if (object == 0u) continue;
+        const u32 lock = object + 0x508u;
+        if (word(game, object + 0x50Cu) == 1u) {
+            if (word(game, lock) == 0u) put(game, lock, 1u);
+            u32 answer = 0u;
+            bool asked = false;
+            switch (word(game, object + 0x530u)) {
+            case 1u: {
+                const u32 table = word(game, object);
+                const u32 target = word(game, table + 0x90u);
+                const u32 first = index == 0u && word(game, object + 0x534u) != 1u ? 1u : 0u;
+                // v0 and v1 both hold the table at this call
+                low_word_before(game, table);
+                high_word_before(game, table);
+                answer = call_address(game, target, {object, first}).v0;
+                asked = true;
+                break;
+            }
+            case 2u:
+                answer = call_virtual(game, object, 0x94u, {object}).v0;
+                asked = true;
+                break;
+            case 3u:
+                answer = call_virtual(game, object, 0x98u, {object}).v0;
+                asked = true;
+                break;
+            case 4u:
+                answer = call_virtual(game, object, 0x9Cu, {object}).v0;
+                asked = true;
+                break;
+            case 5u:
+                answer = call_virtual(game, object, 0xA0u, {object}).v0;
+                asked = true;
+                break;
+            case 6u: {
+                asked = true;
+                if (index == 0u) {
+                    const u32 second = word(game, self + 4u);
+                    if (second == 0u || word(game, second + 0x530u) == 6u) {
+                        func_088E60B4(game, self);
+                        if (func_088EE660(game, object) == 0u) break;
+                    }
+                }
+                answer = call_virtual(game, object, 0x8Cu, {object}).v0;
+                break;
+            }
+            default: break;
+            }
+            put(game, object + 0x530u, answer);
+            if (answer != 0u) {
+                func_088ECAC8(game);
+            } else if (asked) {
+                put8(game, object + 0x525u, 0u);
+            }
+        }
+        if (word(game, lock) == 1u) put(game, lock, 0u);
+    }
+    return 2u;
+}
+
 // 0x088E649C (a0 = a holder, a1 = a byte): with the lock 0x08B344E0 taken on the first object's block at +0xEC, its
 // virtual at vtable +0x50 (a1 = -1) answers an object whose byte at +0xA takes the value; unlocked with 0x08B3457C.
 // When the second object at +4 exists the same runs on its block, and the work continues in the tail call

@@ -142,97 +142,6 @@ void default_string_into(Runtime &rt, AllegrexContext &ctx, u32 out, u32 slot) {
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-void func_089BD8EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 table = word(rt, self + 0x5Cu);
-    if (table == 0u) {
-        default_string_into(rt, ctx, out, frame.at(4u));
-        return;
-    }
-    const u32 found = call(rt, ctx, 0x08BFE8D8u, {table, key});
-    if (word(rt, self + 0x5Cu) + 4u == found) {
-        default_string_into(rt, ctx, out, frame.at(8u));
-        return;
-    }
-    const u32 entry_slot = frame.at(0x14u);
-    call(rt, ctx, 0x089FCC10u, {entry_slot, found + 0x14u});
-    u32 entry = word(rt, entry_slot);
-    const u32 first_entry = entry;
-    check_not_null(rt, ctx, entry, 0x08CA5CE4u);
-    entry = word(rt, entry_slot);
-    const u32 info = word(rt, first_entry + 0x48u);
-    check_not_null(rt, ctx, entry, 0x08CA5CE4u);
-    if (out != entry + 0x68u) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, entry + 0x68u)});
-    if (word(rt, out) != 0u) {
-        call(rt, ctx, 0x08A5B9ECu, {entry_slot});
-        return;
-    }
-    call(rt, ctx, 0x089C9C34u, {frame.at(0x18u)});
-    const u32 context = call(rt, ctx, 0x089BD660u, {self});
-    call(rt, ctx, 0x089BAC14u, {frame.at(0x1Cu)});
-    call(rt, ctx, 0x089B39DCu, {frame.at(0x20u), context});
-    call(rt, ctx, 0x08AA4748u, {frame.at(0x10u), frame.at(0x20u)});
-    call(rt, ctx, 0x08B855E0u, {frame.at(0x20u), frame.at(0x10u)});
-    string_release(rt, ctx, word(rt, frame.at(0x10u)), frame.at(1u));
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(0x20u), 0x08CA5DBCu, 1u});
-    u32 object = word(rt, entry_slot);
-    check_not_null(rt, ctx, object, 0x08CA5CE4u);
-    const u32 name = call(rt, ctx, 0x089FC900u, {object});
-    call(rt, ctx, 0x08B89054u, {frame.at(0x20u), name});
-    object = word(rt, frame.at(0x18u));
-    check_not_null(rt, ctx, object, 0x08CA5D54u);
-    call(rt, ctx, 0x089C843Cu, {object});
-    const u32 sink = word(rt, frame.at(0x18u));
-    check_not_null(rt, ctx, sink, 0x08CA5D54u);
-    call(rt, ctx, 0x089B3484u, {frame.at(0xCu), context});
-    call(rt, ctx, 0x089C8294u, {sink, frame.at(0xCu)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    if (call(rt, ctx, 0x089C9CE4u, {frame.at(0x20u), frame.at(0x1Cu)}) != 0u) {
-        call(rt, ctx, 0x089B8F38u, {info, word(rt, frame.at(0x1Cu)), word(rt, entry_slot)});
-        call(rt, ctx, 0x08A7D5FCu, {self, out, key});
-        entry = word(rt, entry_slot);
-        check_not_null(rt, ctx, entry, 0x08CA5CE4u);
-        if (out != entry + 0x68u) call(rt, ctx, 0x08A5BAD8u, {entry + 0x68u, word(rt, out)});
-        u32 target = word(rt, frame.at(0x1Cu));
-        check_not_null(rt, ctx, target, 0x08CA5CB0u);
-        call_virtual(rt, ctx, target, 0x12Cu);
-        target = word(rt, frame.at(0x1Cu));
-        check_not_null(rt, ctx, target, 0x08CA5CB0u);
-        call_virtual(rt, ctx, target, 0x130u);
-        u32 flags = word(rt, self + 0x60u);
-        if ((flags & 0x20u) != 0u) {
-            const u32 first = word(rt, frame.at(0x1Cu));
-            check_not_null(rt, ctx, first, 0x08CA5CB0u);
-            target = word(rt, frame.at(0x1Cu));
-            const u32 handler = word(rt, word(rt, first) + 0x150u);
-            check_not_null(rt, ctx, target, 0x08CA5CB0u);
-            const u32 argument = call(rt, ctx, 0x089BB23Cu, {target});
-            call_indirect(rt, ctx, handler, {first, argument});
-            flags = word(rt, self + 0x60u);
-        }
-        if ((flags & 0x80u) != 0u) {
-            const u32 first = word(rt, frame.at(0x1Cu));
-            check_not_null(rt, ctx, first, 0x08CA5CB0u);
-            target = word(rt, frame.at(0x1Cu));
-            const u32 handler = word(rt, word(rt, first) + 0x160u);
-            check_not_null(rt, ctx, target, 0x08CA5CB0u);
-            const u32 argument = call(rt, ctx, 0x089BD668u, {target});
-            call_indirect(rt, ctx, handler, {first, argument});
-        }
-    }
-    object = word(rt, frame.at(0x18u));
-    check_not_null(rt, ctx, object, 0x08CA5D54u);
-    call(rt, ctx, 0x089C83A4u, {object});
-    string_release(rt, ctx, word(rt, frame.at(0x20u)), frame.at(0u));
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    call(rt, ctx, 0x08A5B9ECu, {entry_slot});
-}
-
 // 0x089E8408 (a0 = object, a1 = flag, a2 = width, a3 = height): the two-dimensional sibling of func_089CFE68. The element count is
 // width * height (low 32 bits); the two element vectors sit at +0x168 + 12 * selector (begin, end), the selector is the word at +0x180.
 // v0 = the last call's result, or the vector record's base when the size already matched.
@@ -276,52 +185,11 @@ void send_field(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 
 }
 } // namespace serialize_08A24584
 
-void func_08A24584(Runtime &rt, AllegrexContext &ctx) {
-    using namespace serialize_08A24584;
-    const u32 self = ctx.gpr[4];
-    u32 table = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 inner = frame.at(0x4Cu);
-    const u32 outer = frame.at(0x48u);
-    put(rt, frame.at(0x54u), self);
-    u32 pass = 0u;
-    put(rt, frame.at(0x50u), 0u);
-    do {
-        call(rt, ctx, 0x08A98A70u, {outer});
-        if (static_cast<s32>(word(rt, table + 0xCu)) > 0) {
-            const u32 empty = word(rt, 0x08CB606Cu);
-            s32 index = 0;
-            do {
-                const u32 array = word(rt, table + 0x10u);
-                const u32 record = array + (static_cast<u32>(index) << 4);
-                call(rt, ctx, 0x08A813F4u, {inner});
-                auto half = [&](u32 offset) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(record + offset)))); };
-                send_field(rt, ctx, frame, inner, empty, 0x08CAAE4Cu, 0x40u, 0x44u, 0x3Cu, 9u, 4u, half(0u));
-                send_field(rt, ctx, frame, inner, empty, 0x08CAAE58u, 0x34u, 0x38u, 0x30u, 8u, 3u, half(2u));
-                send_field(rt, ctx, frame, inner, empty, 0x08CAAE60u, 0x28u, 0x2Cu, 0x24u, 7u, 2u, half(4u));
-                send_field(rt, ctx, frame, inner, empty, 0x08CAAE68u, 0x1Cu, 0x20u, 0x18u, 6u, 1u, half(6u));
-                send_field(rt, ctx, frame, inner, empty, 0x08CAAE70u, 0x10u, 0x14u, 0x0Cu, 5u, 0u, word(rt, record + 8u));
-                push_node(rt, ctx, word(rt, outer), inner);
-                ++index;
-            } while (index < static_cast<s32>(word(rt, table + 0xCu)));
-        }
-        push_node(rt, ctx, word(rt, word(rt, frame.at(0x54u))), outer);
-        table += 8u;
-        pass = word(rt, frame.at(0x50u)) + 1u;
-        put(rt, frame.at(0x50u), pass);
-    } while (pass != 2u);
-    ctx.gpr[2] = 2u;
-    ctx.gpr[3] = pass;
-}
-
 } // namespace
 } // namespace new_batch_main_85
 } // namespace gt::game
 
 #define NEW85(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_85::name, gt::ReturnKind::kind)
-NEW85(0x089BD8ECu, func_089BD8EC, Word);
-NEW85(0x08A24584u, func_08A24584, Word);
 
 // ===== merged from draft batch 110 (mergedrafts.sh) =====
 // New batch main-session 110: re-drafts of functions whose first draft MISMATCHED the original in the synthetic gate (or faulted).
@@ -874,52 +742,8 @@ void assign_records(Runtime &rt, AllegrexContext &ctx, u32 list, u32 begin, u32 
     }
 }
 
-// 0x08C23B9C (a0 = object, a1 = target): builds a new 0x34-byte node from the object's member at +8, then copies the two record lists of
-// it (at +0x24 and +0x18) into the target's arrays, and finally registers a derived 0x1C-byte holder with the target.
-void func_08C23B9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 owner = word(rt, self + 8u);
-    check_not_null(rt, ctx, owner, 0x08CB02F0u);
-    const u32 node = call(rt, ctx, 0x08A5BC20u, {0x34u, 4u});
-    call(rt, ctx, 0x08A90D6Cu, {node, owner});
-    put(rt, frame.at(0xC), node);
-    call(rt, ctx, 0x08A90470u, {frame.at(0x1C), frame.at(0xC)});
-    u32 holder = word(rt, frame.at(0x1C));
-    check_not_null(rt, ctx, holder, 0x08CB02F0u);
-    u32 list = holder + 0x24u;
-    u32 destination = call(rt, ctx, 0x08A6159Cu, {target, (static_cast<u32>(static_cast<s32>(word(rt, list + 4u) - word(rt, holder + 0x24u)) >> 2)) * 0xAAAAAAABu});
-    assign_records(rt, ctx, list, word(rt, holder + 0x24u), word(rt, list + 4u), destination);
-    holder = word(rt, frame.at(0x1C));
-    check_not_null(rt, ctx, holder, 0x08CB02F0u);
-    list = holder + 0x18u;
-    destination = call(rt, ctx, 0x08A6159Cu, {target, (static_cast<u32>(static_cast<s32>(word(rt, list + 4u) - word(rt, holder + 0x18u)) >> 2)) * 0xAAAAAAABu});
-    assign_records(rt, ctx, list, word(rt, holder + 0x18u), word(rt, list + 4u), destination);
-    const u32 total = call(rt, ctx, 0x08A61624u, {target});
-    holder = word(rt, frame.at(0x1C));
-    check_not_null(rt, ctx, holder, 0x08CB02F0u);
-    call(rt, ctx, 0x08A90BF4u, {holder, total});
-    call(rt, ctx, 0x08A6972Cu, {frame.at(0x14), 0x08CF6FE8u});
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0x10)});
-    call(rt, ctx, 0x08A6972Cu, {frame.at(0), frame.at(0x14)});
-    call(rt, ctx, 0x08A74A4Cu, {frame.at(4), frame.at(0), frame.at(0x1C)});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x1Cu, 4u});
-    call(rt, ctx, 0x08A80550u, {object, frame.at(0x10), frame.at(4)});
-    put(rt, frame.at(8), object);
-    call(rt, ctx, 0x08A76AB4u, {frame.at(0x18), frame.at(8)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0)});
-    call(rt, ctx, 0x08A61584u, {target, frame.at(0x18)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x18)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0x14)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x1C)});
-}
-
 } // namespace
 } // namespace new_batch_main_114
 } // namespace gt::game
 
 #define NEW114(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_114::name, gt::ReturnKind::kind)
-NEW114(0x08C23B9Cu, func_08C23B9C, Word);

@@ -642,45 +642,6 @@ void func_0889E258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[25] = word(rt, ctx.gpr[2] + 0xCu);
     tail_call(ctx, ctx.gpr[25], {block});
 }
-// func_089348D0(self, a1, low, high): the kind k = func_0893656C(func_089363FC(self), a1, low, high) picks one case of a
-// 32-entry table (0 and kinds of 32 and above do nothing; the others return the table slot address 0x08C8B268 + 4k, kinds of 32 and above 0): most store the (low, high) pair into two
-// adjacent words of self (case 1 at +0x18, 2 at +0x20, 3 at +0x48, ... 28 at +0x100; offsets below), several then tail
-// jump to an update function with self (cases 2, 3, 4, 5, 7, 10, 14, 24, 27 and 11 after func_089338C4(self)); case 31 sets
-// the byte self->+0x15E and returns 1.
-void func_089348D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t low = ctx.gpr[6];
-    const std::uint32_t high = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t handle = call_set(rt, ctx, 0x089363FCu, {self});
-    const std::uint32_t kind = call_set(rt, ctx, 0x0893656Cu, {handle, ctx.gpr[5], low, high});
-    struct Case {
-        std::uint16_t first;
-        std::uint16_t second;
-        std::uint32_t tail;
-    };
-    static constexpr Case kCases[32] = {
-        {0, 0, 0},           {0x18, 0x1C, 0},     {0x20, 0x24, 0x08933A64u}, {0x48, 0x4C, 0x08933C5Cu},
-        {0xD8, 0xDC, 0x08933FB8u}, {0xE0, 0xE4, 0x08934090u}, {0x28, 0x2C, 0}, {0x78, 0x7C, 0x08933B0Cu},
-        {0x70, 0x74, 0},     {0x68, 0x6C, 0},     {0x38, 0x3C, 0x089339D4u}, {0x40, 0x44, 0x0892ED70u},
-        {0x30, 0x34, 0},     {0xA0, 0xA4, 0},     {0xA8, 0xAC, 0x08933BB4u}, {0x80, 0x84, 0},
-        {0x88, 0x8C, 0},     {0x90, 0x94, 0},     {0x98, 0x9C, 0},     {0xD0, 0xD4, 0},
-        {0xC8, 0xCC, 0},     {0xB8, 0xBC, 0},     {0xB0, 0xB4, 0},     {0xC0, 0xC4, 0},
-        {0x50, 0x54, 0x08933EB0u}, {0x58, 0x5C, 0}, {0x60, 0x64, 0},   {0xF0, 0xF4, 0x089341A0u},
-        {0x100, 0x104, 0},   {0xE8, 0xEC, 0},     {0xF8, 0xFC, 0},     {0, 0, 0}};
-    ctx.gpr[2] = kind < 0x20u ? 0x08C8B268u + kind * 4u : 0u;
-    if (kind >= 0x20u || kind == 0u) return;
-    if (kind == 31u) {
-        put8(rt, self + 0x15Eu, 1u);
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const Case &entry = kCases[kind];
-    put(rt, self + entry.first, low);
-    put(rt, self + entry.second, high);
-    if (kind == 11u) call_set(rt, ctx, 0x089338C4u, {self});
-    if (entry.tail != 0u) tail_call(ctx, entry.tail, {self});
-}
 // func_08A2C2B4(self): the same shape as func_08A1AC08 with another table: on first use (guard byte 0x08CF65A0) the 19
 // words at 0x08CF65B8 are filled with the results of 19 builder functions (func_08A443E0 .. func_08A36D2C, in the order of
 // the code); while the table words are non-zero func_08A7CC30(self->+0, word) runs for each; func_08AA3040(func_08A2C248(),
@@ -762,6 +723,5 @@ void func_088D8CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT113(0x08A1AC08u, func_08A1AC08, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT113(0x08BAC714u, func_08BAC714, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT113(0x0889E258u, func_0889E258, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT113(0x089348D0u, func_089348D0, Word);
 // HOT113(0x08A2C2B4u, func_08A2C2B4, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT113(0x088D8CA8u, func_088D8CA8, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

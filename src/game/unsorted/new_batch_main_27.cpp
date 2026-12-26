@@ -158,7 +158,6 @@ void destroy_chain_08BD(Runtime &rt, AllegrexContext &ctx, bool trailing) {
     call_set(rt, ctx, 0x08BD6D84u, {self});
     if (trailing) call_set(rt, ctx, 0x08B64654u, {self});
 }
-void func_08BD9C44(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BD(rt, ctx, false); }
 // 0x088AA774 (a0 = object, a1 = a position vector, f12-f15 = four scale values): rebuilds the object's render block at +0x5C
 // from the data record at word[word[a0+0x4C]+0x14]: it clears the 0x280-byte block, writes the (at most 127) 4-word points of
 // the record relative to the position (w = 1), packs the record's three signed row counts into the bit field word at +0x1FC
@@ -174,4 +173,3 @@ void func_08BD9C44(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BD(rt, c
 
 
 #define MAIN27(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_27::name, gt::ReturnKind::kind)
-MAIN27(0x08BD9C44u, func_08BD9C44, Word);

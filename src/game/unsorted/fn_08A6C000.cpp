@@ -375,4 +375,69 @@ GT_FUNCTION(0x08A6E7B8u, adhoc_init_26B010_removeLastOf, Void, (Game &game, u32 
     }
 }
 
+// Registers the script class of `self`: its name, the handle of its type (held weakly at +0x38), its methods and its named constants.
+GT_FUNCTION(0x08A6F010u, func_08A6F010, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x60u);
+    const u32 name = frame.at(4u);
+    const u32 set_name = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name, 0x08CB07CCu, frame.at(1u));
+    call_address(game, set_name, {self, name});
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08A6D378u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x08A6DE64u);
+    func_08B878E8(game, self, 0x08CB07D4u, 0x08A6BF78u, 0x08A6BF78u);
+    func_08B8D51C(game, self, 0x08CB07DCu, 0x08A6C620u, 0u);
+    func_08B87108(game, self, 0x08CB07E4u, 0x08A6DF48u);
+    func_08B87108(game, self, 0x08CB07E8u, 0x08A6F704u);
+    func_08B87108(game, self, 0x08CB07F0u, 0x08A6E0DCu);
+    func_08B87108(game, self, 0x08CB07F8u, 0x08A6CFC0u);
+    func_08B87108(game, self, 0x08CB0800u, 0x08A6F9ECu);
+    func_08B87108(game, self, 0x08CB0808u, 0x08A6FBD0u);
+    func_08B87108(game, self, 0x08CB0814u, 0x08A6D10Cu);
+    func_08B87108(game, self, 0x08CB081Cu, 0x08A6E3D0u);
+    func_08B87108(game, self, 0x08CB0828u, 0x08A6E3D0u);
+    func_08B87108(game, self, 0x08CB0834u, 0x08A6E5B0u);
+    func_08B87108(game, self, 0x08CB083Cu, 0x08A6E5B0u);
+    func_08B87108(game, self, 0x08CB0848u, 0x08A6C6B0u);
+    func_08B87108(game, self, 0x08CB0850u, 0x08A6C7D0u);
+    func_08B87108(game, self, 0x08CB0858u, 0x08A6C8F0u);
+    func_08B87108(game, self, 0x08CB0860u, 0x08A6CA10u);
+    func_08B87108(game, self, 0x08CB086Cu, 0x08A6CB30u);
+    func_08B87108(game, self, 0x08CB0874u, 0x08A6CC50u);
+    func_08B87108(game, self, 0x08CB087Cu, 0x08A6CD70u);
+    func_08B87108(game, self, 0x08CB0884u, 0x08A6CE98u);
+    func_08B87108(game, self, 0x08CB088Cu, 0x08A6E7B8u);
+    func_08B87108(game, self, 0x08CB089Cu, 0x08A6E974u);
+    func_08B87108(game, self, 0x08CB08A4u, 0x08A6EB58u);
+    func_08B87108(game, self, 0x08CB08ACu, 0x08A6ED00u);
+    func_08B87108(game, self, 0x08CB08B4u, 0x08A6EE88u);
+    // Each named constant is an 8-byte value copied from the data to the frame and passed by address.
+    const auto constant = [&](u32 offset, u32 symbol) {
+        const u32 value = 0x08C8EE00u + offset;
+        const u32 copy = frame.at(offset);
+        const u32 low = word(game, value);
+        const u32 high = word(game, value + 4u);
+        put(game, copy, low);
+        put(game, copy + 4u, high);
+        return func_08C249B0(game, self, symbol, copy);
+    };
+    constant(0x40u, 0x08CF6FD0u);
+    constant(0x38u, 0x08CF6F78u);
+    constant(0x30u, 0x08CF6FC0u);
+    constant(0x28u, 0x08CF6F9Cu);
+    constant(0x20u, 0x08CF6FB8u);
+    constant(0x18u, 0x08CF6FBCu);
+    constant(0x10u, 0x08CF6FA8u);
+    return constant(0x08u, 0x08CF6FB0u);
+}
+
 } // namespace gt::game

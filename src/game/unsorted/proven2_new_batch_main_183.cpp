@@ -178,41 +178,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // v0 = the last destroy's. Branches: the null holder and a0 == sp (assignment skipped).
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run 0x08977260(object), hand its answer to 0x089B17B8, whose
-// answer goes to 0x089FD934 (which ignores a0), then 0x0897BB18(object, that answer) and 0x0897851C(object).
-// Then clear the bitmap range [object->+0x74:bit at +0x78, object->+0x7C:bit at +0x80): each bit is cleared in its
-// word (the word is rewritten for every bit) and the position moves to bit 0 of the next word after bit 31.
-// v0 = 1 << the final bit index (sllv masks it to five bits), the value the return test computed.
-// Branches: the every-0x20-bit word advance and the range-end test.
-void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put8(rt, self + 0x88u, 1u);
-    const u32 first = call_set(rt, ctx, 0x08977260u, {self});
-    const u32 inner = call_set(rt, ctx, 0x089B17B8u, {first});
-    const u32 out = call_set(rt, ctx, 0x089FD934u, {inner});
-    call_set(rt, ctx, 0x0897BB18u, {self, out});
-    call_set(rt, ctx, 0x0897851Cu, {self});
-    u32 pointer = word(rt, self + 0x74u);
-    u32 bit = word(rt, self + 0x78u);
-    const u32 end = word(rt, self + 0x7Cu);
-    const u32 end_bit = word(rt, self + 0x80u);
-    for (;;) {
-        const u32 mask = 1u << (bit & 31u);
-        if (pointer == end && bit == end_bit) {
-            ctx.gpr[2] = mask;
-            return;
-        }
-        put(rt, pointer, word(rt, pointer) & ~mask);
-        ++bit;
-        if (bit == 0x20u) {
-            pointer += 4u;
-            bit = 0u;
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B100D0 (a0 = destination, a1 / a2 handed on, a3 = a byte flag): zero a four-word header at sp, let
 // 0x08B0F4E0(sp + 0x10, a1, a2, sp, flag) build a 0x3C-byte object at sp+0x10, and copy it to a0 (the asm copies
 // 0x30 bytes four words at a time and then the three words at +0x30 / +0x34 / +0x38 in the order +0x38, +0x00,
@@ -281,4 +246,3 @@ void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p2::name, gt::ReturnKind::kind)
-NEW183(0x0897BB68u, func_0897BB68, Word);

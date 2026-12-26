@@ -24,82 +24,6 @@ static void float_call_tail_r2010(AllegrexContext &ctx, float value, u32 target,
 
 } // namespace
 
-// A float from the state record at word(self+0x24): the record's +0xA5 state (3/9 give 5.0; 4 with +0x14 set compares the
-// float at word(self+8)+0x6C4 with 5.0; otherwise the +0x0F/+0x6D mode picks a tail call of 0x088BB704 / 0x088BB780 with
-// f12 = that float and (a0 = [self+0x18], a1 = self+4)), then the +0x08 countdown and the +0x0E kind give an addition,
-// and a nonzero +0x52 byte accepted by 0x088B1A18 adds byte * 0.33333f.
-void func_088BC31C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 relative = self + 4u;
-    const u32 object = word(rt, self + 0x18u);
-    const u32 record = word(rt, self + 0x24u);
-    const u32 state = u8_at(rt, record + 0xA5u);
-    if (state == 3u || state == 9u) {
-        give(ctx, state == 3u ? 3u : 4u);
-        give_float(ctx, float_of(0x40A00000u));
-        return;
-    }
-    if (state == 4u && u8_at(rt, record + 0x14u) != 0u) {
-        const u32 scale_object = word(rt, relative + 4u);
-        const float limit = float_at(rt, scale_object + 0x6C4u);
-        give(ctx, scale_object);
-        give_float(ctx, limit < float_of(0x41055556u) ? float_of(0x40A00000u) : float_of(0x41200000u));
-        return;
-    }
-    const u32 mode = u8_at(rt, record + 0x0Fu);
-    if (mode != 0u) {
-        if (mode == 1u) {
-            give(ctx, 1u);
-            give_float(ctx, float_of(0x41200000u));
-            return;
-        }
-        give_float(ctx, float_of(0x41200000u));
-        const s32 flag = s8_at(rt, object + 0x95u);
-        const u32 scale_object = word(rt, relative + 4u);
-        give(ctx, scale_object);
-        float_call_tail_r2010(ctx, float_at(rt, scale_object + 0x6C4u), flag != 0 ? 0x088BB780u : 0x088BB704u, {object, relative});
-        return;
-    }
-    if (u8_at(rt, record + 0x6Du) != 0u) {
-        const s32 flag = s8_at(rt, object + 0x95u);
-        const u32 scale_object = word(rt, relative + 4u);
-        give(ctx, scale_object);
-        float_call_tail_r2010(ctx, float_at(rt, scale_object + 0x6C4u), flag != 0 ? 0x088BB780u : 0x088BB704u, {object, relative});
-        return;
-    }
-    const s32 flag = s8_at(rt, object + 0x95u);
-    const u32 scale_object = word(rt, relative + 4u);
-    float result = flag != 0 ? call_float(rt, ctx, 0x088BB780u, {object, relative}, {float_at(rt, scale_object + 0x6C4u)})
-                             : call_float(rt, ctx, 0x088BB704u, {object, relative}, {float_at(rt, scale_object + 0x6C4u)});
-    const s32 gate = s32_at(rt, record + 8u);
-    const s32 remaining = gate < 0x7531 ? (gate > 0 ? gate : 0) : 0x7530;
-    if (u8_at(rt, record + 0x0Eu) == 0u) {
-        if (remaining > 0) {
-            const s32 value = 5000 - remaining / 3;
-            if (value > 0) result = result + (static_cast<float>(value) * 200.0f) / float_of(0x459C4000u);
-        }
-    } else {
-        if (remaining > 0) {
-            const s32 value = 2000 - remaining / 3;
-            if (value > 0) result = result + (static_cast<float>(value) * 40.0f) / float_of(0x44FA0000u);
-        }
-    }
-    const u32 amount = u8_at(rt, record + 0x52u);
-    if (amount == 0u) {
-        give(ctx, amount);
-        give_float(ctx, result);
-        return;
-    }
-    const u32 accepted = call(rt, ctx, 0x088B1A18u, {word(rt, self), u8_at(rt, record + 0x0Eu)});
-    if (accepted != 0u) {
-        give_float(ctx, result);
-        return;
-    }
-    const u32 bonus = u8_at(rt, record + 0x52u);  // read again after the call
-    give_float(ctx, result + static_cast<float>(bonus) * float_of(0x3EAAD65Cu));
-}
-
 } // namespace st_088BC31C
 } // namespace gt::game
 
@@ -244,4 +168,3 @@ GT_FUNCTION(0x088C58F0u, func_088C58F0, Word,
 
 } // namespace gt::game
 
-GT_DECOMP(0x088BC31Cu, gt::game::st_088BC31C::func_088BC31C, gt::ReturnKind::Float);

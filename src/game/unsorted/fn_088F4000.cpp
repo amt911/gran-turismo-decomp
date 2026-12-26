@@ -8,6 +8,7 @@
 #include "gt/game/typed.hpp"
 
 #include <bit>
+#include <cmath>
 
 namespace gt::game {
 
@@ -16,6 +17,98 @@ using namespace structured;
 // func_08B77BFC with other constants:
 GT_FUNCTION(0x088F4088u, func_088F4088, Word, (Game &game, u32 a0)) {
     return func_088F3BC4(game, a0, 0u, 4294967295u);
+}
+
+// Spawns one particle of the type that spec names, on the given layer, if the type's record has enough weight and spec enough strength.
+// The particle comes from the free list of self (or func_088F2D38); its fields come from the random source at self+0x198.
+GT_FUNCTION(0x088F4160u, func_088F4160, Void, (Game &game, u32 self, u32 spec, u32 layer)) {
+    Frame frame(game, 0x40u);
+    const u32 type = word(game, 0x08C8A3A8u + word(game, spec + 4u) * 4u);
+    const u32 record = self + type * 0x38u;
+    if (float_at(game, record + 0x4Cu) < float_of(0x3C23D70Au)) return;
+    const u32 counter = self + type * 4u + 0xCu;
+    const u32 next = word(game, counter) + 1u;
+    put(game, counter, next);
+    if (word(game, record + 0x74u) < next) put(game, counter, 0u);
+    const float strength = float_at(game, spec + 0x2Cu);
+    if (strength <= float_of(0x3A83126Fu)) return;
+    u32 slot;
+    const u32 free_head = static_cast<u32>(s16_at(game, self + 0xAu));
+    if (signed_of(free_head) >= 0) {
+        slot = free_head;
+        const u32 link = word(game, self + 4u) + (slot << 6);
+        const u32 active = u16_at(game, self + 8u);
+        put16(game, self + 0xAu, static_cast<u32>(signed_of(word(game, link) << 19) >> 19));
+        put(game, link, (word(game, link) & ~0x1FFFu) | (active & 0x1FFFu));
+        put16(game, self + 8u, slot);
+    } else {
+        slot = func_088F2D38(game, self);
+    }
+    const u32 particle = word(game, self + 4u) + (slot << 6);
+    const u32 random = self + 0x198u;
+    const auto roll = [&] { return func_08BB9130(game, random, 0.0f, 1.0f); };
+    u32 size_class = truncated_word(psp_mul(roll(), 8.0f));
+    if (!(signed_of(size_class) < 8)) size_class = 7u;
+    put8(game, particle + 2u, size_class & 0xFFu);
+    const float scale = psp_mul(strength, float_at(game, 0x08C8A388u + size_class * 4u));
+    if ((u16_at(game, spec + 2u) & 1u) != 0u) put8(game, particle + 2u, (size_class & 0xFFu) | 0x20u);
+    put8(game, particle + 2u, ((slot & 3u) << 6) | u8_at(game, particle + 2u));
+    put8(game, particle + 3u, type);
+    const float base = float_at(game, self + 0x34u);
+    const float blend = psp_mul(base + psp_mul(float_at(game, spec + 0x18u), 1.0f - base), float_at(game, self + 0x1A0u));
+    const auto channel = [&](u32 offset) {
+        const float value = psp_mul(psp_mul(blend, float_at(game, record + offset)), 255.0f);
+        const float limit = float_of(0x4F000000u);
+        if (!(limit <= value)) return truncated_word(value);
+        return truncated_word(value - limit) | 0x80000000u;
+    };
+    const u32 red = channel(0x40u);
+    const u32 green = channel(0x44u);
+    const u32 blue = channel(0x48u);
+    put(game, particle + 4u,
+        (blue < 0x100u ? blue << 16 : 0x00FF0000u) | (green < 0x100u ? green << 8 : 0xFF00u) | (red < 0x100u ? red : 0xFFu));
+    put_float(game, particle + 0xCu, scale);
+    // With two NaN operands the original keeps the first one, whichever order the host would take them in.
+    const auto product = [](float first, float second) { return std::isnan(first) ? first + first : psp_mul(first, second); };
+    const auto sum = [](float first, float second) { return std::isnan(first) ? first + first : first + second; };
+    const float width = float_at(game, record + 0x50u);
+    put_float(game, particle + 8u, product(scale, width));
+    const float spin = psp_mul(roll() - float_of(0x3E4CCCCDu), float_of(0x3E99999Au)) + 1.0f;
+    put_float(game, particle + 0x18u, product(spin, float_at(game, record + 0x58u)));
+    put_float(game, particle + 0x14u, psp_mul(roll(), 360.0f));
+    const float growth = psp_mul(1.0f - scale, float_at(game, record + 0x70u));
+    put_float(game, particle + 0x10u, sum(scale, growth));
+    const float roll_life = roll();
+    const u32 limit_word = word(game, record + 0x74u);
+    float span = static_cast<float>(signed_of(limit_word));
+    if (signed_of(limit_word) < 0) {
+        const float half = static_cast<float>(signed_of((limit_word >> 1) | (limit_word & 1u)));
+        span = half + half;
+    }
+    float life = psp_mul(roll_life, span + float_of(0x3E4CCCCDu)) + 1.0f;
+    if (u8_at(game, self + 0x197u) != 0u) life = psp_mul(life, float_of(0x40133333u));
+    const u32 ticks = 255.0f <= life ? truncated_word(65280.0f) : truncated_word(psp_mul(life, 256.0f));
+    put16(game, particle + 0x1Cu, ticks);
+    put8(game, particle + 0x1Fu, truncated_word(psp_mul(roll(), 64.0f)));
+    const float wobble = psp_mul(psp_mul(roll() - 0.5f, float_of(0x3E4CCCCDu)) + 1.0f, 128.0f);
+    const u32 head = (word(game, particle) & ~0xE000u) | ((layer & 7u) << 13);
+    put8(game, particle + 0x1Eu, truncated_word(wobble));
+    const float x = float_at(game, spec + 8u);
+    put_float(game, particle + 0x20u, x);
+    put(game, particle + 0x24u, word(game, spec + 0xCu));
+    const float z = float_at(game, spec + 0x10u);
+    put_float(game, particle + 0x28u, z);
+    const float normal_x = float_at(game, spec + 0x1Cu);
+    put_float(game, particle + 0x30u, normal_x);
+    const float normal_y = float_at(game, spec + 0x20u);
+    put_float(game, particle + 0x34u, normal_y);
+    const float normal_z = float_at(game, spec + 0x24u);
+    put_float(game, particle + 0x38u, normal_z);
+    const float distance = float_at(game, spec + 0x28u);
+    put(game, particle, head);
+    put_float(game, particle + 0x3Cu, distance);
+    const float planar = sum(product(normal_x, x), product(z, normal_z));
+    put_float(game, particle + 0x2Cu, -sum(planar, distance) / normal_y);
 }
 
 // func_088F469C(self, config): nothing when config is null; returns the byte when self->+0x194 is set. Else self->+0x2C /

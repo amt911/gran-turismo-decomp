@@ -14,49 +14,6 @@ namespace st_088DCFD0 {
 
 using namespace gt::game::structured;
 
-// Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the
-// request. If the id is then gone, records the answer of 0x088D9C24 in the holder, else finishes through 0x088E7F1C / 0x088E8688.
-void func_088DCFD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 request = argument(ctx, 0);
-    u32 lock = 0u, holder = 0u;
-    bool still_known = false;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 object = word(rt, request + 0x28u);
-        const u32 id = word(rt, request + 0x20u);
-        holder = word(rt, request + 0x1Cu);
-        lock = object + 0xC8u;
-        call(rt, ctx, guest::heap_lock, {lock});
-        if (call(rt, ctx, 0x088DC8C0u, {object, id}) != 0u) {
-            call(rt, ctx, guest::heap_unlock, {lock});
-            call_pointer(rt, ctx, word(rt, request + 0x24u), {id, request});
-            call(rt, ctx, guest::heap_lock, {lock});
-            put(rt, request + 0x20u, 0xFFFFFFFFu);
-            put(rt, request + 0x30u, 0xFFFFFFFFu);
-            put(rt, request + 0x34u, 0xFFFFFFFFu);
-            put8(rt, request + 0x2Cu, 0u);
-            still_known = call(rt, ctx, 0x088DC8C0u, {object, id}) != 0u;
-            if (still_known) {
-                call(rt, ctx, guest::heap_unlock, {lock});
-                call(rt, ctx, 0x088E7F1Cu, {holder});
-            } else {
-                put(rt, holder + 0x2C8u, 3u);
-                // a1 is not set again: it is what the lookup left.
-                const GuestResult answer = call_full(
-                    rt, ctx, 0x088D9C24u, {object, argument(ctx, 1), word(rt, object + 0x90u), word(rt, object + 0x94u)});
-                put(rt, holder + 0x2D0u, answer.v0);
-                put(rt, holder + 0x2D4u, answer.v1);
-                put8(rt, holder + 0x2B4u, 0u);
-            }
-        }
-    }
-    if (still_known) {
-        tail_call(ctx, 0x088E8688u, {holder});
-        return;
-    }
-    tail_call(ctx, guest::heap_unlock, {lock});
-}
-
 // Steps every 0x2F8-byte slot of the object: accepted slots advance by their state (+0x2C8: 1 starts, 3 and others step),
 // rejected ones may get an answer recorded while the object is online. Ends in 0x088DD8E0(object).
 void func_088DEF1C(Runtime &rt, AllegrexContext &ctx) {
@@ -111,63 +68,6 @@ void func_088DEF1C(Runtime &rt, AllegrexContext &ctx) {
     }
     give(ctx, 0u);  // the failed `index < count` test
     tail_call(ctx, 0x088DD8E0u, {object});
-}
-
-// Task body for record {index, session}: waits for the slot's byte +0x11 to clear and for the queue at session+0xF0, then
-// notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
-void func_088DF4F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    u32 queue = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 index = word(rt, record);
-        const u32 session = word(rt, record + 4u);
-        const u32 slot = word(rt, session + 0xC0u) + index * 760u;
-        queue = session + 0xF0u;
-        while (u8_at(rt, slot + 0x11u) != 0u) {
-            if (call(rt, ctx, 0x08B1A844u) != 0u) return;
-            call(rt, ctx, 0x08B2E2B8u, {0x1F4u});
-        }
-        while (call(rt, ctx, 0x08B3453Cu, {queue}) == 0u) {
-            if (call(rt, ctx, 0x08B1A844u, {argument(ctx, 0), index}) != 0u) return;
-            call(rt, ctx, 0x08B2E2B8u, {0x1F4u});
-        }
-        const u32 handler = word(rt, session + 0x148u);
-        const u32 lock = session + 0xC8u;
-        call_virtual(rt, ctx, handler, 0x2Cu, {handler, index});
-        call(rt, ctx, guest::heap_lock, {lock});
-        put(rt, slot + 0x2C8u, 3u);
-        // a1 is not set again: it is what the lock left.
-        const GuestResult answer = call_full(
-            rt, ctx, 0x088D9C24u, {session, argument(ctx, 1), word(rt, session + 0x90u), word(rt, session + 0x94u)});
-        put(rt, slot + 0x2D0u, answer.v0);
-        put(rt, slot + 0x2D4u, answer.v1);
-        put8(rt, slot + 0x2B4u, 0u);
-        call(rt, ctx, guest::heap_unlock, {lock});
-        const u32 observer = word(rt, session + 0x14Cu);
-        if (observer != 0u) call(rt, ctx, 0x088F8A20u, {observer, index});
-    }
-    tail_call(ctx, guest::heap_unlock, {queue});
-}
-
-// Starts slot `index` (a0) of the object (a1): fills its 8-byte task record, starts it under the lock at +0xC8, launches
-// 0x088DF4F8 on that record through 0x08B1A338 and drops the returned shared pointer.
-void func_088E15BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = object + 0xC8u;
-    const u32 task = word(rt, object + 0x780u) + index * 8u;
-    put(rt, task, index);
-    put(rt, task + 4u, object);
-    const u32 slot = word(rt, object + 0xC0u) + index * 760u;
-    call(rt, ctx, guest::heap_lock, {lock});
-    call(rt, ctx, 0x088E7F94u, {slot, word(rt, slot + 0x1Cu), 0u, 0u});
-    call(rt, ctx, guest::heap_unlock, {lock});
-    put(rt, frame.at(8u), 0x088DF4F8u);
-    put(rt, frame.at(0xCu), task);
-    call(rt, ctx, 0x08B1A338u, {frame.at(0u), object + 0x718u, frame.at(8u)});
-    release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
 } // namespace st_088DCFD0
@@ -380,7 +280,4 @@ GT_FUNCTION(0x088E48B0u, func_088E48B0, Word, (Game &game, u32 a0, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088DCFD0u, gt::game::st_088DCFD0::func_088DCFD0, gt::ReturnKind::Word);
 GT_DECOMP(0x088DEF1Cu, gt::game::st_088DCFD0::func_088DEF1C, gt::ReturnKind::Word);
-GT_DECOMP(0x088DF4F8u, gt::game::st_088DCFD0::func_088DF4F8, gt::ReturnKind::Word);
-GT_DECOMP(0x088E15BCu, gt::game::st_088DCFD0::func_088E15BC, gt::ReturnKind::Word);

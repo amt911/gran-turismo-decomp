@@ -11,44 +11,6 @@ namespace st_08AD9E74 {
 
 using namespace gt::game::structured;
 
-// Looks up 0x08ADB278(a0, 0x08C90EA4); answers 0 when absent, else whether its word +0x198 is positive, calling
-// 0x08AD96D8(a0) repeatedly while a1 is set and that word stays positive.
-void func_08ADC27C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = argument(ctx, 0);
-    const bool nonzero = argument(ctx, 1) != 0u;
-    const u32 found = call(rt, ctx, 0x08ADB278u, {object, 0x08C90EA4u});
-    if (found == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    for (;;) {
-        const bool positive = static_cast<s32>(word(rt, found + 0x198u)) > 0;
-        give(ctx, positive ? 1u : 0u);
-        if (!(nonzero && positive)) return;
-        (void)call_full(rt, ctx, 0x08AD96D8u, {object}, {0.0f});
-    }
-}
-
-// Finds the entry 0x08ADBE98(self = a0, name = a1, 0) gives and applies 0x08ADCF48 to it with a2, a3, t0; -1 when absent.
-void func_08ADD0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4);
-    const u32 callee_t1 = argument(ctx, 5);
-    const u32 callee_t2 = argument(ctx, 6);
-    const u32 callee_t3 = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x08ADBE98u, {self, name, 0u, second, third, callee_t1, callee_t2, callee_t3});
-    u32 result = 0xFFFFFFFFu;
-    if (found != 0u)
-        result = call(rt, ctx, 0x08ADCF48u,
-                      {found, given_high(ctx), first, second, third, callee_t1, callee_t2, callee_t3});
-    give(ctx, result);
-}
-
 } // namespace st_08AD9E74
 } // namespace gt::game
 
@@ -95,5 +57,3 @@ GT_FUNCTION(0x08ADB0D8u, func_08ADB0D8, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ADC27Cu, gt::game::st_08AD9E74::func_08ADC27C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADD0ACu, gt::game::st_08AD9E74::func_08ADD0AC, gt::ReturnKind::Word);

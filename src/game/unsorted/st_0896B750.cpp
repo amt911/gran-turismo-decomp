@@ -41,14 +41,6 @@ static u32 read_stream_byte_563(Runtime &rt, AllegrexContext &ctx, const GuestFr
 
 } // namespace
 
-// Copies the four floats at object+0x1C8..0x1D4 to the four pointer arguments that follow the object.
-void func_089772F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    for (u32 i = 0u; i < 4u; ++i) {
-        put(rt, argument(ctx, i + 1u), word(rt, object + 0x1C8u + i * 4u));
-    }
-}
-
 } // namespace st_0896B750
 } // namespace gt::game
 
@@ -166,4 +158,3 @@ GT_FUNCTION(0x089776D8u, func_089776D8, Void, (Game &game, u32 initialize, u32 p
 
 } // namespace gt::game
 
-GT_DECOMP(0x089772F4u, gt::game::st_0896B750::func_089772F4, gt::ReturnKind::Word);

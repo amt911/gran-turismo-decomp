@@ -21,45 +21,6 @@ namespace st_08A92A9C {
 
 using namespace gt::game::structured;
 
-// With one argument, calls its virtual +0xD4, builds the target (0x08A94DA0) and applies it (virtual +0xE0) with the
-// argument's +0xDC(0) and +0xD8 values; with two arguments, stores the first's +0x3C at target + 0x20 and calls
-// 0x08A948A8(target, second's +0x3C). Missing objects report 0x08CB211C / 0x08CB2180.
-void func_08A94DE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 1), count = argument(ctx, 2), arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    auto ask = [&](u32 object, u32 offset, u32 missing, bool with_zero) {
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {missing});
-        const u32 method = word(rt, word(rt, object) + offset);
-        return with_zero ? call_pointer(rt, ctx, method, {object, 0u}) : call_pointer(rt, ctx, method, {object});
-    };
-    auto target_of = [&](u32 slot) {
-        const u32 target = word(rt, slot);
-        if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2180u});
-        return target;
-    };
-    if (count == 1u) {
-        if (ask(word(rt, arguments), 0xD4u, 0x08CB211Cu, false) == 0u) return;
-        call(rt, ctx, 0x08A94DA0u, {frame.at(0u), source});
-        const u32 target = target_of(frame.at(0x0u));
-        const u32 apply = word(rt, word(rt, target) + 0xE0u);
-        const u32 a = ask(word(rt, arguments), 0xDCu, 0x08CB211Cu, true);
-        const u32 b = ask(word(rt, arguments), 0xD8u, 0x08CB211Cu, false);
-        call_pointer(rt, ctx, apply, {target, 0u, a, b});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    give(ctx, 2u);
-    if (count != 2u) return;
-    const u32 slot = frame.at(0x4u);
-    call(rt, ctx, 0x08A94DA0u, {slot, source});
-    u32 target = target_of(slot);
-    put(rt, target + 0x20u, ask(word(rt, arguments + 0x0u), 0x3Cu, 0x08CB211Cu, false));
-    target = target_of(slot);
-    const u32 second = ask(word(rt, arguments + 0x4u), 0x3Cu, 0x08CB211Cu, false);
-    call(rt, ctx, 0x08A948A8u, {target, second});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 } // namespace st_08A92A9C
 } // namespace gt::game
 
@@ -280,4 +241,3 @@ GT_FUNCTION(0x08A96A58u, func_08A96A58, Word, (Game &game, u32 self, u32 target)
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A94DE0u, gt::game::st_08A92A9C::func_08A94DE0, gt::ReturnKind::Word);

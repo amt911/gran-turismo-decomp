@@ -4,6 +4,7 @@
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -621,6 +622,513 @@ GT_FUNCTION(0x08AF6464u, func_08AF6464, Word, (Game &)) {
 
 GT_FUNCTION(0x08AF646Cu, func_08AF646C, Float, (Game &)) {
     return 0.0f;
+}
+
+// Runs the script byte code of the machine `vm` from `offset` in its code, on a value stack in the frame, until the outer return, the stack
+// leaves its bounds or 10000 instructions have run. vm: +0 code, +4 and +8 global tables. `object` answers the two call opcodes.
+GT_FUNCTION(0x08AF6474u, func_08AF6474, Void, (Game &game, u32 vm, u32 offset, u32 object)) {
+    enum Opcode : u32 {
+        kPushLocal = 0x10u,
+        kPushImmediate = 0x11u,
+        kPushTable = 0x12u,
+        kPopLocal = 0x13u,
+        kPopTable = 0x14u,
+        kReserve = 0x20u,
+        kPushFrameBase = 0x21u,
+        kCall = 0x22u,
+        kReturn = 0x23u,
+        kJumpAbsolute = 0x24u,
+        kJumpRelative = 0x25u,
+        kJumpZero = 0x26u,
+        kJumpNonZero = 0x27u,
+        kPop = 0x28u,
+        kAdd = 0x30u,
+        kSub = 0x31u,
+        kMul = 0x32u,
+        kDiv = 0x33u,
+        kMod = 0x34u,
+        kLess = 0x35u,
+        kLessEqual = 0x36u,
+        kGreater = 0x37u,
+        kGreaterEqual = 0x38u,
+        kEqual = 0x39u,
+        kNotEqual = 0x3Au,
+        kNegate = 0x3Bu,
+        kIntToFloat = 0x3Cu,
+        kAnd = 0x40u,
+        kOr = 0x41u,
+        kXor = 0x42u,
+        kShiftLeft = 0x44u,
+        kShiftRight = 0x45u,
+        kBitwiseNot = 0x46u,
+        kFloatAdd = 0x80u,
+        kFloatSub = 0x81u,
+        kFloatMul = 0x82u,
+        kFloatDiv = 0x83u,
+        kFloatMod = 0x84u,
+        kFloatLess = 0x85u,
+        kFloatLessEqual = 0x86u,
+        kFloatGreater = 0x87u,
+        kFloatGreaterEqual = 0x88u,
+        kFloatEqual = 0x89u,
+        kFloatNotEqual = 0x8Au,
+        kFloatNegate = 0x8Bu,
+        kFloatToInt = 0x8Cu,
+        kRandom = 0xA0u,
+        kSin = 0xA1u,
+        kCos = 0xA2u,
+        kTan = 0xA3u,
+        kSqrt = 0xA4u,
+        kHalfCosine = 0xA5u,
+        kPow = 0xB0u,
+        kAtan2 = 0xB1u,
+        kFraction = 0xB2u,
+        kCallWord = 0xC0u,
+        kCallFloat = 0xC1u,
+    };
+    // The prologue spins `v0 = 0x113` down to -1 without touching memory; the next instruction reloads v0 from vm + 0,
+    // so the spin has no observable effect and is omitted.
+    Frame frame(game, 0x490u);
+
+    const u32 stack_low = frame.at(0x10u);
+    const u32 stack_high = frame.at(0x410u);
+    u32 ip = word(game, vm) + offset;
+    u32 stack = frame.at(0x14u);
+    u32 frame_base = frame.at(0x10u);
+    u32 instructions = 0u;
+
+    const auto byte = [&game](u32 address) { return u8_at(game, address); };
+    const auto half_le = [&game](u32 address) {
+        return (u8_at(game, address + 1u) << 8u) | u8_at(game, address);
+    };
+    const auto signed_half_le = [&half_le](u32 address) { return static_cast<s32>(static_cast<s16>(static_cast<u16>(half_le(address)))); };
+
+    bool finished = false;
+    while (!finished) {
+        ++instructions;
+        if (instructions == 0x2711u) {
+            break;
+        }
+        if (stack < stack_low) {
+            break;
+        }
+        if (!(stack < stack_high)) {
+            break;
+        }
+        const u32 opcode = byte(ip);
+        if (opcode - 0x10u >= 0xB2u) {
+            ip += 1u;
+            continue;
+        }
+        switch (opcode) {
+        case kPushLocal: {  // push local[sign-extended 16-bit big-endian index]
+            const s32 index = static_cast<s16>(static_cast<u16>((byte(ip + 2u) << 8u) | byte(ip + 1u)));
+            stack += 4u;
+            put(game, stack, word(game, frame_base + static_cast<u32>(index) * 4u));
+            ip += 3u;
+            break;
+        }
+        case kPushImmediate: {  // push little-endian immediate
+            const u32 immediate = byte(ip + 1u) | (byte(ip + 2u) << 8u) | (byte(ip + 3u) << 16u) | (byte(ip + 4u) << 24u);
+            stack += 4u;
+            put(game, stack, immediate);
+            ip += 5u;
+            break;
+        }
+        case kPushTable: {  // push global table[15-bit index], bit 15 picks vm[1] over vm[2]
+            const u32 index = half_le(ip + 1u);
+            const u32 table = word(game, vm + 4u + ((index >> 15u) << 2u));
+            stack += 4u;
+            put(game, stack, word(game, table + (index & 0x7FFFu) * 4u));
+            ip += 3u;
+            break;
+        }
+        case kPopLocal: {  // pop into local[sign-extended 16-bit big-endian index]
+            const s32 index = static_cast<s16>(static_cast<u16>((byte(ip + 2u) << 8u) | byte(ip + 1u)));
+            const u32 top = word(game, stack);
+            stack -= 4u;
+            put(game, frame_base + static_cast<u32>(index) * 4u, top);
+            ip += 3u;
+            break;
+        }
+        case kPopTable: {  // pop into global table[15-bit index], bit 15 picks vm[1] over vm[2]
+            const u32 index = half_le(ip + 1u);
+            const u32 table = word(game, vm + 4u + ((index >> 15u) << 2u));
+            const u32 top = word(game, stack);
+            stack -= 4u;
+            put(game, table + (index & 0x7FFFu) * 4u, top);
+            ip += 3u;
+            break;
+        }
+        case kReserve:  // reserve a byte-count of stack words
+            stack += byte(ip + 1u) * 4u;
+            ip += 2u;
+            break;
+        case kPushFrameBase:  // push the frame base one word above the stack pointer and skip a word
+            put(game, stack + 4u, frame_base);
+            stack += 8u;
+            ip += 1u;
+            break;
+        case kCall: {  // call: save the return address, frame below it, jump to base + offset
+            const u32 arguments = byte(ip + 1u);
+            const u32 target = half_le(ip + 2u);
+            const u32 slot = stack - arguments * 4u;
+            put(game, slot, ip + 4u);
+            frame_base = slot - 4u;
+            ip = word(game, vm) + target;
+            break;
+        }
+        case kReturn: {  // return: move the top to the caller's argument slot, restore the frame
+            if (frame_base == stack_low) {
+                finished = true;
+                break;
+            }
+            const u32 arguments = byte(ip + 1u);
+            const u32 top = word(game, stack);
+            const u32 old_frame = frame_base;
+            stack = old_frame - 4u;
+            put(game, old_frame - arguments * 4u - 4u, top);
+            ip = word(game, old_frame + 4u);
+            frame_base = word(game, old_frame);
+            break;
+        }
+        case kJumpAbsolute:  // jump to base + little-endian 16-bit offset
+            ip = word(game, vm) + half_le(ip + 1u);
+            break;
+        case kJumpRelative:  // jump ip + 3 + sign-extended 16-bit offset
+            ip = ip + 3u + static_cast<u32>(signed_half_le(ip + 1u));
+            break;
+        case kJumpZero: {  // pop, jump when the value is zero
+            const s32 offset = signed_half_le(ip + 1u);
+            const u32 top = word(game, stack);
+            stack -= 4u;
+            ip = top == 0u ? ip + 3u + static_cast<u32>(offset) : ip + 3u;
+            break;
+        }
+        case kJumpNonZero: {  // pop, jump when the value is not zero
+            const s32 offset = signed_half_le(ip + 1u);
+            const u32 top = word(game, stack);
+            stack -= 4u;
+            ip = top != 0u ? ip + 3u + static_cast<u32>(offset) : ip + 3u;
+            break;
+        }
+        case kPop:  // pop
+            stack -= 4u;
+            ip += 1u;
+            break;
+        case kAdd: {  // add
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a + b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kSub: {  // sub
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a - b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kMul: {  // mul (low 32 bits)
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a * b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kDiv: {  // signed div; a zero divisor pops without touching the word below
+            const u32 divisor = word(game, stack);
+            if (divisor != 0u) {
+                const s32 dividend = s32_at(game, stack - 4u);
+                put(game, stack - 4u, static_cast<u32>(quotient(dividend, static_cast<s32>(divisor))));
+            }
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kMod: {  // signed remainder (the div runs even for a zero divisor)
+            const s32 dividend = static_cast<s32>(word(game, stack - 4u));
+            const s32 divisor = static_cast<s32>(word(game, stack));
+            put(game, stack - 4u, static_cast<u32>(remainder(dividend, divisor)));
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kLess: {  // signed less than
+            const s32 a = static_cast<s32>(word(game, stack - 4u)), b = static_cast<s32>(word(game, stack));
+            put(game, stack - 4u, a < b ? 1u : 0u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kLessEqual: {  // signed less or equal
+            const s32 a = static_cast<s32>(word(game, stack - 4u)), b = static_cast<s32>(word(game, stack));
+            put(game, stack - 4u, b < a ? 0u : 1u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kGreater: {  // signed greater than
+            const s32 a = static_cast<s32>(word(game, stack - 4u)), b = static_cast<s32>(word(game, stack));
+            put(game, stack - 4u, b < a ? 1u : 0u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kGreaterEqual: {  // signed greater or equal
+            const s32 a = static_cast<s32>(word(game, stack - 4u)), b = static_cast<s32>(word(game, stack));
+            put(game, stack - 4u, a < b ? 0u : 1u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kEqual: {  // equal
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, (a ^ b) == 0u ? 1u : 0u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kNotEqual: {  // not equal
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, (a ^ b) != 0u ? 1u : 0u);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kNegate:  // negate the top word
+            put(game, stack, 0u - word(game, stack));
+            ip += 1u;
+            break;
+        case kIntToFloat:  // integer to float on the top word
+            put_float(game, stack, static_cast<float>(static_cast<s32>(word(game, stack))));
+            ip += 1u;
+            break;
+        case kAnd: {  // and
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a & b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kOr: {  // or
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a | b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kXor: {  // xor
+            const u32 a = word(game, stack - 4u), b = word(game, stack);
+            put(game, stack - 4u, a ^ b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kShiftLeft:  // logical shift left by one, in place
+            put(game, stack, word(game, stack) << 1u);
+            ip += 1u;
+            break;
+        case kShiftRight:  // arithmetic shift right by one, in place
+            put(game, stack, static_cast<u32>(static_cast<s32>(word(game, stack)) >> 1));
+            ip += 1u;
+            break;
+        case kBitwiseNot:  // bitwise not of the top word, in place (nor $v0, $zero, $v0)
+            put(game, stack, ~word(game, stack));
+            ip += 1u;
+            break;
+        case kFloatAdd: {  // float add
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a + b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatSub: {  // float sub
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a - b);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatMul: {  // float mul (the PSP's inf * 0 NaN)
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, psp_mul(a, b));
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatDiv: {  // float div; a zero divisor pops without touching the word below
+            const float divisor = float_at(game, stack);
+            if (divisor != 0.0f) {
+                const float dividend = float_at(game, stack - 4u);
+                put_float(game, stack - 4u, dividend / divisor);
+            }
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatMod: {  // fmod: 0x08B6728C(a, b)
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            const float quotient = func_08B6728C(game, a, b);
+            put_float(game, stack - 4u, quotient);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatLess: {  // float less than
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a < b ? 1.0f : 0.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatLessEqual: {  // float less or equal
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a <= b ? 1.0f : 0.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatGreater: {  // float greater than
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, b < a ? 1.0f : 0.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatGreaterEqual: {  // float greater or equal
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, b <= a ? 1.0f : 0.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatEqual: {  // float equal
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a == b ? 1.0f : 0.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatNotEqual: {  // float not equal
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            put_float(game, stack - 4u, a == b ? 0.0f : 1.0f);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFloatNegate: {  // float negate, in place (sign bit, as neg.s)
+            const u32 bits = word(game, stack) ^ (1u << 31u);
+            put(game, stack, bits);
+            ip += 1u;
+            break;
+        }
+        case kFloatToInt: {  // float to int (trunc.w.s) stored as word bits, in place
+            put(game, stack, truncated_word(float_at(game, stack)));
+            ip += 1u;
+            break;
+        }
+        case kRandom: {  // random: x * 2^-31 * (float)(signed 0x08B7AD4C())
+            const float scale = std::bit_cast<float>(0x30000000u);
+            float scaled = psp_mul(float_at(game, stack), scale);
+            const u32 random = func_08B7AD4C(game);
+            scaled = psp_mul(scaled, static_cast<float>(static_cast<s32>(random)));
+            put_float(game, stack, scaled);
+            ip += 1u;
+            break;
+        }
+        case kSin: {  // sin: 0x08B66524
+            const float value = float_at(game, stack);
+            put_float(game, stack, func_08B66524(game, value));
+            ip += 1u;
+            break;
+        }
+        case kCos: {  // cos: 0x08B662C4
+            const float value = float_at(game, stack);
+            put_float(game, stack, func_08B662C4(game, value));
+            ip += 1u;
+            break;
+        }
+        case kTan: {  // tan: 0x08B66604
+            const float value = float_at(game, stack);
+            put_float(game, stack, func_08B66604(game, value));
+            ip += 1u;
+            break;
+        }
+        case kSqrt: {  // square root
+            put_float(game, stack, std::sqrt(float_at(game, stack)));
+            ip += 1u;
+            break;
+        }
+        case kHalfCosine: {  // 0.5 - 0.5 * cos(x)
+            const float value = float_at(game, stack);
+            const float cosine = func_08B662C4(game, value);
+            put_float(game, stack, psp_mul(cosine, -0.5f) + 0.5f);
+            ip += 1u;
+            break;
+        }
+        case kPow: {  // pow: 0x08B67720(a, b)
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            const float power = func_08B67720(game, a, b);
+            put_float(game, stack - 4u, power);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kAtan2: {  // atan2: 0x08B66FBC(a, b)
+            const float a = float_at(game, stack - 4u), b = float_at(game, stack);
+            const float angle = func_08B66FBC(game, a, b);
+            put_float(game, stack - 4u, angle);
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kFraction: {  // fractional part of a / b, computed as (1/b) * (a - b * trunc(a/b))
+            const float b = float_at(game, stack);
+            const float a = float_at(game, stack - 4u);
+            const float reciprocal = 1.0f / b;
+            const float ratio = psp_mul(a, reciprocal);
+            const u32 truncated = truncated_word(ratio);
+            const float whole = static_cast<float>(static_cast<s32>(truncated));
+            const float rest = a - psp_mul(b, whole);
+            put_float(game, stack - 4u, psp_mul(reciprocal, rest));
+            stack -= 4u;
+            ip += 1u;
+            break;
+        }
+        case kCallWord: {  // call object[0][8](object, first16, &global[second15]); bit 15 picks vm[1] over vm[2]
+            const u32 first = half_le(ip + 1u);
+            const u32 second = half_le(ip + 3u);
+            stack += 4u;
+            u32 returned = 0u;
+            if (object != 0u) {
+                const u32 table = word(game, vm + 4u + ((second >> 15u) << 2u));
+                returned = call_virtual(game, object, 8u, {object, first, table + (second & 0x7FFFu) * 4u}).v0;
+            }
+            put(game, stack, returned);
+            ip += 5u;
+            break;
+        }
+        case kCallFloat: {  // call object[0][12](object, first16, &global[second15]) and push the float result
+            const u32 first = half_le(ip + 1u);
+            const u32 second = half_le(ip + 3u);
+            stack += 4u;
+            float returned = 0.0f;
+            if (object != 0u) {
+                const u32 table = word(game, vm + 4u + ((second >> 15u) << 2u));
+                returned = call_virtual(game, object, 0xCu, {object, first, table + (second & 0x7FFFu) * 4u}).f0;
+            }
+            put_float(game, stack, returned);
+            ip += 5u;
+            break;
+        }
+        default:  // reserved jump-table slots and unassigned bytes: a one-byte nop
+            ip += 1u;
+            break;
+        }
+    }
 }
 
 GT_FUNCTION(0x08AF6CE0u, func_08AF6CE0, Word, (Game &game, u32 a0)) {

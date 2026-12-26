@@ -14,28 +14,6 @@ namespace st_08AD15FC {
 
 using namespace gt::game::structured;
 
-// a0 = object, a1 = record: sets the record's byte +0x5B, and when its signed halfword at +0xA is zero, locks the mutex
-// at object + 0x40B0 (heap_lock), calls 0x08C3DBEC(object + 0x2A4, record) and tail-calls heap_unlock; v0 = 1.
-void func_08AD1E98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 mutex = self + 0x40B0u;
-    give(ctx, 1u);
-    bool unlock = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        const s32 count = s16_at(rt, record + 0xAu);
-        put8(rt, record + 0x5Bu, 1u);  // the branch's delay slot
-        if (count == 0) {
-            call(rt, ctx, 0x08B344E0u, {mutex});
-            call(rt, ctx, 0x08C3DBECu, {self + 0x2A4u, record});
-            unlock = true;
-        }
-    }
-    if (unlock) tail_call(ctx, 0x08B3457Cu, {mutex});
-}
-
 } // namespace st_08AD15FC
 } // namespace gt::game
 
@@ -160,4 +138,3 @@ GT_FUNCTION(0x08AD5AC4u, func_08AD5AC4, Word, (Game &game, u32 self, u32 index, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD1E98u, gt::game::st_08AD15FC::func_08AD1E98, gt::ReturnKind::Word);

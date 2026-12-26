@@ -135,16 +135,6 @@ bool dispatch(Runtime &rt, AllegrexContext &ctx, u32 dispatcher, u32 request) {
 
 } // namespace
 
-void func_08B114CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dispatcher = ctx.gpr[4];
-    const u32 request = ctx.gpr[5];
-    if (!dispatch(rt, ctx, dispatcher, request)) return;
-    // The tail call (`jr t9` after the epilogue): the frame is gone, v0 holds the request's vtable.
-    ctx.gpr[2] = word(rt, request);
-    call(rt, ctx, word(rt, word(rt, request) + 0x24u), {request});
-}
-
 } // namespace big_08B114CC
 } // namespace gt::game
 
-GT_DECOMP(0x08B114CCu, gt::game::big_08B114CC::func_08B114CC, gt::ReturnKind::Word);

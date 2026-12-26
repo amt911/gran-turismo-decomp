@@ -53,13 +53,6 @@ static void release_string_210(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Calls virtual +8 of the object (a0) on a copy of the record at a1; a3, t1 and t2 are passed as signed bytes.
-void func_08C5A2B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 option = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 5))));
-    const u32 extra = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 6))));
-    call_on_record_210(rt, ctx, 8u, option, extra);
-}
-
 } // namespace st_08C59D38
 } // namespace gt::game
 
@@ -154,4 +147,3 @@ GT_FUNCTION(0x08C6F354u, func_08C6F354, Word, (Game &game, u32 buffer, u32, u32 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C5A2B4u, gt::game::st_08C59D38::func_08C5A2B4, gt::ReturnKind::DoubleWord);

@@ -546,6 +546,64 @@ GT_FUNCTION(0x0884F674u, func_0884F674, Void, (Game &game, u32 out, u32 x)) {
     func_08A76AB4(game, out, frame.at(0u));
 }
 
+// func_0884F808(object): registers 61 script members on `object`, in this order: plain methods through
+// func_08B87108(object, name, method) and properties through func_08B878E8(object, name, getter, setter) with the same
+// function for both (the last as a tail jump).
+GT_FUNCTION(0x0884F808u, func_0884F808, Void, (Game &game, u32 object)) {
+    struct Member {
+        u32 name;
+        u32 function;
+        bool property;
+    };
+    static constexpr Member kMembers[] = {
+        {0x08C9D3CCu, 0x0884F760u, false}, {0x08C9D3DCu, 0x0884F7B4u, false},
+        {0x08C9D3E8u, 0x0884FE7Cu, false}, {0x08C9D404u, 0x0884FF84u, false},
+        {0x08C9D420u, 0x08850080u, false}, {0x08C9D43Cu, 0x0885017Cu, false},
+        {0x08C9D450u, 0x08850264u, false}, {0x08C9D46Cu, 0x08850370u, false},
+        {0x08C9D480u, 0x0885046Cu, false}, {0x08C9D494u, 0x08850574u, true},
+        {0x08C9D49Cu, 0x08850684u, false}, {0x08C9D4ACu, 0x08850750u, false},
+        {0x08C9D4BCu, 0x08850854u, false}, {0x08C9D4CCu, 0x08850958u, false},
+        {0x08C9D4E4u, 0x08850B84u, false}, {0x08C9D4F8u, 0x08850C74u, false},
+        {0x08C9D508u, 0x088511E0u, false}, {0x08C9D524u, 0x088512FCu, false},
+        {0x08C9D53Cu, 0x08851390u, false}, {0x08C9D548u, 0x08851420u, false},
+        {0x08C9D55Cu, 0x08851670u, false}, {0x08C9D56Cu, 0x08851760u, true},
+        {0x08C9D580u, 0x08851864u, true}, {0x08C9D594u, 0x08851968u, true},
+        {0x08C9D5A4u, 0x08851A6Cu, true}, {0x08C9D5B4u, 0x08851B70u, true},
+        {0x08C9D5C4u, 0x08851C74u, true}, {0x08C9D5D4u, 0x08851D78u, true},
+        {0x08C9D5E4u, 0x08851E7Cu, true}, {0x08C9D5F4u, 0x08851F80u, true},
+        {0x08C9D604u, 0x08852084u, true}, {0x08C9D614u, 0x08852188u, true},
+        {0x08C9D624u, 0x0885228Cu, true}, {0x08C9D634u, 0x08852390u, true},
+        {0x08C9D644u, 0x08852494u, true}, {0x08C9D654u, 0x08852598u, true},
+        {0x08C9D660u, 0x0885269Cu, true}, {0x08C9D668u, 0x088527A0u, true},
+        {0x08C9D674u, 0x088528A4u, true}, {0x08C9D680u, 0x088529A8u, true},
+        {0x08C9D68Cu, 0x08852AACu, true}, {0x08C9D698u, 0x08852BB0u, true},
+        {0x08C9D6A0u, 0x08852CB4u, true}, {0x08C9D6A8u, 0x08852DB8u, true},
+        {0x08C9D6B0u, 0x08852EBCu, true}, {0x08C9D6BCu, 0x08852FC0u, true},
+        {0x08C9D6C4u, 0x088530C4u, true}, {0x08C9D6CCu, 0x088531C8u, true},
+        {0x08C9D6D4u, 0x088532CCu, true}, {0x08C9D6DCu, 0x088533D0u, true},
+        {0x08C9D6E4u, 0x088534D4u, true}, {0x08C9D6ECu, 0x088535D8u, true},
+        {0x08C9D6F4u, 0x088536DCu, true}, {0x08C9D6FCu, 0x088537E0u, true},
+        {0x08C9D704u, 0x088538E4u, true}, {0x08C9D710u, 0x088539E8u, true},
+        {0x08C9D71Cu, 0x08853AECu, true}, {0x08C9D72Cu, 0x08853BF0u, true},
+        {0x08C9D738u, 0x08853CF4u, true}, {0x08C9D750u, 0x08853DF8u, true},
+        {0x08C9D768u, 0x08853EFCu, true},
+    };
+    Frame frame(game, 0x10u);
+    const std::size_t count = std::size(kMembers);
+    for (std::size_t index = 0u; index < count; ++index) {
+        const Member &member = kMembers[index];
+        if (index + 1u == count) {
+            frame.close();
+            func_08B878E8(game, object, member.name, member.function, member.function);
+            return;
+        }
+        if (member.property)
+            func_08B878E8(game, object, member.name, member.function, member.function);
+        else
+            func_08B87108(game, object, member.name, member.function);
+    }
+}
+
 GT_FUNCTION(0x0884FF84u, adhoc_init_04B808_getSettingInfoSuspension, Word, (Game &game, u32 result_slot, u32 self_ref)) {
     Frame frame(game, 0x20u);
     const u32 cast = frame.at(4);

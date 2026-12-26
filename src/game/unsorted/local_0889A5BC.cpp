@@ -1,0 +1,164 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0889.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+inline bool fpu_nan_operand_89A5BC(float a, float b, float &out) {
+    if (std::isnan(a)) { out = std::bit_cast<float>(std::bit_cast<std::uint32_t>(a) | 0x00400000u); return true; }
+    if (std::isnan(b)) { out = std::bit_cast<float>(std::bit_cast<std::uint32_t>(b) | 0x00400000u); return true; }
+    return false;
+}
+inline float fmul_o(float a, float b) {
+    if ((std::isinf(a) && b == 0.0f) || (std::isinf(b) && a == 0.0f)) return std::bit_cast<float>(0x7FC00000u);
+    float r; return fpu_nan_operand_89A5BC(a, b, r) ? r : a * b;
+}
+inline float fsub_o(float a, float b) { float r; return fpu_nan_operand_89A5BC(a, b, r) ? r : a - b; }
+inline float fadd_o(float a, float b) { float r; return fpu_nan_operand_89A5BC(a, b, r) ? r : a + b; }
+void quaternion_product(Game &game, u32 destination, u32 left, u32 right) {
+    const float left_x = float_at(game, left);
+    const float left_y = float_at(game, left + 4u);
+    const float left_z = float_at(game, left + 8u);
+    const float left_w = float_at(game, left + 0xCu);
+    const float right_x = float_at(game, right);
+    const float right_y = float_at(game, right + 4u);
+    const float right_z = float_at(game, right + 8u);
+    const float right_w = float_at(game, right + 0xCu);
+
+    const float w0 = fmul_o(left_w, right_w);
+    const float x0 = fmul_o(left_x, right_x);
+    const float y0 = fmul_o(left_z, right_y);
+    float x1 = fmul_o(left_z, right_x);
+    const float x2 = fmul_o(left_x, right_z);
+    float z1 = fmul_o(left_x, right_y);
+    const float z2 = fmul_o(left_y, right_x);
+    float y1 = fmul_o(left_y, right_z);
+    x1 = fsub_o(x1, x2);
+    const float x3 = fmul_o(left_x, right_w);
+    const float y2 = fmul_o(left_y, right_y);
+    y1 = fsub_o(y1, y0);
+    const float y3 = fmul_o(left_y, right_w);
+    const float w1 = fsub_o(w0, x0);
+    const float z3 = fmul_o(left_z, right_w);
+    z1 = fsub_o(z1, z2);
+    const float x4 = fmul_o(left_w, right_x);
+    const float y4 = fmul_o(left_w, right_y);
+    const float w = fsub_o(w1, y2);
+    const float y = fadd_o(fadd_o(y1, x3), x4);
+    const float x = fadd_o(fadd_o(x1, y3), y4);
+    const float z0 = fadd_o(z1, z3);
+    const float z5 = fmul_o(left_z, right_z);
+    const float z6 = fmul_o(left_w, right_z);
+    const float z = fadd_o(z0, z6);
+    const float result_w = fsub_o(w, z5);
+    put_float(game, destination + 0u, y);
+    put_float(game, destination + 0xCu, result_w);
+    put_float(game, destination + 4u, x);
+    put_float(game, destination + 8u, z);
+}
+
+} // namespace
+
+// Updates a painter's node caches from the self transform and paints the entries of the list at self+0x8E0.
+// self is the scene object, painter the active painter passed in a1.
+GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, u32 self, u32 painter)) {
+    Frame frame(game, 0xB0u);
+    const u32 list = self + 0x8E0u;
+    put(game, self + 0xB04u, painter);
+    (void)call_virtual(game, painter, 0x10u, {painter, frame.at(0x28u)});
+    (void)call_virtual(game, painter, 0x14u, {painter, frame.at(0x4Cu)});
+    func_08B4B114(game, frame.at(0x4Cu), self + 0x460u,
+                   float_at(game, frame.at(0x28u)), float_at(game, frame.at(0x2Cu)), float_at(game, frame.at(0x30u)));
+    put8(game, self + 0xB08u, 0u);
+    const u32 limit = call_virtual(game, painter, 0x100u, {painter}).v0;
+    const u32 nested = word(game, self + 0x20u);
+    if (nested != 0u) {
+        const u32 inner = word(game, nested + 8u);
+        if (inner != 0u) func_08AF8FF0(game, word(game, inner + 0x68u), limit);
+    }
+    const u32 first_node = word(game, self + 0x30u);
+    if (first_node != 0u) {
+        if (signed_of(limit) < signed_of(func_08AF923C(game, first_node))) {
+            const u32 inner = word(game, self + 0x30u);
+            func_08AF8FF0(game, inner != 0u ? word(game, inner + 0x68u) : 0u, limit);
+        }
+    }
+    const u32 second_node = word(game, self + 0x68u);
+    if (second_node != 0u) {
+        if (signed_of(limit) < signed_of(func_08AF923C(game, second_node))) {
+            const u32 inner = word(game, self + 0x68u);
+            func_08AF8FF0(game, inner != 0u ? word(game, inner + 0x68u) : 0u, limit);
+        }
+    }
+    const u32 entries = call_virtual(game, painter, 0xF4u, {painter}).v0;
+    const u32 begin = word(game, list);
+    const s32 count = (signed_of(word(game, list + 4u) - begin)) >> 5;
+    // std::min through pointers: both values are stored in the frame (sp+0xC, sp+8) and the smaller one read back.
+    put(game, frame.at(0xCu), entries);
+    put(game, frame.at(8u), static_cast<u32>(count));
+    const u32 take = word(game, count < signed_of(entries) ? frame.at(8u) : frame.at(0xCu));
+    if (take == 0u) return;
+    // The reference transform: func_08BAC1D0(frame + 0) answers a matrix, func_08BAC230 its first quaternion, whose x / y
+    // / z are negated into frame +0x5C..0x64 (w is kept) and whose source floats are copied to frame +0x34..0x3C.
+    put(game, frame.at(0u), frame.at(0x4Cu));
+    const u32 matrix = func_08BAC1D0(game, frame.at(0u));
+    const u32 source = func_08BAC230(game, matrix);
+    put(game, frame.at(4u), source);
+    put_float(game, frame.at(0x5Cu), -float_at(game, source));
+    put_float(game, frame.at(0x60u), -float_at(game, source + 4u));
+    put_float(game, frame.at(0x64u), -float_at(game, source + 8u));
+    put_float(game, frame.at(0x68u), float_at(game, source + 0xCu));
+    put_float(game, frame.at(0x34u), float_at(game, frame.at(0x28u)));
+    put_float(game, frame.at(0x3Cu), float_at(game, frame.at(0x30u)));
+    put_float(game, frame.at(0x38u), float_at(game, frame.at(0x2Cu)));
+    for (u32 index = 0u; index != take && signed_of(take) > 0; ++index) {
+        const u32 entry = word(game, list) + index * 32u;
+        const GuestResult accepted = call_virtual(game, painter, 0xF8u, {painter, index, entry, entry + 0x10u});
+        put8(game, entry + 0x1Cu, accepted.v0);
+        if (accepted.v0 == 0u) continue;
+        const u32 destination = func_08BAC1D8(game, entry);
+        const u32 handle = func_08BAC1E0(game, entry + 0x10u);
+        const u64 oriented = func_08BAC270(game, handle, frame.at(0x34u));
+        const u32 oriented_low = static_cast<u32>(oriented);
+        const u32 oriented_high = static_cast<u32>(oriented >> 32);
+        put(game, frame.at(0x18u), oriented_low);
+        put(game, frame.at(0x1Cu), oriented_high);
+        put(game, frame.at(0x70u), oriented_low);
+        put(game, frame.at(0x74u), oriented_high);  // the asm's `jal` delay slot
+        const u64 placed = func_08BAC25C(game, frame.at(0x5Cu), frame.at(0x18u));
+        const u32 placed_low = static_cast<u32>(placed);
+        const u32 placed_high = static_cast<u32>(placed >> 32);
+        put(game, frame.at(0x20u), placed_low);
+        put(game, frame.at(0x70u), placed_low);
+        put(game, frame.at(0x74u), placed_high);
+        put(game, frame.at(0x24u), placed_high);
+        const u32 high = word(game, placed_high + 4u);  // the asm loads a2 before a1 (the delay slot)
+        const u32 low = word(game, placed_high);
+        func_08BAC428(game, frame.at(0x40u), low, high);
+        func_08BAC284(game, handle, word(game, frame.at(0x20u)), frame.at(0x40u));
+        const u64 product = func_08BAC248(game, frame.at(0x5Cu), destination);
+        const u32 product_low = static_cast<u32>(product);
+        const u32 product_high = static_cast<u32>(product >> 32);
+        put(game, frame.at(0x70u), product_low);
+        put(game, frame.at(0x74u), product_high);
+        put(game, frame.at(0x10u), product_low);
+        put(game, frame.at(0x14u), product_high);
+        quaternion_product(game, destination, product_low, product_high);
+    }
+    const u32 world = word(game, self + 0x20u);
+    const u32 closed = word(game, list);
+    func_08AF61A4(game, world != 0u ? word(game, world + 8u) : 0u, closed, closed, 0u, 0u);
+}
+
+} // namespace gt::game

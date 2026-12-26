@@ -38,46 +38,6 @@ struct KeptRegisters_r2064 {
 
 } // namespace
 
-// Updates the two floats of `object` (a0) at +0xE4 / +0xE8 from a 4-float record at +0xA0 (the record 0x089AA48C or 0x089A3130(a1) returns,
-// filled by 0x08969B98 when that is non-zero), moved halfway to the previous record; passes the new pair through 0x089A8A78 under
-// the lock at 0x08CF4A2C.
-void func_089AAB80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 aux = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    KeptRegisters_r2064 kept(ctx);
-    kept.saved(0u, aux);
-    kept.saved(1u, object);
-    u32 result = call(rt, ctx, 0x089AA48Cu, {object});
-    if (aux != 0u) result = call(rt, ctx, 0x089A3130u, {aux});
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    const u32 record = object + 0xA0u;
-    if (result != 0u) {
-        call(rt, ctx, 0x08969B98u, {result, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)});
-    } else if (frame.at(0x10u) != record) {
-        put_float(rt, frame.at(0x1Cu), float_at(rt, record + 0xCu));
-        put_float(rt, frame.at(0x10u), float_at(rt, record));
-        put_float(rt, frame.at(0x14u), float_at(rt, record + 4u));
-        put_float(rt, frame.at(0x18u), float_at(rt, record + 8u));
-    }
-    const float half = float_of(0x3F000000u);
-    const float y_new = add_r2064(float_at(rt, frame.at(0x14u)), mul_r2064(float_at(rt, frame.at(0x1Cu)), half));
-    const float x_new = add_r2064(float_at(rt, frame.at(0x10u)), mul_r2064(float_at(rt, frame.at(0x18u)), half));
-    put_float(rt, frame.at(4u), y_new);
-    put_float(rt, frame.at(0u), x_new);
-    kept.saved(0u, 0x00020000u);
-    call(rt, ctx, 0x089A8A78u, {object, frame.at(0u), frame.at(4u)});
-    call(rt, ctx, 0x08B344E0u, {0x08CF4A2Cu});
-    const float fy = float_at(rt, frame.at(4u));
-    const float fx = float_at(rt, frame.at(0u));
-    put_float(rt, object + 0xE8u, fy);
-    put_float(rt, object + 0xE4u, fx);
-    call(rt, ctx, 0x08B3457Cu, {0x08CF4A2Cu});
-}
-
 } // namespace st_089AAB80
 } // namespace gt::game
 
@@ -159,4 +119,3 @@ GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, u32 object, float ta
 
 } // namespace gt::game
 
-GT_DECOMP(0x089AAB80u, gt::game::st_089AAB80::func_089AAB80, gt::ReturnKind::Word);

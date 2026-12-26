@@ -33,95 +33,6 @@ static void close_voices_r352(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Opens a session (count, first, second), allocates `count` 0x60B0-byte voice records at 0x08D41AD0 + 0x478 and, for each,
-// creates its two semaphores and its worker thread (0x08AED0AC) and starts it. Sets +0x464 to 1 and returns 1, or 0 on failure.
-void func_08AEC8C0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kBlock = 0x08D41AD0u;
-    constexpr u32 kRecordSize = 0x60B0u;
-    const u32 count = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, kBlock + 0x474u, 0xFFFFFFFFu);
-    if (first != 2u && second != 2u) {
-        const u32 opened = call(rt, ctx, 0x08C7AB20u, {first, second});
-        if (signed_of(opened) < 0) {
-            if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-                call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0x704u, 0x08C92228u, opened, first, second});
-            close_voices_r352(rt, ctx);
-            return;
-        }
-        if ((word(rt, 0x08CDFB3Cu) & 4u) != 0u) call(rt, ctx, 0x08AD8464u, {0x08C9210Cu, first, second});
-    }
-    put(rt, kBlock + 0x480u, first);
-    put(rt, kBlock + 0x484u, second);
-    put(rt, kBlock + 0x47Cu, count);
-    const u32 table = call(rt, ctx, 0x08AD84B4u, {count * kRecordSize, 1u});
-    put(rt, kBlock + 0x478u, table);
-    if (table == 0u) {
-        close_voices_r352(rt, ctx);
-        return;
-    }
-    const u32 block_sema = call(rt, ctx, 0x08C7A998u, {0x08C9213Cu, 0u, 1u, 1u, 0u});
-    put(rt, kBlock + 0x474u, block_sema);
-    if (signed_of(block_sema) < 0) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-            call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0x71Du, 0x08C92208u});
-        close_voices_r352(rt, ctx);
-        return;
-    }
-    const u32 slot = frame.at(0u);
-    // Logs the failure of one voice, releases what it had created and closes the session.
-    const auto fail = [&](bool logged, u32 line, u32 message) {
-        if (logged) call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message});
-        if (s32_at(rt, word(rt, slot) + 0x14u) >= 0) call(rt, ctx, 0x08C7AAA0u, {word(rt, word(rt, slot) + 0x14u)});
-        if (s32_at(rt, word(rt, slot) + 0x1Cu) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, word(rt, slot) + 0x1Cu)});
-        if (s32_at(rt, word(rt, slot) + 0x18u) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, word(rt, slot) + 0x18u)});
-        close_voices_r352(rt, ctx);
-    };
-    const auto logging = [&]() { return (word(rt, 0x08CDFB3Cu) & 1u) != 0u; };
-    for (s32 index = 0; index < s32_at(rt, kBlock + 0x47Cu); ++index) {
-        const u32 record = word(rt, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize;
-        put(rt, slot, record);
-        put(rt, record + 4u, static_cast<u32>(index));
-        put(rt, record + 0x10u, 1u);
-        put(rt, record + 0x2Cu, 0xFFFFFFFFu);
-        put(rt, record + 0x18u, 0xFFFFFFFFu);
-        put(rt, record + 0x1Cu, 0xFFFFFFFFu);
-        put(rt, record + 0x14u, 0xFFFFFFFFu);
-        const u32 first_sema = call(rt, ctx, 0x08C7A998u, {0x08C92164u, 0u, 0u, 1u, 0u});
-        put(rt, record + 0x18u, first_sema);
-        if (signed_of(first_sema) < 0) {
-            fail(logging(), 0x738u, 0x08C921E8u);
-            return;
-        }
-        const u32 current = word(rt, slot);
-        const u32 second_sema = call(rt, ctx, 0x08C7A998u, {0x08C92178u, 0u, 1u, 1u, 0u});
-        put(rt, current + 0x1Cu, second_sema);
-        if (signed_of(second_sema) < 0) {
-            fail(logging(), 0x743u, 0x08C921C8u);
-            return;
-        }
-        const u32 priority = word(rt, kBlock + 0x46Cu);
-        const u32 stack_size = word(rt, kBlock + 0x470u);
-        const u32 worker = word(rt, slot);
-        const u32 thread = call(rt, ctx, 0x08C7AA18u, {0x08C92154u, 0x08AED0ACu, priority, stack_size, 0u, 0u});
-        put(rt, worker + 0x14u, thread);
-        if (signed_of(thread) < 0) {
-            fail(logging(), 0x751u, 0x08C921A8u);
-            return;
-        }
-        const u32 started = call(rt, ctx, 0x08C7A9D0u, {word(rt, word(rt, slot) + 0x14u), 4u, slot});
-        if (signed_of(started) < 0) {
-            fail(logging(), 0x757u, 0x08C9218Cu);
-            return;
-        }
-        put(rt, word(rt, slot), 1u);
-    }
-    put(rt, kBlock + 0x464u, 1u);
-    give(ctx, 1u);
-}
-
 } // namespace st_08AEC8C0_r352
 } // namespace gt::game
 
@@ -228,4 +139,3 @@ GT_FUNCTION(0x08AEF484u, func_08AEF484, Void, (Game &game, u32 object, u32 which
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AEC8C0u, gt::game::st_08AEC8C0_r352::func_08AEC8C0, gt::ReturnKind::Word);

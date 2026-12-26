@@ -62,55 +62,6 @@ void set_bad(Runtime &rt, AllegrexContext &ctx, u32 stream) {
 
 } // namespace
 
-void func_08C728CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = ctx.gpr[4];
-    u32 text = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 sentry = frame.at(0u);
-    std::optional<GuestFrame> padding;
-
-    (void)call_set(rt, ctx, kSentry, {sentry, stream});
-    bool wrote = false;
-    if (rt.memory().load8(sentry) != 0u && text != 0u) {
-        const u32 ios = ios_of(rt, stream);
-        const u32 width = word(rt, ios + 8u);
-        u32 count = call_set(rt, ctx, kStrlen, {text});
-        if (static_cast<s32>(count) < static_cast<s32>(width)) {
-            // A narrower text is padded to the width in a frame buffer.
-            padding.emplace(ctx, (width + 0x1Eu) & ~0xFu);
-            const u32 buffer = ctx.gpr[29];
-            if (rt.memory().load8(ios + 0x75u) == 0u) {
-                const u32 fill = call_set(rt, ctx, kWiden, {ios, 0x20u});
-                rt.memory().store8(ios + 0x74u, static_cast<std::uint8_t>(fill));
-                rt.memory().store8(ios + 0x75u, 1u);
-            }
-            const u32 fill_byte = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int8_t>(rt.memory().load8(ios + 0x74u))));
-            (void)call_set(rt, ctx, kPad, {ios, fill_byte, buffer, text, width, count, 0u});
-            text = buffer;
-            count = width;
-        }
-        const u32 buf = word(rt, ios_of(rt, stream) + 0x78u);
-        const u32 written = call_indirect(rt, ctx, word(rt, word(rt, buf) + 0x30u), {buf, text, count});
-        if (written != count) set_bad(rt, ctx, stream);
-        put(rt, ios_of(rt, stream) + 8u, 0u);
-        wrote = true;
-    }
-    if (!wrote && text == 0u) set_bad(rt, ctx, stream);
-
-    // The sentry's destructor: unit-buffered streams flush unless an exception is in flight.
-    const u32 owner = word(rt, sentry + 4u);
-    if ((word(rt, ios_of(rt, owner) + 0xCu) & kUnitBuf) != 0u && call_set(rt, ctx, kUncaughtException, {}) == 0u) {
-        const u32 ios = ios_of(rt, word(rt, sentry + 4u));
-        const u32 buf = word(rt, ios + 0x78u);
-        if (buf != 0u) {
-            const u32 result = call_indirect(rt, ctx, word(rt, word(rt, buf) + 0x18u), {buf});
-            if (result == 0xFFFFFFFFu) set_bad(rt, ctx, word(rt, sentry + 4u));
-        }
-    }
-    ctx.gpr[2] = stream;
-}
-
 } // namespace big_08C728CC
 } // namespace gt::game
 
-GT_DECOMP(0x08C728CCu, gt::game::big_08C728CC::func_08C728CC, gt::ReturnKind::Word);

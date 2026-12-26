@@ -186,65 +186,8 @@ void copy_half_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx)
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_088910E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[16] = G[4]; G[4] = word(rt, G[4] + 0x8Cu); call_here(rt, ctx, 0x088DAD00u); G[4] = word(rt, G[16] + 0x94u); G[2] = word(rt, G[4]); G[25] = word(rt, G[2] + 0x20u); } G[16] = s0; jump(ctx, G[25]); }
-void func_08891D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[5] &= 0xFFu; G[2] = 1u; if (G[5] != G[2]) call_here(rt, ctx, 0x088918F8u); else call_here(rt, ctx, 0x08891C5Cu); }
-// Returns 1000 * a1 + (signed byte at *a0) * 0x14C (the product goes through HI:LO) + *a0 + 0x38, the address of a record in a table.
-void func_088936F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 block = word(rt, G[4]);
-    const u32 base = ((G[5] << 7) - (G[5] << 2) + G[5]) << 3;
-    const s32 tag = static_cast<s32>(sext(load8(block), 8u));
-    ctx.lo = base;
-    const std::int64_t sum = static_cast<std::int64_t>((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo) + static_cast<std::int64_t>(tag) * 0x14C;
-    ctx.lo = static_cast<std::uint32_t>(sum);
-    ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(sum) >> 32);
-    G[2] = ctx.lo + block + 0x38u;
-}
 void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x30u); G[6] = G[4]; if (G[3] != G[5]) { G[3] = G[5]; put(rt, G[6] + 0x30u, G[5]); } G[2] = word(rt, G[6] + 0x130u); store8(G[2] + 1u, G[3]); G[3] = word(rt, G[6] + 0x640u); G[4] = G[3]; if (G[3] == 0u) return; G[5] = load8(G[6] + 0x30u); jump(ctx, 0x088E649Cu); }
 void func_08927A88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[16]; call_here(rt, ctx, 0x08927A0Cu); G[4] = G[16]; call_here(rt, ctx, 0x08B507B8u); G[2] = G[16]; } G[16] = s0; }
-// Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 4u; 0 when a1 is negative or not below word(a0+8).
-void func_0893A104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const s32 index = static_cast<s32>(G[5]);
-    if (index < 0 || index >= static_cast<s32>(word(rt, self + 8u))) {
-        G[2] = 0u;
-        return;
-    }
-    ctx.lo = word(rt, self + 0x10u);
-    const u32 scale = word(rt, self + 0xCu);
-    const std::int64_t sum = static_cast<std::int64_t>((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo) + static_cast<std::int64_t>(index) * static_cast<std::int32_t>(scale);
-    ctx.lo = static_cast<std::uint32_t>(sum);
-    ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(sum) >> 32);
-    G[2] = ctx.lo + 4u;
-}
-// Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 8u; 0 when a1 is negative or not below word(a0+8).
-void func_0893A3A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const s32 index = static_cast<s32>(G[5]);
-    if (index < 0 || index >= static_cast<s32>(word(rt, self + 8u))) {
-        G[2] = 0u;
-        return;
-    }
-    ctx.lo = word(rt, self + 0x10u);
-    const u32 scale = word(rt, self + 0xCu);
-    const std::int64_t sum = static_cast<std::int64_t>((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo) + static_cast<std::int64_t>(index) * static_cast<std::int32_t>(scale);
-    ctx.lo = static_cast<std::uint32_t>(sum);
-    ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(sum) >> 32);
-    G[2] = ctx.lo + 8u;
-}
-// Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 0x10u; 0 when a1 is negative or not below word(a0+8).
-void func_0893A3DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const s32 index = static_cast<s32>(G[5]);
-    if (index < 0 || index >= static_cast<s32>(word(rt, self + 8u))) {
-        G[2] = 0u;
-        return;
-    }
-    ctx.lo = word(rt, self + 0x10u);
-    const u32 scale = word(rt, self + 0xCu);
-    const std::int64_t sum = static_cast<std::int64_t>((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo) + static_cast<std::int64_t>(index) * static_cast<std::int32_t>(scale);
-    ctx.lo = static_cast<std::uint32_t>(sum);
-    ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(sum) >> 32);
-    G[2] = ctx.lo + 0x10u;
-}
 void func_08AC1028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[9] &= 0xFFu; G[3] = word(rt, G[8] + 4u); G[2] = word(rt, G[8]); G[8] = frame.at(0u); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08AC0F08u); }
 void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08C7ACD8u); G[4] = 0x08CFFCB8u; call_here(rt, ctx, 0x08B2EE2Cu); G[4] = 0x08CFFCF4u; call_here(rt, ctx, 0x08B2B6F4u); G[4] = G[2]; } jump(ctx, 0x08B35254u); }
 void func_08AD22D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x08AD2060u); G[4] = G[16] + 0x2A4u; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C3DDB8u); }
@@ -263,13 +206,8 @@ void func_08B19FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT179(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_179::name, gt::ReturnKind::kind)
 // HOT179(0x088910E4u, func_088910E4, Word);  // no comparable synthetic case yet
-HOT179(0x08891D28u, func_08891D28, Word);
-HOT179(0x088936F8u, func_088936F8, Word);
 // HOT179(0x088DC1B8u, func_088DC1B8, Word);  // no comparable synthetic case yet
 // HOT179(0x08927A88u, func_08927A88, Word);  // no comparable synthetic case yet
-HOT179(0x0893A104u, func_0893A104, Word);
-HOT179(0x0893A3A4u, func_0893A3A4, Word);
-HOT179(0x0893A3DCu, func_0893A3DC, Word);
 // HOT179(0x08AC1028u, func_08AC1028, Word);  // no comparable synthetic case yet
 // HOT179(0x08AC4658u, func_08AC4658, Word);  // no comparable synthetic case yet
 // HOT179(0x08AD22D4u, func_08AD22D4, Word);  // compared equal, but the synthetic sabotage went undetected: not verified

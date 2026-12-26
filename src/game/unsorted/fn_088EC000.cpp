@@ -815,4 +815,62 @@ GT_FUNCTION(0x088EFD04u, func_088EFD04, Word, (Game &game, u32 a0, u32 a1)) {
     return value;
 }
 
+// Updates element `index` of the list at self for `value`, when its byte in the signed table at self+0xD4 is non-zero.
+// 0x088DF13C / 0x088DD0E4 decide whether 0x088F0F24 runs with flag 1 and/or 0; for values 3..5 with byte -1, a fraction built
+// from two virtual calls is compared with the threshold of the element.
+GT_FUNCTION(0x088EFD54u, func_088EFD54, Void, (Game &game, u32 self, u32 value, u32, u32 index)) {
+    Frame frame(game, 0x50u);
+    if (signed_of(index) < 0) return;
+    const u32 table = self + 0xD4u;
+    if (!(signed_of(index) < s32_at(game, table + 4u))) return;
+    if (s8_at(game, word(game, table) + index) == 0) return;
+    const u32 source = word(game, self + 4u);
+    const u32 upper = word(game, func_088DF13C(game, source, index) + 0x14u);
+    const u32 lower = word(game, func_088DF13C(game, source, index) + 0x18u);
+    put(game, frame.at(0u), signed_of(upper) < 1 ? 1u : 0u);
+    if (func_088DD0E4(game, source, index) != 0u) return;
+    if (u8_at(game, self + 0x24u) != 1u) return;
+    const u32 object = word(game, self + 4u);
+    if (object == 0u || value - 3u >= 3u) return;
+    if (s8_at(game, word(game, table) + index) != -1) return;
+    float adjustment = float_of(0x7F7FFFFFu);
+    const u32 first = word(game, self + 0xCu);
+    const u32 second = word(game, self + 8u);
+    if (first != 0u && second != 0u) {
+        const u32 described = call_virtual(game, first, 0x5Cu, {first, 0u}).v0;
+        if (described != 0u) {
+            const u32 length = 0u - u8_at(game, described + 0x19u) * 10u;
+            const float span = static_cast<float>(signed_of(length));
+            const u32 methods = word(game, second);
+            high_word_before(game, methods);
+            low_word_before(game, length);
+            float_before(game, float_of(length));
+            const float answer = call_address(game, word(game, methods + 0x14u), {second}).f0;
+            if (answer < span) {
+                adjustment = span - psp_mul(answer, static_cast<float>(signed_of(truncated_word(span / answer))));
+            } else if (span < 0.0f) {
+                const float sum = span + answer;
+                adjustment = sum - psp_mul(answer, static_cast<float>(signed_of(truncated_word(span / answer))));
+            } else {
+                adjustment = span;
+            }
+        }
+    }
+    const u32 array = word(game, self + 0xCCu);
+    u32 visible = 0u;
+    if (!(signed_of(lower) < signed_of(upper))) {
+        const float threshold = float_at(game, word(game, array) + index * 84u + 0x14u);
+        visible = threshold < adjustment ? 0u : 1u;
+    }
+    u32 entries = array;
+    if (word(game, frame.at(0u)) != 0u || visible != 0u) {
+        func_088F0F24(game, word(game, array + 8u) + index * 8u, object, index, value, 1u);
+        if (word(game, frame.at(0u)) != 0u) return;
+        entries = word(game, self + 0xCCu);
+    }
+    const u32 entry = word(game, entries + 8u) + index * 8u;
+    frame.close();
+    func_088F0F24(game, entry, object, index, value, 0u);
+}
+
 } // namespace gt::game

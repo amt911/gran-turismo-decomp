@@ -1,0 +1,89 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0898.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases a reference to a data block, destroying it when the count reaches zero.
+void release_cell(Game &game, u32 data) {
+    if (data - 0xCu == 0x08D74FD0u) return;
+    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    if (signed_of(references) <= 0) func_08B8542C(game, data - 0xCu);
+}
+// Parses a float list from a stream into self's array, comparing the stream's text with a literal.
+void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 defaults) {
+    Frame frame(game, count == 2u ? 0x50u : 0x60u);
+    const u32 text = frame.at(8u);
+    const u32 literal_text = frame.at(4u);
+    const u32 cell = frame.at(0x14u);
+    func_08B88F44(game, text, self + 4u);
+    func_08B85EB8(game, literal_text, literal, frame.at(3u));
+    const u32 text_data = word(game, text);
+    const u32 literal_data = word(game, literal_text);
+    const u32 text_length = word(game, text_data - 0xCu);
+    const u32 literal_length = word(game, literal_data - 0xCu);
+    put(game, frame.at(0xCu), text_length);
+    put(game, frame.at(0x10u), literal_length);
+    u32 difference = text_length - literal_length;
+    const u32 answer = gt_libc_memcmp(game, text_data, literal_data, std::min(text_length, literal_length));
+    if (answer != 0u) difference = answer;
+    release_cell(game, literal_data);
+    release_cell(game, word(game, text));
+    if (difference != 0u) return;
+    put(game, cell, 0x08D74FDCu);
+    func_08987A74(game, stream, cell);
+    for (u32 i = 0u; i != count; ++i) put(game, frame.at(0x18u + 4u * i), word(game, defaults + 4u * i));
+    u32 cursor = frame.at(0x18u);
+    const u32 end = frame.at(0x18u + 4u * count);
+    for (;;) {
+        const u32 item = func_08987A74(game, stream, cell);
+        if (item == 0xFFFFFFFFu) {
+            func_0898682C(game, stream, 1u);
+            break;
+        }
+        if (item == 0x7Du) break;
+        const u64 wide = func_08B77BF4(game, word(game, cell));
+        const float value = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
+        put_float(game, cursor, value);
+        cursor += 4u;
+        if (cursor == end) {
+            func_0898682C(game, stream, 1u);
+            break;
+        }
+    }
+    for (u32 i = 0u; i != count; ++i) {
+        put_float(game, word(game, self + 0xCu) + 4u * i, float_at(game, frame.at(0x18u + 4u * i)));
+    }
+    release_cell(game, word(game, cell));
+}
+
+} // namespace
+
+// Parses two floats from the stream into self, using the given literal and defaults.
+GT_FUNCTION(0x089765C0u, func_089765C0, Void, (Game &game, u32 self, u32 stream)) {
+    parse_floats(game, self, stream, 2u, 0x08CA2E50u, 0x08C8BD9Cu);
+}
+
+// Parses four floats from the stream into self, using the given literal and defaults.
+GT_FUNCTION(0x089B2E94u, func_089B2E94, Void, (Game &game, u32 self, u32 stream)) {
+    parse_floats(game, self, stream, 4u, 0x08CA55C0u, 0x08C8C8E4u);
+}
+
+// Parses four floats from the stream into self, using another literal and defaults.
+GT_FUNCTION(0x089B31F0u, func_089B31F0, Void, (Game &game, u32 self, u32 stream)) {
+    parse_floats(game, self, stream, 4u, 0x08CA5618u, 0x08C8C8F8u);
+}
+
+} // namespace gt::game

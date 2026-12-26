@@ -276,8 +276,6 @@ u32 count_tree(Runtime &rt, AllegrexContext &ctx) {
     if (result < other) result = other;
     return result;
 }
-void func_08B26E14(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = count_tree(rt, ctx); }
-
 // 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8
 // to 0x0885EE7C, and when non-null build the result at sp through 0x08A44D9C and store it.
 
@@ -294,4 +292,3 @@ void func_08B26E14(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = count_tree(
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_12::name, gt::ReturnKind::kind)
-NEW12(0x08B26E14u, func_08B26E14, Word);

@@ -31,14 +31,6 @@ static void move_holder_505(Runtime &rt, AllegrexContext &ctx, u32 destination, 
 
 } // namespace
 
-// The low nibble of byte (t0 + 2) of the record 0x0881A840 returns for the arguments it passes on.
-void func_0881A8C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 offset = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call(rt, ctx, 0x0881A840u, {});
-    give(ctx, u8_at(rt, record + offset + 0x2u) & 0xFu);
-}
-
 } // namespace st_08818F28
 } // namespace gt::game
 
@@ -207,4 +199,3 @@ GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float f0)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x0881A8C0u, gt::game::st_08818F28::func_0881A8C0, gt::ReturnKind::Word);

@@ -54,8 +54,6 @@ void destroy_range(Runtime &rt, AllegrexContext &ctx, u32 destroy) {
     const u32 end = ctx.gpr[5];
     for (u32 p = ctx.gpr[4]; p != end; p += 4u) call(rt, ctx, destroy, {p});
 }
-void func_08C24F98(Runtime &rt, AllegrexContext &ctx) { destroy_range(rt, ctx, 0x08A69D68u); }
-
 // The four `this` reassigners: value = getter(this); setter(&local, value) moves it into the local; release it; then the
 // local is destroyed. -> v0 is the destructor's result. The local starts at sp + 0.
 void name_assign(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
@@ -119,4 +117,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p13::name, gt::ReturnKind::kind)
-NEWMAIN173(0x08C24F98u, func_08C24F98, Word);

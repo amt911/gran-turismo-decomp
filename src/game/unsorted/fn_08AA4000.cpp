@@ -1,7 +1,10 @@
 // Functions from 08AA4000 on, in address order.
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
 #include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -289,6 +292,103 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, u32 out, u32 path)) {
         const u32 words = static_cast<u32>(static_cast<s32>(word(game, vec_a + 8u) - begin) >> 2);
         if (begin != 0u) func_08A5BC54(game, begin);
     }
+}
+
+// Writes into the string `result` the path of `path_string` relative to the directory `base_string`: "../" for every component of the base
+// below the common directory, then the rest of the path. An empty or non-absolute path is copied as it is.
+GT_FUNCTION(0x08AA553Cu, func_08AA553C, Void, (Game &game, u32 result, u32 base_string, u32 path_string)) {
+    Frame frame(game, 0xC20u);
+    const u32 base = frame.at(1u);      // the canonical base
+    const u32 path = frame.at(0x401u);  // the canonical path
+    const u32 out = frame.at(0x801u);   // the answer under construction
+
+    if (word(game, word(game, path_string) - 0xCu) == 0u || func_08AA43CC(game, path_string) == 0u) {
+        func_08B88F44(game, result, path_string);
+        return;
+    }
+    func_08AA4C64(game, base, word(game, base_string));
+    func_08AA4C64(game, path, word(game, path_string));
+
+    // The answer is written at `write`; the string goes out through `finish` (a trailing '/' is dropped).
+    u32 write = out;
+    const auto finish = [&]() {
+        if (out < write && s8_at(game, write - 1u) == '/') --write;
+        put8(game, write, 0u);
+        func_08B85EB8(game, result, out, frame.at(0u));
+    };
+    // The characters from `from` up to the end, appended to the answer.
+    const auto append = [&](u32 from) {
+        while (s8_at(game, from) != 0) put8(game, write++, static_cast<u32>(s8_at(game, from++)));
+    };
+
+    if (s8_at(game, path) == 0) {
+        put8(game, out, 0u);
+        func_08B85EB8(game, result, out, frame.at(0u));
+        return;
+    }
+    if (s8_at(game, base) != s8_at(game, path) && s8_at(game, base) != 0) {
+        append(path);
+        finish();
+        return;
+    }
+
+    u32 common = 0u;     // the index of the last '/' inside the common prefix
+    u32 base_at = base;  // where the scan of the base stopped
+    u32 path_at = path;  // where the scan of the path stopped
+    bool base_ended = false;
+    if (s8_at(game, base) == 0) {
+        base_ended = true;  // an empty base: nothing in common
+    } else {
+        for (u32 index = 0u;; ++index) {
+            if (s8_at(game, base + index) == '/') common = index;
+            base_at = base + index + 1u;
+            path_at = path + index + 1u;
+            if (s8_at(game, base_at) == 0) {
+                base_ended = true;
+                break;
+            }
+            if (s8_at(game, path_at) == 0 || s8_at(game, path_at) != s8_at(game, base_at)) break;
+        }
+    }
+
+    if (base_ended) {
+        // The base is used up: what is left of the path, from its next '/'.
+        const s32 next = s8_at(game, path_at);
+        if (next == 0) {
+            put8(game, write++, '.');
+            append(path_at);
+            finish();
+            return;
+        }
+        u32 from = path_at;
+        if (next != '/') from = path + common;
+        if (base < base_at) ++from;
+        append(from);
+        finish();
+        return;
+    }
+
+    if (static_cast<s32>(common) <= 0) {
+        // No directory in common: the rest of the path from the first difference.
+        append(path_at);
+        finish();
+        return;
+    }
+
+    // One "../" for every component of the base below the common directory.
+    u32 scan = base_at;
+    for (s32 character = s8_at(game, scan); character != 0; character = s8_at(game, scan)) {
+        ++scan;
+        if (character == '/') continue;
+        while (s8_at(game, scan) != '/' && s8_at(game, scan) != 0) ++scan;
+        put8(game, write + 1u, '.');
+        put8(game, write + 2u, '/');
+        put8(game, write, '.');
+        write += 3u;
+    }
+    if (out < write && s8_at(game, write - 1u) == '/') --write;
+    if (s8_at(game, path_at) != 0) append(path + common);
+    finish();
 }
 
 // func_08AA58D4(string *out, const string *path) -> out: path normalised by func_08AA4C64 through a local
@@ -721,6 +821,100 @@ GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, u32 writer)) {
         ++index;
     } while (index != count);
     return result;
+}
+
+// Reads the value the format character asks for (B/b one byte, S/s two, I/i F/f four, L/l D/d eight; lower case little-endian, upper
+// case big-endian) from the stream at the cursor, formats it into a temporary string (unsigned_form: unsigned variant) and appends
+// that to the vector at +0x14 of the object held at destination_holder.
+GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u32 format, u32 cursor_holder, u32 destination_holder)) {
+    const bool is_unsigned = (unsigned_form & 0xFFu) != 0u;
+    Frame frame(game, 0x50u);
+    const bool in_table = format - 0x42u < 0x32u;
+    // Both cases of a letter share a handler.
+    const u32 letter = format | 0x20u;
+    u32 low = 0u;
+    u32 high = 0u;
+    u32 second = format;  // what a1 holds at the constructor: the format, or the high word once bytes were read
+    if (in_table) {
+        u32 width = 0u;
+        if (letter == 'b') width = 1u;
+        else if (letter == 's') width = 2u;
+        else if (letter == 'i' || letter == 'f') width = 4u;
+        else if (letter == 'l' || letter == 'd') width = 8u;
+        if (width != 0u) {
+            const u32 cursor = word(game, cursor_holder);
+            for (u32 index = 0u; index < width; ++index) {
+                const u32 value = u8_at(game, cursor + index);
+                const u32 position = 8u * (format == letter ? index : width - 1u - index);
+                if (position >= 32u) high |= value << (position - 32u);
+                else low |= value << position;
+                put(game, cursor_holder, cursor + index + 1u);
+            }
+            second = high;
+        }
+    }
+    const u32 accumulator = frame.at(0x28u);
+    // The 64-bit formatters receive whatever the constructor leaves in a1.
+    const u32 leftover = call_address(game, 0x08A76AA0u, {accumulator, second}).a1;
+    bool have_temporary = false;
+    u32 temporary = 0u;
+    if (in_table) {
+        switch (letter) {
+        case 'b':
+            temporary = frame.at(is_unsigned ? 0x24u : 0x20u);
+            if (is_unsigned) func_08AB19B0(game, temporary, low & 0xFFu);
+            else func_08A960C0(game, temporary, static_cast<u32>(static_cast<s32>(static_cast<s8>(low))));
+            have_temporary = true;
+            break;
+        case 's':
+            temporary = frame.at(is_unsigned ? 0x1Cu : 0x18u);
+            if (is_unsigned) func_08AB022C(game, temporary, low & 0xFFFFu);
+            else func_08A7334C(game, temporary, static_cast<u32>(static_cast<s32>(static_cast<s16>(low))));
+            have_temporary = true;
+            break;
+        case 'i':
+            temporary = frame.at(is_unsigned ? 0x14u : 0x10u);
+            if (is_unsigned) func_08A5FA8C(game, temporary, low);
+            else adhoc_new_integer_object(game, temporary, low);
+            have_temporary = true;
+            break;
+        case 'l':
+            temporary = frame.at(is_unsigned ? 0xCu : 0x8u);
+            if (is_unsigned) adhoc_new_long_object(game, temporary, leftover, low, high);
+            else func_08A83160(game, temporary, leftover, low, high);
+            have_temporary = true;
+            break;
+        case 'f':
+            temporary = frame.at(0x4u);
+            adhoc_new_float_object(game, temporary, float_of(low));
+            have_temporary = true;
+            break;
+        case 'd':
+            temporary = frame.at(0x0u);
+            func_08A8B098(game, temporary, leftover, low, high);
+            have_temporary = true;
+            break;
+        default:
+            break;
+        }
+    }
+    if (have_temporary) {
+        gt_core_holder_reset(game, accumulator, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    }
+    const u32 container = word(game, destination_holder);
+    // A null container runs the null check and is then written through, as in the original.
+    if (container == 0u) gt_core_null_object_check(game);
+    const u32 vector = container + 0x14u;
+    const u32 write = word(game, vector + 4u);
+    const u32 limit = word(game, vector + 8u);
+    if (write == limit) {
+        func_08B8A03C(game, vector, write, accumulator);
+    } else {
+        if (write != 0u) func_08A76ABC(game, write, accumulator);
+        put(game, vector + 4u, word(game, vector + 4u) + 4u);
+    }
+    gt_core_holder_destroy(game, accumulator);
 }
 
 } // namespace gt::game

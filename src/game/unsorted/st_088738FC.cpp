@@ -37,53 +37,6 @@ static void release_string_024(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// If the object (a0) or its current entry at +0x14 is busy, calls 0x08AF7CB8. Otherwise passes to 0x08AF7C8C up to four square
-// slices of the buffer (the object's, or the one of the entry at +0xC), or four empty ones when there is nothing to show.
-void func_088738FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    u32 busy = word(rt, self + 8u);
-    if (busy == 0u) {
-        const u32 entry = current_entry_024(rt, word(rt, self + 0x14u));
-        if (entry != 0u) busy = word(rt, entry + 8u);
-    }
-    if (busy != 0u) {
-        call(rt, ctx, 0x08AF7CB8u, {busy, self});
-        return;
-    }
-
-    u32 size = 0u;
-    const u32 sized = current_entry_024(rt, word(rt, self + 0xCu));
-    if (sized != 0u && u8_at(rt, sized + 0x2Cu) != 0u) size = word(rt, word(rt, sized + 8u) + 0x10u);
-
-    const u32 table = word(rt, self + 0xCu);
-    u32 extent = 0u;
-    const u32 entry = current_entry_024(rt, table);
-    if (entry != 0u && u8_at(rt, entry + 0x2Cu) != 0u) extent = word(rt, word(rt, entry + 8u) + 0xCu);
-
-    u32 buffer = word(rt, self + 4u);
-    if (buffer == 0u) {
-        const u32 source = current_entry_024(rt, table);
-        if (source != 0u && u8_at(rt, source + 0x2Cu) != 0u) buffer = word(rt, source + 0x10u);
-    }
-
-    if (buffer != 0u && signed_of(size) > 0 && signed_of(extent) > 0) {
-        const s32 slices = signed_of(extent) / signed_of(size);
-        const s32 count = slices < 4 ? slices : 4;
-        u32 row = 0u;
-        for (s32 i = 0; i < count; ++i) {
-            const s32 area = signed_of(size * row);
-            row += size;
-            call(rt, ctx, 0x08AF7C8Cu, {static_cast<u32>(i), buffer + static_cast<u32>(area / 2), size, size, 8u});
-        }
-        give(ctx, 0u);  // the failed `i < count` test
-        return;
-    }
-    for (u32 i = 0u; i < 4u; ++i) {
-        call(rt, ctx, 0x08AF7C8Cu, {i, 0u, 0u, 0u, 8u});
-    }
-}
-
 } // namespace st_088738FC
 } // namespace gt::game
 
@@ -285,4 +238,3 @@ GT_FUNCTION(0x08878B68u, func_08878B68, Void, (Game &game, u32 self, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088738FCu, gt::game::st_088738FC::func_088738FC, gt::ReturnKind::Word);

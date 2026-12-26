@@ -469,8 +469,6 @@ void func_08C39F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 void func_08C3A5A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C314D8u); }
 // func_XXXXXXXX (release strings): see release_strings.
 void func_08BBEBE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_strings(rt, ctx, 0x08D75298u, 16u, 0x08B93554u); }
-void func_08C2FBF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_strings(rt, ctx, 0x08D74FD0u, 4u, 0x08B8542Cu); }
-
 // func_XXXXXXXX (store result byte): see store_result_byte.
 void func_08BBD380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_result_byte(rt, ctx, 0x08BBD2DCu); }
 } // namespace hot_batch_79
@@ -487,5 +485,4 @@ void func_08BBD380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 // HOT79(0x08C39F94u, func_08C39F94, Word);  // no comparable synthetic case yet
 // HOT79(0x08C3A5A8u, func_08C3A5A8, Word);  // no comparable synthetic case yet
 // HOT79(0x08BBEBE4u, func_08BBEBE4, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C2FBF8 is the one they reach)
-HOT79(0x08C2FBF8u, func_08C2FBF8, Word);
 // HOT79(0x08BBD380u, func_08BBD380, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C193EC is the one they reach)

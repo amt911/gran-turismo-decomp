@@ -36,57 +36,6 @@ static void copy_pair_101(Runtime &rt, u32 from, u32 to, u32 &low, u32 &high) {
 
 } // namespace
 
-// Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, then registers two
-// handlers and seven named members, each given by an 8-byte value.
-void func_08A957C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 text = frame.at(4u);
-    const u32 method = word(rt, word(rt, object) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB21BCu, frame.at(1u)});
-    call(rt, ctx, method, {object, text});
-    const u32 characters = word(rt, text);
-    const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 previous = word(rt, object + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, handle);
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08A955F8u});
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F24u, 0x08A94DE0u});
-
-    // Two members take a pair of 8-byte values each, passed by address with the two high words after them.
-    u32 first_low = 0u, first_high = 0u, second_low = 0u, second_high = 0u;
-    copy_pair_101(rt, 0x08C8F80Cu, frame.at(0x48u), first_low, first_high);
-    copy_pair_101(rt, 0x08C8F804u, frame.at(0x40u), second_low, second_high);
-    call(rt, ctx, 0x08C2CB68u, {object, 0x08CB21C8u, frame.at(0x48u), frame.at(0x40u), first_high, second_high});
-    copy_pair_101(rt, 0x08C8F7FCu, frame.at(0x38u), first_low, first_high);
-    copy_pair_101(rt, 0x08C8F7F4u, frame.at(0x30u), second_low, second_high);
-    call(rt, ctx, 0x08C2CB68u, {object, 0x08CB21D0u, frame.at(0x38u), frame.at(0x30u), first_high, second_high});
-
-    // The rest take one value: its address, low word and high word.
-    struct Member {
-        u32 source, name, slot, registrar;
-    };
-    static constexpr Member members[] = {
-        {0x08C8F7ECu, 0x08CB21D8u, 0x28u, 0x08C2D520u},
-        {0x08C8F7E4u, 0x08CB21E0u, 0x20u, 0x08C2D384u},
-        {0x08C8F7DCu, 0x08CF6FD0u, 0x18u, 0x08C2D1E8u},
-        {0x08C8F7D4u, 0x08CF6FC0u, 0x10u, 0x08C2D1E8u},
-        {0x08C8F7CCu, 0x08CF6F9Cu, 0x8u, 0x08C2D1E8u},
-    };
-    for (const Member &member : members) {
-        u32 low = 0u, high = 0u;
-        copy_pair_101(rt, member.source, frame.at(member.slot), low, high);
-        give(ctx, member.source);
-        call(rt, ctx, member.registrar, {object, member.name, frame.at(member.slot), low, high});
-    }
-}
-
 } // namespace st_08A954B8
 } // namespace gt::game
 
@@ -290,4 +239,3 @@ GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, u32 a1, u32 a
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A957C4u, gt::game::st_08A954B8::func_08A957C4, gt::ReturnKind::Word);

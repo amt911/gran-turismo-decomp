@@ -431,29 +431,6 @@ void func_08ADD674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08ADEB40u, {0u});
 }
 
-// func_08B02FD4(list, link, other, item) -> link (a leaf): nothing when link is 0. When item->+0xE2 has bit 0x4000, a tail
-// jump to func_08B02FA4(list, other, item). Otherwise item gets that bit, item->+0xEA = other->+0xEA and item->+0xEE =
-// link->+0 (halfwords); link->+0 = item's index in list->+0 (0xF0-byte items: / 16, then exactly / 15 as the low word of
-// the multiply by the inverse 0xEEEEEEEF), and the low 14 bits of link->+2 go up by one.
-void func_08B02FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t list = ctx.gpr[4];
-    const std::uint32_t link = ctx.gpr[5];
-    const std::uint32_t other = ctx.gpr[6];
-    const std::uint32_t item = ctx.gpr[7];
-    ctx.gpr[2] = link;
-    if (link == 0u) return;
-    const std::uint32_t flags = half_u(rt, item + 0xE2u);
-    if ((flags & 0x4000u) != 0u) return tail_call(ctx, 0x08B02FA4u, {list, other, item});
-    put16(rt, item + 0xE2u, flags | 0x4000u);
-    put16(rt, item + 0xEAu, half_u(rt, other + 0xEAu));
-    put16(rt, item + 0xEEu, half_u(rt, link));
-    const std::uint32_t units = static_cast<std::uint32_t>(signed_of(item - word(rt, list)) >> 4);
-    const std::uint32_t count = half_u(rt, link + 2u);
-    const std::uint32_t bumped = static_cast<std::uint32_t>(signed_of(count << 18) >> 18) + 1u;
-    put16(rt, link, units * 0xEEEEEEEFu);
-    put16(rt, link + 2u, (count & ~0x3FFFu) | (bumped & 0x3FFFu));
-}
-
 // func_088D3D10(self, holder) -> self: func_088D2F9C(self, holder); when e = func_088DA4B0(holder->+0) is set:
 // self->+0x18 = func_088FDD68(e) (a float), func_088D390C(holder->+0->+0x61C, self, self + 0xC, 6; f12 = that, f13 = 0),
 // self->+0x1C = func_088FD9D0(e) and self->+0x20 (byte) = 1.
@@ -535,7 +512,6 @@ void func_08B1D860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT109(0x08AA2494u, func_08AA2494, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x08B2DEE4u, func_08B2DEE4, DoubleWord);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x08ADD674u, func_08ADD674, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT109(0x08B02FD4u, func_08B02FD4, Word);
 // HOT109(0x088D3D10u, func_088D3D10, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x088D6114u, func_088D6114, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x08B1D860u, func_08B1D860, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

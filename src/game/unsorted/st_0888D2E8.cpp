@@ -12,24 +12,6 @@ namespace st_0888D2E8 {
 
 using namespace gt::game::structured;
 
-// Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
-void func_0888E7BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    put(rt, self, 0x08CC1B78u);
-    put(rt, self + 4u, argument(ctx, 1));
-    put(rt, self + 8u, argument(ctx, 2));
-    put(rt, self + 12u, argument(ctx, 3));
-    put(rt, self + 16u, argument(ctx, 4));
-    put(rt, self + 20u, argument(ctx, 5));
-    put(rt, self + 24u, argument(ctx, 6));
-    put(rt, self + 52u, 0u);
-    put(rt, self + 28u, 0u);
-    put(rt, self + 32u, 0u);
-    put(rt, self + 36u, 0u);
-    put(rt, self + 40u, 0u);
-    put(rt, self + 44u, 0u);
-}
-
 } // namespace st_0888D2E8
 } // namespace gt::game
 
@@ -160,4 +142,3 @@ GT_FUNCTION(0x08890B44u, func_08890B44, Word, (Game &game, u32 object, u32 index
 
 } // namespace gt::game
 
-GT_DECOMP(0x0888E7BCu, gt::game::st_0888D2E8::func_0888E7BC, gt::ReturnKind::Void);

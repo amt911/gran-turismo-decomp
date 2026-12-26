@@ -118,13 +118,8 @@ void convert(Runtime &rt, AllegrexContext &ctx, bool is_signed) {
     ctx.gpr[2] = result;
 }
 
-void func_08B7DD9C(Runtime &rt, AllegrexContext &ctx) { convert(rt, ctx, true); }
-void func_08B7E314(Runtime &rt, AllegrexContext &ctx) { convert(rt, ctx, false); }
-
 } // namespace
 } // namespace new_batch_2
 } // namespace gt::game
 
 #define NEW2(address, name, kind) GT_DECOMP(address, gt::game::new_batch_2::name, gt::ReturnKind::kind)
-NEW2(0x08B7DD9Cu, func_08B7DD9C, Word);
-NEW2(0x08B7E314u, func_08B7E314, Word);

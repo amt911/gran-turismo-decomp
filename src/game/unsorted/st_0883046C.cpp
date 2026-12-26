@@ -60,59 +60,6 @@ static void release_string_010(Runtime &rt, AllegrexContext &ctx, u32 characters
 
 } // namespace
 
-// Calls 0x088DF324 with the context's converted value and the virtual +0x3C of the object at a3 (-1 when count (a2) is
-// not positive) and stores the integer answer in the destination (a0).
-void func_088314BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 pointer = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 context = script_context_010(rt, ctx, frame.at(4u), source);
-    const u32 converted = call(rt, ctx, 0x0885EDECu, {context});
-    u32 value = 0xFFFFFFFFu;
-    if (count > 0) {
-        const u32 object = checked_object_010(rt, ctx, pointer);
-        value = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    }
-    const u32 result = call(rt, ctx, 0x088DF324u, {converted, value, 0u});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), result});
-    move_holder_010(rt, ctx, destination, frame.at(0u));
-}
-
-// Builds an array of integer objects from the signed halfwords at table+0x560 (their number at table+6), the table
-// coming from the context, and assigns the array to the destination (a0).
-void func_088330DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 context = script_context_010(rt, ctx, frame.at(4u), source);
-    const u32 member = call(rt, ctx, 0x0885EE58u, {context});
-    const u32 table = call(rt, ctx, 0x08893768u, {member});
-    const s32 count = s16_at(rt, table + 6u);
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(8u), static_cast<u32>(count)});
-    for (s32 index = 0; index < count; ++index) {
-        const u32 array = word(rt, frame.at(8u));
-        const u32 value = static_cast<u32>(s16_at(rt, table + static_cast<u32>(index) * 2u + 0x560u));
-        const u32 element = word(rt, array + 0x14u) + static_cast<u32>(index) * 4u;
-        call(rt, ctx, guest::new_integer_object, {frame.at(0u), value});
-        move_holder_010(rt, ctx, element, frame.at(0u));
-    }
-    move_holder_010(rt, ctx, destination, frame.at(8u));
-}
-
-// Stores in the destination (a0) an integer object with what 0x088D698C reads from the context.
-void func_08833FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 context = script_context_010(rt, ctx, frame.at(4u), source);
-    const u32 object = call(rt, ctx, 0x0885EDF8u, {context});
-    const u32 value = call(rt, ctx, 0x088D698Cu, {object});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), value});
-    move_holder_010(rt, ctx, destination, frame.at(0u));
-}
-
 } // namespace st_0883046C
 } // namespace gt::game
 
@@ -304,6 +251,3 @@ GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088314BCu, gt::game::st_0883046C::func_088314BC, gt::ReturnKind::Word);
-GT_DECOMP(0x088330DCu, gt::game::st_0883046C::func_088330DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08833FCCu, gt::game::st_0883046C::func_08833FCC, gt::ReturnKind::Word);

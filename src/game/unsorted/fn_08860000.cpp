@@ -16,6 +16,7 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -379,6 +380,123 @@ GT_FUNCTION(0x088618E8u, func_088618E8, Void, (Game &game, u32 self, u32 a1)) {
     put(game, self + 0x3E78u, 0u);
     put(game, self + 0x3FD4u, 0u);
     put8(game, self + 0x3FDBu, 0u);
+}
+
+// Fills a wall record from a request, optionally mirrors it to a partner slot, and registers it through the engine.
+// Arguments are the object base, the slot index and the request record.
+GT_FUNCTION(0x08862438u, func_08862438, Word, (Game &game, u32 self, u32 slot, u32 request)) {
+    Frame frame(game, 0xE0u);
+    const u32 base = frame.at(0u);
+    const u32 elements = frame.at(0x48u);
+    const u32 info = frame.at(0x10u);
+    func_088A79AC(game, base, 0u);
+    func_08897B8C(game, elements);
+    func_08897B8C(game, elements + 0x30u);
+    func_08866510(game, word(game, request + 8u), word(game, request + 0xCu), info, base, elements);
+
+    auto destroy = [&]() -> u32 {
+        func_088978B4(game, elements + 0x30u);
+        func_088978B4(game, elements);
+        return call_address(game, 0x088A7548u, {base}).v0;
+    };
+    if (static_cast<s32>(slot) < 0) {
+        return destroy();
+    }
+    const u32 record = self + slot * 80u + 0x4120u;
+    put8(game, record + 0x17u, 1u);
+    const u32 name = record + 6u;
+    const u32 kind = word(game, request);
+    put8(game, record + 0x19u, 0u);
+    put8(game, record + 0x18u, kind != 0u ? 1u : 0u);
+    put8(game, record + 0x1Au, 0u);
+    put(game, record + 0x44u, word(game, request + 8u));
+    const u32 number = word(game, frame.at(0x10u));
+    const u32 sign = static_cast<u32>(s8_at(game, frame.at(0x1Bu)));
+    put(game, record + 0x48u, word(game, request + 0xCu));
+    const u32 value_a = word(game, frame.at(0x20u));
+    const u32 value_b = word(game, frame.at(0x24u));
+    const u32 value_c = word(game, frame.at(0x28u));
+    const u32 extra = word(game, request + 0x14u);
+    put16(game, record + 0x1Eu, number);
+    put(game, record + 0x24u, sign);
+    put(game, record + 0x38u, value_a);
+    put(game, record + 0x3Cu, value_b);
+    put(game, record + 0x40u, value_c);
+    put(game, record + 0x28u, extra);
+    put8(game, record + 0x1Bu, 0u);
+    put8(game, record + 0x1Cu, 0u);
+    func_08B7C830(game, name, frame.at(0x32u), 0x10u);
+    func_08B7C830(game, record, frame.at(0x2Cu), 4u);
+    put8(game, record + 0x16u, 0u);
+    put8(game, record + 4u, static_cast<u32>(-1));
+    put8(game, record + 5u, static_cast<u32>(-1));
+
+    if (u8_at(game, record + 0x18u) == 0u) {
+        const s32 which = s16_at(game, record + 0x1Eu);
+        const u32 table = word(game, self + 0x3F50u);
+        const u32 units = (static_cast<u32>(which) << 6) - (static_cast<u32>(which) << 3);
+        const u32 target = word(game, table) + (units << 3) - units;  // 0x188-byte entries
+        func_0885D508(game, target, slot);
+        put8(game, target + 0x15u, word(game, frame.at(0x14u)) != 0u ? 1u : 0u);
+    }
+    func_088DAA40(game, word(game, self + 0x5ACu), slot, word(game, record + 0x40u));
+    const u32 entry = func_0885DDD8(game, self, slot, word(game, record + 0x38u), word(game, record + 0x3Cu));
+    put(game, entry + 0xCu, word(game, record + 0x40u));
+
+    if (word(game, frame.at(0x14u)) != 0u) {
+        const u32 bank = word(game, self + 0x3E78u);
+        const u32 units = (bank << 6) - (bank << 3);
+        const u32 target = units + (units << 7) + self + 0x608u;  // 7224-byte banks
+        func_0888A9B8(game, target, slot, name, word(game, record + 0x3Cu), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
+        return destroy();
+    }
+    if (u8_at(game, request + 0x18u) != 0u) {
+        func_08860C80(game, self, slot, 0u, 0xFFFFFFFFu);
+        return destroy();
+    }
+    const s32 partner = static_cast<s32>(word(game, request + 0x10u));
+    put(game, frame.at(0xCu), 0xFFFFFFFFu);
+    s32 slots = 1;
+    put(game, frame.at(8u), slot);
+    if (partner >= 0) {
+        const u32 twin = self + static_cast<u32>(partner) * 80u + 0x4120u;
+        const u32 twin_name = twin + 6u;
+        u8 text[16];
+        for (u32 k = 0u; k < 16u; ++k) text[k] = static_cast<u8>(u8_at(game, name + k));
+        const u32 flag18 = u8_at(game, record + 0x18u);
+        const u32 half1e = u16_at(game, record + 0x1Eu);
+        const u32 word24 = word(game, record + 0x24u);
+        const u32 word28 = word(game, record + 0x28u);
+        const u32 word44 = word(game, record + 0x44u);
+        const u32 word48 = word(game, record + 0x48u);
+        const u32 half20 = u16_at(game, record + 0x20u);
+        put(game, frame.at(0xCu), static_cast<u32>(partner));
+        slots = 2;
+        put8(game, twin + 0x18u, flag18);
+        put16(game, twin + 0x1Eu, half1e);
+        put(game, twin + 0x24u, word24);
+        put(game, twin + 0x28u, word28);
+        put(game, twin + 0x44u, word44);
+        put(game, twin + 0x48u, word48);
+        put16(game, twin + 0x20u, half20);
+        put8(game, twin + 0x19u, 0u);
+        put8(game, twin + 0x1Au, 0u);
+        put8(game, twin + 0x1Bu, 0u);
+        for (u32 k = 0u; k < 16u; ++k) put8(game, twin_name + k, text[k]);
+        const u32 last = u8_at(game, name + 0x10u);
+        u8 head[4];
+        for (u32 k = 0u; k < 4u; ++k) head[k] = static_cast<u8>(u8_at(game, record + k));
+        put8(game, twin_name + 0x10u, last);
+        for (u32 k = 0u; k < 4u; ++k) put8(game, twin + k, head[k]);
+    }
+    if (RaceParameter_with_ghost(game, word(game, self + 0x5ACu) + 4u) != 0u) {
+        func_088DC784(game, word(game, self + 0x5ACu), 1u);
+    }
+    for (s32 i = 0; i < slots; ++i) {
+        const u32 value = word(game, frame.at(8u + 4u * static_cast<u32>(i)));
+        func_08860C80(game, self, value, base, i != 0 ? slot : 0xFFFFFFFFu);
+    }
+    return destroy();
 }
 
 // func_08861528 with other constants:

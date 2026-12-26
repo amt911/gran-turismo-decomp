@@ -4,16 +4,21 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
+#include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AB.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
 
@@ -509,6 +514,128 @@ GT_FUNCTION(0x08866FBCu, func_08866FBC, Void, (Game &game, u32 self, float dt)) 
     put_float(game, self + 16324u, fade);
     const u32 target = word(game, self + 16280u);
     if (target != 0u) (void)func_08AB86B8(game, target, dt);
+}
+
+// Releases or rebuilds the owner's shared 0x42000-byte block (record 0x08CE2E0C), then sets up the owner's
+// frame objects and counters and calls the work routine; `self` is the object owning the state at +0x98 and +0x5AC.
+GT_FUNCTION(0x08867268u, func_08867268, Void, (Game &game, u32 self)) {
+    const u32 owner = word(game, self + 0x5ACu);
+    if (owner == 0u) return;
+    Frame frame(game, 0x170u);
+    constexpr u32 kRecord = 0x08CE2E0Cu;
+    func_088DB4F8(game, owner);
+    const u32 source = self + 0x45D4u;
+    bool work = false;
+    if (u8_at(game, self + 0x9Cu) != 0u) work = func_088CE914(game, source) != 0u;
+    if (!work) {
+        const u32 current = word(game, self + 0x98u);
+        if (current != 0u) func_0890B5F0(game, current);
+        if (word(game, kRecord + 4u) == 0u) return;
+        func_08B59ADC(game, word(game, kRecord));
+        put(game, kRecord + 4u, 0u);
+        put(game, kRecord, 0u);
+        func_08B52D70(game, 0u, 0u, 0x10u);
+        return;
+    }
+    if (word(game, kRecord + 4u) != 0x42000u) {
+        func_08B59ADC(game, word(game, kRecord));
+        put(game, kRecord + 4u, 0u);
+        put(game, kRecord, 0u);
+        const u32 block = func_08B59AC8(game, 0x42000u);
+        put(game, kRecord + 4u, 0x42000u);
+        put(game, kRecord, block);
+        func_08B52D70(game, block, 0x42000u, 0x10u);
+    }
+    const u32 record = frame.at(0x44);
+    func_0890B4FC(game);
+    const u32 seed = func_08AFAA04(game);
+    func_08AF4DF4(game, frame.at(0xF0), seed, 0u);
+    for (u32 index = 0u; index != 13u; ++index) put(game, record + index * 4u, word(game, frame.at(0xF0) + index * 4u));
+    const float scale_factor = func_08ACF14C(game);
+    const u32 counter = word(game, self + 0x400Cu);
+    const u32 extra = u8_at(game, self + 0x3FCCu);
+    if (static_cast<s32>(counter) <= 0) {
+        put8(game, frame.at(0), 0u);
+        func_08B8E4E0(game, self + 0x4014u + counter, self + 0x4015u, frame.at(0));
+    }
+    const u32 incremented = word(game, self + 0x4010u) + 1u;
+    put(game, self + 0x4010u, static_cast<s32>(incremented) < 0 ? incremented : 0u);
+    put(game, self + 0x400Cu, 1u);
+    put(game, word(game, self + 0x98u) + 0xE0u, 0u);
+    if (extra != 0u) {
+        const u32 current = word(game, self + 0x98u);
+        func_08AF26C0(game, word(game, current), float_at(game, 0x08CE2E00u));
+    }
+    const u32 owner_object = word(game, word(game, self + 0x5ACu) + 0x5C8u);
+    const u32 found = call_virtual(game, owner_object + 0x1Cu, 0xCu, {owner_object + 0x1Cu, 0u, 0u}).v0;
+    if (found == 0u) return;
+    if (call_virtual(game, found, 8u, {found}).v0 == 0u) return;
+    const u32 item = call_virtual(game, found, 0xCu, {found, 0u}).v0;
+    if (item == 0u) return;
+    put(game, frame.at(0xC), 0x08CC58A8u);
+    put(game, frame.at(0x28), 0x08CD7168u);
+    put_float(game, frame.at(0x3C), 52.0f);
+    put(game, frame.at(0x10), item);
+    put(game, frame.at(0x2C), 0u);
+    put(game, frame.at(0x30), 0u);
+    put(game, frame.at(0x34), 0u);
+    const float one = 1.0f;
+    put_float(game, frame.at(0x38), one);
+    put(game, frame.at(0x40), 0u);
+    float x_value;
+    float y_value;
+    float a_value;
+    float b_value;
+    float extra_value;
+    if (extra != 0u) {
+        extra_value = float_at(game, 0x08CE2E04u);
+        x_value = float_at(game, 0x08CE2DF4u);
+        y_value = float_at(game, 0x08CE2DF8u);
+        a_value = float_at(game, 0x08CE2DFCu);
+        b_value = float_at(game, 0x08CE2E00u);
+    } else {
+        y_value = 0.0f;
+        b_value = one;
+        a_value = one;
+        x_value = y_value;
+        extra_value = one;
+    }
+    float ratio = psp_mul(a_value, scale_factor);
+    ratio = ratio / b_value;
+    const u32 object_a = frame.at(0x14);
+    put_float(game, frame.at(0x24), extra_value);
+    u32 active_object = 0u;
+    put(game, frame.at(0x18), 0u);
+    put(game, frame.at(0x1C), 0u);
+    put(game, object_a, 0x08CD7200u);
+    put_float(game, frame.at(0x20), ratio);
+    if (!(scale_factor == 0.0f)) {
+        call_pointer(game, word(game, 0x08CD722Cu), {object_a, 0u});
+        active_object = object_a;
+    }
+    func_08AFD0EC(game, frame.at(0x78), word(game, frame.at(0x44)), word(game, frame.at(0x48)), 0u, 0u,
+                  x_value, y_value, a_value, b_value, one, one);
+    const u32 object_b = frame.at(0xC);
+    put(game, frame.at(4), item);
+    put(game, frame.at(8), object_b);
+    func_08866B40(game, self, frame.at(4));
+    func_0890B92C(game, word(game, self + 0x98u), record, active_object);
+    put(game, word(game, self + 0x98u) + 0x30u, 0u);
+    func_08B4E734(game, self + 0x4290u, word(game, self + 0x98u) + 0x60u);
+    func_08B4E734(game, self + 0x4390u, word(game, self + 0x98u) + 0xA0u);
+    func_08867D0C(game, self, source);
+    if (func_088D9CCC(game, word(game, self + 0x5ACu)) == 0u) func_08B2DBE0(game);
+    func_08AFD06C(game, frame.at(0xD0));
+    func_08AFD06C(game, frame.at(0xB4));
+    func_08AFD06C(game, frame.at(0x98));
+    func_08AFD06C(game, frame.at(0x7C));
+    constexpr u32 kVtable = 0x08CD7310u;
+    put(game, object_a, kVtable);
+    func_08AF484C(game, object_a);
+    put(game, frame.at(0x28), kVtable);
+    func_08AF484C(game, frame.at(0x28));
+    put(game, object_b, kVtable);
+    func_08AF484C(game, object_b);
 }
 
 } // namespace gt::game

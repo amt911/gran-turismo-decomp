@@ -143,92 +143,6 @@ bool install_child(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset, u32 
 // 0x08CA0670, colour 0x80FF00FF, label 0x08BA60AC) or child 1 (+0x194, kind 0x10, 0x08CA0680, 0xFF8080FF, 0x08BA60B4); any other
 // selector returns 1.
 
-// 0x088DEA1C (a0 = a manager, a1, a2, a3 = an event's words): with a callback at +0x118, the event is first tried on the manager's
-// pending slot (0x088E5E60 on the object at +0x640, when 0x088DE9CC says so) or placed in a free 760-byte slot of the table at +0xC0
-// (found by 0x088DE5F4, with the previous slot -1/-2/-3 marked and the callback called with the slot number and the event block);
-// otherwise the callback is called with -1 and the event block. v0 = 1 when the event was handled, else 0.
-void func_088DEA1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 word1 = ctx.gpr[5];
-    const u32 word2 = ctx.gpr[6];
-    const u32 word3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    u32 callback = word(rt, self + 0x118u);
-    auto finish = [&](u32 value) {
-        ctx.gpr[3] = value;
-        ctx.gpr[2] = value;
-    };
-    // The block the callback gets: (0, +4 = word at +0x124, +8 = word1, +0xC = word2, +0x10 = `slot`, +0x14 = 0, byte +0x18 = 0).
-    auto fill_event = [&](u32 saved_word, u32 slot) {
-        put(rt, frame.at(0x4), saved_word);
-        put(rt, frame.at(0x0), 0u);
-        put(rt, frame.at(0x8), word1);
-        put(rt, frame.at(0xC), word2);
-        put(rt, frame.at(0x14), 0u);
-        put(rt, frame.at(0x10), slot);
-        put_byte(rt, frame.at(0x18), 0u);
-    };
-    auto fallback = [&](u32 target) {
-        const u32 saved_word = word(rt, self + 0x124u);
-        put(rt, frame.at(0x8), word1);
-        put(rt, frame.at(0x4), saved_word);
-        put(rt, frame.at(0xC), word2);
-        put(rt, frame.at(0x10), 0xFFFFFFFFu);
-        put(rt, frame.at(0x0), 0u);
-        put(rt, frame.at(0x14), 0u);
-        put_byte(rt, frame.at(0x18), 0u);
-        call(rt, ctx, target, {0xFFFFFFFFu, frame.at(0x0)});
-        finish(0u);
-    };
-    if (callback == 0u) {
-        finish(0u);
-        return;
-    }
-    if (call(rt, ctx, 0x088DA4C8u, {self, 0u}) == 0u) return fallback(callback);
-    const u32 limit = call(rt, ctx, 0x088D9F80u, {self});
-    const u32 current = call(rt, ctx, 0x088DA168u, {self});
-    if (!(static_cast<s32>(current) < static_cast<s32>(limit))) return fallback(callback);
-    const u32 inner = self + 4u;
-    if (call(rt, ctx, 0x088DE9CCu, {self}) != 0u) {
-        if (call(rt, ctx, 0x088E5E60u, {word(rt, self + 0x640u), word1, word2, word3}) != 0u) {
-            finish(1u);
-            return;
-        }
-        return fallback(word(rt, self + 0x118u));
-    }
-    if (call(rt, ctx, 0x088D4C9Cu, {inner}) != 0u) return fallback(word(rt, self + 0x118u));
-    const u32 slot = call(rt, ctx, 0x088DE5F4u, {self});
-    if (slot == 0xFFFFFFFFu) return fallback(word(rt, self + 0x118u));
-    u32 previous = 0xFFFFFFFFu;
-    if (call(rt, ctx, 0x088D4D9Cu, {inner}) != 0u && slot == 0u) previous = call(rt, ctx, 0x088DE5F4u, {self});
-    const u32 offset = slot * 760u;
-    const u32 table = word(rt, self + 0xC0u);
-    fill_event(word(rt, self + 0x124u), previous);
-    call(rt, ctx, 0x088E7E94u, {table + offset, word1, word2, word3});
-    const u32 entry = word(rt, self + 0xC0u) + offset;
-    put_byte(rt, entry + 0x13u, 0u);
-    put(rt, entry + 0x1FCu, previous);
-    if (word3 != 0u) call(rt, ctx, 0x088E8A24u, {word(rt, self + 0xC0u) + offset, word(rt, word3 + 0x10u)});
-    if (previous != 0xFFFFFFFFu) {
-        const u32 other = word(rt, self + 0xC0u) + previous * 760u;
-        put(rt, other + 0x1FCu, 0xFFFFFFFEu);
-        put_byte(rt, other + 0x13u, 0u);
-    }
-    u32 target = 0u;
-    if (call(rt, ctx, 0x088D4D9Cu, {inner}) == 0u) {
-        target = word(rt, self + 0x118u);
-    } else if (slot != 2u) {
-        target = word(rt, self + 0x118u);
-    } else {
-        const u32 mark = word(rt, self + 0xC0u) + offset;
-        put(rt, mark + 0x1FCu, 0xFFFFFFFDu);
-        put_byte(rt, mark + 0x13u, 0u);
-        target = word(rt, self + 0x118u);
-    }
-    call(rt, ctx, target, {slot, frame.at(0x0)});
-    finish(1u);
-}
-
 // Shared by 0x0896F1BC and 0x0896F3B4 (they differ only in the text 0x08CA2B00 / 0x08CA2B10): when bit 2 of the word at +0x60 is
 // set, an object (frame+0x14) is looked up for `text` by 0x08A7BFD0; its vtable slot 0xCC runs with (object, an empty list
 // frame+0x18, 2, a block of two lists frame+0x1C) after the two argument words are appended to the block, and when the list at
@@ -286,4 +200,3 @@ void query_object(Runtime &rt, AllegrexContext &ctx, u32 text) {
 } // namespace gt::game
 
 #define NEW61(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_61::name, gt::ReturnKind::kind)
-NEW61(0x088DEA1Cu, func_088DEA1C, Word);

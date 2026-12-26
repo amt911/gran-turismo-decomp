@@ -88,16 +88,6 @@ static void compare_records_091(Runtime &rt, AllegrexContext &ctx, bool when_dif
 
 } // namespace
 
-// (record, result holder, -, slot of the other record): makes a bool object, true when the two records are equal.
-void func_08A44E1C(Runtime &rt, AllegrexContext &ctx) {
-    compare_records_091(rt, ctx, false);
-}
-
-// (record, result holder, -, slot of the other record): makes a bool object, true when the two records differ.
-void func_08A44F5C(Runtime &rt, AllegrexContext &ctx) {
-    compare_records_091(rt, ctx, true);
-}
-
 } // namespace st_08A4484C
 } // namespace gt::game
 
@@ -221,5 +211,3 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A44E1Cu, gt::game::st_08A4484C::func_08A44E1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A44F5Cu, gt::game::st_08A4484C::func_08A44F5C, gt::ReturnKind::Word);

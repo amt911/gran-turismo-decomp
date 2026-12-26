@@ -158,9 +158,6 @@ void write_script(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08AAADC8(Runtime &rt, AllegrexContext &ctx) { write_script(rt, ctx); }
-
 } // namespace big_08AAADC8
 } // namespace gt::game
 
-GT_DECOMP(0x08AAADC8u, gt::game::big_08AAADC8::func_08AAADC8, gt::ReturnKind::Void);

@@ -380,38 +380,6 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 // 0x089C6A58 (a0 = an object): installs the vtable 0x08CCD338, destroys the member at +0x240 through its first vtable
 // word (unless it is empty or the end marker at +0x4D0), 0x08B22AF0(object + 0x208), tail call 0x08978B04(object).
 
-// 0x08A13AD8 (a0 = an object, f12 = a value): 0x08B34888(object + 0x10) with f12 kept in f20, then, when the byte at
-// +0x1F6 is non-zero, 0x08ACD1F8(object + 0x240, f12); tail call 0x08B34B24(object + 0x10) with f20 restored.
-void func_08A13AD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 area = 0;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        // Prologue spills: the caller's s1, s0, f20 and ra, stored before the s-registers are rewritten.
-        put(rt, frame.at(0x4u), ctx.gpr[17]);
-        put(rt, frame.at(0x0u), ctx.gpr[16]);
-        put(rt, frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[20]));
-        put(rt, frame.at(0x8u), ctx.gpr[31]);
-        ctx.gpr[17] = self + 0x10u;
-        ctx.gpr[16] = self;
-        ctx.fpr[20] = ctx.fpr[12];
-        // The first callee gets the original $f12 (the `mov.s $f20, $f12` sits in the delay slot and leaves it alone).
-        call_full(rt, ctx, 0x08B34888u, {ctx.gpr[17]}, {ctx.fpr[12]});
-        ctx.gpr[4] = ctx.gpr[16] + 0x240u;
-        const u32 flag = byte_at(rt, ctx.gpr[16] + 0x1F6u);
-        ctx.gpr[2] = flag;
-        ctx.fpr[12] = ctx.fpr[20];  // delay slot of the beqz: always runs
-        if (flag != 0u) call_full(rt, ctx, 0x08ACD1F8u, {ctx.gpr[4]}, {ctx.fpr[12]});
-        // Epilogue: a0 from s1 before it is reloaded; the saved values come back from the stack, not from C++ copies.
-        area = ctx.gpr[17];
-        ctx.gpr[31] = word(rt, frame.at(0x8u));
-        ctx.gpr[17] = word(rt, frame.at(0x4u));
-        ctx.gpr[16] = word(rt, frame.at(0x0u));
-        ctx.fpr[20] = float_bits(word(rt, frame.at(0x10u)));
-    }
-    tail_call(ctx, 0x08B34B24u, {area});
-}
-
 // 0x08A35894 (a0 = an object): installs the vtable 0x08CCE588 (in the first call's delay slot), 0x08A35114(object), closes
 // the members at +0x1C, +0x18 and +0x14, 0x08A780B0(object), tail call 0x08A5BC54(object, 0x28, 4).
 
@@ -449,4 +417,3 @@ void func_08A13AD8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p14::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08A13AD8u, func_08A13AD8, Word);

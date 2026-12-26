@@ -15,45 +15,6 @@ namespace st_08876188 {
 
 using namespace gt::game::structured;
 
-// Validates a replay header (a0 = record, or 0; big-endian words, magic "RPLY"): 1 when its stored values match the
-// ones the game computes now, 0 otherwise or for a null record.
-void func_0888FC28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                      {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    if (record == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 stored_key = word(rt, record + 0xD8u);
-    const u32 value_98 = call(rt, ctx, 0x088D4800u);
-    const u32 value_9C = call(rt, ctx, 0x0888F390u);
-    const u32 value_A8 = call(rt, ctx, 0x08894020u);
-    const u32 value_B8 = call(rt, ctx, 0x088A1978u);
-    const u32 value_C0 = call(rt, ctx, 0x088A6C78u);
-    const u32 value_C4 = call(rt, ctx, 0x088A1954u);
-    const u32 value_E4 = call(rt, ctx, 0x088D06A4u);
-    const u32 value_C8 = call(rt, ctx, 0x08898874u, {__builtin_bswap32(stored_key)});
-    const u32 value_D0 = call(rt, ctx, 0x088975C8u);
-    put(rt, frame.at(4u), value_D0);
-    const u32 value_D4 = call(rt, ctx, 0x08898230u);
-    put(rt, frame.at(0u), value_D4);
-    const auto field = [&](u32 offset) { return __builtin_bswap32(word(rt, record + offset)); };
-    u32 valid = 0u;
-    if (field(0u) == 0x52504C59u && call(rt, ctx, 0x0888FC14u, {record, 0u}) != 0u &&
-        signed_of(call(rt, ctx, 0x088A364Cu, {argument(ctx, 0), 0u})) >= signed_of(field(0x10u)) &&
-        value_98 == field(0x98u) && value_9C == field(0x9Cu) && value_A8 == field(0xA8u) &&
-        value_B8 == field(0xB8u) && value_C0 == field(0xC0u) && value_C4 == field(0xC4u)) {
-        const u32 optional = field(0xE4u);
-        if ((optional == 0u || value_E4 == optional) && value_C8 == field(0xC8u) && word(rt, frame.at(4u)) == field(0xD0u) &&
-            word(rt, frame.at(0u)) == field(0xD4u)) {
-            valid = 1u;
-        }
-    }
-    give(ctx, valid);
-}
-
 } // namespace st_08876188
 } // namespace gt::game
 
@@ -186,4 +147,3 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, u32 self, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0888FC28u, gt::game::st_08876188::func_0888FC28, gt::ReturnKind::Word);

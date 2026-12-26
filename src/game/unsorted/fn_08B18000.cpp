@@ -6,6 +6,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
+#include "gt/functions/08BC.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -394,6 +395,52 @@ GT_FUNCTION(0x08B1965Cu, func_08B1965C, Word, (Game &game, u32 self, u32 a1, u32
     return self;
 }
 
+// Parses the dot-separated / bracketed `string` against `source`, building up the result in `self`; `fallback` is the separator
+// argument for a part without brackets. A null string, or its end, copies `source` into `self`; a failed parse clears `self`.
+GT_FUNCTION(0x08B196B8u, func_08B196B8, Void, (Game &game, u32 self, u32 source, u32 string, u32 fallback)) {
+    Frame frame(game, 0x30u);
+    if (string == 0u) {
+        func_08B18A58(game, self, source);
+        return;
+    }
+    const auto clear = [&]() {
+        put(game, self, 0u);
+        put(game, self + 4u, 0u);
+        put8(game, self + 8u, 0u);
+    };
+    u32 cursor = string;
+    while (s8_at(game, cursor) != 0) {
+        u32 closing = 0u;
+        u32 tail = 0u;
+        const u32 token = func_08B18B58(game, cursor);
+        if (token != 0u && s8_at(game, token) == 0x5B) {
+            const u32 inside = token + 1u;
+            closing = func_08B7BA50(game, inside, 0x5Du);
+            if (closing == 0u) {
+                clear();
+                return;
+            }
+            tail = func_08B18B98(game, inside, closing);
+        }
+        const u32 value = func_08B1916C(game, source, cursor, token);
+        const u32 selected = (closing | token) != 0u ? tail : fallback;
+        cursor = token + 1u;
+        if (value == 0u) {
+            clear();
+            return;
+        }
+        func_08B19538(game, frame.at(0u), source, value, selected);
+        func_08B18B18(game, source, frame.at(0u));
+        func_08B18A98(game, frame.at(0u));
+        if (token == 0u) break;
+        if (closing != 0u) {
+            const s32 after = s8_at(game, closing + 1u);
+            cursor = after == 0x2E ? closing + 2u : closing + 1u;
+        }
+    }
+    func_08B18A58(game, self, source);
+}
+
 // func_08B19814(out, a, b, c) -> out: func_08B196B8 of a copy of a (func_08B18A58) with (b, c), copied into
 // out; the temporaries destroyed (func_08B18A98).
 GT_FUNCTION(0x08B19814u, func_08B19814, Void, (Game &game, u32 out, u32 a1, u32 a2, u32 a3)) {
@@ -455,6 +502,133 @@ GT_FUNCTION(0x08B19948u, func_08B19948, Word, (Game &game, u32 self)) {
     const u32 s0 = word(game, self);
     const u32 last = static_cast<u32>(func_08B9CEBC(game));
     return (s0 == last && word(game, self + 4u) != 0u) ? 1u : 0u;
+}
+
+// Static registrations: for (first=1, second=0xFFFF) clears two global lists, registers thirteen factory objects
+// and three further object pairs, then returns the final list-add; any other pair returns 1 or 0xFFFF at once.
+GT_FUNCTION(0x08B19A8Cu, func_08B19A8C, Word, (Game &game, u32 first, u32 second)) {
+    if (first != 1u) return 1u;
+    if (second != 0xFFFFu) return 0xFFFFu;
+    Frame frame(game, 0x10u);
+    const u32 table_a = 0x08D688ECu;
+    const u32 table_b = 0x08D688FCu;
+    put(game, table_a + 8u, 0u);
+    put(game, table_a + 4u, 0u);
+    put(game, table_b + 8u, 0u);
+    put(game, table_b + 4u, 0u);
+    put(game, table_a, 0u);
+    put(game, table_b, 0u);
+    const auto prepare_object = [&](u32 object, u32 vtable) {
+        put(game, object + 8u, vtable);
+        put(game, object + 0x30u, 0u);
+        put(game, object + 0x2Cu, 0u);
+    };
+    {
+        const u32 object = func_08BC48B4(game);
+        prepare_object(object, 0x08CB5294u);
+        func_08B18DFC(game, func_08BC48B4(game));
+    }
+    {
+        const u32 object = static_cast<u32>(func_08B9CEBC(game));
+        prepare_object(object, 0x08CB52A4u);
+        func_08B18DFC(game, static_cast<u32>(func_08B9CEBC(game)));
+    }
+    {
+        const u32 object = static_cast<u32>(func_08B9DDB0(game));
+        prepare_object(object, 0x08CB52ACu);
+        func_08B18DFC(game, static_cast<u32>(func_08B9DDB0(game)));
+    }
+    {
+        const u32 object = func_08C4D18C(game);
+        prepare_object(object, 0x08CB52B4u);
+        func_08B18DFC(game, func_08C4D18C(game));
+    }
+    {
+        const u32 object = func_08BC4A2C(game);
+        prepare_object(object, 0x08CB52BCu);
+        func_08B18DFC(game, func_08BC4A2C(game));
+    }
+    {
+        const u32 object = func_08BC473C(game);
+        prepare_object(object, 0x08CB52C4u);
+        func_08B18DFC(game, func_08BC473C(game));
+    }
+    {
+        const u32 object = func_08BC45C4(game);
+        prepare_object(object, 0x08CB52CCu);
+        func_08B18DFC(game, func_08BC45C4(game));
+    }
+    {
+        const u32 object = func_08BC42D4(game);
+        prepare_object(object, 0x08CB52D4u);
+        func_08B18DFC(game, func_08BC42D4(game));
+    }
+    {
+        const u32 object = func_08BC415C(game);
+        prepare_object(object, 0x08CB52DCu);
+        func_08B18DFC(game, func_08BC415C(game));
+    }
+    {
+        const u32 object = func_08BC48B4(game);
+        prepare_object(object, 0x08CB52E4u);
+        func_08B18DFC(game, func_08BC48B4(game));
+    }
+    {
+        const u32 object = func_08BC444C(game);
+        prepare_object(object, 0x08CB52ECu);
+        func_08B18DFC(game, func_08BC444C(game));
+    }
+    {
+        const u32 object = static_cast<u32>(func_08B9E8D4(game));
+        prepare_object(object, 0x08CB52F8u);
+        func_08B18DFC(game, static_cast<u32>(func_08B9E8D4(game)));
+    }
+    {
+        const u32 object = func_08BC3FE4(game);
+        prepare_object(object, 0x08CB5304u);
+        func_08B18DFC(game, func_08BC3FE4(game));
+    }
+    u32 node = 0u;
+    {
+        const u32 object = func_08C4CC3C(game);
+        const u32 child = func_08B9BF48(game);
+        put(game, object + 8u, child);
+        put(game, object + 4u, 0x08CB5310u);
+        node = func_08BC4BA4(game);
+    }
+    {
+        const u32 creator = func_08C4CC3C(game);
+        put(game, node + 8u, 0x08CB5314u);
+        put(game, node + 0x2Cu, creator);
+        put(game, node + 0x30u, 0u);
+        node = func_08BC4BA4(game);
+        func_08B18DFC(game, node);
+    }
+    {
+        const u32 object = func_08C4CCB4(game);
+        const u32 child = func_08B9BF48(game);
+        put(game, object + 8u, child);
+        put(game, object + 4u, 0x08CB531Cu);
+        node = func_08BC4D2C(game);
+    }
+    {
+        const u32 creator = func_08C4CCB4(game);
+        put(game, node + 8u, 0x08CB5324u);
+        put(game, node + 0x2Cu, creator);
+        put(game, node + 0x30u, 0u);
+        node = func_08BC4D2C(game);
+        func_08B18DFC(game, node);
+    }
+    {
+        const u32 object = func_08BC4EB4(game);
+        const u32 creator = func_08C4CCB4(game);
+        put(game, object + 8u, 0x08CB5340u);
+        put(game, object + 0x2Cu, creator);
+        put(game, object + 0x30u, 0u);
+        node = func_08BC4EB4(game);
+    }
+    frame.close();
+    return func_08B18DFC(game, node);
 }
 
 // Whether the calling thread holds it.

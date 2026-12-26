@@ -73,74 +73,8 @@ void cleanup_pair(Runtime &rt, AllegrexContext &ctx, u32 slots, u32 flag_slot) {
     if (first != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08B35254u, {first});
 }
 
-// 0x088813A8 (a0 = a context object, a1 = the object it drives): when the driven object's flag bit 1 is set it is cleared
-// (after two 0x0886XXXX checks), then the first virtual of a1 and 0x0886B0F8 give a scale, a 0x30-byte callback block is
-// filled on the stack (scaled factor at +0x48, sub-block pointers), the driver's virtual at slot 8 consumes it, and every
-// counted object the block held is released.
-void func_088813A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 object = word(rt, context + 0x0Cu);
-    const u32 inner = word(rt, context + 0x08u);
-    u32 flags = word(rt, object + 0x38u);
-    u32 pending = (flags >> 1) & 1u;
-    float f0 = ctx.fpr[0];
-    if (pending != 0u) {
-        if (call(rt, ctx, 0x0886B120u, {inner}) != 0u) return;
-        if (call(rt, ctx, 0x0886BAECu, {inner}) != 0u) return;
-        flags = word(rt, object + 0x38u) & ~2u;
-        put(rt, object + 0x38u, flags);
-        pending = (flags >> 1) & 1u;
-    }
-    if (pending != 0u) {
-        ctx.gpr[2] = pending;
-        return;
-    }
-
-    const GuestResult measured = call_virtual(rt, ctx, word(rt, word(rt, target) + 0x1Cu), {target}, f0);
-    float scale = measured.f0;
-    (void)call_f(rt, ctx, 0x0886B0F8u, {word(rt, context + 0x08u)}, {}, f0);
-    scale = psp_mul(scale, f0);
-    const u32 owner = word(rt, context + 0x0Cu);
-    const u32 device = word(rt, owner + 0x30u);
-    if (device == 0u) {
-        ctx.gpr[2] = owner;
-        return;
-    }
-    if (call(rt, ctx, 0x088FC080u, {device}) == 0u) return;
-
-    // The callback block: 0x08B8ED84 builds it at sp + 4 and the fields below overwrite what it left.
-    for (u32 offset = 0x14u; offset <= 0x2Cu; offset += 4u) put(rt, frame.at(offset), 0u);
-    for (u32 offset = 0x58u; offset <= 0x80u; offset += 4u) put(rt, frame.at(offset), 0u);
-    (void)call(rt, ctx, 0x08B8ED84u, {frame.at(0x04u)});
-    put(rt, frame.at(0x30u), frame.at(0x14u));
-    put(rt, frame.at(0x34u), frame.at(0x58u));
-    put(rt, frame.at(0x38u), frame.at(0x04u));
-    put_float(rt, frame.at(0x4Cu), scale);
-    for (u32 offset = 0x3Cu; offset <= 0x48u; offset += 4u) put(rt, frame.at(offset), 0u);
-    put(rt, frame.at(0x50u), 0u);
-    rt.memory().store8(frame.at(0x54u), 0u);
-    rt.memory().store8(frame.at(0x55u), 0u);
-    const u32 method = word(rt, word(rt, device) + 8u);
-    const u32 block_owner = word(rt, context + 0x0Cu);
-    (void)call_virtual(rt, ctx, method, {device, frame.at(0x30u), block_owner + 0x20u}, f0);
-
-    release_object(rt, ctx, word(rt, frame.at(0x10u)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x08u)), f0);
-    cleanup_pair(rt, ctx, frame.at(0x78u), frame.at(0x01u));
-    release_object(rt, ctx, word(rt, frame.at(0x74u)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x6Cu)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x64u)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x5Cu)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x2Cu)), f0);
-    release_object(rt, ctx, word(rt, frame.at(0x24u)), f0);
-    cleanup_pair(rt, ctx, frame.at(0x14u), frame.at(0x00u));
-}
-
 } // namespace
 } // namespace big_088813A8
 } // namespace gt::game
 
 #define BIG16(address, name, kind) GT_DECOMP(address, gt::game::big_088813A8::name, gt::ReturnKind::kind)
-BIG16(0x088813A8u, func_088813A8, Word);

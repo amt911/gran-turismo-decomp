@@ -187,17 +187,6 @@ void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// 0x08C50744 (a0 = first slot, a1 = one past the last): every 0x10-byte slot whose first word is not null has that
-// word released (0x08B61FC0). v0 is the word the loop looked at last (the null one), or the last call's result.
-void func_08C50744(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 last = ctx.gpr[5];
-    for (u32 slot = ctx.gpr[4]; slot != last; slot += 0x10u) {
-        const u32 object = word(rt, slot);
-        ctx.gpr[2] = object;
-        if (object != 0u) call(rt, ctx, 0x08B61FC0u, {object});
-    }
-}
-
 // 0x08ABCD8C: the list head at 0x08D77190; for every node the object at +4 (a0) takes the virtual at +0xC.
 
 // 0x08C24F48 (a0 = first, a1 = one past the last, a2 = an argument): every 4-byte slot goes to 0x08A6A23C(slot, a2).
@@ -374,4 +363,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p21::name, gt::ReturnKind::kind)
-NEW5(0x08C50744u, func_08C50744, Word);

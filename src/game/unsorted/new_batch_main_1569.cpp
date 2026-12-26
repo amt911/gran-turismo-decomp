@@ -27,17 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// Two passes over the bytes at +0x168 and +0x169: each is passed to func_0895064C and the answer's low byte stored back.
-void func_08950688(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 field = self + i + 0x168u;
-        const u32 answer = call(rt, ctx, 0x0895064Cu, {static_cast<u32>(signed_byte(rt, field))});
-        rt.memory().store8(field, static_cast<u8>(answer));
-    }
-}
-
 // Asks the object at **this through its vtable slot 0x34; when that answers and the object's byte at +0x525 is set, 1.
 
 // Calls func_08ABA314, then walks the global list head 0x08CFFA18 (node +0 = object, +4 = next), calling each object's
@@ -51,4 +40,3 @@ void func_08950688(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW1569(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1569::name, gt::ReturnKind::kind)
-NEW1569(0x08950688u, func_08950688, Word);

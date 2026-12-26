@@ -12,22 +12,6 @@ namespace st_08B3A5E8_r183 {
 
 using namespace gt::game::structured;
 
-// Printf-style report: a0 is unused, a1..t3 are the values. Hands their stack copy to 0x08B3DF80 with the message at
-// 0x08CB563C, then to the hook at 0x08D694F0 if one is installed.
-void func_08B3A5E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    for (u32 n = 1u; n < 8u; ++n) put(rt, frame.at(0x20u + n * 4u), argument(ctx, n));
-    const u32 values = frame.at(0x24u);
-    put(rt, frame.at(0u), values);
-    call(rt, ctx, 0x08B3DF80u, {0x08CB563Cu, values, 2u, 0u});
-    const u32 hook = word(rt, 0x08D694F0u);
-    if (hook != 0u) {
-        call_pointer(rt, ctx, hook, {0x08CB563Cu, word(rt, frame.at(0u)), 0u});
-    } else {
-        give(ctx, hook);
-    }
-}
-
 } // namespace st_08B3A5E8_r183
 } // namespace gt::game
 
@@ -281,4 +265,3 @@ GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, u32 self, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B3A5E8u, gt::game::st_08B3A5E8_r183::func_08B3A5E8, gt::ReturnKind::Word);

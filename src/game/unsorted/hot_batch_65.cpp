@@ -233,30 +233,6 @@ void func_08C4B568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = destination;
 }
 
-// func_08C4B35C(dest, count, source): `count` times (a non-null dest) copies the 0x70 bytes at source to dest in 16-byte blocks (four words read, then four
-// written), dest advancing by 0x70. v0 = the first word of the last block read (untouched when nothing was copied).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): count 0 (returns at once), a null dest (the beqzl takes its delay slot: the counter advances, the copy is skipped; the routes always pass a set dest).
-void func_08C4B35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t count = ctx.gpr[5], source = ctx.gpr[6];
-    std::uint32_t p = ctx.gpr[4];
-    if (count == 0u) return;
-    for (std::uint32_t done = 1; ; ++done) {
-        if (p != 0u) {
-            for (std::uint32_t block = 0; block < 0x70u; block += 16u) {
-                const std::uint32_t w0 = word(rt, source + block), w1 = word(rt, source + block + 4u), w2 = word(rt, source + block + 8u),
-                                    w3 = word(rt, source + block + 12u);
-                ctx.gpr[2] = w0;
-                put(rt, p + block, w0);
-                put(rt, p + block + 4u, w1);
-                put(rt, p + block + 8u, w2);
-                put(rt, p + block + 12u, w3);
-            }
-        }
-        p += 0x70u;
-        if (done == count) break;
-    }
-}
-
 // func_08C4B740 / func_08C4B7A0 / func_08C4B800 / func_08C4B860(box): see drain_box, callees func_08C498B4 / func_08C498C4 / func_08C498D4 / func_08C499B0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the frame's word +4 left null by the callee (v0 = 0, no free).
 void func_08C4B740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { drain_box(rt, ctx, 0x08C498B4u); }
@@ -302,7 +278,6 @@ void func_08C413DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { cl
 } // namespace gt::game
 
 #define HOT65(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_65::name, gt::ReturnKind::kind)
-HOT65(0x08C4B35Cu, func_08C4B35C, Word);
 // Written but not registered: no route reaches it (compared 0 in all five routes of the fast gate).
 // Written but not registered: they write memory and no compared case of the five routes changed any (the box / vector / elements the routes
 // pass leave the stores no visible effect: empty ranges, zero boxes, or values equal to what was there), so the gate cannot see their stores;

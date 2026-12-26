@@ -1,0 +1,169 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/vfpu.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
+
+} // namespace
+
+// (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
+// from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
+GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, u32 result, u32 output, u32 text)) {
+    Frame frame(game, 0x30u);
+    u32 count = 0u;
+    if (text == 0u) {
+        func_08B93CD8(game, result, 0x08C8913Cu, frame.at(0x4u));
+        return;
+    }
+    s32 character = s8_at(game, text);
+    if (character == '/') {
+        func_08B93CD8(game, result, text + 1u, frame.at(0x3u));
+        return;
+    }
+    if (character != 0) {
+        u32 cursor = text;
+        count = 0u;
+        for (;;) {
+            const u32 code = static_cast<u32>(character);
+            const bool alphanumeric = code - 'a' < 26u || code - 'A' < 26u || code - '0' < 10u;
+            ++count;
+            if (!alphanumeric) break;
+            ++cursor;
+            character = s8_at(game, cursor);  // read even when the eight characters are used up
+            if (signed_of(count) >= 8 || character == 0) break;
+            if (character == ':') {
+                func_08B93CD8(game, result, text, frame.at(0x2u));
+                return;
+            }
+        }
+    }
+    const u32 value = func_0886B31C(game, output);
+    const u32 buffer = frame.at(0x8u);
+    func_08B93CD8(game, buffer, text, frame.at(0x1u));
+    func_08B95484(game, result, value, buffer);
+    const u32 characters = word(game, buffer);
+    const u32 header = characters - 0xCu;
+    if (header != 0x08D75298u) {
+        const s32 status = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+        if (status <= 0) func_08B93554(game, header);
+    }
+}
+
+// Filters `added` (a2) 16-bit samples at a1 in place, four at a time (two pairs of channels), through the one-pole filter of the meter a0,
+// and adds them to its measures; at 0x2274 samples the meter is read out by 0x08AD47E4.
+// Meter: +0 the filter's memory, +0x10 the peaks, +0x20 the sums of squares, +0x30 the samples so far, +0x34 feedback, +0x38 gain.
+GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, u32 meter, u32 data, u32 added)) {
+    using vfpu::Binary;
+    // The vectors, by what they hold between the steps of the loop.
+    constexpr u32 scratch = 0u, memory = 1u, output = 2u, input = 3u;                          // C000 C010 C020 C030
+    constexpr u32 samples = 4u, squares = 5u, filtered = 6u, feedback = 7u;                    // C100 C110 C120 C130
+    constexpr u32 peaks = 8u, sums = 9u, gain = 10u;                                           // C200 C210 C220
+    constexpr u32 later_scratch = 64u, later_memory = 65u, later_output = 66u, later_samples = 68u;  // their second pair of lanes
+    const auto load_pair = [&](u32 vector, u32 address) {
+        vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 0u), address);
+        vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 1u), address + 4u);
+    };
+    const auto copy = [&](u32 to, u32 from) { vfpu::unary(game.ctx, 0u, to, from, 4u); };
+    const auto add_absolute_peak = [&](u32 to, u32 values, u32 against) {
+        vfpu::prefix(game.ctx, 0u, 0xFE4u);  // the source reads as its absolute values
+        vfpu::min_max(game.ctx, to, values, against, 4u, true);
+    };
+
+    const u32 before = word(game, meter + 0x30u);
+    vfpu::vector_init(game.ctx, sums, 4u, false);
+    vfpu::load_quad(game.rt, game.ctx, input, meter);
+    put(game, meter + 0x30u, before + added);
+    copy(scratch, sums);
+    copy(memory, sums);
+    load_pair(scratch, data);
+    vfpu::load_scalar(game.rt, game.ctx, memory, meter + 0x34u);
+    copy(output, sums);
+    vfpu::unpack_ints(game.ctx, 3u, scratch, scratch, 2u);
+    copy(feedback, memory);
+    vfpu::load_scalar(game.rt, game.ctx, output, meter + 0x38u);
+    vfpu::int_to_float(game.ctx, memory, scratch, 31u, 4u);
+    copy(gain, output);
+    load_pair(scratch, data + 8u);
+    copy(output, memory);
+    vfpu::unpack_ints(game.ctx, 3u, scratch, scratch, 2u);
+    vfpu::binary(game.ctx, Binary::Add, output, memory, input, 2u);
+    copy(peaks, sums);
+    vfpu::scale(game.ctx, input, output, feedback, 2u);
+    copy(memory, output);
+    vfpu::int_to_float(game.ctx, samples, scratch, 31u, 4u);
+    vfpu::binary(game.ctx, Binary::Add, later_memory, later_output, input, 2u);
+    vfpu::scale(game.ctx, filtered, memory, gain, 4u);
+    vfpu::scale(game.ctx, memory, later_memory, feedback, 2u);
+
+    // Each step stores the four samples filtered before it and reads the four after the next.
+    const s32 steps = (signed_of(added) >> 1) - 2;
+    u32 next = data + 0x10u;
+    for (s32 i = 0; i < steps; ++i, next += 8u) {
+        load_pair(input, next);
+        copy(scratch, samples);
+        vfpu::float_to_int(game.ctx, 17u, output, filtered, 31u, 4u);
+        vfpu::binary(game.ctx, Binary::Add, scratch, samples, memory, 2u);
+        vfpu::binary(game.ctx, Binary::Mul, squares, filtered, filtered, 4u);
+        vfpu::pack_ints(game.ctx, 3u, output, output, 4u);
+        vfpu::scale(game.ctx, samples, scratch, feedback, 2u);
+        copy(memory, scratch);
+        vfpu::unpack_ints(game.ctx, 3u, input, input, 2u);
+        vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 1u), next - 0xCu);
+        add_absolute_peak(peaks, filtered, peaks);
+        vfpu::binary(game.ctx, Binary::Add, later_memory, later_scratch, samples, 2u);
+        vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 0u), next - 0x10u);
+        vfpu::binary(game.ctx, Binary::Add, sums, sums, squares, 4u);
+        vfpu::int_to_float(game.ctx, samples, input, 31u, 4u);
+        vfpu::scale(game.ctx, filtered, memory, gain, 4u);
+        vfpu::scale(game.ctx, memory, later_memory, feedback, 2u);
+    }
+
+    // The last eight samples, already read.
+    const u32 last = next - 0x10u;
+    copy(scratch, samples);
+    vfpu::float_to_int(game.ctx, 17u, output, filtered, 31u, 4u);
+    vfpu::binary(game.ctx, Binary::Add, scratch, samples, memory, 2u);
+    vfpu::binary(game.ctx, Binary::Mul, input, filtered, filtered, 4u);
+    vfpu::pack_ints(game.ctx, 3u, output, output, 4u);
+    vfpu::scale(game.ctx, memory, scratch, feedback, 2u);
+    copy(samples, scratch);
+    vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 0u), last);
+    vfpu::binary(game.ctx, Binary::Add, input, sums, input, 4u);
+    vfpu::binary(game.ctx, Binary::Add, later_samples, later_scratch, memory, 2u);
+    vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 1u), last + 4u);
+    add_absolute_peak(squares, filtered, peaks);
+    vfpu::scale(game.ctx, memory, samples, gain, 4u);
+    vfpu::scale(game.ctx, samples, later_samples, feedback, 2u);
+    vfpu::float_to_int(game.ctx, 17u, scratch, memory, 31u, 4u);
+    vfpu::binary(game.ctx, Binary::Mul, output, memory, memory, 4u);
+    add_absolute_peak(memory, memory, squares);
+    vfpu::pack_ints(game.ctx, 3u, scratch, scratch, 4u);
+    vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
+    vfpu::store_scalar(game.rt, game.ctx, lane_h01(scratch, 0u), last + 8u);
+    vfpu::store_scalar(game.rt, game.ctx, lane_h01(scratch, 1u), last + 0xCu);
+
+    vfpu::load_quad(game.rt, game.ctx, output, meter + 0x20u);
+    vfpu::load_quad(game.rt, game.ctx, scratch, meter + 0x10u);
+    const s32 total = s32_at(game, meter + 0x30u);
+    vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
+    vfpu::store_quad(game.rt, game.ctx, samples, meter);
+    vfpu::min_max(game.ctx, memory, memory, scratch, 4u, true);
+    const bool full = total >= 0x2274;
+    vfpu::store_quad(game.rt, game.ctx, memory, meter + 0x10u);
+    vfpu::store_quad(game.rt, game.ctx, input, meter + 0x20u);
+    if (full) return func_08AD47E4(game, meter);
+    return pair(0u, last + 4u);
+}
+
+} // namespace gt::game

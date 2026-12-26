@@ -97,6 +97,61 @@ GT_FUNCTION(0x08C28648u, func_08C28648, Void, (Game &game, u32 owner, u32 node))
     } while (node != 0u);
 }
 
+// func_08C28D70(tree, hint, value) -> node: libstdc++'s insert_unique with a position hint for a red-black tree
+// (header at tree+4: leftmost +0xC, rightmost +0x10, count +0x14; node key at +0x10) whose keys are script values,
+// compared through (tree->0)->0x2C with its slot 0xCC and the result's slot 0x30.
+GT_FUNCTION(0x08C28D70u, func_08C28D70, Word, (Game &game, u32 tree, u32 hint, u32 value)) {
+    Frame frame(game, 0x70u);
+    const u32 result = frame.at(0u);
+    const u32 arguments = frame.at(0x1Cu);
+    const auto checked = [&](u32 object) {
+        if (object == 0u) gt_core_null_object_check(game);
+    };
+    const auto less = [&](u32 left, u32 right) {
+        const u32 comparator_owner = word(game, tree);
+        func_08A76AA0(game, result);
+        func_08A76AA0(game, arguments);
+        func_08A76AA0(game, arguments + 4u);
+        if (arguments != left) gt_core_holder_reset(game, arguments, word(game, left));
+        if (arguments + 4u != right) gt_core_holder_reset(game, arguments + 4u, word(game, right));
+        const u32 comparator = word(game, comparator_owner + 0x2Cu);
+        checked(comparator);
+        call_virtual(game, comparator, 0xCCu, {comparator, result, 2u, arguments});
+        const u32 answer_object = word(game, result);
+        checked(answer_object);
+        const u32 answer = call_virtual(game, answer_object, 0x30u, {answer_object}).v0;
+        gt_core_holder_destroy(game, arguments + 4u);
+        gt_core_holder_destroy(game, arguments);
+        gt_core_holder_destroy(game, result);
+        return answer != 0u;
+    };
+    const auto link = [&](u32 at, u32 parent) -> u32 {
+        return func_08C28918(game, tree, at, parent, value);
+    };
+    const auto insert_plain = [&]() -> u32 {
+        return static_cast<u32>(func_08C28AC0(game, tree, value));
+    };
+    if (hint == tree + 4u) {
+        if (word(game, tree + 0x14u) != 0u && less(word(game, tree + 0x10u) + 0x10u, value)) {
+            return link(0u, word(game, tree + 0x10u));
+        }
+        return insert_plain();
+    }
+    if (less(value, hint + 0x10u)) {
+        if (word(game, tree + 0xCu) == hint) return link(hint, hint);
+        const u32 before = func_08B5F174(game, hint);
+        if (!less(before + 0x10u, value)) return insert_plain();
+        if (word(game, before + 0xCu) != 0u) return link(hint, hint);
+        return link(0u, before);
+    }
+    if (!less(hint + 0x10u, value)) return hint;
+    if (word(game, tree + 0x10u) == hint) return link(0u, hint);
+    const u32 after = func_08B5F100(game, hint);
+    if (!less(value, after + 0x10u)) return insert_plain();
+    if (word(game, hint + 0xCu) != 0u) return link(after, after);
+    return link(0u, hint);
+}
+
 // 0x08C295D0 (a0 = the object, a1 = out; v0 = the frame's kept node word, or the object + 4): walks the object's node list from
 // word(object + 8): per node, 0x08A76AA0 on the frame's words +0, +4, +8; 0x08A5BAD8 on +4 unless it is out (with out's word),
 // and on +8 unless it is the node's +0x10 link; the class member at word(object) + 0x2C (0x08A5BB7C(0x08CB15A0) when null)

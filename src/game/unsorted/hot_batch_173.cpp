@@ -132,17 +132,12 @@ private:
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08805AF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B19FA4u); G[4] = G[2]; call_here(rt, ctx, 0x08B19F60u); } jump(ctx, 0x08805C0Cu); }
-void func_0880AA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store8(G[4] + 8u, 0u); G[2] = 0u; G[3] = 4u; do { G[2] += 1u; put(rt, G[4] + 0xCu, 0u); G[4] += 4u; } while (G[2] != G[3]); }
 void func_0880B72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x30u; G[5] = word(rt, G[5]); call_with(rt, ctx, 0x08869230u, 0x10u); G[2] = 1u; }
 void func_08874BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = G[5]; G[5] = word(rt, G[4] + 8u); G[4] = word(rt, G[4] + 0xCu); call_with(rt, ctx, 0x08874820u, 0x10u); }
 void func_08890B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08890AC0u, 0x10u); G[2] = __builtin_bswap32(word(rt, G[2])); }
 void func_08930864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = 0u; G[5] = 0u; call_with(rt, ctx, 0x089306DCu, 0x10u); G[2] = G[2] != 0u ? 1u : 0u; }
-void func_089593B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0u; G[3] = 3u; do { G[2] += 1u; put(rt, G[4] + 0x7Cu, 0u); put(rt, G[4] + 0x8Cu, 0u); G[4] += 4u; } while (G[2] != G[3]); }
 void func_08AC4440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0u; G[3] = 0u; put(rt, G[4] + 0x120u, 0u); put(rt, G[4] + 0x124u, 0u); put(rt, G[4] + 0x128u, 0u); put(rt, G[4] + 0x12Cu, 0u); put(rt, G[4] + 0x130u, 0u); G[4] += 8u; jump(ctx, 0x08B0C99Cu); }
-void func_08AD9E08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(word(rt, G[4]))) * 0x0019660D; ctx.lo = static_cast<std::uint32_t>(product); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(product) >> 32); G[3] = ctx.lo + 1u; G[2] = (G[3] >> 12) & 0x7FFFu; put(rt, G[4], G[3]); }
-void func_08B218A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B21894u, 0x10u); G[3] = load16(G[2]); G[2] += G[3]; }
 void func_08B322A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08C7ADF0u, 0x10u); G[3] = high_half(0x08D6916Cu); store8(0x08D6916Cu, 0u); }
-void func_08B5DF1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B5DE48u, 0x10u); G[2] = 0x08D726D8u; }
 void func_08B8A6D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = load16(G[6]); if (G[5] == G[4]) return; G[2] = G[4]; do { store16(G[4], G[3]); G[4] = G[2] + 2u; G[2] = G[4]; } while (G[5] != G[4]); }
 void func_08BAA4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CC1AA8u); if (G[4] == G[5]) return; G[2] = 0x08CC1AA8u; put(rt, G[4] + 0xA4u, G[2]); for (;;) { G[4] += 0xACu; if (G[5] == G[4]) break; put(rt, G[4] + 0xA4u, G[2]); } }
 #undef G
@@ -156,16 +151,11 @@ void func_08BAA4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 
 #define HOT173(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_173::name, gt::ReturnKind::kind)
 // HOT173(0x08805AF8u, func_08805AF8, Word);  // no comparable synthetic case yet
-HOT173(0x0880AA94u, func_0880AA94, Word);
 // HOT173(0x0880B72Cu, func_0880B72C, Word);  // no comparable synthetic case yet
 // HOT173(0x08874BE0u, func_08874BE0, Word);  // no comparable synthetic case yet
 // HOT173(0x08890B20u, func_08890B20, Word);  // no comparable synthetic case yet
 // HOT173(0x08930864u, func_08930864, Word);  // no comparable synthetic case yet
-HOT173(0x089593B8u, func_089593B8, Word);
 // HOT173(0x08AC4440u, func_08AC4440, Word);  // no comparable synthetic case yet
-HOT173(0x08AD9E08u, func_08AD9E08, Word);
-HOT173(0x08B218A4u, func_08B218A4, Word);
 // HOT173(0x08B322A0u, func_08B322A0, Word);  // no comparable synthetic case yet
-HOT173(0x08B5DF1Cu, func_08B5DF1C, Word);
 // HOT173(0x08B8A6D8u, func_08B8A6D8, Word);  // no comparable synthetic case yet
 // HOT173(0x08BAA4E0u, func_08BAA4E0, Word);  // no comparable synthetic case yet

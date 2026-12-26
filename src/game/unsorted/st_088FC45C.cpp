@@ -25,61 +25,6 @@ static u32 side_bits_043(float x, float z, float left, float top, float right, f
 
 } // namespace
 
-// (self, a, b, c): virtual 0x38 of self fills a {target, block} pair; if the target accepts (a, b, c) through 0x089064D8,
-// a copy of the pair goes to virtual 0x1C of the object at 0x08CFFAAC. The pair's block is released at the end.
-void func_088FC45C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 a = argument(ctx, 1);
-    const u32 b = argument(ctx, 2);
-    const u32 c = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 copy = frame.at(0u);
-    const u32 pair = frame.at(8u);
-    const u32 table = word(rt, self);
-    give(ctx, table);
-    call(rt, ctx, word(rt, table + 0x38u), {pair, self});
-    const u32 target = word(rt, pair);
-    if (target != 0u) {
-        const u32 info = word(rt, target + 4u);
-        give(ctx, info);
-        if (word(rt, info + 0x2Cu) == 0u &&
-            call(rt, ctx, 0x089064D8u, {target + 0x34u, a, b, c, target + 0x6Cu, u8_at(rt, target + 0x30u)}) != 0u) {
-            const u32 receiver = word(rt, 0x08CFFAACu);
-            const u32 block = word(rt, pair + 4u);
-            const u32 value = word(rt, pair);
-            const u32 receiver_table = word(rt, receiver);
-            const u32 method = word(rt, receiver_table + 0x1Cu);
-            put(rt, copy, value);
-            put(rt, copy + 4u, block);
-            give(ctx, receiver_table);
-            retain_block(rt, ctx, block);
-            call(rt, ctx, method, {receiver, copy, method});
-            release_block(rt, ctx, word(rt, copy + 4u));
-        }
-    }
-    release_block(rt, ctx, word(rt, pair + 4u));
-}
-
-// (self): empties the shared pointer at the address held in self+0x28 and releases its block; the final destroy is a
-// tail call.
-void func_088FC6FC(Runtime &rt, AllegrexContext &ctx) {
-    u32 block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 holder = word(rt, argument(ctx, 0) + 0x28u);
-        block = word(rt, holder + 4u);
-        put(rt, holder, 0u);
-        put(rt, holder + 4u, 0u);
-        give(ctx, holder);
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-    }
-    const u32 table = word(rt, block);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0xCu), {block});
-}
-
 } // namespace st_088FC45C
 } // namespace gt::game
 
@@ -190,5 +135,3 @@ GT_FUNCTION(0x0890153Cu, func_0890153C, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088FC45Cu, gt::game::st_088FC45C::func_088FC45C, gt::ReturnKind::Word);
-GT_DECOMP(0x088FC6FCu, gt::game::st_088FC45C::func_088FC6FC, gt::ReturnKind::Word);

@@ -11,39 +11,6 @@ namespace st_08B1C104 {
 
 using namespace gt::game::structured;
 
-// Looks up the first path segment (up to the first '/') in the list at scope+0xC via 0x08B7B8C4; returns the entry,
-// recurses on the rest after a '/', or returns 0.
-void func_08B1DEB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 scope = argument(ctx, 0);
-    const u32 path = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    u32 result = 0u;
-    const u32 slash = call(rt, ctx, 0x08B35ED0u, {path, 0x2Fu});
-    const u32 length = slash - path;
-    if (length < 0x40u) {
-        call(rt, ctx, 0x08B7C830u, {frame.at(0u), path, length});
-        u32 entry = word(rt, scope + 0xCu);
-        put8(rt, frame.at(0u) + length, 0u);
-        while (entry != 0u) {
-            const s32 order = signed_of(call(rt, ctx, 0x08B7B8C4u, {frame.at(0u), word(rt, entry + 4u)}));
-            if (order > 0) {
-                entry = word(rt, entry + 0x14u);
-                continue;
-            }
-            if (order != 0) {
-                entry = 0u;
-                break;
-            }
-            if (s8_at(rt, slash) == 0x2Fu) {
-                entry = call(rt, ctx, 0x08B1DEB4u, {entry, slash + 1u});
-            }
-            break;
-        }
-        result = entry;
-    }
-    give(ctx, result);
-}
-
 } // namespace st_08B1C104
 } // namespace gt::game
 
@@ -182,4 +149,3 @@ GT_FUNCTION(0x08B1CD20u, func_08B1CD20, Word, (Game &game, u32 self, u32 arg1, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B1DEB4u, gt::game::st_08B1C104::func_08B1DEB4, gt::ReturnKind::Word);

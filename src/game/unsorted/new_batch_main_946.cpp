@@ -270,40 +270,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base, u32 vtable) 
 // (func_08C01C34), +0x40, +0x3C and +0x38, release +0x30 (func_08C00980), trim +0x14 again, func_08A780B0, and
 // continue in the tail call func_08A5BC54(a0, 0x80, 4).
 
-// --- 0x089F240C ----------------------------------------------------------------------------------------------
-// a0 = the map, a1 = a holder whose first word is the tree. With no tree the holder's zero is released and the
-// answer is 1. With a tree the key is func_089F1724(a0, 0), looked up in the tree (func_08A76F20): found -> the tree
-// is released and the answer is 1; not found -> func_08A76AA0 puts the new node in the frame's first word, which is
-// released when it came back non-zero, and the temporary is destroyed; the answer is 1 when a node came back, else 0.
-void func_089F240C(Runtime &rt, AllegrexContext &ctx) {
-    using namespace gt::game::hot;
-    const u32 map = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    u32 inserted = 1u;
-    const u32 tree = word(rt, holder);
-    if (tree == 0u) {
-        invoke(rt, ctx, 0x08A5BAD8u, {map, 0u});
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    const u32 key = call(rt, ctx, 0x089F1724u, {map, 0u});
-    if (call(rt, ctx, 0x08A76F20u, {tree, key}) != 0u) {
-        invoke(rt, ctx, 0x08A5BAD8u, {map, tree});
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    inserted = 0u;
-    invoke(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    const u32 node = word(rt, frame.at(0u));
-    if (node != 0u) {
-        inserted = 1u;
-        invoke(rt, ctx, 0x08A5BAD8u, {map, node});
-    }
-    invoke(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = inserted;
-}
-
 // --- 0x08A13F1C ----------------------------------------------------------------------------------------------
 // a0 = object: the constructor. Store the vtable 0x08CD0418, func_08ACF184(word at 0x08CFFAAC, 0), the byte at
 // +0x41 becomes 1, then func_08A1371C, func_08B28C74(+0x10), func_08B1B99C(+0x3C), func_08A12AE0,
@@ -315,4 +281,3 @@ void func_089F240C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW946(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_946::name, gt::ReturnKind::kind)
-NEW946(0x089F240Cu, func_089F240C, Word);

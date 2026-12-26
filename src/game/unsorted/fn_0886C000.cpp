@@ -2,7 +2,12 @@
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088B.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0893.hpp"
 #include "gt/functions/08AF.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
@@ -140,6 +145,97 @@ GT_FUNCTION(0x0886CB54u, func_0886CB54, Void, (Game &game, u32 self, u32 key, u3
     }
     put8(game, found + 0x14u, value);
       // the comparison that sent it here
+}
+
+// 0x0886D0CC (self = this): tears down self and its sub-object, deleting the sub-object if present, then tail-calls the
+// deleter 0x08B64654 for self itself.
+GT_FUNCTION(0x0886D0CCu, func_0886D0CC, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CBF748u);
+    func_0886BF44(game, self, 0u);
+    for (u32 round = 0u; round != 4u; ++round) func_0886B600(game);
+    const u32 inner = word(game, self + 4u);
+    if (inner != 0u) {
+        for (u32 slot = 0u; slot != 3u; ++slot) {
+            const u32 member = word(game, inner + 0x1Cu + 4u * slot);
+            if (member == 0u) continue;
+            call_virtual(game, member, 0x2Cu, {member});
+            put(game, inner + 0x1Cu + 4u * slot, 0u);
+        }
+        const u32 part = inner + 0xF8u;
+        func_08B95120(game, inner + 0x1F4u, word(game, inner + 0x1F4u + 8u));
+        func_08B93D3C(game, inner + 0x1DCu, word(game, inner + 0x1DCu + 8u));
+        func_08B95080(game, inner + 0x1C4u, word(game, inner + 0x1C4u + 8u));
+        const u32 first_block = word(game, inner + 0x13Cu);
+        put(game, inner + 0xF8u, 0x08CC6850u);
+        if (first_block != 0u) release_block(game, first_block);
+        put(game, part, 0x08CC6838u);
+        func_08B28DC4(game, part + 0x18u);
+        const u32 second_block = word(game, part + 0x10u);
+        if (second_block != 0u) release_block(game, second_block);
+        const u32 third_block = word(game, part + 8u);
+        if (third_block != 0u) release_block(game, third_block);
+        const u32 fourth_block = word(game, inner + 0xF4u);
+        if (fourth_block != 0u) release_block(game, fourth_block);
+        func_0887D4EC(game, inner + 0x88u);
+        func_0890AFC0(game, inner + 0x60u);
+        put(game, inner + 0x38u, 0x08CBFF08u);
+        func_0887C8E8(game, inner + 0x3Cu);
+        put(game, inner + 0x38u, 0x08CD7118u);
+        put(game, inner, 0x08CBF758u);
+        func_08B1FD74(game, inner);
+        func_08B64654(game, inner);
+    }
+    frame.close();
+    func_08B64654(game, self);
+}
+
+// Adds `value` (a string) under `key` in the tree of `writer` (at word(writer+4)+0x1C4), inserting the entry when it is not there.
+// A zero key also converts the value and reports it, or the failure codes, through 0x0886C44C.
+GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, u32 writer, u32 key, u32 value)) {
+    Frame frame(game, 0x150u);
+    const u32 base = word(game, writer + 4u);
+    put(game, frame.at(0x120u), key);
+    const u32 tree = base + 0x1C4u;
+    const u32 candidate = func_08B93AB0(game, tree, frame.at(0x120u));
+    u32 element = candidate;
+    if (base + 0x1C8u == candidate || s32_at(game, frame.at(0x120u)) < s32_at(game, candidate + 0x10u)) {
+        const u32 new_key = word(game, frame.at(0x120u));
+        const u32 empty = 0x08D75298u;  // the shared empty cell
+        put(game, frame.at(0x4u), empty + 0xCu);
+        put(game, frame.at(0x10u), new_key);
+        func_08B9432C(game, frame.at(0x14u), frame.at(0x4u));
+        element = func_08B94ED0(game, tree, candidate, frame.at(0x10u));
+        const u32 first_cell = word(game, frame.at(0x14u));
+        if (first_cell - 0xCu != empty) {
+            if (static_cast<s32>(func_08B60804(game, first_cell - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, first_cell - 0xCu);
+        }
+        const u32 second_cell = word(game, frame.at(0x4u));
+        if (second_cell - 0xCu != empty) {
+            if (static_cast<s32>(func_08B60804(game, second_cell - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, second_cell - 0xCu);
+        }
+    }
+    const u32 count = gt_libc_strlen(game, value);
+    func_08B945C4(game, element + 0x14u, value, count);
+    if (word(game, frame.at(0x120u)) != 0u) return;
+    const u64 made = func_08930170(game, value);
+    const u32 made_low = static_cast<u32>(made);
+    const u32 made_high = static_cast<u32>(made >> 32);
+    func_08930EBC(game, made_low, made_high, frame.at(8u), frame.at(0xCu));
+    if (s32_at(game, frame.at(0xCu)) < 0) {
+        const u32 second_code = word(game, frame.at(8u));
+        if (static_cast<s32>(second_code) < 0) {
+            func_0886C44C(game, writer, 0x08C9F764u, 0x08C8913Cu);
+        } else {
+            const u32 answer = func_0892C880(game, second_code);
+            func_0886C44C(game, writer, 0x08C9F764u, answer);
+        }
+    } else {
+        const u32 answer = func_0892C8B8(game, word(game, frame.at(0xCu)));
+        func_0886C44C(game, writer, 0x08C9F764u, answer);
+    }
+    func_089311EC(game, made_low, made_high, frame.at(0x18u), 0x100u);
+    func_0886C44C(game, writer, 0x08C9F774u, frame.at(0x18u));
 }
 
 // func_0886DEB8(o, x): func_0887C5A4(o + 100) and func_0886F86C(inner + 20) with x, then func_08873E94(inner + 40) with x (tail call).

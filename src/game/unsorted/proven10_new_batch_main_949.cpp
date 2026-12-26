@@ -241,12 +241,6 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target.function, {target.pointer});
 }
 
-void func_08BF41D0(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08BFF398(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
-void func_08BEB5E0(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08BE9068u); }
-void func_08BF02D4(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-void func_08BFC5C4(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
-
 // 0x089B8DA0 (a0 = self, a1 = a flag, a2 = an object, a3 = an extra value): 0x08A5BA28(object); the object's +0x48 member
 // through 0x089B8BB4(member, flag, object) when set; with the flag, 0x089BA6CC(object, self), 0x089BAA60(object, flag) and
 // 0x089BA6CC(object, 0); 0x089B8C6C(self, object, extra); the virtual +0x190 of the object at self's +4 with (it, object); then
@@ -274,8 +268,3 @@ void func_08BFC5C4(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p10::name, gt::ReturnKind::kind)
-NEW949(0x08BEB5E0u, func_08BEB5E0, Word);
-NEW949(0x08BF02D4u, func_08BF02D4, Word);
-NEW949(0x08BF41D0u, func_08BF41D0, Word);
-NEW949(0x08BFC5C4u, func_08BFC5C4, Word);
-NEW949(0x08BFF398u, func_08BFF398, Word);

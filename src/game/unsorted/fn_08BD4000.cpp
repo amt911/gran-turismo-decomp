@@ -1,6 +1,8 @@
 // Functions from 08BD4000 on, in address order.
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -201,6 +203,44 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, u32 self, u32 argumen
         ++entry_index;
     } while (record != end);
     return result;
+}
+
+// Releases the holder at self+0x10, then stores the base vtable 0x08CBF488 at self and returns it.
+GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 holder = word(game, self + 0x10u);
+    put(game, self, 0x08CC5570u);
+    func_08B34888(game, holder);
+    if (word(game, holder + 0x2Cu) == 0u) {
+        func_08B34B24(game, holder);
+        const u32 held = word(game, holder + 0x38u);
+        if (held != 0u) {
+            call_virtual(game, held, 0u, {held, word(game, holder + 0x34u)});
+            put(game, holder + 0x38u, 0u);
+            put(game, holder + 0x34u, 0u);
+        }
+        func_08B28BE0(game);
+        func_08B64654(game, holder);
+    } else {
+        u32 first = 0u;
+        u32 second = 0u;
+        put(game, holder + 0x2Cu, word(game, holder + 0x2Cu) - 1u);
+        if (word(game, holder + 0x2Cu) == 0u) {
+            const u32 held = word(game, holder + 0x34u);
+            if (held != 0u) {
+                second = word(game, holder + 0x38u);
+                first = held;
+                put(game, holder + 0x34u, 0u);
+                put(game, holder + 0x38u, 0u);
+            }
+            if (u8_at(game, holder + 0x30u) != 0u) func_08B34C1C(game, holder);
+        }
+        func_08B34B24(game, holder);
+        if (first != 0u) call_virtual(game, first, 8u, {first});
+        if (second != 0u) call_virtual(game, second, 0u, {second, first});
+    }
+    put(game, self, 0x08CBF488u);
+    return 0x08CBF488u;
 }
 
 GT_FUNCTION(0x08BD5374u, func_08BD5374, Word, (Game &game, u32 a0)) {

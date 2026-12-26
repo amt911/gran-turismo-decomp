@@ -5,6 +5,7 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C1.hpp"
@@ -1188,6 +1189,37 @@ GT_FUNCTION(0x08ABE53Cu, func_08ABE53C, Word, (Game &game, u32 low, u32 high, u3
         start = out + 1u;
     }
     return static_cast<u32>(func_08B7C830(game, text, frame.at(0x40u + start), size));
+}
+
+// Formats the unpacked form of a 64-bit value (first, second) into buffer: a signed half and five bytes (looks like a date and time),
+// in an order chosen by func_08B49688. A zero value goes to func_08B7C830 with the string at 0x08C906BC instead.
+GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second, u32 buffer, u32 size)) {
+    Frame frame(game, 0x60u);
+    if ((first | second) == 0u) {
+        frame.close();
+        func_08B7C830(game, buffer, 0x08C906BCu, size);
+        return;
+    }
+    const u64 unpacked = func_08B1B740(game, first, second);
+    const u32 low = static_cast<u32>(unpacked);
+    const u32 high = static_cast<u32>(unpacked >> 32);
+    put(game, frame.at(0x10u), low);
+    put(game, frame.at(0x14u), high);
+    put(game, frame.at(0x20u), low);
+    put(game, frame.at(0x24u), high);
+    const u32 sixth = u8_at(game, frame.at(0x16u));
+    const u32 fifth = u8_at(game, frame.at(0x15u));
+    const u32 fourth = u8_at(game, frame.at(0x14u));
+    const u32 third = u8_at(game, frame.at(0x13u));
+    const u32 month = u8_at(game, frame.at(0x12u));
+    const u32 year = static_cast<u32>(s16_at(game, frame.at(0x10u)));
+    const u32 order = func_08B49688(game, word(game, 0x08D69524u));
+    put(game, frame.at(0u), sixth);
+    if (order == 0u) {
+        gt_libc_snprintf(game, buffer, size, 0x08CB46C4u, year, month, third, fourth, fifth);
+    } else {
+        gt_libc_snprintf(game, buffer, size, 0x08CB46C4u, third, month, year, fourth, fifth);
+    }
 }
 
 // func_08B8E360 with other constants:

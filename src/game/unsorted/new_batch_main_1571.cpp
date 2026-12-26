@@ -52,47 +52,8 @@ void cached_byte(Runtime &rt, AllegrexContext &ctx, u32 key, u32 out, bool signe
     ctx.gpr[2] = signed_result ? static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(raw))) : raw;
 }
 
-void func_08932E00(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x18u, 0x2u, false); }
-void func_08932E60(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x20u, 0x2u, false); }
-void func_08932EC0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); cached_byte(rt, ctx, 0x48u, 0x1Au, true); }
-void func_08932F20(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); cached_byte(rt, ctx, 0x38u, 0xEu, false); }
-void func_08932F80(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); cached_byte(rt, ctx, 0x50u, 0x2u, false); }
-void func_08932FE0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); cached_byte(rt, ctx, 0x78u, 0xAu, false); }
-void func_08933040(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); cached_byte(rt, ctx, 0xD8u, 0x2u, false); }
-void func_089330A0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xE0u, 0x2u, false); }
-void func_08933100(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x70u, 0x4u, false); }
-void func_08933160(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x80u, 0x6u, false); }
-void func_089331C0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x88u, 0x6u, false); }
-void func_08933220(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x90u, 0x6u, false); }
-void func_08933280(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0x98u, 0x6u, false); }
-void func_089332E0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xA0u, 0x8u, false); }
-void func_08933340(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); cached_byte(rt, ctx, 0xA8u, 0x8u, false); }
-void func_08933400(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xB8u, 0x2u, false); }
-void func_08933460(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xC0u, 0x2u, false); }
-void func_089334C0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xD0u, 0x6u, false); }
-void func_08933520(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); cached_byte(rt, ctx, 0xF0u, 0x4u, false); }
-
 } // namespace
 } // namespace new_batch_main_1571
 } // namespace gt::game
 
 #define NEW1571(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1571::name, gt::ReturnKind::kind)
-NEW1571(0x08932E00u, func_08932E00, Word);
-NEW1571(0x08932E60u, func_08932E60, Word);
-NEW1571(0x08932EC0u, func_08932EC0, Word);
-NEW1571(0x08932F20u, func_08932F20, Word);
-NEW1571(0x08932F80u, func_08932F80, Word);
-NEW1571(0x08932FE0u, func_08932FE0, Word);
-NEW1571(0x08933040u, func_08933040, Word);
-NEW1571(0x089330A0u, func_089330A0, Word);
-NEW1571(0x08933100u, func_08933100, Word);
-NEW1571(0x08933160u, func_08933160, Word);
-NEW1571(0x089331C0u, func_089331C0, Word);
-NEW1571(0x08933220u, func_08933220, Word);
-NEW1571(0x08933280u, func_08933280, Word);
-NEW1571(0x089332E0u, func_089332E0, Word);
-NEW1571(0x08933340u, func_08933340, Word);
-NEW1571(0x08933400u, func_08933400, Word);
-NEW1571(0x08933460u, func_08933460, Word);
-NEW1571(0x089334C0u, func_089334C0, Word);
-NEW1571(0x08933520u, func_08933520, Word);

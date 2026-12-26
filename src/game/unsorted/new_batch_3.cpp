@@ -84,20 +84,8 @@ void store_then_destroy_member(Runtime &rt, AllegrexContext &ctx, u32 vtable, u3
     tail_call(ctx, tail, {self});
 }
 
-void func_08A12834(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CD03E0u, 0x08A1256Cu, 0x089E4C98u, 0u, false); }
-void func_08A20FA8(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CD0918u, 0x08A20858u, 0x08A780B0u, 0u, false); }
-void func_08A450DC(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CBE340u, 0x08A4455Cu, 0x08A780B0u, 0u, false); }
-void func_08AD590C(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CD6EA0u, 0x08AD5834u, 0x08AD7DF8u, 0u, false); }
-void func_08931C6C(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CC67A8u, 0x08931B20u, 0x08937B04u, 0u, true); }
-void func_089F0B80(Runtime &rt, AllegrexContext &ctx) { store_then_destroy_member(rt, ctx, 0x08CCFA50u, 0xCu, 0x08B0B0FCu, 0x08A5BB5Cu); }
 } // namespace
 } // namespace new_batch_3
 } // namespace gt::game
 
 #define NEW3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_3::name, gt::ReturnKind::kind)
-NEW3(0x08931C6Cu, func_08931C6C, Word);
-NEW3(0x089F0B80u, func_089F0B80, Word);
-NEW3(0x08A12834u, func_08A12834, Word);
-NEW3(0x08A20FA8u, func_08A20FA8, Word);
-NEW3(0x08A450DCu, func_08A450DC, Word);
-NEW3(0x08AD590Cu, func_08AD590C, Word);

@@ -1,6 +1,8 @@
 // Functions from 088FC000 on, in address order.
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
+#include "gt/functions/0891.hpp"
+#include "gt/functions/0893.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
@@ -86,6 +88,109 @@ GT_FUNCTION(0x088FC6C4u, func_088FC6C4, Word, (Game &game, u32 out, u32 a1)) {
     put(game, out + 0x4u, control);
     if (control != 0u) put(game, control + 0x4u, word(game, control + 0x4u) + 1u);
     return out;
+}
+
+// Constructs the holder `self` (vtable 0x08CC4310) from source, other and flag: allocates its object,
+// copies and retains the source's shared members, initializes subobjects, formats a name and registers it.
+GT_FUNCTION(0x088FC794u, func_088FC794, Void, (Game &game, u32 self, u32 source, u32 other, u32 flag)) {
+    Frame frame(game, 0x70u);
+    const u32 masked_flag = flag & 0xFFu;
+    put(game, self, 0x08CC4310u);
+    const u32 object = static_cast<u32>(func_08B62344(game, 0x3Cu));
+    (void)func_08B28D34(game, object);
+    put(game, object + 0x2Cu, 0u);
+    put8(game, object + 0x30u, 0u);
+    put(game, object + 0x34u, 0u);
+    put(game, object + 0x38u, 0u);
+    put(game, self + 4u, object);
+    put(game, self + 8u, word(game, source));
+    const u32 first = word(game, source + 4u);
+    put(game, self + 0xCu, first);
+    if (first != 0u) count_up(game, first + 4u);
+    put(game, self + 0x10u, word(game, source + 8u));
+    const u32 second = word(game, source + 0xCu);
+    put(game, self + 0x14u, second);
+    if (second != 0u) count_up(game, second + 4u);
+    const u32 member = self + 4u;
+    put8(game, self + 0x30u, masked_flag);
+    put(game, self + 0x18u, 0u);
+    put(game, self + 0x1Cu, 0u);
+    put(game, self + 0x20u, 0u);
+    put(game, self + 0x24u, 0u);
+    put(game, self + 0x28u, 0u);
+    put(game, self + 0x2Cu, 0u);
+    (void)func_08906A44(game, self + 0x34u, source, other, member);
+    put(game, self + 0x3Cu, 0x08CC5470u);
+    (void)func_08900A38(game, self + 0x6Cu);
+    (void)func_08910FA0(game, self + 0x528u);
+    const GuestResult pair = call_virtual(game, other, 0x38u, {other});
+    put(game, self + 0x530u, pair.v0);
+    put(game, self + 0x534u, pair.v1);
+    put(game, self + 0x538u, 0u);
+    put(game, self + 0x53Cu, 0u);
+    const u32 list = self + 0x540u;
+    put(game, list + 4u, list);
+    put(game, self + 0x540u, list);
+    (void)func_08BC9A34(game, frame.at(8u), self, word(game, self + 0x530u), word(game, self + 0x534u), member);
+    (void)func_08BC7ED8(game, word(game, frame.at(8u)));
+    release_block(game, word(game, frame.at(0xCu)));
+    const u32 text = func_089312DC(game, word(game, self + 0x530u), word(game, self + 0x534u));
+    (void)gt_libc_snprintf(game, frame.at(0x10u), 0x40u, 0x08CA0F4Cu, text);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    (void)func_08BC0808(game, self + 0x538u, source, frame.at(0x10u), member, 0x10u, frame.at(0u));
+    release_block(game, word(game, frame.at(4u)));
+}
+
+// Builds the holder object at `self` from the shared source `source`, the object `other` and a byte `flag`.
+GT_FUNCTION(0x088FCA30u, func_088FCA30, Void, (Game &game, u32 self, u32 source, u32 other, u32 flag)) {
+    Frame frame(game, 0x70u);
+    put(game, self, 0x08CC4310u);
+    const u64 allocated = func_08B62344(game, 0x3Cu);
+    const u32 object = static_cast<u32>(allocated);
+    (void)func_08B28D34(game, object);
+    put(game, object + 0x2Cu, 0u);
+    put8(game, object + 0x30u, 0u);
+    put(game, object + 0x34u, 0u);
+    put(game, object + 0x38u, 0u);
+    put(game, self + 4u, object);
+    put(game, self + 8u, word(game, source));
+    const u32 first = word(game, source + 4u);
+    put(game, self + 0xCu, first);
+    if (first != 0u) count_up(game, first + 4u);
+    put(game, self + 0x10u, word(game, source + 8u));
+    const u32 second = word(game, source + 0xCu);
+    put(game, self + 0x14u, second);
+    if (second != 0u) count_up(game, second + 4u);
+    const u32 member = self + 4u;
+    put8(game, self + 0x30u, flag);
+    put(game, self + 0x18u, 0u);
+    put(game, self + 0x1Cu, 0u);
+    put(game, self + 0x20u, 0u);
+    put(game, self + 0x24u, 0u);
+    put(game, self + 0x28u, 0u);
+    put(game, self + 0x2Cu, 0u);
+    func_08906A44(game, self + 0x34u, source, other, member);
+    put(game, self + 0x3Cu, 0x08CC5470u);
+    func_08900A38(game, self + 0x6Cu);
+    func_08910FA0(game, self + 0x528u);
+    const GuestResult pair = call_virtual(game, other, 0x38u, {other});
+    put(game, self + 0x530u, pair.v0);
+    put(game, self + 0x534u, pair.v1);
+    put(game, self + 0x538u, 0u);
+    put(game, self + 0x53Cu, 0u);
+    const u32 list = self + 0x540u;
+    put(game, list + 4u, list);
+    put(game, self + 0x540u, list);
+    func_08BC9A34(game, frame.at(8u), self, word(game, self + 0x530u), word(game, self + 0x534u), member);
+    func_08BC7ED8(game, word(game, frame.at(8u)));
+    release_block(game, word(game, frame.at(0xCu)));
+    const u32 text = func_089312DC(game, word(game, self + 0x530u), word(game, self + 0x534u));
+    gt_libc_snprintf(game, frame.at(0x10u), 0x40u, 0x08CA0F4Cu, text);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    func_08BC0808(game, self + 0x538u, source, frame.at(0x10u), member, 0x10u, frame.at(0u));
+    release_block(game, word(game, frame.at(4u)));
 }
 
 // Creates a task object, swaps it into the owner's shared pointer and runs (or queues) the owner's callback.
@@ -190,6 +295,97 @@ GT_FUNCTION(0x088FCCCCu, func_088FCCCC, Void, (Game &game, u32 owner, u32 parame
         release(shared_control);
         release(shared_control);
     }
+}
+
+// Installs a new member into self when the source passes the check and other accepts it, then returns whether it succeeded.
+// Arguments are self (object to update), source and other (objects checked and paired).
+GT_FUNCTION(0x088FD508u, func_088FD508, Word, (Game &game, u32 self, u32 source, u32 other)) {
+    Frame frame(game, 0x50u);
+
+    if (func_089624FC(game, source) == 0u || other == 0u) return 0u;
+    const GuestResult accepted = call_virtual(game, other, 0x38u, {other});
+    if (accepted.v0 == 0xFFFFFFFFu && accepted.v1 == 0xFFFFFFFFu) return 0u;
+
+    const u32 object = static_cast<u32>(func_08B62344(game, 0x548u));
+    func_088FCA30(game, object, source, other, 0u);
+    put(game, object, 0x08CC51A8u);
+    put(game, frame.at(0u), object);
+
+    const u32 made = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, made + 4u, 1u);
+    put(game, made, 0x08CC51B8u);
+    put(game, made + 8u, 1u);
+    put(game, made + 0xCu, object);
+    put(game, frame.at(4u), made);
+    func_08B8E380(game, frame.at(4u), object, object, 1u);
+
+    const u32 previous = word(game, self + 0x14u);
+    const u32 installed_object = word(game, frame.at(0u));
+    const u32 installed_holder = word(game, frame.at(4u));
+    put(game, frame.at(0u), word(game, self + 0x10u));
+    put(game, self + 0x14u, installed_holder);
+    put(game, self + 0x10u, installed_object);
+    put(game, frame.at(4u), previous);
+    release_block(game, previous);
+
+    const u32 current_object = previous == 0u ? installed_object : word(game, self + 0x10u);
+    const u32 owner_address = current_object + 4u;
+    const u32 pair_second = word(game, 0x08C8A4E8u + 4u);
+    const u32 pair_first = word(game, 0x08C8A4E8u);
+    put(game, frame.at(0xCu), pair_second);
+    put(game, frame.at(8u), pair_first);
+    const u64 member = func_08BBC08C(game, frame.at(8u));
+    const u32 keep = word(game, self + 0x14u);
+    put(game, frame.at(0x10u), static_cast<u32>(member));
+    put(game, frame.at(0x14u), static_cast<u32>(member >> 32));
+    put(game, frame.at(0x20u), static_cast<u32>(member));
+    put(game, frame.at(0x24u), static_cast<u32>(member >> 32));
+    const u32 target_object = word(game, self + 0x10u);
+    retain_block(game, keep);
+    const u32 owner = word(game, owner_address);
+    const u32 adjustment = word(game, frame.at(0x14u));
+    const u32 member_function = word(game, frame.at(0x10u));
+    retain_block(game, keep);
+    func_08B34888(game, owner);
+
+    if (word(game, owner + 0x2Cu) == 0u) {
+        const u32 argument = target_object + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
+        const u32 target = (adjustment & 1u) != 0u ? word(game, word(game, argument) + member_function) : member_function;
+        call_pointer(game, target, {argument});
+    } else {
+        const u32 slot = owner + 0x34u;
+        retain_block(game, keep);
+        const u32 node = static_cast<u32>(func_08B62344(game, 0x14u));
+        put(game, node, 0x08CC51D0u);
+        put(game, node + 4u, target_object);
+        put(game, node + 8u, keep);
+        retain_block(game, keep);
+        put(game, node + 0x10u, adjustment);
+        put(game, node + 0xCu, member_function);
+        if (word(game, slot) != node) {
+            const u32 old_node = word(game, slot + 4u);
+            if (old_node == 0u) {
+                put(game, slot, node);
+            } else {
+                call_pointer(game, word(game, word(game, old_node)), {old_node});
+                put(game, slot + 4u, 0u);
+                put(game, slot, 0u);
+                put(game, slot, node);
+            }
+            if (static_cast<s32>(s8_at(game, 0x08D761B8u)) == 0 &&
+                static_cast<u32>(func_08B6441C(game, 0x08D761B8u)) != 0u) {
+                put(game, 0x08D76498u, 0x08CC51E8u);
+                func_08B64494(game, 0x08D761B8u);
+            }
+            put(game, slot + 4u, 0x08D76498u);
+        }
+        release_block(game, keep);
+    }
+
+    func_08B34B24(game, owner);
+    release_block(game, keep);
+    release_block(game, keep);
+    return 1u;
 }
 
 GT_FUNCTION(0x088FD968u, func_088FD968, Word, (Game &game)) {
@@ -517,6 +713,33 @@ GT_FUNCTION(0x088FE6A0u, func_088FE6A0, Word, (Game &game, u32 a0)) {
     return word(game, inner + 100u);
 }
 
+// Takes the lock at self + 0x10, clears the flag bytes (+9, +8, +0xC), then empties the five (word, shared block) pairs
+// of the record at word(self), releasing each non-null block and re-reading the record after each release; then unlocks.
+GT_FUNCTION(0x088FE6BCu, func_088FE6BC, Void, (Game &game, u32 self)) {
+    const u32 lock = self + 0x10u;
+    Frame frame(game, 0x10u);
+    gt_libc_page_heap_heap_lock(game, lock);
+    put8(game, self + 9u, 0u);
+    put8(game, self + 8u, 0u);
+    put8(game, self + 0xCu, 0u);
+    const u32 pairs[4][2] = {{0x28u, 0x2Cu}, {0x20u, 0x24u}, {8u, 0xCu}, {0x34u, 0x38u}};
+    for (const auto &entry : pairs) {
+        const u32 record = word(game, self);
+        if (word(game, record + entry[0]) == 0u) continue;
+        const u32 block = word(game, record + entry[1]);
+        put(game, record + entry[0], 0u);
+        put(game, record + entry[1], 0u);
+        if (block != 0u) release_block(game, block);
+    }
+    const u32 record = word(game, self);
+    const u32 last = word(game, record + 0x40u);
+    put(game, record + 0x3Cu, 0u);
+    put(game, record + 0x40u, 0u);
+    if (last != 0u) release_block(game, last);
+    frame.close();
+    gt_libc_page_heap_heap_unlock(game, lock);
+}
+
 // 0x088FEA18: resets the record at a0+0x10 and a0+0xB, then, when the object at a0+4 is set, calls its vtable slot 0 and clears the pair.
 GT_FUNCTION(0x088FEA18u, func_088FEA18, Word, (Game &game, u32 self)) {
     u32 result = 0u;
@@ -583,6 +806,39 @@ GT_FUNCTION(0x088FEB9Cu, func_088FEB9C, Void, (Game &game, u32 self, u32 source)
                                   put(game, slot, second);
                               }
     put8(game, self + 0xBu, 1u);
+}
+
+// Assigns a counted pointer {pointer, control} from `source` to `dest`, releasing dest's old control block. A temporary reference
+// to source's control is held meanwhile; its last release ends in a jump to slot 0xC. Returns what that leaves in v0.
+GT_FUNCTION(0x088FEFC0u, func_088FEFC0, Word, (Game &game, u32 source, u32 dest)) {
+    Frame frame(game, 0x10u);
+    const u32 control = word(game, source + 4u);
+    const u32 pointer = word(game, source);
+    retain_block(game, control);
+    const u32 old_control = word(game, dest + 4u);
+    put(game, dest, pointer);
+    u32 result = old_control;
+    if (control != old_control) {
+        retain_block(game, control);
+        const u32 held = word(game, dest + 4u);
+        if (held != 0u) {
+            result = 1u;
+            if (count_down(game, held + 4u)) {
+                call_virtual(game, held, 8u, {held});
+                if (count_down(game, held + 8u)) result = call_virtual(game, held, 0xCu, {held}).v0;
+            }
+        }
+        put(game, dest + 4u, control);
+    }
+    if (control == 0u) return result;
+    if (!count_down(game, control + 4u)) return 1u;
+    call_virtual(game, control, 8u, {control});
+    if (!count_down(game, control + 8u)) return 1u;
+    const u32 table = word(game, control);
+    const u32 destroy = word(game, table + 0xCu);
+    frame.close();
+    low_word_before(game, table);
+    return call_address(game, destroy, {control}).v0;
 }
 
 } // namespace gt::game

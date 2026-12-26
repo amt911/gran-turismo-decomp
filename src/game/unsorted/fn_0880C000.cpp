@@ -65,6 +65,38 @@ GT_FUNCTION(0x0880C0ACu, func_0880C0AC, Void, (Game &game, u32 self, u32 source)
     gt_libc_page_heap_heap_unlock(game, self);
 }
 
+// Registers the script class MSceneFace on `self`: declares its name, keeps a weak reference to the handle of func_08965B18
+// at +0x38 (releasing the previous one) and binds the native methods.
+GT_FUNCTION(0x0880C3A8u, func_0880C3A8, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 name = frame.at(4u);
+    const u32 declare = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name, 0x08C9848Cu, frame.at(1u));
+    call_address(game, declare, {self, name});
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {  // not the shared empty string
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08965B18(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08B88FB8u);
+    func_08B87108(game, self, 0x08C984B0u, 0x0880CF40u);
+    func_08B87108(game, self, 0x08C984C0u, 0x0880CE2Cu);
+    func_08B87108(game, self, 0x08C984CCu, 0x0880CD18u);
+    func_08B87108(game, self, 0x08C984DCu, 0x0880D278u);
+    func_08B87108(game, self, 0x08C984ECu, 0x0880C134u);
+    func_08B87108(game, self, 0x08C98500u, 0x0880C1DCu);
+    func_08B87108(game, self, 0x08C9851Cu, 0x0880CB68u);
+    func_08B87108(game, self, 0x08C98530u, 0x0880C9B8u);
+    func_08B87108(game, self, 0x08C9854Cu, 0x0880C840u);
+    return func_08B87108(game, self, 0x08C98560u, 0x0880C2D4u);
+}
+
 // Builds a message from the object's name and one of three optional texts and posts it to the object's target.
 GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x60);
@@ -698,6 +730,46 @@ GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, u32 self, u32 other))
     const float next_f1 = 1.0f;
     frame.close();
     func_08ABC4C4(game, 0x08C9876Cu, 0x7FFFFFFFu, next_f0, next_f1, scale);
+}
+
+// func_0880F7E0(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and func_08A0F0CC,
+// calls func_089DB5CC on self->+0xD0/+0xD4 with self->+0x23C+0xC0, copies source->+0x8C to self->+0x26C, and runs
+// func_0880DBCC(9..0) and func_0880DC94(0..n-1). Then it calls func_08ABC4C4 twice with scale self->+0x2D4 by source->+0xAC.
+GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    for (const u32 offset : {0x18Cu, 0x190u}) {
+        const u32 object = word(game, self + offset);
+        call_virtual(game, object, 0x1A8u, {object, 0u});
+        func_08A0F0CC(game, word(game, self + offset));
+    }
+    const u32 first = word(game, self + 0xD0u);
+    const u32 second = word(game, self + 0xD4u);
+    func_089DB5CC(game, first, word(game, self + 0x23Cu) + 0xC0u);
+    func_089DB5CC(game, second, word(game, self + 0x23Cu) + 0xC0u);
+    for (u32 index = 0u; index != 3u; ++index) {
+        const u32 object = word(game, self + 0x180u + index * 4u);
+        call_virtual(game, object, 0x1A8u, {object, 1u});
+        func_08A0F0CC(game, word(game, self + 0x180u + index * 4u));
+    }
+    put(game, self + 0x26Cu, word(game, source + 0x8Cu));
+    const u32 count = truncated_word(psp_mul(float_at(game, source + 0xB0u), 10.0f));
+    for (s32 index = 9; index != -1; --index) func_0880DBCC(game, self, static_cast<u32>(index));
+    if (signed_of(count) > 0) {
+        for (u32 index = 0u; index != count; ++index) func_0880DC94(game, self, index);
+    }
+    const u32 mode = word(game, source + 0xACu);
+    const float scale = float_at(game, self + 0x2D4u);
+    func_08ABC4C4(game, mode == 0u ? 0x08C98778u : 0x08C98788u, 0x7FFFFFFFu, 0.0f, 1.0f, scale);
+    u32 text;
+    switch (word(game, source + 0xACu)) {
+    case 1u: text = 0x08C987ACu; break;
+    case 2u: text = 0x08C987A4u; break;
+    case 3u: text = 0x08C9879Cu; break;
+    case 4u: text = 0x08C98790u; break;
+    default: text = 0x08C987B4u; break;
+    }
+    frame.close();
+    return func_08ABC4C4(game, text, 0x7FFFFFFFu, 0.0f, 1.0f, float_at(game, self + 0x2D4u));
 }
 
 // Sets up a screen: asks for its name, releases the old child, takes the new one and registers its script methods.

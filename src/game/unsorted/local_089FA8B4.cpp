@@ -1,0 +1,82 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 component_byte(float value) {
+    if (value < 0.0f) return truncated_word(0.0f);
+    if (!(1.0f < value)) return truncated_word(psp_mul(value, 255.0f));
+    return truncated_word(255.0f);
+}
+void hand_back(Game &game, u32 dst, u32 scratch) {
+    if (dst != scratch) gt_core_holder_reset(game, dst, word(game, scratch));
+    gt_core_holder_destroy(game, scratch);
+}
+void string_release(Game &game, u32 chars) {
+    const u32 representation = chars - 0xCu;
+    if (representation == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, representation);
+}
+
+} // namespace
+
+// Builds an Adhoc array of four entries in out from source: either the four colour components of
+// one value, or per-value arrays of four components or a single string, as the value's flag says.
+GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source)) {
+    Frame frame(game, 0x80u);
+    const u32 array_holder = frame.at(0x2Cu);
+
+    func_08A76AA0(game, out);
+
+    if (func_089FA8A0(game, source) == 1u) {
+        func_08A98C1C(game, array_holder, 4u);
+        for (u32 i = 0u; i < 4u; ++i) {
+            const u32 slots = word(game, word(game, array_holder) + 0x14u) + 4u * i;
+            const u32 value = func_089F9B54(game, source, 0u);
+            adhoc_new_integer_object(game, frame.at(0x28u - 4u * i), component_byte(float_at(game, value + 4u * i)));
+            hand_back(game, slots, frame.at(0x28u - 4u * i));
+        }
+    } else {
+        func_08A98C1C(game, array_holder, 4u);
+        for (u32 i = 0u; i < 4u; ++i) {
+            const u32 inner_holder = frame.at(0x30u);
+            if (static_cast<s32>(word(game, func_089F9B54(game, source, i) + 0x10u)) >= 0) {
+                func_08A98C1C(game, inner_holder, 1u);
+                const u32 temp_slot = word(game, word(game, inner_holder) + 0x14u);
+                const u32 value = func_089F9B54(game, source, i);
+                func_08A0AD70(game, frame.at(0x14u), value);
+                func_08A6D2D4(game, frame.at(0x18u), frame.at(0x14u));
+                hand_back(game, temp_slot, frame.at(0x18u));
+                string_release(game, word(game, frame.at(0x14u)));
+            } else {
+                func_08A98C1C(game, inner_holder, 4u);
+                for (u32 j = 0u; j < 4u; ++j) {
+                    const u32 slots = word(game, word(game, inner_holder) + 0x14u) + 4u * j;
+                    const u32 value = func_089F9B54(game, source, i);
+                    adhoc_new_integer_object(game, frame.at(0x10u - 4u * j), component_byte(float_at(game, value + 4u * j)));
+                    hand_back(game, slots, frame.at(0x10u - 4u * j));
+                }
+            }
+            hand_back(game, word(game, word(game, array_holder) + 0x14u) + 4u * i, inner_holder);
+        }
+    }
+
+    hand_back(game, out, array_holder);
+}
+
+} // namespace gt::game

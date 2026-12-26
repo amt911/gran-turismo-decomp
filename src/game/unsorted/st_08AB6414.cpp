@@ -15,30 +15,6 @@ namespace st_08AB6414 {
 
 using namespace gt::game::structured;
 
-// Destructor (a0 = object): stores the vtable and releases the shared-pointer blocks at +0x28, +0x20, +0x14 and +0xC.
-// The last block's destroy call (virtual +0xC) is the function's tail call.
-void func_08B99ED0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 block;
-    u32 destroy;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        give(ctx, 0x08CC2F78u);
-        put(rt, object, 0x08CC2F78u);
-        release_block(rt, ctx, word(rt, object + 0x28u));
-        release_block(rt, ctx, word(rt, object + 0x20u));
-        release_block(rt, ctx, word(rt, object + 0x14u));
-        block = word(rt, object + 0xCu);
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-        const u32 vtable = word(rt, block);
-        destroy = word(rt, vtable + 0xCu);
-        give(ctx, vtable);
-    }
-    tail_call(ctx, destroy, {block});
-}
-
 } // namespace st_08AB6414
 } // namespace gt::game
 
@@ -153,4 +129,3 @@ GT_FUNCTION(0x08B93430u, func_08B93430, Word, (Game &game, u32 self, u32 node, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B99ED0u, gt::game::st_08AB6414::func_08B99ED0, gt::ReturnKind::Word);

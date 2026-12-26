@@ -72,24 +72,6 @@ void first_word_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32
 
 // --- list walks and small builders ----------------------------------------------------------------------------
 
-// 0x08961374 (a0 = list header, a1 = wanted): walks the circular list from the header's first word (a node equal to
-// the header ends it) comparing a1 with each node's word +8; a match is tail-called in func_08BDFFD0 with the node
-// as a1. v0 = the last compared value (the incoming one when the list is empty).
-void func_08961374(Runtime &rt, AllegrexContext &ctx) {
-    const u32 header = ctx.gpr[4];
-    const u32 wanted = ctx.gpr[5];
-    u32 node = word(rt, header);
-    u32 value = ctx.gpr[2];
-    while (node != header) {
-        value = word(rt, node + 0x8u);
-        if (wanted == value) {
-            tail_call(ctx, 0x08BDFFD0u, {header, node});
-            return;
-        }
-        node = word(rt, node);
-    }
-    ctx.gpr[2] = value;
-}
 // 0x08AC0160 (a0 = object): vtable 0x08CD6450 goes to +0 (the address in v0, then the store in the `jal`'s delay
 // slot), func_08AC00D8(object) runs, then func_08B28BE0(object + 4) is a tail call; v0 at the tail call is that
 // call's result.
@@ -137,4 +119,3 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p5::name, gt::ReturnKind::kind)
-NEW520(0x08961374u, func_08961374, Word);

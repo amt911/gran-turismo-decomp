@@ -12,17 +12,6 @@ namespace st_08BD4118 {
 
 using namespace gt::game::structured;
 
-// Destroys a counted object (a0 = this): installs the vtable 0x08CC55E0, releases the shared pointer at +0x14,
-// then calls 0x08BAEF88(this) and tail-calls 0x08B64654(this).
-void func_08BD67B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC55E0u);
-    release_block(rt, ctx, word(rt, self + 0x14u));
-    (void)call(rt, ctx, 0x08BAEF88u, {self});
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 } // namespace st_08BD4118
 } // namespace gt::game
 
@@ -99,4 +88,3 @@ GT_FUNCTION(0x08BDD028u, func_08BDD028, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x08BD67B8u, gt::game::st_08BD4118::func_08BD67B8, gt::ReturnKind::Word);

@@ -1,0 +1,85 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The shape shared by these operators: out = make(this's +0x14 combined with the held object's virtual +0x4C).
+template <typename Combine>
+void held_value_op(Game &game, u32 self, u32 out, u32 holder, void (*make)(Game &, u32, u32), Combine combine) {
+    const u32 held = word(game, holder);
+    const u32 mine = word(game, self + 0x14u);
+    Frame frame(game, 0x20u);
+    if (held == 0u) gt_core_null_object_check(game);
+    const u32 theirs = call_virtual(game, held, 0x4Cu, {held}).v0;
+    make(game, frame.at(0u), combine(mine, theirs));
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+// func_08A6061C(this, holder *out, _, holder): out = func_08A5FA8C of this's +0x14 and'ed with the held object's virtual +0x4C.
+GT_FUNCTION(0x08A6061Cu, func_08A6061C, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
+    held_value_op(game, self, out, holder, func_08A5FA8C, [](u32 a, u32 b) { return a & b; });
+}
+
+// func_08A6069C(this, holder *out, _, holder): out = func_08A5FA8C of this's +0x14 or'ed with the held object's virtual +0x4C.
+GT_FUNCTION(0x08A6069Cu, func_08A6069C, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
+    held_value_op(game, self, out, holder, func_08A5FA8C, [](u32 a, u32 b) { return a | b; });
+}
+
+// func_08A867C8(this, holder *out, _, holder): out = an int value (func_08A85B1C) of this's +0x14 shifted left by the held object's
+// virtual +0x4C.
+GT_FUNCTION(0x08A867C8u, func_08A867C8, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
+    held_value_op(game, self, out, holder, adhoc_new_integer_object, [](u32 a, u32 b) { return a << (b & 31u); });
+}
+
+// Starts the subsystem: opens `name` with 0x08B83CE8, sets up 0x08B8443C/0x08B844D0, allocates `count` records of 0x6C bytes
+// and gets a handle from 0x08C7A998. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
+GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name)) {
+    constexpr u32 handle_address = 0x08D41F6Cu;
+    constexpr u32 records_address = 0x08D41F80u;
+    Frame frame(game, 0x10u);
+    const auto log = [&](u32 line, u32 message) {
+        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, line, message);
+    };
+    const auto cleanup = [&]() -> u32 {
+        if (static_cast<s32>(word(game, handle_address)) >= 0) call_address(game, 0x08C7A9E0u, {word(game, handle_address)});
+        if (word(game, records_address) != 0u) func_08AD85C8(game, word(game, records_address));
+        func_08B84698(game);
+        return 0u;
+    };
+    put(game, handle_address, 0xFFFFFFFFu);
+    const u32 opened = func_08B83CE8(game, name);
+    if (static_cast<s32>(opened) < 0) {
+        log(0x553u, 0x08C920BCu);
+        return cleanup();
+    }
+    func_08B8443C(game, 1u, 0u);
+    func_08B844D0(game, 0u, 0u);
+    put(game, 0x08D41F84u, count);
+    const u32 records = func_08AD84B4(game, count * 0x6Cu, 1u);
+    put(game, records_address, records);
+    if (records == 0u) return cleanup();
+    const u32 handle = call_address(game, 0x08C7A998u, {0x08C92084u, 0u, 1u, 1u, 0u}).v0;
+    put(game, handle_address, handle);
+    if (static_cast<s32>(handle) < 0) {
+        log(0x569u, 0x08C9209Cu);
+        return cleanup();
+    }
+    put(game, 0x08D41F64u, 1u);
+    return 1u;
+}
+
+} // namespace gt::game

@@ -398,6 +398,75 @@ GT_FUNCTION(0x08C3C874u, func_08C3C874, Word, (Game &game, u32 a0)) {
     }
 }
 
+// Inserts a copy of the 0x0C-byte element at value before position in the vector self (begin/end/capacity at
+// +0/+4/+8), moving the tail right when there is room and reallocating to twice the element count when full.
+GT_FUNCTION(0x08C3C898u, func_08C3C898, Void, (Game &game, u32 self, u32 position, u32 value)) {
+    Frame frame(game, 0x30u);
+    const s32 magic = static_cast<s32>(0xAAAAAAABu);
+    u32 end = word(game, self + 4u);
+
+    if (end != word(game, self + 8u)) {
+        if (end != 0u) {
+            const u32 last = end - 0xCu;
+            put(game, end + 8u, word(game, last + 8u));
+            put(game, end, word(game, last));
+            put(game, end + 4u, word(game, last + 4u));
+            end = word(game, self + 4u);
+        }
+        u32 destination = end - 0xCu;
+        const s32 shifted = static_cast<s32>(destination - position) >> 2;
+        const s32 shift = static_cast<s32>(
+            static_cast<u32>(static_cast<std::int64_t>(shifted) * static_cast<std::int64_t>(magic)));
+        put(game, self + 4u, end + 0xCu);
+        const u32 value_first = word(game, value);
+        put(game, frame.at(0x0Cu), word(game, value + 8u));
+        put(game, frame.at(0x04u), value_first);
+        put(game, frame.at(0x08u), word(game, value + 4u));
+        for (s32 moved = 0; moved < shift; ++moved) {
+            destination -= 0xCu;
+            for (u32 i = 0; i < 0xCu; i += 4u) put(game, destination + 0xCu + i, word(game, destination + i));
+        }
+        put(game, position + 4u, word(game, frame.at(0x08u)));
+        put(game, position, word(game, frame.at(0x04u)));
+        put(game, position + 8u, word(game, frame.at(0x0Cu)));
+        return;
+    }
+
+    const u32 begin = word(game, self);
+    const s32 difference = static_cast<s32>(end - begin) >> 2;
+    const u32 count = static_cast<u32>(
+        static_cast<std::int64_t>(difference) * static_cast<std::int64_t>(magic));
+    if (count == 0x15555555u) func_08B5ADDC(game, 0x08CB46E0u);
+    u32 new_capacity = 1u;
+    u32 bytes = (new_capacity << 4) - (new_capacity << 2);
+    bool allocate = true;
+    if (count != 0u) {
+        new_capacity = count << 1;
+        if (new_capacity < count) {
+            bytes = 0xFFFFFFFCu;
+        } else if (new_capacity == 0u) {
+            allocate = false;
+        } else {
+            bytes = (new_capacity << 4) - (new_capacity << 2);
+        }
+    }
+    u32 buffer = 0u;
+    if (allocate) buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
+    const u32 slot = func_08C3C800(game, word(game, self), position, buffer);
+    if (slot != 0u) {
+        put(game, slot + 8u, word(game, value + 8u));
+        put(game, slot, word(game, value));
+        put(game, slot + 4u, word(game, value + 4u));
+    }
+    const u32 new_end = func_08C3C800(game, position, word(game, self + 4u), slot + 0xCu);
+    func_08C3C7F0(game, word(game, self), word(game, self + 4u));
+    const u32 old = word(game, self);
+    if (old != 0u) gt_libc_free(game, old);
+    put(game, self + 8u, buffer + bytes);
+    put(game, self + 4u, new_end);
+    put(game, self, buffer);
+}
+
 GT_FUNCTION(0x08C3CA9Cu, func_08C3CA9C, Word, (Game &game, u32 a0)) {
     put(game, a0, 0x08CBF488u);
     return 0x08CBF488u;

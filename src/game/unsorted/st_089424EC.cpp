@@ -13,40 +13,6 @@ namespace st_089424EC {
 
 using namespace gt::game::structured;
 
-// Places entry a1 of the list a0: at position a2 (z negated) with heading a3[1], advanced by t0 steps when t0 > 0.
-// Returns 1, or 0 when the index is out of range or the system (0x0894CF40) is not ready.
-void func_0894D484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0), index = argument(ctx, 1);
-    const u32 position = argument(ctx, 2), rotation = argument(ctx, 3);
-    const s32 steps = signed_of(argument(ctx, 4));
-    GuestFrame frame(ctx, 0x20u);
-    if (signed_of(index) >= s32_at(rt, list + 8u)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 system = call(rt, ctx, 0x0894CF40u);
-    if (word(rt, system + 4u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, system + 8u, 0u);
-    const u32 object = call(rt, ctx, 0x0894CFF8u, {list, index});
-    const float z = -float_at(rt, position + 8u);
-    const float y = float_at(rt, position + 4u);
-    const float heading = float_at(rt, rotation + 4u);
-    const float x = float_at(rt, position);
-    // The original does not set a1 here: it is passed on as the last call left it.
-    call(rt, ctx, 0x08941510u, {object, argument(ctx, 1), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u}, {x, z, y, heading});
-    call(rt, ctx, 0x089559B8u, {object}, {0.0f});
-    if (steps > 0) call(rt, ctx, 0x08940610u, {object}, {static_cast<float>(steps) * float_of(0x3E8E38E4u)});
-    call(rt, ctx, 0x08945EE8u, {object});
-    call(rt, ctx, 0x08956540u, {object});
-    call(rt, ctx, 0x089567C0u, {object});
-    call(rt, ctx, 0x08956B20u, {object});
-    call(rt, ctx, 0x0895900Cu, {list, index});
-    give(ctx, 1u);
-}
-
 } // namespace st_089424EC
 } // namespace gt::game
 
@@ -243,4 +209,3 @@ GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, u32 a0, u32 a1, u32 a
 
 } // namespace gt::game
 
-GT_DECOMP(0x0894D484u, gt::game::st_089424EC::func_0894D484, gt::ReturnKind::Word);

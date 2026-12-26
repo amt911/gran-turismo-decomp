@@ -12,28 +12,6 @@ namespace st_08961928 {
 
 using namespace gt::game::structured;
 
-// Destructor body: drops the member at self+0x40, the list at self+8, then the shared block at self+4 (the last destroy
-// is a tail call). a0 = self.
-void func_08962980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 block = 0u;
-    u32 destroy = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        call(rt, ctx, 0x08B28BE0u, {self + 0x40u});
-        call(rt, ctx, 0x08BE4084u, {self + 8u});
-        block = word(rt, self + 4u);
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-        const u32 table = word(rt, block);
-        destroy = word(rt, table + 0xCu);
-        give(ctx, table);
-    }
-    tail_call(ctx, destroy, {block});
-}
-
 } // namespace st_08961928
 } // namespace gt::game
 
@@ -117,4 +95,3 @@ GT_FUNCTION(0x08968F98u, func_08968F98, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08962980u, gt::game::st_08961928::func_08962980, gt::ReturnKind::Word);

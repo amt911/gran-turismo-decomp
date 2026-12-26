@@ -70,11 +70,6 @@ void allocate_construct_store_wide(Runtime &rt, AllegrexContext &ctx, u32 size, 
 
 // 0x08A940BC: allocate 0x28, construct with a1, sink 0x08A71E10.
 
-// 0x08A95150: allocate 0x24, construct with (0, a1, 0x10), sink 0x08A76AB4.
-void func_08A95150(Runtime &rt, AllegrexContext &ctx) {
-    allocate_construct_store_wide(rt, ctx, 0x24u, 0x08A94564u, ctx.gpr[5]);
-}
-
 // 0x08A96060: allocate 0x18, construct with a1 sign-extended from a byte (seb), sink 0x08A76AB4.
 
 } // namespace
@@ -82,4 +77,3 @@ void func_08A95150(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM1147(address, name) GT_DECOMP(address, gt::game::new_batch_main_1147_p14::name, gt::ReturnKind::Word)
-NEWM1147(0x08A95150u, func_08A95150);

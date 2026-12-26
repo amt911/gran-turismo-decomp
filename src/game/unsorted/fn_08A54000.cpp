@@ -11,6 +11,73 @@ namespace gt::game {
 
 using namespace structured;
 
+// Applies the object of `holder` to `container`. An object whose slot 0x90 is zero only forwards two of its values to the virtual at
+// +0xE0 of `parameter` (if slot 0xD4 says so); otherwise its tree is walked with an iterator and each entry found in the container gets one.
+GT_FUNCTION(0x08A543C8u, func_08A543C8, Word, (Game &game, u32 container, u32 parameter, u32 holder)) {
+    Frame frame(game, 0x50u);
+    const auto checked = [&](u32 pointer) {
+        if (pointer == 0u) gt_core_null_object_check(game);
+        return pointer;
+    };
+    const u32 object = checked(word(game, holder));
+    if (call_virtual(game, object, 0x90u, {object}).v0 == 0u) {
+        u32 current = checked(word(game, holder));
+        if (call_virtual(game, current, 0xD4u, {current}).v0 == 0u) return 0u;
+        const u32 method = word(game, word(game, parameter) + 0xE0u);
+        current = checked(word(game, holder));
+        const u32 middle = call_virtual(game, current, 0xDCu, {current, 0u}).v0;
+        current = checked(word(game, holder));
+        const u32 last = call_virtual(game, current, 0xD8u, {current}).v0;
+        low_word_before(game, last);
+        return call_address(game, method, {parameter, 0u, middle, last}).v0;
+    }
+    // This call is compiled with the table left in v0 and the target in v1.
+    const u32 walked = word(game, holder);
+    const u32 walked_table = word(game, walked);
+    const u32 begin = word(game, walked_table + 0xA8u);
+    low_word_before(game, walked_table);
+    high_word_before(game, begin);
+    call_address(game, begin, {frame.at(8u), walked});
+    for (;;) {
+        u32 iterator = word(game, frame.at(8u));
+        if (iterator == 0u) gt_core_null_object_check(game);
+        const u32 cursor = word(game, iterator + 0x14u);
+        if (call_virtual(game, cursor, 8u, {cursor}).v0 == 0u) break;
+        const u32 advanced = word(game, iterator + 0x14u);
+        call_virtual(game, advanced, 0xCu, {advanced});
+        iterator = checked(word(game, frame.at(8u)));
+        func_08A76ABC(game, frame.at(0xCu), word(game, iterator + 0x14u) + 4u);
+        const u32 first = checked(word(game, frame.at(0xCu)));
+        call_virtual(game, first, 0x84u, {frame.at(4u), first, 0u});
+        const u32 second = checked(word(game, frame.at(4u)));
+        call_virtual(game, second, 0x5Cu, {frame.at(0x10u), second, 0u});
+        gt_core_holder_destroy(game, frame.at(4u));
+        const u32 third = checked(word(game, frame.at(0xCu)));
+        call_virtual(game, third, 0x84u, {frame.at(0x14u), third, 1u});
+        const u32 found = func_08C1D1AC(game, container + 0x38u, frame.at(0x10u));
+        if (found != container + 0x3Cu) {
+            const u32 entry = checked(word(game, found + 0x14u));
+            const u32 offset = word(game, entry + 0x10u);
+            u32 address;
+            if (word(game, parameter + 0x1Cu) != 0u) {
+                address = word(game, parameter + 0x1Cu) + offset;
+            } else {
+                const u32 base = checked(word(game, parameter + 0x18u));
+                address = word(game, base + 0xCu) + offset;
+            }
+            const u32 key = checked(word(game, found + 0x14u));
+            func_08A57B54(game, frame.at(0u), key + 0xCu, parameter + 0x18u, address);
+            const u32 value = checked(word(game, frame.at(0u)));
+            call_virtual(game, value, 0xF4u, {value, frame.at(0x14u)});
+            gt_core_holder_destroy(game, frame.at(0u));
+        }
+        gt_core_holder_destroy(game, frame.at(0x14u));
+        func_08A69D68(game, frame.at(0x10u));
+        gt_core_holder_destroy(game, frame.at(0xCu));
+    }
+    return gt_core_holder_destroy(game, frame.at(8u));
+}
+
 // *result (built empty by func_08A76AA0) = func_08A57B54 over the entry the map at a1 + 0x38 finds for a3
 // (func_08C1D1AC; the end is a1 + 0x3C, then nothing more): the entry's object +0x14 (func_08A5BB7C reports
 // 0x08CAF594 when null), its word +0x10 plus a base (a2's word +0x1C, or else the word +0xC of the object at a2 + 0x18,

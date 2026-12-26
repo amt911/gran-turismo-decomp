@@ -24,43 +24,6 @@ static void reload_saved_registers_r379(Runtime &rt, AllegrexContext &ctx, const
 
 } // namespace
 
-// a0 = argument, a1 = owner (block = owner[0x24], object = owner[0x1C]). For each of block+0x58 / +0x5C above 5.0 calls the
-// object's virtual slots 0x28 / 0x2C twice (first with the argument, then with the answer), keeping the second answer when
-// it is not negative. Picks the result by block byte 0x13 (1 -> slot 0x28 answer, 2 -> slot 0x2C answer, else the first
-// valid one, with byte 0x96 != 3/4 and byte 0x12 filters) or -1.
-void func_088BBA00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 block = word(rt, owner + 0x24u);
-    const u32 object = word(rt, owner + 0x1Cu);
-    GuestFrame frame(ctx, 0x20u);
-    s32 first = -1;
-    if (5.0f < float_at(rt, block + 0x58u)) {
-        first = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, static_cast<u32>(first)}));
-        if (again >= 0) first = again;
-    }
-    s32 second = -1;
-    if (5.0f < float_at(rt, block + 0x5Cu)) {
-        second = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, static_cast<u32>(second)}));
-        if (again >= 0) second = again;
-    }
-    const u32 kind = u8_at(rt, block + 0x13u);
-    if (kind == 1u) {
-        if (first >= 0) return give(ctx, static_cast<u32>(first));
-    } else {
-        if (kind == 2u && second >= 0) return give(ctx, static_cast<u32>(second));
-        if (first >= 0 && s8_at(rt, block + 0x96u) != 3 && u8_at(rt, block + 0x12u) != 2u) {
-            return give(ctx, static_cast<u32>(first));
-        }
-    }
-    if (second < 0) return give(ctx, static_cast<u32>(-1));
-    if (s8_at(rt, block + 0x96u) == 4) return give(ctx, static_cast<u32>(-1));
-    if (u8_at(rt, block + 0x12u) != 1u) return give(ctx, static_cast<u32>(second));
-    give(ctx, static_cast<u32>(-1));
-}
-
 // Fills entry a3 (40 bytes each) of object a0 with a placement for mode a1 / word a2 (f12 = scale, f13 = height); t2,
 // when not null, may adjust it. t0 and t1 are stored in the entry and returned.
 void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
@@ -138,69 +101,6 @@ void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B4AA34u, {position, position, unit});
     give_pair(ctx, first_tag, second_tag);
     reload_saved_registers_r379(rt, ctx, frame);  // a callee may have written over the slots
-}
-
-// Resets the animation state at `self` (+0x19C..+0x1CC, +0x24/+0x34/+0x5A/+0x5B/+0x28/+0x5C) from `vector`, runs the
-// transform 0x08B4A8D4 on a copy of it and the step functions 0x088D0B0C, 0x088D0A14, 0x088D0A60, 0x088D12AC,
-// 0x088D0AB4 (and 0x088DB0AC when it answers), 0x088D13E0, 0x088D0D78, 0x088D0DC4, 0x088D0CCC; unless byte +0x27 or
-// +0x25 is 1, ends with 0x088D10E4, 0x088D1034, 0x088D0AD8. a2 = context, a3 = clock, t0 = converter, t1 = source.
-void func_088D1858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 vector = argument(ctx, 1);
-    const u32 context = argument(ctx, 2);
-    const u32 clock = argument(ctx, 3);
-    const u32 converter = argument(ctx, 4);
-    const u32 source = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 from = self + 0x19Cu;
-    const u32 target = self + 0x1ACu;
-    const u32 result = self + 0x1BCu;
-    put_float(rt, target, float_at(rt, self + 0x19Cu));
-    put(rt, self + 0x10u, word(rt, self + 0x14u));
-    put_float(rt, self + 4u, float_at(rt, self));
-    put_float(rt, target + 4u, float_at(rt, from + 4u));
-    put_float(rt, target + 8u, float_at(rt, from + 8u));
-    put_float(rt, target + 0xCu, float_at(rt, from + 0xCu));
-    put8(rt, self + 0x24u, 0u);
-    put8(rt, self + 0x34u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put8(rt, self + 0x5Au, 0u);
-    put8(rt, self + 0x5Bu, 0u);
-    put(rt, self + 0x5Cu, 0u);
-    const u32 saved = word(rt, self + 0x2Cu);
-    put_float(rt, from, float_at(rt, vector));
-    put_float(rt, from + 4u, float_at(rt, vector + 4u));
-    put_float(rt, frame.at(0x14u), float_at(rt, vector + 4u));
-    put_float(rt, from + 8u, float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0x18u), float_at(rt, vector + 8u));
-    put_float(rt, from + 0xCu, float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x1Cu), float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x10u), float_at(rt, self + 0x19Cu));
-    call(rt, ctx, 0x08B4A8D4u, {frame.at(0x10u), frame.at(0x10u), target});
-    put_float(rt, self + 0x1BCu, float_at(rt, frame.at(0x10u)));
-    put_float(rt, result + 4u, float_at(rt, frame.at(0x14u)));
-    put_float(rt, result + 8u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, result + 0xCu, float_at(rt, frame.at(0x1Cu)));
-    put_float(rt, frame.at(0u), float_at(rt, vector));
-    put_float(rt, frame.at(4u), float_at(rt, vector + 4u));
-    put_float(rt, frame.at(8u), float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0xCu), float_at(rt, vector + 0xCu));
-    call(rt, ctx, 0x088D0B0Cu, {self, frame.at(0u), clock});
-    call(rt, ctx, 0x088D0A14u, {self, clock});
-    call(rt, ctx, 0x088D0A60u, {self, clock});
-    call(rt, ctx, 0x088D12ACu, {self, converter, source, clock});
-    if (call(rt, ctx, 0x088D0AB4u, {self}) != 0u) call(rt, ctx, 0x088DB0ACu, {converter, source});
-    call(rt, ctx, 0x088D13E0u, {self, source, converter, clock});
-    call(rt, ctx, 0x088D0D78u, {self, source, converter});
-    call(rt, ctx, 0x088D0DC4u, {self, source, converter, context, clock});
-    call(rt, ctx, 0x088D0CCCu, {self, source, converter});
-    if (u8_at(rt, self + 0x27u) == 1u) return give(ctx, 1u);
-    const u32 halted = u8_at(rt, self + 0x25u);
-    give(ctx, halted);  // stays in v0 if the callees leave it alone
-    if (halted == 1u) return;
-    call(rt, ctx, 0x088D10E4u, {self, context, converter, source, saved});
-    call(rt, ctx, 0x088D1034u, {self, context, clock, saved});
-    call(rt, ctx, 0x088D0AD8u, {self});
 }
 
 } // namespace st_088BBA00
@@ -288,6 +188,4 @@ GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, u32 dst, u32 src, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x088BBA00u, gt::game::st_088BBA00::func_088BBA00, gt::ReturnKind::Word);
 GT_DECOMP(0x088CC988u, gt::game::st_088BBA00::func_088CC988, gt::ReturnKind::Word);
-GT_DECOMP(0x088D1858u, gt::game::st_088BBA00::func_088D1858, gt::ReturnKind::Word);

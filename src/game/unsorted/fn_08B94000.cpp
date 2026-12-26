@@ -50,6 +50,45 @@ GT_FUNCTION(0x08B94D30u, func_08B94D30, Word, (Game &game, u32 self, u32 a1, u32
     return block;
 }
 
+// Ordered-map insert with a hint: (tree, hint node, pointer to the signed key), node key at +0x10. Returns the node placed
+// by 0x08B94D30 or 0x08B94DF8 (search from the top), or the hint itself when its key is equal.
+GT_FUNCTION(0x08B94ED0u, func_08B94ED0, Word, (Game &game, u32 tree, u32 hint, u32 key)) {
+    Frame frame(game, 0x40u);
+    // The key is read again after every neighbour call.
+    const auto node_key = [&](u32 node) { return s32_at(game, node + 0x10u); };
+    const auto place = [&](u32 child, u32 parent) { return func_08B94D30(game, tree, child, parent, key); };
+    const auto insert = [&] { return static_cast<u32>(func_08B94DF8(game, tree, key)); };
+
+    if (hint == tree + 4u) {  // the hint is the header: try to append after the rightmost node
+        if (word(game, tree + 0x14u) != 0u) {
+            const u32 rightmost = word(game, tree + 0x10u);
+            if (node_key(rightmost) < s32_at(game, key)) return place(0u, rightmost);
+        }
+        return insert();
+    }
+    const s32 new_key = s32_at(game, key);
+    const s32 hint_key = node_key(hint);
+    if (new_key < hint_key) {
+        if (hint == word(game, tree + 0xCu)) return place(hint, hint);
+        const u32 previous = func_08B5F174(game, hint);
+        if (node_key(previous) < s32_at(game, key)) {
+            if (word(game, previous + 0xCu) != 0u) return place(hint, hint);
+            return place(0u, previous);
+        }
+        return insert();
+    }
+    if (hint_key < new_key) {
+        if (word(game, tree + 0x10u) == hint) return place(0u, hint);
+        const u32 next = func_08B5F100(game, hint);
+        if (s32_at(game, key) < node_key(next)) {
+            if (word(game, hint + 0xCu) != 0u) return place(next, next);
+            return place(0u, hint);
+        }
+        return insert();
+    }
+    return hint;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B95080 (a0 = the owner, a1 = a node): walk the chain at node + 8. For each node: recurse into the subtree at
 // node + 0xC (same owner), then release the holder node + 0x14: unless its cell (data - 0xC) is the shared empty

@@ -74,28 +74,6 @@ void func_08B2EFDC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 }
 // --- The graphics library (sceGu-like state at 0x08D6CE00) ---------------------------------------------------
 
-// func_08B57DE8(x): stores x at 0x08D6D0C4.
-void func_08B57DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D6D0C4u, ctx.gpr[4]); }
-void func_08B57138(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, kGuState + 632u, word(rt, kGuState + 632u) & ~ctx.gpr[4]); }
-// func_08B551D0(p0, p1, p2, p3): each non-null pointer receives the halfword +0x130 / +0x132 / +0x134 / +0x136 of the state (sign-extended).
-void func_08B551D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    for (std::uint32_t i = 0; i < 4u; ++i) {
-        const std::uint32_t out = ctx.gpr[4 + i];
-        if (out != 0u) put(rt, out, static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(kGuState + 304u + 2u * i)))));
-    }
-}
-// func_08B54CE4(this): func_08B54A64(this, 2); this[2] += 1; clears the words 0x08D6CDEC and 0x08D6CDE8.
-void func_08B54CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, 0x08B54A64u, {self, 2u});
-    }
-    put(rt, self + 8u, word(rt, self + 8u) + 1u);
-    put(rt, 0x08D6CDECu, 0u);
-    put(rt, 0x08D6CDE8u, 0u);
-}
-
 } // namespace hot_batch_57
 } // namespace gt::game
 
@@ -106,8 +84,4 @@ void func_08B54CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT57(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_57::name, gt::ReturnKind::kind)
 // HOT57(0x08B52D58u, func_08B52D58, Word);
 // HOT57(0x08B2EFDCu, func_08B2EFDC, Word);
-HOT57(0x08B57DE8u, func_08B57DE8, Void);
-HOT57(0x08B57138u, func_08B57138, Void);
-HOT57(0x08B551D0u, func_08B551D0, Void);
-HOT57(0x08B54CE4u, func_08B54CE4, Void);
 #undef HOT57

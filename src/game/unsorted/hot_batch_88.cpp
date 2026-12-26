@@ -208,9 +208,6 @@ inline void vector_reserve(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     put(rt, self + 4u, block + used);
     put(rt, self, block);
 }
-void func_08B893E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve<5u>(rt, ctx, 0x07FFFFFFu, 0x08B89238u, 0x08B891ACu); }
-void func_08B894E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve<4u>(rt, ctx, 0x0FFFFFFFu, 0x08B891ECu, 0x08B891BCu); }
-
 // func_08828ABC / func_08828C8C (a family: the accessor pair and the holder maker differ; the second normalises the written value to 0 / 1): a script property of the object o that func_088248E4(sp+4) fills in (null: func_08A5BB7C(D_08C99B4C) first), whose member o[0x14] is the
 // property store p. With argc <= 0 it is a getter: make(sp, get(p)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed (v0 is that call's); otherwise a setter: the argument object *args (null: func_08A5BB7C(D_08C99B24) first) answers its virtual slot 0x3C and set(p, answer)
 // stores it (v0 is the setter's).
@@ -264,8 +261,6 @@ inline void property_accessor(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     ctx.gpr[4] = result;
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {result});
 }
-void func_08828ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { property_accessor<false>(rt, ctx, 0x0885BBB0u, 0x0885BBBCu, 0x08A85B1Cu); }
-
 // func_088341EC / func_088342F4 (a family: the three accessors differ): a boolean script property of the object o that func_088297A8(sp+4) fills in (null: func_08A5BB7C(D_08C9A2F8) first), p = func_088294D0(o). With argc <= 0 a getter: func_08A85B1C(sp, get(p)), copied to
 // `out` by func_08A5BAD8 unless it is `out`, destroyed. Otherwise the argument object *args (null: func_08A5BB7C(D_08C9A2B4) first) answers its virtual slot 0x3C and set_true(p) / set_false(p) runs for a non-zero / zero answer. v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the getter half (argc <= 0, 0x08834354), the null-object assertion and the null-argument assertion never ran: only the setter (a zero or non-zero answer) was compared.
@@ -388,11 +383,8 @@ inline void bool_property_b(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
 // Not registered (every case reaches an import stub (not comparable: sceUtility)): HOT88(0x08AB9B04u, func_08AB9B04, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);
-HOT88(0x08B893E8u, func_08B893E8, Word);
-HOT88(0x08B894E4u, func_08B894E4, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x0897AEE4u, func_0897AEE4, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08A4AE9Cu, func_08A4AE9C, Word);
-HOT88(0x08828ABCu, func_08828ABC, Word);
 // Not registered (no compared case changed memory): HOT88(0x08828C8Cu, func_08828C8C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088285ACu, func_088285AC, Word);
 // Not registered (no compared case changed memory): HOT88(0x088286B8u, func_088286B8, Word);

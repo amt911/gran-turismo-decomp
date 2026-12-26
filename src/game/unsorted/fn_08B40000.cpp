@@ -1,4 +1,5 @@
 // Functions from 08B40000 on, in address order.
+#include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -146,6 +147,33 @@ GT_FUNCTION(0x08B4080Cu, func_08B4080C, Word, (Game &game, u32 self, u32 a1)) {
 GT_FUNCTION(0x08B40DD0u, func_08B40DD0, Void, (Game &)) {
 }
 
+// Looks up a record for an object and, if it matches the kind and is active, compares its stored
+// reference against a clock and stores the midpoint of a pair of 64-bit timestamps.
+GT_FUNCTION(0x08B413F0u, func_08B413F0, Void, (Game &game, u32 object, u32 first, u32, u32 block, u32 kind, u32, u32 argument_a, u32 argument_b)) {
+    Frame frame(game, 0x20u);
+    if (kind != 0x20u) return;
+    const u32 record = func_08B3F098(game, object + 0x8DCu, first, argument_a, argument_b);
+    if (record == 0u) return;
+    if (u8_at(game, record + 4u) == 0u) return;
+    const u32 handle = word(game, object + 0xB0u);
+    const GuestResult current = call_virtual(game, handle, 0x1Cu, {handle});
+    const u64 reference = pair(current.v0, current.v1);
+    const auto pair_at = [&](u32 offset) {
+        return pair(word(game, block + offset), word(game, block + offset + 4u));
+    };
+    const s64 difference = static_cast<s64>(pair_at(8u) - reference);
+    const u64 magnitude = static_cast<u64>(difference < 0 ? -difference : difference);
+    const u32 sign = difference < 0 ? 0xFFFFFFFFu : 0u;
+    const u32 borrow = (static_cast<u32>(difference) ^ sign) < static_cast<u32>(magnitude) ? 1u : 0u;
+    func_08B3EA3C(game, word(game, object + 0x930u), borrow, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32));
+    const u64 limit = func_08B3EA88(game, word(game, object + 0x930u), 0x14);
+    if (static_cast<s64>(limit) < static_cast<s64>(magnitude)) return;
+    const s64 sum = static_cast<s64>(pair_at(0x18u) + (pair_at(0x10u) - reference));
+    const u64 half = static_cast<u64>(sum / 2);
+    put(game, object + 0x920u, static_cast<u32>(half));
+    put(game, object + 0x924u, static_cast<u32>(half >> 32));
+}
+
 GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, u32 a0, u32 key)) {
     // Finds the used slot with this key and returns the value behind its object.
     const u32 table = a0 + 0x454;
@@ -232,6 +260,63 @@ GT_FUNCTION(0x08B4211Cu, func_08B4211C, Word, (Game &game, u32 self)) {
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, part));
 }
 
+// Starts the job of `object` from the 0x18-byte `setup` block, under the lock at +0x12C: builds the two records at +0x930 / +0xB0
+// and asks the second one through its virtuals. Returns 1 and sets byte +0xAD when it starts; 0 on refusal or if already started.
+GT_FUNCTION(0x08B4235Cu, func_08B4235C, Word, (Game &game, u32 object, u32 setup)) {
+    Frame frame(game, 0x40u);
+    if (u8_at(game, object + 0xADu) != 0u) return 0u;
+    const u32 lock = object + 0x12Cu;
+    gt_libc_page_heap_heap_lock(game, lock);
+    func_08B084A8(game, object);
+    func_08B3FF98(game, object);
+    const u32 limit = u16_at(game, setup + 2u);
+    put16(game, object + 0x934u, limit != 0u ? limit : 0x20u);
+    const u32 heap = object + 0xCCu;
+    const u32 previous = word(game, object + 0xB0u);
+    if (previous != 0u) {
+        call_virtual(game, previous, 0u, {previous});
+        func_08B2CE7C(game, heap, word(game, object + 0xB0u));
+        put(game, object + 0xB0u, 0u);
+    }
+    func_08B404C8(game, object);
+    put(game, object + 0xC8u, object + 0xCE0u);
+    func_08B2C8A0(game, heap, object + 0xCE0u, 0x20000u);
+    const u32 first = func_08B2CB18(game, heap, 0x648u, 0x10u);
+    if (first != 0u) func_08B3E900(game, first);
+    put(game, object + 0x930u, first);
+    const u32 second = func_08B2CB18(game, heap, 0x4950u, 0x10u);
+    if (second != 0u) func_08B47588(game, second);
+    put(game, object + 0xB0u, second);
+    bool ready = call_virtual(game, second, 8u, {second, heap}).v0 != 0u;
+    if (ready) {
+        u32 record = word(game, object + 0xB0u);
+        call_virtual(game, record, 0x28u, {record, u8_at(game, setup + 0x10u)});
+        record = word(game, object + 0xB0u);
+        call_virtual(game, record, 0x30u, {record, u8_at(game, setup + 0x11u)});
+        put(game, object + 0x98Cu, word(game, setup + 8u));
+        put(game, object + 0x988u, word(game, setup + 0x14u));
+        func_08B40080(game, object);
+        record = word(game, object + 0xB0u);
+        ready = call_virtual(game, record, 0x5Cu, {record, 0x4E9Du}).v0 != 0u && u16_at(game, object + 0xB4u) == 0u;
+    }
+    u32 result = 0u;
+    if (ready) {
+        const u32 timeout = u16_at(game, setup);
+        put16(game, object + 0xB4u, timeout != 0u ? timeout : 0x4E20u);
+        func_08B3FA98(game, frame.at(0u));
+        const u32 record = word(game, object + 0xB0u);
+        if (call_virtual(game, record, 0x40u, {record, u16_at(game, object + 0xB4u), frame.at(0u)}).v0 != 0u) {
+            gt_libc_memset(game, object + 0x990u, 0u, 0x348u);
+            func_08B3F7CC(game, object + 0xBB8u, frame.at(0u));
+            put8(game, object + 0xADu, 1u);
+            result = 1u;
+        }
+    }
+    if (result == 0u) call_virtual(game, object, 0x14u, {object});
+    gt_libc_page_heap_heap_unlock(game, lock);
+    return result;
+}
+
 // 0x08B426A8 (a0 = an object, a1 = a key, a2 = a word, a3 = a byte): looks the key up in the table at a0 + 0x8DC through 0x08B3EE18 and, only
 // when it is found, passes the entry with the object, a2 and the byte to 0x08B42618 and returns its answer; otherwise v0 = 0.
 GT_FUNCTION(0x08B426A8u, func_08B426A8, Void, (Game &game, u32 object, u32 key, u32 argument_value, u32 a3)) {
@@ -240,6 +325,123 @@ GT_FUNCTION(0x08B426A8u, func_08B426A8, Void, (Game &game, u32 object, u32 key, 
     const u32 found = func_08B3EE18(game, object + 0x8DCu, key);
     u32 answer = 0u;
     if (found != 0u) answer = func_08B42618(game, object, found, argument_value, flags);
+}
+
+// 0x08B43B3C (holder = the holder, key_low/key_high = the key, key_argument = the caller's a1): asks the object at +0xB0
+// through its vtable's +0x3C for the value the whole function answers with, then looks for the first slot of the +0x454 table
+// whose presence byte at +0x400 is set, keeps the first node of that bucket list whose range (+0x20 / +0x24, length
+// +0x10) holds the key and whose +0x16 tag matches the holder's virtual +0x90, and hands it to 0x08B42A90 (or walks the
+// +0x8DC table's entries whose +5 flag is set through 0x08B42618).
+GT_FUNCTION(0x08B43B3Cu, func_08B43B3C, Void, (Game &game, u32 holder, u32 key_argument, u32 key_low, u32 key_high)) {
+    Frame frame(game, 0x560u);
+    const u32 object = word(game, holder + 0xB0u);
+    const GuestResult first = call_virtual(game, object, 0x3Cu, {object, key_argument, key_low, key_high});
+    const u32 answered = first.v0;
+    const u32 tag = first.v1;
+    const u32 list = holder + 0x454u;
+    const u32 count = word(game, list + 0x480u);
+    if (count == 0u) return;
+    u32 result = answered;
+    u32 index = 0u;
+    u32 cursor = list;
+    u32 head_address;
+    if (u8_at(game, list + 0x400u) != 0u) {
+        head_address = list;
+    } else {
+        for (;;) {
+            ++index;
+            result = u8_at(game, cursor + 0x401u);
+            if (index == count) return;
+            cursor += 1u;
+            if (result != 0u) break;
+        }
+        head_address = list + index * 4u;
+    }
+    u32 node = word(game, head_address);
+    result = head_address;
+    while (node != 0u) {
+        const u32 entry = word(game, node);
+        if (entry != 0u) {
+            result = func_08B3E6E8(game, entry);
+            if (result != 0u) {
+                result = word(game, entry + 0x10u);
+                if (result != 0u) {
+                    const u32 low = key_low - word(game, entry + 0x20u);
+                    const u32 borrow = key_low < low ? 1u : 0u;
+                    const u32 high = key_high - word(game, entry + 0x24u) - borrow;
+                    const u32 sign = static_cast<u32>(static_cast<s32>(high) >> 31);
+                    const u32 magnitude_low_a = low ^ sign;
+                    const u32 magnitude_high_a = high ^ sign;
+                    const u32 magnitude_low = magnitude_low_a - sign;
+                    const u32 carry = magnitude_low_a < magnitude_low ? 1u : 0u;
+                    const u32 magnitude_high = (magnitude_high_a - sign) - carry;
+                    const bool negative = static_cast<s32>(magnitude_high) < 0;
+                    const bool within = magnitude_low < word(game, entry + 0x10u);
+                    if (negative || (magnitude_high == 0u && within)) {
+                        result = 1u;
+                    } else {
+                        result = 0u;
+                        const u32 wanted = static_cast<u32>(s16_at(game, entry + 0x16u));
+                        const GuestResult own = call_virtual(game, holder, 0x90u, {holder});
+                        result = own.v0;
+                        if (wanted == result) {
+                            put(game, entry + 0x20u, key_low);
+                            put(game, entry + 0x24u, key_high);
+                            result = func_08B3E6BC(game, entry);
+                            if (result != 0u) {
+                                func_08B3E65C(game, entry);
+                                put(game, entry + 0x18u, key_low);
+                                put(game, entry + 0x1Cu, key_high);
+                                func_08B47AB8(game, frame.at(0u));
+                                put(game, frame.at(0x14u), 0x4E29u);
+                                put(game, frame.at(8u), answered);
+                                put(game, frame.at(0xCu), tag);
+                                func_08B47AD4(game, frame.at(0u), word(game, entry + 0xCu) + 0x18u);
+                                const u32 built = func_08B47B40(game, frame.at(0u), 0u);
+                                put(game, built, 0u);
+                                put(game, built + 8u, 0u);
+                                put(game, built + 0xCu, 0u);
+                                put(game, built + 0x10u, 0u);
+                                put(game, built + 0x14u, 0u);
+                                put(game, built + 4u, 0u);
+                                put8(game, built, 0u);
+                                put16(game, built + 8u, u16_at(game, entry));
+                                put16(game, built + 0xAu, u16_at(game, entry + 0x16u));
+                                put(game, built + 0xCu, word(game, entry + 0xCu));
+                                put(game, built + 0x14u, word(game, entry + 0x1Cu));
+                                put(game, built + 0x10u, word(game, entry + 0x18u));
+                                gt_libc_memcpy(game, built + 0x18u, word(game, entry + 0x58u), word(game, entry + 0xCu));
+                                const u32 marker = u16_at(game, frame.at(0u));
+                                if (u8_at(game, entry + 0x14u) != 0u || u8_at(game, entry + 0x15u) != 0u) {
+                                    func_08B42A90(game, holder, 0x4E29u, built, marker, 0u, 1u, 0u, 0u);
+                                } else {
+                                    result = func_08B3F3C8(game, holder + 0x8DCu);
+                                    if (result != 0u) {
+                                        u32 link = result;
+                                        for (;;) {
+                                            const u32 item = word(game, link);
+                                            const u32 item_tag = u16_at(game, item);
+                                            const GuestResult tag_call = call_virtual(game, holder, 0x90u, {holder});
+                                            result = tag_call.v0;
+                                            if (item_tag != result) {
+                                                result = u8_at(game, item + 5u);
+                                                if (result != 0u)
+                                                    result = func_08B42618(game, holder, item, frame.at(0u), 1u);
+                                            }
+                                            link = word(game, link + 8u);
+                                            if (link == 0u) break;
+                                        }
+                                    }
+                                }
+                                func_08B47ACC(game);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        node = word(game, node + 8u);
+    }
 }
 
 } // namespace gt::game

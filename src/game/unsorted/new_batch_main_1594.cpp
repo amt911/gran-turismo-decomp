@@ -83,44 +83,6 @@ void table_drop(Runtime &rt, AllegrexContext &ctx, u32 self, u32 message, u32 ta
 // 089A5994: constructor-shaped: sets two vtables, calls the member constructors, releases the list fields at
 // 0x12C/0x128/0x130 (each node is the list head minus 0xC; the sentinel 0x08D74FD0 is the empty list), then calls 089A29E4.
 
-// 08AD71F8: initialiser: stores the header halves and 1.0f at a0, allocates count * 8 bytes into +0x34/+0x38/+0x3C,
-// then fills six sub-records at +0x40..+0x90 through 08B2AE10.
-void func_08AD71F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 kind = ctx.gpr[6];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x30u);
-        const u32 sp = ctx.gpr[29];
-        put16(rt, self + 0x6u, kind);
-        put(rt, self, 0x3F800000u);
-        put16(rt, self + 0x4u, count);
-        call(rt, ctx, 0x08AD6854u, {self + 0x8u, 0x38u, count});
-        put(rt, self + 0x34u, 0u);
-        put(rt, self + 0x38u, 0u);
-        put(rt, self + 0x3Cu, 0u);
-        if (0x1FFFFFFFu < count) {
-            call(rt, ctx, 0x08B5A9C8u, {ctx.gpr[4]});
-        }
-        const u32 bytes = count << 3;
-        const u32 block = call(rt, ctx, 0x08B62344u, {bytes});
-        put(rt, self + 0x3Cu, block + bytes);
-        put(rt, self + 0x34u, block);
-        put(rt, self + 0x38u, block);
-        put(rt, sp + 0xCu, 0u);
-        put(rt, sp + 0x8u, 0u);
-        call(rt, ctx, 0x08C3E1CCu, {block, count, sp + 0x8u, sp});
-        put(rt, self + 0x38u, bytes + block);
-        call(rt, ctx, 0x08B2AE10u, {self + 0x40u, count});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x50u, count});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x60u, count});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x70u, count});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x80u, count});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x90u, count});
-    }
-}
-
 // 0880FEE4: builds the object at a0 (vtable store, base call, 0x2E0-byte block into +0x38 and +0xE8, field fills). The
 // guard byte at 0x08D75108 runs a one-time init that stores 0x08CBCFE8 at 0x08D75110 and then calls 08B64494.
 
@@ -141,74 +103,8 @@ void func_08AD71F8(Runtime &rt, AllegrexContext &ctx) {
 // the 0x7C-byte node list headed by the halfword at +0x2A4 (node index * 124 + 0xC), calls the 128 slots of the
 // 0x3D90..0x3E0C pointer table backwards, then the owner's vtable slot 0.
 
-// 08A61C58: list insert/drain: copies the owner's fields into a 0xC-byte record at the pair's cursor (+4, bumps it by 0xC),
-// then walks the owner's pointer array from end-4 down to begin, calling each element's vtable slot +0x14 and appending
-// the answer as a record. v0 follows the last call (or the pair's +8 word when nothing ran).
-void func_08A61C58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    u32 v0;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x40u);
-        const u32 sp = ctx.gpr[29];
-        const u32 field34 = word(rt, self + 0x34u);
-        const u32 field3c = word(rt, self + 0x3Cu);
-        const u32 field18 = word(rt, self + 0x18u);
-        v0 = word(rt, pair + 0x8u);
-        put(rt, sp + 0x4u, field34);
-        put(rt, sp, field18);
-        put(rt, sp + 0x8u, field3c);
-        u32 cursor = word(rt, pair + 0x4u);
-        if (cursor == v0) {
-            v0 = call(rt, ctx, 0x08C1FC90u, {pair, cursor, sp});
-        } else {
-            if (cursor != 0u) {
-                put(rt, cursor + 0x8u, field3c);
-                put(rt, cursor, field18);
-                put(rt, cursor + 0x4u, field34);
-            }
-            put(rt, pair + 0x4u, word(rt, pair + 0x4u) + 0xCu);
-        }
-        const u32 begin = word(rt, self + 0x24u);
-        const u32 end = word(rt, self + 0x28u);
-        if (end != begin) {
-            u32 link = end;
-            u32 slot;
-            do {
-                slot = link - 4u;
-                put(rt, sp + 0xCu, 0u);
-                put(rt, sp + 0x10u, 0u);
-                put(rt, sp + 0x14u, 0u);
-                const u32 element = word(rt, slot);
-                const u32 target = word(rt, word(rt, element) + 0x14u);
-                v0 = call_indirect(rt, ctx, target, {element, sp + 0xCu});
-                if (v0 != 0u) {
-                    v0 = word(rt, pair + 0x8u);
-                    cursor = word(rt, pair + 0x4u);
-                    if (cursor == v0) {
-                        v0 = call(rt, ctx, 0x08C1FC90u, {pair, cursor, sp + 0xCu});
-                    } else {
-                        if (cursor != 0u) {
-                            put(rt, cursor + 0x4u, word(rt, sp + 0x10u));
-                            v0 = word(rt, sp + 0xCu);
-                            put(rt, cursor, v0);
-                            put(rt, cursor + 0x8u, word(rt, sp + 0x14u));
-                        }
-                        put(rt, pair + 0x4u, word(rt, pair + 0x4u) + 0xCu);
-                    }
-                }
-                link = slot;
-            } while (slot != begin);
-        }
-    }
-    ctx.gpr[2] = v0;
-}
-
 } // namespace
 } // namespace new_batch_main_1594
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_1594::name, gt::ReturnKind::Word)
-NEWM(0x08AD71F8u, func_08AD71F8);
-NEWM(0x08A61C58u, func_08A61C58);

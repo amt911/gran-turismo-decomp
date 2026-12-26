@@ -1,4 +1,5 @@
 // Functions from 08B70000 on, in address order.
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -39,6 +40,124 @@ GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float f0)) {
     const u32 a2 = word(game, frame.at(0xCu));
     const u64 packed = func_08B71E98(game, a0, a1, a2, 0u, t0 << 30, t0 >> 2);
     return pair(static_cast<u32>(packed), static_cast<u32>(packed >> 32));
+}
+
+// libgcc's soft-float double multiply. The two doubles (low and high words) are unpacked by func_08B72314 into {class, sign,
+// exponent, fraction} records; special classes are packed back at once, else the 64 x 64-bit product is normalised, rounded and packed.
+GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+    Frame frame(game, 0x70u);
+    const u32 a = frame.at(0x10u);
+    const u32 b = frame.at(0x28u);
+    const u32 result = frame.at(0x40u);
+    put(game, frame.at(0u), first_low);
+    put(game, frame.at(4u), first_high);
+    put(game, frame.at(8u), second_low);
+    put(game, frame.at(0xCu), second_high);
+    func_08B72314(game, frame.at(0u), a);
+    func_08B72314(game, frame.at(8u), b);
+    const u32 class_a = word(game, a);
+    const u32 class_b = word(game, b);
+    // The returned record takes the sign "the signs differ".
+    const auto sign_of_product = [&](u32 record) {
+        put(game, record + 4u, word(game, a + 4u) != word(game, b + 4u) ? 1u : 0u);
+        return func_08B72030(game, record);
+    };
+    if (class_a < 2u) return sign_of_product(a);
+    if (class_b < 2u) return sign_of_product(b);
+    if (class_a == 4u) {
+        if (class_b == 2u) return func_08B72030(game, 0x08C966B0u);
+        return sign_of_product(a);
+    }
+    if (class_b == 4u) {
+        if (class_a == 2u) return func_08B72030(game, 0x08C966B0u);
+        return sign_of_product(b);
+    }
+    if (class_a == 2u) return sign_of_product(a);
+    if (class_b == 2u) return sign_of_product(b);
+    const u32 a_low = word(game, a + 0x10u);
+    const u32 a_high = word(game, a + 0x14u);
+    const u32 b_low = word(game, b + 0x10u);
+    const u32 b_high = word(game, b + 0x14u);
+    const u64 cross_one = static_cast<u64>(b_low) * a_high;
+    const u64 cross_two = static_cast<u64>(a_low) * b_high;
+    const u64 top = static_cast<u64>(b_high) * a_high;
+    const u64 bottom = static_cast<u64>(b_low) * a_low;
+    const u32 one_low = static_cast<u32>(cross_one);
+    const u32 one_high = static_cast<u32>(cross_one >> 32);
+    const u32 two_low = static_cast<u32>(cross_two);
+    const u32 two_high = static_cast<u32>(cross_two >> 32);
+    const u32 top_low = static_cast<u32>(top);
+    const u32 top_high = static_cast<u32>(top >> 32);
+    const u32 bottom_low = static_cast<u32>(bottom);
+    const u32 bottom_high = static_cast<u32>(bottom >> 32);
+    const u32 middle_low = two_low + one_low;
+    const u32 middle_sum = two_high + one_high;
+    const u32 middle_high = (middle_low < two_low ? 1u : 0u) + middle_sum;
+    // Carry out of the 64-bit middle sum (it is worth 2^32 in the high product).
+    u32 carry_count_low = 0u;
+    u32 carry_count_high = 0u;
+    if (middle_high < two_high || (middle_high == two_high && middle_low < two_low)) carry_count_high = 1u;
+    u32 low_low = bottom_low;
+    u32 low_high = bottom_high + middle_low;
+    if (low_high < bottom_high) {
+        const u32 incremented = carry_count_low + 1u;
+        carry_count_high = (incremented < carry_count_low ? 1u : 0u) + carry_count_high;
+        carry_count_low = incremented;
+    }
+    const u32 partial = top_low + middle_high;
+    u32 high_low = carry_count_low + partial;
+    u32 high_high = carry_count_high + (top_high + (partial < top_low ? 1u : 0u));
+    high_high = (high_low < carry_count_low ? 1u : 0u) + high_high;
+    u32 exponent = word(game, a + 8u) + word(game, b + 8u) + 4u;
+    put(game, result + 4u, (word(game, a + 4u) ^ word(game, b + 4u)) != 0u ? 1u : 0u);
+    put(game, result + 8u, exponent);
+    if (0x1FFFFFFFu < high_high) {
+        bool again;
+        do {
+            const u32 dropped = high_low & 1u;
+            const u32 shifted_low = (high_high << 31) | (high_low >> 1);
+            const u32 shifted_high = high_high >> 1;
+            again = 0x1FFFFFFFu < shifted_high;
+            const u32 carried = low_high << 31;
+            high_low = shifted_low;
+            high_high = shifted_high;
+            ++exponent;
+            if (dropped != 0u) {
+                low_low = carried | (low_low >> 1);
+                low_high = 0x80000000u | (low_high >> 1);
+            }
+        } while (again);
+        put(game, result + 8u, exponent);
+    }
+    if (!(0x0FFFFFFFu < high_high)) {
+        exponent = word(game, result + 8u);
+        bool again;
+        do {
+            const u32 from_high_low = high_low >> 31;
+            const u32 from_low_low = low_low >> 31;
+            const u32 new_high = (high_high << 1) | from_high_low;
+            const u32 new_low_high = (low_high << 1) | from_low_low;
+            u32 new_low = high_low << 1;
+            const u32 new_low_low = low_low << 1;
+            --exponent;
+            if (signed_of(low_high) < 0) new_low |= 1u;
+            high_low = new_low;
+            high_high = new_high;
+            again = !(0x0FFFFFFFu < high_high);
+            low_low = new_low_low;
+            low_high = new_low_high;
+        } while (again);
+        put(game, result + 8u, exponent);
+    }
+    if ((high_low & 0xFFu) == 0x80u && (high_low & 0x100u) == 0u && (low_low | low_high) != 0u) {
+        const u32 sum = high_low + 0x80u;
+        high_high = (sum < high_low ? 1u : 0u) + high_high;
+        high_low = sum & ~0xFFu;
+    }
+    put(game, result + 0x10u, high_low);
+    put(game, result + 0x14u, high_high);
+    put(game, result, 3u);
+    return func_08B72030(game, result);
 }
 
 // func_08B71720(a, b, c, d): the soft-float divide on two unpacked values: the four argument words go to frame +0..+0xC,
@@ -343,6 +462,424 @@ GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
     for (u32 i = 0; i < 306u; ++i) {
         put8(game, 0x08D72BB4u + i, static_cast<u8>(value));
     }
+}
+
+// Command parser: clears the 0x9C8-byte `out`, takes record (index - 1) of `self`, reads the varints after its text, runs the
+// L / R / P command loop and applies the result. Returns 0, or 3 / 5 on the early outs.
+GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, u32 self, u32 out)) {
+    Frame frame(game, 0x40u);
+    gt_libc_memset(game, out, 0u, 0x9C8u);
+    const u32 index = word(game, self + 0x4D0u);
+    put(game, self + 0x4E4u, 0u);
+    put(game, self + 0x4D4u, 0u);
+    if (index == 0u) return 5u;
+    const u32 record = func_08B7721C(game, index - 1u, self + 0x4D8u);
+    if (record == 0u) return 5u;
+    const u32 base = (record + 4u) - word(game, record + 4u);
+    put(game, out + 0x9ACu, word(game, self + 0x4E0u));
+    u32 cursor = base + 9u;
+    u32 scan = cursor + gt_libc_strlen(game, cursor);
+    if (u8_at(game, base + 9u) == 0x65u && u8_at(game, cursor + 1u) == 0x68u) {  // "eh": a word follows the text
+        put(game, out + 0x9C4u, unaligned_word(game, scan + 1u));
+        cursor = base + 0xBu;
+        scan += 5u;
+    } else {
+        scan += 1u;
+    }
+    const u32 after_first = func_08B727A4(game, scan, out + 0x9B8u);
+    const u32 second = func_08B727D8(game, after_first, out + 0x9B4u);
+    u32 data;
+    if (u8_at(game, base + 8u) == 1u) {
+        put(game, out + 0x9BCu, u8_at(game, second));
+        data = second + 1u;
+    } else {
+        data = func_08B727A4(game, second, out + 0x9BCu);
+    }
+    put8(game, out + 0x9C1u, 0xFFu);
+    // The command loop: a leading 'z' reads a varint and sets the fallback position; L / R store one byte; P applies a
+    // command; a zero ends it, anything else ends it at the fallback position.
+    u32 fallback = 0u;
+    u32 command = u8_at(game, cursor);
+    if (command == 0x7Au) {  // 'z'
+        data = func_08B727A4(game, data, frame.at(0u));
+        put8(game, out + 0x9C2u, 1u);
+        cursor += 1u;
+        const u32 amount = word(game, frame.at(0u));
+        command = u8_at(game, cursor);
+        fallback = data + amount;
+    }
+    while (command != 0u) {
+        if (command == 0x4Cu) {  // 'L'
+            put8(game, out + 0x9C1u, u8_at(game, data));
+            cursor += 1u;
+            data += 1u;
+            command = u8_at(game, cursor);
+        } else if (command == 0x52u) {  // 'R'
+            put8(game, out + 0x9C0u, u8_at(game, data));
+            cursor += 1u;
+            data += 1u;
+            command = u8_at(game, cursor);
+        } else if (command == 0x50u) {  // 'P'
+            const u32 code = u8_at(game, data);
+            cursor += 1u;
+            const u32 handler = func_08B72704(game, code, self);
+            data = func_08B72830(game, code, handler, data + 1u, out + 0x9B0u);
+            command = u8_at(game, cursor);
+        } else {
+            data = fallback;
+            break;
+        }
+    }
+    if (fallback != 0u) data = fallback;
+    if (data == 0u) return 3u;
+    func_08B73410(game, data, word(game, base) + base + 4u, self, out);
+    // The mode byte chooses the length of the block at record + 8.
+    const u32 mode = u8_at(game, out + 0x9C0u);
+    u32 size;
+    if (mode == 0xFFu) {
+        size = 0u;
+    } else if ((mode & 7u) == 2u) {
+        size = 4u;
+    } else if ((mode & 7u) == 0u || (mode & 7u) == 3u) {
+        size = 8u;
+    } else if ((mode & 7u) == 4u) {
+        size = 0x10u;
+    } else {
+        return static_cast<u32>(func_08B77B04(game));  // traps, never returns in the original
+    }
+    u32 position = record + 8u + size;
+    u32 jump = 0u;
+    if (u8_at(game, out + 0x9C2u) != 0u) {
+        position = func_08B727A4(game, position, frame.at(0u));
+        jump = position + word(game, frame.at(0u));
+    }
+    const u32 selector = u8_at(game, out + 0x9C1u);
+    if (selector != 0xFFu) {
+        const u32 handler = func_08B72704(game, selector, self);
+        position = func_08B72830(game, selector, handler, position, self + 0x4D4u);
+    }
+    func_08B73410(game, jump != 0u ? jump : position, word(game, record) + record + 4u, self, out);
+    return 0u;
+}
+
+// The script engine's bytecode evaluator: runs the program [program, end) on a stack of 64 words that starts holding `initial`;
+// `table` holds the records an operand names (type byte 4 at 0x08D72BB4: the record's first word is its value). Returns the stack's top.
+GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, u32 program, u32 end, u32 table, u32 initial)) {
+    Frame frame(game, 0x140u);
+    u32 pc = program;
+    s32 depth = 1;
+    put(game, frame.at(0x14u), initial);
+    const u32 value_address = frame.at(0u);
+    const u32 parse_a = frame.at(4u);
+    const u32 parse_b = frame.at(8u);
+    const u32 parse_c = frame.at(0xCu);
+    const u32 parse_d = frame.at(0x10u);
+    const auto stack_at = [&frame](s32 index) { return frame.at(0x14u + 4u * static_cast<u32>(index)); };
+    const auto signed_operand = [&game](u32 address) {
+        return static_cast<s32>(static_cast<s16>(u8_at(game, address) | u8_at(game, address + 1u) << 8u));
+    };
+    // The engine's error report.
+    const auto report = [&game] { func_08B77B04(game); };
+    // The value a table index stands for; an index past 306 or an entry whose type byte is not 4 is the report path.
+    const auto record = [&game, table](s32 index, u32 &out) {
+        if (index < 0 || index >= 0x133) return false;
+        if (u8_at(game, 0x08D72BB4u + static_cast<u32>(index)) != 4u) return false;
+        out = word(game, word(game, table + 4u * static_cast<u32>(index)));
+        return true;
+    };
+    for (;;) {
+        if (pc >= end) break;
+        const u32 opcode = u8_at(game, pc);
+        u32 next = pc + 1u;
+        u32 value = 0u;
+        bool pushes = true;
+        bool invalid = false;
+        switch (opcode) {
+        case 0x03u /* PushWord */:
+        case 0x0Cu /* PushWord2 */:
+        case 0x0Du /* PushWord3 */:  // 0x08B73F74: the 4-byte word after the opcode
+            value = unaligned_word(game, pc + 1u);
+            next = pc + 5u;
+            break;
+        case 0x06u /* LoadWord */: {  // 0x08B74468: the top is an address; the word there replaces it
+            if (depth - 1 < 0) { invalid = true; break; }
+            --depth;
+            value = unaligned_word(game, word(game, stack_at(depth)));
+            break;
+        }
+        case 0x08u /* PushByte */:  // 0x08B73FCC: an unsigned byte
+            value = u8_at(game, pc + 1u);
+            next = pc + 2u;
+            break;
+        case 0x09u /* PushSignedByte */:  // 0x08B740CC: a signed byte
+            value = static_cast<u32>(static_cast<s8>(u8_at(game, pc + 1u)));
+            next = pc + 2u;
+            break;
+        case 0x0Au /* PushHalf */:  // 0x08B73FFC: an unsigned 16-bit operand
+            value = static_cast<u32>(u8_at(game, pc + 1u)) | static_cast<u32>(u8_at(game, pc + 2u)) << 8u;
+            next = pc + 3u;
+            break;
+        case 0x0Bu /* PushSignedHalf */:  // 0x08B73FDC: a signed 16-bit operand
+            value = static_cast<u32>(signed_operand(pc + 1u));
+            next = pc + 3u;
+            break;
+        case 0x0Eu /* PushWideWord */:
+        case 0x0Fu /* PushWideWord2 */:  // 0x08B73FB4: the first word of an 8-byte operand
+            value = unaligned_word(game, pc + 1u);
+            next = pc + 9u;
+            break;
+        case 0x10u /* PushVarint */:  // 0x08B740F8: an unsigned varint, which is also the next cursor
+            next = func_08B727A4(game, pc + 1u, value_address);
+            value = word(game, value_address);
+            break;
+        case 0x11u /* PushSignedVarint */:  // 0x08B740DC: a signed varint, which is also the next cursor
+            next = func_08B727D8(game, pc + 1u, parse_d);
+            value = word(game, parse_d);
+            break;
+        case 0x12u /* Dup */:  // 0x08B7416C: duplicate the top
+            if (depth <= 0) { invalid = true; break; }
+            value = word(game, stack_at(depth - 1));
+            break;
+        case 0x13u /* Drop */:  // 0x08B74158: drop the top
+            --depth;
+            if (depth < 0) { invalid = true; break; }
+            pushes = false;
+            break;
+        case 0x14u /* Over */:  // 0x08B7413C: push a copy of the word below the top
+            if (depth < 2) { invalid = true; break; }
+            value = word(game, stack_at(depth - 2));
+            break;
+        case 0x15u /* Pick */: {  // 0x08B7410C: push a copy of the word the operand counts down to
+            const u32 pick = u8_at(game, pc + 1u);
+            next = pc + 2u;
+            if (static_cast<s32>(pick) >= depth - 1) { invalid = true; break; }
+            value = word(game, stack_at(depth - static_cast<s32>(pick) - 1));
+            break;
+        }
+        case 0x17u /* Rotate */: {  // 0x08B742C4: x y z -> y z x
+            if (depth < 3) { invalid = true; break; }
+            const u32 top = word(game, stack_at(depth - 1));
+            const u32 middle = word(game, stack_at(depth - 2));
+            put(game, stack_at(depth - 1), middle);
+            put(game, stack_at(depth - 2), word(game, stack_at(depth - 3)));
+            put(game, stack_at(depth - 3), top);
+            pushes = false;
+            break;
+        }
+        case 0x19u /* Abs */: {  // 0x08B74058: the absolute value of the top
+            if (depth - 1 < 0) { invalid = true; break; }
+            --depth;
+            const u32 top = word(game, stack_at(depth));
+            value = static_cast<s32>(top) < 0 ? 0u - top : top;
+            break;
+        }
+        case 0x1Fu /* Negate */: {  // 0x08B74060: -top
+            if (depth - 1 < 0) { invalid = true; break; }
+            --depth;
+            value = 0u - word(game, stack_at(depth));
+            break;
+        }
+        case 0x20u /* Complement */: {  // 0x08B7445C: ~top
+            if (depth - 1 < 0) { invalid = true; break; }
+            --depth;
+            value = ~word(game, stack_at(depth));
+            break;
+        }
+        case 0x23u /* AddVarint */: {  // 0x08B74478: the top plus the unsigned varint after the opcode
+            if (depth - 1 < 0) { invalid = true; break; }
+            --depth;
+            next = func_08B727A4(game, pc + 1u, parse_b);
+            value = word(game, stack_at(depth)) + word(game, parse_b);
+            break;
+        }
+        // 0x08B74240: the binary opcodes; the older word is at depth-2, the top at depth-1.
+        case 0x1Au /* And */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) & word(game, stack_at(depth + 1));
+            break;
+        case 0x1Bu /* Div */: {  // a zero divisor raises the PSP's break, modelled as the older word here
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            const s32 left = static_cast<s32>(word(game, stack_at(depth)));
+            const s32 right = static_cast<s32>(word(game, stack_at(depth + 1)));
+            value = right == 0 ? static_cast<u32>(left) : static_cast<u32>(quotient(left, right));
+            break;
+        }
+        case 0x1Cu /* Sub */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) - word(game, stack_at(depth + 1));
+            break;
+        case 0x1Du /* Mod */: {  // the zero divisor as in div
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            const s32 left = static_cast<s32>(word(game, stack_at(depth)));
+            const s32 right = static_cast<s32>(word(game, stack_at(depth + 1)));
+            value = static_cast<u32>(remainder(left, right));
+            break;
+        }
+        case 0x1Eu /* Mul */: {  // mult + mflo: the low 32 bits of the signed product
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            const s64 product = static_cast<s64>(static_cast<s32>(word(game, stack_at(depth)))) *
+                                         static_cast<s64>(static_cast<s32>(word(game, stack_at(depth + 1))));
+            value = static_cast<u32>(product);
+            break;
+        }
+        case 0x21u /* Or */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) | word(game, stack_at(depth + 1));
+            break;
+        case 0x22u /* Add */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) + word(game, stack_at(depth + 1));
+            break;
+        case 0x24u /* Shl */:  // sllv: the low five bits of the top
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) << (word(game, stack_at(depth + 1)) & 31u);
+            break;
+        case 0x25u /* Shr */:  // srlv
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) >> (word(game, stack_at(depth + 1)) & 31u);
+            break;
+        case 0x26u /* Sar */:  // srav
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = static_cast<u32>(static_cast<s32>(word(game, stack_at(depth))) >>
+                                     (word(game, stack_at(depth + 1)) & 31u));
+            break;
+        case 0x27u /* Xor */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) ^ word(game, stack_at(depth + 1));
+            break;
+        case 0x28u /* JumpIfZero */: {  // 0x08B74288: drop the top; a zero sends execution past the 16-bit operand
+            --depth;
+            if (depth < 0) { invalid = true; break; }
+            const s32 offset = signed_operand(pc + 1u);
+            next = word(game, stack_at(depth)) == 0u ? pc + 3u + static_cast<u32>(offset) : pc + 3u;
+            pushes = false;
+            break;
+        }
+        case 0x29u /* Eq */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) == word(game, stack_at(depth + 1)) ? 1u : 0u;
+            break;
+        case 0x2Au /* Le */:  // !(top < older): the older one is less than or equal, signed
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = static_cast<s32>(word(game, stack_at(depth + 1))) < static_cast<s32>(word(game, stack_at(depth))) ? 0u : 1u;
+            break;
+        case 0x2Bu /* Lt */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = static_cast<s32>(word(game, stack_at(depth))) < static_cast<s32>(word(game, stack_at(depth + 1))) ? 1u : 0u;
+            break;
+        case 0x2Cu /* Ge */:  // !(older < top)
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = static_cast<s32>(word(game, stack_at(depth))) < static_cast<s32>(word(game, stack_at(depth + 1))) ? 0u : 1u;
+            break;
+        case 0x2Du /* Gt */:  // top < older
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = static_cast<s32>(word(game, stack_at(depth + 1))) < static_cast<s32>(word(game, stack_at(depth))) ? 1u : 0u;
+            break;
+        case 0x2Eu /* Ne */:
+            if (depth < 2) { invalid = true; break; }
+            depth -= 2;
+            value = word(game, stack_at(depth)) != word(game, stack_at(depth + 1)) ? 1u : 0u;
+            break;
+        case 0x2Fu /* Jump */: {  // 0x08B7421C: jump by the 16-bit operand
+            const s32 offset = signed_operand(pc + 1u);
+            next = pc + 3u + static_cast<u32>(offset);
+            pushes = false;
+            break;
+        }
+        case 0x90u /* Record */: {  // 0x08B74184: record[an unsigned varint].first
+            next = func_08B727A4(game, pc + 1u, parse_a);
+            if (!record(static_cast<s32>(word(game, parse_a)), value)) invalid = true;
+            break;
+        }
+        case 0x92u /* RecordPlus */: {  // 0x08B7406C: record[an unsigned varint].first + the signed varint after it
+            next = func_08B727A4(game, pc + 1u, parse_a);
+            const u32 second = func_08B727D8(game, next, parse_c);
+            if (!record(static_cast<s32>(word(game, parse_a)), value)) {
+                invalid = true;
+                break;
+            }
+            value += word(game, parse_c);
+            next = second;
+            break;
+        }
+        case 0x94u /* LoadSized */: {  // 0x08B7449C: the top is an address; a load of the size after the opcode replaces it
+            if (depth - 1 < 0) { invalid = true; break; }
+            const u32 size = u8_at(game, pc + 1u);
+            const u32 address = word(game, stack_at(depth - 1));
+            next = pc + 2u;
+            switch (size) {
+            case 1u: value = u8_at(game, address); break;
+            case 2u:
+                value = static_cast<u32>(u8_at(game, address)) |
+                        static_cast<u32>(u8_at(game, address + 1u)) << 8u;
+                break;
+            case 4u:
+            case 8u:  // an 8-byte field: the same first word
+                value = unaligned_word(game, address);
+                break;
+            default: invalid = true; break;
+            }
+            if (invalid) break;
+            --depth;
+            break;
+        }
+        case 0x96u /* Nop */:  // 0x08B73FA0: nothing at all
+            pushes = false;
+            break;
+        default:
+            if (opcode >= 0x30u && opcode <= 0x4Fu) {  // 0x08B74210: the opcode's own small value
+                value = opcode - 0x30u;
+            } else if (opcode >= 0x50u && opcode <= 0x6Fu) {  // 0x08B741F8
+                if (!record(static_cast<s32>(opcode - 0x50u), value)) invalid = true;
+            } else if (opcode >= 0x70u && opcode <= 0x8Fu) {  // 0x08B741D0
+                next = func_08B727D8(game, pc + 1u, parse_c);
+                if (!record(static_cast<s32>(opcode - 0x70u), value)) {
+                    invalid = true;
+                } else {
+                    value += word(game, parse_c);
+                }
+            } else {
+                invalid = true;
+                pushes = false;
+            }
+            break;
+        }
+        if (invalid) {
+            report();  // 0x08B73F1C: report and then end like a normal run (0x08B77B04 does not return)
+            break;
+        }
+        if (pushes) {
+            if (depth >= 0x40) {  // 0x08B73F88: the push path reports a full stack too
+                report();
+                break;
+            }
+            put(game, stack_at(depth), value);
+            ++depth;
+        }
+        pc = next;
+    }
+    --depth;
+    if (depth < 0) {
+        // The asm loops back into the report while the depth is negative; 0x08B77B04 does not return.
+        report();
+    }
+    return word(game, stack_at(depth));
 }
 
 } // namespace gt::game

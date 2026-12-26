@@ -1,0 +1,128 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The float in token 0 of the line, through the token object at `token`.
+float read_position_value(Game &game, u32 token, u32 text) {
+    func_08AC2730(game, token, text, 0u);
+    const float value = func_08AC28E8(game, token);
+    func_08AC26DC(game);
+    return value;
+}
+
+// The string in token `index` of the line, through the token object at `token`.
+u32 read_token_string(Game &game, u32 token, u32 text, u32 index) {
+    func_08AC2730(game, token, text, index);
+    const u32 string = func_08AC2900(game, token);
+    func_08AC26DC(game);
+    return string;
+}
+
+// POSX / POSY / POSZ with a name: sets the axis flag and value of the object's data and hands it the name and its length.
+void set_named_position(Game &game, u32 self, u32 name, float value, u32 flag_offset) {
+    const u32 data = word(game, self + 0xCu);
+    const u32 axis = (flag_offset - 0x98u) / 0xCu;
+    put8(game, data + flag_offset, 1u);
+    put_float(game, data + 0x9Cu + 0xCu * axis, value);
+    const u32 length = gt_libc_strlen(game, name);
+    func_08B945C4(game, data + 0xA0u + 0xCu * axis, name, length);
+}
+
+} // namespace
+
+// Applies one text line to a settings object, by the line's four-character key: PLCK, DIRE, DIRY or POSX / POSY / POSZ.
+// Returns 1 for a known key, 0 otherwise.
+GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, u32 self, u32, u32 text)) {
+    Frame frame(game, 0xC0u);
+    const u32 key = func_08AC2690(game, text);
+    if (key == 0x504C434Bu) {
+        // PLCK
+        func_08AC2730(game, frame.at(0x10u), text, 0u);
+        const u32 present = func_08AC2894(game, frame.at(0x10u));
+        func_08AC26DC(game);
+        if (present == 0u) {
+            func_088708E8(game, self, 0u, 0u, 0u, 0u);
+            return 1u;
+        }
+        const u32 handle = read_token_string(game, frame.at(0xCu), text, 1u);
+        if (handle == 0u || u8_at(game, handle) == 0u) {
+            func_088708E8(game, self, handle, 0u, 0u, 0u);
+            return 1u;
+        }
+        u32 position = 0u;
+        const u32 position_text = read_token_string(game, frame.at(0x8u), text, 2u);
+        if (position_text != 0u && u8_at(game, position_text) != 0u) {
+            func_0886C92C(game, frame.at(0x60u), position_text);
+            for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x70u) + 4u * i, float_at(game, frame.at(0x60u) + 4u * i));
+            position = frame.at(0x70u);
+        }
+        u32 rotation = 0u;
+        const u32 rotation_text = read_token_string(game, frame.at(0x4u), text, 3u);
+        if (rotation_text != 0u && u8_at(game, rotation_text) != 0u) {
+            func_0886C92C(game, frame.at(0x40u), rotation_text);
+            for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x50u) + 4u * i, float_at(game, frame.at(0x40u) + 4u * i));
+            func_08B4A6A0(game, frame.at(0x50u), float_of(0x3C8EFA35u));  // degrees to radians
+            for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x80u) + 4u * i, float_at(game, frame.at(0x50u) + 4u * i));
+            rotation = frame.at(0x80u);
+        }
+        func_08AC2730(game, frame.at(0x0u), text, 4u);
+        const u32 flag = func_08AC2894(game, frame.at(0x0u));
+        func_08AC26DC(game);
+        func_088708E8(game, self, handle, flag, position, rotation);
+    } else if (key == 0x44495245u) {
+        // DIRE
+        const float x = read_position_value(game, frame.at(0x24u), text);
+        func_08AC2730(game, frame.at(0x20u), text, 1u);
+        const float y = func_08AC28E8(game, frame.at(0x20u));
+        func_08AC26DC(game);
+        func_08AC2730(game, frame.at(0x1Cu), text, 2u);
+        const float z = func_08AC28E8(game, frame.at(0x1Cu));
+        func_08AC26DC(game);
+        func_0887051C(game, self, x, y, z);
+    } else if (key == 0x44495259u) {
+        // DIRY
+        func_08AC2730(game, frame.at(0x3Cu), text, 0u);
+        const u32 present = func_08AC2894(game, frame.at(0x3Cu));
+        func_08AC26DC(game);
+        func_08AC2730(game, frame.at(0x14u), text, 1u);
+        const float value = func_08AC28E8(game, frame.at(0x14u));
+        func_08AC26DC(game);
+        if (present != 0u) put_float(game, word(game, self + 0xCu) + 0x84u, value);
+        else func_0887051C(game, self, 0.0f, value, 0.0f);
+    } else if (key == 0x504F5359u) {
+        // POSY
+        const float value = read_position_value(game, frame.at(0x34u), text);
+        const u32 name = read_token_string(game, frame.at(0x30u), text, 1u);
+        if (name != 0u && u8_at(game, name) != 0u) set_named_position(game, self, name, value, 0xA4u);
+        else func_08870470(game, self, value);
+    } else if (key == 0x504F535Au) {
+        // POSZ
+        const float value = read_position_value(game, frame.at(0x2Cu), text);
+        const u32 name = read_token_string(game, frame.at(0x28u), text, 1u);
+        if (name != 0u && u8_at(game, name) != 0u) set_named_position(game, self, name, value, 0xB0u);
+        else func_0887047C(game, self, value);
+    } else if (key == 0x504F5358u) {
+        // POSX
+        const float value = read_position_value(game, frame.at(0x3Cu), text);
+        const u32 name = read_token_string(game, frame.at(0x38u), text, 1u);
+        if (name != 0u && u8_at(game, name) != 0u) set_named_position(game, self, name, value, 0x98u);
+        else func_08870464(game, self, value);
+    } else {
+        return 0u;
+    }
+    return 1u;
+}
+
+} // namespace gt::game

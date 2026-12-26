@@ -99,58 +99,6 @@ inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 
 
 
-// func_08B1A3F4(this = a0): func_08B19F60(this), then every node func_08B1F2B8(this + 0x2C) answers is taken apart: func_08B1A174(node), the counted pointer node[5] (when not null) loses a reference (at +4 and, at zero, virtual slot 8, then +8 and slot 0xC), func_08B34DA0(node + 8) and the node is freed with func_08B64654. At the end func_08B34DA0 runs on this + 0x54, + 0x44 and + 0x34 and the tail jump func_08B28BE0(this) finishes. v0 is the tail's.
-void func_08B1A3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t self;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        self = ctx.gpr[4];
-        (void)call_set(rt, ctx, 0x08B19F60u, {self});
-        for (;;) {
-            const std::uint32_t node = call_set(rt, ctx, 0x08B1F2B8u, {self + 0x2Cu});
-            if (node == 0u) break;
-            (void)call_set(rt, ctx, 0x08B1A174u, {node});
-            const std::uint32_t pointer = word(rt, node + 0x14u);
-            if (pointer != 0u && count_down(rt, ctx, pointer + 4u)) {
-                (void)call_virtual_full(rt, ctx, pointer, 8u, {pointer});
-                if (count_down(rt, ctx, pointer + 8u)) (void)call_virtual_full(rt, ctx, pointer, 0xCu, {pointer});
-            }
-            (void)call_set(rt, ctx, 0x08B34DA0u, {node + 8u});
-            (void)call_set(rt, ctx, 0x08B64654u, {node});
-        }
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x54u});
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x44u});
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x34u});
-    }
-    tail_call(ctx, 0x08B28BE0u, {self});
-}
-// func_08B1A3F4 with other constants:
-void func_08B1A644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t self;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        self = ctx.gpr[4];
-        (void)call_set(rt, ctx, 0x08B19F60u, {self});
-        for (;;) {
-            const std::uint32_t node = call_set(rt, ctx, 0x08B1F2B8u, {self + 0x2Cu});
-            if (node == 0u) break;
-            (void)call_set(rt, ctx, 0x08B1A174u, {node});
-            const std::uint32_t pointer = word(rt, node + 0x14u);
-            if (pointer != 0u && count_down(rt, ctx, pointer + 4u)) {
-                (void)call_virtual_full(rt, ctx, pointer, 8u, {pointer});
-                if (count_down(rt, ctx, pointer + 8u)) (void)call_virtual_full(rt, ctx, pointer, 0xCu, {pointer});
-            }
-            (void)call_set(rt, ctx, 0x08B34DA0u, {node + 8u});
-            (void)call_set(rt, ctx, 0x08B64654u, {node});
-        }
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x54u});
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x44u});
-        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x34u});
-    }
-    tail_call(ctx, 0x08B28BE0u, {self});
-}
-
-
 // ---- end of functions ----
 }  // namespace
 }  // namespace hot_batch_104
@@ -162,6 +110,4 @@ void func_08B1A644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT104REGS
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
-HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
-HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)

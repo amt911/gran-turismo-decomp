@@ -1,7 +1,9 @@
 // Functions from 08B98000 on, in address order.
 #include "gt/functions/0887.hpp"
+#include "gt/functions/088B.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
 
@@ -21,6 +23,43 @@ GT_FUNCTION(0x08B98F98u, func_08B98F98, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08B98FA8u, func_08B98FA8, Void, (Game &game, u32 self)) {
     put(game, self, 0x08CBF488u);
     func_08B64654(game, self);
+}
+
+// Builds an inner object and its shared block, then a 0x68-byte object from it and from the shared pointer at `source` (two words:
+// pointer, control block), hands that object over in a shared pointer, and drops the three local references.
+GT_FUNCTION(0x08B98FB8u, func_08B98FB8, Void, (Game &game, u32 source)) {
+    Frame frame(game, 0x30u);
+    const u32 inner = static_cast<u32>(func_08B62344(game, 0x30u));
+    func_088B11D4(game, inner);
+    put(game, inner, 0x08CBFCA8u);
+    put8(game, inner + 0x2Cu, 0u);
+    put(game, frame.at(8u), inner);
+    const u32 inner_block = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, inner_block, 0x08CBFCC0u);
+    put(game, inner_block + 4u, 1u);
+    put(game, inner_block + 8u, 1u);
+    put(game, inner_block + 0xCu, inner);
+    put(game, frame.at(0xCu), inner_block);
+    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    put(game, frame.at(0x10u), word(game, source));
+    const u32 source_block = word(game, source + 4u);
+    put(game, frame.at(0x14u), source_block);
+    retain_block(game, source_block);
+    const u32 object = static_cast<u32>(func_08B62344(game, 0x68u));
+    func_088B0418(game, object, frame.at(0x10u), frame.at(8u));
+    put(game, frame.at(0u), object);
+    const u32 object_block = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, object_block, 0x08CBFBF8u);
+    put(game, object_block + 4u, 1u);
+    put(game, object_block + 8u, 1u);
+    put(game, object_block + 0xCu, object);
+    put(game, frame.at(4u), object_block);
+    func_08B97820(game, frame.at(4u), object == 0u ? 0u : object + 0x20u, object);
+    // The object's value as the slot holds it now, not the address of the slot.
+    func_088B0C18(game, word(game, frame.at(0u)));
+    release_block(game, word(game, frame.at(4u)));
+    release_block(game, word(game, frame.at(0x14u)));
+    release_block(game, word(game, frame.at(0xCu)));
 }
 
 GT_FUNCTION(0x08B99208u, func_08B99208, Word, (Game &game, u32 a0)) {
@@ -134,6 +173,32 @@ GT_FUNCTION(0x08B995F4u, func_08B995F4, Word, (Game &game, u32 a0)) {
     }
 }
 
+// Destructor (object): stores the vtable and releases the shared-pointer blocks at +0x28, +0x20, +0x14 and +0xC.
+// The last block's destroy call (virtual +0xC) is the function's tail call. v0 is what the last step left there.
+GT_FUNCTION(0x08B99ED0u, func_08B99ED0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    u32 left = 0x08CC2F78u;
+    put(game, object, 0x08CC2F78u);
+    for (const u32 offset : {0x28u, 0x20u, 0x14u}) {
+        const u32 shared = word(game, object + offset);
+        if (shared == 0u) continue;
+        left = 1u;
+        if (!count_down(game, shared + 4u)) continue;
+        call_virtual(game, shared, 8u, {shared});
+        if (count_down(game, shared + 8u)) left = call_virtual(game, shared, 0xCu, {shared}).v0;
+    }
+    const u32 block = word(game, object + 0xCu);
+    if (block == 0u) return left;
+    if (!count_down(game, block + 4u)) return 1u;
+    call_virtual(game, block, 8u, {block});
+    if (!count_down(game, block + 8u)) return 1u;
+    const u32 table = word(game, block);
+    const u32 destroy = word(game, table + 0xCu);
+    low_word_before(game, table);
+    frame.close();
+    return call_address(game, destroy, {block}).v0;
+}
+
 GT_FUNCTION(0x08B9A238u, func_08B9A238, Word, (Game &game, u32 a0)) {
     put(game, a0, 0x08CBF488u);
     return 0x08CBF488u;
@@ -142,6 +207,42 @@ GT_FUNCTION(0x08B9A238u, func_08B9A238, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08B9A248u, func_08B9A248, Void, (Game &game, u32 self)) {
     put(game, self, 0x08CBF488u);
     func_08B64654(game, self);
+}
+
+// Builds an object of 0x2C bytes and one of 0x68 bytes that uses it and the shared pointer at `source` (+0 object, +4 block),
+// hands both on, and drops the local references.
+GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, u32 source)) {
+    Frame frame(game, 0x30u);
+    const u32 inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    func_088B11D4(game, inner);
+    put(game, inner, 0x08CBFCE0u);
+    put(game, frame.at(8u), inner);
+    const u32 inner_block = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, inner_block, 0x08CBFD90u);
+    put(game, inner_block + 4u, 1u);
+    put(game, inner_block + 8u, 1u);
+    put(game, inner_block + 0xCu, inner);
+    put(game, frame.at(0xCu), inner_block);
+    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    const u32 holder = word(game, source + 4u);
+    const u32 value = word(game, source);
+    put(game, frame.at(0x14u), holder);
+    put(game, frame.at(0x10u), value);
+    retain_block(game, holder);
+    const u32 outer = static_cast<u32>(func_08B62344(game, 0x68u));
+    func_088B0418(game, outer, frame.at(0x10u), frame.at(8u));
+    put(game, frame.at(0u), outer);
+    const u32 outer_block = static_cast<u32>(func_08B62344(game, 0x10u));
+    put(game, outer_block + 4u, 1u);
+    put(game, outer_block + 0xCu, outer);
+    put(game, outer_block, 0x08CBFBF8u);
+    put(game, outer_block + 8u, 1u);
+    put(game, frame.at(4u), outer_block);
+    func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
+    func_088B0C18(game, word(game, frame.at(0u)));
+    release_block(game, word(game, frame.at(4u)));
+    release_block(game, word(game, frame.at(0x14u)));
+    release_block(game, word(game, frame.at(0xCu)));
 }
 
 GT_FUNCTION(0x08B9A4A4u, func_08B9A4A4, Word, (Game &game, u32 a0)) {

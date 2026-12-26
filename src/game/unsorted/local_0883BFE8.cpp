@@ -1,0 +1,133 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Moves the long-integer holder at `temporary` into `out`: resets `out` from its word unless they are the same, then destroys
+// `temporary` and returns what that destroy left in v0.
+static u32 move_holder(Game &game, u32 out, u32 temporary) {
+    if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+    return gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace
+
+// For count > 0: asks the object in `slot` (virtual +0x4C) for a text built over a default in a 0x100-byte buffer, and gives
+// `out` a 64-bit integer object made from what 0x08930170 reads in it. Arguments: out holder, count, object slot.
+GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, u32 count, u32 slot)) {
+    Frame frame(game, 0x120u);
+    if (static_cast<s32>(count) <= 0) return 0x08C90000u;
+    const u32 holder = frame.at(0u);
+    const u32 buffer = frame.at(4u);
+    const u32 first = word(game, 0x08C8821Cu);
+    const u32 second = word(game, 0x08C8821Cu + 4u);
+    const u32 third = word(game, 0x08C8821Cu + 8u);
+    put(game, buffer, first);
+    put(game, buffer + 4u, second);
+    put(game, buffer + 8u, third);
+    gt_libc_memset(game, frame.at(0x10u), 0u, 0xF4u);
+    const u32 object = word(game, slot);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 source = call_virtual(game, object, 0x4Cu, {object}).v0;
+    func_0893119C(game, source, buffer, 0x100u);
+    const u64 number = func_08930170(game, buffer);
+    adhoc_new_long_object(game, holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    return move_holder(game, out, holder);
+}
+
+// 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run the object through 0x08977260, 0x089B17B8, 0x089FD934,
+// 0x0897BB18 and 0x0897851C, then clear the bitmap range [object->+0x74:bit at +0x78, object->+0x7C:bit at +0x80),
+// rewriting each word per bit; return 1 << the final bit index.
+GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    put8(game, self + 0x88u, 1u);
+    const u32 first = func_08977260(game, self);
+    func_089B17B8(game, first);
+    const u32 out = func_089FD934(game);
+    func_0897BB18(game, self, out);
+    func_0897851C(game, self);
+    u32 pointer = word(game, self + 0x74u);
+    u32 bit = word(game, self + 0x78u);
+    const u32 end = word(game, self + 0x7Cu);
+    const u32 end_bit = word(game, self + 0x80u);
+    for (;;) {
+        const u32 mask = 1u << (bit & 31u);
+        if (pointer == end && bit == end_bit) return mask;
+        put(game, pointer, word(game, pointer) & ~mask);
+        ++bit;
+        if (bit == 0x20u) {
+            pointer += 4u;
+            bit = 0u;
+        }
+    }
+}
+
+// 0x089EFA48 (a0 = object): stores the two vtables, destroys the members at +0x244 and +0x240, releases the strings at
+// +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
+GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CBF080u);
+    put(game, self + 0x38u, 0x08CBF2BCu);
+    gt_core_holder_destroy(game, self + 0x244u);
+    gt_core_holder_destroy(game, self + 0x240u);
+    const u32 strings[2] = {0x23Cu, 0x238u};
+    for (u32 index = 0u; index < 2u; ++index) {
+        const u32 data = word(game, self + strings[index]);
+        const u32 storage = data - 0xCu;
+        if (storage == 0x08D74FD0u) continue;
+        const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) func_08B8542C(game, storage);
+    }
+    return func_089E2430(game, self);
+}
+
+// 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): walks the list at a0+0x58 while the key at a1+0xF0/+0xF4 sorts
+// after a node's signed range, then resets a1+4, sets its +0xA4 word to 2, inserts it, reads it back and tail-calls 0x08B28C74(a0+0x64).
+GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, u32 self, u32 keyed)) {
+    Frame frame(game, 0x20u);
+    const u32 list = self + 0x58u;
+    const u32 key_low = word(game, keyed + 0xF0u);
+    const u32 key_high = word(game, keyed + 0xF4u);
+    u32 node = word(game, list + 4u);
+    if (node != 0u) {
+        u32 range = word(game, node);
+        for (;;) {
+            const u32 low = word(game, range + 0xF0u);
+            const bool below = static_cast<s32>(key_low) < static_cast<s32>(low);
+            const u32 high = word(game, range + 0xF4u);
+            if (below) break;
+            const bool above_low = static_cast<s32>(low) < static_cast<s32>(key_low);
+            const bool above_high = static_cast<s32>(key_high) < static_cast<s32>(high);
+            if (!above_low && above_high) break;
+            node = word(game, node + 8u);
+            if (node == 0u) break;
+            range = word(game, node);
+        }
+    }
+    const u32 slot = keyed + 4u;
+    func_08B34888(game, slot);
+    put(game, keyed + 0xA4u, 2u);
+    func_08B1FC10(game, list, node, keyed + 0x3Cu);
+    func_08B34B24(game, slot);
+    frame.close();
+    func_08B28C74(game, self + 0x64u);
+}
+
+} // namespace gt::game

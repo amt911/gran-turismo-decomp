@@ -33,97 +33,6 @@ void set_vector_r185(AllegrexContext &ctx, u32 vector, const u32 (&bits)[4]) {
 
 } // namespace
 
-// Draws `count` (a2) 2D points (a3, 8 bytes each) through the 3x3 matrix a1 as the primitive a0: takes count 16-byte vertices
-// from the top of the graphics state's vertex area, puts the commands that draw them in the display list and returns the
-// advanced list pointer (0 when count is 0).
-void func_08B53898(Runtime &rt, AllegrexContext &ctx) {
-    const u32 primitive = argument(ctx, 0);
-    const u32 matrix = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    u32 points = argument(ctx, 3);
-    if (count == 0u) return;
-    const u32 vertices = word(rt, kVertexCursor_r185) - count * 16u;
-    put(rt, kVertexCursor_r185, vertices);
-
-    v::unary(ctx, 0u, C010, C000, 4u);                                   // vmov.q C010, C000
-    v::load_scalar(rt, ctx, C020, kGraphicsState_r185 + 0x2C4u);         // lv.s S020, 0x2C4
-    v::load_scalar(rt, ctx, C000, matrix);
-    v::load_scalar(rt, ctx, lane_r185(C000, 1u), matrix + 0xCu);
-    v::load_scalar(rt, ctx, lane_r185(C000, 2u), matrix + 0x18u);
-    v::vector_init(ctx, lane_r185(C020, 3u), 1u, false);                 // vzero.s S023
-    v::load_scalar(rt, ctx, lane_r185(C010, 0u), matrix + 4u);
-    v::vector_init(ctx, lane_r185(C030, 2u), 1u, true);                  // vone.s S032
-    v::load_scalar(rt, ctx, lane_r185(C010, 1u), matrix + 0x10u);
-    v::load_scalar(rt, ctx, lane_r185(C010, 2u), matrix + 0x1Cu);
-    v::unary(ctx, 0u, C100, C000, 4u);                                   // vmov.q C100, C000
-    if (signed_of(count) > 0) {
-        u32 vertex = vertices;
-        for (u32 i = 0u; i < count; ++i, vertex += 0x10u) {
-            v::unary(ctx, 0u, C000, C030, 4u);                           // vmov.q C000, C030
-            v::load_scalar(rt, ctx, lane_r185(C000, 0u), points);
-            v::load_scalar(rt, ctx, lane_r185(C000, 1u), points + 4u);
-            points += 8u;
-            v::unary(ctx, 0u, C030, C000, 4u);                           // vmov.q C030, C000
-            v::dot(ctx, lane_r185(C020, 1u), C100, C030, 3u);
-            v::dot(ctx, lane_r185(C020, 2u), C010, C030, 3u);
-            v::store_quad_left(rt, ctx, C020, vertex + 0xCu);
-            v::store_quad_right(rt, ctx, C020, vertex);
-        }
-    }
-    const u32 list = word(rt, kDisplayList_r185);
-    const u32 base = 0x10000000u | (vertices >> 24) << 16;
-    const u32 address = 0x01000000u | (vertices & 0x00FFFFFFu);
-    const u32 vertex_type = 0x12000000u | 0x19Cu;
-    const u32 prim = 0x04000000u | (primitive & 7u) << 16 | (count & 0xFFFFu);
-    put(rt, list, base);
-    put(rt, list + 4u, address);
-    put(rt, list + 8u, vertex_type);
-    put(rt, list + 0xCu, prim);
-    put(rt, kDisplayList_r185, list + 0x10u);
-    give(ctx, list + 0x10u);
-}
-
-// Draws a textured rectangle: f12-f15 = its corners (x, y, x, y), scaled and moved by the 2D transform of the graphics state,
-// f16-f19 = the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
-void func_08B55218(Runtime &rt, AllegrexContext &ctx) {
-    const u32 corners[4] = {bits_of(float_argument(ctx, 0)), bits_of(float_argument(ctx, 1)),
-                            bits_of(float_argument(ctx, 2)), bits_of(float_argument(ctx, 3))};
-    const u32 texture[4] = {bits_of(float_argument(ctx, 4)), bits_of(float_argument(ctx, 5)),
-                            bits_of(float_argument(ctx, 6)), bits_of(float_argument(ctx, 7))};
-    u32 first_corner, second_corner, first_texture, second_texture;
-    {
-        GuestFrame frame(ctx, 0x50u);
-        set_vector_r185(ctx, C010, corners);
-        v::store_quad(rt, ctx, C430, frame.at(0x40u));                   // sv.q C430
-        v::store_quad(rt, ctx, C420, frame.at(0x30u));                   // sv.q C420
-        v::store_quad(rt, ctx, C410, frame.at(0x20u));                   // sv.q C410
-        v::store_quad(rt, ctx, C400, frame.at(0x10u));                   // sv.q C400
-        v::load_quad(rt, ctx, C400, kGraphicsState_r185 + 0x170u);
-        v::load_quad(rt, ctx, C000, kGraphicsState_r185 + 0x180u);
-        v::prefix(ctx, 1u, 0x44u);                                       // vpfxt X, Y, X, Y
-        v::binary(ctx, v::Binary::Mul, C400, C010, C400, 4u);
-        set_vector_r185(ctx, C010, texture);
-        v::prefix(ctx, 1u, 0x44u);                                       // vpfxt X, Y, X, Y
-        v::binary(ctx, v::Binary::Add, C400, C400, C000, 4u);
-        v::float_to_int(ctx, 16u, C410, C010, 16u, 4u);                  // vf2in.q C410, C010, 16 (the jal's delay slot)
-        call(rt, ctx, 0x08B59118u, {kGraphicsState_r185, 0xBFDu});
-        v::pack_ints(ctx, 3u, C410, C410, 4u);                           // vi2s.q C410, C410
-        v::float_to_int(ctx, 16u, C400, C400, 16u, 4u);                  // vf2in.q C400, C400, 16
-        v::unary(ctx, 0u, C430, C410, 4u);                               // vmov.q C430, C410
-        first_texture = ctx.vfpu_scalar_bits(lane_r185(C410, 0u));       // mfv a3, S410
-        second_texture = ctx.vfpu_scalar_bits(lane_r185(C430, 1u));      // mfv t0, S431
-        v::pack_ints(ctx, 3u, C400, C400, 4u);                           // vi2s.q C400, C400
-        v::load_quad(rt, ctx, C430, frame.at(0x40u));
-        v::load_quad(rt, ctx, C410, frame.at(0x20u));
-        v::unary(ctx, 0u, C420, C400, 4u);                               // vmov.q C420, C400
-        first_corner = ctx.vfpu_scalar_bits(lane_r185(C400, 0u));        // mfv a1, S400
-        v::load_quad(rt, ctx, C400, frame.at(0x10u));
-        second_corner = ctx.vfpu_scalar_bits(lane_r185(C420, 1u));       // mfv a2, S421
-        v::load_quad(rt, ctx, C420, frame.at(0x30u));
-    }
-    tail_call(ctx, 0x08B552ECu, {kGraphicsState_r185, first_corner, second_corner, first_texture, second_texture});
-}
-
 } // namespace st_08B53898
 } // namespace gt::game
 
@@ -193,5 +102,3 @@ GT_FUNCTION(0x08B62934u, func_08B62934, Word,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B53898u, gt::game::st_08B53898::func_08B53898, gt::ReturnKind::Word);
-GT_DECOMP(0x08B55218u, gt::game::st_08B53898::func_08B55218, gt::ReturnKind::Word);

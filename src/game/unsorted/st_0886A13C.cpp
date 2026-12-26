@@ -31,24 +31,6 @@ static void release_string_022(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Gives the holder's object (a0+4) the pair at a1: a value into +0xF0 and a shared-pointer control block into +0xF4,
-// retaining the new block and releasing the old one.
-void func_0886BB40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, self + 4u);
-    give(ctx, object);
-    const u32 value = word(rt, source);
-    const u32 current = word(rt, object + 0xF4u);
-    put(rt, object + 0xF0u, value);
-    const u32 incoming = word(rt, source + 4u);
-    if (incoming == current) return;
-    retain_block(rt, ctx, incoming);
-    release_block(rt, ctx, word(rt, object + 0xF4u));
-    put(rt, object + 0xF4u, incoming);
-}
-
 } // namespace st_0886A13C
 } // namespace gt::game
 
@@ -319,4 +301,3 @@ GT_FUNCTION(0x0886E7A8u, func_0886E7A8, Void, (Game &game, u32 self, u32 name, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886BB40u, gt::game::st_0886A13C::func_0886BB40, gt::ReturnKind::Word);

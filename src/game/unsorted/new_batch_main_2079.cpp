@@ -73,16 +73,6 @@ void flagged_ctor(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A8522C (a0 = object): vtable 0x08CBEA58, the member at +0x14 released (vtable +4) if set, then a tail call
 // 0x08A780B0 with the object. v0 is the vtable word when the member is null.
 
-// 0x088CB474 (a1 = value): for index 0..3, stores the value at +0x600 of the object 0x088CB360(index).
-void func_088CB474(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 index = 0u; index != 4u; ++index) {
-        const u32 object = call(rt, ctx, 0x088CB360u, {index});
-        put(rt, object + 0x600u, value);
-    }
-}
-
 // 0x08A66D6C: a constructor (see flagged_ctor).
 
 // 0x08A66DB8: a constructor (see flagged_ctor).
@@ -128,4 +118,3 @@ void func_088CB474(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN2079(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2079::name, gt::ReturnKind::kind)
-MAIN2079(0x088CB474u, func_088CB474, Word);

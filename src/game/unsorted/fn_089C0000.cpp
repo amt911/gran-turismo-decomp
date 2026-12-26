@@ -1,7 +1,9 @@
 // Functions from 089C0000 on, in address order.
 #include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
+#include "gt/functions/089D.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -67,6 +69,60 @@ GT_FUNCTION(0x089C067Cu, func_089C067C, Word, (Game &game)) {
     put(game, list + 0xCu, list + 4u);
     put(game, list + 8u, 0u);
     return list + 4u;
+}
+
+// Registers the movie-face script handlers on the object and sets its current handle.
+// The object is the registration owner; the frame holds the temporary string and slot buffer.
+GT_FUNCTION(0x089C09ACu, func_089C09AC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    const u32 table = word(game, object);
+    const u32 slot_target = word(game, table + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA5EB4u, frame.at(1u));
+    call_pointer(game, slot_target, {object, frame.at(4u)});
+    const u32 data = word(game, frame.at(4u));
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const u32 remaining = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_089DF9E4(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x089BFEB0u);
+    func_08B86FB0(game, object, 0x08CA5F24u, 0x089BE834u);
+    func_08B86FB0(game, object, 0x08CA5F30u, 0x089BE83Cu);
+    func_08B86FB0(game, object, 0x08CA5F3Cu, 0x089BE844u);
+    func_08B86FB0(game, object, 0x08CA5F44u, 0x089BE84Cu);
+    func_08B86FB0(game, object, 0x08CA5F50u, 0x089BE854u);
+    func_08B86FB0(game, object, 0x08CA5F5Cu, 0x089BE85Cu);
+    func_08B86FB0(game, object, 0x08CA5F68u, 0x089BE864u);
+    func_08B878E8(game, object, 0x08CA5F74u, 0x089C0EA8u, 0x089C1368u);
+    func_08B87108(game, object, 0x08CA5F80u, 0x089C121Cu);
+    func_08B87108(game, object, 0x08CA5F8Cu, 0x089C0DA8u);
+    func_08B87108(game, object, 0x08CA5F9Cu, 0x089BEE8Cu);
+    func_08B87108(game, object, 0x08CA5FA8u, 0x089BFCA8u);
+    func_08B87108(game, object, 0x08CA5FB4u, 0x089C151Cu);
+    func_08B87108(game, object, 0x08CA5FBCu, 0x089C11D0u);
+    func_08B87108(game, object, 0x08CA5FC4u, 0x089BFEF0u);
+    func_08B87108(game, object, 0x08CA5FD0u, 0x089BFF7Cu);
+    func_08B87108(game, object, 0x08CA5FDCu, 0x089C0008u);
+    func_08B87108(game, object, 0x08CA5FECu, 0x089C0094u);
+    func_08B87108(game, object, 0x08CA5FF8u, 0x089BF400u);
+    func_08B87108(game, object, 0x08CA6000u, 0x089C0160u);
+    func_08B87108(game, object, 0x08CA6008u, 0x089C01E8u);
+    func_08B878E8(game, object, 0x08CA6010u, 0x089C0270u, 0x089C0270u);
+    func_08B878E8(game, object, 0x08CA6014u, 0x089C0360u, 0x089C0360u);
+    func_08B878E8(game, object, 0x08CA6020u, 0x089C0450u, 0x089C0450u);
+    func_08B87108(game, object, 0x08CA602Cu, 0x089BF634u);
+    func_08B87108(game, object, 0x08CA603Cu, 0x089BF978u);
+    func_08B87108(game, object, 0x08CA604Cu, 0x089BF86Cu);
+    func_08B87108(game, object, 0x08CA6054u, 0x089BF92Cu);
+    func_08B87108(game, object, 0x08CA6060u, 0x089BFA78u);
+    func_08B87108(game, object, 0x08CA6070u, 0x089BF78Cu);
+    func_08B87108(game, object, 0x08CA6080u, 0x089C0538u);
+    return func_08B878E8(game, object, 0x08CA608Cu, 0x08BFFCB0u, 0x08BFFBCCu);
 }
 
 // With two or more arguments: reads a name and a value from them and applies it.
@@ -331,6 +387,31 @@ GT_FUNCTION(0x089C1778u, func_089C1778, Word, (Game &game, u32 self, u32 pointer
         low_word_before(game, adjustment); low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
+}
+
+// Static initialiser of one translation unit: a table, a root object and eight named entries under it.
+// Does nothing unless `initialise` is 1 and `priority` is 0xFFFF.
+GT_FUNCTION(0x089C17B4u, func_089C17B4, Word, (Game &game, u32 initialise, u32 priority)) {
+    if (initialise != 1u) return 1u;
+    if (priority != 0xFFFFu) return 0xFFFFu;
+    Frame frame(game, 0x50u);
+    func_08A92114(game, 0x08CF4D90u, 0x08CA60E4u, 0xE0u, 0x089C16FCu, 0x089C2FA0u, 0x089C1720u);
+    func_0897D534(game, 0x08CF4D80u, 0x08CA60E4u, 0x089C30D0u, 0x089C2CE8u);
+    const auto entry = [&](u32 object, u32 name, u32 source, u32 slot) {
+        const u32 second = word(game, source + 4u);
+        const u32 first = word(game, source);
+        put(game, frame.at(slot), first);
+        put(game, frame.at(slot + 4u), second);
+        return func_08BFFDE4(game, object, name, frame.at(slot));
+    };
+    entry(0x08CF4E1Cu, 0x08CA60F0u, 0x08C8CB54u, 0x38u);
+    entry(0x08CF4E0Cu, 0x08CA60F8u, 0x08C8CB4Cu, 0x30u);
+    entry(0x08CF4DFCu, 0x08CA6104u, 0x08C8CB44u, 0x28u);
+    entry(0x08CF4DECu, 0x08CA6114u, 0x08C8CB3Cu, 0x20u);
+    entry(0x08CF4DDCu, 0x08CA611Cu, 0x08C8CB34u, 0x18u);
+    entry(0x08CF4DCCu, 0x08CA6120u, 0x08C8CB2Cu, 0x10u);
+    entry(0x08CF4DBCu, 0x08CA6128u, 0x08C8CB24u, 0x8u);
+    return entry(0x08CF4DACu, 0x08CA6130u, 0x08C8CB1Cu, 0x0u);
 }
 
 // Copies the 4-float vector at a1 into a0+0x90 unless a1 already points there, then stores f12 at
@@ -617,6 +698,53 @@ GT_FUNCTION(0x089C2CE8u, func_089C2CE8, Word, (Game &game)) {
     put(game, list + 0xCu, list + 4u);
     put(game, list + 8u, 0u);
     return list + 4u;
+}
+
+// Script registration of `object`: calls its virtual method at +0x108 with a temporary name string, stores a weak reference to
+// the handle from func_08A0F03C at +0x38, then registers the members, methods and tables of the class.
+GT_FUNCTION(0x089C2D2Cu, func_089C2D2C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x60u);
+    const u32 name = frame.at(4u);
+    const u32 method = word(game, word(game, object) + 0x108u);
+    func_08B85EB8(game, name, 0x08CA6164u, frame.at(1u));
+    call_address(game, method, {object, name});
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08A0F03C(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x089C2A88u);
+    func_08B8A004(game, object, 0x08CF6F24u, 0x089C2370u);
+    func_08B87108(game, object, 0x08CA61BCu, 0x089C22C4u);
+    func_08B87108(game, object, 0x08CA61C4u, 0x089C2278u);
+    func_08B878E8(game, object, 0x08CA61D4u, 0x089C2AC8u, 0x089C2AC8u);
+    func_08B878E8(game, object, 0x08CA61E4u, 0x089C2BB0u, 0x089C2BB0u);
+    put(game, frame.at(0x40u), word(game, 0x08C8CBC4u));
+    put(game, frame.at(0x44u), word(game, 0x08C8CBC8u));
+    put(game, frame.at(0x38u), word(game, 0x08C8CBBCu));
+    put(game, frame.at(0x3Cu), word(game, 0x08C8CBC0u));
+    func_08C001A4(game, object, 0x08CA6114u, frame.at(0x40u), frame.at(0x38u));
+    put(game, frame.at(0x30u), word(game, 0x08C8CBB4u));
+    put(game, frame.at(0x34u), word(game, 0x08C8CBB8u));
+    put(game, frame.at(0x28u), word(game, 0x08C8CBACu));
+    put(game, frame.at(0x2Cu), word(game, 0x08C8CBB0u));
+    func_08C00028(game, object, 0x08CA6120u, frame.at(0x30u), frame.at(0x28u));
+    put(game, frame.at(0x20u), word(game, 0x08C8CBA4u));
+    put(game, frame.at(0x24u), word(game, 0x08C8CBA8u));
+    put(game, frame.at(0x18u), word(game, 0x08C8CB9Cu));
+    put(game, frame.at(0x1Cu), word(game, 0x08C8CBA0u));
+    func_08C00028(game, object, 0x08CA6128u, frame.at(0x20u), frame.at(0x18u));
+    put(game, frame.at(0x10u), word(game, 0x08C8CB94u));
+    put(game, frame.at(0x14u), word(game, 0x08C8CB98u));
+    put(game, frame.at(0x8u), word(game, 0x08C8CB8Cu));
+    put(game, frame.at(0xCu), word(game, 0x08C8CB90u));
+    return func_08C00028(game, object, 0x08CA6130u, frame.at(0x10u), frame.at(0x8u));
 }
 
 GT_FUNCTION(0x089C30D0u, func_089C30D0, Void, (Game &game)) {

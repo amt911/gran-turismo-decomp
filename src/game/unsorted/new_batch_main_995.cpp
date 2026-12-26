@@ -163,8 +163,6 @@ void push_page_body(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(bytes) << 2, 4u});
     }
 }
-void func_089B2014(Runtime &rt, AllegrexContext &ctx) { push_page_body(rt, ctx); }
-
 // ---- 0x0896E0EC ---------------------------------------------------------------------------------------------------
 // a0 = the four-element output holder, a1 = a tag, a2 = mode, a3 = a source array. 0x08969244 first builds the object at
 // sp+0x10. Mode 0: 0x0896B260(sp+0x18, object) and 0x08A98C1C(sp+0x14, 4) build a four-value list; each of its elements
@@ -173,85 +171,6 @@ void func_089B2014(Runtime &rt, AllegrexContext &ctx) { push_page_body(rt, ctx);
 // 0x08A98674(sp+0x14, source) builds the list, the four elements' virtual +0x54 answers land in the floats at
 // sp+0x18..0x24, and 0x0896B324(object, sp+0x18) consumes them (the null check is 0x08A5BB7C(0x08CA2880)); out is not
 // written. Any other mode only destroys the sp+0x10 object. v0 is the last destroy's.
-
-// ---- 0x088C8330 ---------------------------------------------------------------------------------------------------
-// a0 = a scene object, a1 = an argument object. Returns 0 (v0) while a0+4 or the byte at a0+8 is zero, or when a0+0 is
-// zero; a negative signed a0+0xC is returned as is. Otherwise it sets up the graphics state (the 0x08B5711C / 0x08B58874 /
-// 0x08B5877C / 0x08B54FB8 / 0x08B58A74 / 0x08B58AD0 / 0x08B55AAC / 0x08B55B90 run with the original's constants), calls
-// 0x08AF6CE0(entries + index x 0x98, 0, entries, table) with index = a0+0xC, table = word(a0) and
-// entries = word(table+0x18), then — once, with the float at a0+0xC4 ahead of it — 0x088C7948(a0, a0+0x44, 1) and
-// 0x088C7948(a0, a0+0x84, 0); 0x08B584D0(0x400, 0x302, 0x303); and, for two non-negative floats at a0+0xC4 / a0+0x148,
-// 0x08B54FB8(2) and 0x088C7D50(a0, a1, 0.3). Ends in the tail jump to 0x08AFBEF4.
-void func_088C8330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        CalleeSaved saved(ctx);
-        if (word(rt, self + 0x04u) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (rt.memory().load8(self + 0x08u) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (word(rt, self) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 index = word(rt, self + 0x0Cu);
-        if (static_cast<s32>(index) < 0) {
-            ctx.gpr[2] = index;
-            return;
-        }
-        call(rt, ctx, 0x08B5711Cu, {0x481u});
-        call(rt, ctx, 0x08B58874u, {0x6Fu});
-        call_result(rt, ctx, 0x08B5877Cu, {6u}, {0.05f});
-        call(rt, ctx, 0x08B54FB8u, {0x6Au});
-        call(rt, ctx, 0x08B54FB8u, {0x64u});
-        call(rt, ctx, 0x08B54FB8u, {0x78u});
-        call(rt, ctx, 0x08B58874u, {0x8002u});
-        call(rt, ctx, 0x08B58874u, {0x70u});
-        call(rt, ctx, 0x08B54FB8u, {0x6Cu});
-        call(rt, ctx, 0x08B58A74u, {0u});
-        call(rt, ctx, 0x08B58AD0u, {1u, 1u, 1u, 1u});
-        call(rt, ctx, 0x08B54FB8u, {0x6Du});
-        call(rt, ctx, 0x08B55AACu, {0u, 1u});
-        call(rt, ctx, 0x08B55AACu, {2u, 0x8000u});
-        call(rt, ctx, 0x08B55AACu, {1u, 0u});
-        call(rt, ctx, 0x08B55AACu, {5u, 1u});
-        call(rt, ctx, 0x08B55AACu, {6u, 1u});
-        call(rt, ctx, 0x08B55AACu, {4u, 1u});
-        call(rt, ctx, 0x08B55AACu, {3u, 1u});
-        call(rt, ctx, 0x08B55B90u);
-        call(rt, ctx, 0x08B584D0u, {0x400u, 0x302u, 0x303u});
-        call(rt, ctx, 0x08B58874u, {2u});
-        const u32 table = word(rt, self);
-        const u32 entries = word(rt, table + 0x18u);
-        const u32 entry = (((index << 2) + (index << 4)) - index) << 3;
-        call(rt, ctx, 0x08AF6CE0u, {entries + entry, 0u, entries, table});
-        float value = float_at(rt, self + 0xC4u);
-        if (0.0f <= value) {  // the body of the counter loop (four steps) runs once, on its first step
-            call(rt, ctx, 0x088C7948u, {self, self + 0x44u, 1u});
-            call(rt, ctx, 0x088C7948u, {self, self + 0x84u, 0u});
-            value = float_at(rt, self + 0xC4u);
-        }
-        if (0.0f <= value && float_at(rt, self + 0x148u) < 0.0f) {
-            call(rt, ctx, 0x08B54FB8u, {2u});
-            call(rt, ctx, 0x088C8130u, {self, argument});
-        }
-        call(rt, ctx, 0x08B584D0u, {0x400u, 0x302u, 0x303u});
-        if (0.0f <= float_at(rt, self + 0xC4u) && 0.0f <= float_at(rt, self + 0x148u)) {
-            call(rt, ctx, 0x08B54FB8u, {2u});
-            call_result(rt, ctx, 0x088C7D50u, {self, argument}, {0.3f});
-        }
-        call(rt, ctx, 0x08B54FB8u, {0x8002u});
-        call(rt, ctx, 0x08B58A74u, {1u});
-        call(rt, ctx, 0x08B58874u, {0x6Au});
-    }
-    tail_call(ctx, 0x08AFBEF4u, {});
-}
 
 // ---- 0x08AF77DC ---------------------------------------------------------------------------------------------------
 // a0 = a state block: mode at +1 (0, 1 or 2), entry limit at +4, the 8-byte-entry array at +8 { float value; ... },
@@ -287,5 +206,3 @@ void func_088C8330(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW995(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_995::name, gt::ReturnKind::kind)
-NEW995(0x089B2014u, func_089B2014, Word);
-NEW995(0x088C8330u, func_088C8330, Word);

@@ -11,40 +11,6 @@ namespace st_08940328 {
 
 using namespace gt::game::structured;
 
-// Argument 0 is this, argument 1 a string-like object: when its length word (-0xC) is non-zero, builds a text on the
-// frame, looks it up and hands the found text (or the argument) to 0x0897F1D8, then releases the frame strings.
-void func_0897F34C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 buffer = frame.at(8u);
-    const u32 found_slot = frame.at(4u);
-    const u32 sentinel = 0x08D74FD0u;
-    const u32 data_of_text = word(rt, text);
-    give(ctx, data_of_text);
-    if (word(rt, data_of_text - 0xCu) == 0u) return;
-    // Releases the string at `slot` (its node is the pointer - 0xC); a positive count answer keeps it.
-    auto release = [&](u32 slot, u32 allocator) {
-        const u32 data = word(rt, slot);
-        const u32 node = data - 0xCu;
-        give(ctx, data);
-        if (node == sentinel) return;
-        if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-        call(rt, ctx, 0x08B8542Cu, {node, allocator});
-    };
-    call(rt, ctx, 0x08BEEED0u, {buffer, 0x08CA369Cu, text});
-    const u32 key = call(rt, ctx, 0x089BD4DCu, {self});
-    const u32 found = call(rt, ctx, 0x08968668u, {key, self + 0x1E0u, buffer});
-    if (found != 0u) {
-        call(rt, ctx, 0x08B85EB8u, {found_slot, found, frame.at(2u)});
-        call(rt, ctx, 0x0897F1D8u, {self, found_slot});
-        release(found_slot, frame.at(1u));
-    } else {
-        call(rt, ctx, 0x0897F1D8u, {self, text});
-    }
-    release(buffer, frame.at(0u));
-}
-
 } // namespace st_08940328
 } // namespace gt::game
 
@@ -185,4 +151,3 @@ GT_FUNCTION(0x0894A01Cu, func_0894A01C, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0897F34Cu, gt::game::st_08940328::func_0897F34C, gt::ReturnKind::Word);

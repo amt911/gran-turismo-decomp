@@ -49,31 +49,6 @@ static void push_holder_005(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 i
 
 } // namespace
 
-// getIndexFavorite method: gives `out` (a0) the favorite index, in the collection (a1), of the car named by the a2 arguments
-// at a3, as an integer; a false bool when they name no car.
-void func_0881E9C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 reference = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 engine = engine_of_005(rt, ctx, frame.at(8u), reference);
-    call(rt, ctx, 0x0881BF5Cu, {engine, count, arguments, frame.at(0x10u), frame.at(0xCu)});
-    const u32 code_low = word(rt, frame.at(0x10u));
-    const u32 code_high = word(rt, frame.at(0x14u));
-    if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
-        const u32 holder = frame.at(4u);
-        call(rt, ctx, guest::new_bool_object, {holder, 0u});
-        move_holder_005(rt, ctx, out, holder);
-        return;
-    }
-    const u32 index = word(rt, frame.at(0xCu));
-    const u32 answer = call(rt, ctx, guest::get_index_favorite, {engine, 0u, code_low, code_high, index});
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, guest::new_integer_object, {holder, answer});
-    move_holder_005(rt, ctx, out, holder);
-}
-
 } // namespace st_0881D994
 } // namespace gt::game
 
@@ -225,4 +200,3 @@ GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out
 
 } // namespace gt::game
 
-GT_DECOMP(0x0881E9C4u, gt::game::st_0881D994::func_0881E9C4, gt::ReturnKind::Word);

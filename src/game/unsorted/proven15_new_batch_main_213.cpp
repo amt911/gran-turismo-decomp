@@ -107,10 +107,6 @@ inline float wrap_into_range(float value, float step) {
     return value;
 }
 
-// --- 0x088928F4: a tail thunk ------------------------------------------------------------------------------------
-// a0 points at the word holding the real object; func_08892684 runs in the caller's frame with that word.
-void func_088928F4(Runtime &rt, AllegrexContext &ctx) { tail_call(ctx, 0x08892684u, {word(rt, ctx.gpr[4])}); }
-
 // --- 0x08BD75B4: build a counted wrapper for the source's object and store it into the destination ---------------
 // a0 = destination (two words), a1 = source (word +0 = the object asked through func_089625E0, word +4 = a shared
 // object), a2/a3 = extra arguments for func_089625E0. The shared object's use count is bumped four times while the
@@ -216,4 +212,3 @@ void release_text(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 frame_base) {
 } // namespace gt::game
 
 #define NEW213(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_213_p15::name, gt::ReturnKind::kind)
-NEW213(0x088928F4u, func_088928F4, Word);

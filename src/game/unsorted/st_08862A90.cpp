@@ -26,60 +26,6 @@ namespace st_08862A90 {
 
 using namespace gt::game::structured;
 
-// Sets up the screen of `self` from the two words at argument 1: restarts the object at self+0x98, builds a record on the
-// stack for 0x0888A0F4 (and 0x08917060), then tells the listener at self+0x94 through its virtuals +0x30 and +0x14.
-void func_08866B40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 words = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 name = self + 0x4524u;
-    const u32 slot = self + 0x45D4u;
-    const u32 record = frame.at(0x14u);
-    const u32 first = word(rt, words);
-    const u32 second = word(rt, words + 4u);
-    call(rt, ctx, 0x0890B3D8u, {word(rt, self + 0x98u)});
-    call(rt, ctx, 0x0890B56Cu, {word(rt, self + 0x98u)});
-    call(rt, ctx, 0x0890B3E0u, {word(rt, self + 0x98u), second, 0u}, {1.0f});
-    call(rt, ctx, 0x08AF2640u, {name});
-    const u32 answer = call(rt, ctx, 0x08916C58u, {self + 0x45DCu, first});
-    const u32 count = answer == 0u ? 0u : answer + 4u;
-    put(rt, word(rt, self + 0x98u) + 0x30u, count);
-    const u32 object = word(rt, self + 0x98u);
-    const u32 field_28 = word(rt, object + 0x28u);
-    const u32 field_e0 = word(rt, object + 0xE0u);
-    const u32 field_20 = word(rt, object + 0x20u);
-    const u32 field_8 = word(rt, object + 8u);
-    const u32 field_10 = word(rt, object + 0x10u);
-    const u32 field_18 = word(rt, object + 0x18u);
-    put(rt, frame.at(0x18u), field_20);
-    put(rt, frame.at(0x1Cu), field_8);
-    put(rt, frame.at(0x20u), field_10);
-    put(rt, frame.at(0x24u), field_18);
-    put(rt, frame.at(0x28u), field_28);
-    put(rt, frame.at(0x2Cu), count);
-    put(rt, frame.at(0x38u), field_e0);
-    put(rt, frame.at(0x14u), name);
-    put(rt, frame.at(0x30u), 0u);
-    put(rt, frame.at(0x34u), 0u);
-    put8(rt, frame.at(0x3Cu), 0u);
-    put(rt, frame.at(0x40u), 0u);
-    call(rt, ctx, 0x0888A0F4u, {self + 0x4584u, record, slot, first});
-    if (answer != 0u) call(rt, ctx, 0x08917060u, {answer, record, slot, first});
-    // The fourth argument register still reaches the first virtual: `first`, or what 0x08917060 left there.
-    const u32 fourth = answer != 0u ? argument(ctx, 3) : first;
-    put(rt, word(rt, self + 0x98u) + 0x34u, name);
-    const u32 head = word(rt, self + 0x3F98u);
-    const u32 current = word(rt, self + 0x98u);
-    const u32 listener = word(rt, self + 0x94u);
-    put(rt, frame.at(0u), head);
-    put(rt, frame.at(8u), current);
-    put(rt, frame.at(4u), 0u);
-    const u32 notify = word(rt, word(rt, listener) + 0x30u);
-    const GuestResult notified = call_full(rt, ctx, notify, {listener, frame.at(0u), listener, fourth});
-    const u32 other = word(rt, self + 0x94u);
-    call_virtual(rt, ctx, other, 0x14u, {other, notified.a1});
-}
-
 } // namespace st_08862A90
 } // namespace gt::game
 
@@ -384,4 +330,3 @@ GT_FUNCTION(0x08869BB4u, func_08869BB4, Void, (Game &game, u32 self, u32 key, u3
 
 } // namespace gt::game
 
-GT_DECOMP(0x08866B40u, gt::game::st_08862A90::func_08866B40, gt::ReturnKind::Word);

@@ -729,4 +729,47 @@ GT_FUNCTION(0x08A8E85Cu, func_08A8E85C, Void, (Game &game, u32 object)) {
     func_08B5C078(game, footer, object + 0x6Cu);
 }
 
+// Destructor of an object: sets its table, resets two holders, drops the shared node at +0x74 and tears down its lists and arrays.
+GT_FUNCTION(0x08A8EC08u, func_08A8EC08, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    const u32 record_a = frame.at(0x8u);
+    const u32 record_b = frame.at(0x4u);
+
+    put(game, self, 0x08CCD480u);
+    func_08AAE204(game, record_a, 0x08CF6ED8u);
+    if (self + 0x20u != record_a) gt_core_holder_reset(game, self + 0x20u, word(game, record_a));
+    gt_core_holder_destroy(game, record_a);
+
+    func_08AAE204(game, record_b, 0x08CF6ED8u);
+    if (self + 0x24u != record_b) gt_core_holder_reset(game, self + 0x24u, word(game, record_b));
+    gt_core_holder_destroy(game, record_b);
+
+    const u32 list = word(game, self + 0x74u);
+    const u32 node = list - 0xCu;
+    if (node != 0x08D74FD0u) {
+        const u32 left = func_08B60804(game, list - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(left) <= 0) func_08B8542C(game, node);
+    }
+
+    func_08C2AB00(game, self + 0x6Cu);
+    func_08C2AB4C(game, self + 0x64u);
+    func_08C2AB4C(game, self + 0x5Cu);
+    func_08C2AB98(game, self + 0x54u);
+
+    func_08C2AA30(game, word(game, self + 0x44u), word(game, self + 0x48u));
+    const u32 first = word(game, self + 0x44u);
+    if (first != 0u) func_08A5BC54(game, first);
+    func_08C2B458(game, self + 0x3Cu);
+    func_08C2B458(game, self + 0x34u);
+    gt_core_holder_destroy(game, self + 0x30u);
+    func_08C2AF5C(game, self + 0x28u);
+    gt_core_holder_destroy(game, self + 0x24u);
+    gt_core_holder_destroy(game, self + 0x20u);
+
+    func_08C2AD44(game, word(game, self + 0x14u), word(game, self + 0x18u), frame.at(0x0u));
+    const u32 head_first = word(game, self + 0x14u);
+    if (head_first != 0u) func_08A5BC54(game, head_first);
+    return func_08A780B0(game, self);
+}
+
 } // namespace gt::game

@@ -255,51 +255,6 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 // +0x41 set, then 0x08A1371C(this), the members at +0x10, +0x3C (through its word), this again, +0x240, +0x200, +0x178, +0x140,
 // +0xA0, +0x5C and +0x10 again each torn down, 0x089C16C8(this), and the tail call 0x08A5BC54(this, 0x7C0, 4).
 
-// 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): the list at a0+0x58 is walked while the key (a1+0xF0, a1+0xF4) sorts
-// after a node's range (the +0xF0 / +0xF4 of the object the node's word points at), all comparisons signed (the asm's `slt`); then
-// 0x08B34888(a1+4), the word at +0xA4 = 2, 0x08B1FC10(list, node, a1+0x3C), 0x08B34B24(a1+4) and the tail call
-// 0x08B28C74(a0+0x64).
-void func_08B10A7C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 keyed = ctx.gpr[5];
-    const u32 list = self + 0x58u;
-    // a1 / a2 of the asm after `lw a1, 0xF0(a1)` and `lw a2, 0xF4(a2)`: they stay the key's words through the loop.
-    const u32 key_low = word(rt, keyed + 0xF0u);
-    const u32 key_high = word(rt, keyed + 0xF4u);
-    // v0 / v1 as the asm leaves them: the loop's compare results and the loaded range words. A list that is empty
-    // leaves the entry values in place.
-    const auto slt = [](u32 a, u32 b) -> u32 { return static_cast<s32>(a) < static_cast<s32>(b) ? 1u : 0u; };
-    u32 v0 = ctx.gpr[2];
-    u32 v1 = ctx.gpr[3];
-    u32 node = word(rt, list + 4u);
-    if (node != 0u) {
-        v1 = word(rt, node);                      // lw v1, 0(s1)
-        for (;;) {
-            const u32 range = v1;
-            const u32 low = word(rt, range + 0xF0u);
-            v0 = slt(key_low, low);               // slt v0, a1, a0
-            v1 = word(rt, range + 0xF4u);         // lw v1, 0xF4(v1): the high word, in the delay slot of the bnez
-            if (v0 != 0u) break;                  // key below this range: stop on this node (v0 = 1, v1 = high)
-            v0 = slt(low, key_low);               // slt v0, a0, a1
-            v1 = slt(key_high, v1);               // slt v1, a2, high: delay slot of the bnez below, always run
-            if (v0 == 0u && v1 != 0u) break;      // same low, key_high < high: stop on this node (v0 = 0, v1 = 1)
-            node = word(rt, node + 8u);           // lw s1, 8(s1)
-            if (node == 0u) break;                // bnel not taken: falls out with the last v0 / v1
-            v1 = word(rt, node);                  // bnel delay slot: range of the next node
-        }
-    }
-    const u32 slot = keyed + 4u;
-    ctx.gpr[2] = v0;
-    ctx.gpr[3] = v1;
-    call(rt, ctx, 0x08B34888u, {slot, key_low, key_high});
-    ctx.gpr[2] = 2u;                              // addiu v0, zero, 2 (after the call returns)
-    put(rt, keyed + 0xA4u, 2u);                   // sw v0, 0xA4(s2)
-    call(rt, ctx, 0x08B1FC10u, {list, node, keyed + 0x3Cu});
-    call(rt, ctx, 0x08B34B24u, {slot});
-    tail_call(ctx, 0x08B28C74u, {self + 0x64u});
-}
-
 // 0x08B1A338 (a0 = a source, a1 = a target, a2 = a pair): 0x08B1A2AC(source, target) and 0x08B1A0B4(source); a 0x20-byte block
 // (two zeroed head words, 0x08B34DA8 on its tail) takes the source's {+0, +4} at +0x10/+0x14 - the word at +4 with its count at
 // +4 bumped when set - and the pair at +0x18/+0x1C; 0x08B1F1C4(target+0x2C, block), 0x08B28C74(target), v0 = source.
@@ -309,4 +264,3 @@ void func_08B10A7C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p31::name, gt::ReturnKind::kind)
-NEW949(0x08B10A7Cu, func_08B10A7C, Word);

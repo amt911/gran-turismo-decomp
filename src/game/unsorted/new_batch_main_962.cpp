@@ -116,13 +116,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, u32 source, u32 const
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
-void func_08C27344(Runtime &rt, AllegrexContext &ctx) {
-    make_paired_object(rt, ctx, ctx.gpr[7], 0x08A80214u, 0x08CD3F18u);
-}
-void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
-    make_paired_object(rt, ctx, ctx.gpr[7], 0x08A80214u, 0x08CD3DB0u);
-}
-
 // 0x08C10A58 (a0 = this, a1 = tag, a2 = pointer to the holder, t0 = argument): 0x08AA2A30(t0) answers a value; two
 // Itanium pointer-to-member calls run on the holder's object (members at this + 0x18 / + 0x14 and this + 0x20 /
 // + 0x1C, the second with the first answer as its first argument); 0x0896418C builds the local at sp+0x10 from the
@@ -134,5 +127,3 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x08C27344u, func_08C27344, Word);
-NEW962(0x08C27B50u, func_08C27B50, Word);

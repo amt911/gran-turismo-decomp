@@ -87,66 +87,6 @@ static void put_through_facet_211(Runtime &rt, AllegrexContext &ctx, const Guest
 
 } // namespace
 
-// Destructor of the stream sentry a0: flushes a unit-buffered stream and marks it bad when the flush fails.
-void func_08C700E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentry = argument(ctx, 0);
-    u32 ios = 0u;
-    u32 state = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        if (!sentry_flush_failed_211(rt, ctx, sentry)) return;
-        const u32 stream = word(rt, sentry + 4u);
-        const u32 table = word(rt, stream);
-        give(ctx, table);
-        ios = stream + word(rt, table - 0xCu);
-        state = word(rt, ios + 0x14u) | 1u;
-    }
-    tail_call(ctx, 0x08C54CFCu, {ios, state});
-}
-
-// Destructor of the stream sentry a0 (another copy of 0x08C700E8).
-void func_08C70190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentry = argument(ctx, 0);
-    u32 ios = 0u;
-    u32 state = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        if (!sentry_flush_failed_211(rt, ctx, sentry)) return;
-        const u32 stream = word(rt, sentry + 4u);
-        const u32 table = word(rt, stream);
-        give(ctx, table);
-        ios = stream + word(rt, table - 0xCu);
-        state = word(rt, ios + 0x14u) | 1u;
-    }
-    tail_call(ctx, 0x08C54CFCu, {ios, state});
-}
-
-// Constructor of the stream sentry a0 over the stream a1; a stream that is not good gets bit 4 raised (0x08C54CFC).
-void func_08C70314(Runtime &rt, AllegrexContext &ctx) {
-    u32 ios = 0u;
-    u32 state = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        if (open_sentry_211(rt, ctx, argument(ctx, 0), argument(ctx, 1), ios, state)) return;
-    }
-    tail_call(ctx, 0x08C54CFCu, {ios, state});
-}
-
-// Constructor of the stream sentry a0 over the stream a1 (another copy of 0x08C70314).
-void func_08C703AC(Runtime &rt, AllegrexContext &ctx) {
-    u32 ios = 0u;
-    u32 state = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        if (open_sentry_211(rt, ctx, argument(ctx, 0), argument(ctx, 1), ios, state)) return;
-    }
-    tail_call(ctx, 0x08C54CFCu, {ios, state});
-}
-
 } // namespace st_08C6F458
 } // namespace gt::game
 
@@ -207,7 +147,3 @@ GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C700E8u, gt::game::st_08C6F458::func_08C700E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C70190u, gt::game::st_08C6F458::func_08C70190, gt::ReturnKind::Word);
-GT_DECOMP(0x08C70314u, gt::game::st_08C6F458::func_08C70314, gt::ReturnKind::Word);
-GT_DECOMP(0x08C703ACu, gt::game::st_08C6F458::func_08C703AC, gt::ReturnKind::Word);

@@ -7,8 +7,11 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
@@ -152,6 +155,70 @@ GT_FUNCTION(0x0899CAF0u, func_0899CAF0, Word, (Game &game, u32 self)) {
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_089BA380(game, self);
+}
+
+// Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
+// elements of the container at self+0x28, hands it to slot 0xCC of the object at self+0x24, then frees it. Always returns 1.
+GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x50u);
+    if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u) return 1u;
+    if (word(game, self + 0x24u) == 0u) return 1u;
+    const u32 source = self + 0x28u;
+    const u32 container = word(game, source);
+    if (container == 0u) gt_core_null_object_check(game);
+    const u32 first_element = word(game, container + 0x14u);
+    const s32 elements = static_cast<s32>(word(game, container + 0x18u) - first_element) >> 2;
+    const u32 count = static_cast<u32>(elements) + 1u;
+    const u32 bytes = count << 2;
+    put(game, frame.at(0x14u), 0u);
+    put(game, frame.at(0x18u), 0u);
+    put(game, frame.at(0x1Cu), 0u);
+    const u32 block = func_08A5BC20(game, bytes, 4u);
+    put(game, frame.at(0x1Cu), block + bytes);
+    put(game, frame.at(0x14u), block);
+    put(game, frame.at(0x18u), block);
+    func_08A76AA0(game, frame.at(4u));
+    func_08B85AF4(game, block, count, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(4u));
+
+    const u32 begin = word(game, frame.at(0x14u));
+    put(game, frame.at(0x18u), begin + bytes);
+    put(game, frame.at(8u), word(game, self + 0x1Cu));
+    func_08A76AAC(game, frame.at(0xCu), frame.at(8u));
+    if (begin != frame.at(0xCu)) gt_core_holder_reset(game, begin, word(game, frame.at(0xCu)));
+    gt_core_holder_destroy(game, frame.at(0xCu));
+
+    if (elements != 0) {
+        u32 index = 0u;
+        u32 cursor = 4u;
+        do {
+            const u32 vector = word(game, source);
+            const u32 to = word(game, frame.at(0x14u)) + cursor;
+            const u32 from = cursor - 4u + word(game, vector + 0x14u);
+            ++index;
+            cursor += 4u;
+            if (to != from) gt_core_holder_reset(game, to, word(game, from));
+        } while (index < static_cast<u32>(elements));
+    }
+
+    const u32 holder = frame.at(0x10u);
+    func_08A76AA0(game, holder);
+    const u32 object = word(game, self + 0x24u);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 begin_now = word(game, frame.at(0x14u));
+    const u32 end_now = word(game, frame.at(0x18u));
+    const u32 method = word(game, table + 0xCCu);
+    low_word_before(game, table);
+    high_word_before(game, begin_now);
+    const u32 size_now = static_cast<u32>(static_cast<s32>(end_now - begin_now) >> 2);
+    call_address(game, method, {object, holder, size_now, begin_now});
+    gt_core_holder_destroy(game, holder);
+    func_08B856B0(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), frame.at(0u));
+
+    const u32 free_begin = word(game, frame.at(0x14u));
+    if (free_begin != 0u) func_08A5BC54(game, free_begin);
+    return 1u;
 }
 
 GT_FUNCTION(0x0899D000u, func_0899D000, Word, (Game &game)) {
@@ -578,12 +645,138 @@ GT_FUNCTION(0x0899E304u, func_0899E304, Void, (Game &game, u32 self)) {
     func_08A5BC54(game, self);
 }
 
+// Registers the script members of `object`: sets its name through method 0x108, takes a weak reference to the shared
+// handle at +0x38 (releasing the previous one), then registers the functions and values under their names.
+GT_FUNCTION(0x0899E370u, func_0899E370, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x30u);
+    const u32 text = frame.at(4u);
+    const u32 set_name = word(game, word(game, object) + 0x108u);
+    func_08B85EB8(game, text, 0x08CA496Cu, frame.at(1u));
+    call_address(game, set_name, {object, text});
+    const u32 data = word(game, text);
+    if (data - 0xCu != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, data - 0xCu);
+    }
+    const u32 handle = func_089A24E4(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x0899E668u);
+    func_08B878E8(game, object, 0x08CA48B8u, 0x0899E6A8u, 0x0899E6A8u);
+    func_08B878E8(game, object, 0x08CA48DCu, 0x0899E7A8u, 0x0899E7A8u);
+    func_08B878E8(game, object, 0x08CA4978u, 0x0899E8A8u, 0x0899E8A8u);
+    func_08B878E8(game, object, 0x08CA4988u, 0x0899E9A8u, 0x0899E9A8u);
+    func_08B878E8(game, object, 0x08CA4990u, 0x0899EB14u, 0x0899EB14u);
+    func_08B878E8(game, object, 0x08CA48E4u, 0x0899EC14u, 0x0899EC14u);
+    func_08B878E8(game, object, 0x08CA48E8u, 0x0899ED14u, 0x0899ED14u);
+    func_08B878E8(game, object, 0x08CA49A0u, 0x0899EE14u, 0x0899EE14u);
+    func_08B878E8(game, object, 0x08CA49ACu, 0x0899EF08u, 0x0899EF08u);
+    func_08B878E8(game, object, 0x08CA49B8u, 0x0899EFFCu, 0x0899EFFCu);
+    func_08B878E8(game, object, 0x08CA48ECu, 0x0899F2D4u, 0x0899F2D4u);
+    func_08B878E8(game, object, 0x08CA48F4u, 0x0899F3D4u, 0x0899F3D4u);
+    func_08B878E8(game, object, 0x08CA4950u, 0x0899F4C8u, 0x0899F4C8u);
+    func_08B8D51C(game, object, 0x08CA49C0u, 0x0899F5CCu, 0u);
+    put(game, frame.at(0x10u), word(game, 0x08C8C4DCu));
+    put(game, frame.at(0x14u), word(game, 0x08C8C4E0u));
+    put(game, frame.at(0x8u), word(game, 0x08C8C4D4u));
+    put(game, frame.at(0xCu), word(game, 0x08C8C4D8u));
+    func_08BF44D0(game, object, 0x08CA48ACu, frame.at(0x10u), frame.at(0x8u));
+    func_08B87108(game, object, 0x08CA49C8u, 0x0899DE64u);
+    func_08B87108(game, object, 0x08CA49D4u, 0x0899DDA0u);
+    return func_08B87108(game, object, 0x08CA49E0u, 0x0899FCE8u);
+}
+
 GT_FUNCTION(0x0899E668u, func_0899E668, Word, (Game &game, u32 out)) {
     Frame frame(game, 0x20u);
     const u32 made = frame.at(0u);
     func_0899E024(game, made);
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
     return gt_core_holder_destroy(game, made);
+}
+
+// count > 0: reads two floats from the object built from arg (virtual slot 0x84, then 0x54) into the holder (func_0899D0B0 / 14C).
+// Otherwise: appends the two floats of a new object to the holder's vector at +0x14 and copies the filled holder to *result.
+GT_FUNCTION(0x0899EFFCu, func_0899EFFC, Word, (Game &game, u32 result, u32 source, u32 count, u32 arg)) {
+    Frame frame(game, 0x40u);
+    if (static_cast<s32>(count) > 0) {
+        const u32 holder_slot = frame.at(0x14u);
+        const u32 object_slot = frame.at(0x10u);
+        func_0899DD60(game, holder_slot, source);
+        func_08A98674(game, object_slot, arg);
+        u32 holder = 0u;
+        u32 object = 0u;
+        const auto load = [&]() {
+            holder = word(game, holder_slot);
+            object = word(game, object_slot);
+            if (holder == 0u) {
+                gt_core_null_object_check(game);
+                object = word(game, object_slot);
+            }
+            if (object == 0u) gt_core_null_object_check(game);
+        };
+        const auto read_float = [&](u32 temporary, u32 selector) {
+            const u32 table = word(game, object);
+            const u32 method = word(game, table + 0x84u);
+            low_word_before(game, table);
+            high_word_before(game, method);
+            call_address(game, method, {temporary, object, selector});
+            const u32 value = word(game, temporary);
+            if (value == 0u) gt_core_null_object_check(game);
+            return call_virtual(game, value, 0x54u, {value}).f0;
+        };
+        load();
+        const u32 low = frame.at(0xCu);
+        float amount = read_float(low, 0u);
+        func_0899D0B0(game, holder, amount);
+        gt_core_holder_destroy(game, low);
+        load();
+        const u32 high = frame.at(8u);
+        amount = read_float(high, 1u);
+        func_0899D14C(game, holder, amount);
+        gt_core_holder_destroy(game, high);
+        gt_core_holder_destroy(game, object_slot);
+        return gt_core_holder_destroy(game, holder_slot);
+    }
+    const u32 object_slot = frame.at(0x10u);
+    const u32 holder_slot = frame.at(0x14u);
+    func_0899DD60(game, object_slot, source);
+    func_08A98A70(game, holder_slot);
+    u32 holder = 0u;
+    u32 object = 0u;
+    const auto load = [&]() {
+        holder = word(game, holder_slot);
+        object = word(game, object_slot);
+        if (holder == 0u) {
+            gt_core_null_object_check(game);
+            object = word(game, object_slot);
+        }
+        if (object == 0u) gt_core_null_object_check(game);
+    };
+    const auto append = [&](u32 temporary) {
+        const u32 vector = holder + 0x14u;
+        const u32 end = word(game, vector + 4u);
+        if (end == word(game, vector + 8u)) {
+            func_08B8A03C(game, vector, end, temporary);
+            return;
+        }
+        if (end != 0u) func_08A76ABC(game, end, temporary);
+        put(game, vector + 4u, word(game, vector + 4u) + 4u);
+    };
+    load();
+    const u32 temporary = frame.at(4u);
+    adhoc_new_float_object(game, temporary, func_0899D0A8(game, object));
+    append(temporary);
+    gt_core_holder_destroy(game, temporary);
+    load();
+    const u32 temporary2 = frame.at(0u);
+    adhoc_new_float_object(game, temporary2, func_0899D144(game, object));
+    append(temporary2);
+    gt_core_holder_destroy(game, temporary2);
+    if (result != holder_slot) gt_core_holder_reset(game, result, word(game, holder_slot));
+    gt_core_holder_destroy(game, holder_slot);
+    return gt_core_holder_destroy(game, object_slot);
 }
 
 // func_0899F658(this): func_089BA5D4(this), then the smart pointers +0x160..+0x16C reset.

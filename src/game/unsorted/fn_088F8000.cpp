@@ -493,6 +493,66 @@ GT_FUNCTION(0x088F960Cu, func_088F960C, Void, (Game &game, u32 a0)) {
     put8(game, q + 0x14u, static_cast<u8>(flag));
 }
 
+// Refreshes the byte at state+0x14 through the helper's virtual +8, asks `source` (virtual +0x28) for an item, resizes the
+// entry list of the owner's state to the item's size (virtual +8) and fills it from the item (virtual +0xC), then 0x08B1C324(list, index).
+// a0 = owner, a1 = request, a2 = source. Returns the last call's result, or the item when the request has no list.
+GT_FUNCTION(0x088F9658u, func_088F9658, Word, (Game &game, u32 owner, u32 request, u32 source)) {
+    Frame frame(game, 0x60u);
+    const u32 state = word(game, owner + 8u);
+    if (u8_at(game, state + 0x14u) == 0u) {
+        const u32 helper = word(game, state + 0x10u);
+        if (helper != 0u) {
+            const GuestResult flag = call_virtual(game, helper, 8u, {helper, state + 4u});
+            put8(game, state + 0x14u, flag.v0);
+        }
+    }
+    const u32 object = word(game, owner + 8u);
+    const GuestResult made = call_virtual(game, source, 0x28u, {source});
+    const u32 item = made.v0;
+    if (item == 0u) return item;
+    const u32 list = object + 0x40u;
+    const u32 request_list = word(game, request + 0x10u);
+    const u32 old_index = word(game, list + 4u);
+    if (request_list == 0u) return item;
+    func_08B1BEEC(game, list, request_list);
+    const u32 index = word(game, list + 4u);
+    const u32 old_entry = object + old_index * 12u + 0x10u;
+    const u32 old_vector = old_entry + 0xCu;
+    const u32 old_begin = word(game, old_vector);
+    const u32 old_end = word(game, old_vector + 4u);
+    const s32 old_count = static_cast<s32>(old_end - old_begin) >> 5;
+    const u32 vector = object + index * 12u + 0x10u + 0xCu;
+    const u32 wanted = call_virtual(game, item, 8u, {item, old_begin}).v0;
+    for (u32 offset = 0x10u; offset < 0x30u; offset += 4u) put(game, frame.at(offset), 0u);
+    const u32 first = word(game, vector);
+    const u32 last = word(game, vector + 4u);
+    const u32 have = static_cast<u32>(static_cast<s32>(last - first) >> 5);
+    if (wanted < have) {
+        func_08BBA6AC(game, vector, first + (wanted << 5), last);
+    } else {
+        func_08BBB178(game, vector, last, wanted - have, frame.at(0x10u));
+    }
+    u32 cursor = word(game, vector);
+    if (static_cast<s32>(wanted) > 0) {
+        u32 i = 0;
+        do {
+            const GuestResult got = call_virtual(game, item, 0xCu, {item, i, frame.at(0u)});
+            const bool in_range = static_cast<s32>(i) < old_count;
+            if (got.v0 != 0u || !in_range) {
+                func_088FFFF8(game, cursor, frame.at(0u));
+            } else {
+                const u32 from = word(game, old_vector) + (i << 5);
+                u32 words[8];
+                for (u32 k = 0; k < 8u; ++k) words[k] = word(game, from + 4u * k);
+                for (u32 k = 0; k < 8u; ++k) put(game, cursor + 4u * k, words[k]);
+            }
+            ++i;
+            cursor += 0x20u;
+        } while (i != wanted);
+    }
+    return func_08B1C324(game, list, index);
+}
+
 // 0x088F9888 (a0 = self, a1 = value): vtable 0x08CC3F08, +4 = 0, an 0x18-byte block from 0x08B62344 with vtable
 // 0x08CC3FD8 at +0 / 0x08CC4004 at +4 / zero +8..+0x10 / byte +0x14 = 0 stored at +8; the guarded 0x08D76140 global
 // (vtable 0x08CC4090) initialized once; then self+0xC = the guard vtable pointer and block+0x10 = the value.
@@ -1014,6 +1074,40 @@ GT_FUNCTION(0x088FB2D0u, func_088FB2D0, Word, (Game &game, u32 a0, u32 a1, u32 f
         } while (index != 3u);
     }
     return code;
+}
+
+// Re-splits two boxes while their flags (from func_088FB2D0 against `object`) still overlap, at most while depth < 3.
+// Gives 0 when both flag sets share a bit, 1 when both are clear or the depth limit is reached.
+GT_FUNCTION(0x088FB3D8u, func_088FB3D8, Word, (Game &game, u32 object, u32 first, u32 second, u32 depth)) {
+    Frame frame(game, 0x30u);
+    if (static_cast<s32>(depth) >= 3) return 1u;
+    put(game, frame.at(0u), func_088FB2D0(game, object, first, depth));
+    const u32 answer = func_088FB2D0(game, object, second, depth);
+    u32 low = word(game, frame.at(0u));
+    put(game, frame.at(4u), answer);
+    if ((answer & low) != 0u) return 0u;
+    u32 either = answer | low;
+    while (either != 0u) {
+        const u32 start = low != 0u ? first : second;
+        const u32 slot = frame.at(low != 0u ? 0u : 4u);
+        const u32 flags = word(game, slot);
+        static constexpr struct {
+            u32 flag;
+            u32 offset;
+            u32 mode;
+        } kRules[] = {{1u, 8u, 2u}, {2u, 0x14u, 2u}, {4u, 4u, 1u}, {8u, 0x10u, 1u}, {0x10u, 0u, 0u}, {0x20u, 0xCu, 0u}};
+        for (const auto &rule : kRules) {
+            if ((flags & rule.flag) == 0u) continue;
+            func_088FB338(game, start, first, second, rule.mode, float_at(game, object + rule.offset));
+            break;
+        }
+        put(game, slot, func_088FB2D0(game, object, start, depth));
+        low = word(game, frame.at(0u));
+        const u32 high = word(game, frame.at(4u));
+        if ((high & low) != 0u) return 0u;
+        either = high | low;
+    }
+    return 1u;
 }
 
 // func_088FB560(this, n): adds n to the word at +0x8 when it is set.

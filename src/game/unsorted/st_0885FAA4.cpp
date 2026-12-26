@@ -44,48 +44,6 @@ static void install_callbacks_020(Runtime &rt, AllegrexContext &ctx, u32 self) {
 
 } // namespace
 
-// Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
-void func_08861FD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self);
-    if (u8_at(rt, owner + 0x3FDBu) != 0u) {
-        call(rt, ctx, 0x08861CB0u,
-             {self, word(rt, owner + 0x5ACu) + 4u, u8_at(rt, owner + 0x3FD8u), u8_at(rt, owner + 0x3FD9u),
-              u8_at(rt, owner + 0x3FDAu), 1u});
-    }
-    for (u32 i = 0u; i < 8u; ++i) put8(rt, owner + 0x3E98u + i * 0x18u, 0xFFu);
-    const u32 side = word(rt, owner + 0x3E78u) ^ 1u;
-    const u32 settings = word(rt, owner + 0x5ACu);
-    put(rt, owner + 0x3E78u, side);
-    const u32 base = owner + side * 7224u + 0x600u;
-    const u32 block = base + 8u;
-    call(rt, ctx, 0x0888AB4Cu, {block, u8_at(rt, settings + 0x27u) ^ 1u, settings});
-    put(rt, word(rt, owner + 0x5B8u) + 0x34u, block);
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 record = owner + 0x4120u + i * 0x50u;
-        const u32 target = base + 0x1578u + i * 0x1B0u;
-        if (u8_at(rt, record + 0x17u) == 0u) continue;
-        u32 key_low = 0xFFFFFFFFu;
-        u32 key_high = 0xFFFFFFFFu;
-        if (u8_at(rt, record + 0x1Au) != 0u) {
-            key_low = word(rt, record + 0x30u);
-            key_high = word(rt, record + 0x34u);
-        }
-        // a3 and, below, a1 are not set here: they pass on as the last call left them.
-        call(rt, ctx, 0x0888A9B8u, {block, i, record + 6u, argument(ctx, 3), key_low, key_high, 1u});
-        put_unaligned(rt, target + 8u, unaligned_word(rt, record));
-        const u32 first = word(rt, record + 0x38u);
-        const u32 second = word(rt, record + 0x3Cu);
-        put(rt, target, first);
-        put(rt, target + 4u, second);
-        const u32 object = call(rt, ctx, 0x0885E41Cu, {self, argument(ctx, 1), first, second});
-        put16(rt, object + 0xAu, 0u);
-        put8(rt, object + 8u, i);
-    }
-    put16(rt, block + 0x1C32u, call(rt, ctx, 0x0885E4B8u, {self}));
-}
-
 } // namespace st_0885FAA4
 } // namespace gt::game
 
@@ -327,4 +285,3 @@ GT_FUNCTION(0x088622CCu, func_088622CC, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08861FD0u, gt::game::st_0885FAA4::func_08861FD0, gt::ReturnKind::Word);

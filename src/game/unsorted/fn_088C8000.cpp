@@ -4,6 +4,7 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -14,6 +15,66 @@
 namespace gt::game {
 
 using namespace structured;
+
+// a0 = a scene object, a1 = an argument object. Returns 0 while a0+4 or the byte at a0+8 is zero, or when a0+0 is
+// zero; a negative signed a0+0xC is returned as is. Otherwise sets up the graphics state, calls 0x08AF6CE0 with the
+// entry for index = a0+0xC, runs the two 0x088C7948 passes once when a0+0xC4 >= 0, the 0x088C8130 branch when
+// a0+0x148 < 0, and the 0x088C7D50 branch when both floats are non-negative. Ends in the tail jump to 0x08AFBEF4.
+GT_FUNCTION(0x088C8330u, func_088C8330, Word, (Game &game, u32 self, u32 argument)) {
+    Frame frame(game, 0x10u);
+    if (word(game, self + 0x04u) == 0u) return 0u;
+    if (u8_at(game, self + 0x08u) == 0u) return 0u;
+    if (word(game, self) == 0u) return 0u;
+    const u32 index = word(game, self + 0x0Cu);
+    if (static_cast<s32>(index) < 0) return index;
+    func_08B5711C(game, 0x481u);
+    func_08B58874(game, 0x6Fu);
+    func_08B5877C(game, 6u, 0.05f);
+    func_08B54FB8(game, 0x6Au);
+    func_08B54FB8(game, 0x64u);
+    func_08B54FB8(game, 0x78u);
+    func_08B58874(game, 0x8002u);
+    func_08B58874(game, 0x70u);
+    func_08B54FB8(game, 0x6Cu);
+    func_08B58A74(game, 0u);
+    func_08B58AD0(game, 1u, 1u, 1u, 1u);
+    func_08B54FB8(game, 0x6Du);
+    func_08B55AAC(game, 0u, 1u);
+    func_08B55AAC(game, 2u, 0x8000u);
+    func_08B55AAC(game, 1u, 0u);
+    func_08B55AAC(game, 5u, 1u);
+    func_08B55AAC(game, 6u, 1u);
+    func_08B55AAC(game, 4u, 1u);
+    func_08B55AAC(game, 3u, 1u);
+    func_08B55B90(game);
+    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+    func_08B58874(game, 2u);
+    const u32 current = word(game, self + 0x0Cu);
+    const u32 table = word(game, self);
+    const u32 entries = word(game, table + 0x18u);
+    const u32 entry = (((current << 2) + (current << 4)) - current) << 3;
+    func_08AF6CE0(game, entries + entry);
+    float value = float_at(game, self + 0xC4u);
+    if (0.0f <= value) {
+        func_088C7948(game, self, self + 0x44u, 1u);
+        func_088C7948(game, self, self + 0x84u, 0u);
+        value = float_at(game, self + 0xC4u);
+    }
+    if (0.0f <= value && float_at(game, self + 0x148u) < 0.0f) {
+        func_08B54FB8(game, 2u);
+        func_088C8130(game, self, argument);
+    }
+    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+    if (0.0f <= float_at(game, self + 0xC4u) && 0.0f <= float_at(game, self + 0x148u)) {
+        func_08B54FB8(game, 2u);
+        func_088C7D50(game, self, argument, 0.3f);
+    }
+    func_08B54FB8(game, 0x8002u);
+    func_08B58A74(game, 1u);
+    func_08B58874(game, 0x6Au);
+    frame.close();
+    return func_08AFBEF4(game);
+}
 
 GT_FUNCTION(0x088C85C0u, func_088C85C0, Word, (Game &game, u32, u32 a1)) {
     u32 kept_v1 = 0u;
@@ -160,6 +221,70 @@ GT_FUNCTION(0x088C8954u, func_088C8954, Word, (Game &game)) {
     return func_08AF20E8(game, 0x08CE3BC0u);
 }
 
+// Samples two edges of the ground from distance x to a little further: picks the surface kind of each edge, then stores 20 pairs of
+// points snapped to the ground, 24 bytes each, at self + 0x8E4.
+GT_FUNCTION(0x088C9088u, func_088C9088, Void, (Game &game, u32 self, float x)) {
+    Frame frame(game, 0xD0u);
+    const auto copy_vector = [&](u32 to, u32 from) {
+        const u32 first = word(game, from);
+        const u32 second = word(game, from + 4u);
+        const u32 third = word(game, from + 8u);
+        put(game, to, first);
+        put(game, to + 4u, second);
+        put(game, to + 8u, third);
+    };
+
+    u32 first_kind = 9u;
+    if (func_088D2C30(game, word(game, self + 4u), 9u) == 0u)
+        first_kind = func_088D2C30(game, word(game, self + 4u), 2u) != 0u ? 2u : 6u;
+    u32 second_kind = 8u;
+    if (func_088D2C30(game, word(game, self + 4u), 8u) == 0u)
+        second_kind = func_088D2C30(game, word(game, self + 4u), 1u) != 0u ? 1u : 6u;
+
+    const float x_far = x + float_of(0x3F99999Au);
+    func_088D32E0(game, frame.at(0x18u), word(game, self + 4u), first_kind, x);
+    func_088D32E0(game, frame.at(0x24u), word(game, self + 4u), first_kind, x_far);
+    func_088D32E0(game, frame.at(0x30u), word(game, self + 4u), second_kind, x);
+    func_088D32E0(game, frame.at(0x3Cu), word(game, self + 4u), second_kind, x_far);
+
+    copy_vector(frame.at(0x48u), frame.at(0x30u));
+    func_08B4AA68(game, frame.at(0x48u), frame.at(0x48u), frame.at(0x18u));
+    copy_vector(frame.at(0x54u), frame.at(0x3Cu));
+    func_08B4AA68(game, frame.at(0x54u), frame.at(0x54u), frame.at(0x24u));
+
+    const float near_length = std::sqrt(func_08B4A720(game, frame.at(0x48u)));
+    const float far_length = std::sqrt(func_08B4A720(game, frame.at(0x54u)));
+    const float near_step = near_length / 20.0f;
+    const float far_step = far_length / 20.0f;
+    func_08B4A5E8(game, frame.at(0x48u), 1.0f / std::sqrt(func_08B4A720(game, frame.at(0x48u))));
+    func_08B4A5E8(game, frame.at(0x54u), 1.0f / std::sqrt(func_08B4A720(game, frame.at(0x54u))));
+
+    for (s32 i = 0; i != 20; ++i) {
+        const float index = static_cast<float>(i);
+        float near_distance = psp_mul(near_step, index);
+        float far_distance = psp_mul(far_step, index);
+        if (near_length < near_distance) near_distance = near_length;
+        if (far_length < far_distance) far_distance = far_length;
+
+        copy_vector(frame.at(0xCu), frame.at(0x48u));
+        func_08B4A5E8(game, frame.at(0xCu), near_distance);
+        copy_vector(frame.at(0x60u), frame.at(0x18u));
+        func_08B4AA34(game, frame.at(0x60u), frame.at(0x60u), frame.at(0xCu));
+
+        copy_vector(frame.at(0u), frame.at(0x54u));
+        func_08B4A5E8(game, frame.at(0u), far_distance);
+        copy_vector(frame.at(0x6Cu), frame.at(0x24u));
+        func_08B4AA34(game, frame.at(0x6Cu), frame.at(0x6Cu), frame.at(0u));
+
+        func_088C896C(game, self, frame.at(0x60u));
+        func_088C896C(game, self, frame.at(0x6Cu));
+
+        const u32 out = self + 0x8E4u + static_cast<u32>(i) * 24u;
+        copy_vector(out, frame.at(0x60u));
+        copy_vector(out + 12u, frame.at(0x6Cu));
+    }
+}
+
 GT_FUNCTION(0x088C95C4u, func_088C95C4, Void, (Game &game, u32, u32 a1, u32 a2)) {
     func_088C9544(game, 0x08CE30D4u, a1, a2);
 }
@@ -263,6 +388,75 @@ GT_FUNCTION(0x088C98F0u, func_088C98F0, Void, (Game &game, u32 source, u32 dest)
     put(game, dest + 8u, bits_of(z));
 }
 
+// Graphics pass of the object (self) with context: sets up the render state, draws each of its stages with two images and,
+// if the index at +0x24 is not negative, an extra layer. Does nothing while the object is not ready.
+GT_FUNCTION(0x088C9F48u, func_088C9F48, Word, (Game &game, u32 self, u32 context)) {
+    Frame frame(game, 0x30u);
+    s32 extra_index = 0;
+    if (word(game, self + 0xCu) == 0u || word(game, self + 0x10u) == 0u) return 0u;
+    const u32 ready = word(game, self + 0x14u);
+    if (ready == 0u) return 0u;
+    const u32 resources = word(game, self + 0x18u);
+    if (resources == 0u) return ready;
+    const s32 first_image = s32_at(game, self + 0x1Cu);
+    if (first_image < 0) return static_cast<u32>(first_image);
+    const s32 second_image = s32_at(game, self + 0x20u);
+    if (second_image < 0) return static_cast<u32>(second_image);
+    if (func_08AF6D14(game, resources) == 0u) return 0u;
+
+    func_08B5711C(game, 0x481u);
+    func_08B58874(game, 0x6Fu);
+    func_08B5877C(game, 6u, float_of(0x3D4CCCCDu));
+    func_08B54FB8(game, 0x6Au);
+    func_08B54FB8(game, 0x64u);
+    func_08B54FB8(game, 0x78u);
+    func_08B58874(game, 0x8002u);
+    func_08B58874(game, 0x70u);
+    func_08B54FB8(game, 0x6Cu);
+    func_08B58A74(game, 0u);
+    func_08B58AD0(game, 1u, 1u, 1u, 1u);
+    func_08B55AAC(game, 0u, 1u);
+    func_08B55AAC(game, 2u, 0x8000u);
+    func_08B55AAC(game, 1u, 0u);
+    func_08B55AAC(game, 5u, 1u);
+    func_08B55AAC(game, 6u, 1u);
+    func_08B55AAC(game, 4u, 1u);
+    func_08B55AAC(game, 3u, 1u);
+    func_08B55B90(game);
+    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+    func_08B58874(game, 2u);
+
+    for (s32 index = 0; index < s32_at(game, self + 0x28u); ++index) {
+        const u32 stage = self + static_cast<u32>(index) * 0x108u;
+        const u32 first = word(game, self + 0x1Cu);
+        const u32 first_owner = word(game, self + 0x18u);
+        const u32 first_array = word(game, first_owner + 0x18u);
+        func_08AF6CE0(game, first_array + first * 152u);
+        func_088C9918(game, self, stage + 0x60u, 0u);
+        func_088C9918(game, self, stage + 0xA0u, 1u);
+        const u32 second = word(game, self + 0x20u);
+        const u32 second_owner = word(game, self + 0x18u);
+        const u32 second_array = word(game, second_owner + 0x18u);
+        func_08AF6CE0(game, second_array + second * 152u);
+        func_088C9918(game, self, stage + 0xE0u, 0u);
+        func_088C9918(game, self, stage + 0x120u, 1u);
+    }
+
+    extra_index = s32_at(game, self + 0x24u);
+    if (extra_index >= 0) {
+        const u32 array = word(game, word(game, self + 0x18u) + 0x18u);
+        func_08AF6CE0(game, array + static_cast<u32>(extra_index) * 152u);
+        func_08B584D0(game, 0x400u, 0x302u, 1u);
+        func_088C9C08(game, self, context);
+        func_08B54FB8(game, 0x8002u);
+        func_08B58A74(game, 1u);
+        func_08B58874(game, 0x6Du);
+    }
+    frame.close();
+    if (extra_index >= 0) return func_08B58874(game, 0x6Au);
+    return func_08AFBEF4(game);
+}
+
 // func_088CA28C / func_088C85C0(): a global object's update, when its guard word is set.
 GT_FUNCTION(0x088CA28Cu, func_088CA28C, Word, (Game &game, u32, u32 a1)) {
     u32 kept_v1 = 0u;
@@ -319,6 +513,152 @@ GT_FUNCTION(0x088CA654u, func_088CA654, Word, (Game &game)) {
 GT_FUNCTION(0x088CA668u, func_088CA668, Word, (Game &game)) {
     put(game, 0x08CE6E00u, 0x08CC1730u);
     return func_08AF20E8(game, 0x08CE6E00u);
+}
+
+// Basis/sampling step for the object at self+0xC: picks a mode and variant through virtual slot 0x18 according to the
+// flag byte, samples twice with func_088CA2BC and twice with func_088C969C, builds an orthonormal matrix from frame
+// vectors and transforms the four 16-byte output vectors through it. scale is f12.
+GT_FUNCTION(0x088CA740u, func_088CA740, Void, (Game &game, u32 self, u32 out, u32 flag, float scale)) {
+    flag &= 0xFFu;
+    Frame frame(game, 0xF0u);
+    const u32 vec_a = frame.at(0x10u);
+    const u32 vec_b = frame.at(0x40u);
+    const u32 vec_c = frame.at(0x20u);
+    u32 mode;
+    u32 variant;
+    if (flag != 0u) {
+        const u32 object = word(game, self + 0xCu);
+        if (call_virtual(game, object, 0x18u, {object, 9u}).v0 != 0u) {
+            mode = 9u;
+            variant = 8u;
+        } else if (call_virtual(game, word(game, self + 0xCu), 0x18u, {word(game, self + 0xCu), 2u}).v0 != 0u) {
+            mode = 2u;
+            variant = 1u;
+        } else {
+            mode = 6u;
+            variant = 5u;
+        }
+    } else {
+        const u32 object = word(game, self + 0xCu);
+        if (call_virtual(game, object, 0x18u, {object, 8u}).v0 != 0u) {
+            mode = 8u;
+            variant = 7u;
+        } else if (call_virtual(game, word(game, self + 0xCu), 0x18u, {word(game, self + 0xCu), 1u}).v0 != 0u) {
+            mode = 1u;
+            variant = 0u;
+        } else {
+            mode = 6u;
+            variant = 5u;
+        }
+    }
+    u32 low = word(game, self + 0x30u);
+    u32 high = word(game, self + 0x34u);
+    u64 sampled = func_088CA2BC(game, self, mode, low, high, vec_a, vec_b, 0.0f, scale);
+    low = static_cast<u32>(sampled);
+    high = static_cast<u32>(sampled >> 32);
+    put(game, self + 0x30u, low);
+    put(game, self + 0x34u, high);
+    sampled = func_088CA2BC(game, self, mode, low, high, vec_c, 0u, 0.0f, scale + 1.0f);
+    low = static_cast<u32>(sampled);
+    high = static_cast<u32>(sampled >> 32);
+    put(game, self + 0x30u, low);
+    put(game, self + 0x34u, high);
+    sampled = func_088C969C(game, self, mode, low, high, vec_a);
+    low = static_cast<u32>(sampled);
+    high = static_cast<u32>(sampled >> 32);
+    put(game, self + 0x30u, low);
+    put(game, self + 0x34u, high);
+    sampled = func_088C969C(game, self, mode, low, high, vec_c);
+    low = static_cast<u32>(sampled);
+    high = static_cast<u32>(sampled >> 32);
+    put(game, self + 0x30u, low);
+    put(game, self + 0x34u, high);
+    put_float(game, frame.at(0x00u), float_at(game, vec_a));
+    put_float(game, frame.at(0x04u), float_at(game, vec_a + 4u));
+    put_float(game, frame.at(0x08u), float_at(game, vec_a + 8u));
+    put_float(game, frame.at(0x0Cu), 1.0f);
+    put_float(game, frame.at(0x1Cu), 1.0f);
+    put_float(game, frame.at(0x2Cu), 1.0f);
+    put(game, frame.at(0x4Cu), 0u);
+    func_08B4A8D4(game, frame.at(0u), frame.at(0u), vec_c);
+    put_float(game, frame.at(0x1Cu), 1.0f);
+    put_float(game, frame.at(0x30u), float_at(game, frame.at(0x00u)));
+    put_float(game, frame.at(0x34u), float_at(game, frame.at(0x04u)));
+    put_float(game, frame.at(0x38u), float_at(game, frame.at(0x08u)));
+    put(game, frame.at(0x3Cu), 0u);
+    const float length_a = std::sqrt(func_08B4A744(game, frame.at(0x30u)));
+    func_08B4A6A0(game, frame.at(0x30u), 1.0f / length_a);
+    put(game, frame.at(0x4Cu), 0u);
+    const float length_b = std::sqrt(func_08B4A744(game, vec_b));
+    func_08B4A6A0(game, vec_b, 1.0f / length_b);
+    func_08B4A82C(game, frame.at(0x60u), vec_b, frame.at(0x30u));
+    put_float(game, frame.at(0x80u), float_at(game, vec_b));
+    put_float(game, frame.at(0x84u), float_at(game, vec_b + 4u));
+    put_float(game, frame.at(0x88u), float_at(game, vec_b + 8u));
+    put_float(game, frame.at(0x8Cu), float_at(game, vec_b + 0xCu));
+    put_float(game, frame.at(0x90u), float_at(game, frame.at(0x30u)));
+    put_float(game, frame.at(0x94u), float_at(game, frame.at(0x34u)));
+    put_float(game, frame.at(0x98u), float_at(game, frame.at(0x38u)));
+    put_float(game, frame.at(0x9Cu), float_at(game, frame.at(0x3Cu)));
+    put_float(game, frame.at(0xA0u), float_at(game, vec_a));
+    put_float(game, frame.at(0xA4u), float_at(game, vec_a + 4u));
+    put_float(game, frame.at(0xA8u), float_at(game, vec_a + 8u));
+    put_float(game, frame.at(0xACu), float_at(game, vec_a + 0xCu));
+    const float cross_x = float_at(game, frame.at(0x60u));
+    const float cross_y = float_at(game, frame.at(0x64u));
+    const float cross_z = float_at(game, frame.at(0x68u));
+    put_float(game, frame.at(0x70u), cross_x);
+    put_float(game, frame.at(0x74u), cross_y);
+    put_float(game, frame.at(0x78u), cross_z);
+    put(game, frame.at(0x7Cu), 0u);
+    put_float(game, frame.at(0x50u), cross_x);
+    put_float(game, frame.at(0x54u), cross_y);
+    put_float(game, frame.at(0x58u), cross_z);
+    put(game, frame.at(0x5Cu), 0u);
+    if (variant < 2u) flag ^= 1u;
+    const float two = 2.0f;
+    const u32 second = out + 0x10u;
+    const u32 third = out + 0x20u;
+    const u32 fourth = out + 0x30u;
+    if (flag != 0u) {
+        put(game, out, 0u);
+        put_float(game, out + 4u, 1.0f);
+        put(game, out + 8u, 0u);
+        put_float(game, out + 0xCu, 1.0f);
+        put_float(game, second, 1.0f);
+        put_float(game, second + 4u, 1.0f);
+        put(game, second + 8u, 0u);
+        put_float(game, second + 0xCu, 1.0f);
+        put_float(game, third, 1.0f);
+        put_float(game, third + 4u, two);
+        put(game, third + 8u, 0u);
+        put_float(game, third + 0xCu, 1.0f);
+        put(game, fourth, 0u);
+        put_float(game, fourth + 4u, two);
+        put_float(game, fourth + 0xCu, 1.0f);
+        put(game, fourth + 8u, 0u);
+    } else {
+        put(game, out, 0u);
+        put_float(game, out + 4u, 1.0f);
+        put(game, out + 8u, 0u);
+        put_float(game, out + 0xCu, 1.0f);
+        put_float(game, second, -1.0f);
+        put_float(game, second + 4u, 1.0f);
+        put(game, second + 8u, 0u);
+        put_float(game, second + 0xCu, 1.0f);
+        put_float(game, third, -1.0f);
+        put_float(game, third + 4u, two);
+        put(game, third + 8u, 0u);
+        put_float(game, third + 0xCu, 1.0f);
+        put(game, fourth, 0u);
+        put_float(game, fourth + 4u, two);
+        put(game, fourth + 8u, 0u);
+        put_float(game, fourth + 0xCu, 1.0f);
+    }
+    func_08B4A774(game, out, frame.at(0x70u), out);
+    func_08B4A774(game, second, frame.at(0x70u), second);
+    func_08B4A774(game, third, frame.at(0x70u), third);
+    func_08B4A774(game, fourth, frame.at(0x70u), fourth);
 }
 
 // func_088CA28C with other constants:

@@ -1717,6 +1717,59 @@ GT_FUNCTION(0x08B8B0BCu, func_08B8B0BC, Void, (Game &game, u32 first, u32 last))
     } while (current != last);
 }
 
+// std::__push_heap over 24-byte elements: base is the element array, hole the index to fill, top the top index and value
+// the element to place. Moves parents down while the parent compares less than value, then puts value in the hole; the
+// final vector assignment is a tail call when the addresses differ.
+GT_FUNCTION(0x08B8B630u, func_08B8B630, Void, (Game &game, u32 base, u32 hole, u32 top, u32 value)) {
+    Frame frame(game, 0x30u);
+    s32 parent = static_cast<s32>(hole - 1u) / 2;
+    const auto slot = [&](u32 index) { return base + index * 24u; };
+    u32 tail_destination = 0u;
+    u32 tail_source = 0u;
+    bool tail = false;
+    const auto assign_vector = [&](u32 destination, u32 source) {
+        if (destination != source) func_08B8AD88(game, destination, source);
+    };
+    const auto place_value = [&]() -> bool {
+        const u32 first = word(game, value);
+        const u32 second = word(game, value + 4u);
+        put(game, slot(hole), first);
+        put(game, slot(hole) + 4u, second);
+        tail_destination = slot(hole) + 8u;
+        tail_source = value + 8u;
+        return tail_destination != tail_source;
+    };
+    bool done = false;
+    if (static_cast<s32>(top) >= static_cast<s32>(hole)) {
+        tail = place_value();
+        done = true;
+    }
+    while (!done) {
+        const u32 parent_slot = slot(static_cast<u32>(parent));
+        const bool parent_less = func_08B8A72C(game, word(game, parent_slot + 8u), word(game, parent_slot + 0xCu),
+                                                word(game, value + 8u), word(game, value + 0xCu)) != 0u;
+        if (!parent_less) {
+            tail = place_value();
+            break;
+        }
+        const u32 parent_first = word(game, parent_slot);
+        const u32 parent_second = word(game, parent_slot + 4u);
+        put(game, slot(hole), parent_first);
+        put(game, slot(hole) + 4u, parent_second);
+        assign_vector(slot(hole) + 8u, parent_slot + 8u);
+        hole = static_cast<u32>(parent);
+        if (static_cast<s32>(top) >= static_cast<s32>(hole)) {
+            tail = place_value();
+            break;
+        }
+        parent = static_cast<s32>(hole - 1u) / 2;
+    }
+    if (tail) {
+        frame.close();
+        func_08B8AD88(game, tail_destination, tail_source);
+    }
+}
+
 // 0x08B8B7B4: the sift-down of a heap of 24-byte records
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // The records are 24 bytes: two words at +0 / +4 and a three-word vector at +8 (begin, end, capacity end); the comparator
@@ -1859,6 +1912,85 @@ GT_FUNCTION(0x08B8B9E8u, func_08B8B9E8, Void, (Game &game, u32 begin, u32 end)) 
         func_08B8A644(game, held2, word(game, frame.at(0x2Cu)));
         const u32 live = word(game, frame.at(0x28u));
         if (live != 0u) func_08A5BC54(game, live);
+    }
+}
+
+// Introsort over 24-byte elements {word, word, vector at +8} compared by vectors (0x08B8A72C), [first, last) with depth limit.
+// Fewer than 17 elements returns; at depth 0 falls back to heap sort; otherwise copies the median of first/middle/last, partitions
+// with 0x08B8B4A4, frees the copy, recurses on the upper part and loops on the lower one.
+GT_FUNCTION(0x08B8BF44u, func_08B8BF44, Void, (Game &game, u32 first, u32 last, u32 limit)) {
+    Frame frame(game, 0x60u);
+    const auto count_between = [](u32 high, u32 low) {
+        return static_cast<u32>(signed_of(high - low) >> 3) * 0xAAAAAAABu;
+    };
+    u32 count = count_between(last, first);
+    put(game, frame.at(0x24u), limit);  // the original keeps the limit in this slot for the loop
+    put(game, frame.at(0x20u), first);
+    if (signed_of(count) < 17) return;
+    if (word(game, frame.at(0x24u)) == 0u) {
+        func_08B8BC08(game, first, last, last);
+        return;
+    }
+    put(game, frame.at(0x28u), first + 8u);  // first element's vector, kept in this slot
+    const auto less = [&](u32 left, u32 left_end, u32 right, u32 right_end) {
+        return func_08B8A72C(game, left, left_end, right, right_end) != 0u;
+    };
+    const auto first_end = [&]() { return word(game, word(game, frame.at(0x28u)) + 4u); };
+    u32 depth = limit;
+    u32 iterations = 0u;
+    for (;;) {
+        const u32 half = static_cast<u32>(signed_of(count + (count >> 31)) >> 1);
+        const u32 middle = first + half * 24u;
+        const u32 tail = last - 0x18u;
+        const auto middle_less_tail = [&]() {
+            return less(word(game, middle + 8u), word(game, middle + 0xCu), word(game, tail + 8u), word(game, tail + 0xCu));
+        };
+        const auto first_less_tail = [&]() {
+            return less(word(game, first + 8u), first_end(), word(game, tail + 8u), word(game, tail + 0xCu));
+        };
+        --depth;
+        u32 pivot;
+        if (less(word(game, first + 8u), first_end(), word(game, middle + 8u), word(game, middle + 0xCu))) {
+            if (middle_less_tail()) pivot = middle;
+            else if (first_less_tail()) pivot = tail;
+            else pivot = first;
+        } else {
+            if (first_less_tail()) pivot = first;
+            else if (middle_less_tail()) pivot = tail;
+            else pivot = middle;
+        }
+        const u32 pivot_copy = frame.at(8u);
+        const u32 pivot_high = word(game, pivot + 4u);
+        const u32 pivot_low = word(game, pivot);
+        put(game, pivot_copy + 4u, pivot_high);
+        put(game, pivot_copy, pivot_low);
+        const u32 bytes = (word(game, pivot + 0xCu) - word(game, pivot + 8u)) & ~1u;
+        put(game, frame.at(0x14u), 0u);
+        put(game, frame.at(0x10u), 0u);
+        put(game, frame.at(0x18u), 0u);
+        const u32 block = func_08A5BC20(game, bytes, 4u);
+        const u32 capacity = block + bytes;
+        put(game, frame.at(0x10u), block);
+        put(game, frame.at(0x14u), block);
+        const u32 source_begin = word(game, pivot + 8u);
+        const u32 source_end = word(game, pivot + 0xCu);
+        put(game, frame.at(0x18u), capacity);
+        const u32 end = func_08B8A654(game, source_begin, source_end, block);
+        put(game, frame.at(0x14u), end);
+        const u32 split = func_08B8B4A4(game, first, last, pivot_copy);
+        func_08B8A644(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
+        const u32 begin = word(game, frame.at(0x10u));
+        if (begin != 0u) func_08A5BC54(game, begin);
+        func_08B8BF44(game, split, last, depth);
+        count = count_between(split, word(game, frame.at(0x20u)));
+        last = split;
+        if (signed_of(count) < 17) break;
+        const u32 stop_at = word(game, frame.at(0x24u));
+        ++iterations;
+        if (stop_at == iterations) {
+            func_08B8BC08(game, first, last, last);
+            break;
+        }
     }
 }
 

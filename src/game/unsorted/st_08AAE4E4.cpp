@@ -45,53 +45,6 @@ static void drop_block_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag
 
 } // namespace
 
-// Fills the 0x40-byte structure at sp+0 with three temporaries (strings at sp+8 and sp+0xC, value a2 in the third): the
-// pair from 0x08C35350(self+0x24, string) is stored at sp+0x14 (high) and sp+0 / sp+0x10 (low), its low byte at sp+4.
-void func_08AAE678(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 third = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first = frame.at(0x8u);
-    const u32 second = frame.at(0xCu);
-    call(rt, ctx, 0x08A6972Cu, {first});
-    call(rt, ctx, 0x08AAE214u, {second, third});
-    call_full(rt, ctx, 0x08C35350u, {self + 0x24u, first});
-    const u32 low = given(ctx);
-    const u32 high = given_high(ctx);
-    put(rt, frame.at(0x14u), high);
-    put(rt, frame.at(0x0u), low);
-    put8(rt, frame.at(0x4u), u8_at(rt, frame.at(0x14u)));
-    put(rt, frame.at(0x10u), low);
-    call(rt, ctx, guest::holder_destroy, {second});
-    call(rt, ctx, 0x08A69D68u, {first});
-}
-
-// Converts the signed halfword at a0+0x14 to a soft double (0x08B71CE0) and, when it is negative, multiplies it by 7.5
-// (0x08B71328 with the double 7.5 = 0x40F00000_00000000). Returns the 64-bit result.
-void func_08AAFD80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const s32 index = s16_at(rt, self + 0x14u);
-    GuestFrame frame(ctx, 0x10u);
-    call_full(rt, ctx, 0x08B71CE0u, {static_cast<u32>(index)});
-    const u32 low = given(ctx);
-    const u32 high = given_high(ctx);
-    give_pair(ctx, low, high);  // a call that never writes v0/v1 hands back the double
-    if (index < 0) call_full(rt, ctx, 0x08B71328u, {low, high, 0u, 0x40F00000u});
-}
-
-// Converts the signed byte at a0+0x14 to a soft double (0x08B71CE0) and, when it is negative, multiplies it by 3.75
-// (0x08B71328 with the double 3.75 = 0x40700000_00000000). Returns the 64-bit result.
-void func_08AB1504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const s32 index = s8_at(rt, self + 0x14u);
-    GuestFrame frame(ctx, 0x10u);
-    call_full(rt, ctx, 0x08B71CE0u, {static_cast<u32>(index)});
-    const u32 low = given(ctx);
-    const u32 high = given_high(ctx);
-    give_pair(ctx, low, high);  // a call that never writes v0/v1 hands back the double
-    if (index < 0) call_full(rt, ctx, 0x08B71328u, {low, high, 0u, 0x40700000u});
-}
-
 } // namespace st_08AAE4E4
 } // namespace gt::game
 
@@ -194,6 +147,3 @@ GT_FUNCTION(0x08AB0D10u, func_08AB0D10, Word, (Game &game, u32 self, u32 target)
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AAE678u, gt::game::st_08AAE4E4::func_08AAE678, gt::ReturnKind::Word);
-GT_DECOMP(0x08AAFD80u, gt::game::st_08AAE4E4::func_08AAFD80, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08AB1504u, gt::game::st_08AAE4E4::func_08AB1504, gt::ReturnKind::DoubleWord);

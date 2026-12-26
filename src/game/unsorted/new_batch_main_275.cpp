@@ -523,37 +523,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // Branches: the virtual form of each pointer (both are taken only for an object whose table entry has the low bit).
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08C73C00 (a0 = a value object holding a string cell, a1 = the compare's first argument, a2 = the start index,
-// a3 = the compare's third argument): scan [start, length) of the string with 0x08B79998(a1, byte, a3) and return
-// the index of the first byte where it answers ZERO; object->+0xC-relative length = word(word(*a0) - 0xC).
-// v0 = the index, or -1 when the range is empty or no byte matched. Branches: the range test and the answer test.
-void func_08C73C00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 compare_argument = ctx.gpr[5];
-    const u32 third = ctx.gpr[7];
-    u32 index = ctx.gpr[6];
-    u32 result = 0xFFFFFFFFu;
-    u32 data = word(rt, self);
-    if (index < word(rt, data - 0xCu)) {
-        for (;;) {
-            const u32 answer = call_set(rt, ctx, 0x08B79998u,
-                                        {compare_argument, signed_byte(rt, data + index), third});
-            if (answer == 0u) {
-                result = index;
-                break;
-            }
-            data = word(rt, self);
-            ++index;
-            if (!(index < word(rt, data - 0xCu))) {
-                result = 0xFFFFFFFFu;
-                break;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08C73A98 (a0 = a value object holding a string cell, a1 = the compare's first argument, a2 = the start index,
 // a3 = the compare's third argument): scan [start, length) with 0x08B79998(a1, byte, a3) and return the index of the
 // first byte where it answers NON-ZERO. A zero third argument short-circuits to -1 before the string is read.
@@ -626,7 +595,6 @@ void func_08C73C00(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183::name, gt::ReturnKind::kind)
-NEW183(0x08C73C00u, func_08C73C00, Word);
 
 // ---- from main-session batch 184 (draft de1925ab72a27e744a1462626a54ec58f139ef30) ----
 // New batch main 184 (main session): functions no src/ file defines or registers, written by hand from
@@ -936,34 +904,6 @@ u32 dispatch_pair(Runtime &rt, AllegrexContext &ctx, u32 last_call) {
 // 0x08C9084C, the destination, that position and the four varargs (t2/t3 go to the va area at sp+0x820 with t0/t1).
 // 0x08B373EC finishes the text into sp+0x400 with the va area and 0x08AD8464 reads it. v0 = the last answer.
 
-// 0x08B22204 (a0 = the object, a1/a2 = two members): a constructor. The vtable 0x08CD9538 at +0, the member at +4
-// built by 0x08B28DCC, the two arguments at +0x2C / +0x30, the members at +0x34 (0x08C4FB18 with the object) and +0x40
-// (0x08C4FB30), the vtable words 0x08D68B7C at +0x5C / +0x60 and zeros at +0x64..+0x6C. With a non-zero member at
-// +0x30 the work ends in the tail call 0x08B221B4(member, object); otherwise v0 = 0x08D68B7C.
-void func_08B22204(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    u32 member;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CD9538u);
-        call(rt, ctx, 0x08B28DCCu, {self + 4u, first});
-        put(rt, self + 0x2Cu, first);
-        put(rt, self + 0x30u, second);
-        call(rt, ctx, 0x08C4FB18u, {self + 0x34u, self});
-        call(rt, ctx, 0x08C4FB30u, {self + 0x40u});
-        member = word(rt, self + 0x30u);
-        put(rt, self + 0x60u, 0x08D68B7Cu);
-        put(rt, self + 0x5Cu, 0x08D68B7Cu);
-        put(rt, self + 0x64u, 0u);
-        put(rt, self + 0x68u, 0u);
-        put(rt, self + 0x6Cu, 0u);
-    }
-    if (member != 0u) tail_call(ctx, 0x08B221B4u, {member, self});
-    ctx.gpr[2] = 0x08D68B7Cu;
-}
-
 // 0x08B59F6C (a0 = a table, a1 = the wanted word): a hash probe. A zero wanted word answers 1. The index at +0x202
 // (0xFF ends the walk) picks a 0x10-byte slot; a slot whose word at +8 equals the wanted one runs
 // 0x08B59BC0(table, table + 0x202, index) and 0x08B59D6C(table, index) and answers 1, and otherwise the slot's byte
@@ -974,35 +914,6 @@ void func_08B22204(Runtime &rt, AllegrexContext &ctx) {
 // string, a1 = the key, a2 = that length). A node whose compare is zero and whose length equals the key's ends the
 // walk; a non-zero compare or a different length moves to the node's next word at +0. v0 = the node reached (the
 // sentinel when the list ends).
-
-// 0x08C7366C (a0 = a string holder, a1 = an object, a2 = a last index bound, a3 = an argument): the holder's string
-// (word at +0 with its length at -0xC) is scanned backwards from min(a2, length - 1) with at most length positions:
-// 0x08B79998(object, the byte, a3) answers 0 for the character looked for, and the position found is the answer.
-// A zero-length string or no match answers -1.
-void func_08C7366C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 bound = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 length = word(rt, word(rt, self) - 0xCu);
-    s32 position = -1;
-    if (length != 0u) {
-        const u32 last = length - 1u;
-        position = static_cast<s32>(bound < last ? bound : last);
-        const u32 positions = static_cast<u32>(position) + 1u;
-        for (u32 checked = 0u;; ++checked) {
-            const u32 character = static_cast<u32>(signed_byte(rt, word(rt, self) + static_cast<u32>(position)));
-            if (call(rt, ctx, 0x08B79998u, {object, character, argument}) == 0u) break;
-            position -= 1;
-            if (checked + 1u == positions) {
-                position = -1;
-                break;
-            }
-        }
-    }
-    ctx.gpr[2] = static_cast<u32>(position);
-}
 
 // 0x0886E6F8 (a0 = the object): a destructor. The vtable 0x08CBF770 at +0, then 0x0886A8B8(object, i, 0) for i = 0..2,
 // 0x0886AA0C(object, 2), (object, 5) and (object, 6). A non-zero member at +0x74 is released through its vtable's
@@ -1019,8 +930,6 @@ void func_08C7366C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN185(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_185::name, gt::ReturnKind::kind)
-MAIN185(0x08B22204u, func_08B22204, Word);
-MAIN185(0x08C7366Cu, func_08C7366C, Word);
 
 // ---- from main-session batch 186 (draft 742be889fd5930ee26cf31110a885ae8a3c966fb) ----
 // New batch main 186: 30 functions written as structured C from `tools.disasm`.
@@ -1105,44 +1014,6 @@ s32 rope_byte(Runtime &rt, AllegrexContext &ctx, u32 node, u32 index) {
     }
 }
 
-
-// 0x08C73B40 (a0 = an object whose word 0 is a byte base, a1 = a value, a2 = a start index, a3 = a context): the
-// count is the word at (base - 0xC) — a zero count, or a null context, answers -1. From max(index, count - 1)
-// downwards each byte of the base goes to func_08B79998(value, byte, context): the first non-zero answer returns
-// that index, and running off the start answers -1. The base pointer is re-read from the object every step.
-void func_08C73B40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 start = ctx.gpr[6];
-    const u32 context = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 count = word(rt, word(rt, self) - 0xCu);
-    if (count == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    if (context == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 last = count - 1u;
-    u32 index = start;
-    if (start >= last) index = last;  // sltu + movz: the smaller of the two, unsigned
-    const u32 steps = index + 1u;
-    // The original tests its counter after the call, so a start index of -1 (steps wraps to 0) walks the range
-    // forever instead of not at all: a do-while keeps that.
-    u32 step = 0u;
-    do {
-        const u32 character = static_cast<u32>(signed_byte(rt, word(rt, self) + index));
-        if (call(rt, ctx, 0x08B79998u, {value, character, context}) != 0u) {
-            ctx.gpr[2] = index;
-            return;
-        }
-        ++step;
-        index -= 1u;
-    } while (step != steps);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
 
 // --- the 184-byte group ------------------------------------------------------------------------------------
 // 0x0887F704 (a0 = an object): a destructor. Vtable 0x08CC11C8 at +0 and 0x08CC1204 at +0x70 (in the delay slot of
@@ -1341,5 +1212,4 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
-NEW186(0x08C73B40u, func_08C73B40, Word);
 

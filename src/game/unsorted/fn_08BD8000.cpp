@@ -4,12 +4,51 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+
+// Replaces an object's vtable, releases its member shared pointers and the buffer it owns, then runs its finalizer.
+GT_FUNCTION(0x08BD972Cu, func_08BD972C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CC5608u);
+    release_block(game, word(game, object + 0x148u));
+    release_block(game, word(game, object + 0x140u));
+    const u32 buffer = word(game, object + 0x54u);
+    const u32 inner = buffer - 0xCu;
+    if (inner != 0x08D75298u) {
+        const u32 users = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
+        if (!(static_cast<s32>(users) > 0)) func_08B93554(game, inner);
+    }
+    release_block(game, word(game, object + 0x50u));
+    release_block(game, word(game, object + 0x48u));
+    release_block(game, word(game, object + 0x3Cu));
+    return func_08BD7388(game, object);
+}
+
+// Destroys the chain owned by the object: clears its vtable, releases its holders and string, then frees it.
+GT_FUNCTION(0x08BD9C44u, func_08BD9C44, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CC5588u);
+    release_block(game, word(game, object + 0x168u));
+    release_block(game, word(game, object + 0x160u));
+    release_block(game, word(game, object + 0x154u));
+    release_block(game, word(game, object + 0x14Cu));
+    release_block(game, word(game, object + 0x144u));
+    const u32 data = word(game, object + 0x54u);
+    const u32 header = data - 0xCu;
+    if (header != 0x08D75298u && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B93554(game, header);
+    }
+    release_block(game, word(game, object + 0x50u));
+    release_block(game, word(game, object + 0x48u));
+    release_block(game, word(game, object + 0x3Cu));
+    return func_08BD6D84(game, object);
+}
 
 GT_FUNCTION(0x08BDA3CCu, func_08BDA3CC, Word, (Game &game, u32 a0)) {
     put(game, a0, 0x08CC5678u);

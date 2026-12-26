@@ -165,94 +165,7 @@ void vtable_dtor_free(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, s
 // Group 2: singles
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08A1AAB8(this): o = func_08A1AA6C(); when o != 0 and func_08B1A844() == 0: f = (float)(int)(*(0x08CFFAAC))[0xF0] * 1.0e-6; unless the byte at
-// 0x08CFFB70 is set, o's virtual slot 0x11C runs with f; then slot 0x120 runs with f as a tail call. When o == 0 the function leaves with v0 = 0, and when
-// func_08B1A844 answered non-zero v0 = hi(0x08CFFAAC) (the delay slot of that branch is the `lui`).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object (the `beqz` lands on the epilogue, v0 = 0), a busy answer from func_08B1A844
-// (the `bnez` lands on the epilogue with v0 = hi(0x08CFFAAC) from its delay slot, the `lui`) and the flag byte set (the `bnez` skips the first virtual call, its delay slot already
-// computed the float, and lands on `lw v0, 0(s0)` for the tail call).
-void func_08A1AAB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kTimeBase = 0x08CFFAACu, kFlag = 0x08CFFB70u;
-    std::uint32_t object;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        object = call_keep(rt, ctx, 0x08A1AA6Cu, {});
-        if (object == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const std::uint32_t busy = call_keep(rt, ctx, 0x08B1A844u, {});
-        if (busy != 0u) {
-            ctx.gpr[2] = hi16(kTimeBase);
-            return;
-        }
-        const std::uint32_t block = word(rt, kTimeBase);
-        const std::uint32_t skip = rt.memory().load8(kFlag);
-        const float ticks = static_cast<float>(static_cast<std::int32_t>(word(rt, block + 0xF0u)));
-        const float seconds = psp_mul(ticks, std::bit_cast<float>(0x358637BDu));
-        if (skip == 0u) (void)call_keep(rt, ctx, word(rt, word(rt, object) + 0x11Cu), {object}, {seconds});
-        ctx.fpr[12] = seconds;
-    }
-    const std::uint32_t vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    tail_call(ctx, word(rt, vtable + 0x120u), {object});
-}
-
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// func_08BDB970(first, last): a range of 8-byte elements shorter than 17 elements is the tail call func_08BDB8A0(first, last) (v0 = 1); otherwise
-// func_08BDB8A0(first, first + 0x80) sorts the first sixteen and every later element is inserted with func_08BDB52C(&element, element[0], element[1]).
-// v0 / v1 / f0 are the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): seventeen elements or more (the `bnez` falls through; the loop's `bnel` reloads a2
-// in its likely delay slot, a3 at the top). The routes only call it with short ranges, which take the tail call.
-void func_08BDB970(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], last = ctx.gpr[5];
-    if (static_cast<std::int32_t>(last - first) < 0x88) {
-        ctx.gpr[2] = 1u;
-        tail_call(ctx, 0x08BDB8A0u, {first, last});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    std::uint32_t cursor = first + 0x80u;
-    GuestResult result = call_keep(rt, ctx, 0x08BDB8A0u, {first, cursor}, {});
-    if (last != cursor) {
-        do {
-            const std::uint32_t element = cursor;
-            const std::uint32_t low = word(rt, element), high = word(rt, element + 4u);
-            cursor += 8u;
-            result = call_keep(rt, ctx, 0x08BDB52Cu, {element, ctx.gpr[5], low, high}, {});
-        } while (last != cursor);
-    }
-    take(ctx, result);
-}
-
-// func_089D9DA4(this, flag): when the byte this[0x8C] is already flag (low 8 bits), v0 = that byte. Otherwise a = func_089D83F4(this), b = func_089D8410(this)
-// (floats), this[0x8C] = flag and the tail call func_089D9B88(this) with f12 = b + ((this[0x27] - (a + b)) - (this[0x24] - a)).
-// Branches: both outcomes of every test occur in the compared cases.
-void func_089D9DA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], flag = ctx.gpr[5] & 0xFFu;
-    float argument;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t current = rt.memory().load8(self + 0x8Cu);
-        if (current == flag) {
-            ctx.gpr[2] = current;
-            return;
-        }
-        const float a = call_keep(rt, ctx, 0x089D83F4u, {self}, {}).f0;
-        const float b = call_keep(rt, ctx, 0x089D8410u, {self}, {}).f0;
-        float tail = float_at(rt, self + 0x9Cu);
-        const float sum = a + b;
-        float other = float_at(rt, self + 0x90u);
-        rt.memory().store8(self + 0x8Cu, static_cast<std::uint8_t>(flag));
-        other = other - a;
-        tail = tail - sum;
-        tail = tail - other;
-        argument = b + tail;
-    }
-    ctx.fpr[12] = argument;
-    tail_call(ctx, 0x089D9B88u, {self});
-}
 
 // String assignment (52 instructions; basic_string::operator=(const basic_string &) of the 1-byte-character string with its reference-counted
 // representation at data - 0xC: {length, capacity, refcount}): this = a0 (one word, the data pointer), a1 = the source (the address of its data pointer).
@@ -389,9 +302,6 @@ void member_virtual_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
 // Registered wrappers of the families
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B3FA98 with other constants:
-void func_08B3FA6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_then_tail_const(rt, ctx, 0x08B3F838u, 0x00000002u, 0x08B3F7A8u); }
-
 }  // namespace
 }  // namespace hot_batch_80
 }  // namespace gt::game
@@ -400,10 +310,6 @@ void func_08B3FA6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 // Group 1
 // Not registered (every compared case stored the value already there (no case changed memory), so the gate cannot see its stores): HOT80(0x08870448u, func_08870448, Word);
 // Not registered (the only compared case saw a null field (nothing stored), so the gate cannot see its store or the tail call): HOT80(0x08BD2D24u, func_08BD2D24, Word);
-HOT80(0x08B3FA6Cu, func_08B3FA6C, Word);
 // Not registered (its compared cases changed no memory (the family's body is proven through func_08C012FC, but this member's own constants were not seen by a case that changed memory)): HOT80(0x08BF7980u, func_08BF7980, Word);
 // Group 2
-HOT80(0x08A1AAB8u, func_08A1AAB8, Word);
 // Not registered (the compared cases all had an empty range, so the gate cannot see its stores): HOT80(0x08C2B76Cu, func_08C2B76C, Word);
-HOT80(0x08BDB970u, func_08BDB970, Word);
-HOT80(0x089D9DA4u, func_089D9DA4, Word);

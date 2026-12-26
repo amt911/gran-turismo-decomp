@@ -56,25 +56,6 @@ void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 
 } // namespace
 
-// Reads 4 bytes through the stream's virtual slot 0x110 (self, &local, 4) and stores them in *a1 as a big-endian word
-// (zero first, as the original). Two functions with this exact body: 0x08AA1B84 and 0x08AA1C2C.
-void read_big_endian_word(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[6] = 4u;
-    ctx.gpr[3] = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x110u);
-    call_set(rt, ctx, ctx.gpr[2], {ctx.gpr[4], frame.at(0u), 4u});
-    put(rt, out, 0u);
-    std::uint32_t value = 0u;
-    for (std::uint32_t i = 0; i < 4u; ++i) value = (value << 8u) | rt.memory().load8(frame.at(i));
-    put(rt, out, value);
-    ctx.gpr[2] = value;
-    ctx.gpr[4] = value;
-    ctx.gpr[3] = frame.at(4u);
-    ctx.gpr[5] = frame.at(4u);
-}
-
 // The object at +4 (func_08A5BB7C reports 0x08CB30B0 when it is null), then a tail jump to `target`(object, a1).
 void forward_checked(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const std::uint32_t argument = ctx.gpr[5];
@@ -138,9 +119,6 @@ void half_field_native(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), field});
     assign_and_destroy(rt, ctx, result, frame.at(0u));
 }
-void func_08851760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x15Au, true); }
-void func_08851864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x158u, false); }
-
 // The object a source local holds after `fill`(&local) (func_08A5BB7C reports `report` when null), passed to `use`; the
 // local is released. Shared by the script natives below.
 std::uint32_t use_filled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t local, std::uint32_t fill,
@@ -199,9 +177,6 @@ void func_08853AEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ha
 } // namespace gt::game
 
 #define HOT135(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_135::name, gt::ReturnKind::kind)
-HOT135(0x08AA1B84u, read_big_endian_word, Word);
-HOT135(0x08851760u, func_08851760, Void);
-HOT135(0x08851864u, func_08851864, Void);
 // HOT135(0x08AA8F88u, func_08AA8F88, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA9028u, func_08AA9028, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA90B8u, func_08AA90B8, Void);  // no comparable synthetic case yet

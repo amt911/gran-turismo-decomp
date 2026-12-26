@@ -22,23 +22,6 @@ static void assign_and_destroy_797(Runtime &rt, AllegrexContext &ctx, u32 destin
 
 } // namespace
 
-// Fills the string holder `destination` from the object 0x08B099C8 finds for the one at 0x08CF6648, or with
-// what 0x08A76AAC builds when there is none.
-void func_08A2F3FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 0x08CF0000u);
-    const u32 owner = call(rt, ctx, 0x08B099C8u, {word(rt, 0x08CF6648u)});
-    if (owner != 0u) {
-        call(rt, ctx, 0x08A31D60u, {owner, 0x08CF6ED8u});
-        call(rt, ctx, 0x08A32174u, {frame.at(4u)});
-        assign_and_destroy_797(rt, ctx, destination, frame.at(4u));
-    } else {
-        call(rt, ctx, 0x08A76AACu, {frame.at(0u), 0x08CF6ED8u});
-        assign_and_destroy_797(rt, ctx, destination, frame.at(0u));
-    }
-}
-
 } // namespace st_08A2DFE4
 } // namespace gt::game
 
@@ -104,4 +87,3 @@ GT_FUNCTION(0x08A32454u, func_08A32454, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A2F3FCu, gt::game::st_08A2DFE4::func_08A2F3FC, gt::ReturnKind::Word);

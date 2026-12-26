@@ -42,36 +42,6 @@ static void copy_scoped_float_pair_564(Runtime &rt, AllegrexContext &ctx, u32 ma
 
 } // namespace
 
-// Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x0897E844 builds.
-void func_0897E884(Runtime &rt, AllegrexContext &ctx) {
-    copy_scoped_float_pair_564(rt, ctx, 0x0897E844u, 0x08CA3400u);
-}
-
-// Scales the pair of floats at +0x130 / +0x134 of the object in a0 by (f12, f13) after calling 0x0896ABF4, keeps a copy at
-// +0x1AC / +0x1B0 and sets the byte +0x1B4. Returns 1.
-void func_08989060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = argument(ctx, 0) + 0xF0u;
-    const float scale_x = float_argument(ctx, 0);
-    const float scale_y = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0896ABF4u);
-    const float height = float_at(rt, member + 0x44u);
-    const float width = float_at(rt, member + 0x40u);
-    put8(rt, member + 0xC4u, 1u);
-    const float scaled_y = psp_mul(scale_y, height);
-    const float scaled_x = psp_mul(scale_x, width);
-    put_float(rt, member + 0xC0u, scaled_y);
-    put_float(rt, member + 0xBCu, scaled_x);
-    put_float(rt, member + 0x40u, scaled_x);
-    put_float(rt, member + 0x44u, scaled_y);
-    give(ctx, 1u);
-}
-
-// Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x089896CC builds.
-void func_0898970C(Runtime &rt, AllegrexContext &ctx) {
-    copy_scoped_float_pair_564(rt, ctx, 0x089896CCu, 0x08CA39F0u);
-}
-
 } // namespace st_08978080
 } // namespace gt::game
 
@@ -283,6 +253,3 @@ GT_FUNCTION(0x089899A8u, func_089899A8, Void, (Game &game, u32 a0, u32 source)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x0897E884u, gt::game::st_08978080::func_0897E884, gt::ReturnKind::Word);
-GT_DECOMP(0x08989060u, gt::game::st_08978080::func_08989060, gt::ReturnKind::Word);
-GT_DECOMP(0x0898970Cu, gt::game::st_08978080::func_0898970C, gt::ReturnKind::Word);

@@ -1,4 +1,5 @@
 // Functions from 08A50000 on, in address order.
+#include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -30,6 +31,59 @@ GT_FUNCTION(0x08A5069Cu, func_08A5069C, Word, (Game &game, u32 self)) {
     u32 object = word(game, self + 0x10u);
     if (object == 0u) object = word(game, self + 8u);
     return word(game, object);
+}
+
+// Replaces the entry named `key` in the map at self+0x14: removes the old one, builds a new one and inserts it if it accepts
+// the source at self+0. Returns 1 when the new entry was inserted, else 0.
+GT_FUNCTION(0x08A50758u, func_08A50758, Word, (Game &game, u32 self, u32 key, u32 context)) {
+    Frame frame(game, 0x40u);
+    if (key == 0u || s8_at(game, key) == 0) return 0u;
+    const u32 tree = self + 0x14u;
+    const u32 count = word(game, tree + 0x14u);
+    put(game, frame.at(0u), 0u);
+    if (count != 0u) {
+        u32 node = word(game, tree + 0xCu);
+        const u32 end = self + 0x18u;
+        while (end != node) {
+            const u32 value = word(game, node + 0x10u);
+            if (gt_libc_strcmp(game, word(game, value), key) == 0u) {
+                if (value != 0u) {
+                    func_08A4FC60(game, value);
+                    func_08B64654(game, value);
+                }
+                put(game, frame.at(4u), node);
+                const u32 removed = func_08B5F444(game, node, tree + 4u);
+                gt_libc_free(game, removed);
+                put(game, tree + 0x14u, word(game, tree + 0x14u) - 1u);
+                break;
+            }
+            node = func_08B5F16C(game, node);
+        }
+    }
+    const u32 entry = static_cast<u32>(func_08B62344(game, 0x14u));
+    func_08A4FD08(game, entry, key);
+    const u32 source = word(game, self);
+    put(game, frame.at(0u), entry);
+    bool accepted = false;
+    if (func_08A4FB80(game, entry, source, context) != 0u) {
+        accepted = func_08A4FA18(game, word(game, frame.at(0u)), word(game, self), context) != 0u;
+    }
+    if (accepted) {
+        const u64 inserted = func_08C1CFD0(game, tree, frame.at(0u));
+        const u32 position = static_cast<u32>(inserted);
+        put(game, frame.at(0x14u), static_cast<u32>(inserted >> 32));
+        const u32 flag = u8_at(game, frame.at(0x14u));
+        put(game, frame.at(4u), position);
+        put8(game, frame.at(8u), flag);
+        put(game, frame.at(0x10u), position);
+        return 1u;
+    }
+    const u32 rejected = word(game, frame.at(0u));
+    if (rejected != 0u) {
+        func_08A4FC60(game, rejected);
+        func_08B64654(game, rejected);
+    }
+    return 0u;
 }
 
 // func_08A50A7C with other constants:
@@ -67,6 +121,35 @@ GT_FUNCTION(0x08A50AB8u, func_08A50AB8, Void, (Game &game, u32, u32 a1)) {
 
 GT_FUNCTION(0x08A50F48u, func_08A50F48, Word, (Game &, u32 self)) {
     return self + 20u;
+}
+
+// Hash table lookup or insert: probes the table's 16-bit keys for the key of `source`, starting at the count and wrapping at the
+// capacity. Gives the matching record; otherwise takes the slot below the count, clears its record, stores key and flags.
+GT_FUNCTION(0x08A510B4u, func_08A510B4, Word, (Game &game, u32 table, u32 source)) {
+    Frame frame(game, 0x10u);
+    const u32 capacity = u16_at(game, table + 0x1Cu);
+    const u32 count = word(game, table + 0x20u);
+    const u32 keys = word(game, table + 0x10u);
+    const u32 key = u16_at(game, source);
+    const u32 stop = count + capacity - 1u;
+    const u32 previous = signed_of(stop) < signed_of(capacity) ? stop : count - 1u;
+    const u32 last = capacity - 1u;
+    u32 index = count;
+    for (;;) {
+        const u32 candidate = u16_at(game, keys + index * 2u);
+        if (candidate == key) return word(game, table + 0xCu) + index * u16_at(game, table + 0x1Eu);
+        if (candidate == 0u || previous == index) break;
+        index = index == last ? 0u : index + 1u;
+    }
+    const u32 next_count = count != 0u ? count - 1u : capacity - 1u;
+    put(game, table + 0x20u, next_count);
+    const u32 size = u16_at(game, table + 0x1Eu);
+    const u32 record = word(game, table + 0xCu) + next_count * size;
+    gt_libc_memset(game, record, 0u, size);
+    put16(game, word(game, table + 0x10u) + word(game, table + 0x20u) * 2u, u16_at(game, source));
+    put8(game, word(game, table + 0x28u) + word(game, table + 0x20u), u8_at(game, source + 4u) * 2u);
+    put8(game, table + 0x5Du, 1u);
+    return record;
 }
 
 // 0x08A514DC (a0 = the object): mark +0x5C, 0x08B28C74(a0+0x30), 0x08B2E224 and 0x08B2E28C on the +0x2C owner, release the

@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0898.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+constexpr u32 kEmptyString = 0x08D74FDCu;
+constexpr u32 kPropertyBase = 0x08CCD990u;
+
+// Releases a string data pointer unless it is the shared empty string.
+void release_string(Game &game, u32 data) {
+    const u32 rep = data - 12u;
+    if (rep == kEmptyStringRep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        func_08B8542C(game, rep);
+}
+
+// Fills the string property at text/descriptor through the visitor's slot 8, then releases its old value.
+void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor) {
+    put(game, descriptor + 0x8u, 0xFFFFFFFFu);
+    put(game, descriptor + 0x4u, kEmptyString);
+    put(game, text, kEmptyString);
+    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor + 0xCu, text);
+    call_virtual(game, visitor, 8u, {visitor, descriptor});
+    put(game, descriptor, kPropertyBase);
+    release_string(game, word(game, descriptor + 0x4u));
+}
+
+// Visits a string into the stack property and hands it to the member's apply callback.
+void read_string_into_member(Game &game, u32 self, u32 visitor, u32 apply) {
+    Frame frame(game, 0x40u);
+    visit_string(game, visitor, frame.at(4u), frame.at(8u));
+    const u32 member = word(game, self + 480u);
+    if (member == 0u) gt_core_null_object_check(game);
+    call_address(game, apply, {member, frame.at(4u)});
+    release_string(game, word(game, frame.at(4u)));
+}
+
+} // namespace
+
+// func_0898CF64(this, visitor): a string property handed to func_089CBFDC (read_string_into_member).
+GT_FUNCTION(0x0898CF64u, func_0898CF64, Void, (Game &game, u32 self, u32 visitor)) {
+    read_string_into_member(game, self, visitor, 0x089CBFDCu);
+}
+
+// func_0898D070(this, visitor): a string property handed to func_089CBFD4.
+GT_FUNCTION(0x0898D070u, func_0898D070, Void, (Game &game, u32 self, u32 visitor)) {
+    read_string_into_member(game, self, visitor, 0x089CBFD4u);
+}
+
+// func_0898D21C(this, visitor): a string property handed to func_089CC2C4.
+GT_FUNCTION(0x0898D21Cu, func_0898D21C, Void, (Game &game, u32 self, u32 visitor)) {
+    read_string_into_member(game, self, visitor, 0x089CC2C4u);
+}
+
+} // namespace gt::game

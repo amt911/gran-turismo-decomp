@@ -487,33 +487,6 @@ inline void script_property(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     keep_temporary(rt, ctx, target, temporary);
 }
 
-// func_0892063C(self): with K = the static float 0x08CF289C (set once to 0x3F860A92, about pi / 3, behind the guard
-// 0x08CF2888) and o = func_089260EC(self->+8): a tail jump to func_089202A0(o; f12 = o's virtual slot 0x10, f13 = -K,
-// f14 = -K when o's virtual slot 8 answers for 0x10, else K when it answers for 8, else 0; f15 = o's virtual slot 0x14).
-void func_0892063C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kGuard = 0x08CF2888u;
-    constexpr std::uint32_t kAngle = 0x08CF289Cu;
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    if (sext8(byte_u(rt, kGuard)) == 0u && call_set(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-        put(rt, kAngle, 0x3F860A92u);
-        call_set(rt, ctx, 0x08B64494u, {kGuard});
-    }
-    const std::uint32_t object = call_set(rt, ctx, 0x089260ECu, {word(rt, self + 8u)});
-    float turn = 0.0f;
-    if (call_virtual_at(rt, ctx, object, 8u, {object, 8u}) != 0u) turn = float_at(rt, kAngle);
-    if (call_virtual_at(rt, ctx, object, 8u, {object, 0x10u}) != 0u) turn = -float_at(rt, kAngle);
-    const float angle = float_at(rt, kAngle);
-    call_virtual_at(rt, ctx, object, 0x10u, {object});
-    const float first = ctx.fpr[0];
-    call_virtual_at(rt, ctx, object, 0x14u, {object});
-    ctx.fpr[15] = ctx.fpr[0];
-    ctx.fpr[12] = first;
-    ctx.fpr[13] = -angle;
-    ctx.fpr[14] = turn;
-    tail_call(ctx, 0x089202A0u, {object});
-}
-
 // The MIPS `wsbh`: the bytes of each halfword swapped.
 inline std::uint32_t swap_halves(std::uint32_t value) { return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu); }
 
@@ -801,43 +774,6 @@ void func_089AEF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {source});
 }
 
-// func_08B66FBC(f12 = x, f13 = y) -> f0: the libm two-argument wrapper with SVID error handling: r = func_08B6A844(x, y);
-// unless the mode word at 0x08C96698 is -1 or y or x is NaN (func_08B6ECB0), x = y = 0 raises a domain error record
-// {type 1, name 0x08CB5E4C, arg1 = (double) x, arg2 = (double) y, retval 0, err 0}: in mode 2, or when func_08B6E524
-// (matherr) does not handle it, errno (func_08B77D40) = 0x21 (EDOM); a nonzero record err goes to errno too; the result
-// is (float) retval.
-void func_08B66FBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float x = ctx.fpr[12];
-    const float y = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x50u);
-    call_setf(rt, ctx, 0x08B6A844u, {}, {x, y});
-    const float result = ctx.fpr[0];
-    const std::uint32_t mode = word(rt, 0x08C96698u);
-    const auto keep = [&] { ctx.fpr[0] = result; };
-    if (mode == 0xFFFFFFFFu) return keep();
-    if (call_setf(rt, ctx, 0x08B6ECB0u, {}, {y}).v0 != 0u) return keep();
-    if (call_setf(rt, ctx, 0x08B6ECB0u, {}, {x}).v0 != 0u) return keep();
-    if (!(y == 0.0f) || !(x == 0.0f)) return keep();
-    const std::uint32_t record = frame.at(0u);
-    const std::uint32_t x_low = call_setf(rt, ctx, 0x08B70F28u, {}, {x}).v0;
-    put(rt, record + 8u, x_low);
-    put(rt, record + 0xCu, ctx.gpr[3]);
-    const std::uint32_t y_low = call_setf(rt, ctx, 0x08B70F28u, {}, {y}).v0;
-    put(rt, record + 0x10u, y_low);
-    put(rt, record + 0x14u, ctx.gpr[3]);
-    put(rt, record, 1u);
-    put(rt, record + 4u, 0x08CB5E4Cu);
-    put(rt, record + 0x20u, 0u);
-    put(rt, record + 0x18u, 0u);
-    put(rt, record + 0x1Cu, 0u);
-    if (mode == 2u || call_set(rt, ctx, 0x08B6E524u, {record}) == 0u) put(rt, call_set(rt, ctx, 0x08B77D40u, {}), 0x21u);
-    if (word(rt, record + 0x20u) != 0u) {
-        const std::uint32_t error = call_set(rt, ctx, 0x08B77D40u, {});
-        put(rt, error, word(rt, record + 0x20u));
-    }
-    call_set(rt, ctx, 0x08B71EC8u, {word(rt, record + 0x18u), word(rt, record + 0x1Cu)});
-}
-
 // func_08937918(self, a1, a2, a3, out) -> a buffer with a file's data, or 0: unless func_0893656C(self, a1, a2, a3) is set,
 // v = func_08936578(self, .., a2, a3) and i = func_08939920(self + 0x1F4, v) (-1 -> 0) name the entry
 // e = func_08938EF0(self + 0x1F4, i); the file self + 0xC + the suffix 0x08CA2220 (func_08B7BB6C / func_08B7B9AC into a
@@ -1058,7 +994,6 @@ void func_08B93734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT111(0x0883B950u, func_0883B950, DoubleWord);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08B33790u, func_08B33790, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08861B20u, func_08861B20, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x0892063Cu, func_0892063C, Word);
 // HOT111(0x088A6FB4u, func_088A6FB4, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08ACD2ECu, func_08ACD2EC, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x0885F550u, func_0885F550, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
@@ -1068,7 +1003,6 @@ HOT111(0x0892063Cu, func_0892063C, Word);
 // HOT111(0x08B1A284u, func_08B1A284, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x0881BAC0u, func_0881BAC0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x089AEF20u, func_089AEF20, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x08B66FBCu, func_08B66FBC, Float);
 // HOT111(0x08937918u, func_08937918, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08B82420u, func_08B82420, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x088B4178u, func_088B4178, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

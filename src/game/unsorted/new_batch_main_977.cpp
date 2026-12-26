@@ -181,17 +181,6 @@ void update_through_vtable(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 argu
     call_keep(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 1u});
     ctx.gpr[2] = self;
 }
-// Five functions of this family (0x08C70FE8, 0x08C71544, 0x08C717C8, 0x08C71A7C, 0x08C71D00) hold the same body and differ
-// in the vtable slot (0x8, 0x18, 0x1C, 0x20, 0x24) and in the argument that reaches t0 (the caller's a1, masked to a byte for
-// 0x08C70FE8) and t1 (the caller's a3 for the two-argument ones).
-//
-// Gate detail of the earlier drafts: `import replay: the decompiled run called StdioForUser::0xF78BA90A`, on all five. The
-// virtual is called through `lw v1, 0(host); lw v0, slot(v1); jalr v0` (0x08C71068), so v1 holds the *vtable* when the
-// callee starts; the drafts left the earlier call's v1 in it.
-void func_08C70FE8(Runtime &rt, AllegrexContext &ctx) {
-    update_through_vtable(rt, ctx, 0x8u, ctx.gpr[5] & 0xFFu, false, 0u);
-}
-
 // --- a buffered read over an object (a0 = this, a1, a2 = a signed length) ------------------------------------------------
 // 0x08C77F9C: word(this + 0x90) is the reader; a missing one goes to 0x08B5A9FC, which does not return. The reader's
 // virtual +0x18 is asked with the reader, and bit 0x10 of this's word +0x2C decides whether this's byte +0x81 is consulted:
@@ -216,4 +205,3 @@ void func_08C70FE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN977(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_977::name, gt::ReturnKind::kind)
-MAIN977(0x08C70FE8u, func_08C70FE8, Word);

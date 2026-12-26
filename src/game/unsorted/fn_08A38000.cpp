@@ -63,6 +63,37 @@ GT_FUNCTION(0x08A38418u, func_08A38418, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
+// Registers the script methods of an MRandom object: names it, keeps a weak reference to the handle of func_08A76A94 at
+// +0x38, then binds each method name to its native function. `object` is the script object being set up.
+GT_FUNCTION(0x08A388ACu, func_08A388AC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    const u32 name = frame.at(4u);
+    const u32 set_name = word(game, word(game, object) + 0x108u);
+    func_08B85EB8(game, name, 0x08CAD29Cu, frame.at(1u));
+    call_pointer(game, set_name, {object, name});
+
+    const u32 text = word(game, name);
+    const u32 representation = text - 0xCu;
+    if (representation != 0x08D74FD0u) {  // the shared empty string is not counted
+        const u32 remaining = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, representation);
+    }
+
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+
+    func_08B8850C(game, object, 0x08CF6F14u, 0x08C1B434u);
+    func_08B8A004(game, object, 0x08CF6F24u, 0x08A37D50u);
+    func_08B86FB0(game, object, 0x08CAD2C4u, 0x08A38170u);
+    func_08B87108(game, object, 0x08CAD2D0u, 0x08A38304u);
+    func_08B878E8(game, object, 0x08CAD2DCu, 0x08A38418u, 0x08A38418u);
+    func_08B87108(game, object, 0x08CAD2E4u, 0x08A38540u);
+    return func_08B87108(game, object, 0x08CAD2F0u, 0x08A386E8u);
+}
+
 GT_FUNCTION(0x08A38A2Cu, func_08A38A2C, Word, (Game &game)) {
     return word(game, 0x08CF6768u);
 }

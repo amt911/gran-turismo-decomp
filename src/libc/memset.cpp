@@ -16,28 +16,44 @@
 //   - 128 bytes or more (after the head) to an address with bit 26 set (VRAM): once 64-byte aligned, the branch
 //     around the block loop still runs `count &= 63` in its delay slot, so the whole 64-byte blocks are never
 //     written and the rest goes right after the aligned head.
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 
-#include "decomp_registry.hpp"
 
-namespace gt::libc {
+namespace gt::game {
 
-void memset(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t dest = ctx.gpr[4];
-    const auto value = static_cast<std::uint8_t>(ctx.gpr[5]);
-    std::uint32_t count = ctx.gpr[6];
-    if (count >= 9u) {
-        const std::uint32_t head = (0u - dest) & 3u, rest = count - head;
-        const std::uint32_t aligned = dest + head, lead = (0u - aligned) & 63u;
-        if (rest >= 128u && (((aligned + lead) >> 26u) & 1u) != 0u) count -= (rest - lead) & ~63u;
+using namespace structured;
+
+// memset from the C library statically linked into GT's executable.
+//
+// Runtime 0x08B36018 (ELF vaddr 0x332018). Name evidence: behaviour — dest = destination, the low byte
+// of value is replicated across a word, count = byte count, returns the destination in v0 — plus the
+// classic unrolled word loop with a computed jump into its store run for the tail (see
+// docs/FACTS.md).
+//
+// Behaviour (reproduced, including its quirk):
+//   - count < 9: exactly `count` bytes are written.
+//   - count >= 9: the value is replicated to a word; an unaligned head is stored with swr, the body
+//     with word stores (64- and 16-byte blocks, then single words), and the tail with
+//     `swl value, 0(dest + count)`. A correct memset would use dest + count - 1: with little-endian
+//     swl semantics this stores from the start of that last word up to and INCLUDING dest + count,
+//     so whenever dest + count is not word-aligned GT's memset writes one byte past the buffer.
+//     The recompiled original does exactly that; the differential harness caught the difference.
+//   - 128 bytes or more (after the head) to an address with bit 26 set (VRAM): once 64-byte aligned, the branch
+//     around the block loop still runs `count &= 63` in its delay slot, so the whole 64-byte blocks are never
+//     written and the rest goes right after the aligned head.
+GT_FUNCTION(0x08B36018u, gt_libc_memset, Word, (Game &game, u32 dest, u32 value, u32 count)) {
+    const u32 fill = value & 0xFFu;
+    u32 remaining = count;
+    if (remaining >= 9u) {
+        const u32 head = (0u - dest) & 3u, rest = remaining - head;
+        const u32 aligned = dest + head, lead = (0u - aligned) & 63u;
+        if (rest >= 128u && (((aligned + lead) >> 26u) & 1u) != 0u) remaining -= (rest - lead) & ~63u;
     }
-    for (std::uint32_t i = 0; i < count; ++i) rt.memory().store8(dest + i, value);
+    for (u32 index = 0u; index < remaining; ++index) put8(game, dest + index, fill);
     // Quirk of the original tail store (see above): one extra byte at dest + count.
-    if (ctx.gpr[6] >= 9u && ((dest + count) & 3u) != 0u) rt.memory().store8(dest + count, value);
-    ctx.gpr[2] = dest;
+    if (count >= 9u && ((dest + remaining) & 3u) != 0u) put8(game, dest + remaining, fill);
+    return dest;
 }
 
-} // namespace gt::libc
-
-// Registered Word, not DoubleWord: the caller at 0x08B2FCF0 starts with an lwl/lwr pair into v1, which loads all four
-// bytes — v1 is never read (tools.contract_audit treats such a pair as a write).
-GT_DECOMP(0x08B36018u, gt::libc::memset, gt::ReturnKind::Word);
+} // namespace gt::game

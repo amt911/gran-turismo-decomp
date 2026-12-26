@@ -33,42 +33,6 @@ static void call_with_record_209(Runtime &rt, AllegrexContext &ctx, u32 slot, u3
 
 } // namespace
 
-// Virtual +8 of the object with a copy of the record, the low byte of argument 2 and the flags (argument 4) sign-extended.
-void func_08C59328(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 4))));
-    call_with_record_209(rt, ctx, 8u, argument(ctx, 2) & 0xFFu, argument(ctx, 3), flags);
-}
-
-// Virtual +0xC of the object with a copy of the record, the low byte of argument 2 and the flags (argument 4) sign-extended.
-void func_08C59380(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 4))));
-    call_with_record_209(rt, ctx, 0xCu, argument(ctx, 2) & 0xFFu, argument(ctx, 3), flags);
-}
-
-// Virtual +8 of the object with a copy of the record, argument 3 sign-extended from a byte and the low byte of argument 4.
-void func_08C59B90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slots = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    call_with_record_209(rt, ctx, 8u, argument(ctx, 2), slots, argument(ctx, 4) & 0xFFu);
-}
-
-// Virtual +0x10 of the object with a copy of the record; argument 3 is sign-extended from a byte.
-void func_08C59C3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    call_with_record_209(rt, ctx, 0x10u, argument(ctx, 2), value, argument(ctx, 4));
-}
-
-// Virtual +0x14 of the object with a copy of the record; argument 3 is sign-extended from a byte.
-void func_08C59C90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    call_with_record_209(rt, ctx, 0x14u, argument(ctx, 2), value, argument(ctx, 4));
-}
-
-// Virtual +0x18 of the object with a copy of the record; argument 3 is sign-extended from a byte.
-void func_08C59CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    call_with_record_209(rt, ctx, 0x18u, argument(ctx, 2), value, argument(ctx, 4));
-}
-
 } // namespace st_08C5518C
 } // namespace gt::game
 
@@ -192,9 +156,3 @@ GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, u32 object, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C59328u, gt::game::st_08C5518C::func_08C59328, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59380u, gt::game::st_08C5518C::func_08C59380, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59B90u, gt::game::st_08C5518C::func_08C59B90, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59C3Cu, gt::game::st_08C5518C::func_08C59C3C, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59C90u, gt::game::st_08C5518C::func_08C59C90, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59CE4u, gt::game::st_08C5518C::func_08C59CE4, gt::ReturnKind::DoubleWord);

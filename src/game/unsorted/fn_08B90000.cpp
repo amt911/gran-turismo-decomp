@@ -42,6 +42,154 @@ GT_FUNCTION(0x08B90E48u, func_08B90E48, Void, (Game &game, u32 a0)) {
     func_08B90E50(game, a0 - 0x64u);
 }
 
+// Destructor of a large object, entered through the adjustor thunk of its base at +0x64: stores each member's base vtable,
+// drops the shared holders, gives the owned buffers back to their allocators and runs the member and base destructors.
+GT_FUNCTION(0x08B90E50u, func_08B90E50, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    // A {data, owner} pair: the owner's first virtual gives the data back.
+    const auto free_owned = [&](u32 slot) {
+        const u32 owner = word(game, slot + 4u);
+        if (owner == 0u) return;
+        call_pointer(game, word(game, word(game, owner)), {owner, word(game, slot)});
+        put(game, slot + 4u, 0u);
+        put(game, slot, 0u);
+    };
+    // A vector's storage, after its allocator has seen the range.
+    const auto delete_block = [&](u32 block) {
+        if (block != 0u) gt_libc_free(game, block);
+    };
+
+    const u32 first_begin = word(game, self + 0x4270u);
+    const u32 first_end = word(game, self + 0x4274u);
+    put(game, self, 0x08CBF5E8u);
+    put(game, self + 0x64u, 0x08CBF654u);
+    func_08B90DB0(game, self + 0x4270u, first_begin, first_end);
+    func_08B90DB0(game, self + 0x427Cu, word(game, self + 0x427Cu), word(game, self + 0x4280u));
+
+    const u32 last_holder = word(game, self + 0x469Cu);
+    put(game, self + 0x4658u, 0x08CC6850u);
+    release_block(game, last_holder);
+    put(game, self + 0x4658u, 0x08CC6838u);
+    const u32 member_4658 = self + 0x4658u;
+    func_08B28DC4(game, member_4658 + 0x18u);
+    release_block(game, word(game, member_4658 + 0x10u));
+    release_block(game, word(game, member_4658 + 0x8u));
+
+    func_08B8ECAC(game, word(game, self + 0x45DCu), word(game, self + 0x45E0u), frame.at(7u));
+    delete_block(word(game, self + 0x45DCu));
+    put(game, self + 0x45D4u, 0x08CBF368u);
+    func_088F2078(game, self + 0x45C4u);
+    put(game, self + 0x45B4u, 0x08CC3F08u);
+    free_owned(self + 0x45BCu);
+    put(game, self + 0x45A4u, 0x08CC3BF8u);
+    put(game, self + 0x45B4u, 0x08CBF518u);
+    free_owned(self + 0x45ACu);
+
+    put(game, self + 0x45A4u, 0x08CBF518u);
+    const u32 member_458c = self + 0x458Cu;
+    put(game, member_458c + 0x8u, 0x08CC4250u);
+    put(game, member_458c + 0xCu, 0x08CC4264u);
+    const u32 holder_45a0 = word(game, self + 0x45A0u);
+    put(game, self + 0x458Cu, 0x08CC4200u);
+    release_block(game, holder_45a0);
+    put(game, self + 0x458Cu, 0x08CBF518u);
+    put(game, member_458c + 0xCu, 0x08CBF560u);
+    put(game, member_458c + 0x8u, 0x08CBF548u);
+    free_owned(self + 0x4584u);
+
+    const u32 holder_4578 = word(game, self + 0x4578u);
+    put(game, self + 0x455Cu, 0x08CC18E0u);
+    release_block(game, holder_4578);
+    const u32 member_455c = self + 0x455Cu;
+    func_08B8E5D8(game, word(game, member_455c + 0x8u), word(game, member_455c + 0xCu), frame.at(6u));
+    delete_block(word(game, member_455c + 0x8u));
+
+    put(game, self + 0x455Cu, 0x08CBF518u);
+    put(game, self + 0x4558u, 0x08CBF500u);
+    const u32 begin_4544 = word(game, self + 0x4544u);
+    put(game, self + 0x4554u, 0x08CBF4D0u);
+    const u32 end_4544 = word(game, self + 0x4548u);
+    put(game, self + 0x4538u, 0x08CC1950u);
+    put(game, self + 0x4540u, 0x08CC198Cu);
+    func_08B8E594(game, begin_4544, end_4544, frame.at(5u));
+    delete_block(word(game, self + 0x4544u));
+
+    const u32 begin_4528 = word(game, self + 0x4528u);
+    put(game, self + 0x4540u, 0x08CBF578u);
+    const u32 end_4528 = word(game, self + 0x452Cu);
+    put(game, self + 0x4538u, 0x08CBF518u);
+    put(game, self + 0x4534u, 0x08CBF4A0u);
+    put(game, self + 0x4524u, 0x08CD70F8u);
+    func_08B8E4D0(game, begin_4528, end_4528);
+    delete_block(word(game, self + 0x4528u));
+
+    put(game, self + 0x4524u, 0x08CD7118u);
+    func_0890F10C(game, self + 0x4518u);
+    const u32 member_4508 = self + 0x4508u;
+    release_block(game, word(game, self + 0x4514u));
+    release_block(game, word(game, member_4508 + 0x4u));
+
+    func_08B8FE44(game, word(game, self + 0x44FCu), word(game, self + 0x4500u), frame.at(3u));
+    delete_block(word(game, self + 0x44FCu));
+    const u32 member_44ec = self + 0x44ECu;
+    const u32 member_44dc = self + 0x44DCu;
+    release_block(game, word(game, self + 0x44F8u));
+    release_block(game, word(game, member_44ec + 0x4u));
+    release_block(game, word(game, member_44dc + 0xCu));
+    release_block(game, word(game, member_44dc + 0x4u));
+    const u32 member_44cc = self + 0x44CCu;
+    release_block(game, word(game, self + 0x44D8u));
+    release_block(game, word(game, member_44cc + 0x4u));
+    const u32 member_44bc = self + 0x44BCu;
+    release_block(game, word(game, self + 0x44C8u));
+    release_block(game, word(game, member_44bc + 0x4u));
+    const u32 member_44a0 = self + 0x44A0u;
+    const u32 member_44ac = self + 0x44ACu;
+    release_block(game, word(game, self + 0x44B8u));
+    release_block(game, word(game, member_44ac + 0x4u));
+
+    func_08B8FE44(game, word(game, member_44a0), word(game, member_44a0 + 0x4u), frame.at(2u));
+    delete_block(word(game, member_44a0));
+    const u32 member_4490 = self + 0x4490u;
+    release_block(game, word(game, self + 0x449Cu));
+    release_block(game, word(game, member_4490 + 0x4u));
+
+    func_08B8E584(game, word(game, self + 0x427Cu), word(game, self + 0x4280u));
+    delete_block(word(game, self + 0x427Cu));
+    func_08B8E584(game, word(game, self + 0x4270u), word(game, self + 0x4274u));
+    delete_block(word(game, self + 0x4270u));
+
+    func_08866398(game);
+    const u32 pairs = self + 0x3FECu;
+    if (pairs != 0u) {
+        for (u32 slot = self + 0x400Cu; slot != pairs;) {
+            slot -= 8u;
+            free_owned(slot);
+        }
+    }
+    free_owned(self + 0x3FE4u);
+    free_owned(self + 0x3FDCu);
+    func_08893CC0(game, self + 0x3F90u);
+    func_08894028(game, self + 0x3F88u);
+    free_owned(self + 0x3F80u);
+    func_08865EE4(game, self + 0x3F58u);
+    free_owned(self + 0x600u);
+    func_08918998(game, self + 0x5CCu);
+
+    u32 element = self + 0x340u;
+    const u32 elements = self + 0xD8u;
+    func_08B22540(game, element);
+    if (elements != 0u) {
+        while (element != elements) {
+            element -= 0x268u;
+            call_pointer(game, word(game, word(game, element)), {element});
+        }
+    }
+    func_08B22AF0(game, self + 0xA0u);
+    put(game, self + 0x64u, 0x08CBF428u);
+    func_08ACFFC4(game, self);
+}
+
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
 GT_FUNCTION(0x08B91AE8u, func_08B91AE8, Void, (Game &game, u32 a0)) {
     func_08B91AF0(game, a0 - 0x64u);

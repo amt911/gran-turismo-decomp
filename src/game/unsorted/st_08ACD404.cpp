@@ -16,21 +16,6 @@ namespace st_08ACD404 {
 
 using namespace gt::game::structured;
 
-// Asks 0x08AD39E4(a0, a1) for a table; when it is non-null, the index (a2) is non-negative and below the table's
-// count (+0x10), tail-calls 0x08AD393C(a0, entry +0x14); otherwise returns 0.
-void func_08AD3A8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 table = call(rt, ctx, 0x08AD39E4u, {self, argument(ctx, 1)});
-        if (table != 0u && signed_of(index) >= 0 && index < word(rt, table + 0x10u)) {
-            tail_call(ctx, 0x08AD393Cu, {self, word(rt, table + index * 4u + 0x14u)});
-        }
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08ACD404
 } // namespace gt::game
 
@@ -191,4 +176,3 @@ GT_FUNCTION(0x08AD5CE8u, func_08AD5CE8, Word, (Game &game, u32 self, u32 a1, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD3A8Cu, gt::game::st_08ACD404::func_08AD3A8C, gt::ReturnKind::Word);

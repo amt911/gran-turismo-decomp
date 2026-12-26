@@ -121,32 +121,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // (word(a0+4) - a2) / 0x10 records of 0x10 bytes from a2 on to a1 through 0x089FB570, then 0x08C12284(next, end, &temp)
 // and shrinks the end pointer by (source - destination) with the low four bits cleared. v0 = the destination.
 
-// 0x200 (0x089EFA48, a0 = object): stores the two vtables (0x08CBF080 at +0, 0x08CBF2BC at +0x38), destroys the two
-// members at +0x244 and +0x240 (0x08A5B9EC), releases the strings at +0x23C and +0x238 (0x08B60804 / 0x08B8542C, the
-// shared empty representation 0x08D74FD0) and goes on in 0x089E2430(object). v0 = its answer.
-void func_089EFA48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CBF080u);
-    put(rt, self + 0x38u, 0x08CBF2BCu);
-    // a1 is live across the calls: each one takes what the previous callee (or the release code) left in it.
-    u32 a1 = call_result_a1(rt, ctx, 0x08A5B9ECu, {self + 0x244u, ctx.gpr[5]});
-    a1 = call_result_a1(rt, ctx, 0x08A5B9ECu, {self + 0x240u, a1});
-    const u32 strings[2] = {0x23Cu, 0x238u};
-    for (u32 index = 0; index < 2u; ++index) {
-        const u32 data = word(rt, self + strings[index]);
-        const u32 storage = data - 0xCu;
-        a1 = 0xFFFFFFFFu;
-        if (storage == 0x08D74FD0u) continue;
-        a1 = call_result_a1(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        const s32 references = static_cast<s32>(ctx.gpr[2]);
-        const u32 scratch = frame.at(index == 0u ? 1u : 0u);
-        a1 = scratch;  // the `bgtz` delay slot, on both paths
-        if (references <= 0) a1 = call_result_a1(rt, ctx, 0x08B8542Cu, {storage, scratch});
-    }
-    call(rt, ctx, 0x089E2430u, {self, a1});
-}
-
 // 0x200 (0x08B2EBE4, a0 = a function, a1 = its argument): when 0x08C7A9E8() answers the word at 0x08D690F0 the function
 // runs directly with the argument (a zero function answers nothing). Otherwise the frame keeps the two at sp+0x30 /
 // sp+0x34 and sp itself at 0x08D690C0 between 0x08B28D34() and the 0x08D690C4 dispatches 0x08B34888, 0x08B34B24,
@@ -255,4 +229,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p4::name, gt::ReturnKind::kind)
-NEW189(0x089EFA48u, func_089EFA48, Word);

@@ -1,0 +1,82 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0899.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Drops one reference to the string whose characters are at `data` and frees its cell when it was the last one.
+// The shared empty string is left alone.
+void release_string(Game &game, u32 data) {
+    const u32 cell = data - 0xCu;
+    if (cell == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, cell);
+}
+
+// When `count` is at least 2: asks the two objects at `holder` for their virtual +0x3C (both checked) and passes the two
+// results to `target`; `normalize` turns the second into 0 or 1. The frame is given back before that last jump.
+void tail_after_two_virtuals(Game &game, u32 count, u32 holder, void (*target)(Game &, u32, u32), bool normalize) {
+    Frame frame(game, 0x10u);
+    if (static_cast<s32>(count) < 2) return;
+    const u32 first = word(game, holder);
+    if (first == 0u) gt_core_null_object_check(game);
+    const u32 left = call_virtual(game, first, 0x3Cu, {first}).v0;
+    const u32 second = word(game, holder + 4u);
+    if (second == 0u) gt_core_null_object_check(game);
+    u32 right = call_virtual(game, second, 0x3Cu, {second}).v0;
+    if (normalize) right = right != 0u ? 1u : 0u;
+    frame.close();
+    target(game, left, right);
+}
+
+} // namespace
+
+// With `count` >= 2 passes the virtual +0x3C of both objects at `holder` to func_0892B904, the second one as a flag.
+GT_FUNCTION(0x088375E0u, MController_setVibration, Void, (Game &game, u32, u32 count, u32 holder)) {
+    tail_after_two_virtuals(game, count, holder, func_0892B904, true);
+}
+
+// With `count` >= 2 passes the virtual +0x3C of both objects at `holder` to func_0892B92C.
+GT_FUNCTION(0x0883768Cu, MController_setFFBlevel, Void, (Game &game, u32, u32 count, u32 holder)) {
+    tail_after_two_virtuals(game, count, holder, func_0892B92C, false);
+}
+
+// With `count` >= 2 passes the virtual +0x3C of both objects at `holder` to func_0892B954, the second one as a flag.
+GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 count, u32 holder)) {
+    tail_after_two_virtuals(game, count, holder, func_0892B954, true);
+}
+
+// Walks the list of names that starts at func_08BF3334(0) and looks each one up in the tree of `self`.
+GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x50u);
+    func_08A0DF1C(game, self);
+    for (u32 node = func_08BF3334(game, 0u); node != 0u; node = word(game, node + 0xCu)) {
+        func_08B85EB8(game, frame.at(4u), word(game, node), frame.at(2u));
+        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        put(game, frame.at(0x14u), node);
+        const u64 named = func_08BE9D90(game, self, frame.at(0x10u));
+        const u32 low = static_cast<u32>(named);
+        const u32 high = static_cast<u32>(named >> 32);
+        put(game, frame.at(0x24u), high);
+        put(game, frame.at(0x8u), low);
+        put8(game, frame.at(0xCu), high);
+        put(game, frame.at(0x20u), low);
+        release_string(game, word(game, frame.at(0x10u)));
+        release_string(game, word(game, frame.at(4u)));
+    }
+}
+
+} // namespace gt::game

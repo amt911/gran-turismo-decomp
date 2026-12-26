@@ -11,18 +11,6 @@ namespace st_08B945C4 {
 
 using namespace gt::game::structured;
 
-// Loop test of a byte fill of [a0, a1): while not at the end, loads the word at a2 into v0 and goes on at 0x08BB88F4,
-// which stores it; when at the end v0 is left alone.
-void func_08BB88FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    if (begin != end) {
-        give(ctx, word(rt, source));
-        tail_call(ctx, 0x08BB88F4u, {begin, end, source});
-    }
-}
-
 } // namespace st_08B945C4
 } // namespace gt::game
 
@@ -72,4 +60,3 @@ GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, u32 slot, u32 so
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BB88FCu, gt::game::st_08B945C4::func_08BB88FC, gt::ReturnKind::Word);

@@ -60,44 +60,7 @@ void push_back(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 element) {
     put(rt, vector + 4u, ctx.gpr[5]);
 }
 
-void func_0881DD34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 text = frame.at(4u);
-    const u32 plain = frame.at(0u);
-    const u32 object_slot = frame.at(0x10u);
-    put(rt, object_slot, ctx.gpr[5]);
-
-    (void)call_keep(rt, ctx, 0x08A98A70u, {result});
-    u32 entry = word(rt, object_slot) + 0x354u;
-    for (u32 done = 0u; done != 0x1Eu; ++done, entry += 8u) {
-        const GuestResult key = call_keep(rt, ctx, 0x088A5EE0u, {entry});
-        if (key.v0 == 0xFFFFFFFFu && key.v1 == 0xFFFFFFFFu) break;
-        if (flag != 0u) {
-            const GuestResult again = call_keep(rt, ctx, 0x088A5EE0u, {entry});
-            const u32 third = call_keep(rt, ctx, 0x088A6164u, {entry}).v0;
-            const u32 code = call_keep(rt, ctx, 0x0881A8C0u, {word(rt, object_slot), ctx.gpr[5], again.v0, again.v1, third}).v0;
-            const u32 holder = word(rt, result);
-            if (holder == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
-            const GuestResult low = call_keep(rt, ctx, 0x088A5EE0u, {entry});
-            const u32 high = call_keep(rt, ctx, 0x088A6164u, {entry}).v0;
-            (void)call_keep(rt, ctx, 0x0884CD28u, {text, ctx.gpr[5], low.v0, low.v1, high, code});
-            push_back(rt, ctx, holder + 0x14u, text);
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {text});
-        } else {
-            const u32 holder = word(rt, result);
-            if (holder == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
-            (void)call_keep(rt, ctx, 0x08857EE4u, {plain, entry, 0u});
-            push_back(rt, ctx, holder + 0x14u, plain);
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {plain});
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace big_0881DD34
 } // namespace gt::game
 
-GT_DECOMP(0x0881DD34u, gt::game::big_0881DD34::func_0881DD34, gt::ReturnKind::Word);

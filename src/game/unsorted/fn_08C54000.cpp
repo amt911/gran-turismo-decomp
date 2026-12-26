@@ -629,6 +629,86 @@ GT_FUNCTION(0x08C56A90u, func_08C56A90, Word, (Game &game, u32 self, u32 key, u3
     return self;
 }
 
+// Reads from the reader at self until the delimiter byte, the reader's -1 or a failed push into the sink, counting the
+// characters pushed and setting the sub-object flags when nothing was read or a push failed. self is the reader host,
+// sink the byte sink and delimiter the delimiter byte; returns self.
+GT_FUNCTION(0x08C56DDCu, func_08C56DDC, Word, (Game &game, u32 self, u32 sink, u32 delimiter)) {
+    Frame frame(game, 0x30u);
+    const u32 delimiter_byte = delimiter & 0xFFu;
+    u32 flags = 0u;
+
+    put(game, self + 4u, 0u);
+    func_08C55FDC(game, frame.at(0x00u), self, 1u);
+    if (u8_at(game, frame.at(0x00u)) == 0u) {
+        if (word(game, self + 4u) == 0u) {
+            const u32 sub = self + word(game, word(game, self) - 0xCu);
+            func_08C54CFC(game, sub, word(game, sub + 0x14u) | 4u);
+        }
+        return self;
+    }
+
+    const u32 reader = word(game, self + word(game, word(game, self) - 0xCu) + 0x78u);
+    u32 character;
+    if (word(game, reader + 8u) < word(game, reader + 0xCu)) {
+        character = u8_at(game, word(game, reader + 8u));
+    } else {
+        character = call_virtual(game, reader, 0x24u, {reader}).v0;
+    }
+    for (;;) {
+        if (character == 0xFFFFFFFFu) {
+            flags = 2u;
+            break;
+        }
+        if (delimiter_byte == character) {
+            flags = 0u;
+            break;
+        }
+        const u32 byte = character & 0xFFu;
+        const u32 current = word(game, sink + 0x14u);
+        u32 pushed;
+        if (current < word(game, sink + 0x18u)) {
+            put8(game, current, byte);
+            put(game, sink + 0x14u, word(game, sink + 0x14u) + 1u);
+            pushed = byte;
+        } else {
+            pushed = call_virtual(game, sink, 0x34u, {sink, byte}).v0;
+        }
+        if (pushed == 0xFFFFFFFFu) {
+            flags = character == pushed ? 2u : 0u;
+            break;
+        }
+        put(game, self + 4u, word(game, self + 4u) + 1u);
+        const u32 at = word(game, reader + 8u);
+        if (at < word(game, reader + 0xCu)) {
+            character = u8_at(game, at);
+            put(game, reader + 8u, at + 1u);
+        } else {
+            character = call_virtual(game, reader, 0x28u, {reader}).v0;
+        }
+        if (character != 0xFFFFFFFFu) {
+            const u32 next = word(game, reader + 8u);
+            if (next < word(game, reader + 0xCu)) {
+                character = u8_at(game, next);
+            } else {
+                character = call_virtual(game, reader, 0x24u, {reader}).v0;
+            }
+        }
+        if (character == 0xFFFFFFFFu) {
+            flags = 2u;
+            break;
+        }
+    }
+
+    if (word(game, self + 4u) == 0u) {
+        const u32 sub = self + word(game, word(game, self) - 0xCu);
+        func_08C54CFC(game, sub, word(game, sub + 0x14u) | flags | 4u);
+    } else if (flags != 0u) {
+        const u32 sub = self + word(game, word(game, self) - 0xCu);
+        func_08C54CFC(game, sub, word(game, sub + 0x14u) | flags);
+    }
+    return self;
+}
+
 GT_FUNCTION(0x08C572C8u, func_08C572C8, Word, (Game &game, u32 self, u32 second, u32 third)) {
     u32 adjusted;
     {

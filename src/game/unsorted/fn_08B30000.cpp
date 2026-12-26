@@ -48,6 +48,105 @@ GT_FUNCTION(0x08B3027Cu, func_08B3027C, Word, (Game &game, u32 a0)) {
     return func_08B301C4(game, a0);
 }
 
+// Under the lock at object+0x8FC, opens on the object the resource described by the configuration block (its kind at +0 is 0, 1 or 2)
+// and starts it. Returns 1 when 0x08B2F550 accepted the count at config+8, else 0.
+GT_FUNCTION(0x08B30284u, func_08B30284, Word, (Game &game, u32 object, u32 config)) {
+    Frame frame(game, 0x50u);
+    const u32 lock = object + 0x8FCu;
+    gt_libc_page_heap_heap_lock(game, lock);
+    const u32 loaded = [&]() -> u32 {
+        if (s32_at(game, object + 0xCu) >= 0) {
+            func_08B301C4(game, object);
+            if (s32_at(game, object + 0xCu) >= 0) return 0u;
+        }
+        if (u8_at(game, object + 4u) == 0u) {
+            const u32 size = word(game, config + 0x24u) + word(game, config + 0x10u);
+            if (func_08B30000(game, object, size) == 0u) return 0u;
+        }
+        func_08B2F44C(game, object);
+        const u32 kind = word(game, config);
+        u32 mode = 0u;
+        u32 handler = 0u;
+        if (kind == 1u) {
+            mode = 1u;
+            handler = 0x08B315F4u;
+            put8(game, object + 5u, 1u);
+        } else if (kind == 2u) {
+            put8(game, object + 5u, 1u);
+            handler = 0x08B30DA0u;
+            mode = 3u;
+        } else if (kind == 0u) {
+            handler = 0x08B30F78u;
+            mode = 2u;
+            put8(game, object + 5u, 0u);
+        } else {
+            return 0u;
+        }
+        put(game, frame.at(0u), handler);
+        const u32 handle = call_address(game, 0x08C7AEA8u,
+                                        {mode, word(game, config + 4u), u16_at(game, config + 0xCu), word(game, config + 0x10u),
+                                         word(game, config + 0x14u), word(game, config + 0x18u), word(game, config + 0x1Cu),
+                                         word(game, config + 0x20u)}).v0;
+        if (signed_of(handle) < 0) return 0u;
+        s32 first = s32_at(game, config + 0x2Cu);
+        s32 second = s32_at(game, config + 0x34u);
+        if (first < 0xC00) first = signed_of(static_cast<u32>(first) + 0xC00u);
+        if (second == 0) second = 0xC00;
+        const u64 base = func_08B2E05C(game);
+        const u32 bytes = word(game, config + 0x44u) * 1000u;
+        put(game, object + 0xCu, handle);
+        const u32 base_low = static_cast<u32>(base);
+        const u32 end_low = base_low + bytes;
+        const u32 bytes_sign = static_cast<u32>(signed_of(bytes) >> 31);
+        const u32 carry = end_low < base_low ? 1u : 0u;
+        const u32 end_high = static_cast<u32>(base >> 32) + bytes_sign + carry;
+        put(game, object + 0x12B0u, end_low);
+        put(game, object + 0x12B4u, end_high);
+        const u32 previous = func_08B2E0B0(game);
+        const u32 heap = func_08B35214(game);
+        gt_libc_page_heap_heap_lock(game, heap);
+        const u32 block_slot = object + 0x964Cu;
+        const u32 old_block = word(game, block_slot);
+        put(game, frame.at(0x10u), 0u);
+        call_address(game, 0x08C7A950u, {old_block, frame.at(0x10u)});
+        func_08B2F1B4(game, block_slot);
+        const u32 started = call_address(game, 0x08C7AE98u,
+                                         {word(game, object + 0xCu), word(game, config + 0x28u), static_cast<u32>(first),
+                                          word(game, config + 0x30u), static_cast<u32>(second), word(game, config + 0x38u),
+                                          word(game, config + 0x3Cu)}).v0;
+        if (signed_of(started) < 0) {
+            const u32 block = func_08B2F17C(game, 0x4C00u, 0u);
+            put(game, block_slot, block);
+        } else {
+            func_08B35220(game, word(game, frame.at(0x10u)), 0x4C00u);
+        }
+        gt_libc_page_heap_heap_unlock(game, heap);
+        func_08B2E0A4(game, previous);
+        if (signed_of(started) >= 0) {
+            if (word(game, config) == 1u) {
+                const u32 key_low = word(game, object + 0xA0u);
+                const u32 key_high = word(game, object + 0xA4u);
+                put(game, object + 0x12A8u, 0u);
+                put(game, object + 0x928u, key_low);
+                put(game, object + 0x92Cu, key_high);
+                put(game, object + 0x930u, 0u);
+            } else {
+                put(game, object + 0x12A8u, 0xFFFFFFFFu);
+            }
+            if (func_08B2F550(game, object, word(game, config + 8u)) != 0u) {
+                put8(game, object + 7u, u8_at(game, config + 0x40u));
+                put(game, object + 0x10u, word(game, config + 4u));
+                if (word(game, config) == 1u) func_08B2F690(game, object);
+                return 1u;
+            }
+        }
+        func_08B30110(game, object);
+        return 0u;
+    }();
+    gt_libc_page_heap_heap_unlock(game, lock);
+    return loaded;
+}
+
 // 0x08B31328 (a0 = the object, a1 = a 6-byte record): the record's word at +0 and its bytes at +4 and +5 are packed into the frame; for each
 // of the object's entries (count at +0x8F8) 0x08B2F948 gives the entry, its text is copied to frame + 0x28 by 0x08B79A88 when its word at +4
 // is set, and 0x08B30660 is called with the packed record. Returns 0 when the loop ran, else the packed word.

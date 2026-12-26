@@ -169,19 +169,10 @@ void func_088258D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 0x089BEE4C into frame +0, then the object there (non-null, 0x08A5BB7C otherwise) through 0x089BF1B0; its two results
 // go to 0x08A83160 with a0 = frame +4. Frame +4 is then released through 0x08A5BAD8 (when a0 differs) and 0x08A5B9EC, then frame +0.
 void func_089BFEF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(4u); call_here(rt, ctx, 0x089BEE4Cu); G[4] = 0x08CA5EB4u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089BF1B0u); G[6] = G[2]; G[4] = G[17]; G[7] = G[3]; call_here(rt, ctx, 0x08A83160u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08C3FDC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    search_records(rt, ctx, false);
-}
 void func_08C40B10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     search_records(rt, ctx, false);
 }
 void func_08C40C04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    search_records(rt, ctx, false);
-}
-void func_08C40CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    search_records(rt, ctx, false);
-}
-void func_08C42398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     search_records(rt, ctx, false);
 }
 // 0x08969244 fills frame +0 (an object, non-null) and frame +8 (a slot). 0x08968A98(object) gives a value, stored at frame +4;
@@ -280,9 +271,6 @@ void func_08B87CAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // with 0x08A6A23C(dest, source), the word at +4 directly and, when the destination's +8 differs from the source's,
 // releases it through 0x08A5BAD8.
 void func_08C2C4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[5]; G[18] = G[6]; if (G[4] != G[5]) { G[16] = G[4]; G[17] = G[4]; G[19] = G[6] + 8u; do { G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x08A6A23Cu); G[3] = word(rt, G[18] + 4u); G[2] = G[16] + 8u; G[17] += 0xCu; put(rt, G[16] + 4u, G[3]); G[4] = G[2]; G[16] = G[17]; if (G[2] != G[19]) { G[5] = word(rt, G[18] + 8u); call_here(rt, ctx, 0x08A5BAD8u); } } while (G[17] != G[20]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-void func_08C4230C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    search_records(rt, ctx, true);
-}
 #undef G
 #undef load8
 #undef load16
@@ -297,11 +285,8 @@ HOT200(0x08BDA464u, func_08BDA464, Word);
 // HOT200(0x0896DA20u, func_0896DA20, Word);  // no comparable synthetic case yet
 // HOT200(0x088258D4u, func_088258D4, Word);  // no comparable synthetic case yet
 // HOT200(0x089BFEF0u, func_089BFEF0, Word);  // no comparable synthetic case yet
-HOT200(0x08C3FDC4u, func_08C3FDC4, Word);
 HOT200(0x08C40B10u, func_08C40B10, Word);
 HOT200(0x08C40C04u, func_08C40C04, Word);
-HOT200(0x08C40CF8u, func_08C40CF8, Word);
-HOT200(0x08C42398u, func_08C42398, Word);
 // HOT200(0x0896DAACu, func_0896DAAC, Word);  // no comparable synthetic case yet
 // HOT200(0x0896DB38u, func_0896DB38, Word);  // no comparable synthetic case yet
 // HOT200(0x0882629Cu, func_0882629C, Word);  // no comparable synthetic case yet
@@ -320,4 +305,3 @@ HOT200(0x08C42398u, func_08C42398, Word);
 // HOT200(0x08B14E34u, func_08B14E34, Word);  // no comparable synthetic case yet
 // HOT200(0x08B87CACu, func_08B87CAC, Word);  // no comparable synthetic case yet
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet
-HOT200(0x08C4230Cu, func_08C4230C, Word);

@@ -4,6 +4,7 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
@@ -330,6 +331,47 @@ GT_FUNCTION(0x08906498u, func_08906498, Void, (Game &game, u32 self)) {
     const u32 object = word(game, self);
     const u32 inner = word(game, object + 0x14u);
     func_089060C8(game, word(game, inner + 0x48u));
+}
+
+// Fills `record` from the state self[0] and submits its parts to record[4] / record[0xC]; returns 0 if 0x08906398(self) fails or record[4]
+// is null, else 1.
+// Arguments: self, record, (unused), object with a virtual at +0x5C, fields, and a flag byte for the second field.
+GT_FUNCTION(0x089064D8u, func_089064D8, Word, (Game &game, u32 self, u32 record, u32, u32 object, u32 fields, u32 flag)) {
+    flag &= 0xFFu;
+    Frame frame(game, 0x20u);
+    if (func_08906398(game, self) == 0u || word(game, record + 4u) == 0u) return 0u;
+    func_08909928(game, record, fields + 8u);
+    if (flag != 0u) func_08909998(game, record, fields + 4u);
+    put(game, record + 0x1Cu, word(game, word(game, self) + 0x13Cu));
+    put(game, record + 0x20u, word(game, word(game, self) + 0x14Cu));
+
+    const u32 base = word(game, self);
+    const u32 answer = call_virtual(game, object, 0x5Cu, {object}).v0;
+    const u32 table = word(game, word(game, word(game, self) + 0x14u) + 0x48u);
+    const u32 inverted = bit_field(answer, 7, 1) ^ 1u;
+    const u32 made = func_08BD2D74(game, inverted, word(game, table + 0x28u), word(game, table + 0x38u));
+    func_089099B8(game, base + 0x28u, made);
+    func_08AF1DC8(game, word(game, record + 4u), base + 0x1Cu, 0x189u);
+
+    u32 state = word(game, self);
+    if (word(game, state + 0x68u) != 0u) {
+        func_08AF1DC8(game, word(game, record + 4u), state + 0x64u, 0x60000u);
+        state = word(game, self);
+    }
+    if (word(game, state + 0x84u) != 0u) {
+        func_08AF1DC8(game, word(game, record + 4u), state + 0x80u, 0x20u);
+        state = word(game, self);
+    }
+    func_08905AE4(game, word(game, state + 0x14u));
+    state = word(game, self);
+    if (word(game, state + 0xE8u) != 0u) {
+        func_08AF1DC8(game, word(game, record + 0xCu), state + 0xE4u, 8u);
+        state = word(game, self);
+    }
+    if (word(game, state + 0xCCu) != 0u) {
+        func_08AF1DC8(game, word(game, record + 0xCu), state + 0xC8u, 0x20u);
+    }
+    return 1u;
 }
 
 // func_089076F0 with other constants:

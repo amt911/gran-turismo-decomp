@@ -816,6 +816,53 @@ GT_FUNCTION(0x0887F144u, func_0887F144, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x0887F17Cu, func_0887F17C, Void, (Game &)) {
 }
 
+// a0 = object, a1 = a string: parses a four-character signature (0x"RESF" through 0x08AC2690). With the first tag it
+// reads one word (0x08AC2730 at sp+0x10), destroys the temporary, asks 0x08B7B8C4 for the next tag and either
+// 0x0887EC04's path with the object's +0x74 or 0x0887EE40 with a 3-token read; with the second it reads a word into
+// sp+0xC and 0x0887EE68 through 0x0886C798. The temporary at sp+0x14 is destroyed on the way out.
+GT_FUNCTION(0x0887F184u, func_0887F184, Void, (Game &game, u32 self, u32 text)) {
+    Frame frame(game, 0x40u);
+    func_08AC26D4(game, frame.at(0x14u), 0u);
+    if (func_08AC2690(game, text) == 0x52455346u) {
+        func_08AC2730(game, frame.at(0x10u), text, 0u);
+        const u32 signature = func_08AC2900(game, frame.at(0x10u));
+        func_08AC26DC(game);
+        func_08AC2730(game, frame.at(0x0Cu), text, 2u);
+        put(game, frame.at(0x14u), word(game, frame.at(0x0Cu)));
+        func_08AC26DC(game);
+        if (static_cast<u32>(func_08B7B8C4(game, signature, 0x08CA03A8u)) == 0u) {
+            const u32 holder = word(game, self + 0x74u);
+            func_08AC2730(game, frame.at(0x08u), text, 3u);
+            const u32 value = func_08AC2900(game, frame.at(0x08u));
+            func_0887EC04(game, holder, value);
+            func_08AC26DC(game);
+            const u32 value2 = func_08AC2900(game, frame.at(0x14u));
+            const u32 next_holder = word(game, self + 0x74u);
+            const u32 high_byte = u8_at(game, next_holder + 0x51u);
+            const u32 low_byte = u8_at(game, next_holder + 0x50u);
+            func_0887EE40(game, self, value2, low_byte, high_byte);
+        } else if (static_cast<u32>(func_08B7B8C4(game, signature, 0x08CA03ACu)) == 0u) {
+            const u32 field = word(game, self + 0x1Cu);
+            const u32 tag = func_08AC2900(game, frame.at(0x14u));
+            func_0886C798(game, frame.at(0x18u), field, tag);
+            const u32 holder2 = word(game, frame.at(0x18u));
+            func_08AC2730(game, frame.at(0x04u), text, 1u);
+            const u32 key = func_08AC28B8(game, frame.at(0x04u));
+            func_0887EE68(game, self, holder2, key);
+            func_08AC26DC(game);
+            const u32 value = word(game, frame.at(0x18u));
+            const u32 object = value - 0xCu;
+            if (object != 0x08D75298u &&
+                static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B93554(game, object);
+            }
+        } else {
+            func_08B7B8C4(game, signature, 0x08CA03B0u);
+        }
+    }
+    func_08AC26DC(game);
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // 0x0887F3B4 (a0 = the object): destructor-shaped. Store 0x08CC1130 at +0 and 0x08CC116C at +0x70, run
 // 0x0886AA0C(a0, 5), (a0, 2), (a0, 4) and (a0, 3), then when +0x78 is not null call its first virtual with

@@ -642,25 +642,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
     call(rt, ctx, kRelease, {frame.at(0)});
 }
 
-void func_08A6081C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::Word, 0x4Cu, Binary::ShiftRight, 0x08A5FA8Cu, 0x08CB00F8u);
-}
-void func_08A73628(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedHalf, 0x38u, Binary::Subtract, 0x08A85B1Cu, 0x08CB0BA8u);
-}
-void func_08A73A4C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedHalf, 0x38u, Binary::ValueSignedBelowField, 0x08A97A6Cu, 0x08CB0BA8u);
-}
-void func_08A74084(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedHalf, 0x4Cu, Binary::ShiftRightArithmetic, 0x08A85B1Cu, 0x08CB0BA8u);
-}
-void func_08A967C0(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedByte, 0x34u, Binary::ValueSignedBelowField, 0x08A97A6Cu, 0x08CB21E8u);
-}
-void func_08A96DF8(Runtime &rt, AllegrexContext &ctx) {
-    boxed_binary(rt, ctx, Operand::SignedByte, 0x4Cu, Binary::ShiftRightArithmetic, 0x08A85B1Cu, 0x08CB21E8u);
-}
-
 // Input shapes for the synthetic generator (config/synth_shapes.txt, one line per address; the generator takes one
 // `reg:` per function, so the register whose dereference decides whether the original returns at all is the one laid
 // out). Every function of this file stores through a0 — the reporters always (0x08A5BAD8 when the holder is not the
@@ -701,12 +682,6 @@ void func_08A96DF8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178::name, gt::ReturnKind::kind)
-NEWMAIN178(0x08A6081Cu, func_08A6081C, Word);
-NEWMAIN178(0x08A73628u, func_08A73628, Word);
-NEWMAIN178(0x08A73A4Cu, func_08A73A4C, Word);
-NEWMAIN178(0x08A74084u, func_08A74084, Word);
-NEWMAIN178(0x08A967C0u, func_08A967C0, Word);
-NEWMAIN178(0x08A96DF8u, func_08A96DF8, Word);
 
 // ---- from main-session batch 179 (draft 968a7bdfed063d66cee1c8201b3cd634de0af37f) ----
 // New batch main 179: functions the extra seeds made emittable, written by hand from `tools/disasm` as structured C. This
@@ -792,28 +767,6 @@ void boxed_operator(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08AB092C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedHalf, 0x48u, Operator::ValueBelowField, 0x08A97A6Cu, 0x08CB3A78u);
-}
-void func_08AB0DE4(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedHalf, 0x4Cu, Operator::Or, 0x08A85B1Cu, 0x08CB3A78u);
-}
-void func_08AB0E64(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedHalf, 0x4Cu, Operator::Xor, 0x08A85B1Cu, 0x08CB3A78u);
-}
-void func_08AB1C8C(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedByte, 0x44u, Operator::Subtract, 0x08A85B1Cu, 0x08CB3AF0u);
-}
-void func_08AB20D8(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedByte, 0x44u, Operator::ValueBelowField, 0x08A97A6Cu, 0x08CB3AF0u);
-}
-void func_08AB2590(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedByte, 0x4Cu, Operator::Or, 0x08A85B1Cu, 0x08CB3AF0u);
-}
-void func_08AB2690(Runtime &rt, AllegrexContext &ctx) {
-    boxed_operator(rt, ctx, Operand::UnsignedByte, 0x4Cu, Operator::ShiftLeft, 0x08A85B1Cu, 0x08CB3AF0u);
-}
-
 // --- the insert-range helpers ---
 
 
@@ -872,13 +825,6 @@ void func_08AB2690(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN179(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_179::name, gt::ReturnKind::kind)
 // The boxed operators.
-NEWMAIN179(0x08AB092Cu, func_08AB092C, Word);
-NEWMAIN179(0x08AB0DE4u, func_08AB0DE4, Word);
-NEWMAIN179(0x08AB0E64u, func_08AB0E64, Word);
-NEWMAIN179(0x08AB1C8Cu, func_08AB1C8C, Word);
-NEWMAIN179(0x08AB20D8u, func_08AB20D8, Word);
-NEWMAIN179(0x08AB2590u, func_08AB2590, Word);
-NEWMAIN179(0x08AB2690u, func_08AB2690, Word);
 // The insert-range helpers.
 // The element copy loop.
 // The one-offs.

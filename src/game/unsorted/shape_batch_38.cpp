@@ -27,20 +27,8 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// This-adjusting thunk (-8).
-void func_08BD2ACC(Runtime &rt, AllegrexContext &ctx) {
-    gt::tail_call(ctx, 0x08BD2ADCu, {ctx.gpr[4] - 0x8u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
-// This-adjusting thunk (-8).
-void func_08BD2B80(Runtime &rt, AllegrexContext &ctx) {
-    gt::tail_call(ctx, 0x08BD2B90u, {ctx.gpr[4] - 0x8u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 } // namespace shape_batch_38
 } // namespace gt::game
 
 #define SHAPE38(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_38::name, gt::ReturnKind::kind)
 
-SHAPE38(0x08BD2ACCu, func_08BD2ACC, Word);
-SHAPE38(0x08BD2B80u, func_08BD2B80, Word);

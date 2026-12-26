@@ -103,8 +103,6 @@ void func_08A3CF34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { he
 void func_08A3CF80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { held_call(rt, ctx, 0x08B34B24u); }
 void func_08A3CFCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { held_call(rt, ctx, 0x08B349A8u); }
 void func_08A3D018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { held_call(rt, ctx, 0x08B34888u); }
-void func_08A82CA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fields_call(rt, ctx, 28u, 0x08B6EF68u, 24u); }
-void func_08A8AB58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fields_call(rt, ctx, 28u, 0x08B71EC8u, 24u); }
 void func_0889A01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_float(rt, ctx, 0x6Cu); }
 } // namespace hot_batch_149
 } // namespace gt::game
@@ -120,6 +118,4 @@ void func_0889A01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vi
 // HOT149(0x08A3CF80u, func_08A3CF80, Word);  // no comparable synthetic case yet
 // HOT149(0x08A3CFCCu, func_08A3CFCC, Word);  // no comparable synthetic case yet
 // HOT149(0x08A3D018u, func_08A3D018, Word);  // no comparable synthetic case yet
-HOT149(0x08A82CA0u, func_08A82CA0, Word);
-HOT149(0x08A8AB58u, func_08A8AB58, Word);
 // HOT149(0x0889A01Cu, func_0889A01C, Float);  // compared equal, but the synthetic sabotage went undetected: not verified

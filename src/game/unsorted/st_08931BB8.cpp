@@ -10,18 +10,6 @@ namespace st_08931BB8 {
 
 using namespace gt::game::structured;
 
-// Fills a stack record from the object's +0x40/+0x44 pair through 0x089363FC and 0x08936584 and returns the byte at
-// record+0x24.
-void func_089326F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = argument(ctx, 0);
-    const GuestResult keyed = call_full(rt, ctx, 0x089363FCu, {self});
-    const u32 second = word(rt, self + 0x40u);
-    const u32 third = word(rt, self + 0x44u);
-    call(rt, ctx, 0x08936584u, {keyed.v0, keyed.a1, second, third, frame.at(0u)});
-    give(ctx, u8_at(rt, frame.at(0x24u)));
-}
-
 } // namespace st_08931BB8
 } // namespace gt::game
 
@@ -164,4 +152,3 @@ GT_FUNCTION(0x08932C5Cu, func_08932C5C, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x089326F4u, gt::game::st_08931BB8::func_089326F4, gt::ReturnKind::Word);

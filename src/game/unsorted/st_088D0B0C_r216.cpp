@@ -12,72 +12,6 @@ namespace st_088D0B0C_r216 {
 
 using namespace gt::game::structured;
 
-// Starts slot `index` of `self`: prepares it when needed, runs 0x088E84B0 and, when 0x088E8A84 accepts `arg`, runs the slot
-// with `flag` (low byte). Returns 1 when it ran, else 0.
-void func_088D7B04(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 arg = argument(ctx, 2);
-    const u32 flag = argument(ctx, 3) & 0xFFu;
-    if (signed_of(index) < 0) {
-        give(ctx, 0u);
-        return;
-    }
-    if (!(signed_of(index) < signed_of(call(rt, ctx, 0x088D9F80u, {self})))) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 slot = word(rt, self + 0xC0u) + index * 0x2F8u;
-    if (word(rt, slot + 0x1Cu) == 0u) {
-        if (call(rt, ctx, 0x088DA4C8u, {self, 1u}) == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        const s32 limit = signed_of(call(rt, ctx, 0x088D9F80u, {self}));
-        const bool below = signed_of(call(rt, ctx, 0x088DAA8Cu, {self})) < limit;
-        if (below) {
-            const u32 pair = self + index * 8u;
-            const s32 state = s32_at(rt, pair + 0x5Cu);
-            if (state < 0) {
-                give(ctx, 0u);
-                return;
-            }
-            if (state == 0 && word(rt, pair + 0x58u) == 0u) {
-                give(ctx, 0u);
-                return;
-            }
-        } else {
-            call(rt, ctx, 0x088E7EBCu, {slot, index});
-        }
-        call(rt, ctx, 0x088CB3A4u, {call(rt, ctx, 0x088CBFD4u)});
-    } else {
-        const s32 limit = signed_of(call(rt, ctx, 0x088D9F80u, {self}));
-        const bool below = signed_of(call(rt, ctx, 0x088DAA8Cu, {self})) < limit;
-        if (!below) {
-            call(rt, ctx, guest::heap_lock, {self + 0xC8u});
-            call(rt, ctx, 0x088E7EBCu, {slot, index});
-            call(rt, ctx, guest::heap_unlock, {self + 0xC8u});
-        }
-    }
-    call(rt, ctx, 0x088E84B0u, {slot, 0u});
-    if (word(rt, slot + 4u) == 1u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-    u32 ran = 0u;
-    if (call(rt, ctx, 0x088E8A84u, {slot, arg}) != 0u) {
-        const s32 limit = signed_of(call(rt, ctx, 0x088D9F80u, {self}));
-        const bool below = signed_of(call(rt, ctx, 0x088DAA8Cu, {self})) < limit;
-        if (below) call(rt, ctx, 0x088E89A4u, {slot});
-        call(rt, ctx, 0x088D1FBCu, {word(rt, self + 0x618u), index, flag});
-        ran = 1u;
-    }
-    call(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    give(ctx, ran);
-}
-
 } // namespace st_088D0B0C_r216
 } // namespace gt::game
 
@@ -186,4 +120,3 @@ GT_FUNCTION(0x088E46F0u, func_088E46F0, Word, (Game &game, u32 a0, u32 a1, u32 a
 
 } // namespace gt::game
 
-GT_DECOMP(0x088D7B04u, gt::game::st_088D0B0C_r216::func_088D7B04, gt::ReturnKind::Word);

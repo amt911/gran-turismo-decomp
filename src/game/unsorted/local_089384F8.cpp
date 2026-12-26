@@ -1,0 +1,87 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0893.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0899.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Under the lock `key`, gives the node at self + offset when it exists and its word at +4 is not zero, else 0.
+u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
+    Frame frame(game, 0x10u);
+    gt_libc_page_heap_heap_lock(game, key);
+    const u32 node = word(game, self + offset);
+    u32 result = 0u;
+    if (node != 0u && word(game, node + 4u) != 0u) result = node;
+    gt_libc_page_heap_heap_unlock(game, key);
+    return result;
+}
+
+} // namespace
+
+// Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
+GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    put(game, self, 0x08CC67E8u);
+    func_08939FA4(game, self + 0x28u);
+    put(game, self + 0x8u, 0xFFFFFFFFu);
+    put(game, self + 0x24u, 0u);
+    put(game, self + 0x4u, 0u);
+    for (u32 offset = 0xCu; offset <= 0x20u; offset += 4u) put(game, self + offset, 0u);
+    return 0xFFFFFFFFu;
+}
+
+// Blends the records of `index` (+0x48 of func_089551B0's, +0xCC of func_08955300's) by the progress of func_089559C4 plus `offset`,
+// and hands the owner's +0x520 and the blend to func_08960FD4 of the object at +0xC.
+GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, u32 self, u32 index, float offset)) {
+    Frame frame(game, 0x20u);
+    const float progress = func_089559C4(game, self) + offset;
+    const u32 target = word(game, self + 0xCu);
+    const u32 record = func_089551B0(game, self);
+    const float far_value = float_at(game, record + (index << 2) + 0x48u);
+    const float near_value = float_at(game, func_08955300(game, self, index) + 0xCCu);
+    const float near_part = psp_mul(near_value, 1.0f - progress);
+    const float blended = psp_mul(progress, far_value) + near_part;
+    const float owner_value = float_at(game, word(game, self + 0x8u) + 0x520u);
+    frame.close();
+    return func_08960FD4(game, target, index, owner_value, blended);
+}
+
+// The node at +0x144 of `self`, read under the lock 0x08CF442C.
+GT_FUNCTION(0x0899360Cu, func_0899360C, Word, (Game &game, u32 self)) {
+    return keyed_node(game, self, 0x08CF442Cu, 0x144u);
+}
+
+// The node at +0x138 of `self`, read under the lock 0x08CF45FC.
+GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
+    return keyed_node(game, self, 0x08CF45FCu, 0x138u);
+}
+
+// std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.
+// A count over 0x3FFFFFFC raises the length error; an exact fit does nothing.
+GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, u32 self, u32 count, u32 character)) {
+    Frame frame(game, 0x10u);
+    const u32 capacity = word(game, word(game, self) - 0xCu);
+    if (count > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C9FFE4u);
+    if (capacity < count) {
+        const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
+        frame.close();
+        func_08B99D6C(game, self, count - capacity, signed_character);
+        return;
+    }
+    if (capacity > count) {
+        frame.close();
+        func_08B943A0(game, self, count, capacity - count, 0u);
+    }
+}
+
+} // namespace gt::game

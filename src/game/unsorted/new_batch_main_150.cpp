@@ -86,45 +86,8 @@ void write_object(Runtime &rt, u32 out, const float product[16], u32 first) {
     put(rt, out + 0x40u, 4u);
 }
 
-// 0x088B75D8 (a0 = the object written, a1 = the transform read, a2 and a3 = two 4x4 matrices): the two products, the
-// object, and 0x088B5ED4(object, second block, $f12 = a1[0x2C], $f13 = a1[0x38]) as the last call — its v0 is the result.
-void func_088B75D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 transform = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x1B0u);
-
-    float matrix[16];
-    float block[16];
-    float product[16];
-
-    load_matrix(rt, first, matrix);
-    cofactor_block(matrix, block);
-    load_matrix(rt, second, matrix);
-    multiply(block, matrix, product);
-    write_object(rt, object, product, first);
-
-    load_matrix(rt, transform, matrix);
-    cofactor_block(matrix, block);
-    load_matrix(rt, second, matrix);
-    multiply(block, matrix, product);
-
-    // The second product goes to sp+0x80 as the block 0x088B5ED4 receives.
-    for (unsigned i = 0; i < 16u; ++i) put_float(rt, frame.at(0x80u + 4u * i), product[i]);
-    const float scale = float_at(rt, transform + 0x24u) + 0.05f;
-    put_float(rt, frame.at(0x80u), psp_mul(product[0], scale));
-    put_float(rt, frame.at(0x88u), psp_mul(product[2], scale));
-    // The original's copy loop leaves the block's last word in v0, so a callee that never writes v0 returns that word.
-    ctx.gpr[2] = std::bit_cast<u32>(product[15]);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x088B5ED4u, {object, frame.at(0x80u)},
-                            {float_at(rt, transform + 0x2Cu), float_at(rt, transform + 0x38u)})
-                     .v0;
-}
-
 } // namespace
 } // namespace new_batch_main_150
 } // namespace gt::game
 
 #define MAIN150(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_150::name, gt::ReturnKind::kind)
-MAIN150(0x088B75D8u, func_088B75D8, Word);

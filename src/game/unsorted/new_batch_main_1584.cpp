@@ -67,46 +67,8 @@ u32 drop_count(Runtime &rt, AllegrexContext &ctx, u32 address) {
 
 
 
-void func_08ACC184(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    make_singleton(rt, ctx, ctx.gpr[4], 0xD4u, 0x08ACB73Cu, 0x08D77240u, 0x08D77248u, 0x08CD6A70u);
-}
-
-void func_08ACCA18(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    make_singleton(rt, ctx, ctx.gpr[4], 0x35Cu, 0x08ACC2BCu, 0x08D77250u, 0x08D77258u, 0x08CD6AF8u);
-}
-
-
-void func_089069AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 inner = word(rt, self);
-    ctx.gpr[2] = inner;
-    const u32 obj = word(rt, inner + 0x18u);
-    put(rt, inner + 0x14u, 0u);
-    put(rt, inner + 0x18u, 0u);
-    bool tail_now = false;
-    u32 target = 0u;
-    if (obj != 0u && drop_count(rt, ctx, obj + 4u) == 1u) {
-        call(rt, ctx, word(rt, word(rt, obj) + 8u), {obj});
-        if (drop_count(rt, ctx, obj + 8u) == 1u) {
-            target = word(rt, word(rt, obj) + 0xCu);
-            tail_now = true;
-        }
-    }
-    if (tail_now) {
-        tail_call(ctx, target, {obj});
-    }
-}
-
-
-
 }  // namespace
 }  // namespace new_batch_main_1584
 }  // namespace gt::game
 
 #define NEW3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1584::name, gt::ReturnKind::kind)
-NEW3(0x08ACC184u, func_08ACC184, Word);
-NEW3(0x08ACCA18u, func_08ACCA18, Word);
-NEW3(0x089069ACu, func_089069AC, Word);

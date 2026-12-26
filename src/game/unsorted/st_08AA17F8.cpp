@@ -31,35 +31,6 @@ static void release_string_103(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Forwards to the virtual +0x58 of the object the holder (argument 0) points at.
-void func_08AA2854(Runtime &rt, AllegrexContext &ctx) {
-    u32 object, table, method;
-    {
-        const u32 holder = argument(ctx, 0);
-        GuestFrame frame(ctx, 0x10u);
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2B50u});
-        table = word(rt, object);
-        method = word(rt, table + 0x58u);
-    }
-    give(ctx, table);
-    tail_call(ctx, method, {object, method});
-}
-
-// Forwards to the virtual +0x40 of the object the holder (argument 0) points at.
-void func_08AA29EC(Runtime &rt, AllegrexContext &ctx) {
-    u32 object, method;
-    {
-        const u32 holder = argument(ctx, 0);
-        GuestFrame frame(ctx, 0x10u);
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2B50u});
-        method = word(rt, word(rt, object) + 0x40u);
-    }
-    give(ctx, method);
-    tail_call(ctx, method, {object});
-}
-
 } // namespace st_08AA17F8
 } // namespace gt::game
 
@@ -291,5 +262,3 @@ GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, u32 self, u32 key)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AA2854u, gt::game::st_08AA17F8::func_08AA2854, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA29ECu, gt::game::st_08AA17F8::func_08AA29EC, gt::ReturnKind::Word);

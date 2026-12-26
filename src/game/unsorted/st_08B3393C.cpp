@@ -49,16 +49,6 @@ static void add_marker_edge_860(Runtime &rt, AllegrexContext &ctx, u32 label, u3
 
 } // namespace
 
-// Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
-void func_08B343D0(Runtime &rt, AllegrexContext &ctx) {
-    give_record_product_860(rt, ctx);
-}
-
-// Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
-void func_08B34430(Runtime &rt, AllegrexContext &ctx) {
-    give_record_product_860(rt, ctx);
-}
-
 } // namespace st_08B3393C
 } // namespace gt::game
 
@@ -209,5 +199,3 @@ GT_FUNCTION(0x08B388C8u, func_08B388C8, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B343D0u, gt::game::st_08B3393C::func_08B343D0, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B34430u, gt::game::st_08B3393C::func_08B34430, gt::ReturnKind::DoubleWord);

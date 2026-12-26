@@ -18,18 +18,6 @@ namespace {
 
 } // namespace
 
-// Stores at self + 0x14 the float that the object held by `holder` answers through slot 0x54.
-void func_08B889D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9832Cu});
-    const u32 method = word(rt, word(rt, object) + 0x54u);
-    give(ctx, method);
-    put_float(rt, self + 0x14u, call_float(rt, ctx, method, {object}));
-}
-
 } // namespace st_08B81874
 } // namespace gt::game
 
@@ -211,4 +199,3 @@ GT_FUNCTION(0x08B89BB0u, func_08B89BB0, Word, (Game &game, u32 self, u32 holder,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B889D4u, gt::game::st_08B81874::func_08B889D4, gt::ReturnKind::Word);

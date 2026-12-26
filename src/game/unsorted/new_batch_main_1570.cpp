@@ -78,9 +78,6 @@ void keyed_node(Runtime &rt, AllegrexContext &ctx, u32 key, u32 offset) {
     call_regs(rt, ctx, 0x08B3457Cu);
     ctx.gpr[2] = result;
 }
-void func_0899360C(Runtime &rt, AllegrexContext &ctx) { keyed_node(rt, ctx, 0x08CF442Cu, 0x144u); }
-void func_08999970(Runtime &rt, AllegrexContext &ctx) { keyed_node(rt, ctx, 0x08CF45FCu, 0x138u); }
-
 // 0x089B89B4 / 0x089B8A10 (a0 = list, a1 = key object): walks the chain from +0xC via +0x54; the first node whose 0x08A7BCC0(node)
 // answer points at a word equal to word(a1) is returned; else 0.
 void find_in_chain(Runtime &rt, AllegrexContext &ctx) {
@@ -109,5 +106,3 @@ void find_in_chain(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1570(address, name) GT_DECOMP(address, gt::game::new_batch_main_1570::name, gt::ReturnKind::Word)
-NEW1570(0x0899360Cu, func_0899360C);
-NEW1570(0x08999970u, func_08999970);

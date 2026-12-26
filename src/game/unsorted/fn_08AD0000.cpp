@@ -999,6 +999,85 @@ GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, u32 self, u32 value))
     put8(game, self + 0x59u, 0u);
 }
 
+// Per-frame update of the node list at self+0x2A4: dt, clamped to [0, 1] and scaled by pi/2, gives a strength through 08B49CC8.
+// At or below 0 the nodes' child objects are cleared; above it the nodes are brought up to date and their children get flags and values.
+GT_FUNCTION(0x08AD2438u, func_08AD2438, Void, (Game &game, u32 self, u32 flag, float, float dt)) {
+    Frame frame(game, 0x50u);
+    float delta = dt;
+    if (delta < 0.0f) delta = 0.0f;
+    const float quarter_turn = float_of(0x3FC90FDBu);
+    const float turn = delta < 1.0f ? psp_mul(delta, quarter_turn) : quarter_turn;
+    const float strength = func_08B49CC8(game, turn);
+    const u32 list = self + 0x2A4u;
+    // The nodes are 0x7C bytes; a level is the index of the next one, negative at the end.
+    const auto node_at = [list](s32 level) { return list + static_cast<u32>(level) * 0x7Cu + 0x0Cu; };
+    s32 level = s16_at(game, list + 0x06u);
+    if (strength <= 0.0f) {
+        while (level >= 0) {
+            const u32 node = node_at(level);
+            if (node == 0u) break;
+            const u32 child = word(game, node + 0x1Cu);
+            if (child != 0u) {
+                put8(game, child + 0x1Fu, 0u);
+                put(game, child + 0x08u, 0u);
+                put(game, child + 0x0Cu, 0u);
+            }
+            level = s16_at(game, node + 0x0Eu);
+        }
+        return;
+    }
+    const auto update_child = [&](u32 child, u32 node) {
+        const u32 high = u8_at(game, node + 0x59u);
+        const u32 low = u8_at(game, node + 0x58u);
+        const u32 shared = u8_at(game, node + 0x5Cu);
+        const u32 combined = high & (low | ~(high >> 1u));
+        u32 second = high & 1u;
+        if (shared != 0u) second = (combined & 1u) | (u8_at(game, child + 0x1Fu) != 0u ? 1u : 0u);
+        put8(game, child + 0x1Eu, low & 1u);
+        put8(game, child + 0x1Fu, second);
+        const float momentum = psp_mul(strength, float_at(game, node + 0x4Cu));
+        if (momentum == 0.0f) {
+            put_float(game, child + 0x0Cu, momentum);
+            put_float(game, child + 0x08u, 0.0f);
+            return;
+        }
+        func_08B4AA68(game, frame.at(0u), node + 0x20u, self + 0x210u);
+        float length = std::sqrt(func_08B4A720(game, frame.at(0u)));
+        const float limit = float_at(game, node + 0x70u);
+        if (length < limit) length = limit;
+        const float scaled = psp_mul(momentum, limit / length);
+        const float magnitude = std::fabs(psp_mul(scaled, float_at(game, node + 0x74u)));
+        put_float(game, child + 0x0Cu, scaled);
+        put_float(game, child + 0x08u, magnitude);
+    };
+    while (level >= 0) {
+        const u32 node = node_at(level);
+        if (node == 0u) break;
+        const u32 target = word(game, node + 0x44u);
+        const bool same = word(game, node + 0x14u) == target && word(game, node + 0x18u) == word(game, node + 0x48u);
+        if (!same) {
+            if (target != 0u) {
+                func_08AD1F9C(game, self, node, node + 0x44u, flag);
+            } else {
+                func_08AD203C(game, self, node, flag);
+            }
+            const u32 filled = word(game, node + 0x44u);
+            const u32 paired = word(game, node + 0x48u);
+            const u32 created = word(game, node + 0x1Cu);
+            put(game, node + 0x14u, filled);
+            put(game, node + 0x18u, paired);
+            if (created != 0u) put8(game, created + 0x21u, u8_at(game, node + 0x5Cu) != 0u ? 1u : 0u);
+            if (created == 0u) {
+                level = s16_at(game, node + 0x0Eu);
+                continue;
+            }
+        }
+        const u32 child = word(game, node + 0x1Cu);
+        if (child != 0u) update_child(child, node);
+        level = s16_at(game, node + 0x0Eu);
+    }
+}
+
 // func_08AD1C2C with other constants:
 GT_FUNCTION(0x08AD26D8u, func_08AD26D8, Void, (Game &game, u32 a0, float f0)) {
     const float pi = std::bit_cast<float>(0x40490FDBu);

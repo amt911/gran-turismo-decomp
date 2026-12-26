@@ -1,0 +1,109 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Frees the block, then takes one from the counter at 0x08CE2CEC and returns the new count.
+GT_FUNCTION(0x0884F734u, func_0884F734, Word, (Game &game, u32 block)) {
+    {
+        Frame frame(game, 0x10u);
+        gt_libc_free(game, block);
+    }
+    const u32 count = word(game, 0x08CE2CECu) - 1u;
+    put(game, 0x08CE2CECu, count);
+    return count;
+}
+
+// value - step; unless the flag's low byte is set, wrapped by the float at object+0x14: above half of it drops by it,
+// below the negated half grows by it.
+GT_FUNCTION(0x089010A0u, func_089010A0, Float, (Game &game, u32 object, u32 flag, float value, float step)) {
+    const float moved = value - step;
+    if ((flag & 0xFFu) != 0u) return moved;
+    const float limit = float_at(game, object + 0x14u);
+    const float half = psp_mul(limit, 0.5f);
+    if (half < moved) return moved - limit;
+    if (moved < float_of(bits_of(half) ^ 0x80000000u)) return moved + limit;
+    return moved;
+}
+
+// Clamps a byte value: value and other are taken modulo 256; when other < value it becomes other, when value < low it becomes
+// low's byte. Returns (value - (value - low) % step) & 0xFF.
+GT_FUNCTION(0x08944388u, func_08944388, Word, (Game &game, u32 value, u32 low, u32 other, u32 step)) {
+    const u32 masked = value & 0xFFu;
+    u32 clamped = masked;
+    if (signed_of(other) < signed_of(masked)) clamped = other & 0xFFu;
+    if (signed_of(masked) < signed_of(low)) clamped = low & 0xFFu;
+    const s32 excess = remainder(signed_of(clamped - low), signed_of(step));
+    return (clamped - static_cast<u32>(excess)) & 0xFFu;
+}
+
+// Calls the function of every node of the list with its argument; a node is {function, argument, next}.
+GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, u32 list)) {
+    Frame frame(game, 0x10u);
+    for (u32 node = list; node != 0u; node = word(game, node + 8u)) {
+        const u32 function = word(game, node);
+        call_pointer(game, function, {word(game, node + 4u)});
+    }
+}
+
+// Walks the list at the global 0x08D74F44 (an empty list answers 0x08D70000). Each node's +4 is an object whose function at
+// +8 runs with the registers as they stand, v0 holding the object, so a callee that leaves v0 alone answers the object.
+GT_FUNCTION(0x08B20C00u, func_08B20C00, Word, (Game &game)) {
+    u32 node = word(game, 0x08D74F44u);
+    if (node == 0u) return 0x08D70000u;
+    Frame frame(game, 0x10u);
+    u32 answer = 0u;
+    while (node != 0u) {
+        const u32 body = word(game, node + 4u);
+        const u32 entry = word(game, body + 8u);
+        low_word_before(game, body);
+        high_word_before(game, entry);
+        answer = call_address(game, entry, {}).v0;
+        node = word(game, node);
+    }
+    return answer;
+}
+
+// zlib's crc32(crc, buffer, length): IEEE table at 0x08CDA288, ~crc in and out.
+GT_FUNCTION(0x08B29E88u, gt_game_crc32, Word, (Game &game, u32 initial, u32 buffer, u32 length)) {
+    u32 crc = ~initial;
+    u32 cursor = buffer;
+    const u32 end = buffer + length;
+    if (length != 0u) {
+        do {
+            const u32 byte = u8_at(game, cursor);
+            ++cursor;
+            crc = word(game, 0x08CDA288u + ((byte ^ crc) & 0xFFu) * 4u) ^ (crc >> 8);
+        } while (end != cursor);
+    }
+    return ~crc;
+}
+
+// The word behind the pointer that 0x08B62100's result holds, or 0 when that pointer is null.
+GT_FUNCTION(0x08B65C84u, func_08B65C84, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, func_08B62100(game));
+    if (object == 0u) return 0u;
+    return word(game, object);
+}
+
+// Copies a 3x3 float matrix to destination transposed (element row*3+col goes to col*3+row).
+GT_FUNCTION(0x08C464BCu, func_08C464BC, Void, (Game &game, u32 destination, u32 source)) {
+    for (u32 index = 0u; index < 9u; ++index) {
+        const float value = float_at(game, source + index * 4u);
+        put_float(game, destination + ((index % 3u) * 3u + index / 3u) * 4u, value);
+    }
+}
+
+} // namespace gt::game

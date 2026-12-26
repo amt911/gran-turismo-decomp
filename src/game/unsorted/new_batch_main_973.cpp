@@ -129,71 +129,6 @@ void func_08847B38(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A951B8, then swaps the two states through the slot +0xE0 of each temporary with the values from slot +0xDC; finally
 // assigns the temporary to a1 and releases it.
 
-// --- 0x08A3EC10 (348 bytes): copies the 0xED-byte state of the object at this+0x14 (read through its slot +8 into the
-// --- 0x08ABD44C (87 insns): walks the list at this+0x20 while the word at +0xC is set, accumulating a transform into the
-// --- 0x08B196B8 (87 insns): parses the dot-separated / bracketed string at a2 into `self` (a0), copying the object at a1
-// and using a3 as the separator fallback. An empty string (or a failed parse) clears self through 0x08B18A58 and returns
-// self; otherwise it accumulates through 0x08B1916C / 0x08B19538 / 0x08B18B18 / 0x08B18A98.
-void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 string = ctx.gpr[6];
-    const u32 fallback = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const auto clear_and_return = [&]() {
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-        put_byte(rt, self + 8u, 0u);
-        ctx.gpr[2] = self;
-    };
-    if (string == 0u) {
-        call(rt, ctx, 0x08B18A58u, {self, source});
-        ctx.gpr[2] = self;
-        return;
-    }
-    u32 cursor = string;
-    for (;;) {
-        if (signed_byte_at(rt, cursor) == 0) {
-            call(rt, ctx, 0x08B18A58u, {self, source});
-            ctx.gpr[2] = self;
-            return;
-        }
-        u32 inner = 0u;  // s1
-        u32 token = call(rt, ctx, 0x08B18B58u, {cursor});
-        u32 tail = 0u;  // s3
-        if (token != 0u && signed_byte_at(rt, token) == 0x5B) {
-            tail = token + 1u;
-            inner = call(rt, ctx, 0x08B7BA50u, {tail, 0x5Du});
-            if (inner == 0u) {
-                clear_and_return();
-                return;
-            }
-            tail = call(rt, ctx, 0x08B18B98u, {tail, inner});
-        }
-        const u32 value = call(rt, ctx, 0x08B1916Cu, {source, cursor, token});
-        const u32 selected = (inner | token) != 0u ? tail : fallback;
-        cursor = token + 1u;
-        if (value == 0u) {
-            clear_and_return();
-            return;
-        }
-        call(rt, ctx, 0x08B19538u, {frame.at(0u), source, value, selected});
-        call(rt, ctx, 0x08B18B18u, {source, frame.at(0u)});
-        call(rt, ctx, 0x08B18A98u, {frame.at(0u)});
-        if (token == 0u) {
-            call(rt, ctx, 0x08B18A58u, {self, source});
-            ctx.gpr[2] = self;
-            return;
-        }
-        if (inner != 0u) {
-            const s32 after = signed_byte_at(rt, inner + 1u);
-            cursor = inner + 1u;
-            if ((after ^ 0x2E) == 0) cursor = inner + 2u;
-        }
-    }
-}
-
 // --- 0x08B948FC (87 insns): a tree lookup of the key object in *a1 through the comparison helper 0x08B36170 on the key
 // bytes at +0x10 (sizes from the object headers at -0xC), returning the node in v0 and, in v1, whether the entry was
 // found (0) or the tree would need a new node (1). The 08B947FC helper is this family's insertion link.
@@ -206,4 +141,3 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW973(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_973::name, gt::ReturnKind::kind)
 NEW973(0x08847B38u, func_08847B38, Word);
-NEW973(0x08B196B8u, func_08B196B8, Word);

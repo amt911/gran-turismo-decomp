@@ -218,40 +218,6 @@ void copy_pair(Runtime &rt, AllegrexContext &ctx, u32 mode) {
     ctx.gpr[2] = call(rt, ctx, 0x08ACBC78u, {self, descriptor});
 }
 
-// -------------------------------------------------------------------------------------------------------------------------
-// 0x088756F0 (a0 = a pointer to the owner, a1 = a name, a2 = a qualifier): a name whose first byte is zero counts as empty; an
-// empty or absent qualifier makes the caller pass 0 and takes the owner's default through 0x0886B2F4(owner). Then a present
-// name is matched with 0x0886A950(found, name); on a hit (or without a name) the tail call 0x0886B9A4(owner, name, qualifier)
-// does the work, and when nothing matched v0 is the found pointer.
-void func_088756F0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    u32 name = ctx.gpr[5];
-    u32 qualifier = ctx.gpr[6];
-    if (name != 0u && load8(rt, name) == 0u) name = 0u;
-    u32 found;
-    if (qualifier == 0u || load8(rt, qualifier) == 0u) {
-        if (qualifier != 0u) qualifier = 0u;
-        found = call(rt, ctx, 0x0886B2F4u, {word(rt, ctx.gpr[4])});
-    } else {
-        found = 0u;
-    }
-    if (name != 0u) {
-        if (found == 0u) {
-            tail_call(ctx, 0x0886B9A4u, {word(rt, ctx.gpr[4]), name, qualifier});
-            return;
-        }
-        if (call(rt, ctx, 0x0886A950u, {found, name}) == 0u) {
-            tail_call(ctx, 0x0886B9A4u, {word(rt, ctx.gpr[4]), name, qualifier});
-            return;
-        }
-    }
-    if (found != 0u) {
-        ctx.gpr[2] = found;
-        return;
-    }
-    tail_call(ctx, 0x0886B9A4u, {word(rt, ctx.gpr[4]), name, qualifier});
-}
-
 // 0x08877724 / 0x088778A4 (a0 = a factory; a1 unused): build a temporary key from 0x08AB85F0 + 0x08AB856C, store it on the
 // factory with 0x088755B4(factory, key), read the key again, ask 0x088757B0(factory, 0x08CA0074) and, when that exists, hand
 // (found, key, found) to `install`; then release the temporary: 0x08B60804(holder - 4, -1) and, unless the block is the shared
@@ -303,4 +269,3 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx, u32 install) {
 } // namespace gt::game
 
 #define NEW950(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_950::name, gt::ReturnKind::kind)
-NEW950(0x088756F0u, func_088756F0, Word);

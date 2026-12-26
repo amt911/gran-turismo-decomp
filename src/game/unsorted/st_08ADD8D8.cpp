@@ -11,52 +11,6 @@ namespace st_08ADD8D8 {
 
 using namespace gt::game::structured;
 
-// Looks name (a1) up in table a0 (0x08ADB278) and copies its text into the string at a2: a name in [word +0x3C, word +0x4C)
-// is used as is, others are strcmp'd against the word +0x40 entries. Copies name+strlen+1 if word +0x44, then word +0x48.
-void func_08ADD8D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table_id = argument(ctx, 0);
-    u32 name = argument(ctx, 1);
-    const u32 output = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 guard = (table_id >> 31u) | (name < 1u ? 1u : 0u);
-    put(rt, output, 0u);
-    if (guard != 0u) { give(ctx, guard); return; }
-    const u32 table = call(rt, ctx, 0x08ADB278u, {table_id, 0u});
-    if (table == 0u) { give(ctx, 0u); return; }
-    if (word(rt, table + 0x3Cu) == 0u) { give(ctx, table); return; }
-    const s32 name_number = signed_of(name);
-    // Names from the first count up to the second one are used as they are; the others are searched.
-    const bool direct = name_number >= s32_at(rt, table + 0x3Cu) && name_number < s32_at(rt, table + 0x4Cu);
-    if (!direct) {
-        s32 count = s32_at(rt, table + 0x40u);
-        s32 index = 0;
-        bool matched = false;
-        while (!matched && index < count) {
-            const u32 entries = word(rt, table + 0x3Cu);
-            const u32 text = word(rt, entries + static_cast<u32>(index) * 8u + 0xCu);
-            const u32 candidate = text != 0u ? word(rt, table + 0x14u) + text : 0x08C90E14u;
-            const u32 compared = call(rt, ctx, 0x08B35FD8u, {candidate, name});
-            count = s32_at(rt, table + 0x40u);
-            if (compared == 0u) {
-                name = candidate;
-                matched = true;
-            } else {
-                ++index;
-            }
-        }
-        if (index >= count) { give(ctx, 0u); return; }
-    }
-    u32 copy_flag = word(rt, table + 0x44u);
-    if (copy_flag != 0u) {
-        u32 end = name;
-        while (u8_at(rt, end) != 0u) ++end;
-        copy_flag = call(rt, ctx, 0x08ADDBE8u, {output, end + 1u});
-    }
-    const u32 alternative = word(rt, table + 0x48u);
-    if (alternative == 0u) { give(ctx, copy_flag); return; }  // v0 = 0, or the first call's answer
-    call(rt, ctx, 0x08ADDBE8u, {output, alternative});
-}
-
 } // namespace st_08ADD8D8
 } // namespace gt::game
 
@@ -215,4 +169,3 @@ GT_FUNCTION(0x08AE417Cu, func_08AE417C, Word, (Game &game, u32 object, u32 code,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ADD8D8u, gt::game::st_08ADD8D8::func_08ADD8D8, gt::ReturnKind::Word);

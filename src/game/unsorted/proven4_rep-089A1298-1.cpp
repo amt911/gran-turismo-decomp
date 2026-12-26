@@ -74,11 +74,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x08B181E0 (a0 = self): clears self+0x1874, calls 0x08B24D6C, the vtable slot +0x18, then 0x08B7B2E4 on self+0x1878. Result 2
 // returns self; result 0 calls 0x08B25968 first; then the vtable slot +0x1C with a1 = 1 gives v0.
 
-// 0x089A1298 (a0 = object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; then the shared range reset (shift 3, constructor 0x08BE5C0C).
-void func_089A1298(Runtime &rt, AllegrexContext &ctx) {
-    construct_range_reset(rt, ctx, 0x08CCB3F0u, 0x08CCB5DCu, 0x08BE5C0Cu, 3u);
-}
-
 // 0x08AAEAAC (a0 = object): vtable 0x08CD5618; the range at +0x3C is constructed by 0x08C2ADCC, released and reset (shift 2) on 0x08A5BC54,
 // then 0x08C2AE10 on (object+0x24, word +0x2C) and 0x08AAE904 on the object.
 
@@ -110,4 +105,3 @@ void func_089A1298(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p4::name, gt::ReturnKind::kind)
-NEWM(0x089A1298u, func_089A1298, Word);

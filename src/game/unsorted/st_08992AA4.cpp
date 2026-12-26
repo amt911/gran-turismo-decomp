@@ -16,82 +16,6 @@ namespace st_08992AA4 {
 
 using namespace gt::game::structured;
 
-// Sizes the container `self` from its children (list at +0xF4) and its three special ones (+0x120/+0x124/+0x128, offset at
-// +0x134/+0x138), and hands the size to 0x08966CF0 when it is above zero. The result register is left as last written.
-void func_08992AA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    const auto at = [&](u32 offset) { return frame.at(offset); };
-    call(rt, ctx, 0x08A00AB0u);
-    if (call(rt, ctx, 0x08968DE4u, {self}) == 0u) return;
-    float max_x = 0.0f;
-    float max_y = 0.0f;
-    // Adds the sum of the bounds at 0xC/0x10 (x) and 0x14/0x18 (y) to the pair at `slot`.
-    const auto add_bounds = [&](u32 slot) {
-        const s32 sum_x = s32_at(rt, at(0xCu)) + s32_at(rt, at(0x10u));
-        const s32 sum_y = s32_at(rt, at(0x14u)) + s32_at(rt, at(0x18u));
-        const float x = static_cast<float>(sum_x) + float_at(rt, at(slot));
-        const float y = static_cast<float>(sum_y) + float_at(rt, at(slot + 4u));
-        put_float(rt, at(slot), x);
-        put_float(rt, at(slot + 4u), y);
-        give(ctx, word(rt, at(0x18u)));  // the last word the original loads into the result register
-    };
-    for (u32 child = word(rt, self + 0xF4u); child != 0u; child = call(rt, ctx, 0x08968A38u, {child})) {
-        if (child == word(rt, self + 0x120u) || child == word(rt, self + 0x124u) || child == word(rt, self + 0x128u)) continue;
-        if (call(rt, ctx, 0x08A00448u, {self, child}) == 0u) continue;
-        call(rt, ctx, 0x0896B7ACu, {child, at(4u), at(8u)});
-        call(rt, ctx, 0x08966B20u, {child, at(0xCu), at(0x10u), at(0x14u), at(0x18u)});
-        add_bounds(4u);
-        call(rt, ctx, 0x0896726Cu, {child, at(0u), at(1u)});
-        const float x = float_at(rt, at(4u));
-        const float y = float_at(rt, at(8u));
-        if (max_x < x) max_x = x;
-        if (max_y < y) max_y = y;
-    }
-    // The special child at self + field, when there is one and it is accepted: its bounds go to the pair at `slot`.
-    const auto add_special = [&](u32 child, u32 field, u32 slot) {
-        if (child == 0u || call(rt, ctx, 0x08A00448u, {self, child}) == 0u) return;
-        call(rt, ctx, 0x0896B7ACu, {word(rt, self + field), at(slot), at(slot + 4u)});
-        call(rt, ctx, 0x08966B20u, {word(rt, self + field), at(0xCu), at(0x10u), at(0x14u), at(0x18u)});
-        add_bounds(slot);
-    };
-    u32 special = word(rt, self + 0x120u);
-    put(rt, at(0x1Cu), 0u);
-    put(rt, at(0x20u), 0u);
-    add_special(special, 0x120u, 0x1Cu);
-    special = word(rt, self + 0x124u);
-    put(rt, at(0x24u), 0u);
-    put(rt, at(0x28u), 0u);
-    add_special(special, 0x124u, 0x24u);
-    special = word(rt, self + 0x128u);
-    put_float(rt, at(0x2Cu), 0.0f);
-    put_float(rt, at(0x30u), 0.0f);
-    add_special(special, 0x128u, 0x2Cu);
-    const float third_x = float_at(rt, at(0x2Cu));
-    const float third_y = float_at(rt, at(0x30u));
-    const float first_x = float_at(rt, at(0x1Cu));
-    const float second_x = float_at(rt, at(0x24u));
-    const float wider = first_x < second_x ? second_x : first_x;
-    const float first_y = float_at(rt, at(0x20u));
-    const float taller = first_y < third_y ? third_y : first_y;
-    put_float(rt, at(4u), wider);
-    const float off_x = float_at(rt, self + 0x134u);
-    const float off_y = float_at(rt, self + 0x138u);
-    const float second_y = float_at(rt, at(0x28u));
-    const float width = wider + (off_x + third_x);
-    const float height = taller + (off_y + second_y);
-    put_float(rt, at(4u), width);
-    put_float(rt, at(8u), height);
-    const float out_x = max_x < width ? width : max_x;
-    const float out_y = max_y < height ? height : max_y;
-    if (!(0.0f < out_x) && !(0.0f < out_y)) return;
-    call(rt, ctx, 0x08A0D048u, {self, at(0xCu), at(0x10u), at(0x14u), at(0x18u)}, {wider, taller});
-    const s32 sum_x = s32_at(rt, at(0xCu)) + s32_at(rt, at(0x10u));
-    const s32 sum_y = s32_at(rt, at(0x14u)) + s32_at(rt, at(0x18u));
-    give(ctx, word(rt, at(0x18u)));
-    call(rt, ctx, 0x08966CF0u, {self}, {out_x + static_cast<float>(sum_x), out_y + static_cast<float>(sum_y)});
-}
-
 } // namespace st_08992AA4
 } // namespace gt::game
 
@@ -160,4 +84,3 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, u32 out, u32 owner, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x08992AA4u, gt::game::st_08992AA4::func_08992AA4, gt::ReturnKind::Word);

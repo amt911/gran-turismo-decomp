@@ -52,51 +52,7 @@ void func_08927A0C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Looks up the record of the 64-bit id at self+0xE0/+0xE4, passes its bytes +7 and +8 to 0x089324EC and stores the answer
-// at self+0x14E. Answers 1 when the lookup of the id succeeds, else 0.
-void func_08934090(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 key_low = word(rt, self + 0xE0u);
-    const u32 key_high = word(rt, self + 0xE4u);
-    const u32 holder = call(rt, ctx, 0x089363FCu, {self});
-    u32 answer = 0u;
-    if (call(rt, ctx, 0x089368DCu, {holder, 0u, key_low, key_high}) != 0u) {
-        const u32 again = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u, {again, 0u, key_low, key_high, frame.at(0u)});
-        const u32 first = u8_at(rt, frame.at(7u));
-        const u32 second = u8_at(rt, frame.at(8u));
-        put8(rt, self + 0x14Eu, call(rt, ctx, 0x089324ECu, {self, 1u, first, second}));
-        answer = 1u;
-    }
-    reload_saved_slots_r223(rt, ctx, frame.at(0x10u));
-    give(ctx, answer);
-}
-
-// Looks up the record of the 64-bit id at self+0x68/+0x6C and copies its byte +0x25 to self+0x155. Answers 1 when the
-// lookup of the id succeeds, else 0.
-void func_08934120(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    const u32 key_low = word(rt, self + 0x68u);
-    const u32 key_high = word(rt, self + 0x6Cu);
-    const u32 holder = call(rt, ctx, 0x089363FCu, {self});
-    u32 answer = 0u;
-    if (call(rt, ctx, 0x089368DCu, {holder, 0u, key_low, key_high}) != 0u) {
-        const u32 again = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u, {again, 0u, key_low, key_high, frame.at(0u)});
-        put8(rt, self + 0x155u, u8_at(rt, frame.at(0x25u)));
-        answer = 1u;
-    }
-    reload_saved_slots_r223(rt, ctx, frame.at(0x30u));
-    give(ctx, answer);
-}
-
 } // namespace st_089223B8
 } // namespace gt::game
 
 GT_DECOMP(0x08927A0Cu, gt::game::st_089223B8::func_08927A0C, gt::ReturnKind::Word);
-GT_DECOMP(0x08934090u, gt::game::st_089223B8::func_08934090, gt::ReturnKind::Word);
-GT_DECOMP(0x08934120u, gt::game::st_089223B8::func_08934120, gt::ReturnKind::Word);

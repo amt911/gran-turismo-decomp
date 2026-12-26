@@ -43,100 +43,6 @@ static void set_open_state_213(Runtime &rt, AllegrexContext &ctx, u32 object, bo
 
 } // namespace
 
-// Opening stream constructor from a 4-word table record (object = a0, record = a1, name = a2, mode = a3): buffer at +8,
-// opened with mode | 8; a failed open sets state bit 2.
-void func_08C794CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 name = argument(ctx, 2);
-    const u32 mode = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    const u32 second = word(rt, record + 4u);
-    const u32 first = word(rt, record);
-    const u32 fourth = word(rt, record + 0xCu);
-    const u32 third_offset = word(rt, second - 0xCu);
-    put(rt, object + 4u, 0u);
-    const u32 fourth_offset = word(rt, first - 0xCu);
-    const u32 third = word(rt, record + 8u);
-    put(rt, object + third_offset, third);
-    put(rt, object, first);
-    put(rt, object + fourth_offset, fourth);
-    const u32 buffer = object + 8u;
-    give(ctx, object + third_offset);
-    call(rt, ctx, 0x08C771D4u, {buffer, record});
-    const u32 table = word(rt, object);
-    const u32 base = object + word(rt, table - 0xCu);
-    give(ctx, table);
-    call(rt, ctx, 0x08C54A7Cu, {base, buffer});
-    const bool opened = call(rt, ctx, 0x08C7835Cu, {buffer, name, mode | 8u}) != 0u;
-    set_open_state_213(rt, ctx, object, opened);
-}
-
-// Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xAC, buffer at +8, opened with mode | 8.
-void func_08C79610(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 mode = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    const u32 part = object + 0xACu;
-    const u32 buffer = object + 8u;
-    call(rt, ctx, 0x08B65660u, {part, name, mode, argument(ctx, 3)});
-    construct_stream_tables_213(rt, ctx, object, part, 0x08CDC2F8u, 0x08CDC314u, 0x08CDC328u);
-    put(rt, object + 4u, 0u);
-    call(rt, ctx, 0x08C771D4u, {buffer, 0x08CDC2F8u});
-    call(rt, ctx, 0x08C54A7Cu, {part, buffer});
-    const bool opened = call(rt, ctx, 0x08C7835Cu, {buffer, name, mode | 8u}) != 0u;
-    set_open_state_213(rt, ctx, object, opened);
-}
-
-// Opening stream constructor from a 4-word table record (object = a0, record = a1, name = a2, mode = a3): buffer at +4,
-// opened with mode | 0x10; a failed open sets state bit 2.
-void func_08C79B94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 name = argument(ctx, 2);
-    const u32 mode = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    const u32 first = word(rt, record);
-    const u32 second = word(rt, record + 4u);
-    const u32 fourth = word(rt, record + 0xCu);
-    const u32 fourth_offset = word(rt, first - 0xCu);
-    const u32 third_offset = word(rt, second - 0xCu);
-    const u32 third = word(rt, record + 8u);
-    put(rt, object + third_offset, third);
-    put(rt, object, first);
-    put(rt, object + fourth_offset, fourth);
-    const u32 buffer = object + 4u;
-    give(ctx, object + third_offset);
-    call(rt, ctx, 0x08C771D4u, {buffer, record});
-    const u32 table = word(rt, object);
-    const u32 base = object + word(rt, table - 0xCu);
-    give(ctx, table);
-    call(rt, ctx, 0x08C54A7Cu, {base, buffer});
-    const bool opened = call(rt, ctx, 0x08C7835Cu, {buffer, name, mode | 0x10u}) != 0u;
-    set_open_state_213(rt, ctx, object, opened);
-}
-
-// Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xA8, buffer at +4, opened with mode | 0x10.
-void func_08C79CD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 mode = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    const u32 part = object + 0xA8u;
-    const u32 buffer = object + 4u;
-    call(rt, ctx, 0x08B65660u, {part, name, mode, argument(ctx, 3)});
-    construct_stream_tables_213(rt, ctx, object, part, 0x08CDC358u, 0x08CDC374u, 0x08CDC388u);
-    call(rt, ctx, 0x08C771D4u, {buffer, 0x08CDC358u});
-    call(rt, ctx, 0x08C54A7Cu, {part, buffer});
-    const bool opened = call(rt, ctx, 0x08C7835Cu, {buffer, name, mode | 0x10u}) != 0u;
-    set_open_state_213(rt, ctx, object, opened);
-}
-
 } // namespace st_08C762D4
 } // namespace gt::game
 
@@ -225,7 +131,3 @@ GT_FUNCTION(0x08C793C0u, func_08C793C0, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C794CCu, gt::game::st_08C762D4::func_08C794CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C79610u, gt::game::st_08C762D4::func_08C79610, gt::ReturnKind::Word);
-GT_DECOMP(0x08C79B94u, gt::game::st_08C762D4::func_08C79B94, gt::ReturnKind::Word);
-GT_DECOMP(0x08C79CD0u, gt::game::st_08C762D4::func_08C79CD0, gt::ReturnKind::Word);

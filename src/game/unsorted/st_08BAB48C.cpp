@@ -33,59 +33,6 @@ static u32 pool_head_433(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 block_
 
 } // namespace
 
-// Releases every object pointer in [a0, a1) (reference count at +0x10); a dead one gives its +0xC block back to the 4-byte
-// pool, runs 0x08BB1FF0 and goes back to the 0x14-byte pool.
-void func_08BB2340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 cursor = argument(ctx, 0); cursor != end; cursor += 4u) {
-        const u32 object = word(rt, cursor);
-        if (object == 0u) continue;
-        const u32 references = word(rt, object + 0x10u) - 1u;
-        put(rt, object + 0x10u, references);
-        give(ctx, references);
-        if (references != 0u) continue;
-        const u32 payload = word(rt, object + 0xCu);
-        const u32 payload_pool = call(rt, ctx, 0x08BB1F48u);
-        const u32 payload_head = pool_head_433(rt, ctx, payload_pool, 4u, frame.at(0u));
-        if (payload != 0u) {
-            const u32 used = word(rt, payload_head + 0x1Cu) - 1u;
-            const u32 next_free = word(rt, payload_head + 0xCu);
-            put(rt, payload_head + 0x1Cu, used);
-            put(rt, payload, next_free);
-            put(rt, payload_head + 0xCu, payload);
-            give(ctx, used);
-        }
-        put(rt, object + 0xCu, 0u);
-        call(rt, ctx, 0x08BB1FF0u, {object});
-        const u32 object_pool = call(rt, ctx, 0x08BB1F48u);
-        const u32 object_head = pool_head_433(rt, ctx, object_pool, 0x14u, frame.at(0u));
-        const u32 used = word(rt, object_head + 0x1Cu) - 1u;
-        const u32 next_free = word(rt, object_head + 0xCu);
-        put(rt, object_head + 0x1Cu, used);
-        put(rt, object, next_free);
-        put(rt, object_head + 0xCu, object);
-        give(ctx, used);
-    }
-}
-
-// Constructor of the object in a0: allocates and prepares a 0x14-byte item, hands both to 0x08BB9718 (with a3 and t0-t3 as
-// they stand) and marks the object ready at +8. Returns the object.
-void func_08BBA134(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 item = call(rt, ctx, 0x08B62344u, {0x14u});
-    call(rt, ctx, 0x08BBA094u, {item});
-    put(rt, item + 0x10u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 4u, 0u);
-    put8(rt, object + 8u, 0u);
-    call(rt, ctx, 0x08BB9718u,
-         {object, item, 0u, argument(ctx, 3), argument(ctx, 4), argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
-    put8(rt, object + 8u, 1u);
-    give(ctx, object);
-}
-
 } // namespace st_08BAB48C
 } // namespace gt::game
 
@@ -289,5 +236,3 @@ GT_FUNCTION(0x08BB922Cu, func_08BB922C, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BB2340u, gt::game::st_08BAB48C::func_08BB2340, gt::ReturnKind::Word);
-GT_DECOMP(0x08BBA134u, gt::game::st_08BAB48C::func_08BBA134, gt::ReturnKind::Word);

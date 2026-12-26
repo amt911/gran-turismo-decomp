@@ -672,6 +672,42 @@ GT_FUNCTION(0x08C2E994u, func_08C2E994, Word, (Game &game, u32 position, u32 end
     }
 }
 
+// Introsort of the words in [begin, end): partitions around a median of three while more than 16 remain, recursing on the upper part.
+// After `depth` partitions it hands the range to func_08C2EDC4. The comparator object is asked through slot +8 of its table.
+GT_FUNCTION(0x08C2EF40u, func_08C2EF40, Void, (Game &game, u32 begin, u32 end, u32 depth, u32 comparator)) {
+    Frame frame(game, 0x50u);
+    const auto less = [&](u32 left, u32 right) {
+        return call_virtual(game, comparator, 8u, {comparator, left, right}).v0 != 0u;
+    };
+    s32 count = static_cast<s32>(end - begin) >> 2;
+    put(game, frame.at(0x10u), begin);
+    if (count < 17) return;
+    u32 remaining = depth;
+    for (u32 passed = 0u; passed != depth; ++passed) {
+        const u32 middle = begin + 4u * static_cast<u32>(count / 2);
+        const u32 last = end - 4u;
+        u32 position = begin;
+        remaining -= 1u;
+        if (less(begin, middle)) {
+            if (less(middle, last)) {
+                position = middle;
+            } else if (less(begin, last)) {
+                position = last;
+            }
+        } else if (!less(begin, last)) {
+            position = less(middle, last) ? last : middle;
+        }
+        func_08A76ABC(game, frame.at(0x00u), position);
+        const u32 pivot = func_08C2E994(game, begin, end, frame.at(0x00u), comparator);
+        gt_core_holder_destroy(game, frame.at(0x00u));
+        func_08C2EF40(game, pivot, end, remaining, comparator);
+        count = static_cast<s32>(pivot - word(game, frame.at(0x10u))) >> 2;
+        end = pivot;
+        if (count < 17) return;
+    }
+    func_08C2EDC4(game, begin, end, end, comparator);
+}
+
 // 0x08C2F130 (a0 = this vector of strings, a1 = other): the vector copy assignment of 0x08C252FC for string elements: elements are
 // assigned with 0x08A5BAD8(dest, source word) (skipped when both are the same address); the new block is filled by 0x08C2DC4C, the old
 // range destroyed by 0x08B856B0 and the surplus by 0x08B85754. v0 = this.

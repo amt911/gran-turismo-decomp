@@ -147,10 +147,6 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
     }
 }
 
-void func_08AB18FC(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB3AF0u, 0u, 0x44u, Store::Byte); }
-// func_08AB18FC with other constants:
-void func_08A97790(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB2298u, 0u, 0x30u, Store::Byte); }
-
 // 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
 // and goes to the real call as its second argument, with this as the first. v0 = this.
 void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 target) { GuestFrame frame(ctx, 0x10u);
@@ -363,5 +359,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p4::name, gt::ReturnKind::kind)
-NEW5(0x08AB18FCu, func_08AB18FC, Word);
-NEW5(0x08A97790u, func_08A97790, Word);

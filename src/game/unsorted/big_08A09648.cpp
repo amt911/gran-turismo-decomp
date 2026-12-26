@@ -99,9 +99,6 @@ void remove_row(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08A09648(Runtime &rt, AllegrexContext &ctx) { remove_row(rt, ctx); }
-
 } // namespace big_08A09648
 } // namespace gt::game
 
-GT_DECOMP(0x08A09648u, gt::game::big_08A09648::func_08A09648, gt::ReturnKind::Void);

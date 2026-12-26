@@ -21,6 +21,156 @@ namespace gt::game {
 
 using namespace structured;
 
+// Reads up to 16 member records (0x98 bytes each) of the ad hoc matching, stores four fields of each (64-bit id, text, integer, bool)
+// in a new object per member through its names, and assigns the list to `result`. Returns the count when there is no member.
+GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &game, u32 result)) {
+    Frame frame(game, 0xA00u);
+    const u32 base = frame.at(0u);
+    put(game, frame.at(0x9A8u), result);
+    put(game, frame.at(0x9A0u), base);
+    const u32 matching = func_08B09A04(game, word(game, 0x08CF6648u));
+    const u32 count = func_08B2FC48(game, matching, base + 0x20u, 0x10u, 1u, 1u);
+    if (static_cast<s32>(count) <= 0) return count;
+    const u32 list = base + 0x1Cu;
+    func_08A98C1C(game, list, count);
+
+    const u32 last = count - 1u;
+    put(game, frame.at(0x9A4u), last * 4u);
+    Frame entries_frame(game, (last * 4u + 0x22u) & ~0xFu);
+    const u32 entries = entries_frame.at(0u);
+    put(game, frame.at(0x9ACu), entries);
+    if (last != 0xFFFFFFFFu) {
+        for (u32 i = 0u; i < count; ++i) func_08A6BA44(game, entries + i * 4u);
+    }
+
+    const u32 boolean_value = base + 8u;
+    const u32 element_value = base + 4u;
+    u32 index = 0u;
+    do {
+        const u32 offset = index * 4u;
+        const u32 entry = entries + offset;
+        const u32 record = base + 0x20u + index * 0x98u;
+
+        const u32 id_member = func_08A6BBE8(game, entry, 0x08CAC7BCu);
+        const u32 id_value = base + 0x18u;
+        put(game, frame.at(0x9B0u), offset);
+        adhoc_new_long_object(game, id_value, 0u, word(game, record), word(game, record + 4u));
+        if (id_member != id_value) gt_core_holder_reset(game, id_member, word(game, id_value));
+        gt_core_holder_destroy(game, id_value);
+
+        const u32 name_member = func_08A6BBE8(game, entry, 0x08CAC7C4u);
+        const u32 text = base + 0x10u;
+        const u32 name_value = base + 0x14u;
+        func_08B85EB8(game, text, record + 0x10u, base + 1u);
+        func_08A6D2D4(game, name_value, text);
+        if (name_member != name_value) gt_core_holder_reset(game, name_member, word(game, name_value));
+        gt_core_holder_destroy(game, name_value);
+
+        const u32 characters = word(game, text);
+        const u32 string_header = characters - 0xCu;
+        if (string_header != 0x08D74FD0u) {
+            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, string_header);
+        }
+
+        const u32 number_member = func_08A6BBE8(game, entry, 0x08CAC7D0u);
+        const u32 number_value = base + 0x0Cu;
+        adhoc_new_integer_object(game, number_value, word(game, record + 8u));
+        if (number_member != number_value) gt_core_holder_reset(game, number_member, word(game, number_value));
+        gt_core_holder_destroy(game, number_value);
+
+        const u32 flag_member = func_08A6BBE8(game, entry, 0x08CAC7D8u);
+        adhoc_new_bool_object(game, boolean_value, u8_at(game, record + 0x90u));
+        if (flag_member != boolean_value) gt_core_holder_reset(game, flag_member, word(game, boolean_value));
+        gt_core_holder_destroy(game, boolean_value);
+
+        const u32 holder = word(game, list);
+        const u32 element = word(game, holder + 0x14u) + word(game, frame.at(0x9B0u));
+        func_08A76ABC(game, element_value, entry);
+        if (element != element_value) gt_core_holder_reset(game, element, word(game, element_value));
+        gt_core_holder_destroy(game, element_value);
+
+        ++index;
+    } while (index != count);
+
+    const u32 target = word(game, frame.at(0x9A8u));
+    if (target != list) gt_core_holder_reset(game, target, word(game, list));
+    const u32 first = word(game, frame.at(0x9ACu));
+    const u32 end = first + word(game, frame.at(0x9A4u)) + 4u;
+    if (first != end) {
+        u32 at = end - 4u;
+        while (true) {
+            gt_core_holder_destroy(game, at);
+            if (word(game, frame.at(0x9ACu)) == at) break;
+            at -= 4u;
+        }
+    }
+    return gt_core_holder_destroy(game, list);
+}
+
+// Builds an object describing the ad-hoc matching object held at *holder_pointer (name looked up in the engine) and stores it in the
+// shared holder `out`. Nothing is done when count is not positive or the lookup fails.
+GT_FUNCTION(0x08A30594u, MPDINetwork_getAdHocMatchingSharedObject, Void, (Game &game, u32 out, u32, u32 count, u32 holder_pointer)) {
+    Frame frame(game, 0x200u);
+    if (static_cast<s32>(count) <= 0) return;
+    const u32 engine = func_08B09A04(game, word(game, 0x08CF6648u));
+    const u32 holder = word(game, holder_pointer);
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 name = call_virtual(game, holder, 0x3Cu, {holder}).v0;
+    if (func_08B2F8A4(game, engine, name, frame.at(0x30u)) == 0u) return;
+    const u32 builder = frame.at(0x28u);
+    func_08A6BA44(game, builder);
+
+    const auto store_member = [&game](u32 slot, u32 temporary) {
+        if (slot != temporary) gt_core_holder_reset(game, slot, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    };
+
+    u32 slot = func_08A6BBE8(game, builder, 0x08CAC7ECu);
+    adhoc_new_integer_object(game, frame.at(0x24u), word(game, frame.at(0x30u)));
+    store_member(slot, frame.at(0x24u));
+
+    const u32 nickname = word(game, frame.at(0x34u));  // reloaded at each use, as the original does
+    if (nickname != 0u) {
+        slot = func_08A6BBE8(game, builder, 0x08CAC7F0u);
+        func_08A950D0(game, frame.at(0x20u), frame.at(0xD8u), word(game, frame.at(0x34u)), 0x10u);
+        store_member(slot, frame.at(0x20u));
+    } else {
+        slot = func_08A6BBE8(game, builder, 0x08CAC7F0u);
+        func_08A76AAC(game, frame.at(0x1Cu), 0x08CF6ED8u);
+        store_member(slot, frame.at(0x1Cu));
+    }
+
+    slot = func_08A6BBE8(game, builder, 0x08CAC7F8u);
+    adhoc_new_integer_object(game, frame.at(0x18u), word(game, frame.at(0x34u)));
+    store_member(slot, frame.at(0x18u));
+
+    slot = func_08A6BBE8(game, builder, 0x08CAC800u);
+    const u32 made = frame.at(0x10u);
+    const u32 part = frame.at(0x14u);
+    func_08B85EB8(game, made, frame.at(0x48u), frame.at(1u));
+    func_08A6D2D4(game, part, made);
+    store_member(slot, part);
+    const u32 data = word(game, made);
+    if (data - 0xCu != 0x08D74FD0u) {
+        const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
+    }
+
+    slot = func_08A6BBE8(game, builder, 0x08CAC80Cu);
+    adhoc_new_long_object(game, frame.at(0xCu), 0u, word(game, frame.at(0x38u)), word(game, frame.at(0x3Cu)));
+    store_member(slot, frame.at(0xCu));
+
+    slot = func_08A6BBE8(game, builder, 0x08CAC820u);
+    func_08A83160(game, frame.at(8u), 0u, word(game, frame.at(0xD0u)), word(game, frame.at(0xD4u)));
+    store_member(slot, frame.at(8u));
+
+    const u32 copy = frame.at(4u);
+    func_08A76ABC(game, copy, builder);
+    if (out != copy) gt_core_holder_reset(game, out, word(game, copy));
+    gt_core_holder_destroy(game, copy);
+    gt_core_holder_destroy(game, builder);
+}
+
 GT_FUNCTION(0x08A308C0u, MPDINetwork_isAdHocMatchingRunning, Word, (Game &game, u32 out)) {
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(0x0u);

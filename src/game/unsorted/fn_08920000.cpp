@@ -1,5 +1,6 @@
 // Functions from 08920000 on, in address order.
 #include "gt/functions/0892.hpp"
+#include "gt/functions/08B1.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -530,6 +531,134 @@ GT_FUNCTION(0x08921E24u, func_08921E24, Void, (Game &game, u32 self, u32 camera)
     }
     if (u8_at(game, self + 12u) != before) put8(game, camera + 176u, 1u);
     if (u8_at(game, self + 12u) != 0u) put8(game, word(game, self + 8u) + 588u, 1u);
+}
+
+// One step of the camera shake applied to `target`: sums wheel slope/bump roughness, random ground kicks filtered at
+// self+0x10 / +0x3C, mode-1 slip kicks (+0xC0 / +0xEC), mode-1/2 engine shake (+0x118 / +0x174), and mode-2 body sway
+// slerped at 0x08CDDD68 through the filter pairs at +0x1E0 / +0x264; then feeds pitch (func_08B4F3B0) and yaw (func_08B4F2E4).
+GT_FUNCTION(0x089223B8u, func_089223B8, Word, (Game &game, u32 self, u32 target)) {
+    Frame frame(game, 0x110u);
+    put(game, frame.at(0xA8u), target);
+    const auto f = [&](u32 address) { return float_at(game, address); };
+    const auto car = [&] { return word(game, word(game, self + 8u) + 0x244u); };
+    const auto random = [&] {
+        const u32 generator = func_08B1ED60(game, 0x08CF28A8u);
+        return func_08B1EFF8(game, generator);
+    };
+    const auto copy4 = [&](u32 to, u32 from) {
+        for (u32 k = 0u; k < 16u; k += 4u) put(game, to + k, word(game, from + k));
+    };
+    const float weight = word(game, self + 0xCu) == 1u ? std::bit_cast<float>(0x3F333333u) : std::bit_cast<float>(0x3E99999Au);
+    const float quarter_turn = std::bit_cast<float>(0x3FC90FDBu);
+    float roughness = 0.0f;
+    for (u32 index = 0u;; ++index) {
+        const u32 count = call_virtual(game, car(), 0x8Cu, {car()}).v0;
+        if (!(signed_of(index) < signed_of(count))) break;
+        if (call_virtual(game, car(), 0x9Cu, {car(), index}).v0 == 0u) continue;
+        float slope = std::fabs(call_virtual(game, car(), 0xA4u, {car(), index}).f0 / quarter_turn);
+        if (1.0f < slope) slope = 2.0f - slope;
+        slope = slope + roughness;
+        const float bump = call_virtual(game, car(), 0xA8u, {car(), index}).f0;
+        roughness = slope + std::fabs(psp_mul(weight, bump));
+    }
+    float kick_x = 0.0f;
+    float kick_y = 0.0f;
+    if (random() < 0.5f) {
+        kick_x = psp_mul(psp_mul(roughness, random() - 0.5f), 250.0f);
+        kick_y = psp_mul(psp_mul(roughness, random() - 0.5f), 250.0f);
+    }
+    const float ground_x = func_08926A14(game, self + 0x10u, kick_x);
+    const float ground_y = func_08926A14(game, self + 0x3Cu, kick_y);
+    const float speed = call_virtual(game, car(), 0x14u, {car()}).f0;
+    float scale = std::bit_cast<float>(0x3DAAAAABu);
+    if (!(speed < 10.0f)) scale = 120.0f < speed ? 1.0f : speed / 120.0f;
+    const float yaw_ground = psp_mul(psp_mul(ground_y, 8.0f), scale);
+    const float pitch_ground = psp_mul(ground_x + ground_x, scale);
+    float pitch_slip = 0.0f;
+    float yaw_slip = 0.0f;
+    if (word(game, self + 0xCu) == 1u) {
+        call_virtual(game, car(), 0xACu, {car(), frame.at(0u), frame.at(4u)});
+        float ratio = 0.0f;
+        if (!(f(frame.at(4u)) == 0.0f)) ratio = f(frame.at(0u)) / f(frame.at(4u));
+        call_virtual(game, car(), 0xB0u, {car(), frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u), frame.at(0x18u)});
+        const float product = psp_mul(f(frame.at(0xCu)), f(frame.at(0x18u)));
+        float slip = 0.0f;
+        if (1.0f < call_virtual(game, car(), 0xB4u, {car()}).f0) {
+            slip = psp_mul(ratio, std::fabs(product / call_virtual(game, car(), 0xB4u, {car()}).f0));
+        }
+        const float first = random();
+        const float second = random();
+        const float slip_x = psp_mul(slip, first - 0.5f);
+        const float slip_y = psp_mul(slip, second - 0.5f);
+        pitch_slip = psp_mul(func_08926A14(game, self + 0xC0u, psp_mul(slip_x, 250.0f)),
+                              std::bit_cast<float>(0x3CF5C28Fu));
+        yaw_slip = psp_mul(func_08926A14(game, self + 0xECu, psp_mul(slip_y, 250.0f)),
+                           std::bit_cast<float>(0x3DCCCCCDu));
+    }
+    float pitch_engine = 0.0f;
+    float yaw_engine = 0.0f;
+    if (word(game, self + 0xCu) != 0u) {
+        float pitch_weight = std::bit_cast<float>(0x3F666666u);
+        float yaw_weight = pitch_weight;
+        const float engine = call_virtual(game, car(), 0xB8u, {car()}).f0;
+        if (word(game, self + 0xCu) != 2u) {
+            pitch_weight = 0.1f;
+            yaw_weight = 0.1f;
+        }
+        const float first = random();
+        const float second = random();
+        const float shake_x = psp_mul(engine, first - 0.5f);
+        const float shake_y = psp_mul(engine, second - 0.5f);
+        pitch_engine = func_08926EA0(game, self + 0x118u, psp_mul(pitch_weight, shake_x), 1.0f);
+        yaw_engine = func_08926EA0(game, self + 0x174u, psp_mul(yaw_weight, shake_y), 1.0f);
+    }
+    float pitch_sway = 0.0f;
+    float yaw_sway = 0.0f;
+    if (word(game, self + 0xCu) == 2u) {
+        const u32 object = car();
+        const u32 rest = self + 0x1D0u;
+        const u32 forces = frame.at(0x58u);
+        put(game, frame.at(0xA0u), object);
+        put(game, frame.at(0xA4u), rest);
+        call_virtual(game, word(game, frame.at(0xA0u)), 0x24u, {forces, word(game, frame.at(0xA0u))});
+        copy4(frame.at(0x38u), forces);
+        func_08B4A8D4(game, frame.at(0x38u), frame.at(0x38u), word(game, frame.at(0xA4u)));
+        copy4(frame.at(0x48u), frame.at(0x38u));
+        func_08B4A6D4(game, frame.at(0x48u), f(0x08CDDD68u));
+        copy4(frame.at(0x78u), frame.at(0x48u));
+        for (u32 axis = 0u; axis < 3u; ++axis) {
+            const u32 force = forces + axis * 4u;
+            const u32 turn = frame.at(0x78u) + axis * 4u;
+            const u32 lean = frame.at(0x68u) + axis * 4u;
+            const u32 twist = frame.at(0x88u) + axis * 4u;
+            const float g = f(force) / std::bit_cast<float>(0x411CF5C3u);
+            put_float(game, lean, g);
+            const float lean_value = func_08B67418(game, std::fabs(g) + 1.0f);
+            put_float(game, lean, lean_value);
+            if (f(force) < 0.0f) put_float(game, lean, -lean_value);
+            const float twist_value = func_08B67418(game, psp_mul(std::fabs(f(turn)), 0.5f) + 1.0f);
+            put_float(game, twist, twist_value);
+            if (f(turn) < 0.0f) put_float(game, twist, -twist_value);
+            const u32 first_filter = self + 0x1E0u + axis * 0x2Cu;
+            const float sway = call_virtual(game, first_filter, 0x14u, {first_filter},
+                                            {psp_mul(f(lean), std::bit_cast<float>(0x3E32B8C2u))}).f0;
+            const u32 second_filter = self + 0x264u + axis * 0x2Cu;
+            const float roll = call_virtual(game, second_filter, 0x14u, {second_filter},
+                                            {psp_mul(f(twist), std::bit_cast<float>(0x3CD67750u))}).f0;
+            put_float(game, frame.at(0x1Cu) + axis * 4u, sway + roll);
+        }
+        pitch_sway = f(frame.at(0x1Cu));
+        yaw_sway = f(frame.at(0x20u));
+        call_virtual(game, word(game, frame.at(0xA0u)), 0x24u, {frame.at(0x28u), word(game, frame.at(0xA0u))});
+        const u32 end_rest = word(game, frame.at(0xA4u));
+        put_float(game, end_rest, f(frame.at(0x28u)));
+        put_float(game, end_rest + 0xCu, f(frame.at(0x34u)));
+        put_float(game, end_rest + 4u, f(frame.at(0x2Cu)));
+        put_float(game, end_rest + 8u, f(frame.at(0x30u)));
+    }
+    const float degree = std::bit_cast<float>(0x3C8EFA35u);
+    func_08B4F3B0(game, word(game, frame.at(0xA8u)), psp_mul(pitch_sway + (pitch_engine + (pitch_slip + pitch_ground)), degree));
+    return func_08B4F2E4(game, word(game, frame.at(0xA8u)), psp_mul(yaw_sway + (yaw_engine + (yaw_slip + yaw_ground)), degree));
 }
 
 // 0x08922AD4: 0x0892025C(a0) then the vtable 0x08CC5F80 at +0.

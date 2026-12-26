@@ -302,6 +302,228 @@ GT_FUNCTION(0x08A155A4u, func_08A155A4, Void, (Game &game, u32 a0)) {
     put(game, next_a0 + 4u, answer);
 }
 
+// Orders two 2-row blocks (first, second) in self's space; returns 1 when first comes first. mode (low byte) flips the
+// key comparison and enables the midpoint offset.
+GT_FUNCTION(0x08A15800u, func_08A15800, Word, (Game &game, u32 self, u32 first, u32 second, u32 mode)) {
+    Frame frame(game, 0x70u);
+    mode &= 0xFFu;
+    float block[16];
+    for (unsigned index = 0u; index < 4u; ++index) block[index] = float_at(game, first + 8u + 4u * index);
+    for (unsigned index = 0u; index < 4u; ++index) block[4u + index] = float_at(game, first + 0x18u + 4u * index);
+    for (unsigned index = 0u; index < 4u; ++index) block[8u + index] = float_at(game, second + 8u + 4u * index);
+    for (unsigned index = 0u; index < 4u; ++index) block[12u + index] = float_at(game, second + 0x18u + 4u * index);
+    const float expand = mode != 0u ? std::bit_cast<float>(0x461C4000u) : 0.0f;
+    for (unsigned index = 0u; index < 16u; ++index) {
+        put_float(game, frame.at(0x10u + 4u * index), index % 2u == 0u ? expand + block[index] : block[index] + 0.0f);
+    }
+    u32 first_tested = 0u;
+    if (word(game, first) != word(game, self + 0x34u)) {
+        const u32 tested = func_08A155B8(game, self, frame.at(0x10u), frame.at(0x20u), frame.at(0u), frame.at(4u));
+        first_tested = tested != 0u ? 1u : 0u;
+    }
+    u32 second_tested = 0u;
+    if (word(game, second) != word(game, self + 0x34u)) {
+        const u32 tested = func_08A155B8(game, self, frame.at(0x30u), frame.at(0x40u), frame.at(8u), frame.at(0xCu));
+        second_tested = tested != 0u ? 1u : 0u;
+    }
+    if (first_tested == 0u) {
+        if (second_tested != 0u) return 0u;
+        if (u8_at(game, self + 0x11u) == 0u || mode != 0u) {
+            const u32 self_key = word(game, self + 0x34u);
+            const u32 first_word = word(game, first);
+            if (first_word == self_key) return 1u;
+            if (self_key != word(game, second)) return first_word < word(game, second) ? 1u : 0u;
+            return 0u;
+        }
+        return func_08A15800(game, self, first, second, 1u);
+    }
+    if (second_tested == 0u) return 1u;
+    const u32 first_key = word(game, first + 4u);
+    const u32 second_key = word(game, second + 4u);
+    if (mode == 0u) {
+        if (signed_of(second_key) < signed_of(first_key)) return 1u;
+        if (signed_of(first_key) < signed_of(second_key)) return 0u;
+    } else {
+        if (signed_of(first_key) < signed_of(second_key)) return 1u;
+        if (signed_of(second_key) < signed_of(first_key)) return 0u;
+    }
+    float left = float_at(game, frame.at(4u));
+    float right = float_at(game, frame.at(0xCu));
+    if (left < right) return 1u;
+    if (right < left) return 0u;
+    left = float_at(game, frame.at(0u));
+    right = float_at(game, frame.at(8u));
+    if (left < right) return 1u;
+    if (right < left) return 0u;
+    const float first_low = float_at(game, frame.at(0x14u));
+    const float self_high = float_at(game, self + 0x20u);
+    const float self_low = float_at(game, self + 0x18u);
+    const float first_high = float_at(game, frame.at(0x1Cu));
+    const float second_low = float_at(game, frame.at(0x34u));
+    const float second_high = float_at(game, frame.at(0x3Cu));
+    const float middle = (self_low + self_high) * 0.5f;
+    float first_span = (first_low + first_high) * 0.5f - middle;
+    if (first_span < 0.0f) first_span = -first_span;
+    float second_span = (second_low + second_high) * 0.5f - middle;
+    if (second_span < 0.0f) second_span = -second_span;
+    if (first_span < second_span) return 1u;
+    if (second_span < first_span) return 0u;
+    return word(game, first) < word(game, second) ? 1u : 0u;
+}
+
+// func_08A15F08(state, entries, node, index, x, y): collects the focus entries of a node tree for func_08A16708.
+// Nothing (0) unless func_089660F4(node). A node func_08968C84 accepts is a leaf: its offset (func_0896A35C) and two
+// rectangles (func_0896B260 / func_0896B410, moved by (x, y)) are clipped to the clip rectangle func_08A15534(state, &clip)
+// answers (none: kept as they are); an empty clipped area falls through to the children, otherwise func_08A154E4(state, &a, &b)
+// runs and the entry {node, state+0x48, a, b, index} is pushed onto `entries` (func_08C160CC when full); the focused node
+// (state+0x34) also stores a / b at state+0x14 / +0x24. Answers 1. Other nodes (slot 0x19C and func_08968C38 true, a child
+// count +0xF0 > 0): in mode 0 the node state+0x38 pushes its rectangle onto the vector state+0x3C (count state+0x48), and a
+// clipping node (slot 0x198) pushes its rectangle with func_08A15DA8; each child (+0xF4, then func_08968A38) is collected at
+// its offset, and the pushes are undone after (func_08A155A4, the vector's end and count). Answers whether a child answered 1.
+GT_FUNCTION(0x08A15F08u, func_08A15F08, Word, (Game &game, u32 state, u32 entries, u32 node, u32 index, float x, float y)) {
+    Frame frame(game, 0xC0u);
+    const auto read_float = [&](u32 address) { return float_at(game, address); };
+    const auto add_first = [](float first, float second) {
+        if (std::isnan(first)) return std::bit_cast<float>(std::bit_cast<u32>(first) | 0x00400000u);
+        if (std::isnan(second)) return std::bit_cast<float>(std::bit_cast<u32>(second) | 0x00400000u);
+        return first + second;
+    };
+    if (func_089660F4(game, node) == 0u) return 0u;
+    bool leaf_fallthrough = false;
+    if (func_08968C84(game, node) != 0u) {
+        leaf_fallthrough = true;
+        func_0896A35C(game, node, 0u, 0u, frame.at(0u), frame.at(4u));
+        float right = add_first(x, read_float(frame.at(0u)));
+        float bottom = add_first(read_float(frame.at(4u)), y);
+        const u32 rect_a = frame.at(0x28u), rect_b = frame.at(0x38u), clip_area = frame.at(0x48u);
+        const auto offset = [&](u32 rect) {
+            put_float(game, rect, add_first(read_float(rect), x));
+            put_float(game, rect + 4u, add_first(read_float(rect + 4u), y));
+            put_float(game, rect + 8u, add_first(x, read_float(rect + 8u)));
+            put_float(game, rect + 0xCu, add_first(read_float(rect + 0xCu), y));
+        };
+        func_0896B260(game, rect_a, node);
+        offset(rect_a);
+        func_0896B410(game, rect_b, node);
+        offset(rect_b);
+        for (u32 k = 0u; k != 0x10u; k += 4u) put_float(game, clip_area + k, 0.0f);
+        bool add = true;
+        if (func_08A15534(game, state, clip_area) != 0u) {
+            const float cx0 = read_float(clip_area), cy0 = read_float(clip_area + 4u);
+            const float cx1 = read_float(clip_area + 8u), cy1 = read_float(clip_area + 0xCu);
+            float left = cx0 < x ? x : cx0;
+            float top = cy0 < y ? y : cy0;
+            if (cx1 < right) right = cx1;
+            if (cy1 < bottom) bottom = cy1;
+            if (right <= left || bottom <= top) {
+                right = left;
+                bottom = top;
+            }
+            // a rectangle clipped the same way, collapsing to its corner when empty
+            const auto clip_rect = [&](u32 rect) {
+                float x0 = cx0 < read_float(rect) ? read_float(rect) : cx0;
+                float y0 = cy0 < read_float(rect + 4u) ? read_float(rect + 4u) : cy0;
+                float x1 = cx1 < read_float(rect + 8u) ? cx1 : read_float(rect + 8u);
+                float y1 = cy1 < read_float(rect + 0xCu) ? cy1 : read_float(rect + 0xCu);
+                if (x1 <= x0 || y1 <= y0) {
+                    x1 = x0;
+                    y1 = y0;
+                }
+                put_float(game, rect, x0);
+                put_float(game, rect + 4u, y0);
+                put_float(game, rect + 8u, x1);
+                put_float(game, rect + 0xCu, y1);
+            };
+            clip_rect(rect_a);
+            clip_rect(rect_b);
+            add = 0.0f < right - left && 0.0f < bottom - top;
+        }
+        if (add) {
+            func_08A154E4(game, state, rect_a, rect_b);
+            const u32 entry = frame.at(0x58u);
+            put(game, entry, node);
+            put(game, entry + 4u, word(game, state + 0x48u));
+            for (u32 k = 0u; k != 0x10u; k += 4u) put(game, entry + 8u + k, word(game, rect_a + k));
+            for (u32 k = 0u; k != 0x10u; k += 4u) put(game, entry + 0x18u + k, word(game, rect_b + k));
+            put(game, entry + 0x28u, index);
+            const u32 end = word(game, entries + 4u);
+            if (end != word(game, entries + 8u)) {
+                if (end != 0u) {
+                    for (u32 k = 0u; k != 0x2Cu; k += 4u) put(game, end + k, word(game, entry + k));
+                }
+                put(game, entries + 4u, word(game, entries + 4u) + 0x2Cu);
+            } else {
+                func_08C160CC(game, entries, end, entry);
+            }
+            if (node == word(game, state + 0x34u)) {
+                for (u32 k = 0u; k != 0x10u; k += 4u) put(game, state + 0x14u + k, word(game, rect_a + k));
+                for (u32 k = 0u; k != 0x10u; k += 4u) put(game, state + 0x24u + k, word(game, rect_b + k));
+            }
+            return 1u;
+        }
+    }
+    const auto clips = [&] { return call_virtual(game, node, 0x198u, {node}).v0 != 0u; };
+    if (leaf_fallthrough) {
+        if (call_virtual(game, node, 0x19Cu, {node, frame.at(0x28u)}).v0 == 0u) return 0u;
+    } else if (call_virtual(game, node, 0x19Cu, {node}).v0 == 0u) {
+        return 0u;
+    }
+    if (func_08968C38(game, node) == 0u) return 0u;
+    if (static_cast<s32>(word(game, node + 0xF0u)) <= 0) return 0u;
+    if (word(game, state) == 0u) {
+        if (node == word(game, state + 0x38u)) {
+            func_0896A35C(game, node, 0u, 0u, frame.at(4u), frame.at(0u));
+            const float right = add_first(x, read_float(frame.at(4u)));
+            const float bottom = add_first(read_float(frame.at(0u)), y);
+            const u32 rect = frame.at(0x18u);
+            put_float(game, rect, x);
+            put_float(game, rect + 4u, y);
+            put_float(game, rect + 8u, right);
+            put_float(game, rect + 0xCu, bottom);
+            const u32 list = state + 0x3Cu;
+            const u32 end = word(game, list + 4u);
+            if (end != word(game, list + 8u)) {
+                if (end != 0u) {
+                    put_float(game, end + 0xCu, bottom);
+                    put_float(game, end + 8u, right);
+                    put_float(game, end, x);
+                    put_float(game, end + 4u, y);
+                }
+                put(game, list + 4u, word(game, list + 4u) + 0x10u);
+            } else {
+                func_08C16984(game, list, end, rect);
+            }
+            put(game, state + 0x48u, word(game, state + 0x48u) + 1u);
+        }
+        if (clips()) {
+            func_0896A35C(game, node, 0u, 0u, frame.at(0u), frame.at(4u));
+            const u32 rect = frame.at(8u);
+            put_float(game, rect, x);
+            put_float(game, rect + 4u, y);
+            put_float(game, rect + 8u, add_first(x, read_float(frame.at(0u))));
+            put_float(game, rect + 0xCu, add_first(read_float(frame.at(4u)), y));
+            func_08A15DA8(game, state, rect);
+        }
+    }
+    u32 found = 0u;
+    u32 position = 0u;
+    for (u32 child = word(game, node + 0xF4u); child != 0u; ++position) {
+        func_0896A35C(game, child, frame.at(4u), 0u, 0u, 0u);
+        const float child_x = add_first(read_float(frame.at(4u)), x);
+        func_0896A35C(game, child, 0u, frame.at(4u), 0u, 0u);
+        const float child_y = add_first(read_float(frame.at(4u)), y);
+        if (func_08A15F08(game, state, entries, child, position, child_x, child_y) != 0u) found = 1u;
+        child = func_08968A38(game, child);
+    }
+    if (word(game, state) != 0u) return found;
+    if (call_virtual(game, node, 0x198u, {node, found}).v0 != 0u) func_08A155A4(game, state);
+    if (node == word(game, state + 0x38u)) {
+        put(game, state + 0x40u, word(game, state + 0x40u) - 0x10u);
+        put(game, state + 0x48u, word(game, state + 0x48u) - 1u);
+    }
+    return found;
+}
+
 // func_08A16654 with other constants:
 GT_FUNCTION(0x08A165A0u, func_08A165A0, Void, (Game &game, u32 self, u32 a1, float f0, float f1)) {
     put(game, self + 4u, std::bit_cast<u32>(f0));

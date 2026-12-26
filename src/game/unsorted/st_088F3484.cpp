@@ -29,72 +29,6 @@ static float curve_value_328(Runtime &rt, AllegrexContext &ctx, u32 curve, float
 
 } // namespace
 
-// Fills the 0x3C-byte record `out` from the car object `source` (`id` is stored at +2), unless the holder's byte +2 is
-// set. The weight at +0x2C comes from two curves of the gear's group.
-void func_088F587C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 id = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = word(rt, source + 8u);
-    const u32 gate = u8_at(rt, holder + 2u);
-    if (gate != 0u) {
-        give(ctx, gate);
-        return;
-    }
-    const u32 reduced = call(rt, ctx, 0x08949A08u, {word(rt, source + 0xCu)});
-    const u32 state = call(rt, ctx, 0x08955300u, {source, id});
-    const u32 pose = call(rt, ctx, 0x0893C780u, {source, id});
-    float weight = 0.0f;
-    if (u8_at(rt, state + 0x10Cu) != 0u) {
-        const u32 gear = u8_at(rt, state + 0xE9u);
-        u32 group = 0u;
-        if (gear < 0x17u) {
-            const u32 gear_bit = 1u << gear;
-            if ((gear_bit & 0x703Cu) != 0u) {
-                group = 1u;
-            } else if ((gear_bit & 0x00700040u) != 0u) {
-                group = 2u;
-            }
-        }
-        float scale = float_at(rt, state + 0x104u);
-        if (reduced != 0u) scale = scale * 0.8f;
-        const u32 offset = group * 132u;
-        constexpr u32 curves = 0x08CE9C88u;
-        const float across = curve_value_328(rt, ctx, curves + offset + 0x20u, scale);
-        const float along = curve_value_328(rt, ctx, curves + offset + 0x6Cu, float_at(rt, state + 0x100u));
-        const u32 settings = curves + offset;
-        weight = call_float(rt, ctx, 0x08B49D7Cu, {}, {along * along + across * across});
-        const float over = float_at(rt, state + 0x4Cu) - float_at(rt, settings + 0x7Cu);
-        if (0.0f < over) weight = weight + over * float_at(rt, settings + 0x80u);
-        if (u8_at(rt, state + 0xE9u) == 8u) {
-            weight = 0.0f;
-        } else {
-            if (!(weight == 0.0f)) weight = weight + float_at(rt, settings + 0x78u);
-            if (1.0f < weight) weight = 1.0f;
-        }
-    }
-    const u32 tag = call(rt, ctx, 0x089552F4u, {source});
-    put16(rt, out, tag);
-    put16(rt, out + 2u, id);
-    const u32 gear = u8_at(rt, state + 0xE9u);
-    put(rt, out + 4u, gear);
-    const u32 pose_value = word(rt, pose + 0x10u);
-    put_float(rt, out + 0x2Cu, weight);
-    put(rt, out + 0x18u, pose_value);
-    put_float(rt, out + 0x14u, float_at(rt, holder + 0x704u) + float_at(rt, state + 0x10u));
-    put_float(rt, out + 8u, float_at(rt, holder + 0x10u) + float_at(rt, state));
-    put(rt, out + 0xCu, word(rt, state + 0xBCu));
-    put_float(rt, out + 0x10u, -(float_at(rt, holder + 0x14u) + float_at(rt, state + 4u)));
-    for (u32 i = 0u; i < 4u; ++i) put(rt, out + 0x1Cu + i * 4u, word(rt, pose + 0x18u + i * 4u));
-    const float shift = float_at(rt, out + 0x20u);
-    put_float(rt, out + 0x28u, float_at(rt, out + 0x28u) + shift * -0.05f);
-    put(rt, out + 0x30u, word(rt, state + 0x3Cu));
-    put(rt, out + 0x34u, word(rt, state + 0x30u));
-    put(rt, out + 0x38u, word(rt, state + 0x34u));
-    give(ctx, gear);
-}
-
 } // namespace st_088F3484
 } // namespace gt::game
 
@@ -414,4 +348,3 @@ GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word,
 
 } // namespace gt::game
 
-GT_DECOMP(0x088F587Cu, gt::game::st_088F3484::func_088F587C, gt::ReturnKind::Word);

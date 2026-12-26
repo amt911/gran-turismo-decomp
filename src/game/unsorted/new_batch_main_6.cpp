@@ -183,27 +183,6 @@ void func_08BC60E4(Runtime &rt, AllegrexContext &ctx) { variadic_init(rt, ctx, 0
 
 // 0x088548B0: 0x088547C4(scope), 0x08854678(scope) -> 0x088A719C.
 
-// 0x089190BC (a0 = an object, a1, a2 = a lookup's arguments, a3 = an output float): 0x088DF13C(a1, a2) gives a pair
-// (float +0, word +0x18); 0x08918FB0(object, word, float) turns it into a float that goes to *a3 and into f12, and the
-// function ends in a tail call 0x08918C84(object, object->0x1F8).
-void func_089190BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 out = ctx.gpr[7];
-    float value = 0.0f;
-    u32 member = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 pair = call(rt, ctx, 0x088DF13Cu, {first, second});
-        value = call_float(rt, ctx, 0x08918FB0u, {self, word(rt, pair + 0x18u)}, {float_at(rt, pair)});
-        put_float(rt, out, value);
-        member = word(rt, self + 0x1F8u);
-    }
-    ctx.fpr[12] = value;
-    tail_call(ctx, 0x08918C84u, {self, member});
-}
-
 // 0x0897851C (a0 = an object): initialises the two intrusive list heads at +0x184 and +0x18C with 0x08BEDDC4 and makes
 // each one its own successor.
 
@@ -239,15 +218,6 @@ void func_089190BC(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B173EC (a0 = an object): 0x08B28C44(object + 0x18D4) and, while the byte at +0x19DC stays non-zero,
 // 0x08B17240(object) and 0x08B28C74(object + 0x1900); v0 is the byte that ended the loop (0).
-
-// 0x08B877D4: the object's vtable slot 0x50 gives two words for +0x18 / +0x1C.
-void func_08B877D4(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C97FCCu, 0x50u); }
-// func_08B877D4 with other constants:
-void func_08A5DBF0(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08CB0080u, 0x50u); }
-void func_08A82E68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08CB168Cu, 0x40u); }
-
-// 0x08B8897C: the object's vtable slot 0x40 gives two words for +0x18 / +0x1C.
-void func_08B8897C(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C9832Cu, 0x40u); }
 
 // 0x08C1FF18: the object's vtable slot 0x58 (taken through a1) gives two words for +0x18 / +0x1C.
 
@@ -317,8 +287,3 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6::name, gt::ReturnKind::kind)
 NEW_MAIN6(0x08BC5178u, func_08BC5178, Word);
 NEW_MAIN6(0x08BC60E4u, func_08BC60E4, Word);
-NEW_MAIN6(0x089190BCu, func_089190BC, Word);
-NEW_MAIN6(0x08B877D4u, func_08B877D4, Word);
-NEW_MAIN6(0x08A5DBF0u, func_08A5DBF0, Word);
-NEW_MAIN6(0x08A82E68u, func_08A82E68, Word);
-NEW_MAIN6(0x08B8897Cu, func_08B8897C, Word);

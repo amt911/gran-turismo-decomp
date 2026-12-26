@@ -223,41 +223,6 @@ void append_byte(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
     put8(rt, current + want, 0u);
 }
 
-// 0x08A473D0 (a0 = the string to build, a1 = the source string): when the word at 0x08D69524 is below
-// 10 and its bit in 0x3D8 is set, the source is copied through a COW string that turned every '.' (0x2E)
-// into a ',' (0x2C) (push_back inline, the growth through func_08B864EC), that copy is rebuilt from its
-// bytes (func_08B85EB8) and assigned (func_08B855E0); otherwise the source is assigned directly. The
-// result is constructed at a0 from the string's bytes (func_08B85EB8) and a0 is answered. Each temporary
-// cell is released (0x08B60804 / 0x08B8542C, the shared empty cell skipped).
-void func_08A473D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 empty_data = kStringEmptyCell + 0xCu;
-    put(rt, frame.at(0x0Cu), empty_data);  // the string handed to the final construction
-    put(rt, frame.at(0x10u), empty_data);  // the accumulated copy
-    const u32 mode = word(rt, 0x08D69524u);
-    const bool replace_dots = mode < 10u && ((1u << mode) & 0x3D8u) != 0u;
-    if (replace_dots) {
-        const u32 text = word(rt, source);
-        if (word(rt, text - 0xCu) != 0u) {
-            for (u32 index = 0u; index < word(rt, word(rt, source) - 0xCu); ++index) {
-                const s32 character = static_cast<std::int8_t>(rt.memory().load8(word(rt, source) + index));
-                append_byte(rt, ctx, frame.at(0x10u), character == 0x2E ? 0x2Cu : static_cast<u32>(character));
-            }
-        }
-        (void)call(rt, ctx, kStringFromCString, {frame.at(0x08u), word(rt, frame.at(0x10u)), frame.at(0x03u)});
-        release_string(rt, ctx, frame.at(0x10u), frame.at(0x02u));
-        (void)call(rt, ctx, kStringAssign, {frame.at(0x0Cu), frame.at(0x08u)});
-        release_string(rt, ctx, frame.at(0x08u), frame.at(0x01u));
-    } else {
-        (void)call(rt, ctx, kStringAssign, {frame.at(0x0Cu), source});
-    }
-    (void)call(rt, ctx, kStringFromCString, {destination, word(rt, frame.at(0x0Cu)), frame.at(0x04u)});
-    release_string(rt, ctx, frame.at(0x0Cu), frame.at(0x00u));
-    ctx.gpr[2] = destination;
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x088A7F1C (a0 = object, a1 = a transform, a2 = another, a3 = a third, t0 = the extra argument the
 // first call gets, t1 = a fourth transform, f12 / f13 / f14 = three floats): the local matrix at
@@ -312,7 +277,6 @@ void func_08A473D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN224(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_224::name, gt::ReturnKind::kind)
-MAIN224(0x08A473D0u, func_08A473D0, Word);
 
 // ---- from main-session batch 225 (draft 4638a1abcc68654344cf6dd2fe246f1d10c0ee1b) ----
 // Main-session batch 225: functions the extra seeds made emittable, written by hand as structured C from `tools.disasm`.
@@ -555,77 +519,6 @@ float float_of_signed_half(Runtime &rt, u32 address) { return static_cast<float>
 float float_of_unsigned_half(Runtime &rt, u32 address) { return static_cast<float>(rt.memory().load16(address)); }
 float float_of_unsigned_byte(Runtime &rt, u32 address) { return static_cast<float>(rt.memory().load8(address)); }
 
-void func_08C4DC48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    // Every arm ends this way: the float reaches the caller both through the out pointer and through $f0.
-    const auto store = [&](float converted) {
-        put_float(rt, out, converted);
-        ctx.fpr[0] = converted;
-        ctx.gpr[2] = 1u;
-    };
-    if (tag_matches(rt, ctx, self, kTagOneWordFloat)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_at(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagTwoWords)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(call_keep(rt, ctx, kWordsToFloat, {word(rt, value), word(rt, value + 4u)}).f0);
-    }
-    if (tag_matches(rt, ctx, self, kTagSignedByte)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_signed_byte(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagUnsignedByteA)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_unsigned_byte(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagSignedHalf)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_signed_half(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagUnsignedHalf)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_unsigned_half(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagWordAsSigned)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(static_cast<float>(static_cast<s32>(word(rt, value))));
-    }
-    if (tag_matches(rt, ctx, self, kTagUnsignedWord)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_unsigned(word(rt, value)));
-    }
-    if (tag_matches(rt, ctx, self, kTagPairFloat)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(call_keep(rt, ctx, kPairToFloat, {word(rt, value), word(rt, value + 4u)}).f0);
-    }
-    if (tag_matches(rt, ctx, self, kTagFixed64)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) {
-            const u32 low = word(rt, value);
-            const u32 high = word(rt, value + 4u);
-            if (static_cast<s32>(call(rt, ctx, kFixed64Compare, {low, high, 0u, 0u})) > 0) {
-                return store(call_keep(rt, ctx, kPairToFloat, {low, high}).f0);
-            }
-            // The 64-bit value halved into (low, high) as the original shifts it, then doubled back.
-            const u32 halved_low = (low >> 1) | (high << 31);
-            const u32 halved_high = high >> 1;
-            const float doubled = call_keep(rt, ctx, kPairToFloat, {(low & 1u) | halved_low, halved_high}).f0;
-            return store(doubled + doubled);
-        }
-    }
-    if (tag_matches(rt, ctx, self, kTagUnsignedByteB)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_unsigned_byte(rt, value));
-    }
-    if (tag_matches(rt, ctx, self, kTagSignedByteB)) {
-        const u32 value = word(rt, self + 4u);
-        if (value != 0u) return store(float_of_signed_byte(rt, value));
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // --- a four-value builder: a temporary object, four values, moved into the caller's holder ---
 //
 // a0 = the caller's holder, a1 = the second argument the temporary's constructor is handed (the original leaves
@@ -644,7 +537,6 @@ constexpr u32 kNullObject = 0x08A5BB7Cu;    // (message)
 } // namespace gt::game
 
 #define MAIN226(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_226::name, gt::ReturnKind::kind)
-MAIN226(0x08C4DC48u, func_08C4DC48, Word);
 
 // ---- from main-session batch 227 (draft 1fed1ba202f578b0a991949d5153db9f1cabe608) ----
 // New batch 227 (main session): functions emitted by the recompiler that no src/ file defines or
@@ -1274,12 +1166,10 @@ u32 buffered_read(Runtime &rt, AllegrexContext &ctx) {
 }
 
 } // namespace
-void func_08A30594(Runtime &rt, AllegrexContext &ctx) { shared_object_text(rt, ctx); }
 } // namespace new_batch_main_227
 } // namespace gt::game
 
 #define MAIN227(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_227::name, gt::ReturnKind::kind)
-MAIN227(0x08A30594u, func_08A30594, Word);
 
 // ---- from main-session batch 228 (draft 354eb505c9a2008ff3b314c77e2569720bcdc4df) ----
 // New batch 228 (main session): functions the recompiler emitted that no src/ file defines or registers. Written by

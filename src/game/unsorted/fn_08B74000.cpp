@@ -7,6 +7,70 @@ namespace gt::game {
 
 using namespace structured;
 
+// Fills the 0x133 output words of the 0x4E8-byte `object` from `table`, an array of (operand, tag) pairs.
+// Tags: 1 adds the operand to the built value, 2 copies a word of the object's old contents, 3 decodes the operand's string.
+GT_FUNCTION(0x08B7450Cu, func_08B7450C, Void, (Game &game, u32 object, u32 table)) {
+    Frame frame(game, 0x520u);
+    const u32 length_out = frame.at(4u);
+    const u32 copy = frame.at(8u);
+    for (u32 offset = 0u; offset < 0x4E8u; offset += 4u) put(game, copy + offset, word(game, object + offset));
+
+    u32 source = word(game, object + 0x4D8u);
+    bool use_table = true;
+    if (word(game, copy + 0x74u) == 0u) {
+        source = word(game, object + 0x4CCu);
+        if (u8_at(game, 0x08D72BD1u) == 4u) {
+            put(game, frame.at(0u), source);
+            put(game, copy + 0x74u, frame.at(0u));
+        } else {
+            use_table = false;
+        }
+    }
+
+    u32 built = 0u;
+    bool have_value = false;
+    bool announce = true;
+    if (use_table) {
+        const u32 kind = word(game, table + 0x9A8u);
+        put(game, object + 0x74u, 0u);
+        if (kind == 1u) {
+            const u32 index = word(game, table + 0x9A0u);
+            if (signed_of(index) < 0x133) {
+                source = u8_at(game, 0x08D72BB4u + index);
+                if (source == 4u) {
+                    built = word(game, word(game, copy + index * 4u)) + word(game, table + 0x99Cu);
+                    have_value = true;
+                }
+            }
+        } else if (kind == 2u) {
+            source = word(game, table + 0x9A4u);
+            announce = false;
+        }
+    }
+    if (!have_value) {
+        // 0x08B77B04 does not return.
+        if (announce) func_08B77B04(game);
+        const u32 start = func_08B727A4(game, source, length_out);
+        built = func_08B73ED0(game, start, start + word(game, length_out), copy, 0u);
+    }
+    put(game, object + 0x4CCu, built);
+
+    for (u32 index = 0u; index < 0x133u; ++index) {
+        const u32 entry = table + index * 8u;
+        const u32 output = object + index * 4u;
+        const u32 tag = word(game, entry + 4u);
+        if (tag == 2u) {
+            const u32 slot = word(game, entry);
+            put(game, output, word(game, copy + slot * 4u));
+        } else if (tag == 3u) {
+            const u32 start = func_08B727A4(game, word(game, entry), length_out);
+            put(game, output, func_08B73ED0(game, start, start + word(game, length_out), copy, built));
+        } else if (tag == 1u) {
+            put(game, output, built + word(game, entry));
+        }
+    }
+}
+
 GT_FUNCTION(0x08B75204u, func_08B75204, Void, (Game &game, u32 table, u32 state)) {
     constexpr u32 kKindTable = 0x08D72BB4u;
     Frame frame(game, 0x10u);

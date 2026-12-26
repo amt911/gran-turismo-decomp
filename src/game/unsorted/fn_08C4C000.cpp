@@ -4,7 +4,9 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08B9.hpp"
+#include "gt/functions/08BC.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 
@@ -695,6 +697,114 @@ GT_FUNCTION(0x08C4D290u, func_08C4D290, Word, (Game &game, u32 out)) {
     func_08C4D23C(game, out, object, 0u);
     put8(game, out + 8u, 1u);
     return out;
+}
+
+// Stores the float `value` into the typed slot at object + 4 (a pointer) according to the type id at object + 0.
+// The ids come from guest getters, tried in order; the pointer must not be null. Gives 1 when a store was made, 0 otherwise.
+GT_FUNCTION(0x08C4D4ECu, func_08C4D4EC, Word, (Game &game, u32 object, float value)) {
+    Frame frame(game, 0x20u);
+    // The id is read before the getter is called.
+    const auto matches = [&](auto getter) {
+        const u32 id = word(game, object);
+        return static_cast<u32>(getter(game)) == id;  // some getters give two words; only the low one is the id
+    };
+    // The unsigned conversion of the original: values from 2^31 up are lowered first and get the top bit back.
+    const auto unsigned_of = [](float number) {
+        const float limit = float_of(0x4F000000u);
+        if (limit <= number) return truncated_word(number - limit) | 0x80000000u;
+        return truncated_word(number);
+    };
+    if (matches(func_08B9DDB0)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put_float(game, slot, value);
+            return 1u;
+        }
+    }
+    if (matches(func_08C4D18C)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            const u64 wide = func_08B70F28(game, value);
+            put(game, slot, static_cast<u32>(wide));
+            put(game, slot + 4u, static_cast<u32>(wide >> 32));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC473C)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put8(game, slot, truncated_word(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC48B4)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put8(game, slot, unsigned_of(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC45C4)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put16(game, slot, truncated_word(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC444C)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put16(game, slot, unsigned_of(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC42D4)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put(game, slot, truncated_word(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08B9E8D4)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put(game, slot, unsigned_of(value));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC415C)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            const u64 wide = func_08B6F4D0(game, value);
+            put(game, slot, static_cast<u32>(wide));
+            put(game, slot + 4u, static_cast<u32>(wide >> 32));
+            return 1u;
+        }
+    }
+    if (matches(func_08BC3FE4)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            const u64 wide = func_08B6F37C(game, value);
+            put(game, slot, static_cast<u32>(wide));
+            put(game, slot + 4u, static_cast<u32>(wide >> 32));
+            return 1u;
+        }
+    }
+    if (matches(func_08B9CEBC)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put8(game, slot, value == 0.0f ? 0u : 1u);
+            return 1u;
+        }
+    }
+    if (matches(func_08BC4A2C)) {
+        const u32 slot = word(game, object + 4u);
+        if (slot != 0u) {
+            put8(game, slot, value == 0.0f ? 0u : 1u);
+            return 1u;
+        }
+    }
+    return 0u;
 }
 
 GT_FUNCTION(0x08C4E7B0u, func_08C4E7B0, Word, (Game &game, u32 out, u32, u32 a2)) {

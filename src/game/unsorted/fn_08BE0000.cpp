@@ -1,5 +1,6 @@
 // Functions from 08BE0000 on, in address order.
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
 
@@ -129,6 +130,50 @@ GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, u32 out, u32 source))
     }
     const u32 object = word(game, source + 0x20u);
     put(game, out, object);
+}
+
+// Destroys the members of the object: releases its shared and weak blocks, frees its text, then resets its vtable.
+GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CC68D0u);
+    const u32 first = word(game, object + 0x68u);
+    if (first != 0u) release_block(game, first);
+    const u32 text = word(game, object + 0x50u);
+    if (text - 0xCu != 0x08D75298u) {
+        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
+    }
+    const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
+    for (const u32 offset : offsets) {
+        if (offset == 0x2Cu) put(game, object, 0x08CC68F0u);
+        const u32 block = word(game, object + offset);
+        if (block != 0u) release_block(game, block);
+    }
+    const u32 weak = word(game, object + 0x24u);
+    if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
+    put(game, object, 0x08CC3000u);
+    return 0x08CC3000u;
+}
+
+// Destructor of `self`: releases its shared blocks, its text (at +0x50, unless it is the empty one) and its weak block (+0x24),
+// then calls 0x08B64654 on it.
+GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CC68D0u);
+    release_block(game, word(game, self + 0x68u));
+    const u32 text = word(game, self + 0x50u);
+    if (text - 0xCu != 0x08D75298u) {
+        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
+    }
+    release_block(game, word(game, self + 0x4Cu));
+    release_block(game, word(game, self + 0x44u));
+    release_block(game, word(game, self + 0x3Cu));
+    const u32 base_block = word(game, self + 0x2Cu);
+    put(game, self, 0x08CC68F0u);
+    release_block(game, base_block);
+    const u32 weak = word(game, self + 0x24u);
+    if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
+    put(game, self, 0x08CC3000u);
+    func_08B64654(game, self);
 }
 
 // Calls the function pointer at +0x10 with the word at +0xC.

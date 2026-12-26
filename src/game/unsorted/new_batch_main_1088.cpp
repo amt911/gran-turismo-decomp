@@ -277,17 +277,9 @@ u32 Extractor::run() {
     return 0u;
 }
 
-void func_08C5FBAC(Runtime &rt, AllegrexContext &ctx) {
-    Extractor e(rt, ctx);
-    e.run();
-    ctx.gpr[2] = word(rt, e.beg);
-    ctx.gpr[3] = word(rt, e.beg + 4u);
-}
-
 } // namespace
 } // namespace new_batch_main_1088
 
 #define NEW1088(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1088::name, gt::ReturnKind::kind)
-NEW1088(0x08C5FBACu, func_08C5FBAC, DoubleWord);
 
 } // namespace gt::game

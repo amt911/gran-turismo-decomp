@@ -3,15 +3,18 @@
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/vfpu.hpp"
 
 namespace gt::game {
 
@@ -192,6 +195,88 @@ GT_FUNCTION(0x089ACEE8u, func_089ACEE8, Void, (Game &game, u32 self, u32 object)
     if (previous != 0u) gt_core_object_release_weak(game, previous);
 }
 
+// func_089AD0E0(self, car): advances the history ring self+0xB0 (64-byte entries, count self+0xB4) by one entry whose
+// +0x34 is the previous one's scaled by func_08967530(car); a non-positive result ends there. By func_08965BD4(car):
+// kind 1 offsets the car's position (+0x70) by the previous entry's position scaled lane-wise ((x, y) x (z, w) + (x, y)),
+// kind 2 adds the previous (x, y) to the car's position, kind 3 takes the position as is and an identity orientation;
+// kinds 1 and 2 keep the previous orientation. The two position lanes go to func_089C3DA8(entry+0x10, ...). Then
+// func_08B4EBE0(entry+0x10, func_0896B0A8(car)+0x14) when that is set, func_089ACEE8(self, car) when +0xFC is set and
+// +0xF8 / +0xF9 are not, the counter self+0x13C (self->slot 0x124 first when it is 0) when the car's flags +0xE0 bit 13
+// or +0xE4 bit 7 are set, and func_089A8D0C(self, car). The vector work is VFPU code, one operation a line.
+GT_FUNCTION(0x089AD0E0u, func_089AD0E0, Void, (Game &game, u32 self, u32 car)) {
+    using B = vfpu::Binary;
+    Frame frame(game, 0x40u);
+    const u32 count = word(game, self + 0xB4u) + 1u;
+    const u32 entry = word(game, self + 0xB0u) + (count << 6);
+    put(game, self + 0xB4u, count);
+    const u32 previous = entry - 0x40u;
+    const float base = float_at(game, previous + 0x34u);
+    low_word_before(game, count << 6);  // func_08967530 returns in f0 only: v0 keeps this offset when the weight ends the frame
+    const float weight = base * func_08967530(game, car);
+    put_float(game, entry + 0x34u, weight);
+    if (!(0.0f < weight)) return;
+    const u32 kind = func_08965BD4(game, car);
+    const u32 lanes = frame.at(0u);
+    const auto keep_orientation = [&] {
+        vfpu::load_quad(game.rt, game.ctx, 0x00u, previous + 0x10u);   // lv.q C000
+        vfpu::load_quad(game.rt, game.ctx, 0x01u, previous + 0x20u);   // lv.q C010
+        vfpu::load_scalar(game.rt, game.ctx, 0x02u, previous + 0x30u); // lv.s S020
+        vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x10u);     // sv.q C000
+        vfpu::store_quad(game.rt, game.ctx, 0x01u, entry + 0x20u);     // sv.q C010
+        vfpu::store_scalar(game.rt, game.ctx, 0x02u, entry + 0x30u);   // sv.s S020
+    };
+    if (kind == 2u || kind == 3u || kind == 1u) {
+        float first = 0.0f;
+        float second = 0.0f;
+        if (kind == 1u) {
+            vfpu::load_quad(game.rt, game.ctx, 0x01u, car + 0x70u);    // lv.q C010
+            vfpu::load_quad(game.rt, game.ctx, 0x02u, previous);       // lv.q C020
+            vfpu::prefix(game.ctx, 1u, 0xEEu);                         // vpfxt Z, W, Z, W
+            vfpu::binary(game.ctx, B::Mul, 0x01u, 0x01u, 0x02u, 4u);   // vmul.q C010, C010, C020
+            vfpu::prefix(game.ctx, 1u, 0xC004u);                       // vpfxt X, Y, 0, 0
+            vfpu::binary(game.ctx, B::Add, 0x00u, 0x01u, 0x02u, 4u);   // vadd.q C000, C010, C020
+            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
+            vfpu::store_scalar(game.rt, game.ctx, 0x01u, lanes);       // sv.s S010
+            vfpu::store_scalar(game.rt, game.ctx, 0x21u, lanes + 4u);  // sv.s S011
+            keep_orientation();
+            first = float_at(game, lanes);
+            second = float_at(game, lanes + 4u);
+        } else if (kind == 2u) {
+            vfpu::load_quad(game.rt, game.ctx, 0x01u, car + 0x70u);    // lv.q C010
+            vfpu::load_quad(game.rt, game.ctx, 0x02u, previous);       // lv.q C020
+            vfpu::prefix(game.ctx, 1u, 0xC004u);                       // vpfxt X, Y, 0, 0
+            vfpu::binary(game.ctx, B::Add, 0x00u, 0x01u, 0x02u, 4u);   // vadd.q C000, C010, C020
+            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
+            vfpu::store_scalar(game.rt, game.ctx, 0x01u, lanes + 4u);  // sv.s S010
+            vfpu::store_scalar(game.rt, game.ctx, 0x21u, lanes);       // sv.s S011
+            keep_orientation();
+            first = float_at(game, lanes + 4u);
+            second = float_at(game, lanes);
+        } else {
+            vfpu::load_quad(game.rt, game.ctx, 0x00u, car + 0x70u);    // lv.q C000
+            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
+            vfpu::store_scalar(game.rt, game.ctx, 0x00u, lanes);       // sv.s S000
+            vfpu::store_scalar(game.rt, game.ctx, 0x20u, lanes + 4u);  // sv.s S001
+            vfpu::unit(game.ctx, 0x00u, 4u);                           // vidt.q C000
+            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x10u); // sv.q C000
+            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x20u); // sv.q C000
+            vfpu::store_scalar(game.rt, game.ctx, 0x00u, entry + 0x30u);  // sv.s S000
+            first = float_at(game, lanes);
+            second = float_at(game, lanes + 4u);
+        }
+        func_089C3DA8(game, entry + 0x10u, first, second);
+    }
+    const u32 shape = func_0896B0A8(game, car);
+    if (shape != 0u) func_08B4EBE0(game, entry + 0x10u, shape + 0x14u);
+    if (u8_at(game, self + 0xFCu) != 0u && u8_at(game, self + 0xF8u) == 0u && u8_at(game, self + 0xF9u) == 0u)
+        func_089ACEE8(game, self, car);
+    if ((word(game, car + 0xE0u) & 0x2000u) != 0u || (word(game, car + 0xE4u) & 0x80u) != 0u) {
+        if (word(game, self + 0x13Cu) == 0u) call_virtual(game, self, 0x124u, {self});
+        put(game, self + 0x13Cu, word(game, self + 0x13Cu) + 1u);
+    }
+    func_089A8D0C(game, self, car);
+}
+
 // func_089AD4B8(this): the screen bounds of this's rect (0, 0, width func_089A8B68, height func_089A8B80)
 // under its matrix (func_089A8B20, corners by func_08B4AD64) handed to func_089AD2F8 as x, y, w, h.
 GT_FUNCTION(0x089AD4B8u, func_089AD4B8, Void, (Game &game, u32 self)) {
@@ -266,6 +351,29 @@ GT_FUNCTION(0x089AD750u, func_089AD750, Word, (Game &game, u32 self)) {
     func_089B395C(game, frame.at(4u), 0x08CF6ED8u);
     if (self + 0xB8u != frame.at(4u)) gt_core_holder_reset(game, self + 0xB8u, word(game, frame.at(4u)));
     return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// When kind is 4, converts `source`, reads a float from each of four handles and stores an integer object built from them in
+// `destination`. Any other kind does nothing and gives 4.
+GT_FUNCTION(0x089AD88Cu, MRenderContext_openOSKeyboard, Word, (Game &game, u32 destination, u32 source, u32 kind, u32 handles)) {
+    if (kind != 4u) return 4u;
+    Frame frame(game, 0x40u);
+    const u32 text_holder = frame.at(0u);
+    const u32 object_slot = frame.at(4u);
+    func_089AB370(game, object_slot, source);
+    const u32 object = word(game, object_slot);
+    if (object == 0u) gt_core_null_object_check(game);
+    float values[4];
+    for (u32 index = 0u; index < 4u; ++index) {
+        const u32 handle = word(game, handles + index * 4u);
+        if (handle == 0u) gt_core_null_object_check(game);
+        values[index] = call_virtual(game, handle, 0x54u, {handle}).f0;
+    }
+    const u32 text = func_089A88FC(game);
+    adhoc_new_integer_object(game, text_holder, text);
+    if (destination != text_holder) gt_core_holder_reset(game, destination, word(game, text_holder));
+    gt_core_holder_destroy(game, text_holder);
+    return gt_core_holder_destroy(game, object_slot);
 }
 
 // 0x089AD9FC (a0 = an object, a2 = a flag): when the flag is 0, 0x089AB370 fills the frame's +8 record, the word at the

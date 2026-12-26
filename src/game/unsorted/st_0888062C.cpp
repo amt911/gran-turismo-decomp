@@ -17,54 +17,6 @@ namespace st_0888062C {
 
 using namespace gt::game::structured;
 
-// Destructor body: releases the three objects at +0x40 (virtual +0x2C), destroys the two member arrays of the part at +0x54
-// (in reverse, virtual +0) and drops the shared block at +0x50 (the last destroy is a tail call). a0 = self.
-void func_088845A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 block = 0u;
-    u32 destroy = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        for (u32 index = 0u; index != 3u; ++index) {
-            const u32 slot = self + 0x40u + index * 4u;
-            const u32 owned = word(rt, slot);
-            give(ctx, owned);
-            if (owned != 0u) {
-                call_virtual(rt, ctx, owned, 0x2Cu, {owned});
-                put(rt, slot, 0u);
-            }
-        }
-        const u32 member = self + 0x54u;
-        const u32 first_array = self + 0xDCu;
-        put(rt, self + 0x54u, 0x08CC2590u);
-        put(rt, member + 4u, 0x08CC26B4u);
-        if (first_array != 0u) {
-            for (u32 element = self + 0x12Cu; element != first_array;) {
-                element -= 0x14u;
-                call_virtual(rt, ctx, element, 0u, {element});
-            }
-        }
-        const u32 second_array = member + 0x18u;
-        if (second_array != 0u) {
-            for (u32 element = member + 0x88u; element != second_array;) {
-                element -= 0x1Cu;
-                call_virtual(rt, ctx, element, 0u, {element});
-            }
-        }
-        put(rt, member, 0x08CBF428u);
-        put(rt, member + 4u, 0x08CC16A0u);
-        give(ctx, 0x08CBF428u);
-        block = word(rt, self + 0x50u);
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-        const u32 table = word(rt, block);
-        destroy = word(rt, table + 0xCu);
-        give(ctx, table);
-    }
-    tail_call(ctx, destroy, {block});
-}
-
 } // namespace st_0888062C
 } // namespace gt::game
 
@@ -364,4 +316,3 @@ GT_FUNCTION(0x088881C8u, func_088881C8, Void, (Game &game, u32 self, u32 context
 
 } // namespace gt::game
 
-GT_DECOMP(0x088845A0u, gt::game::st_0888062C::func_088845A0, gt::ReturnKind::Word);

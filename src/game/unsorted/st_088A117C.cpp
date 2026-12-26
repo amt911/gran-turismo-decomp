@@ -12,66 +12,6 @@ namespace st_088A117C {
 
 using namespace gt::game::structured;
 
-// Destructor of this: sets its vtable, frees the block at +0xC, calls vtable slot 4 of the object at +8, destroys the array
-// at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
-void func_088A11F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC27E8u);
-        const u32 block = word(rt, self + 0xCu);
-        if (block != 0u) call(rt, ctx, 0x08B61FC0u, {block});
-        const u32 object = word(rt, self + 8u);
-        if (object != 0u) call_virtual(rt, ctx, object, 4u, {object});
-        const u32 array = word(rt, self + 4u);
-        if (array != 0u) {
-            const u32 count = word(rt, array - 4u);
-            const u32 end = array + count * 0x7Cu;
-            u32 element = end;
-            if (array != end) {
-                for (u32 cursor = end - 0x7Cu; ; cursor -= 0x7Cu) {
-                    element = cursor;
-                    call_virtual(rt, ctx, element, 0u, {element});
-                    if (word(rt, self + 4u) == element) break;
-                }
-            }
-            call(rt, ctx, 0x08B61FC0u, {element - 4u});
-        }
-        put(rt, self, 0x08CC2990u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// Calls the hook at self + 0x34 (if set) with (second, third, *(self + 0x38)); v0 is self either way.
-void func_088A1538(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    const u32 hook = word(rt, self + 0x34u);
-    if (hook == 0u) {
-        give(ctx, self);
-        return;
-    }
-    tail_call(ctx, hook, {second, third, word(rt, self + 0x38u)});
-    give(ctx, self);
-}
-
-// With a child at this + 0x18, tail-calls 0x0893AD80(child); without one, writes zero to the word and four floats given.
-void func_088A3D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 child = word(rt, argument(ctx, 0) + 0x18u);
-    if (child != 0u) {
-        tail_call(ctx, 0x0893AD80u, {child});
-        give(ctx, child);
-        return;
-    }
-    give_float(ctx, 0.0f);
-    put(rt, argument(ctx, 1), 0u);
-    put_float(rt, argument(ctx, 2), 0.0f);
-    put_float(rt, argument(ctx, 3), 0.0f);
-    put_float(rt, argument(ctx, 4), 0.0f);
-    put_float(rt, argument(ctx, 5), 0.0f);
-}
-
 } // namespace st_088A117C
 } // namespace gt::game
 
@@ -138,6 +78,3 @@ GT_FUNCTION(0x088A5388u, func_088A5388, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x088A11F8u, gt::game::st_088A117C::func_088A11F8, gt::ReturnKind::Word);
-GT_DECOMP(0x088A1538u, gt::game::st_088A117C::func_088A1538, gt::ReturnKind::Word);
-GT_DECOMP(0x088A3D88u, gt::game::st_088A117C::func_088A3D88, gt::ReturnKind::Void);

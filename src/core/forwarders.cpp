@@ -62,7 +62,6 @@ void store_and_jump(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define GT_DECOMP_STORE_JUMP(entry, stored, target) \
     GT_DECOMP_FORWARDER_(store_and_jump, gt::ReturnKind::Word, entry, target, stored)
 
-GT_DECOMP_CALL_RETURN(0x08B19E4Cu, 0x08C4D4ECu);
 
 
 // Batch 138 (2026-10-25): the rest of these families, which no route reaches — verified by synthetic cases
@@ -70,7 +69,6 @@ GT_DECOMP_CALL_RETURN(0x08B19E4Cu, 0x08C4D4ECu);
 // had no comparable synthetic case (every one faulted in the original), so nothing verifies it yet.
 // GT_DECOMP_STORE_JUMP(0x08ACFFC4u, 0x08CD6B88u, 0x08AC0194u);  // no comparable synthetic case yet
 // GT_DECOMP_STORE_JUMP(0x08AD414Cu, 0x08CD6DA8u, 0x08AD4430u);  // no comparable synthetic case yet
-GT_DECOMP_CALL_RETURN(0x08B77A90u, 0x08C7AB08u);
 // GT_DECOMP_CALL_RETURN(0x08B14708u, 0x08B144F0u);  // no comparable synthetic case yet
 // GT_DECOMP_CALL_RETURN(0x08B52A48u, 0x08B52A48u);  // no comparable synthetic case yet
 // GT_DECOMP_CALL_RETURN(0x08B52D24u, 0x08B52A48u);  // no comparable synthetic case yet

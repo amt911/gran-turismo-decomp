@@ -27,47 +27,6 @@ static void build_entry_819(Runtime &rt, AllegrexContext &ctx, u32 out, u32 key,
 
 } // namespace
 
-// Lookup-or-create of the entry for `key` in `map`, stored in the holder `out`. The key word at 0x08CF6F08 builds from the
-// node at map+0x38 directly; the one at 0x08CF6F14 is never created.
-void func_08A92588(Runtime &rt, AllegrexContext &ctx) {
-    const u32 map = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 key = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first_sentinel = word(rt, 0x08CF6F08u);
-    if (word(rt, key) == first_sentinel) {
-        const u32 root = word(rt, map + 0x38u);
-        u32 chosen = 0u;
-        if (root != 0u && word(rt, root + 4u) != 0u) chosen = root;
-        put(rt, frame.at(0xCu), chosen);
-        build_entry_819(rt, ctx, out, key, frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
-        return;
-    }
-    call(rt, ctx, 0x08A7D708u, {map, out, key, first_sentinel});
-    const u32 existing = word(rt, out);
-    if (existing != 0u) {
-        give(ctx, existing);
-        return;
-    }
-    give(ctx, 0x08CF0000u);
-    const u32 second_sentinel = word(rt, 0x08CF6F14u);
-    if (word(rt, key) == second_sentinel) return;
-    const u32 node = word(rt, map + 0x38u);
-    if (node == 0u) return;
-    const u32 node_field_4 = word(rt, node + 4u);
-    give(ctx, node_field_4);
-    if (node_field_4 == 0u) return;
-    const u32 found = call(rt, ctx, 0x08A7BCC0u, {node});
-    const u32 found_key = word(rt, found);
-    if (word(rt, key) != found_key) {
-        call_virtual(rt, ctx, node, 0x10Cu, {node, out, key});
-    } else {
-        put(rt, frame.at(0u), node);
-        build_entry_819(rt, ctx, out, key, frame.at(0u), frame.at(4u), frame.at(8u));
-    }
-    call(rt, ctx, 0x08A7BEBCu, {map, key, out});
-}
-
 } // namespace st_08A905B4
 } // namespace gt::game
 
@@ -174,4 +133,3 @@ GT_FUNCTION(0x08A95A1Cu, func_08A95A1C, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A92588u, gt::game::st_08A905B4::func_08A92588, gt::ReturnKind::Word);

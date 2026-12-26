@@ -25,41 +25,6 @@ static float call_virtual_float_377(Runtime &rt, AllegrexContext &ctx, u32 objec
 
 } // namespace
 
-// Stores the float returned by the object's virtual slot 0x54 into self + 0x14; a1 points to the holder whose object is
-// used, and a null object is reported to 0x08A5BB7C first.
-void func_08A87BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = word(rt, argument(ctx, 1));
-    GuestFrame frame(ctx, 0x10u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB195Cu});
-    put_float(rt, self + 0x14u, call_virtual_float_377(rt, ctx, object, 0x54u));
-}
-
-// a2 = mode, a3 = out. In mode 1: 0x08A87CD8 fills the text at frame+4, the object at word(out) is checked and its
-// virtual +0x54 called; 0x08A87814(text, f12 = f0) runs; then the text holder is released. Always: 0x08A76AA0 fills
-// frame+0, the holder is copied into self when self is not that slot, and the slot is released.
-void func_08A87DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 out = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (mode == 1u) {
-        call(rt, ctx, 0x08A87CD8u, {frame.at(4u)});
-        const u32 text = word(rt, frame.at(4u));
-        if (text == 0u) call(rt, ctx, guest::null_object_check, {0x08CB19C4u});
-        const u32 object = word(rt, out);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB195Cu});
-        const float value = call_virtual_float_377(rt, ctx, object, 0x54u);
-        call(rt, ctx, 0x08A87814u, {text}, {value});
-        call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-    }
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    if (self != frame.at(0u)) {
-        call(rt, ctx, guest::holder_reset, {self, word(rt, frame.at(0u))});
-    }
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 } // namespace st_08A87BD4
 } // namespace gt::game
 
@@ -176,5 +141,3 @@ GT_FUNCTION(0x08A8C104u, func_08A8C104, Word, (Game &game, u32 self, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A87BD4u, gt::game::st_08A87BD4::func_08A87BD4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A87DC4u, gt::game::st_08A87BD4::func_08A87DC4, gt::ReturnKind::Word);

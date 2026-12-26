@@ -4,6 +4,7 @@
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089D.hpp"
+#include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -11,6 +12,7 @@
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BF.hpp"
@@ -424,6 +426,151 @@ GT_FUNCTION(0x089A95D0u, func_089A95D0, Word, (Game &game, u32 node)) {
     return result;
 }
 
+// func_089A9654(drawer, uv_source, colour_source, f12 = width, f13 = height, f14 = radius): draws a rectangle, rounded
+// when radius > 0, through the drawer's slot 0x10C(drawer, mode, count, points, uvs or 0, colours or 0). The corner
+// table (0x08CF4B08 -> 0x08CF4B0C: (0, 0), then func_08B662C4 / func_08B66524 of 0 .. 7 pi/16, then (0, 1)) is built
+// once under the guard 0x08CF4AF8 (and a second, empty guard 0x08CF4B00). A rounded rectangle is four 10-point fans
+// (corner centres inset by the radius, clamped to half the smaller side) plus the 14- or 6-point fill of the middle,
+// each point's uv / colour sampled by func_089A900C / func_089A9064 at its position over the size (mode word
+// 0x08C8CC10). A square one is a 6-point fan with the source's four uvs / colours (func_089641C4) around a sampled centre,
+// or a 4-point strip (mode 0x08C8CC14) without colours.
+GT_FUNCTION(0x089A9654u, func_089A9654, Void, (Game &game, u32 drawer, u32 uv_source, u32 colour_source, float width, float height, float radius)) {
+    if (width <= 0.0f || height <= 0.0f) return;
+    Frame frame(game, 0x260u);
+    const auto sp = [&](std::uint32_t offset) { return frame.at(offset); };
+    put(game, sp(0x1F4u), drawer);
+    const auto f = [&](std::uint32_t address) { return float_at(game, address); };
+    const auto draw = [&](std::uint32_t object, std::uint32_t mode, std::uint32_t count, std::uint32_t points,
+                          std::uint32_t uvs, std::uint32_t colours) {
+        call_virtual(game, object, 0x10Cu, {object, mode, count, points, uvs, colours});
+    };
+    const auto sample_uv = [&](std::uint32_t out, float x, float y) {
+        func_089A900C(game, out, uv_source, x / width, y / height);
+    };
+    const auto sample_colour = [&](std::uint32_t out, float x, float y) {
+        func_089A9064(game, out, colour_source, x / width, y / height);
+    };
+    const float half_width = psp_mul(width, 0.5f);
+    const float half_height = psp_mul(height, 0.5f);
+    if (!(0.0f < radius)) {
+        if (colour_source != 0u) {
+            const float fan[12] = {half_width, half_height, 0.0f, 0.0f, width, 0.0f, width, height, 0.0f, height, 0.0f, 0.0f};
+            for (std::uint32_t k = 0u; k < 12u; ++k) put_float(game, sp(0xA0u + k * 4u), fan[k]);
+            for (std::uint32_t k = 0u; k < 0x60u; k += 4u) put_float(game, sp(0x30u + k), 1.0f);
+            if (uv_source != 0u) {
+                sample_uv(sp(0u), f(sp(0xA0u)), f(sp(0xA4u)));
+                for (std::uint32_t k = 0u; k < 0x20u; k += 4u) put_float(game, sp(8u + k), f(uv_source + k));
+                put_float(game, sp(0x28u), f(uv_source));
+                put_float(game, sp(0x2Cu), f(uv_source + 4u));
+            }
+            sample_colour(sp(0x30u), f(sp(0xA0u)), f(sp(0xA4u)));
+            for (std::uint32_t k = 0u; k < 4u; ++k) func_089641C4(game, sp(0x40u + k * 0x10u), colour_source + k * 0x10u);
+            func_089641C4(game, sp(0x80u), colour_source);
+            draw(word(game, sp(0x1F4u)), word(game, 0x08C8CC10u), 6u, sp(0xA0u),
+                 uv_source != 0u ? sp(0u) : 0u, sp(0x30u));
+            return;
+        }
+        const float strip[8] = {0.0f, 0.0f, width, 0.0f, 0.0f, height, width, height};
+        for (std::uint32_t k = 0u; k < 8u; ++k) put_float(game, sp(k * 4u), strip[k]);
+        if (uv_source != 0u) {
+            constexpr std::uint32_t kOrder[8] = {0u, 4u, 8u, 0xCu, 0x18u, 0x1Cu, 0x10u, 0x14u};
+            for (std::uint32_t k = 0u; k < 8u; ++k) put_float(game, sp(0xA0u + k * 4u), f(uv_source + kOrder[k]));
+            draw(word(game, sp(0x1F4u)), word(game, 0x08C8CC14u), 4u, sp(0u), sp(0xA0u), 0u);
+        } else {
+            draw(word(game, sp(0x1F4u)), word(game, 0x08C8CC14u), 4u, sp(0u), 0u, 0u);
+        }
+        return;
+    }
+    const float limit = half_width < half_height ? half_width : half_height;
+    if (!(radius < limit)) radius = limit;
+    const float inner_width = width - radius;
+    const float inner_height = height - radius;
+    if (static_cast<std::int8_t>(u8_at(game, 0x08CF4B00u)) == 0 && static_cast<u32>(func_08B6441C(game, 0x08CF4B00u)) != 0u) {
+        func_08B64494(game, 0x08CF4B00u);
+    }
+    if (static_cast<std::int8_t>(u8_at(game, 0x08CF4AF8u)) == 0 && static_cast<u32>(func_08B6441C(game, 0x08CF4AF8u)) != 0u) {
+        constexpr std::uint32_t kTable = 0x08CF4B0Cu;
+        put_float(game, kTable + 4u, 0.0f);
+        put_float(game, kTable, 0.0f);
+        float angle = 0.0f;
+        for (std::uint32_t entry = kTable + 8u; entry != kTable + 0x48u; entry += 8u) {
+            const float second = func_08B66524(game, angle);
+            const float first = func_08B662C4(game, angle);
+            angle = angle + std::bit_cast<float>(0x3E490FD8u);
+            put_float(game, entry, first);
+            put_float(game, entry + 4u, second);
+        }
+        put_float(game, kTable + 0x4Cu, 1.0f);
+        put(game, kTable + 0x48u, 0u);
+        put(game, 0x08CF4B08u, kTable);
+        func_08B64494(game, 0x08CF4AF8u);
+    }
+    put(game, sp(0x1F8u), sp(0x110u));
+    put(game, sp(0x1FCu), word(game, 0x08C8CC10u));
+    const std::uint32_t colours = sp(0x110u);
+    for (std::uint32_t k = 0u; k < 0xE0u; k += 4u) put_float(game, colours + k, 1.0f);
+    const float centres[8] = {radius, radius, inner_width, radius, inner_width, inner_height, radius, inner_height};
+    for (std::uint32_t k = 0u; k < 8u; ++k) put_float(game, sp(k * 4u), centres[k]);
+    const std::uint32_t points = sp(0x30u);
+    const std::uint32_t uvs = sp(0xA0u);
+    for (std::uint32_t corner = 0u; corner < 4u; ++corner) {
+        const float cx = f(sp(corner * 8u));
+        const float cy = f(sp(corner * 8u + 4u));
+        const std::uint32_t colour_out = word(game, sp(0x1F8u));
+        const std::uint32_t sign = 0x08CDE87Cu + corner * 8u;
+        for (std::uint32_t i = 0u; i < 10u; ++i) {
+            const std::uint32_t entry = word(game, 0x08CF4B08u) + i * 8u;
+            const float x = psp_mul(psp_mul(radius, f(entry)), f(sign)) + cx;
+            const float y = psp_mul(psp_mul(f(entry + 4u), radius), f(sign + 4u)) + cy;
+            put_float(game, points + i * 8u, x);
+            put_float(game, points + i * 8u + 4u, y);
+            if (uv_source != 0u) sample_uv(uvs + i * 8u, x, y);
+            if (colour_source != 0u) sample_colour(colour_out + i * 0x10u, f(points + i * 8u), f(points + i * 8u + 4u));
+        }
+        draw(word(game, sp(0x1F4u)), word(game, sp(0x1FCu)), 10u, points, uv_source != 0u ? uvs : 0u,
+             colour_source != 0u ? word(game, sp(0x1F8u)) : 0u);
+    }
+    std::uint32_t count = 0u;
+    std::vector<std::pair<std::uint32_t, float>> fill;
+    if (radius < half_width) {
+        if (radius < half_height) {
+            count = 14u;
+            fill = {{0x30, half_width}, {0x34, half_height}, {0x78, inner_width}, {0x94, inner_height}, {0x9C, radius},
+                    {0x38, 0.0f}, {0x3C, radius}, {0x40, radius}, {0x44, radius}, {0x48, radius}, {0x4C, 0.0f},
+                    {0x50, inner_width}, {0x54, 0.0f}, {0x58, inner_width}, {0x5C, radius}, {0x60, width}, {0x64, radius},
+                    {0x68, width}, {0x6C, inner_height}, {0x70, inner_width}, {0x74, inner_height}, {0x7C, height},
+                    {0x80, radius}, {0x84, height}, {0x88, radius}, {0x8C, inner_height}, {0x90, 0.0f}, {0x98, 0.0f}};
+        } else {
+            count = 6u;
+            fill = {{0x30, half_width}, {0x34, half_height}, {0x48, inner_width}, {0x58, radius}, {0x38, radius},
+                    {0x3C, 0.0f}, {0x40, inner_width}, {0x44, 0.0f}, {0x4C, height}, {0x50, radius}, {0x54, height},
+                    {0x5C, 0.0f}};
+        }
+    } else if (radius < half_height) {
+        count = 6u;
+        fill = {{0x30, half_width}, {0x34, half_height}, {0x54, inner_height}, {0x5C, radius}, {0x38, 0.0f},
+                {0x3C, radius}, {0x40, width}, {0x44, radius}, {0x48, width}, {0x4C, inner_height}, {0x50, 0.0f},
+                {0x58, 0.0f}};
+    }
+    put(game, sp(0x1F0u), count);
+    for (const auto &[offset, value] : fill) put_float(game, sp(offset), value);
+    if ((uv_source != 0u || colour_source != 0u) && word(game, sp(0x1F0u)) > 0u) {
+        std::uint32_t colour_out = word(game, sp(0x1F8u));
+        std::uint32_t iteration = 0u;
+        do {
+            const std::uint32_t point_offset = points + iteration * 8u;
+            if (uv_source != 0u) sample_uv(uvs + iteration * 8u, f(point_offset), f(point_offset + 4u));
+            if (colour_source != 0u) sample_colour(colour_out, f(point_offset), f(point_offset + 4u));
+            ++iteration;
+            colour_out += 0x10u;
+        } while (word(game, sp(0x1F0u)) != iteration);
+    }
+    const std::uint32_t fill_colours = colour_source != 0u ? word(game, sp(0x1F8u)) : 0u;
+    put(game, sp(0x1F8u), fill_colours);
+    draw(word(game, sp(0x1F4u)), word(game, 0x08C8CC10u), word(game, sp(0x1F0u)), points,
+         uv_source != 0u ? uvs : 0u, fill_colours);
+}
+
 // func_089A9DDC(this, x): clears every slot equal to x in the vector at +0x12C; when it held something and
 // is now all empty, func_08BF9054(vector, begin, end) empties it.
 GT_FUNCTION(0x089A9DDCu, func_089A9DDC, Void, (Game &game, u32 a0, u32 x)) {
@@ -555,6 +702,39 @@ GT_FUNCTION(0x089AA038u, func_089AA038, Word, (Game &game, u32 self, u32 out)) {
         }
     }
     return result;
+}
+
+// Draws a sequence of point pairs on an object, using an optional handle record, value, and scale.
+GT_FUNCTION(0x089AA334u, func_089AA334, Void, (Game &game, u32 object, u32 points, u32 count, u32 value, u32 handle_address, float scale)) {
+    Frame frame(game, 0x80u);
+    put(game, frame.at(0x34u), value);
+    const u32 handle = word(game, handle_address);
+    put(game, frame.at(0x30u), 0u);
+    if (handle != 0u) {
+        const u32 record = frame.at(0x10u);
+        func_089E4BC4(game, handle, record, 0u);
+        put8(game, object + 0x118u, 1u);
+        put(game, frame.at(0x30u), record);
+        put(game, object + 0x11Cu, word(game, handle_address));
+    }
+    call_virtual(game, object, 0x150u, {object});
+    const s32 last = static_cast<s32>(count) - 1;
+    if (last > 0) {
+        s32 done = 0;
+        do {
+            u32 source = points;
+            u32 target = frame.at(0u);
+            for (u32 pair = 0u; pair != 2u; ++pair) {
+                func_08B4AC54(game, target, source, word(game, frame.at(0x34u)));
+                target += 8u;
+                source += 8u;
+            }
+            done += 2;
+            func_089A9E58(game, object, frame.at(0u), word(game, frame.at(0x30u)), scale);
+            points += 0x10u;
+        } while (done < last);
+    }
+    call_virtual(game, object, 0x154u, {object});
 }
 
 // func_089AA48C(this) -> this->ptr40 when it and its +4 word are set, else NULL; under the lock at 0x08CF4ACC.

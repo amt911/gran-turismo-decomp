@@ -1,0 +1,138 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Resets `target` from `temporary` when they differ, then destroys `temporary`; returns the destroy result.
+u32 assign_and_destroy_362(Game &game, u32 target, u32 temporary) {
+    if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+    return gt_core_holder_destroy(game, temporary);
+}
+
+enum class Store { Word, Half, Byte, Float };
+
+// Stores the result of virtual slot `slot` of the object at `source + offset` into `self + 0x14`.
+u32 store_virtual_at_14(Game &game, u32 self, u32 source, u32 offset, u32 slot, Store kind) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, source + offset);
+    if (object == 0u) gt_core_null_object_check(game);
+    const GuestResult value = call_virtual(game, object, slot, {object});
+    switch (kind) {
+    case Store::Word: put(game, self + 0x14u, value.v0); break;
+    case Store::Half: put16(game, self + 0x14u, value.v0); break;
+    case Store::Byte: put8(game, self + 0x14u, value.v0); break;
+    case Store::Float: put_float(game, self + 0x14u, value.f0); break;
+    }
+    return value.v0;
+}
+
+} // namespace
+
+// Stores into the holder `self` a new boolean object with the answer of func_08B09818 for the global service.
+GT_FUNCTION(0x08A2F858u, MPDINetwork_isOnline, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 value = func_08B09818(game, word(game, 0x08CF6648u));
+    adhoc_new_bool_object(game, frame.at(0u), value);
+    return assign_and_destroy_362(game, self, frame.at(0u));
+}
+
+// Stores into the holder `self` a new integer object with the field +0x12A8 of the service's job data.
+GT_FUNCTION(0x08A30418u, MPDINetwork_getAdHocMatchingMyIndex, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 jobs = func_08B09A04(game, word(game, 0x08CF6648u));
+    adhoc_new_integer_object(game, frame.at(0u), word(game, jobs + 0x12A8u));
+    return assign_and_destroy_362(game, self, frame.at(0u));
+}
+
+// Stores into the holder `self` a new boolean object with the flag byte +5 of the service's job data.
+GT_FUNCTION(0x08A30870u, MPDINetwork_isAdHocMatchingHost, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 jobs = func_08B09A04(game, word(game, 0x08CF6648u));
+    adhoc_new_bool_object(game, frame.at(0u), u8_at(game, jobs + 5u));
+    return assign_and_destroy_362(game, self, frame.at(0u));
+}
+
+// Stores into the holder `self` an integer object: the byte read by 0x08B31950 when it succeeds, else 0.
+GT_FUNCTION(0x08A30DACu, MNetworkInterface_isDeviceWireless, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    if (func_08B31950(game, 0x08D69170u, frame.at(0u)) != 0u) {
+        adhoc_new_integer_object(game, frame.at(8u), u8_at(game, frame.at(0u)));
+        return assign_and_destroy_362(game, self, frame.at(8u));
+    } else {
+        adhoc_new_integer_object(game, frame.at(4u), 0u);
+        return assign_and_destroy_362(game, self, frame.at(4u));
+    }
+}
+
+// Stores into the holder `self` the object that 0x08A76AAC makes from 0x08CF6ED8.
+GT_FUNCTION(0x08A30E98u, MNetworkInterface_getNatInfo, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_08A76AAC(game, frame.at(0u), 0x08CF6ED8u);
+    return assign_and_destroy_362(game, self, frame.at(0u));
+}
+
+// Stores into the holder `self` the object that 0x08A6D2D4 makes from the string at 0x08CFF348.
+GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_08A6D2D4(game, frame.at(0u), 0x08CFF348u);
+    return assign_and_destroy_362(game, self, frame.at(0u));
+}
+
+// Stores into self (+0x14) the word result of virtual slot 0x4C of the object held by a1; func_08B86B68 with other constants.
+GT_FUNCTION(0x08A5F7ACu, func_08A5F7AC, Word, (Game &game, u32 self, u32 source)) {
+    return store_virtual_at_14(game, self, source, 0u, 0x4Cu, Store::Word);
+}
+
+// Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
+GT_FUNCTION(0x08A8583Cu, func_08A8583C, Word, (Game &game, u32 self, u32 source)) {
+    return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
+}
+
+// Updates the timing state of `self`, clamps and stores the quantised value, then finishes and returns the unlock result.
+GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    gt_libc_page_heap_heap_lock(game, self);
+    const float value = func_08B1B0F4(game, self + 0x98u);
+    func_08B1BBEC(game, self + 0x28u);
+    const float pending = float_at(game, self + 0x90u);
+    const float previous = float_at(game, self + 0x84u);
+    const float scaled = psp_mul(value, 64.0f);
+    const float quantised = psp_mul(static_cast<float>(static_cast<s32>(truncated_word(scaled))), 0.015625f);
+    put_float(game, self + 0x8Cu, (value + pending) - previous);
+    if (1.0f <= pending || previous < value) {
+        float clamped = quantised;
+        if (clamped < 0.0f) clamped = 0.0f;
+        else if (!(clamped < 1.0f)) clamped = 1.0f;
+        put_float(game, self + 0x88u, clamped);
+    } else {
+        put(game, self + 0x8Cu, 0u);
+    }
+    put_float(game, self + 0x84u, value);
+    put(game, self + 0x90u, 0u);
+    func_08B1BC8C(game, self + 0x78u);
+    frame.close();
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
+}
+
+// Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
+GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, u32 self, u32 source)) {
+    return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
+}
+
+} // namespace gt::game

@@ -126,9 +126,6 @@ void sample_ground(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_088C9088(Runtime &rt, AllegrexContext &ctx) { sample_ground(rt, ctx); }
-
 } // namespace big_088C9088
 } // namespace gt::game
 
-GT_DECOMP(0x088C9088u, gt::game::big_088C9088::func_088C9088, gt::ReturnKind::Void);

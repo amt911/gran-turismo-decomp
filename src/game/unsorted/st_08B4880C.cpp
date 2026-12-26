@@ -11,23 +11,6 @@ namespace st_08B4880C {
 
 using namespace gt::game::structured;
 
-// MUnit::GetCourseLengthString: (units, length, from) -> the length in the shown unit, rounded. `from` is 0 for km, 1 for
-// miles; the shown unit is km when the word at units is 0. A length already in the shown unit is returned as it is.
-void func_08B491D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 units = argument(ctx, 0);
-    const u32 length = argument(ctx, 1);
-    const u32 from = argument(ctx, 2);
-    const bool shown_in_km = word(rt, units) == 0u;
-    const u32 shown_unit = shown_in_km ? 0u : 1u;
-    if (from == shown_unit) {
-        give(ctx, length);
-        return;
-    }
-    const float factor = float_of(shown_in_km ? 0x3FCDF3B6u : 0x3F1F136Au);
-    const float converted = static_cast<float>(signed_of(length)) * factor;
-    give(ctx, static_cast<u32>(gt::trunc_word(converted + 0.5f)));
-}
-
 } // namespace st_08B4880C
 } // namespace gt::game
 
@@ -130,4 +113,3 @@ GT_FUNCTION(0x08B4961Cu, func_08B4961C, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x08B491D0u, gt::game::st_08B4880C::func_08B491D0, gt::ReturnKind::Word);

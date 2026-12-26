@@ -226,9 +226,6 @@ void func_088A5E54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 void func_08ACAFCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_load(rt, ctx, 0x08ACA4F4u, 0x00000000u); }
 void func_08ACAFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_load(rt, ctx, 0x08ACAC58u, 0x00000000u); }
 
-// nothing rows
-void func_08B34DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { nothing(rt, ctx); }
-
 // constant rows
 void func_0881AF28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { constant(rt, ctx, 30u); }
 
@@ -295,7 +292,6 @@ void func_08A1C408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ho
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 // HOT75(0x088A3710u, func_088A3710, Word);  // no comparable synthetic case yet
 // HOT75(0x08BBFF7Cu, func_08BBFF7C, Word);  // no comparable synthetic case yet
-HOT75(0x08B34DB0u, func_08B34DB0, Word);
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 // HOT75(0x08B2B0A8u, func_08B2B0A8, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT75(0x08B5C280u, func_08B5C280, Word);  // compared equal, but the synthetic sabotage went undetected: not verified

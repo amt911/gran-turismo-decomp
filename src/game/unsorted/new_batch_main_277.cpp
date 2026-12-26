@@ -683,53 +683,6 @@ namespace {
 // With a positive count the object's virtual +0xC is asked into this frame's +0x10 and 0x08B7C830 copies 0x80 bytes from the buffer
 // 0x08896FB0 answers to it; otherwise 0x08B85EB8 / 0x08A6D2D4 rebuild the destination. Each temporary block is released the SDK way.
 
-// --- 0x088F024C: whether a table row's flag applies to a (row, column) key -------------------------------------------------
-// a0 = this, a1 = a pointer to a two-word key. Every word at this + 4 .. +0x1C must be set, the byte at +0x24 must be set and the
-// word at +0xE8 must not be zero; then the two checks 0x088D9CCC and 0x088DAA84 must answer 0 and non-zero. The row word of the key
-// indexes the table object at this + 0xCC (row count at +4), the second word of the key is a column; a valid column answers 1 and a
-// row whose byte in the array at this + 0xD4 is zero answers the array address. 0x088F12C0 then answers how many 8-byte entries at
-// the table base + row * 84 + 4 to hand to 0x088EFD54.
-void func_088F024C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handle = word(rt, self + 4u);
-    if (handle == 0u) return;
-    const u32 fields = self + 4u;
-    const auto absent = [&](u32 field) { ctx.gpr[2] = field; };
-    if (word(rt, fields + 4u) == 0u) { absent(0u); return; }
-    if (word(rt, fields + 8u) == 0u) { absent(0u); return; }
-    if (word(rt, fields + 0xCu) == 0u) { absent(0u); return; }
-    if (word(rt, fields + 0x10u) == 0u) { absent(0u); return; }
-    if (word(rt, fields + 0x14u) == 0u) { absent(0u); return; }
-    if (word(rt, fields + 0x18u) == 0u) { absent(0u); return; }
-    if (rt.memory().load8(self + 0x24u) == 0u) { absent(0u); return; }
-    if (word(rt, self + 0xE8u) == 0u) { absent(0u); return; }
-    if (call(rt, ctx, 0x088D9CCCu, {handle}) != 0u) return;
-    if (call(rt, ctx, 0x088DAA84u, {handle}) == 0u) return;
-    const u32 table = word(rt, self + 0xCCu);
-    const s32 row = static_cast<s32>(word(rt, key));
-    const s32 column = static_cast<s32>(word(rt, key + 4u));
-    const s32 rows = static_cast<s32>(word(rt, table + 4u));
-    if (row < 0) return;
-    if (row >= rows) { ctx.gpr[2] = 0u; return; }
-    if (column >= 0 && column < rows) { ctx.gpr[2] = 1u; return; }
-    const u32 flag_address = word(rt, self + 0xD4u) + static_cast<u32>(row);
-    const s32 flag = signed_byte(rt, flag_address);
-    if (flag == 0) { ctx.gpr[2] = flag_address; return; }
-    const u32 row_bytes = static_cast<u32>(row) * 12u;
-    const u32 row_offset = (row_bytes << 3) - row_bytes;
-    const u32 table_base = word(rt, table);
-    const u32 count = call(rt, ctx, 0x088F12C0u,
-                           {table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), self + 4u, key});
-    if (count == 0u) return;
-    for (u32 index = 0u; index < count; ++index) {
-        const u32 base = word(rt, word(rt, self + 0xCCu));
-        const u32 element = base + row_offset + 4u + index * 8u;
-        call(rt, ctx, 0x088EFD54u, {self, word(rt, element + 4u), word(rt, element), static_cast<u32>(row)});
-    }
-}
-
 // --- 0x089372C8: the largest low word of nine table entries read as a 64-bit value -----------------------------------------
 // a0 = unused here, a1 = a name, a2 = a second key. Each of the nine words from 0x08CDDE0C to 0x08CDDE30 builds a temporary: a
 // string from (a1, table word, a2), 0x08B0CE58 on this frame's +0x40, then 0x08B0EC60 into +0x180 whose block (0x30 bytes in
@@ -757,7 +710,6 @@ namespace {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197::name, gt::ReturnKind::kind)
-NEW197(0x088F024Cu, func_088F024C, Word);
 
 // ---- from main-session batch 198 (draft cdc8aa79eae75c24489b3940d387377e98553bca) ----
 // New batch main 198: ten functions the gate could never compare because the synthetic inputs never reached their bodies
@@ -935,13 +887,6 @@ void vector_assign(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, word(rt, self) + bytes);
     ctx.gpr[2] = self;
 }
-void func_08C07E24(Runtime &rt, AllegrexContext &ctx) {
-    vector_assign<8u, 0x08C066F4u, 0x08BF0BF0u, 0x08BF1070u, false>(rt, ctx);
-}
-void func_08C070FC(Runtime &rt, AllegrexContext &ctx) {
-    vector_assign<16u, 0x08C0672Cu, 0x08C06684u, 0x08C06560u, true>(rt, ctx);
-}
-
 // 0x08B14A18(owner, file, request) -> bytes read, 0 or -1: one read of a buffered stream. request = {buffer +0, length
 // +4}; the stream state file[0x10] holds {handle +0, base +4, offset +8, left +0xC, generation +0x10}. The length is
 // capped to what is left; a generation 0x08B14724 reports that differs from the stream's is resynced by 0x08B129F4.
@@ -956,6 +901,4 @@ void func_08C070FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN198(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_198::name, gt::ReturnKind::kind)
-NEWMAIN198(0x08C07E24u, func_08C07E24, Word);
-NEWMAIN198(0x08C070FCu, func_08C070FC, Word);
 

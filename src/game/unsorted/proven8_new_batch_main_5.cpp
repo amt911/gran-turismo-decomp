@@ -87,9 +87,6 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
     }
 }
 
-void func_08B89EFC(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08C98D34u, 0u, 0x4Cu, Store::Word); }
-
-
 // --- the release / copy loops --------------------------------------------------------------------------------------
 
 // 0x08C2F9A4 (a0 = the head of a circular list whose last node points back at the head): every node but the head is
@@ -225,4 +222,3 @@ void close_off_tail(Runtime &rt, AllegrexContext &ctx, u32 length) { GuestFrame 
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p8::name, gt::ReturnKind::kind)
-NEW5(0x08B89EFCu, func_08B89EFC, Word);

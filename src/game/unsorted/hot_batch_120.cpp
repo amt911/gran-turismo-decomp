@@ -142,101 +142,6 @@ inline float unsigned_float(std::uint32_t value) {
     return half + half;
 }
 
-// func_088F4160(self, spec, layer): spawns one particle of the type 0x08C8A3A8[spec->+4] when its 0x38-byte record
-// (self+0x38 x type) has a weight +0x4C of at least 0.01 and spec+0x2C is above 0.001; the type's counter self+0xC+4 x
-// type wraps at record+0x74. The particle (64 bytes at self+4) comes from the free list self+0xA (13-bit links, pushed
-// on the active list self+8) or from func_088F2D38(self). Its fields come from the random source self+0x198
-// (func_08BB9130(0, 1)): a size class 0..7 (scale 0x08C8A388), colour (spec+0x18 blended with self+0x34, x self+0x1A0
-// x record colour, packed with 255 caps), size, spin, life, rates, and the plane through spec+8..+0x28.
-void func_088F4160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t spec = ctx.gpr[5];
-    const std::uint32_t layer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t type = word(rt, 0x08C8A3A8u + word(rt, spec + 4u) * 4u);
-    const std::uint32_t record = self + type * 0x38u;
-    if (float_at(rt, record + 0x4Cu) < std::bit_cast<float>(0x3C23D70Au)) {
-        ctx.gpr[2] = type * 0x38u;
-        return;
-    }
-    const std::uint32_t counter = self + type * 4u + 0xCu;
-    const std::uint32_t next = word(rt, counter) + 1u;
-    put(rt, counter, next);
-    const std::uint32_t wrap = word(rt, record + 0x74u);
-    if (wrap < next) put(rt, counter, 0u);
-    const float strength = float_at(rt, spec + 0x2Cu);
-    if (strength <= std::bit_cast<float>(0x3A83126Fu)) {
-        ctx.gpr[2] = wrap;
-        return;
-    }
-    std::uint32_t slot;
-    const std::uint32_t free_head = sext16(half_u(rt, self + 0xAu));
-    if (signed_of(free_head) >= 0) {
-        slot = free_head;
-        const std::uint32_t link = word(rt, self + 4u) + (slot << 6);
-        const std::uint32_t active = half_u(rt, self + 8u);
-        put16(rt, self + 0xAu, static_cast<std::uint32_t>(signed_of(word(rt, link) << 19) >> 19));
-        put(rt, link, (word(rt, link) & ~0x1FFFu) | (active & 0x1FFFu));
-        put16(rt, self + 8u, slot);
-    } else {
-        slot = call_set(rt, ctx, 0x088F2D38u, {self});
-    }
-    const std::uint32_t particle = word(rt, self + 4u) + (slot << 6);
-    const std::uint32_t random = self + 0x198u;
-    const auto roll = [&] { return call_setf(rt, ctx, 0x08BB9130u, {random}, {0.0f, 1.0f}).f0; };
-    std::uint32_t size_class = ctx.fpu_float_to_word(psp_mul(roll(), 8.0f), 1u);
-    if (!(signed_of(size_class) < 8)) size_class = 7u;
-    put8(rt, particle + 2u, size_class & 0xFFu);
-    const float scale = psp_mul(strength, float_at(rt, 0x08C8A388u + size_class * 4u));
-    if ((half_u(rt, spec + 2u) & 1u) != 0u) put8(rt, particle + 2u, (size_class & 0xFFu) | 0x20u);
-    put8(rt, particle + 2u, ((slot & 3u) << 6) | byte_u(rt, particle + 2u));
-    put8(rt, particle + 3u, type);
-    const float base = float_at(rt, self + 0x34u);
-    const float blend = psp_mul(base + psp_mul(float_at(rt, spec + 0x18u), 1.0f - base), float_at(rt, self + 0x1A0u));
-    const auto channel = [&](std::uint32_t offset) {
-        return float_to_unsigned(ctx, psp_mul(psp_mul(blend, float_at(rt, record + offset)), 255.0f));
-    };
-    const std::uint32_t red = channel(0x40u);
-    const std::uint32_t green = channel(0x44u);
-    const std::uint32_t blue = channel(0x48u);
-    put(rt, particle + 4u, (blue < 0x100u ? blue << 16 : 0x00FF0000u) | (green < 0x100u ? green << 8 : 0xFF00u) |
-                               (red < 0x100u ? red : 0xFFu));
-    put_float(rt, particle + 0xCu, scale);
-    put_float(rt, particle + 8u, psp_mul(scale, float_at(rt, record + 0x50u)));
-    put_float(rt, particle + 0x18u,
-              psp_mul(psp_mul(roll() - std::bit_cast<float>(0x3E4CCCCDu), std::bit_cast<float>(0x3E99999Au)) + 1.0f,
-                      float_at(rt, record + 0x58u)));
-    put_float(rt, particle + 0x14u, psp_mul(roll(), 360.0f));
-    put_float(rt, particle + 0x10u, scale + psp_mul(1.0f - scale, float_at(rt, record + 0x70u)));
-    float life = psp_mul(roll(), unsigned_float(word(rt, record + 0x74u)) + std::bit_cast<float>(0x3E4CCCCDu)) + 1.0f;
-    if (byte_u(rt, self + 0x197u) != 0u) life = psp_mul(life, std::bit_cast<float>(0x40133333u));
-    const std::uint32_t ticks = 255.0f <= life ? ctx.fpu_float_to_word(65280.0f, 1u)
-                                               : ctx.fpu_float_to_word(psp_mul(life, 256.0f), 1u);
-    put16(rt, particle + 0x1Cu, ticks);
-    put8(rt, particle + 0x1Fu, ctx.fpu_float_to_word(psp_mul(roll(), 64.0f), 1u));
-    const float wobble = psp_mul(psp_mul(roll() - 0.5f, std::bit_cast<float>(0x3E4CCCCDu)) + 1.0f, 128.0f);
-    const std::uint32_t head = (word(rt, particle) & ~0xE000u) | ((layer & 7u) << 13);
-    const std::uint32_t wobble_byte = ctx.fpu_float_to_word(wobble, 1u);
-    put8(rt, particle + 0x1Eu, wobble_byte);
-    const float x = float_at(rt, spec + 8u);
-    put_float(rt, particle + 0x20u, x);
-    put(rt, particle + 0x24u, word(rt, spec + 0xCu));
-    const float z = float_at(rt, spec + 0x10u);
-    put_float(rt, particle + 0x28u, z);
-    const float nx = float_at(rt, spec + 0x1Cu);
-    put_float(rt, particle + 0x30u, nx);
-    const float ny = float_at(rt, spec + 0x20u);
-    put_float(rt, particle + 0x34u, ny);
-    const float nz = float_at(rt, spec + 0x24u);
-    put_float(rt, particle + 0x38u, nz);
-    const float d = float_at(rt, spec + 0x28u);
-    put(rt, particle, head);
-    put_float(rt, particle + 0x3Cu, d);
-    put_float(rt, particle + 0x2Cu, -(psp_mul(nx, x) + psp_mul(nz, z) + d) / ny);
-    ctx.gpr[2] = wobble_byte;
-}
-
-
 // A tween record (0x24 bytes): +4 exponent, +8 start, +0xC (start's second word), +0x10 target, +0x14 duration,
 // +0x18 current, +0x1C elapsed, +0x20 flags (bit 0 restart, bit 1 running, bit 2 eased). Restart: start = value, the
 // target / current / their second words follow it, bits 0-1 cleared.
@@ -285,4 +190,3 @@ inline void copy_record(psprecomp::Runtime &rt, std::uint32_t to, std::uint32_t 
 } // namespace gt::game
 
 #define HOT120(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_120::name, gt::ReturnKind::kind)
-HOT120(0x088F4160u, func_088F4160, Word);

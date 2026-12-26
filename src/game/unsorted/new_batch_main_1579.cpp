@@ -100,63 +100,10 @@ void dispatch_tail(Runtime &rt, AllegrexContext &ctx, u32 slot_offset, u32 tail)
 
 
 
-void func_08932248(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 entry_a1 = ctx.gpr[5];
-    const u32 r1 = call(rt, ctx, 0x089363FCu, {self});
-    const u32 r2 = call(rt, ctx, 0x08936578u, {r1, entry_a1, word(rt, self + 0x10u), word(rt, self + 0x14u)});
-    const u32 r3 = call(rt, ctx, 0x089363FCu, {r1});
-    const u32 sp = ctx.gpr[29];
-    const u32 r4 = call(rt, ctx, 0x08936544u, {r3, r2, 0x22u, sp});
-    u32 v1 = 0u;
-    if (r4 != 0u) {
-        const u32 r5 = call(rt, ctx, 0x089363FCu, {r3});
-        v1 = call(rt, ctx, 0x08937D90u, {word(rt, r5 + 0x1ECu), word(rt, sp + 4u)});
-    }
-    ctx.gpr[2] = v1;
-}
-
-void func_08A2DDE4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    u32 v0 = ctx.gpr[2];
-    const u32 pending = word(rt, 0x08CF6648u);
-    if (pending != 0u) {
-        v0 = byte_at(rt, 0x08CF664Cu);
-        if (v0 != 0u) {
-            call(rt, ctx, 0x08B097ACu, {pending});
-            v0 = call(rt, ctx, 0x08B64654u, {pending});
-        }
-    }
-    put(rt, 0x08CF6648u, self);
-    put8(rt, 0x08CF664Cu, 0u);
-    ctx.gpr[2] = v0;
-}
-
-
 // Returns a float: the sum of three floats at +0xC, +0x10 and +0x14 of the answer (v0 stays the answer).
-
-void func_08AE0FCC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const s32 amount = static_cast<s32>(ctx.gpr[5]);
-    const float value = ctx.fpr[12];
-    const u32 r = call(rt, ctx, 0x08ADDCD4u, {self, 0x08C912E8u});
-    if (r == 0u) {
-        ctx.gpr[2] = 0x80u;
-        return;
-    }
-    const s32 step = amount < -0x80 ? -0x80 : std::min(amount, 0x80);
-    const u32 r2 = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(step)});
-    call_float(rt, ctx, 0x08AE0EB0u, {r, r2, 0u}, {value});
-}
 
 } // namespace
 } // namespace new_batch_main_1579
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1579::name, gt::ReturnKind::kind)
-NEWM(0x08932248u, func_08932248, Word);
-NEWM(0x08A2DDE4u, func_08A2DDE4, Word);
-NEWM(0x08AE0FCCu, func_08AE0FCC, Word);

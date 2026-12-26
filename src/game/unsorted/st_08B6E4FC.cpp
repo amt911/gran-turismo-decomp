@@ -23,28 +23,6 @@ static void restore_float_regs_870(AllegrexContext &ctx, Runtime &rt, u32 base) 
 
 } // namespace
 
-// Calls 0x08B71BD0(a0, a1, 0, 0); a non-negative result tail-calls 0x08B6F1B8(a0, a1), a negative one calls it with a1's sign bit flipped
-// and returns the 64-bit negation of that result.
-void func_08B6F300(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 sign = call(rt, ctx, 0x08B71BD0u, {first, second, 0u, 0u});
-        if (signed_of(sign) >= 0) {
-            tail = true;
-        } else {
-            const u32 flipped = second ^ 0x80000000u;
-            call(rt, ctx, 0x08B6F1B8u, {first, flipped, 0u, flipped});
-            const u32 low = 0u - given(ctx);
-            const u32 high = 0u - given_high(ctx) - (low != 0u ? 1u : 0u);
-            give_pair(ctx, low, high);
-        }
-    }
-    if (tail) tail_call(ctx, 0x08B6F1B8u, {first, second});
-}
-
 // Runs a pass over the 0xF20-byte block at sp: a0 = callback, a1 = callback argument. Calls 0x08B7470C(sp, sp+0xF20, ra) once, then
 // loops 0x08B7394C(sp, sp+0x4E8); a status other than 0/5 returns 3, otherwise calls the callback(sp, a1) (non-zero returns 3),
 // returns the stored status when it is 5, else 0x08B75204(sp, sp+0x4E8) and again.
@@ -331,5 +309,4 @@ GT_FUNCTION(0x08B785B0u, func_08B785B0, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B6F300u, gt::game::st_08B6E4FC::func_08B6F300, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B7527Cu, gt::game::st_08B6E4FC::func_08B7527C, gt::ReturnKind::Word);

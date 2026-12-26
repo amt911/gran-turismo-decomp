@@ -71,30 +71,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08949D40 (a0 = a record: +0x8 the object, +0xC the sub-object): f0 = 0.0, then for the sub-object's kind byte (+0x270, below
-// 12; the jump table at 0x08C8B3B8 gives the handler) the float: 0x08949D78 takes object +0x600, 0x08949D80 object +0x5FC,
-// 0x08949D88 (object +0x5FC + object +0x600) * 0.5, 0x08949DA4 object +0x600 + (sub-object +0x278) * (object +0x5FC - object +0x600).
-// Any other kind, or one at 12 and above, leaves 0.
-void func_08949D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x8u);
-    const u32 sub = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    const u32 kind = load8(sub + 0x270u);
-    if (kind >= 0xCu) return;
-    switch (word(rt, 0x08C8B3B8u + (kind << 2))) {
-    case 0x08949D78u: ctx.fpr[0] = float_at(rt, object + 0x600u); break;
-    case 0x08949D80u: ctx.fpr[0] = float_at(rt, object + 0x5FCu); break;
-    case 0x08949D88u: ctx.fpr[0] = (float_at(rt, object + 0x5FCu) + float_at(rt, object + 0x600u)) * 0.5f; break;
-    case 0x08949DA4u: {
-        const float first = float_at(rt, object + 0x600u);
-        const float second = float_at(rt, object + 0x5FCu);
-        const float weight = float_at(rt, sub + 0x278u);
-        ctx.fpr[0] = first + weight * (second - first);
-        break;
-    }
-    default: break;
-    }
-}
 #undef G
 #undef load8
 #undef load16
@@ -105,4 +81,3 @@ void func_08949D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT263(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_263::name, gt::ReturnKind::kind)
-HOT263(0x08949D40u, func_08949D40, Float);

@@ -85,39 +85,6 @@ private:
 // completes it with 0x4E9D, and the member's slot 0x64 finishes with (a2 = the temporary, a3 = the flag), its v0 the answer.
 // =================================================================================================================
 
-// 0x08A5E338 (a0 = object, a1 = the destination, a3 = pointer to the range object): asserts *(a3) twice, runs that object's
-// vtable slot 0x50 twice, hands the second answer's (v0, v1) to 0x08B702B4(*(a0 + 0x18), *(a0 + 0x1C), v0, v1) and the
-// result to 0x08A5DEE8(sp, ...); the temporary goes into the destination unless it already is it, then is destroyed
-// (0x08A5B9EC). v0 = its answer.
-void func_08A5E338(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    const auto checked_object = [&]() {
-        const u32 object = word(rt, source);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-        return object;
-    };
-    const u32 first = checked_object();
-    const u32 first_vtable = word(rt, first);
-    ctx.gpr[3] = first_vtable;
-    call_indirect(rt, ctx, word(rt, first_vtable + 0x50u), {first}, {});
-    const u32 second = word(rt, source);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (second == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    const u32 second_vtable = word(rt, second);
-    ctx.gpr[3] = second_vtable;
-    const GuestResult limits = call_indirect(rt, ctx, word(rt, second_vtable + 0x50u), {second}, {});
-    const GuestResult built = call_result(rt, ctx, 0x08B702B4u, {low, high, limits.v0, limits.v1});
-    const u32 temporary = frame.at(0u);
-    call_result(rt, ctx, 0x08A5DEE8u, {temporary, built.a1, built.v0, built.v1});
-    if (destination != temporary) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
 // 0x08BE81A0 (a0 = a container, a1 = an index): 0x089D76A8 builds a temporary value at sp (vtable 0x08CCFF88, a word -1 in
 // two places, 1.0f in the rest), then the count ((*(a0+0xAC) - *(a0+0xA8)) >> 5) / 24 decides: an index below it runs
 // 0x08BE6244(a0 + 0xA8, *(a0+0xA8) + 96 * index, *(a0+0xAC), &value), otherwise 0x08BE7DCC(a0 + 0xA8, *(a0+0xAC),
@@ -128,4 +95,3 @@ void func_08A5E338(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW866(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_866::name, gt::ReturnKind::kind)
-NEW866(0x08A5E338u, func_08A5E338, Word);

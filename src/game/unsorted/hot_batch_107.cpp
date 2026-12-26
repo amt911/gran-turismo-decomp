@@ -71,22 +71,6 @@ void call_k_return_self(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     (void)call_set(rt, ctx, target, {self});
     ctx.gpr[2] = self;
 }
-// func_08BBBE68(to, from): copies four floats.
-void func_08BBBE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    for (std::uint32_t i = 0u; i < 4u; ++i) {
-        const std::uint32_t bits = word(rt, ctx.gpr[5] + 4u * i);
-        ctx.set_fpr_bits((i & 1u) == 0u ? 1u : 0u, bits);
-        put(rt, ctx.gpr[4] + 4u * i, bits);
-    }
-}
-// func_08BAE364(to, from): to = -from (three floats).
-void func_08BAE364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    for (std::uint32_t i = 0u; i < 3u; ++i) {
-        const float value = -float_at(rt, ctx.gpr[5] + 4u * i);
-        ctx.fpr[(i & 1u) == 0u ? 1u : 0u] = value;
-        put_float(rt, ctx.gpr[4] + 4u * i, value);
-    }
-}
 // func_08895074 / func_08895098 / func_088950BC() -> the byte-reversed word at +0x18 / +0xC / +8 of func_08894B68().
 void byte_reversed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t offset) {
     GuestFrame frame(ctx, 0x10u);
@@ -110,8 +94,6 @@ void byte_reversed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // HOT107(0x08BB8B6Cu, func_08BB8B6C, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x08BB8D28u, func_08BB8D28, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x08BB8E40u, func_08BB8E40, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT107(0x08BBBE68u, func_08BBBE68, Word);
-HOT107(0x08BAE364u, func_08BAE364, Word);
 // HOT107(0x08AD58D8u, func_08AD58D8, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x088D61E0u, func_088D61E0, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x088FDD68u, func_088FDD68, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

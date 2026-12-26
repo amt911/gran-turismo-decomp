@@ -200,9 +200,6 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-void func_088288DC(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0x0885D210u, 0x08A85B1Cu); }
-void func_0882897C(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0x0885C0DCu, 0x08A85B1Cu); }
-
 // 0x0887A038(destination, source): func_08AB85F0 builds the temporary at frame +4 and two func_08AB856C calls read
 // it, the word goes into the destination through func_088757EC and the source through func_08879E14; then the
 // temporary's cell is released (func_08B60804 with -1) and freed with func_08B93554 when the count was not positive.
@@ -212,5 +209,3 @@ void func_0882897C(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534::name, gt::ReturnKind::kind)
-NEW534(0x088288DCu, func_088288DC, Word);
-NEW534(0x0882897Cu, func_0882897C, Word);

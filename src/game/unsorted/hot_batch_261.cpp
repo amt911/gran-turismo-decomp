@@ -86,21 +86,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x089010A0: f12 is first moved by -f13; with a1's low byte set that is the result. Otherwise the float at a0+0x14
-// bounds it: above the limit's half f12 drops by the limit, below the negated half it grows by it. f0 = f12.
-void func_089010A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[13];
-    if (flag == 0u) {
-        const float limit = float_at(rt, ctx.gpr[4] + 0x14u);
-        const float half = psp_mul(limit, 0.5f);
-        // the asm's `neg.s` is an exact sign flip
-        const float negative_half = std::bit_cast<float>(std::bit_cast<u32>(half) ^ 0x80000000u);
-        if (half < ctx.fpr[12]) ctx.fpr[12] = ctx.fpr[12] - limit;
-        else if (ctx.fpr[12] < negative_half) ctx.fpr[12] = ctx.fpr[12] + limit;
-    }
-    ctx.fpr[0] = ctx.fpr[12];
-}
 void func_08B1A174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[4] = G[4] + 0x10u; jump(ctx, 0x08B1A16Cu); } }
 // 0x0892B9DC: calls 0x08B2235C(a1, object). Then, when the word at object+0x2C is set, calls the function in slot +0xC of
 // that object's vtable with a0 = that object and a1 = word(object+0x260)+0x40. Finally clears the word at the address
@@ -121,7 +106,6 @@ void func_089190BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT261(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_261::name, gt::ReturnKind::kind)
-HOT261(0x089010A0u, func_089010A0, Float);
 // HOT261(0x08B1A174u, func_08B1A174, Word);  // no comparable synthetic case yet
 // HOT261(0x0892B9DCu, func_0892B9DC, Word);  // no comparable synthetic case yet
 // HOT261(0x089190BCu, func_089190BC, Word);  // no comparable synthetic case yet

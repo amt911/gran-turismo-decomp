@@ -44,20 +44,6 @@ static void reset_holder_102(Runtime &rt, AllegrexContext &ctx, u32 routine, u32
 
 } // namespace
 
-// Variadic forwarder: spills the six trailing argument registers, records that va_list at self + 0x24 and calls the virtual
-// function at +0x20 with the arguments unchanged.
-void func_08A9E224(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, self);
-    const u32 variadic = frame.at(0x18u);
-    for (u32 i = 0u; i < 6u; ++i) put(rt, variadic + i * 4u, argument(ctx, 2u + i));
-    put(rt, self + 0x24u, variadic);
-    call_pointer(rt, ctx, word(rt, table + 0x20u),
-                 {self, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4), argument(ctx, 5),
-                  argument(ctx, 6), argument(ctx, 7)});
-}
-
 } // namespace st_08A9C340
 } // namespace gt::game
 
@@ -257,4 +243,3 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A9E224u, gt::game::st_08A9C340::func_08A9E224, gt::ReturnKind::Word);

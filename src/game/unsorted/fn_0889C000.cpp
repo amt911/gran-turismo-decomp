@@ -1,7 +1,10 @@
 // Functions from 0889C000 on, in address order.
 #include "gt/functions/0889.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/088C.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
@@ -289,6 +292,172 @@ GT_FUNCTION(0x0889DE18u, func_0889DE18, Word, (Game &game, u32 self)) {
         (void)func_0889B5E8(game, self + 40u);
     }
     return func_08911780(game, self + 48u);
+}
+
+// self, second, b, c, flag: checks the virtual +0x20 on self, +0x60/+0x5C on c and +0x30 on b;
+// unless the direct path is taken, builds an identity transform and calls 0x0889DEE4(b, ...); ends with 0x0889A968.
+GT_FUNCTION(0x0889E01Cu, func_0889E01C, Void, (Game &game, u32 self, u32 second, u32 b, u32 c, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
+    Frame frame(game, 0x60u);
+    if (call_virtual(game, self, 0x20u, {self}).v0 == 0u) return;
+    const u32 kind_code = call_virtual(game, c, 0x60u, {c}).v0;
+    const u32 flags = call_virtual(game, c, 0x5Cu, {c}).v0;
+    const u32 mode_word = call_virtual(game, b, 0x30u, {b}).v0;
+    if (mode_word != 0u && (flags & 0x800u) == 0u) return;
+    u32 pass_flag = 1u;
+    if (flag != 0u) pass_flag = flags & 1u;
+    u32 flag_out = 0u;
+    if ((flags & 0x400u) != 0u && flag != 0u) {
+        if (kind_code == 1u && call_virtual(game, b, 0xFCu, {b}).v0 != 0u) flag_out = 1u;
+    } else {
+        call_virtual(game, c, 0x10u, {c, frame.at(0x18u)});
+        bool bright = false;
+        if (kind_code == 1u) bright = mode_word != 0u || call_virtual(game, b, 0x34u, {b}).v0 == 0u;
+        float near_value, mid_value, low_value;
+        if (bright) {
+            near_value = float_of(0x40200000u);
+            mid_value = float_of(0x3D4CCCCDu);
+            low_value = 1.0f;
+        } else {
+            near_value = mid_value = low_value = float_of(0x3E4CCCCDu);
+        }
+        float floor_value = 0.0f;
+        if (flag == 0u) floor_value = float_of(0x3DCCCCCDu);
+        put(game, frame.at(0xCu), word(game, frame.at(0x18u)));
+        put(game, frame.at(0x14u), word(game, frame.at(0x20u)));
+        put(game, frame.at(0x10u), word(game, frame.at(0x1Cu)));
+        const float x = low_value < floor_value ? floor_value : low_value;
+        const float y = mid_value < floor_value ? floor_value : mid_value;
+        if (!(near_value < floor_value)) floor_value = near_value;
+        put_float(game, frame.at(0u), x);
+        put_float(game, frame.at(4u), y);
+        put_float(game, frame.at(8u), floor_value);
+        const u32 result = func_0889DEE4(game, b, frame.at(0xCu), frame.at(0u));
+        pass_flag = (result ^ 1u) & pass_flag;
+        if (flag != 0u && kind_code == 1u && call_virtual(game, b, 0xFCu, {b}).v0 != 0u) flag_out = 1u;
+    }
+    func_0889A968(game, self + 0x28u, second, b, flag_out, flag, (flags >> 4u) & 1u, pass_flag);
+}
+
+// Fills self from the getters of source (virtual slots) after func_088CDC48: id pair, floats, halves, packed flags,
+// vector pair, counted arrays, sub-object blocks, and with extended the 24-bit field, byte and name (func_08B7C830).
+GT_FUNCTION(0x0889F3A8u, func_0889F3A8, Void, (Game &game, u32 self, u32 source, u32 extended)) {
+    extended &= 0xFFu;
+    Frame frame(game, 0x70u);
+    func_088CDC48(game, self, source);
+    const auto get = [&](u32 slot) { return call_virtual(game, source, slot, {source}); };
+    const auto get_table = [&](u32 slot) { return call_virtual(game, source, slot, {source, word(game, source)}); };
+    const auto method = [&](u32 object, u32 slot, std::initializer_list<u32> arguments) {
+        return call_virtual(game, object, slot, arguments);
+    };
+    const auto insert = [&](u32 address, u32 value, unsigned position, unsigned size) {
+        const u32 mask = (size == 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
+        put(game, address, (word(game, address) & ~mask) | ((value << position) & mask));
+    };
+    const auto field = [&](u32 address, unsigned position, unsigned size) {
+        return (word(game, address) >> position) & ((1u << size) - 1u);
+    };
+    const GuestResult id = get(0x54u);
+    put(game, self + 0x50u, id.v0);
+    put(game, self + 0x54u, id.v1);
+    constexpr u32 kFloats[][2] = {{0x58u, 0x58u}, {0x5Cu, 0x5Cu}, {0x60u, 0x60u}, {0x64u, 0x64u}, {0x68u, 0x68u},
+                                  {0x6Cu, 0x6Cu}, {0x70u, 0x70u}, {0x7Cu, 0x74u}, {0x90u, 0x78u}, {0xE0u, 0x7Cu},
+                                  {0xE4u, 0x80u}, {0xE8u, 0x84u}, {0xECu, 0x88u}};
+    for (const auto &entry : kFloats) put_float(game, self + entry[1], get(entry[0]).f0);
+    put16(game, self + 0xAB4u, get(0x80u).v0);
+    put16(game, self + 0xAB6u, get(0x84u).v0);
+    const u32 flags = self + 0xAB8u;
+    const u32 counts = self + 0xABCu;
+    insert(flags, get(0x98u).v0, 0u, 10u);
+    insert(flags, get_table(0x94u).v0, 25u, 1u);
+    insert(flags, get_table(0xB4u).v0, 10u, 4u);
+    insert(flags, get_table(0xB8u).v0, 14u, 7u);
+    insert(flags, get_table(0xBCu).v0, 21u, 4u);
+    for (unsigned bit = 26u; bit < 32u; ++bit) insert(flags, get_table(0xC0u + (bit - 26u) * 4u).v0, bit, 1u);
+    insert(counts, get_table(0xD8u).v0, 0u, 1u);
+    insert(counts, get_table(0xDCu).v0, 1u, 1u);
+    insert(counts, get_table(0xFCu).v0, 2u, 1u);
+    put_float(game, self + 0x8Cu, get(0xF0u).f0);
+    method(source, 0x2Cu, {source, frame.at(0x30u), frame.at(0x3Cu)});
+    put_float(game, self + 0x98u, float_at(game, frame.at(0x3Cu)));
+    put_float(game, self + 0x94u, float_at(game, frame.at(0x44u)));
+    put_float(game, self + 0x90u, -float_at(game, frame.at(0x38u)));
+    put_float(game, self + 0x9Cu, float_at(game, frame.at(0x40u)));
+    put(game, frame.at(0x2Cu), 4u);
+    const u32 count78 = get(0x78u).v0;
+    const u32 limit78 = word(game, frame.at(0x2Cu));
+    put(game, frame.at(0x28u), count78);
+    const bool less78 = signed_of(count78) < signed_of(limit78);
+    const u32 ptr78 = frame.at(less78 ? 0x28u : 0x2Cu);
+    insert(counts, less78 ? count78 : limit78, 3u, 3u);
+    for (u32 index = 0u; index < field(counts, 3u, 3u); ++index) {
+        put_float(game, self + 0xB8u + index * 4u, method(source, 0x74u, {source, index}).f0);
+    }
+    put(game, frame.at(0x24u), 4u);
+    const u32 countA0 = call_virtual(game, source, 0xA0u, {source, ptr78}).v0;
+    const u32 limitA0 = word(game, frame.at(0x24u));
+    put(game, frame.at(0x20u), countA0);
+    const bool lessA0 = signed_of(countA0) < signed_of(limitA0);
+    const u32 ptrA0 = frame.at(lessA0 ? 0x20u : 0x24u);
+    insert(counts, lessA0 ? countA0 : limitA0, 6u, 3u);
+    for (u32 index = 0u; index < field(counts, 6u, 3u); ++index) {
+        put_float(game, self + 0xC8u + index * 4u, method(source, 0x9Cu, {source, index}).f0);
+    }
+    put(game, frame.at(0x1Cu), 4u);
+    const u32 countAC = call_virtual(game, source, 0xACu, {source, ptrA0}).v0;
+    const u32 limitAC = word(game, frame.at(0x1Cu));
+    put(game, frame.at(0x18u), countAC);
+    const bool lessAC = signed_of(countAC) < signed_of(limitAC);
+    const u32 ptrAC = frame.at(lessAC ? 0x18u : 0x1Cu);
+    insert(counts, lessAC ? countAC : limitAC, 9u, 4u);
+    for (u32 index = 0u; index < field(counts, 9u, 4u); ++index) {
+        method(source, 0xA8u, {source, self + 0x138u + index * 0x10u, index});
+    }
+    put(game, frame.at(0x14u), 4u);
+    const u32 count3C = call_virtual(game, source, 0x3Cu, {source, ptrAC}).v0;
+    const u32 limit3C = word(game, frame.at(0x14u));
+    put(game, frame.at(0x10u), count3C);
+    const bool less3C = signed_of(count3C) < signed_of(limit3C);
+    const u32 ptr3C = frame.at(less3C ? 0x10u : 0x14u);
+    insert(counts, less3C ? count3C : limit3C, 13u, 3u);
+    for (u32 index = 0u; index < field(counts, 13u, 3u); ++index) {
+        const u32 part = method(source, 0x40u, {source, index}).v0;
+        if (part != 0u) func_088A84B0(game, self + 0x178u + index * 0xB8u, part);
+        const u32 shape = method(source, 0x44u, {source, index}).v0;
+        if (shape != 0u) func_088CDD7C(game, self + 0x458u + index * 0x24u, shape);
+        put_float(game, self + 0x4E8u + index * 4u, method(source, 0xA4u, {source, index}).f0);
+    }
+    put(game, frame.at(0xCu), 0x20u);
+    const u32 countF4 = call_virtual(game, source, 0xF4u, {source, ptr3C}).v0;
+    const u32 limitF4 = word(game, frame.at(0xCu));
+    put(game, frame.at(0x8u), countF4);
+    const bool lessF4 = signed_of(countF4) < signed_of(limitF4);
+    const u32 ptrF4 = frame.at(lessF4 ? 0x8u : 0xCu);
+    insert(counts, lessF4 ? countF4 : limitF4, 16u, 6u);
+    for (u32 index = 0u; index < field(counts, 16u, 6u); ++index) {
+        const u32 entry = self + 0x4F0u + index * 0x20u;
+        put8(game, entry + 0x24u, method(source, 0xF8u, {source, index, entry + 8u, entry + 0x18u}).v0);
+    }
+    const u32 sub = source + 4u;
+    put(game, frame.at(0x4u), 8u);
+    const u32 countSub = method(sub, 8u, {sub, ptrF4}).v0;
+    const u32 limitSub = word(game, frame.at(0x4u));
+    put(game, frame.at(0x0u), countSub);
+    const bool lessSub = signed_of(countSub) < signed_of(limitSub);
+    insert(counts, lessSub ? countSub : limitSub, 22u, 4u);
+    for (u32 index = 0u; index < field(counts, 22u, 4u); ++index) {
+        const u32 block = method(sub, 0xCu, {sub, index}).v0;
+        const u32 to = self + 0x8F8u + index * 0x30u;
+        for (u32 offset = 0u; offset < 0x30u; ++offset) put8(game, to + offset, u8_at(game, block + offset));
+    }
+    put8(game, self + 0xAC0u, get(0x100u).v0);
+    method(source, 0x8Cu, {source, self + 0xA0u});
+    method(source, 0x110u, {source, self + 0xA78u, word(game, source)});
+    if (extended == 0u) return;
+    insert(self + 0xAC0u, get(0x108u).v0, 8u, 24u);
+    put8(game, self + 0xAC4u, get_table(0x10Cu).v0);
+    const u32 name = get(0x104u).v0;
+    func_08B7C830(game, self + 0xAC5u, name, 0x10u);
 }
 
 // Whether either object (+8, +0xC) has bit 0 of its flags (+0x48).

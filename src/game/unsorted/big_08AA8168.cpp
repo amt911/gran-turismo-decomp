@@ -326,16 +326,8 @@ void parse_text(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 
     }
 }
 
-void func_08AA8168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    parse_text(rt, ctx, frame, out);
-    ctx.gpr[2] = out;
-}
-
 } // namespace
 } // namespace big_08AA8168
 } // namespace gt::game
 
 #define BIG315(address, name, kind) GT_DECOMP(address, gt::game::big_08AA8168::name, gt::ReturnKind::kind)
-BIG315(0x08AA8168u, func_08AA8168, Word);

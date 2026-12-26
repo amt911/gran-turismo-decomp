@@ -240,6 +240,78 @@ GT_FUNCTION(0x08979A20u, MUpdateContext_clearTickCallback, Word, (Game &game, u3
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
+// Script class setup of `self`: asks it (virtual +0x108) for the class of a given name, keeps a weak reference to that class
+// at +0x38 and registers the class's attributes and methods by name.
+GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, u32 self)) {
+    struct Binding {
+        u32 name;
+        u32 handler;
+    };
+    Frame frame(game, 0x50u);
+
+    const u32 name_text = frame.at(4u);
+    const u32 lookup_method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name_text, 0x08CA2F94u, frame.at(1u));
+    call_address(game, lookup_method, {self, name_text});
+    const u32 text = word(game, name_text);
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    }
+
+    const u32 found = func_08A76A94(game);
+    if (found != 0u) gt_core_object_retain_weak(game, found);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, found);
+
+    static const Binding attributes[] = {
+        {0x08CA2FE8u, 0x08978E78u}, {0x08CA2FFCu, 0x08978F6Cu}, {0x08CA300Cu, 0x08979060u}};
+    for (const Binding &attribute : attributes) func_08B878E8(game, self, attribute.name, attribute.handler, attribute.handler);
+    func_08B8D51C(game, self, 0x08CA301Cu, 0x08979154u, 0u);
+
+    static const Binding first_methods[] = {
+        {0x08CA3024u, 0x08979174u}, {0x08CA3038u, 0x08979240u}, {0x08CA3050u, 0x0897930Cu}, {0x08CA3064u, 0x08979410u},
+        {0x08CA307Cu, 0x0897AFF0u}, {0x08CA3090u, 0x089772B8u}, {0x08CA30A4u, 0x08979514u}};
+    for (const Binding &method : first_methods) func_08B87108(game, self, method.name, method.handler);
+
+    const u32 pair_low = word(game, 0x08C8BE28u);
+    const u32 pair_high = word(game, 0x08C8BE2Cu);
+    put(game, frame.at(0x38u), pair_low);
+    put(game, frame.at(0x3Cu), pair_high);
+    func_08BEE500(game, self, 0x08CA30B8u, frame.at(0x38u));
+
+    static const Binding middle_methods[] = {
+        {0x08CA30CCu, 0x0897BFECu}, {0x08CA30DCu, 0x089786D0u}, {0x08CA30ECu, 0x0897AEE4u}, {0x08CA30F8u, 0x0897AD70u},
+        {0x08CA3108u, 0x0897ABF8u}, {0x08CA3118u, 0x0897AAB4u}, {0x08CA3120u, 0x0897A9C4u}, {0x08CA3130u, 0x0897A8BCu},
+        {0x08CA3140u, 0x0897A7BCu}, {0x08CA3150u, 0x0897A588u}, {0x08CA315Cu, 0x0897A244u}, {0x08CA3168u, 0x089780E0u},
+        {0x08CA317Cu, 0x08978248u}, {0x08CA3190u, 0x089795ACu}};
+    for (const Binding &method : middle_methods) func_08B87108(game, self, method.name, method.handler);
+
+    func_08B86FB0(game, self, 0x08CA31A4u, 0x08978080u);
+
+    static const Binding last_methods[] = {
+        {0x08CA31ACu, 0x089772D0u}, {0x08CA31C4u, 0x089772D8u}, {0x08CA31DCu, 0x08979820u}, {0x08CA31ECu, 0x08979910u},
+        {0x08CA3200u, 0x08979738u}, {0x08CA3218u, 0x08979A20u}, {0x08CA322Cu, 0x0897837Cu}};
+    for (const Binding &method : last_methods) func_08B87108(game, self, method.name, method.handler);
+
+    // Each of these takes two 64-bit values, copied to the stack from the constants.
+    const auto bind_ranges = [&](u32 name, u32 first_source, u32 first_slot, u32 second_source, u32 second_slot) {
+        const u32 first_high = word(game, first_source + 4u);
+        const u32 second_high = word(game, second_source + 4u);
+        const u32 first_low = word(game, first_source);
+        const u32 second_low = word(game, second_source);
+        put(game, frame.at(first_slot), first_low);
+        put(game, frame.at(first_slot + 4u), first_high);
+        put(game, frame.at(second_slot), second_low);
+        put(game, frame.at(second_slot + 4u), second_high);
+        return func_08BEE39C(game, self, name, frame.at(first_slot), frame.at(second_slot));
+    };
+    bind_ranges(0x08CA3238u, 0x08C8BE20u, 0x30u, 0x08C8BE18u, 0x28u);
+    bind_ranges(0x08CA3244u, 0x08C8BE10u, 0x20u, 0x08C8BE08u, 0x18u);
+    return bind_ranges(0x08CA324Cu, 0x08C8BE00u, 0x10u, 0x08C8BDF8u, 0x08u);
+}
+
 // Fills the string at `out` from the arguments: type 2 looks a value up by name, above 2 reads a course entry.
 GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u32, s32 type, u32 arguments)) {
     const Frame frame(game, 0x50u);

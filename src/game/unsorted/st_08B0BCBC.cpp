@@ -33,26 +33,6 @@ static void copy_record_627(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Looks up the object for a0 and hands (object, a0) to its method at vtable +0x8C (64-bit result); -1 when there is none.
-void func_08B0C56C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = argument(ctx, 0);
-    u32 object;
-    u32 table;
-    u32 method;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B0C43Cu, {handle});
-        if (object == 0u) {
-            give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-            return;
-        }
-        table = word(rt, object);
-        method = word(rt, table + 0x8Cu);
-    }
-    give_pair(ctx, method, table);
-    tail_call(ctx, method, {object, handle});
-}
-
 } // namespace st_08B0BCBC
 } // namespace gt::game
 
@@ -206,4 +186,3 @@ GT_FUNCTION(0x08B0D01Cu, func_08B0D01C, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B0C56Cu, gt::game::st_08B0BCBC::func_08B0C56C, gt::ReturnKind::DoubleWord);

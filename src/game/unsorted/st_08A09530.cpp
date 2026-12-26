@@ -46,26 +46,6 @@ static void read_record_083(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 r
 
 } // namespace
 
-// Reads a word from `stream` (a1) and passes it to 0x08A0D024 with self (a0).
-void func_08A0E284(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = frame.at(4u);
-    read_record_083(rt, ctx, stream, frame.at(8u), frame.at(0u), 0x08CCD978u, value, word(rt, stream), argument(ctx, 3));
-    call(rt, ctx, 0x08A0D024u, {self, word(rt, value)});
-}
-
-// Reads a word from `stream` (a1) and passes it to 0x08A0D4F8 with self (a0).
-void func_08A0E33C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = frame.at(4u);
-    read_record_083(rt, ctx, stream, frame.at(8u), frame.at(0u), 0x08CCD978u, value, word(rt, stream), argument(ctx, 3));
-    call(rt, ctx, 0x08A0D4F8u, {self, word(rt, value)});
-}
-
 } // namespace st_08A09530
 } // namespace gt::game
 
@@ -272,5 +252,3 @@ GT_FUNCTION(0x08A10A88u, func_08A10A88, Word, (Game &game, u32 object, u32 key))
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A0E284u, gt::game::st_08A09530::func_08A0E284, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0E33Cu, gt::game::st_08A09530::func_08A0E33C, gt::ReturnKind::Word);

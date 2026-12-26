@@ -27,16 +27,8 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Empty loop counting to the halfword at a0+0x2A.
-void func_08AF86BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = rt.memory().load16(ctx.gpr[4] + 0x2Au);
-    ctx.gpr[3] = count;
-    // The bne's delay slot adds one more on the way out.
-    ctx.gpr[2] = count == 0u ? 0u : count + 1u;
-}
 } // namespace shape_batch_35
 } // namespace gt::game
 
 #define SHAPE35(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_35::name, gt::ReturnKind::kind)
 
-SHAPE35(0x08AF86BCu, func_08AF86BC, DoubleWord);

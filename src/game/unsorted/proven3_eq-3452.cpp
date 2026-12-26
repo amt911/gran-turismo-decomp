@@ -46,25 +46,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08B0D414 (no arguments): the same walk as 0x08B0D120 over the list at 0x08D7734C, with the virtual at +0x1C.
 
-// 0x08A75AE0 (a0 = object): 0x08C24F04(word +0, word +4, sp); begin = word +0; end = word +8; when begin != 0, 0x08A5BC54(begin,
-// (end - begin) rounded down to 4 (arithmetic shifts), 4). v0 = begin unless that call runs.
-void func_08A75AE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 out = ctx.gpr[29];
-        call(rt, ctx, 0x08C24F04u, {word(rt, self), word(rt, self + 4u), out});
-        const u32 begin = word(rt, self);
-        ctx.gpr[2] = begin;
-        const u32 end = word(rt, self + 8u);
-        const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2) << 2;
-        if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_3452_p3
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3452_p3::name, gt::ReturnKind::kind)
-NEWM(0x08A75AE0u, func_08A75AE0, Word);

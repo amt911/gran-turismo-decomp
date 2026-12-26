@@ -1,0 +1,72 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Destroys the object at self: resets its vtable, releases its subobject members and fields, and optionally frees the subobject.
+u32 destroy_body(Game &game, u32 self, bool delete_inner) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CBF748u);
+    func_0886BF44(game, self, 0u);
+    for (u32 round = 0u; round != 4u; ++round) func_0886B600(game);
+    const u32 inner = word(game, self + 4u);
+    if (inner == 0u) return 0u;
+    for (u32 slot = 0u; slot != 3u; ++slot) {
+        const u32 member = word(game, inner + 0x1Cu + 4u * slot);
+        if (member == 0u) continue;
+        call_virtual(game, member, 0x2Cu, {member});
+        put(game, inner + 0x1Cu + 4u * slot, 0u);
+    }
+    const u32 part = inner + 0xF8u;
+    func_08B95120(game, inner + 0x1F4u, word(game, inner + 0x1F4u + 8u));
+    func_08B93D3C(game, inner + 0x1DCu, word(game, inner + 0x1DCu + 8u));
+    func_08B95080(game, inner + 0x1C4u, word(game, inner + 0x1C4u + 8u));
+    const u32 first_block = word(game, inner + 0x13Cu);
+    put(game, inner + 0xF8u, 0x08CC6850u);
+    if (first_block != 0u) release_block(game, first_block);
+    put(game, part, 0x08CC6838u);
+    func_08B28DC4(game, part + 0x18u);
+    const u32 second_block = word(game, part + 0x10u);
+    if (second_block != 0u) release_block(game, second_block);
+    const u32 third_block = word(game, part + 8u);
+    if (third_block != 0u) release_block(game, third_block);
+    const u32 fourth_block = word(game, inner + 0xF4u);
+    if (fourth_block != 0u) release_block(game, fourth_block);
+    func_0887D4EC(game, inner + 0x88u);
+    func_0890AFC0(game, inner + 0x60u);
+    put(game, inner + 0x38u, 0x08CBFF08u);
+    func_0887C8E8(game, inner + 0x3Cu);
+    put(game, inner + 0x38u, 0x08CD7118u);
+    put(game, inner, 0x08CBF758u);
+    func_08B1FD74(game, inner);
+    if (delete_inner) func_08B64654(game, inner);
+    return inner;
+}
+
+} // namespace
+
+// Destroys the object at self and, when it has a subobject, frees that subobject too.
+GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, u32 self)) {
+    const u32 inner = destroy_body(game, self, false);
+    if (inner != 0u) return func_08B64654(game, inner);
+}
+
+// Destroys the object at self and, when it has a subobject, frees that subobject too.
+GT_FUNCTION(0x0886D88Cu, func_0886D88C, Void, (Game &game, u32 self)) {
+    const u32 inner = destroy_body(game, self, false);
+    if (inner != 0u) return func_08B64654(game, inner);
+}
+
+} // namespace gt::game

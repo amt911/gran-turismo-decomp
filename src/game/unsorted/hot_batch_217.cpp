@@ -449,35 +449,10 @@ void bound_member_with_query(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     call_set(rt, ctx, 0x08A5B9ECu, {outer});
 }
-// Vector pair op at offset 0x1C of the two sub-objects of self (see vector_pair_op).
-void func_088A083C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_pair_op(rt, ctx, 0x1Cu); }
-void func_0897DC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_floats(rt, ctx, 0x0897D704u); }
-void func_089CE5C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x30u, 0x089CE564u); }
 // Appends an object to the list at self + 4 (see append_object), returns it.
 void func_08BFE808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = append_object(rt, ctx, 0x08A5D424u); }
-// Calls a bound member of an object built through 0x089BEE4C, with the query's truth value (see bound_member_with_query).
-void func_08BFFAFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bound_member_with_query(rt, ctx, 0x089BEE4Cu, 0x08A85940u, 0x08CA5EACu, 0x08A855E8u, QueryUse::kNonZero); }
-// Calls a bound member with the float query result in f12 (see bound_member_with_query).
-void func_08C0AC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bound_member_with_query(rt, ctx, 0x089EE140u, 0x08A87CD8u, 0x08CA7EC8u, 0x08A87824u, QueryUse::kFloat); }
-// Calls a bound member with the raw query result (see bound_member_with_query).
-void func_08C0AE20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bound_member_with_query(rt, ctx, 0x089EE140u, 0x08A85940u, 0x08CA7EC0u, 0x08A855E8u, QueryUse::kRaw); }
 // Two bound members applied in turn, results to 0x08C3141C (see apply_bound_pair).
 void func_08C3A1A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_bound_pair(rt, ctx, 0x08C3141Cu); }
-// Vector pair op at offset 0x28 of the two sub-objects of self (see vector_pair_op).
-void func_088A090C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_pair_op(rt, ctx, 0x28u); }
-void func_0897DCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_floats(rt, ctx, 0x0897D7F4u); }
-void func_089CE750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x30u, 0x089CE6F0u); }
-void func_089CEA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x3Cu, 0x089CE9B8u); }
-void func_089CEBA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x30u, 0x089CEB44u); }
-void func_089CED30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x30u, 0x089CECD0u); }
-void func_089CEEBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089CD62Cu, 0x08CA69B8u, 0x08CA697Cu, 0x30u, 0x089CEE5Cu); }
-void func_089E6BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x30u, 0x089E6B2Cu); }
-void func_089E6D90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x30u, 0x089E6D0Cu); }
-void func_089E709C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x3Cu, 0x089E7020u); }
-void func_089E7270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x30u, 0x089E71ECu); }
-void func_089E7450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x30u, 0x089E73CCu); }
-void func_089E7630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x089E5E50u, 0x08CA7A10u, 0x08CA78D8u, 0x30u, 0x089E75ACu); }
-void func_08A98F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { combine_member_pair(rt, ctx, 0x08A98674u, 0x08CB23CCu, 0x08CB2328u, 0x3Cu, 0x08A98E14u); }
 // 0x08BFE92C, 0x08C1D2DC and 0x08C35280 (one shape, three member calls): appends a node to the list at self. The flag a0 is 1
 // when a1 is set or a2 is self + 4, else whether the first word of a3 is below the word at a2 + 0x10 (unsigned). A node of 0x18
 // bytes is allocated (0x08A5BC20); when its + 0x10 part is non-null it is set up (0x08A6972C) and `member` is called on its + 0x14.
@@ -515,22 +490,8 @@ void append_with_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     ctx.gpr[2] = result;
     ctx.gpr[3] = count;
 }
-void func_08BFE92C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { append_with_member(rt, ctx, 0x089FCC10u); }
-void func_08C1D2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { append_with_member(rt, ctx, 0x08A590CCu); }
 // Same as 0x08BFE808 with member call 0x08A76ABC.
 void func_08C25B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = 0x18u; G[20] = G[6]; G[19] = G[18] + 4u; G[17] = G[7]; G[21] = 1u; if (G[5] == 0u && G[6] != G[19]) { G[2] = word(rt, G[7]); G[3] = word(rt, G[6] + 0x10u); G[2] = G[2] < G[3] ? 1u : 0u; G[21] = G[2] != 0u ? 1u : 0u; } G[5] = 4u; call_here(rt, ctx, 0x08A5BC20u); G[16] = G[2]; G[2] += 0x10u; G[5] = G[17]; G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08A6972Cu); G[5] = G[17] + 4u; G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08A76ABCu); } G[4] = G[21]; G[6] = G[20]; G[7] = G[19]; G[5] = G[16]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[18] + 0x14u); G[2] = G[16]; G[3] += 1u; put(rt, G[18] + 0x14u, G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-void func_08C35280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { append_with_member(rt, ctx, 0x08AAE214u); }
-// Calls a bound member with the query's truth value (see bound_member_with_query).
-void func_08C0AAE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bound_member_with_query(rt, ctx, 0x089EE140u, 0x08A85940u, 0x08CA7EC0u, 0x08A855E8u, QueryUse::kNonZero); }
-// 0x08C194B8: for a count a2 > 0, builds an object through 0x08A23C8C in the slot at sp + 4 and resolves the bound member
-// {pointer or vtable offset *t0, adjustment *(t0 + 4)} against it; a second object is made through 0x08A87CD8 (slot at sp, a3 as
-// argument) and asked through 0x08A87824 for a float (passed in f12); the member is called with (self, that float); both slots are
-// released (0x08A5B9EC). A null object gets the message 0x08CAACD0 through 0x08A5BB7C.
-void func_08C196F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_bound_with_query(rt, ctx, 0x08A23C8Cu, 0x08A6C410u, 0x08CAACD8u, 0x08A6BF80u); }
-void func_08C1AE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_bound_with_query(rt, ctx, 0x08A33604u, 0x08A85940u, 0x08CACCF4u, 0x08A855E8u); }
-// 0x08C3A340 (and 0x08C3A674): the bound-pair chain of apply_bound_pair, finished by 0x08C3144C.
-void func_08C3A340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_bound_pair(rt, ctx, 0x08C3144Cu); }
-void func_08C3A674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_bound_pair(rt, ctx, 0x08C3150Cu); }
 // 0x088A8854 / 0x088A8924 / 0x088A89F4: the float-vector chain of the object at self + 4, at offset k (0x10, 0x1C, 0x28): three floats
 // of the object at +k are copied to the frame, 0x08B4A5E8 is called with self's x (f12) and the frame vector, then 0x08B4A5E8 again with
 // self's y (f12) and the sub-object's vector at +8 +k; the sum (vector at sp + 0x18) goes through 0x08B4AA34 and 0x08BADADC with the
@@ -568,12 +529,6 @@ void float_vector_chain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     ctx.gpr[4] = slot;
     call_here(rt, ctx, 0x08BADADCu);
 }
-// 0x088A8854: float_vector_chain at object + 0x10.
-void func_088A8854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_vector_chain(rt, ctx, 0x10u); }
-// 0x088A8924: float_vector_chain at object + 0x1C.
-void func_088A8924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_vector_chain(rt, ctx, 0x1Cu); }
-// 0x088A89F4: float_vector_chain at object + 0x28.
-void func_088A89F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_vector_chain(rt, ctx, 0x28u); }
 // 0x0885C8A8 (registration commented out): calls 0x08B344E0 with self + 8; for each of the count entries (stride 0x188) of the table
 // behind *self whose +0x1C word is not -1: 0x088A79AC (slot, 0), 0x08861C2C (*(self + 4), that word, slot), 0x088A7548 (slot). Then
 // 0x08B3457C (self + 8) and 0x0885C3C8 (self).
@@ -643,40 +598,9 @@ void func_08C4B43C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 } // namespace gt::game
 
 #define HOT217(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_217::name, gt::ReturnKind::kind)
-HOT217(0x088A083Cu, func_088A083C, Word);
-HOT217(0x0897DC1Cu, func_0897DC1C, Word);
-HOT217(0x089CE5C4u, func_089CE5C4, Word);
 // HOT217(0x08BFE808u, func_08BFE808, Word);  // no comparable synthetic case yet
-HOT217(0x08BFFAFCu, func_08BFFAFC, Word);
-HOT217(0x08C0AC4Cu, func_08C0AC4C, Word);
-HOT217(0x08C0AE20u, func_08C0AE20, Word);
 // HOT217(0x08C3A1A4u, func_08C3A1A4, Word);  // no comparable synthetic case yet
-HOT217(0x088A090Cu, func_088A090C, Word);
-HOT217(0x0897DCECu, func_0897DCEC, Word);
-HOT217(0x089CE750u, func_089CE750, Word);
-HOT217(0x089CEA18u, func_089CEA18, Word);
-HOT217(0x089CEBA4u, func_089CEBA4, Word);
-HOT217(0x089CED30u, func_089CED30, Word);
-HOT217(0x089CEEBCu, func_089CEEBC, Word);
-HOT217(0x089E6BB0u, func_089E6BB0, Word);
-HOT217(0x089E6D90u, func_089E6D90, Word);
-HOT217(0x089E709Cu, func_089E709C, Word);
-HOT217(0x089E7270u, func_089E7270, Word);
-HOT217(0x089E7450u, func_089E7450, Word);
-HOT217(0x089E7630u, func_089E7630, Word);
-HOT217(0x08A98F80u, func_08A98F80, Word);
-HOT217(0x08BFE92Cu, func_08BFE92C, Word);
-HOT217(0x08C1D2DCu, func_08C1D2DC, Word);
 // HOT217(0x08C25B2Cu, func_08C25B2C, Word);  // no comparable synthetic case yet
-HOT217(0x08C35280u, func_08C35280, Word);
-HOT217(0x08C0AAE0u, func_08C0AAE0, Word);
-HOT217(0x08C196F4u, func_08C196F4, Word);
-HOT217(0x08C1AE00u, func_08C1AE00, Word);
-HOT217(0x08C3A340u, func_08C3A340, Word);
-HOT217(0x08C3A674u, func_08C3A674, Word);
-HOT217(0x088A8854u, func_088A8854, Word);
-HOT217(0x088A8924u, func_088A8924, Word);
-HOT217(0x088A89F4u, func_088A89F4, Word);
 // HOT217(0x0885C8A8u, func_0885C8A8, Word);  // no comparable synthetic case yet
 // HOT217(0x0885FE4Cu, func_0885FE4C, Word);  // no comparable synthetic case yet
 // HOT217(0x08878D44u, func_08878D44, Word);  // no comparable synthetic case yet

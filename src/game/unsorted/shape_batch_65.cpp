@@ -30,26 +30,6 @@ using vfpu::Binary;
 }
 } // namespace
 
-// Sine and cosine of an angle in degrees (f12), reduced to one turn: the cosine pair's first lane in f0.
-void func_08B58134(Runtime &, AllegrexContext &ctx) {
-    const u32 degrees = std::bit_cast<u32>(ctx.fpr[12]);
-    ctx.gpr[3] = degrees;
-    vfpu::move_to(ctx, degrees, 0u);
-    vfpu::move_to(ctx, 0x3C360B61u, 32u); // 1/90
-    vfpu::binary(ctx, Binary::Mul, 64u, 0u, 32u, 1u);
-    vfpu::load_half(ctx, 0u, 0x3400u);
-    vfpu::binary(ctx, Binary::Mul, 32u, 64u, 0u, 1u);
-    vfpu::float_to_int(ctx, 17u, 32u, 32u, 0u, 1u);
-    vfpu::int_to_float(ctx, 32u, 32u, 0u, 1u);
-    vfpu::load_half(ctx, 0u, 0x4400u);
-    vfpu::binary(ctx, Binary::Mul, 32u, 32u, 0u, 1u);
-    vfpu::binary(ctx, Binary::Sub, 64u, 64u, 32u, 1u);
-    vfpu::rotation(ctx, 0u, 64u, 2u, 1u);
-    const u32 result = ctx.vfpu_scalar_bits(0u);
-    ctx.gpr[2] = result;
-    ctx.fpr[0] = std::bit_cast<float>(result);
-}
-
 // Lights a2/4 groups of four packed normals at a1 in place against the two directions and colours kept at a0, growing
 // the bounds there; flushes past 0x2274.
 void func_08AD4890(Runtime &rt, AllegrexContext &ctx) {
@@ -154,5 +134,4 @@ void func_08AD4890(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define SHAPE65(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_65::name, gt::ReturnKind::kind)
-SHAPE65(0x08B58134u, func_08B58134, Float);
 SHAPE65(0x08AD4890u, func_08AD4890, DoubleWord);

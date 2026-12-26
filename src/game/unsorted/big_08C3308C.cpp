@@ -44,63 +44,7 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_li
     return result.v0;
 }
 
-void func_08C3308C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    const u32 result_ref = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x60u);
-    const auto sp = [&](u32 offset) { return frame.at(offset); };
-    const u32 count_slot = sp(0x10u);
-    const u32 container_ref = sp(0x14u);
-    const u32 name_string = sp(0x18u);
-    const u32 value_ref = sp(0x1Cu);
-    const u32 key_ref = sp(0x4u);
-    const u32 object_slot = sp(0x8u);
-    const u32 holder_ref = sp(0xCu);
-
-    put(rt, sp(0x20u), result_ref);
-    (void)call_set(rt, ctx, 0x08C319D8u, {source, count_slot});
-    (void)call_set(rt, ctx, 0x08A813F4u, {container_ref});
-    const u32 count = word(rt, count_slot);
-    if (count != 0u) {
-        u32 index = 0u;
-        do {
-            const u32 reader = word(rt, source + 4u);
-            ++index;
-            put(rt, name_string, kEmptyStringChars);
-            if (reader == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {kReaderMessage});
-            (void)call_set(rt, ctx, 0x08C313B4u, {reader, name_string});
-            (void)call_set(rt, ctx, 0x08A76AA0u, {value_ref});
-            (void)call_set(rt, ctx, 0x08C32AD4u, {source, value_ref});
-            const u32 container = word(rt, container_ref);
-            if (container == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {kContainerMessage});
-            const u32 slot_target = word(rt, word(rt, container) + 0xA0u);
-            (void)call_set(rt, ctx, 0x08A69654u, {key_ref, name_string});
-            const u32 name_object = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-            (void)call_set(rt, ctx, 0x08A76ACCu, {name_object});
-            put(rt, name_object, kNameObjectVtable);
-            (void)call_set(rt, ctx, 0x08A6972Cu, {name_object + 0x14u, key_ref});
-            put(rt, object_slot, name_object);
-            (void)call_set(rt, ctx, 0x08A76AB4u, {holder_ref, object_slot});
-            (void)call_set(rt, ctx, 0x08A69D68u, {key_ref});
-            (void)call_indirect(rt, ctx, slot_target, {container, holder_ref, value_ref});
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {holder_ref});
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {value_ref});
-
-            // The name's std::string release.
-            const u32 chars = word(rt, name_string);
-            const u32 rep = chars - 0xCu;
-            if (rep != kEmptyStringRep) {
-                const u32 remaining = call_set(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu});
-                if (static_cast<s32>(remaining) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {rep, sp(0u)});
-            }
-        } while (index < word(rt, count_slot));
-    }
-    if (word(rt, sp(0x20u)) != container_ref) (void)call_set(rt, ctx, 0x08A5BAD8u, {word(rt, sp(0x20u)), word(rt, container_ref)});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {container_ref});
-}
-
 }  // namespace
 }  // namespace big_08C3308C
 }  // namespace gt::game
 
-GT_DECOMP(0x08C3308Cu, gt::game::big_08C3308C::func_08C3308C, gt::ReturnKind::Word);

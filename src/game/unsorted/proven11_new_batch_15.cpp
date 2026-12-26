@@ -95,8 +95,6 @@ void move_reference(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, word(rt, previous) + 4u), {previous});
 }
 
-void func_08BC1240(Runtime &rt, AllegrexContext &ctx) { move_reference(rt, ctx); }
-
 // --- 0x0881AF30: the index of the first member whose two words are both -1, or 0x1E -----------------------------
 // a0 = a base object, a1 ignored: member i sits at base + 0x354 + 8*i and is handed to 0x088A5EE0, which answers in v0/v1.
 
@@ -187,4 +185,3 @@ void func_08BC1240(Runtime &rt, AllegrexContext &ctx) { move_reference(rt, ctx);
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x08BC1240u, func_08BC1240, Word);

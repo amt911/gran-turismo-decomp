@@ -128,6 +128,159 @@ GT_FUNCTION(0x0890E764u, func_0890E764, Word, (Game &game, u32 initialize, u32 p
     return 0x08CA1768u;
 }
 
+// Draws the three nested slices of the scene described by block, using owner for the shared source object,
+// then releases the slices and returns the result of the last release call.
+GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, u32 block, u32 owner)) {
+    Frame frame(game, 0x470u);
+    put(game, frame.at(0x408u), block);
+    put(game, frame.at(0x40Cu), owner);
+    const u32 source = func_08AF2834(game, owner);
+    const s32 rows = static_cast<s32>(word(game, source + 0x18u));
+    const s32 count = static_cast<s32>(word(game, source + 0x1Cu));
+    for (u32 slice = 0u; slice < 3u; ++slice) func_08AFB4B4(game, frame.at(0xF0u + 0xD4u * slice));
+
+    const s32 half_h = static_cast<s32>(static_cast<u32>(rows) + (static_cast<u32>(rows) >> 31u)) >> 1;
+    const s32 half_v = static_cast<s32>(static_cast<u32>(count) + (static_cast<u32>(count) >> 31u)) >> 1;
+    put(game, frame.at(0x404u), static_cast<u32>(half_h));
+    func_08AFAD8C(game, frame.at(0xF0u), static_cast<u32>(half_h), static_cast<u32>(half_v), 0u, 0u, 0u);
+    const s32 quarter_h = (rows < 0 ? rows + 3 : rows) >> 2;
+    const s32 quarter_v = (count < 0 ? count + 3 : count) >> 2;
+    func_08AFAD8C(game, frame.at(0x1C4u), static_cast<u32>(quarter_h), static_cast<u32>(quarter_v), 0u, 0u, 0u);
+    const s32 eighth_h = (rows < 0 ? rows + 7 : rows) >> 3;
+    const s32 eighth_v = (count < 0 ? count + 7 : count) >> 3;
+    put(game, frame.at(0x400u), static_cast<u32>(eighth_h));
+    func_08AFAD8C(game, frame.at(0x298u), static_cast<u32>(eighth_h), static_cast<u32>(eighth_v), 0u, 0u, 0u);
+
+    // A slice without its +4 or +8 word is not drawn: the three slices are released without the source.
+    const bool empty = word(game, frame.at(0xF4u)) == 0u || word(game, frame.at(0xF8u)) == 0u ||
+                       word(game, frame.at(0x1C8u)) == 0u || word(game, frame.at(0x1CCu)) == 0u ||
+                       word(game, frame.at(0x29Cu)) == 0u || word(game, frame.at(0x2A0u)) == 0u;
+    if (!empty) {
+        func_08AFBF3C(game);
+        func_08B58874(game, 0x6Du);
+        call_virtual(game, source, 0x24u, {frame.at(0x370u), source});
+
+        u32 from = frame.at(0x370u);
+        u32 to = frame.at(0x68u);
+        do {
+            const u32 first_word = word(game, from);
+            const u32 second_word = word(game, from + 4u);
+            const u32 third_word = word(game, from + 8u);
+            const u32 fourth_word = word(game, from + 0xCu);
+            put(game, to, first_word);
+            put(game, to + 4u, second_word);
+            put(game, to + 8u, third_word);
+            put(game, to + 0xCu, fourth_word);
+            from += 0x10u;
+            to += 0x10u;
+        } while (from != frame.at(0x3F0u));
+        const u32 tail_second = word(game, from + 4u);
+        const u32 tail_first = word(game, from);
+        put(game, to + 4u, tail_second);
+        put(game, to, tail_first);
+        const float half_h_float = static_cast<float>(static_cast<s32>(word(game, frame.at(0x404u))));
+        func_08B52578(game, frame.at(0x68u));
+
+        const float rows_float = static_cast<float>(rows);
+        const float count_float = static_cast<float>(count);
+        func_08B58874(game, 2u);
+        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+
+        call_virtual(game, frame.at(0xF0u), 0x18u, {frame.at(0xF0u)});
+        func_0890E7DC(game, 0.0f, 0.0f, half_h_float, static_cast<float>(half_v), 0.0f, 0.0f,
+                      rows_float, count_float);
+        put(game, frame.at(0x410u), frame.at(0xF0u));
+        call_virtual(game, frame.at(0xF0u), 0x3Cu, {frame.at(0xF0u), 0u, 0u});
+
+        call_virtual(game, frame.at(0x1C4u), 0x18u, {frame.at(0x1C4u)});
+        func_0890E7DC(game, 0.0f, 0.0f, static_cast<float>(quarter_h), static_cast<float>(quarter_v), 0.0f, 0.0f,
+                      half_h_float, static_cast<float>(half_v));
+        call_virtual(game, frame.at(0x1C4u), 0x3Cu, {frame.at(0x1C4u), 0u, 0u});
+
+        call_virtual(game, frame.at(0x298u), 0x18u, {frame.at(0x298u)});
+        const float eighth_h_float = static_cast<float>(static_cast<s32>(word(game, frame.at(0x400u))));
+        func_0890E7DC(game, 0.0f, 0.0f, eighth_h_float, static_cast<float>(eighth_v), 0.0f, 0.0f,
+                      static_cast<float>(quarter_h), static_cast<float>(quarter_v));
+
+        func_08B56A00(game, 1u);
+        func_08B567F4(game, frame.at(0x28u));
+
+        const u32 block_ptr = word(game, frame.at(0x408u));
+        const float matrix = float_at(game, frame.at(0x3Cu));
+        const float depth = float_at(game, block_ptr + 0xCu);
+        const float base = float_at(game, block_ptr + 0x8u);
+        const float product = psp_mul(psp_mul(depth, matrix), 0.5f);
+        const float range = depth / count_float;
+        const float ratio = psp_mul(product, base) / (product + base);
+        const float squared = psp_mul(ratio, ratio);
+        const float remainder = psp_mul(base, squared);
+        call_virtual(game, source, 0x18u, {source});
+
+        func_08B58874(game, 0x70u);
+        func_08B58874(game, 0x6Du);
+        func_08B58A74(game, 0u);
+
+        const u32 view = word(game, 0x08CDD7F4u);
+        for (u32 slice = 0u; slice < 3u; ++slice) {
+            const u32 object = frame.at(0xF0u + 0xD4u * slice);
+            for (u32 step = 0u; step != 2u; ++step) {
+                const u32 step_block = word(game, frame.at(0x408u));
+                const float table = float_at(game, 0x08C8A5E4u + 4u * slice);
+                const float depth_word = float_at(game, step_block + 0x4u);
+                const float margin = ratio - float_at(game, step_block + 0x8u);
+                float value = psp_mul(range, (table + static_cast<float>(step)) - 1.0f);
+                value = psp_mul(value, depth_word);
+                value = psp_mul(value, margin);
+                put_float(game, frame.at(0x4u), remainder / (squared + value));
+                put_float(game, frame.at(0x0u), remainder / (squared - value));
+                call_virtual(game, object, 0x3Cu, {object, 0u, 0u});
+                for (u32 edge = 0u; edge != 2u; ++edge) {
+                    const float entry = float_at(game, frame.at(4u * edge));
+                    if (entry < 0.0f) continue;
+                    put_float(game, frame.at(0x10u), -entry);
+                    put(game, frame.at(0x8u), view);
+                    put(game, frame.at(0xCu), word(game, 0x08CDD7F4u + 4u));
+                    put(game, frame.at(0x14u), word(game, 0x08CDD7F4u + 0xCu));
+                    func_08B5A7F0(game, frame.at(0x18u), frame.at(0x8u));
+                    const float second = float_at(game, frame.at(0x24u));
+                    const float first = float_at(game, frame.at(0x20u));
+                    if (first < -second) continue;
+                    if (second < first) continue;
+                    const float scaled = psp_mul(psp_mul(first / second, 0.5f) + 0.5f, 65535.0f);
+                    func_08B55570(game, truncated_word(scaled));
+                    func_08B587A8(game, edge != 0u ? 4u : 6u);
+                    if (slice != 0u) {
+                        func_08B54FB8(game, 0x8002u);
+                        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+                    } else {
+                        func_08B58874(game, 0x8002u);
+                        func_08B58444(game, 0x302u, 0x303u);
+                        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 0.5f);
+                    }
+                    const u32 drawn = word(game, frame.at(0x410u));
+                    func_0890E7DC(game, 0.0f, 0.0f, rows_float, count_float, 0.0f, 0.0f,
+                                  static_cast<float>(static_cast<s32>(word(game, drawn + 4u))),
+                                  static_cast<float>(static_cast<s32>(word(game, drawn + 8u))));
+                }
+            }
+            put(game, frame.at(0x410u), word(game, frame.at(0x410u)) + 0xD4u);
+        }
+        func_08B587A8(game, 5u);
+        func_08B58A74(game, 1u);
+        func_08B54FB8(game, 0x70u);
+        func_08B56A00(game, 0u);
+        func_08B58874(game, 0x6Du);
+        func_08AF2864(game, word(game, frame.at(0x40Cu)));
+    }
+
+    u32 result = 0u;
+    for (u32 slice = 0u; slice < 3u; ++slice) {
+        const u32 object = frame.at(0x298u - 0xD4u * slice);
+        result = call_virtual(game, object, 0u, {object}).v0;
+    }
+    return result;
+}
+
 // func_0892A3E4 with other constants:
 GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, u32 a0)) {
     put(game, a0 + 8u, 0u);

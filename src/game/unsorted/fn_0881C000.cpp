@@ -194,6 +194,37 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
+// Accessor of a two-word attribute of the object held by `source`. With a positive count, asks `holder`'s object (virtual 0x50) for the
+// value and stores it at +0x18/+0x1C; otherwise builds a long from those two words and leaves it in `out`.
+GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, u32 count, u32 holder)) {
+    Frame frame(game, 0x30u);
+    if (static_cast<s32>(count) > 0) {
+        const u32 handle = frame.at(8u);
+        func_0881BD98(game, handle, source);
+        const u32 owner = word(game, handle);
+        if (owner == 0u) gt_core_null_object_check(game);
+        const u32 object = func_0881B068(game, owner);
+        gt_core_holder_destroy(game, handle);
+        const u32 subject = word(game, holder);
+        if (subject == 0u) gt_core_null_object_check(game);
+        const GuestResult value = call_virtual(game, subject, 0x50u, {subject});
+        put(game, object + 0x18u, value.v0);
+        put(game, object + 0x1Cu, value.v1);
+        return value.v0;
+    }
+    const u32 handle = frame.at(4u);
+    func_0881BD98(game, handle, source);
+    const u32 owner = word(game, handle);
+    if (owner == 0u) gt_core_null_object_check(game);
+    const u32 object = func_0881B068(game, owner);
+    gt_core_holder_destroy(game, handle);
+    const u32 result = frame.at(0u);
+    adhoc_new_long_object(game, result, 0u, word(game, object + 0x18u), word(game, object + 0x1Cu));
+    const u32 appended = word(game, result);
+    if (out != result) gt_core_holder_reset(game, out, appended);
+    return gt_core_holder_destroy(game, result);
+}
+
 // 0x0881F1DC (a0 = the text, a2 = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
 // Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $a1
 // on as the previous callee left it.

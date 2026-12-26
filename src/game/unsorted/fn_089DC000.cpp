@@ -151,6 +151,36 @@ GT_FUNCTION(0x089DCAACu, func_089DCAAC, Word, (Game &game, u32 self)) {
     return static_cast<u32>(static_cast<s32>(end - begin) >> 4);
 }
 
+// Converts the source's list of four-float rows (list selected by bit 9 of +0x140) into a container of four-float objects
+// and gives it to `object` (0x08A76ABC).
+GT_FUNCTION(0x089DCADCu, func_089DCADC, Void, (Game &game, u32 object, u32 source)) {
+    Frame frame(game, 0x60u);
+    const u32 rows = frame.at(0x10u);
+    const u32 vector = frame.at(0x14u);
+    const u32 saved_object = frame.at(0x20u);
+    put(game, saved_object, object);
+    const u32 list = source + 12u * ((word(game, source + 0x140u) >> 9) & 1u);
+    const u32 count = static_cast<u32>(signed_of(word(game, list + 0x120u) - word(game, list + 0x11Cu)) >> 4);
+    func_08A98C1C(game, rows, count);
+    for (u32 index = 0u; index < count; ++index) {
+        const u32 selected = (word(game, source + 0x140u) >> 9) & 1u;
+        const u32 row = word(game, source + 12u * selected + 0x11Cu) + (index << 4);
+        func_08A98C1C(game, vector, 3u);
+        for (u32 component = 0u; component < 4u; ++component) {
+            const u32 temporary = frame.at(0x0Cu - 4u * component);
+            const u32 target = word(game, word(game, vector) + 0x14u) + 4u * component;
+            adhoc_new_float_object(game, temporary, float_at(game, row + 4u * component));
+            if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+            gt_core_holder_destroy(game, temporary);
+        }
+        const u32 entry = word(game, word(game, rows) + 0x14u) + (index << 2);
+        if (entry != vector) gt_core_holder_reset(game, entry, word(game, vector));
+        gt_core_holder_destroy(game, vector);
+    }
+    func_08A76ABC(game, word(game, saved_object), rows);
+    gt_core_holder_destroy(game, rows);
+}
+
 // func_089DCCD0(this, n): resizes the vector of float[4] at +0x11C (+0x128 with bit 9 of +0x140) to n:
 // shrinking erases the tail (func_08C06570), growing appends (1, 1, 1, 1) values (func_08C0729C).
 GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, u32 self, u32 n)) {
@@ -513,6 +543,63 @@ GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, u32 effect, u32 a1)) 
         const auto size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
         if (n < size) func_08BF1080(game, vector, begin + n * 8u, end);
         else func_08BF1768(game, vector, end, n - size, frame.at(0u));
+    }
+}
+
+// Refills one of the object's two vectors of float pairs (the one the selector at +0x140 picks) from the object in `holder`:
+// one pair per element of it (virtual 0x7C counts, 0x84 gets an element, 0x54 reads a float). With no elements, empties the vector.
+GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, u32 self, u32 holder)) {
+    Frame frame(game, 0x70u);
+    put(game, frame.at(0x30u), holder);
+    const u32 bit = ((word(game, self + 0x140u) ^ 0x100u) >> 8) & 1u;
+    u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
+    const u32 base = self + 0x100u + bit * 12u;
+    if (count == 0u) {
+        put(game, frame.at(0x18u), 0u);
+        put(game, frame.at(0x1Cu), 0u);
+        put(game, frame.at(0x20u), 0u);
+        put(game, frame.at(0x18u), word(game, base + 4u));
+        put(game, base + 4u, 0u);
+        put(game, frame.at(0x1Cu), word(game, base + 8u));
+        put(game, base + 8u, 0u);
+        put(game, frame.at(0x20u), word(game, base + 0xCu));
+        put(game, base + 0xCu, 0u);
+        func_08BF0BF0(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
+        const u32 old_begin = word(game, frame.at(0x18u));
+        if (old_begin != 0u) gt_libc_free(game, old_begin);
+        return;
+    }
+    const u32 vector = base + 4u;
+    const u32 begin = word(game, vector);
+    const u32 elements = static_cast<u32>(static_cast<s32>(word(game, vector + 4u) - begin) >> 3);
+    if (count < elements) {
+        func_08BF1080(game, vector, begin + count * 8u, word(game, vector + 4u));
+    } else {
+        func_08BF1768(game, vector, word(game, vector + 4u), count - elements, frame.at(0x10u));
+    }
+    for (u32 index = 0u; index != count; ++index) {
+        object = word(game, word(game, frame.at(0x30u)));
+        if (object == 0u) gt_core_null_object_check(game);
+        call_virtual(game, object, 0x84u, {frame.at(0xCu), object, index});
+        const u32 first_entry = word(game, vector) + index * 8u;
+        const u32 current = word(game, frame.at(0xCu));
+        if (current == 0u) gt_core_null_object_check(game);
+        call_virtual(game, current, 0x84u, {frame.at(8u), current, 0u});
+        const u32 first_value = word(game, frame.at(8u));
+        if (first_value == 0u) gt_core_null_object_check(game);
+        put_float(game, first_entry, call_virtual(game, first_value, 0x54u, {first_value}).f0);
+        gt_core_holder_destroy(game, frame.at(8u));
+        const u32 second_entry = word(game, vector) + index * 8u;
+        const u32 writer = word(game, frame.at(0xCu));
+        if (writer == 0u) gt_core_null_object_check(game);
+        call_virtual(game, writer, 0x84u, {frame.at(4u), writer, 1u});
+        const u32 second_value = word(game, frame.at(4u));
+        if (second_value == 0u) gt_core_null_object_check(game);
+        put_float(game, second_entry + 4u, call_virtual(game, second_value, 0x54u, {second_value}).f0);
+        gt_core_holder_destroy(game, frame.at(4u));
+        gt_core_holder_destroy(game, frame.at(0xCu));
     }
 }
 

@@ -18,24 +18,6 @@ namespace st_08C33F44 {
 
 using namespace gt::game::structured;
 
-// Reads one signed byte from a stream object (virtual +0x108: buffer, length); 0 unless exactly one byte came.
-void func_08C39AF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 buffer = frame.at(0u);
-    const u32 count = call_virtual(rt, ctx, stream, 0x108u, {stream, buffer, 1u});
-    give(ctx, count == 1u ? static_cast<u32>(s8_at(rt, buffer)) : 0u);
-}
-
-// Reads one unsigned byte from a stream object (virtual +0x108: buffer, length); 0 unless exactly one byte came.
-void func_08C39CD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 buffer = frame.at(0u);
-    const u32 count = call_virtual(rt, ctx, stream, 0x108u, {stream, buffer, 1u});
-    give(ctx, count == 1u ? u8_at(rt, buffer) : 0u);
-}
-
 } // namespace st_08C33F44
 } // namespace gt::game
 
@@ -168,5 +150,3 @@ GT_FUNCTION(0x08C3D4F8u, func_08C3D4F8, Void, (Game &game, u32, u32 block)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C39AF8u, gt::game::st_08C33F44::func_08C39AF8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C39CD8u, gt::game::st_08C33F44::func_08C39CD8, gt::ReturnKind::Word);

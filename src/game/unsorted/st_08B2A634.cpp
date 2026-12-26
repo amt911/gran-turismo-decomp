@@ -28,39 +28,6 @@ static void send_value_636(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 va
 
 } // namespace
 
-// Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs 0x08C7B160(a0) first,
-// 1 closes only the second. Clears the state; returns the last close answer, or 0.
-void func_08B2D45C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state_address = 0x08D68CFCu;
-    const u32 value = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 state = word(rt, state_address);
-    u32 answer = 0u;
-    if (state == 1u || state == 2u || state == 3u) {
-        if (state == 1u) {
-        } else {
-            if (state == 3u) {
-                call(rt, ctx, 0x08C7B160u, {value});
-            } else {
-            }
-            call(rt, ctx, 0x08C7B158u, {0x08CB5400u, 0u, 0u});
-        }
-        answer = call(rt, ctx, 0x08C7B158u, {0x08CB541Cu, 0u, 0u});
-    }
-    put(rt, state_address, 0u);
-    give(ctx, answer);
-}
-
-// Sends the value 1 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-void func_08B2D78C(Runtime &rt, AllegrexContext &ctx) {
-    send_value_636(rt, ctx, argument(ctx, 0), 1u);
-}
-
-// Sends the value 2 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
-    send_value_636(rt, ctx, argument(ctx, 0), 2u);
-}
-
 } // namespace st_08B2A634
 } // namespace gt::game
 
@@ -258,6 +225,3 @@ GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B2D45Cu, gt::game::st_08B2A634::func_08B2D45C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2D78Cu, gt::game::st_08B2A634::func_08B2D78C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2D7D8u, gt::game::st_08B2A634::func_08B2D7D8, gt::ReturnKind::Word);

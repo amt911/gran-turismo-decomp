@@ -75,10 +75,6 @@ void clear_entries(Runtime &rt, AllegrexContext &ctx) {
     }
     put(rt, base + 0x1480u, 0u);
 }
-void func_08AB7924(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
-void func_08AB7D88(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
-void func_08AB7DEC(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
-
 // The lazy globals: the signed guard byte at `guard` (0x08B6441C reads it, 0x08B64494 re-arms it) and the 12-byte
 // object at `object`, zeroed (+8, +4, then +0 in the call's delay slot) the first time. v0 = the object, always.
 void lazy_global(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 object) {
@@ -102,6 +98,3 @@ void lazy_global(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 object) {
 } // namespace gt::game
 
 #define NEW1572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1572::name, gt::ReturnKind::kind)
-NEW1572(0x08AB7924u, func_08AB7924, Word);
-NEW1572(0x08AB7D88u, func_08AB7D88, Word);
-NEW1572(0x08AB7DECu, func_08AB7DEC, Word);

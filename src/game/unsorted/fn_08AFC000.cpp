@@ -744,6 +744,121 @@ GT_FUNCTION(0x08AFD7B0u, func_08AFD7B0, Void, (Game &game, u32 self, float first
       // 0x08C45E00 answers its a0; the last three callees leave v0 alone
 }
 
+// For an enabled self (half +0xE2 bit 0, word +0xD0 not negative) whose plane (+0x20.., 1.0) lies at or below the float +0x20
+// of self->+0xD8, builds a record (0x08BAC230, 0x08C45F58) whose negated plane goes into a frame vector and whose distance
+// 0x08BBBEC4 adds to the fourth float. For each 16-byte item of each 0x200-byte group at owner +0x80 (owner +0x7E groups;
+// count = word +0x1FC bits 8-11) whose 0x08C46364 distance from the plane vector is negative, 0x08B01D1C(a, &out, 0, b,
+// group, item, record, -1) makes an object (+0x30 = -distance, +0x24/+0x28 = half sums of owner +0x68/+0x64 with self
+// +0xC4/+0xC0, +0x2C = owner +0x6C x self +0xC8). A null object returns (out != 0); at the end out gets bit 0 on its half and
+// 0x08B012D8(out, a) runs. Returns (out != 0).
+GT_FUNCTION(0x08AFE0C4u, func_08AFE0C4, Word, (Game &game, u32 self, u32 first_argument, u32 second_argument)) {
+    Frame frame(game, 0xD0u);
+    put(game, frame.at(0x80u), first_argument);
+    put(game, frame.at(0x84u), second_argument);
+    if ((u16_at(game, self + 0xE2u) & 1u) == 0u || s32_at(game, self + 0xD0u) < 0) {
+        return 0u;
+    }
+    const u32 bounds = self + 0x20u;
+    const u32 origin = self + 0xB0u;
+    put_float(game, frame.at(0x40u), float_at(game, bounds));
+    put_float(game, frame.at(0x44u), float_at(game, bounds + 4u));
+    put_float(game, frame.at(0x48u), float_at(game, bounds + 8u));
+    put_float(game, frame.at(0x4Cu), 1.0f);
+    const float plane_distance = func_08C46364(game, origin, frame.at(0x40u));
+    if (float_at(game, word(game, self + 0xD8u) + 0x20u) < plane_distance) {
+        return 0u;
+    }
+    const u32 source = func_08BAC230(game, self);
+    put(game, frame.at(0x18u), source);
+    const u64 record_pair = func_08C45F58(game, frame.at(0x18u), origin);
+    const u32 record = static_cast<u32>(record_pair);
+    const u32 record_extra = static_cast<u32>(record_pair >> 32);
+    const u32 plane_vector = frame.at(0x50u);
+    const u32 plane = frame.at(0x60u);
+    put(game, frame.at(0x74u), record_extra);
+    put(game, frame.at(0x30u), record_extra);
+    put(game, frame.at(0x70u), record);
+    put(game, frame.at(0x2Cu), record);
+    const u32 normal = word(game, record);
+    put_float(game, plane, -float_at(game, normal));
+    put_float(game, plane + 4u, -float_at(game, normal + 4u));
+    put_float(game, plane + 8u, -float_at(game, normal + 8u));
+    put_float(game, plane + 0xCu, float_at(game, normal + 0xCu));
+    func_08C4624C(game, plane_vector, plane, record_extra);
+    put_float(game, plane, float_at(game, origin));
+    put_float(game, plane + 4u, float_at(game, origin + 4u));
+    put_float(game, plane + 8u, float_at(game, origin + 8u));
+    put(game, frame.at(0x14u), origin);
+    const float base_offset = float_at(game, frame.at(0x5Cu));
+    const float box_distance = func_08BBBEC4(game, plane, bounds);
+    const float offset = base_offset + box_distance;
+    u32 owner = word(game, self + 0xD8u);
+    put(game, frame.at(0x1Cu), 0u);
+    put_float(game, frame.at(0x5Cu), offset);
+    const u32 cursor = frame.at(0x20u);
+    if (u16_at(game, owner + 0x7Eu) != 0u) {
+        u32 group_index = 0u;
+        u32 group_offset = 0x80u;
+        do {
+            const u32 group = owner + group_offset;
+            const u32 end = group + bit_field(word(game, group + 0x1FCu), 8u, 4u) * 16u;
+            put(game, cursor, group);
+            if (end != group) {
+                u32 item_index = 0u;
+                do {
+                    const u32 item = func_08C45D84(game, cursor);
+                    const float distance = func_08C46364(game, item, plane_vector);
+                    if (distance < 0.0f) {
+                        const u32 entry = func_08C45D7C(game, cursor);
+                        const u64 pair_result = func_08BAE278(game, self, entry);
+                        const u32 pair_low = static_cast<u32>(pair_result);
+                        const u32 pair_high = static_cast<u32>(pair_result >> 32);
+                        put(game, frame.at(0x74u), pair_high);
+                        put(game, frame.at(0x28u), pair_high);
+                        put(game, frame.at(0x70u), pair_low);
+                        put(game, frame.at(0x24u), pair_low);
+                        func_08BAC284(game, plane, pair_low, pair_high);
+                        put_float(game, frame.at(0x34u), float_at(game, origin));
+                        put_float(game, frame.at(0x38u), float_at(game, origin + 4u));
+                        put_float(game, frame.at(0x3Cu), float_at(game, origin + 8u));
+                        put(game, frame.at(0xCu), frame.at(0x34u));
+                        put(game, frame.at(0x10u), origin);
+                        put(game, frame.at(0u), 0u);
+                        put(game, frame.at(4u), 0u);
+                        put(game, frame.at(8u), plane);
+                        const u32 object = func_08B01D1C(
+                            game, word(game, frame.at(0x80u)), frame.at(0x1Cu), 0u, word(game, frame.at(0x84u)),
+                            group_index, item_index, plane, 0xFFFFFFFFu);
+                        if (object == 0u) {
+                            return word(game, frame.at(0x1Cu)) != 0u ? 1u : 0u;
+                        }
+                        put_float(game, object + 0x30u, -distance);
+                        const u32 body = word(game, self + 0xD8u);
+                        put_float(game, object + 0x24u,
+                                  psp_mul(float_at(game, body + 0x68u) + float_at(game, self + 0xC4u), 0.5f));
+                        put_float(game, object + 0x28u,
+                                  psp_mul(float_at(game, body + 0x64u) + float_at(game, self + 0xC0u), 0.5f));
+                        const u32 body_again = word(game, self + 0xD8u);
+                        put_float(game, object + 0x2Cu,
+                                  psp_mul(float_at(game, body_again + 0x6Cu), float_at(game, self + 0xC8u)));
+                    }
+                    ++item_index;
+                    put(game, cursor, word(game, cursor) + 0x10u);
+                } while (word(game, cursor) != end);
+            }
+            owner = word(game, self + 0xD8u);
+            ++group_index;
+            group_offset += 0x200u;
+        } while (static_cast<s32>(group_index) < static_cast<s32>(u16_at(game, owner + 0x7Eu)));
+    }
+    const u32 out = word(game, frame.at(0x1Cu));
+    if (out != 0u) {
+        put16(game, out, u16_at(game, out) | 1u);
+        func_08B012D8(game, word(game, frame.at(0x1Cu)), word(game, frame.at(0x80u)));
+    }
+    return word(game, frame.at(0x1Cu)) != 0u ? 1u : 0u;
+}
+
 GT_FUNCTION(0x08AFEA88u, func_08AFEA88, Void, (Game &game, u32 first)) {
     (void)first;
     func_08AFE3F8(game, first, first + 0x5Cu, first);
@@ -788,6 +903,103 @@ GT_FUNCTION(0x08AFEB98u, func_08AFEB98, Void, (Game &game, u32 self, u32 vector)
     put(game, frame.at(4u), static_cast<u32>(second));
     func_08C464B4(game, frame.at(0xCu), word(game, static_cast<u32>(second)));
     func_08C468E4(game, self + 0x44u, frame.at(0xCu), word(game, frame.at(8u)));
+}
+
+// (object, rows, index, source, t0, position): composes the source's inverse rotation with the object's (a quaternion
+// product), writes the transformed rows of block `index` (0x200 bytes each) to `rows`, and copies 3 words to `position` if not null.
+GT_FUNCTION(0x08AFF7E0u, func_08AFF7E0, Void, (Game &game, u32 object, u32 rows, u32 index, u32 source, u32 field_t0, u32 position)) {
+    Frame frame(game, 0xE0u);
+    const u32 block_offset = (index << 9) + 0x80u;
+
+    const u32 rotation = func_08BAC230(game, source);
+    put(game, frame.at(0u), rotation);
+    put_float(game, frame.at(0x3Cu), -float_at(game, rotation));
+    put_float(game, frame.at(0x40u), -float_at(game, rotation + 4u));
+    put_float(game, frame.at(0x44u), -float_at(game, rotation + 8u));
+    put(game, frame.at(0x48u), word(game, rotation + 0xCu));
+
+    const u64 offset = func_08BAC270(game, object + 0x20u, field_t0);
+    const u32 offset_low = static_cast<u32>(offset);
+    const u32 offset_high = static_cast<u32>(offset >> 32);
+    put(game, frame.at(0x20u), offset_low);
+    put(game, frame.at(0x24u), offset_high);
+    put(game, frame.at(0xA0u), offset_low);
+    put(game, frame.at(0xA4u), offset_high);
+
+    const u64 turned = func_08BAC25C(game, frame.at(0x3Cu), frame.at(0x20u));
+    const u32 turned_low = static_cast<u32>(turned);
+    const u32 turned_high = static_cast<u32>(turned >> 32);
+    put(game, frame.at(0x28u), turned_low);
+    put(game, frame.at(0x2Cu), turned_high);
+    put(game, frame.at(0xA0u), turned_low);
+    put(game, frame.at(0xA4u), turned_high);
+
+    func_08BAC428(game, frame.at(0x4Cu), word(game, turned_high), word(game, turned_high + 4u));
+    func_08BAC284(game, frame.at(0x30u), word(game, frame.at(0x28u)), frame.at(0x4Cu));
+
+    const u64 operands = func_08BAC248(game, frame.at(0x3Cu), object);
+    const u32 operands_low = static_cast<u32>(operands);
+    const u32 operands_high = static_cast<u32>(operands >> 32);
+    put(game, frame.at(0x10u), operands_low);
+    put(game, frame.at(0x14u), operands_high);
+    put(game, frame.at(0xA0u), operands_low);
+    put(game, frame.at(0xA4u), operands_high);
+
+    const u64 factors = func_08C45E94(game, frame.at(0x10u), frame.at(0x30u));
+    const u32 factors_low = static_cast<u32>(factors);
+    const u32 factors_high = static_cast<u32>(factors >> 32);
+    put(game, frame.at(0xA0u), factors_low);
+    put(game, frame.at(0xA4u), factors_high);
+    put(game, frame.at(0x18u), factors_low);
+    put(game, frame.at(0x1Cu), factors_high);
+
+    const u32 right = word(game, factors_low + 4u);
+    const u32 left = word(game, factors_low);
+    const float right_w = float_at(game, right + 0xCu), left_w = float_at(game, left + 0xCu);
+    const float left_x = float_at(game, left), left_y = float_at(game, left + 4u), left_z = float_at(game, left + 8u);
+    const float right_x = float_at(game, right), right_y = float_at(game, right + 4u), right_z = float_at(game, right + 8u);
+
+    const float product_w = psp_mul(left_w, right_w) - psp_mul(left_x, right_x) - psp_mul(left_y, right_y) - psp_mul(left_z, right_z);
+    const float product_x = psp_mul(left_y, right_z) - psp_mul(left_z, right_y) + psp_mul(left_x, right_w) + psp_mul(left_w, right_x);
+    const float product_y = psp_mul(left_z, right_x) - psp_mul(left_x, right_z) + psp_mul(left_y, right_w) + psp_mul(left_w, right_y);
+    const float product_z = psp_mul(left_x, right_y) - psp_mul(left_y, right_x) + psp_mul(left_z, right_w) + psp_mul(left_w, right_z);
+
+    put_float(game, frame.at(0x4Cu), product_x);
+    put_float(game, frame.at(0x58u), product_w);
+    put_float(game, frame.at(0x50u), product_y);
+    put_float(game, frame.at(0x54u), product_z);
+    func_08C46184(game, frame.at(0x5Cu), frame.at(0x4Cu), factors_high);
+
+    const u32 block = word(game, object + 0xD8u) + block_offset;
+    const u32 size = word(game, block + 0x1FCu) & 0xF0u;
+    const u32 end = block + size;
+    if (end != block) {
+        put(game, frame.at(4u), block);
+        u32 last;
+        do {
+            const u32 entry = func_08C45D84(game, frame.at(4u));
+            const u64 result = func_08C45F1C(game, frame.at(0x5Cu), entry);
+            const u32 result_low = static_cast<u32>(result);
+            const u32 result_high = static_cast<u32>(result >> 32);
+            put(game, frame.at(8u), result_low);
+            put(game, frame.at(0xCu), result_high);
+            const u32 out = rows;
+            rows += 0x10u;
+            put(game, frame.at(0xA0u), result_low);
+            put(game, frame.at(0xA4u), result_high);
+            func_08C46A5C(game, out, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+            last = word(game, frame.at(4u)) + 0x10u;
+            put(game, frame.at(4u), last);
+        } while (end != last);
+    }
+    if (position != 0u) {
+        const u32 pos_y = word(game, frame.at(0x34u));
+        const u32 pos_z = word(game, frame.at(0x38u));
+        const u32 pos_x = word(game, frame.at(0x30u));
+        put(game, position + 4u, pos_y);
+        put(game, position, pos_x);
+        put(game, position + 8u, pos_z);
+    }
 }
 
 // 0x08AFFECC (a0 = the node): when bit 0 of the halfword at +0xE2 is clear, nothing happens and v0 is that zero bit.

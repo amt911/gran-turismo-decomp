@@ -6,6 +6,7 @@
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -258,6 +259,54 @@ GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, u32 self)) {
         result = call_address(game, 0x08A780B0u, {self});
     }
     func_08A5BC54(game, self);
+}
+
+// Registers the script class of the race operator on `self`: stores its class name through virtual method 0x108, keeps a weak
+// reference to the handle of func_08A76A94 at +0x38, then registers its constructor, destructor, methods and properties by name.
+GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, u32 self)) {
+    static constexpr u32 methods[][2] = {
+        {0x08C99B94u, 0x08824E88u}, {0x08C99BA4u, 0x08825848u}, {0x08C99BB0u, 0x088258D4u}, {0x08C99BBCu, 0x08824E38u},
+        {0x08C99BC8u, 0x08824DA0u}, {0x08C99BD8u, 0x08825960u}, {0x08C99BE8u, 0x08825AE8u}, {0x08C99BF0u, 0x08824D50u},
+        {0x08C99BFCu, 0x08825B74u}, {0x08C99C10u, 0x08824D00u}, {0x08C99C20u, 0x08825C00u}, {0x08C99C30u, 0x08824CB0u},
+        {0x08C99C38u, 0x08825FE4u}, {0x08C99C44u, 0x08824C60u}, {0x08C99C54u, 0x08826070u}, {0x08C99C60u, 0x08824C10u},
+        {0x08C99C70u, 0x08824BC0u}, {0x08C99C84u, 0x08824B70u}, {0x08C99C9Cu, 0x08824B20u}, {0x08C99CB8u, 0x088260FCu},
+        {0x08C99CD0u, 0x08824AD0u}, {0x08C99CE4u, 0x088261CCu}, {0x08C99CF8u, 0x0882629Cu}, {0x08C99D08u, 0x08826328u},
+        {0x08C99D24u, 0x088263B4u}, {0x08C99D38u, 0x08826440u}, {0x08C99D4Cu, 0x0882650Cu}, {0x08C99D64u, 0x08826628u},
+        {0x08C99D7Cu, 0x08826700u}, {0x08C99D94u, 0x088249F8u}, {0x08C99DACu, 0x088267D0u}, {0x08C99DBCu, 0x08824924u},
+        {0x08C99DCCu, 0x0882689Cu}, {0x08C99DDCu, 0x08826968u}, {0x08C99DF4u, 0x08826A4Cu}, {0x08C99E0Cu, 0x08826B80u},
+        {0x08C99E28u, 0x08826C50u}, {0x08C99E48u, 0x08826D9Cu}, {0x08C99E64u, 0x08826E68u}, {0x08C99E80u, 0x08826FB8u},
+        {0x08C99E9Cu, 0x088270E8u}, {0x08C99EB8u, 0x08827200u}, {0x08C99ED4u, 0x0882736Cu}, {0x08C99EF0u, 0x088274C0u},
+        {0x08C99F08u, 0x0882758Cu}, {0x08C99F24u, 0x08827658u}, {0x08C99F38u, 0x08827758u}, {0x08C99F4Cu, 0x08827890u},
+        {0x08C99F60u, 0x088279A4u}, {0x08C99F7Cu, 0x08827AB4u}, {0x08C99F94u, 0x08827B98u}, {0x08C99FACu, 0x08827D0Cu},
+        {0x08C99FC4u, 0x08827E7Cu}, {0x08C99FE0u, 0x08827F50u}, {0x08C99FFCu, 0x08828024u}, {0x08C9A018u, 0x088280F8u},
+        {0x08C9A038u, 0x088281CCu}, {0x08C9A058u, 0x088282A0u},
+    };
+    static constexpr u32 properties[][2] = {
+        {0x08C9A074u, 0x08828374u}, {0x08C9A080u, 0x08828494u}, {0x08C9A090u, 0x088285ACu}, {0x08C9A0A0u, 0x088286B8u},
+        {0x08C9A0B4u, 0x088287C4u}, {0x08C9A0CCu, 0x088288DCu}, {0x08C9A0E0u, 0x0882897Cu}, {0x08C9A0F8u, 0x08828A1Cu},
+        {0x08C9A108u, 0x08828ABCu}, {0x08C9A114u, 0x08828BA4u}, {0x08C9A124u, 0x08828C8Cu},
+    };
+    Frame frame(game, 0x20u);
+    const u32 name = frame.at(4u);
+    const u32 set_name = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name, 0x08C99B4Cu, frame.at(1u));
+    call_pointer(game, set_name, {self, name});
+    const u32 text = word(game, name);
+    const u32 representation = text - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08825808u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x08824710u);
+    for (const auto &method : methods) func_08B87108(game, self, method[0], method[1]);
+    u32 last = 0u;
+    for (const auto &property : properties) last = func_08B878E8(game, self, property[0], property[1], property[1]);
+    return last;
 }
 
 GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {

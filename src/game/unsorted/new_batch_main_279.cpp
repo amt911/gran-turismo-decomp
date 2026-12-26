@@ -132,141 +132,6 @@ inline u32 trunc_word(AllegrexContext &ctx, float value) { return ctx.fpu_float_
 // through a frame temporary (0x08B5C450 / 0x08B5D1E0 / 0x08B5D34C) before 0x08C548C4, 0x08B6534C with 2, the word at
 // + 0x10 and 0x08C54CFC with the word at + 0x14 finish. v0 = this.
 
-// 0x0895A0D8 (a0 = the object, a1 = the record to fill, a2 = a word stored at its + 0): reads the object's state at
-// + 8 and the animation at 0x08959180, and fills the record: the word from a2, a flag byte at + 4 (bits from the
-// state's + 0x5F8 / + 0x5F9, the low nibble signed, bit 4 from 0x08955990), three angle bytes at + 5 / + 6 (the
-// floats at + 0x534 / + 0x538 are truncated as half-degrees with 0x3C0EFA35, + 0x520 divided by it), the halfword at
-// + 0x30, two float pairs at + 8 / + 0x14 (from + 0x10 and + 0x6CC), the three floats at + 0x10 / + 0x1C from the
-// state and the three at + 0x20 from the animation object, then two halves at + 0x2C from the summed pairs of three
-// floats 0x08955300 returns, each scaled by 0x3DD0FAC6 and clamped to ±16000. v0 = the last halfword written.
-void func_0895A0D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 initial = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    const u32 state = word(rt, object + 8u);
-    put(rt, out, initial);
-    const u32 animation = call_set(rt, ctx, 0x08959180u, {word(rt, object), byte_u(rt, state)});
-    put8(rt, out + 4u, 0u);
-    put8(rt, out + 7u, byte_u(rt, animation + 0x76u));
-    const u32 raw = byte_u(rt, state + 0x5F8u);
-    put8(rt, out + 4u, static_cast<s32>(raw) < 0x10 ? sext8(raw) : 0xFu);
-    const u32 extra = call_set(rt, ctx, 0x08955990u, {object});
-    u32 flags = byte_u(rt, out + 4u);
-    if (extra != 0u) {
-        flags |= 0x10u;
-        put8(rt, out + 4u, flags);
-    }
-    flags = (byte_u(rt, state + 0x5F9u) << 5) | flags;
-    put8(rt, out + 4u, flags);
-    put16(rt, out + 0x30u, half_u(rt, state + 0x58Eu));
-    const float fifteen = 15.0f;
-    const float half_degrees = std::bit_cast<float>(0x3C0EFA35u);  // one half-degree in radians
-    const u32 first_angle = trunc_word(ctx, psp_mul(float_at(rt, state + 0x534u), fifteen));
-    const u32 second_angle = trunc_word(ctx, psp_mul(float_at(rt, state + 0x538u), fifteen));
-    put8(rt, out + 5u, (first_angle << 4) | second_angle);
-    const float divided = float_at(rt, state + 0x520u) / half_degrees;
-    put8(rt, out + 6u, trunc_word(ctx, divided));
-    for (u32 i = 0; i != 2u; ++i) {
-        put_float(rt, out + 8u + i * 4u, float_at(rt, state + 0x10u + i * 4u));
-        put_float(rt, out + 0x14u + i * 4u, float_at(rt, state + 0x6CCu + i * 4u));
-    }
-    put_float(rt, out + 0x10u, float_at(rt, state + 0x704u));
-    put_float(rt, out + 0x1Cu, float_at(rt, state + 0x6F8u));
-    put_float(rt, out + 0x20u, float_at(rt, animation + 0x7Cu));
-    put_float(rt, out + 0x24u, float_at(rt, animation + 0x80u));
-    put_float(rt, out + 0x28u, float_at(rt, animation + 0x84u));
-    put(rt, sp, 0u);
-    put(rt, sp + 4u, 0u);
-    for (u32 i = 0; i != 4u; ++i) {
-        const u32 values = call_set(rt, ctx, 0x08955300u, {object, i});
-        const float sum = float_at(rt, values + 0x88u) + float_at(rt, values + 0x8Cu);
-        const u32 slot = sp + (static_cast<u32>(static_cast<s32>(i) >> 1) * 4u);
-        put_float(rt, slot, float_at(rt, slot) + sum);
-    }
-    const float scale = std::bit_cast<float>(0x3DD0FAC6u);
-    for (u32 i = 0; i != 2u; ++i) {
-        const float scaled = psp_mul(float_at(rt, sp + i * 4u), scale);
-        u32 value = 0u;
-        if (16000.0f < scaled) {
-            value = 0x3E80u;
-        } else if (scaled < -16000.0f) {
-            value = static_cast<u32>(-0x3E80);
-        } else {
-            value = trunc_word(ctx, scaled);
-        }
-        put16(rt, out + 0x2Cu + i * 2u, value);
-        ctx.gpr[2] = value;
-    }
-}
-
-// 0x08B4235C (a0 = the object, a1 = a 0x18-byte setup block): starts the object's job. Already started (byte + 0xAD
-// set) answers 0 at once; otherwise it locks + 0x12C, runs 0x08B084A8 / 0x08B3FF98, stores the block's halfword + 2
-// (0x20 when zero) at + 0x934, releases the old + 0xB0 through its first virtual and 0x08B2CE7C, runs
-// 0x08B404C8, stores the address of the block at + 0xCE0 at + 0xC8, sets the buffer at + 0xCC from that block (0x20000) with 0x08B2C8A0, takes
-// the two 0x10-byte records 0x08B2CB18 finds for 0x648 / 0x4950 (0x08B3E900 / 0x08B47588 initialise them) and asks
-// the second one through its virtuals + 8 (with + 0xCC), + 0x28 / + 0x30 (the block's bytes + 0x10 / + 0x11) and + 0x5C
-// (0x4E9D), then 0x08B40080, the halfword + 0xB4 (the block's, or 0x4E20), 0x08B3FA98 and the + 0x40 virtual (the block
-// and the frame). A positive answer sets byte + 0xAD, runs 0x08B36018 on + 0x990 and 0x08B3F7CC on + 0xBB8 and
-// answers 1; any refusal answers 0 after the object's + 0x14 virtual. Both exits unlock + 0x12C. v0 = 1 or 0.
-void func_08B4235C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 setup = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0u);
-    u32 result = 0u;
-    if (byte_u(rt, object + 0xADu) == 0u) {
-        const u32 lock = object + 0x12Cu;
-        call_set(rt, ctx, 0x08B344E0u, {lock});
-        call_set(rt, ctx, 0x08B084A8u, {object});
-        call_set(rt, ctx, 0x08B3FF98u, {object});
-        const u32 limit = half_u(rt, setup + 2u);
-        put16(rt, object + 0x934u, limit != 0u ? limit : 0x20u);
-        if (word(rt, object + 0xB0u) != 0u) {
-            call_virtual(rt, ctx, word(rt, object + 0xB0u), 0u, {word(rt, object + 0xB0u)});
-            call_set(rt, ctx, 0x08B2CE7Cu, {object + 0xCCu, word(rt, object + 0xB0u)});
-            put(rt, object + 0xB0u, 0u);
-        }
-        call_set(rt, ctx, 0x08B404C8u, {object});
-        put(rt, object + 0xC8u, object + 0xCE0u);
-        call_set(rt, ctx, 0x08B2C8A0u, {object + 0xCCu, object + 0xCE0u, 0x20000u});
-        const u32 first = call_set(rt, ctx, 0x08B2CB18u, {object + 0xCCu, 0x648u, 0x10u});
-        if (first != 0u) call_set(rt, ctx, 0x08B3E900u, {first});
-        put(rt, object + 0x930u, first);
-        const u32 second = call_set(rt, ctx, 0x08B2CB18u, {object + 0xCCu, 0x4950u, 0x10u});
-        if (second != 0u) call_set(rt, ctx, 0x08B47588u, {second});
-        put(rt, object + 0xB0u, second);
-        bool ready = call_virtual(rt, ctx, second, 8u, {second, object + 0xCCu}) != 0u;
-        if (ready) {
-            call_virtual(rt, ctx, word(rt, object + 0xB0u), 0x28u, {word(rt, object + 0xB0u), byte_u(rt, setup + 0x10u)});
-            call_virtual(rt, ctx, word(rt, object + 0xB0u), 0x30u, {word(rt, object + 0xB0u), byte_u(rt, setup + 0x11u)});
-            put(rt, object + 0x98Cu, word(rt, setup + 8u));
-            put(rt, object + 0x988u, word(rt, setup + 0x14u));
-            call_set(rt, ctx, 0x08B40080u, {object});
-            ready = call_virtual(rt, ctx, word(rt, object + 0xB0u), 0x5Cu, {word(rt, object + 0xB0u), 0x4E9Du}) != 0u &&
-                    half_u(rt, object + 0xB4u) == 0u;
-        }
-        if (ready) {
-            const u32 timeout = half_u(rt, setup);
-            put16(rt, object + 0xB4u, timeout != 0u ? timeout : 0x4E20u);
-            call_set(rt, ctx, 0x08B3FA98u, {sp});
-            const bool started = call_virtual(
-                rt, ctx, word(rt, object + 0xB0u), 0x40u,
-                {word(rt, object + 0xB0u), half_u(rt, object + 0xB4u), sp}) != 0u;
-            if (started) {
-                call_set(rt, ctx, 0x08B36018u, {object + 0x990u, 0u, 0x348u});
-                call_set(rt, ctx, 0x08B3F7CCu, {object + 0xBB8u, sp});
-                put8(rt, object + 0xADu, 1u);
-                result = 1u;
-            }
-        }
-        if (result == 0u) call_virtual(rt, ctx, object, 0x14u, {object});
-        call_set(rt, ctx, 0x08B3457Cu, {lock});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AE8FAC (a0 = the node, f12 = a level): walks the sibling chain at node + 0x1C (only while the next node's + 8
 // word is not negative) and, for every node 0x08AE8EAC reports with (flags & 0x11) == 1, ORs (flags & 0x160) into the
 // caller's word at + 0xC and pushes two transforms with 0x08AE86F8 / 0x08AE87F8 — the level as f12, or the level
@@ -280,8 +145,6 @@ void func_08B4235C(Runtime &rt, AllegrexContext &ctx) {
 
 // v0 is compared for the Word ones, both halves for the pair 0x08C5F1C8 returns.
 #define NEW205(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_205::name, gt::ReturnKind::kind)
-NEW205(0x0895A0D8u, func_0895A0D8, Word);
-NEW205(0x08B4235Cu, func_08B4235C, Word);
 
 } // namespace new_batch_main_205
 } // namespace gt::game
@@ -471,77 +334,11 @@ void read_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gu
     ctx.gpr[2] = ret_first;
     ctx.gpr[3] = ret_second;
 }
-void func_08C60DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x70u);
-    read_pair(rt, ctx, frame, 8u);
-}
-
-// --- func_08A7F3D0 ---
-// 0x08A7F3D0 (a0 = a map, a1, a2 = the caller's, a3 = a doubly-linked list head): func_08A76E94(a0..a3) runs first.
-// When the list is empty (*a3 == a3) the work goes to func_08A7D1F8(a0, a2). Otherwise the head node's name (its word
-// +8) is copied into the frame by func_08B88F44, a value object (func_08A5D438, frame +0xC) is filled from it
-// (func_08A69654 copy, func_08A7D5FC(a0, object, copy), func_08A69D68 destroy of the copy) and, when the object is set,
-// an empty temporary (func_08A76AA0, frame +0x10) goes through the object's virtual slot 0x1C(a1). If the temporary
-// came back set, the head node is unlinked (func_08B5C094), its name released (empty holder 0x08D74FD0, func_08B60804 /
-// 0x08B8542C) and the node freed (func_08A5BC54, 0xC, 4); the temporary's virtual slot 0x100(a1, a2, a3) is called, then
-// a 12-byte node is made (func_08A5BC20(0xC, 4)) whose +8 is the copied name (func_08B88F44) and which is linked in
-// front of the head's next (func_08B5C078). Both the temporary and the object are destroyed (func_08A5B9EC) and the
-// copied name released. The assert texts are "HValue" 0x08CB1358 and "HObject" 0x08CB1350.
-void func_08A7F3D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 list = ctx.gpr[7];
-    call_set(rt, ctx, 0x08A76E94u, {self, first, second, list});
-    const u32 name = frame.at(8u);
-    const u32 object = frame.at(0xCu);
-    const u32 copied = frame.at(4u);
-    const u32 temporary = frame.at(0x10u);
-    const auto release_name = [&](u32 text, u32 scratch) {
-        if (text - 0xCu != kEmptyHolder &&
-            !(signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0)) {
-            call_set(rt, ctx, kFreeString, {text - 0xCu, scratch});
-        }
-    };
-    if (word(rt, list) == list) {
-        call_set(rt, ctx, 0x08A7D1F8u, {self, second});
-        return;
-    }
-    call_set(rt, ctx, 0x08B88F44u, {name, word(rt, list) + 8u});
-    call_set(rt, ctx, 0x08A5D438u, {object});
-    call_set(rt, ctx, 0x08A69654u, {copied, name});
-    call_set(rt, ctx, 0x08A7D5FCu, {self, object, copied});
-    call_set(rt, ctx, 0x08A69D68u, {copied});
-    if (word(rt, object) != 0u) {
-        call_set(rt, ctx, 0x08A76AA0u, {temporary});
-        const u32 handle = word(rt, object);
-        if (handle == 0u) call_set(rt, ctx, kAssert, {0x08CB1358u});
-        call_virtual_at(rt, ctx, handle, 0x1Cu, {handle, temporary, first});
-        if (word(rt, temporary) != 0u) {
-            const u32 node = word(rt, list);
-            call_set(rt, ctx, 0x08B5C094u, {node});
-            release_name(word(rt, node + 8u), frame.at(1u));
-            call_set(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-            const u32 handle2 = word(rt, temporary);
-            if (handle2 == 0u) call_set(rt, ctx, kAssert, {0x08CB1350u});
-            call_virtual_at(rt, ctx, handle2, 0x100u, {handle2, first, second, list});
-            const u32 next = word(rt, list);  // the asm reads *list in the allocator call's delay slot
-            const u32 fresh = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-            if (fresh + 8u != 0u) call_set(rt, ctx, 0x08B88F44u, {fresh + 8u, name});
-            call_set(rt, ctx, 0x08B5C078u, {fresh, next});
-        }
-        call_set(rt, ctx, kDestroy, {temporary});
-    }
-    call_set(rt, ctx, kDestroy, {object});
-    release_name(word(rt, name), frame.at(0u));
-}
-
 } // namespace
 } // namespace new_batch_206
 } // namespace gt::game
 
 #define NEW206(address, name, kind) GT_DECOMP(address, gt::game::new_batch_206::name, gt::ReturnKind::kind)
-NEW206(0x08A7F3D0u, func_08A7F3D0, Word);
-NEW206(0x08C60DE8u, func_08C60DE8, DoubleWord);
 
 // ---- from main-session batch 207 (draft 61783045b0b2c5d6498c9506d63aceb49c3989ec) ----
 // New batch main 207: functions the earlier batches wrote only as register-level bodies (or not at all), rewritten as

@@ -217,8 +217,6 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-void func_08828A1C(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0x0885D248u, 0x08A97A6Cu); }
-
 // 0x0885EA5C(object): the +0x5AC object's two probes decide the flag: 1 for a non-positive 64-bit value or an exact
 // zero below 0x3A99, 0 for a large value (after 0x2710 ticks) or a non-zero small one (after 0x3E8 ticks); v0 = the
 // flag, as the listing leaves it in v1.
@@ -236,4 +234,3 @@ void func_08828A1C(Runtime &rt, AllegrexContext &ctx) { guarded_value(rt, ctx, 0
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p3::name, gt::ReturnKind::kind)
-NEW534(0x08828A1Cu, func_08828A1C, Word);

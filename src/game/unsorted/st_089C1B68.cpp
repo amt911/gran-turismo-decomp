@@ -47,20 +47,6 @@ static void destroy_four_arrays_350(Runtime &rt, AllegrexContext &ctx, u32 objec
 
 } // namespace
 
-// Destructor of the object at a0: releases its four arrays and its base.
-void func_089CB2B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    destroy_four_arrays_350(rt, ctx, object, frame.at(0u));
-}
-
-// Destructor of the object at a0: releases its four arrays and its base.
-void func_089CB3F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    destroy_four_arrays_350(rt, ctx, object, frame.at(0u));
-}
-
 } // namespace st_089C1B68
 } // namespace gt::game
 
@@ -256,5 +242,3 @@ GT_FUNCTION(0x089CDFF0u, func_089CDFF0, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x089CB2B4u, gt::game::st_089C1B68::func_089CB2B4, gt::ReturnKind::Word);
-GT_DECOMP(0x089CB3F4u, gt::game::st_089C1B68::func_089CB3F4, gt::ReturnKind::Word);

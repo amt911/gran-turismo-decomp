@@ -472,6 +472,84 @@ GT_FUNCTION(0x08C0DCF0u, func_08C0DCF0, Void, (Game &game, u32 a0, u32 a1)) {
     }
 }
 
+// Inserts `count` copies of the element range `elements` at `position` of a container of 12-byte elements
+// {block at +0, end of the used part at +4, end of the block at +8}. A full block is replaced by a larger one;
+// otherwise the range is copied to a temporary on the frame and the tail is shifted up to make room.
+GT_FUNCTION(0x08C0E874u, func_08C0E874, Void, (Game &game, u32 container, u32 position, u32 count, u32 elements)) {
+    constexpr u32 element_estimate = 0xAAAAAAABu;  // the compiler's multiply for a division by 12
+    Frame frame(game, 0x60u);
+    put(game, frame.at(0x20u), count);  // the original reads the count back from here after its calls
+    if (count == 0u) return;
+    const u32 room = static_cast<u32>(static_cast<s32>(word(game, container + 8u) - word(game, container + 4u)) >> 2) * element_estimate;
+    if (room < count) {
+        const u32 used = static_cast<u32>(static_cast<s32>(word(game, container + 4u) - word(game, container)) >> 2) * element_estimate;
+        put(game, frame.at(0xCu), used);
+        if (0x15555555u - used < count) func_08B5ADDC(game, 0x08CA8644u);
+        const u32 grow = word(game, frame.at(used < count ? 0x20u : 0xCu));
+        const u32 total = used + grow;
+        const u32 bytes = total < used ? 0xFFFFFFFCu : total * 12u;
+        const u32 block = func_08A5BC20(game, bytes, 4u);
+        const u32 inserted = func_08C0E0F8(game, word(game, container), position, block);
+        func_08C0E1AC(game, inserted, word(game, frame.at(0x20u)), elements);
+        const u32 new_end = func_08C0E0F8(game, position, word(game, container + 4u), word(game, frame.at(0x20u)) * 12u + inserted);
+        func_08C0DC90(game, word(game, container), word(game, container + 4u));
+        const u32 old_block = word(game, container);
+        if (old_block != 0u) {
+            word(game, container + 8u);  // the size of the old block, which the release does not read
+            func_08A5BC54(game, old_block);
+        }
+        put(game, container + 8u, block + bytes);
+        put(game, container + 4u, new_end);
+        put(game, container, block);
+        return;
+    }
+    const u32 range_begin = word(game, elements);
+    const u32 range_size = (word(game, elements + 4u) - range_begin) & ~0x1Fu;
+    put(game, frame.at(0x10u), 0u);
+    put(game, frame.at(0x14u), 0u);
+    put(game, frame.at(0x18u), 0u);
+    const u32 copy = static_cast<u32>(gt_libc_memalign(game, 0x10u, range_size));
+    put(game, frame.at(0x18u), copy + range_size);
+    put(game, frame.at(0x10u), copy);
+    put(game, frame.at(0x14u), copy);
+    const u32 copy_end = func_08C0D7F8(game, word(game, elements), word(game, elements + 4u), copy);
+    put(game, frame.at(0x14u), copy_end);
+    const u32 end = word(game, container + 4u);
+    const u32 shifted = static_cast<u32>(static_cast<s32>(end - position) >> 2);
+    const u32 after = shifted * element_estimate;
+    const u32 wanted = word(game, frame.at(0x20u));
+    if (wanted < after) {
+        func_08C0E054(game, end - wanted * 12u, end, end);
+        u32 added = word(game, frame.at(0x20u));
+        const u32 moved = end - added * 12u;
+        const u32 steps = static_cast<u32>(static_cast<s32>(moved - position) >> 2) * element_estimate;
+        put(game, container + 4u, word(game, container + 4u) + added * 12u);
+        if (static_cast<s32>(steps) > 0) {
+            u32 source = end - 0xCu;
+            u32 target = moved - 0xCu;
+            for (u32 done = 0u;;) {
+                if (source != target) func_08C0E654(game, source, target);
+                if (++done == steps) break;
+                source -= 0xCu;
+                target -= 0xCu;
+            }
+            added = word(game, frame.at(0x20u));
+        }
+        func_08C0E814(game, position, position + added * 12u, frame.at(0x10u));
+    } else {
+        const u32 range = frame.at(0x10u);
+        func_08C0E30C(game, end, wanted - after, range);
+        const u32 filled = word(game, container + 4u) + (word(game, frame.at(0x20u)) - after) * 12u;
+        put(game, container + 4u, filled);
+        func_08C0E258(game, position, end, filled);
+        put(game, container + 4u, word(game, container + 4u) + (shifted << 2));
+        func_08C0E814(game, position, end, range);
+    }
+    const u32 copy_block = word(game, frame.at(0x10u));
+    func_08BE5888(game, copy_block, word(game, frame.at(0x14u)));
+    if (word(game, frame.at(0x10u)) != 0u) gt_libc_free(game, word(game, frame.at(0x10u)));
+}
+
 // 0x08C0EBC0 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
 // [a2, word(a0+4)) in 12-byte elements, each through 0x08C0E654 when destination and source differ, appends through
 // 0x08C0DCF0 and shrinks the container's size by the copied byte count with the low two bits cleared.

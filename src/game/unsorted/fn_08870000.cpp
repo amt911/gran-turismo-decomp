@@ -6,6 +6,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
 
@@ -435,6 +436,53 @@ GT_FUNCTION(0x08872940u, func_08872940, Word, (Game &game, u32 output, u32 self)
     }
     func_08B4AA34(game, output, output, word(game, self + 0x5Cu) + 0x18u);
     return output;
+}
+
+// Clears bit 0 of the flags (+0x100) of the member at self+0x5C, scales the source's float answer (slot 0x1C) by 0x0886B0F8 and 60 and
+// passes it on; when 0886B444(+8, 3) is zero and 0886A9A0(+4, 5) finds an object, applies its data and sets bit 0 again.
+GT_FUNCTION(0x08872E18u, func_08872E18, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x30u);
+    const u32 block = self + 0xCu;
+    const u32 member = word(game, self + 0x5Cu);
+    put(game, member + 0x100u, word(game, member + 0x100u) & ~1u);
+    float scale = call_virtual(game, source, 0x1Cu, {source}).f0;
+    scale = scale * func_0886B0F8(game, word(game, self + 8u));
+    func_088728C0(game, word(game, self + 0x5Cu), block);
+    func_08872054(game, word(game, self + 0x5Cu), scale * 60.0f);
+    if (func_0886B444(game, word(game, self + 8u), 3u) == 0u) {
+        const u32 found = func_0886A9A0(game, word(game, self + 4u), 5u);
+        if (found != 0u) {
+            func_0886F8CC(game);
+            func_0886F8E4(game);
+            const u32 target = word(game, self + 0x5Cu);
+            const u32 data = func_0886F8D4(game);
+            func_08872AC8(game, target, block, data);
+            const u32 flags = word(game, word(game, self + 0x5Cu) + 0x100u) | 1u;
+            put(game, word(game, self + 0x5Cu) + 0x100u, flags);
+        }
+    }
+    frame.close();
+    func_0890AEBC(game);
+}
+
+// Prints three vectors of an object (at +0x20, +0x2C, +0x38) and then the float at +0x10 to `target`, each float turned into a double.
+GT_FUNCTION(0x08872F28u, func_08872F28, Void, (Game &game, u32 object, u32 target)) {
+    Frame frame(game, 0x40u);
+    float last = 0.0f;
+    const auto print_vector = [&](u32 vector, u32 format, bool read_last) {
+        const u64 x = func_08B70F28(game, float_at(game, vector));
+        const u64 y = func_08B70F28(game, float_at(game, vector + 4u));
+        const u64 z = func_08B70F28(game, float_at(game, vector + 8u));
+        if (read_last) last = float_at(game, object + 0x10u);
+        func_08B96B54(game, target, format, static_cast<u32>(x), static_cast<u32>(x >> 32), static_cast<u32>(y), static_cast<u32>(y >> 32),
+                      static_cast<u32>(z), static_cast<u32>(z >> 32));
+    };
+    print_vector(object + 0x20u, 0x08C9F8F4u, true);
+    print_vector(object + 0x2Cu, 0x08C9F910u, false);
+    print_vector(object + 0x38u, 0x08C9F92Cu, false);
+    const u64 value = func_08B70F28(game, last);
+    frame.close();
+    func_08B96B54(game, target, 0x08C9F948u, static_cast<u32>(value), static_cast<u32>(value >> 32));
 }
 
 // 0x08873260 (a0 = this, a1 = a flag byte, a2 = a name): bit 3 of the command block's +0x100 word comes from the flag's

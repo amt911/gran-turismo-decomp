@@ -219,9 +219,6 @@ void call_through_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[3] = word(rt, frame.at(4u));
     ctx.gpr[2] = ctx.gpr[16];
 }
-void func_08C670F8(Runtime &rt, AllegrexContext &ctx) { call_through_pair(rt, ctx, 0x08C66DACu); }
-void func_08C67EE0(Runtime &rt, AllegrexContext &ctx) { call_through_pair(rt, ctx, 0x08C67BD8u); }
-
 // 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30,
 // the words at a1 and a2) gets the scale as f12, and 0x08B3457C unlocks it (a tail call). f20 carries the scale over the
 // calls and is put back before the jump, as the asm does.
@@ -248,5 +245,3 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
 } // namespace gt::game
 
 #define NEW927(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_927::name, gt::ReturnKind::kind)
-NEW927(0x08C670F8u, func_08C670F8, DoubleWord);
-NEW927(0x08C67EE0u, func_08C67EE0, DoubleWord);

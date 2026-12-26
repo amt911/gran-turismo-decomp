@@ -13,69 +13,6 @@ namespace st_08A1D904 {
 
 using namespace gt::game::structured;
 
-// out = a0 (holder to assign), which = a1 (selector 1 or 2), source = a2 (array of object pointers). Selector 1 builds
-// one value from source[0], selector 2 from source[0] and source[1] (virtual slot 0xC into temporaries, 0x08A4D2D4,
-// 0x08A97A6C, assigned to out), then releases the temporaries; v0 = last release answer (2 for other selectors).
-void func_08A1F5D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 which = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const auto fetch = [&](u32 pointer, u32 slot) {
-        if (pointer == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-            give(ctx, 0u);
-            return false;
-        }
-        call_virtual(rt, ctx, pointer, 0xCu, {slot, pointer});
-        return true;
-    };
-    if (which == 1u) {
-        if (!fetch(word(rt, source), frame.at(0xCu))) return;
-        const u32 built = call(rt, ctx, 0x08A4D2D4u, {word(rt, 0x08CF68E8u), word(rt, frame.at(0xCu)), 0u});
-        call(rt, ctx, 0x08A97A6Cu, {frame.at(8u), built});
-        const u32 held = word(rt, frame.at(8u));
-        if (out != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {out, held});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        const u32 pointer = word(rt, frame.at(0xCu));
-        const u32 block = pointer - 0xCu;
-        if (block == 0x08D74FD0u) {
-            give(ctx, 0x08D74FD0u);
-            return;
-        }
-        const u32 freed = call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(freed) > 0) return;
-        call(rt, ctx, 0x08B8542Cu, {block, frame.at(2u)});
-        return;
-    }
-    if (which != 2u) {
-        give(ctx, 2u);
-        return;
-    }
-    if (!fetch(word(rt, source), frame.at(0xCu))) return;
-    if (!fetch(word(rt, source + 4u), frame.at(0x10u))) return;
-    const u32 built = call(rt, ctx, 0x08A4D2D4u, {word(rt, 0x08CF68E8u), word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u))});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4u), built});
-    const u32 held = word(rt, frame.at(4u));
-    if (out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, held});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    u32 pointer = word(rt, frame.at(0x10u));
-    u32 last = 0x08D74FD0u;
-    if (pointer - 0xCu != 0x08D74FD0u) {
-        last = call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(last) <= 0) last = call(rt, ctx, 0x08B8542Cu, {pointer - 0xCu, frame.at(1u)});
-    }
-    pointer = word(rt, frame.at(0xCu));
-    const u32 block = pointer - 0xCu;
-    if (block == 0x08D74FD0u) {
-        give(ctx, last);
-        return;
-    }
-    const u32 freed = call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(freed) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
-}
-
 } // namespace st_08A1D904
 } // namespace gt::game
 
@@ -143,4 +80,3 @@ GT_FUNCTION(0x08A23A10u, func_08A23A10, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A1F5D4u, gt::game::st_08A1D904::func_08A1F5D4, gt::ReturnKind::Word);

@@ -47,16 +47,6 @@ static void copy_record_114(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Starts a query on self (a0) for the words a1/a2, with value a3, count t0, and t1/t2 handed on to 0x08B52B70.
-void func_08AFA88C(Runtime &rt, AllegrexContext &ctx) {
-    start_query_114(rt, ctx, 0u, argument(ctx, 5), argument(ctx, 6));
-}
-
-// Starts a query on self (a0) for the words a1/a2, with value a3, count t0, and t1 handed on to 0x08B52B70 (flag 1).
-void func_08AFAE68(Runtime &rt, AllegrexContext &ctx) {
-    start_query_114(rt, ctx, 1u, 0u, argument(ctx, 5));
-}
-
 } // namespace st_08AF77DC
 } // namespace gt::game
 
@@ -269,5 +259,3 @@ GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AFA88Cu, gt::game::st_08AF77DC::func_08AFA88C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFAE68u, gt::game::st_08AF77DC::func_08AFAE68, gt::ReturnKind::Word);

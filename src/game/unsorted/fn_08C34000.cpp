@@ -1,5 +1,6 @@
 // Functions from 08C34000 on, in address order.
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AA.hpp"
@@ -199,6 +200,44 @@ GT_FUNCTION(0x08C34238u, func_08C34238, Void, (Game &game, u32 self)) {
 GT_FUNCTION(0x08C34248u, func_08C34248, Void, (Game &game, u32 self, u32 a1)) {
     Frame frame(game, 0x10u);
     func_08AAACF4(game, self, a1);
+}
+
+// Builds an iterator holder from args[0], appends the items it yields to out (each through the holder slot 0x84 and func_08C34248),
+// and destroys the temporary holders; out is a1, args is a2, a0 is unused.
+GT_FUNCTION(0x08C34358u, func_08C34358, Word, (Game &game, u32, u32 out, u32 args)) {
+    Frame frame(game, 0x30u);
+    const u32 holder4 = frame.at(4u), holder8 = frame.at(8u), item_holder = frame.at(0xCu), holder0 = frame.at(0u);
+    u32 object = word(game, args);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 kind = call_virtual(game, object, 0x94u, {object}).v0;
+    func_08C31A00(game, out, kind);
+    object = word(game, args);
+    if (object == 0u) gt_core_null_object_check(game);
+    call_virtual(game, object, 0xA8u, {holder8, object});
+    const auto append_item = [&](u32 target, u32 flag) {
+        const u32 holder = word(game, item_holder);
+        if (holder == 0u) gt_core_null_object_check(game);
+        call_virtual(game, holder, 0x84u, {target, holder, flag});
+        func_08C34248(game, out, target);
+        gt_core_holder_destroy(game, target);
+    };
+    for (;;) {
+        object = word(game, holder8);
+        if (object == 0u) gt_core_null_object_check(game);
+        u32 cursor = word(game, object + 0x14u);
+        const u32 more = call_virtual(game, cursor, 8u, {cursor}).v0;
+        if (more == 0u) break;
+        cursor = word(game, object + 0x14u);
+        call_virtual(game, cursor, 0xCu, {cursor});
+        object = word(game, holder8);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 item = word(game, object + 0x14u);
+        func_08A76ABC(game, item_holder, item + 4u);
+        append_item(holder4, 0u);
+        append_item(holder0, 1u);
+        gt_core_holder_destroy(game, item_holder);
+    }
+    return gt_core_holder_destroy(game, holder8);
 }
 
 // The same list destruction as 0x08BE9B60, with 0x1C-byte nodes, recursing on itself (asm: jal 0x08C345A8).

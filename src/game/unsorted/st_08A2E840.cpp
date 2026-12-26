@@ -46,65 +46,6 @@ static u32 integer_argument_362(Runtime &rt, AllegrexContext &ctx, u32 arguments
 
 } // namespace
 
-// Stores into the holder `self` a new boolean object with the answer of 0x08B09818 for the global service.
-void func_08A2F858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 0x08CF0000u);
-    const u32 value = call(rt, ctx, 0x08B09818u, {word(rt, 0x08CF6648u)});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), value});
-    assign_and_destroy_362(rt, ctx, self, frame.at(0u));
-}
-
-// Stores into the holder `self` a new integer object with the field +0x12A8 of the service's job data.
-void func_08A30418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 0x08CF0000u);
-    const u32 jobs = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), word(rt, jobs + 0x12A8u)});
-    assign_and_destroy_362(rt, ctx, self, frame.at(0u));
-}
-
-// Stores into the holder `self` a new boolean object with the flag byte +5 of the service's job data.
-void func_08A30870(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 0x08CF0000u);
-    const u32 jobs = call(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), u8_at(rt, jobs + 5u)});
-    assign_and_destroy_362(rt, ctx, self, frame.at(0u));
-}
-
-// Stores into the holder `self` an integer object: the byte read by 0x08B31950 when it succeeds, else 0.
-void func_08A30DAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x08B31950u, {0x08D69170u, frame.at(0u)}) != 0u) {
-        call(rt, ctx, guest::new_integer_object, {frame.at(8u), u8_at(rt, frame.at(0u))});
-        assign_and_destroy_362(rt, ctx, self, frame.at(8u));
-    } else {
-        call(rt, ctx, guest::new_integer_object, {frame.at(4u), 0u});
-        assign_and_destroy_362(rt, ctx, self, frame.at(4u));
-    }
-}
-
-// Stores into the holder `self` the object that 0x08A76AAC makes from 0x08CF6ED8.
-void func_08A30E98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A76AACu, {frame.at(0u), 0x08CF6ED8u});
-    assign_and_destroy_362(rt, ctx, self, frame.at(0u));
-}
-
-// Stores into the holder `self` the object that 0x08A6D2D4 makes from the string at 0x08CFF348.
-void func_08A31B0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(0u), 0x08CFF348u});
-    assign_and_destroy_362(rt, ctx, self, frame.at(0u));
-}
-
 } // namespace st_08A2E840
 } // namespace gt::game
 
@@ -284,9 +225,3 @@ GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A2F858u, gt::game::st_08A2E840::func_08A2F858, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30418u, gt::game::st_08A2E840::func_08A30418, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30870u, gt::game::st_08A2E840::func_08A30870, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30DACu, gt::game::st_08A2E840::func_08A30DAC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A30E98u, gt::game::st_08A2E840::func_08A30E98, gt::ReturnKind::Word);
-GT_DECOMP(0x08A31B0Cu, gt::game::st_08A2E840::func_08A31B0C, gt::ReturnKind::Word);

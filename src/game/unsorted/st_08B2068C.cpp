@@ -13,54 +13,6 @@ namespace st_08B2068C {
 
 using namespace gt::game::structured;
 
-// Builds a packet in `packet`: header (total size, id) then three length-prefixed fields from a (u16 count of halves),
-// b (bit count at +4, padded even) and c (u16 byte count, padded even); missing fields get their empty forms.
-void func_08B215B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 packet = argument(ctx, 0);
-    const u32 id = argument(ctx, 1);
-    const u32 a = argument(ctx, 2), b = argument(ctx, 3), c = argument(ctx, 4);
-    const u32 body = packet + 4u;
-    GuestFrame frame(ctx, 0x30u);
-    u32 at;
-    if (a == 0u) {
-        put16(rt, packet + 4u, 4u);
-        put16(rt, body + 2u, 0u);
-        at = packet + 8u;
-    } else {
-        const u32 length = (u16_at(rt, a + 2u) * 2u) + 4u;
-        call(rt, ctx, guest::memcpy, {body, a, length});
-        at = body + length;
-        put16(rt, packet + 4u, length);
-    }
-    u32 next;
-    if (b == 0u) {
-        put16(rt, at, 6u);
-        put16(rt, at + 2u, 0u);
-        put8(rt, at + 4u, 0u);
-        next = at + 6u;
-    } else {
-        const u32 bytes = static_cast<u32>(static_cast<s32>(u8_at(rt, b + 4u) + 7u) >> 3);
-        const u32 size = (bytes + 6u) & ~1u;
-        call(rt, ctx, guest::memset, {at, 0u, size});
-        call(rt, ctx, guest::memcpy, {at, b, bytes + 5u});
-        next = at + size;
-        put16(rt, at, size);
-    }
-    u32 end;
-    if (c == 0u || u16_at(rt, c) == 0u) {
-        put16(rt, next, 2u);
-        end = next + 2u;
-    } else {
-        const u32 size = (u16_at(rt, c) + 1u) & ~1u;
-        call(rt, ctx, guest::memset, {next, 0u, size});
-        call(rt, ctx, guest::memcpy, {next, c, u16_at(rt, c)});
-        end = next + size;
-        put16(rt, next, size);
-    }
-    put16(rt, packet + 2u, id);
-    put16(rt, packet, end - body + 4u);
-}
-
 } // namespace st_08B2068C
 } // namespace gt::game
 
@@ -259,4 +211,3 @@ GT_FUNCTION(0x08B26B28u, func_08B26B28, Void, (Game &game, u32 self, u32 start, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B215B8u, gt::game::st_08B2068C::func_08B215B8, gt::ReturnKind::Void);

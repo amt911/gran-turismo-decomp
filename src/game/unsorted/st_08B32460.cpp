@@ -12,37 +12,6 @@ namespace st_08B32460 {
 
 using namespace gt::game::structured;
 
-// Seeks the file fd (0x08B33AF4, 0x08B33ACC, then sceIoLseek 0x08C7A880 with fd, a1, offset_low = a2,
-// offset_high = a3, whence = t0). If the seek did not schedule a retry (0x08B33A7C == 0) and
-// 0x08B2DE00 is non-zero, the answer becomes 0x80020321:0. A negative high word with a retry pending
-// starts another round; otherwise the 64-bit answer (v0:v1) is returned.
-void func_08B33B30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 fd = argument(ctx, 0);
-    const u32 offset_low = argument(ctx, 2);
-    const u32 offset_high = argument(ctx, 3);
-    const u32 whence = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    u32 low = 0u, high = 0u;
-    for (;;) {
-        call(rt, ctx, 0x08B33AF4u, {});
-        call(rt, ctx, 0x08B33ACCu, {fd});
-        const u64 seek = call_wide(rt, ctx, 0x08C7A880u, {fd, argument(ctx, 1), offset_low, offset_high, whence});
-        low = static_cast<u32>(seek);
-        high = static_cast<u32>(seek >> 32);
-        const bool retry = call(rt, ctx, 0x08B33A7Cu, {fd}) != 0u;
-        if (!retry && call(rt, ctx, 0x08B2DE00u, {}) != 0u) {
-            low = 0x80020321u;
-            high = 0u;
-            break;
-        }
-        if (static_cast<s32>(high) < 0 && retry) {
-            continue;
-        }
-        break;
-    }
-    give_pair(ctx, low, high);
-}
-
 } // namespace st_08B32460
 } // namespace gt::game
 
@@ -132,4 +101,3 @@ GT_FUNCTION(0x08B38D70u, func_08B38D70, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B33B30u, gt::game::st_08B32460::func_08B33B30, gt::ReturnKind::Word);

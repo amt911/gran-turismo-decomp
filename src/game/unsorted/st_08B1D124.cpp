@@ -14,69 +14,6 @@ namespace st_08B1D124 {
 
 using namespace gt::game::structured;
 
-// Looks up the 64-bit value entry for key a0 and returns its pair in v0/v1 (kinds 4 and 5 convert
-// float or pair); on a miss returns (a2, a3).
-void func_08B1D9C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    const u32 fallback_low = argument(ctx, 2);
-    const u32 fallback_high = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 holder = call(rt, ctx, 0x08B1DEB4u, {0x08D68A94u, key});
-    u32 low = fallback_low;
-    u32 high = fallback_high;
-    if (holder != 0u) {
-        const u32 entry = word(rt, holder);
-        if (entry != 0u) {
-            const u32 kind = word(rt, entry);
-            if (kind < 6u) {
-                switch (kind) {
-                case 0u:
-                    low = word(rt, entry + 8u);
-                    high = static_cast<u32>(static_cast<s32>(low) >> 31);
-                    break;
-                case 1u:
-                    low = word(rt, entry + 8u);
-                    high = 0u;
-                    break;
-                case 4u: {
-                    const float value = float_at(rt, entry + 8u);
-                    call_full(rt, ctx, 0x08B6F4D0u, {}, {value});
-                    low = given(ctx);
-                    high = given_high(ctx);
-                    break;
-                }
-                case 5u: {
-                    const u32 pair_low = word(rt, entry + 8u);
-                    const u32 pair_high = word(rt, entry + 0xCu);
-                    call_full(rt, ctx, 0x08B6F300u, {pair_low, pair_high});
-                    low = given(ctx);
-                    high = given_high(ctx);
-                    break;
-                }
-                default:
-                    low = word(rt, entry + 8u);
-                    high = word(rt, entry + 0xCu);
-                    break;
-                }
-            }
-        }
-    }
-    give_pair(ctx, low, high);
-}
-
-// Gets the singleton record from 0x08B200F0 and tail-calls its vtable slot 8 with the record as a0.
-void func_08B20168(Runtime &rt, AllegrexContext &ctx) {
-    GuestResult got;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        got = call_full(rt, ctx, 0x08B200F0u, {});
-    }
-    const u32 record = got.v0;
-    const u32 table = word(rt, record);
-    const u32 target = word(rt, table + 8u);
-    tail_call(ctx, target, {record, got.a1});
-}
-
 } // namespace st_08B1D124
 } // namespace gt::game
 
@@ -257,5 +194,3 @@ GT_FUNCTION(0x08B20330u, func_08B20330, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B1D9C8u, gt::game::st_08B1D124::func_08B1D9C8, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B20168u, gt::game::st_08B1D124::func_08B20168, gt::ReturnKind::Word);

@@ -43,6 +43,5 @@ void holder_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     static const ::gt::core::HolderVirtualRegistrar GT_DECOMP_CAT(gt_holder_virtual_, __LINE__){(entry), (slot_offset)}; \
     GT_DECOMP(entry, gt::core::holder_virtual, gt::ReturnKind::Word)
 
-GT_DECOMP_HOLDER_VIRTUAL(0x08ABCA48u, 0x44u);
 
 // Batch 164: more members of the 0x08ABB64C family (tools.family_rows), verified by synthetic cases.

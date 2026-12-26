@@ -3,6 +3,7 @@
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -282,6 +283,102 @@ GT_FUNCTION(0x0897CE9Cu, func_0897CE9C, Word, (Game &game, u32 self, u32 value, 
     }
     put(game, self + 0x17Cu, 0x00FFFFFFu);
     return 1u;
+}
+
+// Per-frame handler for a held button: updates self's counters and state, spawns effects, and notifies the entity.
+// self is the handler object; returns nothing and leaves the entity notification call's result out of scope.
+GT_FUNCTION(0x0897D118u, func_0897D118, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x60u);
+    const u32 pressed_byte = u8_at(game, self + 0x1B4u);
+    if (pressed_byte != 0u) return;
+    put(game, self + 0x1B0u, word(game, self + 0x1B0u) + 1u);
+    const u32 entity = func_08977260(game, self);
+    const u32 handle = func_089AAC8C(game, entity);
+    const u32 active = u8_at(game, entity + 0x6Eu);
+    if (active == 0u) return;
+    if (handle == 0u) return;
+    const u32 flags = word(game, entity + 0x70u);
+    func_089AA95C(game, entity, frame.at(0x14u), frame.at(0x18u));
+    u32 pressed = 0u;
+    if ((flags & 4u) != 0u) {
+        pressed = func_0897CE9C(game, self, 0u, entity, handle) != 0u ? 1u : 0u;
+    }
+    const u32 has_bit0 = flags & 1u;
+    if (has_bit0 != 0u) {
+        if (func_089A8FF4(game) == 0u) {
+            const u32 buttons = func_08977270(game, self, 0u);
+            if ((buttons & 0x30000u) != 0u) put(game, self + 0x1B0u, 0u);
+            if (func_0897C698(game, self, 0u, entity, handle) != 0u) pressed = 1u;
+        } else if (func_089A8FFC(game) != 0u) {
+            pressed = 1u;
+        }
+    }
+    func_089AA95C(game, entity, frame.at(0x1Cu), frame.at(0x20u));
+    if ((flags & 0x10u) != 0u) {
+        const u32 before = truncated_word(float_at(game, frame.at(0x14u)));
+        const u32 after = truncated_word(float_at(game, frame.at(0x1Cu)));
+        if (before != after) {
+            u32 attachment = func_089AA544(game, entity);
+            if (attachment == 0u) attachment = func_089AA5A0(game, entity);
+            if (attachment != 0u) {
+                const u32 holder = frame.at(0x10u);
+                func_089C3C04(game, holder, entity, attachment, float_at(game, frame.at(0x1Cu)),
+                              float_at(game, frame.at(0x20u)));
+                func_0897783C(game, self, holder);
+                gt_core_holder_destroy(game, holder);
+                pressed = 1u;
+            }
+        }
+    }
+    if (has_bit0 != 0u) {
+        const u32 buttons = func_08977270(game, self, 0u);
+        u32 state = u8_at(game, self + 0x160u);
+        const bool counting = pressed == 0u && (buttons & 0x400000u) != 0u;
+        bool check_first = false;
+        if (counting) {
+            put(game, self + 0x164u, word(game, self + 0x164u) + 1u);
+            check_first = state == 0u;
+        } else {
+            put(game, self + 0x164u, 0u);
+            if (state < 2u) {
+                state = 0u;
+                put8(game, self + 0x160u, 0u);
+                check_first = true;
+            }
+        }
+        if (check_first && word(game, self + 0x168u) < word(game, self + 0x164u)) {
+            state = 1u;
+            put8(game, self + 0x160u, 1u);
+        }
+        if (state == 1u && word(game, self + 0x16Cu) < word(game, self + 0x164u) - word(game, self + 0x168u)) {
+            const float x = float_at(game, frame.at(0x1Cu));
+            const float y = float_at(game, frame.at(0x20u));
+            put8(game, self + 0x160u, 2u);
+            const u32 object = func_08A5BC20(game, 0x40u, 4u);
+            func_089D6378(game, object, entity, handle, 0xFFD6u, 0x10u, 0u, x, y);
+            put(game, object, 0x08CC9758u);
+            put8(game, object + 0x3Cu, 0u);
+            put(game, frame.at(4u), object);
+            func_089D5E8C(game, frame.at(0xCu), frame.at(4u));
+            func_0897783C(game, self, frame.at(0xCu));
+            gt_core_holder_destroy(game, frame.at(0xCu));
+            state = u8_at(game, self + 0x160u);
+        }
+        if (state == 2u && word(game, self + 0x164u) < word(game, self + 0x168u)) {
+            const float x = float_at(game, frame.at(0x1Cu));
+            const float y = float_at(game, frame.at(0x20u));
+            put8(game, self + 0x160u, 0u);
+            const u32 object = func_08A5BC20(game, 0x3Cu, 4u);
+            func_089D6378(game, object, entity, handle, 0xFFD6u, 0x10u, 0u, x, y);
+            put(game, object, 0x08CC9888u);
+            put(game, frame.at(0u), object);
+            func_089D5E8C(game, frame.at(8u), frame.at(0u));
+            func_0897783C(game, self, frame.at(8u));
+            gt_core_holder_destroy(game, frame.at(8u));
+        }
+    }
+    if (pressed != 0u) put(game, self + 0x1B0u, 0u);
+    func_089B0950(game, entity);
 }
 
 // func_0897D4AC(x) -> the global 0x08CF40A0 after linking x in front of it (x's +0xC = the old value) when x is set; the guard
@@ -787,6 +884,113 @@ GT_FUNCTION(0x0897EA2Cu, func_0897EA2C, Word, (Game &game, u32 self, u32 handle)
         func_08969190(game, self, 0x08CF6ED8u);
     }
     return func_0897E798(game, self, handle);
+}
+
+// Script-binding setup on the object a0: builds a helper object through the virtual at +0x108, swaps the object's +0x38
+// holder for a retained new one (0x08965B18), then registers the script names (0x08B8850C, 0x08B87108, 0x08BEEBB4,
+// 0x08B878E8) with their handlers.
+GT_FUNCTION(0x0897EBCCu, func_0897EBCC, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 helper = frame.at(4u);
+    const u32 scratch = frame.at(1u);
+
+    // The helper object: the virtual +0x108 (looked up before the helper is built) runs on it.
+    const u32 method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, helper, 0x08CA3400u, scratch);
+    call_pointer(game, method, {self, helper});
+
+    // Tear down the object at frame + 4 (the helper's previous content), unless it is the sentinel.
+    const u32 object = word(game, helper);
+    const u32 node = object - 0xCu;
+    if (node != 0x08D74FD0u) {
+        if (signed_of(func_08B60804(game, object - 4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, node);
+    }
+
+    // The new holder (retained when there is one) replaces the one at +0x38, which is released when there is one.
+    const u32 replacement = func_08965B18(game);
+    if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, replacement);
+
+    // Name/handler registrations, in the order of the original.
+    func_08B8850C(game, self, 0x08CF6F14u, 0x0898307Cu);
+    auto bind = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
+    auto bind_ee = [&](u32 name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
+    auto bind2 = [&](u32 name, u32 first, u32 second) { func_08B878E8(game, self, name, first, second); };
+    bind(0x08CA3498u, 0x0897E9E0u);
+    bind(0x08CA34A0u, 0x0897E994u);
+    bind_ee(0x08CA34A8u, 0x0897F474u);
+    bind2(0x08CA34ACu, 0x0897FDE0u, 0x0897F54Cu);
+    bind2(0x08CA34B4u, 0x0897E2D0u, 0x0897E2D8u);
+    bind2(0x08CA34BCu, 0x0897FEBCu, 0x0897FEBCu);
+    bind2(0x08CA33C8u, 0x0897FFA4u, 0x0897FFA4u);
+    bind(0x08CA34C8u, 0x0897E948u);
+    bind(0x08CA34D4u, 0x0897E8DCu);
+    bind2(0x08CA34E0u, 0x089800E8u, 0x089800E8u);
+    bind2(0x08CA34F0u, 0x089801B4u, 0x089801B4u);
+    bind2(0x08CA3500u, 0x08980280u, 0x08980280u);
+    bind2(0x08CA350Cu, 0x0898037Cu, 0x0898037Cu);
+    bind(0x08CA3518u, 0x08980470u);
+    bind2(0x08CA3524u, 0x089804F8u, 0x089804F8u);
+    bind2(0x08CA352Cu, 0x0898060Cu, 0x0898060Cu);
+    bind2(0x08CA3534u, 0x0898071Cu, 0x0898071Cu);
+    bind2(0x08CA353Cu, 0x08980870u, 0x08980870u);
+    bind2(0x08CA354Cu, 0x0898097Cu, 0x0898097Cu);
+    bind2(0x08CA3560u, 0x08980A84u, 0x08980A84u);
+    bind2(0x08CA3574u, 0x08980B8Cu, 0x08980B8Cu);
+    bind2(0x08CA3580u, 0x08980C94u, 0x08980C94u);
+    bind2(0x08CA358Cu, 0x08980D9Cu, 0x08980D9Cu);
+    bind2(0x08CA3598u, 0x08980E98u, 0x08980E98u);
+    bind2(0x08CA35A0u, 0x08980F94u, 0x08980F94u);
+    bind2(0x08CA35A8u, 0x08981120u, 0x08981120u);
+    bind2(0x08CA35B0u, 0x08981230u, 0x08981230u);
+    bind2(0x08CA35C4u, 0x08981334u, 0x08981334u);
+    bind2(0x08CA35D8u, 0x08981438u, 0x08981438u);
+    bind2(0x08CA35E8u, 0x0898152Cu, 0x0898152Cu);
+    bind2(0x08CA35F8u, 0x08981620u, 0x08981620u);
+    bind2(0x08CA3600u, 0x08981718u, 0x08981718u);
+    bind2(0x08CA3608u, 0x08981810u, 0x08981810u);
+    bind2(0x08CA3618u, 0x08981904u, 0x08981904u);
+    bind2(0x08CA3628u, 0x08981A28u, 0x08981A28u);
+    bind2(0x08CA3638u, 0x08981B28u, 0x08981B28u);
+    bind2(0x08CA3648u, 0x08981C1Cu, 0x08981C1Cu);
+    bind2(0x08CA3658u, 0x08981D40u, 0x08981D40u);
+    bind2(0x08CA3668u, 0x08981E40u, 0x08981E40u);
+    bind2(0x08CA3674u, 0x08981F34u, 0x08981F34u);
+    bind2(0x08CA3684u, 0x0898203Cu, 0x0898203Cu);
+    return func_08B87108(game, self, 0x08CA3690u, 0x0897E884u);
+}
+
+// Argument 0 is this, argument 1 a string-like object: when its length word (-0xC) is non-zero, builds a text on the
+// frame, looks it up and hands the found text (or the argument) to 0x0897F1D8, then releases the frame strings.
+GT_FUNCTION(0x0897F34Cu, func_0897F34C, Void, (Game &game, u32 self, u32 text)) {
+    Frame frame(game, 0x30u);
+    const u32 buffer = frame.at(8u);
+    const u32 found_slot = frame.at(4u);
+    const u32 sentinel = 0x08D74FD0u;
+    const u32 data_of_text = word(game, text);
+    if (word(game, data_of_text - 0xCu) == 0u) return;
+    // Releases the string at `slot` (its node is the pointer - 0xC); a positive count answer keeps it.
+    const auto release = [&](u32 slot) {
+        const u32 data = word(game, slot);
+        const u32 node = data - 0xCu;
+        if (node == sentinel) return;
+        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+        func_08B8542C(game, node);
+    };
+    func_08BEEED0(game, buffer, 0x08CA369Cu, text);
+    const u32 key = func_089BD4DC(game, self);
+    const u32 found = func_08968668(game, key, self + 0x1E0u, buffer);
+    if (found != 0u) {
+        func_08B85EB8(game, found_slot, found, frame.at(2u));
+        func_0897F1D8(game, self, found_slot);
+        release(found_slot);
+    } else {
+        func_0897F1D8(game, self, text);
+    }
+    release(buffer);
 }
 
 GT_FUNCTION(0x0897F89Cu, func_0897F89C, Word, (Game &game, u32 self)) {

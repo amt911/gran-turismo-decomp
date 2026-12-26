@@ -275,26 +275,7 @@ void func_08A9DB10_body(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08AFB5B4(Runtime &rt, AllegrexContext &ctx) { func_08AFB5B4_body(rt, ctx); }
-void func_08B23EF4(Runtime &rt, AllegrexContext &ctx) { func_08B23EF4_body(rt, ctx); }
-void func_08B23BF0(Runtime &rt, AllegrexContext &ctx) { func_08B23BF0_body(rt, ctx); }
-void func_08B23C8C(Runtime &rt, AllegrexContext &ctx) { func_08B23C8C_body(rt, ctx); }
-void func_08A9A5F8(Runtime &rt, AllegrexContext &ctx) { func_08A9A5F8_body(rt, ctx); }
-void func_08AC6704(Runtime &rt, AllegrexContext &ctx) { func_08AC6704_body(rt, ctx); }
-void func_08B1BFD8(Runtime &rt, AllegrexContext &ctx) { func_08B1BFD8_body(rt, ctx); }
-void func_08A62B98(Runtime &rt, AllegrexContext &ctx) { func_08A62B98_body(rt, ctx); }
-void func_08A9DB10(Runtime &rt, AllegrexContext &ctx) { func_08A9DB10_body(rt, ctx); }
-
 } // namespace new_batch_main_1126
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1126::name, gt::ReturnKind::kind)
-NEWM(0x08AFB5B4u, func_08AFB5B4, Word);
-NEWM(0x08B23EF4u, func_08B23EF4, Word);
-NEWM(0x08B23BF0u, func_08B23BF0, Word);
-NEWM(0x08B23C8Cu, func_08B23C8C, Word);
-NEWM(0x08A9A5F8u, func_08A9A5F8, Word);
-NEWM(0x08AC6704u, func_08AC6704, Word);
-NEWM(0x08B1BFD8u, func_08B1BFD8, Word);
-NEWM(0x08A62B98u, func_08A62B98, Word);
-NEWM(0x08A9DB10u, func_08A9DB10, Word);

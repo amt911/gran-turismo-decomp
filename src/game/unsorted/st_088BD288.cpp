@@ -43,35 +43,6 @@ static float add_single_r479(float a, float b) {
 
 } // namespace
 
-// Updates the object at a0: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at
-// +0xE0, stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
-void func_088CF6D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    put_float(rt, frame.at(0x10u), float_argument(ctx, 8u));  // the caller's f20
-    const float saved_value = float_at(rt, object + 0x13Cu);
-    const float ratio = call_float(rt, ctx, 0x088CEF88u, {object}) / saved_value;
-    put_float(rt, object + 0xE8u, saved_value);
-    if (ratio < float_of(0x3D4CCCCDu)) {
-        put(rt, object + 0xE0u, 0u);
-    } else {
-        u32 mode = 4u;
-        if (ratio < float_of(0x3DCCCCCDu)) mode = 1u;
-        else if (ratio < float_of(0x3E19999Au)) mode = 2u;
-        else if (ratio < float_of(0x3E4CCCCDu)) mode = 3u;
-        put(rt, object + 0xE0u, mode);
-        give(ctx, mode);
-    }
-    const u32 index = call(rt, ctx, 0x088CF6D0u, {object});
-    const float value = call_float(rt, ctx, 0x088CEF98u, {object});
-    const float first = float_at(rt, object + 0xD0u);
-    const float second = float_at(rt, object + 0xD4u);
-    put_float(rt, object + 0xECu + index * 4u, value);
-    put(rt, object + 0xD4u, 0u);
-    put_float(rt, object + 0xD0u, add_single_r479(first, second));
-}
-
 } // namespace st_088BD288
 } // namespace gt::game
 
@@ -202,4 +173,3 @@ GT_FUNCTION(0x088D80D4u, func_088D80D4, Void, (Game &game, u32 object, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x088CF6D8u, gt::game::st_088BD288::func_088CF6D8, gt::ReturnKind::Word);

@@ -13,28 +13,6 @@ namespace st_089312B0 {
 
 using namespace gt::game::structured;
 
-// Looks up key (a1) through 0x089364AC twice (tag 0, then 0x26); on a found pair calls 0x08935B10(target, key, low, high) and returns its v0, else 0.
-void func_08935B88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    u32 owner = call(rt, ctx, 0x089363FCu);
-    call_full(rt, ctx, 0x089364ACu, {owner, key, 0u});
-    u32 low = given(ctx);
-    u32 high = given_high(ctx);
-    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        owner = call(rt, ctx, 0x089363FCu);
-        call_full(rt, ctx, 0x089364ACu, {owner, key, 0x26u});
-        low = given(ctx);
-        high = given_high(ctx);
-        if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-            give(ctx, 0u);
-            return;
-        }
-    }
-    call(rt, ctx, 0x08935B10u, {target, key, low, high});
-}
-
 } // namespace st_089312B0
 } // namespace gt::game
 
@@ -150,4 +128,3 @@ GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08935B88u, gt::game::st_089312B0::func_08935B88, gt::ReturnKind::Word);

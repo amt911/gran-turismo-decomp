@@ -23,103 +23,6 @@ static void raise_field_r214(Runtime &rt, AllegrexContext &ctx, u32 address, u32
 
 } // namespace
 
-// Leaf over two car-like records p (a0) and q (a1): projects q - p on p's axes, takes the clearances between the boxes and
-// either keeps the smallest in out (t0) +0x58/+0x5C/+0x60 with a byte at +0x4A/+0x4B, or raises out+0x44 (tag a2 at +0x51
-// unless -1); a3 & 0xFF suppresses some of the raises.
-void func_088C3D5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 p = argument(ctx, 0);
-    const u32 q = argument(ctx, 1);
-    const u32 tag = argument(ctx, 2);
-    const u32 quiet = argument(ctx, 3) & 0xFFu;
-    const u32 out = argument(ctx, 4);
-    const float d0 = float_at(rt, q + 0x28u) - float_at(rt, p + 0x28u);
-    const float d1 = float_at(rt, q + 0x2Cu) - float_at(rt, p + 0x2Cu);
-    const float d2 = float_at(rt, q + 0x30u) - float_at(rt, p + 0x30u);
-    const float ax = float_at(rt, p + 0x34u);
-    const float ay = float_at(rt, p + 0x38u);
-    const float az = float_at(rt, p + 0x3Cu);
-    const float bx = float_at(rt, p + 0x40u);
-    const float by = float_at(rt, p + 0x44u);
-    const float bz = float_at(rt, p + 0x48u);
-    const float f8 = d0 * ax + d1 * ay + d2 * az;
-    const float f7 = d0 * bx + d1 * by + d2 * bz;
-    float f6;
-    if (0.0f < f8) f6 = f8 - (float_at(rt, p + 0x4Cu) + float_at(rt, q + 0x58u));
-    else f6 = -f8 - (float_at(rt, p + 0x58u) + float_at(rt, q + 0x4Cu));
-    float f5;
-    if (0.0f < f7) f5 = f7 - (float_at(rt, p + 0x54u) + float_at(rt, q + 0x60u));
-    else f5 = -f7 - (float_at(rt, p + 0x60u) + float_at(rt, q + 0x54u));
-    const float f1 = bx * (float_at(rt, q + 0x64u) - float_at(rt, p + 0x64u)) +
-                     by * (float_at(rt, q + 0x68u) - float_at(rt, p + 0x68u)) +
-                     bz * (float_at(rt, q + 0x6Cu) - float_at(rt, p + 0x6Cu));
-    give(ctx, q + 0x64u);
-    float f3 = f5;
-    if (-0.1f < f6) {
-        if (0.0f < f7) {
-            if (f1 < 0.0f) f3 = f5 + f1;
-        } else if (0.0f < f1) {
-            f3 = f5 + f1 * -0.1f;
-        }
-    }
-    if (f3 < 0.3f && -0.1f < f6) {
-        const u32 slot = 0.0f < f8 ? 0x58u : 0x5Cu;
-        if (!(f6 < float_at(rt, out + slot))) return;
-        put_float(rt, out + slot, f6);
-        u32 value = 0u;
-        if (f5 < 0.0f) {
-            const u32 truncated = ctx.fpu_float_to_word(f5 * -100.0f, 1u);
-            value = 0xFAu;
-            if (truncated < 0xFBu) value = truncated & 0xFFu;
-            give(ctx, static_cast<u32>(truncated < 0xFBu));
-        }
-        put8(rt, out + (slot == 0x58u ? 0x4Au : 0x4Bu), value);
-        return;
-    }
-    if (f7 < 0.0f) return;
-    if (0.2f < f6) return;
-    if (f5 < float_at(rt, out + 0x60u)) put_float(rt, out + 0x60u, f5);
-    float limit = 0.0f;
-    if (f5 < 0.5f && f8 < 0.5f) {
-        limit = 1.0f;
-        if (-0.5f < f8) {
-            if (quiet != 0u) return;
-            give(ctx, 0xFFFFFFFFu);
-            if (!(float_at(rt, out + 0x44u) < limit)) return;
-            if (tag != 0xFFFFFFFFu) put8(rt, out + 0x51u, tag);
-            put_float(rt, out + 0x44u, limit);
-            return;
-        }
-    }
-    if (0.0f < f1) {
-        if (f5 < 0.5f) limit = 0.08f;
-        else if (f5 < 4.0f) limit = 0.02f;
-        give(ctx, 0xFFFFFFFFu);
-        if (!(float_at(rt, out + 0x44u) < limit)) return;
-        if (tag != 0xFFFFFFFFu) put8(rt, out + 0x51u, tag);
-        put_float(rt, out + 0x44u, limit);
-        return;
-    }
-    float speed = f5;
-    if (speed < 0.05f) speed = 0.05f;
-    const float neg = -f1;
-    const float ratio = speed / neg;
-    if (5.0f < ratio) {
-        limit = 0.1f;
-        if (!(speed < 0.5f)) {
-            limit = 0.05f;
-            if (!(speed < 4.0f)) limit = 0.0f;
-        }
-    } else {
-        limit = 1.0f;
-        if (!(ratio < 1.0f) && !(5.55f < neg)) limit = 0.5f;
-    }
-    if (quiet != 0u) return;
-    give(ctx, 0xFFFFFFFFu);
-    if (!(float_at(rt, out + 0x44u) < limit)) return;
-    if (tag != 0xFFFFFFFFu) put8(rt, out + 0x51u, tag);
-    put_float(rt, out + 0x44u, limit);
-}
-
 } // namespace st_088C38AC
 } // namespace gt::game
 
@@ -201,4 +104,3 @@ GT_FUNCTION(0x088C38ACu, func_088C38AC, Void, (Game &game, u32 a, u32 b, u32 a2)
 
 } // namespace gt::game
 
-GT_DECOMP(0x088C3D5Cu, gt::game::st_088C38AC::func_088C3D5C, gt::ReturnKind::Word);

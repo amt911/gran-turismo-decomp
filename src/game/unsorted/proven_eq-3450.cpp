@@ -119,23 +119,12 @@ void copy_field_at_14(Runtime &rt, AllegrexContext &ctx, Field kind) {
 
 } // namespace
 
-// 0x08ACC13C: jal 0x08ACC0EC(this), then release the member at +4.
-void func_08ACC13C(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC0ECu); }
-// func_08ACC13C with other constants:
-void func_08ACB5BC(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACB4F8u); }
-
-// 0x08ACC9D0: jal 0x08ACC6B4(this), then release the member at +4.
-void func_08ACC9D0(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC6B4u); }
-
 // 0x08A877D0: copy the float at +0x14 of a1 to a0 (f0); v0 = a0.
 
 // 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3450::name, gt::ReturnKind::kind)
-NEWM(0x08ACC13Cu, func_08ACC13C, Word);
-NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
-NEWM(0x08ACC9D0u, func_08ACC9D0, Word);
 
 } // namespace new_batch_main_3450
 } // namespace gt::game

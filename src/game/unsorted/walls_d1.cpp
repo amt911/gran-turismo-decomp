@@ -227,71 +227,8 @@ constexpr u32 kEnter = 0x08B34888u;
 constexpr u32 kLeave = 0x08B34B24u;
 constexpr u32 kSetState = 0x08A1369Cu;
 
-void func_08A13BE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 path = frame.at(0u);
-    const u32 lock = self + 0x10u;
-    const u32 request = self + 0x178u;
-    const u32 player = self + 0x240u;
-    const u32 size = self + 0x5Cu;
-    for (u32 running = 0u;; running = 1u) {
-        (void)call_full(rt, ctx, kSetState, {self, 0u});
-        (void)call_full(rt, ctx, kEnter, {lock});
-        put_byte(rt, self + 0x1F9u, running);
-        put_byte(rt, self + 0x40u, 0u);
-        (void)call_full(rt, ctx, 0x08B28C04u, {lock});
-        put_byte(rt, self + 0x1F9u, 0u);
-        (void)call_full(rt, ctx, kLeave, {lock});
-        const u32 quit = byte_at(rt, self + 0x41u);
-        if (quit != 0u) {
-            ctx.gpr[2] = quit;
-            return;
-        }
-        (void)call_full(rt, ctx, 0x08A13604u, {self, 0u});
-        (void)call_full(rt, ctx, kEnter, {lock});
-        (void)call_full(rt, ctx, 0x08A19AE4u, {request, self + 0x140u});
-        put(rt, self + 0x1C4u, 0u);
-        put(rt, self + 0x1C0u, 0u);
-        put(rt, size + 4u, 0u);
-        put(rt, size + 8u, 0u);
-        put(rt, size + 0xCu, 0u);
-        const u32 previous = byte_at(rt, request + 0x15u);
-        put_byte(rt, request + 0x15u, 0u);
-        put(rt, self + 0xCu, 1u);
-        (void)call_full(rt, ctx, kLeave, {lock});
-        (void)call_full(rt, ctx, 0x08A19A9Cu, {request, path, 0x80u});
-        const u32 pair = self + 0x1A0u;
-        const u32 extra = (word(rt, pair) != 0u && word(rt, pair + 4u) != 0u) ? pair : 0u;
-        (void)call_full(rt, ctx, 0x08ACCCA0u, {player, byte_at(rt, request + 0x16u)});
-        (void)call_full(rt, ctx, 0x08ACDEF0u, {player, path, extra});
-        if (call_full(rt, ctx, 0x08ACCCA8u, {player}).v0 != 0u && call_full(rt, ctx, kSetState, {self, 2u}).v0 != 0u) {
-            (void)call_full(rt, ctx, 0x08ACCD2Cu, {player});
-            (void)call_full(rt, ctx, 0x08ACE9DCu, {player, 0u, size, word(rt, self + 0x1BCu)});
-            (void)call_full(rt, ctx, 0x08ACCDFCu, {player, 0u, word(rt, self + 0x48u), word(rt, self + 0x4Cu)});
-            if (call_full(rt, ctx, 0x08ACCC60u, {player, word(rt, self + 0x784u)}).v0 != 0u) {
-                (void)call_full(rt, ctx, 0x08ACEB40u, {player, word(rt, self + 0x784u), self + 0xA0u, 0x2000u});
-                (void)call_full(rt, ctx, 0x08ACCC50u, {player, word(rt, self + 0x784u), previous ^ 1u});
-                const u32 state = call_full(rt, ctx, 0x08ACCC60u, {player, word(rt, self + 0x784u)}).v0;
-                put_byte(rt, request + 0x15u, state);
-            }
-            (void)call_full(rt, ctx, kEnter, {lock});
-            (void)call_with_float(rt, ctx, 0x08ACD174u, {player}, float_at(rt, request + 0x18u));
-            (void)call_full(rt, ctx, 0x08A13654u, {self, 1u});
-            (void)call_full(rt, ctx, kLeave, {lock});
-            (void)call_full(rt, ctx, 0x08A13604u, {self, 1u});
-            (void)call_full(rt, ctx, 0x08B28C44u, {self + 0x200u});
-            (void)call_full(rt, ctx, 0x08ACE760u, {player});
-            (void)call_full(rt, ctx, 0x08A13654u, {self, 0u});
-        }
-        (void)call_full(rt, ctx, kSetState, {self, 3u});
-        (void)call_full(rt, ctx, 0x08ACDD14u, {player});
-    }
-}
-
 }  // namespace
 }  // namespace walls_d1
 }  // namespace gt::game
 
 GT_DECOMP(0x08C6F004u, gt::game::walls_d1::func_08C6F004, gt::ReturnKind::Word);
-GT_DECOMP(0x08A13BE0u, gt::game::walls_d1::func_08A13BE0, gt::ReturnKind::Word);

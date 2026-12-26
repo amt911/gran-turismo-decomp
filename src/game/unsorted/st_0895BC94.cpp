@@ -39,62 +39,6 @@ private:
 
 } // namespace
 
-// Scans the four entries func_08955300(owner, index) returns (index 0..3) for the first whose float at +0x90 is not 0
-// (f20 is held at 0 during the scan and restored at the end); answers 1 when one is found, 0 otherwise. a0 = owner.
-void func_0895C0C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    const HeldFloat20 zero_f20(rt, ctx, frame, 0x10u, 0.0f);
-    for (u32 index = 0u; index != 4u; ++index) {
-        call(rt, ctx, 0x08955300u, {owner, index});
-        const float value = float_at(rt, given(ctx) + 0x90u);
-        if (!(value == 0.0f)) {
-            give(ctx, 1u);
-            return;
-        }
-    }
-    give(ctx, 0u);
-}
-
-// Float helper: scales f14 by 2*pi, squares f13, multiplies f12 by the scaled f14 and then f14 by that product, divides by
-// the squared f13 and stores the results to *a1 (f14) and *a0 (f13).
-void func_0895EDD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out_ratio = argument(ctx, 0);
-    const u32 out_angle = argument(ctx, 1);
-    const float angle = register_value(ctx, 14u);
-    const float radius = register_value(ctx, 13u);
-    const float factor = register_value(ctx, 12u);
-    const float full_turn = float_of(0x40C90FDBu);
-    const float turned = angle * full_turn;
-    const float radius_sq = radius * radius;
-    const float product = turned * factor;
-    const float result = turned * product;
-    put_float(rt, out_angle, result);
-    put_float(rt, out_ratio, result / radius_sq);
-}
-
-// Locks object + 0x40 (0x08B34888), inserts value into object + 8 (0x08BE4120) and counts its entries (0x08BE3B38 with
-// 0x80); when the count equals object[0x3C] calls 0x08B34CA0, then tail-calls the unlock 0x08B34B24(object + 0x40).
-// v1 holds object[0x3C]. a0 = object, a1 = value.
-void func_0896264C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
-        const u32 lock = object + 0x40u;
-        const u32 inner = object + 8u;
-        call(rt, ctx, 0x08B34888u, {lock});
-        call(rt, ctx, 0x08BE4120u, {inner, value});
-        const u32 count = call(rt, ctx, 0x08BE3B38u, {inner, 0x80u});
-        const u32 expected = word(rt, object + 0x3Cu);
-        give_high(ctx, expected);
-        if (count == expected) call(rt, ctx, 0x08B34CA0u, {lock});
-    }
-    tail_call(ctx, 0x08B34B24u, {object + 0x40u});
-}
-
 } // namespace st_0895BC94
 } // namespace gt::game
 
@@ -225,6 +169,3 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, u32 out, u32 owner, u
 
 } // namespace gt::game
 
-GT_DECOMP(0x0895C0C8u, gt::game::st_0895BC94::func_0895C0C8, gt::ReturnKind::Word);
-GT_DECOMP(0x0895EDD8u, gt::game::st_0895BC94::func_0895EDD8, gt::ReturnKind::Word);
-GT_DECOMP(0x0896264Cu, gt::game::st_0895BC94::func_0896264C, gt::ReturnKind::Word);

@@ -81,7 +81,6 @@ void func_088728B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_088A5CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[4] = word(rt, G[2] + 0x4C8u) + 0x690u; jump(ctx, 0x08944AACu); }
 void func_08909AF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[14] = float_at(rt, G[5] + 8u); ctx.fpr[12] = float_at(rt, G[5]); ctx.fpr[13] = float_at(rt, G[5] + 4u); jump(ctx, 0x08909A5Cu); }
 void func_08A1C1E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; jump(ctx, 0x08B2D61Cu); }
-void func_08AD791C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = float_at(rt, G[4] + 0x14u); ctx.fpr[14] = psp_mul(ctx.fpr[0], ctx.fpr[14]); ctx.fpr[13] = psp_mul(ctx.fpr[0], ctx.fpr[13]); jump(ctx, 0x08AD78C8u); }
 void func_08C76264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[6] -= G[5]; G[5] -= G[2]; jump(ctx, 0x08C75FF8u); }
 
 #undef G
@@ -98,5 +97,4 @@ void func_08C76264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // HOT168(0x088A5CC0u, func_088A5CC0, Word);  // no comparable synthetic case yet
 // HOT168(0x08909AF0u, func_08909AF0, Word);  // no comparable synthetic case yet
 // HOT168(0x08A1C1E0u, func_08A1C1E0, Word);  // no comparable synthetic case yet
-HOT168(0x08AD791Cu, func_08AD791C, Word);
 // HOT168(0x08C76264u, func_08C76264, Word);  // no comparable synthetic case yet

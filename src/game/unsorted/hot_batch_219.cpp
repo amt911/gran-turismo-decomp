@@ -298,16 +298,9 @@ void apply_member_values_with_tail(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08A27538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_member_percentage(rt, ctx); }
-void func_08A290B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_string_member(rt, ctx, 0x08B1DA9Cu); }
-void func_08BAACA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_element_array(rt, ctx); }
 void func_08BECB24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); G[18] = G[4]; G[4] = G[8]; G[16] = G[8]; G[17] = G[6]; call_here(rt, ctx, 0x08AA2A30u); G[4] = frame.at(0u); G[5] = G[16] + 4u; G[19] = G[2]; call_here(rt, ctx, 0x089761DCu); G[5] = word(rt, G[18] + 0x18u); G[17] = word(rt, G[17]); G[6] = word(rt, G[18] + 0x14u); G[4] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[17] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[18] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[18] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[18] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[19]; G[6] = frame.at(0u); call_here(rt, ctx, G[2]); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0x1Cu)); G[17] = word(rt, frame.at(0x14u)); } }
-void func_08A27610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_member_percentage(rt, ctx); }
-void func_08A276E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_member_percentage(rt, ctx); }
-void func_08A29190(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_string_member(rt, ctx, 0x08B1D9C8u); }
 // 0x08B94DF8: the unique tree insert (insert 0x08B94D30, signed keys); see insert_unique.
 void func_08B94DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08B94D30u, true); }
-void func_08BAAEF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_element_array(rt, ctx); }
 // 0x08BFE9FC: the unique tree insert (insert 0x08BFE92C, unsigned keys); see insert_unique.
 void func_08BFE9FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08BFE92Cu, false); }
 // 0x08BFEAD4: the unique tree insert (insert 0x08BFE808, unsigned keys); see insert_unique.
@@ -319,7 +312,6 @@ void func_08C2BC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { in
 // 0x08C35350: the unique tree insert (insert 0x08C35280, unsigned keys); see insert_unique.
 void func_08C35350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C35280u, false); }
 void func_08C10B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x24u), G[17]); G[18] = G[4]; G[4] = G[8]; G[16] = G[8]; G[17] = G[6]; call_here(rt, ctx, 0x08AA2A30u); G[4] = frame.at(0u); G[5] = G[16] + 4u; G[19] = G[2]; call_here(rt, ctx, 0x08A03ED8u); G[5] = word(rt, G[18] + 0x18u); G[17] = word(rt, G[17]); G[6] = word(rt, G[18] + 0x14u); G[4] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[17] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[18] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[18] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[18] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[19]; G[6] = frame.at(0u); call_here(rt, ctx, G[2]); G[18] = word(rt, frame.at(0x28u)); G[16] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x2Cu)); G[17] = word(rt, frame.at(0x24u)); } }
-void func_088249F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_member_values_with_tail(rt, ctx); }
 // 0x08833D44: calls 0x08A2DA98 on the frame slot sp+4 and 0x088297A8 (sp, a1) into sp+0; the word at sp+0 goes to 0x088294D0 and
 // 0x0885EDF8 (a null message 0x08C9A2F8 first when it is 0), the word at sp+4 to 0x08A2D1B8 and 0x088D9F2C with that result (a null message
 // 0x08C9B464 when 0). The temporary at sp+0 is released, the one at sp+4 is copied into a0 when it is not the slot itself (0x08A5BAD8) and
@@ -364,22 +356,14 @@ void func_089C121C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT219(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_219::name, gt::ReturnKind::kind)
-HOT219(0x08A27538u, func_08A27538, Word);
-HOT219(0x08A290B8u, func_08A290B8, Word);
-HOT219(0x08BAACA0u, func_08BAACA0, Word);
 // HOT219(0x08BECB24u, func_08BECB24, Word);  // no comparable synthetic case yet
-HOT219(0x08A27610u, func_08A27610, Word);
-HOT219(0x08A276E8u, func_08A276E8, Word);
-HOT219(0x08A29190u, func_08A29190, Word);
 // HOT219(0x08B94DF8u, func_08B94DF8, DoubleWord);  // no comparable synthetic case yet
-HOT219(0x08BAAEF0u, func_08BAAEF0, Word);
 // HOT219(0x08BFE9FCu, func_08BFE9FC, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08BFEAD4u, func_08BFEAD4, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C1D458u, func_08C1D458, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C2BC8Cu, func_08C2BC8C, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C35350u, func_08C35350, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C10B60u, func_08C10B60, Word);  // no comparable synthetic case yet
-HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x08833D44u, func_08833D44, Word);  // no comparable synthetic case yet
 // HOT219(0x0885D3A0u, func_0885D3A0, Word);  // no comparable synthetic case yet
 // HOT219(0x08898570u, func_08898570, Word);  // no comparable synthetic case yet

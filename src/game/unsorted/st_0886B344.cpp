@@ -42,26 +42,6 @@ static void destroy_owned_716(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 
 } // namespace
 
-// Destructor (vtable 0x08CBF840) of the object in argument 0.
-void func_0886FAF8(Runtime &rt, AllegrexContext &ctx) {
-    destroy_owned_716(rt, ctx, argument(ctx, 0), 0x08CBF840u);
-}
-
-// Destructor (vtable 0x08CBF890) of the object in argument 0.
-void func_0886FE50(Runtime &rt, AllegrexContext &ctx) {
-    destroy_owned_716(rt, ctx, argument(ctx, 0), 0x08CBF890u);
-}
-
-// Destructor (vtable 0x08CBF8B8) of the object in argument 0.
-void func_0886FFFC(Runtime &rt, AllegrexContext &ctx) {
-    destroy_owned_716(rt, ctx, argument(ctx, 0), 0x08CBF8B8u);
-}
-
-// Destructor (vtable 0x08CBF8E0) of the object in argument 0.
-void func_088701A8(Runtime &rt, AllegrexContext &ctx) {
-    destroy_owned_716(rt, ctx, argument(ctx, 0), 0x08CBF8E0u);
-}
-
 } // namespace st_0886B344
 } // namespace gt::game
 
@@ -218,7 +198,3 @@ GT_FUNCTION(0x088741E4u, func_088741E4, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886FAF8u, gt::game::st_0886B344::func_0886FAF8, gt::ReturnKind::Word);
-GT_DECOMP(0x0886FE50u, gt::game::st_0886B344::func_0886FE50, gt::ReturnKind::Word);
-GT_DECOMP(0x0886FFFCu, gt::game::st_0886B344::func_0886FFFC, gt::ReturnKind::Word);
-GT_DECOMP(0x088701A8u, gt::game::st_0886B344::func_088701A8, gt::ReturnKind::Word);

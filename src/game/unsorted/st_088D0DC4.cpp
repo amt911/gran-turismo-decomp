@@ -25,49 +25,6 @@ static void copy_vector_322(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// When *gate is set and self's measured value (+0x18, +0) reaches its limit (+0x1C, +0x20), converts up to four fixed-point values of
-// source and marks self (+0x5A) and re-fills the slot (+0x184) for each one that hits while the slot holds 0x481907FF.
-void func_088D0DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    const u32 gate = argument(ctx, 3);
-    const u32 converter = argument(ctx, 4);
-    const u32 enabled = u8_at(rt, gate);
-    GuestFrame frame(ctx, 0x40u);
-    give(ctx, enabled);
-    if (enabled == 0u) return;
-
-    float limit = static_cast<float>(s32_at(rt, self + 0x1Cu));
-    const float limit_scale = call_float(rt, ctx, 0x088FB028u, {converter});
-    limit = psp_mul(limit, limit_scale);
-    float measure = static_cast<float>(s32_at(rt, self + 0x18u));
-    limit = limit + float_at(rt, self + 0x20u);
-    const float measure_scale = call_float(rt, ctx, 0x088FB028u, {converter});
-    measure = psp_mul(measure, measure_scale);
-    measure = measure + float_at(rt, self);
-    if (measure < limit) return;
-
-    give(ctx, 0x48190000u);
-    for (u32 index = 0u; index != 4u; ++index) {
-        const u32 raw = call(rt, ctx, 0x088D6218u, {source + 4u, index});
-        const float value = static_cast<float>(signed_of(raw));
-        if (value < 0.0f) continue;
-        const float scaled = call_float(rt, ctx, 0x088FB0C8u, {converter}, {value});
-        const u32 hit = call_full(rt, ctx, 0x088FB144u, {converter}, {scaled, float_at(rt, self + 4u), float_at(rt, self)}).v0;
-        if (signed_of(hit) <= 0) continue;
-        const u32 slot = self + 0x184u + index * 4u;
-        const u32 current = word(rt, slot);
-        give(ctx, current);
-        if (current != 0x481907FFu) continue;
-        const float second = float_at(rt, self + 4u);
-        const float first = float_at(rt, self);
-        put8(rt, self + 0x5Au, 1u);
-        const float rescaled = call_float(rt, ctx, 0x088FB17Cu, {converter}, {scaled, second, first});
-        const u32 next = call(rt, ctx, 0x088D0C80u, {self, gate}, {rescaled});
-        put(rt, slot, next);
-    }
-}
-
 } // namespace st_088D0DC4
 } // namespace gt::game
 
@@ -327,4 +284,3 @@ GT_FUNCTION(0x088D6928u, func_088D6928, Void, (Game &game, u32 self, u32 a1, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x088D0DC4u, gt::game::st_088D0DC4::func_088D0DC4, gt::ReturnKind::Word);

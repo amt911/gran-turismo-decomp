@@ -12,46 +12,6 @@ namespace st_088A9464 {
 
 using namespace gt::game::structured;
 
-// Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
-void func_088AA698(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x0896275Cu, {word(rt, self)});
-    const u32 second = word(rt, self) + 0x10u;
-    tail_call(ctx, 0x0896275Cu, {second});
-}
-
-// Sets up a list head in a0 (a null pair at +0/+4, empty links at +0xC..+0x1C, the loop head at +0x14) and tail-calls
-// 0x08B28D34 on a0 + 0x20.
-void func_088B07B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 link = self + 0xCu;
-    give(ctx, self);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, link);
-    put(rt, self + 0x18u, link);
-    put(rt, self + 0x1Cu, 0u);
-    tail_call(ctx, 0x08B28D34u, {self + 0x20u});
-}
-
-// Same list-head setup as 0x088B07B8 and the same tail call on a0 + 0x20.
-void func_088B07E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 link = self + 0xCu;
-    give(ctx, self);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, link);
-    put(rt, self + 0x18u, link);
-    put(rt, self + 0x1Cu, 0u);
-    tail_call(ctx, 0x08B28D34u, {self + 0x20u});
-}
-
 } // namespace st_088A9464
 } // namespace gt::game
 
@@ -107,6 +67,3 @@ GT_FUNCTION(0x088AF2F8u, func_088AF2F8, Void, (Game &game, u32 object, u32 index
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x088AA698u, gt::game::st_088A9464::func_088AA698, gt::ReturnKind::Word);
-GT_DECOMP_NESTED(0x088B07B8u, gt::game::st_088A9464::func_088B07B8, gt::ReturnKind::Word);
-GT_DECOMP_NESTED(0x088B07E8u, gt::game::st_088A9464::func_088B07E8, gt::ReturnKind::Word);

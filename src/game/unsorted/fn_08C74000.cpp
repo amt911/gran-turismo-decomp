@@ -548,6 +548,68 @@ GT_FUNCTION(0x08C76DF8u, func_08C76DF8, Void, (Game &game, u32 self, s32 length)
     put(game, self + 0x10u, 0u);
 }
 
+// Writes one character to the output buffer object and hands the written part to its sink; -1 as the character only flushes.
+// Returns -1 on failure (write mode off, failure byte set or the sink gave 0), else 0 for a flush and the character otherwise.
+GT_FUNCTION(0x08C779C8u, func_08C779C8, Word, (Game &game, u32 object, u32 character)) {
+    const bool flush_only = character + 1u == 0u;
+    const u32 failure = 0xFFFFFFFFu;
+    const u32 result = flush_only ? 0u : character;
+    Frame frame(game, 0x20u);
+    if ((word(game, object + 0x2Cu) & 0x10u) == 0u) return failure;
+    if (u8_at(game, object + 0x81u) != 0u) return failure;
+    const u32 next = word(game, object + 0x10u);
+    u32 end = word(game, object + 0x14u);
+    if (next < end) {
+        if (!flush_only) {
+            put8(game, end, character);
+            end = word(game, object + 0x14u) + 1u;
+            put(game, object + 0x14u, end);
+            const u32 start = word(game, object + 0x10u);
+            if (func_08C773A4(game, object, start, end - start) == 0u) return failure;
+        } else if (func_08C773A4(game, object, next, end - next) == 0u) {
+            return failure;
+        }
+        const u32 area = word(game, object + 0x78u);
+        const u32 has_mode = word(game, object + 0x2Cu) & 0x10u;
+        put(game, object + 4u, area);
+        put(game, object + 8u, area);
+        put(game, object + 0xCu, area);
+        if (has_mode != 0u) {
+            const u32 size = word(game, object + 0x7Cu);
+            if (size >= 2u) {
+                put(game, object + 0x18u, area + size - 1u);
+                put(game, object + 0x14u, area);
+                put(game, object + 0x10u, area);
+                return result;
+            }
+        }
+        put(game, object + 0x18u, 0u);
+        put(game, object + 0x14u, 0u);
+        put(game, object + 0x10u, 0u);
+        return result;
+    }
+    const u32 size = word(game, object + 0x7Cu);
+    if (size < 2u) {
+        put8(game, frame.at(0u), character);
+        if (!flush_only && func_08C773A4(game, object, frame.at(0u), 1u) == 0u) return failure;
+        put8(game, object + 0x82u, 1u);
+        return result;
+    }
+    const u32 area = word(game, object + 0x78u);
+    put8(game, object + 0x82u, 1u);
+    put(game, object + 0x18u, area + size - 1u);
+    put(game, object + 4u, area);
+    put(game, object + 8u, area);
+    put(game, object + 0xCu, area);
+    put(game, object + 0x14u, area);
+    put(game, object + 0x10u, area);
+    if (!flush_only) {
+        put8(game, area, character);
+        put(game, object + 0x14u, word(game, object + 0x14u) + 1u);
+    }
+    return result;
+}
+
 // 0x08C77D1C (self, out, length): read up to `length` decompressed bytes into `out`, returning how many went there. A
 // pending byte is handed out first, then the pending window is committed (the read pointers reset to the buffer base,
 // the saved end restored). Either 0x08C7327C writes from the stream, or - with a short window, a filter object whose

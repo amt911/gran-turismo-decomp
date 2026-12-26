@@ -8,6 +8,7 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
@@ -175,6 +176,50 @@ GT_FUNCTION(0x08983468u, func_08983468, Word, (Game &game, u32 self, u32 pointer
         low_word_before(game, adjustment); low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
+}
+
+// Static initialiser: registers the object at 0x08CF4128 once and its named members.
+// The two arguments gate it: the first must be 1 and the second 0xFFFF.
+GT_FUNCTION(0x089834A4u, func_089834A4, Word, (Game &game, u32 mode, u32 marker)) {
+    if (mode != 1u) return 1u;
+    if (marker != 0xFFFFu) return 0xFFFFu;
+    Frame frame(game, 0xE0u);
+    func_0897D534(game, 0x08CF4128u, 0x08CA36D0u, 0x0898447Cu, 0x08984314u);
+    // Copies the 8-byte descriptor onto the stack and registers the member.
+    u32 result = 0u;
+    const auto add = [&](u32 member, u32 name, u32 offset, u32 descriptor) {
+        const u32 second = word(game, descriptor + 0x4u);
+        const u32 first = word(game, descriptor);
+        put(game, frame.at(offset), first);
+        put(game, frame.at(offset + 0x4u), second);
+        result = func_08BEF04C(game, member, name, frame.at(offset));
+    };
+    add(0x08CF42BCu, 0x08CA36E0u, 0xC0u, 0x08C8C050u);
+    add(0x08CF42ACu, 0x08CA36ECu, 0xB8u, 0x08C8C048u);
+    add(0x08CF429Cu, 0x08CA36F4u, 0xB0u, 0x08C8C040u);
+    add(0x08CF428Cu, 0x08CA3700u, 0xA8u, 0x08C8C038u);
+    add(0x08CF427Cu, 0x08CA370Cu, 0xA0u, 0x08C8C030u);
+    add(0x08CF426Cu, 0x08CA3718u, 0x98u, 0x08C8C028u);
+    add(0x08CF425Cu, 0x08CA3720u, 0x90u, 0x08C8C020u);
+    add(0x08CF424Cu, 0x08CA3730u, 0x88u, 0x08C8C018u);
+    add(0x08CF423Cu, 0x08CA3738u, 0x80u, 0x08C8C010u);
+    add(0x08CF422Cu, 0x08CA3740u, 0x78u, 0x08C8C008u);
+    add(0x08CF421Cu, 0x08CA3748u, 0x70u, 0x08C8C000u);
+    add(0x08CF420Cu, 0x08CA3750u, 0x68u, 0x08C8BFF8u);
+    add(0x08CF41FCu, 0x08CA3758u, 0x60u, 0x08C8BFF0u);
+    add(0x08CF41ECu, 0x08CA3768u, 0x58u, 0x08C8BFE8u);
+    add(0x08CF41DCu, 0x08CA3778u, 0x50u, 0x08C8BFE0u);
+    add(0x08CF41CCu, 0x08CA3788u, 0x48u, 0x08C8BFD8u);
+    add(0x08CF41BCu, 0x08CA3798u, 0x40u, 0x08C8BFD0u);
+    add(0x08CF41ACu, 0x08CA37A8u, 0x38u, 0x08C8BFC8u);
+    add(0x08CF419Cu, 0x08CA37B8u, 0x30u, 0x08C8BFC0u);
+    add(0x08CF418Cu, 0x08CA37C8u, 0x28u, 0x08C8BFB8u);
+    add(0x08CF417Cu, 0x08CA37DCu, 0x20u, 0x08C8BFB0u);
+    add(0x08CF416Cu, 0x08CA37F0u, 0x18u, 0x08C8BFA8u);
+    add(0x08CF415Cu, 0x08CA37F8u, 0x10u, 0x08C8BFA0u);
+    add(0x08CF414Cu, 0x08CA3804u, 0x8u, 0x08C8BF98u);
+    add(0x08CF413Cu, 0x08CA380Cu, 0x0u, 0x08C8BF90u);
+    return result;
 }
 
 // func_08983B2C(this, draw *out, const layout *layout): fills a text draw record — func_08A4D57C with the font

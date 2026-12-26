@@ -29,73 +29,6 @@ static void release_string_075(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// Script-binding setup of the class object `self`: lets its virtual +0x108 use the class name, takes the shared object of
-// 0x08A06E14 into self+0x38 and registers the methods and properties (name, handlers).
-void func_089E2860(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0xC0u);
-
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x108u);
-    give(ctx, table);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA77A4u, frame.at(1u)});
-    call(rt, ctx, method, {self, frame.at(4u)});
-    give(ctx, 0x08D74FD0u);
-    release_string_075(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-
-    const u32 shared = call(rt, ctx, 0x08A06E14u);
-    if (shared != 0u) call(rt, ctx, guest::object_retain_weak, {shared});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, self + 0x38u, shared);
-
-    const auto bind_function = [&](u32 name, u32 handler) { call(rt, ctx, 0x08B87108u, {self, name, handler}); };
-    const auto bind_property = [&](u32 name, u32 handler) { call(rt, ctx, 0x08B878E8u, {self, name, handler, handler}); };
-    const auto bind_setter = [&](u32 name, u32 handler) { call(rt, ctx, 0x08BEEBB4u, {self, name, 0u, handler}); };
-    // Two constant word pairs are copied to the stack and passed by address.
-    const auto bind_pairs = [&](u32 binder, u32 name, u32 slot_a, u32 source_a, u32 slot_b, u32 source_b) {
-        const u32 high_a = word(rt, source_a + 4u), high_b = word(rt, source_b + 4u);
-        const u32 low_a = word(rt, source_a), low_b = word(rt, source_b);
-        put(rt, frame.at(slot_a), low_a);
-        put(rt, frame.at(slot_a + 4u), high_a);
-        put(rt, frame.at(slot_b), low_b);
-        put(rt, frame.at(slot_b + 4u), high_b);
-        give(ctx, low_a);
-        call(rt, ctx, binder, {self, name, frame.at(slot_a), frame.at(slot_b)});
-    };
-
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x089E23A0u});
-    bind_function(0x08CA7838u, 0x089E3334u);
-    bind_function(0x08CA7848u, 0x089E3334u);
-    const u32 high = word(rt, 0x08C8D604u), low = word(rt, 0x08C8D600u);
-    put(rt, frame.at(0xACu), high);
-    put(rt, frame.at(0xA8u), low);
-    give(ctx, 0x08C8D600u);
-    call(rt, ctx, 0x08C08714u, {self, 0x08CA7858u, frame.at(0xA8u), low, high});
-    bind_property(0x08CA761Cu, 0x089E3334u);
-    bind_property(0x08CA7864u, 0x089E30BCu);
-    bind_property(0x08CA7874u, 0x089E35ACu);
-    bind_setter(0x08CA7880u, 0x089E2788u);
-    bind_property(0x08CA765Cu, 0x089E17B8u);
-    bind_property(0x08CA766Cu, 0x089E18BCu);
-    bind_property(0x08CA7664u, 0x089E19BCu);
-    bind_setter(0x08CA788Cu, 0x089E11A4u);
-    bind_setter(0x08CA789Cu, 0x089E126Cu);
-    bind_setter(0x08CA78ACu, 0x089E1334u);
-    bind_setter(0x08CA78BCu, 0x089E13FCu);
-    bind_pairs(0x08C08434u, 0x08CA76BCu, 0xA0u, 0x08C8D5F8u, 0x98u, 0x08C8D5F0u);
-    bind_pairs(0x08C08434u, 0x08CA76CCu, 0x90u, 0x08C8D5E8u, 0x88u, 0x08C8D5E0u);
-    bind_pairs(0x08C08434u, 0x08CA76DCu, 0x80u, 0x08C8D5D8u, 0x78u, 0x08C8D5D0u);
-    bind_pairs(0x08C085B0u, 0x08CA76ECu, 0x70u, 0x08C8D5C8u, 0x68u, 0x08C8D5C0u);
-    bind_pairs(0x08C082B8u, 0x08CA76FCu, 0x60u, 0x08C8D5B8u, 0x58u, 0x08C8D5B0u);
-    bind_pairs(0x08C082B8u, 0x08CA7708u, 0x50u, 0x08C8D5A8u, 0x48u, 0x08C8D5A0u);
-    bind_function(0x08CA78CCu, 0x089E14C4u);
-    bind_pairs(0x08C08434u, 0x08CA7694u, 0x40u, 0x08C8D598u, 0x38u, 0x08C8D590u);
-    bind_pairs(0x08C08434u, 0x08CA76A8u, 0x30u, 0x08C8D588u, 0x28u, 0x08C8D580u);
-    bind_pairs(0x08C082B8u, 0x08CA7714u, 0x20u, 0x08C8D578u, 0x18u, 0x08C8D570u);
-    bind_pairs(0x08C082B8u, 0x08CA771Cu, 0x10u, 0x08C8D568u, 0x08u, 0x08C8D560u);
-}
-
 } // namespace st_089E0DE4
 } // namespace gt::game
 
@@ -261,4 +194,3 @@ GT_FUNCTION(0x089E55E4u, func_089E55E4, Float, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x089E2860u, gt::game::st_089E0DE4::func_089E2860, gt::ReturnKind::Word);

@@ -488,72 +488,6 @@ inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     if (ctx.gpr[17] != 0u) (void)call_set(rt, ctx, 0x08A5B9ECu, {p0});
 }
 
-// ---------------------------------------------------------------------------------------------------------------------------------------------------
-// func_08C34358(a0, out, args): o = args[0] (null: func_08A5BB7C(D_08CB30B8)) answers k = the virtual slot 0x94 of o (o) and func_08C31A00(out, k) runs; the iterator holder sp + 8 is built by the virtual slot 0xA8 of args[0] (sp + 8, args[0]); while the object it = sp[8][0x14] (null holder: func_08A5BB7C(D_08CB3150))
-// answers non-zero to its virtual slot 8 (it): its virtual slot 0xC runs (it) and, with the holder h = sp + 0xC built by func_08A76ABC(sp + 0xC, it + 4), two holders are built by the virtual slot 0x84 of h[0] (sp + 4, h[0], 0) and (sp, h[0], 1), each appended with func_08C34248(out, holder) and destroyed with func_08A5B9EC; sp + 0xC is destroyed.
-// The loop ends by destroying sp + 8.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (s0 == 0u) [the call it guards]`; `if (h == 0u) [the call it guards]`
-void func_08C34358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5], args = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu);
-    ctx.gpr[18] = out;
-    std::uint32_t s0 = word(rt, args);
-    ctx.gpr[16] = s0;
-    ctx.gpr[17] = args;  // the delay slot of the bnez
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-    ctx.gpr[3] = word(rt, s0);
-    const std::uint32_t kind = call_set(rt, ctx, slot_of(rt, s0, 0x94u), {s0});
-    ctx.gpr[5] = kind;
-    ctx.gpr[4] = out;  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08C31A00u, {out, kind});
-    s0 = word(rt, args);
-    ctx.gpr[16] = s0;
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-    ctx.gpr[19] = p8;
-    ctx.gpr[5] = s0;
-    ctx.gpr[4] = p8;
-    (void)call_set(rt, ctx, slot_of(rt, s0, 0xA8u), {p8, s0});
-    ctx.gpr[20] = pC;
-    ctx.gpr[17] = p4;  // the delay slot of the j
-    const auto holder_call = [&](std::uint32_t target, std::uint32_t flag) {
-        const std::uint32_t h = word(rt, pC);
-        ctx.gpr[16] = h;
-        if (h == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        ctx.gpr[5] = h;
-        ctx.gpr[6] = flag;
-        (void)call_set(rt, ctx, slot_of(rt, h, 0x84u), {target, h, flag});
-        (void)call_set(rt, ctx, 0x08C34248u, {out, target});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {target});
-    };
-    for (;;) {
-        s0 = word(rt, p8);
-        ctx.gpr[16] = s0;
-        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3150u});
-        std::uint32_t cursor = word(rt, s0 + 0x14u);
-        ctx.gpr[4] = cursor;
-        ctx.gpr[3] = word(rt, cursor);
-        const std::uint32_t more = call_set(rt, ctx, slot_of(rt, cursor, 8u), {cursor});
-        if (more == 0u) break;
-        cursor = word(rt, s0 + 0x14u);
-        ctx.gpr[4] = cursor;
-        ctx.gpr[3] = word(rt, cursor);
-        (void)call_set(rt, ctx, slot_of(rt, cursor, 0xCu), {cursor});
-        s0 = word(rt, p8);
-        ctx.gpr[16] = s0;
-        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3150u});
-        const std::uint32_t item = word(rt, s0 + 0x14u);
-        ctx.gpr[5] = item + 4u;  // the delay slot of the bnel
-        ctx.gpr[4] = pC;
-        (void)call_set(rt, ctx, 0x08A76ABCu, {pC, item + 4u});
-        holder_call(p4, 0u);
-        holder_call(p0, 1u);
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {pC});
-    }
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
-}
-
 // release_pooled: the release of one counted object `s0` (its count is the word s0[0x10]) of the pool allocator behind func_08BB1F48 (a registry whose rows at registry[0x24 .. 0x28) are found by func_08BB1D0C with the comparator D_08BB1B40; registry[0x34] caches the row of the last size asked for):
 // the count goes down by one and, when it reached zero, the block b = s0[0xC] goes back to the free list of the 4-byte row (row[0xC] = b, b[0] = the old head, row[0x1C] -= 1) when it is non-zero, s0[0xC] = 0, func_08BB1FF0(s0) runs, and s0 itself goes back to the free list of the 0x14-byte row the same way.
 // Used by func_08BB2340 and func_08BB24B0 (two copies of one function: the words differ only in the operand order of two comparisons and in their own jump targets) and by func_08BB2660 (a pointer assignment that releases the old object).
@@ -1144,7 +1078,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 // Not registered (every case stops on the import stub 0x08C7B168 (sceUtility::0x2A2B3DE0) (not comparable), compared 0): HOT92(0x08ACECFCu, func_08ACECFC, Word);
 // Not registered (its only case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT92(0x0882F7A0u, func_0882F7A0, Word);
 // Not registered (15 compared cases in the fast gate and 3,000 dense ones on the race route, all equal, none changed memory (func_08BB24B0, the same function again, did)): HOT92(0x08BB2340u, func_08BB2340, Word);
-HOT92(0x08C34358u, func_08C34358, Word);
 // Not registered (its 4 compared cases, equal, changed no memory): HOT92(0x0888AD94u, func_0888AD94, Word);
 // Not registered (its only case stops on 'kernel isolation (LwMutex contention)' (not comparable), compared 0): HOT92(0x0897AAB4u, func_0897AAB4, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 1 hit: the original is only called from code the dispatcher does not see, so nothing is compared): HOT92(0x088FEB9Cu, func_088FEB9C, Word);

@@ -65,16 +65,6 @@ static float record_key_206(Runtime &rt, u32 records, s32 index, u32 column) {
 
 } // namespace
 
-// Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
-void func_08C44B58(Runtime &rt, AllegrexContext &ctx) {
-    init_statics_206(rt, ctx);
-}
-
-// Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
-void func_08C44CD8(Runtime &rt, AllegrexContext &ctx) {
-    init_statics_206(rt, ctx);
-}
-
 } // namespace st_08C3EBD8
 } // namespace gt::game
 
@@ -261,5 +251,3 @@ GT_FUNCTION(0x08C4929Cu, func_08C4929C, Void, (Game &game, u32 a0, s32 hole, s32
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C44B58u, gt::game::st_08C3EBD8::func_08C44B58, gt::ReturnKind::Word);
-GT_DECOMP(0x08C44CD8u, gt::game::st_08C3EBD8::func_08C44CD8, gt::ReturnKind::Word);

@@ -1,0 +1,94 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0898.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases the string whose data pointer is stored at `slot`, unless it is the shared empty one.
+void release_string(Game &game, u32 slot) {
+    const u32 text = word(game, slot);
+    const u32 header = text - 0xCu;
+    if (header == 0x08D74FD0u) return;
+    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+}
+
+// Sets the text of the script's current object from the string held by `holder` (the default string when the holder is empty).
+void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(Game &, u32, u32)) {
+    const u32 work = frame.at(0x10u);
+    func_089896CC(game, work, script);
+    u32 source = word(game, holder);
+    const u32 object = word(game, work);
+    if (source != 0u) {
+        if (object == 0u) {
+            gt_core_null_object_check(game);
+            source = word(game, holder);
+        }
+        if (source == 0u) gt_core_null_object_check(game);
+        const u32 text = frame.at(0x8u);
+        call_virtual(game, source, 0xCu, {text, source});
+        setter(game, object, text);
+        release_string(game, text);
+    } else {
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 text = frame.at(0x4u);
+        func_08B85EB8(game, text, 0x08C8C0C4u, frame.at(0x2u));
+        setter(game, object, text);
+        release_string(game, text);
+    }
+}
+
+} // namespace
+
+// Script accessor (destination, script, mode, holder): mode 0 stores the current object's text (0x089893DC) in the destination;
+// mode 1 sets it from the holder's string (0x0898949C).
+GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 script, u32 mode, u32 holder)) {
+    Frame frame(game, 0x40u);
+    const u32 work = frame.at(0x10u);
+    if (mode == 0u) {
+        func_089896CC(game, work, script);
+        const u32 object = word(game, work);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 value = func_089893DC(game, object);
+        const u32 made = frame.at(0xCu);
+        func_08A6D2D4(game, made, value);
+        if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
+        gt_core_holder_destroy(game, made);
+        return gt_core_holder_destroy(game, work);
+    }
+    if (mode != 1u) return 1u;
+    pass_text(game, frame, script, holder, func_0898949C);
+    return gt_core_holder_destroy(game, work);
+}
+
+// Script method (result, script, count, arguments): with no argument the result takes the current object's value (0x08989414);
+// with arguments the first one's string is set on that object (0x0898A220).
+GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 script, u32 count, u32 arguments)) {
+    Frame frame(game, 0x40u);
+    const u32 work = frame.at(0x10u);
+    if (count == 0u) {
+        func_089896CC(game, work, script);
+        const u32 object = word(game, work);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 value = func_08989414(game, object);
+        const u32 made = frame.at(0xCu);
+        func_08A6D2D4(game, made, value);
+        if (result != made) gt_core_holder_reset(game, result, word(game, made));
+        gt_core_holder_destroy(game, made);
+        gt_core_holder_destroy(game, work);
+        return;
+    }
+    if (signed_of(count) < 0) return;
+    pass_text(game, frame, script, arguments, func_0898A220);
+    gt_core_holder_destroy(game, work);
+}
+
+} // namespace gt::game

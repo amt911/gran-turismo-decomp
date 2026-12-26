@@ -104,15 +104,6 @@ void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, 
 
 // 0x08B31960: v0 = 1 when func_08C7B1F8(a0) answered exactly 1 (`xori v0, v0, 1` then `sltiu v0, v0, 1`).
 
-// 0x08B322A0: func_08C7ADF0(a0) runs under a 0x10 frame, then the byte 0x08D6916C is cleared (`sb zero` in the return's delay).
-void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C7ADF0u, {ctx.gpr[4]});
-    }
-    put8(rt, 0x08D6916Cu, 0u);
-}
-
 // 0x08BE96DC: func_08B88F44(this, 0) runs under a 0x10 frame with s0 = this; v0 = this.
 
 // 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: one call on this, v0 = this.
@@ -122,4 +113,3 @@ void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p7::name, gt::ReturnKind::kind)
-NEW919(0x08B322A0u, func_08B322A0, Word);

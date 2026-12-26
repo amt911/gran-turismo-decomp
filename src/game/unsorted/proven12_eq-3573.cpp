@@ -104,11 +104,6 @@ void add_to_keyed_list(Runtime &rt, AllegrexContext &ctx, u32 head_offset, u32 m
     push_value(rt, ctx, list, value, frame.at(0u));
 }
 
-// 0x08A8CA60
-void func_08A8CA60(Runtime &rt, AllegrexContext &ctx) { add_to_keyed_list(rt, ctx, 0x3Cu, 0x08CB1D14u); }
-// 0x08A8CBA8
-void func_08A8CBA8(Runtime &rt, AllegrexContext &ctx) { add_to_keyed_list(rt, ctx, 0x34u, 0x08CB1D38u); }
-
 // 0x08ABAA00 (a0 = object): under the lock at +0x14, copies the global text into a buffer and calls the virtual +0x28
 // for every zero byte of it; then drops the pointer at +0x40.
 
@@ -128,5 +123,3 @@ void func_08A8CBA8(Runtime &rt, AllegrexContext &ctx) { add_to_keyed_list(rt, ct
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3573_p12::name, gt::ReturnKind::Word)
-NEWM(0x08A8CA60u, func_08A8CA60);
-NEWM(0x08A8CBA8u, func_08A8CBA8);

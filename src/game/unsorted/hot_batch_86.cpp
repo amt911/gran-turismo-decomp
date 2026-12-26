@@ -131,14 +131,6 @@ inline void flag_accessor(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_089E18BC(out, a1, mode, ref): flag_accessor with bit 3.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): mode is always > 0, so only the setter ran. Read from the asm only: mode == 0 (the getter: the flag bit through func_08A97A6C(sp + 8, bit), the copy func_08A5BAD8 unless out is sp + 8, two func_08A5B9EC; 0x089E18DC-0x089E1938), mode < 0 (returns at once with v0 untouched, `blez a2` at 0x089E193C) and the two null checks of the setter (func_08A5BB7C assertion calls).
-void func_089E18BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_accessor<3u>(rt, ctx); }
-
-// func_089E19BC(out, a1, mode, ref): flag_accessor with bit 2.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_089E18BC (bit 2 instead of bit 3): only the setter (mode > 0) ran; the getter (mode == 0), mode < 0 and the null-check calls are read from the asm only.
-void func_089E19BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_accessor<2u>(rt, ctx); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // The release of a reference-counted string body that the temporary at `holder` points to (its data pointer p; body = p - 0xC; D_08D74FD0 is the shared empty body): unless it is the empty one,
@@ -246,8 +238,6 @@ inline void convert_and_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);
-HOT86(0x089E18BCu, func_089E18BC, Word);
-HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 // Not registered (its only caller case, func_08B043D8, is unregistered; compared 0 and no memory change): HOT86N(0x08C49930u, func_08C49930, Word);

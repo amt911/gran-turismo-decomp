@@ -141,84 +141,6 @@ void copy_entry(psprecomp::Runtime &rt, std::uint32_t to, std::uint32_t from) {
 } // namespace
 
 
-// func_089A3930(self, input, event): key handling of a focus view; func_0896ED94(self, input, event) answers first
-// (non-zero = handled). The key code event+0x28 uses X11 keysym values (the diagonals 0xFEE4..0xFEE7 move by
-// (+-0.7071, +-0.7071) in the order UpLeft, UpRight, DownLeft, DownRight): 0xFF0D and 0xFF1B take the target view
-// (func_089A3130(self), else self) through func_08A11BF0 / func_08A0BE48 into a temporary and answer 2 when its slot
-// 0x108 does, else 0. The others move the focus with func_089A3868(self, mode, f12 = dx, f13 = dy) (arrows and the
-// keypad arrows by one unit, 0xFEFA by the event's (+0x34, +0x38), 0xFF09 mode 1, or 2 with event+0x2C bit 0x20, and
-// 0xFE20 mode 2): pointer moves need self+0x138 bit 0x20, the others are refused while func_089AA910(input) is set
-// and bit 0x80 is; a move that happened hands func_08A36C3C's object to func_08A34DA8(object, self+0x128). Answers 1
-// once func_089A3868 ran, 0 for other keys.
-void func_089A3930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t input = ctx.gpr[5];
-    const std::uint32_t event = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t handled = call_set(rt, ctx, 0x0896ED94u, {self, input, event});
-    if (handled != 0u) {
-        ctx.gpr[2] = handled;
-        return;
-    }
-    const auto answer = [&](std::uint32_t value) { ctx.gpr[2] = value; };
-    const auto locked = [&] {
-        return call_set(rt, ctx, 0x089AA910u, {input}) != 0u && (word(rt, self + 0x138u) & 0x80u) != 0u;
-    };
-    const auto move = [&](std::uint32_t mode, float dx, float dy, std::uint32_t temp_offset) {
-        if (call_setf(rt, ctx, 0x089A3868u, {self, mode}, {dx, dy}).v0 == 0u) return answer(1u);
-        const std::uint32_t temp = frame.at(temp_offset);
-        (void)call_set(rt, ctx, 0x08A36C3Cu, {temp});
-        const std::uint32_t object = word(rt, temp);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA4D80u});
-        (void)call_set(rt, ctx, 0x08A34DA8u, {object, word(rt, self + 0x128u)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {temp});
-        answer(1u);
-    };
-    const auto step = [&](float dx, float dy, std::uint32_t temp_offset) {
-        if (locked()) return answer(0u);
-        move(0u, dx, dy, temp_offset);
-    };
-    const auto pointer = [&](float dx, float dy, std::uint32_t temp_offset) {
-        if ((word(rt, self + 0x138u) & 0x20u) == 0u) return answer(0u);
-        move(0u, dx, dy, temp_offset);
-    };
-    const auto activate = [&](std::uint32_t build, std::uint32_t message) {
-        const std::uint32_t target = call_set(rt, ctx, 0x089A3130u, {self});
-        const std::uint32_t temp = frame.at(0x2Cu);
-        (void)call_set(rt, ctx, build, {temp, input, target != 0u ? target : self});
-        const std::uint32_t object = word(rt, temp);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
-        const std::uint32_t result = call_set(rt, ctx, word(rt, word(rt, object) + 0x108u), {object}) != 0u ? 2u : 0u;
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {temp});
-        answer(result);
-    };
-    const float diagonal = std::bit_cast<float>(0x3F3504F3u);
-    switch (word(rt, event + 0x28u)) {
-    case 0xFF0Du: return activate(0x08A11BF0u, 0x08CA4D34u);
-    case 0xFF1Bu: return activate(0x08A0BE48u, 0x08CA4D44u);
-    case 0xFF52u:
-    case 0xFF97u: return step(0.0f, -1.0f, 0x28u);
-    case 0xFF54u:
-    case 0xFF99u: return step(0.0f, 1.0f, 0x24u);
-    case 0xFF51u:
-    case 0xFF96u: return step(-1.0f, 0.0f, 0x20u);
-    case 0xFF53u:
-    case 0xFF98u: return step(1.0f, 0.0f, 0x1Cu);
-    case 0xFEFAu: return pointer(float_at(rt, event + 0x34u), float_at(rt, event + 0x38u), 0x18u);
-    case 0xFEE4u: return pointer(-diagonal, -diagonal, 0x14u);
-    case 0xFEE5u: return pointer(diagonal, -diagonal, 0x10u);
-    case 0xFEE6u: return pointer(-diagonal, diagonal, 0xCu);
-    case 0xFEE7u: return pointer(diagonal, diagonal, 8u);
-    case 0xFF09u:
-        if (locked()) return answer(0u);
-        return move((word(rt, event + 0x2Cu) & 0x20u) != 0u ? 2u : 1u, 0.0f, 0.0f, 4u);
-    case 0xFE20u:
-        if (locked()) return answer(0u);
-        return move(2u, 0.0f, 0.0f, 0u);
-    default: return answer(0u);
-    }
-}
-
 // func_08A3BE8C(out, script, count, holder): a script method that lists music tracks (literals "MMusic", "HMap" and
 // the keys below). Nothing when count <= 0. The held object's slot 0xC gives a string (sp+0x78), func_08A3A9D0 the
 // MMusic object whose +0x14 is the track table; func_08ABCAA4(table, string) the number of tracks and func_08A98C1C an
@@ -323,6 +245,5 @@ void func_08C1667C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT125(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_125::name, gt::ReturnKind::kind)
-HOT125(0x089A3930u, func_089A3930, Word);
 // HOT125(0x08A3BE8Cu, func_08A3BE8C, Word);  // batch 125: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT125(0x08C1667Cu, func_08C1667C, Word);  // batch 125: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

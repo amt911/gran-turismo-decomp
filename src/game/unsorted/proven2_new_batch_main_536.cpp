@@ -204,10 +204,6 @@ void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-void func_088B276C(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
-// func_088B276C with other constants:
-void func_088B8234(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
-
 // 0x088DE348 (a0 = object): 0x088E4AA8(*+0x640) gates a 0x088E59A0; 0x088DA168(object) > 0 returns it. Otherwise the
 // vtable slot 0x70 of the object at +0x148 is asked for a value, 0x088E49D0(*+0x640, value), 0x088DE24C(object, 1, 0) and
 // 0x088E57CC(*+0x640) run, and the epilogue's sp pop feeds a tail call to 0x088D9BBC(object, 1, 0).
@@ -287,5 +283,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p2::name, gt::ReturnKind::kind)
-NEW536(0x088B276Cu, func_088B276C, Word);
-NEW536(0x088B8234u, func_088B8234, Word);

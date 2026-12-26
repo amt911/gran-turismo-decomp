@@ -163,9 +163,6 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call_set(rt, ctx, 0x08BBCFA0u, {self});
     ctx.gpr[2] = inserted;
 }
-void func_08BD0978(Runtime &rt, AllegrexContext &ctx) { insert_into_sorted_list(rt, ctx, 0x08CC53F8u); }
-void func_08BE191C(Runtime &rt, AllegrexContext &ctx) { insert_into_sorted_list(rt, ctx, 0x08CC68C0u); }
-
 // --- a pair of shared-pointer pairs assigned into self (0x0887B980) -------------------------------------------------------
 // func_0887B980(self = a0, source = a1, second = a2): the caller's a1 / a2 go to self +0x2C / +0x30, a pair of
 // shared-pointer pairs built by func_08963418 into a temporary (frame +8) is assigned to self +0/+4 and +8/+0xC (use count
@@ -231,8 +228,6 @@ void func_08BE191C(Runtime &rt, AllegrexContext &ctx) { insert_into_sorted_list(
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199::name, gt::ReturnKind::kind)
-MAIN199(0x08BD0978u, func_08BD0978, Word);
-MAIN199(0x08BE191Cu, func_08BE191C, Word);
 
 // ---- from main-session batch 200 (draft 0c2af54dd0c1835c8459485170d907aa182e6760) ----
 // New batch main 200: twelve functions of 116-124 instructions, written by hand from `tools/disasm` (the old drafts of
@@ -344,86 +339,6 @@ private:
 // steps down (wrapping to count - 1). func_08B28C44(self + 0x30) follows the unlock; the whole round repeats while
 // byte self + 0x5C stays clear. v0 = that byte (non-zero on the exit), v1 untouched.
 
-// --- 0x088E6250 ---------------------------------------------------------------------------------------------------
-// (self = a0): runs the state machine of the two objects word self and word self + 4 in turn. Per object: with the word
-// at +0x50C equal to 1 the lock word at +0x508 is taken when it is zero (an `ll`/`sc` test-and-set), then on the word
-// at +0x530: 0 stores 0 back; 1 asks the virtual at vtable +0x90 with 1 (only for the first object, and only when its
-// word +0x534 is not 1) or 0; 2..5 ask the virtuals at vtable +0x94 / +0x98 / +0x9C / +0xA0 with no argument; 6 (and
-// every value above 6) first calls func_088E60B4(self) and func_088EE660(object) when the first object's second word
-// holds an object whose state is 6, and asks the virtual at vtable +0x8C if that answered non-zero. The answer goes
-// back to +0x530: non-zero calls func_088ECAC8(object), zero clears the byte at +0x525. The lock word is then set back
-// to zero when it reads 1. v0 = 2 on the normal exit.
-void func_088E6250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    u32 index = 0u;
-    u32 object = word(rt, self);
-    for (;;) {
-        if (object == 0u) {
-            ++index;
-            if (index == 2u) break;
-            object = word(rt, self + 4u);
-            continue;
-        }
-        const u32 lock = object + 0x508u;
-        if (word(rt, object + 0x50Cu) == 1u) {
-            if (word(rt, lock) == 0u) put(rt, lock, 1u);  // the original's ll/sc test-and-set
-            const u32 state = word(rt, object + 0x530u);
-            u32 flag = 0u;
-            u32 answer = 0u;
-            if (state < 7u) {
-                switch (state) {
-                case 1u: {
-                    const u32 table = word(rt, object);
-                    u32 argument = 0u;
-                    if (index == 0u && word(rt, object + 0x534u) != 1u) argument = 1u;
-                    ctx.gpr[2] = table;  // v0 still holds the vtable when the `jalr` runs
-                    ctx.gpr[3] = table;
-                    answer = call_keep(rt, ctx, word(rt, table + 0x90u), {object, argument}).v0;
-                    flag = 1u;
-                    break;
-                }
-                case 2u: answer = call_virtual(rt, ctx, object, 0x94u, {object}).v0; flag = 1u; break;
-                case 3u: answer = call_virtual(rt, ctx, object, 0x98u, {object}).v0; flag = 1u; break;
-                case 4u: answer = call_virtual(rt, ctx, object, 0x9Cu, {object}).v0; flag = 1u; break;
-                case 5u: answer = call_virtual(rt, ctx, object, 0xA0u, {object}).v0; flag = 1u; break;
-                case 6u: {
-                    bool ask = true;
-                    if (index == 0u) {
-                        const u32 second = word(rt, self + 4u);
-                        if (second == 0u || word(rt, second + 0x530u) == 6u) {  // any other state goes straight to the virtual
-                            call(rt, ctx, 0x088E60B4u, {self});
-                            if (call(rt, ctx, 0x088EE660u, {object}) == 0u) {
-                                flag = 1u;
-                                ask = false;
-                            }
-                        }
-                    }
-                    if (ask) {
-                        answer = call_virtual(rt, ctx, object, 0x8Cu, {object}).v0;
-                        flag = 1u;
-                    }
-                    break;
-                }
-                default: break;
-                }
-            }
-            put(rt, object + 0x530u, answer);  // the delay slot of the test below
-            if (answer != 0u) {
-                call(rt, ctx, 0x088ECAC8u, {object});
-            } else if (flag != 0u) {
-                put8(rt, object + 0x525u, 0u);  // the delay slot of the branch-likely, so only when the flag is set
-            }
-        }
-        if (word(rt, lock) == 1u) put(rt, lock, 0u);
-        ++index;
-        if (index == 2u) break;
-        object = word(rt, self + 4u);
-    }
-    ctx.gpr[2] = 2u;
-}
-
 // --- 0x089A9E58 ---------------------------------------------------------------------------------------------------
 // (self = a0, pairs = a1, extra = a2, f12 = a scale): builds two point pairs and hands them to the virtual at vtable
 // +0x10C of self. With a positive scale: the direction from pairs[0]/pairs[1] to pairs[2]/pairs[3] times the scale
@@ -466,82 +381,6 @@ void func_088E6250(Runtime &rt, AllegrexContext &ctx) {
 // frame +0x30 / +0x34 before func_08BAC284(frame + 0x20, v0, v1); func_08C46508(self + 0x20, frame + 0x20), +0xE6
 // becomes 0x7FFF, func_08AFEA88(self), func_08AFEB98(self, frame + 8: triple_b's three floats or zeros),
 // func_08B055EC(self + 0xB0) and func_08AFFCF4(self) follow. v0 = its answer.
-
-// --- 0x08902F00 ---------------------------------------------------------------------------------------------------
-// (out = a0, self = a1, other = a2, f12 = a position): with a position at or below zero, or above self's word +0x14,
-// *other's 12 bytes are copied to frame + 0x14, its +4 float raised by 0.5, frame +0x50 / +0x54 set to 0 / -1 and
-// func_08902554(self, frame + 0x20, frame + 0x14) run; func_0890265C(self, frame + 0x14, {frame + 0x50, frame + 0x54})
-// then answers the value that is used as the position (zero when it is not positive); a negative one writes 0 to out
-// and -1.0 to out + 4. func_08900F94(self) is asked with that position, and with a positive count at self + 0x54 the
-// records at word(self + 0x58) (+ i * 0x28) are tried in a zig-zag walk over the indices (i & 1 ? sum : difference,
-// wrapped into [0, count) by the count): func_08902C00(frame + 0xC, self, other, record, the next record or the first)
-// writes a float at frame + 0x10, and the walk ends when it is at least zero (out + 4 = it, out = frame + 0xC). An
-// exhausted walk writes out + 4 = -1.0 and out = 0. v0 = out.
-void func_08902F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 self = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
-    const float position = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    SavedFloat20 saved_float(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    float used = position;
-    if (position <= 0.0f || float_at(rt, self + 0x14u) < position) {
-        call(rt, ctx, 0x08B79BACu, {frame.at(0x14u), other, 0xCu});
-        put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x18u)) + 0.5f);
-        put(rt, frame.at(0x50u), 0u);
-        put(rt, frame.at(0x54u), 0xFFFFFFFFu);
-        call(rt, ctx, 0x08902554u, {self, frame.at(0x20u), frame.at(0x14u)});
-        put(rt, frame.at(4u), word(rt, frame.at(0x50u)));
-        put(rt, frame.at(8u), word(rt, frame.at(0x54u)));
-        const float value = call_keep(rt, ctx, 0x0890265Cu, {self, frame.at(0x14u), frame.at(4u)}).f0;
-        put_float(rt, frame.at(0xCu), value);
-        if (value < 0.0f) {
-            put(rt, out, 0u);
-            put_float(rt, out + 4u, -1.0f);
-            ctx.gpr[2] = out;
-            return;
-        }
-        put_float(rt, frame.at(0u), 0.0f);
-        used = 0.0f < value ? float_at(rt, frame.at(0xCu)) : float_at(rt, frame.at(0u));
-    }
-    ctx.fpr[12] = used;
-    const u32 first = call(rt, ctx, 0x08900F94u, {self});
-    s32 count = static_cast<s32>(word(rt, self + 0x54u));
-    if (count <= 0) {
-        put_float(rt, out + 4u, -1.0f);
-        put(rt, out, 0u);
-        ctx.gpr[2] = out;
-        return;
-    }
-    u32 cursor = first;
-    u32 index = 0u;
-    u32 sum = cursor + index;  // v1: the sum, recomputed in the loop's back branch delay slot
-    for (;;) {
-        cursor = (index & 1u) != 0u ? sum : cursor - index;
-        const u32 adjusted = static_cast<s32>(cursor) < 0 ? cursor + static_cast<u32>(count) : cursor;
-        const u32 slot = static_cast<u32>(static_cast<s32>(adjusted) % count);
-        const u32 table = word(rt, self + 0x58u);
-        const u32 record = table + slot * 0x28u;
-        const s32 following = static_cast<s32>(slot) + 1;
-        const u32 next = count == following ? table : table + static_cast<u32>(following) * 0x28u;
-        call(rt, ctx, 0x08902C00u, {frame.at(0xCu), self, other, record, next});
-        const float value = float_at(rt, frame.at(0x10u));
-        if (0.0f <= value) {
-            put_float(rt, out + 4u, value);
-            put_float(rt, out, float_at(rt, frame.at(0xCu)));
-            ctx.gpr[2] = out;
-            return;
-        }
-        ++index;
-        count = static_cast<s32>(word(rt, self + 0x54u));
-        if (!(static_cast<s32>(index) < count)) break;
-        sum = cursor + index;
-    }
-    put_float(rt, out + 4u, -1.0f);
-    put(rt, out, 0u);
-    ctx.gpr[2] = out;
-}
 
 // --- 0x08A4D0E8 ---------------------------------------------------------------------------------------------------
 // (self = a0, text = a1, a2 = the draw selector, a3 = the number of lines, t0 = a flag byte, t1 = a second flag byte,
@@ -595,8 +434,6 @@ void func_08902F00(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN200(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_200::name, gt::ReturnKind::kind)
-MAIN200(0x088E6250u, func_088E6250, Word);
-MAIN200(0x08902F00u, func_08902F00, Word);
 
 // ---- from main-session batch 201 (draft 12681f9bb7caf2a6da12ed4855057c60fdbbc7c1) ----
 // Main-session batch 201: nine functions written by hand from `tools/disasm` (drafts — the gate runs after this

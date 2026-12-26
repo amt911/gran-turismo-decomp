@@ -132,33 +132,6 @@ void take_range_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     if (held != 0u) (void)call_set(rt, ctx, 0x08B35254u, {held});
 }
 
-// func_08C34270(a0, sink = a1, holder = a2): holder[0] is an object (reported by func_08A5BB7C when null) whose virtual slot 0x7C answers a count n; func_08C31A00(sink, n) and then, for index 0..n-1, a temporary at sp is filled by slot 0x84 (sp, holder[0], index; v0 = vtable, v1 = function), handed to func_08C34248(sink, sp)
-// and released with func_08A5B9EC(sp). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand): a null holder[0] (both func_08A5BB7C reports) and the empty answer count == 0.
-void func_08C34270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t sink = ctx.gpr[5];
-    const std::uint32_t holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    std::uint32_t object = word(rt, holder);
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-    const std::uint32_t count = call_virtual(rt, ctx, object, 0x7Cu, {object});
-    (void)call_set(rt, ctx, 0x08C31A00u, {sink, count});
-    if (count == 0u) return;
-    std::uint32_t index = 0u;
-    do {
-        object = word(rt, holder);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        const std::uint32_t table = word(rt, object);
-        const std::uint32_t function = word(rt, table + 0x84u);
-        ctx.gpr[2] = table;
-        ctx.gpr[3] = function;
-        const std::uint32_t current = index++;  // the delay slot of the jalr
-        (void)call_set(rt, ctx, function, {frame.at(0u), object, current});
-        (void)call_set(rt, ctx, 0x08C34248u, {sink, frame.at(0u)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    } while (count != index);
-}
-
 // Shared by func_08C07E24 / func_08C070FC (assignment of a vector whose elements are 8 / 16 bytes: begin / end / capacity-end words at +0 / +4 / +8; v0 = this; the same plan as the batch-99 assignments): this == other does nothing. Capacity < n: a new block func_08B35840(0x10, n bytes),
 // `uninit_copy`(other.begin, other.end, block, sp) copies, `destroy_range`(begin, end, sp+3) destroys the old range, the old block is released with func_08B35254(begin) when it exists, begin = block, capacity-end = block + n bytes. Size >= n: each of the n elements is assigned
 // (8-byte kind: two raw words; 16-byte kind: func_089641C4(dst, src)) and `destroy_tail`(end of the assigned range, end, sp+2) destroys the rest. Size < n: the first `size` elements are assigned and `uninit_copy`(other.begin + ((end - begin) & ~(element - 1)), other.end, end, sp+1) copies the rest.
@@ -264,7 +237,6 @@ void vector_assign(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT100(0x08C4B800u, func_08C4B800, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08C4B860u, func_08C4B860, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08C1CE44u, func_08C1CE44, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
-HOT100(0x08C34270u, func_08C34270, Word);
 // HOT100(0x08C07E24u, func_08C07E24, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08C070FCu, func_08C070FC, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08A12E38u, func_08A12E38, Word);  // HOT100: compared 0 in every run: every case is not comparable (the callees reach sce* imports that block or switch threads)

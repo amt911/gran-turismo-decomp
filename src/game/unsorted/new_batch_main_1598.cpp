@@ -99,25 +99,8 @@ void scaled_parameter(Runtime &rt, AllegrexContext &ctx, u32 collect, bool key_i
     (void)call_full(rt, ctx, 0x08AE0F64u, {scratch.at(0u), collected, integer}, {second});
 }
 
-void func_08AE11A0(Runtime &rt, AllegrexContext &ctx) {
-    scaled_parameter(rt, ctx, 0x08ADE328u, true, true, 0x08CB60C4u, 0x08CB60C8u, 0x08CB60CCu);
-}
-void func_08AE1338(Runtime &rt, AllegrexContext &ctx) {
-    scaled_parameter(rt, ctx, 0x08ADE3A8u, true, true, 0x08CB60D0u, 0x08CB60D4u, 0x08CB60D8u);
-}
-void func_08AE160C(Runtime &rt, AllegrexContext &ctx) {
-    scaled_parameter(rt, ctx, 0x08ADE4ACu, true, true, 0x08CB60E8u, 0x08CB60ECu, 0x08CB60F0u);
-}
-void func_08AE1794(Runtime &rt, AllegrexContext &ctx) {
-    scaled_parameter(rt, ctx, 0x08ADE2B4u, false, false, 0x08CB60F4u, 0x08CB60F8u, 0x08CB60FCu);
-}
-
 } // namespace
 } // namespace new_batch_main_1598
 } // namespace gt::game
 
 #define NEW1598(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1598::name, gt::ReturnKind::kind)
-NEW1598(0x08AE1794u, func_08AE1794, Word);
-NEW1598(0x08AE11A0u, func_08AE11A0, Word);
-NEW1598(0x08AE1338u, func_08AE1338, Word);
-NEW1598(0x08AE160Cu, func_08AE160C, Word);

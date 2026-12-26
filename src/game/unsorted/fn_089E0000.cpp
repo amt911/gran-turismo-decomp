@@ -10,6 +10,7 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C0.hpp"
@@ -453,6 +454,80 @@ GT_FUNCTION(0x089E23E0u, func_089E23E0, Word, (Game &game, u32 container)) {
     func_089E2210(game, object);
     put(game, frame.at(0u), object);
     return func_08A0815C(game, container, frame.at(0u));
+}
+
+// Script-binding setup of the class object `self`: lets its virtual +0x108 use the class name, takes the shared object of
+// 0x08A06E14 into self+0x38 and registers the methods and properties (name, handlers).
+GT_FUNCTION(0x089E2860u, func_089E2860, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xC0u);
+
+    const u32 table = word(game, self);
+    const u32 method = word(game, table + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA77A4u, frame.at(1u));
+    call_pointer(game, method, {self, frame.at(4u)});
+
+    const u32 text = word(game, frame.at(4u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+
+    const u32 shared = func_08A06E14(game);
+    if (shared != 0u) gt_core_object_retain_weak(game, shared);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, shared);
+
+    const auto bind_function = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
+    const auto bind_property = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto bind_setter = [&](u32 name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
+    // Two constant word pairs are copied to the stack and passed by address.
+    const auto copy_pairs = [&](u32 slot_a, u32 source_a, u32 slot_b, u32 source_b) {
+        const u32 high_a = word(game, source_a + 4u), high_b = word(game, source_b + 4u);
+        const u32 low_a = word(game, source_a), low_b = word(game, source_b);
+        put(game, frame.at(slot_a), low_a);
+        put(game, frame.at(slot_a + 4u), high_a);
+        put(game, frame.at(slot_b), low_b);
+        put(game, frame.at(slot_b + 4u), high_b);
+    };
+
+    func_08B8850C(game, self, 0x08CF6F14u, 0x089E23A0u);
+    bind_function(0x08CA7838u, 0x089E3334u);
+    bind_function(0x08CA7848u, 0x089E3334u);
+    const u32 high = word(game, 0x08C8D604u), low = word(game, 0x08C8D600u);
+    put(game, frame.at(0xACu), high);
+    put(game, frame.at(0xA8u), low);
+    func_08C08714(game, self, 0x08CA7858u, frame.at(0xA8u));
+    bind_property(0x08CA761Cu, 0x089E3334u);
+    bind_property(0x08CA7864u, 0x089E30BCu);
+    bind_property(0x08CA7874u, 0x089E35ACu);
+    bind_setter(0x08CA7880u, 0x089E2788u);
+    bind_property(0x08CA765Cu, 0x089E17B8u);
+    bind_property(0x08CA766Cu, 0x089E18BCu);
+    bind_property(0x08CA7664u, 0x089E19BCu);
+    bind_setter(0x08CA788Cu, 0x089E11A4u);
+    bind_setter(0x08CA789Cu, 0x089E126Cu);
+    bind_setter(0x08CA78ACu, 0x089E1334u);
+    bind_setter(0x08CA78BCu, 0x089E13FCu);
+    copy_pairs(0xA0u, 0x08C8D5F8u, 0x98u, 0x08C8D5F0u);
+    func_08C08434(game, self, 0x08CA76BCu, frame.at(0xA0u), frame.at(0x98u));
+    copy_pairs(0x90u, 0x08C8D5E8u, 0x88u, 0x08C8D5E0u);
+    func_08C08434(game, self, 0x08CA76CCu, frame.at(0x90u), frame.at(0x88u));
+    copy_pairs(0x80u, 0x08C8D5D8u, 0x78u, 0x08C8D5D0u);
+    func_08C08434(game, self, 0x08CA76DCu, frame.at(0x80u), frame.at(0x78u));
+    copy_pairs(0x70u, 0x08C8D5C8u, 0x68u, 0x08C8D5C0u);
+    func_08C085B0(game, self, 0x08CA76ECu, frame.at(0x70u), frame.at(0x68u));
+    copy_pairs(0x60u, 0x08C8D5B8u, 0x58u, 0x08C8D5B0u);
+    func_08C082B8(game, self, 0x08CA76FCu, frame.at(0x60u), frame.at(0x58u));
+    copy_pairs(0x50u, 0x08C8D5A8u, 0x48u, 0x08C8D5A0u);
+    func_08C082B8(game, self, 0x08CA7708u, frame.at(0x50u), frame.at(0x48u));
+    bind_function(0x08CA78CCu, 0x089E14C4u);
+    copy_pairs(0x40u, 0x08C8D598u, 0x38u, 0x08C8D590u);
+    func_08C08434(game, self, 0x08CA7694u, frame.at(0x40u), frame.at(0x38u));
+    copy_pairs(0x30u, 0x08C8D588u, 0x28u, 0x08C8D580u);
+    func_08C08434(game, self, 0x08CA76A8u, frame.at(0x30u), frame.at(0x28u));
+    copy_pairs(0x20u, 0x08C8D578u, 0x18u, 0x08C8D570u);
+    func_08C082B8(game, self, 0x08CA7714u, frame.at(0x20u), frame.at(0x18u));
+    copy_pairs(0x10u, 0x08C8D568u, 0x08u, 0x08C8D560u);
+    return func_08C082B8(game, self, 0x08CA771Cu, frame.at(0x10u), frame.at(0x08u));
 }
 
 GT_FUNCTION(0x089E2ED4u, func_089E2ED4, Void, (Game &game)) {

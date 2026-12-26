@@ -217,11 +217,6 @@ inline void hint_insert(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     }
     ctx.gpr[2] = position;
 }
-void func_08BF99BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, 0x08BF98E4u, 0x08BF981Cu); }
-void func_08C0154C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, 0x08C01474u, 0x08C013ACu); }
-void func_08C1D530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, 0x08C1D458u, 0x08C1D2DCu); }
-void func_08C25E64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, 0x08C25D8Cu, 0x08C25B2Cu); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // assign_counted: func_08BC0DFC, func_08BD0B30, func_08BD3C90, func_08BD80D4, func_08BD8228, func_08BE157C, func_08BE17C8 (85 instructions, one function seven times; every member has the same words, the shape has no row).
 //
@@ -383,10 +378,6 @@ inline void call_member_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexC
     }
     tail_call(ctx, tail_target, {tail_object});
 }
-void func_08BD3924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_and_release(rt, ctx); }
-void func_08BE0AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_and_release(rt, ctx); }
-void func_08BE10C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_and_release(rt, ctx); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // owner_release_a(vtable): func_08BC98FC, func_08BD24AC, func_08BD523C, func_08BE2E44, func_08BE3A00 (78 instructions) and owner_release_b(vtable): func_08BD6140, func_08BD63A0 (77 instructions, the `FinalCall` shape).
 // The members differ in the vtable word they store at the start; the two shapes differ at the end only.
@@ -490,14 +481,6 @@ inline void owner_release_impl(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 }
 inline void owner_release_a(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t vtable) { owner_release_impl<false>(rt, ctx, vtable); }
 inline void owner_release_b(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t vtable) { owner_release_impl<true>(rt, ctx, vtable); }
-void func_08BC98FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_a(rt, ctx, 0x08CC5240u); }
-void func_08BD24AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_a(rt, ctx, 0x08CC53E0u); }
-void func_08BD523C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_a(rt, ctx, 0x08CC5570u); }
-void func_08BE2E44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_a(rt, ctx, 0x08CC6910u); }
-void func_08BE3A00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_a(rt, ctx, 0x08CC68A8u); }
-void func_08BD6140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_b(rt, ctx, 0x08CC55C8u); }
-void func_08BD63A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { owner_release_b(rt, ctx, 0x08CC5648u); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // string_tree_insert(insert): func_08C011A0, func_08C0DEF8 (87 instructions, one function twice; the members differ in the insert callee, the row holds it).
 //
@@ -671,10 +654,6 @@ inline void vector_reserve_scaled(psprecomp::Runtime &rt, psprecomp::AllegrexCon
         ctx.gpr[2] = block + used_bytes;
     }
 }
-void func_08C4A594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve_scaled<1u>(rt, ctx, 6u, 0xAAAAAAABu, 0x2AAAAAAAu, 0x08C49F24u, 0x08C49F14u); }
-void func_08C4A6B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve_scaled<4u>(rt, ctx, 240u, 0xEEEEEEEFu, 0x01111111u, 0x08C49F74u, 0x08C49F64u); }
-void func_08C4A7CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve_scaled<2u, true>(rt, ctx, 84u, 0x3CF3CF3Du, 0x030C30C3u, 0x08C49E50u, 0x08C49E40u); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // func_08BA9498(vector, destination, first): n = (vector[4] - first) >> 3 elements of 8 bytes (a word and a pointer to a reference-counted object, as in assign_counted: strong counter at +4, weak counter at +8) are moved down from `first` to `destination`: for each
 // element the word is copied; when the pointer differs from the destination's, the new object (non-null) has its strong counter incremented, the old one (non-null) has its strong counter decremented (when it was 1 the vtable word at offset 8 is called, then the weak counter is
@@ -1057,24 +1036,7 @@ inline void refresh_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
 
 #define HOT90(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_90::name, gt::ReturnKind::kind)
 #define HOT90N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_90::name, gt::ReturnKind::kind)
-HOT90(0x08BF99BCu, func_08BF99BC, Word);
-HOT90(0x08C0154Cu, func_08C0154C, Word);
-HOT90(0x08C1D530u, func_08C1D530, Word);
-HOT90(0x08C25E64u, func_08C25E64, Word);
 // Not registered (no compared case changed memory: its one call per route compared once and wrote nothing, the six other assign_counted members changed memory in 2-11 cases each): HOT90(0x08BC0DFCu, func_08BC0DFC, Word);
-HOT90(0x08BD3924u, func_08BD3924, Word);
-HOT90(0x08BE0AC0u, func_08BE0AC0, Word);
-HOT90(0x08BE10C4u, func_08BE10C4, Word);
-HOT90(0x08BC98FCu, func_08BC98FC, Word);
-HOT90(0x08BD24ACu, func_08BD24AC, Word);
-HOT90(0x08BD523Cu, func_08BD523C, Word);
-HOT90(0x08BE2E44u, func_08BE2E44, Word);
-HOT90(0x08BE3A00u, func_08BE3A00, Word);
-HOT90(0x08BD6140u, func_08BD6140, Word);
-HOT90(0x08BD63A0u, func_08BD63A0, Word);
-HOT90(0x08C4A594u, func_08C4A594, Word);
-HOT90(0x08C4A6B0u, func_08C4A6B0, Word);
-HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
 // Not registered (not comparable: all 21 cases of the fast gate stop on `kernel isolation (sleep would block)` (4 on the race route), nothing is compared): HOT90(0x08B48A74u, func_08B48A74, Word);

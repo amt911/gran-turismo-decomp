@@ -8,6 +8,7 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 
@@ -48,6 +49,155 @@ GT_FUNCTION(0x088B0520u, func_088B0520, Void, (Game &game, u32 container)) {
         put(game, container + 0x1Cu, word(game, container + 0x1Cu) - 1u);
     }
     func_08B34B24(game, mutex);
+}
+
+// Processes a wall entry's state: loads its source list, updates handles and
+// reference-counted blocks, then walks entries until a request is submitted.
+GT_FUNCTION(0x088B0C18u, func_088B0C18, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    const u32 state_address = self + 0x4u;
+    func_08BAF680(game, frame.at(0x10u), self);
+    (void)call_virtual(game, self, 0xCu, {self, 0u});
+
+    const u32 state = word(game, self + 0x4u);
+    u32 result = 0xDFu;
+    bool run_loop = false;
+    bool query = false;
+    u32 index = 0u;
+    if (state == 0u) {
+        u32 source = word(game, self + 0x38u);
+        bool loaded = call_virtual(game, source, 8u, {source}).v0 != 0u;
+        if (loaded) {
+            source = word(game, self + 0x38u);
+            const u32 count = call_virtual(game, source, 0xCu, {source}).v0;
+            const u32 last = count - 1u;
+            const u32 object = word(game, self + 0x38u);
+            put(game, self + 0x64u, last);
+            loaded = call_virtual(game, object, 0x10u, {object, last}).v0 != 0u;
+        }
+        if (loaded) {
+            source = word(game, self + 0x38u);
+            const u32 name = call_virtual(game, source, 8u, {source}).v0;
+            source = word(game, self + 0x38u);
+            const u32 data = call_virtual(game, source, 0x10u, {source, word(game, self + 0x64u)}).v0;
+            func_088B0638(game, frame.at(0x8u), name, data);
+
+            const u32 handle = word(game, frame.at(0x8u));
+            u32 block = word(game, frame.at(0xCu));
+            put(game, self + 0x50u, handle);
+            if (block != word(game, self + 0x54u)) {
+                if (block != 0u) retain_block(game, block);
+                const u32 previous = word(game, self + 0x54u);
+                if (previous != 0u) release_block(game, previous);
+                put(game, self + 0x54u, block);
+                block = word(game, frame.at(0xCu));
+            }
+            if (block != 0u) release_block(game, block);
+
+            if (word(game, self + 0x50u) != 0u) {
+                const u32 object = word(game, self + 0x38u);
+                (void)call_virtual(game, object, 0x30u, {object, self + 0x50u});
+                const u32 pending = word(game, self + 0x4Cu);
+                put(game, self + 0x48u, 0u);
+                put(game, self + 0x4Cu, 0u);
+                if (pending != 0u) release_block(game, pending);
+            }
+            result = word(game, self + 0x48u);
+            if (word(game, self + 0x48u) != 0u) {
+                source = word(game, self + 0x38u);
+                const u32 first = call_virtual(game, source, 8u, {source}).v0;
+                source = word(game, self + 0x38u);
+                const u32 second = call_virtual(game, source, 0x10u, {source, word(game, self + 0x64u)}).v0;
+                func_088B0818(game, first, second, self + 0x48u);
+                query = true;
+            }
+        } else {
+            query = true;
+        }
+        if (query) {
+            result = word(game, self + 0x48u);
+            if (word(game, self + 0x48u) != 0u) {
+                source = word(game, self + 0x38u);
+                (void)call_virtual(game, source, 0x30u, {source, self + 0x48u});
+                put(game, self + 0x64u, 0u);
+                index = 0u;
+                run_loop = true;
+            }
+        }
+    } else if (state == 0xDFu) {
+        const u32 status = func_088AFBA4(game, self);
+        put(game, self + 0x60u, status);
+        func_08AC0618(game, self);
+        run_loop = true;
+    }
+
+    if (run_loop) {
+        bool at_status = state == 0xDFu;
+        bool submitted = false;
+        for (;;) {
+            if (at_status) {
+                if (word(game, self + 0x60u) != 2u) break;
+                index = word(game, self + 0x64u) + 1u;
+                put(game, self + 0x64u, index);
+            }
+            const u32 source = word(game, self + 0x38u);
+            const u32 count = call_virtual(game, source, 0xCu, {source}).v0;
+            if (!(static_cast<s32>(index) < static_cast<s32>(count))) break;
+
+            const u32 first_entry = word(game, self + 0x48u);
+            const u32 first_block = word(game, first_entry + 0xCu);
+            put(game, first_entry + 0x8u, 0u);
+            if (first_block != 0u) {
+                release_block(game, first_block);
+                put(game, first_entry + 0xCu, 0u);
+            }
+
+            const u32 second_entry = word(game, self + 0x48u);
+            const u32 second_block = word(game, second_entry + 0x14u);
+            put(game, second_entry + 0x10u, 0u);
+            if (second_block != 0u) {
+                release_block(game, second_block);
+                put(game, second_entry + 0x14u, 0u);
+            }
+
+            const u32 object = word(game, self + 0x38u);
+            const u32 label = call_virtual(game, object, 0x10u, {object, word(game, self + 0x64u)}).v0;
+            func_088B0AA0(game, frame.at(0x4u), label);
+            (void)func_08B957D8(game, self + 0x58u, frame.at(0x4u));
+            const u32 text = word(game, frame.at(0x4u));
+            const u32 rep = text - 0xCu;
+            if (rep != 0x08D75298u) {
+                const s32 left = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
+                if (left <= 0) func_08B93554(game, rep);
+            }
+            const u32 current = word(game, self + 0x58u);
+            if (word(game, current - 0xCu) != 0u) {
+                put(game, state_address, 0xDFu);
+                result = func_08AC0764(game, self, 0u, current, 1u, 0u, frame.at(0x10u));
+                submitted = true;
+                break;
+            }
+            at_status = true;
+        }
+        if (!submitted) {
+            const u32 flag = (word(game, self + 0x60u) ^ 1u) != 0u ? 1u : 0u;
+            u32 entry = word(game, self + 0x48u);
+            put(game, entry + 0x18u, (word(game, entry + 0x18u) & ~2u) | (flag << 1));
+            entry = word(game, self + 0x48u);
+            (void)call_virtual(game, entry, 8u, {entry});
+            entry = word(game, self + 0x48u);
+            const u32 flags = word(game, entry + 0x18u) | 1u;
+            put(game, entry + 0x18u, flags);
+            result = flags;
+        }
+    }
+
+    const u32 held = word(game, frame.at(0x14u));
+    if (held == 0u) return result;
+    if (!count_down(game, held + 4u)) return 1u;
+    (void)call_virtual(game, held, 8u, {held});
+    if (!count_down(game, held + 8u)) return 1u;
+    return call_virtual(game, held, 0xCu, {held}).v0;
 }
 
 GT_FUNCTION(0x088B11D4u, func_088B11D4, Void, (Game &game, u32 self)) {

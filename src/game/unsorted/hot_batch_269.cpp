@@ -86,42 +86,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
-// an integral value comes back unchanged, a fraction is cleared (magnitude increased by one unit when the
-// value is negative), and a NaN or infinity is doubled and returned. The mask shifted by the exponent picks
-// the fraction bits, and the +0.5-style guard at 0x08CB62B0 is the "inexact" addition of the original.
-// `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
-// an integral value comes back unchanged, a fraction is cleared (the magnitude increased by one unit when the
-// value is negative), and a NaN or infinity is doubled and returned. The mask shifted by the exponent picks the
-// fraction bits; the constant at 0x08CB62B0 is the "inexact" addition of the original, kept as a load.
-void func_08B663B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float x = ctx.fpr[12];
-    const u32 bits = std::bit_cast<u32>(x);
-    const u32 magnitude = bits << 1u >> 1u; // the sign bit cleared, as the `ins` at the head does
-    const s32 exponent = static_cast<s32>(magnitude >> 23) - 0x7F;
-    const float guard_constant = float_at(rt, 0x08CB62B0u);
-    if (exponent >= 0x17) {
-        if (0x7F7FFFFFu < magnitude) ctx.fpr[12] = x + x; // a NaN or infinity comes back doubled
-        ctx.fpr[0] = ctx.fpr[12];
-        return;
-    }
-    u32 result = bits;
-    if (exponent < 0) {
-        if (0.0f < x + guard_constant) {
-            if (static_cast<s32>(bits) < 0) result = magnitude == 0u ? bits : 0xBF800000u;
-            else result = 0u;
-        }
-    } else {
-        const u32 mask = 0x007FFFFFu >> exponent;
-        if ((bits & mask) != 0u && 0.0f < x + guard_constant) {
-            u32 rounded = bits;
-            if (static_cast<s32>(bits) < 0) rounded += 0x00800000u >> exponent;
-            result = rounded & ~mask;
-        }
-    }
-    ctx.fpr[12] = std::bit_cast<float>(result);
-    ctx.fpr[0] = ctx.fpr[12];
-}
 // 0x08850B84 (a0 = the destination, a1 = the source): a 0x804-byte buffer comes from 0x08B2B5E0; 0x088547C4 and 0x08854678 turn the source
 // into a node (0x08A5BB7C with 0x08CA0000 / 0x08C9D3BC when it is null), 0x088A5B3C reads a count, and the count's float pairs are copied
 // into the buffer (its first word is the count). 0x08A44D9C writes the buffer out and the destination is moved with 0x08A5BAD8 / 0x08A5B9EC.
@@ -151,7 +115,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
-HOT269(0x08B663B4u, func_08B663B4, Float);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet
 // HOT269(0x08851670u, func_08851670, Word);  // no comparable synthetic case yet
 // HOT269(0x08891984u, func_08891984, Word);  // no comparable synthetic case yet

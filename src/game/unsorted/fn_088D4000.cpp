@@ -1,4 +1,5 @@
 // Functions from 088D4000 on, in address order.
+#include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
@@ -965,6 +966,44 @@ GT_FUNCTION(0x088D6B6Cu, func_088D6B6C, Void, (Game &game, u32 self, u32 value))
     if (tail) func_088D5028(game, list, item);
 }
 
+// Finds a free slot for the index, records a handle, and either forwards to the handler at +0x640 or marks the slot in use.
+GT_FUNCTION(0x088D6C00u, func_088D6C00, Void, (Game &game, u32 self, u32 index)) {
+    Frame frame(game, 0x20u);
+    const s32 limit = static_cast<s32>(func_088D9F80(game, self));
+    const s32 count = static_cast<s32>(func_088DAA8C(game, self));
+    if (!(count < limit)) return;
+    const u32 pair_address = self + (index << 3);
+    if (s32_at(game, pair_address + 0x5Cu) < 0) {
+        put(game, pair_address + 0x58u, 0u);
+        put(game, pair_address + 0x5Cu, 0u);
+    }
+    const u32 owner = word(game, self + 0x640u);
+    if (owner != 0u) {
+        frame.close();
+        return func_088E469C(game, owner, index);
+    }
+    const s32 state = s32_at(game, pair_address + 0x5Cu);
+    if (state > 0) return;
+    if (state == 0 && word(game, pair_address + 0x58u) != 0u) return;
+    put(game, pair_address + 0x58u, 0xFFFFFFFFu);
+    put(game, pair_address + 0x5Cu, 0xFFFFFFFFu);
+    u32 slot = 0u;
+    for (;;) {
+        const s32 slots = static_cast<s32>(func_088DAA8C(game, self));
+        if (!(static_cast<s32>(slot) < slots)) return;
+        const u32 slot_address = slot + word(game, self + 0x130u);
+        if (s8_at(game, slot_address + 0x50u) == -1) break;
+        ++slot;
+    }
+    const u64 handle = func_088D9C70(game, self);
+    const u32 record = word(game, self + 0xC0u) + ((index * 0x5Fu) << 3);
+    put(game, pair_address + 0x58u, static_cast<u32>(handle));
+    put(game, pair_address + 0x5Cu, static_cast<u32>(handle >> 32));
+    func_088E7EBC(game, record, slot);
+    const u32 slot_address = slot + word(game, self + 0x130u);
+    put8(game, slot_address + 0x50u, index);
+}
+
 // 0x088D6DC0 (a0 = object): when the word at +0x640 is set, 0x088DAA84(object) == 0 gives v1 = 1; otherwise 0x088DAADC(object)
 // == 0 gives v1 = 1, and a nonzero answer stores -1 at +0x2C, zeroes the bytes at +0x1D, +0x26 and +0x1C, and gives v1 = 0.
 GT_FUNCTION(0x088D6DC0u, func_088D6DC0, Word, (Game &game, u32 self)) {
@@ -1130,6 +1169,64 @@ GT_FUNCTION(0x088D78D8u, func_088D78D8, Void, (Game &game, u32 a0, u32 a1)) {
     const u32 flag = a1 & 255u;
     put8(game, a0 + 1464u, flag);
     put8(game, a0 + 37u, flag ^ 1u);
+}
+
+// Starts slot `index` of `self`: prepares it when needed, runs 0x088E84B0 and, when 0x088E8A84 accepts `arg`, runs the slot
+// with `flag` (low byte). Returns 1 when it ran, else 0.
+GT_FUNCTION(0x088D7B04u, func_088D7B04, Word, (Game &game, u32 self, u32 index, u32 arg, u32 flag)) {
+    Frame frame(game, 0x20u);
+    flag &= 0xFFu;
+    if (signed_of(index) < 0) {
+        return 0u;
+    }
+    if (!(signed_of(index) < signed_of(func_088D9F80(game, self)))) {
+        return 0u;
+    }
+    const u32 slot = word(game, self + 0xC0u) + index * 0x2F8u;
+    if (word(game, slot + 0x1Cu) == 0u) {
+        if (func_088DA4C8(game, self, 1u) == 0u) {
+            return 0u;
+        }
+        const s32 limit = signed_of(func_088D9F80(game, self));
+        const bool below = signed_of(func_088DAA8C(game, self)) < limit;
+        if (below) {
+            const u32 entry = self + index * 8u;
+            const s32 state = s32_at(game, entry + 0x5Cu);
+            if (state < 0) {
+                return 0u;
+            }
+            if (state == 0 && word(game, entry + 0x58u) == 0u) {
+                return 0u;
+            }
+        } else {
+            func_088E7EBC(game, slot, index);
+        }
+        func_088CBFD4(game);
+        func_088CB3A4(game);
+    } else {
+        const s32 limit = signed_of(func_088D9F80(game, self));
+        const bool below = signed_of(func_088DAA8C(game, self)) < limit;
+        if (!below) {
+            gt_libc_page_heap_heap_lock(game, self + 0xC8u);
+            func_088E7EBC(game, slot, index);
+            gt_libc_page_heap_heap_unlock(game, self + 0xC8u);
+        }
+    }
+    func_088E84B0(game);
+    if (word(game, slot + 4u) == 1u) {
+        return 0u;
+    }
+    func_088DE24C(game, self, 1u, 0u);
+    u32 ran = 0u;
+    if (func_088E8A84(game, slot, arg) != 0u) {
+        const s32 limit = signed_of(func_088D9F80(game, self));
+        const bool below = signed_of(func_088DAA8C(game, self)) < limit;
+        if (below) func_088E89A4(game, slot);
+        func_088D1FBC(game, word(game, self + 0x618u), index, flag);
+        ran = 1u;
+    }
+    func_088D9BBC(game, self, 0u, 0u);
+    return ran;
 }
 
 // func_088D7F54(this, i) -> whether entry i (0x2F8 bytes, table at +0xC0) has its word at +0xC and its

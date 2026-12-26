@@ -56,22 +56,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x089F14D0: allocates 0x2C bytes (align 4) with 0x08A5BC20, runs 0x089F12C4(block, a1, a2, a3) and passes the result in the
 // stack slot to 0x089FDAB0(a0, sp).
 
-// 0x08B9688C: for each word p from a0 up to a1 (exclusive, step 4): v = *p, if v-0xC is not 0x08D75298 and 0x08B60804(v-4, -1) is
-// <= 0, calls 0x08B93554(v-0xC, sp). v0 = the last v read.
-void func_08B9688C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 p = ctx.gpr[4]; p != end; p += 4u) {
-        const u32 v = word(rt, p);
-        ctx.gpr[2] = v;
-        const u32 object = v - 0xCu;
-        if (object != 0x08D75298u) {
-            const s32 r = static_cast<s32>(call(rt, ctx, 0x08B60804u, {v - 4u, 0xFFFFFFFFu}));
-            if (r <= 0) call(rt, ctx, 0x08B93554u, {object, ctx.gpr[29]});
-        }
-    }
-}
-
 // 0x08B09824: calls 0x08B344E0(0x08D473E8), 0x08B09394(*a0), 0x08B3177C(*a0+0x120); when *(*a0+0x110) is set calls its vtable
 // slot 0x20 on it; when *a0's byte 0x11C is set calls 0x08B093D4(a0). Tail-calls 0x08B3457C(0x08D473E8).
 
@@ -82,4 +66,3 @@ void func_08B9688C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p23::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x08B9688Cu, func_08B9688C, Word);

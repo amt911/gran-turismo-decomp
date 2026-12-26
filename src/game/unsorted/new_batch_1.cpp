@@ -106,9 +106,6 @@ void substring_t1(Runtime &rt, AllegrexContext &ctx, u32 message) {
     ctx.gpr[16] = saved_s0;
 }
 
-void func_08B9479C(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08C9F6F4u, 0x08B946E4u); }
-void func_08C76860(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
-void func_08C768C8(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
 // answers the shared empty representation's data (0x08D77498 + 12); a null start with a non-null end throws the logic error
 // (0x08B5AADC); else a representation is allocated for the length (0x08C74398(length, 0)), the characters copied (a byte, or
@@ -149,16 +146,8 @@ void string_from_range(Runtime &rt, AllegrexContext &ctx) {
     }
     for (unsigned i = 0u; i < 4u; ++i) ctx.gpr[16u + i] = saved[i];
 }
-void func_08C7488C(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
-void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
-
 } // namespace
 } // namespace new_batch_1
 } // namespace gt::game
 
 #define NEW1(address, name, kind) GT_DECOMP(address, gt::game::new_batch_1::name, gt::ReturnKind::kind)
-NEW1(0x08B9479Cu, func_08B9479C, Word);
-NEW1(0x08C76860u, func_08C76860, Word);
-NEW1(0x08C768C8u, func_08C768C8, Word);
-NEW1(0x08C7488Cu, func_08C7488C, Word);
-NEW1(0x08C76750u, func_08C76750, Word);

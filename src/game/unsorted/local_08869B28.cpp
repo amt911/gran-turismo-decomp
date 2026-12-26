@@ -1,0 +1,99 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Under the lock of `self`: finds an object (key, subkey) in the table at self+0x1B0 and sets `angle` on the part reached through it.
+GT_FUNCTION(0x08869B28u, func_08869B28, Void, (Game &game, u32 self, u32 key, u32 subkey, float angle)) {
+    Frame frame(game, 0x20u);
+    gt_libc_page_heap_heap_lock(game, self);
+    const u32 object = func_0886A020(game, self + 0x1B0u, key, subkey);
+    if (object != 0u) {
+        const u32 found = func_0886A9A0(game, object, 4u);
+        const u32 part = func_08B93734(game, found);
+        if (part != 0u) func_08870870(game, part, angle);
+    }
+    frame.close();
+    gt_libc_page_heap_heap_unlock(game, self);
+}
+
+// Releases the shared pointer at this->+4: drops the strong count, disposes on zero, drops the weak count, destroys on zero.
+GT_FUNCTION(0x0889A4F0u, func_0889A4F0, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 shared = word(game, self + 4u);
+    if (shared == 0u) return;
+    if (!count_down(game, shared + 4u)) return;
+    call_virtual(game, shared, 8u, {shared});
+    if (!count_down(game, shared + 8u)) return;
+    const u32 target = word(game, word(game, shared) + 0xCu);
+    frame.close();
+    call_address(game, target, {shared});
+}
+
+void init_word_value(Game &game, u32 object, u32 tag, u32 value, u32 vtable) {
+    put8(game, object + 4u, tag);
+    const u32 header = word(game, object + 4u) & 0xFFu;
+    put(game, object + 8u, value);
+    put(game, object + 4u, header);
+    put(game, object, vtable);
+}
+
+// Constructs the value object in a0: tag 0, the word a1 at +8, vtable 0x08CD2890.
+GT_FUNCTION(0x08A64C80u, func_08A64C80, Word, (Game &game, u32 object, u32 value)) {
+    init_word_value(game, object, 0u, value, 0x08CD2890u);
+    return 0x08CD2890u;
+}
+
+// Constructs the value object in a0: tag 0, the word a1 at +8, vtable 0x08CD2890.
+GT_FUNCTION(0x08A64CA4u, func_08A64CA4, Void, (Game &game, u32 object, u32 value)) {
+    init_word_value(game, object, 0u, value, 0x08CD2890u);
+}
+
+// Constructs the value object in a0: tag 9, the float f12 at +8, vtable 0x08CD29F8.
+GT_FUNCTION(0x08A65630u, func_08A65630, Word, (Game &game, u32 object, float value)) {
+    init_word_value(game, object, 9u, bits_of(value), 0x08CD29F8u);
+    return 0x08CD29F8u;
+}
+
+// Constructs the value object in a0: tag 9, the float f12 at +8, vtable 0x08CD29F8.
+GT_FUNCTION(0x08A65658u, func_08A65658, Void, (Game &game, u32 object, float value)) {
+    init_word_value(game, object, 9u, bits_of(value), 0x08CD29F8u);
+}
+
+// Shuts down the object by the state at +0. 1: 0x08C7A8D0 then 0x08C7A8C8 on the handle at +0x10, if any.
+// 2: 0x08C7B1E0 on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
+GT_FUNCTION(0x08B2EE2Cu, func_08B2EE2C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 state = word(game, object);
+    if (state == 1u) {
+        const u32 current = word(game, object + 0x10u);
+        if (current == 0u) return current;
+        const GuestResult result = call_address(game, 0x08C7A8D0u, {current, 0u, 0u, 0u, 0u});
+        const u32 handle = word(game, object + 0x10u);
+        frame.close();
+        return call_address(game, 0x08C7A8C8u, {handle, result.a1}).v0;
+    }
+    if (state == 2u) {
+        const u32 active = u8_at(game, object + 4u);
+        if (active != 0u) {
+            const GuestResult result = call_address(game, 0x08C7B1E0u, {word(game, object + 0xCu)});
+            put8(game, object + 4u, 0u);
+            return result.v0;
+        }
+        put8(game, object + 4u, 0u);
+        return 0u;
+    }
+    return 2u;
+}
+
+} // namespace gt::game

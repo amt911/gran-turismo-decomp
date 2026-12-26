@@ -1,0 +1,167 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Integrates one step into self; nothing when the scale self->+0xD8->+0x60 is 0. Otherwise builds the step vector,
+// adds it to self + 0x38, integrates self + 0x44, updates self + 0x50, and adds rate * factor to self->+0xD4.
+GT_FUNCTION(0x08AFEC54u, func_08AFEC54, Void, (Game &game, u32 self, u32 first, u32 second, float factor)) {
+    const u32 holder = word(game, self + 0xD8u);
+    const float scale = float_at(game, holder + 0x60u);
+    if (scale == 0.0f) return;
+    Frame frame(game, 0x60u);
+    const u32 vector = frame.at(0x10u);
+    const u64 step = func_08C45E40(game, first, scale);
+    const u32 low = static_cast<u32>(step);
+    const u32 high = static_cast<u32>(step >> 32);
+    put(game, frame.at(8u), low);
+    put(game, frame.at(0x20u), low);
+    put(game, frame.at(0x24u), high);
+    put(game, frame.at(0xCu), high);
+    func_08C46718(game, vector, frame.at(8u), high);
+    func_08C46508(game, self + 0x38u, vector);
+    func_08C46508(game, self + 0x44u, second);
+    const u64 next = func_08C45E2C(game, self + 0x5Cu, self + 0x44u);
+    const u32 low2 = static_cast<u32>(next);
+    const u32 high2 = static_cast<u32>(next >> 32);
+    put(game, frame.at(0x20u), low2);
+    put(game, frame.at(0x24u), high2);
+    put(game, frame.at(0u), low2);
+    put(game, frame.at(4u), high2);
+    func_08C468E4(game, self + 0x50u, low2, high2);
+    const float before = float_at(game, self + 0xD4u);
+    const float rate = func_08C460C4(game, vector);
+    put_float(game, self + 0xD4u, before + psp_mul(rate, factor));
+}
+
+// One integration step on self; nothing when the scale self->+0xD8->+0x60 is zero. Builds and adds the step vectors,
+// integrates self + 0x44, updates self + 0x50, then clears the floats at self + 0x80..+0x94.
+GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, u32 self, u32 second, float step)) {
+    const u32 force = self + 0x80u;
+    const u32 torque = self + 0x8Cu;
+    const u32 holder = word(game, self + 0xD8u);
+    const float scale = float_at(game, holder + 0x60u);
+    if (scale == 0.0f) return;
+    Frame frame(game, 0xA0u);
+    u64 value = func_08C45E40(game, force, scale);
+    u32 low = static_cast<u32>(value);
+    u32 high = static_cast<u32>(value >> 32);
+    put(game, frame.at(0x10u), low);
+    put(game, frame.at(0x14u), high);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    value = func_08C45FB8(game, frame.at(0x10u), second);
+    low = static_cast<u32>(value);
+    high = static_cast<u32>(value >> 32);
+    put(game, frame.at(0x18u), low);
+    put(game, frame.at(0x1Cu), high);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    value = func_08C45DC0(game, frame.at(0x18u), step);
+    low = static_cast<u32>(value);
+    high = static_cast<u32>(value >> 32);
+    put(game, frame.at(0x20u), low);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    put(game, frame.at(0x24u), high);
+    const u32 first = word(game, high);
+    func_08C46718(game, frame.at(0x40u), first, word(game, first + 4u));
+    func_08BAE2FC(game, frame.at(0x34u), frame.at(0x40u), word(game, high + 4u));
+    func_08C46718(game, frame.at(0x28u), frame.at(0x20u), frame.at(0x34u));
+    func_08C46508(game, self + 0x38u, frame.at(0x28u));
+    value = func_08C45E40(game, torque, step);
+    low = static_cast<u32>(value);
+    high = static_cast<u32>(value >> 32);
+    put(game, frame.at(8u), low);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    put(game, frame.at(0xCu), high);
+    func_08C46718(game, frame.at(0x40u), frame.at(8u), high);
+    func_08C46508(game, self + 0x44u, frame.at(0x40u));
+    value = func_08C45E2C(game, self + 0x5Cu, self + 0x44u);
+    low = static_cast<u32>(value);
+    high = static_cast<u32>(value >> 32);
+    put(game, frame.at(0u), low);
+    put(game, frame.at(4u), high);
+    put(game, frame.at(0x50u), low);
+    put(game, frame.at(0x54u), high);
+    func_08C468E4(game, self + 0x50u, low, high);
+    for (const u32 offset : {0u, 8u, 4u}) put_float(game, force + offset, 0.0f);
+    for (const u32 offset : {0u, 8u, 4u}) put_float(game, torque + offset, 0.0f);
+}
+
+// Recomputes the bounding box at self + 0x98 / + 0xA4 from the mesh at self + 0xD8; returns the end of the block table.
+GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xE0u);
+    const u32 minimum = self + 0x98u;
+    const u32 maximum = self + 0xA4u;
+    const u64 pair_value = func_08C45F08(game, self, self + 0x20u);
+    const u32 pair_low = static_cast<u32>(pair_value);
+    const u32 pair_high = static_cast<u32>(pair_value >> 32);
+    put(game, frame.at(0x90u), pair_low);
+    put(game, frame.at(0x94u), pair_high);
+    put(game, frame.at(0x20u), pair_low);
+    put(game, frame.at(0x24u), pair_high);
+    func_08C46184(game, frame.at(0x44u), pair_low, pair_high);
+    put(game, self + 0x98u, 0x7F7FFFFFu);
+    put(game, minimum + 8u, 0x7F7FFFFFu);
+    put(game, minimum + 4u, 0x7F7FFFFFu);
+    put(game, self + 0xA4u, 0xFF7FFFFFu);
+    put(game, maximum + 8u, 0xFF7FFFFFu);
+    put(game, maximum + 4u, 0xFF7FFFFFu);
+    const u32 pool = word(game, self + 0xD8u);
+    u32 block = pool + 0x80u;
+    const u32 end = block + (u16_at(game, pool + 0x7Eu) << 9);
+    put(game, frame.at(0xA0u), end);
+    if (block == end) return end;
+    for (;;) {
+        const u32 last = block + bit_field(word(game, block + 0x1FCu), 8u, 4u) * 16u;
+        put(game, frame.at(4u), block);
+        if (last != block) {
+            do {
+                const u32 element = func_08C45D84(game, frame.at(4u));
+                const u64 entry = func_08C45F1C(game, frame.at(0x44u), element);
+                const u32 entry_low = static_cast<u32>(entry);
+                const u32 entry_high = static_cast<u32>(entry >> 32);
+                put(game, frame.at(0u), frame.at(0x18u));
+                const u32 source = word(game, frame.at(0u));
+                put(game, frame.at(0x18u), entry_low);
+                put(game, frame.at(0x1Cu), entry_high);
+                put(game, frame.at(0x90u), entry_low);
+                put(game, frame.at(0x94u), entry_high);
+                func_08C46A5C(game, frame.at(0x34u), word(game, source), word(game, source + 4u));
+                put(game, frame.at(0x28u), word(game, frame.at(0x34u)));
+                put(game, frame.at(0x2Cu), word(game, frame.at(0x38u)));
+                put(game, frame.at(0x30u), word(game, frame.at(0x3Cu)));
+                const u64 lower = func_08C45E6C(game, minimum, frame.at(0x28u));
+                const u32 low = static_cast<u32>(lower);
+                const u32 low_high = static_cast<u32>(lower >> 32);
+                put(game, frame.at(0x10u), low);
+                put(game, frame.at(0x14u), low_high);
+                put(game, frame.at(0x90u), low);
+                put(game, frame.at(0x94u), low_high);
+                func_08C46594(game, minimum, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
+                const u64 upper = func_08C45E58(game, maximum, frame.at(0x28u));
+                const u32 high = static_cast<u32>(upper);
+                const u32 high_extra = static_cast<u32>(upper >> 32);
+                put(game, frame.at(8u), high);
+                put(game, frame.at(0xCu), high_extra);
+                put(game, frame.at(0x90u), high);
+                put(game, frame.at(0x94u), high_extra);
+                func_08C4653C(game, maximum, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+                put(game, frame.at(4u), word(game, frame.at(4u)) + 0x10u);
+            } while (last != word(game, frame.at(4u)));
+        }
+        block += 0x200u;
+        if (block == word(game, frame.at(0xA0u))) break;
+    }
+    return end;
+}
+
+} // namespace gt::game

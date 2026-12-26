@@ -42,44 +42,7 @@ u32 int_of(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 argument) {
     return number;
 }
 
-void func_08A38540(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const s32 argc = static_cast<s32>(ctx.gpr[6]);
-    const u32 argv = ctx.gpr[7];
-    if (argc < 2) {
-        call_keep(rt, ctx, 0x08A38038u, {frame.at(0), holder});  // the cast of self
-        const u32 self = word(rt, frame.at(0));
-        if (self == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAD29Cu});
-        const GuestResult draw = call_keep(rt, ctx, 0x08B1EEF0u, {self + 0x14u});
-        ctx.gpr[3] = 0u;  // v1 cleared in the original before the call
-        // 0x08A83160(a0 = new Ref slot, a1 as the draw left it, a2 = draw, a3 = 0)
-        call_keep(rt, ctx, 0x08A83160u, {frame.at(4), draw.a1, draw.v0, 0u});
-        if (result_slot != frame.at(4)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, word(rt, frame.at(4))});
-        call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-        call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-        return;
-    }
-    const s32 low = static_cast<s32>(int_of(rt, ctx, frame.at(0x14), argv));
-    const s32 high = static_cast<s32>(int_of(rt, ctx, frame.at(0x10), argv + 4u));
-    call_keep(rt, ctx, 0x08A38038u, {frame.at(8), holder});  // the cast of self
-    const u32 self = word(rt, frame.at(8));
-    if (self == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAD29Cu});
-    const GuestResult mixed = call_guest(rt, ctx, 0x08B1EFBCu, {self + 0x14u},
-                                         {static_cast<float>(low), static_cast<float>(high)});
-    const u32 whole = static_cast<u32>(static_cast<s32>(ctx.fpu_float_to_word(mixed.f0, 1u)));  // trunc.w.s
-    ctx.fpr[0] = std::bit_cast<float>(whole);
-    ctx.gpr[2] = mixed.v0;
-    ctx.gpr[3] = mixed.v1;
-    call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0xC), whole});
-    if (result_slot != frame.at(0xC)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, word(rt, frame.at(0xC))});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0xC)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(8)});
-}
-
 } // namespace
 } // namespace big_08A38540
 } // namespace gt::game
 
-GT_DECOMP(0x08A38540u, gt::game::big_08A38540::func_08A38540, gt::ReturnKind::Word);

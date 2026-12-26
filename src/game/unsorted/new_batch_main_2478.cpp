@@ -78,21 +78,8 @@ void release_pair(Runtime &rt, AllegrexContext &ctx, u32 self, u32 pair, u32 ind
     if (decrement(rt, ctx, held + 8u) != 1u) return;
     (void)call_object(rt, ctx, held, 0xCu, {held});
 }
-void func_088890AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = frame.at(0u);
-    const s32 count = static_cast<s32>(call(rt, ctx, 0x088884D4u, {self}));
-    if (count <= 0) return;  // v0 = the count, as the blez leaves it
-    for (u32 index = 0u; index != static_cast<u32>(count); ++index) {
-        release_pair(rt, ctx, self, pair, index, 0x28u);
-        release_pair(rt, ctx, self, pair, index, 0x30u);
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_2478
 } // namespace gt::game
 
 #define NEW2478(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2478::name, gt::ReturnKind::kind)
-NEW2478(0x088890ACu, func_088890AC, Word);

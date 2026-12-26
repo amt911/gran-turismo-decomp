@@ -46,35 +46,6 @@ static void copy_sub_object_355(Runtime &rt, AllegrexContext &ctx, u32 target, u
 
 } // namespace
 
-// Copies `source` (a2) into record `index` (a1) of the vector of 96-byte records at object+0xA8. A record in state 0 (word +8) also copies it
-// to the previous record when that one is in state 1; a record in state 1 also copies it to the next one when that one is in state 0.
-void func_08A05FA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 vector = object + 0xA8u;
-    const u32 offset = index * 96u;
-    copy_sub_object_355(rt, ctx, word(rt, vector) + offset + 0x20u, source);
-    u32 begin = word(rt, vector);
-    if (word(rt, begin + offset + 8u) == 0u && signed_of(index - 1u) >= 0) {
-        const u32 previous = begin + (index - 1u) * 96u;
-        if (word(rt, previous + 8u) == 1u) copy_sub_object_355(rt, ctx, previous + 0x20u, source);
-    }
-    begin = word(rt, vector);
-    const u32 record = begin + offset;
-    give(ctx, record);
-    if (word(rt, record + 8u) != 1u) return;
-    const s32 count = signed_of(word(rt, vector + 4u) - begin) / 96;
-    give(ctx, 0xAAAAAAABu);  // the constant of the division by 96
-    const u32 next_index = index + 1u;
-    if (signed_of(next_index) >= count) return;
-    const u32 next = begin + next_index * 96u;
-    give(ctx, next);
-    if (word(rt, next + 8u) != 0u) return;
-    copy_sub_object_355(rt, ctx, next + 0x20u, source);
-}
-
 } // namespace st_089FD1BC
 } // namespace gt::game
 
@@ -279,4 +250,3 @@ GT_FUNCTION(0x08A0AE10u, func_08A0AE10, Float, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A05FA4u, gt::game::st_089FD1BC::func_08A05FA4, gt::ReturnKind::Word);

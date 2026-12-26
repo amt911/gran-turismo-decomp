@@ -413,6 +413,137 @@ GT_FUNCTION(0x0892DBB4u, func_0892DBB4, Void, (Game &game, u32 source, u32 out, 
 GT_FUNCTION(0x0892E41Cu, func_0892E41C, Void, (Game &)) {
 }
 
+// Fills the 0x690-byte record `out` from the sections of `source`, whose 64-bit offsets sit at source+0x18..+0x104: each section is
+// loaded into a frame buffer and parsed by its own function; optional ones are skipped when their offset is -1 (both words).
+// Then the header (offset 0) gives out+1 / +4, the unused slots are reset and single fields are copied from `source`.
+GT_FUNCTION(0x0892E51Cu, func_0892E51C, Void, (Game &game, u32 source, u32 out)) {
+    Frame frame(game, 0xD0u);
+    const u32 buffer = frame.at(0x20u);
+    gt_libc_memset(game, out, 0u, 0x690u);
+    put16(game, out + 0x10Au, 1000u);
+    put16(game, out + 0x10Cu, 100u);
+    put8(game, out + 0x113u, 0u);
+    const auto load = [&](u32 offset, u32 into) {
+        const u32 handle = func_089363FC(game);
+        func_08936584(game, handle, 0u, word(game, source + offset), word(game, source + offset + 4u), into);
+    };
+    const auto present = [&](u32 offset) {
+        return word(game, source + offset) != 0xFFFFFFFFu || word(game, source + offset + 4u) != 0xFFFFFFFFu;
+    };
+    load(0x18u, buffer);
+    func_0892C9F0(game, source, out, buffer);
+    load(0x20u, buffer);
+    func_0892DBB4(game, source, out, buffer);
+    load(0x68u, buffer);
+    func_0892CA0C(game, source, out, buffer);
+    load(0x28u, buffer);
+    func_0892DC20(game, source, out, buffer);
+    load(0x30u, buffer);
+    func_0892CB48(game, source, out, buffer);
+    load(0x38u, buffer);
+    func_0892CD18(game, source, out, buffer);
+    load(0x40u, buffer);
+    func_0892CD74(game, source, out, buffer);
+    load(0x48u, buffer);
+    func_0892D898(game, source, out, buffer);
+    load(0x50u, buffer);
+    func_0892CDD4(game, source, out, buffer);
+    load(0x58u, buffer);
+    func_0892E2A4(game, source, out, buffer);
+    load(0x60u, buffer);
+    func_0892E12C(game, source, out, buffer);
+    if (present(0x70u)) {
+        load(0x70u, buffer);
+        func_0892CE18(game, source, out, buffer);
+    }
+    load(0x78u, buffer);
+    func_0892CE74(game, source, out, buffer);
+    if (present(0x80u)) {
+        load(0x80u, buffer);
+        func_0892CF40(game, source, out, buffer);
+    }
+    if (present(0x88u)) {
+        load(0x88u, buffer);
+        func_0892CF9C(game, source, out, buffer);
+    }
+    if (present(0x90u)) {
+        load(0x90u, buffer);
+        func_0892D108(game, source, out, buffer);
+    }
+    if (present(0x98u)) {
+        load(0x98u, buffer);
+        func_0892D164(game, source, out, buffer);
+    }
+    if (present(0xA0u)) {
+        load(0xA0u, buffer);
+        func_0892D1C0(game, source, out, buffer);
+    }
+    load(0xA8u, buffer);
+    func_0892D32C(game, source, out, buffer);
+    if (present(0xB0u)) {
+        load(0xB0u, buffer);
+        func_0892D3E0(game, source, out, buffer);
+    }
+    if (present(0xB8u)) {
+        load(0xB8u, buffer);
+        func_0892D47C(game, source, out, buffer);
+    }
+    if (present(0xC0u)) {
+        load(0xC0u, buffer);
+        func_0892D520(game, source, out, buffer);
+    }
+    if (present(0xC8u)) {
+        load(0xC8u, buffer);
+        func_0892D5EC(game, source, out, buffer);
+    }
+    if (present(0xD0u)) {
+        load(0xD0u, buffer);
+        func_0892D648(game, source, out, buffer);
+    }
+    if (present(0x100u)) {
+        load(0x100u, buffer);
+        func_0892D6A4(game, source, out, buffer);
+    }
+    load(0xD8u, buffer);
+    func_0892D794(game, source, out, buffer);
+    load(0xE0u, buffer);
+    func_0892D730(game, source, out, buffer);
+    func_0892D700(game, source, out);
+    if (present(0xF8u)) load(0xF8u, buffer);
+    if (present(0xF0u)) {
+        load(0xF0u, buffer);
+        func_0892D71C(game, source, out, buffer);
+    }
+    func_089361A8(game, source, buffer);
+    func_0892E424(game, source, out, buffer);
+    const u32 flags = u8_at(game, out + 0x24u);
+    put8(game, out + 0x25u, flags);
+    put8(game, out + 0x26u, (flags >> 1) & 0x7Fu);
+    put8(game, out + 0x122u, func_08932C5C(game, source));
+    load(0u, frame.at(0u));
+    put8(game, out + 1u, u8_at(game, frame.at(0x17u)));
+    put8(game, out + 4u, u8_at(game, frame.at(0x18u)));
+    for (u32 index = u8_at(game, out + 0x155u) + 1u; signed_of(index) < 12; ++index) put16(game, out + 0x138u + index * 2u, 0xFFFFu);
+    for (u32 index = u8_at(game, out + 0xBFu); signed_of(index) < 16; ++index) {
+        put8(game, out + 0xC0u + index, 0xFFu);
+        put16(game, out + 0xD8u + index * 2u, 0u);
+    }
+    put8(game, out + 0xBu, u16_at(game, source + 0x15Au));
+    put8(game, out + 8u, u16_at(game, source + 0x158u));
+    put8(game, out + 0xCu, 0u);
+    const u32 level = u8_at(game, source + 0x160u);
+    put8(game, out + 0xAu, level == 0u ? 100u : level);
+    if (func_08935C68(game, source) != 0u) put8(game, out + 0xCu, 1u);
+    if (func_08932570(game, source) != 0u) put8(game, out + 0xCu, 2u);
+    if (u16_at(game, source + 0x156u) != 0u) put16(game, out + 0x108u, u16_at(game, source + 0x156u));
+    put8(game, out + 0x15Au, func_08932CE0(game, source) != 0u ? 1u : 0u);
+    const u32 rank = u8_at(game, source + 0x14Eu);
+    put8(game, out + 0x1C4u, rank != 0u ? 11u - rank : 0u);
+    put8(game, out + 0x1ACu, u8_at(game, source + 0x161u));
+    put8(game, out + 0x1ADu, u8_at(game, source + 0x162u));
+    put8(game, out + 0x1AEu, u8_at(game, source + 0x163u));
+}
+
 GT_FUNCTION(0x0892EE4Cu, func_0892EE4C, Word, (Game &game)) {
     return func_089363BC(game);
 }
@@ -461,6 +592,137 @@ GT_FUNCTION(0x0892EFB4u, func_0892EFB4, Void, (Game &game, u32 object)) {
     put(game, object + 0x308u, 0u);
     put(game, object + 0x30Cu, 0u);
     put(game, object + 0x310u, 0u);
+}
+
+// func_0892F0A8(out, source): unpacks seven sections of `source` (64-bit offsets at source+0, +0x48, +0x78, +0x68,
+// +0x38, +0x40 and optional +0xF8; loaded into a frame buffer by func_08936584) into `out`, every field widened to a word.
+// The +0xF8 section, when present, sets byte out+0x300 to 1; absent (offset -1), out+0x300 and out+0x304..+0x314 are zeroed.
+GT_FUNCTION(0x0892F0A8u, func_0892F0A8, Void, (Game &game, u32 out, u32 source)) {
+    enum class Width { kWord, kSigned16, kUnsigned16, kSigned8, kUnsigned8 };
+    struct Field {
+        Width width;
+        u32 from;  // in the loaded section
+        u32 to;    // in `out`
+    };
+    static constexpr Field kSection0[] = {
+        {Width::kWord, 0x4u, 0x4u}, {Width::kSigned16, 0xCu, 0xCu}, {Width::kUnsigned8, 0x13u, 0x1Cu},
+        {Width::kUnsigned8, 0x14u, 0x20u}, {Width::kUnsigned8, 0x15u, 0x24u}, {Width::kUnsigned8, 0x16u, 0x28u},
+        {Width::kUnsigned8, 0x17u, 0x2Cu}, {Width::kUnsigned8, 0x18u, 0x30u}, {Width::kWord, 0x8u, 0x8u},
+        {Width::kSigned16, 0xEu, 0x10u}, {Width::kSigned16, 0x10u, 0x14u}, {Width::kUnsigned8, 0x12u, 0x18u},
+        {Width::kWord, 0x0u, 0x0u},
+    };
+    static constexpr Field kSection48[] = {
+        {Width::kSigned16, 0x0u, 0x38u}, {Width::kSigned16, 0x2u, 0x3Cu}, {Width::kSigned16, 0x4u, 0x40u},
+        {Width::kSigned16, 0x6u, 0x44u}, {Width::kSigned16, 0x8u, 0x48u}, {Width::kSigned16, 0xAu, 0x4Cu},
+        {Width::kUnsigned16, 0xCu, 0x50u}, {Width::kSigned8, 0x1Au, 0x54u}, {Width::kUnsigned8, 0x1Bu, 0x58u},
+        {Width::kUnsigned8, 0x1Cu, 0x5Cu}, {Width::kUnsigned8, 0x1Du, 0x60u}, {Width::kUnsigned8, 0x1Eu, 0x64u},
+        {Width::kUnsigned8, 0x1Fu, 0x68u}, {Width::kUnsigned8, 0x20u, 0x6Cu}, {Width::kSigned8, 0x21u, 0x70u},
+        {Width::kSigned8, 0x22u, 0x74u}, {Width::kUnsigned8, 0x23u, 0x78u}, {Width::kUnsigned8, 0x24u, 0x7Cu},
+        {Width::kUnsigned8, 0x25u, 0x80u}, {Width::kUnsigned8, 0x26u, 0x84u}, {Width::kUnsigned8, 0x27u, 0x88u},
+        {Width::kUnsigned8, 0x28u, 0x8Cu}, {Width::kUnsigned8, 0x29u, 0x90u}, {Width::kUnsigned8, 0x2Au, 0x94u},
+        {Width::kUnsigned8, 0x2Bu, 0x98u}, {Width::kUnsigned8, 0x2Cu, 0x9Cu}, {Width::kUnsigned8, 0x2Du, 0xA0u},
+        {Width::kUnsigned8, 0x2Eu, 0xA4u}, {Width::kUnsigned8, 0x2Fu, 0xA8u}, {Width::kUnsigned8, 0x30u, 0xACu},
+        {Width::kUnsigned8, 0x31u, 0xB0u}, {Width::kUnsigned8, 0x32u, 0xB4u}, {Width::kSigned8, 0x33u, 0xB8u},
+        {Width::kSigned8, 0x34u, 0xBCu}, {Width::kSigned8, 0x35u, 0xC0u}, {Width::kSigned8, 0x36u, 0xC4u},
+        {Width::kSigned8, 0x37u, 0xC8u}, {Width::kSigned8, 0x38u, 0xCCu}, {Width::kUnsigned8, 0x39u, 0xD0u},
+        {Width::kUnsigned8, 0x3Au, 0xD4u}, {Width::kUnsigned8, 0x3Bu, 0xD8u}, {Width::kUnsigned8, 0x3Cu, 0xDCu},
+        {Width::kUnsigned8, 0x3Du, 0xE0u}, {Width::kUnsigned8, 0x3Eu, 0xE4u}, {Width::kUnsigned8, 0x3Fu, 0xE8u},
+        {Width::kUnsigned8, 0x40u, 0xECu}, {Width::kUnsigned8, 0x41u, 0xF0u}, {Width::kUnsigned8, 0x42u, 0xF4u},
+        {Width::kUnsigned8, 0x43u, 0xF8u}, {Width::kUnsigned8, 0x44u, 0xFCu}, {Width::kUnsigned8, 0x45u, 0x100u},
+        {Width::kUnsigned8, 0x46u, 0x104u}, {Width::kUnsigned8, 0x47u, 0x108u}, {Width::kUnsigned8, 0x48u, 0x10Cu},
+        {Width::kUnsigned8, 0x49u, 0x110u}, {Width::kUnsigned8, 0x4Au, 0x114u}, {Width::kUnsigned8, 0x4Bu, 0x118u},
+        {Width::kUnsigned8, 0x4Cu, 0x11Cu}, {Width::kUnsigned8, 0x4Du, 0x120u}, {Width::kUnsigned8, 0x4Eu, 0x124u},
+        {Width::kUnsigned8, 0x4Fu, 0x128u}, {Width::kUnsigned8, 0x50u, 0x12Cu}, {Width::kUnsigned8, 0x51u, 0x130u},
+        {Width::kUnsigned8, 0x52u, 0x134u}, {Width::kUnsigned8, 0x53u, 0x138u}, {Width::kUnsigned8, 0x54u, 0x13Cu},
+        {Width::kUnsigned8, 0x55u, 0x140u}, {Width::kUnsigned8, 0x56u, 0x144u}, {Width::kUnsigned8, 0x57u, 0x148u},
+        {Width::kUnsigned8, 0x58u, 0x14Cu}, {Width::kUnsigned8, 0x59u, 0x150u}, {Width::kUnsigned8, 0x5Au, 0x154u},
+        {Width::kUnsigned8, 0x5Bu, 0x158u}, {Width::kUnsigned8, 0x5Cu, 0x15Cu}, {Width::kUnsigned8, 0x5Du, 0x160u},
+        {Width::kUnsigned8, 0x5Eu, 0x164u}, {Width::kUnsigned8, 0x5Fu, 0x168u}, {Width::kUnsigned8, 0x60u, 0x16Cu},
+        {Width::kUnsigned8, 0x61u, 0x170u}, {Width::kUnsigned8, 0x62u, 0x174u}, {Width::kUnsigned8, 0x63u, 0x178u},
+        {Width::kUnsigned8, 0x64u, 0x17Cu}, {Width::kUnsigned8, 0x65u, 0x180u}, {Width::kUnsigned8, 0x66u, 0x184u},
+        {Width::kUnsigned8, 0x67u, 0x188u}, {Width::kUnsigned8, 0x6Fu, 0x1A8u}, {Width::kUnsigned8, 0x70u, 0x1ACu},
+        {Width::kUnsigned8, 0x71u, 0x1B0u}, {Width::kUnsigned8, 0x72u, 0x1B4u}, {Width::kUnsigned8, 0x73u, 0x1B8u},
+        {Width::kUnsigned8, 0x74u, 0x1BCu}, {Width::kUnsigned8, 0x75u, 0x1C0u}, {Width::kUnsigned8, 0x6Eu, 0x1A4u},
+        {Width::kUnsigned8, 0x68u, 0x18Cu}, {Width::kUnsigned8, 0x69u, 0x190u}, {Width::kUnsigned8, 0x6Au, 0x194u},
+        {Width::kUnsigned8, 0x6Bu, 0x198u}, {Width::kUnsigned8, 0x6Cu, 0x19Cu}, {Width::kUnsigned8, 0x6Du, 0x1A0u},
+        {Width::kUnsigned8, 0x76u, 0x1C4u}, {Width::kUnsigned8, 0x77u, 0x1C8u}, {Width::kUnsigned8, 0x78u, 0x1CCu},
+        {Width::kUnsigned8, 0x7Au, 0x1D4u}, {Width::kUnsigned8, 0x7Cu, 0x1DCu}, {Width::kUnsigned8, 0x7Bu, 0x1D8u},
+        {Width::kUnsigned8, 0x7Du, 0x1E0u}, {Width::kUnsigned8, 0x7Eu, 0x1E4u}, {Width::kUnsigned8, 0x79u, 0x1D0u},
+    };
+    static constexpr Field kSection78[] = {
+        {Width::kUnsigned8, 0xCu, 0x204u}, {Width::kUnsigned8, 0xDu, 0x208u}, {Width::kUnsigned8, 0xEu, 0x20Cu},
+        {Width::kUnsigned8, 0xFu, 0x210u}, {Width::kUnsigned8, 0x10u, 0x214u}, {Width::kUnsigned8, 0x11u, 0x218u},
+        {Width::kUnsigned8, 0x12u, 0x21Cu}, {Width::kUnsigned16, 0x0u, 0x1E8u}, {Width::kUnsigned16, 0x2u, 0x1ECu},
+        {Width::kUnsigned16, 0x4u, 0x1F0u}, {Width::kUnsigned16, 0x6u, 0x1F4u}, {Width::kUnsigned16, 0x8u, 0x1F8u},
+        {Width::kUnsigned8, 0xAu, 0x1FCu}, {Width::kUnsigned8, 0xBu, 0x200u}, {Width::kSigned8, 0x13u, 0x220u},
+        {Width::kSigned8, 0x14u, 0x224u}, {Width::kUnsigned8, 0x15u, 0x228u}, {Width::kUnsigned8, 0x17u, 0x230u},
+        {Width::kUnsigned8, 0x19u, 0x238u}, {Width::kUnsigned8, 0x18u, 0x234u}, {Width::kUnsigned8, 0x1Au, 0x23Cu},
+        {Width::kUnsigned8, 0x1Bu, 0x240u}, {Width::kUnsigned8, 0x1Cu, 0x244u}, {Width::kUnsigned8, 0x16u, 0x22Cu},
+    };
+    static constexpr Field kSection68[] = {
+        {Width::kUnsigned8, 0x0u, 0x248u}, {Width::kUnsigned8, 0x27u, 0x254u}, {Width::kUnsigned8, 0x26u, 0x250u},
+        {Width::kUnsigned8, 0x25u, 0x24Cu},
+    };
+    static constexpr Field kSection38[] = {
+        {Width::kUnsigned16, 0x0u, 0x258u}, {Width::kUnsigned16, 0x6u, 0x264u}, {Width::kUnsigned8, 0xEu, 0x274u},
+        {Width::kUnsigned8, 0xFu, 0x278u}, {Width::kUnsigned8, 0x10u, 0x27Cu}, {Width::kUnsigned8, 0x11u, 0x280u},
+        {Width::kUnsigned8, 0x12u, 0x284u}, {Width::kUnsigned8, 0x13u, 0x288u}, {Width::kUnsigned8, 0x14u, 0x28Cu},
+        {Width::kUnsigned16, 0x4u, 0x260u}, {Width::kUnsigned16, 0x8u, 0x268u}, {Width::kUnsigned16, 0xAu, 0x26Cu},
+        {Width::kUnsigned16, 0xCu, 0x270u}, {Width::kUnsigned16, 0x2u, 0x25Cu},
+    };
+    static constexpr Field kSection40[] = {
+        {Width::kUnsigned16, 0x0u, 0x290u}, {Width::kUnsigned16, 0x2u, 0x294u}, {Width::kUnsigned16, 0x4u, 0x298u},
+        {Width::kUnsigned16, 0x6u, 0x29Cu}, {Width::kUnsigned16, 0x8u, 0x2A0u}, {Width::kUnsigned16, 0xAu, 0x2A4u},
+        {Width::kUnsigned16, 0xCu, 0x2A8u}, {Width::kUnsigned16, 0xEu, 0x2ACu}, {Width::kUnsigned16, 0x10u, 0x2B0u},
+        {Width::kUnsigned16, 0x12u, 0x2B4u}, {Width::kUnsigned16, 0x14u, 0x2B8u}, {Width::kUnsigned16, 0x16u, 0x2BCu},
+        {Width::kUnsigned16, 0x18u, 0x2C0u}, {Width::kUnsigned16, 0x1Au, 0x2C4u}, {Width::kUnsigned16, 0x1Cu, 0x2C8u},
+        {Width::kUnsigned16, 0x1Eu, 0x2CCu}, {Width::kUnsigned16, 0x20u, 0x2D0u}, {Width::kUnsigned8, 0x22u, 0x2D4u},
+        {Width::kUnsigned8, 0x23u, 0x2D8u}, {Width::kUnsigned8, 0x24u, 0x2DCu}, {Width::kUnsigned8, 0x25u, 0x2E0u},
+        {Width::kUnsigned8, 0x26u, 0x2E4u}, {Width::kUnsigned8, 0x27u, 0x2E8u}, {Width::kUnsigned8, 0x28u, 0x2ECu},
+        {Width::kUnsigned8, 0x29u, 0x2F0u}, {Width::kSigned8, 0x2Au, 0x2F4u}, {Width::kSigned8, 0x2Bu, 0x2F8u},
+        {Width::kUnsigned8, 0x2Cu, 0x2FCu},
+    };
+    static constexpr Field kSectionF8[] = {
+        {Width::kUnsigned8, 0x5u, 0x314u}, {Width::kUnsigned16, 0x0u, 0x304u}, {Width::kUnsigned8, 0x2u, 0x308u},
+        {Width::kUnsigned8, 0x3u, 0x30Cu}, {Width::kUnsigned8, 0x4u, 0x310u},
+    };
+    Frame frame(game, 0xC0u);
+    const u32 buffer = frame.at(0u);
+    const auto read = [&](const Field &field) -> u32 {
+        const u32 at = buffer + field.from;
+        switch (field.width) {
+        case Width::kWord: return word(game, at);
+        case Width::kSigned16: return static_cast<u32>(s16_at(game, at));
+        case Width::kUnsigned16: return u16_at(game, at);
+        case Width::kSigned8: return static_cast<u32>(s8_at(game, at));
+        case Width::kUnsigned8: return u8_at(game, at);
+        }
+        return 0u;
+    };
+    const auto unpack = [&](u32 offset, const Field *fields, std::size_t count) {
+        const u32 handle = func_089363FC(game);
+        (void)func_08936584(game, handle, source, word(game, source + offset), word(game, source + offset + 4u), buffer);
+        u32 values[128];
+        for (std::size_t index = 0u; index < count; ++index) values[index] = read(fields[index]);
+        for (std::size_t index = 0u; index < count; ++index) put(game, out + fields[index].to, values[index]);
+    };
+    unpack(0x0u, kSection0, std::size(kSection0));
+    unpack(0x48u, kSection48, std::size(kSection48));
+    unpack(0x78u, kSection78, std::size(kSection78));
+    unpack(0x68u, kSection68, std::size(kSection68));
+    unpack(0x38u, kSection38, std::size(kSection38));
+    unpack(0x40u, kSection40, std::size(kSection40));
+    if (word(game, source + 0xF8u) == 0xFFFFFFFFu && word(game, source + 0xFCu) == 0xFFFFFFFFu) {
+        put(game, out + 0x300u, 0u);
+        for (const u32 at : {0x314u, 0x304u, 0x308u, 0x30Cu, 0x310u}) put(game, out + at, 0u);
+        return;
+    }
+    const u32 handle = func_089363FC(game);
+    (void)func_08936584(game, handle, source, word(game, source + 0xF8u), word(game, source + 0xFCu), buffer);
+    u32 values[std::size(kSectionF8)];
+    for (std::size_t index = 0u; index < std::size(kSectionF8); ++index) values[index] = read(kSectionF8[index]);
+    put8(game, out + 0x300u, 1u);
+    for (std::size_t index = 0u; index < std::size(kSectionF8); ++index) put(game, out + kSectionF8[index].to, values[index]);
 }
 
 // 0x0892FA50 (a0, a1): first = 0x0892F8A4(a0, a1); 0 gives 0; not 1 gives 1; else g = 0x0892F95C(a0, a1, 0); g != -1 gives g, -1 gives 0.

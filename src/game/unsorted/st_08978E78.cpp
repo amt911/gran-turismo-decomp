@@ -34,75 +34,6 @@ static void release_string_056(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// Script class setup of the object in a0: asks it (virtual +0x108) for the class of a given name, keeps a weak reference to it
-// at +0x38 and registers the class's attributes and methods by name.
-void func_08979D50(Runtime &rt, AllegrexContext &ctx) {
-    struct Binding {
-        u32 name;
-        u32 handler;
-    };
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-
-    const u32 name_text = frame.at(4u);
-    const u32 lookup_method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {name_text, 0x08CA2F94u, frame.at(1u)});
-    call(rt, ctx, lookup_method, {self, name_text});
-    release_string_056(rt, ctx, word(rt, name_text), frame.at(0u));
-
-    const u32 found = call(rt, ctx, 0x08A76A94u);
-    if (found != 0u) call(rt, ctx, guest::object_retain_weak, {found});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, self + 0x38u, found);
-
-    static const Binding attributes[] = {
-        {0x08CA2FE8u, 0x08978E78u}, {0x08CA2FFCu, 0x08978F6Cu}, {0x08CA300Cu, 0x08979060u}};
-    for (const Binding &attribute : attributes) {
-        call(rt, ctx, 0x08B878E8u, {self, attribute.name, attribute.handler, attribute.handler});
-    }
-    call(rt, ctx, 0x08B8D51Cu, {self, 0x08CA301Cu, 0x08979154u, 0u});
-
-    static const Binding first_methods[] = {
-        {0x08CA3024u, 0x08979174u}, {0x08CA3038u, 0x08979240u}, {0x08CA3050u, 0x0897930Cu}, {0x08CA3064u, 0x08979410u},
-        {0x08CA307Cu, 0x0897AFF0u}, {0x08CA3090u, 0x089772B8u}, {0x08CA30A4u, 0x08979514u}};
-    for (const Binding &method : first_methods) call(rt, ctx, 0x08B87108u, {self, method.name, method.handler});
-
-    const u32 pair_low = word(rt, 0x08C8BE28u), pair_high = word(rt, 0x08C8BE2Cu);
-    put(rt, frame.at(0x38u), pair_low);
-    put(rt, frame.at(0x3Cu), pair_high);
-    call(rt, ctx, 0x08BEE500u, {self, 0x08CA30B8u, frame.at(0x38u), pair_low, pair_high});
-
-    static const Binding middle_methods[] = {
-        {0x08CA30CCu, 0x0897BFECu}, {0x08CA30DCu, 0x089786D0u}, {0x08CA30ECu, 0x0897AEE4u}, {0x08CA30F8u, 0x0897AD70u},
-        {0x08CA3108u, 0x0897ABF8u}, {0x08CA3118u, 0x0897AAB4u}, {0x08CA3120u, 0x0897A9C4u}, {0x08CA3130u, 0x0897A8BCu},
-        {0x08CA3140u, 0x0897A7BCu}, {0x08CA3150u, 0x0897A588u}, {0x08CA315Cu, 0x0897A244u}, {0x08CA3168u, 0x089780E0u},
-        {0x08CA317Cu, 0x08978248u}, {0x08CA3190u, 0x089795ACu}};
-    for (const Binding &method : middle_methods) call(rt, ctx, 0x08B87108u, {self, method.name, method.handler});
-
-    call(rt, ctx, 0x08B86FB0u, {self, 0x08CA31A4u, 0x08978080u});
-
-    static const Binding last_methods[] = {
-        {0x08CA31ACu, 0x089772D0u}, {0x08CA31C4u, 0x089772D8u}, {0x08CA31DCu, 0x08979820u}, {0x08CA31ECu, 0x08979910u},
-        {0x08CA3200u, 0x08979738u}, {0x08CA3218u, 0x08979A20u}, {0x08CA322Cu, 0x0897837Cu}};
-    for (const Binding &method : last_methods) call(rt, ctx, 0x08B87108u, {self, method.name, method.handler});
-
-    // Each of these takes two 64-bit values, copied to the stack from the constants.
-    const auto bind_ranges = [&](u32 name, u32 first_source, u32 first_slot, u32 second_source, u32 second_slot) {
-        const u32 first_high = word(rt, first_source + 4u), second_high = word(rt, second_source + 4u);
-        const u32 first_low = word(rt, first_source), second_low = word(rt, second_source);
-        put(rt, frame.at(first_slot), first_low);
-        put(rt, frame.at(first_slot + 4u), first_high);
-        put(rt, frame.at(second_slot), second_low);
-        put(rt, frame.at(second_slot + 4u), second_high);
-        give(ctx, first_low);
-        call(rt, ctx, 0x08BEE39Cu, {self, name, frame.at(first_slot), frame.at(second_slot), first_high, second_high});
-    };
-    bind_ranges(0x08CA3238u, 0x08C8BE20u, 0x30u, 0x08C8BE18u, 0x28u);
-    bind_ranges(0x08CA3244u, 0x08C8BE10u, 0x20u, 0x08C8BE08u, 0x18u);
-    bind_ranges(0x08CA324Cu, 0x08C8BE00u, 0x10u, 0x08C8BDF8u, 0x08u);
-}
-
 } // namespace st_08978E78
 } // namespace gt::game
 
@@ -291,4 +222,3 @@ GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 pr
 
 } // namespace gt::game
 
-GT_DECOMP(0x08979D50u, gt::game::st_08978E78::func_08979D50, gt::ReturnKind::Word);

@@ -110,47 +110,6 @@ void fill_and_copy(Runtime &rt, AllegrexContext &ctx, u32 first_word, u32 second
     put(rt, out + 0x38u, word(rt, frame.at(0x48u)));
     ctx.gpr[2] = out;
 }
-void func_08B15D9C(Runtime &rt, AllegrexContext &ctx) { fill_and_copy(rt, ctx, ctx.gpr[6], ctx.gpr[7]); }
-void func_08B15E2C(Runtime &rt, AllegrexContext &ctx) { fill_and_copy(rt, ctx, 0u, 0u); }
-
-// 0890F078: a call, then a reference count on the object at +4: when it drops to zero, a virtual call (+8) and, when the second
-// count drops too, a tail call through the vtable (+0xC). Otherwise v0 is 1 (or the first call's answer when there is no object).
-void func_0890F078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    u32 result = 0u;
-    bool tail = false;
-    u32 tail_target = 0u;
-    u32 tail_object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        result = call(rt, ctx, 0x0890EFC0u, {self, a1, a2, a3});
-        const u32 object = word(rt, self + 4u);
-        if (object != 0u) {
-            result = 1u;
-            const u32 old = word(rt, object + 4u);
-            put(rt, object + 4u, old - 1u);
-            if (old == 1u) {
-                call(rt, ctx, word(rt, word(rt, object) + 8u), {object, a1, a2, a3});
-                const u32 old2 = word(rt, object + 8u);
-                put(rt, object + 8u, old2 - 1u);
-                if (old2 == 1u) {
-                    tail = true;
-                    tail_object = object;
-                    tail_target = word(rt, word(rt, object) + 0xCu);
-                }
-            }
-        }
-    }
-    if (tail) {
-        tail_call(ctx, tail_target, {tail_object});
-        return;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 08A94630 / 08A946C4 (the same code): fills the object's header from a source record, one call, and a tail call to 08B79A88
 // when the source's +0x14 is set; else v0 is 0.
 void fill_from_record(Runtime &rt, AllegrexContext &ctx) {
@@ -212,41 +171,8 @@ void dispatch_member(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
     ctx.gpr[2] = out;
 }
 
-// 08870FBC: stores a vtable, calls the method at +0x2C on the object's sub-object (when set), then the second object's method at
-// slot 0 with the first object as the record; both pointers are cleared. v0 is the second vtable.
-void func_08870FBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    put(rt, self, 0x08CBF948u);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first_obj = word(rt, self + 0xCu);
-        const u32 x = word(rt, first_obj + 0x80u);
-        if (x != 0u) {
-            call(rt, ctx, word(rt, word(rt, x) + 0x2Cu), {x, a1, a2, a3});
-            put(rt, word(rt, self + 0xCu) + 0x80u, 0u);
-        }
-        const u32 second_obj = word(rt, self + 0x10u);
-        if (second_obj != 0u) {
-            const u32 method = word(rt, word(rt, second_obj));
-            a1 = word(rt, self + 0xCu);
-            call(rt, ctx, method, {second_obj, a1, a2, a3});
-            put(rt, self + 0xCu, 0u);
-            put(rt, self + 0x10u, 0u);
-        }
-    }
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
-
 #define NEW1583(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1583::name, gt::ReturnKind::kind)
 } // namespace
 } // namespace new_batch_main_1583
 } // namespace gt::game
 
-NEW1583(0x08870FBCu, func_08870FBC, Word);
-NEW1583(0x08B15D9Cu, func_08B15D9C, Word);
-NEW1583(0x08B15E2Cu, func_08B15E2C, Word);
-NEW1583(0x0890F078u, func_0890F078, Word);

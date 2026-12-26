@@ -3,6 +3,8 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
 
+#include <algorithm>
+
 namespace gt::game {
 
 using namespace structured;
@@ -920,6 +922,87 @@ GT_FUNCTION(0x08AE3D30u, func_08AE3D30, Word, (Game &game, u32 self, s32 count))
         total = total * 100u + 10u * static_cast<u32>(static_cast<s32>(value) >> 4u) + (value & 0xFu);
     }
     return total;
+}
+
+// Evaluates a value node: self->fn_2C gives the tag (kind = tag & 0xF0, argument = tag & 0xF). Kinds from 0xA0 on give `fallback`.
+// 0x00 / 0x10: an operand and its negation; 0x20: a random pick in [low, high] by step; 0x30 / 0x40: lookups of the operand;
+// 0x50: a random pick among `count` values by the absolute weights that follow them; any other kind: 0, reported when debugging.
+GT_FUNCTION(0x08AE3DB4u, func_08AE3DB4, Word, (Game &game, u32 self, u32 fallback)) {
+    gt::GuestVarFrame frame(game.ctx, 0x40u);
+    const u32 tag = call_pointer(game, word(game, self + 0x2Cu), {self}).v0;
+    const u32 kind = tag & 0xF0u;
+    const s32 operand = static_cast<s32>(tag & 0xFu);
+    if (kind >= 0xA0u) return fallback;
+    call_pointer(game, word(game, self + 0x34u), {self});
+    u32 result = 0u;
+    switch (kind) {
+    case 0x00u:
+    case 0x10u:
+        result = func_08AE3D30(game, self, operand);
+        if (kind == 0x10u) result = 0u - result;
+        break;
+    case 0x30u: {
+        const u32 index = func_08AE3D30(game, self, operand);
+        result = func_08ADEACC(game, index);
+        break;
+    }
+    case 0x40u: {
+        const u32 index = func_08AE3D30(game, self, operand);
+        result = func_08AE3CD8(game, self, index);
+        break;
+    }
+    case 0x50u: {
+        const u32 count = func_08AE3D30(game, self, operand);
+        if (signed_of(count) <= 0) return fallback;
+        const u32 values = frame.alloca_bytes(count * 4u, 0xFu, 4u);  // two lists of `count` words on the stack
+        const u32 weights = frame.alloca_bytes(count * 4u, 0xFu, 4u);
+        u32 total = 0u;
+        for (u32 index = 0u; index < count; ++index) {
+            put(game, values + index * 4u, func_08AE3DB4(game, self, 0u));
+            const u32 weight = func_08AE3DB4(game, self, 0u);
+            const u32 negated = 0u - weight;
+            const u32 magnitude = signed_of(weight) > signed_of(negated) ? weight : negated;
+            put(game, weights + index * 4u, magnitude);
+            total += magnitude;
+        }
+        if (signed_of(total) <= 0) {
+            for (u32 index = 0u; index < count; ++index) put(game, weights + index * 4u, 1u);
+            total = count;
+        }
+        const u32 random = func_08AD9E2C(game);
+        const s32 pick = remainder(signed_of(random), signed_of(total));
+        u32 base = 0u;
+        for (u32 index = 0u; index < count; ++index) {
+            const u32 weight = word(game, weights + index * 4u);
+            if (signed_of(weight) <= 0) continue;
+            if (pick >= signed_of(base) && pick < signed_of(base + weight)) return word(game, values + index * 4u);
+            base += weight;
+        }
+        break;
+    }
+    case 0x20u: {
+        u32 low = func_08AE3DB4(game, self, 0u);
+        u32 high = func_08AE3DB4(game, self, 0u);
+        const u32 step = func_08AE3DB4(game, self, 0u);
+        if (signed_of(high) < signed_of(low)) std::swap(low, high);
+        result = low;
+        if (low == high) break;
+        const u32 random = func_08AD9E2C(game);
+        if (signed_of(step) < 2) {
+            result = low + static_cast<u32>(remainder(signed_of(random), signed_of(high - low + 1u)));
+        } else {
+            const u32 slots = static_cast<u32>(quotient(signed_of(high - low), signed_of(step))) + 1u;
+            result = low + static_cast<u32>(remainder(signed_of(random), signed_of(slots))) * step;
+        }
+        break;
+    }
+    default:
+        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
+            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x45Du, 0x08C91520u, tag);
+        }
+        break;
+    }
+    return result;
 }
 
 } // namespace gt::game

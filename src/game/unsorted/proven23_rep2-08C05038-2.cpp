@@ -256,8 +256,6 @@ void make_holder_exact_sp(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     for (u32 index = 0u; index < 9u; ++index) ctx.gpr[kSaved[index]] = word(rt, sp + 0x20u + 4u * index);
 }
 
-void func_08C05038(Runtime &rt, AllegrexContext &ctx) { make_holder_exact_sp(rt, ctx, 0x08CCF4A8u); }
-
 // --- singletons ----------------------------------------------------------------------------------------------------
 // 0x088F9B68 (a0 = a fresh record, a1 = the owner): stores the two vtables 0x08CC3F38 (at +0) and 0x08CC3F68 (at
 // word(a0 + 8)), allocates 0x4C bytes (0x08B62344) as the sub-record: its vtables 0x08CC3F68 / 0x08CC3FA0 / 0x08CC3FBC,
@@ -296,4 +294,3 @@ void func_08C05038(Runtime &rt, AllegrexContext &ctx) { make_holder_exact_sp(rt,
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p23::name, gt::ReturnKind::kind)
-MAIN193(0x08C05038u, func_08C05038, Word);

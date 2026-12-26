@@ -87,22 +87,6 @@ private:
 
 // --- 60 bytes ---
 
-// 0x088DC784 (a0 = this, a1 = a bit count): sets bits 0..count-1 of the byte at this->0x130 + 0xE (an `sllv`, so only the low
-// five bits of the count index a bit). v0 = the byte it wrote last.
-void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    if (count < 0) return;
-    const u32 self = ctx.gpr[4];
-    u32 result = ctx.gpr[2];
-    for (s32 bit = 0; bit <= count; ++bit) {
-        const u32 holder = word(rt, self + 0x130u);
-        const u32 mask = (1u << (static_cast<u32>(bit) & 31u)) | byte_at(rt, holder + 0xEu);
-        result = mask;
-        put_byte(rt, holder + 0xEu, mask);
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 64 bytes ---
 
 // The Adhoc "as class" forwarder (a0 = the output holder, a1 = the source holder): the copy `holder_copy` resets the output
@@ -114,4 +98,3 @@ void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
-NEW12(0x088DC784u, func_088DC784, Word);

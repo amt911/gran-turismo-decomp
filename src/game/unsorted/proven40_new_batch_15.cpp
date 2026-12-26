@@ -249,9 +249,6 @@ u32 sum_pages_of_list(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
     }
     return total;
 }
-void func_08B0D510(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = sum_pages_of_list(rt, ctx, 0x44u); }
-void func_08B0D790(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = sum_pages_of_list(rt, ctx, 0x40u); }
-
 // --- 0x08B10CC4 and 0x08B11434: locks two blocks, copies one member pair across, then the same teardown (0x58 vs 0x4C) --------
 void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
     const u32 self = ctx.gpr[4];
@@ -380,5 +377,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p40::name, gt::ReturnKind::kind)
-NEW15(0x08B0D510u, func_08B0D510, Word);
-NEW15(0x08B0D790u, func_08B0D790, Word);

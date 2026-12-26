@@ -114,27 +114,6 @@ void func_08AE22E8(Runtime &rt, AllegrexContext &ctx) {
     } while (remaining != 0);
 }
 
-// Walks the voices of a0 (list at +0x18); each one whose owner (+8) matches a1's (+4) gets the message {8, a1's value at +8}
-// and is marked at +0x55.
-void func_08AE39C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 request = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 head = word(rt, object + 0x18u);
-    const u32 value = word(rt, request + 8u);
-    u32 voice = live_node_111(rt, ctx, head);
-    const u32 owner = word(rt, request + 4u);
-    while (voice != 0u) {
-        if (word(rt, voice + 8u) == owner) {
-            put(rt, frame.at(0u), 8u);
-            put(rt, frame.at(4u), value);
-            call(rt, ctx, 0x08AE85E8u, {static_cast<u32>(s16_at(rt, voice + 0x1Au)), frame.at(0u)});
-            put8(rt, voice + 0x55u, 1u);
-        }
-        voice = live_node_111(rt, ctx, word(rt, voice + 4u));
-    }
-}
-
 } // namespace st_08AE1280
 } // namespace gt::game
 
@@ -338,4 +317,3 @@ GT_DECOMP(0x08AE1280u, gt::game::st_08AE1280::func_08AE1280, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE1554u, gt::game::st_08AE1280::func_08AE1554, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE16ECu, gt::game::st_08AE1280::func_08AE16EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE22E8u, gt::game::st_08AE1280::func_08AE22E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE39C4u, gt::game::st_08AE1280::func_08AE39C4, gt::ReturnKind::Word);

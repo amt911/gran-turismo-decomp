@@ -1,0 +1,89 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Calls slot `slot` of the table of the member at source + 0x14 with (out, member, source, extra). A missing member is reported first.
+void forward_member_call(Game &game, u32 out, u32 source, u32 extra, u32 slot) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, source + 0x14u);
+    if (object == 0u) gt_core_null_object_check(game);
+    call_virtual(game, object, slot, {out, object, source, extra});
+}
+
+} // namespace
+
+// A 64-bit id of the object held at `holder`: of its name (virtual +0xC, func_08930170) when the object is of the class
+// func_08A6BF34 names, else what its virtual +0x50 gives.
+GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, u32 holder)) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 wanted = func_08A6BF34(game);
+    const bool named = gt_game_isInstanceOf(game, object, wanted) != 0u;
+    const u32 held = word(game, holder);
+    if (held == 0u) gt_core_null_object_check(game);
+    if (!named) {
+        const GuestResult result = call_virtual(game, held, 0x50u, {held});
+        return pair(result.v0, result.v1);
+    }
+    call_virtual(game, held, 0xCu, {frame.at(4u), held});
+    const u64 id = func_08930170(game, word(game, frame.at(4u)));
+    const u32 text = word(game, frame.at(4u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    return id;
+}
+
+// Forwards to slot 0x138 of the member of `source` and returns `out`.
+GT_FUNCTION(0x08A56504u, func_08A56504, Word, (Game &game, u32 out, u32 source, u32 extra)) {
+    forward_member_call(game, out, source, extra, 0x138u);
+    return out;
+}
+
+// Forwards to slot 0x130 of the member of `source` with (out, member, source, extra).
+GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, u32 out, u32 source, u32 extra)) {
+    forward_member_call(game, out, source, extra, 0x130u);
+}
+
+// Destructor of `self`: stores its table word, releases the members and the two shared texts at +0x48 and +0x44, then finishes
+// with func_08A5BB5C and returns its result.
+GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CD48C0u);
+    func_08A9DCB0(game, 1u);
+    gt_core_holder_destroy(game, self + 0x78u);
+    gt_core_holder_destroy(game, self + 0x74u);
+    func_08B28DC4(game, self + 0x4Cu);
+    for (const u32 offset : {0x48u, 0x44u}) {
+        const u32 text = word(game, self + offset);
+        const u32 header = text - 0xCu;
+        if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    }
+    gt_core_holder_destroy(game, self + 0x40u);
+    gt_core_holder_destroy(game, self + 0x3Cu);
+    gt_core_holder_destroy(game, self + 0x38u);
+    gt_core_holder_destroy(game, self + 0x34u);
+    func_08C2F9F0(game, self + 0x2Cu);
+    func_08C2F9A4(game, self + 0x24u);
+    func_08C301B0(game, self + 0xCu, word(game, self + 0x14u));
+    return func_08A5BB5C(game, self);
+}
+
+} // namespace gt::game

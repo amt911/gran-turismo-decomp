@@ -64,6 +64,477 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
     return next_f0_3;
 }
 
+// Payne-Hanek range reduction of x by a multiple of pi/2 into y, returning the quadrant (n & 7).
+// Arguments: x, y double addresses; exponent, count, precision and the 2/pi table pointer.
+GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_address, u32 exp, u32 cnt, u32 prec_arg, u32 table)) {
+    const s32 exponent = static_cast<s32>(exp);
+    const s32 count = static_cast<s32>(cnt);
+    const s32 precision = static_cast<s32>(prec_arg);
+    Frame frame(game, 0x2B0u);
+
+    // The asm's frame: iq[] at sp+0, f[] at +0x50, fq[] at +0xF0, q[] at +0x190, in the guest frame so an out-of-contract
+    // nx or prec touches the words the original's stack would.
+    const auto iq_at = [&](s32 i) { return frame.at(0u) + 4u * static_cast<u32>(i); };
+    const auto f_at = [&](s32 i) { return frame.at(0x50u) + 8u * static_cast<u32>(i); };
+    const auto fq_at = [&](s32 i) { return frame.at(0xF0u) + 8u * static_cast<u32>(i); };
+    const auto q_at = [&](s32 i) { return frame.at(0x190u) + 8u * static_cast<u32>(i); };
+    const auto slot = [&](u32 offset) { return frame.at(offset); };
+    const auto spill = [&](u32 offset, u32 value) { put(game, slot(offset), value); };
+    const auto slot_s = [&](u32 offset) { return static_cast<s32>(word(game, slot(offset))); };
+    const auto iq_get = [&](s32 i) { return static_cast<s32>(word(game, iq_at(i))); };
+    const auto iq_put = [&](s32 i, s32 value) { put(game, iq_at(i), static_cast<u32>(value)); };
+
+    const auto low = [](u64 value) { return static_cast<u32>(value); };
+    const auto high = [](u64 value) { return static_cast<u32>(value >> 32); };
+    const auto load = [&](u32 address) { return pair(word(game, address), word(game, address + 4u)); };
+    const auto store = [&](u32 address, u64 value) {
+        put(game, address, low(value));
+        put(game, address + 4u, high(value));
+    };
+    const auto mul = [&](u64 a, u64 b) {
+        return func_08B71394(game, low(a), high(a), low(b), high(b));
+    };
+    const auto add = [&](u64 a, u64 b) {
+        return func_08B71328(game, low(a), high(a), low(b), high(b));
+    };
+    const auto sub = [&](u64 a, u64 b) {
+        return func_08B712B0(game, low(a), high(a), low(b), high(b));
+    };
+    const auto i2d = [&](u32 value) { return func_08B71CE0(game, value); };
+    const auto d2i = [&](u64 value) {
+        return static_cast<s32>(func_08B71DC8(game, low(value), high(value)));
+    };
+    const auto compare = [&](u64 a, u64 b) {
+        return static_cast<s32>(func_08B71B30(game, low(a), high(a), low(b), high(b)));
+    };
+    const auto not_equal = [&](u64 a, u64 b) {
+        return func_08B71980(game, low(a), high(a), low(b), high(b));
+    };
+    const auto floor_ = [&](u64 value) { return func_08B6E290(game, low(value), high(value)); };
+    const auto scalbn = [&](u64 value, s32 shift) {
+        return func_08B6E74C(game, low(value), high(value), static_cast<u32>(shift));
+    };
+
+    // Prologue (0x08B6C518..0x08B6C5D4): jv = (e0-3)/24 by the reciprocal multiply, jk = init_jk[prec], jx = nx-1.
+    const s32 e3 = exponent - 3;
+    s32 jv = static_cast<s32>((static_cast<std::int64_t>(e3) * 0x2AAAAAABll) >> 32) >> 2;
+    jv -= e3 >> 31;
+    const s32 jk = static_cast<s32>(word(game, 0x08C96610u + 4u * static_cast<u32>(precision)));
+    const s32 jx = count - 1;
+    spill(0x264u, static_cast<u32>(precision));
+    spill(0x250u, static_cast<u32>(jv));
+    spill(0x25Cu, x_address);
+    spill(0x260u, y_address);
+    spill(0x268u, table);
+    spill(0x24Cu, static_cast<u32>(jk));
+    spill(0x254u, static_cast<u32>(jx));
+    if (jv < 0) {  // 0x08B6D1D0
+        jv = 0;
+        spill(0x250u, 0u);
+    }
+    const u32 scaled = static_cast<u32>(exponent) - 24u * static_cast<u32>(jv);
+    spill(0x244u, scaled);
+    const s32 q0 = static_cast<s32>(scaled - 0x18u);
+    spill(0x230u, static_cast<u32>(q0));
+
+    // f[0..jx+jk] = (double)ipio2[jv-jx..], zero below the table.
+    {
+        const s32 last = jk + jx;
+        s32 index = jv - jx;
+        if (last >= 0) {
+            u32 source = table + 4u * static_cast<u32>(index);
+            s32 i = 0;
+            s32 counter = 0;
+            do {
+                ++counter;
+                u64 value = 0u;
+                if (index >= 0) value = i2d(word(game, source));
+                store(f_at(i), value);
+                ++index;
+                source += 4u;
+                ++i;
+            } while (!(last < counter));
+        }
+    }
+
+    // q[i] = sum(j=0..jx) x[j]*f[jx+i-j], i = 0..jk. The asm reloads jk, jx and x from their slots in the loops (0x08B6C628,
+    // 0x08B6C638, 0x08B6C64C, 0x08B6C690, 0x08B6C6A8), and a call may change what those slots read.
+    if (!(slot_s(0x24Cu) < 0)) {
+        s32 i = 0;
+        s32 limit;
+        u32 qp = q_at(0);
+        do {
+            u64 sum = 0u;
+            const s32 jx_s = slot_s(0x254u);
+            if (!(jx_s < 0)) {
+                u32 xp = word(game, slot(0x25Cu));
+                u32 fp = f_at(jx_s + i);
+                s32 j = 0;
+                do {
+                    const u64 xv = load(xp);
+                    const u64 fv = load(fp);
+                    ++j;
+                    xp += 8u;
+                    const u64 product = mul(xv, fv);
+                    sum = add(sum, product);
+                    fp -= 8u;
+                } while (!(slot_s(0x254u) < j));
+            }
+            limit = slot_s(0x24Cu);  // read before the store: q[] overruns the slots when jk is wild (0x08B6C6A8)
+            store(qp, sum);
+            ++i;
+            qp += 8u;
+        } while (!(limit < i));
+    }
+    spill(0x258u, word(game, slot(0x24Cu)));  // jz = jk, read back from its slot (0x08B6C6C4)
+
+    // The epilogue (0x08B6CE10): n from its slot, returning n & 7.
+    const auto finish = [&]() -> u32 { return word(game, slot(0x248u)) & 7u; };
+
+    u64 z = 0u;
+    bool dropped_digits = false;
+    for (;;) {  // 0x08B6C6D0: distil, take the integer part, test the fraction
+        s32 jz = slot_s(0x258u);
+        z = load(q_at(jz));
+        if (jz > 0) {
+            u32 qp = q_at(jz - 1);
+            s32 i = 0;
+            do {
+                const u64 scaled_down = mul(z, load(0x08CB6868u));
+                const s32 digit_int = d2i(scaled_down);
+                const u64 fw = i2d(static_cast<u32>(digit_int));
+                const u64 product = mul(fw, load(0x08CB6870u));
+                const u64 remainder = add(z, product);
+                const s32 low_digit = d2i(remainder);
+                iq_put(i, low_digit);
+                z = add(fw, load(qp));
+                ++i;
+                qp -= 8u;
+            } while (i != slot_s(0x258u));
+        }
+
+        const u64 zs = scalbn(z, slot_s(0x230u));
+        const u64 tenth = mul(zs, load(0x08CB6878u));
+        const u64 flo = floor_(tenth);
+        const u64 eight = mul(flo, load(0x08CB6880u));
+        z = add(zs, eight);
+        const s32 n = d2i(z);
+        spill(0x248u, static_cast<u32>(n));
+        const u64 nd = i2d(static_cast<u32>(n));
+        z = sub(z, nd);
+
+        s32 ih;
+        if (slot_s(0x230u) > 0) {
+            const s32 shift = 24 - slot_s(0x230u);
+            const s32 digit = iq_get(slot_s(0x258u) - 1);
+            const s32 high_digit = digit >> (shift & 31);
+            const s32 rest = digit - (high_digit << (shift & 31));
+            ih = rest >> ((23 - slot_s(0x230u)) & 31);
+            const s32 n_now = slot_s(0x248u) + high_digit;
+            spill(0x240u, static_cast<u32>(ih));
+            spill(0x248u, static_cast<u32>(n_now));
+            iq_put(slot_s(0x258u) - 1, rest);
+        } else if (slot_s(0x230u) == 0) {
+            ih = iq_get(slot_s(0x258u) - 1) >> 23;
+            spill(0x240u, static_cast<u32>(ih));
+        } else {
+            spill(0x240u, 0u);
+            if (compare(z, load(0x08CB6888u)) < 0) {
+                ih = 0;
+            } else {
+                ih = 2;
+                spill(0x240u, 2u);
+            }
+        }
+
+        u32 carry = 0;
+        if (ih > 0) {  // 0x08B6C8A0: n += 1 and 1 - fraction
+            spill(0x248u, static_cast<u32>(slot_s(0x248u) + 1));
+            const s32 jzv = slot_s(0x258u);
+            if (jzv > 0) {
+                for (s32 i = 0; i != jzv; ++i) {
+                    const s32 value = iq_get(i);
+                    if (carry == 0) {
+                        if (value != 0) {
+                            carry = 1;
+                            iq_put(i, 0x01000000 - value);
+                        }
+                    } else {
+                        iq_put(i, 0x00FFFFFF - value);
+                    }
+                }
+            }
+            const s32 qv = slot_s(0x230u);
+            if (qv > 0) {
+                if (qv == 1) iq_put(jzv - 1, iq_get(jzv - 1) & 0x007FFFFF);
+                else if (qv == 2) iq_put(jzv - 1, iq_get(jzv - 1) & 0x003FFFFF);
+            }
+            if (slot_s(0x240u) == 2) {
+                const u64 one = load(0x08CB6890u);
+                z = sub(one, z);
+                if (carry != 0) {
+                    const u64 unit = scalbn(one, slot_s(0x230u));
+                    z = sub(z, unit);
+                }
+            }
+        }
+
+        if (not_equal(z, 0u) != 0u) break;  // z != 0: scale it back (0x08B6CB54)
+
+        // z == 0: are the digits above jk all zero? (jz and jk are read back from their slots, 0x08B6C95C..0x08B6C9A4)
+        jz = slot_s(0x258u);
+        const s32 top = jz - 1;
+        bool chop = false;
+        if (!(top < slot_s(0x24Cu))) {
+            u32 bits = 0;
+            s32 i = top;
+            for (;;) {
+                const u32 v = word(game, iq_at(i));
+                --i;
+                bits |= v;
+                if (i < slot_s(0x24Cu)) break;
+            }
+            if (bits != 0u) chop = true;
+        }
+        if (chop) {  // 0x08B6CED8: drop the zero digits
+            spill(0x244u, static_cast<u32>(slot_s(0x244u) - 0x30));
+            spill(0x258u, static_cast<u32>(top));
+            u32 v = word(game, iq_at(top));
+            while (v == 0u) {
+                const s32 current = slot_s(0x258u);
+                const s32 exponent_now = slot_s(0x244u);
+                v = word(game, iq_at(current - 1));
+                spill(0x258u, static_cast<u32>(current - 1));
+                spill(0x244u, static_cast<u32>(exponent_now - 0x18));
+            }
+            dropped_digits = true;
+            break;
+        }
+
+        // Recompute with more of 2/pi: needed = how many digits below jk are zero, plus one.
+        {
+            const s32 jk_s = slot_s(0x24Cu);
+            s32 needed = 1;
+            if (iq_get(jk_s - 1) == 0) {
+                u32 p = iq_at(jk_s - 2);
+                u32 v;
+                do {
+                    v = word(game, p);
+                    ++needed;
+                    p -= 4u;
+                } while (v == 0u);
+            }
+            const s32 old_jz = slot_s(0x258u);
+            const s32 next = old_jz + 1;
+            spill(0x258u, static_cast<u32>(old_jz + needed));
+            const s32 jx_s = slot_s(0x254u);
+            const s32 jv_s = slot_s(0x250u);
+            const u32 ipio_s = word(game, slot(0x268u));
+            const s32 f_index = jx_s + next;
+            u32 qp = q_at(next);
+            u32 ip = ipio_s + 4u * static_cast<u32>(jv_s + next);
+            u32 fp = f_at(f_index);
+            spill(0x234u, static_cast<u32>(f_index));
+            s32 index = next;
+            for (;;) {
+                u64 sum = 0u;
+                const u64 value = i2d(word(game, ip));
+                store(fp, value);
+                if (!(slot_s(0x254u) < 0)) {
+                    u32 fq = f_at(slot_s(0x234u));
+                    u32 xp = word(game, slot(0x25Cu));
+                    s32 j = 0;
+                    do {
+                        const u64 xv = load(xp);
+                        const u64 fv = load(fq);
+                        ++j;
+                        xp += 8u;
+                        const u64 product = mul(xv, fv);
+                        sum = add(sum, product);
+                        fq -= 8u;
+                    } while (!(slot_s(0x254u) < j));
+                }
+                const s32 current_index = slot_s(0x234u);
+                const s32 limit = slot_s(0x258u);
+                ++index;
+                store(qp, sum);
+                ip += 4u;
+                fp += 8u;
+                qp += 8u;
+                spill(0x234u, static_cast<u32>(current_index + 1));
+                if (limit < index) break;
+            }
+        }
+    }
+    if (!dropped_digits) {
+        // z != 0 (0x08B6CB54): z * 2^-q0 and the split into one more digit when it reaches 2^24.
+        const u64 zz = scalbn(z, -slot_s(0x230u));
+        if (compare(zz, load(0x08CB6898u)) >= 0) {
+            const u64 scaled_down = mul(zz, load(0x08CB6868u));
+            const s32 digit_int = d2i(scaled_down);
+            const u64 fw = i2d(static_cast<u32>(digit_int));
+            const s32 jz_low = slot_s(0x258u);  // 0x08B6D15C: t1, the index of the digit written below
+            const u64 product = mul(fw, load(0x08CB6870u));
+            const u64 remainder = add(zz, product);
+            spill(0x258u, static_cast<u32>(slot_s(0x258u) + 1));  // read after the add (0x08B6D194), stored in the d2i call's delay slot
+            const s32 low_digit = d2i(remainder);
+            put(game, iq_at(jz_low), static_cast<u32>(low_digit));
+            const u32 high_address = iq_at(slot_s(0x258u));
+            put(game, high_address, static_cast<u32>(d2i(fw)));
+        } else {
+            const s32 jz_now = slot_s(0x258u);
+            const s32 digit = d2i(zz);
+            put(game, iq_at(jz_now), static_cast<u32>(digit));
+            spill(0x244u, static_cast<u32>(slot_s(0x230u)));
+        }
+    }
+    {
+        // q[i] = 2^e * iq[i], the scale dropping 24 bits per digit; then fq[] = PIo2 * q[].
+        u64 scale = scalbn(load(0x08CB6890u), slot_s(0x244u));
+        const s32 jz = slot_s(0x258u);
+        if (!(jz < 0)) {
+            u32 ip = iq_at(jz);
+            u32 qp = q_at(jz);
+            const s32 total = jz + 1;
+            s32 done = 0;
+            do {
+                const u64 digit = i2d(word(game, ip));
+                ++done;
+                ip -= 4u;
+                const u64 scaled_digit = mul(scale, digit);
+                store(qp, scaled_digit);
+                scale = mul(scale, load(0x08CB6868u));
+                qp -= 8u;
+            } while (done != total);
+            s32 position = 0;
+            do {
+                u64 sum = 0u;
+                const s32 jz_i = slot_s(0x258u);
+                const s32 jk_i = slot_s(0x24Cu);
+                if (!(jk_i < 0)) {
+                    u32 table = 0x08C965D0u;
+                    u32 qq = q_at(jz_i - position);
+                    s32 k = 0;
+                    for (;;) {
+                        const u64 a_val = load(table);
+                        const u64 b_val = load(qq);
+                        ++k;
+                        table += 8u;
+                        const u64 product = mul(a_val, b_val);
+                        sum = add(sum, product);
+                        qq += 8u;
+                        if (slot_s(0x24Cu) < k) break;
+                        if (position < k) break;
+                    }
+                }
+                store(fq_at(position), sum);
+                ++position;
+            } while (position != total);
+        }
+    }
+
+    // Compress fq[] into y[] (prec 0..3), flipping the sign when the fraction was above one half (ih). The slots are
+    // read where the asm reads them, after each run of calls.
+    const s32 prec = slot_s(0x264u);
+    if (prec < 3) {
+        if (prec < 0) return finish();
+        const s32 jz_a = slot_s(0x258u);
+        u64 sum = 0u;
+        if (!(jz_a < 0)) {
+            u32 fp = fq_at(jz_a);
+            s32 done = 0;
+            do {
+                sum = add(sum, load(fp));
+                ++done;
+                fp -= 8u;
+            } while (done != jz_a + 1);
+        }
+        const bool negate = slot_s(0x240u) != 0;
+        const u32 y0 = word(game, slot(0x260u));
+        store(y0, pair(low(sum), negate ? high(sum) ^ 0x80000000u : high(sum)));
+        if (prec == 0) return finish();
+        u64 rest = sub(load(fq_at(0)), sum);
+        if (slot_s(0x258u) > 0) {
+            u32 fp = fq_at(1);
+            s32 i = 1;
+            do {
+                rest = add(rest, load(fp));
+                ++i;
+                fp += 8u;
+            } while (!(slot_s(0x258u) < i));
+        }
+        const bool negate2 = slot_s(0x240u) != 0;
+        const u32 y1 = word(game, slot(0x260u));
+        store(y1 + 8u, pair(low(rest), negate2 ? high(rest) ^ 0x80000000u : high(rest)));
+        return finish();
+    }
+    if (prec != 3) return finish();
+    // prec 3: two passes of the Kahan-style renormalisation, then three words out.
+    u64 tail = 0u;
+    const s32 jz_p = slot_s(0x258u);
+    if (jz_p > 0) {
+        const s32 span = jz_p * 8;
+        spill(0x270u, static_cast<u32>((jz_p - 1) * 8));
+        spill(0x238u, 0u);
+        u32 fp = fq_at(jz_p - 1);
+        do {
+            const u32 base = word(game, slot(0x270u));
+            const u64 a_val = load(fp);
+            const u32 other = fp + static_cast<u32>(span) - base;
+            const u64 b_val = load(other);
+            const u32 counter = word(game, slot(0x238u));
+            const u64 total_pair = add(a_val, b_val);
+            spill(0x238u, counter + 1u);
+            const u64 rest_pair = sub(a_val, total_pair);
+            const u64 corrected = add(b_val, rest_pair);
+            store(other, corrected);
+            store(fp, total_pair);
+            fp -= 8u;
+        } while (slot_s(0x238u) != slot_s(0x258u));
+    }
+    const s32 jz_q = slot_s(0x258u);
+    if (!(jz_q < 2)) {
+        u32 start = fq_at(jz_q - 1);
+        const u32 end = fq_at(jz_q);
+        spill(0x274u, static_cast<u32>(jz_q - 1));
+        spill(0x23Cu, end);
+        spill(0x26Cu, end - start);
+        s32 pass = 0;
+        do {
+            const u32 step = word(game, slot(0x26Cu));
+            const u64 a_val = load(start);
+            const u32 other = step + start;
+            const u64 b_val = load(other);
+            const u64 total_pair = add(a_val, b_val);
+            const u64 rest_pair = sub(a_val, total_pair);
+            const u64 corrected = add(b_val, rest_pair);
+            store(other, corrected);
+            ++pass;
+            const s32 last_index = slot_s(0x274u);
+            store(start, total_pair);
+            if (last_index == pass) break;
+            start -= 8u;
+        } while (true);
+        u32 cursor = word(game, slot(0x23Cu));
+        s32 n_terms = 0;
+        for (;;) {
+            tail = add(tail, load(cursor));
+            const s32 count_terms = slot_s(0x274u);
+            ++n_terms;
+            cursor -= 8u;
+            if (count_terms == n_terms) break;
+        }
+    }
+    const u64 f0_val = load(fq_at(0));
+    const u64 f1_val = load(fq_at(1));
+    const bool negate3 = slot_s(0x240u) != 0;
+    const u32 y = word(game, slot(0x260u));
+    store(y, pair(low(f0_val), negate3 ? high(f0_val) ^ 0x80000000u : high(f0_val)));
+    store(y + 8u, pair(low(f1_val), negate3 ? high(f1_val) ^ 0x80000000u : high(f1_val)));
+    store(y + 0x10u, pair(low(tail), negate3 ? high(tail) ^ 0x80000000u : high(tail)));
+    return finish();
+}
+
 // func_08B6D564(f12 = x, f13 = tail; f0 result): a cosine-style polynomial in x * x from the constants at 0x08CB64C0..0x08CB64E4 (0x08CB64C0 is the value returned for a tiny x). a = |x| as integer bits. When a <= 0x31FFFFFF and trunc(x) == 0 the answer is the float at 0x08CB64C0. Otherwise p = ((((C4 * x^2 + C8) * x^2 - CC) * x^2 + D0) * x^2 - D4) * x^2 + D8, r = x^2 * p (the original multiplies in this order):
 // a <= 0x3E999999: C0 - (DC * x^2 - (x^2 * r - x * tail)); a above that: the bits a + 0xFF000000 are read as a float h (an exponent step down by two); a > 0x3F480000: E4 - ((DC * x^2 - E0) - (x^2 * r - x * tail)); otherwise (C0 - h) - ((DC * x^2 - h) - (x^2 * r - x * tail)). Products use the PSP multiply.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (!above_tiny && ctx.fpu_float_to_word_ct<1u>(x) == 0u) {`; `if (above_high) {`.
@@ -241,6 +712,22 @@ GT_FUNCTION(0x08B6F518u, func_08B6F518, DoubleWord, (Game &, u32 a0, u32 a1, u32
     u64 q = n / (d != 0u ? d : 0xFFFFFFFFu);
     if (negative) q = 0u - q;
     return pair(static_cast<u32>(q), static_cast<u32>(q >> 32));
+}
+
+// Signed 64-bit remainder of the dividend pair by the divisor pair, with the console's break on a zero divisor.
+GT_FUNCTION(0x08B6FBA4u, func_08B6FBA4, DoubleWord, (Game &game, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+    const u64 dividend = (u64{dividend_high} << 32) | dividend_low;
+    const u64 divisor = (u64{divisor_high} << 32) | divisor_low;
+    const bool negative = static_cast<s32>(dividend_high) < 0;
+    const u64 n = negative ? 0u - dividend : dividend;
+    const u64 d = static_cast<s32>(divisor_high) < 0 ? 0u - divisor : divisor;
+    if (d == 0u) {
+        game.rt.unsupported(0x08B6FFDCu, 0x000001CDu, "break 0, 7: 64-bit remainder by zero");
+        return 0u;
+    }
+    u64 r = n % d;
+    if (negative) r = 0u - r;
+    return pair(static_cast<u32>(r), static_cast<u32>(r >> 32));
 }
 
 } // namespace gt::game

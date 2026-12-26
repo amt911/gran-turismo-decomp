@@ -16,40 +16,6 @@ namespace st_08A670C0 {
 
 using namespace gt::game::structured;
 
-// (self, -, source): when word(source) is zero, resets the slot self+0x14 with 0 unless source is that slot. Otherwise,
-// if the child at self+0x14 exists and its virtual +0x28 is non-zero, tail-calls the child's virtual +0x64(child, source);
-// else resets the slot with word(source) unless source is that slot.
-void func_08A74758(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    const u32 slot = self + 0x14u;
-    u32 target = guest::holder_reset;
-    u32 receiver = slot;
-    u32 operand = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 value = word(rt, source);
-        give(ctx, value);
-        if (value != 0u) {
-            const u32 child = word(rt, slot);
-            if (child != 0u && call_virtual(rt, ctx, child, 0x28u, {child}) != 0u) {
-                receiver = word(rt, slot);
-                if (receiver == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0C20u});
-                const u32 table = word(rt, receiver);
-                give(ctx, table);
-                target = word(rt, table + 0x64u);
-                operand = source;
-            } else {
-                if (source == slot) return;
-                operand = word(rt, source);
-            }
-        } else if (source == slot) {
-            return;
-        }
-    }
-    tail_call(ctx, target, {receiver, operand});
-}
-
 } // namespace st_08A670C0
 } // namespace gt::game
 
@@ -181,4 +147,3 @@ GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, u32 helper_
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A74758u, gt::game::st_08A670C0::func_08A74758, gt::ReturnKind::Word);

@@ -52,69 +52,6 @@ u32 load8(Runtime &rt, u32 a) { return rt.memory().load8(a); }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// 0x088F9658 (a0 = owner, a1 = request, a2 = source): refreshes the byte at state+0x14 through the helper's virtual +8, asks
-// `source` (virtual +0x28) for an item, resizes the entry list of the owner's state to the item's size (virtual +8) and fills it from the
-// item (virtual +0xC), then 0x08B1C324(list, index). v0 = the last call's result, or the item when the request has no list.
-void func_088F9658(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 owner = ctx.gpr[4];
-    const u32 request = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 state = word(rt, owner + 8u);
-    if (load8(rt, state + 0x14u) == 0u) {
-        const u32 helper = word(rt, state + 0x10u);
-        if (helper != 0u) {
-            const GuestResult flag = call_virtual(rt, ctx, helper, 8u, {helper, state + 4u});
-            rt.memory().store8(state + 0x14u, static_cast<std::uint8_t>(flag.v0));
-        }
-    }
-    const u32 object = word(rt, owner + 8u); // s1: loaded in the delay slot of the next virtual call
-    const GuestResult made = call_virtual(rt, ctx, source, 0x28u, {source});
-    const u32 item = made.v0;
-    if (item == 0u) return;
-    const u32 list = object + 0x40u;
-    const u32 request_list = word(rt, request + 0x10u);
-    const u32 old_index = word(rt, list + 4u);
-    if (request_list == 0u) return;
-    call(rt, ctx, 0x08B1BEECu, {list, request_list});
-    const u32 index = word(rt, list + 4u);
-    const u32 old_entry = object + old_index * 12u + 0x10u;
-    const u32 old_vector = old_entry + 0xCu; // s7
-    const u32 old_begin = word(rt, old_vector);
-    const u32 old_end = word(rt, old_vector + 4u);
-    const s32 old_count = static_cast<s32>(old_end - old_begin) >> 5;
-    const u32 vector = object + index * 12u + 0x10u + 0xCu; // s1
-    const u32 wanted = call_virtual(rt, ctx, item, 8u, {item, old_begin}).v0;
-    for (u32 offset = 0x10u; offset < 0x30u; offset += 4u) put(rt, frame.at(offset), 0u);
-    const u32 first = word(rt, vector);
-    const u32 last = word(rt, vector + 4u);
-    const u32 have = static_cast<u32>(static_cast<s32>(last - first) >> 5);
-    if (wanted < have) {
-        call(rt, ctx, 0x08BBA6ACu, {vector, first + (wanted << 5), last});
-    } else {
-        call(rt, ctx, 0x08BBB178u, {vector, last, wanted - have, frame.at(0x10u)});
-    }
-    u32 cursor = word(rt, vector);
-    if (static_cast<s32>(wanted) > 0) {
-        u32 i = 0;
-        do {
-            const GuestResult got = call_virtual(rt, ctx, item, 0xCu, {item, i, frame.at(0u)});
-            const bool in_range = static_cast<s32>(i) < old_count;
-            if (got.v0 != 0u || !in_range) {
-                call(rt, ctx, 0x088FFFF8u, {cursor, frame.at(0u)});
-            } else {
-                const u32 from = word(rt, old_vector) + (i << 5);
-                u32 words[8];
-                for (u32 k = 0; k < 8u; ++k) words[k] = word(rt, from + 4u * k);
-                for (u32 k = 0; k < 8u; ++k) put(rt, cursor + 4u * k, words[k]);
-            }
-            ++i;
-            cursor += 0x20u;
-        } while (i != wanted);
-    }
-    call(rt, ctx, 0x08B1C324u, {list, index});
-}
-
 // 0x088800F4 (a0 = object, a1, a2 = a name id): two guard calls (non-zero ends with that v0), then by the four-character code of a2 pulls
 // a value from the stream built at sp+0x14 into the object's table at +0x74 (+4).
 
@@ -165,4 +102,3 @@ void require(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
 } // namespace gt::game
 
 #define NEWM123(address, name) GT_DECOMP(address, gt::game::new_batch_main_123::name, gt::ReturnKind::Word)
-NEWM123(0x088F9658u, func_088F9658);

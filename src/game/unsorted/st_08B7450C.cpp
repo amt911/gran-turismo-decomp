@@ -37,82 +37,6 @@ static void walk_records_134(Runtime &rt, AllegrexContext &ctx, u32 node, u32 ca
 
 } // namespace
 
-// Fills the 0x133 output words of the 0x4E8-byte object `a0` from the table `a1` of (operand, tag) pairs.
-// Tags: 1 adds the operand to the built value, 2 copies a word of the object's old contents, 3 decodes the operand's string.
-void func_08B7450C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 table = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x520u);
-    const u32 length_out = frame.at(4u);
-    const u32 copy = frame.at(8u);
-    for (u32 offset = 0u; offset < 0x4E8u; offset += 4u) put(rt, copy + offset, word(rt, object + offset));
-
-    // `source` and the three words after it are what the argument registers hold for 0x08B77B04.
-    u32 source = word(rt, object + 0x4D8u);
-    const u32 copied_word = word(rt, object + 0x4DCu);
-    bool use_table = true;
-    if (word(rt, copy + 0x74u) == 0u) {
-        source = word(rt, object + 0x4CCu);
-        if (u8_at(rt, 0x08D72BD1u) == 4u) {
-            put(rt, frame.at(0u), source);
-            put(rt, copy + 0x74u, frame.at(0u));
-        } else {
-            use_table = false;
-        }
-    }
-
-    u32 built = 0u;
-    bool have_value = false;
-    bool announce = true;
-    if (use_table) {
-        const u32 kind = word(rt, table + 0x9A8u);
-        put(rt, object + 0x74u, 0u);
-        if (kind == 1u) {
-            const u32 index = word(rt, table + 0x9A0u);
-            if (signed_of(index) < 0x133) {
-                source = u8_at(rt, 0x08D72BB4u + index);
-                if (source == 4u) {
-                    built = word(rt, word(rt, copy + index * 4u)) + word(rt, table + 0x99Cu);
-                    have_value = true;
-                }
-            }
-        } else if (kind == 2u) {
-            source = word(rt, table + 0x9A4u);
-            announce = false;
-        }
-    }
-    if (!have_value) {
-        if (announce) {
-            call(rt, ctx, 0x08B77B04u, {source, copied_word, object + 0x4E0u, copy + 0x4E0u});
-            source = argument(ctx, 0);  // whatever the callee left there
-        }
-        const u32 start = call(rt, ctx, 0x08B727A4u, {source, length_out});
-        built = call(rt, ctx, 0x08B73ED0u, {start, start + word(rt, length_out), copy, 0u});
-    }
-    put(rt, object + 0x4CCu, built);
-
-    u32 last = 0u;
-    for (u32 index = 0u; index < 0x133u; ++index) {
-        const u32 entry = table + index * 8u;
-        const u32 output = object + index * 4u;
-        const u32 tag = word(rt, entry + 4u);
-        last = tag;
-        if (tag == 2u) {
-            const u32 slot = word(rt, entry);
-            put(rt, output, word(rt, copy + slot * 4u));
-            last = frame.at(slot * 4u);
-        } else if (tag == 3u) {
-            const u32 start = call(rt, ctx, 0x08B727A4u, {word(rt, entry), length_out});
-            last = call(rt, ctx, 0x08B73ED0u, {start, start + word(rt, length_out), copy, built});
-            put(rt, output, last);
-        } else if (tag == 1u) {
-            last = built + word(rt, entry);
-            put(rt, output, last);
-        }
-    }
-    give(ctx, last);
-}
-
 // Formats into the buffer `a0` with the format `a1` and the variable arguments from `a2` on: builds a string stream over the
 // buffer's current length and hands it to 0x08B7F220.
 void func_08B7B5D8(Runtime &rt, AllegrexContext &ctx) {
@@ -312,5 +236,4 @@ GT_FUNCTION(0x08B7B6F0u, func_08B7B6F0, Word, (Game &game, u32 file, u32 buffer,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B7450Cu, gt::game::st_08B7450C::func_08B7450C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7B5D8u, gt::game::st_08B7450C::func_08B7B5D8, gt::ReturnKind::Word);

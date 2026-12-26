@@ -76,23 +76,6 @@ u32 search_unrolled(u32 first, u32 last, Match matches) {
     return last;
 }
 
-// 0x08BB1180: the first word in [a0, a1) equal to the word a2 points at.
-void func_08BB1180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value_address = ctx.gpr[6];
-    ctx.gpr[2] = search_unrolled<2u>(ctx.gpr[4], ctx.gpr[5], [&](u32 element) { return word(rt, element) == word(rt, value_address); });
-}
-// 0x08C40938: the first pointer in [a0, a1) whose target has the halfword a2 at +4.
-void func_08C40938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 wanted = ctx.gpr[6];
-    ctx.gpr[2] = search_unrolled<2u>(ctx.gpr[4], ctx.gpr[5], [&](u32 element) { return half_at(rt, word(rt, element) + 4u) == wanted; });
-}
-// 0x08C3FC14: the first element of 8 bytes in [a0, a1) whose word at the offset (word +4 of a2) equals the word a2 points at.
-void func_08C3FC14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 wanted = word(rt, ctx.gpr[6]);
-    const u32 offset = word(rt, ctx.gpr[6] + 4u);
-    ctx.gpr[2] = search_unrolled<3u>(ctx.gpr[4], ctx.gpr[5], [&](u32 element) { return word(rt, element + offset) == wanted; });
-}
-
 // A record conversion by byte tables: runs of bytes copied from the first source (kind 0) or the second (kind 2) to the
 // destination, and constant bytes (kind 1: the value is in `source`). 31 runs, 127 bytes; the same for both functions.
 struct ByteRun {
@@ -119,73 +102,8 @@ u32 convert_record(Runtime &rt, u32 destination, u32 first_source, u32 second_so
     }
     return last_read;
 }
-// 0x08B6ECC4: x * 2^n for the float f12 and the integer a0: zero, infinities and NaNs come back (doubled
-// for the last two), a subnormal is scaled up by 2^25 first, the exponent field is rewritten when the result is normal, a result
-// below the smallest normal is built by scaling the exponent (+ 25) and a huge or tiny one goes through 0x08B6EE30 with a constant.
-void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    float x = ctx.fpr[12];
-    const s32 n = static_cast<s32>(ctx.gpr[4]);
-    const auto finish = [&](float value) {
-        ctx.fpr[12] = value;
-        ctx.fpr[0] = value;
-    };
-    u32 pattern = std::bit_cast<u32>(x);
-    const u32 magnitude = pattern & 0x7FFFFFFFu;
-    if (magnitude == 0u) {
-        ctx.fpr[0] = x;
-        return;
-    }
-    const u32 exponent = magnitude >> 23;
-    if (magnitude > 0x7F7FFFFFu) {
-        finish(x + x);
-        return;
-    }
-    s32 combined;
-    if (magnitude > 0x007FFFFFu) {
-        combined = static_cast<s32>(exponent) + n;
-    } else {
-        x = psp_mul(x, float_at(rt, 0x08CB65BCu));
-        ctx.fpr[12] = x;
-        pattern = std::bit_cast<u32>(x);
-        const s32 scaled_exponent = static_cast<s32>((pattern >> 23) & 0xFFu) - 25;
-        if (n < -50000) {
-            finish(psp_mul(x, float_at(rt, 0x08CB65C0u)));
-            return;
-        }
-        combined = scaled_exponent + n;
-    }
-    bool overflow = false;
-    float constant = 0.0f;
-    if (combined < 255) {
-        if (combined > 0) {
-            pattern = (pattern & ~(0xFFu << 23)) | (static_cast<u32>(combined) << 23);
-            finish(std::bit_cast<float>(pattern));
-            return;
-        }
-        if (combined < -22) {
-            overflow = 50000 < n;
-            constant = float_at(rt, overflow ? 0x08CB65C4u : 0x08CB65C0u);
-        } else {
-            pattern = (pattern & ~(0xFFu << 23)) | (static_cast<u32>(combined + 25) << 23);
-            finish(psp_mul(std::bit_cast<float>(pattern), float_at(rt, 0x08CB65C8u)));
-            return;
-        }
-    } else {
-        constant = float_at(rt, 0x08CB65C4u);
-    }
-    ctx.fpr[20] = constant;
-    ctx.fpr[13] = x;
-    const float adjusted = call_float(rt, ctx, 0x08B6EE30u, {}, {constant, x});
-    finish(psp_mul(adjusted, constant));
-}
-
 } // namespace
 } // namespace hot_batch_343
 } // namespace gt::game
 
 #define HOT343(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_343::name, gt::ReturnKind::kind)
-HOT343(0x08BB1180u, func_08BB1180, Word);
-HOT343(0x08C40938u, func_08C40938, Word);
-HOT343(0x08C3FC14u, func_08C3FC14, Word);
-HOT343(0x08B6ECC4u, func_08B6ECC4, Float);

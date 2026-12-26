@@ -1,5 +1,6 @@
 // Functions from 08B04000 on, in address order.
 #include "gt/functions/08B0.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -218,6 +219,39 @@ GT_FUNCTION(0x08B05F9Cu, func_08B05F9C, Float, (Game &game, u32 self, u32 object
     return sum - clamped * f23;
 }
 
+// Finishes the transform `self`: converts the float at word(source+0xD8)+0x60 into the record at self+0x30, packs source+0x5C into self+0xC,
+// sums the two heights, stores 1/total into both records, scales self+0x64 by it and calls 0x08B057F0 on the entry of `array` that
+// bits 12..21 of word(self+0x6C) select.
+GT_FUNCTION(0x08B062BCu, func_08B062BC, Void, (Game &game, u32 self, u32 source, u32 array)) {
+    Frame frame(game, 0x60u);
+    const u64 converted = func_08C45E40(game, self, float_at(game, word(game, source + 0xD8u) + 0x60u));
+    const u32 converted_low = static_cast<u32>(converted), converted_high = static_cast<u32>(converted >> 32);
+    put(game, frame.at(0xCu), converted_low);
+    put(game, frame.at(0x10u), converted_high);
+    put(game, frame.at(0x20u), converted_low);
+    put(game, frame.at(0x24u), converted_high);
+    func_08C46718(game, self + 0x30u, frame.at(0xCu), converted_high);
+    const u64 packed = func_08C4AC84(game, self + 0xCu, source + 0x5Cu);
+    const u32 packed_low = static_cast<u32>(packed), packed_high = static_cast<u32>(packed >> 32);
+    put(game, frame.at(0x20u), packed_low);
+    put(game, frame.at(0x24u), packed_high);
+    put(game, frame.at(4u), packed_low);
+    put(game, frame.at(8u), packed_high);
+    func_08C4B5C8(game, self + 0x3Cu, packed_low, packed_high);
+    float total = func_08BBBEC4(game, self + 0x30u, self);
+    total = total + func_08BBBEC4(game, self + 0x3Cu, self + 0xCu);
+    const float scale = 1.0f / total;
+    put_float(game, frame.at(0u), scale);
+    func_08C4ACD0(game, self + 0x30u, frame.at(0u));
+    put_float(game, frame.at(0u), scale);
+    func_08C4ACD0(game, self + 0x3Cu, frame.at(0u));
+    const float scaled = psp_mul(scale, float_at(game, self + 0x64u));
+    const u32 index = bit_field(word(game, self + 0x6Cu), 12u, 10u);
+    const float length = float_at(game, self + 0x60u);
+    put_float(game, self + 0x64u, scaled);
+    func_08B057F0(game, array + index * 24u, self, length);
+}
+
 // func_08B07F6C(a, b, c): func_08B07ACC(a, b, c), then func_08B059D0(a, b, c).
 GT_FUNCTION(0x08B07F6Cu, func_08B07F6C, Void, (Game &game, u32 a, u32 b, u32 c, float f0)) {
     {
@@ -225,6 +259,89 @@ GT_FUNCTION(0x08B07F6Cu, func_08B07F6C, Void, (Game &game, u32 a, u32 b, u32 c, 
         func_08B07ACC(game, a, b, c, f0);
     }
     func_08B059D0(game, a, b, c);
+}
+
+// A debug dump of `count` records of 0x70 bytes: the pairwise sums for matching ids, then one value per record.
+GT_FUNCTION(0x08B07FB4u, func_08B07FB4, Word, (Game &game, u32 records, u32 count_arg, u32, u32, u32, u32, u32, u32)) {
+    const s32 count = static_cast<s32>(count_arg);
+    Frame frame(game, 0x50u);
+    put(game, frame.at(0u), records);
+    func_08B376B4(game, 0x08CB4B14u);
+    u32 last_carried = 0;
+    if (count > 0) {
+        u32 row = word(game, frame.at(0u));
+        s32 rows = 0;
+        do {
+            func_08B376B4(game, 0x08CB4B1Cu);
+            u32 column = word(game, frame.at(0u));
+            s32 columns = 0;
+            do {
+                u32 carried = column;
+                u32 other = word(game, column + 0x6Cu);
+                u32 own = word(game, row + 0x6Cu);
+                auto distance = [&](u32 left, u32 right) {
+                    const GuestResult result = call_address(game, 0x08BBBEC4u, {left, right});
+                    carried = result.a1;
+                    return result.f0;
+                };
+                ++columns;
+                float total = 0.0f;
+                if ((own & 0x003FF000u) == (other & 0x003FF000u)) {
+                    float part = distance(row + 0x30u, column);
+                    part = part + distance(row + 0x3Cu, column + 0xCu);
+                    other = word(game, column + 0x6Cu);
+                    own = word(game, row + 0x6Cu);
+                    total = part + total;
+                }
+                carried = column + 0x18u;
+                if (((own >> 12) & 0x3FFu) == (other >> 22)) {
+                    float part = distance(row + 0x30u, column + 0x18u);
+                    part = part + distance(row + 0x3Cu, column + 0x24u);
+                    other = word(game, column + 0x6Cu);
+                    own = word(game, row + 0x6Cu);
+                    total = total + part;
+                }
+                carried = column;
+                if ((own >> 22) == ((other >> 12) & 0x3FFu)) {
+                    float part = distance(row + 0x48u, column);
+                    part = part + distance(row + 0x54u, column + 0xCu);
+                    total = total + part;
+                }
+                const u32 other_top = word(game, column + 0x6Cu) >> 22;
+                const u32 own_top = word(game, row + 0x6Cu) >> 22;
+                carried = column + 0x18u;
+                u32 first_arg = row + 0x48u;
+                if (own_top == other_top) {
+                    float part = distance(row + 0x48u, column + 0x18u);
+                    part = part + distance(row + 0x54u, column + 0x24u);
+                    total = total + part;
+                    first_arg = row + 0x54u;
+                }
+                last_carried = carried;
+                const GuestResult converted = call_address(game, 0x08B70F28u, {first_arg, carried, own, other}, {total});
+                column += 0x70u;
+                func_08B376B4(game, 0x08CB4B20u, converted.a1, converted.v0, converted.v1);
+            } while (count != columns);
+            func_08B376B4(game, 0x08CB4B28u);
+            ++rows;
+            row += 0x70u;
+        } while (count != rows);
+    }
+    func_08B376B4(game, 0x08CB4B2Cu);
+    if (count > 0) {
+        u32 record = word(game, frame.at(0u));
+        s32 index = 0;
+        do {
+            const float value = float_at(game, record + 0x64u);
+            ++index;
+            const u32 format = index == 1 ? 0x08CB0000u : 0x08CB4B20u;
+            const GuestResult converted = call_address(game, 0x08B70F28u, {format, last_carried}, {value});
+            record += 0x70u;
+            func_08B376B4(game, 0x08CB4B20u, converted.a1, converted.v0, converted.v1);
+        } while (count != index);
+    }
+    frame.close();
+    return func_08B376B4(game, 0x08CB4B34u);
 }
 
 } // namespace gt::game

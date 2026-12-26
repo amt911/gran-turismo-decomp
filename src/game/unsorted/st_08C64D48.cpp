@@ -262,34 +262,8 @@ void func_08C6500C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, buffer, word(rt, result_failed));
 }
 
-// money_put::put for a digit string: copies the iterator at a1 and calls the international (flag byte a2 set, 0x08C6500C) or
-// local (0x08C65724) formatter with ios a3, fill character t0 and digits t1. Returns the iterator it gives back.
-void func_08C65E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    const u32 ios = argument(ctx, 3);
-    const u32 fill = static_cast<u32>(static_cast<s8>(argument(ctx, 4)));
-    const u32 digits = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result = frame.at(0u);
-    const u32 iterator = frame.at(8u);
-
-    const u32 failed = u8_at(rt, source + 4u);
-    const u32 buffer = word(rt, source);
-    put8(rt, iterator + 4u, failed);
-    put(rt, iterator, buffer);
-    const u32 formatter = flag != 0u ? 0x08C6500Cu : 0x08C65724u;
-    const u64 written = call_wide(rt, ctx, formatter, {self, iterator, ios, fill, digits, digits, buffer, flag});
-
-    put(rt, result, static_cast<u32>(written));
-    put8(rt, result + 4u, static_cast<u32>(written >> 32));
-    give_pair(ctx, word(rt, result), word(rt, result + 4u));
-}
-
 } // namespace st_08C64D48
 } // namespace gt::game
 
 GT_DECOMP(0x08C64D48u, gt::game::st_08C64D48::func_08C64D48, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C6500Cu, gt::game::st_08C64D48::func_08C6500C, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C65E3Cu, gt::game::st_08C64D48::func_08C65E3C, gt::ReturnKind::DoubleWord);

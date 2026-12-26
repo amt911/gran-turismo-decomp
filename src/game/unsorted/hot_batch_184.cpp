@@ -237,14 +237,6 @@ u32 copy_chain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 head
     ctx.gpr[5] = count;
     return count;
 }
-// Copies the chain at the global 0x08D40638 into the array at a0 (see copy_chain); returns the count.
-void func_08ADB39C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_chain(rt, ctx, 0x08D40638u);
-}
-// Copies the chain at the global 0x08D4067C into the array at a0 (see copy_chain); returns the count.
-void func_08ADE268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    copy_chain(rt, ctx, 0x08D4067Cu);
-}
 // Frees the object held in the global at `slot` when it is set: 0x08AD85C8 on the word at slot+`field`, then
 // 0x08B36018(slot, 0, `size`). v0 is the high half of slot either way.
 void release_global(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 slot, u32 field, u32 size) {
@@ -257,21 +249,6 @@ void release_global(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
     ctx.gpr[5] = 0u;
     ctx.gpr[6] = size;
     call_here(rt, ctx, 0x08B36018u);
-}
-// Releases the object held in the global 0x08D40628 when it is set (see release_global).
-void func_08ADB4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    release_global(rt, ctx, 0x08D40628u, 4u, 0x4Cu);
-}
-// Releases the object held in the global 0x08D40674 when it is set (see release_global).
-void func_08ADDF3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    release_global(rt, ctx, 0x08D40674u, 0x24u, 0x2BCu);
-}
-// Releases the object held in the global 0x08D40A38 when it is set (see release_global).
-void func_08AE94DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    release_global(rt, ctx, 0x08D40A38u, 4u, 0x108Cu);
 }
 // Calls the virtual at +0xC of the object at +4 of every node of the list at 0x08D7734C (the node's next word at +0).
 void func_08B0D8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = high_half(0x08D7734Cu); G[16] = word(rt, 0x08D7734Cu); while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); } } G[16] = s0; }
@@ -307,16 +284,6 @@ void func_08C2AB98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08C2F9A4 (a0 = a node of a circular list): frees every following node with 0x08A5BC54(node, 0xC, 4) until the walk comes
 // back to a0.
 void func_08C2F9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = word(rt, G[4]); if (G[4] != G[17]) { do { G[16] = word(rt, G[4]); G[5] = 0xCu; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); G[4] = G[16]; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
-// Copies a 3x3 float matrix from a1 to a0 transposed (element row*3+col goes to col*3+row). f1 and f0 end as elements 8 and 7.
-void func_08C464BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    const u32 destination = ctx.gpr[4];
-    for (u32 i = 0; i < 9u; ++i) {
-        const unsigned reg = (i % 2u == 0u) ? 1u : 0u;
-        ctx.fpr[reg] = float_at(rt, source + i * 4u);
-        put_float(rt, destination + ((i % 3u) * 3u + i / 3u) * 4u, ctx.fpr[reg]);
-    }
-}
 // Fills the object at a0 from the descriptor at a1: words from the descriptor's +0, +4, +8, +0xC, +0x10, +0x14 and from the
 // words at -0xC of its +0, +4, +0xC pointers. v0 = object + the first offset, v1 = the value stored there.
 void func_08C553B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[9] = word(rt, G[5] + 0xCu); G[10] = word(rt, G[5] + 4u); G[3] = word(rt, G[5]); G[6] = word(rt, G[9] - 0xCu); G[7] = word(rt, G[10] - 0xCu); G[2] = word(rt, G[3] - 0xCu); G[11] = word(rt, G[5] + 8u); G[3] = word(rt, G[5] + 0x14u); G[8] = word(rt, G[5] + 0x10u); G[2] = G[4] + G[2]; G[6] = G[4] + G[6]; G[7] = G[4] + G[7]; put(rt, G[2], G[3]); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, G[9]); put(rt, G[6] + 8u, G[8]); put(rt, G[4], G[10]); put(rt, G[7], G[11]); }
@@ -365,11 +332,6 @@ void func_08C782C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // HOT184(0x08ABCDE0u, func_08ABCDE0, Word);  // no comparable synthetic case yet
 // HOT184(0x08ACAC0Cu, func_08ACAC0C, Word);  // no comparable synthetic case yet
 // HOT184(0x08ACBBA8u, func_08ACBBA8, Word);  // no comparable synthetic case yet
-HOT184(0x08ADB39Cu, func_08ADB39C, Word);
-HOT184(0x08ADE268u, func_08ADE268, Word);
-HOT184(0x08ADB4BCu, func_08ADB4BC, Word);
-HOT184(0x08ADDF3Cu, func_08ADDF3C, Word);
-HOT184(0x08AE94DCu, func_08AE94DC, Word);
 // HOT184(0x08B0D8C0u, func_08B0D8C0, Word);  // no comparable synthetic case yet
 // HOT184(0x08B0D90Cu, func_08B0D90C, Word);  // no comparable synthetic case yet
 // HOT184(0x08B17240u, func_08B17240, Word);  // no comparable synthetic case yet
@@ -383,7 +345,6 @@ HOT184(0x08AE94DCu, func_08AE94DC, Word);
 // HOT184(0x08C2AB4Cu, func_08C2AB4C, Word);  // no comparable synthetic case yet
 // HOT184(0x08C2AB98u, func_08C2AB98, Word);  // no comparable synthetic case yet
 // HOT184(0x08C2F9A4u, func_08C2F9A4, Word);  // no comparable synthetic case yet
-HOT184(0x08C464BCu, func_08C464BC, Word);
 // HOT184(0x08C553B0u, func_08C553B0, Word);  // no comparable synthetic case yet
 // HOT184(0x08C6F4DCu, func_08C6F4DC, Word);  // no comparable synthetic case yet
 // HOT184(0x08C782C4u, func_08C782C4, Word);  // no comparable synthetic case yet

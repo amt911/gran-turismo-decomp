@@ -51,11 +51,6 @@ static void construct_with_member_085(Runtime &rt, AllegrexContext &ctx, u32 obj
 
 } // namespace
 
-// Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
-void func_08A1E99C(Runtime &rt, AllegrexContext &ctx) {
-    construct_with_member_085(rt, ctx, argument(ctx, 0));
-}
-
 } // namespace st_08A17710
 } // namespace gt::game
 
@@ -241,4 +236,3 @@ GT_FUNCTION(0x08A1EA50u, func_08A1EA50, Void, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A1E99Cu, gt::game::st_08A17710::func_08A1E99C, gt::ReturnKind::Word);

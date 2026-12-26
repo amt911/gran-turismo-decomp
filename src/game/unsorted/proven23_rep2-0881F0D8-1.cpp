@@ -380,9 +380,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
     ctx.gpr[2] = counter;
 }
 
-// --- the attribute accessors (one per field) ---
-void func_0881F0D8(Runtime &rt, AllegrexContext &ctx) { two_word_accessor(rt, ctx); }
-
 // --- the word-field accessors ---
 
 // --- the text-builder pairs ---
@@ -423,4 +420,3 @@ void func_0881F0D8(Runtime &rt, AllegrexContext &ctx) { two_word_accessor(rt, ct
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p23::name, gt::ReturnKind::kind)
-NEW20(0x0881F0D8u, func_0881F0D8, Word);

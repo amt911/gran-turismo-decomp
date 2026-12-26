@@ -323,41 +323,6 @@ s32 scaled_by_100(s32 value, u32 factor) {
 // byte first when the word at +0x1C is zero and least significant first otherwise, then the object's vtable slot 0x108
 // runs with (object, block, 4).
 
-// 0x08C4B078 (a0 = destination, a1 = source, a2 = a base address): copies 0x70-byte blocks from a2 to a0, advancing both
-// by 0x70, until the destination reaches a1 (a self-check first: equal pointers copy nothing).
-void func_08C4B078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 block = ctx.gpr[6];
-    if (source == destination) return;
-    u32 value = ctx.gpr[2];  // v0 is loaded once per block copied and left as the last block's first word
-    u32 outer = destination;
-    for (;;) {
-        u32 from = block;
-        u32 to = outer;
-        const u32 end = block + 0x70u;
-        do {
-            const u32 first = word(rt, from);
-            const u32 second = word(rt, from + 4u);
-            const u32 third = word(rt, from + 8u);
-            const u32 fourth = word(rt, from + 0xCu);
-            value = first;
-            put(rt, to, first);
-            put(rt, to + 4u, second);
-            put(rt, to + 8u, third);
-            put(rt, to + 0xCu, fourth);
-            from += 0x10u;
-            to += 0x10u;
-        } while (from != end);
-        const u32 next = outer + 0x70u;
-        if (next == source) {
-            ctx.gpr[2] = value;
-            return;
-        }
-        outer = next;
-    }
-}
-
 // 0x08C750C0 (a0 = a pointer to a buffer pointer, a1 = an end pointer, a2 = a signed byte): 0x08C74FAC(object, end - base,
 // 0, 1, byte), then -1 goes to *(base - 4) and v0 = base + (end - base).
 
@@ -452,4 +417,3 @@ void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN6(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_6_p11::name, gt::ReturnKind::kind)
-NEW_MAIN6(0x08C4B078u, func_08C4B078, Word);

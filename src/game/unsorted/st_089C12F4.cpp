@@ -16,20 +16,6 @@ namespace st_089C12F4 {
 
 using namespace gt::game::structured;
 
-// If a2 is not null and 0x089660E8(a2) answers 0, tail-calls the virtual slot +0x1EC of a2 with (a2, a1, a0); otherwise
-// returns 0.
-void func_089C36D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 object = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    if (object != 0u && call(rt, ctx, 0x089660E8u, {object}) == 0u) {
-        tail_call(ctx, word(rt, word(rt, object) + 0x1ECu), {object, source, self});
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_089C12F4
 } // namespace gt::game
 
@@ -90,4 +76,3 @@ GT_FUNCTION(0x089C5000u, func_089C5000, Word, (Game &game, u32 self, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x089C36D4u, gt::game::st_089C12F4::func_089C36D4, gt::ReturnKind::Word);

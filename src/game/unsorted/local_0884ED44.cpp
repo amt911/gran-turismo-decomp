@@ -1,0 +1,166 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08BD.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases a temporary string, whose refcounted header sits 12 bytes before the text; scratch is the address the deallocation is handed.
+// leftover is updated to what the last call made leaves in the second argument register.
+void drop_text(Game &game, u32 text, u32 scratch, u32 &leftover) {
+    if (text - 0xCu == 0x08D74FD0u) return;
+    const GuestResult left = call_address(game, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
+    leftover = left.a1;
+    if (static_cast<s32>(left.v0) <= 0) leftover = call_address(game, 0x08B8542Cu, {text - 0xCu, scratch}).a1;
+}
+
+// Shared-pointer assignment: takes a use of the new holder, drops the old one, stores the new one in the field.
+void adopt_holder(Game &game, u32 field, u32 holder) {
+    retain_block(game, holder);
+    release_block(game, word(game, field));
+    put(game, field, holder);
+}
+
+} // namespace
+
+// Script binding: resolves the target object from source, reads a 64-bit argument (a number or a name) from arguments[0] and applies it,
+// then lets up to two optional listeners, arguments[1] and arguments[2], contribute. count is the number of arguments.
+GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &game, u32, u32 source, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    const s32 total = static_cast<s32>(count);
+    if (total <= 0) return;
+    func_0884D660(game, frame.at(0x4u), source);
+    const u32 handle = word(game, frame.at(0x4u));
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 target = func_0884D3D8(game, handle);
+    gt_core_holder_destroy(game, frame.at(0x4u));
+    CarDriverParameter_set_type(game, target, 1u);
+
+    u32 value = word(game, arguments);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 kind = func_08A6BF34(game);
+    const u32 matches = gt_game_isInstanceOf(game, value, kind);
+    value = word(game, arguments);
+
+    const auto listener = [&](u32 slot, bool level) {
+        const u32 object = word(game, arguments + slot);
+        if (object == 0u) return;
+        const u32 reported = call_virtual(game, object, 0x3Cu, {object}).v0;
+        if (level) {
+            CarDriverParameter_set_ai_level(game, target, reported);
+        } else {
+            func_088970EC(game, target, static_cast<s32>(reported));
+        }
+    };
+
+    u32 low;
+    u32 high;
+    u32 leftover;  // the original passes on whatever the last call left in this register
+    if (value == 0u) gt_core_null_object_check(game);
+    if (matches == 0u) {
+        high_word_before(game, word(game, value));
+        const GuestResult number = call_virtual(game, value, 0x50u, {value});
+        low = number.v0;
+        high = number.v1;
+        leftover = number.a1;
+    } else {
+        high_word_before(game, word(game, value));
+        call_virtual(game, value, 0xCu, {frame.at(0x8u), value});
+        const GuestResult found = call_address(game, 0x08930308u, {word(game, frame.at(0x8u))});
+        low = found.v0;
+        high = found.v1;
+        leftover = found.a1;
+        if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
+            if (total != 1) listener(4u, true);
+            if (total >= 3) listener(8u, false);
+            drop_text(game, word(game, frame.at(0x8u)), frame.at(0x0u), leftover);
+            return;
+        }
+        drop_text(game, word(game, frame.at(0x8u)), frame.at(0x0u), leftover);
+    }
+    func_08897190(game, target, leftover, low, high);
+    if (total != 1) listener(4u, true);
+}
+
+// Refreshes the cached state at self+0x4508 from a lookup of key, keeping the two shared holders the lookup returns.
+GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, u32 self, u32 key)) {
+    Frame frame(game, 0x40u);
+    const u32 state = self + 0x4508u;
+    if (func_089624FC(game, state) != 0u) return;
+    put(game, frame.at(0x0u), key);
+    put(game, frame.at(0x4u), 0u);
+    func_08963418(game, frame.at(0x8u), frame.at(0x0u));
+    const u32 head = word(game, frame.at(0x8u));
+    const u32 current = word(game, self + 0x450Cu);
+    const u32 first = word(game, frame.at(0xCu));
+    put(game, self + 0x4508u, head);
+    if (first != current) adopt_holder(game, self + 0x450Cu, first);
+    const u32 middle = word(game, frame.at(0x10u));
+    const u32 previous = word(game, state + 0xCu);
+    const u32 second = word(game, frame.at(0x14u));
+    put(game, state + 8u, middle);
+    if (second != previous) adopt_holder(game, state + 0xCu, second);
+    release_block(game, word(game, frame.at(0x14u)));
+    release_block(game, word(game, frame.at(0xCu)));
+}
+
+// Static initialiser (priority 0xFFFF, initialise): constructs the unit's object and registers ten named entries.
+GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 priority)) {
+    Frame frame(game, 0x60u);
+    if (initialise != 1u) return 1u;
+    if (priority != 0xFFFFu) return 0xFFFFu;
+    func_0897D534(game, 0x08CF6298u, 0x08CA9D1Cu, 0x08A1A08Cu, 0x08A19F24u);
+    const auto add = [&](u32 entry, u32 name, u32 source, u32 slot) {
+        const u32 second = word(game, source + 4u);
+        const u32 first = word(game, source);
+        put(game, frame.at(slot), first);
+        put(game, frame.at(slot + 4u), second);
+        return func_08C18EB0(game, entry, name, frame.at(slot));
+    };
+    add(0x08CF633Cu, 0x08CA9D2Cu, 0x08C8E418u, 0x48u);
+    add(0x08CF632Cu, 0x08CA9D38u, 0x08C8E410u, 0x40u);
+    add(0x08CF631Cu, 0x08CA9D44u, 0x08C8E408u, 0x38u);
+    add(0x08CF630Cu, 0x08CA9D54u, 0x08C8E400u, 0x30u);
+    add(0x08CF62FCu, 0x08CA9D60u, 0x08C8E3F8u, 0x28u);
+    add(0x08CF62ECu, 0x08CA9D68u, 0x08C8E3F0u, 0x20u);
+    add(0x08CF62DCu, 0x08CA9D70u, 0x08C8E3E8u, 0x18u);
+    add(0x08CF62CCu, 0x08CA9D78u, 0x08C8E3E0u, 0x10u);
+    add(0x08CF62BCu, 0x08CA9D7Cu, 0x08C8E3D8u, 0x8u);
+    return add(0x08CF62ACu, 0x08CA9D88u, 0x08C8E3D0u, 0x0u);
+}
+
+// Destructor of self: drops the helper object, destroys the eight embedded members and releases four shared holders.
+GT_FUNCTION(0x08BD5394u, func_08BD5394, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 helper = word(game, self + 0x13Cu);
+    put(game, self, 0x08CC5488u);
+    if (helper != 0u) func_08AF75A0(game, helper);
+    func_08909D98(game, self + 0x144u);
+    release_block(game, word(game, self + 0x140u));
+    for (const u32 member : {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu}) {
+        put(game, self + member, 0x08CC1730u);
+        func_08AF20E8(game, self + member);
+    }
+    release_block(game, word(game, self + 0x18u));
+    release_block(game, word(game, self + 0x10u));
+    release_block(game, word(game, self + 8u));
+    put(game, self, 0x08CD7118u);
+}
+
+} // namespace gt::game

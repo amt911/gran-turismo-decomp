@@ -16,82 +16,6 @@ namespace st_088ED1EC {
 
 using namespace gt::game::structured;
 
-// Updates the element (value, key, index) of the list at self: for an index inside the signed byte table at self+0xD4 whose
-// byte is non-zero, 0x088DF13C/0x088DD0E4 decide whether 0x088F0F24 runs with flag 0 or 1 (index 3..5 with byte -1 compares
-// a fractional part built from two virtual calls against the threshold at [self+0xCC][0]+index*84+0x14).
-void func_088EFD54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const s32 index = static_cast<s32>(argument(ctx, 3));
-    GuestFrame frame(ctx, 0x50u);
-    if (index < 0) return;
-    const u32 table = self + 0xD4u;
-    if (!(index < s32_at(rt, table + 4u))) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 byte_address = word(rt, table) + static_cast<u32>(index);
-    if (s8_at(rt, byte_address) == 0) {
-        give(ctx, byte_address);
-        return;
-    }
-    const u32 object = word(rt, self + 4u);
-    const u32 upper = word(rt, call(rt, ctx, 0x088DF13Cu, {object, static_cast<u32>(index)}) + 0x14u);
-    const u32 lower = word(rt, call(rt, ctx, 0x088DF13Cu, {object, static_cast<u32>(index)}) + 0x18u);
-    put(rt, frame.at(0u), static_cast<s32>(upper) < 1 ? 1u : 0u);
-    if (call(rt, ctx, 0x088DD0E4u, {object, static_cast<u32>(index)}) != 0u) return;
-    if (u8_at(rt, self + 0x24u) != 1u) {
-        give(ctx, 1u);
-        return;
-    }
-    if (object == 0u) {
-        give(ctx, 1u);
-        return;
-    }
-    if (value - 3u >= 3u) {
-        give(ctx, 0u);
-        return;
-    }
-    if (s8_at(rt, byte_address) != -1) {
-        give(ctx, byte_address);
-        return;
-    }
-    float adjustment = float_of(0x7F7FFFFFu);
-    const u32 first = word(rt, self + 0xCu);
-    const u32 second = word(rt, self + 8u);
-    if (first != 0u && second != 0u) {
-        const u32 described = call_virtual(rt, ctx, first, 0x5Cu, {first, 0u});
-        if (described != 0u) {
-            const float span = static_cast<float>(-static_cast<s32>(u8_at(rt, described + 0x19u) * 10u));
-            const float answer = call_float(rt, ctx, word(rt, word(rt, second) + 0x14u), {second});
-            if (answer < span) {
-                adjustment = span - psp_mul(answer, static_cast<float>(ctx.fpu_float_to_word(span / answer, 1u)));
-            } else if (span < 0.0f) {
-                const float sum = span + answer;
-                adjustment = sum - psp_mul(answer, static_cast<float>(ctx.fpu_float_to_word(span / answer, 1u)));
-            }
-        }
-    }
-    const u32 array = word(rt, self + 0xCCu);
-    u32 visible = 0u;
-    if (!(static_cast<s32>(lower) < static_cast<s32>(upper))) {
-        const float threshold = float_at(rt, word(rt, array) + static_cast<u32>(index) * 84u + 0x14u);
-        visible = threshold < adjustment ? 0u : 1u;
-    }
-    const u32 entry = word(rt, array + 8u) + static_cast<u32>(index) * 8u;
-    if (word(rt, frame.at(0u)) == 0u && visible == 0u) {
-        tail_call(ctx, 0x088F0F24u, {entry, object, static_cast<u32>(index), value, 0u});
-        return;
-    }
-    call(rt, ctx, 0x088F0F24u, {entry, object, static_cast<u32>(index), value, 1u});
-    if (word(rt, frame.at(0u)) != 0u) {
-        give(ctx, word(rt, frame.at(0u)));
-        return;
-    }
-    const u32 renewed = word(rt, word(rt, self + 0xCCu) + 8u) + static_cast<u32>(index) * 8u;
-    tail_call(ctx, 0x088F0F24u, {renewed, object, static_cast<u32>(index), value, 0u});
-}
-
 } // namespace st_088ED1EC
 } // namespace gt::game
 
@@ -232,4 +156,3 @@ GT_FUNCTION(0x088F0F4Cu, func_088F0F4C, Float, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088EFD54u, gt::game::st_088ED1EC::func_088EFD54, gt::ReturnKind::Word);

@@ -1,0 +1,138 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089D.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+#include <cmath>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The PSP FPU multiply and add, keeping the first operand's NaN when both are NaN (as the original's SSE code does).
+float psp_mul_first(float a, float b) {
+    if ((std::isinf(a) && b == 0.0f) || (std::isinf(b) && a == 0.0f)) return float_of(0x7FC00000u);
+    if (std::isnan(a)) return float_of(bits_of(a) | 0x00400000u);
+    if (std::isnan(b)) return float_of(bits_of(b) | 0x00400000u);
+    return a * b;
+}
+float psp_add_first(float a, float b) {
+    if (std::isnan(a)) return float_of(bits_of(a) | 0x00400000u);
+    if (std::isnan(b)) return float_of(bits_of(b) | 0x00400000u);
+    return a + b;
+}
+
+// Reads a float field through the object's virtual table. When the object has the flag at +0x8C set, it first asks the
+// slot at +0x1C8 for an adjusted index; then it asks the slot at +0x1D0 for the record and reads `field` from it.
+float float_slot_field(Game &game, u32 object, u32 index, u32 field) {
+    Frame frame(game, 0x10u);
+    const u32 table = word(game, object);
+    const u32 reader = word(game, table + 0x1D0u);
+    if (u8_at(game, object + 0x8Cu) != 0u) {
+        const GuestResult result = call_pointer(game, word(game, table + 0x1C8u), {object, index});
+        const u32 adjusted = result.v0 - index;
+        low_word_before(game, adjusted);
+        index = adjusted - 1u;
+    } else {
+        low_word_before(game, 0u);
+    }
+    const GuestResult result = call_address(game, reader, {object, index});
+    return float_at(game, result.v0 + field);
+}
+
+// Initializes the common part of the object at `self`: stores the vtable, sets up the members at +4 and +0x2C, stores
+// `first` at +0x38, and records the 64-bit value of func_08B2E05C plus the pair `low_add`, `high_add` at +0x40/+0x44.
+// It ends by tail-calling func_08B1F9B4 with 0x08D68C8C and self + 0x2C.
+u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
+    Frame frame(game, 0x20u);
+    const u32 inner = self + 0x2Cu;
+    put(game, self, 0x08CD95E0u);
+    func_08B28DCC(game, self + 4u);
+    func_08C4FBF4(game, inner, self);
+    put(game, self + 0x38u, first);
+    const u64 value = func_08B2E05C(game);
+    const u32 low_part = static_cast<u32>(value);
+    const u32 high_part = static_cast<u32>(value >> 32);
+    const u32 low = low_part + low_add;
+    const u32 high = high_part + high_add + (low < low_part ? 1u : 0u);
+    put(game, self + 0x40u, low);
+    put(game, self + 0x44u, high);
+    frame.close();
+    return func_08B1F9B4(game, 0x08D68C8Cu, inner);
+}
+
+} // namespace
+
+// a0 = object: fills two floats at frame[0] and frame[4] with 0x08B498AC(frame + 4, frame, object->0x34), then returns
+// f0 = object->0x24 * frame[0] + object->0x28 * frame[4].
+GT_FUNCTION(0x088F121Cu, func_088F121C, Float, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    func_08B498AC(game, frame.at(4u), frame.at(0u), float_at(game, object + 0x34u));
+    const float first = float_at(game, frame.at(0u));
+    const float second = float_at(game, frame.at(4u));
+    const float first_product = psp_mul_first(float_at(game, object + 0x24u), first);
+    const float second_product = psp_mul_first(float_at(game, object + 0x28u), second);
+    return psp_add_first(first_product, second_product);
+}
+
+// 0x089DA7D0: see float_slot_field; the float at +0x1C.
+GT_FUNCTION(0x089DA7D0u, func_089DA7D0, Float, (Game &game, u32 object, u32 index)) {
+    return float_slot_field(game, object, index, 0x1Cu);
+}
+
+// Initializes the object at a0 with the shared initializer, using a1 as the first member and adding a2:a3 to the value
+// from func_08B2E05C; returns through func_08B1F9B4.
+GT_FUNCTION(0x08B23BF0u, func_08B23BF0, Word, (Game &game, u32 self, u32 first, u32 low_add, u32 high_add)) {
+    return init_shared(game, self, first, low_add, high_add);
+}
+
+// Initializes the object at a0 with the shared initializer, using a1 as the first member and adding a2:a3 to the value
+// from func_08B2E05C; returns through func_08B1F9B4.
+GT_FUNCTION(0x08B23C8Cu, func_08B23C8C, Word, (Game &game, u32 self, u32 first, u32 low_add, u32 high_add)) {
+    return init_shared(game, self, first, low_add, high_add);
+}
+
+// Stores in *out (argument 0) what 0x08B8D8B4 builds from at most `count` (argument 3) bytes of the string at `string` (argument 1)
+// from `position` (argument 2). A position past the end goes to the out-of-range thrower 0x08B5AEDC.
+GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, u32 out, u32 string, u32 position, u32 count)) {
+    Frame frame(game, 0x20u);
+    const u32 data = word(game, string);
+    const u32 length = word(game, data - 0xCu);
+    if (length < position) {
+        func_08B5AEDC(game, 0x08C9C3CCu);
+        // It does not return. The original would go on with whatever registers it left, so no argument is passed.
+        put(game, out, func_08B8D8B4(game, 0x08C9C3CCu, string));
+        return;
+    }
+    const u32 rest = length - position;
+    if (!(count < rest)) count = rest;
+    const u32 result = func_08B8D8B4(game, data + position, data + count + position);
+    put(game, out, result);
+}
+
+// 0x08C0D9E0: see copy_records.
+GT_FUNCTION(0x08C0D9E0u, func_08C0D9E0, Void, (Game &game, u32 source, u32 end, u32 dest)) {
+    Frame frame(game, 0x10u);
+    if (source != end) {
+        do {
+            if (dest != 0u) {
+                func_0896418C(game, dest, source);
+                put(game, dest + 0x10u, word(game, source + 0x10u));
+            }
+            source += 0x20u;
+            dest += 0x20u;
+        } while (end != source);
+    }
+}
+
+} // namespace gt::game

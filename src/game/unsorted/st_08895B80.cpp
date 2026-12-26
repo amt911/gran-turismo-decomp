@@ -19,39 +19,6 @@ namespace st_08895B80 {
 
 using namespace gt::game::structured;
 
-// Refreshes `self` (a0): asks the object at +0x40 about its four entries, then updates the 4x2 cells of self and, for each of
-// its four attribute slots of type 1, hands the attribute to the object at +0x40.
-void func_08898AB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x088B1330u, {self}) != 0u) {
-        for (u32 i = 0u; i < 4u; ++i) {
-            const u32 object = word(rt, self + 0x40u);
-            if (call_virtual(rt, ctx, object, 0x1Cu, {object, i}) != 0u) {
-                call(rt, ctx, 0x08898744u, {word(rt, self + 0x34u), word(rt, self + 0x40u), i});
-            }
-        }
-    }
-    const u32 object = word(rt, self + 0x40u);
-    call_virtual(rt, ctx, object, 0x18u, {object});
-    for (u32 row = 0u; row < 4u; ++row) {
-        for (u32 column = 0u; column < 2u; ++column) {
-            const u32 cell = call(rt, ctx, 0x088F8CC0u, {self, row, column});
-            if (cell != 0u) call(rt, ctx, 0x08898EB0u, {cell});
-        }
-    }
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 entry = call(rt, ctx, 0x088F8D58u, {self, index});
-        if (entry == 0u) continue;
-        const u32 handler = entry + 0x20u;
-        if (call(rt, ctx, guest::type, {handler}) != 1u) continue;
-        const u32 found = call(rt, ctx, 0x0889854Cu, {self, index});
-        const u32 receiver = word(rt, self + 0x40u);
-        const u32 attribute = call(rt, ctx, 0x088970E0u, {handler});
-        call(rt, ctx, 0x088984E4u, {receiver, index, attribute, found});
-    }
-}
-
 } // namespace st_08895B80
 } // namespace gt::game
 
@@ -286,4 +253,3 @@ GT_FUNCTION(0x0889B394u, func_0889B394, Void, (Game &game, u32 object, u32 owner
 
 } // namespace gt::game
 
-GT_DECOMP(0x08898AB4u, gt::game::st_08895B80::func_08898AB4, gt::ReturnKind::Word);

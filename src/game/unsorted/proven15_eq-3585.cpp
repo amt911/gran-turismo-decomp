@@ -58,75 +58,8 @@ void copy_record(Runtime &rt, u32 destination, u32 source, const u32 (&tail)[3])
 // 0x08AD0C9C (a0 = self, a1 = array of 8 name pointers): sizes every named resource, loads them (through a temporary
 // area when memory allows) and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call.
 
-// 0x08B3177C (a0 = self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
-// time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
-void func_08B3177C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 state = word(rt, self + 0xCu);
-    ctx.gpr[2] = state;
-    if (static_cast<s32>(state) < 0) return;
-    const u32 pending = rt.memory().load8(self + 8u);
-    ctx.gpr[2] = pending;
-    const u32 lock = self + 0x8FCu;
-    if (pending != 0u) {
-        rt.memory().store8(self + 8u, 0u);
-        tail_call(ctx, 0x08B3027Cu, {self});
-        return;
-    }
-    call(rt, ctx, 0x08B344E0u, {lock});
-    bool expired = false;
-    if (rt.memory().load8(self + 5u) == 0u && static_cast<s32>(word(rt, self + 0x12A8u)) < 0) {
-        const u32 low = call(rt, ctx, 0x08B2E05Cu, {});
-        const s32 high = static_cast<s32>(ctx.gpr[3]);
-        const s32 limit_high = static_cast<s32>(word(rt, self + 0x12B4u));
-        if (limit_high < high) {
-            expired = true;
-        } else if (limit_high == high) {
-            expired = word(rt, self + 0x12B0u) < low;
-        }
-    }
-    bool restart = expired;
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    if (!expired) {
-        ctx.gpr[2] = self + 0x10000u;
-        const u32 timed = rt.memory().load8(self + 0x9648u);
-        ctx.gpr[3] = timed;
-        if (timed != 0u) {
-            const u32 now_low = call(rt, ctx, 0x08B2E05Cu, {});
-            const u32 now_high = ctx.gpr[3];
-            const u32 start_low = word(rt, self + 0x9640u);
-            const u32 start_high = word(rt, self + 0x9644u);
-            u32 low = now_low - start_low;
-            const u32 borrow = now_low < low ? 1u : 0u;
-            u32 high = now_high - start_high - borrow;
-            const u32 sign = static_cast<u32>(static_cast<s32>(high) >> 31);
-            low ^= sign;
-            high ^= sign;
-            const u32 magnitude_low = low - sign;
-            const u32 carry = low < magnitude_low ? 1u : 0u;
-            const s32 magnitude_high = static_cast<s32>(high - sign - carry);
-            ctx.gpr[2] = sign;
-            if (magnitude_high > 0) {
-                restart = true;
-            } else if (magnitude_high == 0) {
-                const u32 over = 0x00989680u < magnitude_low ? 1u : 0u;
-                ctx.gpr[2] = over;
-                restart = over != 0u;
-            }
-        }
-    }
-    if (restart) {
-        call(rt, ctx, 0x08B2F70Cu, {self, 8u});
-        tail_call(ctx, 0x08B3027Cu, {self});
-        return;
-    }
-    tail_call(ctx, 0x08B31600u, {self});
-}
-
 } // namespace
 } // namespace new_batch_main_3585_p15
 } // namespace gt::game
 
 #define NEW3585(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3585_p15::name, gt::ReturnKind::kind)
-NEW3585(0x08B3177Cu, func_08B3177C, Word);

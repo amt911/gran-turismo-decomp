@@ -45,20 +45,6 @@ namespace {
 }
 } // namespace
 
-// Base step, then scales the pair at +0x26C by the factors and rounds with +0.5.
-void func_089F17EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float scale_x = ctx.fpr[12];
-    const float scale_y = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x20u);
-    call_f(rt, ctx, 0x0896ABF4u, {self}, {scale_x, scale_y});
-    const float x = float_at(rt, self + 0x26Cu);
-    const float y = float_at(rt, self + 0x270u);
-    put_float(rt, self + 0x26Cu, psp_mul(scale_x, x) + 0.5f);
-    put_float(rt, self + 0x270u, psp_mul(scale_y, y) + 0.5f);
-    ctx.fpr[0] = 0.5f;
-}
-
 // Formats a number taken from the source's float and builds the object from that text.
 void func_08A87B50(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -73,27 +59,9 @@ void func_08A87B50(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-// While the busy flag is set: runs the pump callback and waits.
-void func_08B2EFF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 busy = rt.memory().load8(0x08D6915Cu);
-    ctx.gpr[2] = busy;
-    if (busy == 0u) return;
-    u32 pump = word(rt, 0x08CE0C7Cu);
-    while (busy != 0u) {
-        const GuestResult left = call_indirect(rt, ctx, pump, {}, std::initializer_list<float>{});
-        call(rt, ctx, 0x08B1C820u, {0x08D69138u, left.a1, 0xFFFFFFFFu, 0xFFFFFFFFu});
-        busy = rt.memory().load8(0x08D6915Cu);
-        pump = word(rt, 0x08CE0C7Cu);
-    }
-    ctx.gpr[2] = pump;
-}
-
 } // namespace shape_batch_12
 } // namespace gt::game
 
 #define SHAPE12(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_12::name, gt::ReturnKind::kind)
 
-SHAPE12(0x089F17ECu, func_089F17EC, Word);
 SHAPE12(0x08A87B50u, func_08A87B50, Word);
-SHAPE12(0x08B2EFF8u, func_08B2EFF8, Word);

@@ -104,10 +104,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
     ctx.gpr[2] = release_block(rt, ctx, record);
 }
 
-void func_08855B74(Runtime &rt, AllegrexContext &ctx) {
-    format_converted(rt, ctx, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x088A6184u, 0u);
-}
-
 // 0x08850B84 (a0 = the output string, a1 = the source object): converts the source (0x088547C4/0x08854678), takes a count and
 // that many pairs of floats through 0x088A5B3C into a 0x804-byte buffer (the count first), formats the buffer with 0x08A44D9C
 // and assigns it. v0 = the temporary's release.
@@ -193,4 +189,3 @@ void func_08855B74(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956::name, gt::ReturnKind::kind)
 
-NEW956(0x08855B74u, func_08855B74, Word);

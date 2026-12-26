@@ -24,65 +24,6 @@ static s32 base64_digit_888(Runtime &rt, s32 character) {
 
 } // namespace
 
-// Base64 decode (argument 1 = output, 2 = text, 3 = its length; argument 0 is not read), with '=' padding in the last
-// quad. Gives the number of bytes written, or -1.
-void func_08C1CA2C(Runtime &rt, AllegrexContext &ctx) {
-    u32 output = argument(ctx, 1);
-    u32 input = argument(ctx, 2);
-    u32 remaining = argument(ctx, 3);
-    u32 written = 0u;
-    constexpr u32 failed = 0xFFFFFFFFu;
-    while (remaining >= 5u) {
-        const s32 first = base64_digit_888(rt, s8_at(rt, input));
-        if (first == -1) return give(ctx, failed);
-        const s32 second = base64_digit_888(rt, s8_at(rt, input + 1u));
-        if (second == -1) return give(ctx, failed);
-        const s32 third = base64_digit_888(rt, s8_at(rt, input + 2u));
-        if (third == -1) return give(ctx, failed);
-        const s32 fourth = base64_digit_888(rt, s8_at(rt, input + 3u));
-        if (fourth == -1) return give(ctx, failed);
-        const u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12 | static_cast<u32>(third) << 6 |
-                         static_cast<u32>(fourth);
-        put8(rt, output, bits >> 16);
-        put8(rt, output + 1u, bits >> 8);
-        put8(rt, output + 2u, bits);
-        remaining -= 4u;
-        input += 4u;
-        written += 3u;
-        output += 3u;
-    }
-    if (remaining != 4u) return give(ctx, failed);
-    const s32 first = base64_digit_888(rt, s8_at(rt, input));
-    if (first == -1) return give(ctx, failed);
-    const s32 second = base64_digit_888(rt, s8_at(rt, input + 1u));
-    if (second == -1) return give(ctx, failed);
-    u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12;
-    u32 count = 3u;
-    const s32 third_char = s8_at(rt, input + 2u);
-    if (third_char == '=') {
-        if (s8_at(rt, input + 3u) != '=') return give(ctx, failed);
-        count = 1u;
-    } else {
-        const s32 third = base64_digit_888(rt, third_char);
-        if (third == -1) return give(ctx, failed);
-        const s32 fourth_char = s8_at(rt, input + 3u);
-        bits |= static_cast<u32>(third) << 6;
-        if (fourth_char == '=') {
-            count = 2u;
-        } else {
-            const s32 fourth = base64_digit_888(rt, fourth_char);
-            if (fourth == -1) return give(ctx, failed);
-            bits |= static_cast<u32>(fourth);
-        }
-    }
-    put8(rt, output, bits >> 16);
-    if (count != 1u) {
-        put8(rt, output + 1u, bits >> 8);
-        if (count != 2u) put8(rt, output + 2u, bits);
-    }
-    give(ctx, written + count);
-}
-
 } // namespace st_08C1CA2C
 } // namespace gt::game
 
@@ -254,4 +195,3 @@ GT_FUNCTION(0x08C28558u, func_08C28558, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C1CA2Cu, gt::game::st_08C1CA2C::func_08C1CA2C, gt::ReturnKind::Word);

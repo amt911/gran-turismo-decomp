@@ -79,85 +79,6 @@ u32 trunc_word(float value) {
 // inner[0x70] and 0x08AD23E4(self, f21, self[0x260]) * self[0x244] goes through the 0xC virtual again with 1.
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08AD2438 (a0 = self, a1 = flag, f12 unused, f13 = dt): the frame's turn is clamped to [0, 1] * pi/2 and
-// 0x08B49CC8 gives f21. When f21 <= 0 the 0x7C-byte nodes of the list at self[0x2A4] (level = the signed half
-// at self[0x2AA], child level at node[0xE]) have the object at node[0x1C] cleared (+0x1F byte, +8, +0xC words).
-// Above 0 each node is brought up to date (0x08AD1F9C or 0x08AD203C through node[0x44], node[0x14/+0x18] take
-// node[0x44/+0x48], the child at node[0x1C] gets its +0x21 byte and, when present, its +0x1E/+0x1F flags, the
-// turn scaled by node[0x4C] — and when that is not zero, by the length of the cross product of node[0x20] with
-// self[0x210] against node[0x70], with node[0x74]'s abs at child+8 — at child[+0xC]/[+8]).
-void func_08AD2438(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    float delta = ctx.fpr[13];
-    if (delta < 0.0f) delta = 0.0f;
-    const float turn = delta < 1.0f ? psp_mul(delta, fbits(0x3FC90FDBu)) : fbits(0x3FC90FDBu);
-    const float strength = call_keep(rt, ctx, 0x08B49CC8u, {}, {turn}).f0;
-    if (strength <= 0.0f) {
-        s32 level = signed_half(rt, self + 0x2A4u + 0x06u);
-        while (level >= 0) {
-            const u32 node = self + 0x2A4u + static_cast<u32>(level) * 0x7Cu + 0x0Cu;  // the stride is the asm's (level << 7) - (level << 2)
-            if (node == 0u) break;
-            const u32 child = word(rt, node + 0x1Cu);
-            if (child != 0u) {
-                put8(rt, child + 0x1Fu, 0u);
-                put(rt, child + 0x08u, 0u);
-                put(rt, child + 0x0Cu, 0u);
-            }
-            level = signed_half(rt, node + 0x0Eu);
-        }
-        return;
-    }
-    const auto child_body = [&](u32 child, u32 node) {
-        const u32 high = byte_u(rt, node + 0x59u), low = byte_u(rt, node + 0x58u), shared = byte_u(rt, node + 0x5Cu);
-        u32 combined = high & (low | ~(high >> 1u));
-        u32 second = high & 1u;
-        if (shared != 0u) second = (combined & 1u) | (byte_u(rt, child + 0x1Fu) != 0u ? 1u : 0u);
-        put8(rt, child + 0x1Eu, low & 1u);
-        put8(rt, child + 0x1Fu, second);
-        const float momentum = psp_mul(strength, float_at(rt, node + 0x20u + 0x2Cu));
-        if (momentum == 0.0f) {
-            put_float(rt, child + 0x0Cu, momentum);
-            put_float(rt, child + 0x08u, 0.0f);
-            return;
-        }
-        put_float(rt, child + 0x0Cu, momentum);
-        (void)call(rt, ctx, 0x08B4AA68u, {frame.at(0u), node + 0x20u, self + 0x210u});
-        const float squared = call_keep(rt, ctx, 0x08B4A720u, {frame.at(0u)}).f0;
-        float length = std::sqrt(squared);
-        const float limit = float_at(rt, node + 0x70u);
-        if (length < limit) length = limit;
-        const float final = psp_mul(momentum, limit / length);
-        put_float(rt, child + 0x0Cu, final);
-        put_float(rt, child + 0x08u, std::fabs(psp_mul(final, float_at(rt, node + 0x74u))));
-    };
-    s32 level = signed_half(rt, self + 0x2A4u + 0x06u);
-    while (level >= 0) {
-        const u32 node = self + 0x2A4u + static_cast<u32>(level) * 0x7Cu + 0x0Cu;  // the stride is the asm's (level << 7) - (level << 2)
-        const u32 target = word(rt, node + 0x44u);
-        const bool same = word(rt, node + 0x14u) == target && word(rt, node + 0x18u) == word(rt, node + 0x44u + 0x04u);
-        u32 child = same ? word(rt, node + 0x1Cu) : 0u;
-        if (!same) {
-            if (target != 0u) (void)call(rt, ctx, 0x08AD1F9Cu, {self, node, node + 0x44u, flag});
-            else (void)call(rt, ctx, 0x08AD203Cu, {self, node, flag});
-            const u32 filled = word(rt, node + 0x44u);
-            const u32 paired = word(rt, node + 0x44u + 0x04u);
-            child = word(rt, node + 0x1Cu);
-            put(rt, node + 0x14u, filled);
-            put(rt, node + 0x18u, paired);
-            if (child == 0u) {
-                level = signed_half(rt, node + 0x0Eu);
-                continue;
-            }
-            put8(rt, child + 0x21u, byte_u(rt, node + 0x5Cu) != 0u ? 1u : 0u);
-        }
-        if (child != 0u) child_body(child, node);
-        level = signed_half(rt, node + 0x0Eu);
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------
 // 0x089DEBD4 (a0 = self, a1 = a holder whose first word is an object): the object's 0x7C virtual answers a
 // count and the 0x140 word's bit 7 (xor 0x80, then shifted) picks one of the 12-byte vectors at
 // self + 0xE0 + 0xC * bit + 0xC (begin, end, capacity). A zero count empties that vector (its three words
@@ -173,4 +94,3 @@ void func_08AD2438(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW997(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_997::name, gt::ReturnKind::kind)
-NEW997(0x08AD2438u, func_08AD2438, Void);

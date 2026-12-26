@@ -12,39 +12,6 @@ namespace st_08A394CC {
 
 using namespace gt::game::structured;
 
-// With a positive flag (a2) stores the number the source object (*a3) reports through virtual +0x54 in the float at +0x1C
-// of the current object; otherwise makes a new float object from that field and puts it in the holder a0.
-void func_08A394CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 set = signed_of(argument(ctx, 2));
-    const u32 source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (set > 0) {
-        const u32 holder = frame.at(8u);
-        call(rt, ctx, 0x08A391F0u, {holder});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD378u});
-        const u32 node = word(rt, source);
-        if (node == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD34Cu});
-        const u32 getter = word(rt, word(rt, node) + 0x54u);
-        give(ctx, getter);
-        put_float(rt, object + 0x1Cu, call_float(rt, ctx, getter, {node}));
-        call(rt, ctx, guest::holder_destroy, {holder});
-    } else {
-        const u32 holder = frame.at(0u);
-        const u32 result = frame.at(4u);
-        call(rt, ctx, 0x08A391F0u, {holder});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD378u});
-        call(rt, ctx, guest::new_float_object, {result}, {float_at(rt, object + 0x1Cu)});
-        // a1 holds the new object on both paths and flows on into the releases.
-        u32 second = word(rt, result);
-        if (out != result) second = call_full(rt, ctx, guest::holder_reset, {out, second}).a1;
-        second = call_full(rt, ctx, guest::holder_destroy, {result, second}).a1;
-        call(rt, ctx, guest::holder_destroy, {holder, second});
-    }
-}
-
 } // namespace st_08A394CC
 } // namespace gt::game
 
@@ -159,4 +126,3 @@ GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A394CCu, gt::game::st_08A394CC::func_08A394CC, gt::ReturnKind::Void);

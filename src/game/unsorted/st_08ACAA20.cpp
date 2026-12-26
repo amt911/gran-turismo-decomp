@@ -17,26 +17,6 @@ namespace st_08ACAA20 {
 
 using namespace gt::game::structured;
 
-// Seeks file `file` (a1) to its end, stores the size at `size_out` (a2) and rewinds. Returns 0, 0x80001000 for bad arguments or
-// 0x80001063 when a seek fails.
-void func_08ACAE20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 file = argument(ctx, 1);
-    const u32 size_out = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    if (signed_of(file) < 0 || size_out == 0u) {
-        give(ctx, 0x80001000u);
-        return;
-    }
-    const u64 size = call_wide(rt, ctx, 0x08C7A880u, {file, file, 0u, 0u, 2u});
-    if (signed_of(static_cast<u32>(size >> 32)) < 0) {
-        give(ctx, 0x80001063u);
-        return;
-    }
-    put(rt, size_out, static_cast<u32>(size));
-    const u64 position = call_wide(rt, ctx, 0x08C7A880u, {file, 0u, 0u, 0u, 0u});
-    give(ctx, signed_of(static_cast<u32>(position >> 32)) < 0 ? 0x80001063u : 0u);
-}
-
 } // namespace st_08ACAA20
 } // namespace gt::game
 
@@ -243,4 +223,3 @@ GT_FUNCTION(0x08AD1374u, func_08AD1374, Void, (Game &game, u32 state, float step
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ACAE20u, gt::game::st_08ACAA20::func_08ACAE20, gt::ReturnKind::Word);

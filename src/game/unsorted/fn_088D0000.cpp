@@ -3,6 +3,7 @@
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
 
 #include <algorithm>
@@ -372,6 +373,41 @@ GT_FUNCTION(0x088D0D78u, func_088D0D78, Void, (Game &game, u32 self, u32 a1, u32
     if (object != 0u) put8(game, self + 0x58u, call_pointer(game, word(game, word(game, object) + 0x20u), {object}).v0);
 }
 
+// When *gate is set and self's measured value (+0x18, +0) reaches its limit (+0x1C, +0x20), converts up to four fixed-point values of
+// source and marks self (+0x5A) and re-fills the slot (+0x184) for each one that hits while the slot holds 0x481907FF.
+GT_FUNCTION(0x088D0DC4u, func_088D0DC4, Void, (Game &game, u32 self, u32, u32 source, u32 gate, u32 converter)) {
+    const u32 enabled = u8_at(game, gate);
+    Frame frame(game, 0x40u);
+    if (enabled == 0u) return;
+
+    float limit = static_cast<float>(s32_at(game, self + 0x1Cu));
+    const float limit_scale = func_088FB028(game, converter);
+    limit = psp_mul(limit, limit_scale);
+    float measure = static_cast<float>(s32_at(game, self + 0x18u));
+    limit = limit + float_at(game, self + 0x20u);
+    const float measure_scale = func_088FB028(game, converter);
+    measure = psp_mul(measure, measure_scale);
+    measure = measure + float_at(game, self);
+    if (measure < limit) return;
+
+    for (u32 index = 0u; index != 4u; ++index) {
+        const u32 raw = func_088D6218(game, source + 4u, index);
+        const float value = static_cast<float>(signed_of(raw));
+        if (value < 0.0f) continue;
+        const float scaled = func_088FB0C8(game, converter, value);
+        const u32 hit = func_088FB144(game, converter, scaled, float_at(game, self + 4u), float_at(game, self));
+        if (signed_of(hit) <= 0) continue;
+        const u32 slot = self + 0x184u + index * 4u;
+        if (word(game, slot) != 0x481907FFu) continue;
+        const float second = float_at(game, self + 4u);
+        const float first = float_at(game, self);
+        put8(game, self + 0x5Au, 1u);
+        const float rescaled = func_088FB17C(game, converter, scaled, second, first);
+        const u32 next = func_088D0C80(game, self, gate, rescaled);
+        put(game, slot, next);
+    }
+}
+
 // 0x088D0F38: descends a2's +0x14C object to its +0x40 object and calls that object's vtable entry at +0x1C; the
 // result's own vtable entry at +0x28 is called and its result returned, 0 when either object or that result is null.
 GT_FUNCTION(0x088D0F38u, func_088D0F38, Word, (Game &game, u32, u32 a1, u32 a2)) {
@@ -449,6 +485,59 @@ GT_FUNCTION(0x088D176Cu, func_088D176C, Word, (Game &game, u32 source, u32 dest)
     }
     const u32 size = func_088D06A4(game);
     return dest + size;
+}
+
+// Resets the animation state at `self` (+0x19C..+0x1CC, +0x24/+0x34/+0x5A/+0x5B/+0x28/+0x5C) from `vector`, transforms a copy
+// of it and runs the step functions; unless byte +0x27 or +0x25 is 1, ends with 0x088D10E4, 0x088D1034 and 0x088D0AD8.
+GT_FUNCTION(0x088D1858u, func_088D1858, Void, (Game &game, u32 self, u32 vector, u32 context, u32 clock, u32 converter, u32 source)) {
+    Frame frame(game, 0x50u);
+    const u32 from = self + 0x19Cu;
+    const u32 target = self + 0x1ACu;
+    const u32 result = self + 0x1BCu;
+    put_float(game, target, float_at(game, self + 0x19Cu));
+    put(game, self + 0x10u, word(game, self + 0x14u));
+    put_float(game, self + 4u, float_at(game, self));
+    put_float(game, target + 4u, float_at(game, from + 4u));
+    put_float(game, target + 8u, float_at(game, from + 8u));
+    put_float(game, target + 0xCu, float_at(game, from + 0xCu));
+    put8(game, self + 0x24u, 0u);
+    put8(game, self + 0x34u, 0u);
+    put(game, self + 0x28u, 0u);
+    put8(game, self + 0x5Au, 0u);
+    put8(game, self + 0x5Bu, 0u);
+    put(game, self + 0x5Cu, 0u);
+    const u32 saved = word(game, self + 0x2Cu);
+    put_float(game, from, float_at(game, vector));
+    put_float(game, from + 4u, float_at(game, vector + 4u));
+    put_float(game, frame.at(0x14u), float_at(game, vector + 4u));
+    put_float(game, from + 8u, float_at(game, vector + 8u));
+    put_float(game, frame.at(0x18u), float_at(game, vector + 8u));
+    put_float(game, from + 0xCu, float_at(game, vector + 0xCu));
+    put_float(game, frame.at(0x1Cu), float_at(game, vector + 0xCu));
+    put_float(game, frame.at(0x10u), float_at(game, self + 0x19Cu));
+    func_08B4A8D4(game, frame.at(0x10u), frame.at(0x10u), target);
+    put_float(game, self + 0x1BCu, float_at(game, frame.at(0x10u)));
+    put_float(game, result + 4u, float_at(game, frame.at(0x14u)));
+    put_float(game, result + 8u, float_at(game, frame.at(0x18u)));
+    put_float(game, result + 0xCu, float_at(game, frame.at(0x1Cu)));
+    put_float(game, frame.at(0u), float_at(game, vector));
+    put_float(game, frame.at(4u), float_at(game, vector + 4u));
+    put_float(game, frame.at(8u), float_at(game, vector + 8u));
+    put_float(game, frame.at(0xCu), float_at(game, vector + 0xCu));
+    func_088D0B0C(game, self, frame.at(0u), clock);
+    func_088D0A14(game, self, clock);
+    func_088D0A60(game, self, clock);
+    func_088D12AC(game, self, converter, source, clock);
+    if (func_088D0AB4(game, self) != 0u) func_088DB0AC(game, converter, source);
+    func_088D13E0(game, self, source, converter, clock);
+    func_088D0D78(game, self, source, converter);
+    func_088D0DC4(game, self, source, converter, context, clock);
+    func_088D0CCC(game, self, source, converter);
+    if (u8_at(game, self + 0x27u) == 1u) return;
+    if (u8_at(game, self + 0x25u) == 1u) return;
+    func_088D10E4(game, self, context, converter, source, static_cast<s32>(saved));
+    func_088D1034(game, self, context, clock, saved);
+    func_088D0AD8(game, self);
 }
 
 // func_088D1A90(state): resets a race-state record — counters and flags cleared, +0x50 = 1, +0x8 = 1, the

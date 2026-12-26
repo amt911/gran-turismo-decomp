@@ -128,31 +128,6 @@ void divide_field_by_virtual(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 s
     (void)call_set(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-// 0x08B821A4: a table lookup of a pair for a0 < 0x18; otherwise the pair from the globals is passed through a0 times
-// (each call's v0/v1 become the next call's a0/a1). Returns the pair in v0/v1.
-void func_08B821A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[4];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) < 0x18) {
-        const u32 entry = 0x08C97640u + (count << 3);
-        ctx.gpr[2] = word(rt, entry);
-        ctx.gpr[3] = word(rt, entry + 4u);
-        return;
-    }
-    u32 lo = word(rt, 0x08CB6998u);
-    u32 hi = word(rt, 0x08CB699Cu);
-    const u32 k2 = word(rt, 0x08CB69A0u);
-    const u32 k3 = word(rt, 0x08CB69A4u);
-    for (u32 i = 0u; i != count; ++i) {
-        (void)call_set(rt, ctx, 0x08B71394u, {lo, hi, k2, k3});
-        lo = ctx.gpr[2];
-        hi = ctx.gpr[3];
-    }
-    ctx.gpr[2] = lo;
-    ctx.gpr[3] = hi;
-}
-
 // 0x088452D4: fills the object at a0 (+0x14 the new object, +0x4 the shared static at 0x08D751A8).
 
 // 0x08A6BB28: a0 = the object (its word at +0 is the owner), a1 = a text; builds into a temporary and releases it.
@@ -175,4 +150,3 @@ void func_08B821A4(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW1588(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1588::name, gt::ReturnKind::kind)
-NEW1588(0x08B821A4u, func_08B821A4, DoubleWord);

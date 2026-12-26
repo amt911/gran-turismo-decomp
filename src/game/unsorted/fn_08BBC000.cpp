@@ -1549,6 +1549,79 @@ GT_FUNCTION(0x08BBECF0u, func_08BBECF0, Void, (Game &game, u32 self, u32 source)
     }
 }
 
+// func_08BBF0D0(vector, position, count, value): the libstdc++ vector::_M_fill_insert for 16-byte elements {string, word,
+// word, word} (vector = {begin, end, capacity}). Inserts count copies of *value at position; in place when there is room,
+// otherwise in a new block of size + max(size, count) elements.
+GT_FUNCTION(0x08BBF0D0u, func_08BBF0D0, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
+    Frame frame(game, 0x50u);
+    put(game, frame.at(0x20u), count);
+    if (count == 0u) return;
+    if (static_cast<u32>(signed_of(word(game, vector + 8u) - word(game, vector + 4u)) >> 4) >= count) {
+        const u32 copy = frame.at(0xCu);
+        func_08B9432C(game, copy, value);
+        const u32 end = word(game, vector + 4u);
+        const u32 wanted = word(game, frame.at(0x20u));
+        u32 after = static_cast<u32>(signed_of(end - position) >> 4);
+        put(game, frame.at(0x10u), word(game, value + 4u));
+        put(game, frame.at(0x14u), word(game, value + 8u));
+        put(game, frame.at(0x18u), word(game, value + 0xCu));
+        if (wanted < after) {
+            func_08BBEF50(game, end - wanted * 16u, end, end);
+            const u32 added = word(game, frame.at(0x20u));
+            u32 source = end - added * 16u;
+            after = static_cast<u32>(signed_of(source - position) >> 4);
+            put(game, vector + 4u, word(game, vector + 4u) + added * 16u);
+            if (signed_of(after) > 0) {
+                u32 target = end;
+                for (u32 moved = 0u; moved != after; ++moved) {
+                    target -= 0x10u;
+                    source -= 0x10u;
+                    func_08B957D8(game, target, source);
+                    const u32 first_word = word(game, source + 4u);
+                    const u32 second_word = word(game, source + 8u);
+                    const u32 third_word = word(game, source + 0xCu);
+                    put(game, target + 4u, first_word);
+                    put(game, target + 8u, second_word);
+                    put(game, target + 0xCu, third_word);
+                }
+            }
+            const u32 gap = signed_of(after) > 0 ? word(game, frame.at(0x20u)) : added;
+            func_08BBD954(game, position, position + gap * 16u, copy);
+        } else {
+            func_08BBEFC8(game, end, wanted - after, copy);
+            const u32 moved_end = word(game, vector + 4u) + (word(game, frame.at(0x20u)) - after) * 16u;
+            put(game, vector + 4u, moved_end);
+            func_08BBF048(game, position, end, moved_end);
+            put(game, vector + 4u, word(game, vector + 4u) + after * 16u);
+            func_08BBD954(game, position, end, copy);
+        }
+        const u32 text = word(game, copy);
+        const u32 rep = text - 0xCu;
+        if (rep == 0x08D75298u) return;
+        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+        func_08B93554(game, rep);
+        return;
+    }
+    const u32 size = static_cast<u32>(signed_of(word(game, vector + 4u) - word(game, vector)) >> 4);
+    put(game, frame.at(8u), size);
+    if (0x0FFFFFFFu - size < count) func_08B5ADDC(game, 0x08CA0DC4u);
+    const u32 bigger = word(game, frame.at(size < count ? 0x20u : 8u));
+    const u32 grown = size + bigger;
+    const bool overflow = grown < size;
+    const u32 bytes = overflow ? 0xFFFFFFF0u : grown << 4;
+    u32 block = 0u;
+    if (overflow || grown != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
+    const u32 middle = func_08BBE8D0(game, word(game, vector), position, block);
+    func_08BBE850(game, middle, word(game, frame.at(0x20u)), value);
+    const u32 finish = func_08BBE8D0(game, position, word(game, vector + 4u), middle + word(game, frame.at(0x20u)) * 16u);
+    func_08BBEBE4(game, word(game, vector), word(game, vector + 4u));
+    const u32 begin = word(game, vector);
+    if (begin != 0u) gt_libc_free(game, begin);
+    put(game, vector + 8u, block + bytes);
+    put(game, vector + 4u, finish);
+    put(game, vector, block);
+}
+
 // Vector erase of [from, to) for 0x14-byte elements: moves the tail down, destroys the leftovers, shrinks the end.
 GT_FUNCTION(0x08BBF46Cu, func_08BBF46C, Void, (Game &game, u32 self, u32 from, u32 to)) {
     Frame frame(game, 0x40u);

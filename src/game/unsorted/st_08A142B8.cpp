@@ -14,49 +14,6 @@ namespace st_08A142B8 {
 
 using namespace gt::game::structured;
 
-// Compares two entries a1 and a2 and returns 1 when the first sorts before the second: same owner compares the signed words
-// at +0x28 then the unsigned words at +0; different owners compare the owners' bounds (0x08969B98 into top/left pairs) top
-// then left, repeat with the entries' own bounds on a tie, and end on the unsigned words at +0. NaN falls through.
-void func_08A15BA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{31u, 0x28u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {21u, 0x24u}, {20u, 0x20u}});
-    const u32 owner_first = call(rt, ctx, 0x08965CE0u, {word(rt, first)});
-    const u32 owner_second = call(rt, ctx, 0x08965CE0u, {word(rt, second)});
-    if (owner_first == owner_second) {
-        const s32 a = s32_at(rt, first + 0x28u);
-        const s32 b = s32_at(rt, second + 0x28u);
-        if (a < b) { give(ctx, 1u); return; }
-        if (b < a) { give(ctx, 0u); return; }
-        give(ctx, word(rt, first) < word(rt, second) ? 1u : 0u);
-        return;
-    }
-    const u32 near_pair = frame.at(0u);  // left at +0, top at +4
-    const u32 far_pair = frame.at(8u);   // left at +8, top at +0xC
-    const auto bounds = [&](u32 target, u32 at) {
-        call(rt, ctx, 0x08969B98u, {target, at, at + 4u, 0u, 0u});
-    };
-    const auto compare = [&](bool final) -> bool {
-        const float top_a = float_at(rt, frame.at(0x4u));
-        const float top_b = float_at(rt, frame.at(0xCu));
-        if (top_a < top_b) { give(ctx, 1u); return true; }
-        if (top_b < top_a) { give(ctx, 0u); return true; }
-        const float left_a = float_at(rt, frame.at(0u));
-        const float left_b = float_at(rt, frame.at(0x8u));
-        if (left_a < left_b) { give(ctx, 1u); return true; }
-        if (left_b < left_a) { give(ctx, 0u); return true; }
-        give(ctx, final ? (word(rt, first) < word(rt, second) ? 1u : 0u) : 0u);
-        return final;
-    };
-    bounds(owner_first, near_pair);
-    bounds(owner_second, far_pair);
-    if (compare(false)) return;
-    bounds(word(rt, first), near_pair);
-    bounds(word(rt, second), far_pair);
-    compare(true);
-}
-
 } // namespace st_08A142B8
 } // namespace gt::game
 
@@ -148,4 +105,3 @@ GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A15BA8u, gt::game::st_08A142B8::func_08A15BA8, gt::ReturnKind::Word);

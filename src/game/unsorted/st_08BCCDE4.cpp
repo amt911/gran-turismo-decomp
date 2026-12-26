@@ -21,14 +21,6 @@ namespace {
 
 } // namespace
 
-// Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
-void func_08BD2B14(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    for (unsigned n = 2u; n < 8u; ++n) put(rt, frame.at(0x18u + 4u * (n - 2u)), argument(ctx, n));
-    call(rt, ctx, 0x08BBD0E4u,
-         {argument(ctx, 0), argument(ctx, 1), 0u, argument(ctx, 3), argument(ctx, 4), argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
-}
-
 } // namespace st_08BCCDE4
 } // namespace gt::game
 
@@ -174,4 +166,3 @@ GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, u32 a0, u32 a1, u32 a
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BD2B14u, gt::game::st_08BCCDE4::func_08BD2B14, gt::ReturnKind::Word);

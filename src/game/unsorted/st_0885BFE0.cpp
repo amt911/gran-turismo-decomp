@@ -19,47 +19,6 @@ namespace st_0885BFE0 {
 
 using namespace gt::game::structured;
 
-// Chains 0x08916474, 0x08916194, 0x088C7F64 and 0x088C78B4 on `self`, toggles word(self)[0x5AC] to 1 (0x088D7214) and
-// back to 0 (0x088DAFBC), then tail-calls 0x088D4D24 with word(self)[0x3F50]->+0x7C and 0.
-void func_0885E430(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 target;
-    u32 first_argument;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = call(rt, ctx, 0x08916474u, {self});
-        const u32 second = call(rt, ctx, 0x08916194u, {first});
-        const u32 third = call(rt, ctx, 0x088C7F64u, {second});
-        call(rt, ctx, 0x088C78B4u, {third});
-        call(rt, ctx, 0x088D7214u, {word(rt, word(rt, self) + 0x5ACu), 1u});
-        call(rt, ctx, 0x088DAFBCu, {word(rt, word(rt, self) + 0x5ACu), 0u});
-        target = 0x088D4D24u;
-        first_argument = word(rt, word(rt, word(rt, self) + 0x3F50u) + 0x7Cu);
-    }
-    tail_call(ctx, target, {first_argument, 0u});
-}
-
-// Ten steps on word(self)[0x5AC] and the value each returns (0x088D6E9C, 0x088CBFD4, 0x088CBE6C, 0x088CA548,
-// 0x088C9780, 0x08916474, 0x08916194, 0x088C7F64, 0x088C78B4, 0x08B1C47C), then tail-calls 0x08866FA8(word(self)).
-void func_0885E940(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x088D6E9Cu, {word(rt, word(rt, self) + 0x5ACu)});
-        result = call(rt, ctx, 0x088CBFD4u, {});
-        result = call(rt, ctx, 0x088CBE6Cu, {result});
-        result = call(rt, ctx, 0x088CA548u, {});
-        result = call(rt, ctx, 0x088C9780u, {result});
-        result = call(rt, ctx, 0x08916474u, {});
-        result = call(rt, ctx, 0x08916194u, {result});
-        result = call(rt, ctx, 0x088C7F64u, {});
-        result = call(rt, ctx, 0x088C78B4u, {result});
-        call(rt, ctx, 0x08B1C47Cu, {});
-    }
-    tail_call(ctx, 0x08866FA8u, {word(rt, self)});
-}
-
 } // namespace st_0885BFE0
 } // namespace gt::game
 
@@ -183,5 +142,3 @@ GT_FUNCTION(0x0885ECF4u, Organizer_get_entried_driver_parameter, Word, (Game &ga
 
 } // namespace gt::game
 
-GT_DECOMP(0x0885E430u, gt::game::st_0885BFE0::func_0885E430, gt::ReturnKind::Word);
-GT_DECOMP(0x0885E940u, gt::game::st_0885BFE0::func_0885E940, gt::ReturnKind::Word);

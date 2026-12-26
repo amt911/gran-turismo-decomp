@@ -13,47 +13,6 @@ namespace st_08937918 {
 
 using namespace gt::game::structured;
 
-// Opens the file named from this+0xC plus a suffix and, for the record picked in this+0x1F4, reads it into a new buffer and
-// stores the record's +8 word in *slot (t0). Arguments: this, a1 (passed through), a2, a3, slot. Gives 0x08937AF4's buffer or 0.
-void func_08937918(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 slot = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x240u);
-    const u32 records = self + 0x1F4u;
-    const GuestResult busy = call_full(rt, ctx, 0x0893656Cu, {self});
-    const u32 prepared = call(rt, ctx, 0x08936578u, {self, busy.a1, second, third});
-    if (busy.v0 != 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 choice = call(rt, ctx, 0x08939920u, {records, prepared});
-    if (choice == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 record = call(rt, ctx, 0x08938EF0u, {records, choice});
-    const u32 file = frame.at(0x108u);
-    const u32 path = frame.at(8u);
-    call(rt, ctx, 0x08B0CC04u, {file});
-    call(rt, ctx, 0x08B7BB6Cu, {path, self + 0xCu});
-    call(rt, ctx, 0x08B7B9ACu, {path, 0x08CA2220u});
-    u32 buffer = 0u;
-    if (signed_of(call(rt, ctx, 0x08B0C99Cu, {file, path, 0u, 0u})) >= 0) {
-        call(rt, ctx, 0x08B0C5C0u, {file, 0u, word(rt, record + 4u), 0u});
-        buffer = call(rt, ctx, 0x08937AF4u, {word(rt, record + 8u)});
-        const u32 request = frame.at(0u);  // {buffer, size}
-        put(rt, request + 4u, word(rt, record + 8u));
-        put(rt, request, buffer);
-        call(rt, ctx, 0x08B0C650u, {file, request});
-        call(rt, ctx, 0x08B0C778u, {file});
-        put(rt, slot, word(rt, record + 8u));
-    }
-    call(rt, ctx, 0x08B0C808u, {file});
-    give(ctx, buffer);
-}
-
 } // namespace st_08937918
 } // namespace gt::game
 
@@ -245,4 +204,3 @@ GT_FUNCTION(0x0893C870u, func_0893C870, Word, (Game &game, u32 self, u32 mask)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08937918u, gt::game::st_08937918::func_08937918, gt::ReturnKind::Word);

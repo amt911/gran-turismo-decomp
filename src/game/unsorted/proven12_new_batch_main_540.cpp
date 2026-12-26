@@ -128,30 +128,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // 0x08A6D2D4 builds sp+0xC from that, which is assigned to a0 when a0 is not sp+0xC; all temporaries are destroyed.
 // v0 = the last destroy's.
 
-// 0x08AB3420 (a0 = output): a temporary at sp+8 comes from 0x08AB2D80, 0x08AB3330 builds sp+0xC from it, which
-// 0x08A6D2D4 turns into sp+4 for a0 (when a0 is not sp+4); all three temporaries are destroyed. v0 = the last head
-// call's result, or the head constant itself when there was nothing to release.
-void func_08AB3420(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AB2D80u, {frame.at(8u)});
-    const u32 object = word(rt, frame.at(8u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB3BA0u});
-    call(rt, ctx, 0x08AB3330u, {frame.at(0xCu), object});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(4u), frame.at(0xCu)});
-    if (out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    u32 result = 0x08D74FD0u;
-    const u32 temporary = word(rt, frame.at(0xCu));
-    const u32 head = temporary - 0xCu;
-    if (head != 0x08D74FD0u) {
-        result = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(result) <= 0) result = call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- predicates, refcounts and copies ---
 
 // 0x08ACBACC (a0 = object): under the lock at a0+0xA8, 0x08C7B198's state with the byte at +0xA5 set and a state of
@@ -210,4 +186,3 @@ void func_08AB3420(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p12::name, gt::ReturnKind::kind)
-NEW540(0x08AB3420u, func_08AB3420, Word);

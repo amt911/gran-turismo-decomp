@@ -36,58 +36,6 @@ static void set_unit_axes_r18(Runtime &rt, u32 matrix) {
 
 } // namespace
 
-// Builds the destination matrix (argument 1) from the camera-like state (argument 0): when the byte at +0x35 is set, resets it,
-// advances the angle at +0x10 and fixes the other parameters, else runs 0x08921584; then applies two transforms of the state.
-void func_08924690(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    KeptRegisters_r18 kept(ctx);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 matrix = frame.at(0u);
-    kept.saved(0, out);
-    kept.saved(1, state);
-    kept.saved(2, state + 0x1Cu);
-    kept.saved(3, state + 0xCu);
-    give_float(ctx, 1.0f);  // f0 is loaded before the branch: the callee may leave it
-    const u32 animated = u8_at(rt, state + 0x35u);
-    give(ctx, animated);
-    if (animated == 0u) {
-        call(rt, ctx, 0x08921584u, {state});
-    } else {
-        put_float(rt, out + 0x28u, 1.0f);
-        put_float(rt, out, 1.0f);
-        put_float(rt, out + 0x14u, 1.0f);
-        for (const u32 offset : {0x10u, 0x20u, 0x4u, 0x24u, 0x8u, 0x18u}) put(rt, out + offset, 0u);
-        const float pi = float_of(0x40490FDBu);
-        const float two_pi = float_of(0x40C90FDBu);
-        const float angle = float_at(rt, state + 0x10u) + float_of(0x3BA3D70Au);
-        put_float(rt, state + 0x10u, angle);
-        if (pi < angle) {
-            put_float(rt, state + 0x10u, angle - two_pi);
-        } else if (angle < -pi) {
-            put_float(rt, state + 0x10u, angle + two_pi);
-        }
-        put_float(rt, state + 0xCu, float_of(0xBECAD962u));
-        put_float(rt, state + 0x20u, 0.5f);
-        put_float(rt, state + 0x2Cu, float_of(0x40733333u));
-        put_float(rt, state + 0x30u, 58.0f);
-    }
-    put_float(rt, matrix + 0x34u, float_of(0x3F19999Au));
-    set_unit_axes_r18(rt, matrix);
-    put(rt, matrix + 0x30u, 0u);
-    put(rt, matrix + 0x38u, 0u);
-    call(rt, ctx, 0x08B4E9D4u, {out, matrix});
-    call(rt, ctx, 0x08B4F3B0u, {out}, {float_at(rt, state + 0x10u)});
-    call(rt, ctx, 0x08B4F2E4u, {out}, {float_at(rt, state + 0xCu)});
-    call(rt, ctx, 0x08B4F47Cu, {out}, {float_at(rt, state + 0x14u)});
-    put(rt, matrix + 0x30u, word(rt, state + 0x1Cu));
-    put(rt, matrix + 0x34u, word(rt, state + 0x20u));
-    put(rt, matrix + 0x38u, word(rt, state + 0x2Cu));
-    set_unit_axes_r18(rt, matrix);
-    call(rt, ctx, 0x08B4E9D4u, {out, matrix});
-    put(rt, out + 0x70u, word(rt, state + 0x30u));
-}
-
 // Fills the object's three slots (+0x138, +0x13C, +0x140) with the entries of its list (+0xF4), other than `skip` (a1),
 // whose record matches the slot's name, then updates the first one according to the flag at +0x120.
 void func_089939D4(Runtime &rt, AllegrexContext &ctx) {
@@ -284,7 +232,6 @@ GT_FUNCTION(0x0893641Cu, func_0893641C, Word, (Game &game, u32, u32 key)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08924690u, gt::game::st_08924690::func_08924690, gt::ReturnKind::Word);
 GT_DECOMP(0x089939D4u, gt::game::st_08924690::func_089939D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08995DB0u, gt::game::st_08924690::func_08995DB0, gt::ReturnKind::Void);
 GT_DECOMP(0x089DEE70u, gt::game::st_08924690::func_089DEE70, gt::ReturnKind::Word);

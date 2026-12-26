@@ -742,6 +742,32 @@ GT_FUNCTION(0x08AC9A8Cu, func_08AC9A8C, Word, (Game &game, u32 self, u32 a1, u32
     return voice + 40u;
 }
 
+// Sets up or tears down the game's shared state according to the selector: 1 initializes, 0 resets; other selectors do nothing.
+// selector is a0 and tag (must be 0xFFFF to act) is a1.
+GT_FUNCTION(0x08ACA02Cu, func_08ACA02C, Word, (Game &game, u32 selector, u32 tag)) {
+    Frame frame(game, 0x10u);
+    if (selector == 1u) {
+        if (tag != 0xFFFFu) return 0xFFFFu;
+        func_08C3C230(game, 0x08D00194u, 0x08CB4958u, 0x40u);
+        func_08C3CD4C(game, 0x08D00178u);
+        func_08B28DCC(game, 0x08D00150u);
+        func_08C1A21C(game, 0x08D00138u, 0x08CB4978u);
+        func_08C3CF04(game, 0x08D00120u, 0x08CB4990u);
+        frame.close();
+        return func_08C3CF3C(game, 0x08D00114u);
+    }
+    if (selector != 0u) return 1u;
+    if (tag != 0xFFFFu) return 0xFFFFu;
+    put(game, 0x08D00114u, 0x08CD6930u);
+    func_08B1FD74(game, 0x08D00114u);
+    func_08C3CFAC(game, 0x08D00120u);
+    func_08C1A2D4(game, 0x08D00138u);
+    func_08B28DC4(game, 0x08D00150u);
+    func_08C3CD7C(game, 0x08D00178u);
+    frame.close();
+    return func_08C3C284(game, 0x08D00194u);
+}
+
 GT_FUNCTION(0x08ACA300u, func_08ACA300, Void, (Game &game, u32 a0)) {
     put(game, a0 + 0x220u, 0u);
 }

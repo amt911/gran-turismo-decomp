@@ -98,6 +98,73 @@ GT_FUNCTION(0x08C70A34u, func_08C70A34, Word, (Game &game, u32 self, u32 a1)) {
     return offset;
 }
 
+// self is the object, value the value to accept: builds a temporary at sp+0x20 via func_08C70314 and, through the virtual
+// slot 3 (or slot 4 for flag values 0x40 and 8) of the holder at +0x80 of the sub-object, asks it to accept the value; a
+// non-zero answer sets bit 0 of the sub-object's +0x14 through func_08C54CFC. The tail clears the +0x2000 flag path via
+// func_08B62318. Returns self in v0.
+GT_FUNCTION(0x08C70A50u, func_08C70A50, Word, (Game &game, u32 self, u32 value)) {
+    Frame frame(game, 0x50u);
+    func_08C70314(game, frame.at(0x20u), self);
+    u32 handle = word(game, frame.at(0x24u));
+    if (u8_at(game, frame.at(0x20u)) != 0u) {
+        const u32 vtable = word(game, self);
+        const u32 offset = word(game, vtable - 0xCu);
+        const u32 base_object = self + offset;
+        u32 object = base_object;
+        if (u8_at(game, base_object + 0x75u) == 0u) {
+            put8(game, base_object + 0x74u, func_08C5477C(game, base_object, 0x20u));
+            put8(game, base_object + 0x75u, 1u);
+            object = self + word(game, word(game, self) - 0xCu);
+        }
+        const u32 selector = static_cast<u32>(s8_at(game, base_object + 0x74u));
+        const u32 flags = word(game, object + 0xCu) & 0x4Au;
+        const u32 holder = word(game, object + 0x80u);
+        if (holder == 0u) {
+            func_08B5A9FC(game);
+            func_08B62198(game, 0u);
+            const u32 sub = self + word(game, word(game, self) - 0xCu);
+            const u32 field = word(game, sub + 0x14u) | 1u;
+            if ((word(game, sub + 0x10u) & 1u) == 0u) func_08B62260(game);
+            put(game, sub + 0x14u, field);
+            handle = word(game, frame.at(0x24u));
+        } else {
+            const u32 position = word(game, object + 0x78u);
+            const bool high_slot = flags == 0x40u || flags == 0x08u;
+            const u32 scratch = high_slot ? frame.at(0x18u) : frame.at(0x08u);
+            put8(game, scratch + 4u, position < 1u ? 1u : 0u);
+            put(game, scratch, position);
+            const u32 table = word(game, holder);
+            const u32 method = word(game, table + (high_slot ? 0x10u : 0x0Cu));
+            high_word_before(game, position);  // a method that leaves v1 alone answers with the position
+            const GuestResult result = call_pointer(game, method, {holder, scratch, object, selector, value, table});
+            const u32 answer = result.v0;
+            const u32 flag = result.v1;
+            const u32 copy = high_slot ? frame.at(0x10u) : frame.at(0x00u);
+            put(game, frame.at(0x34u), flag);
+            put(game, copy, answer);
+            put(game, frame.at(0x30u), answer);
+            put8(game, copy + 4u, flag);
+            if ((flag & 0xFFu) != 0u) {
+                const u32 sub = self + word(game, word(game, self) - 0xCu);
+                func_08C54CFC(game, sub, word(game, sub + 0x14u) | 1u);
+            }
+            handle = word(game, frame.at(0x24u));
+        }
+    }
+    const u32 head = handle + word(game, word(game, handle) - 0xCu);
+    if ((word(game, head + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+        const u32 base = word(game, frame.at(0x24u));
+        const u32 sub = base + word(game, word(game, base) - 0xCu);
+        const u32 slot_object = word(game, sub + 0x78u);
+        if (slot_object != 0u && call_virtual(game, slot_object, 0x18u, {slot_object}).v0 == 0xFFFFFFFFu) {
+            const u32 again = word(game, frame.at(0x24u));
+            const u32 ios = again + word(game, word(game, again) - 0xCu);
+            func_08C54CFC(game, ios, word(game, ios + 0x14u) | 1u);
+        }
+    }
+    return self;
+}
+
 GT_FUNCTION(0x08C70D24u, func_08C70D24, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08C70A50(game, a0, a1);
 }
@@ -119,6 +186,50 @@ GT_FUNCTION(0x08C70FD8u, func_08C70FD8, Word, (Game &game, u32 a0, u32 a1)) {
 
 GT_FUNCTION(0x08C70FE0u, func_08C70FE0, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08C70D64(game, a0, a1 & 0xFFFFu);
+}
+
+// Guarded call of the virtual at slot 0x8 of the object's host (derived + 0x80) with a byte value; sets state bit 0 when the call
+// reports failure or the stream's buffer cannot sync. Returns `object`.
+GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, u32 object, u32 value)) {
+    Frame frame(game, 0x50u);
+    func_08C70314(game, frame.at(0x10u), object);
+    if (u8_at(game, frame.at(0x10u)) != 0u) {
+        const u32 derived = object + word(game, word(game, object) - 0xCu);
+        const u32 host = word(game, derived + 0x80u);
+        if (host == 0u) return static_cast<u32>(func_08B5A9FC(game));
+        const u32 count = word(game, derived + 0x78u);
+        const u32 empty = count < 1u ? 1u : 0u;
+        if (u8_at(game, derived + 0x75u) == 0u) {
+            put8(game, derived + 0x74u, func_08C5477C(game, derived, 0x20u));
+            put8(game, derived + 0x75u, 1u);
+        }
+        const u32 local = frame.at(8u);
+        put(game, local, count);
+        put8(game, local + 4u, empty);
+        const u32 fill = static_cast<u32>(s8_at(game, derived + 0x74u));
+        const GuestResult result = call_virtual(game, host, 0x8u, {host, local, derived, fill, value & 0xFFu});
+        put(game, frame.at(0u), result.v0);
+        put(game, frame.at(0x20u), result.v0);
+        put(game, frame.at(0x24u), result.v1);
+        put8(game, frame.at(4u), result.v1);
+        if ((result.v1 & 0xFFu) != 0u) {
+            const u32 owner = object + word(game, word(game, object) - 0xCu);
+            func_08C54CFC(game, owner, word(game, owner + 0x14u) | 1u);
+        }
+    }
+    const u32 guard = word(game, frame.at(0x14u));
+    const u32 stream = guard + word(game, word(game, guard) - 0xCu);
+    if ((word(game, stream + 0xCu) & 0x2000u) == 0u) return object;
+    if (func_08B62318(game) != 0u) return object;
+    const u32 again = word(game, frame.at(0x14u));
+    const u32 inner = again + word(game, word(game, again) - 0xCu);
+    const u32 held = word(game, inner + 0x78u);
+    if (held == 0u) return object;
+    if (call_virtual(game, held, 0x18u, {held}).v0 != 0xFFFFFFFFu) return object;
+    const u32 last = word(game, frame.at(0x14u));
+    const u32 base = last + word(game, word(game, last) - 0xCu);
+    func_08C54CFC(game, base, word(game, base + 0x14u) | 1u);
+    return object;
 }
 
 // 0x08C71F74 (a0 = the stream object (iostream-like virtual base at its vtable[-3]), a1 = a value; v0 = a0): after 0x08C70314(&sentry, stream) the byte at frame + 0
@@ -167,6 +278,34 @@ GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, u32 stream, u32 value
     return stream;
 }
 
+// ostream::put(stream, character): stores the low byte through the stream buffer (at the virtual base + 0x78) or overflows it; a failed
+// write sets the error bit of the stream state. Then the sentry on the frame syncs the buffer if asked to. Returns the stream.
+GT_FUNCTION(0x08C72194u, func_08C72194, Word, (Game &game, u32 stream, u32 character)) {
+    Frame frame(game, 0x20u);
+    const auto stream_part = [&](u32 object) { return object + word(game, word(game, object) - 0xCu); };
+    const auto set_error = [&](u32 part) { func_08C54CFC(game, part, word(game, part + 0x14u) | 1u); };
+    func_08C70314(game, frame.at(0u), stream);
+    if (u8_at(game, frame.at(0u)) != 0u) {
+        const u32 buffer = word(game, stream_part(stream) + 0x78u);
+        const u32 put_pointer = word(game, buffer + 0x14u);
+        const u32 end_pointer = word(game, buffer + 0x18u);
+        if (put_pointer < end_pointer) {
+            // The original compares the zero-extended byte with -1 here, which never matches.
+            put8(game, put_pointer, character & 0xFFu);
+            put(game, buffer + 0x14u, word(game, buffer + 0x14u) + 1u);
+        } else {
+            const u32 answer = call_virtual(game, buffer, 0x34u, {buffer, character & 0xFFu}).v0;
+            if (answer == 0xFFFFFFFFu) set_error(stream_part(stream));
+        }
+    }
+    const u32 part = stream_part(word(game, frame.at(4u)));
+    if ((word(game, part + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+        const u32 buffer = word(game, stream_part(word(game, frame.at(4u))) + 0x78u);
+        if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_error(stream_part(word(game, frame.at(4u))));
+    }
+    return stream;
+}
+
 // 0x08C501D8: j 0x08C50034; nop
 // 0x08C723C0: j 0x08C72194; addu a1, zero, zero
 GT_FUNCTION(0x08C723C0u, func_08C723C0, Word, (Game &game, u32 a0)) {
@@ -184,6 +323,79 @@ GT_FUNCTION(0x08C723C8u, func_08C723C8, Word, (Game &game, u32 self)) {
         second = func_08C72194(game, self, first);
     }
     return func_08C7030C(game, second);
+}
+
+// Checks a lookup (0x08C70314 frame, self, key) and calls the virtual +0x30 with (value, key); a mismatch sets the state
+// error bit. Then the sentry's sync/exception check runs. v0 = self.
+GT_FUNCTION(0x08C7240Cu, func_08C7240C, Word, (Game &game, u32 self, u32 value, u32 key)) {
+    Frame frame(game, 0x20u);
+    const auto part = [&](u32 object) { return object + word(game, word(game, object) - 0xCu); };
+    const auto set_error = [&](u32 p) { func_08C54CFC(game, p, word(game, p + 0x14u) | 1u); };
+    const auto finish = [&]() -> u32 {
+        const u32 sentry = word(game, frame.at(4u));
+        if ((word(game, part(sentry) + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+            const u32 buffer = word(game, part(word(game, frame.at(4u))) + 0x78u);
+            if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {
+                set_error(part(word(game, frame.at(4u))));
+            }
+        }
+        return self;
+    };
+    func_08C70314(game, frame.at(0u), self);
+    if (u8_at(game, frame.at(0u)) != 0u) {
+        const u32 target = word(game, part(self) + 0x78u);
+        const u32 answer = call_virtual(game, target, 0x30u, {target, value, key}).v0;
+        if (answer != key) set_error(part(self));
+    }
+    return finish();
+}
+
+// Formats the record of self (length +8 >= 2, byte +0x75 marking a cached byte +0x74) into a stack buffer and asks the
+// object at +0x78 through virtual +0x30; a mismatch sets the state error bit, then count +8 is cleared. Then the sentry's
+// sync/exception check runs. v0 = self.
+GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, u32 self, u32 character)) {
+    Frame frame(game, 0x50u);
+    const auto part = [&](u32 object) { return object + word(game, word(game, object) - 0xCu); };
+    const auto set_error = [&](u32 p) { (void)func_08C54CFC(game, p, word(game, p + 0x14u) | 1u); };
+    const u32 flag_slot = frame.at(0u);
+    const u32 sentry_slot = frame.at(4u);
+    const u32 char_slot = frame.at(0x10u);
+    const auto finish = [&]() {
+        const u32 sentry = word(game, sentry_slot);
+        if ((word(game, part(sentry) + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+            const u32 buffer = word(game, part(word(game, sentry_slot)) + 0x78u);
+            if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {
+                set_error(part(word(game, sentry_slot)));
+            }
+        }
+        return self;
+    };
+    put8(game, char_slot, character);
+    (void)func_08C70314(game, flag_slot, self);
+    if (u8_at(game, flag_slot) != 0u) {
+        const u32 record = part(self);
+        const u32 count = word(game, record + 8u);
+        const auto send = [&](u32 piece, u32 kept) {
+            const u32 target = part(self);
+            const u32 object = word(game, target + 0x78u);
+            if (call_virtual(game, object, 0x30u, {object, piece, kept}).v0 != kept) set_error(target);
+            put(game, part(self) + 8u, 0u);
+        };
+        if (static_cast<s32>(count) >= 2) {
+            if (u8_at(game, record + 0x75u) == 0u) {
+                put8(game, record + 0x74u, func_08C5477C(game, record, 0x20u));
+                put8(game, record + 0x75u, 1u);
+            }
+            Frame piece_frame(game, (count + 0x1Eu) & ~0xFu);
+            const u32 piece = piece_frame.at(0u);
+            (void)func_08C5F3E4(game, record, static_cast<u32>(s8_at(game, record + 0x74u)), piece, char_slot,
+                               count, 1u, 0u);
+            send(piece, count);
+            return finish();
+        }
+        send(char_slot, 1u);
+    }
+    return finish();
 }
 
 GT_FUNCTION(0x08C72BD4u, func_08C72BD4, Word, (Game &game, u32 a0, u32 a1)) {

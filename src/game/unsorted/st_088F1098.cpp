@@ -23,61 +23,6 @@ static void finish_check_741(Runtime &rt, AllegrexContext &ctx, u32 object, bool
 
 } // namespace
 
-// Checks entry count-1 of the owner's table for the object and updates bit 1 of the object's flag byte at +0x4F.
-// Arguments: object, owner (table at +0x10), value, count. Returns the object's word +0, or 0 for a count of 0.
-void func_088F13A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x088F1288u, {self, owner, value, count});
-    if (count == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 index = count - 1u;
-    const u32 table = word(rt, owner + 0x10u);
-    u32 kind = 0u;
-    if (index < 8u) kind = u8_at(rt, table + index * 8u + 0x24u);
-    if (call(rt, ctx, 0x088EF910u, {word(rt, owner + 0x18u), 0u, 0u, index}) == 0u) {
-        give(ctx, word(rt, self));
-        return;
-    }
-    if (u8_at(rt, table + 0x6Bu) == 0u) {
-        finish_check_741(rt, ctx, self, true);
-        return;
-    }
-    const u32 object = call(rt, ctx, 0x088DCD90u, {word(rt, owner), value});
-    if (object == 0u) {
-        finish_check_741(rt, ctx, self, false);
-        return;
-    }
-    const s32 total = signed_of(call_virtual(rt, ctx, object, 0x8Cu, {object}));
-    s32 hits = 0;
-    for (s32 i = 0; i < total; ++i) {
-        if (call_virtual(rt, ctx, object, 0x94u, {object, static_cast<u32>(i)}) != 0u) ++hits;
-    }
-    if (total <= 0 || hits != total) {
-        finish_check_741(rt, ctx, self, true);
-        return;
-    }
-    const u32 second = word(rt, owner + 4u);
-    const u32 vtable = word(rt, second);
-    const float amount = call_float(rt, ctx, word(rt, vtable + 0x14u), {second});
-    float level = float_at(rt, self + 0x14u);
-    if (level < amount * 0.5f) level += amount;
-    if (call_virtual(rt, ctx, second, 0x3Cu, {second, frame.at(0u)}) != 0u && !(level < float_at(rt, frame.at(0u)))) {
-        finish_check_741(rt, ctx, self, true);
-        return;
-    }
-    if ((u8_at(rt, self + 0x4Fu) & 2u) != 0u && u8_at(rt, self + 0x50u) == 0u) {
-        const u32 result = call(rt, ctx, 0x088F10BCu, {kind, 0x64u});
-        call(rt, ctx, 0x088F1098u, {self, result, 5u});
-    }
-    finish_check_741(rt, ctx, self, false);
-}
-
 } // namespace st_088F1098
 } // namespace gt::game
 
@@ -230,4 +175,3 @@ GT_FUNCTION(0x088F60DCu, func_088F60DC, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088F13A4u, gt::game::st_088F1098::func_088F13A4, gt::ReturnKind::Word);

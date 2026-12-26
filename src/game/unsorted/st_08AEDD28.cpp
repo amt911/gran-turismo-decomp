@@ -38,51 +38,6 @@ static void copy_vector_r497(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Copies the 4-float vector at a1 to a0, then runs the transform chosen by mode (a3) on a0 with the vector at a2: mode 0 calls
-// 0x08B4C030 (z), 0x08B4BF18 (y) and ends in 0x08B4BE00 (x); modes 1..5 end in one function taking (x, y, z). Other modes only copy.
-void func_08AF56D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 vector = argument(ctx, 2);
-    const u32 mode = argument(ctx, 3);
-    u32 target = 0x08B4BE00u;
-    float x_last = 0.0f;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
-        const float x = float_at(rt, source);
-        const float y = float_at(rt, source + 4u);
-        const float z = float_at(rt, source + 8u);
-        const float w = float_at(rt, source + 0xCu);
-        put_float(rt, self, x);
-        put_float(rt, self + 4u, y);
-        put_float(rt, self + 8u, z);
-        put_float(rt, self + 0xCu, w);
-        if (mode >= 6u) {
-            give(ctx, 0u);
-            return;
-        }
-        give(ctx, 0x08C92734u + mode * 4u);  // the jump table slot stays in v0
-        if (mode == 0u) {
-            call(rt, ctx, 0x08B4C030u, {self}, {float_at(rt, vector + 8u)});
-            call(rt, ctx, 0x08B4BF18u, {self}, {float_at(rt, vector + 4u)});
-            x_last = float_at(rt, vector);
-        }
-    }
-    if (mode == 0u) {
-        tail_call_float_r497(ctx, target, {self}, {x_last});
-        return;
-    }
-    switch (mode) {
-    case 1u: target = 0x08B4CB74u; break;
-    case 2u: target = 0x08B4CCBCu; break;
-    case 3u: target = 0x08B4C8E4u; break;
-    case 4u: target = 0x08B4CA2Cu; break;
-    default: target = 0x08B4CE04u; break;
-    }
-    tail_call_float_r497(ctx, target, {self}, {float_at(rt, vector), float_at(rt, vector + 4u), float_at(rt, vector + 8u)});
-}
-
 } // namespace st_08AEDD28
 } // namespace gt::game
 
@@ -303,4 +258,3 @@ GT_FUNCTION(0x08B01D1Cu, func_08B01D1C, Word,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AF56D8u, gt::game::st_08AEDD28::func_08AF56D8, gt::ReturnKind::Word);

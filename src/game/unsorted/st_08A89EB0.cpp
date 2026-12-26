@@ -30,64 +30,6 @@ static void release_string_100(Runtime &rt, AllegrexContext &ctx, u32 chars, u32
 
 } // namespace
 
-// Stores into `destination` the holder 0x08A76AA0 gives. With mode 1 it first builds an object (0x08A8AE70) and passes it the
-// 64-bit value of the source object's virtual +0x58 (0x08A8A9BC).
-void func_08A8AF5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 source_slot = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 built = frame.at(4u);
-    give(ctx, 1u);
-    if (mode == 1u) {
-        call(rt, ctx, 0x08A8AE70u, {built});
-        const u32 object = word(rt, built);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1C50u});
-        const u32 source = word(rt, source_slot);
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1BE8u});
-        const u32 table = word(rt, source);
-        const u32 method = word(rt, table + 0x58u);
-        give(ctx, table);
-        const u64 value = call_wide(rt, ctx, method, {source, method});
-        call(rt, ctx, 0x08A8A9BCu, {object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32)});
-        call(rt, ctx, guest::holder_destroy, {built});
-    }
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    if (destination != frame.at(0u)) call(rt, ctx, guest::holder_reset, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-// Reads two values from the source object (virtual +0x58, converted by 0x08B71EC8; the first one is self's words at +0x18),
-// combines them as floats and assigns the resulting string to `destination`.
-void func_08A8B4E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source_slot = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-
-    u32 source = word(rt, source_slot);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1BE8u});
-    u32 table = word(rt, source);
-    u32 method = word(rt, table + 0x58u);
-    give(ctx, table);
-    call(rt, ctx, method, {source, method});
-    const float first = call_float(rt, ctx, 0x08B71EC8u, {word(rt, self + 0x18u), word(rt, self + 0x1Cu)});
-
-    source = word(rt, source_slot);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1BE8u});
-    table = word(rt, source);
-    method = word(rt, table + 0x58u);
-    give(ctx, table);
-    const u64 raw = call_wide(rt, ctx, method, {source, method});
-    const float second = call_float(rt, ctx, 0x08B71EC8u, {static_cast<u32>(raw), static_cast<u32>(raw >> 32)});
-
-    const float combined = call_float(rt, ctx, 0x08B6728Cu, {}, {first, second});
-    const GuestResult value = call_full(rt, ctx, 0x08B70F28u, {}, {combined});
-    call(rt, ctx, 0x08A8B098u, {frame.at(0u), 0u, value.v0, value.v1});
-    if (destination != frame.at(0u)) call(rt, ctx, guest::holder_reset, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 } // namespace st_08A89EB0
 } // namespace gt::game
 
@@ -306,5 +248,3 @@ GT_FUNCTION(0x08A95378u, func_08A95378, Word, (Game &game, u32 self, u32 destina
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A8AF5Cu, gt::game::st_08A89EB0::func_08A8AF5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8B4E4u, gt::game::st_08A89EB0::func_08A8B4E4, gt::ReturnKind::Word);

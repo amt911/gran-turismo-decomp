@@ -876,6 +876,62 @@ GT_FUNCTION(0x0893B2F8u, func_0893B2F8, Float, (Game &game, u32 self, u32 grip))
     return call_address(game, handler, {self, grip}).f0;
 }
 
+// Updates the bytes +0x734..+0x736 and the float +0x5A0 of the record self[8] from the record self[0xC]. When func_0893EB40(source + 0x270)
+// answers non-zero and the source's limit is above record[0x590], only the bytes +0x734 and +0x735 are cleared.
+GT_FUNCTION(0x0893B494u, func_0893B494, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 source = word(game, self + 0xCu);
+    const u32 record = word(game, self + 8u);
+    const u32 halved_object = source + 0x270u;
+    const float limit = psp_mul(static_cast<float>(static_cast<s32>(u16_at(game, source + 0x23Eu))), float_of(0x3DD67750u));
+    const u32 first = func_0893EB40(game, halved_object);
+    if (first != 0u && !(limit <= float_at(game, record + 0x590u))) {
+        put8(game, record + 0x734u, 0u);
+        put8(game, record + 0x735u, 0u);
+        return;
+    }
+    float x = float_at(game, record + 0x584u);
+    if (1.0f < x) x = 1.0f;
+    const float weight = float_at(game, record + 0x580u);
+    const float share = weight / (weight + float_at(game, record + 0x57Cu));
+    const float excess = x - share;
+    float magnitude = excess;
+    if (excess < 0.0f) magnitude = -excess;
+    float level = magnitude + share;
+    if (u8_at(game, record + 0x5F9u) != 1u) level = psp_mul(level, 0.5f);
+    if (func_0893EB40(game, halved_object) != 0u) level = psp_mul(level, 0.5f);
+    const u32 table = 0x08CF2990u;
+    const float full = float_of(0x42FE0000u);
+    const auto half_sum = [](u32 value, u32 old) {
+        const u32 sum = value + old;
+        return static_cast<u32>(static_cast<s32>(sum + (sum >> 31u)) >> 1);
+    };
+    {
+        const u32 old = u8_at(game, record + 0x734u);
+        const s32 scaled = static_cast<s32>(truncated_word(psp_mul(psp_mul(level, full), float_at(game, table + 0x68u))));
+        put8(game, record + 0x734u, half_sum(static_cast<u32>(scaled < 0x7F ? scaled : 0x7F), old));
+    }
+    float clamped = 0.0f;
+    if (!(excess < 0.0f)) clamped = excess;
+    float curve = 1.0f - (clamped / (1.0f - share));
+    curve = psp_mul(curve, curve);
+    curve = psp_mul(curve, curve);
+    curve = psp_mul(curve, curve);
+    curve = psp_mul(curve, curve);
+    level = psp_mul(1.0f - curve, float_of(0x3F19999Au)) + float_of(0x3ECCCCCDu);
+    if (func_0893EB40(game, halved_object) != 0u) level = psp_mul(level, 0.5f);
+    const u32 old = u8_at(game, record + 0x735u);
+    const u32 old_third = u8_at(game, record + 0x736u);
+    const float old_float = float_at(game, record + 0x5A0u);
+    const s32 scaled = static_cast<s32>(truncated_word(psp_mul(psp_mul(level, full), float_at(game, table + 0x6Cu))));
+    const u32 limited = scaled < 0x80 ? static_cast<u32>(scaled) : 0x7Fu;
+    put8(game, record + 0x735u, half_sum(limited, old));
+    const float decayed = psp_mul(static_cast<float>(static_cast<s32>(old_third)), float_at(game, table + 0x70u));
+    const s32 third = static_cast<s32>(truncated_word(decayed));
+    put8(game, record + 0x736u, third < 0x80 ? (static_cast<u32>(third) & 0xFFu) : 0x7Fu);
+    put_float(game, record + 0x5A0u, psp_mul(old_float, float_at(game, table + 0x74u)));
+}
+
 GT_FUNCTION(0x0893B824u, func_0893B824, Void, (Game &game, u32 self, u32 mode, u32 argument_value, float value)) {
     u32 answer = 0u;
     Frame frame(game, 0x30u);

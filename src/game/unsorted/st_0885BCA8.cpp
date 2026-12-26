@@ -13,21 +13,6 @@ namespace st_0885BCA8 {
 
 using namespace gt::game::structured;
 
-// Returns guest::target(self + 0x50) when the byte at +0x16 is set and the one at +0x17 is clear, else 0.
-void func_0885D4CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    if (u8_at(rt, self + 0x16u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    if (u8_at(rt, self + 0x17u) != 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::target, {self + 0x50u});
-}
-
 } // namespace st_0885BCA8
 } // namespace gt::game
 
@@ -117,4 +102,3 @@ GT_FUNCTION(0x0885D52Cu, func_0885D52C, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x0885D4CCu, gt::game::st_0885BCA8::func_0885D4CC, gt::ReturnKind::Word);

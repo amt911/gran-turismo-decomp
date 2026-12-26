@@ -14,47 +14,6 @@ namespace st_08A554BC {
 
 using namespace gt::game::structured;
 
-// a0 = self, a1 = output holder, a3 = holder. Converts the 64-bit value at self+0x18/+0x1C through 0x08B6EE4C/0x08B6EE80 (halving
-// with 0x08B71328 when the answer is <= 0), divides it (0x08B6683C) by the virtual +0x50 value of the holder's object (converted
-// the same way), converts the quotient (0x08B6F1B8), stores it as a long in a frame holder (0x08A5DEE8), moves it to output and
-// releases both.
-void func_08A5E4E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 high = word(rt, self + 0x1Cu);
-    const u32 low = word(rt, self + 0x18u);
-    auto convert = [&](u32 lo, u32 hi) -> u64 {
-        const u32 answer = call(rt, ctx, 0x08B6EE4Cu, {lo, hi, 0u, 0u});
-        if (signed_of(answer) > 0) {
-            call(rt, ctx, 0x08B6EE80u, {lo, hi});
-            return (static_cast<u64>(given_high(ctx)) << 32) | given(ctx);
-        }
-        const u32 half_lo = (lo >> 1) | (hi << 31);
-        const u32 half_hi = hi >> 1;
-        call(rt, ctx, 0x08B6EE80u, {(lo & 1u) | half_lo, half_hi});
-        const u32 result_lo = given(ctx), result_hi = given_high(ctx);
-        call(rt, ctx, 0x08B71328u, {result_lo, result_hi, result_lo, result_hi});
-        return (static_cast<u64>(given_high(ctx)) << 32) | given(ctx);
-    };
-    const u64 numerator = convert(low, high);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0080u});
-    const u32 size_lo = call_virtual(rt, ctx, object, 0x50u, {object});
-    const u32 size_hi = given_high(ctx);
-    const u64 denominator = convert(size_lo, size_hi);
-    const u32 quotient_lo = call(rt, ctx, 0x08B6683Cu, {static_cast<u32>(numerator), static_cast<u32>(numerator >> 32),
-                                                        static_cast<u32>(denominator), static_cast<u32>(denominator >> 32)});
-    const u32 quotient_hi = given_high(ctx);
-    const u32 converted_lo = call(rt, ctx, 0x08B6F1B8u, {quotient_lo, quotient_hi});
-    const u32 converted_hi = given_high(ctx);
-    call(rt, ctx, 0x08A5DEE8u, {frame.at(0u), given(ctx), converted_lo, converted_hi});
-    const u32 made = word(rt, frame.at(0u));
-    if (output != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {output, made});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 } // namespace st_08A554BC
 } // namespace gt::game
 
@@ -241,4 +200,3 @@ GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, u32 self, u32, u32 ho
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A5E4E0u, gt::game::st_08A554BC::func_08A5E4E0, gt::ReturnKind::Word);

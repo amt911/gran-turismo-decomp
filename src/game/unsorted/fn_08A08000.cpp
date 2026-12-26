@@ -8,6 +8,8 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
@@ -190,6 +192,60 @@ GT_FUNCTION(0x08A08F38u, func_08A08F38, Word, (Game &game)) {
     return list + 4u;
 }
 
+// Registers the script callbacks and function tables on the object at self, replacing its weak reference at +0x38.
+GT_FUNCTION(0x08A08F7Cu, func_08A08F7C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x70u);
+    const u32 slot = frame.at(4u);
+    const u32 vtable = word(game, self);
+    const u32 setup = word(game, vtable + 0x108u);
+    func_08B85EB8(game, slot, 0x08CA90C0u, frame.at(1u));
+    call_pointer(game, setup, {self, slot});
+    const u32 data = word(game, slot);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08965B18(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08A08E58u);
+    func_08B878E8(game, self, 0x08CA9120u, 0x08A083F0u, 0x08A082A8u);
+    func_08B87108(game, self, 0x08CA9128u, 0x08A083F0u);
+    func_08B87108(game, self, 0x08CA9134u, 0x08A082A8u);
+    func_08B87108(game, self, 0x08CA9140u, 0x08A084D4u);
+    func_08B87108(game, self, 0x08CA914Cu, 0x08A087ACu);
+    put(game, frame.at(0x50u), word(game, 0x08C8DEF0u));
+    put(game, frame.at(0x54u), word(game, 0x08C8DEF4u));
+    put(game, frame.at(0x48u), word(game, 0x08C8DEE8u));
+    put(game, frame.at(0x4Cu), word(game, 0x08C8DEECu));
+    func_08C12A8C(game, self, 0x08CA9158u, frame.at(0x50u), frame.at(0x48u));
+    put(game, frame.at(0x40u), word(game, 0x08C8DEE0u));
+    put(game, frame.at(0x44u), word(game, 0x08C8DEE4u));
+    put(game, frame.at(0x38u), word(game, 0x08C8DED8u));
+    put(game, frame.at(0x3Cu), word(game, 0x08C8DEDCu));
+    func_08C12794(game, self, 0x08CA9164u, frame.at(0x40u), frame.at(0x38u));
+    put(game, frame.at(0x30u), word(game, 0x08C8DED0u));
+    put(game, frame.at(0x34u), word(game, 0x08C8DED4u));
+    put(game, frame.at(0x28u), word(game, 0x08C8DEC8u));
+    put(game, frame.at(0x2Cu), word(game, 0x08C8DECCu));
+    func_08C12910(game, self, 0x08CA9174u, frame.at(0x30u), frame.at(0x28u));
+    put(game, frame.at(0x20u), word(game, 0x08C8DEC0u));
+    put(game, frame.at(0x24u), word(game, 0x08C8DEC4u));
+    put(game, frame.at(0x18u), word(game, 0x08C8DEB8u));
+    put(game, frame.at(0x1Cu), word(game, 0x08C8DEBCu));
+    func_08C12794(game, self, 0x08CA9184u, frame.at(0x20u), frame.at(0x18u));
+    put(game, frame.at(0x10u), word(game, 0x08C8DEB0u));
+    put(game, frame.at(0x14u), word(game, 0x08C8DEB4u));
+    put(game, frame.at(0x8u), word(game, 0x08C8DEA8u));
+    put(game, frame.at(0xCu), word(game, 0x08C8DEACu));
+    func_08C12794(game, self, 0x08CA9190u, frame.at(0x10u), frame.at(0x8u));
+    func_08B878E8(game, self, 0x08CA91A0u, 0x08A085B0u, 0x08A085B0u);
+    return func_08B878E8(game, self, 0x08CA8FB0u, 0x08A09274u, 0x08A09274u);
+}
+
 GT_FUNCTION(0x08A09510u, func_08A09510, Void, (Game &game)) {
     u32 object;
     {
@@ -197,6 +253,44 @@ GT_FUNCTION(0x08A09510u, func_08A09510, Void, (Game &game)) {
         object = func_08C12FF8(game);
     }
     func_08A093EC(game, object);
+}
+
+// Removes one row (index) from the grid of self: rebuilds its cell array with erase, allocation, init and copy.
+GT_FUNCTION(0x08A09648u, func_08A09648, Void, (Game &game, u32 self, u32 index)) {
+    Frame frame(game, 0x60u);
+    const s32 outer = (static_cast<s32>(word(game, self + 0xECu) - word(game, self + 0xE8u)) >> 2) + 1;
+    const s32 inner = (static_cast<s32>(word(game, self + 0xF8u) - word(game, self + 0xF4u)) >> 2) + 1;
+    put(game, frame.at(0x20u), static_cast<u32>(outer));
+    func_08C12584(game, self + 0xE8u, word(game, self + 0xE8u) + index * 4u);
+    const s32 rows = (static_cast<s32>(word(game, self + 0xECu) - word(game, self + 0xE8u)) >> 2) + 1;
+    put(game, frame.at(4u), 0u);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    const u32 count = static_cast<u32>(inner) * static_cast<u32>(rows);
+    const u32 bytes = count * 16u;
+    const u32 cells = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
+    put(game, frame.at(0xCu), cells + bytes);
+    put(game, frame.at(4u), cells);
+    put(game, frame.at(8u), cells);
+    func_089FA09C(game, frame.at(0x10u));
+    func_08C1251C(game, cells, count, frame.at(0x10u));
+    func_089F9B74(game, frame.at(0x10u));
+    put(game, frame.at(8u), bytes + word(game, frame.at(4u)));
+    for (s32 i = 0; i < inner; ++i) {
+        if (rows <= 0) continue;
+        u32 destination = static_cast<u32>(i) * static_cast<u32>(rows) * 16u;
+        const u32 base = static_cast<u32>(i) * word(game, frame.at(0x20u));
+        u32 column = 0u;
+        for (s32 j = 0; j < rows; ++j) {
+            func_089FB570(game, word(game, frame.at(4u)) + destination,
+                           word(game, self + 0x100u) + ((column + base) << 4));
+            column += (j == static_cast<s32>(index) ? 1u : 0u) + 1u;
+            destination += 16u;
+        }
+    }
+    if (self + 0x100u != frame.at(4u)) func_08C12E58(game, self + 0x100u, frame.at(4u));
+    func_08C12060(game, word(game, frame.at(4u)), word(game, frame.at(8u)));
+    if (word(game, frame.at(4u)) != 0u) gt_libc_free(game, word(game, frame.at(4u)));
 }
 
 GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, u32 self, float position)) {
@@ -290,6 +384,131 @@ GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, u32 self, float posit
     func_08C12060(game, first, word(game, frame.at(0x8u)));
     const u32 storage = word(game, frame.at(0x4u));
     if (storage != 0u) gt_libc_free(game, storage);
+}
+
+// Inserts a knot (clamped to 0..1) into the sorted knot vector at self+0xF4, then rebuilds the grid of 16-byte cells at self+0x100
+// with one more column per row, the column at the insertion place being duplicated.
+GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, u32 self, float value)) {
+    const u32 knots = self + 0xF4u;
+    Frame frame(game, 0x70u);
+    const u32 position_at = frame.at(0x20u);
+    const u32 rows_at = frame.at(0x24u);
+    const u32 cells_at = frame.at(4u);
+    const u32 end_at = frame.at(8u);
+
+    const u32 knots_end = word(game, knots + 4u);
+    const u32 first_knot = word(game, knots);
+    const s32 count = static_cast<s32>(knots_end - first_knot) >> 2;
+
+    put_float(game, position_at, value);
+    put(game, rows_at, static_cast<u32>((static_cast<s32>(word(game, self + 0xECu) - word(game, self + 0xE8u)) >> 2) + 1));
+    if (value < 0.0f) put_float(game, position_at, 0.0f);
+    if (1.0f < float_at(game, position_at)) put_float(game, position_at, 1.0f);
+
+    float previous = 0.0f;
+    s32 place = 0;
+    if (count > 0) {
+        const float position = float_at(game, position_at);
+        while (place != count) {
+            const float knot = float_at(game, first_knot + static_cast<u32>(place) * 4u);
+            if (previous <= position && position <= knot) {
+                func_08C139E8(game, knots, word(game, knots) + static_cast<u32>(place) * 4u, position_at);
+                break;
+            }
+            ++place;
+            previous = knot;
+        }
+    }
+    if (place == count) {
+        const float position = float_at(game, position_at);
+        if (previous <= position && position <= 1.0f) {
+            func_08C139E8(game, knots, word(game, knots) + static_cast<u32>(count) * 4u, position_at);
+        }
+    }
+
+    const u32 start = word(game, knots);
+    const u32 width = static_cast<u32>((static_cast<s32>(word(game, knots + 4u) - start) >> 2) + 1);
+    put(game, cells_at, 0u);
+    const u32 row_count = word(game, rows_at);
+    put(game, end_at, 0u);
+    const u32 cell_count = row_count * width;
+    put(game, frame.at(0xCu), 0u);
+    const u32 bytes = cell_count << 4;
+    const u32 cells = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
+    put(game, frame.at(0xCu), cells + bytes);
+    const u32 stride = word(game, rows_at) << 4;
+    put(game, cells_at, cells);
+    put(game, end_at, cells);
+    const u32 blank = frame.at(0x10u);
+    func_089FA09C(game, blank);
+    func_08C1251C(game, cells, cell_count, blank);
+    func_089F9B74(game, blank);
+    put(game, end_at, bytes + word(game, cells_at));
+
+    const s32 columns = count + 1;
+    if (s32_at(game, rows_at) > 0) {
+        u32 row = 0u;
+        do {
+            if (columns > 0) {
+                u32 source = row << 4;
+                u32 destination = source;
+                for (s32 column = 0; column != columns; ++column) {
+                    func_089FB570(game, word(game, cells_at) + destination, word(game, self + 0x100u) + source);
+                    if (column == place) {
+                        destination += stride;
+                        func_089FB570(game, word(game, cells_at) + destination, word(game, self + 0x100u) + source);
+                    }
+                    source += stride;
+                    destination += stride;
+                }
+            }
+            ++row;
+        } while (row != word(game, rows_at));
+    }
+
+    if (self + 0x100u != cells_at) func_08C12E58(game, self + 0x100u, cells_at);
+    func_08C12060(game, word(game, cells_at), word(game, end_at));
+    if (word(game, cells_at) != 0u) gt_libc_free(game, word(game, cells_at));
+}
+
+// Removes column `index` from the table at `self`: erases its entry from the list at +0xF4 and rebuilds the cell array at +0x100
+// (16-byte cells) without that column.
+GT_FUNCTION(0x08A09DD0u, func_08A09DD0, Void, (Game &game, u32 self, u32 index)) {
+    Frame frame(game, 0x60u);
+    const u32 columns = self + 0xF4u;
+    const s32 outer = (static_cast<s32>(word(game, self + 0xECu) - word(game, self + 0xE8u)) >> 2) + 1;
+    func_08C12584(game, columns, word(game, columns) + index * 4u);
+    const s32 inner = (static_cast<s32>(word(game, self + 0xF8u) - word(game, self + 0xF4u)) >> 2) + 1;
+    put(game, frame.at(4u), 0u);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    const u32 count = static_cast<u32>(outer) * static_cast<u32>(inner);
+    const u32 bytes = count * 16u;
+    put(game, frame.at(0x20u), count);
+    const u32 cells = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
+    put(game, frame.at(0xCu), cells + bytes);
+    put(game, frame.at(4u), cells);
+    put(game, frame.at(8u), cells);
+    func_089FA09C(game, frame.at(0x10u));
+    func_08C1251C(game, cells, word(game, frame.at(0x20u)), frame.at(0x10u));
+    func_089F9B74(game, frame.at(0x10u));
+    put(game, frame.at(8u), bytes + word(game, frame.at(4u)));
+
+    for (s32 row = 0; row < outer; ++row) {
+        if (inner <= 0) continue;
+        u32 destination = static_cast<u32>(row) * 16u;
+        u32 source = destination;
+        for (s32 column = 0; column != inner; ++column) {
+            func_089FB570(game, word(game, frame.at(4u)) + destination, word(game, self + 0x100u) + source);
+            if (column == static_cast<s32>(index)) source += static_cast<u32>(outer) * 16u;
+            destination += static_cast<u32>(outer) * 16u;
+            source += static_cast<u32>(outer) * 16u;
+        }
+    }
+
+    if (self + 0x100u != frame.at(4u)) func_08C12E58(game, self + 0x100u, frame.at(4u));
+    func_08C12060(game, word(game, frame.at(4u)), word(game, frame.at(8u)));
+    if (word(game, frame.at(4u)) != 0u) gt_libc_free(game, word(game, frame.at(4u)));
 }
 
 // func_08A09F84(this, const source *other): func_0896E9F4(this, other); with other, its lists +0xE8 / +0xF4

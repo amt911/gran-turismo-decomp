@@ -74,71 +74,6 @@ struct SavedRegs {
 // t1, sp+0x40, sp+0x44) takes its place (the half at +0x52 from the element's +4 and its +4 from the element's +8, the
 // scaled 0x3CF3CF3D index). Both paths flag the byte at +0x51 and copy three three-word groups onto it, then return it.
 
-// 0x0886D3AC (a0 = writer, a1 = key, a2 = value): 0x08B93AB0(tree at word(a0+4)+0x1C4, &key) gives a candidate; it is
-// used as a hint for the insertion (0x08B9432C(&pair+0x10, &pair+4), 0x08B94ED0(tree, candidate, &pair+0x10)) when it
-// is the container's end marker at +0x1C8 or the key sorts below its +0x10; the two temporaries whose -0xC is not the
-// shared empty cell 0x08D75298 go through 0x08B60804(-4, -1) and, when it is not positive, 0x08B93554(-0xC, flag).
-// 0x08B35F60(value) then 0x08B945C4(element+0x14, value, count) run on the element; a non-zero key returns that
-// result, otherwise 0x08930170 / 0x08930EBC convert the value and the failure code picks a message: 0x08C9F764 with
-// 0x08C8913C when both codes are negative, 0x08C9F764 with 0x0892C880's answer otherwise, and the buffer 0x089311EC
-// fills gets 0x08C9F774. Builder's word at +0xC and second word at +4.
-void func_0886D3AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x150u);
-    SavedRegs saved(ctx);
-    const u32 writer = ctx.gpr[4];        // s5
-    const u32 key = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];         // s2
-    const u32 base = word(rt, writer + 4u);      // s0
-    put(rt, frame.at(0x120u), key);
-    const u32 tree = base + 0x1C4u;               // s3
-    const u32 candidate = call(rt, ctx, 0x08B93AB0u, {tree, frame.at(0x120u)});   // s1
-    u32 element = candidate;                      // s0
-    const bool insert = base + 0x1C8u == candidate ||
-                        static_cast<s32>(key) < static_cast<s32>(word(rt, candidate + 0x10u));
-    if (insert) {
-        const u32 empty = 0x08D75298u;            // s4, the shared empty cell
-        put(rt, frame.at(0x4u), empty + 0xCu);
-        put(rt, frame.at(0x10u), key);
-        call(rt, ctx, 0x08B9432Cu, {frame.at(0x14u), frame.at(0x4u)});
-        const u32 inserted = call(rt, ctx, 0x08B94ED0u, {tree, candidate, frame.at(0x10u)});
-        element = inserted;
-        const u32 first_cell = word(rt, frame.at(0x14u));
-        if (first_cell - 0xCu != empty) {
-            if (signed_of(call(rt, ctx, 0x08B60804u, {first_cell - 4u, 0xFFFFFFFFu})) <= 0)
-                call(rt, ctx, 0x08B93554u, {first_cell - 0xCu, frame.at(1u)});
-        }
-        const u32 second_cell = word(rt, frame.at(0x4u));
-        if (second_cell - 0xCu != empty) {
-            if (signed_of(call(rt, ctx, 0x08B60804u, {second_cell - 4u, 0xFFFFFFFFu})) <= 0)
-                call(rt, ctx, 0x08B93554u, {second_cell - 0xCu, frame.at(0u)});
-        }
-    }
-    const u32 count = call(rt, ctx, 0x08B35F60u, {value});
-    const u32 result = call(rt, ctx, 0x08B945C4u, {element + 0x14u, value, count});
-    if (word(rt, frame.at(0x120u)) != 0u) {
-        ctx.gpr[3] = word(rt, frame.at(0x120u));   // v1 = the key word, as the `lw` before the test leaves it
-        ctx.gpr[2] = result;
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x08930170u, {value});
-    const u32 made_high = ctx.gpr[3];     // v1: the second word of 0x08930170's answer, kept in s3
-    call(rt, ctx, 0x08930EBCu, {made, made_high, frame.at(8u), frame.at(0xCu)});
-    if (signed_of(word(rt, frame.at(0xCu))) < 0) {
-        const u32 second_code = word(rt, frame.at(8u));   // the `bltzl` delay slot
-        if (signed_of(second_code) < 0) {
-            call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F764u, 0x08C8913Cu});
-        } else {
-            const u32 answer = call(rt, ctx, 0x0892C880u, {second_code});
-            call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F764u, answer});
-        }
-    } else {
-        const u32 answer = call(rt, ctx, 0x0892C8B8u, {word(rt, frame.at(0xCu))});
-        call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F764u, answer});
-    }
-    call(rt, ctx, 0x089311ECu, {made, made_high, frame.at(0x18u), 0x100u});
-    ctx.gpr[2] = call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F774u, frame.at(0x18u)});
-}
-
 // 0x08AC3DDC (a0 = object, a1 = a name): 0x08B344E0(object+0x18C), then the name copied twice (0x80 bytes) to +0x1B6
 // and +0x236 with +0x235 cleared; when 0x08B35F60(name) - 1 is below 0x7E and the byte at the name's last position is
 // not '/', 0x08B7B9AC(object+0x236, 0x08CB4704) runs. +0x1B5 = 1 and +0x2B5 = 0. 0x08B2DE00 selects the record source:
@@ -160,4 +95,3 @@ void func_0886D3AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW982(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_982::name, gt::ReturnKind::kind)
-NEW982(0x0886D3ACu, func_0886D3AC, Word);

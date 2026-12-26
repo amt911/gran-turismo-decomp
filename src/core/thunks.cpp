@@ -33,7 +33,6 @@ void jump_thunk(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     static const ::gt::core::ThunkRegistrar GT_DECOMP_CAT(gt_thunk_, __LINE__){(entry), (target)}; \
     GT_DECOMP(entry, gt::core::jump_thunk, gt::ReturnKind::Word)
 
-GT_DECOMP_THUNK(0x08B2E05Cu, 0x08C7AA78u);
 // Batch 106: reached by the 11-route gate.
 // Batch 135: reached only by the routes that start from the user's save.
 

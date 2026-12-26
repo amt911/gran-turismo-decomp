@@ -60,40 +60,8 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
 
 // Resets the six sub-lists of the object *a0; the last reset is a tail call.
 
-// Calls the member function pointer at t0 on the object func_08A23C8C answers (it fills a string) and assigns the
-// string to `destination`.
-void func_08C19A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 member = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(4u);
-    const u32 built = frame.at(8u);
-    const u32 copy = frame.at(0x0Cu);
-
-    const u32 adjust = word(rt, member + 4u);
-    const u32 function = word(rt, member);
-    call(rt, ctx, 0x08A23C8Cu, {holder});
-    const u32 object = word(rt, holder) + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    ctx.gpr[3] = word(rt, holder);
-    u32 target = function;
-    if ((adjust & 1u) != 0u) {
-        const u32 entry = word(rt, object) + function;
-        ctx.gpr[2] = entry;
-        target = word(rt, entry);
-    }
-    ctx.gpr[8] = target;
-    call(rt, ctx, target, {built, object});
-    call(rt, ctx, 0x08A6D2D4u, {copy, built});
-    ctx.gpr[4] = destination;
-    if (destination != copy) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, copy)});
-    call(rt, ctx, 0x08A5B9ECu, {copy});
-    release_string(rt, ctx, built, frame.at(0u));
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 } // namespace
 } // namespace new_batch_main_3569_p12
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3569_p12::name, gt::ReturnKind::Word)
-NEWM(0x08C19A58u, func_08C19A58);

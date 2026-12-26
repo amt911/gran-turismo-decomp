@@ -36,48 +36,6 @@ static u32 live_node_r2115(Runtime &rt, u32 node) { return s32_at(rt, node + 8u)
 
 } // namespace
 
-// a0..a3 and t0/t1: finds 0x08ADBE98(a0, a1, 0, a3); without one answers the pair at 0x08CB65D0. With one, optionally maps
-// a2:a3 through 0x08ADCF48 (when t0), widens it with 0x08B6EE80, converts the object's word +0xC with 0x08B71CE0 and
-// combines the pairs with 0x08B71720, answering that pair.
-void func_08ADD1EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 value_lo = argument(ctx, 2);
-    const u32 value_hi = argument(ctx, 3);
-    const u32 transform = argument(ctx, 4);
-    const u32 flags = argument(ctx, 5);
-    const u32 callee_t2 = argument(ctx, 6);
-    const u32 callee_t3 = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x20u);
-    Saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    const u32 found = call(rt, ctx, 0x08ADBE98u, {object, name, 0u, value_hi, transform, flags, callee_t2, callee_t3});
-    if (found == 0u) {
-        const u32 low = word(rt, 0x08CB65D0u);
-        const u32 high = word(rt, 0x08CB65D4u);
-        give_pair(ctx, low, high);
-        give(ctx, low);  // the loaded table word, as the original leaves it in v0
-        return;
-    }
-    const u32 field = word(rt, found + 0xCu);
-    u32 lo = value_lo;
-    u32 hi = value_hi;
-    // a2, a3 and t0 of the widening call: still the value and the flags unless 0x08ADCF48 ran.
-    u32 left_lo = value_lo;
-    u32 left_hi = value_hi;
-    u32 left_flags = flags;
-    if (transform != 0u) {
-        const u32 mapped = call(rt, ctx, 0x08ADCF48u, {found, name, value_lo, value_hi, flags, transform, callee_t2, callee_t3});
-        lo = mapped;
-        hi = static_cast<u32>(signed_of(mapped) >> 31);
-        left_lo = left_hi = left_flags = 0u;
-    }
-    const u64 widened = call_wide(rt, ctx, 0x08B6EE80u, {lo, hi, left_lo, left_hi, left_flags, 0u, callee_t2, callee_t3});
-    const u64 converted = call_wide(rt, ctx, 0x08B71CE0u, {field, 0u, 0u, 0u, 0u, 0u, callee_t2, callee_t3});
-    call_wide(rt, ctx, 0x08B71720u,
-              {static_cast<u32>(widened), static_cast<u32>(widened >> 32), static_cast<u32>(converted), static_cast<u32>(converted >> 32),
-               0u, 0u, callee_t2, callee_t3});
-}
-
 } // namespace st_08ADC764
 } // namespace gt::game
 
@@ -253,4 +211,3 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ADD1ECu, gt::game::st_08ADC764::func_08ADD1EC, gt::ReturnKind::DoubleWord);

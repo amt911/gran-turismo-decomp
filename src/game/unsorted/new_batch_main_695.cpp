@@ -98,50 +98,8 @@ struct SavedF20 {
 // ---- 0x08924690 ----
 // ---- 0x08A6A6F0 ----
 
-// ---- 0x08A6A6F0 (continued) ----
-// ---- 0x0886DB78 ----
-// ---- 0x08BC12AC ----
-// ---- 0x089F1850 ----
-// One-time registration (a0 == 1 and a1 == 0xFFFF): two registry calls, then ten 0x08C0B44C(descriptor, name,
-// {word, word}, this) rows in order; v0 ends as the last row's result. The early exits keep the asm's v0: 1 for
-// a0 != 1, 0xFFFF for a1 != 0xFFFF.
-void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
-    if (ctx.gpr[4] != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (ctx.gpr[5] != 0xFFFFu) {
-        ctx.gpr[2] = 0xFFFFu;
-        return;
-    }
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x08A92114u, {0x08CF58D8u, 0x08CA808Cu, 0x280u, 0x089F16F4u, 0x089F4500u, 0x089F1718u});
-    call(rt, ctx, 0x0897D534u, {0x08CF58C8u, 0x08CA808Cu, 0x089F46C4u, 0x089F4680u});
-    struct Row {
-        u32 pair;
-        u32 descriptor;
-        u32 name;
-        u32 stack_offset;
-    };
-    static constexpr Row rows[] = {
-        {0x08C8D944u, 0x08CF5984u, 0x08CA809Cu, 0x48u}, {0x08C8D93Cu, 0x08CF5974u, 0x08CA80ACu, 0x40u},
-        {0x08C8D934u, 0x08CF5964u, 0x08CA80BCu, 0x38u}, {0x08C8D92Cu, 0x08CF5954u, 0x08CA80CCu, 0x30u},
-        {0x08C8D924u, 0x08CF5944u, 0x08CA80DCu, 0x28u}, {0x08C8D91Cu, 0x08CF5934u, 0x08CA80ECu, 0x20u},
-        {0x08C8D914u, 0x08CF5924u, 0x08CA80FCu, 0x18u}, {0x08C8D90Cu, 0x08CF5914u, 0x08CA810Cu, 0x10u},
-        {0x08C8D904u, 0x08CF5904u, 0x08CA811Cu, 0x8u},  {0x08C8D8FCu, 0x08CF58F4u, 0x08CA8128u, 0x0u},
-    };
-    for (const Row &row : rows) {
-        const u32 first = word(rt, row.pair);
-        const u32 second = word(rt, row.pair + 4u);
-        put(rt, frame.at(row.stack_offset), first);
-        put(rt, frame.at(row.stack_offset + 4u), second);
-        call(rt, ctx, 0x08C0B44Cu, {row.descriptor, row.name, frame.at(row.stack_offset), 0x08CF58C8u});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_695
 } // namespace gt::game
 
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
-NEW695(0x089F1850u, func_089F1850, Word);

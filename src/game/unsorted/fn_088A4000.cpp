@@ -980,4 +980,70 @@ GT_FUNCTION(0x088A7CE8u, func_088A7CE8, Word,
     return func_0896108C(game, stack, frame.at(0x70u));
 }
 
+// When the matrix at self+0x104 is empty and its holder's vtable float +0xC is not below `near_limit`, returns the holder. Else
+// combines the transforms of `second` and `first`, rotates third / fourth / position by the inverse quaternion of `first` and
+// passes three 4-vectors (their w from the floats) to func_0896108C(self+0x104, records), returning its result.
+GT_FUNCTION(0x088A7F1Cu, func_088A7F1C, Word, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 extra, u32 fourth,
+                                                  float near_limit, float second_w, float third_w)) {
+    Frame frame(game, 0x110u);
+    const u32 matrix = self + 0x104u;
+    if (word(game, matrix + 8u) == word(game, matrix + 4u)) {
+        const u32 holder = word(game, matrix);
+        const u32 table = word(game, holder);
+        if (!(float_at(game, table + 0xCu) < near_limit)) return holder;
+    }
+    // Stores a returned pair in two frame slots.
+    const auto spill = [&](u64 result, u32 low_slot, u32 high_slot) {
+        put(game, frame.at(low_slot), static_cast<u32>(result));
+        put(game, frame.at(high_slot), static_cast<u32>(result >> 32));
+    };
+
+    const u64 second_offset = func_08BAE264(game, second + 0x50u, extra);
+    spill(second_offset, 0x2Cu, 0x30u);
+    spill(second_offset, 0xC0u, 0xC4u);
+    const u64 second_transform = func_08BAE250(game, second + 0x38u, frame.at(0x2Cu));
+    spill(second_transform, 0x34u, 0x38u);
+    spill(second_transform, 0xC0u, 0xC4u);
+    const u32 second_record = word(game, frame.at(0x38u));
+    func_08BAE2B0(game, frame.at(0x6Cu), word(game, second_record), word(game, second_record + 4u));
+    func_08BAE2FC(game, frame.at(0x3Cu), word(game, frame.at(0x34u)), frame.at(0x6Cu));
+
+    const u64 first_offset = func_08BAE264(game, first + 0x50u, third);
+    spill(first_offset, 0x1Cu, 0x20u);
+    spill(first_offset, 0xC0u, 0xC4u);
+    const u64 first_transform = func_08BAE250(game, first + 0x38u, frame.at(0x1Cu));
+    spill(first_transform, 0x24u, 0x28u);
+    spill(first_transform, 0xC0u, 0xC4u);
+    const u32 first_record = word(game, frame.at(0x28u));
+    func_08BAE2B0(game, frame.at(0x6Cu), word(game, first_record), word(game, first_record + 4u));
+    func_08BAE2FC(game, frame.at(0x48u), word(game, frame.at(0x24u)), frame.at(0x6Cu));
+    func_08BAE330(game, frame.at(0x3Cu), frame.at(0x48u));
+
+    const u32 quaternion = func_08BAC230(game, first);
+    put(game, frame.at(0u), quaternion);
+    put_float(game, frame.at(0x78u), -float_at(game, quaternion));
+    put_float(game, frame.at(0x7Cu), -float_at(game, quaternion + 4u));
+    put_float(game, frame.at(0x80u), -float_at(game, quaternion + 8u));
+    put_float(game, frame.at(0x84u), float_at(game, quaternion + 0xCu));
+
+    // Rotates `vector` by the inverse quaternion into `out`, keeping the returned pair in the frame.
+    const auto rotate = [&](u32 vector, u32 out, u32 low_slot, u32 high_slot) {
+        const u64 result = func_08BAE278(game, frame.at(0x78u), vector);
+        spill(result, 0xC0u, 0xC4u);
+        spill(result, low_slot, high_slot);
+        func_08BAC284(game, out, static_cast<u32>(result), static_cast<u32>(result >> 32));
+    };
+    rotate(third, frame.at(0x54u), 0x14u, 0x18u);
+    rotate(fourth, frame.at(0x60u), 0xCu, 0x10u);
+    rotate(frame.at(0x3Cu), frame.at(0x3Cu), 0x4u, 0x8u);
+
+    func_08BAE294(game, frame.at(0x88u), frame.at(0x54u));
+    func_08BAE294(game, frame.at(0x98u), frame.at(0x3Cu));
+    func_08BAE294(game, frame.at(0xA8u), frame.at(0x60u));
+    put_float(game, frame.at(0x94u), near_limit);
+    put_float(game, frame.at(0xA4u), second_w);
+    put_float(game, frame.at(0xB4u), third_w);
+    return func_0896108C(game, matrix, frame.at(0x88u));
+}
+
 } // namespace gt::game

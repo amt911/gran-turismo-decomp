@@ -201,9 +201,6 @@ void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-void func_088B4E94(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
-void func_088C3548(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
-
 // 0x08A3FAD8 / 0x08A3FCB0 (a0 = destination): two temporaries are built (0x08A3F684/0x08A3F848 or 0x08A3F76C), each must be
 // non-null (0x08A5BB7C), the words at +0x14 of the second and +0x1C of the first go to 0x08B2171C, the destination takes the
 // second temporary's word, and both temporaries are released. v0 = the last release's answer.
@@ -275,5 +272,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p12::name, gt::ReturnKind::kind)
-NEW536(0x088B4E94u, func_088B4E94, Word);
-NEW536(0x088C3548u, func_088C3548, Word);

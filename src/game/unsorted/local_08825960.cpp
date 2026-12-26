@@ -1,0 +1,177 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0882.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The operator object held at +0x14 of the context, taken through a temporary holder.
+u32 take_context_field(Game &game, u32 slot, u32 context) {
+    func_088248E4(game, slot, context);
+    const u32 held = word(game, slot);
+    if (held == 0u) gt_core_null_object_check(game);
+    const u32 field = word(game, held + 0x14u);
+    gt_core_holder_destroy(game, slot);
+    return field;
+}
+
+// The value of a script holder: method +0x3C of its object.
+u32 holder_value(Game &game, u32 holder) {
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
+}
+
+// Moves the temporary holder into the destination and destroys the temporary.
+void move_holder(Game &game, u32 destination, u32 temporary) {
+    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
+    gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace
+
+// With at least 3 arguments, calls 0x0885CCDC with their values and stores its answer in the result holder as a new bool object.
+GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x40u);
+    if (signed_of(count) < 3) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 first = holder_value(game, arguments);
+
+    func_088418B4(game, frame.at(4u), arguments + 4u);
+    const u32 handle = word(game, frame.at(4u));
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 handle_value = func_0884177C(game, handle);
+
+    const u32 object = word(game, arguments + 8u);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+
+    const u32 reloaded = word(game, arguments + 8u);
+    if (reloaded == 0u) gt_core_null_object_check(game);
+    const u32 third = call_virtual(game, reloaded, 0xD8u, {reloaded}).v0;
+
+    const u32 answer = func_0885CCDC(game, operator_object, first, handle_value, second, third);
+    gt_core_holder_destroy(game, frame.at(4u));
+    adhoc_new_bool_object(game, frame.at(0u), answer);
+    move_holder(game, result, frame.at(0u));
+}
+
+// With at least 2 arguments, passes their values to 0x0885C978 and stores a new integer object 0 in the result holder.
+GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 2) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 first = holder_value(game, arguments);
+
+    func_088547C4(game, frame.at(4u), arguments + 4u);
+    const u32 handle = word(game, frame.at(4u));
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 second = func_08854678(game, handle);
+    gt_core_holder_destroy(game, frame.at(4u));
+
+    func_0885C978(game, operator_object, first, second);
+    adhoc_new_integer_object(game, frame.at(0u), 0u);
+    move_holder(game, result, frame.at(0u));
+}
+
+// With at least 2 arguments: finds the target slot of the first and, if there is one, passes it with the second's value to
+// 0x0885C978. The result holder gets a bool object: whether a slot was found.
+GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 2) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 target = holder_value(game, arguments);
+    const s32 slot = signed_of(RaceOperator_get_target_slot(game, operator_object, target));
+    if (slot >= 0) {
+        func_088547C4(game, frame.at(4u), arguments + 4u);
+        const u32 handle = word(game, frame.at(4u));
+        if (handle == 0u) gt_core_null_object_check(game);
+        const u32 value = func_08854678(game, handle);
+        gt_core_holder_destroy(game, frame.at(4u));
+        func_0885C978(game, operator_object, static_cast<u32>(slot), value);
+    }
+    adhoc_new_bool_object(game, frame.at(0u), slot >= 0 ? 1u : 0u);
+    move_holder(game, result, frame.at(0u));
+}
+
+// With at least 3 arguments, passes their values to 0x0885C1D0 and stores a new integer object 0 in the result holder.
+GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 3) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 first = holder_value(game, arguments);
+    const u32 second = holder_value(game, arguments + 4u);
+
+    func_0884D660(game, frame.at(4u), arguments + 8u);
+    const u32 handle = word(game, frame.at(4u));
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 third = func_0884D3D8(game, handle);
+    gt_core_holder_destroy(game, frame.at(4u));
+
+    func_0885C1D0(game, operator_object, first, second, third);
+    adhoc_new_integer_object(game, frame.at(0u), 0u);
+    move_holder(game, result, frame.at(0u));
+}
+
+// With at least 2 arguments: stores in the result holder the account driver parameter they select, or what 0x08A76AA0 makes
+// when there is none.
+GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 2) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 first = holder_value(game, arguments);
+    const u32 second = holder_value(game, arguments + 4u);
+    const u32 parameter = RaceOperator_get_account_driver_parameter(game, operator_object, first, second);
+    if (parameter != 0u) {
+        func_0884F674(game, frame.at(4u), parameter);
+        move_holder(game, result, frame.at(4u));
+    } else {
+        func_08A76AA0(game, frame.at(0u));
+        move_holder(game, result, frame.at(0u));
+    }
+}
+
+// With at least 2 arguments, stores in the result holder a new bool object: whether their values name a valid driver.
+GT_FUNCTION(0x08827658u, MRaceOperator_checkValidDriver, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 2) return;
+    const u32 operator_object = take_context_field(game, frame.at(4u), context);
+    const u32 first = holder_value(game, arguments);
+    const u32 second = holder_value(game, arguments + 4u);
+    const u32 valid = RaceOperator_check_valid_driver(game, operator_object, first, second);
+    adhoc_new_bool_object(game, frame.at(0u), valid);
+    move_holder(game, result, frame.at(0u));
+}
+
+// With at least 2 arguments: looks up the first with 0x0885C2C0 and, unless that gives -1, passes the index with the second's
+// value to 0x0885C978. The result holder gets a bool object: whether it was found.
+GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
+    if (signed_of(count) < 2) return;
+    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 key = holder_value(game, arguments);
+    const u32 index = func_0885C2C0(game, operator_object, key);
+    low_word_before(game, 0xFFFFFFFFu);  // the "not found" constant is still in v0 at the next call
+    if (index != 0xFFFFFFFFu) {
+        func_088547C4(game, frame.at(4u), arguments + 4u);
+        const u32 handle = word(game, frame.at(4u));
+        if (handle == 0u) gt_core_null_object_check(game);
+        const u32 value = func_08854678(game, handle);
+        gt_core_holder_destroy(game, frame.at(4u));
+        func_0885C978(game, operator_object, index, value);
+    }
+    adhoc_new_bool_object(game, frame.at(0u), index + 1u != 0u ? 1u : 0u);
+    move_holder(game, result, frame.at(0u));
+}
+
+} // namespace gt::game

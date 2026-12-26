@@ -96,9 +96,6 @@ void remove_column(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-void func_08A09DD0(Runtime &rt, AllegrexContext &ctx) { remove_column(rt, ctx); }
-
 } // namespace big_08A09DD0
 } // namespace gt::game
 
-GT_DECOMP(0x08A09DD0u, gt::game::big_08A09DD0::func_08A09DD0, gt::ReturnKind::Void);

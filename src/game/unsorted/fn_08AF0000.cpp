@@ -6,6 +6,7 @@
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
@@ -15,6 +16,88 @@
 namespace gt::game {
 
 using namespace structured;
+
+// (index, kind, buffer, flags): takes a free 64-byte slot from the pool at 0x08D41AD0 under its semaphore, allocates a
+// buffer with 0x08AD84B4 when none is given, initialises the slot and links it at the front of the list at 0x08D42018;
+// returns the slot's id (+8) or -1 on failure (logging when the flag at 0x08CDFB3C has bit 0).
+GT_FUNCTION(0x08AF0508u, func_08AF0508, Word, (Game &game, u32 index, u32 kind, u32 buffer, u32 flags)) {
+    constexpr u32 kPool = 0x08D41AD0u;
+    constexpr u32 kHead = 0x08D42018u;
+    constexpr u32 kLogFlag = 0x08CDFB3Cu;
+    Frame frame(game, 0x20u);
+    auto log = [&](u32 line, u32 text, u32 detail) {
+        if ((word(game, kLogFlag) & 1u) != 0u) {
+            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, line, text, detail);
+        }
+    };
+    auto fail = [&]() -> u32 {
+        func_08AD85C8(game, 0u);
+        call_address(game, 0x08C7AA08u, {word(game, kPool + 0x538u), 1u});
+        return 0xFFFFFFFFu;
+    };
+    if (kind - 1u >= 2u) {
+        log(0x1094u, 0x08C92688u, kind);
+        return 0xFFFFFFFFu;
+    }
+    call_address(game, 0x08C7AA20u, {word(game, kPool + 0x538u), 1u, 0u});
+    u32 entry;
+    if (static_cast<s32>(index) < 0) {
+        const u32 fallback = word(game, kPool + 0x55Cu);
+        entry = s32_at(game, fallback + 8u) < 0 ? 0u : fallback;
+        if (entry == 0u) {
+            log(0x10A2u, 0x08C92678u, 0u);
+            return fail();
+        }
+    } else {
+        if (!(static_cast<s32>(index) < s32_at(game, kPool + 0x544u))) {
+            log(0x10B8u, 0x08C92658u, index);
+            return fail();
+        }
+        entry = word(game, kPool + 0x540u) + (index << 6);
+        if ((word(game, entry + 0xCu) & 1u) != 0u) {
+            log(0x10AFu, 0x08C92638u, index);
+            return fail();
+        }
+    }
+    if (buffer == 0u) {
+        buffer = func_08AD84B4(game, flags, 1u);
+        if (buffer == 0u) {
+            log(0x10C2u, 0x08C92618u, flags);
+            return fail();
+        }
+    }
+    const u32 first = word(game, entry);
+    flags &= ~3u;
+    put(game, entry + 0x24u, 0u);
+    put(game, entry + 0x30u, 0u);
+    put(game, entry + 0x34u, 0u);
+    put(game, entry + 0x38u, 0u);
+    put(game, entry + 0xCu, 1u);
+    put8(game, entry + 0x10u, kind);
+    put16(game, entry + 0x16u, 0x1000u);
+    put(game, entry + 0x1Cu, buffer);
+    put(game, entry + 0x20u, flags);
+    put16(game, entry + 0x14u, 0x1000u);
+    put(game, entry + 0x28u, 0u);
+    put(game, entry + 0x2Cu, 0u);
+    put8(game, entry + 0x11u, 0u);
+    put(game, entry + 0x3Cu, 0u);
+    if (first != entry) {
+        put(game, first + 4u, word(game, entry + 4u));
+        const u32 previous = word(game, entry + 4u);
+        put(game, entry + 4u, entry);
+        put(game, previous, first);
+        put(game, entry, entry);
+    }
+    const u32 head = word(game, kHead);
+    put(game, entry + 4u, kHead);
+    put(game, head + 4u, entry);
+    const u32 anchor = word(game, entry + 4u);
+    put(game, entry, head);
+    put(game, anchor, entry);
+    call_address(game, 0x08C7AA08u, {word(game, kHead - 0x10u), 1u});
+    return word(game, entry + 8u);
+}
 
 // func_08AF07C8(id, wait): stops the channel func_08AEFD90(id, 0) finds: its +0x38 = 1 inside func_08AEB808 /
 // func_08AEB82C; waits (func_08C7A988(10000)) while +0x3C is positive; with wait, while +0x24 is positive the Sony stub
@@ -81,6 +164,61 @@ GT_FUNCTION(0x08AF09E0u, func_08AF09E0, Word, (Game &game, u32 self, s32 width, 
     put16(game, obj + 0x14u, static_cast<u32>(hi) << 5);
     put16(game, obj + 0x16u, static_cast<u32>(lo) << 5);
     return func_08AEFD48(game, obj);
+}
+
+// Writes up to `wanted` units from `buffer` (may be null) into the ring of channel `channel`, waiting for free room when `check` is set.
+// Errors (logged when bit 0 of [0x08CDFB3C] is set): the record's byte 0x11 is set, or `wanted` exceeds the ring's size.
+GT_FUNCTION(0x08AF0B78u, func_08AF0B78, Void, (Game &game, u32 channel, u32 buffer, u32 wanted, u32 check)) {
+    Frame frame(game, 0x20u);
+    constexpr u32 globals = 0x08D41AD0u;
+    const u32 record = func_08AEFD90(game, static_cast<s32>(channel), 0x08C926C4u);
+    if (record == 0u) return;
+    if (func_08AEFCF0(game, record) == 0u) return;
+    if (s8_at(game, record + 0x11u) != 0) {
+        func_08AEFD48(game, record);
+        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
+            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x1178u, 0x08C926ECu, channel);
+        }
+        return;
+    }
+    if (check != 0u) {
+        const u32 size = word(game, record + 0x20u);
+        if (signed_of(size) < signed_of(wanted)) {
+            func_08AEFD48(game, record);
+            if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
+                const u32 log = word(game, 0x08CDFB40u);
+                func_08AD83B8(game, log, 0x08C91F50u, 0x1183u, 0x08C926CCu, word(game, record + 0x20u), wanted);
+            }
+            return;
+        }
+        if (signed_of(size - word(game, record + 0x24u)) < signed_of(wanted)) {
+            do {
+                const u32 flag = 1u << (word(game, record + 8u) & 31u);
+                call_address(game, 0x08C7AA10u, {word(game, globals + 0x53Cu), flag, 0x20u, 0u, 0u});
+            } while (signed_of(word(game, record + 0x20u) - word(game, record + 0x24u)) < signed_of(wanted));
+        }
+    }
+    u32 count = wanted;
+    if (signed_of(wanted) >= signed_of(func_08AF0978(game, channel))) count = func_08AF0978(game, channel);
+    u32 done = 0u;
+    if (signed_of(count) > 0) {
+        do {
+            const u32 head = word(game, record + 0x28u);
+            const u32 room = word(game, record + 0x20u) - head;
+            const u32 left = count - done;
+            const u32 chunk = signed_of(room) < signed_of(left) ? room : left;
+            const u32 source = buffer + done;
+            done += chunk;
+            if (buffer != 0u) gt_libc_memcpy(game, word(game, record + 0x1Cu) + head, source, chunk);
+            call_address(game, 0x08C7AA20u, {word(game, globals + 0x538u), 1u, 0u});
+            const u32 sum = word(game, record + 0x28u) + chunk;
+            const u32 size = word(game, record + 0x20u);
+            put(game, record + 0x24u, word(game, record + 0x24u) + chunk);
+            put(game, record + 0x28u, static_cast<u32>(remainder(signed_of(sum), signed_of(size))));
+            call_address(game, 0x08C7AA08u, {word(game, globals + 0x538u), 1u});
+        } while (signed_of(done) < signed_of(count));
+    }
+    func_08AEFD48(game, record);
 }
 
 // Finds the named object and, if it accepts it, flags and starts it.

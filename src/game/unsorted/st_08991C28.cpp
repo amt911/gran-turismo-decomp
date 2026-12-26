@@ -10,22 +10,6 @@ namespace st_08991C28 {
 
 using namespace gt::game::structured;
 
-// Calls 0x08A005C0(self, value); if value equals self->+0x120 it calls 0x0896A824(value, 1), 0x089663BC(self->+0x120, 1)
-// and tail-calls 0x089662F8(self->+0x120, 1). self is a0, value is a1.
-void func_0899261C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08A005C0u, {});
-    const u32 current = word(rt, self + 0x120u);
-    if (value == current) {
-        call(rt, ctx, 0x0896A824u, {value, 1u});
-        call(rt, ctx, 0x089663BCu, {word(rt, self + 0x120u), 1u});
-        tail_call(ctx, 0x089662F8u, {word(rt, self + 0x120u), 1u});
-    }
-    give(ctx, current);
-}
-
 } // namespace st_08991C28
 } // namespace gt::game
 
@@ -81,4 +65,3 @@ GT_FUNCTION(0x08994568u, func_08994568, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0899261Cu, gt::game::st_08991C28::func_0899261C, gt::ReturnKind::Word);

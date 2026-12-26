@@ -170,22 +170,6 @@ void func_08877354(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
 }
 
-// func_088F90CC(self): for each of 4 slots whose bit in the mask word at self + 0x2C is clear, the two objects at
-// self + 8 x slot + 4 and + 8 (when set) get their virtual slot 0x40.
-void func_088F90CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    for (std::uint32_t slot = 0u; slot < 4u; ++slot) {
-        ctx.gpr[2] = self + 0x2Cu + ((slot >> 5) << 2);
-        if (((word(rt, ctx.gpr[2]) >> (slot & 31u)) & 1u) != 0u) continue;
-        for (std::uint32_t part = 0u; part < 2u; ++part) {
-            const std::uint32_t object = word(rt, self + slot * 8u + 4u + part * 4u);
-            ctx.gpr[2] = object;
-            if (object != 0u) call_virtual_at(rt, ctx, object, 0x40u, {object});
-        }
-    }
-}
-
 // A C++ pointer to member function as this compiler lays it out: the function (or vtable offset) and the adjustment << 1,
 // bit 0 set when the function is virtual. Returns the function to call for `object`, and sets `self` to the adjusted
 // object.
@@ -486,7 +470,6 @@ void func_08B1F2B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT110(0x08ABC388u, func_08ABC388, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08AC7EDCu, func_08AC7EDC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08877354u, func_08877354, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x088F90CCu, func_088F90CC, Word);
 // HOT110(0x08ACB3B4u, func_08ACB3B4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08ACEF04u, func_08ACEF04, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08AD3E70u, func_08AD3E70, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

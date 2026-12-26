@@ -953,6 +953,114 @@ GT_FUNCTION(0x088F3790u, func_088F3790, Word, (Game &game, u32 self)) {
     return func_088F2BE8(game, self);
 }
 
+// Builds the rotated square of the item `params[3]` around the point in `params`, tests its corners against a plane and
+// draws it whole (0x088F3254) or cut into two parts (0x088F2F90). self = the object, params = x, y, z, item index.
+GT_FUNCTION(0x088F381Cu, func_088F381C, Void, (Game &game, u32 self, u32 params)) {
+    Frame frame(game, 0x160u);
+    const u32 sine = frame.at(0x0u), cosine = frame.at(0x4u);
+    const u32 plane = frame.at(0x8u);      // four floats: normal and distance
+    const u32 corners = frame.at(0x68u);   // four points of three floats
+    const u32 cuts = frame.at(0x98u);      // four points of three floats
+    const u32 near_side = frame.at(0x18u), far_side = frame.at(0x2Cu);
+    const u32 vertices = frame.at(0xC8u), extra = frame.at(0x40u);
+    const u32 far_slot = frame.at(0x110u), near_slot = frame.at(0x114u);
+    const u32 edges_slot = frame.at(0x118u), material_slot = frame.at(0x11Cu);
+
+    const u32 item_offset = word(game, params + 0xCu) * 0x40u;
+    const u32 item = word(game, self + 4u) + item_offset;
+    put(game, material_slot, func_088F3084(game, self, params));
+
+    const float angle = float_at(game, item + 0x14u);
+    const float half_size = float_at(game, item + 8u);
+    const float size = half_size + half_size;
+    func_08B580F0(game, sine, cosine, angle);
+
+    const float first = psp_mul(float_at(game, item + 8u), float_at(game, sine));
+    const float x = float_at(game, params);
+    const float y = float_at(game, params + 4u);
+    const float z = float_at(game, params + 8u);
+    const float second_factor = float_at(game, cosine);
+    put_float(game, sine, first);
+    const float radius = float_at(game, item + 8u);
+    const float second = std::isnan(radius) ? float_of(bits_of(radius) | 0x00400000u) : psp_mul(radius, second_factor);
+    const float sum = first + second;
+    const float difference = second - first;
+    put_float(game, cosine, second);
+
+    // NaN operands: the radius wins in the product above, the centre in the first two additions, as in the original.
+    put_float(game, corners, std::isnan(x) ? float_of(bits_of(x) | 0x00400000u) : difference + x);
+    put_float(game, corners + 4u, sum + y);
+    put_float(game, corners + 8u, z);
+    put_float(game, corners + 0xCu, x - sum);
+    put_float(game, corners + 0x10u, std::isnan(y) ? float_of(bits_of(y) | 0x00400000u) : difference + y);
+    put_float(game, corners + 0x14u, z);
+    put_float(game, corners + 0x18u, x - difference);
+    put_float(game, corners + 0x1Cu, y - sum);
+    put_float(game, corners + 0x20u, z);
+    put_float(game, corners + 0x24u, sum + x);
+    put_float(game, corners + 0x28u, y - difference);
+    put_float(game, corners + 0x2Cu, z);
+
+    func_08B569A0(game);
+    func_08B568DC(game, word(game, self + 0x1B0u));
+    func_08B5A7F0(game, plane, item + 0x30u);
+    func_08B56940(game);
+
+    const float distance = float_at(game, plane + 0xCu);
+    const u32 kind = u8_at(game, item + 2u) >> 6;
+    put(game, self + 0x1ACu, plane);
+    put(game, self + 0x1A4u, 0x08C8A220u + kind * 0x20u);
+    put(game, self + 0x1A8u, corners);
+
+    if (distance < 0.0f) {
+        func_088F3254(game, self, corners, word(game, material_slot), kind);
+        return;
+    }
+    u32 behind = 0u;  // one bit per corner behind the plane
+    for (u32 i = 0u; i != 4u; ++i) {
+        const u32 corner = corners + i * 0xCu;
+        const float side = psp_mul(float_at(game, corner), float_at(game, plane)) +
+                           psp_mul(float_at(game, corner + 4u), float_at(game, plane + 4u)) +
+                           psp_mul(float_at(game, corner + 8u), float_at(game, plane + 8u)) + float_at(game, plane + 0xCu);
+        if (side < 0.0f) {
+            behind |= 1u << i;
+            func_088F32A4(game, self, cuts + i * 0xCu, corner);
+        }
+    }
+    if (behind == 0u || behind == 0xFu) {
+        func_088F3254(game, self, corners, word(game, material_slot), kind);
+        return;
+    }
+
+    put(game, edges_slot, behind << 4);
+    put(game, near_slot, 0xFFFFFFFFu);
+    put(game, far_slot, 0xFFFFFFFFu);
+    for (u32 i = 0u; i != 4u; ++i) {
+        const u32 mask = 0x33u << i;
+        const u32 hit = word(game, edges_slot) & mask;
+        if (hit == 0u || hit == (mask & 0xF0u)) continue;
+        if (hit == 0x10u << i) {
+            const float t = func_088F3304(game, self, far_side, i);
+            put(game, far_slot, i);
+            func_088F3400(game, self, far_side, cuts + i * 0xCu, psp_mul(size, t));
+        } else {
+            const float t = func_088F3304(game, self, near_side, i);
+            put(game, near_slot, i);
+            func_088F3400(game, self, near_side, cuts + 0xCu + i * 0xCu, psp_mul(size, 1.0f - t));
+        }
+    }
+
+    const u32 behind_count = func_088F3484(game, self, word(game, near_slot), word(game, far_slot), vertices, extra,
+                                           near_side, far_side, cuts);
+    func_088F3564(game, self, behind_count, vertices, extra);
+    func_088F2F90(game, self, vertices, extra, word(game, material_slot), word(game, item + 4u), behind_count);
+    const u32 front_count = func_088F3484(game, self, word(game, far_slot), word(game, near_slot), vertices, extra,
+                                          far_side, near_side, corners);
+    func_088F3564(game, self, front_count, vertices, extra);
+    const u32 material = word(game, material_slot);
+    func_088F2F90(game, self, vertices, extra, material, material, front_count);
+}
+
 // func_088F3BC4(self, mode, group): nothing when self->+0x24 is 0 (v0 = 0) or self->+0x28 < 0 (v0 = it). Sets +0x1B8 = 0.5,
 // +0x1BC = 100.0, +0x1B4 = 0, reads the matrix func_08B567F4(frame +0) and walks the chain of 64-byte entries at self->+4
 // from the halfword self->+8 (the next index is the signed 13-bit field of each entry's first word; only entries whose 3-bit

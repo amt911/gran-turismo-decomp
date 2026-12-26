@@ -91,31 +91,6 @@ void node_insert(Runtime &rt, AllegrexContext &ctx, u32 allocate, u32 compare, u
 
 }  // namespace
 
-// 0x08C10EE8: copy the 0x60-byte elements [a0, a1) forward to a2; the vtable 0x08CCFF88 at 0, then the sub-blocks through 0x0896418C.
-void func_08C10EE8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{22u, 0x18u}, {16u, 0x0u}, {31u, 0x20u}, {23u, 0x1Cu}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu},
-                                 {18u, 0x8u}, {17u, 0x4u}});
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    for (u32 element = ctx.gpr[4]; element != end; element += 0x60u, destination += 0x60u) {
-        if (destination == 0u) continue;
-        put(rt, destination + 4u, word(rt, element + 4u));
-        put(rt, destination + 8u, word(rt, element + 8u));
-        for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(rt, destination + offset, word(rt, element + offset));
-        const u32 first = destination + 0x20u;
-        const u32 second = destination + 0x40u;
-        const u32 source_first = element + 0x20u;
-        const u32 source_second = element + 0x40u;
-        put(rt, destination, 0x08CCFF88u);
-        call(rt, ctx, 0x0896418Cu, {first, source_first});
-        put(rt, first + 0x10u, word(rt, source_first + 0x10u));
-        call(rt, ctx, 0x0896418Cu, {second, source_second});
-        put(rt, second + 0x10u, word(rt, source_second + 0x10u));
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x0892BD4C: constructor. Vtable 0x08CC6740 at self, a 0x9C node linked at self+0x260, then a guarded static (vtable 0x08CC6768).
 // Returns -1 (the node's word at +0x98).
 
@@ -135,7 +110,6 @@ void func_08C10EE8(Runtime &rt, AllegrexContext &ctx) {
 // three bytes at +0x98 cleared), a guarded static (vtable 0x08CBF970) stored at self+0x10. v0 follows the asm on every exit.
 
 #define NEW1593(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1593::name, gt::ReturnKind::kind)
-NEW1593(0x08C10EE8u, func_08C10EE8, Word);
 
 }  // namespace new_batch_main_1593
 }  // namespace gt::game

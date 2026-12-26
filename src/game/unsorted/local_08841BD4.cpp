@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Puts into the holder `target` a new integer object with the value 0x0888FC14 gives for the object that
+// 0x088418B4 reads from `source`.
+GT_FUNCTION(0x08841BD4u, MReplayInfo_checkVersion, Word, (Game &game, u32 target, u32 source)) {
+    Frame frame(game, 0x20u);
+    func_088418B4(game, frame.at(4u), source);
+    const u32 held = word(game, frame.at(4u));
+    if (held == 0u) gt_core_null_object_check(game);
+    const u32 object = func_0884177C(game, held);
+    gt_core_holder_destroy(game, frame.at(4u));
+    const u32 record = func_0888EB9C(game, object);
+    const u32 value = func_0888FC14(game, record);
+    adhoc_new_integer_object(game, frame.at(0u), value);
+    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Looks up the pair (first, second) in `owner` between 0x08939F4C and 0x08939F54. An entry found is copied to `out`
+// (size: the word at owner+4) and passed to 0x0893A13C. Returns 1 when found, else 0.
+GT_FUNCTION(0x0893A61Cu, func_0893A61C, Word, (Game &game, u32 owner, u32 first, u32 second, u32 out)) {
+    Frame frame(game, 0x20u);
+    func_08939F4C(game, owner);
+    const u32 entry = func_0893A55C(game, owner, first, second);
+    u32 found = 0u;
+    if (entry != 0xFFFFFFFFu) {
+        found = 1u;
+        const u32 data = func_0893A3DC(game, owner, entry);
+        gt_libc_memcpy(game, out, data, word(game, owner + 4u));
+        func_0893A13C(game, owner, entry);
+    }
+    func_08939F54(game, owner);
+    return found;
+}
+
+// Destroys every node between the list head and itself: its range at +0xC..+0x10, the block at +0xC, the member at +8, the node.
+GT_FUNCTION(0x08C2B458u, func_08C2B458, Void, (Game &game, u32 head)) {
+    Frame frame(game, 0x30u);
+    u32 node = word(game, head);
+    while (node != head) {
+        // The next node is read before this one is touched.
+        const u32 next = word(game, node);
+        func_08C2AA40(game, word(game, node + 0xCu), word(game, node + 0x10u));
+        const u32 begin = word(game, node + 0xCu);
+        if (begin != 0u) func_08A5BC54(game, begin);
+        func_08A69D68(game, node + 8u);
+        func_08A5BC54(game, node);
+        node = next;
+    }
+}
+
+} // namespace gt::game

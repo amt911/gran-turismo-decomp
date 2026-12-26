@@ -1,6 +1,7 @@
 // Functions from 088AC000 on, in address order.
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088F.hpp"
+#include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -302,6 +303,122 @@ GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, u32 self)) {
     }
 }
 
+// Contact step between two bodies: the impulse from `object`'s entry number +0x3D0 in `other` moves both velocities (+0x3C) and
+// angular velocities (+0x48); with a part at +0x3FC and a strong enough impulse it also records an event at +0x400..+0x43F.
+// Returns the length of the impulse.
+GT_FUNCTION(0x088AE41Cu, func_088AE41C, Float, (Game &game, u32 object, u32 other)) {
+    Frame frame(game, 0xD0u);
+    const u32 entry_at = frame.at(0x84u), point_at = frame.at(0x80u);
+    const u32 sine_at = frame.at(0x0u), cosine_at = frame.at(0x4u);
+    const u32 other_sine_at = frame.at(0x8u), other_cosine_at = frame.at(0xCu);
+    const u32 other_change = frame.at(0x10u);
+    const u32 change = frame.at(0x18u);
+    const u32 impulse = frame.at(0x20u);
+    const u32 arm = frame.at(0x28u);
+    const u32 other_arm = frame.at(0x30u);
+    const u32 position = frame.at(0x38u);
+    const u32 rotation = frame.at(0x44u);
+    const u32 other_rotation = frame.at(0x54u);
+    const u32 matrix = frame.at(0x64u);
+
+    put(game, entry_at, other + word(game, object + 0x3D0u) * 0x44u + 0x60u);
+    func_08B67C24(game, sine_at, cosine_at, float_at(game, object + 0x14u));
+    func_08B67C24(game, other_sine_at, other_cosine_at, float_at(game, other + 0x14u));
+    const float other_sine = float_at(game, other_sine_at);
+    const float sine = float_at(game, sine_at);
+    const float cosine = float_at(game, cosine_at);
+    const float other_cosine = float_at(game, other_cosine_at);
+    const u32 contact = word(game, entry_at) + 4u;
+    const u32 point = object + 0x3F0u;
+    put(game, point_at, point);
+    put_float(game, rotation + 0xCu, cosine);
+    put_float(game, other_rotation + 0x8u, -other_sine);
+    put_float(game, rotation, cosine);
+    put_float(game, other_rotation + 0x4u, other_sine);
+    put_float(game, other_rotation + 0xCu, other_cosine);
+    put_float(game, other_rotation, other_cosine);
+    put_float(game, rotation + 0x4u, sine);
+    put_float(game, rotation + 0x8u, -sine);
+    func_088ACFD8(game, object, impulse, rotation, other_rotation, other);
+    func_088ACBA0(game, object, rotation, other_rotation, other);
+    func_08B4D0C8(game, rotation);
+    func_08B4D0C8(game, other_rotation);
+
+    const u32 flags = word(game, contact + 0x20u);
+    put(game, contact + 0x3Cu, object);
+    put(game, contact + 0x20u, flags | 0x2u);
+    put(game, contact + 0x40u, word(game, object + 0x3CCu));
+    const float mass = float_at(game, object + 0x42Cu);
+    const float impulse_y = float_at(game, impulse + 0x4u);
+    const float impulse_x = float_at(game, impulse);
+    put_float(game, change + 0x4u, impulse_y);
+    put_float(game, change, impulse_x);
+    func_08B4A560(game, change, 1.0f / mass);
+    func_08B4AC0C(game, object + 0x3Cu, object + 0x3Cu, change);
+    func_08B4AD90(game, arm, rotation, impulse);
+    float spin = float_at(game, object + 0x48u);
+    const float torque = func_08B4ABEC(game, word(game, point_at), arm);
+    const float inertia = float_at(game, object + 0x430u);
+    const float other_mass = float_at(game, other + 0x42Cu);
+    const float again_x = float_at(game, impulse);
+    const float again_y = float_at(game, impulse + 0x4u);
+    put_float(game, other_change, again_x);
+    put_float(game, other_change + 0x4u, again_y);
+    spin += psp_mul(torque, 1.0f / inertia);
+    put_float(game, object + 0x48u, spin);
+    func_08B4A560(game, other_change, 1.0f / other_mass);
+    func_08B4AC30(game, other + 0x3Cu, other + 0x3Cu, other_change);
+    func_08B4AD90(game, other_arm, other_rotation, impulse);
+    float other_spin = float_at(game, other + 0x48u);
+    const float other_torque = func_08B4ABEC(game, contact, other_arm);
+    const float other_inertia = float_at(game, other + 0x430u);
+    const u32 part = word(game, object + 0x3FCu);
+    other_spin += psp_mul(other_torque, -1.0f / other_inertia);
+    put_float(game, other + 0x48u, other_spin);
+
+    if (part != 0u) {
+        const float strength = func_08B4ABCC(game, impulse, impulse);
+        put_float(game, object + 0x418u, strength);
+        if (float_of(0x4BE4E1C0u) < strength) {
+            const float point_x = float_at(game, object + 0x3F0u);
+            const u32 first_part = word(game, object + 0x3FCu);
+            const float point_y = float_at(game, word(game, point_at) + 0x4u);
+            put_float(game, position, point_x);
+            put_float(game, position + 0x4u, 0.0f);
+            put_float(game, position + 0x8u, -point_y);
+            const float angle_x = func_08956200(game, first_part, 0.0f);
+            const float angle_y = func_089562D0(game, word(game, object + 0x3FCu), 0.0f);
+            const float angle_z = func_08956268(game, word(game, object + 0x3FCu), 0.0f);
+            func_08B4CBDC(game, matrix, angle_x, angle_y, -angle_z);
+            func_08B4BAA8(game, matrix, position);
+
+            const float origin_x = float_at(game, object + 0x1Cu);
+            const float local_x = float_at(game, position);
+            const float origin_z = float_at(game, object + 0x24u);
+            float world_y = float_at(game, position + 0x4u);
+            const float world_x = local_x + origin_x;
+            const u32 height_part = word(game, object + 0x3FCu);
+            world_y += origin_z;
+            put_float(game, object + 0x400u, world_x);
+            const float height = func_089552E8(game, height_part);
+            const float lift = psp_mul(height, float_of(0x3E99999Au));
+            float world_z = float_at(game, position + 0x8u);
+            world_y += lift;
+            put_float(game, object + 0x404u, world_y);
+            world_z -= float_at(game, object + 0x20u);
+            put_float(game, object + 0x408u, world_z);
+            const u32 entry = word(game, entry_at);
+            const float normal_x = float_at(game, entry + 0xCu);
+            const float normal_y = float_at(game, entry + 0x10u);
+            put_float(game, object + 0x40Cu, -normal_x);
+            put_float(game, object + 0x414u, normal_y);
+            put(game, object + 0x410u, 0u);
+            put8(game, object + 0x43Fu, 1u);
+        }
+    }
+    return std::sqrt(func_08B4A708(game, impulse));
+}
+
 // 0x088AECC8 (a0 = the vehicle state): one steering/attitude step, all floats. The frame builds a point
 // pair at sp (0x08B67C24 with the float at +0x14 gives sp+0 / sp+4), a zero point at sp+0x28 from the
 // object selected by the index at +0x3DC (records of 0x28 bytes from +0x280, the object at +0x28 of the
@@ -524,6 +641,144 @@ GT_FUNCTION(0x088AF350u, func_088AF350, Void, (Game &game, u32 self, u32 index))
     const float rate = float_at(game, entry + 0x2C);
     const float current = float_at(game, entry + 0x20);
     put_float(game, entry + 0x20, current + hot::psp_mul(step, rate));
+}
+
+// 0x088AF3C8 (set, value): over the set's records (stride 0x440 at +0x10, count at +4, an index table at +8) it finds
+// the highest word at +0x3F8 and collects the indices whose entry exists and whose +0x3F8 word equals `threshold`; two rounds of
+// contact tests and record updates follow, picking the closest hit (float at +0x3C8). Returns 1 when threshold < highest.
+GT_FUNCTION(0x088AF3C8u, func_088AF3C8, Word, (Game &game, u32 self, u32 value_to_match)) {
+    const s32 threshold = static_cast<s32>(value_to_match);
+    Frame frame(game, 0x80u);
+    const s32 count = static_cast<s32>(word(game, self + 4u));
+    s32 highest = -1;
+    Frame list_block(game, (static_cast<u32>(count) * 4u + 0x1Eu) & ~15u);  // where the original keeps `list`; the callees' frames go below
+    std::vector<u32> list;
+    auto record = [&](u32 index) { return word(game, self + 0x10u) + index * 0x440u; };
+    if (count > 0) {
+        s32 limit = count;
+        u32 offset = 0u;
+        for (s32 index = 0; index < limit; ++index) {
+            const s32 value = static_cast<s32>(word(game, word(game, self + 0x10u) + offset + 0x3F8u));
+            if (highest < value) highest = value;
+            offset += 0x440u;
+            const u32 entry = word(game, word(game, self + 8u) + static_cast<u32>(index) * 4u);
+            if (entry != 0u && threshold == value) {
+                list.push_back(static_cast<u32>(index));
+                limit = static_cast<s32>(word(game, self + 4u));
+            }
+        }
+    }
+    const u32 listed = static_cast<u32>(list.size());
+    if (listed == 0u) return threshold < highest ? 1u : 0u;
+    for (u32 i = 0u; i < listed; ++i) {
+        const u32 index = list[i];
+        const u32 pose = word(game, self + 0xCu) + index * 0x40u;
+        func_088ABCA8(game, record(index), pose);
+    }
+    for (u32 round = 0u; round != 2u; ++round) {
+        if (u8_at(game, self + 0x20u) != 0u) {
+            // Contact pairs among the listed records, both orders.
+            for (u32 i = 0u; i + 1u < listed; ++i) {
+                const u32 first = record(list[i]);
+                for (u32 j = i + 1u; j < listed; ++j) {
+                    const u32 second = record(list[j]);
+                    if (u8_at(game, first + 0x43Eu) != 0u && u8_at(game, second + 0x43Eu) != 0u) {
+                        func_088AC6DC(game, first, second);
+                        func_088AC6DC(game, second, record(list[i]));
+                    }
+                }
+            }
+        }
+        for (u32 i = 0u; i < listed; ++i) {
+            const u32 index = list[i];
+            func_088ACD24(game, record(index));
+            func_088AD9E0(game, record(index));
+            func_088AC8F0(game, record(index));
+        }
+        // Scan the listed records for the closest one that passes 0x088AB884.
+        float best = 2.0f;
+        bool found = false;
+        s32 best_index = -1;
+        s32 partner = -1;
+        for (u32 i = 0u; i < listed; ++i) {
+            const u32 index = list[i];
+            const u32 shape = word(game, self + 0xCu) + index * 0x40u;
+            const u32 entry_record = record(index);
+            const u32 context = word(game, self + 0x14u);
+            const u32 shape_first = word(game, shape + 0x30u);
+            const u32 shape_second = word(game, shape + 0x34u);
+            if (func_088AB884(game, entry_record, context, shape_first, shape_second) != 0u) {
+                const float distance = float_at(game, entry_record + 0x3C8u);
+                if (distance < best) {
+                    best = distance;
+                    best_index = static_cast<s32>(index);
+                    found = true;
+                }
+            }
+        }
+        if (u8_at(game, self + 0x20u) != 0u) {
+            for (u32 i = 0u; i < listed; ++i) {
+                const u32 outer = list[i];
+                const u32 outer_record = record(outer);
+                if (u8_at(game, outer_record + 0x43Eu) == 0u) continue;
+                for (u32 j = 0u; j != listed; ++j) {
+                    if (i == j) continue;
+                    const u32 other = list[j];
+                    const u32 other_record = record(other);
+                    if (u8_at(game, other_record + 0x43Eu) == 0u) continue;
+                    if (func_088ADD60(game, outer_record, other_record) == 0u) continue;
+                    const float distance = float_at(game, outer_record + 0x3C8u);
+                    if (best <= distance) continue;
+                    best = distance;
+                    partner = static_cast<s32>(other);
+                    best_index = static_cast<s32>(outer);
+                    found = true;
+                }
+            }
+        }
+        if (!found) break;
+        if (best_index < 0) continue;
+        for (u32 i = 0u; i < listed; ++i) func_088AC5AC(game, record(list[i]), best);
+        const u32 winner = record(static_cast<u32>(best_index));
+        u32 mode = 1u;
+        if (partner < 0) {
+            mode = 0u;
+            if (u8_at(game, winner + 0x43Au) != 0u) {
+                best = func_088AE77C(game, winner);
+            } else if (u8_at(game, winner + 0x43Bu) == 0u) {
+                best = 0.0f;
+            } else {
+                best = func_088AECC8(game, winner);
+            }
+            partner = -1;
+        } else {
+            best = func_088AE41C(game, winner, record(static_cast<u32>(partner)));
+        }
+        const u32 winner_target = word(game, winner + 0x3FCu);
+        if (winner_target != 0u) func_0893B824(game, winner_target, mode, 0u, best);
+        if (partner >= 0) {
+            const u32 partner_target = word(game, record(static_cast<u32>(partner)) + 0x3FCu);
+            if (partner_target != 0u) func_0893B824(game, partner_target, mode, 0u, best);
+        }
+        const u32 callback = word(game, self + 0x18u);
+        if (callback != 0u) {
+            const u32 user = word(game, self + 0x1Cu);
+            call_pointer(game, callback, {static_cast<u32>(best_index), static_cast<u32>(partner), user}, {best});
+        }
+    }
+    for (u32 i = 0u; i < listed; ++i) {
+        const u32 index = list[i];
+        const u32 shape = word(game, self + 0xCu) + index * 0x40u;
+        const u32 entry_record = record(index);
+        const u32 context = word(game, self + 0x14u);
+        const u32 shape_first = word(game, shape + 0x30u);
+        const u32 shape_second = word(game, shape + 0x34u);
+        func_088AB6C4(game, entry_record, context, shape_first, shape_second);
+        const u32 moved_record = record(index);
+        const u32 pose = word(game, self + 0xCu) + index * 0x40u;
+        func_088AC10C(game, moved_record, pose);
+    }
+    return threshold < highest ? 1u : 0u;
 }
 
 // func_088AF9F4(this): func_088AF3C8(this, i) for i = 0, 1, ... while it holds, when +0x8, +0xC and

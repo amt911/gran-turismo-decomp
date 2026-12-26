@@ -33,60 +33,6 @@ static void release_string_139(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Ordered-map insert with a hint: (tree, hint node, pointer to the signed key), node key at +0x10. Returns the node placed
-// by 0x08B94D30 or 0x08B94DF8 (search from the top), or the hint itself when its key is equal.
-void func_08B94ED0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    const u32 hint = argument(ctx, 1);
-    const u32 key = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    // The key is read again after every neighbour call.
-    const auto node_key = [&](u32 node) { return s32_at(rt, node + 0x10u); };
-    const auto place = [&](u32 child, u32 parent) { call(rt, ctx, 0x08B94D30u, {tree, child, parent, key}); };
-    const auto insert = [&] { call(rt, ctx, 0x08B94DF8u, {tree, key}); };
-
-    if (hint == tree + 4u) {  // the hint is the header: try to append after the rightmost node
-        if (word(rt, tree + 0x14u) != 0u) {
-            const u32 rightmost = word(rt, tree + 0x10u);
-            if (node_key(rightmost) < s32_at(rt, key)) {
-                place(0u, rightmost);
-                return;
-            }
-        }
-        insert();
-        return;
-    }
-    const s32 new_key = s32_at(rt, key);
-    const s32 hint_key = node_key(hint);
-    if (new_key < hint_key) {
-        if (hint == word(rt, tree + 0xCu)) {
-            place(hint, hint);
-            return;
-        }
-        const u32 previous = call(rt, ctx, 0x08B5F174u, {hint});
-        if (node_key(previous) < s32_at(rt, key)) {
-            if (word(rt, previous + 0xCu) != 0u) place(hint, hint);
-            else place(0u, previous);
-        } else {
-            insert();
-        }
-    } else if (hint_key < new_key) {
-        if (word(rt, tree + 0x10u) == hint) {
-            place(0u, hint);
-            return;
-        }
-        const u32 next = call(rt, ctx, 0x08B5F100u, {hint});
-        if (s32_at(rt, key) < node_key(next)) {
-            if (word(rt, hint + 0xCu) != 0u) place(next, next);
-            else place(0u, hint);
-        } else {
-            insert();
-        }
-    } else {
-        give(ctx, hint);
-    }
-}
-
 } // namespace st_08B94ED0
 } // namespace gt::game
 
@@ -349,4 +295,3 @@ GT_FUNCTION(0x08BA388Cu, func_08BA388C, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B94ED0u, gt::game::st_08B94ED0::func_08B94ED0, gt::ReturnKind::Word);

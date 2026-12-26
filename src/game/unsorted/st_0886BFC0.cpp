@@ -16,44 +16,6 @@ namespace st_0886BFC0 {
 
 using namespace gt::game::structured;
 
-// (object, key): when the key's tag is 0x52455346, reads the record through 0x08AC2730/0x08AC2900/0x08AC26DC/0x08B7B8C4;
-// when that is zero, copies the record named by the key into object and passes it to 0x0886DF08, then frees it if its
-// header is not 0x08D75298 and its count went to zero.
-void func_0886E4D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AC26D4u, {frame.at(0x10u), 0u});
-    const u32 tag = call(rt, ctx, 0x08AC2690u, {key});
-    if (tag == 0x52455346u) {
-        call(rt, ctx, 0x08AC2730u, {frame.at(0xCu), key, 0u});
-        call(rt, ctx, 0x08AC2900u, {frame.at(0xCu)});
-        const u32 cell = call(rt, ctx, 0x08AC26DCu, {frame.at(0xCu)});
-        if (call(rt, ctx, 0x08B7B8C4u, {cell, 0x08C9F788u}) == 0u) {
-            call(rt, ctx, 0x08AC2730u, {frame.at(8u), key, 2u});
-            call(rt, ctx, 0x08AC2A8Cu, {frame.at(8u), frame.at(0x14u), 0u});
-            call(rt, ctx, 0x08AC26DCu, {frame.at(8u)});
-            const u32 length = word(rt, frame.at(0x14u));
-            if (length != 0u) {
-                call(rt, ctx, 0x0886C798u, {frame.at(0x18u), word(rt, object + 0x1Cu), length, argument(ctx, 3),
-                                            argument(ctx, 4)});
-                const u32 record = word(rt, frame.at(0x18u));
-                call(rt, ctx, 0x08AC2730u, {frame.at(4u), key, 1u});
-                const u32 value = call(rt, ctx, 0x08AC28B8u, {frame.at(4u)});
-                call(rt, ctx, 0x0886DF08u, {object, record, value});
-                call(rt, ctx, 0x08AC26DCu, {frame.at(4u)});
-                const u32 held = word(rt, frame.at(0x18u));
-                const u32 header = held - 0xCu;
-                if (header != 0x08D75298u) {
-                    const u32 count = call(rt, ctx, 0x08B60804u, {held - 4u, 0xFFFFFFFFu});
-                    if (signed_of(count) <= 0) call(rt, ctx, 0x08B93554u, {header, frame.at(0u)});
-                }
-            }
-        }
-    }
-    call(rt, ctx, 0x08AC26DCu, {frame.at(0x10u)});
-}
-
 } // namespace st_0886BFC0
 } // namespace gt::game
 
@@ -271,4 +233,3 @@ GT_FUNCTION(0x0886F268u, func_0886F268, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886E4D8u, gt::game::st_0886BFC0::func_0886E4D8, gt::ReturnKind::Word);

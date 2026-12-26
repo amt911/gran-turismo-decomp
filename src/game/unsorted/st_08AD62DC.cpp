@@ -32,83 +32,6 @@ static void tear_down_modules_613(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Initialises the module whose state is at 0x08D405D0 for the host (a0). Returns 1, or 0 when already running or a step fails.
-void func_08AD90AC(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D405D0u;
-    constexpr u32 log_flags = 0x08CDFB3Cu;
-    constexpr u32 logger = 0x08CDFB40u;
-    constexpr u32 source_name = 0x08C9085Cu;
-    const u32 host = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const auto log_error = [&](u32 line, u32 message) {
-        if ((word(rt, log_flags) & 1u) != 0u) call(rt, ctx, 0x08AD83B8u, {word(rt, logger), source_name, line, message});
-    };
-    const auto fail = [&]() {
-        tear_down_modules_613(rt, ctx);
-        give(ctx, 0u);
-    };
-
-    if (word(rt, state) != 0u) {
-        log_error(0x266u, 0x08C908BCu);
-        give(ctx, 0u);
-        return;
-    }
-    if ((word(rt, log_flags) & 4u) != 0u) call(rt, ctx, 0x08AD8464u, {0x08C908D8u});
-    for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(rt, state + offset, 0u);
-    put(rt, state, 0u);
-
-    const u32 first_handle = call(rt, ctx, 0x08AEB850u, {0x08C908FCu});
-    put(rt, state + 0x24u, first_handle);
-    u32 second_handle = 0u;
-    if (first_handle != 0u) {
-        second_handle = call(rt, ctx, 0x08AEB850u, {0x08C9090Cu});
-        put(rt, state + 0x28u, second_handle);
-    }
-    if (second_handle == 0u) {
-        log_error(0x273u, 0x08C9091Cu);
-        fail();
-        return;
-    }
-    put(rt, state + 8u, call(rt, ctx, 0x08AEB954u));
-    put(rt, state + 0x20u, 0x2000u);
-    put(rt, state + 0x14u, 0xFFFFFFFFu);
-    call(rt, ctx, 0x08AD8960u, {host, 0x08C90934u, state + 0xCu, 0u});
-    call(rt, ctx, 0x08AD8960u, {host, 0x08C90944u, state + 0x1Cu, 0x20u});
-
-    const u32 block = call(rt, ctx, 0x08AD84B4u, {word(rt, state + 0x1Cu) * 32u + 0x20u, 1u});
-    if (block == 0u) {
-        log_error(0x284u, 0x08C9098Cu);
-        fail();
-        return;
-    }
-    put(rt, state + 0x18u, block);
-    // Two 16-byte headers at the start of the block, each pointing at its own run of 16-byte elements after them.
-    u32 elements = block + 0x20u;
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 header = word(rt, state + 0x18u) + i * 16u;
-        put(rt, header, elements);
-        const u32 capacity = word(rt, state + 0x1Cu);
-        put(rt, header + 0xCu, 0u);
-        elements += capacity * 16u;
-        put(rt, header + 4u, 0u);
-        put(rt, header + 8u, 0u);
-    }
-    for (const u32 start : {0x08AEAD38u, 0x08AD9F10u, 0x08ADB3E8u, 0x08AE6620u, 0x08AE2D38u, 0x08ADDE30u, 0x08AE9F98u}) {
-        if (call(rt, ctx, start, {host}) == 0u) {
-            fail();
-            return;
-        }
-    }
-    call(rt, ctx, 0x08AD97D8u, {1u});
-    const u32 flags = word(rt, log_flags);
-    put(rt, state, 1u);
-    if ((flags & 4u) != 0u) {
-        call(rt, ctx, 0x08AD8464u, {0x08C90978u, word(rt, state + 0x10u)});
-        if ((word(rt, log_flags) & 4u) != 0u) call(rt, ctx, 0x08AD8464u, {0x08C90954u});
-    }
-    give(ctx, 1u);
-}
-
 } // namespace st_08AD62DC
 } // namespace gt::game
 
@@ -287,4 +210,3 @@ GT_FUNCTION(0x08AD9C18u, func_08AD9C18, Word, (Game &, u32 format, u32 unit, u32
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD90ACu, gt::game::st_08AD62DC::func_08AD90AC, gt::ReturnKind::Word);

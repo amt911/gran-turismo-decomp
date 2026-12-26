@@ -188,9 +188,6 @@ GuestResult reduce_quadrant(Runtime &rt, AllegrexContext &ctx, bool swapped) {
     ctx.gpr[3] = result.v1;
     return result;
 }
-void func_08B65CB4(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, false); }
-void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, true); }
-
 // --- 0x08805578 -------------------------------------------------------------------------------------------------------------
 // 0x08805578: 0x08A9DD14(&temporary) takes the item at the global 0x08CE28A0 into a temporary that is stored there and
 // released. 0x08B36278 answers a count and 0x08B36284 a word array: for each of them a name is built from the array word
@@ -218,5 +215,3 @@ void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx,
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
-NEWM(0x08B65CB4u, func_08B65CB4, Word);
-NEWM(0x08B65DE0u, func_08B65DE0, Word);

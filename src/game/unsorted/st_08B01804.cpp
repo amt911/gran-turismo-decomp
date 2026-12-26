@@ -20,34 +20,6 @@ static u32 frame_pointer_401(const AllegrexContext &ctx) {
 
 } // namespace
 
-// (pool, ...description arguments incl. three on the stack): builds the description at frame+0x10 with 0x08B0029C, adds an
-// item for it to the pool's list with 0x08B02938 (taking the list's first entry with 0x08AFD748 when non-empty), and returns
-// the item's index among the 240-byte items, or -1 when none was added.
-void func_08B03BD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pool = argument(ctx, 0);
-    const u32 list = word(rt, pool);
-    const u32 stack = frame_pointer_401(ctx);
-    const u32 extra0 = u8_at(rt, stack);
-    const u32 extra1 = word(rt, stack + 4u);
-    const u32 extra2 = u8_at(rt, stack + 8u);
-    GuestFrame frame(ctx, 0x110u);
-    put(rt, frame.at(0u), extra0);
-    put(rt, frame.at(4u), extra1);
-    put(rt, frame.at(8u), extra2);
-    call(rt, ctx, 0x08B0029Cu,
-         {frame.at(0x10u), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4), argument(ctx, 5),
-          argument(ctx, 6) & 0xFFu, argument(ctx, 7) & 0xFFu});
-    const u32 item = call(rt, ctx, 0x08B02938u, {list, frame.at(0x10u)});
-    give(ctx, 0xFFFFFFFFu);
-    if (item == 0u) return;
-    u32 owner = word(rt, pool);
-    if (const u32 first = word(rt, owner + 0x38u); first != word(rt, owner + 0x3Cu)) {
-        call(rt, ctx, 0x08AFD748u, {item, word(rt, first)});
-        owner = word(rt, pool);
-    }
-    give(ctx, static_cast<u32>(signed_of(item - word(rt, owner)) >> 4) * 0xEEEEEEEFu);
-}
-
 } // namespace st_08B01804
 } // namespace gt::game
 
@@ -136,4 +108,3 @@ GT_FUNCTION(0x08B04B40u, func_08B04B40, Word, (Game &game, u32 holder, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B03BD0u, gt::game::st_08B01804::func_08B03BD0, gt::ReturnKind::Word);

@@ -1,0 +1,98 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Shared destructor: sets the given vtable, has the owner (+0x10) release the item at +0xC, then sets the base vtable.
+u32 destroy_owned(Game &game, u32 object, u32 vtable) {
+    Frame frame(game, 0x10u);
+    put(game, object, vtable);
+    const u32 owner = word(game, object + 0x10u);
+    if (owner != 0u) {
+        call_virtual(game, owner, 0u, {owner, word(game, object + 0xCu)});
+        put(game, object + 0xCu, 0u);
+        put(game, object + 0x10u, 0u);
+    }
+    put(game, object, 0x08CBF428u);
+    return 0x08CBF428u;
+}
+
+} // namespace
+
+// The 64-bit value of the object at *slot: an instance of the class of 0x08A6BF34 has its string (virtual +0xC) converted by
+// 0x08931014, any other answers through virtual +0x50.
+GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, u32 slot)) {
+    Frame frame(game, 0x20u);
+    const u32 value = word(game, slot);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 type = func_08A6BF34(game);
+    const u32 is_instance = gt_game_isInstanceOf(game, value, type);
+    const u32 object = word(game, slot);
+    if (object == 0u) gt_core_null_object_check(game);
+    if (is_instance == 0u) {
+        const GuestResult answer = call_virtual(game, object, 0x50u, {object});
+        return pair(answer.v0, answer.v1);
+    }
+    const u32 text = frame.at(4u);
+    call_virtual(game, object, 0xCu, {text, object});
+    const u64 result = func_08931014(game, word(game, text));
+    const u32 characters = word(game, text);
+    const u32 header = characters - 0xCu;
+    if (header != 0x08D74FD0u) {
+        if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    }
+    return result;
+}
+
+// Destructor (vtable 0x08CBF840).
+GT_FUNCTION(0x0886FAF8u, func_0886FAF8, Word, (Game &game, u32 object)) {
+    return destroy_owned(game, object, 0x08CBF840u);
+}
+
+// Destructor (vtable 0x08CBF890).
+GT_FUNCTION(0x0886FE50u, func_0886FE50, Word, (Game &game, u32 object)) {
+    return destroy_owned(game, object, 0x08CBF890u);
+}
+
+// Destructor (vtable 0x08CBF8B8).
+GT_FUNCTION(0x0886FFFCu, func_0886FFFC, Word, (Game &game, u32 object)) {
+    return destroy_owned(game, object, 0x08CBF8B8u);
+}
+
+// Destructor (vtable 0x08CBF8E0).
+GT_FUNCTION(0x088701A8u, func_088701A8, Word, (Game &game, u32 object)) {
+    return destroy_owned(game, object, 0x08CBF8E0u);
+}
+
+// Scans the string in cell `self` from `index` on and returns the first index whose byte makes func_08B79998(set, byte, count)
+// answer zero; -1 when the range is empty or none does. The length is at data - 0xC.
+GT_FUNCTION(0x08C73C00u, func_08C73C00, Word, (Game &game, u32 self, u32 set, u32 index, u32 count)) {
+    Frame frame(game, 0x20u);
+    u32 data = word(game, self);
+    if (!(index < word(game, data - 0xCu))) return 0xFFFFFFFFu;
+    for (;;) {
+        const u32 byte = static_cast<u32>(s8_at(game, data + index));
+        if (func_08B79998(game, set, byte, count) == 0u) return index;
+        data = word(game, self);
+        ++index;
+        if (!(index < word(game, data - 0xCu))) return 0xFFFFFFFFu;
+    }
+}
+
+} // namespace gt::game

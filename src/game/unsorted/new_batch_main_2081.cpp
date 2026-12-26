@@ -57,26 +57,6 @@ u32 bswap32(u32 v) {
 
 // 0x08B245FC: writes a 64-bit product sum (HI:LO) of two fields as the second word of the result pair at a0.
 
-// 0x08B1B074: when the two fields at +0x28/+0x2C are both zero the function returns v0 unchanged; else it subtracts the
-// callee's result from the length and tail-calls 0x08B2E2B8 when the remainder is positive (or zero with length left).
-void func_08B1B074(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 field2C = word(rt, self + 0x2Cu);
-    if ((word(rt, self + 0x28u) | field2C) == 0u) return;
-    const GuestResult r = call_result(rt, ctx, 0x08B1B000u, {self, field2C, a2, a3});
-    const u32 a2p = a2 - r.v0;
-    const u32 borrow = (a2 < a2p) ? 1u : 0u;
-    const u32 a3p = a3 - r.v1 - borrow;
-    if (static_cast<s32>(a3p) > 0 || (a3p == 0u && a2p != 0u)) {
-        tail_call(ctx, 0x08B2E2B8u, {a2p, r.a1, a2p, a3p});
-        return;
-    }
-    ctx.gpr[2] = r.v0;
-}
-
 // 0x08BB1B9C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1B8C; v0 = a1.
 
 // 0x08BB1C2C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1C1C.
@@ -84,27 +64,6 @@ void func_08B1B074(Runtime &rt, AllegrexContext &ctx) {
 // 0x089F14D0: allocates 0x2C bytes, fills them through 0x089F12C4, then hands the result and a stack slot to 0x089FDAB0.
 
 // 0x08A75C80: copies the size of the range at a1 into a fresh allocation; the object at a0 gets begin/cursor/end.
-
-// 0x08B2B55C: loops on 0x08B35DDC until it returns non-null (calling 0x08B2E064 and, once, 0x08B2B490 with 1 between tries);
-// v0 is that value, and 0x08B2B490 is called with -1 when the flag was set.
-void func_08B2B55C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 s3 = ctx.gpr[4];
-    const u32 s2 = ctx.gpr[5];
-    u32 s1 = 0u;
-    u32 s0 = 0u;
-    for (;;) {
-        s0 = call(rt, ctx, 0x08B35DDCu, {s3, s2, ctx.gpr[6], ctx.gpr[7]});
-        if (s0 != 0u) break;
-        call(rt, ctx, 0x08B2E064u, {s3, s2, ctx.gpr[6], ctx.gpr[7]});
-        if (s1 == 0u) {
-            call(rt, ctx, 0x08B2B490u, {1u});
-            s1 = 1u;
-        }
-    }
-    if (s1 != 0u) call(rt, ctx, 0x08B2B490u, {0xFFFFFFFFu});
-    ctx.gpr[2] = s0;
-}
 
 // 0x08AF4580: calls the object's virtual slot 3 (with f12 kept in f20), then 0x08AF4478, slots 2 and 0x08AF4504.
 
@@ -120,5 +79,3 @@ void func_08B2B55C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW2081(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2081::name, gt::ReturnKind::kind)
-NEW2081(0x08B1B074u, func_08B1B074, Word);
-NEW2081(0x08B2B55Cu, func_08B2B55C, Word);

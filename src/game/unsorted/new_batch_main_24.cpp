@@ -221,7 +221,6 @@ void destroy_members_bd(Runtime &rt, AllegrexContext &ctx, bool extra_call) {
     call(rt, ctx, 0x08BD7388u, {self});
     if (extra_call) call(rt, ctx, 0x08B64654u, {self});
 }
-void func_08BD972C(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, false); }
 // ---- 0x08C789F4: read a run of bytes from a stream object into an 8-word result ----
 // ---- 0x08889628: copy-assign a container of intrusive pointers (this = a0, source = a1) ----
 // 0x08889244 prepares this from the source; the source's +0x10 element count picks the sub-container at this+0x40, whose
@@ -235,5 +234,4 @@ void func_08BD972C(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, c
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_24::name, gt::ReturnKind::kind)
-NEW24(0x08BD972Cu, func_08BD972C, Word);
 //// END REGISTRATIONS

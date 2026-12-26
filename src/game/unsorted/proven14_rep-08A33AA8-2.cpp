@@ -232,8 +232,6 @@ void subtract_pairs(Runtime &rt, AllegrexContext &ctx) {
     call_keeping_a1(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
-void func_08A33AA8(Runtime &rt, AllegrexContext &ctx) { subtract_pairs(rt, ctx); }
-
 // ---------------------------------------------------------------------------------------------------------------
 // The four rotation helpers.
 //
@@ -383,4 +381,3 @@ u32 clone_node_list(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_c
 } // namespace gt::game
 
 #define NEW194(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_194_p14::name, gt::ReturnKind::kind)
-NEW194(0x08A33AA8u, func_08A33AA8, Word);

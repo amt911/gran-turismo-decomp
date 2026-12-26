@@ -12,88 +12,6 @@ namespace st_08B78808 {
 
 using namespace gt::game::structured;
 
-// Tears down the arena in argument 0 unless it is the main one: frees its chains, tables and buffers, runs its callback and
-// frees the data of the flagged records, then ends in 0x08B7ADCC on the record chain.
-void func_08B7AE14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arena = argument(ctx, 0);
-    u32 head = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (word(rt, 0x08CE0E60u) == arena) {
-            give(ctx, 0x08CE0000u);
-            return;
-        }
-        const u32 block = word(rt, arena + 0x40u);
-        if (block != 0u) {
-            put(rt, block + 4u, word(rt, arena + 0x44u));
-            put(rt, block + 8u, 1u << (word(rt, arena + 0x44u) & 31u));
-            call(rt, ctx, 0x08B82318u, {arena, block, block});
-        }
-        u32 node = word(rt, arena + 0x48u);
-        while (node != 0u) {
-            const u32 next = word(rt, node);
-            call(rt, ctx, 0x08B82318u, {arena, node});
-            node = next;
-        }
-        u32 table = word(rt, arena + 0x4Cu);
-        if (table != 0u) {
-            for (u32 i = 0u; i < 15u; ++i) {
-                u32 entry = word(rt, table + i * 4u);
-                if (entry == 0u) continue;
-                do {
-                    const u32 next = word(rt, entry);
-                    call(rt, ctx, 0x08B354A4u, {arena, entry});
-                    entry = next;
-                } while (entry != 0u);
-                table = word(rt, arena + 0x4Cu);
-            }
-            call(rt, ctx, 0x08B354A4u, {arena, table});
-        }
-        u32 ring = word(rt, arena + 0x148u);
-        const u32 sentinel = arena + 0x14Cu;
-        if (ring != 0u && ring != sentinel) {
-            do {
-                const u32 next = word(rt, ring);
-                call(rt, ctx, 0x08B354A4u, {arena, ring});
-                ring = next;
-            } while (ring != sentinel);
-        }
-        const u32 buffer = word(rt, arena + 0x54u);
-        u32 second = buffer;  // what the second argument register holds when the callback is called
-        if (buffer != 0u) second = call_full(rt, ctx, 0x08B354A4u, {arena, buffer}).a1;
-        const u32 enabled = word(rt, arena + 0x38u);
-        if (enabled == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        call_pointer(rt, ctx, word(rt, arena + 0x3Cu), {arena, second});
-        for (u32 chain = arena + 0x25Cu; chain != 0u; chain = word(rt, chain)) {
-            const u32 count = word(rt, chain + 4u);
-            give(ctx, count - 1u);
-            u32 record = word(rt, chain + 8u);
-            if (signed_of(count - 1u) < 0) continue;
-            u32 done = 0u;
-            do {
-                const u32 flag = u16_at(rt, record + 0xCu) & 0x80u;
-                give(ctx, flag);
-                ++done;
-                if (flag != 0u) {
-                    const u32 data = word(rt, record + 0x10u);
-                    give(ctx, data);
-                    if (data != 0u) {
-                        call(rt, ctx, 0x08B354A4u, {arena, data});
-                        put(rt, record + 0x10u, 0u);
-                    }
-                }
-                record += 0x5Cu;
-            } while (count != done);
-        }
-        head = word(rt, arena + 0x25Cu);
-        if (head == 0u) return;
-    }
-    tail_call(ctx, 0x08B7ADCCu, {arena, head});
-}
-
 } // namespace st_08B78808
 } // namespace gt::game
 
@@ -418,4 +336,3 @@ GT_FUNCTION(0x08B82318u, func_08B82318, Void, (Game &game, u32 arena, u32 block)
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B7AE14u, gt::game::st_08B78808::func_08B7AE14, gt::ReturnKind::Word);

@@ -39,48 +39,6 @@ static u32 slot_release_431(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Puts the request (argument 1: value, block) in the object's inactive slot and releases the request's block.
-void func_08B97DE0(Runtime &rt, AllegrexContext &ctx) {
-    u32 dead;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        dead = slot_release_431(rt, ctx);
-    }
-    if (dead != 0u) {
-        const u32 table = word(rt, dead);
-        give(ctx, table);
-        tail_call(ctx, word(rt, table + 0xCu), {dead});
-    }
-}
-
-// Puts the request (argument 1: value, block) in the object's inactive slot and releases the request's block.
-void func_08B97F58(Runtime &rt, AllegrexContext &ctx) {
-    u32 dead;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        dead = slot_release_431(rt, ctx);
-    }
-    if (dead != 0u) {
-        const u32 table = word(rt, dead);
-        give(ctx, table);
-        tail_call(ctx, word(rt, table + 0xCu), {dead});
-    }
-}
-
-// Puts the request (argument 1: value, block) in the object's inactive slot and releases the request's block.
-void func_08B997FC(Runtime &rt, AllegrexContext &ctx) {
-    u32 dead;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        dead = slot_release_431(rt, ctx);
-    }
-    if (dead != 0u) {
-        const u32 table = word(rt, dead);
-        give(ctx, table);
-        tail_call(ctx, word(rt, table + 0xCu), {dead});
-    }
-}
-
 } // namespace st_08B93B20
 } // namespace gt::game
 
@@ -195,6 +153,3 @@ GT_FUNCTION(0x08B9FCD0u, func_08B9FCD0, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B97DE0u, gt::game::st_08B93B20::func_08B97DE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B97F58u, gt::game::st_08B93B20::func_08B97F58, gt::ReturnKind::Word);
-GT_DECOMP(0x08B997FCu, gt::game::st_08B93B20::func_08B997FC, gt::ReturnKind::Word);

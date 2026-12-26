@@ -30,43 +30,6 @@ static void release_text_002(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
 
 } // namespace
 
-// Script native (-, -, argc, args): with arguments, stores a new handle in the object's member at +0xE8, records which of its
-// nodes carry the two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of 0x08C7AFF8 at +0x18.
-void func_0880F364(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (count <= 0) return;
-    const u32 object_holder = frame.at(4u);
-    call(rt, ctx, 0x0880F0C0u, {object_holder});
-    const u32 object = word(rt, object_holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C986F4u});
-    const u32 member = word(rt, object + 0xE8u);
-    const u32 handle_holder = frame.at(0u);
-    call(rt, ctx, 0x08969244u, {handle_holder, args});
-    const u32 handle = word(rt, handle_holder);
-    put(rt, member + 0xC4u, handle);
-    give(ctx, handle);
-    call(rt, ctx, guest::holder_destroy, {handle_holder});
-    u32 node = call(rt, ctx, 0x08968A38u, {word(rt, member + 0xC4u)});
-    while (node != 0u) {
-        const u32 name = call(rt, ctx, 0x08A7BDB0u, {node});
-        if (call(rt, ctx, guest::strcmp, {name, 0x08C98714u}) == 0u) {
-            put(rt, member + 0xCCu, node);
-        } else {
-            const u32 other_name = call(rt, ctx, 0x08A7BDB0u, {node});
-            if (call(rt, ctx, guest::strcmp, {other_name, 0x08C9871Cu}) == 0u) put(rt, member + 0xC8u, node);
-        }
-        node = call(rt, ctx, 0x08968A38u, {node});
-    }
-    put8(rt, member + 0xEu, 1u);
-    give(ctx, 1u);
-    const u64 stamp = call_wide(rt, ctx, 0x08C7AFF8u);
-    put(rt, member + 0x18u, static_cast<u32>(stamp));
-    put(rt, member + 0x1Cu, static_cast<u32>(stamp >> 32));
-    call(rt, ctx, guest::holder_destroy, {object_holder});
-}
-
 } // namespace st_0880CD18
 } // namespace gt::game
 
@@ -201,4 +164,3 @@ GT_FUNCTION(0x08817B10u, func_08817B10, Void, (Game &game, u32 source, u32 desti
 
 } // namespace gt::game
 
-GT_DECOMP(0x0880F364u, gt::game::st_0880CD18::func_0880F364, gt::ReturnKind::Word);

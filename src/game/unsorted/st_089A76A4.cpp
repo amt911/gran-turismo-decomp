@@ -75,87 +75,6 @@ static void send_event_066(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 obj
 
 } // namespace
 
-// Script property accessor for the flag byte at +0x200: mode 0 returns it in `slot` as an integer object, mode > 0
-// sets it from the first item's virtual +0x3C.
-void func_089ADB38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 items = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
-    if (mode == 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const u32 info = word(rt, object + 0x14u);
-        const u32 flag = u8_at(rt, info + 0x200u) != 0u ? 1u : 0u;
-        call(rt, ctx, guest::new_integer_object, {result, flag});
-        return_value_066(rt, ctx, slot, result, holder);
-    } else if (mode > 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const u32 item = word(rt, items);
-        const u32 info = word(rt, object + 0x14u);
-        if (item == 0u) call(rt, ctx, guest::null_object_check, {0x08CA50BCu});
-        const u32 flag = call_virtual(rt, ctx, item, 0x3Cu, {item}) != 0u ? 1u : 0u;
-        put8(rt, info + 0x200u, flag);
-        give(ctx, flag);
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-}
-
-// Script property accessor through 0x089775D8 / 0x08977610: mode 0 returns the value in `slot` as a float object,
-// mode > 0 sets it from the first item's virtual +0x54.
-void func_089ADD40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 items = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
-    if (mode == 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const float value = call_float(rt, ctx, 0x089775D8u, {word(rt, object + 0x14u)});
-        call(rt, ctx, guest::new_float_object, {result}, {value});
-        return_value_066(rt, ctx, slot, result, holder);
-    } else if (mode > 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const u32 item = word(rt, items);
-        const u32 info = word(rt, object + 0x14u);
-        if (item == 0u) call(rt, ctx, guest::null_object_check, {0x08CA50BCu});
-        const u32 method = word(rt, word(rt, item) + 0x54u);
-        give(ctx, method);
-        const float value = call_float(rt, ctx, method, {item});
-        call(rt, ctx, 0x08977610u, {info}, {value});
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-}
-
-// Script property accessor for the float at +0x170: mode 0 returns it in `slot` as a float object, mode > 0 sets it
-// from the first item's virtual +0x54.
-void func_089ADE38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 items = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
-    if (mode == 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const u32 info = word(rt, object + 0x14u);
-        call(rt, ctx, guest::new_float_object, {result}, {float_at(rt, info + 0x170u)});
-        return_value_066(rt, ctx, slot, result, holder);
-    } else if (mode > 0) {
-        const u32 object = fetch_object_066(rt, ctx, holder);
-        const u32 item = word(rt, items);
-        const u32 info = word(rt, object + 0x14u);
-        if (item == 0u) call(rt, ctx, guest::null_object_check, {0x08CA50BCu});
-        const u32 method = word(rt, word(rt, item) + 0x54u);
-        give(ctx, method);
-        const float value = call_float(rt, ctx, method, {item});
-        put_float(rt, info + 0x170u, value);
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-}
-
 } // namespace st_089A76A4
 } // namespace gt::game
 
@@ -266,6 +185,3 @@ GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, u32 object, u32 sourc
 
 } // namespace gt::game
 
-GT_DECOMP(0x089ADB38u, gt::game::st_089A76A4::func_089ADB38, gt::ReturnKind::Word);
-GT_DECOMP(0x089ADD40u, gt::game::st_089A76A4::func_089ADD40, gt::ReturnKind::Word);
-GT_DECOMP(0x089ADE38u, gt::game::st_089A76A4::func_089ADE38, gt::ReturnKind::Word);

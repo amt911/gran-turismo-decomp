@@ -12,20 +12,6 @@ namespace st_088676F0 {
 
 using namespace gt::game::structured;
 
-// (self, source): passes a retained copy of the counted pair at *source to 0x0886BB40(base + 0x4238, ...) and releases it.
-void func_0886A3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 base = word(rt, self + 4u);
-    const u32 control = word(rt, source + 4u);
-    put(rt, frame.at(4u), control);
-    put(rt, frame.at(0u), word(rt, source));
-    retain_block(rt, ctx, control);
-    (void)call(rt, ctx, 0x0886BB40u, {base + 0x4238u, frame.at(0u), control});
-    release_block(rt, ctx, word(rt, frame.at(4u)));
-}
-
 } // namespace st_088676F0
 } // namespace gt::game
 
@@ -123,4 +109,3 @@ GT_FUNCTION(0x0886B5A4u, func_0886B5A4, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886A3A4u, gt::game::st_088676F0::func_0886A3A4, gt::ReturnKind::Word);

@@ -13,11 +13,45 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C0.hpp"
+#include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+
+// Script registration of a composite actor class: calls the method at table +0x108 with the class name, keeps a weak handle
+// at self +0x38, then registers the callbacks of the script functions. `self` is the script object being set up.
+GT_FUNCTION(0x08A00010u, func_08A00010, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    const u32 name = frame.at(4u);
+    const u32 method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name, 0x08CA8A30u, frame.at(1u));
+    call_address(game, method, {self, name});
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    const u32 handle = func_08A0F03C(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x089FFC9Cu);
+    put(game, frame.at(0x10u), word(game, 0x08C8DB9Cu));
+    put(game, frame.at(0x14u), word(game, 0x08C8DBA0u));
+    put(game, frame.at(0x8u), word(game, 0x08C8DB94u));
+    put(game, frame.at(0xCu), word(game, 0x08C8DB98u));
+    func_08C0F43C(game, self, 0x08CA89CCu, frame.at(0x10u), frame.at(0x8u));
+    func_08B87108(game, self, 0x08CA8A40u, 0x089FFB74u);
+    func_08B87108(game, self, 0x08CA8A4Cu, 0x089FFA1Cu);
+    func_08B87108(game, self, 0x08CA8A58u, 0x089FF904u);
+    func_08B87108(game, self, 0x08CA8A64u, 0x089FF7F4u);
+    func_08B87108(game, self, 0x08CA8A70u, 0x089FF69Cu);
+    return func_08B87108(game, self, 0x08CA8A80u, 0x089FFCDCu);
+}
 
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
 GT_FUNCTION(0x08A001D4u, func_08A001D4, Void, (Game &game, u32 self, u32 visitor)) {
@@ -645,6 +679,58 @@ GT_FUNCTION(0x08A02D50u, func_08A02D50, Void, (Game &game)) {
     func_08A02C2C(game, object);
 }
 
+// Script registration for a composite object: runs the virtual method at +0x108 with a temporary string, replaces the weak
+// handle at +0x38, then registers the methods, constants and properties of the class on `object`.
+GT_FUNCTION(0x08A02D70u, func_08A02D70, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x40u);
+    const u32 text = frame.at(4u);
+    const u32 method = word(game, word(game, object) + 0x108u);
+    func_08B85EB8(game, text, 0x08CA8B14u, frame.at(1u));
+    call_address(game, method, {object, text});
+
+    const u32 data = word(game, text);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+
+    const u32 handle = func_08965B18(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+
+    func_08B8850C(game, object, 0x08CF6F14u, 0x08A02B08u);
+    put(game, frame.at(0x1Cu), word(game, 0x08C8DC3Cu));
+    put(game, frame.at(0x20u), word(game, 0x08C8DC40u));
+    put(game, frame.at(0x24u), word(game, 0x08C8DC44u));
+    put(game, frame.at(0x18u), word(game, 0x08C8DC38u));
+    func_08C0FA48(game, object, 0x08CA8AA0u, frame.at(0x20u), frame.at(0x18u));
+    func_08B87108(game, object, 0x08CA8BA8u, 0x08A019A0u);
+    func_08B87108(game, object, 0x08CA8BB4u, 0x08A018D8u);
+    func_08B87108(game, object, 0x08CA8BC0u, 0x08A01780u);
+    func_08B87108(game, object, 0x08CA8BCCu, 0x08A01668u);
+    func_08B87108(game, object, 0x08CA8BD8u, 0x08A01558u);
+    func_08B87108(game, object, 0x08CA8BE4u, 0x08A01A24u);
+    func_08B87108(game, object, 0x08CA8BF4u, 0x08A022DCu);
+    func_08B87108(game, object, 0x08CA8C00u, 0x08A014DCu);
+    func_08B87108(game, object, 0x08CA8C0Cu, 0x08A01FFCu);
+    func_08B87108(game, object, 0x08CA8C1Cu, 0x08A01EE8u);
+    func_08B87108(game, object, 0x08CA8C2Cu, 0x08A0235Cu);
+    func_08B87108(game, object, 0x08CA8C38u, 0x08A018D8u);
+    put(game, frame.at(0x10u), word(game, 0x08C8DC30u));
+    put(game, frame.at(0x14u), word(game, 0x08C8DC34u));
+    func_08C100A0(game, object, 0x08CA8C48u, frame.at(0x10u));
+    put(game, frame.at(0xCu), word(game, 0x08C8DC2Cu));
+    put(game, frame.at(0x8u), word(game, 0x08C8DC28u));
+    func_08C0FF04(game, object, 0x08CA8C54u, frame.at(0x8u));
+    func_08B8D51C(game, object, 0x08CA8C68u, 0x08A02434u, 0u);
+    func_08B8D51C(game, object, 0x08CA8C70u, 0x08A024C8u, 0u);
+    func_08B8D51C(game, object, 0x08CA8C78u, 0x08A0255Cu, 0u);
+    return func_08B8D51C(game, object, 0x08CA8C88u, 0x08A025F4u, 0u);
+}
+
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
 GT_FUNCTION(0x08A0307Cu, func_08A0307C, Void, (Game &game, u32 self, u32 visitor)) {
     const Frame frame(game, 0x30u);
@@ -893,6 +979,33 @@ GT_FUNCTION(0x08A03E98u, func_08A03E98, Word, (Game &game, u32 self, u32 argumen
         func_08A76AB4(game, self, 0x08CF6ED8u);
     }
     return func_08A03DAC(game, self, argument_value);
+}
+
+// Takes up to four floats (default 1.0) from the objects in items[0..count) through virtual slot 0x54, then writes them and -1
+// into the object that func_08A03E58 gets for `key`. Returns the answer of the holder's destruction.
+GT_FUNCTION(0x08A03FFCu, func_08A03FFC, Word, (Game &game, u32, u32 key, u32 count, u32 items)) {
+    Frame frame(game, 0x60u);
+    float values[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    for (u32 index = 0u; index < 4u; ++index) {
+        if (static_cast<s32>(count) < static_cast<s32>(index + 1u)) continue;
+        const u32 object = word(game, items + 4u * index);
+        if (object == 0u) gt_core_null_object_check(game);  // reports, then reads through the null pointer anyway
+        values[index] = call_virtual(game, object, 0x54u, {object}).f0;
+    }
+    func_08A03E58(game, frame.at(0u), key);
+    u32 target = word(game, frame.at(0u));
+    if (target == 0u) gt_core_null_object_check(game);
+    target += 0x20u;
+    put_float(game, frame.at(0x10u), values[0]);
+    put_float(game, frame.at(0x14u), values[1]);
+    put_float(game, frame.at(0x18u), values[2]);
+    put_float(game, frame.at(0x1Cu), values[3]);
+    put(game, frame.at(0x20u), 0xFFFFFFFFu);
+    if (target != frame.at(0x10u)) {
+        func_089641C4(game, target, frame.at(0x10u));
+        put(game, target + 0x10u, word(game, frame.at(0x20u)));
+    }
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 } // namespace gt::game

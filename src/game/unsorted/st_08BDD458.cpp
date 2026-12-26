@@ -88,45 +88,6 @@ static u32 release_children_660(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
-// Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
-void func_08BE0010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 last_block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CC6838u);
-        give(ctx, 0x08CC6838u);
-        call(rt, ctx, 0x08B28DC4u, {object + 0x18u});
-        last_block = release_children_660(rt, ctx, object);
-    }
-    if (last_block != 0u) {
-        const u32 vtable = word(rt, last_block);
-        give(ctx, vtable);
-        tail_call(ctx, word(rt, vtable + 0xCu), {last_block});
-    }
-}
-
-// Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
-void func_08BE03BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 last_block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 extra_block = word(rt, object + 0x44u);
-        put(rt, object, 0x08CC6850u);
-        release_block(rt, ctx, extra_block);
-        put(rt, object, 0x08CC6838u);
-        give(ctx, 0x08CC6838u);
-        call(rt, ctx, 0x08B28DC4u, {object + 0x18u});
-        last_block = release_children_660(rt, ctx, object);
-    }
-    if (last_block != 0u) {
-        const u32 vtable = word(rt, last_block);
-        give(ctx, vtable);
-        tail_call(ctx, word(rt, vtable + 0xCu), {last_block});
-    }
-}
-
 } // namespace st_08BDD458
 } // namespace gt::game
 
@@ -199,5 +160,3 @@ GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BE0010u, gt::game::st_08BDD458::func_08BE0010, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE03BCu, gt::game::st_08BDD458::func_08BE03BC, gt::ReturnKind::Word);

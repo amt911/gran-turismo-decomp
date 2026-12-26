@@ -38,26 +38,6 @@ static void copy_vector_r46(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Copies the float at source+4 and the three vectors at source+0x14, +0x20, +0x2C into `self` (a0) at +0x6C, +0x48,
-// +0x54, +0x60, calls virtual slot 0x18 of `source` (a1) and stores its float result at self+0x70.
-void func_08872548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    copy_vector_r46(rt, self + 0x48u, source + 0x14u);
-    copy_vector_r46(rt, self + 0x54u, source + 0x20u);
-    copy_vector_r46(rt, self + 0x60u, source + 0x2Cu);
-    const float scalar = float_at(rt, source + 4u);
-    put_float(rt, self + 0x6Cu, scalar);
-    // A callee that leaves f0 alone hands this value back.
-    give_float(ctx, scalar);
-    const u32 table = word(rt, source);
-    give(ctx, table);
-    const float value = call_float(rt, ctx, word(rt, table + 0x18u), {source});
-    put_float(rt, self + 0x70u, value);
-}
-
 } // namespace st_088702AC
 } // namespace gt::game
 
@@ -201,4 +181,3 @@ GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, u32 self, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08872548u, gt::game::st_088702AC::func_08872548, gt::ReturnKind::Word);

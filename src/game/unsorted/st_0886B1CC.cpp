@@ -35,56 +35,6 @@ static u32 read_children_309(Runtime &rt, AllegrexContext &ctx, u32 node, u32 fi
 
 } // namespace
 
-// (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
-// from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
-void func_0886C798(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 text = argument(ctx, 2);
-    u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (text == 0u) {
-        call(rt, ctx, 0x08B93CD8u, {result, 0x08C8913Cu, frame.at(0x4u)});
-        give(ctx, result);
-        return;
-    }
-    s32 character = s8_at(rt, text);
-    if (character == '/') {
-        call(rt, ctx, 0x08B93CD8u, {result, text + 1u, frame.at(0x3u)});
-        give(ctx, result);
-        return;
-    }
-    if (character != 0) {
-        u32 cursor = text;
-        count = 0u;
-        for (;;) {
-            const u32 code = static_cast<u32>(character);
-            const bool alphanumeric = code - 'a' < 26u || code - 'A' < 26u || code - '0' < 10u;
-            ++count;
-            if (!alphanumeric) break;
-            ++cursor;
-            character = s8_at(rt, cursor);  // read even when the eight characters are used up
-            if (signed_of(count) >= 8 || character == 0) break;
-            if (character == ':') {
-                call(rt, ctx, 0x08B93CD8u, {result, text, frame.at(0x2u), count});
-                give(ctx, result);
-                return;
-            }
-        }
-    }
-    const u32 value = call(rt, ctx, 0x0886B31Cu, {output, output, static_cast<u32>(character), count});
-    const u32 buffer = frame.at(0x8u);
-    call(rt, ctx, 0x08B93CD8u, {buffer, text, frame.at(0x1u)});
-    call(rt, ctx, 0x08B95484u, {result, value, buffer});
-    const u32 characters = word(rt, buffer);
-    const u32 header = characters - 0xCu;
-    if (header != 0x08D75298u) {
-        const s32 status = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (status <= 0) call(rt, ctx, 0x08B93554u, {header, frame.at(0x0u)});
-    }
-    give(ctx, result);
-}
-
 } // namespace st_0886B1CC
 } // namespace gt::game
 
@@ -300,4 +250,3 @@ GT_FUNCTION(0x08870064u, func_08870064, Void, (Game &game, u32 node)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886C798u, gt::game::st_0886B1CC::func_0886C798, gt::ReturnKind::Word);

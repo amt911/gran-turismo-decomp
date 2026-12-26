@@ -200,9 +200,6 @@ void read_eight_bytes(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_088375E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tail_after_two_virtuals(rt, ctx, 0x0892B904u, true);
-}
 // Two slot calls on the descriptor a1: the first on the object at a2 + (desc[+0x18] >> 1) through desc[+0x14] (a virtual slot when
 // bit 0 of desc[+0x18] is set, the slot value itself otherwise), the second on the object at that result + (desc[+0x20] >> 1)
 // through desc[+0x1C] the same way. Then 0x08B88F44(self, second result); v0 = self.
@@ -215,19 +212,11 @@ void func_08BFDE18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C0632C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; G[3] = word(rt, G[5] + 0x18u); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[4] = G[6] + G[2]; G[2] = G[3] & 1u; G[5] = word(rt, G[5] + 0x14u); if (G[2] != 0u) { G[2] = word(rt, G[4]); G[2] += G[5]; G[2] = word(rt, G[2]); } else G[2] = G[5]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[16] + 0x1Cu); G[4] = G[3] + G[5]; } call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B88F44u); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 // Same two slot calls as the neighbouring functions (see func_08BEB9E4), then 0x08B88F44(self, second result); v0 = self.
 void func_08C07D78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; G[3] = word(rt, G[5] + 0x18u); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[4] = G[6] + G[2]; G[2] = G[3] & 1u; G[5] = word(rt, G[5] + 0x14u); if (G[2] != 0u) { G[2] = word(rt, G[4]); G[2] += G[5]; G[2] = word(rt, G[2]); } else G[2] = G[5]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[16] + 0x1Cu); G[4] = G[3] + G[5]; } call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B88F44u); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
-void func_08837738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tail_after_two_virtuals(rt, ctx, 0x0892B954u, true);
-}
 // Copy through a temporary slot: 0x0881BD98 fills the slot at frame + 0 and the object in it is converted by 0x0881B068 (a null
 // object reports message 0x08C98F48 through 0x08A5BB7C first); 0x0881AA7C makes the third argument of 0x08A950D0 (reference at
 // frame + 4, 0, that, 0x10); 0x0881B324 takes the object and the +0x14 word of the reference's holder; the owner a0 is released by
 // 0x08A5BAD8 when it is not the reference, and 0x08A5B9EC ends with the reference.
 void func_0881EF0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(4u); call_here(rt, ctx, 0x0881BD98u); G[4] = 0x08C98F48u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x0881B068u); G[16] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x0881AA7Cu); G[6] = G[2]; G[4] = G[17]; G[7] = 0x10u; G[5] = 0u; call_here(rt, ctx, 0x08A950D0u); G[2] = word(rt, frame.at(4u)); G[4] = G[16]; G[5] = word(rt, G[2] + 0x14u); call_here(rt, ctx, 0x0881B324u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// With a1 >= 2: a0 = the virtual +0x3C of the object a2 points at (checked), a1 = the same for the object at a2 + 4 (checked), then a
-// tail jump to 0x0892B92C(first, second). With a1 < 2 nothing happens.
-void func_0883768C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tail_after_two_virtuals(rt, ctx, 0x0892B92Cu, false);
-}
 // Calls the object that 0x088DCD28(a2) returns: its virtual +0x8C gives a count; for each i below the count its virtual +0x90 (object, i)
 // is asked, and every non-zero answer adds one to the word at +0x5C of self. The byte at +0x5B is 1 when every answer was non-zero, else 0.
 void func_088D0CCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = G[6]; G[20] = 1u; call_here(rt, ctx, 0x088DCD28u); G[4] = G[2]; G[3] = word(rt, G[2]); G[16] = G[2]; G[2] = word(rt, G[3] + 0x8Cu); call_here(rt, ctx, G[2]); G[19] = G[2]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = 0u; G[3] = word(rt, G[16]); do { G[5] = G[17]; G[2] = word(rt, G[3] + 0x90u); G[4] = G[16]; call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[2] = word(rt, G[18] + 0x5Cu); G[2] += 1u; put(rt, G[18] + 0x5Cu, G[2]); } else G[20] = 0u; G[17] += 1u; if (G[19] == G[17]) break; G[3] = word(rt, G[16]); } while (true); } store8(G[18] + 0x5Bu, G[20]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
@@ -265,15 +254,12 @@ void func_08BDA6D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 } // namespace gt::game
 
 #define HOT208(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_208::name, gt::ReturnKind::kind)
-HOT208(0x088375E0u, func_088375E0, Word);
 // HOT208(0x08BEB9E4u, func_08BEB9E4, Word);  // no comparable synthetic case yet
 // HOT208(0x08BF863Cu, func_08BF863C, Word);  // no comparable synthetic case yet
 // HOT208(0x08BFDE18u, func_08BFDE18, Word);  // no comparable synthetic case yet
 // HOT208(0x08C0632Cu, func_08C0632C, Word);  // no comparable synthetic case yet
 // HOT208(0x08C07D78u, func_08C07D78, Word);  // no comparable synthetic case yet
-HOT208(0x08837738u, func_08837738, Word);
 // HOT208(0x0881EF0Cu, func_0881EF0C, Word);  // no comparable synthetic case yet
-HOT208(0x0883768Cu, func_0883768C, Word);
 // HOT208(0x088D0CCCu, func_088D0CCC, Word);  // no comparable synthetic case yet
 // HOT208(0x088E649Cu, func_088E649C, Word);  // no comparable synthetic case yet
 // HOT208(0x089C9528u, func_089C9528, Word);  // no comparable synthetic case yet

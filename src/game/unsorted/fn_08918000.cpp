@@ -3,11 +3,17 @@
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
+#include "gt/functions/08B1.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
+#include <cmath>
 
 namespace gt::game {
 
@@ -293,6 +299,242 @@ GT_FUNCTION(0x08919114u, func_08919114, Float, (Game &game, u32 self, s32 index,
         sum = addend;
     }
     return sum;
+}
+
+// Plays the replay camera `self` along its current shot for the car `car`; a negative `cut` with no timer restarts the chase camera,
+// otherwise the shot's curves give position, target, angles, field of view, far plane, lens and the view matrix at self+0x10
+// (flags go to self+0x410). The third argument is not read.
+GT_FUNCTION(0x089193B8u, func_089193B8, Word, (Game &game, u32 self, u32 car, u32, u32 cut)) {
+    Frame frame(game, 0x160u);
+    const float kPi = float_of(0x40490FDBu);
+    const float kTwoPi = float_of(0x40C90FDBu);
+    const float kDegree = float_of(0x3C8EFA35u);
+    const u32 director = func_088DCD90(game, car, cut);
+    u32 list = word(game, self + 0x400u);
+    for (u32 offset = 0x64u; offset <= 0x70u; offset += 4u) put(game, frame.at(offset), 0u);
+    for (u32 offset = 0x84u; offset <= 0xA0u; offset += 4u) put(game, frame.at(offset), 0u);
+    u32 result = list;
+    u32 shot = 0u;
+    if (list != 0u) {
+        const u32 timer = word(game, self + 0x1FCu);
+        if (timer == 0u) {
+            if (signed_of(cut) < 0) {
+                put(game, word(game, self + 0x204u) + 8u, car);
+                put_float(game, self + 0x208u, float_at(game, self + 0x208u) + 0.2f);
+                const float speed = func_088D2BC8(game, word(game, car + 0x61Cu), float_at(game, self + 0x208u));
+                put_float(game, self + 0x80u, 38.0f);
+                put_float(game, self + 0x208u, speed);
+                func_0891A6A0(game, word(game, self + 0x204u), speed, 0.0f);
+                return func_0892632C(game, word(game, self + 0x204u), self + 0x10u);
+            }
+            list = 0u;  // no timer and no cut: handled as an empty shot list
+        } else {
+            const float now = float_at(game, self + 0x40Cu) + float_at(game, timer + 0x14u);
+            put_float(game, frame.at(0u), now);
+            shot = func_08918C84(game, self, timer, now);
+            put_float(game, self + 0x40Cu, float_at(game, self + 0x40Cu) + 0.5f);
+            const u32 span = word(game, self + 0x1FCu);
+            list = word(game, self + 0x400u);
+            result = list;
+            if (float_at(game, span + 0x18u) - float_at(game, span + 0x14u) < float_at(game, self + 0x40Cu)) put(game, self + 0x40Cu, 0u);
+        }
+    }
+    if (list == 0u) {
+        if (director == 0u) return result;
+        const u32 automatic = word(game, self + 0x1F8u);
+        if (automatic == 0u) return 0u;
+        shot = func_089190BC(game, self, car, cut, frame.at(0u));
+        result = shot;
+    }
+    if (shot == 0u) {
+        put8(game, self + 0xCCu, 0u);
+        return result;
+    }
+    const u32 previous = word(game, self + 0x200u);
+    const u32 reset_slot = frame.at(0x104u);
+    const u32 fresh_slot = frame.at(0x100u);
+    put(game, reset_slot, 0u);
+    put(game, fresh_slot, 0u);
+    if (shot != previous) {
+        put(game, self + 0x200u, shot);
+        func_08918BB8(game, self);
+        put8(game, self + 0xC0u, 1u);
+        const u32 generator = func_08B1ED60(game, 0x08CF28A8u);
+        put_float(game, self + 0x3F8u, func_08B1EFF8(game, generator));
+        put(game, reset_slot, 1u);
+        put(game, fresh_slot, 1u);
+    }
+    if (u8_at(game, self + 0x3FCu) == 1u) {
+        put8(game, self + 0x3FCu, 0u);
+        put(game, reset_slot, 1u);
+    }
+    float t;
+    const u32 timing = word(game, shot) & 0x30u;
+    if (timing == 0u) {
+        t = (float_at(game, frame.at(0u)) - float_at(game, shot + 4u)) / (float_at(game, shot + 8u) - float_at(game, shot + 4u));
+    } else if (timing == 0x10u) {
+        t = psp_mul(static_cast<float>(signed_of(word(game, self + 0x1F4u))) / float_at(game, shot + 8u), 60.0f);
+    } else {
+        t = 0.0f;
+    }
+    put8(game, self + 0x408u, 0u);
+    if (t < 0.0f) put8(game, self + 0x408u, 1u);
+    if (1.0f < t) put8(game, self + 0x408u, 1u);
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (1.0f < t) {
+        t = 1.0f;
+    }
+    if (word(game, fresh_slot) != 0u && 0.5f < t) put(game, fresh_slot, 0u);
+    const auto curve = [&](u32 offset) { return func_08907A44(game, word(game, shot + offset), u8_at(game, 0x08CF212Cu), t); };
+    const float px = curve(0x34u);
+    const float py = curve(0x38u);
+    const float pz = curve(0x3Cu);
+    put_float(game, frame.at(0x6Cu), pz);
+    put_float(game, frame.at(0x64u), px);
+    put_float(game, frame.at(0x68u), py);
+    put(game, frame.at(0x70u), 0u);
+    func_08918CDC(game, frame.at(0x54u), self, shot + 0x64u, 2u, t);
+    for (u32 k = 0u; k < 16u; k += 4u) put(game, frame.at(0x84u) + k, word(game, frame.at(0x54u) + k));
+    func_08918CDC(game, frame.at(0x44u), self, shot + 0x50u, 2u, t);
+    for (u32 k = 0u; k < 16u; k += 4u) put(game, frame.at(0x94u) + k, word(game, frame.at(0x44u) + k));
+    if (float_at(game, frame.at(0x84u)) < 0.0f) put_float(game, frame.at(0x84u), 0.0f);
+    if (float_at(game, frame.at(0x88u)) < 0.0f) put_float(game, frame.at(0x88u), 0.0f);
+    const float fov = curve(0x4Cu);
+    const float fov_low = float_at(game, shot + 0x5Cu);
+    const float fov_high = float_at(game, shot + 0x60u);
+    const u32 springs[4] = {self + 0x31Cu, self + 0x348u, self + 0x374u, self + 0x3A0u};
+    const u32 spring_values[4] = {frame.at(0x84u), frame.at(0x88u), frame.at(0x94u), frame.at(0x98u)};
+    if (word(game, reset_slot) != 0u) {
+        for (int k = 0; k < 4; ++k) func_08926384(game, springs[k], float_at(game, spring_values[k]));
+    }
+    float last_spring = 0.0f;
+    for (int k = 0; k < 4; ++k) {
+        last_spring = float_at(game, spring_values[k]);
+        put_float(game, spring_values[k], func_0892690C(game, springs[k], last_spring));
+    }
+    for (u32 k = 0u; k < 16u; k += 4u) put_float(game, self + 0x50u + k, float_at(game, frame.at(0x64u) + k));
+    const u32 target = frame.at(0xA4u);
+    const u32 mode = word(game, shot);
+    if (((mode & 0x200u) != 0u && word(game, fresh_slot) != 0u) || (mode & 0xCu) == 0u) {
+        const float tx = curve(0x40u);
+        const float ty = curve(0x44u);
+        const float tz = curve(0x48u);
+        put_float(game, target + 8u, tz);
+        put_float(game, target, tx);
+        put_float(game, target + 4u, ty);
+        put(game, target + 0xCu, 0u);
+    } else {
+        // f12 as the original leaves it at this call.
+        const u32 own = call_virtual(game, director, 0x38u, {director}, {(mode & 0x200u) != 0u ? t : last_spring}).v0;
+        put_float(game, target, float_at(game, own));
+        put_float(game, target + 4u, float_at(game, own + 4u) + float_at(game, 0x08CDDBB4u));
+        put_float(game, target + 8u, float_at(game, own + 8u));
+        put_float(game, target + 0xCu, float_at(game, own + 0xCu));
+    }
+    if ((word(game, shot) & 0x400u) != 0u) put_float(game, self + 0x3F8u, 1.0f);
+    const u32 view = self + 0x10u;
+    func_08918D88(game, self, view, shot);
+    const u32 offset_vector = frame.at(4u);
+    for (u32 k = 0u; k < 16u; k += 4u) put(game, offset_vector + k, word(game, frame.at(0x64u) + k));
+    const u32 yaw_slot = frame.at(0x10Cu);
+    const u32 roll_slot = frame.at(0x108u);
+    put(game, yaw_slot, self + 0x64u);
+    put(game, roll_slot, self + 0x68u);
+    func_08B4A8D4(game, offset_vector, offset_vector, target);
+    put_float(game, self + 0xA8u, std::sqrt(func_08B4A744(game, offset_vector)));
+    const u32 look = frame.at(0x34u);
+    for (u32 k = 0u; k < 16u; k += 4u) put(game, look + k, word(game, target + k));
+    func_08B4A8D4(game, look, look, frame.at(0x64u));
+    const u32 direction = frame.at(0x74u);
+    for (u32 k = 0u; k < 16u; k += 4u) put(game, direction + k, word(game, look + k));
+    const float distance = std::sqrt(func_08B4A744(game, direction));
+    const float length = std::sqrt(func_08B4A744(game, direction));
+    func_08B4A6A0(game, direction, 1.0f / length);
+    put_float(game, self + 0x60u, func_08B66E88(game, float_at(game, direction + 4u)));
+    put_float(game, self + 0x64u, func_08B66FBC(game, float_at(game, direction), float_at(game, direction + 8u)) - kPi);
+    const float sway = float_at(game, self + 0x3F8u);
+    func_08918CDC(game, frame.at(0x24u), self, shot + 0x6Cu, 1u, t);
+    put_float(game, self + 0x68u, psp_mul(sway, psp_mul(float_at(game, frame.at(0x24u)), kDegree)));
+    const float yaw = float_at(game, self + 0x64u);
+    if (kPi < yaw) {
+        put_float(game, self + 0x64u, yaw - kTwoPi);
+    } else if (yaw < -kPi) {
+        put_float(game, self + 0x64u, yaw + kTwoPi);
+    }
+    if ((word(game, shot) & 0x100u) != 0u) {
+        const float half = func_08B65F0C(game, 1.0f / ((distance + distance) / fov));
+        const float degrees = psp_mul(half + half, float_of(0x42652EE1u));
+        put_float(game, self + 0x80u, degrees);
+        if (degrees < fov_low) put_float(game, self + 0x80u, fov_low);
+        float clamped = float_at(game, self + 0x80u);
+        if (fov_high < clamped) {
+            clamped = fov_high;
+            put_float(game, self + 0x80u, fov_high);
+        }
+        put_float(game, self + 0x80u, func_08926140(game, clamped));
+    } else {
+        put_float(game, self + 0x80u, fov);
+    }
+    if ((word(game, shot) & 0xCu) != 0u) {
+        const u32 angles[4] = {self + 0x20Cu, self + 0x268u, self + 0x2C4u, self + 0x2F0u};
+        const u32 pitch_field = self + 0x60u;
+        if (word(game, reset_slot) != 0u) {
+            func_08926384(game, angles[0], float_at(game, pitch_field));
+            func_08926384(game, angles[1], float_at(game, word(game, yaw_slot)));
+            func_08926384(game, angles[2], float_at(game, word(game, roll_slot)));
+            func_08926384(game, angles[3], float_at(game, self + 0x80u));
+        }
+        put_float(game, pitch_field, func_08926EA0(game, angles[0], float_at(game, pitch_field), float_at(game, frame.at(0x84u))));
+        const float yaw_next = func_08926EA0(game, angles[1], float_at(game, word(game, yaw_slot)), float_at(game, frame.at(0x88u)));
+        put_float(game, word(game, yaw_slot), yaw_next);
+        const float roll_next = func_0892690C(game, angles[2], float_at(game, word(game, roll_slot)));
+        put_float(game, word(game, roll_slot), roll_next);
+        put_float(game, self + 0x80u, func_0892690C(game, angles[3], float_at(game, self + 0x80u)));
+    }
+    if ((word(game, shot) & 0xCu) == 4u) {
+        const float pitch = float_at(game, self + 0x60u);
+        const float lead = func_089260FC(game, pitch, psp_mul(float_at(game, self + 0x80u), kDegree), float_at(game, 0x08CDDBB0u));
+        put_float(game, self + 0x60u, pitch + lead);
+    }
+    const float scale = float_at(game, 0x08C8A88Cu);
+    const float fov_now = float_at(game, self + 0x80u);
+    const u32 heading = word(game, yaw_slot);
+    put_float(game, heading, float_at(game, heading) + psp_mul(psp_mul(psp_mul(float_at(game, frame.at(0x94u)), fov_now), 0.5f), kDegree));
+    put_float(game, self + 0x60u,
+              float_at(game, self + 0x60u) - psp_mul(psp_mul(psp_mul(float_at(game, frame.at(0x98u)), fov_now), 0.5f), kDegree));
+    const float near_limit = float_at(game, self + 0x414u);
+    const float angle = psp_mul(float_at(game, self + 0x80u), kDegree);
+    const float far_plane = psp_mul(near_limit, scale) / func_08B66604(game, angle);
+    put_float(game, self + 0x84u, far_plane);
+    if (far_plane < near_limit) put_float(game, self + 0x84u, near_limit);
+    if (1000.0f < float_at(game, self + 0x84u)) put_float(game, self + 0x84u, 1000.0f);
+    const float tangent = func_08B66604(game, psp_mul(angle, 0.5f));
+    const float lens = psp_mul(float_at(game, 0x08C8A888u) / (tangent + tangent), float_at(game, 0x08C8A880u));
+    put(game, self + 0x8Cu, truncated_word(lens));
+    func_08B4E648(game, view);
+    const u32 matrix = frame.at(0xC0u);
+    for (u32 k = 0u; k < 0x40u; k += 4u) put(game, matrix + k, 0u);
+    put_float(game, matrix + 0x30u, float_at(game, self + 0x50u));
+    put_float(game, matrix + 0x34u, float_at(game, self + 0x54u));
+    put_float(game, matrix + 0x38u, float_at(game, self + 0x58u));
+    put_float(game, matrix, 1.0f);
+    put_float(game, matrix + 0x14u, 1.0f);
+    put_float(game, matrix + 0x28u, 1.0f);
+    put_float(game, matrix + 0x3Cu, 1.0f);
+    func_08B4E9D4(game, view, matrix);
+    func_08B4F3B0(game, view, float_at(game, word(game, yaw_slot)));
+    func_08B4F2E4(game, view, float_at(game, self + 0x60u));
+    func_08B4F47C(game, view, -float_at(game, word(game, roll_slot)));
+    put_float(game, frame.at(0x20u), 1.0f);
+    put(game, frame.at(0x14u), 0u);
+    put(game, frame.at(0x18u), 0u);
+    put(game, frame.at(0x1Cu), 0u);
+    func_08B4A774(game, self + 0x1E4u, view, frame.at(0x14u));
+    const u32 flags = word(game, 0x08C8A87Cu);
+    put(game, self + 0x410u, flags);
+    if ((word(game, shot) & 0x1000u) != 0u) put(game, self + 0x410u, flags | 0x80u);
+    return flags | 0x80u;
 }
 
 // 0x08919E50 (a0 = object, 0x40-byte frame): constructor. Base 0x08926D60(this); the two vtable words at +0x20C /
@@ -700,6 +942,588 @@ GT_FUNCTION(0x0891AB20u, func_0891AB20, Void, (Game &game, u32 self, u32 value))
     put(game, frame.at(8), 0u);
     put_float(game, frame.at(0xCu), 1.0f);
     func_08B4A774(game, self + 0x1E4u, self + 0x10u, frame.at(0));
+}
+
+// Per-frame control of the object from the pad: moves its position (+0x1E4) and angles (+0x60..+0x68),
+// speed factor (+0xA4) and distance (+0x80), then rebuilds its matrix at +0x10.
+GT_FUNCTION(0x0891B028u, func_0891B028, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xB0u);
+    const u32 pad = func_089260EC(game, self);
+    const auto axis = [&](u32 index) { return call_virtual(game, pad, 0x30u, {pad, index}).f0; };
+    const auto button = [&](u32 index) { return call_virtual(game, pad, 0x1Cu, {pad, index}).v0; };
+
+    float stick_x = axis(0u);
+    float stick_y = axis(4u);
+    float side = -1.0f;
+    if (button(1u) == 0u) side = 0.0f;
+    float side_squared;
+    if (button(2u) != 0u) {
+        side_squared = 1.0f;
+        side = 1.0f;
+    } else {
+        side_squared = psp_mul(side, side);
+    }
+    float vertical = -1.0f;
+    if (button(3u) == 0u) vertical = 0.0f;
+    float vertical_squared;
+    if (button(4u) != 0u) {
+        vertical_squared = 1.0f;
+        vertical = 1.0f;
+    } else {
+        vertical_squared = psp_mul(vertical, vertical);
+    }
+    const u32 orbit = button(0x13u);
+    const u32 modifier = button(0x12u);
+    float x_curve;
+    float y_curve;
+    if (button(0x1Au) != 0u) {
+        stick_y = 0.0f;
+        stick_x = stick_y;
+        x_curve = stick_y;
+        y_curve = stick_y;
+    } else {
+        x_curve = psp_mul(stick_x, stick_x);
+        y_curve = psp_mul(stick_y, stick_y);
+    }
+    if (vertical < 0.0f) vertical_squared = -vertical_squared;
+    if (side < 0.0f) side_squared = -side_squared;
+    if (stick_x < 0.0f) x_curve = -x_curve;
+    if (stick_y < 0.0f) y_curve = -y_curve;
+    float move_x = 0.0f;
+    float move_y = 0.0f;
+    if (modifier == 0u) {
+        move_y = psp_mul(y_curve, 3.0f);
+        move_x = psp_mul(x_curve, 3.0f);
+    }
+    const float side_speed = psp_mul(side_squared, 3.0f);
+    const float vertical_speed = psp_mul(vertical_squared, 3.0f);
+    const u32 reset = button(0x1Cu);
+    const u32 angles = self + 0x60u;
+    if (reset != 0u && orbit != 0u) {
+        put_float(game, self + 0x80u, float_of(0x42180000u));
+        put(game, angles + 0x8u, 0u);
+    }
+
+    const u32 right = frame.at(0x10u);
+    const u32 matrix = self + 0x10u;
+    put(game, frame.at(0x10u), 0u);
+    put_float(game, frame.at(0x14u), 1.0f);
+    put(game, frame.at(0x18u), 0u);
+    put(game, frame.at(0x1Cu), 0u);
+    func_08B4A774(game, right, matrix, right);
+    float length = func_08B4A744(game, right);
+    func_08B4A6A0(game, right, 1.0f / std::sqrt(length));
+    const u32 forward = frame.at(0x20u);
+    put(game, frame.at(0x20u), 0u);
+    put(game, frame.at(0x24u), 0u);
+    put_float(game, frame.at(0x28u), 1.0f);
+    put(game, frame.at(0x2Cu), 0u);
+    func_08B4A774(game, forward, matrix, forward);
+    length = func_08B4A744(game, forward);
+    func_08B4A6A0(game, forward, 1.0f / std::sqrt(length));
+
+    float delta_x;
+    float delta_y;
+    float delta_z;
+    if (orbit != 0u) {
+        const float yaw = float_at(game, angles + 0x4u);
+        const float negated = -vertical_speed;
+        const float wave = func_08B662C4(game, yaw);
+        const float along_x = psp_mul(vertical_speed, wave);
+        const float other = func_08B66524(game, yaw);
+        const float along_z = psp_mul(negated, other);
+        const float shifted_x = along_x + 0.0f;
+        func_08B4A6A0(game, right, -side_speed);
+        const float zoom_step = move_y / 3.0f;
+        const float distance = float_at(game, self + 0x80u);
+        const float right_x = float_at(game, frame.at(0x10u));
+        const float minimum = float_of(0x358637BDu);
+        const float base_z = along_z + 0.0f;
+        delta_x = std::isnan(right_x) ? right_x + right_x : shifted_x + right_x;  // two NaNs: the original keeps the payload of right_x
+        const float right_y = float_at(game, frame.at(0x14u));
+        const float right_z = float_at(game, frame.at(0x18u));
+        delta_y = right_y + 0.0f;
+        float zoomed = distance + zoom_step;
+        delta_z = base_z + right_z;
+        if (zoomed < minimum) {
+            zoomed = minimum;
+        } else if (180.0f < zoomed) {
+            zoomed = 180.0f;
+        }
+        put_float(game, self + 0x80u, zoomed);
+    } else {
+        const float pitch = float_at(game, self + 0x60u);
+        const float back = -move_y;
+        const float wave_pitch = func_08B662C4(game, pitch);
+        const float yaw = float_at(game, angles + 0x4u);
+        const float scaled = psp_mul(move_y, wave_pitch);
+        const float other_yaw = func_08B66524(game, yaw);
+        const float forward_x = psp_mul(scaled, other_yaw);
+        const float other_pitch = func_08B66524(game, pitch);
+        const float height = psp_mul(back, other_pitch);
+        const float forward_x_base = forward_x + 0.0f;
+        const float strafe_z = psp_mul(move_x, other_yaw);
+        const float wave_yaw = func_08B662C4(game, yaw);
+        const float forward_z = psp_mul(scaled, wave_yaw);
+        const float strafe_x = psp_mul(move_x, wave_yaw);
+        delta_y = height + 0.0f;
+        const float forward_z_base = forward_z + 0.0f;
+        delta_x = forward_x_base + strafe_x;
+        delta_z = forward_z_base - strafe_z;
+    }
+
+    const u32 position = self + 0x1E4u;
+    put_float(game, frame.at(0x0u), delta_x);
+    put_float(game, frame.at(0x4u), delta_y);
+    put_float(game, frame.at(0x8u), delta_z);
+    put(game, frame.at(0xCu), 0u);
+    func_08B4A890(game, position, position, frame.at(0x0u));
+
+    float wrapped;
+    if (orbit == 0u) {
+        const float rate = float_of(0xBC23D70Au);
+        const float turn_pitch = psp_mul(side_speed, rate);
+        const float turn_yaw = psp_mul(vertical_speed, rate);
+        wrapped = float_at(game, self + 0x64u);
+        const float old_pitch = float_at(game, self + 0x60u);
+        wrapped = wrapped + turn_yaw;
+        put_float(game, self + 0x64u, wrapped);
+        put_float(game, self + 0x60u, old_pitch + turn_pitch);
+    } else {
+        const float roll = float_at(game, self + 0x68u);
+        const float turn_roll = psp_mul(move_x, float_of(0xBC23D70Au));
+        wrapped = float_at(game, self + 0x64u);
+        put_float(game, self + 0x68u, roll + turn_roll);
+    }
+    const u32 yaw_address = self + 0x64u;
+    if (float_of(0x40490FDBu) < wrapped) {
+        wrapped = wrapped - float_of(0x40C90FDBu);
+        put_float(game, self + 0x64u, wrapped);
+    } else if (wrapped < float_of(0xC0490FDBu)) {
+        put_float(game, self + 0x64u, wrapped + float_of(0x40C90FDBu));
+    }
+    float pitch_now = float_at(game, angles);
+    if (pitch_now < float_of(0xC0490FDBu)) {
+        pitch_now = float_of(0xC0490FDBu);
+        put_float(game, angles, pitch_now);
+    }
+    if (float_of(0x40490FDBu) < pitch_now) put_float(game, angles, float_of(0x40490FDBu));
+
+    if (modifier != 0u) {
+        float factor = float_at(game, self + 0xA4u);
+        const float push = -stick_y;
+        if (factor == 0.0f) {
+            factor = 1.0f;
+            put_float(game, self + 0xA4u, factor);
+        }
+        float sign = 1.0f;
+        if (!(0.0f <= push)) sign = -1.0f;
+        const float squared = psp_mul(push, push);
+        const float scale = func_08B67720(game, float_of(0x3F828F5Cu), std::isnan(squared) ? squared : psp_mul(sign, squared));
+        put_float(game, self + 0xA4u, psp_mul(factor, scale));
+    }
+
+    func_08B4E648(game, matrix);
+    const float position_z = float_at(game, position + 0x8u);
+    const float position_x = float_at(game, position);
+    const float position_y = float_at(game, position + 0x4u);
+    put_float(game, frame.at(0x50u), position_x);
+    put_float(game, frame.at(0x54u), position_y);
+    put_float(game, frame.at(0x58u), position_z);
+    put_float(game, frame.at(0x5Cu), 1.0f);
+    put_float(game, frame.at(0x20u), 1.0f);
+    put_float(game, frame.at(0x34u), 1.0f);
+    put_float(game, frame.at(0x48u), 1.0f);
+    put(game, frame.at(0x30u), 0u);
+    put(game, frame.at(0x40u), 0u);
+    put(game, frame.at(0x24u), 0u);
+    put(game, frame.at(0x44u), 0u);
+    put(game, frame.at(0x28u), 0u);
+    put(game, frame.at(0x38u), 0u);
+    put(game, frame.at(0x2Cu), 0u);
+    put(game, frame.at(0x3Cu), 0u);
+    put(game, frame.at(0x4Cu), 0u);
+    func_08B4E9D4(game, matrix, forward);
+    func_08B4F3B0(game, matrix, float_at(game, yaw_address));
+    func_08B4F2E4(game, matrix, float_at(game, angles));
+    return func_08B4F47C(game, matrix, float_at(game, angles + 0x8u));
+}
+
+// Per-frame orientation update for the driver state (state) and transform (world).
+// The frame is 0x2E0 and the callees take addresses of its blocks, so every block is written where the original writes it.
+GT_FUNCTION(0x0891B7D0u, func_0891B7D0, Void, (Game &game, u32 state, u32 world)) {
+    Frame frame(game, 0x2E0u);
+    const u32 incoming = world + 0x50u;  // the incoming orientation
+    const u32 angle_x = state + 0x2Cu;
+    const u32 angle_z = state + 0x84u;
+    const u32 angles = state + 0xB0u;
+    const u32 position = world + 0x40u;  // the incoming position
+    const auto slot = [&](u32 offset) { return frame.at(offset); };
+    const auto load = [&](u32 offset) { return word(game, slot(offset)); };
+    const auto store = [&](u32 offset, u32 value) { put(game, slot(offset), value); };
+    const auto load_f = [&](u32 offset) { return float_at(game, slot(offset)); };
+    const auto store_f = [&](u32 offset, float value) { put_float(game, slot(offset), value); };
+    const auto world_f = [&](u32 offset) { return float_at(game, world + offset); };
+
+    // word(state + 8) is the object func_088D351C / func_088D2D10 ask through +0x61C; the original reads the field at
+    // each of the three places, so it is read again there.
+    func_0891A8F0(game, state, world, word(game, state + 8u));
+    func_08B4E648(game, world);
+    if (u8_at(game, state + 0x28u) != 0u) {
+        func_08926384(game, angle_x, world_f(0x50u));
+        func_08926384(game, state + 0x58u, world_f(0x54u));
+        func_08926384(game, angle_z, world_f(0x58u));
+        put_float(game, angles, world_f(0x50u));
+        put_float(game, angles + 4u, world_f(0x54u));
+        put_float(game, angles + 8u, world_f(0x58u));
+        put_float(game, angles + 0xCu, world_f(0x5Cu));
+        put8(game, state + 0x28u, 0u);
+    }
+
+    // The transform's position as the fourth row of the matrix at 0x1C0.
+    store(0x294u, world + 0x44u);
+    store(0x290u, world + 0x48u);
+    store_f(0x1F0u, world_f(0x40u));
+    store_f(0x1F4u, world_f(0x44u));
+    store_f(0x1F8u, world_f(0x48u));
+    store_f(0x1FCu, 1.0f);
+    store_f(0x1C0u, 1.0f);
+    store(0x1D0u, 0u);
+    store(0x1E0u, 0u);
+    store(0x1C4u, 0u);
+    store_f(0x1D4u, 1.0f);
+    store(0x1E4u, 0u);
+    store(0x1C8u, 0u);
+    store(0x1D8u, 0u);
+    store_f(0x1E8u, 1.0f);
+    store(0x1CCu, 0u);
+    store(0x1DCu, 0u);
+    store(0x1ECu, 0u);
+    func_08B4E9D4(game, world, slot(0x1C0u));
+
+    // Keep the three orientation angles within pi of the incoming ones (the pi and 2*pi constants are the asm's).
+    constexpr float kPi = 3.14159274f;     // 0x40490FDB
+    constexpr float kTwoPi = 6.28318548f;  // 0x40C90FDB
+    for (s32 i = 0; i != 3; ++i) {
+        const u32 at = angles + static_cast<u32>(i) * 4u;
+        const float target = float_at(game, incoming + static_cast<u32>(i) * 4u);
+        const float current = float_at(game, at);
+        const float distance = std::fabs(target - current);
+        if (kPi < distance) put_float(game, at, target < 0.0f ? current - kTwoPi : current + kTwoPi);
+    }
+
+    store_f(0x108u, float_at(game, incoming));
+    store_f(0x10Cu, float_at(game, incoming + 4u));
+    store_f(0x110u, float_at(game, incoming + 8u));
+    store_f(0x114u, float_at(game, incoming + 0xCu));
+    func_08B4A8D4(game, slot(0x108u), slot(0x108u), angles);
+    store_f(0x118u, load_f(0x108u));
+    store_f(0x11Cu, load_f(0x10Cu));
+    store_f(0x120u, load_f(0x110u));
+    store_f(0x124u, load_f(0x114u));
+    func_08B4A6A0(game, slot(0x118u), float_at(game, state + 0xC0u));
+    func_08B4A890(game, angles, angles, slot(0x118u));
+
+    const float first = func_08926784(game, angle_x, float_at(game, incoming));
+    store_f(0x78u, float_at(game, angles + 4u));
+    store_f(0x74u, first);
+    const float second = func_08926784(game, angle_z, float_at(game, incoming + 8u));
+    store_f(0x7Cu, second);
+    func_08B4F3B0(game, world, load_f(0x78u));
+    func_08B4F2E4(game, world, load_f(0x74u));
+    func_08B4F47C(game, world, load_f(0x7Cu));
+
+    for (u32 at = 0x188u; at <= 0x19Cu; at += 4u) store(at, 0u);
+    put8(game, slot(0x1B4u), 0u);
+    if (!(float_at(game, state + 0x10u) == 0.0f)) {  // `c.eq.s` against zero on the object's own +0x10 (bc1t skips)
+        store_f(0x3Cu, float_at(game, state + 0x20u));
+        store_f(0x40u, float_at(game, state + 0x24u));
+        func_0891B64C(game, slot(0x68u), state, slot(0x3Cu));
+        store_f(0x80u, load_f(0x68u));
+        store_f(0x84u, load_f(0x6Cu));
+        store_f(0x88u, load_f(0x70u));
+        store_f(0x34u, float_at(game, state + 0x10u));
+        store_f(0x38u, float_at(game, state + 0xCu));
+        func_0891B64C(game, slot(0x5Cu), state, slot(0x34u));
+        store_f(0x8Cu, load_f(0x5Cu));
+        store_f(0x90u, load_f(0x60u));
+        store_f(0x94u, load_f(0x64u));
+        func_088D351C(game, slot(0x158u), word(game, word(game, state + 8u) + 0x61Cu), slot(0x80u), slot(0x8Cu));
+        store_f(0x188u, load_f(0x158u));
+        store_f(0x18Cu, load_f(0x15Cu));
+        store_f(0x190u, load_f(0x160u));
+        store_f(0x194u, load_f(0x164u));
+        store_f(0x198u, load_f(0x168u));
+        store_f(0x19Cu, load_f(0x16Cu));
+        store_f(0x1A0u, load_f(0x170u));
+        store_f(0x1A4u, load_f(0x174u));
+        store_f(0x1A8u, load_f(0x178u));
+        store_f(0x1ACu, load_f(0x17Cu));
+        store_f(0x1B0u, load_f(0x180u));
+        put8(game, slot(0x1B4u), u8_at(game, slot(0x184u)));
+        if (u8_at(game, slot(0x184u)) == 1u) {
+            store_f(0x50u, load_f(0x8Cu));
+            store_f(0x54u, load_f(0x90u));
+            store_f(0x58u, load_f(0x94u));
+            func_08B4AA68(game, slot(0x50u), slot(0x50u), slot(0x1A0u));
+            store_f(0xA4u, load_f(0x50u));
+            store_f(0xA8u, load_f(0x54u));
+            store_f(0xACu, load_f(0x58u));
+            func_08B4E648(game, slot(0x200u));
+            func_08B4F47C(game, slot(0x200u), -load_f(0x7Cu));
+            func_08B4F2E4(game, slot(0x200u), -load_f(0x74u));
+            func_08B4F3B0(game, slot(0x200u), -load_f(0x78u));
+            // The matrix at 0x240: identity with the negated position in its fourth row.
+            store_f(0x270u, -float_at(game, position));
+            store_f(0x274u, -world_f(0x44u));
+            store_f(0x278u, -world_f(0x48u));
+            store_f(0x26Cu, 0.0f);
+            store_f(0x240u, 1.0f);
+            store(0x250u, 0u);
+            store(0x260u, 0u);
+            store(0x244u, 0u);
+            store_f(0x254u, 1.0f);
+            store(0x264u, 0u);
+            store(0x248u, 0u);
+            store(0x258u, 0u);
+            store_f(0x268u, 1.0f);
+            store(0x24Cu, 0u);
+            store(0x25Cu, 0u);
+            store_f(0x27Cu, 1.0f);
+            func_08B4E9D4(game, slot(0x200u), slot(0x240u));
+            store_f(0x128u, load_f(0xA4u));
+            store_f(0x12Cu, load_f(0xA8u));
+            store_f(0x130u, load_f(0xACu));
+            store_f(0x134u, 1.0f);
+            func_08B4A774(game, slot(0x138u), slot(0x200u), slot(0x128u));
+        }
+        // The matrix at 0x240 again, this time with the angle in its fourth row.
+        store_f(0x270u, float_at(game, state + 0x10u));
+        store_f(0x26Cu, 0.0f);
+        store_f(0x240u, 1.0f);
+        store(0x250u, 0u);
+        store(0x260u, 0u);
+        store(0x244u, 0u);
+        store_f(0x254u, 1.0f);
+        store(0x264u, 0u);
+        store(0x274u, 0u);
+        store(0x248u, 0u);
+        store(0x258u, 0u);
+        store_f(0x268u, 1.0f);
+        store(0x278u, 0u);
+        store_f(0x27Cu, 1.0f);
+        store(0x24Cu, 0u);
+        store(0x25Cu, 0u);
+        func_08B4E9D4(game, world, slot(0x240u));
+        store(0x1F4u, 0xFFFFFFFFu);
+        store(0x1F0u, 0u);
+        store(0xF8u, 0u);
+        store(0xFCu, 0u);
+        store(0x100u, 0u);
+        store_f(0x104u, 1.0f);
+        func_08B4A774(game, position, world, slot(0xF8u));
+        store_f(0x98u, float_at(game, position));
+        store_f(0x9Cu, world_f(0x44u) + 100.0f);
+        store_f(0xA0u, world_f(0x48u));
+        if (func_088D2D10(game, word(game, word(game, state + 8u) + 0x61Cu), slot(0x1C0u), slot(0x98u)) != 0u) {
+            store_f(0xA4u, load_f(0x1C0u));
+            store_f(0xA8u, load_f(0x1C4u));
+            store_f(0xACu, load_f(0x1C8u));
+            store_f(0x240u, load_f(0x1DCu));
+            store_f(0x244u, load_f(0x1E0u));
+            store_f(0x248u, load_f(0x1E4u));
+            store_f(0x24Cu, load_f(0x1E8u));
+            if (1.0f <= load_f(0x1E0u)) {
+                store_f(0x148u, 0.0f);
+                store_f(0x14Cu, 0.0f);
+                store_f(0x150u, 0.0f);
+                store_f(0x154u, 1.0f);
+            } else {
+                // The half-angle pair sqrt((1 - w) / 2), sqrt((w + 1) / 2) and the axis built from the matrix.
+                const float low_half = std::sqrt(psp_mul(1.0f - load_f(0x1E0u), 0.5f));
+                const float high_half = std::sqrt(psp_mul(load_f(0x1E0u) + 1.0f, 0.5f));
+                store_f(0x44u, 0.0f);
+                store_f(0x48u, 1.0f);
+                store_f(0x4Cu, 0.0f);
+                store(0x04u, slot(0x240u));
+                const u64 by_value = func_08BDCC84(game, slot(0x44u), slot(0x04u));
+                const u32 by_low = static_cast<u32>(by_value);
+                const u32 by_high = static_cast<u32>(by_value >> 32);
+                store(0x28u, by_high);
+                store(0x284u, by_high);
+                store(0x24u, by_low);
+                store(0x280u, by_low);  // the delay slot of the next call
+                const u32 second_pair = func_08BDCC98(game, slot(0x24u));
+                store(0x08u, second_pair);
+                const u64 with_float = func_08BDCCA0(game, slot(0x08u), low_half);
+                const u32 with_low = static_cast<u32>(with_float);
+                const u32 with_high = static_cast<u32>(with_float >> 32);
+                store(0x30u, with_high);
+                store(0x280u, with_low);
+                store(0x284u, with_high);
+                store(0x2Cu, with_low);
+                const u32 pair_pointer = word(game, with_low);  // the pair above: 0x24, whose +4 holds 0x04
+                const u32 matrix_pointer = word(game, word(game, pair_pointer + 4u));  // 0x04 holds the matrix at 0x240
+                store_f(0xB0u, float_at(game, matrix_pointer));
+                store_f(0xB4u, float_at(game, matrix_pointer + 4u));
+                store_f(0xB8u, float_at(game, matrix_pointer + 8u));
+                func_08BAE2B0(game, slot(0xBCu), word(game, pair_pointer), slot(0xB0u));
+                func_08BBBEF8(game, slot(0x138u), slot(0xBCu));
+                func_08BBBECC(game, slot(0x128u), slot(0x138u), slot(0x30u));
+                store_f(0x148u, load_f(0x128u));
+                store_f(0x14Cu, load_f(0x12Cu));
+                store_f(0x150u, load_f(0x130u));
+                store_f(0x154u, high_half);
+            }
+            // Both half-angle paths land here.
+            const float angle = psp_mul(float_at(game, state + 0x1Cu), 0.5f);
+            const u64 rotation = func_08B70F28(game, angle);
+            const u32 rot_low = static_cast<u32>(rotation);
+            const u32 rot_high = static_cast<u32>(rotation >> 32);
+            const u64 sine = func_08B65DE0(game, rot_low, rot_high);
+            const u32 sine_low = static_cast<u32>(sine);
+            const u32 sine_high = static_cast<u32>(sine >> 32);
+            const float sin_half = func_08B71EC8(game, sine_low, sine_high);
+            const u64 cosine = func_08B65CB4(game, rot_low, rot_high);
+            const u32 cos_low = static_cast<u32>(cosine);
+            const u32 cos_high = static_cast<u32>(cosine >> 32);
+            const float cos_half = func_08B71EC8(game, cos_low, cos_high);
+            store_f(0x20Cu, cos_half);
+            store_f(0x204u, sin_half);
+            store(0x208u, 0u);
+            store_f(0x200u, 0.0f);
+            const u64 axis = func_08BAC248(game, slot(0x148u), slot(0x200u));
+            const u32 a = static_cast<u32>(axis);
+            const u32 b = static_cast<u32>(axis >> 32);
+            const float aw = float_at(game, a), ax = float_at(game, a + 4u), ay = float_at(game, a + 8u),
+                        az = float_at(game, a + 0xCu);
+            const float bw = float_at(game, b), bx = float_at(game, b + 4u), by = float_at(game, b + 8u),
+                        bz = float_at(game, b + 0xCu);
+            // The quaternion product, in the original's operation order (store order: w, x, y, z).
+            const float p_aw_by = psp_mul(aw, by);
+            const float p_aw_bw = psp_mul(aw, bw);
+            const float p_ay_bx = psp_mul(ay, bx);
+            const float p_ax_bw = psp_mul(ax, bw);
+            const float p_ax_by = psp_mul(ax, by);
+            const float p_az_bz = psp_mul(az, bz);
+            const float p_ay_bw = psp_mul(ay, bw);
+            const float p_aw_bx = psp_mul(aw, bx);
+            float x = p_ax_by - p_ay_bx;
+            float w = p_az_bz - p_aw_bw;
+            const float p_aw_bz = psp_mul(aw, bz);
+            float z = p_aw_bx - p_ax_bw;
+            float y = p_ay_bw - p_aw_by;
+            const float p_ax_bx = psp_mul(ax, bx);
+            const float p_ax_bz = psp_mul(ax, bz);
+            const float p_ay_bz = psp_mul(ay, bz);
+            const float p_az_bw = psp_mul(az, bw);
+            const float p_az_bx = psp_mul(az, bx);
+            w = w - p_ax_bx;
+            z = z + p_ay_bz;
+            const float p_ay_by = psp_mul(ay, by);
+            const float p_az_by = psp_mul(az, by);
+            x = x + p_aw_bz;
+            y = y + p_ax_bz;
+            w = w - p_ay_by;
+            z = z + p_az_by;
+            x = x + p_az_bw;
+            y = y + p_az_bx;
+            store_f(0x154u, w);
+            put_float(game, state + 0xD4u, x);
+            put_float(game, state + 0xD8u, y);
+            put_float(game, state + 0xDCu, z);
+            put_float(game, state + 0xE0u, w);
+            store_f(0xB0u, -float_at(game, state + 0xE4u));
+            store_f(0xB4u, -float_at(game, state + 0xE8u));
+            store_f(0xB8u, -float_at(game, state + 0xECu));
+            store_f(0x148u, x);
+            store_f(0x14Cu, y);
+            store_f(0x150u, z);
+            const u64 negated = func_08BAE278(game, slot(0x148u), slot(0xB0u));
+            const u32 neg_low = static_cast<u32>(negated);
+            const u32 neg_high = static_cast<u32>(negated >> 32);
+            func_08BAC284(game, slot(0xBCu), neg_low, neg_high);
+            const u64 turned = func_08BDCCB8(game, slot(0xA4u), slot(0xBCu));
+            const u32 turned_low = static_cast<u32>(turned);
+            const u32 turned_high = static_cast<u32>(turned >> 32);
+            store(0x00u, slot(0x240u));
+            func_08BAE2FC(game, slot(0x138u), turned_low, turned_high);
+            // The pitch correction: world's height above the surface the matrix at 0x240 describes.
+            store_f(0x128u, float_at(game, load(0x00u)));
+            store_f(0x12Cu, float_at(game, load(0x00u) + 4u));
+            store_f(0x130u, float_at(game, load(0x00u) + 8u));
+            const float slope = func_08BBBEC4(game, slot(0x138u), slot(0x128u));
+            const float numerator = slope + load_f(0x24Cu);
+            const float height = load_f(0xA8u) - numerator / load_f(0x244u);
+            put_float(game, world + 0x3Cu, 1.0f);
+            put_float(game, world + 0x30u, load_f(0xA4u));
+            put_float(game, world + 0x38u, load_f(0xACu));
+            put_float(game, world + 0x34u, height);
+            store_f(0xA8u, height);
+        }
+    }
+    // The tail: the world transform, the orientation, and the angle of the final matrix.
+    store(0xE8u, 0u);
+    store(0xECu, 0u);
+    store(0xF0u, 0u);
+    store_f(0xF4u, 1.0f);
+    func_08B4A774(game, position, world, slot(0xE8u));
+    func_08916468(game, func_08916474(game), position);
+    const u32 orientation = func_08916474(game);
+    store_f(0xD8u, float_at(game, state + 0xD4u));
+    store_f(0xDCu, float_at(game, state + 0xD8u));
+    store_f(0xE0u, float_at(game, state + 0xDCu));
+    store_f(0xE4u, float_at(game, state + 0xE0u));
+    func_089163C4(game, orientation, slot(0xD8u));
+    (void)func_08916474(game);
+    func_089161DC(game, float_at(game, state + 0xCu), float_at(game, state + 0x10u));
+    put_float(game, state + 0xC4u, float_at(game, position));
+    put_float(game, state + 0xC8u, world_f(0x44u));
+    put_float(game, state + 0xCCu, world_f(0x48u));
+    put_float(game, state + 0xD0u, 1.0f);
+    if (u8_at(game, state + 0x29u) != 0u) {
+        store_f(0x274u, 20.0f);  // 0x41A0
+        store_f(0x27Cu, 1.0f);
+        store_f(0x240u, 1.0f);
+        store(0x250u, 0u);
+        store(0x260u, 0u);
+        store(0x270u, 0u);
+        store(0x244u, 0u);
+        store_f(0x254u, 1.0f);
+        store(0x264u, 0u);
+        store(0x248u, 0u);
+        store(0x258u, 0u);
+        store_f(0x268u, 1.0f);
+        store(0x278u, 0u);
+        store(0x24Cu, 0u);
+        store(0x25Cu, 0u);
+        store(0x26Cu, 0u);
+        func_08B4E9D4(game, world, slot(0x240u));
+        func_08B4F2E4(game, world, -1.57079637f);  // 0xBFC90FDB
+    } else {
+        store_f(0x274u, float_at(game, state + 0x14u));
+        store_f(0x278u, float_at(game, state + 0x18u));
+        store_f(0x27Cu, 1.0f);
+        store_f(0x240u, 1.0f);
+        store(0x250u, 0u);
+        store(0x260u, 0u);
+        store(0x270u, 0u);
+        store(0x244u, 0u);
+        store_f(0x254u, 1.0f);
+        store(0x264u, 0u);
+        store(0x248u, 0u);
+        store(0x258u, 0u);
+        store_f(0x268u, 1.0f);
+        store(0x24Cu, 0u);
+        store(0x25Cu, 0u);
+        store(0x26Cu, 0u);
+        func_08B4E9D4(game, world, slot(0x240u));
+    }
+    store(0xC8u, 0u);
+    store(0xCCu, 0u);
+    store(0xD0u, 0u);
+    store_f(0xD4u, 1.0f);
+    func_08B4A774(game, position, world, slot(0xC8u));
 }
 
 } // namespace gt::game

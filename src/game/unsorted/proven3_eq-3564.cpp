@@ -94,15 +94,6 @@ void for_each_node(Runtime &rt, AllegrexContext &ctx, u32 head, u32 high, u32 sl
     }
 }
 
-void func_08A8AEB0(Runtime &rt, AllegrexContext &ctx) { check_then_tail(rt, ctx, 0x08A76AB4u, 0x08A8ADC0u); }
-void func_08AB2DC0(Runtime &rt, AllegrexContext &ctx) { check_then_tail(rt, ctx, 0x08A70EC8u, 0x08AB2CD4u); }
-void func_08AB9FC0(Runtime &rt, AllegrexContext &ctx) { for_each_by_link(rt, ctx, 0x08CFFA28u, 0x08D00000u, 4u, 0x14u); }
-void func_08ABA1B4(Runtime &rt, AllegrexContext &ctx) { for_each_by_link(rt, ctx, 0x08CFFA24u, 0x08D00000u, 8u, 0x10u); }
-void func_08ABB16C(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D77184u, 0x08D70000u, 0x68u); }
-void func_08ABB1B8(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D77184u, 0x08D70000u, 0x64u); }
-void func_08B0D178(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D7734Cu, 0x08D70000u, 0x8u); }
-void func_08B0D1C4(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D7734Cu, 0x08D70000u, 0xCu); }
-
 // Tail call of 0x08ACC8F0 with the word a0 points to.
 
 }  // namespace
@@ -110,11 +101,3 @@ void func_08B0D1C4(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0
 }  // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3564_p3::name, gt::ReturnKind::Word)
-NEWM(0x08A8AEB0u, func_08A8AEB0);
-NEWM(0x08AB2DC0u, func_08AB2DC0);
-NEWM(0x08AB9FC0u, func_08AB9FC0);
-NEWM(0x08ABA1B4u, func_08ABA1B4);
-NEWM(0x08ABB16Cu, func_08ABB16C);
-NEWM(0x08ABB1B8u, func_08ABB1B8);
-NEWM(0x08B0D178u, func_08B0D178);
-NEWM(0x08B0D1C4u, func_08B0D1C4);

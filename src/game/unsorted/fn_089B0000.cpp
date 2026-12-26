@@ -618,6 +618,77 @@ GT_FUNCTION(0x089B1FCCu, func_089B1FCC, Void, (Game &game, u32 self, u32 second)
     func_089AFA10(game, self, block, self + 0x18u);
 }
 
+// Pushes a page of count elements from source onto the render context, taking the page argument and leaving a0 unused.
+GT_FUNCTION(0x089B2014u, MRenderContext_pushPage, Void, (Game &game, u32, u32 argument, u32 count, u32 source)) {
+    Frame frame(game, 0x60u);
+    if (static_cast<s32>(count) <= 0) return;
+    put(game, frame.at(0x1Cu), 0u);
+    put(game, frame.at(0x20u), 0u);
+    put(game, frame.at(0x24u), 0u);
+    u32 object = word(game, source);
+    if (object == 0u) {
+        gt_core_null_object_check(game);
+        object = word(game, source);
+    }
+    if (call_virtual(game, object, 0x78u, {object}).v0 != 0u) {
+        object = word(game, source);
+        if (object == 0u) {
+            gt_core_null_object_check(game);
+            object = word(game, source);
+        }
+        count = call_virtual(game, object, 0x7Cu, {object}).v0;
+        const u32 end = word(game, frame.at(0x20u));
+        const u32 begin = word(game, frame.at(0x1Cu));
+        const u32 capacity = (end - begin) >> 2;
+        put(game, frame.at(0x08u), 0u);
+        if (count < capacity) {
+            func_08BF9B6C(game, frame.at(0x1Cu), begin + count * 4u, end);
+        } else {
+            func_08BFB68C(game, frame.at(0x1Cu), end, count - capacity, frame.at(0x08u));
+        }
+        for (u32 index = 0u; count != 0u;) {
+            const u32 element = word(game, source);
+            const u32 slot = word(game, frame.at(0x1Cu)) + index * 4u;
+            if (element == 0u) gt_core_null_object_check(game);
+            call_virtual(game, element, 0x84u, {frame.at(0x14u), element, index});
+            func_089A354C(game, frame.at(0x18u), frame.at(0x14u));
+            put(game, slot, word(game, frame.at(0x18u)));
+            gt_core_holder_destroy(game, frame.at(0x18u));
+            gt_core_holder_destroy(game, frame.at(0x14u));
+            ++index;
+            if (count == index) break;
+        }
+    } else {
+        const u32 end = word(game, frame.at(0x20u));
+        const u32 begin = word(game, frame.at(0x1Cu));
+        const u32 capacity = (end - begin) >> 2;
+        put(game, frame.at(0x04u), 0u);
+        if (count < capacity) {
+            func_08BF9B6C(game, frame.at(0x1Cu), begin + count * 4u, end);
+        } else {
+            func_08BFB68C(game, frame.at(0x1Cu), end, count - capacity, frame.at(0x04u));
+        }
+        u32 cursor = source;
+        for (u32 index = 0u; count != 0u;) {
+            const u32 slot = word(game, frame.at(0x1Cu)) + index * 4u;
+            func_089A354C(game, frame.at(0x10u), cursor);
+            put(game, slot, word(game, frame.at(0x10u)));
+            gt_core_holder_destroy(game, frame.at(0x10u));
+            ++index;
+            cursor += 4u;
+            if (count == index) break;
+        }
+    }
+    func_089AB370(game, frame.at(0x0Cu), argument);
+    const u32 container = word(game, frame.at(0x0Cu));
+    if (container == 0u) gt_core_null_object_check(game);
+    func_089B1FCC(game, container, frame.at(0x1Cu));
+    gt_core_holder_destroy(game, frame.at(0x0Cu));
+    func_08BF8B48(game, word(game, frame.at(0x1Cu)), word(game, frame.at(0x20u)));
+    const u32 begin = word(game, frame.at(0x1Cu));
+    if (begin != 0u) func_08A5BC54(game, begin);
+}
+
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
 GT_FUNCTION(0x089B22A4u, func_089B22A4, Void, (Game &game, u32 self, u32 value)) {
@@ -630,6 +701,113 @@ GT_FUNCTION(0x089B22A4u, func_089B22A4, Void, (Game &game, u32 self, u32 value))
     func_089AFA10(game, self, first_area, second_area);
     frame.close();
     func_089AB8A8(game, self);
+}
+
+// Script binding of `self`'s class: calls its virtual +0x108 for a temporary string, renews the weak reference at +0x38 with
+// the object from 0x08A76A94, then registers every method and attribute (name, handler or 8-byte descriptor).
+GT_FUNCTION(0x089B25B4u, func_089B25B4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x100u);
+    const u32 name_slot = frame.at(4u);
+    const u32 virtual_method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, name_slot, 0x08CA50C4u, frame.at(1u));
+    call_pointer(game, virtual_method, {self, name_slot});
+    const u32 text = word(game, name_slot);
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, header);
+    }
+
+    const u32 created = func_08A76A94(game);
+    if (created != 0u) gt_core_object_retain_weak(game, created);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, created);
+
+    const auto method = [&](u32 name, u32 handler) { return func_08B87108(game, self, name, handler); };
+    const auto attribute = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    // Copies one 8-byte constant describing a property to the stack and gives the copy.
+    const auto property = [&](u32 offset, u32 source) {
+        const u32 high = word(game, source + 4u);
+        const u32 low = word(game, source);
+        const u32 copy = frame.at(offset);
+        put(game, copy, low);
+        put(game, copy + 4u, high);
+        return copy;
+    };
+    // The same with two constants (the copies are 8 bytes apart).
+    const auto property_pair = [&](auto registrar, u32 name, u32 offset, u32 first_source, u32 second_source) {
+        const u32 first_high = word(game, first_source + 4u);
+        const u32 second_high = word(game, second_source + 4u);
+        const u32 first_low = word(game, first_source);
+        const u32 second_low = word(game, second_source);
+        const u32 first = frame.at(offset);
+        const u32 second = frame.at(offset - 8u);
+        put(game, first, first_low);
+        put(game, first + 4u, first_high);
+        put(game, second, second_low);
+        put(game, second + 4u, second_high);
+        registrar(game, self, name, first, second);
+    };
+
+    method(0x08CA5200u, 0x089B2324u);
+    method(0x08CA520Cu, 0x089B2014u);
+    method(0x08CA5218u, 0x089B1D10u);
+    method(0x08CA5224u, 0x089AFE00u);
+    method(0x08CA5230u, 0x089B1820u);
+    func_08BFB644(game, self, 0x08CA523Cu, property(0xE0u, 0x08C8C8D8u));
+    func_08BFB644(game, self, 0x08CA524Cu, property(0xD8u, 0x08C8C8D0u));
+    func_08BFD13C(game, self, 0x08CA525Cu, property(0xD0u, 0x08C8C8C8u));
+    func_08BFD13C(game, self, 0x08CA526Cu, property(0xC8u, 0x08C8C8C0u));
+    method(0x08CA527Cu, 0x089AB5D8u);
+    method(0x08CA5284u, 0x089AEF20u);
+    method(0x08CA528Cu, 0x089AECECu);
+    method(0x08CA5298u, 0x089AEBE4u);
+    method(0x08CA52A8u, 0x089A890Cu);
+    method(0x08CA52B0u, 0x089A890Cu);
+    method(0x08CA52B8u, 0x089AB54Cu);
+    method(0x08CA52C4u, 0x089AB4F4u);
+    method(0x08CA52D8u, 0x089AB49Cu);
+    method(0x08CA52ECu, 0x089AB444u);
+    method(0x08CA52FCu, 0x089AB3ECu);
+    method(0x08CA530Cu, 0x089AF064u);
+    method(0x08CA5318u, 0x089AF1CCu);
+    func_08BFCC68(game, self, 0x08CA5324u, property(0xC0u, 0x08C8C8B8u));
+    func_08BFCC68(game, self, 0x08CA5334u, property(0xB8u, 0x08C8C8B0u));
+    method(0x08CA5344u, 0x089AEB0Cu);
+    method(0x08CA5350u, 0x089AD804u);
+    func_08B8D51C(game, self, 0x08CA5364u, 0x089AD804u, 0u);
+    method(0x08CA536Cu, 0x089AE690u);
+    method(0x08CA5378u, 0x089AE57Cu);
+    method(0x08CA5388u, 0x089AD88Cu);
+    method(0x08CA5398u, 0x089AB3B0u);
+    method(0x08CA53A8u, 0x089AD9FCu);
+    method(0x08CA53BCu, 0x089ADA98u);
+    method(0x08CA53D0u, 0x089ABA7Cu);
+    property_pair(func_08BFB06C, 0x08CA53E8u, 0xB0u, 0x08C8C8A8u, 0x08C8C8A0u);
+    property_pair(func_08BFB4E0, 0x08CA53F0u, 0xA0u, 0x08C8C898u, 0x08C8C890u);
+    attribute(0x08CA53FCu, 0x089ADB38u);
+    property_pair(func_08BFB06C, 0x08CA5404u, 0x90u, 0x08C8C888u, 0x08C8C880u);
+    attribute(0x08CA540Cu, 0x089ADC30u);
+    attribute(0x08CA541Cu, 0x089A8918u);
+    attribute(0x08CA5428u, 0x089ADD40u);
+    property_pair(func_08BFB364, 0x08CA5440u, 0x80u, 0x08C8C878u, 0x08C8C870u);
+    property_pair(func_08BFB1E8, 0x08CA5448u, 0x70u, 0x08C8C868u, 0x08C8C860u);
+    property_pair(func_08BFB06C, 0x08CA5450u, 0x60u, 0x08C8C858u, 0x08C8C850u);
+    attribute(0x08CA5460u, 0x089ADE38u);
+    attribute(0x08CA5474u, 0x089B04FCu);
+    func_08BEEBB4(game, self, 0x08CA5480u, 0u, 0x089AB9FCu);
+    func_08BEEBB4(game, self, 0x08CA5490u, 0u, 0x089AFF8Cu);
+    func_08B8D51C(game, self, 0x08CA54A0u, 0x089ADF28u, 0u);
+    method(0x08CA54ACu, 0x089ADF70u);
+    func_08BFCFA0(game, self, 0x08CA54C0u, property(0x50u, 0x08C8C848u));
+    property_pair(func_08BFB06C, 0x08CA54D4u, 0x48u, 0x08C8C840u, 0x08C8C838u);
+    property_pair(func_08BFB06C, 0x08CA54E4u, 0x38u, 0x08C8C830u, 0x08C8C828u);
+    func_08BFCE04(game, self, 0x08CA54F4u, property(0x28u, 0x08C8C820u));
+    func_08BFCC68(game, self, 0x08CA5504u, property(0x20u, 0x08C8C818u));
+    func_08BFCC68(game, self, 0x08CA551Cu, property(0x18u, 0x08C8C810u));
+    func_08BFCC68(game, self, 0x08CA5534u, property(0x10u, 0x08C8C808u));
+    func_08BFCC68(game, self, 0x08CA554Cu, property(0x08u, 0x08C8C800u));
+    return method(0x08CA5564u, 0x089AC020u);
 }
 
 // Writes at a0 the point at a1 plus (1 - t) * pair / 2, with pair = (a1+8, a1+0xC) and t = f12, and t * pair at a0+8

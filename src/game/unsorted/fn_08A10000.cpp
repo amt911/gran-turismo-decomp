@@ -736,6 +736,147 @@ GT_FUNCTION(0x08A12FB8u, func_08A12FB8, Word, (Game &game, u32 self)) {
     return value;
 }
 
+// func_08A13004(self): under the lock at self + 0x10 (func_08B34888; the unlock func_08B34B24 is the tail call). Nothing
+// when byte +0x1F4 is 0, or when byte +0x782 is set and byte +0x1F7 is 0. Two five-word records sit at +0x1CC and +0x1E0
+// (the second's first word is the one the comparisons use), a third at +0x78..+0x88 (+0x8C..+0x9C is its previous copy).
+// With byte +0x1F7 set and func_08ACCC20(self + 0x240) == 0 the pair +0x1C0 / +0x1C4 is cleared. When both are zero:
+// +0x84 / +0x98 = 0, func_08A128EC / func_08A128FC reset the records, func_08ACCFF8(self + 0x240, 0, rec->+0x1E0, 0) finds
+// an entry (none: done) that func_08A12B60 and the copy +0x78..+0x88 take (byte +0x1F8 cleared unless byte +0x18D, byte
+// +0x781 = old +0x1F7, +0x1F7 = 0). Otherwise the records are saved in the frame, and with byte +0x18D set
+// func_08ACD284(self + 0x240, +0x784) minus +0x80 decides: below -6006 the saved records are written back, from 3004 up
+// the records are re-synchronised (func_08A129EC / func_08A128FC), in between nothing. The previous copy +0x8C..+0x9C is
+// taken, func_08ACCFF8 looks up again and refreshes +0x78..+0x88, and while +0x84 < +0x1E0 the saved records come back
+// (byte +0x1FB clear) or the synchronising loop runs. The end sets +0x1C0 = +0x84, +0x1C4 = 0, byte +0x1F5 = 1 and,
+// when byte +0x1FA is 0 and func_08ACCE04(self + 0x240) is not 0, the bytes +0x780 / +0x1FB / +0x1FA = 1.
+GT_FUNCTION(0x08A13004u, func_08A13004, Word, (Game &game, u32 self)) {
+    const u32 lock = self + 0x10u;
+    Frame frame(game, 0x50u);
+    func_08B34888(game, lock);
+    u32 guard = u8_at(game, self + 0x782u);
+    const u32 pending = u8_at(game, self + 0x1F7u);
+    const u32 active = u8_at(game, self + 0x1F4u);
+    const auto unlock = [&]() -> u32 {
+        frame.close();
+        return static_cast<u32>(func_08B34B24(game, lock));
+    };
+    if (active == 0u) return unlock();
+    if (pending != 0u) guard = 0u;
+    if (guard != 0u) return unlock();
+    const u32 table = self + 0x240u;
+    const u32 first = self + 0x1CCu;
+    const u32 second = self + 0x1E0u;
+    if (pending != 0u) {
+        if (func_08ACCC20(game) == 0u) {
+            put(game, self + 0x1C0u, 0u);
+            put(game, self + 0x1C4u, 0u);
+        }
+    }
+    // The end: +0x1C0 = +0x84, +0x1C4 = 0, byte +0x1F5 = 1, and the flags when the table accepts.
+    const auto finish = [&]() -> u32 {
+        const u32 value = word(game, self + 0x84u);
+        const u32 done = u8_at(game, self + 0x1FAu);
+        put(game, self + 0x1C0u, value);
+        put(game, self + 0x1C4u, 0u);
+        put8(game, self + 0x1F5u, 1u);
+        if (done != 0u) return unlock();
+        if (func_08ACCE04(game, table) == 0u) return unlock();
+        put8(game, self + 0x780u, 1u);
+        put8(game, self + 0x1FBu, 1u);
+        put8(game, self + 0x1FAu, 1u);
+        return unlock();
+    };
+    if ((word(game, self + 0x1C0u) | word(game, self + 0x1C4u)) == 0u) {
+        put(game, self + 0x84u, 0u);
+        put(game, self + 0x98u, 0u);
+        func_08A128EC(game, first);
+        func_08A128EC(game, second);
+        func_08A128FC(game, second);
+        const u32 entry = func_08ACCFF8(game, table, 0u, word(game, self + 0x1E0u), 0u);
+        if (entry == 0u) return unlock();
+        func_08A12B60(game, self);
+        const u32 w4 = word(game, entry + 0x10u);
+        const u32 w0 = word(game, entry);
+        const u32 w1 = word(game, entry + 4u);
+        const u32 w2 = word(game, entry + 8u);
+        const u32 w3 = word(game, entry + 0xCu);
+        const u32 kept = u8_at(game, self + 0x18Du);
+        put(game, self + 0x78u, w0);
+        put(game, self + 0x7Cu, w1);
+        put(game, self + 0x80u, w2);
+        put(game, self + 0x84u, w3);
+        put(game, self + 0x88u, w4);
+        if (kept == 0u) put8(game, self + 0x1F8u, 0u);
+        put8(game, self + 0x781u, pending);
+        put8(game, self + 0x1F7u, 0u);
+        return finish();
+    }
+    // The saved records.
+    constexpr u32 kSaved[10] = {0x1CCu, 0x1D0u, 0x1D4u, 0x1D8u, 0x1DCu, 0x1E0u, 0x1E4u, 0x1E8u, 0x1ECu, 0x1F0u};
+    for (u32 index = 0u; index < 10u; ++index) put(game, frame.at(index * 4u), word(game, self + kSaved[index]));
+    // Writes the saved records back.
+    const auto restore = [&] {
+        for (u32 index = 0u; index < 10u; ++index) put(game, self + kSaved[index], word(game, frame.at(index * 4u)));
+    };
+    // The synchronising loop over the two records.
+    const auto synchronise = [&] {
+        while (func_08A129EC(game, first, second) == 0u) func_08A128FC(game, first);
+        func_08A128FC(game, second);
+    };
+    func_08A128FC(game, first);
+    if (func_08A129EC(game, first, second) != 0u) func_08A128FC(game, second);
+    if (u8_at(game, self + 0x18Du) != 0u) {
+        const u32 reading = func_08ACD284(game, table, word(game, self + 0x784u));
+        const s32 difference = signed_of(reading - word(game, self + 0x80u));
+        if (difference < -0x1776) {
+            restore();
+        } else if (difference >= 0xBBC) {
+            synchronise();
+        }
+    }
+    const u32 copy_a = word(game, self + 0x78u);
+    const u32 copy_b = word(game, self + 0x7Cu);
+    const u32 copy_c = word(game, self + 0x84u);
+    const u32 copy_d = word(game, self + 0x88u);
+    const u32 key = word(game, self + 0x1E0u);
+    const u32 copy_e = word(game, self + 0x80u);
+    put(game, self + 0x8Cu, copy_a);
+    put(game, self + 0x90u, copy_b);
+    put(game, self + 0x94u, copy_e);
+    put(game, self + 0x98u, copy_c);
+    put(game, self + 0x9Cu, copy_d);
+    const u32 entry = func_08ACCFF8(game, table, 0u, key, 0u);
+    if (entry != 0u) {
+        const u32 w2 = word(game, entry + 0x10u);
+        const u32 w1 = word(game, entry + 4u);
+        const u32 w3 = word(game, entry + 8u);
+        const u32 w0 = word(game, entry);
+        const u32 w4 = word(game, entry + 0xCu);
+        put(game, self + 0x7Cu, w1);
+        put(game, self + 0x78u, w0);
+        put(game, self + 0x80u, w3);
+        put(game, self + 0x84u, w4);
+        put(game, self + 0x88u, w2);
+    }
+    const u32 limit = word(game, self + 0x84u);
+    const u32 current = word(game, self + 0x1E0u);
+    if (limit < current) {
+        bool again;
+        if (u8_at(game, self + 0x1FBu) == 0u) {
+            restore();
+            again = word(game, frame.at(0x14u)) < limit;
+        } else {
+            again = current < limit;
+        }
+        if (again) {
+            do {
+                synchronise();
+            } while (word(game, self + 0x1E0u) < word(game, self + 0x84u));
+        }
+    }
+    func_08B2DBE0(game);
+    return finish();
+}
+
 // func_08A133DC(this): under the lock +0x10, the virtual +0x18 updates this and the five words +0x78..+0x88
 // are copied out; with a texture (+0x78) the GU draws it (func_08B55AF8 and the 2D states), ending with
 // func_08B55B90.
@@ -928,6 +1069,66 @@ GT_FUNCTION(0x08A13B98u, func_08A13B98, Word, (Game &game, u32 self, u32 a1)) {
     put(game, self + 0x784u, a1);
     frame.close();
     return static_cast<u32>(func_08B34B24(game, block));
+}
+
+// Runs a state loop for the object at self, calling its enter/leave lock helpers and player setup; returns the quit byte when set.
+GT_FUNCTION(0x08A13BE0u, func_08A13BE0, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0xA0u);
+    const u32 path = frame.at(0u);
+    const u32 lock = self + 0x10u;
+    const u32 request = self + 0x178u;
+    const u32 player = self + 0x240u;
+    const u32 size = self + 0x5Cu;
+    for (u32 running = 0u;; running = 1u) {
+        (void)func_08A1369C(game, self, 0u);
+        (void)func_08B34888(game, lock);
+        put8(game, self + 0x1F9u, running);
+        put8(game, self + 0x40u, 0u);
+        (void)func_08B28C04(game, lock);
+        put8(game, self + 0x1F9u, 0u);
+        (void)func_08B34B24(game, lock);
+        const u32 quit = u8_at(game, self + 0x41u);
+        if (quit != 0u) {
+            return quit;
+        }
+        (void)func_08A13604(game, self, 0u);
+        (void)func_08B34888(game, lock);
+        (void)func_08A19AE4(game, request, self + 0x140u);
+        put(game, self + 0x1C4u, 0u);
+        put(game, self + 0x1C0u, 0u);
+        put(game, size + 4u, 0u);
+        put(game, size + 8u, 0u);
+        put(game, size + 0xCu, 0u);
+        put8(game, request + 0x15u, 0u);
+        put(game, self + 0xCu, 1u);
+        (void)func_08B34B24(game, lock);
+        (void)func_08A19A9C(game, request, path, 0x80u);
+        const u32 candidate = self + 0x1A0u;
+        const u32 extra = (word(game, candidate) != 0u && word(game, candidate + 4u) != 0u) ? candidate : 0u;
+        (void)func_08ACCCA0(game);
+        (void)func_08ACDEF0(game, player, path, extra);
+        if (func_08ACCCA8(game, player) != 0u && func_08A1369C(game, self, 2u) != 0u) {
+            (void)func_08ACCD2C(game, player);
+            (void)func_08ACE9DC(game, player, 0u, size);
+            (void)func_08ACCDFC(game);
+            if (func_08ACCC60(game, word(game, self + 0x784u)) != 0u) {
+                (void)func_08ACEB40(game, player, word(game, self + 0x784u), self + 0xA0u);
+                (void)func_08ACCC50(game);
+                const u32 state = func_08ACCC60(game, word(game, self + 0x784u));
+                put8(game, request + 0x15u, state);
+            }
+            (void)func_08B34888(game, lock);
+            (void)func_08ACD174(game, player, float_at(game, request + 0x18u));
+            (void)func_08A13654(game, self, 1u);
+            (void)func_08B34B24(game, lock);
+            (void)func_08A13604(game, self, 1u);
+            (void)func_08B28C44(game, self + 0x200u);
+            (void)func_08ACE760(game, player);
+            (void)func_08A13654(game, self, 0u);
+        }
+        (void)func_08A1369C(game, self, 3u);
+        (void)func_08ACDD14(game, player);
+    }
 }
 
 // 0x08A13E20 (a0 = object): block = 0x08A5BC20(0x7C0, 4); 0x08A12C54(block) (its result is v0 and is not stored); the word `block`

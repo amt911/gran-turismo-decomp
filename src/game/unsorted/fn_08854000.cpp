@@ -69,6 +69,44 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, u32 self, u32 table))
     }
 }
 
+// Defines seven script classes for the holder: each builds a symbol, allocates and initializes a sized object in the frame,
+// attaches its method table, registers it with the holder (reporting 0x08C9E0C8 when the holder is empty) and stores it in its global.
+GT_FUNCTION(0x088541F0u, func_088541F0, Void, (Game &game, u32 holder)) {
+    struct Class {
+        u32 symbol_slot;
+        u32 symbol;
+        u32 size;
+        u32 object_slot;
+        u32 methods;
+        u32 global;
+    };
+    static constexpr Class kClasses[] = {
+        {0x30u, 0x08C9E0B0u, 0x38u, 0x34u, 0x08C88ED4u, 0x08CE2D08u},
+        {0x28u, 0x08C9E0D0u, 0x1B0u, 0x2Cu, 0x08C889B8u, 0x08CE2D04u},
+        {0x20u, 0x08C9E0E8u, 0x60u, 0x24u, 0x08C8888Cu, 0x08CE2D00u},
+        {0x18u, 0x08C9E100u, 0x10u, 0x1Cu, 0x08C88850u, 0x08CE2CFCu},
+        {0x10u, 0x08C9E114u, 0x38u, 0x14u, 0x08C8879Cu, 0x08CE2CF8u},
+        {0x8u, 0x08C9E12Cu, 0x70u, 0xCu, 0x08C88640u, 0x08CE2CF4u},
+        {0x0u, 0x08C9E13Cu, 0x18u, 0x4u, 0x08C885F8u, 0x08CE2CF0u},
+    };
+    Frame frame(game, 0x60u);
+    const u32 handle = frame.at(0x38u);
+    for (const Class &entry : kClasses) {
+        func_08A69B3C(game, frame.at(entry.symbol_slot), entry.symbol);
+        const u32 object = func_08A5BC20(game, 0x5Cu, 4u);
+        func_08A54F3C(game, object, frame.at(entry.symbol_slot), entry.size);
+        put(game, frame.at(entry.object_slot), object);
+        (void)func_08A52AB0(game, handle, frame.at(entry.object_slot));
+        func_08A69D68(game, frame.at(entry.symbol_slot));
+        func_08854000(game, handle, entry.methods);
+        const u32 owner = word(game, holder);
+        if (owner == 0u) gt_core_null_object_check(game);
+        func_08A7CE50(game, owner, handle);
+        put(game, entry.global, word(game, handle));
+        gt_core_holder_destroy(game, handle);
+    }
+}
+
 GT_FUNCTION(0x08854634u, func_08854634, Word, (Game &game)) {
     return word(game, 0x08CE2D20u);
 }
@@ -351,6 +389,35 @@ GT_FUNCTION(0x088563A0u, MCarParameter_color, Void, (Game &game, u32 out, u32 a1
     const auto index = static_cast<s32>(call_pointer(game, word(game, word(game, object) + 60u), {object}).v0);
     const auto size = static_cast<s32>(CarParameter_color_max(game, list));
     if (index >= 0 && index < size) (void)CarParameter_set_color(game, list, static_cast<u32>(index));
+}
+
+// Script accessor of a car parameter's quality flag. With mode > 0, sets the flag of the car held by `source`
+// from the integer object in `value`; otherwise stores the flag into `output` as a new integer object.
+GT_FUNCTION(0x088565D8u, MCarParameter_quality_flag, Word, (Game &game, u32 output, u32 source, u32 mode, u32 value)) {
+    Frame frame(game, 0x30u);
+    if (static_cast<s32>(mode) > 0) {
+        const u32 temporary = frame.at(8u);
+        func_088547C4(game, temporary, source);
+        const u32 object = word(game, temporary);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 handle = func_08854678(game, object);
+        gt_core_holder_destroy(game, temporary);
+        const u32 target = word(game, value);
+        if (target == 0u) gt_core_null_object_check(game);
+        const u32 flag = call_virtual(game, target, 0x3Cu, {target}).v0;
+        return CarParameter_set_quality_flag(game, handle, flag);
+    }
+    const u32 temporary = frame.at(4u);
+    func_088547C4(game, temporary, source);
+    const u32 object = word(game, temporary);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 handle = func_08854678(game, object);
+    gt_core_holder_destroy(game, temporary);
+    const u32 flag = CarParameter_quality_flag(game, handle);
+    adhoc_new_integer_object(game, frame.at(0u), flag);
+    const u32 built = word(game, frame.at(0u));
+    if (output != frame.at(0u)) gt_core_holder_reset(game, output, built);
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 result_slot, u32 holder, s32 argc, u32 argv)) {

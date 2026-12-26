@@ -11,26 +11,6 @@ namespace st_08A589C4 {
 
 using namespace gt::game::structured;
 
-// slot = a1's float slot at +0x1C, or +0xC of the object at a1+0x18 (reported as 0x08CAFA24 if null through 0x08A5BB7C);
-// if *a2 is non-null, stores the f0 result of its virtual slot 0x54 into *slot. v0 is *a2 (0 if none).
-void func_08A59DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 1);
-    const u32 out = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    u32 slot = word(rt, holder + 0x1Cu);
-    if (slot == 0u) {
-        const u32 object = word(rt, holder + 0x18u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFA24u});
-        slot = word(rt, object + 0xCu);
-    }
-    const u32 object = word(rt, out);
-    give(ctx, object);
-    if (object != 0u) {
-        const float result = call_float(rt, ctx, word(rt, word(rt, object) + 0x54u), {object});
-        put_float(rt, slot, result);
-    }
-}
-
 } // namespace st_08A589C4
 } // namespace gt::game
 
@@ -119,4 +99,3 @@ GT_FUNCTION(0x08A5A050u, func_08A5A050, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A59DC4u, gt::game::st_08A589C4::func_08A59DC4, gt::ReturnKind::Word);

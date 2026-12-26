@@ -183,13 +183,7 @@ void static_object_linked(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 } // namespace
 
 void func_08C0BC20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08B8C590u); }
-// func_XXXXXXXX (static record): see static_object_record (guard, object, the pointer stored at +8, the class pointer).
-void func_08B9CEBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D757A0u, 0x08D758F4u, 0x08C89848u, 0x08CC0E88u); }
-void func_08B9DDB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D757A8u, 0x08D75A78u, 0x08C89848u, 0x08CC0290u); }
-void func_08B9E8D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D757B0u, 0x08D75B58u, 0x08C89848u, 0x08CBFFE0u); }
 void func_08BC48B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D76190u, 0x08D765D4u, 0x08C8A47Cu, 0x08CC4FB0u); }
-void func_08B9BCB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D75440u, 0x08D75884u, 0x08C89848u, 0x08CBFF28u); }
-
 // Batch 160: more members of the 0x08BEB334 family (tools.family_rows), verified by synthetic cases.
 void func_08B8CB18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08B8C590u); }
 void func_08BEB5E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08BE9068u); }
@@ -209,11 +203,7 @@ void func_08C1E858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ge
 #define HOT67(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_67::name, gt::ReturnKind::kind)
 // Written but not registered: they write memory and no compared case changed any (compared 10 / 15, 0 cases that changed memory).
 // HOT67(0x08C0BC20u, func_08C0BC20, Word);
-HOT67(0x08B9CEBCu, func_08B9CEBC, Word);
-HOT67(0x08B9DDB0u, func_08B9DDB0, Word);
-HOT67(0x08B9E8D4u, func_08B9E8D4, Word);
 // HOT67(0x08BC48B4u, func_08BC48B4, Word);
-HOT67(0x08B9BCB8u, func_08B9BCB8, Word);
 // HOT67(0x08B8CB18u, func_08B8CB18, Word);  // no comparable synthetic case yet
 // HOT67(0x08BEB5E0u, func_08BEB5E0, Word);  // no comparable synthetic case yet
 // HOT67(0x08BF2A78u, func_08BF2A78, Word);  // no comparable synthetic case yet

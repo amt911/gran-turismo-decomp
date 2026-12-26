@@ -121,6 +121,78 @@ GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, u32 a0, u32 a1,
     return func_08B7E564(game, result, a0, a1, a2);
 }
 
+// strtoull(errno_out, text, end_out, base): the number, negated after a '-'; on overflow it is all ones and
+// *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
+GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, u32 text, u32 end_out, u32 base)) {
+    Frame frame(game, 0x40u);
+    // The errno pointer and the sign stay in the frame and are read back after the calls.
+    put(game, frame.at(4u), errno_out);
+    constexpr u32 character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
+
+    u32 cursor = text;
+    s32 character = s8_at(game, cursor);
+    while ((u8_at(game, character_classes + static_cast<u32>(character)) & 8u) != 0u) {
+        ++cursor;
+        character = s8_at(game, cursor);
+    }
+    u32 next = cursor + 1u;
+    u32 negative = 0u;
+    if (character == '-') negative = 1u;
+    const bool signed_number = character == '-' || character == '+';
+    put(game, frame.at(0u), negative);
+    if (signed_number) {
+        character = s8_at(game, next);
+        next = cursor + 2u;
+    }
+
+    if ((base == 0u || base == 16u) && character == '0' && (s8_at(game, next) == 'x' || s8_at(game, next) == 'X')) {
+        character = s8_at(game, next + 1u);
+        base = 16u;
+        next += 2u;
+    } else if (base == 0u) {
+        base = character == '0' ? 8u : 10u;
+    }
+    const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
+
+    // The largest number that can still take another digit, and the largest digit it can take.
+    const u64 cutoff = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high);
+    const u32 cutoff_low = static_cast<u32>(cutoff), cutoff_high = static_cast<u32>(cutoff >> 32);
+    const u32 last_digit = static_cast<u32>(func_08B708C4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high));
+
+    u64 number = 0u;
+    s32 status = 0;  // 0: no digit, 1: a number, -1: overflow
+    for (;;) {
+        const u32 classes = u8_at(game, character_classes + static_cast<u32>(character));
+        s32 digit = character - '0';
+        if ((classes & 4u) == 0u) {
+            if ((classes & 3u) == 0u) break;
+            digit = character - ((classes & 1u) != 0u ? 'A' - 10 : 'a' - 10);
+        }
+        if (digit >= signed_of(base)) break;
+        const u32 low = static_cast<u32>(number), high = static_cast<u32>(number >> 32);
+        const bool overflow = status < 0 || cutoff_high < high || (cutoff_high == high && cutoff_low < low) ||
+                              (low == cutoff_low && high == cutoff_high && signed_of(last_digit) < digit);
+        character = s8_at(game, next);
+        ++next;
+        if (overflow) {
+            status = -1;
+            continue;
+        }
+        status = 1;
+        const u64 wide_base = pair(base, base_high);  // sign-extended, as the original multiplies
+        number = number * wide_base + static_cast<u64>(static_cast<s64>(digit));
+    }
+
+    if (status < 0) {
+        put(game, word(game, frame.at(4u)), 0x22u);
+        number = ~static_cast<u64>(0u);
+    } else if (word(game, frame.at(0u)) != 0u) {
+        number = 0u - number;
+    }
+    if (end_out != 0u) put(game, end_out, status != 0 ? next - 1u : text);
+    return number;
+}
+
 GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08B779D8(game, a0, a1);
 }

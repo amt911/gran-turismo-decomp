@@ -6,6 +6,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
 
@@ -293,6 +295,59 @@ GT_FUNCTION(0x089628B0u, func_089628B0, Word, (Game &game, u32 self, u32 argumen
     func_08BE3FB4(game, member, word(game, self), value);
     put(game, self + 0x3Cu, func_08BE3B38(game, member, 0x80u));
     return func_08B28D34(game, self + 0x40u);
+}
+
+// out receives two shared pointers, names = {first name, second name}. Clears the output, then for each
+// non-null name builds the object through temporary shared pointers and copies it into the output.
+GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, u32 out, u32 names)) {
+    Frame frame(game, 0x40u);
+
+    const u32 first = word(game, names);
+    const u32 second = word(game, names + 4u);
+    put(game, out, 0u);
+    put(game, out + 4u, 0u);
+    put(game, out + 8u, 0u);
+    put(game, out + 0x0Cu, 0u);
+
+    // Stores the object in `slot` and shares its control block, read from `temporary`; then drops the temporary's use.
+    const auto assign = [&](u32 slot, u32 temporary) {
+        const u32 built = word(game, temporary);
+        const u32 previous = word(game, slot + 4u);
+        u32 block = word(game, temporary + 4u);
+        put(game, slot, built);
+        if (block != previous) {
+            retain_block(game, block);
+            release_block(game, word(game, slot + 4u));
+            put(game, slot + 4u, block);
+            block = word(game, temporary + 4u);
+        }
+        release_block(game, block);
+    };
+
+    if (first != 0u) {
+        const u32 allocated = func_08B2B4D8(game, 0x80u, first);
+        func_08BE43E4(game, frame.at(0u), allocated, 0x08B35254u);
+        const u32 object = static_cast<u32>(func_08B62344(game, 0xA0u));
+        func_08BE45C4(game, object, frame.at(0u), first);
+        put(game, frame.at(0x18u), object);
+        const u32 counter = static_cast<u32>(func_08B62344(game, 0x10u));
+        put(game, counter + 4u, 1u);
+        put(game, counter + 0x0Cu, object);
+        put(game, counter, 0x08CC6928u);
+        put(game, counter + 8u, 1u);
+        put(game, frame.at(0x1Cu), counter);
+        func_08B8E380(game, frame.at(0x1Cu), object, object, 1u);
+
+        release_block(game, word(game, frame.at(4u)));
+        assign(out, frame.at(0x18u));
+    }
+
+    if (second == 0u) return;
+    const u32 allocated = func_08B59AC8(game, second);
+    func_08BE43E4(game, frame.at(8u), allocated, 0x08B59ADCu);
+    func_08BE449C(game, frame.at(0x10u), frame.at(8u), second, 0u);
+    assign(out + 8u, frame.at(0x10u));
+    release_block(game, word(game, frame.at(0x0Cu)));
 }
 
 // Fills a parameter block with its default values (float bit patterns) and a 32-entry table.

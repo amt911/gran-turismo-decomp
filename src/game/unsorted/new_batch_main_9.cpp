@@ -187,27 +187,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // the variable-length handle at self->+0xC - bias - 1 into frame+0, func_08B63924(class, handle) makes the object and
 // func_08B639D8(object, key, &value) tests it; the walk restarts from the decoder's answer until it fails.
 
-// func_08B99E48(self, count, character): std::string-style append of `count` copies of `character`. `self->+0` is the data
-// pointer and the word at -0xC its capacity: over 0x3FFFFFFC func_08B5ADDC raises the length error at 0x08C9FFE4; a full
-// buffer hands (count - capacity, signed character) to func_08B99D6C, a non-full one (capacity - count, 0) to
-// func_08B943A0, both as tail jumps; an exact fit returns 0.
-void func_08B99E48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t count = ctx.gpr[5];
-    const std::uint32_t character = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t capacity = word(rt, word(rt, ctx.gpr[4]) - 0xCu);
-    if (count > 0x3FFFFFFCu) call_set(rt, ctx, 0x08B5ADDCu, {0x08C9FFE4u});
-    if (capacity < count) {
-        tail_call(ctx, 0x08B99D6Cu, {ctx.gpr[4], count - capacity, sext8(character)});
-        return;
-    }
-    if (capacity > count) {
-        tail_call(ctx, 0x08B943A0u, {ctx.gpr[4], count, capacity - count, 0u});
-        return;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // func_08BBEC68(begin, end, out) -> out advanced past the last copy: each 16-byte record of [begin, end) is placed by
 // func_08B9432C(out, record) and its words +4, +8, +0xC copied; `out` = 0 skips the copy but still counts the record.
 
@@ -231,4 +210,3 @@ void func_08B99E48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9::name, gt::ReturnKind::kind)
-NEW9(0x08B99E48u, func_08B99E48, Word);

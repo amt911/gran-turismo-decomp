@@ -1,0 +1,88 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Calls the null-object check when the object pointer is null.
+void require_object_r512(Game &game, u32 object) {
+    if (object == 0u) gt_core_null_object_check(game);
+}
+
+// Moves the holder at `temporary` into `out` (resetting `out` when they differ) and destroys `temporary`.
+// Returns the destroy result left in v0.
+u32 move_holder_r512(Game &game, u32 out, u32 temporary) {
+    const u32 value = word(game, temporary);
+    if (out != temporary) gt_core_holder_reset(game, out, value);
+    return gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace
+
+// Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
+// characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
+GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, u32 source, u32 mode, u32 skip_source)) {
+    Frame frame(game, 0x30u);
+    if (mode == 0u) {
+        u32 object = word(game, source);
+        require_object_r512(game, object);
+        const u32 characters = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+        object = word(game, source);
+        require_object_r512(game, object);
+        const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
+        const u32 temporary = frame.at(8u);
+        func_08A950D0(game, temporary, characters, length, 0x10u);
+        return move_holder_r512(game, out, temporary);
+    }
+    if (mode != 1u) return 1u;
+    u32 object = word(game, skip_source);
+    require_object_r512(game, object);
+    const u32 skip = call_virtual(game, object, 0x3Cu, {object}).v0;
+    object = word(game, source);
+    require_object_r512(game, object);
+    if (skip < call_virtual(game, object, 0xD8u, {object}).v0) {
+        object = word(game, source);
+        require_object_r512(game, object);
+        const u32 characters = call_virtual(game, object, 0xDCu, {object, skip}).v0;
+        object = word(game, source);
+        require_object_r512(game, object);
+        const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
+        const u32 temporary = frame.at(4u);
+        func_08A950D0(game, temporary, characters, length - skip, 0x10u);
+        return move_holder_r512(game, out, temporary);
+    }
+    const u32 temporary = frame.at(0u);
+    func_08A94CE8(game, temporary);
+    return move_holder_r512(game, out, temporary);
+}
+
+// Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
+// `operand` returns, wrapped by 0x08A8B098.
+GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, u32 self, u32 out, u32, u32 operand)) {
+    Frame frame(game, 0x30u);
+    const u32 object = word(game, operand);
+    const u32 own_low = word(game, self + 0x18u);
+    const u32 own_high = word(game, self + 0x1Cu);
+    require_object_r512(game, object);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x58u);
+    low_word_before(game, table);
+    const GuestResult other = call_address(game, method, {object, method});
+    const u64 outcome = func_08B712B0(game, own_low, own_high, other.v0, other.v1);
+    const u32 outcome_low = static_cast<u32>(outcome);
+    const u32 outcome_high = static_cast<u32>(outcome >> 32);
+    const u32 temporary = frame.at(0u);
+    func_08A8B098(game, temporary, 0u, outcome_low, outcome_high);
+    return move_holder_r512(game, out, temporary);
+}
+
+} // namespace gt::game

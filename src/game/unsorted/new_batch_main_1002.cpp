@@ -97,88 +97,6 @@ inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
     return (target & ~mask) | ((value << pos) & mask);
 }
 
-// 0x08AB6BA0 (a0 = output context, a1 = count, a2 = holder of the source object): when count <= 0 nothing happens (v0 is
-// left alone). Otherwise it takes over the object at *a2 (null is reported through 0x08A5BB7C), asks its virtual slot 0xC
-// for a handle (a0 = frame + 0x1C), builds a 0x3C-byte record through 0x08B0EC60, copies it to sp+0x58, builds a six-entry
-// container at sp+0x20 through 0x08A98C1C and releases six iterator temporaries looked up from the container's +0x14
-// (keys: the signed half at record +0x4C, then the bytes at +0x4E .. +0x52), then releases the container and finally the
-// handle at frame + 0x1C through the 0x08D74FD0-sentinel refcount protocol. v0 = the last call's on the full path.
-void func_08AB6BA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x110u);
-    if (signed_of(count) <= 0) return;
-
-    u32 object = word(rt, holder);
-    if (object == 0u) {
-        (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB419Cu});
-    }
-    const u32 table = word(rt, object);
-    (void)call_slot_of_table(rt, ctx, table, 0xCu, {frame.at(0x1Cu), object});
-
-    (void)call_set(rt, ctx, 0x08B0EC60u, {frame.at(0xA0u), word(rt, frame.at(0x1Cu))});
-    for (u32 k = 0u; k < 0x3Cu; k += 4u) {
-        put(rt, frame.at(0x58u + k), word(rt, frame.at(0xA0u + k)));
-    }
-
-    const u32 record_0 = word(rt, frame.at(0x7Cu));
-    const u32 record_1 = word(rt, frame.at(0x80u));
-    const u32 record_2 = word(rt, frame.at(0x84u));
-    const u32 record_3 = word(rt, frame.at(0x88u));
-    const u32 record_4 = word(rt, frame.at(0x8Cu));
-    const u32 record_5 = word(rt, frame.at(0x90u));
-    put(rt, frame.at(0x4Cu), record_4);
-    put(rt, frame.at(0x50u), record_5);
-    put(rt, frame.at(0x3Cu), record_0);
-    put(rt, frame.at(0x24u), record_0);
-    put(rt, frame.at(0x40u), record_1);
-    put(rt, frame.at(0x44u), record_2);
-    put(rt, frame.at(0x48u), record_3);
-    put(rt, frame.at(0x28u), record_1);
-    put(rt, frame.at(0x2Cu), record_2);
-    put(rt, frame.at(0x30u), record_3);
-    put(rt, frame.at(0x34u), record_4);
-    put(rt, frame.at(0x38u), record_5);
-
-    const u32 key0 = half_s(rt, frame.at(0x4Cu));
-    const u32 key1 = byte_u(rt, frame.at(0x4Eu));
-    const u32 key2 = byte_u(rt, frame.at(0x4Fu));
-    const u32 key3 = byte_u(rt, frame.at(0x50u));
-    const u32 key4 = byte_u(rt, frame.at(0x51u));
-    const u32 key5 = byte_u(rt, frame.at(0x52u));
-    (void)call_set(rt, ctx, 0x08A98C1Cu, {frame.at(0x20u), 6u});
-
-    const u32 keys[6] = {key0, key1, key2, key3, key4, key5};
-    const u32 temporaries[6] = {0x18u, 0x14u, 0x10u, 0x0Cu, 0x08u, 0x04u};
-    for (unsigned i = 0u; i < 6u; ++i) {
-        const u32 container = word(rt, frame.at(0x20u));
-        const u32 base = word(rt, container + 0x14u) + i * 4u;
-        const u32 temporary = frame.at(temporaries[i]);
-        (void)call_set(rt, ctx, 0x08A85B1Cu, {temporary, keys[i]});
-        if (base != temporary) {
-            (void)call_set(rt, ctx, 0x08A5BAD8u, {base, word(rt, temporary)});
-        }
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    }
-
-    if (out != frame.at(0x20u)) {
-        (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x20u))});
-    }
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x20u)});
-
-    const u32 handle = word(rt, frame.at(0x1Cu));
-    u32 v0 = 0x08D74FD0u;
-    const u32 block = handle - 0xCu;
-    if (block != 0x08D74FD0u) {
-        v0 = call_set(rt, ctx, 0x08B60804u, {handle - 4u, 0xFFFFFFFFu});
-        if (signed_of(v0) <= 0) {
-            v0 = call_set(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
-        }
-    }
-    ctx.gpr[2] = v0;
-}
-
 // 0x088676F0 (a0 = object, a1 = argument of 0x08893788, a2 = {begin, end} of 8-byte elements, a3 = counter word,
 // t0 = incremented counter word, t1 = an element id): for each element, the value at object + element*4 + 0x4260 moves
 // toward a weight derived from |element[0]| (clamped to [0,1], scaled by 0.4 when 4+ elements remain and zeroed when
@@ -236,4 +154,3 @@ inline void copy_record(Runtime &rt, const GuestFrame &frame, u32 from, u32 end)
 } // namespace gt::game
 
 #define NEW1002(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1002::name, gt::ReturnKind::kind)
-NEW1002(0x08AB6BA0u, func_08AB6BA0, Word);

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
 
 namespace gt::game {
 
@@ -853,6 +854,38 @@ GT_FUNCTION(0x08947BA4u, func_08947BA4, Float, (Game &game, u32 a0)) {
         if (!(value <= bottom)) result = (value - bottom) / (top - bottom);
     }
     return result;
+}
+
+// Raises the ratio at state+0x534 (state = self+8) towards a target computed from the values at state+0x57C/0x580/0x58E, at most 1.
+// While func_08947AA0 gives 1 or more it only hands the current ratio to func_089491A0.
+GT_FUNCTION(0x08947CF0u, func_08947CF0, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 state = word(game, self + 8u);
+    const float count = static_cast<float>(s16_at(game, state + 0x58Eu));
+    float current = float_at(game, state + 0x534u);
+    if (1.0f <= func_08947AA0(game, self)) {
+        frame.close();
+        return func_089491A0(game, self, current);
+    }
+    const float rate = psp_mul(float_at(game, 0x08CF2EF8u), float_of(0x46151B5Eu));
+    const float limit_a = rate / count;
+    const float base = float_at(game, state + 0x57Cu);
+    const float factor = float_at(game, 0x08CF2EFCu);
+    float limit = std::isnan(base) ? base + base : psp_mul(base, factor);
+    const float offset = psp_mul(float_at(game, 0x08CF2F04u) - count, float_at(game, 0x08CF2F00u));
+    if (limit_a < limit) limit = limit_a;
+    const float extra = float_at(game, state + 0x580u);
+    float target = offset + (limit + extra) / (base + extra);
+    if (target < 0.0f) target = 0.0f;
+    if (current < target) current = target;
+    if (1.0f < current) current = 1.0f;
+    put_float(game, state + 0x534u, current);
+    const float difference = func_089491A0(game, self, current) - limit;
+    const float measure = func_0895549C(game, self);
+    const float scaled = psp_mul(psp_mul(limit, count), float_of(0x38DBC304u));
+    // With two NaNs a product keeps one operand's: the scaled limit here, the base for the limit (as the original does).
+    func_08947C74(game, self, std::isnan(scaled) ? scaled : psp_mul(measure, scaled));
+    return difference;
 }
 
 // --- 0x08947F70 ---

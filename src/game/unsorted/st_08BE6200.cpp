@@ -14,49 +14,6 @@ namespace st_08BE6200 {
 
 using namespace gt::game::structured;
 
-// Copies `count` 0x28-byte records from `source` into the array at `dest` (a null dest skips the copy, the pointer
-// still advances); each record gets the vtable 0x08CCE6E0 at +0 and the fields +4/+8 and floats +0xC..+0x24.
-// v1 = last word at +8 (or the incoming v1), v0 = the final dest, or 0x08CD0000 when count is 0.
-void func_08BE6C50(Runtime &rt, AllegrexContext &ctx) {
-    u32 dest = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    u32 value0 = 0x08CD0000u;
-    u32 value1 = argument(ctx, 3);
-    if (count == 0u) {
-        give_pair(ctx, value0, value1);
-        return;
-    }
-    u32 copied = 0u;
-    do {
-        copied += 1u;
-        if (dest != 0u) {
-            // asm also leaves f0..f4 = rec_20, rec_24, rec_14, rec_18, rec_1c; not part of the compared result
-            const float rec_0c = float_at(rt, source + 0xCu);
-            const float rec_10 = float_at(rt, source + 0x10u);
-            value0 = word(rt, source + 4u);
-            value1 = word(rt, source + 8u);
-            const float rec_14 = float_at(rt, source + 0x14u);
-            const float rec_18 = float_at(rt, source + 0x18u);
-            const float rec_1c = float_at(rt, source + 0x1Cu);
-            put(rt, dest + 4u, value0);
-            put(rt, dest + 8u, value1);
-            put_float(rt, dest + 0xCu, rec_0c);
-            put_float(rt, dest + 0x10u, rec_10);
-            put_float(rt, dest + 0x14u, rec_14);
-            put_float(rt, dest + 0x18u, rec_18);
-            put_float(rt, dest + 0x1Cu, rec_1c);
-            const float rec_20 = float_at(rt, source + 0x20u);
-            const float rec_24 = float_at(rt, source + 0x24u);
-            put(rt, dest, 0x08CCE6E0u);
-            put_float(rt, dest + 0x20u, rec_20);
-            put_float(rt, dest + 0x24u, rec_24);
-        }
-        dest += 0x28u;
-    } while (count != copied);
-    give_pair(ctx, value0, value1);
-}
-
 } // namespace st_08BE6200
 } // namespace gt::game
 
@@ -171,4 +128,3 @@ GT_FUNCTION(0x08BEF0BCu, func_08BEF0BC, Void, (Game &game, u32 source, u32 end, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BE6C50u, gt::game::st_08BE6200::func_08BE6C50, gt::ReturnKind::Word);

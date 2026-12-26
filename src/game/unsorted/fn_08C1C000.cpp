@@ -80,6 +80,62 @@ GT_FUNCTION(0x08C1C8F0u, func_08C1C8F0, Word, (Game &game, u32, u32 out, u32 in,
     return written;
 }
 
+// Base64 decode (output, text, length; argument 0 is not read), with '=' padding in the last quad. Returns the number of
+// bytes written, or -1.
+GT_FUNCTION(0x08C1CA2Cu, func_08C1CA2C, Word, (Game &game, u32, u32 output, u32 input, u32 remaining)) {
+    u32 written = 0u;
+    constexpr u32 failed = 0xFFFFFFFFu;
+    while (remaining >= 5u) {
+        const s32 first = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input)));
+        if (first == -1) return failed;
+        const s32 second = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input + 1u)));
+        if (second == -1) return failed;
+        const s32 third = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input + 2u)));
+        if (third == -1) return failed;
+        const s32 fourth = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input + 3u)));
+        if (fourth == -1) return failed;
+        const u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12 | static_cast<u32>(third) << 6 |
+                         static_cast<u32>(fourth);
+        put8(game, output, bits >> 16);
+        put8(game, output + 1u, bits >> 8);
+        put8(game, output + 2u, bits);
+        remaining -= 4u;
+        input += 4u;
+        written += 3u;
+        output += 3u;
+    }
+    if (remaining != 4u) return failed;
+    const s32 first = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input)));
+    if (first == -1) return failed;
+    const s32 second = s8_at(game, 0x08CE129Cu + static_cast<u32>(s8_at(game, input + 1u)));
+    if (second == -1) return failed;
+    u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12;
+    u32 count = 3u;
+    const s32 third_char = s8_at(game, input + 2u);
+    if (third_char == '=') {
+        if (s8_at(game, input + 3u) != '=') return failed;
+        count = 1u;
+    } else {
+        const s32 third = s8_at(game, 0x08CE129Cu + static_cast<u32>(third_char));
+        if (third == -1) return failed;
+        const s32 fourth_char = s8_at(game, input + 3u);
+        bits |= static_cast<u32>(third) << 6;
+        if (fourth_char == '=') {
+            count = 2u;
+        } else {
+            const s32 fourth = s8_at(game, 0x08CE129Cu + static_cast<u32>(fourth_char));
+            if (fourth == -1) return failed;
+            bits |= static_cast<u32>(fourth);
+        }
+    }
+    put8(game, output, bits >> 16);
+    if (count != 1u) {
+        put8(game, output + 1u, bits >> 8);
+        if (count != 2u) put8(game, output + 2u, bits);
+    }
+    return written + count;
+}
+
 GT_FUNCTION(0x08C1CC2Cu, func_08C1CC2C, Void, (Game &game, u32 tree, u32 node)) {
     if (node == 0u) return;
     Frame frame(game, 0x10u);

@@ -171,17 +171,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
     ctx.gpr[2] = created;
     return created;
 }
-void func_08C2605C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    clone_nodes(rt, ctx, 0x08C2605Cu, 0x08A76ABCu);
-}
-void func_08C27F70(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    clone_nodes(rt, ctx, 0x08C27F70u, 0x08A5D424u);
-}
-
 // 0x088CFB14 (a0 = this, a1 = an object): 0x088DA788(word(this), word(this + 0x10)) answers a holder whose float and
 // this's +0x144 go to 0x088CFA9C(this, f12, f13) -> f22, then 0x088CF414(this, float(this + 0x140)) -> this + 0x114 and
 // 0x088CF4AC(this, f22) -> this + 0x120. The object's virtual +0x1C -> 0x088CF4F8(this, f0) -> this + 0x118,
@@ -258,12 +247,6 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     put(rt, self, 0x08CBF488u);
     ctx.gpr[2] = 0x08CBF488u;
 }
-void func_08BD5108(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    release_holder(rt, ctx, 0x08CC5570u);
-}
-
 // 0x08BE427C (a0 = a list head): each node of the circular list from word(a0) is released. Its child chain at node + 0x18
 // (next through + 4) is walked: the pair (sp + 8 = the previous child, sp + 4 = the child) goes to 0x08BBD1B8(node + 0x18)
 // which answers a pair kept in the stack block, then the child's virtual + 4 runs. The pointer at node + 0x10 has its
@@ -307,6 +290,3 @@ void func_08BD5108(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW970(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_970::name, gt::ReturnKind::kind)
 
-NEW970(0x08C2605Cu, func_08C2605C, Word);
-NEW970(0x08C27F70u, func_08C27F70, Word);
-NEW970(0x08BD5108u, func_08BD5108, Word);

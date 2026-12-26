@@ -1,6 +1,7 @@
 // Functions from 08C78000 on, in address order.
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
@@ -135,6 +136,153 @@ GT_FUNCTION(0x08C787F8u, func_08C787F8, Void, (Game &game, u32 self)) {
         put(game, self, 0x08CDBDF0u);
     }
     func_08B5D34C(game, self + 0x1Cu);
+}
+
+// Stream buffer self underflows, looking the lookup index up twice in source's container, then grows or fills
+// through the element's virtuals (or resets the area); the element lands at +0x90 and each exit returns the last v0,
+// except the +0x90 setup which answers -1.
+GT_FUNCTION(0x08C78E68u, func_08C78E68, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x60u);
+    u32 element = 0u;
+    const auto lookup = [&](bool &found) -> u32 {
+        const u32 index = func_08B5C2B0(game, 0x08D721C8u);
+        const u32 table = word(game, source);
+        found = false;
+        if (index >= word(game, table + 0x08u)) return 0u;
+        const u32 value = word(game, word(game, table + 0x04u) + index * 4u);
+        found = value != 0u;
+        return value;
+    };
+    const auto reset_area = [&]() -> u32 {
+        if (func_08C76B7C(game, self) == 0u) {
+            put(game, self + 0x90u, 0u);
+            return 0u;
+        }
+        const u32 stream = word(game, self + 0x78u);
+        put(game, self + 0x14u, 0u);
+        put(game, self + 0x0Cu, stream);
+        put(game, self + 0x04u, stream);
+        put(game, self + 0x08u, stream);
+        put(game, self + 0x10u, 0u);
+        put(game, self + 0x18u, 0u);
+        put(game, self + 0x90u, element);
+        return stream;
+    };
+    const auto throw_path = [&]() -> u32 {
+        const u64 report = func_08B5A9FC(game);
+        if (static_cast<u32>(report) == 0u) {
+            put(game, self + 0x90u, element);
+            return 0u;
+        }
+        return reset_area();
+    };
+    const auto fill_area = [&]() -> u32 {
+        const u32 base = word(game, self + 0x94u);
+        const u32 object = word(game, self + 0x90u);
+        const u32 read = call_virtual(game, object, 0x1Cu,
+                                      {object, self + 0x60u, base, word(game, self + 0x9Cu),
+                                       word(game, self + 0x08u) - word(game, self + 0x04u)}).v0;
+        const u32 position = base + read;
+        put(game, self + 0x9Cu, position);
+        u32 count = word(game, self + 0xA0u) - position;
+        if (count != 0u) {
+            gt_libc_memmove(game, word(game, self + 0x94u), position, count);
+        } else {
+            count = 0u;
+        }
+        const u32 start = word(game, self + 0x94u);
+        const u32 stream = word(game, self + 0x78u);
+        const u32 w0 = word(game, self + 0x30u);
+        const u32 w1 = word(game, self + 0x34u);
+        const u32 w2 = word(game, self + 0x38u);
+        const u32 w3 = word(game, self + 0x3Cu);
+        const u32 w4 = word(game, self + 0x40u);
+        const u32 w5 = word(game, self + 0x44u);
+        put(game, self + 0xA0u, start + count);
+        put(game, self + 0x0Cu, stream);
+        put(game, self + 0x60u, w0);
+        put(game, self + 0x64u, w1);
+        put(game, self + 0x68u, w2);
+        put(game, self + 0x6Cu, w3);
+        put(game, self + 0x70u, w4);
+        put(game, self + 0x74u, w5);
+        put(game, self + 0x9Cu, start);
+        put(game, self + 0x04u, stream);
+        put(game, self + 0x08u, stream);
+        put(game, self + 0x14u, 0u);
+        put(game, self + 0x10u, 0u);
+        put(game, self + 0x18u, 0u);
+        put(game, self + 0x48u, w0);
+        put(game, self + 0x4Cu, w1);
+        put(game, self + 0x50u, w2);
+        put(game, self + 0x54u, w3);
+        put(game, self + 0x58u, w4);
+        put(game, self + 0x5Cu, w5);
+        put(game, self + 0x90u, element);
+        return start + count;
+    };
+    const auto setup_area = [&]() -> u32 {
+        call_virtual(game, self, 0x10u,
+                     {frame.at(0x20u), self, 0u, 0u, 1u, word(game, self + 0x2Cu)});
+        for (u32 i = 0u; i < 8u; ++i) put(game, frame.at(i * 4u), word(game, frame.at(0x20u + i * 4u)));
+        const u32 first = word(game, frame.at(0x20u));
+        if (first != 0xFFFFFFFFu || word(game, frame.at(0x24u)) != first) {
+            put(game, self + 0x90u, element);
+            return 0xFFFFFFFFu;
+        }
+        put(game, self + 0x90u, 0u);
+        return 0xFFFFFFFFu;
+    };
+    const auto no_stream = [&](u32 pending) -> u32 {
+        if (pending == 0u) {
+            put(game, self + 0x90u, element);
+            return 0u;
+        }
+        return reset_area();
+    };
+
+    bool first_found = false;
+    lookup(first_found);
+    if (!first_found) {
+        element = 0u;
+    } else {
+        bool second_found = false;
+        const u32 found = lookup(second_found);
+        if (second_found) {
+            element = found;
+        } else {
+            return throw_path();
+        }
+    }
+    if (func_08B61534(game, self + 0x24u) == 0u) {
+        put(game, self + 0x90u, element);
+        return 0u;
+    }
+    if (u8_at(game, self + 0x81u) == 0u && u8_at(game, self + 0x82u) == 0u) {
+        return no_stream(0u);
+    }
+    const u32 grower = word(game, self + 0x90u);
+    if (grower == 0u) return throw_path();
+    const u32 grown = call_virtual(game, grower, 0x14u, {grower}).v0;
+    if (grown == 0xFFFFFFFFu) {
+        put(game, self + 0x90u, 0u);
+        return 0xFFFFFFFFu;
+    }
+    if (u8_at(game, self + 0x81u) == 0u) {
+        return no_stream(u8_at(game, self + 0x82u));
+    }
+    const u32 stream_object = word(game, self + 0x90u);
+    if (stream_object == 0u) return throw_path();
+    const u32 stream_result = call_virtual(game, stream_object, 0x18u, {stream_object}).v0;
+    if (stream_result == 0u) return fill_area();
+    if (element == 0u) {
+        put(game, self + 0x90u, element);
+        return stream_result;
+    }
+    const u32 element_result = call_virtual(game, element, 0x18u, {element}).v0;
+    if (element_result == 0u) return setup_area();
+    put(game, self + 0x90u, element);
+    return element_result;
 }
 
 GT_FUNCTION(0x08C79184u, func_08C79184, Word, (Game &game, u32 a0)) {

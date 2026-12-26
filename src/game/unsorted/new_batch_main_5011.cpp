@@ -428,14 +428,11 @@ void gather_arguments(Runtime &rt, AllegrexContext &ctx) {
     if (block != 0u) (void)call(rt, ctx, 0x08A5BC54u, {block, words << 2, 4u});
 }
 
-void func_089B2324(Runtime &rt, AllegrexContext &ctx) { gather_arguments<0x089B22A4u>(rt, ctx); }
-
 } // namespace
 } // namespace new_batch_main_216
 } // namespace gt::game
 
 #define MAIN216(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_216::name, gt::ReturnKind::kind)
-MAIN216(0x089B2324u, func_089B2324, Word);
 
 // ===== merged from draft batch 217 (mergedrafts.sh) =====
 // New batch main 217: functions of 150-165 instructions that no earlier batch wrote, from `tools.disasm` as structured

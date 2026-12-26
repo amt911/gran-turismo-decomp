@@ -325,4 +325,33 @@ GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u3
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
+// Script accessor of a race parameter's accumulation. mode > 0: sets it on the object made from `source` to the truth of *value;
+// otherwise reads it into a new integer object stored in the holder `out`.
+GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out, u32 source, u32 mode, u32 value)) {
+    Frame frame(game, 0x30u);
+    if (static_cast<s32>(mode) > 0) {
+        const u32 holder = frame.at(8u);
+        func_08847008(game, holder, source);
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 parameter = func_08846E50(game, object);
+        gt_core_holder_destroy(game, holder);
+        const u32 argument_object = word(game, value);
+        if (argument_object == 0u) gt_core_null_object_check(game);
+        const GuestResult answer = call_virtual(game, argument_object, 0x3Cu, {argument_object});
+        return RaceParameter_set_accumulation(game, parameter, answer.v0 != 0u ? 1u : 0u);
+    }
+    const u32 holder = frame.at(4u);
+    func_08847008(game, holder, source);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 parameter = func_08846E50(game, object);
+    gt_core_holder_destroy(game, holder);
+    const u32 accumulation = RaceParameter_accumulation(game, parameter);
+    adhoc_new_integer_object(game, frame.at(0u), accumulation);
+    const u32 integer_object = word(game, frame.at(0u));
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, integer_object);
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
 } // namespace gt::game

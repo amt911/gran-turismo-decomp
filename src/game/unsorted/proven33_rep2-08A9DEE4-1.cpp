@@ -272,51 +272,8 @@ struct member_pair {
 // --- 0x08849408, 0x08849628, 0x08849738, 0x08849A7C, 0x08849E5C, 0x08849F6C ---
 
 
-// 0x08A9DEE4 (a0 = this): the vtable word 0x08CD48C0 is stored; 0x08A9DCB0(1), the members at +0x78, +0x74 and
-// +0x4C (+0x40, +0x3C, +0x38, +0x34), the two header pointers at +0x48 / +0x44 (0x08B60804, then 0x08B8542C when
-// the count ran out), +0x2C (0x08C2F9F0), +0x24 (0x08C2F9A4) and +0xC with the word +0x14 (0x08C301B0) are
-// released, and 0x08A5BB5C(this) finishes. v0 = its result. Only the two header blocks write $a1 (the -1 its setup
-// leaves, and sp+1 / sp+0 in their bgtz delay slots); every other call gets the $a1 the previous callee left there,
-// so it is carried in ctx (call_keep_a1) rather than passed as an argument.
-void func_08A9DEE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CD48C0u);
-    ctx.gpr[2] = 0x08CD48C0u;
-    call_keep_a1(rt, ctx, 0x08A9DCB0u, {1u});
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x78u});
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x74u});
-    call_keep_a1(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
-    ctx.gpr[18] = 0x08D74FD0u;
-    for (unsigned i = 0u; i != 2u; ++i) {
-        const u32 header = word(rt, self + (i == 0u ? 0x48u : 0x44u));
-        ctx.gpr[17] = header - 0xCu;
-        ctx.gpr[5] = 0xFFFFFFFFu;  // set before the comparison, as the original does
-        if (header - 0xCu != ctx.gpr[18]) {
-            const u32 released = call_keep_a1(rt, ctx, 0x08B60804u, {header - 4u}).v0;
-            ctx.gpr[5] = frame.at(i == 0u ? 1u : 0u);  // delay slot of the bgtz
-            if (static_cast<s32>(released) <= 0)
-                call_keep_a1(rt, ctx, 0x08B8542Cu, {header - 0xCu});
-        }
-    }
-    // $a1 here is the block's -1 (comparison taken), the last block's sp+0 (its bgtz taken) or the release
-    // call's own $a1: whatever the register holds is what these calls pass.
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {self + 0x34u});
-    call_keep_a1(rt, ctx, 0x08C2F9F0u, {self + 0x2Cu});
-    call_keep_a1(rt, ctx, 0x08C2F9A4u, {self + 0x24u});
-    ctx.gpr[5] = word(rt, self + 0x14u);  // delay slot of the 08C301B0 jal: lw a1, 8(a0)
-    call_keep_a1(rt, ctx, 0x08C301B0u, {self + 0xCu});
-    call_keep_a1(rt, ctx, 0x08A5BB5Cu, {self});
-}
-
 } // namespace
 } // namespace new_batch_17_p33
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p33::name, gt::ReturnKind::kind)
-NEW17(0x08A9DEE4u, func_08A9DEE4, Word);

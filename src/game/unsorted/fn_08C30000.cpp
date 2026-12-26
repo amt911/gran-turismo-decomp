@@ -880,6 +880,64 @@ GT_FUNCTION(0x08C32AD4u, func_08C32AD4, Word, (Game &game, u32 self, u32 a1)) {
     return self;
 }
 
+// Reads an element count from `source`, then reads that many elements. They go into the array held by `array_ref` (created here
+// if there is none). An array that is not writable only has the elements consumed. The first argument is not used. Returns 0.
+GT_FUNCTION(0x08C32AFCu, func_08C32AFC, Word, (Game &game, u32, u32 source, u32 array_ref)) {
+    Frame frame(game, 0x30u);
+    const u32 local_ref = frame.at(0x0u);
+    const u32 count_slot = frame.at(0x4u);
+    const u32 value_ref = frame.at(0x8u);
+
+    func_08C319D8(game, source, count_slot);
+    const u32 holder = word(game, array_ref);
+    if (holder == 0u) {
+        func_08A98C1C(game, local_ref, word(game, count_slot));
+        if (array_ref != local_ref) gt_core_holder_reset(game, array_ref, word(game, local_ref));
+        gt_core_holder_destroy(game, local_ref);
+        if (word(game, count_slot) != 0u) {
+            u32 index = 0u;
+            do {
+                func_08A76AA0(game, value_ref);
+                func_08C32AD4(game, source, value_ref);
+                const u32 array = word(game, array_ref);
+                if (array == 0u) gt_core_null_object_check(game);
+                call_virtual(game, array, 0x88u, {array, index, value_ref});
+                ++index;
+                gt_core_holder_destroy(game, value_ref);
+            } while (index < word(game, count_slot));
+        }
+        return 0u;
+    }
+    const u32 writable = call_virtual(game, holder, 0x78u, {holder}).v0;
+    if (word(game, count_slot) == 0u) return 0u;
+    u32 index = 0u;
+    if (writable != 0u) {
+        do {
+            u32 array = word(game, array_ref);
+            if (array == 0u) gt_core_null_object_check(game);
+            call_virtual(game, array, 0x8Cu, {value_ref, array, index});
+            if (word(game, value_ref) != 0u) {
+                func_08C32AD4(game, source, value_ref);
+            } else {
+                func_08C32AD4(game, source, value_ref);
+                array = word(game, array_ref);
+                if (array == 0u) gt_core_null_object_check(game);
+                call_virtual(game, array, 0x88u, {array, index, value_ref});
+            }
+            gt_core_holder_destroy(game, value_ref);
+            ++index;
+        } while (index < word(game, count_slot));
+    } else {
+        do {
+            func_08A76AA0(game, value_ref);
+            func_08C32AD4(game, source, value_ref);
+            gt_core_holder_destroy(game, value_ref);
+            ++index;
+        } while (index < word(game, count_slot));
+    }
+    return 0u;
+}
+
 // Constructor: vtable 0x08D74FDC, then func_08C313B4(a1, self); returns self.
 GT_FUNCTION(0x08C33360u, func_08C33360, Void, (Game &game, u32 self, u32 a1)) {
     put(game, self, 0x08D74FDCu);

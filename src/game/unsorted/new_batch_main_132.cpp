@@ -107,51 +107,8 @@ constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
 // follow-up hooks. v0 is the last call's.
 
 
-// 0x08912F40 (a0 = object): teardown. After 0x08B344E0 it only runs when the byte at +0x28 is set: clears it and every counted
-// link pair at +0xD4..+0x110 and in the four 0x40-byte slots at +0x800 (releasing each old link), then tail-calls 0x08B3457C.
-void func_08912F40(Runtime &rt, AllegrexContext &ctx) {
-    Env e{rt, ctx};
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    e.call(0x08B344E0u, {self});
-    ctx.gpr[2] = e.byte(self + 0x28u);
-    if (ctx.gpr[2] != 0u) {
-        // Each step clears the pair (+n, +n+4) and releases the old link that sat in the second word.
-        const u32 first = e.w(self + 0xD8u);
-        e.set_byte(self + 0x28u, 0u);
-        e.set(self + 0xD4u, 0u);
-        e.set(self + 0xD8u, 0u);
-        e.release_counted(first);
-        for (u32 pair = 0xDCu; pair <= 0x10Cu; pair += 8u) {
-            const u32 link = e.w(self + pair + 4u);
-            e.set(self + pair, 0u);
-            e.set(self + pair + 4u, 0u);
-            e.release_counted(link);
-        }
-        for (u32 slot = 0u; slot != 4u; ++slot) {
-            const u32 base = self + 0x800u + slot * 0x40u;
-            u32 link = e.w(base + 0x34u);
-            e.set(base + 0x30u, 0u);
-            e.set(base + 0x34u, 0u);
-            e.release_counted(link);
-            for (u32 part = 0u; part != 3u; ++part) {
-                const u32 at = base + part * 0x10u;
-                link = e.w(at + 0xCu);
-                ctx.gpr[2] = 0u;
-                e.set(at + 0u, 0u);
-                e.set(at + 4u, 0u);
-                e.set(at + 8u, 0u);
-                e.set(at + 0xCu, 0u);
-                e.release_counted(link);
-            }
-        }
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 } // namespace
 } // namespace new_batch_main_132
 } // namespace gt::game
 
 #define NEW132(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_132::name, gt::ReturnKind::kind)
-NEW132(0x08912F40u, func_08912F40, Word);

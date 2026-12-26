@@ -31,24 +31,7 @@ using s32 = std::int32_t;
 constexpr u32 kDivideByZeroBreak = 0x08B6FFDCu;
 constexpr u32 kBreakInstruction = 0x000001CDu;  // break 0, 7
 
-void func_08B6FBA4(Runtime &rt, AllegrexContext &ctx) {
-    const u64 dividend = (u64{ctx.gpr[5]} << 32) | ctx.gpr[4];
-    const u64 divisor = (u64{ctx.gpr[7]} << 32) | ctx.gpr[6];
-    const bool negative = static_cast<s32>(ctx.gpr[5]) < 0;
-    const u64 n = negative ? 0u - dividend : dividend;
-    const u64 d = static_cast<s32>(ctx.gpr[7]) < 0 ? 0u - divisor : divisor;
-    if (d == 0u) {
-        rt.unsupported(kDivideByZeroBreak, kBreakInstruction, "break 0, 7: 64-bit remainder by zero");
-        return;
-    }
-    u64 r = n % d;
-    if (negative) r = 0u - r;
-    ctx.gpr[2] = static_cast<u32>(r);
-    ctx.gpr[3] = static_cast<u32>(r >> 32);
-}
-
 } // namespace
 } // namespace big_08B6FBA4
 } // namespace gt::game
 
-GT_DECOMP(0x08B6FBA4u, gt::game::big_08B6FBA4::func_08B6FBA4, gt::ReturnKind::DoubleWord);

@@ -116,15 +116,6 @@ inline void sas_effect_setter_n(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 inline void sas_effect_setter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t import_stub) { sas_effect_setter_n(rt, ctx, import_stub, 2u); }
 inline void sas_effect_setter_one(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t import_stub) { sas_effect_setter_n(rt, ctx, import_stub, 1u); }
 
-// func_08B844D0(a, b): sceSasSetEffectVolume(core, a, b) behind the guard (sas_effect_setter).
-void func_08B844D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sas_effect_setter(rt, ctx, 0x08C7B0D0u); }
-// func_08B8443C(a, b): sceSasSetEffect(core, a, b) behind the guard.
-void func_08B8443C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sas_effect_setter(rt, ctx, 0x08C7B0F0u); }
-// func_08B845E8(a, b): sceSasSetEffectParam(core, a, b) behind the guard.
-void func_08B845E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sas_effect_setter(rt, ctx, 0x08C7B030u); }
-// func_08B84564(a): sceSasSetEffectType(core, a) behind the guard (the one-argument member: its state word sits in a1 and the import gets two arguments).
-void func_08B84564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sas_effect_setter_one(rt, ctx, 0x08C7B040u); }
-
 // The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`); true when the old value was 1 (the count reached zero).
 inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
     const std::uint32_t old = word(rt, address);
@@ -141,22 +132,6 @@ inline void release_shared(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
         (void)call_virtual_full(rt, ctx, object, 8u, {object});
         if (count_down(rt, ctx, object + 8u)) (void)call_virtual_full(rt, ctx, object, 0xCu, {object});
     }
-}
-
-// func_08B8FE44(first = a0, last = a1): the range of 16-byte elements [first, last) is destroyed in order: each element holds two shared-object pointers, at +0xC and then at +4, released one after the other (release_shared; a null pointer is skipped). Returns with v0 as the last operation left it; an empty range returns at once.
-// Branches the routes do not take (checked against the asm by hand): a null second member (+0xC), and every release_shared whose use count reaches zero (the virtual slots 8 and 0xC never ran: the counts are above 1 in every compared case); the compared cases only have elements with a non-null first member.
-void func_08B8FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t cursor = ctx.gpr[4];
-    const std::uint32_t last = ctx.gpr[5];
-    if (cursor == last) return;
-    do {
-        const std::uint32_t second = word(rt, cursor + 0xCu);
-        if (second != 0u) release_shared(rt, ctx, second);
-        const std::uint32_t first = word(rt, cursor + 4u);
-        if (first != 0u) release_shared(rt, ctx, first);
-        cursor += 0x10u;
-    } while (cursor != last);
 }
 
 // The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (func_08B85EB8), copied again into the first member of a (name, node) pair at sp + 0x10 (func_08B88F44) whose second member is the node, the pair is inserted into this object's map (func_08BE9D90), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
@@ -266,42 +241,6 @@ inline void tail_virtual_slot_c(psprecomp::Runtime &rt, psprecomp::AllegrexConte
     tail_call(ctx, function, {object});
 }
 
-// func_08962A20(this = a0): func_08B28BE0(this + 0x40), func_08BE4084(this + 8), then the shared object this[1] (when not null) is released: use count (+4) down, at zero its virtual slot 8, weak count (+8) down, at zero the tail jump to its slot 0xC. v0 = 1 and v1 = the count's address on the early returns (the `ll/sc` leaves them), the second call's answer when this[1] is null.
-// Branches the routes do not take (checked against the asm by hand): a null this[1], a use count other than 1 and a weak count other than 1 (every compared case destroys the object and ends in the tail jump).
-void func_08962A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t self = ctx.gpr[4];
-        (void)call_set(rt, ctx, 0x08B28BE0u, {self + 0x40u});
-        (void)call_set(rt, ctx, 0x08BE4084u, {self + 8u});
-        object = word(rt, self + 4u);
-        if (object == 0u) return;
-        if (!count_down(rt, ctx, object + 4u)) return;
-        (void)call_virtual_full(rt, ctx, object, 8u, {object});
-        if (!count_down(rt, ctx, object + 8u)) return;
-    }
-    tail_virtual_slot_c(rt, ctx, object);
-}
-
-// Branches the routes do not take (checked against the asm by hand): a replacement equal to the old pointer, a null replacement, and an old block whose use count reaches zero (slots 8 and 0xC): the single compared case replaces a live pointer with another whose old block stays referenced.
-// func_088D8B20(this = a0, source = a1): this[0x1A9] = source[0], the counted pointer this[0x1AA] takes source[1], this[0x1AB] = source[2], the counted pointer this[0x1AC] takes source[3] (assign_counted; v0 = source[2] and v1 = the old pointer when the second assignment changes nothing).
-void func_088D8B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5];
-    const std::uint32_t block = self + 0x6A4u;
-    put(rt, block, word(rt, source));
-    const std::uint32_t previous = word(rt, block + 4u);
-    assign_counted(rt, ctx, block + 4u, word(rt, source + 4u), previous);
-    const std::uint32_t middle = word(rt, source + 8u);
-    const std::uint32_t previous_last = word(rt, block + 0xCu);
-    ctx.gpr[2] = middle;
-    ctx.gpr[3] = previous_last;
-    put(rt, block + 8u, middle);
-    assign_counted(rt, ctx, block + 0xCu, word(rt, source + 0xCu), previous_last);
-}
-
-
 // `wsbh`: the bytes of each halfword swapped; `wsbw`: the bytes of the word reversed (the PSP is little-endian, these records are big-endian).
 inline std::uint32_t wsbh(std::uint32_t value) { return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu); }
 inline std::uint32_t wsbw(std::uint32_t value) { return __builtin_bswap32(value); }
@@ -315,15 +254,8 @@ inline std::uint32_t wsbw(std::uint32_t value) { return __builtin_bswap32(value)
 #define HOT103N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_103::name, gt::ReturnKind::kind)
 
 // HOT103REGS
-HOT103(0x08B844D0u, func_08B844D0, Word);
-HOT103(0x08B8443Cu, func_08B8443C, Word);
-HOT103(0x08B845E8u, func_08B845E8, Word);
-HOT103(0x08B84564u, func_08B84564, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
-HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)
-HOT103(0x08962A20u, func_08962A20, Word);
-HOT103(0x088D8B20u, func_088D8B20, Word);
 
 // Batch 140 (2026-10-25): the rows above, verified by synthetic cases; a commented registration had no comparable
 // synthetic case (every one faulted in the original), so its row runs as the recompiled original.

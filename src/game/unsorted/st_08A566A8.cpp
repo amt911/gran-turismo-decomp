@@ -12,41 +12,6 @@ namespace st_08A566A8 {
 
 using namespace gt::game::structured;
 
-// Builds a set of temporary holders and strings on the stack, reads the entry from 0x08A5CB28(), fills in a name and a
-// message (0x08B7C830, 0x08A767EC, 0x08A62908), passes the result to 0x08B88F44(object, ...), releases the holders and returns object.
-// Arguments: a0 = object, t1 = source pointer (a2-a3 and t0-t3 hold caller's values passed through to callees).
-void func_08A5CD48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xC0u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), 0x08C8EA6Cu, frame.at(0x1u)});
-    call(rt, ctx, 0x08A6B5E0u, {frame.at(0x8u), frame.at(0x4u)});
-    const u32 name = word(rt, frame.at(0x4u));
-    if (name - 0xCu != 0x08D74FD0u) {
-        const u32 test = call(rt, ctx, 0x08B60804u, {name - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(test) <= 0) call(rt, ctx, 0x08B8542Cu, {name - 0xCu, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08A690E4u, {frame.at(0xCu), frame.at(0x8u)});
-    call(rt, ctx, 0x08A76764u, {frame.at(0x10u), frame.at(0xCu)});
-    call(rt, ctx, 0x08A5CB28u, {});
-    const u32 entry = word(rt, given(ctx));
-    u32 number = 0u;
-    if (entry != 0u) {
-        const u32 label = word(rt, entry + 0x14u);
-        call(rt, ctx, 0x08B7C830u, {frame.at(0x1Cu), label != 0u ? label : 0x08CAFFC4u, 0x80u, argument(ctx, 4), 0u});
-        put8(rt, frame.at(0x9Bu), 0u);
-        number = word(rt, entry + 0x18u);
-    }
-    call(rt, ctx, 0x08A767ECu,
-         {frame.at(0x10u), 0x08CAFFD0u, word(rt, source), frame.at(0x1Cu), number, source, argument(ctx, 6), argument(ctx, 7)});
-    if (entry != 0u) call(rt, ctx, 0x08A62908u, {entry, frame.at(0x10u)});
-    call(rt, ctx, 0x08B88F44u, {object, word(rt, frame.at(0x8u)) + 0x1Cu});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    give(ctx, object);
-}
-
 } // namespace st_08A566A8
 } // namespace gt::game
 
@@ -190,4 +155,3 @@ GT_FUNCTION(0x08A5CC60u, func_08A5CC60, Word, (Game &game, u32 value)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A5CD48u, gt::game::st_08A566A8::func_08A5CD48, gt::ReturnKind::Word);

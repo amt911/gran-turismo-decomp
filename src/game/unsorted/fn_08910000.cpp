@@ -13,6 +13,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
+#include "gt/functions/08BC.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
@@ -113,6 +114,59 @@ GT_FUNCTION(0x08910864u, func_08910864, Void, (Game &game, u32 curve)) {
         put_float(game, segment + 8u, slope);
         put_float(game, segment + 12u, y0 + hot::psp_mul(x0, negated));
     }
+}
+
+// Evaluates the piecewise curve of `object` at `t`, using the 16-byte key/value records at object[0x40].
+// object[0x44], object[0x46] and object[0x47] select the segment count, evaluation mode and below-first-key rule.
+// Returns the resulting float, or 0.0f when there is no table or the mode selects zero.
+GT_FUNCTION(0x089109A0u, func_089109A0, Float, (Game &game, u32 object, float t)) {
+    Frame frame(game, 0x20u);
+    const u32 table = word(game, object + 0x40u);
+    if (table == 0u) return 0.0f;
+    const float scale = float_of(0x3E9A209Bu);
+    const float exponent = float_of(0x40135D8Eu);
+    const auto way = [&](u32 record) -> float {
+        const s32 mode = s8_at(game, object + 0x46u);
+        const float b = float_at(game, record + 0xCu);
+        const float a = float_at(game, record + 8u);
+        const auto logarithmic = [&]() -> float {
+            const float r = func_08B847A8(game, t);
+            return b + psp_mul(a, psp_mul(r, scale));
+        };
+        if (mode == 1) return logarithmic();
+        if (mode < 2) return mode == 0 ? b + psp_mul(t, a) : 0.0f;
+        if (mode == 2) {
+            const float value = psp_mul(exponent, b + psp_mul(t, a));
+            frame.close();
+            return func_08B84954(game, value);
+        }
+        if (mode == 3) {
+            const float value = psp_mul(logarithmic(), exponent);
+            frame.close();
+            return func_08B84954(game, value);
+        }
+        return 0.0f;
+    };
+    const float first_key = float_at(game, table);
+    if (t < first_key) {
+        const s32 below = s8_at(game, object + 0x47u);
+        if (below == 1) {
+            const float tiny = float_of(0x00800000u);
+            float divisor = tiny;
+            if (!(first_key < tiny)) divisor = first_key;
+            return psp_mul(t, float_at(game, table + 4u) / divisor);
+        }
+        if (below == 2) return way(table);
+        return 0.0f;
+    }
+    const s32 count = s8_at(game, object + 0x44u);
+    if (count <= 0) return float_at(game, table + (static_cast<u32>(count) << 4u) + 4u);
+    for (s32 k = 0; k != count; ++k) {
+        if (t < float_at(game, table + 16u * static_cast<u32>(k + 1))) {
+            return way(table + 16u * static_cast<u32>(k));
+        }
+    }
+    return float_at(game, table + (static_cast<u32>(count) << 4u) + 4u);
 }
 
 GT_FUNCTION(0x08910C04u, func_08910C04, Void, (Game &)) {
@@ -531,6 +585,27 @@ GT_FUNCTION(0x0891179Cu, func_0891179C, Word, (Game &game)) {
     return gt_core_holder_destroy(game, first);
 }
 
+// Builds two "rtext.rt2" paths from the names that `source` gives (virtual slots 0x108 and 0x10C; low 2 bits of the second kept
+// at self+0x31) and passes each to 0x08BC0808, for the holders at self+0x34 and self+0x3C, releasing the returned blocks.
+GT_FUNCTION(0x08911B80u, func_08911B80, Void, (Game &game, u32 self, u32 first_option, u32 second_option, u32 source)) {
+    Frame frame(game, 0x60u);
+    const u32 text = frame.at(0x10u);
+    const u32 name = call_virtual(game, source, 0x108u, {source}).v0;
+    const u32 kind = call_virtual(game, source, 0x10Cu, {source}).v0;
+    put8(game, self + 0x31u, kind & 3u);
+    gt_libc_snprintf(game, text, 0x20u, 0x08CA19BCu, name, 0x08C8A5F8u);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    func_08BC0808(game, self + 0x34u, second_option, text, first_option, 0x10u, frame.at(8u));
+    release_block(game, word(game, frame.at(0xCu)));
+    const u32 kind_name = word(game, 0x08CDD8E4u + kind * 4u);
+    gt_libc_snprintf(game, text, 0x20u, 0x08CA19D4u, kind_name, name, 0x08C8A5F8u);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    func_08BC0808(game, self + 0x3Cu, second_option, text, first_option, 0x10u, frame.at(0u));
+    release_block(game, word(game, frame.at(4u)));
+}
+
 GT_FUNCTION(0x08911D80u, func_08911D80, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
     func_08911B80(game, word(game, self), a1, a2, a3);
 }
@@ -728,6 +803,45 @@ GT_FUNCTION(0x08912EA4u, func_08912EA4, Word, (Game &game, u32 a0)) {
         put(game, self + 4u, 0x08D76A10u);
     }
     return result;
+}
+
+// Teardown of `object` under the heap lock. Only when the byte at +0x28 is set: clears it and every counted link pair at
+// +0xD4..+0x110 and in the four 0x40-byte slots at +0x800, releasing each old link. Ends by unlocking.
+GT_FUNCTION(0x08912F40u, func_08912F40, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    gt_libc_page_heap_heap_lock(game, object);
+    if (u8_at(game, object + 0x28u) != 0u) {
+        // Each step clears the pair (+n, +n+4) and releases the old link that sat in the second word.
+        const u32 first = word(game, object + 0xD8u);
+        put8(game, object + 0x28u, 0u);
+        put(game, object + 0xD4u, 0u);
+        put(game, object + 0xD8u, 0u);
+        release_block(game, first);
+        for (u32 offset = 0xDCu; offset <= 0x10Cu; offset += 8u) {
+            const u32 link = word(game, object + offset + 4u);
+            put(game, object + offset, 0u);
+            put(game, object + offset + 4u, 0u);
+            release_block(game, link);
+        }
+        for (u32 index = 0u; index != 4u; ++index) {
+            const u32 slot = object + 0x800u + index * 0x40u;
+            const u32 head = word(game, slot + 0x34u);
+            put(game, slot + 0x30u, 0u);
+            put(game, slot + 0x34u, 0u);
+            release_block(game, head);
+            for (u32 part = 0u; part != 3u; ++part) {
+                const u32 entry = slot + part * 0x10u;
+                const u32 link = word(game, entry + 0xCu);
+                put(game, entry, 0u);
+                put(game, entry + 4u, 0u);
+                put(game, entry + 8u, 0u);
+                put(game, entry + 0xCu, 0u);
+                release_block(game, link);
+            }
+        }
+    }
+    frame.close();
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
 }
 
 GT_FUNCTION(0x08913524u, func_08913524, Word, (Game &game, u32 self)) {

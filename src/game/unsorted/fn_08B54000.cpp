@@ -1474,6 +1474,39 @@ GT_FUNCTION(0x08B57938u, func_08B57938, Void, (Game &game, u32 self, u32 a1, u32
     put(game, self + 0x5Cu, list + 4u);
 }
 
+// func_08B57AB8(id, kind, value): dispatches on kind (jump table at 0x08C9573C, read from the ELF) with s = id - 0x65:
+// kinds 0 / 1 / 4 tail-call func_08B577D0(state, 0x8F / 0x90 / 0x91, s, func_08B57E68(value)); 5 loads value's three
+// floats into VFPU C000 and tail-calls func_08B578E8(state, s); 6-10 tail-call func_08B57968(s, kind, f12 = *value); 13 loads
+// four floats and tail-calls func_08B57860(state, s); 2, 3, 11, 12 and kinds past 13 return.
+GT_FUNCTION(0x08B57AB8u, func_08B57AB8, Void, (Game &game, u32 id, u32 kind, u32 value)) {
+    const u32 s = id - 0x65u;
+    Frame frame(game, 0x10u);
+    if (kind >= 14u) return;
+    switch (kind) {
+    case 0u: case 1u: case 4u: {
+        const u32 command = kind == 0u ? 0x8Fu : (kind == 1u ? 0x90u : 0x91u);
+        const u32 result = func_08B57E68(game, value);
+        frame.close();
+        return func_08B577D0(game, 0x08D6CE00u, command, s, result);
+    }
+    case 5u:
+        for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, value + 4u * row);
+        frame.close();
+        return func_08B578E8(game, 0x08D6CE00u, s);
+    case 13u:
+        for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, value + 4u * row);
+        frame.close();
+        return func_08B57860(game, 0x08D6CE00u, s);
+    case 6u: case 7u: case 8u: case 9u: case 10u: {
+        const float number = float_at(game, value);
+        frame.close();
+        return func_08B57968(game, s, kind, number);
+    }
+    default:
+        return;
+    }
+}
+
 // 0x08B57D40: appends one display-list command to the buffer at 0x08D6CE00: writes
 // `0xCF000000 | (a0 & 0xFFFFFF)` at the current write pointer (base->[0x5C]), advances it by 4, and
 // saves a0 as the previous value (base->[0x190]); returns that previous value (v0, and v1 = the command).

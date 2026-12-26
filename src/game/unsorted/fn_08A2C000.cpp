@@ -19,6 +19,28 @@ using namespace structured;
 GT_FUNCTION(0x08A2C240u, func_08A2C240, Void, (Game &)) {
 }
 
+// Registers the dynamic resource handlers on the object: formats a name on the frame, makes a 0x38-byte holder of it
+// and stores it in the object, then registers seven (name, function) pairs through the object's table, checking it is non-null.
+GT_FUNCTION(0x08A2C594u, func_08A2C594, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    func_08A69B3C(game, frame.at(0u), 0x08CAC160u);
+    const u32 holder = func_08A5BC20(game, 0x38u, 0x4u);
+    func_08A7E914(game, holder, frame.at(0u));
+    put(game, frame.at(0x4u), holder);
+    func_08A76AB4(game, object, frame.at(0x4u));
+    func_08A69D68(game, frame.at(0u));
+    const std::pair<u32, u32> entries[7] = {
+        {0x08CAC170u, 0x08A2CF30u}, {0x08CAC180u, 0x08A2CDFCu}, {0x08CAC18Cu, 0x08A2CCC8u},
+        {0x08CAC198u, 0x08A2CB48u}, {0x08CAC1A4u, 0x08A2C9A4u}, {0x08CAC1B0u, 0x08A2C87Cu},
+        {0x08CAC1B8u, 0x08A2C754u},
+    };
+    for (const std::pair<u32, u32> &entry : entries) {
+        const u32 table = word(game, object);
+        if (table == 0u) gt_core_null_object_check(game);
+        func_08B86FB0(game, table, entry.first, entry.second);
+    }
+}
+
 GT_FUNCTION(0x08A2D108u, func_08A2D108, Word, (Game &game)) {
     return word(game, 0x08CF6624u);
 }

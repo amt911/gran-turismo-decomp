@@ -1,4 +1,5 @@
 // Functions from 0894C000 on, in address order.
+#include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -412,6 +413,224 @@ GT_FUNCTION(0x0894DB6Cu, func_0894DB6C, Void, (Game &game, u32 owner, u32 key, u
             }
         }
     }
+}
+
+// func_0894DD9C(world): one physics step for the world's cars (count world+8; func_0894CF40(world, i)->8 says the
+// slot is live, func_0894CFF8(world, i) gives the car; constants = car+8). Per car: func_08948184, the controller
+// world+0x10 fills a stack input record that drives the car, then the drive chain and aids run, the recorder or
+// integration updates positions, and the outputs are sent. Returns 0 after the last car, else func_0895F7C0's result.
+GT_FUNCTION(0x0894DD9Cu, func_0894DD9C, Word, (Game &game, u32 world)) {
+    Frame frame(game, 0x70u);
+    const auto f = [&](u32 address) { return float_at(game, address); };
+    const auto count = [&] { return static_cast<s32>(word(game, world + 8u)); };
+    const auto live = [&](u32 index) {
+        return word(game, static_cast<u32>(func_0894CF40(game, world, index)) + 8u) != 0u;
+    };
+    const auto car_of = [&](u32 index) { return func_0894CFF8(game, world, index); };
+    const auto vcall = [&](u32 object, u32 slot, std::initializer_list<u32> arguments) {
+        return call_virtual(game, object, slot, arguments);
+    };
+    const u32 input = frame.at(0x20u);
+    s32 total = count();
+    for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+        if (!live(index)) continue;
+        const u32 car = car_of(index);
+        const u32 constants = word(game, car + 8u);
+        func_08948184(game, car);
+        put8(game, constants + 0xDu, 0u);
+        const u32 active = word(game, world + 0x10u);
+        if (active != 0u && vcall(active, 0x1Cu, {active, index}).v0 != 0u) {
+            put8(game, constants + 0xDu, 1u);
+        }
+        func_08958AD8(game, car, f(constants + 0x6C4u));
+        func_08948AE4(game, input);
+        for (u32 offset = 4u; offset < 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
+        put_float(game, frame.at(0x18u), 1.0f);
+        const u32 drive = word(game, car + 0x14u);
+        put_float(game, drive + 8u, 1.0f);
+        put8(game, constants + 0xEu, 0u);
+        const u32 controller = word(game, world + 0x10u);
+        const auto gear_request = [&] {
+            vcall(word(game, world + 0x10u), 0x24u, {word(game, world + 0x10u), index, constants + 0x764u});
+            put(game, frame.at(0u), 0u);
+            const float limit = vcall(word(game, world + 0x10u), 0x28u, {word(game, world + 0x10u), index, frame.at(0u)}).f0;
+            u32 gear = 0xFFFFFFFFu;
+            if (limit < f(constants + 0x6C4u)) {
+                const u32 selected = func_0895DD80(game, car, 1u, limit);
+                gear = static_cast<u32>(static_cast<s32>(static_cast<s8>(selected)));
+            }
+            put8(game, constants + 0x732u, gear);
+            put8(game, constants + 0x733u, word(game, frame.at(0u)));
+        };
+        if (controller == 0u) {
+            func_08952B68(game, car, input);
+        } else {
+            const u32 mode = vcall(controller, 8u, {controller, index}).v0;
+            if (mode == 0u) {
+                if (s8_at(game, constants + 3u) == 4) {
+                    func_089525A0(game, car);
+                } else {
+                    vcall(word(game, world + 0x10u), 0xCu, {word(game, world + 0x10u), index, input});
+                    func_08948B78(game, input);
+                    vcall(word(game, world + 0x10u), 0x10u, {word(game, world + 0x10u), index, frame.at(4u)});
+                    gear_request();
+                    func_08952B68(game, car, input);
+                }
+            } else if (mode == 1u) {
+                vcall(word(game, world + 0x10u), 0x10u, {word(game, world + 0x10u), index, frame.at(4u)});
+                const float grip = f(frame.at(0x18u));
+                if (s8_at(game, constants + 3u) == 0u) {
+                    put8(game, constants + 0xEu, 1u);
+                } else {
+                    put_float(game, drive + 8u, grip);
+                    if (grip == 0.0f) put_float(game, drive + 8u, 1.0f);
+                }
+                gear_request();
+                func_08952A5C(game, car, frame.at(4u));
+            } else if (mode == 2u) {
+                func_089525A0(game, car);
+            }
+        }
+        if (s8_at(game, word(game, car + 8u) + 3u) != 4) {
+            func_0894E9C0(game, car);
+            func_08946EC0(game, car);
+            func_0894A15C(game, car);
+            func_0894E738(game, car);
+            func_0894F6C8(game, car);
+            func_0894B310(game, car);
+        }
+        func_08954FF8(game, car);
+        func_0893AE44(game, car);
+        total = count();
+    }
+    if (word(game, world + 0x20u) != 0u) {
+        func_089590A4(game, world);
+        if (word(game, world + 0x20u) != 0u) func_08958F20(game, world);
+    }
+    total = count();
+    u32 walked = 0u;
+    for (; static_cast<s32>(walked) < total; ++walked) {
+        if (!live(walked)) continue;
+        func_089596D4(game, world, walked);
+        total = count();
+    }
+    u32 recorder = word(game, world + 0x18u);
+    if (recorder != 0u) {
+        for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+            if (!live(index)) continue;
+            const u32 car = car_of(index);
+            const u32 constants = word(game, car + 8u);
+            const u32 record = vcall(recorder, 0x18u, {recorder, index}).v0;
+            for (u32 k = 0u; k < 12u; k += 4u) {
+                put_float(game, record + k, f(constants + 0x10u + k));
+                put_float(game, record + 0xCu + k, f(constants + 0x6CCu + k));
+            }
+            put_float(game, record + 0x20u, f(constants + 0x704u));
+            put_float(game, record + 0x1Cu, f(constants + 0x700u));
+            put_float(game, record + 0x18u, f(constants + 0x6FCu));
+            put_float(game, record + 0x2Cu, f(constants + 0x6F8u));
+            put_float(game, record + 0x28u, f(constants + 0x6F4u));
+            put_float(game, record + 0x24u, f(constants + 0x6F0u));
+            put(game, record + 0x30u, word(game, constants + 0x690u));
+            put(game, record + 0x34u, word(game, constants + 0x694u));
+            put_float(game, record + 0x38u, func_0895549C(game, car));
+            total = count();
+            recorder = word(game, world + 0x18u);
+        }
+        if (walked != 0u) {
+            vcall(recorder, 0x1Cu, {recorder, walked});
+        } else {
+            vcall(recorder, 0x1Cu, {recorder});
+        }
+        total = count();
+        if (total > 0) {
+            constexpr float kFullTurn = std::bit_cast<float>(0x41490FDBu);
+            for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+                if (!live(index)) continue;
+                const u32 car = car_of(index);
+                const u32 constants = word(game, car + 8u);
+                const u32 current = word(game, world + 0x18u);
+                const u32 record = vcall(current, 0x18u, {current, index}).v0;
+                for (u32 k = 0u; k < 12u; k += 4u) {
+                    put_float(game, constants + 0x10u + k, f(record + k));
+                    put_float(game, constants + 0x6CCu + k, f(record + 0xCu + k));
+                }
+                put_float(game, constants + 0x704u, f(record + 0x20u));
+                put_float(game, constants + 0x6F8u, f(record + 0x2Cu));
+                if (func_0894CCB8(game) != 0u && func_089557AC(game, car) != 0u &&
+                    f(constants + 0x18u) < f(constants + 0x48u)) {
+                    put(game, constants + 0x6D4u, 0u);
+                    put_float(game, constants + 0x18u, f(constants + 0x48u) + std::bit_cast<float>(0x38D1B718u));
+                }
+                for (u32 field : {0x6F8u, 0x6F4u, 0x6F0u}) {
+                    const float angle = f(constants + field);
+                    if (kFullTurn < angle) {
+                        put_float(game, constants + field, kFullTurn);
+                    } else if (angle < -kFullTurn) {
+                        put_float(game, constants + field, -kFullTurn);
+                    }
+                }
+                total = count();
+            }
+        }
+    } else if (total > 0) {
+        for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+            if (!live(index)) continue;
+            const u32 car = car_of(index);
+            const u32 constants = word(game, car + 8u);
+            const float dt = func_0895549C(game, car);
+            for (u32 k = 0u; k < 12u; k += 4u) {
+                put_float(game, constants + 0x10u + k, f(constants + 0x10u + k) + psp_mul(dt, f(constants + 0x6CCu + k)));
+            }
+            put_float(game, constants + 0x704u, f(constants + 0x704u) + psp_mul(dt, f(constants + 0x6F8u)));
+            total = count();
+        }
+    }
+    if (total > 0) {
+        for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+            if (!live(index)) continue;
+            const u32 car = car_of(index);
+            if (u8_at(game, word(game, car + 0xCu) + 0x52u) == 8u) func_08954B78(game, car);
+            func_08957C3C(game, car);
+            func_08956930(game, car);
+            total = count();
+        }
+        if (total > 0) {
+            for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+                if (!live(index)) continue;
+                func_08956EF4(game, car_of(index));
+                total = count();
+            }
+            if (total > 0) {
+                for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+                    if (!live(index)) continue;
+                    const u32 car = car_of(index);
+                    func_0893D188(game, car);
+                    func_08956DC8(game, car);
+                    func_0895F3BC(game, car);
+                    total = count();
+                }
+            }
+        }
+    }
+    const u32 left = func_0895F7C0(game, world);
+    total = count();
+    if (total <= 0) return left;
+    for (u32 index = 0u; static_cast<s32>(index) < total; ++index) {
+        if (!live(index)) continue;
+        const u32 car = car_of(index);
+        func_0895EC4C(game, car);
+        func_08960D4C(game, car);
+        const u32 controller = word(game, world + 0x10u);
+        if (controller != 0u) {
+            const u32 output = word(game, word(game, controller) + 0x30u);
+            const u32 state = func_08949AF4(game, car);
+            call_pointer(game, output, {controller, index, state});
+        }
+        func_08957154(game, car);
+        total = count();
+    }
+    return 0u;
 }
 
 // 0x0894E614 (a0 = this): the constructor: vtable 0x08CC6818, words +4 / +0x10 / +0x14 / +0x18 / +0x1C zero, the member at

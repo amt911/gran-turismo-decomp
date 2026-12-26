@@ -389,44 +389,8 @@ bool Strftime::convert(u32 spec, u32 handler) {
     }
 }
 
-// 0x08B7BC8C (a0 = buffer, a1 = its size, a2 = format, a3 = a broken-down time): a strftime. Returns the length written (the
-// terminator is stored at that index), or 0 when the buffer fills (nothing terminated). Which specifiers the jump table at
-// 0x08C96F38 sends to a handler: % A B H I M S U W X Y Z a b c d e h j k l m p w x y; every other character is skipped.
-void func_08B7BC8C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Strftime out{rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[7]};
-    u32 p = ctx.gpr[6];
-    const auto last_byte = [&](u32 at) { return static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(at))); };
-    bool failed = false;
-    for (;;) {
-        const s32 ch = last_byte(p);
-        if (ch == 0) break;
-        if (ch != 0x25) {
-            if (!out.room(1u)) { failed = true; break; }
-            out.put_byte(out.buf + out.n, static_cast<u32>(ch));
-            ++p;
-            ++out.n;
-            continue;
-        }
-        const u32 spec = static_cast<u32>(last_byte(p + 1u));
-        if (spec - 0x25u < 0x55u) {
-            const u32 handler = word(rt, 0x08C96F38u + ((spec - 0x25u) << 2));
-            if (!out.convert(spec, handler)) { failed = true; break; }
-        }
-        if (last_byte(p + 1u) == 0) break;
-        p += 2u;
-    }
-    if (failed) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    out.put_byte(out.buf + out.n, 0u);
-    ctx.gpr[2] = out.n;
-}
-
 } // namespace
 } // namespace new_batch_main_142
 } // namespace gt::game
 
 #define NEW_MAIN142(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_142::name, gt::ReturnKind::kind)
-NEW_MAIN142(0x08B7BC8Cu, func_08B7BC8C, Word);

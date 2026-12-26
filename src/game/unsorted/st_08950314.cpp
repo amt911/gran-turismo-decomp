@@ -45,56 +45,6 @@ static void tail_call_float_r524(AllegrexContext &ctx, u32 address, std::initial
 
 } // namespace
 
-// Computes the float at state + 0x684 and the pair at state + 0x688 of a car object (a0) from its state (+8) and tables (+0xC),
-// then tail-calls 0x089582AC with the common factor of the pair.
-void func_089572C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    float scale;
-    {
-        GuestFrame frame(ctx, 0x40u);
-        const u32 state = word(rt, object + 8u);
-        const u32 base = word(rt, object);
-        const u32 table = word(rt, object + 0xCu);
-        const u32 params = base + 0x37Cu;
-        call(rt, ctx, 0x0895549Cu, {object});
-        const float x_part = ordered_mul_r524(float_at(rt, state + 0x6CCu), float_at(rt, state + 0x34u));
-        const float y_part = ordered_mul_r524(float_at(rt, state + 0x6D0u), float_at(rt, state + 0x38u));
-        const float z_factor = float_at(rt, state + 0x6D4u);
-        const float z_value = float_at(rt, state + 0x3Cu);
-        const float speed = float_at(rt, state + 0x6C4u);
-        const float ratio = float_at(rt, state + 0x67Cu);
-        const float dot = ordered_add_r524(ordered_add_r524(x_part, y_part), ordered_mul_r524(z_factor, z_value));
-        put_float(rt, state + 0x680u, ratio);
-        const float speed_squared = ordered_mul_r524(speed, speed);
-        const float rest = 1.0f - ratio;
-        float slip = call_float(rt, ctx, 0x08B4A430u, {}, {dot, speed});
-        const float low_gain = float_at(rt, params + 4u);
-        const float table_gain = float_at(rt, table + 0x1400u);
-        const u32 kind = u8_at(rt, table + 0x52u);
-        const float gain = ordered_add_r524(low_gain, ordered_mul_r524(1.0f - low_gain, rest));
-        float force = ordered_mul_r524(ordered_mul_r524(speed_squared, gain), table_gain);
-        if (kind == 8u) force = ordered_mul_r524(force, call_float(rt, ctx, 0x08954AB8u, {object}));
-        if (0.0f <= float_at(rt, state + 0x6C4u)) force = -force;
-        put_float(rt, state + 0x684u, force);
-        const bool negative = slip < 0.0f;
-        const float base_grip = float_at(rt, params + 8u);
-        float grip = ordered_add_r524(base_grip, ordered_mul_r524(rest, 1.0f - base_grip));
-        if (negative) slip = -slip;
-        const float limit = float_of(0x3E32B8C2u);
-        if (limit < slip) {
-            grip = 0.0f;
-        } else {
-            const float width = float_of(0x3DB2B8C2u);
-            if (width < slip) grip = ordered_mul_r524(grip, (limit - slip) / width);
-        }
-        scale = ordered_mul_r524(grip, speed_squared);
-        for (u32 i = 0u; i < 2u; ++i) {
-            put_float(rt, state + 0x688u + i * 4u, ordered_mul_r524(scale, float_at(rt, table + 0x1404u + i * 4u)));
-        }
-    }
-    tail_call_float_r524(ctx, 0x089582ACu, {object}, {scale});
-}
-
 } // namespace st_08950314
 } // namespace gt::game
 
@@ -258,4 +208,3 @@ GT_FUNCTION(0x08959C9Cu, func_08959C9C, Void, (Game &game, u32 owner, u32 packet
 
 } // namespace gt::game
 
-GT_DECOMP(0x089572C4u, gt::game::st_08950314::func_089572C4, gt::ReturnKind::Word);

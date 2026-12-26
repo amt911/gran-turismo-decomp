@@ -865,4 +865,75 @@ GT_FUNCTION(0x088DBB10u, func_088DBB10, Void, (Game &game, u32 self, u32, u32 a2
         (void)call_address(game, word(game, word(game, owner) + 68u), {owner, self + 4u, frame.at(0u), collected});
 }
 
+// Two passes over the entries of `self`; the first classifies them into a byte array on the frame,
+// the second gives each marked entry a slot in the table at this + 0x130.
+GT_FUNCTION(0x088DBC40u, func_088DBC40, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    const u32 count_first = func_088D9F80(game, self);
+    const u32 limit = func_088DAA8C(game, self);
+    if (!(static_cast<s32>(limit) < static_cast<s32>(count_first))) return;
+    u32 index = 0u;
+    u32 stride = 0u;
+    for (;;) {
+        const u32 count = func_088D9F80(game, self);
+        if (!(static_cast<s32>(index) < static_cast<s32>(count))) break;
+        put8(game, frame.at(index), 0u);
+        const u32 kind = func_088E4754(game, word(game, self + 0x640u), index);
+        if (kind == 2u) {
+            func_088DB3CC(game, self, index);
+        } else if (kind == 3u) {
+            const u64 result = func_088E472C(game, word(game, self + 0x640u), index);
+            const u32 low = static_cast<u32>(result);
+            const u32 high = static_cast<u32>(result >> 32);
+            put(game, self + 8u * index + 0x58u, low);
+            put(game, self + 8u * index + 0x5Cu, high);
+            if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
+                const u32 entry = word(game, self + 0xC0u) + stride;
+                const u32 value = func_088E4744(game, word(game, self + 0x640u), index);
+                func_088E7EBC(game, entry, value);
+            }
+        } else if (kind == 1u) {
+            put8(game, frame.at(index), kind);
+        }
+        ++index;
+        stride += 0x2F8u;
+    }
+    const u32 slots = func_088DAA8C(game, self);
+    const u64 pair = func_088D9C70(game, self);
+    u32 j = 0u;
+    stride = 0u;
+    for (;;) {
+        const u32 count = func_088D9F80(game, self);
+        if (!(static_cast<s32>(j) < static_cast<s32>(count))) break;
+        if (u8_at(game, frame.at(j)) != 0u) {
+            const u32 found = func_088E7F14(game, word(game, self + 0xC0u) + stride);
+            u32 low = static_cast<u32>(pair);
+            u32 high = static_cast<u32>(pair >> 32);
+            u32 slot_arg = found;
+            if (found == 0xFFFFFFFFu) {
+                low = 0xFFFFFFFFu;
+                high = 0xFFFFFFFFu;
+                slot_arg = 0xFFFFFFFFu;
+                if (static_cast<s32>(slots) > 0) {
+                    const u32 table = word(game, self + 0x130u);
+                    for (u32 k = 0; k != slots; ++k) {
+                        if (static_cast<std::int8_t>(u8_at(game, table + 0x50u + k)) == -1) {
+                            put8(game, table + 0x50u + k, j);
+                            low = static_cast<u32>(pair);
+                            high = static_cast<u32>(pair >> 32);
+                            slot_arg = k;
+                            break;
+                        }
+                    }
+                }
+            }
+            func_088E5234(game, word(game, self + 0x640u), j, slot_arg, 0u, low, high);
+            put(game, self + 8u * j + 0x58u, low);
+            put(game, self + 8u * j + 0x5Cu, high);
+        }
+        ++j;
+        stride += 0x2F8u;
+    }
+}
+
 } // namespace gt::game

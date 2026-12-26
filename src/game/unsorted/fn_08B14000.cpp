@@ -537,6 +537,176 @@ GT_FUNCTION(0x08B15F8Cu, func_08B15F8C, Word, (Game &game, u32 self)) {
     return func_08B15C30(game, self + 0xF8u);
 }
 
+// Reads a PAC archive through the open file of `loader` and hands each entry to its handler or places it in the buffer. Returns the
+// bytes used, or a negative result with the error code at loader +4 (0xF busy, 3 memory, 5 reading, 2 magic, 0x15 a handler).
+// Loader: +8 file (+0xB8 size), +0x20 busy, +0x28 buffer, +0x2C size limit, +0x30 buffer owned, +0x34 handlers, +0x38 typed handlers.
+GT_FUNCTION(0x08B15FC0u, func_08B15FC0, Word, (Game &game, u32, u32 loader)) {
+    Frame frame(game, 0x70u);
+    const auto fail = [&](u32 code) -> u32 {
+        func_08B0C71C(game, loader);
+        put(game, loader + 4u, code);
+        return 0xFFFFFFFFu;
+    };
+    const auto fail_read = [&](u32 result) -> u32 {
+        func_08B0C71C(game, loader);
+        put(game, loader + 4u, 5u);
+        return result;
+    };
+    // A byte-reversed word at `address`, any alignment.
+    const auto reverse = [&](u32 address) {
+        const u32 byte0 = u8_at(game, address);
+        const u32 byte1 = u8_at(game, address + 1u);
+        const u32 byte2 = u8_at(game, address + 2u);
+        const u32 byte3 = u8_at(game, address + 3u);
+        put8(game, address, byte3);
+        put8(game, address + 1u, byte2);
+        put8(game, address + 2u, byte1);
+        put8(game, address + 3u, byte0);
+    };
+    // The handler record of an entry: its first halfword indexes a table of 8-byte records when loader +0x38 is not negative,
+    // else every entry shares the record at +0x34.
+    const auto handler_of = [&](u32 entry) -> u32 {
+        if (s32_at(game, loader + 0x38u) >= 0) return word(game, loader + 0x34u) + u16_at(game, entry) * 8u;
+        return word(game, loader + 0x34u);
+    };
+
+    const u32 file_size = word(game, word(game, loader + 8u) + 0xB8u);
+    u32 limit = word(game, loader + 0x2Cu);
+    u32 buffer = word(game, loader + 0x28u);
+    if (word(game, loader + 0x20u) != 0u) {
+        put(game, loader + 4u, 0xFu);
+        return 0xFFFFFFFFu;
+    }
+    if (file_size < limit) limit = file_size;
+    const u32 opened = func_08B0C880(game, loader);
+    if (signed_of(opened) < 0) return opened;
+    u32 size = limit;
+    if (buffer == 0u) {
+        size = limit != 0u ? limit : 0x800u;
+        buffer = func_08B15490(game, size, 1u);
+        if (buffer == 0u) return fail(3u);
+        put8(game, loader + 0x30u, 1u);
+    }
+    put(game, loader + 0x28u, buffer);
+    if (size < 0x40u) return fail(3u);
+
+    // {buffer, size} pairs for the reads.
+    put(game, frame.at(0x14u), 0x40u);
+    put(game, frame.at(0x10u), buffer);
+    const u32 header_read = func_08B0C650(game, loader, frame.at(0x10u));
+    if (signed_of(header_read) < 0) return fail_read(header_read);
+
+    u32 native = 0u;
+    const u32 magic = word(game, buffer);
+    if (magic == 0x4C434150u || magic == 0x50414342u) {
+        native = 1u;
+    } else if (magic == 0x42434150u || magic == 0x5041434Cu) {
+        for (u32 offset = 4u; offset < 0x40u; offset += 4u) reverse(buffer + offset);
+    } else {
+        return fail(2u);
+    }
+    u32 header = buffer;  // where the entry count is read: the buffer, or its grown copy
+    const u32 table_size = word(game, buffer + 0x3Cu) * 16u;
+    const u32 start = table_size + 0x40u;
+    if (size < start) {
+        if (u8_at(game, loader + 0x30u) == 0u) return fail(3u);
+        buffer = gt_libc_realloc(game, buffer, start);
+        header = buffer;
+        if (buffer == 0u) return fail(3u);
+        size = start;
+    }
+    put(game, frame.at(8u), buffer + 0x40u);
+    put(game, frame.at(0xCu), table_size);
+    const u32 table_read = func_08B0C650(game, loader, frame.at(8u));
+    if (signed_of(table_read) < 0) return fail_read(table_read);
+
+    const auto count = [&] { return word(game, header + 0x3Cu); };
+    // A foreign-endian archive: each entry's two halfwords and three words are byte-reversed.
+    if (native == 0u) {
+        for (u32 index = 0u; index < count(); ++index) {
+            const u32 entry = buffer + 0x40u + index * 16u;
+            const u32 byte0 = u8_at(game, entry);
+            const u32 byte1 = u8_at(game, entry + 1u);
+            const u32 byte2 = u8_at(game, entry + 2u);
+            const u32 byte3 = u8_at(game, entry + 3u);
+            put8(game, entry, byte1);
+            put8(game, entry + 1u, byte0);
+            put8(game, entry + 2u, byte3);
+            put8(game, entry + 3u, byte2);
+            reverse(entry + 4u);
+            reverse(entry + 8u);
+            reverse(entry + 0xCu);
+        }
+    }
+    // The handlers' state, at frame +0x18: loader, size, buffer, native, index, entry, cursor, room, file position.
+    const u32 state = frame.at(0x18u);
+    if (u8_at(game, loader + 0x30u) != 0u) {
+        put(game, frame.at(0x30u), 0u);
+        put(game, frame.at(0x34u), 0u);
+        put(game, frame.at(0x1Cu), size);
+        put(game, frame.at(0x18u), loader);
+        put(game, frame.at(0x20u), buffer);
+        put8(game, frame.at(0x24u), native);
+        put(game, frame.at(0x38u), size);
+        for (u32 index = 0u; index < count(); ++index) {
+            const u32 entry = buffer + 0x40u + index * 16u;
+            put(game, frame.at(0x28u), index);
+            put(game, frame.at(0x2Cu), entry);
+            const u32 handler = handler_of(entry);
+            if (handler != 0u && word(game, handler) != 0u) {
+                if (signed_of(call_address(game, word(game, handler), {word(game, handler + 4u), state, 1u}).v0) < 0) return fail(0x15u);
+                continue;
+            }
+            put(game, frame.at(0x1Cu), word(game, frame.at(0x1Cu)) + word(game, entry + 4u) + word(game, entry + 0xCu));
+        }
+        const u32 needed = word(game, frame.at(0x1Cu));
+        if (size != needed) {
+            buffer = gt_libc_realloc(game, buffer, needed);
+            header = buffer;
+            size = needed;
+            if (buffer == 0u) return fail(3u);
+        }
+    }
+    put8(game, frame.at(0x24u), native);
+    put(game, frame.at(0x34u), size - start);
+    put(game, frame.at(0x30u), buffer + start);
+    put(game, frame.at(0x1Cu), size);
+    put(game, frame.at(0x18u), loader);
+    put(game, frame.at(0x20u), buffer);
+    put(game, frame.at(0x38u), start);
+    for (u32 index = 0u; index < count(); ++index) {
+        const u32 entry = buffer + 0x40u + index * 16u;
+        const u32 gap = word(game, entry + 8u) - word(game, frame.at(0x38u));
+        const u32 bytes = word(game, entry + 0xCu);
+        if (signed_of(func_08B158BC(game, loader, gap)) < 0) return fail(5u);
+        put(game, frame.at(0x28u), index);
+        const u32 position = gap + word(game, frame.at(0x38u));
+        put(game, frame.at(0x38u), position);
+        put(game, frame.at(0x2Cu), entry);
+        const u32 handler = handler_of(entry);
+        if (handler != 0u && word(game, handler) != 0u) {
+            if (signed_of(call_address(game, word(game, handler), {word(game, handler + 4u), state, 0u}).v0) < 0) return fail(0x15u);
+        } else {
+            const u32 mask = word(game, entry + 4u) - 1u;
+            const u32 cursor = word(game, frame.at(0x30u));
+            const u32 placed = (mask + cursor) & ~mask;
+            put(game, entry + 8u, placed);
+            const u32 room = word(game, frame.at(0x34u)) - (placed - cursor);
+            put(game, frame.at(0x30u), placed);
+            put(game, frame.at(0x34u), room);
+            if (room < bytes) return fail(3u);
+            put(game, frame.at(0u), placed);
+            put(game, frame.at(4u), bytes);
+            if (signed_of(func_08B0C650(game, loader, frame.at(0u))) < 0) return fail(0x15u);
+        }
+        put(game, frame.at(0x38u), bytes + word(game, frame.at(0x38u)));
+    }
+    const u32 used = word(game, frame.at(0x30u)) - buffer;
+    const u32 closed = func_08B0C71C(game, loader);
+    if (signed_of(closed) >= 0) return used;
+    return signed_of(used) >= 0 ? closed : used;
+}
+
 // 0x08B1660C: call 0x08B11830(this); this->+0x10 = a3, vtable 0x08CD90B8, this->+0xA0 = a1, this->+0xA4 = a2; v0 = vtable.
 GT_FUNCTION(0x08B1660Cu, func_08B1660C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x20u);

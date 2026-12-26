@@ -4,6 +4,7 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088F.hpp"
+#include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -17,6 +18,54 @@
 namespace gt::game {
 
 using namespace structured;
+
+// a0 = the object (whose word at +0x74 is a resource), a1 / a2 = two arguments for the builders. Two probes refuse the
+// call (their non-zero answer is returned). Otherwise a local holder is set up (0x08AC26D4), the word at self+0x38 is
+// fetched and the tag of a2 selects a builder: MVAR walks it through 0x088852B4, SLOD / TWLM through the string
+// helpers, ANIM sets bits 5..7 of a stack word and (when the fetched object is live) builds with it, and anything
+// else builds nothing. Every temporary is destroyed (0x08AC26DC).
+GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, u32 self, u32 argument1, u32 argument2)) {
+    Frame frame(game, 0x80u);
+    if (func_08870A38(game, word(game, self + 0x74u) + 0x3Cu, argument1, argument2) != 0u) return;
+    if (func_08884788(game, word(game, self + 0x74u) + 0x28u, argument1, argument2) != 0u) return;
+    const u32 holder = frame.at(0x14u);
+    func_08AC26D4(game, holder, 0u);
+    const u32 fetched = func_0886A9A0(game, self, 5u);
+    const u32 live = func_08BA4A78(game, fetched);
+    const u32 tag = func_08AC2690(game, argument2);
+    if (tag == 0x4D564152u) {
+        func_08AC2730(game, frame.at(4u), argument2, 0u);
+        func_08AC2964(game, frame.at(4u), frame.at(0x18u), 0u);
+        func_08AC26DC(game);
+        func_088852B4(game, word(game, self + 0x74u) + 4u, word(game, frame.at(0x18u)));
+    } else if (tag > 0x4D564152u) {
+        if (tag == 0x534C4F44u) {
+            func_08AC2730(game, frame.at(0xCu), argument2, 0u);
+            func_08AC2910(game, frame.at(0xCu), frame.at(0u), 0u);
+            func_08AC26DC(game);
+            func_08AC2730(game, frame.at(8u), argument2, 1u);
+            func_08AC2964(game, frame.at(8u), frame.at(0x18u), 0u);
+            func_08AC26DC(game);
+            const u32 has_value = u8_at(game, frame.at(0u));
+            const u32 stored = word(game, frame.at(0x18u));
+            const u32 argument = has_value != 0u ? stored : 0xFFFFFFFFu;
+            func_088852DC(game, word(game, self + 0x74u) + 4u, argument);
+        } else if (tag == 0x54574C4Du) {
+            func_08AC2730(game, frame.at(0x10u), argument2, 0u);
+            func_08AC2910(game, frame.at(0x10u), frame.at(0u), 1u);
+            func_08AC26DC(game);
+            func_08885288(game, word(game, self + 0x74u) + 4u, u8_at(game, frame.at(0u)));
+        }
+    } else if (tag == 0x414E494Du) {
+        if (live != 0u) {
+            const u32 object = frame.at(0x1Cu);
+            put(game, object, (word(game, object) & ~0xE0u) | 0x20u);
+            func_0886F854(game);
+            func_0886F894(game);
+        }
+    }
+    func_08AC26DC(game);
+}
 
 // 08880330: object setup: vtable stores, a 0x78-byte sub-object at +0x70 and +0x74, one-time init of 0x08D75E10, then
 // four 0886AAA4 registrations and a tail call into 0886AAA4 for the last one.
@@ -110,6 +159,56 @@ GT_FUNCTION(0x08881248u, func_08881248, Void, (Game &game, u32 self)) {
         }
     }
     put(game, handle + 4u, object);
+}
+
+// Drives `target` with the context object `context`. When flag bit 1 of the driven object is set, it is cleared (unless one of two
+// checks says to stop). Then a scale is measured, a callback block is built on the stack for the device, and its counted objects are released.
+GT_FUNCTION(0x088813A8u, func_088813A8, Void, (Game &game, u32 context, u32 target)) {
+    Frame frame(game, 0xC0u);
+    const u32 object = word(game, context + 0x0Cu);
+    const u32 inner = word(game, context + 0x08u);
+    if ((word(game, object + 0x38u) & 2u) != 0u) {
+        if (func_0886B120(game, inner) != 0u) return;
+        if (func_0886BAEC(game, inner) != 0u) return;
+        put(game, object + 0x38u, word(game, object + 0x38u) & ~2u);
+    }
+
+    float scale = call_virtual(game, target, 0x1Cu, {target}).f0;
+    scale = psp_mul(scale, func_0886B0F8(game, word(game, context + 0x08u)));
+    const u32 device = word(game, word(game, context + 0x0Cu) + 0x30u);
+    if (device == 0u) return;
+    if (func_088FC080(game, device) == 0u) return;
+
+    // The callback block: func_08B8ED84 builds it at sp + 4 and the fields below overwrite what it left.
+    for (u32 offset = 0x14u; offset <= 0x2Cu; offset += 4u) put(game, frame.at(offset), 0u);
+    for (u32 offset = 0x58u; offset <= 0x80u; offset += 4u) put(game, frame.at(offset), 0u);
+    func_08B8ED84(game, frame.at(0x04u));
+    const u32 owner = word(game, context + 0x0Cu);
+    put(game, frame.at(0x30u), frame.at(0x14u));
+    put(game, frame.at(0x34u), frame.at(0x58u));
+    put(game, frame.at(0x38u), frame.at(0x04u));
+    put_float(game, frame.at(0x4Cu), scale);
+    for (u32 offset = 0x3Cu; offset <= 0x48u; offset += 4u) put(game, frame.at(offset), 0u);
+    put(game, frame.at(0x50u), 0u);
+    put8(game, frame.at(0x54u), 0u);
+    put8(game, frame.at(0x55u), 0u);
+    const u32 receiver = word(game, owner + 0x30u);
+    call_virtual(game, receiver, 8u, {receiver, frame.at(0x30u), owner + 0x20u});
+
+    release_block(game, word(game, frame.at(0x10u)));
+    release_block(game, word(game, frame.at(0x08u)));
+    func_08B8FE44(game, word(game, frame.at(0x78u)), word(game, frame.at(0x7Cu)), frame.at(0x01u));
+    const u32 second_list = word(game, frame.at(0x78u));
+    if (second_list != 0u) gt_libc_free(game, second_list);
+    release_block(game, word(game, frame.at(0x74u)));
+    release_block(game, word(game, frame.at(0x6Cu)));
+    release_block(game, word(game, frame.at(0x64u)));
+    release_block(game, word(game, frame.at(0x5Cu)));
+    release_block(game, word(game, frame.at(0x2Cu)));
+    release_block(game, word(game, frame.at(0x24u)));
+    func_08B8FE44(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), frame.at(0x00u));
+    const u32 first_list = word(game, frame.at(0x14u));
+    if (first_list != 0u) gt_libc_free(game, first_list);
 }
 
 // 0x0888195C (a0 = needle): walks the 8-byte table at 0x08C898D0 (key at +8k, value at +4+8k), calling 0x08B7B8C4(needle)

@@ -68,56 +68,6 @@ u32 copy_chunks(Runtime &rt, u32 destination, u32 source, u32 size) {
     return first_word;
 }
 
-// The color packers (the VFPU holds a vector of four floats): clamp to 0..1 (vsat0), scale by 255, convert (toward zero or to the
-// nearest) with 23 fractional bits, pack the four bytes (vi2uc) and move the word to v0.
-// 0x0896422C: the vector comes from the four floats at a0.
-void func_0896422C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    namespace v = gt::vfpu;
-    v::load_quad(rt, ctx, 0u, ctx.gpr[4]);
-    v::unary(ctx, 4u, 0u, 0u, 4u);
-    ctx.gpr[1] = 0x437F0000u;
-    v::move_to(ctx, 0x437F0000u, 1u);
-    v::scale(ctx, 0u, 0u, 1u, 4u);
-    v::float_to_int(ctx, 17u, 0u, 0u, 23u, 4u);
-    v::pack_ints(ctx, 0u, 0u, 0u, 4u);
-    ctx.gpr[2] = ctx.vfpu_scalar_bits(0u);
-}
-// 0x08B57DF4: the vector is already in the VFPU (C000); rounds to the nearest.
-void func_08B57DF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    namespace v = gt::vfpu;
-    (void)rt;
-    v::load_half(ctx, 1u, 0x5BF8u);
-    v::unary(ctx, 4u, 0u, 0u, 4u);
-    v::scale(ctx, 0u, 0u, 1u, 4u);
-    v::float_to_int(ctx, 16u, 0u, 0u, 23u, 4u);
-    v::pack_ints(ctx, 0u, 0u, 0u, 4u);
-    ctx.gpr[2] = ctx.vfpu_scalar_bits(0u);
-}
-// 0x08A4CDF4: the vector is f12..f15, passed through the frame.
-void func_08A4CDF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    namespace v = gt::vfpu;
-    u32 packed;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put_float(rt, frame.at(0u), ctx.fpr[12]);
-        put_float(rt, frame.at(4u), ctx.fpr[13]);
-        put_float(rt, frame.at(8u), ctx.fpr[14]);
-        put_float(rt, frame.at(0xCu), ctx.fpr[15]);
-        v::load_scalar(rt, ctx, 0x00u, frame.at(0u));
-        v::load_scalar(rt, ctx, 0x20u, frame.at(4u));
-        v::load_scalar(rt, ctx, 0x40u, frame.at(8u));
-        v::load_scalar(rt, ctx, 0x60u, frame.at(0xCu));
-        v::unary(ctx, 4u, 0u, 0u, 4u);
-        const float value[1]{255.0f};
-        ctx.write_vfpu_vector_with_destination_prefix(value, 1u, 1u);
-        v::scale(ctx, 0u, 0u, 1u, 4u);
-        v::float_to_int(ctx, 17u, 0u, 0u, 23u, 4u);
-        v::pack_ints(ctx, 0u, 0u, 0u, 4u);
-        packed = ctx.vfpu_scalar_bits(0u);
-    }
-    ctx.gpr[2] = packed;
-}
-
 // The state block of the graphics library (a table of matrix pointers at +0xD00, the stack index at +0xD10, dirty words at +0xD18 /
 // +0xD1C merged with the words at +0xD20 / +0xD24): multiplies the current matrix by a rotation about one axis through the angle f12
 // (degrees; the angle is reduced modulo 4 turns of 0.25 with vf2iz, then vrot builds sine and cosine into two columns of the identity)
@@ -155,6 +105,3 @@ void rotate_current_matrix(Runtime &rt, AllegrexContext &ctx, u32 identity_colum
 } // namespace gt::game
 
 #define HOT344(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_344::name, gt::ReturnKind::kind)
-HOT344(0x0896422Cu, func_0896422C, Word);
-HOT344(0x08B57DF4u, func_08B57DF4, Word);
-HOT344(0x08A4CDF4u, func_08A4CDF4, Word);

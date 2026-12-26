@@ -42,21 +42,7 @@ void release_member(Runtime &rt, AllegrexContext &ctx, u32 self) {
 
 // ---- 0x08AC32C4: obj = this->+4; when set, call its vtable slot 0 with (obj, this->+0) and clear both. ----
 
-// ---- 0x08B599E0: 0x08C7AC18(a0) a0 times (signed count, blez skips); v0 = the word at 0x08D6CE00 + 0x20. ----
-void func_08B599E0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const s32 count = static_cast<s32>(ctx.gpr[4]);
-    for (s32 i = 0; i < count; ++i) call(rt, ctx, 0x08C7AC18u, {ctx.gpr[4]});
-    ctx.gpr[2] = word(rt, 0x08D6CE00u + 0x20u);
-}
-
 // ---- 0x08B8FF64: 0x08B8FE44(this->+0, this->+4, &local); when this->+0, 0x08B35254(it). ----
-
-// ---- 0x08893E90: 0x08893C78(this); then the release shape of 0x08AC32C4. ----
-void func_08893E90(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08893C78u, {self});
-    release_member(rt, ctx, self);
-}
 
 // ---- 0x08A13B98: 0x08B34888(this + 0x10); this->+0x784 = a1; tail 0x08B34B24(this + 0x10). ----
 
@@ -71,5 +57,3 @@ void func_08893E90(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN1566(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1566::name, gt::ReturnKind::kind)
-NEWMAIN1566(0x08B599E0u, func_08B599E0, Word);
-NEWMAIN1566(0x08893E90u, func_08893E90, Word);

@@ -721,15 +721,8 @@ private:
     }
 };
 
-// 0x08B7F220 (a0 = locale/context, a1 = stream {ptr +0, count +4}, a2 = format, a3 = argument list): v0 = items assigned, or -1.
-void func_08B7F220(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x2D0u);
-    Scanner scanner(rt, ctx, frame);
-    ctx.gpr[2] = scanner.run();
-}
 } // namespace
 } // namespace new_batch_main_1076
 } // namespace gt::game
 
 #define NEWM1076(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1076::name, gt::ReturnKind::kind)
-NEWM1076(0x08B7F220u, func_08B7F220, Word);

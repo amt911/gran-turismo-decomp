@@ -138,8 +138,6 @@ private:
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08805774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08AB7754u, 0x10u); G[2] = high_half(0x08D69524u); G[5] = word(rt, 0x08D69524u); G[4] = 0x08D6950Cu; jump(ctx, 0x08B49414u); }
-void func_0881AA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x088A6C78u, 0x10u); G[3] = (G[2] << 5) - (G[2] << 1); G[2] = G[3] + 0x320u; }
-void func_0884F734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B35254u, 0x10u); G[3] = high_half(0x08CE2CECu); G[2] = word(rt, 0x08CE2CECu) - 1u; put(rt, 0x08CE2CECu, G[2]); }
 void func_0885C1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = word(rt, G[4]); G[2] = G[5] << 6; G[5] <<= 3; G[2] -= G[5]; G[3] = word(rt, G[8]); G[4] = (G[2] << 3) - G[2] + G[3]; G[5] = G[6]; G[6] = G[7]; jump(ctx, 0x0885D868u); }
 void func_0888B670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0x10u; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
 // 0x088BF94C: reset the object at word(self + 0x24) (tag byte at +0x10 and +0x15, zeroes at +0x20/+0x54/+0x7C/+0x80/+0x84),
@@ -163,8 +161,6 @@ void func_08AD0878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT175(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_175::name, gt::ReturnKind::kind)
 // HOT175(0x08805774u, func_08805774, Word);  // no comparable synthetic case yet
-HOT175(0x0881AA18u, func_0881AA18, Word);
-HOT175(0x0884F734u, func_0884F734, Word);
 // HOT175(0x0885C1D0u, func_0885C1D0, Word);  // no comparable synthetic case yet
 // HOT175(0x0888B670u, func_0888B670, Word);  // no comparable synthetic case yet
 // HOT175(0x088BF94Cu, func_088BF94C, Word);  // no comparable synthetic case yet

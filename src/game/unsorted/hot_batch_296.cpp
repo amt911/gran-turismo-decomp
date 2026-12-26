@@ -104,12 +104,6 @@ static void container_update(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     G[16] = word(rt, frame.at(0x10u));
 }
 
-// 0x0882D9F8: the shared body with the final call 0x08861C2C (see container_update).
-void func_0882D9F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { container_update(rt, ctx, 0x08861C2Cu); }
-
-// 0x0882E25C: the shared body with the final call 0x0885FF1C (see container_update).
-void func_0882E25C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { container_update(rt, ctx, 0x0885FF1Cu); }
-
 #undef G
 #undef load8
 #undef load16
@@ -121,5 +115,3 @@ void func_0882E25C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT296(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_296::name, gt::ReturnKind::kind)
 // HOT296(0x08C27F70u, func_08C27F70, Word);  // no comparable synthetic case yet
-HOT296(0x0882D9F8u, func_0882D9F8, Word);
-HOT296(0x0882E25Cu, func_0882E25C, Word);

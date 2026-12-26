@@ -34,21 +34,6 @@ static u32 checked_object_587(Runtime &rt, AllegrexContext &ctx, u32 holder) {
 
 } // namespace
 
-// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x44 of a0.
-void func_08A4CE88(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 0) + 0x44u, packed_colour_587(ctx));
-}
-
-// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x3C of a0.
-void func_08A4D6C8(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 0) + 0x3Cu, packed_colour_587(ctx));
-}
-
-// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x40 of a0.
-void func_08A4D6F4(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 0) + 0x40u, packed_colour_587(ctx));
-}
-
 } // namespace st_08A4AE9C
 } // namespace gt::game
 
@@ -202,6 +187,3 @@ GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A4CE88u, gt::game::st_08A4AE9C::func_08A4CE88, gt::ReturnKind::Void);
-GT_DECOMP(0x08A4D6C8u, gt::game::st_08A4AE9C::func_08A4D6C8, gt::ReturnKind::Void);
-GT_DECOMP(0x08A4D6F4u, gt::game::st_08A4AE9C::func_08A4D6F4, gt::ReturnKind::Void);

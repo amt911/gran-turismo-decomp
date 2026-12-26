@@ -183,6 +183,62 @@ GT_FUNCTION(0x08B3498Cu, func_08B3498C, Word, (Game &game, u32 a0)) {
     return func_08B34890(game, a0, 1u);
 }
 
+// Releases one owned lock on `self`; `handover` (low byte) allows handing it to the next owner. Returns the lock result in both words.
+GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, u32 self, u32 handover)) {
+    const u32 handover_flag = handover & 0xFFu;
+    Frame frame(game, 0x20u);
+    const u32 thread = func_08B2E6DC(game);
+    const u32 lock = call_address(game, 0x08C7A888u, {}).v0;
+    u32 count = word(game, self + 0x20u);
+    u32 waiters = 0u;
+    u32 released = 0xFFFFFFFFu;
+    u32 failed = 0u;
+    if (count == 0u || thread != word(game, self + 0x18u)) {
+        failed = 1u;
+    } else {
+        count -= 1u;
+        put(game, self + 0x20u, count);
+        if (count == 0u) {
+            waiters = word(game, self + 0x10u);
+            put(game, self + 0x18u, 0xFFFFFFFFu);
+            put(game, self + 0x10u, 0u);
+            put(game, self + 0x14u, 0u);
+            if (waiters == 0u) {
+                waiters = word(game, self);
+                put(game, self + 4u, 0u);
+                put(game, self, 0u);
+            }
+        }
+        if (handover_flag != 0u && count == word(game, self + 0x24u)) {
+            released = word(game, self + 0x1Cu);
+            put(game, self + 0x24u, 0xFFFFFFFFu);
+            put(game, self + 0x1Cu, 0xFFFFFFFFu);
+        }
+    }
+    call_address(game, 0x08C7A8A8u, {lock});
+    if (failed != 0u) return pair(1u, 1u);
+    u32 result = 1u;
+    if (waiters != 0u) {
+        const u32 first_handle = func_08B2E0B0(game);
+        for (;;) {
+            const u32 owner_thread = word(game, waiters + 4u);
+            const u32 next = word(game, waiters);
+            if (thread == owner_thread) {
+                result = 0u;
+            } else {
+                call_address(game, 0x08C7A990u, {owner_thread});
+            }
+            waiters = next;
+            if (next == 0u) break;
+        }
+        if (released == 0xFFFFFFFFu) released = first_handle;
+    }
+    if (released != 0xFFFFFFFFu) {
+        call_address(game, 0x08B2E0A4u, {released});
+    }
+    return pair(result, result);
+}
+
 GT_FUNCTION(0x08B34B1Cu, func_08B34B1C, Word, (Game &game, u32 a0)) {
     return static_cast<u32>(func_08B349C4(game, a0, 1u));
 }

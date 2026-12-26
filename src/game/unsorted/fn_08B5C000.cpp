@@ -154,6 +154,182 @@ GT_FUNCTION(0x08B5C2B0u, func_08B5C2B0, Word, (Game &game, u32 p)) {
     return id - 1u;
 }
 
+// Releases the two owner tables and their entries, then the six member slots, and hands the remaining member block on.
+GT_FUNCTION(0x08B5CA20u, func_08B5CA20, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const auto release_entries = [&](u32 table_offset) {
+        u32 index = 0u;
+        while (index < word(game, self + 8u)) {
+            const u32 entry = word(game, word(game, self + table_offset) + (index << 2));
+            if (entry != 0u) {
+                if (func_08B60804(game, entry + 4u, 0xFFFFFFFFu) == 1u) {
+                    call_virtual(game, entry, 4u, {entry});
+                }
+            }
+            ++index;
+        }
+        return index;
+    };
+    u32 table = word(game, self + 4u);
+    if (table != 0u) {
+        if (word(game, self + 8u) == 0u) {
+            func_08B61FC0(game, table);
+        } else {
+            (void)release_entries(4u);
+            table = word(game, self + 4u);
+            if (table != 0u) func_08B61FC0(game, table);
+        }
+    }
+    table = word(game, self + 0xCu);
+    if (table != 0u) {
+        if (word(game, self + 8u) == 0u) {
+            func_08B61FC0(game, table);
+        } else {
+            (void)release_entries(0xCu);
+            table = word(game, self + 0xCu);
+            if (table != 0u) func_08B61FC0(game, table);
+        }
+    }
+    u32 members = word(game, self + 0x10u);
+    if (members == 0u) return;
+    u32 offset = 0u;
+    do {
+        const u32 item = word(game, members + offset);
+        offset += 4u;
+        if (item != 0u) {
+            func_08B61FC0(game, item);
+            members = word(game, self + 0x10u);
+        }
+    } while (offset != 0x18u);
+    if (members == 0u) return;
+    frame.close();
+    func_08B61FC0(game, members);
+}
+
+// Fills the registry object's two 14-entry tables, builds and registers the static objects, then looks up four names and
+// stores their objects in the table at +0xC. Arguments: self = registry object, first = its first word.
+void zero_words(Game &game, u32 base, u32 from, u32 to) {
+    for (u32 offset = from; offset <= to; offset += 4u) put(game, base + offset, 0u);
+}
+
+GT_FUNCTION(0x08B5D788u, func_08B5D788, Word, (Game &game, u32 self, u32 first)) {
+    Frame frame(game, 0x30u);
+    const u32 table_b = 0x08D72644u;
+    const u32 table_a = 0x08D7267Cu;
+    put(game, self, first);
+    put(game, self + 8u, 14u);
+    put(game, self + 0x10u, 0u);
+    put(game, self + 4u, table_a);
+    put(game, self + 0xCu, table_b);
+    for (u32 index = 0; index < 14u; ++index) {
+        put(game, table_b + index * 4u, 0u);
+        put(game, table_a + index * 4u, 0u);
+    }
+    put(game, self + 0x10u, 0x08D726C0u);
+    const u32 defaults = func_08B5C274(game);
+    put(game, 0x08D726C0u, 0x08D726B4u);
+    put8(game, 0x08D726B4u, u8_at(game, defaults));
+    put8(game, 0x08D726B4u + 1u, u8_at(game, defaults + 1u));
+    for (u32 offset = 4u; offset != 0x18u; offset += 4u) put(game, word(game, self + 0x10u) + offset, 0u);
+
+    func_08B64CD0(game, 0x08D72424u, 0u, 0u, 1u);
+    func_08B5D3DC(game, self, 0x08D721D4u, 0x08D72424u);
+    func_08B647C0(game, 0x08D723F0u, 1u);
+    func_08B5D3DC(game, self, 0x08D721C8u, 0x08D723F0u);
+
+    const u32 slot_a = 0x08D7232Cu;
+    const u32 slot_b = 0x08D7240Cu;
+    put(game, slot_a, 0x08CDBAD8u);
+    put(game, slot_b + 4u, 1u);
+    put(game, slot_b + 8u, slot_a);
+    put(game, slot_a + 4u, 1u);
+    put(game, slot_a + 8u, 0u);
+    put(game, slot_a + 0xCu, 0u);
+    put8(game, slot_a + 0x10u, 0u);
+    zero_words(game, slot_a, 0x14u, 0x20u);
+    put8(game, slot_a + 0x24u, 0u);
+    put8(game, slot_a + 0x25u, 0u);
+    put8(game, slot_a + 0x64u, 0u);
+    put(game, slot_b, 0x08CDB798u);
+    func_08B60DB8(game, slot_b);
+    func_08B5D3DC(game, self, 0x08D77484u, slot_b);
+
+    put(game, 0x08D72404u + 4u, 1u);
+    put(game, 0x08D72404u, 0x08CDB958u);
+    func_08B5D3DC(game, self, 0x08D77480u, 0x08D72404u);
+    put(game, 0x08D723FCu + 4u, 1u);
+    put(game, 0x08D723FCu, 0x08CDB998u);
+    func_08B5D3DC(game, self, 0x08D7747Cu, 0x08D723FCu);
+
+    const u32 entry_c = 0x08D72418u;
+    put(game, entry_c + 4u, 1u);
+    put(game, entry_c, 0x08CDB7C0u);
+    const u32 made = func_08B5C230(game);
+    put(game, entry_c + 8u, made);
+    func_08B5D3DC(game, self, 0x08D77468u, entry_c);
+
+    const u32 bases[2] = {0x08D722A4u, 0x08D722E8u};
+    const u32 holders[2] = {0x08D723D8u, 0x08D723E4u};
+    const u32 base_types[2] = {0x08CDBAB8u, 0x08CDBAC8u};
+    const u32 holder_types[2] = {0x08CDB838u, 0x08CDB800u};
+    const u32 names[2] = {0x08D77494u, 0x08D77490u};
+    for (int which = 0; which < 2; ++which) {
+        const u32 base = bases[which];
+        const u32 holder = holders[which];
+        put(game, base, base_types[which]);
+        put(game, holder + 4u, 1u);
+        put(game, holder + 8u, base);
+        put(game, base + 4u, 1u);
+        put(game, base + 8u, 0u);
+        put(game, base + 0xCu, 0u);
+        put8(game, base + 0x10u, 0u);
+        put8(game, base + 0x11u, 0u);
+        put8(game, base + 0x12u, 0u);
+        zero_words(game, base, 0x14u, 0x34u);
+        put8(game, base + 0x43u, 0u);
+        put(game, holder, holder_types[which]);
+        if (which == 0) func_08B60910(game, holder);
+        else func_08B60C98(game, holder);
+        func_08B5D3DC(game, self, names[which], holder);
+    }
+
+    put(game, 0x08D723D0u + 4u, 1u);
+    put(game, 0x08D723D0u, 0x08CDB900u);
+    func_08B5D3DC(game, self, 0x08D7748Cu, 0x08D723D0u);
+    put(game, 0x08D723C8u + 4u, 1u);
+    put(game, 0x08D723C8u, 0x08CDB918u);
+    func_08B5D3DC(game, self, 0x08D77488u, 0x08D723C8u);
+
+    const u32 big = 0x08D721DCu;
+    put(game, big + 4u, 1u);
+    put(game, big, 0x08CDB7E0u);
+    zero_words(game, big, 0x8u, 0xC0u);
+    put8(game, big + 0xC4u, 0u);
+    func_08C5DC90(game, 0x08D723B4u, big, 1u);
+    func_08B5D3DC(game, self, 0x08D77478u, 0x08D723B4u);
+
+    put(game, 0x08D723ACu + 4u, 1u);
+    put(game, 0x08D723ACu, 0x08CDB9F8u);
+    func_08B5D3DC(game, self, 0x08D77470u, 0x08D723ACu);
+    put(game, 0x08D723A4u + 4u, 1u);
+    put(game, 0x08D723A4u, 0x08CDB9C8u);
+    func_08B5D3DC(game, self, 0x08D77474u, 0x08D723A4u);
+    func_08C5E298(game, 0x08D72394u, 1u);
+    func_08B5D3DC(game, self, 0x08D7746Cu, 0x08D72394u);
+
+    const struct { u32 name; u32 object; } registered[4] = {
+        {0x08D77484u, 0x08D7232Cu}, {0x08D77494u, 0x08D722A4u}, {0x08D77490u, 0x08D722E8u}, {0x08D77478u, 0x08D721DCu},
+    };
+    u32 last = 0u;
+    for (const auto &entry : registered) {
+        const u32 table = word(game, self + 0xCu);
+        const u32 index = func_08B5C2B0(game, entry.name);
+        last = (index << 2) + table;
+        put(game, last, entry.object);
+    }
+    return last;
+}
+
 // 0x08B5E2CC (this = a0, a1 = a value stored at this + 0): fills a registry descriptor and installs the fourteen table
 // entries it points at. this + 0 is the value, +4 / +0xC are the two 14-word tables, +8 is the count 14 and +0x10 the second
 // table object (0x08D726C0) whose 1 fixed word and 5 zero words are filled here. Each table object below is a

@@ -3,7 +3,9 @@
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
+#include "gt/functions/0891.hpp"
 #include "gt/functions/08B0.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -326,6 +328,78 @@ GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, u32 self)) {
     put8(game, self + 0x22u, 0u);
 }
 
+// (race): per-frame pass over the race's cars (0x2F8 bytes each) that fills the 0x38-byte record of the first car that qualifies.
+// race is the race object; a1 is carried only between calls whose declared parameters do not read it.
+GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, u32 race)) {
+    Frame frame(game, 0x30u);
+    if (func_088E4AA8(game, word(game, race + 0x640u)) == 0u) return;
+    const s32 completed = signed_of(word(game, race + 0x660u) - word(game, race + 0x65Cu)) >> 4;
+    if (completed < signed_of(func_088DAA8C(game, race))) return;
+    if (u8_at(game, race + 0x5B5u) == 0u) func_088DC784(game, race, 1u);
+    put8(game, race + 0x5B5u, 1u);
+    RaceParameter_race_type(game, race + 4u);
+    const u32 active = func_088D9E58(game, race);
+    if (active != 0u) {
+        const u32 session = word(game, race + 0x130u);
+        func_088D5ED0(game, race + 4u, 0u, word(game, session + 0x20u), word(game, session + 0x24u), 0u);
+    }
+    const u64 now = func_088D9C70(game, race);
+    const u32 now_low = static_cast<u32>(now);
+    const u32 now_high = static_cast<u32>(now >> 32);
+    for (s32 index = 0;; ++index) {
+        if (!(index < signed_of(func_088D9F80(game, race)))) return;
+        const u32 number = static_cast<u32>(index);
+        const u32 car = word(game, race + 0xC0u) + number * 0x2F8u;
+        if (word(game, race + 0x640u) != 0u) {
+            if (func_088D9E58(game, race) != 0u && word(game, car + 0xCu) != 0u) {
+                if (word(game, car + 4u) == 1u && func_088E85E8(game, car) != 0u) {
+                    const u64 started_at = func_088E4860(game, word(game, race + 0x640u), number);
+                    const u32 low = static_cast<u32>(started_at);
+                    const u32 high = static_cast<u32>(started_at >> 32);
+                    const bool started = signed_of(high) > 0 || (high == 0u && low != 0u);
+                    if (started && (signed_of(high) < signed_of(now_high) || (high == now_high && low < now_low))) {
+                        const u32 found = func_088E47B4(game, word(game, race + 0x640u), number);
+                        const u32 value = found != 0xFFFFFFFFu ? found : 0u;
+                        func_088F8A84(game, word(game, race + 0x14Cu), number, value);
+                        const u32 produced = func_088E7F14(game, car);
+                        func_088DD714(game, race, number, produced);
+                        func_088E4804(game, word(game, race + 0x640u), number);
+                    }
+                }
+            }
+        }
+        const u32 state = word(game, car + 0x1Cu);
+        if (state != 1u) continue;
+        if (func_088E8394(game, car, frame.at(0u)) == 0u) continue;
+        const u32 kind = word(game, car + 4u);
+        if (kind != 0u) {
+            if (kind == 1u && word(game, frame.at(0u)) == 0u) func_088D6ECC(game, race, number);
+            continue;
+        }
+        if (word(game, frame.at(0u)) != state) continue;
+        const u32 record = word(game, race + 0x77Cu) + number * 0x38u;
+        const u32 previous = word(game, record + 0x20u);
+        if (previous != 0xFFFFFFFFu) return;
+        put(game, record + 0x1Cu, car);
+        const u32 field_118 = word(game, race + 0x118u);
+        put(game, record + 0x30u, 0xFFFFFFFFu);
+        put(game, record + 0x34u, 0xFFFFFFFFu);
+        put(game, record + 0x24u, field_118);
+        put(game, record + 0x28u, race);
+        put8(game, record + 0x2Cu, 0u);
+        put(game, record, word(game, car + 0x1Cu));
+        put(game, record + 4u, word(game, race + 0x124u));
+        put(game, record + 8u, word(game, car + 0x24u));
+        put(game, record + 0xCu, word(game, car + 0x28u));
+        const u32 field_2c = word(game, car + 0x2Cu);
+        put(game, record + 0x10u, previous);
+        put(game, record + 0x14u, field_2c);
+        put8(game, record + 0x18u, u8_at(game, car + 0x19u));
+        put(game, record + 0x20u, number);
+        return;
+    }
+}
+
 // func_088E1ADC(self, index) -> flag bits of the index-th 0x2F8-byte record r of self->+0xC0: 1 unless r->+0xC and the byte
 // r->+0x10 are both set; 2 when r->+0xC is 0, r->+4 is not 1, or func_088E85E8(r) is 0 (asked only otherwise); 4 when a
 // second func_088E85E8(r) is 0; 8 when the signed r->+0x1FC is below -1.
@@ -352,6 +426,216 @@ GT_FUNCTION(0x088E1B90u, func_088E1B90, Word, (Game &game, u32 self, u32 i)) {
         result = func_088E1ADC(game, self, i) == 0u ? 1u : 0u;
     }
     return result;
+}
+
+// One frame of a race under the lock race+0xF0: stores the clock, handles the session start, then (unless it only watches) runs the
+// physics substeps and the cars, the frame and replay limits, and the race state. `step` (may be null): seconds at +0, substeps at +0xC.
+GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, u32 race, u32 step)) {
+    Frame frame(game, 0x60u);
+    // The frame keeps what the original reads back: car record offset +0, context +4, stepped +8, substeps +0xC, lock +0x10.
+    if (word(game, race + 0x154u) != 0u) func_088F4BE0(game, word(game, race + 0x154u));
+    const u64 clock = func_088D9C70(game, race);
+    const u32 now_low = static_cast<u32>(clock);
+    const u32 now_high = static_cast<u32>(clock >> 32);
+    put(game, frame.at(0xCu), 1u);
+    u32 delta = 0x32u;
+    if (step != 0u) {
+        delta = truncated_word(psp_mul(float_at(game, step), float_of(0x453B8000u)));
+        put(game, frame.at(0xCu), word(game, step + 0xCu));
+    }
+    if (word(game, race + 0x640u) != 0u) delta = (now_low - word(game, race + 0xB8u)) * 3u;
+    const u32 lock = race + 0xF0u;
+    put(game, frame.at(0x10u), lock);
+    put(game, race + 0xB8u, now_low);
+    put(game, race + 0xBCu, now_high);
+    gt_libc_page_heap_heap_lock(game, lock);
+
+    const auto session = [&] { return word(game, race + 0x640u); };
+    // True when a new session event was opened: the frame ends there.
+    const auto open_event = [&] {
+        if (session() == 0u || u8_at(game, race + 0x5B9u) != 0u) return false;
+        func_088E5454(game, session(), word(game, race + 0x130u), word(game, race + 0x30u));
+        func_088E1808(game, race);
+        if (u8_at(game, race + 0x5BBu) != 0u || u8_at(game, race + 0x5B5u) == 0u) return false;
+        const u32 opened = func_088DDA18(game, race);
+        put(game, race + 0x5B0u, opened);
+        if (opened == 0u) return false;
+        put8(game, race + 0x5BCu, 0u);
+        put8(game, race + 0x5BBu, func_088E49EC(game, session(), opened));
+        const u32 deadline = word(game, race + 0x130u);
+        const s64 due = static_cast<s64>(pair(word(game, deadline + 0x30u), word(game, deadline + 0x34u)));
+        if (due > 0) {
+            const u64 soon = pair(now_low, now_high) + 1000u;
+            if (static_cast<s64>(soon) < due) {
+                put(game, deadline + 0x30u, static_cast<u32>(soon));
+                put(game, deadline + 0x34u, static_cast<u32>(soon >> 32));
+            }
+        }
+        return true;
+    };
+    // A replay-like mode only updates its viewers.
+    const auto watch = [&] {
+        u32 watching = 0u;
+        if (word(game, race + 0x630u) != 0u) watching = func_088E77B4(game, word(game, race + 0x630u));
+        if (func_088D9CC4(game) != 0u) {
+            func_088D9DD0(game, race, step);
+        } else if (watching != 0u && word(game, race + 0x5C8u) != 0u) {
+            if (func_08917918(game, word(game, race + 0x5C8u)) == 7u) return;
+            if (func_08917918(game, word(game, race + 0x5C8u)) == 6u) return;
+            const u32 view = word(game, race + 0x5C8u);
+            call_virtual(game, view, 0x30u, {view, race, step});
+        }
+        if (word(game, race + 0x14Cu) != 0u) func_088F9350(game, word(game, race + 0x14Cu));
+    };
+    // The physics substeps: each gives the world, the camera and the sound its time.
+    const auto run_substeps = [&] {
+        float seconds = float_of(0x3C888889u);
+        if (step != 0u) seconds = float_at(game, step) / static_cast<float>(s32_at(game, frame.at(0xCu)));
+        for (s32 index = 0; index < s32_at(game, frame.at(0xCu)); ++index) {
+            const s32 milliseconds = signed_of(truncated_word(psp_mul(psp_mul(seconds, static_cast<float>(index)), 1000.0f)));
+            const u64 time = pair(now_low, now_high) + static_cast<u64>(static_cast<s64>(milliseconds));
+            const u32 time_low = static_cast<u32>(time);
+            const u32 time_high = static_cast<u32>(time >> 32);
+            const u32 world = word(game, race + 0x148u);
+            const u32 world_table = word(game, world);
+            u32 second = call_pointer(game, word(game, world_table + 0x14u), {world, world_table, time_low, time_high}).a1;
+            const u32 camera = word(game, race + 0x14Cu);
+            if (camera != 0u) second = call_virtual(game, camera, 0x24u, {camera, second, time_low, time_high, 0x088DC850u, race}).a1;
+            const u32 next_world = word(game, race + 0x148u);
+            call_virtual(game, next_world, 0x18u, {next_world, second, time_low, time_high}, {seconds});
+            if (word(game, race + 0x5D0u) != 0u) {
+                gt_libc_page_heap_heap_lock(game, race + 0x5E8u);
+                func_08B046B8(game, word(game, race + 0x5D0u), seconds);
+                gt_libc_page_heap_heap_unlock(game, race + 0x5E8u);
+            }
+        }
+    };
+    const auto next_record = [&] { put(game, frame.at(0u), word(game, frame.at(0u)) + 0xD0u); };
+    const auto update_cars = [&] {
+        put(game, frame.at(0u), 0u);
+        put(game, frame.at(4u), func_088FE518(game, word(game, race + 0x14u)));
+        for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index, next_record()) {
+            const u32 car = word(game, race + 0xC0u) + index * 0x2F8u;
+            func_088E8EB0(game, car, word(game, race + 0x618u), word(game, frame.at(4u)), race, index);
+            if (word(game, car + 0xCu) == 0u || word(game, car + 4u) != 1u || func_088E85E8(game, car) == 0u) continue;
+            if (word(game, car + 0x1Cu) == 0u) {
+                const u32 driver = word(game, car + 0xCu);
+                if (driver != 0u) {
+                    const u32 first = call_virtual(game, driver, 0x38u, {driver}).v0;
+                    const u32 other = call_virtual(game, driver, 0x3Cu, {driver}).v0;
+                    func_088E7FA4(game, car, first, other);
+                }
+            }
+            if (session() == 0u) continue;
+            const u32 world = word(game, race + 0x148u);
+            const u32 entry = word(game, race + 0x644u) + word(game, frame.at(0u));
+            if (call_virtual(game, world, 0x78u, {world, index, entry}).v0 == 0u || word(game, race + 0x38u) != 0x384u) continue;
+            for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, entry + 0x18u + offset, word(game, entry + offset));
+            put(game, entry + 0x30u, static_cast<u32>(func_088DAAF4(game, race)));
+        }
+    };
+    const auto update_race = [&] {
+        func_088E1310(game, race);
+        func_088D1F68(game, word(game, race + 0x618u), delta);
+        bool substep = true;
+        if (session() != 0u) {
+            substep = func_088DA0BC(game, race) != 0u;
+            put(game, frame.at(8u), 0u);
+        }
+        if (substep) {
+            run_substeps();
+            put(game, frame.at(8u), 1u);
+        }
+        update_cars();
+        if (word(game, race + 0x14Cu) != 0u) {
+            const u32 camera = word(game, race + 0x14Cu);
+            call_virtual(game, camera, 0x28u, {camera, step});
+        }
+        if (word(game, race + 0x5CCu) != 0u) {
+            const u32 object = word(game, race + 0x5CCu);
+            call_virtual(game, object, 0x24u, {object});
+        }
+        if (word(game, race + 0x628u) != 0u) func_088D00B0(game, word(game, race + 0x628u), word(game, race + 0x618u));
+        if (word(game, race + 0x630u) != 0u) func_088E77AC(game);
+        if (word(game, race + 0x5C8u) != 0u && word(game, frame.at(8u)) != 0u) {
+            if (func_088D9CCC(game, race) == 0u || u8_at(game, race + 0x44u) != 0u) {
+                const u32 view = word(game, race + 0x5C8u);
+                call_virtual(game, view, 0x30u, {view, race, step});
+            }
+        }
+        if (word(game, race + 0x594u) != 0u) func_088E7698(game);
+        if (func_088DA0BC(game, race) != 0u) {
+            const u32 state = race + 4u;
+            if (RaceParameter_race_type(game, state) != 0u && RaceParameter_race_type(game, state) != 4u &&
+                word(game, race + 0x30u) == 2u) {
+                func_088EA900(game, race);
+            } else {
+                func_088E9B90(game, race, 0u, now_low, now_high);
+            }
+        }
+        if (u8_at(game, race + 0x24u) != 0u) {
+            func_088D78D8(game, race, 0u);
+            put8(game, race + 0x24u, 0u);
+        }
+    };
+
+    if (!open_event()) {
+        func_088DF220(game, race);
+        func_088E1404(game, race);
+        func_088DEF1C(game, race);
+        if (func_088DE874(game, race) != 0u) {
+            if (u8_at(game, race + 0x22u) != 0u || (word(game, race + 0x30u) == 2u && u8_at(game, race + 0x1Fu) != 0u))
+                func_088D776C(game, race, 0u);
+            const u32 viewer = word(game, race + 0x630u);
+            if (viewer != 0u && func_088D9CC4(game) == 0u) func_088E7BEC(game, viewer);
+            if (func_088D9CCC(game, race) != 0u) {
+                watch();
+            } else {
+                update_race();
+            }
+        }
+    }
+
+    // The frame counter and the replay length.
+    u32 second = 0u;  // a1 at func_088DFF0C (not read by it): the frame limit, when no call came after it
+    if (func_088DA0BC(game, race) != 0u && (func_088D9CCC(game, race) == 0u || u8_at(game, race + 0x44u) != 0u)) {
+        const u32 frames = word(game, race + 0x38u) + 1u;
+        put(game, race + 0x38u, frames);
+        u32 limit = word(game, race + 0x3Cu);
+        if (limit == 0u) {
+            limit = word(game, race + 0x40u);
+        } else if (word(game, race + 0x40u) != 0u && word(game, race + 0x40u) < limit) {
+            limit = word(game, race + 0x40u);
+        }
+        second = limit;
+        if (u8_at(game, race + 0x45u) == 0u && limit != 0u) {
+            const u32 warning = limit - 0x3Cu;
+            if (limit < frames) {
+                if (word(game, race + 0x134u) != 0u) {
+                    const u32 listener = word(game, race + 0x134u);
+                    call_virtual(game, listener, 0xACu, {listener});
+                }
+                put8(game, race + 0x45u, 1u);
+            } else if (frames == warning && word(game, race + 0x134u) != 0u) {
+                const u32 listener = word(game, race + 0x134u);
+                call_virtual(game, listener, 0xB0u, {listener});
+            }
+        }
+        if (word(game, race + 0x4Cu) != 0u) {
+            if (word(game, race + 0x14Cu) != 0u) put(game, race + 0x48u, func_088F8E10(game, word(game, race + 0x14Cu)));
+            if (word(game, race + 0x4Cu) < word(game, race + 0x48u) && u8_at(game, race + 0x50u) == 0u) {
+                const u32 listener = word(game, race + 0x134u);
+                call_virtual(game, listener, 0xB4u, {listener});
+                put8(game, race + 0x50u, 1u);
+                if (word(game, race + 0x14Cu) != 0u) func_088F9350(game, word(game, race + 0x14Cu));
+            }
+        }
+    }
+    func_088DFF0C(game, race, second, now_low, now_high, word(game, frame.at(0xCu)));
+    if (u8_at(game, race + 0x5BCu) == 0u && session() != 0u) func_088DE348(game, race);
+    const u32 held = word(game, frame.at(0x10u));
+    frame.close();
+    gt_libc_page_heap_heap_unlock(game, held);
 }
 
 } // namespace gt::game

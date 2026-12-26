@@ -1,4 +1,5 @@
 // Functions from 08934000 on, in address order.
+#include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -20,6 +21,46 @@ GT_FUNCTION(0x08934238u, func_08934238, Void, (Game &game, u32 object)) {
         if (call_address(game, check, {object}).v0 == 0u) {
             break;
         }
+    }
+}
+
+// func_089348D0(self, selector, low, high): the kind k = func_0893656C(func_089363FC(self), selector, low, high) picks one case of a
+// 32-entry table (0 and kinds of 32 and above do nothing): most store the (low, high) pair into two adjacent words of self
+// (case 1 at +0x18, 2 at +0x20, 3 at +0x48, ... 28 at +0x100; offsets below), several then tail jump to an update function
+// with self (cases 2, 3, 4, 5, 7, 10, 14, 24, 27 and 11 after func_089338C4(self)); case 31 sets the byte self->+0x15E.
+GT_FUNCTION(0x089348D0u, func_089348D0, Void, (Game &game, u32 self, u32 selector, u32 low, u32 high)) {
+    Frame frame(game, 0x10u);
+    const u32 handle = func_089363FC(game);
+    const u32 kind = func_0893656C(game, handle, selector, low, high);
+    if (kind >= 0x20u || kind == 0u) return;
+    if (kind == 31u) {
+        put8(game, self + 0x15Eu, 1u);
+        return;
+    }
+    struct Case {
+        std::uint16_t first;
+        std::uint16_t second;
+    };
+    static constexpr Case kCases[32] = {
+        {0, 0},       {0x18, 0x1C}, {0x20, 0x24}, {0x48, 0x4C}, {0xD8, 0xDC}, {0xE0, 0xE4}, {0x28, 0x2C}, {0x78, 0x7C},
+        {0x70, 0x74}, {0x68, 0x6C}, {0x38, 0x3C}, {0x40, 0x44}, {0x30, 0x34}, {0xA0, 0xA4}, {0xA8, 0xAC}, {0x80, 0x84},
+        {0x88, 0x8C}, {0x90, 0x94}, {0x98, 0x9C}, {0xD0, 0xD4}, {0xC8, 0xCC}, {0xB8, 0xBC}, {0xB0, 0xB4}, {0xC0, 0xC4},
+        {0x50, 0x54}, {0x58, 0x5C}, {0x60, 0x64}, {0xF0, 0xF4}, {0x100, 0x104}, {0xE8, 0xEC}, {0xF8, 0xFC}, {0, 0}};
+    const Case &entry = kCases[kind];
+    put(game, self + entry.first, low);
+    put(game, self + entry.second, high);
+    switch (kind) {
+    case 2u: frame.close(); func_08933A64(game, self); return;
+    case 3u: frame.close(); func_08933C5C(game, self); return;
+    case 4u: frame.close(); func_08933FB8(game, self); return;
+    case 5u: frame.close(); func_08934090(game, self); return;
+    case 7u: frame.close(); func_08933B0C(game, self); return;
+    case 10u: frame.close(); func_089339D4(game, self); return;
+    case 11u: func_089338C4(game, self); frame.close(); func_0892ED70(game, self); return;
+    case 14u: frame.close(); func_08933BB4(game, self); return;
+    case 24u: frame.close(); func_08933EB0(game, self); return;
+    case 27u: frame.close(); func_089341A0(game, self); return;
+    default: return;
     }
 }
 
@@ -312,6 +353,59 @@ GT_FUNCTION(0x089368DCu, func_089368DC, Word, (Game &game, u32 self, u32 a1, u32
     const u32 first = func_0893656C(game, self, a1, a2, a3);
     const u32 second = func_08936578(game, self, a1, a2, a3);
     return func_08936894(game, self, second, first);
+}
+
+// Sets the mode of `self` to the one named `name` (0 if none of the nine matches) and, when it changes, gives every shown
+// widget and the title the text built from the object's prefix, the item's name and the mode's name.
+GT_FUNCTION(0x08936A00u, func_08936A00, Word, (Game &game, u32 self, u32 name)) {
+    constexpr u32 kModeNames = 0x08CDDE0Cu;
+    constexpr u32 kItemNames = 0x08CDDE40u;
+    constexpr u32 kPageItems = 0x08CDDEF0u;  // signed bytes, ended by 0x2C
+    Frame frame(game, 0x130u);
+
+    u32 mode = 0u;
+    for (u32 i = 0u; i != 9u; ++i) {
+        if (gt_libc_strcmp(game, name, word(game, kModeNames + i * 4u)) == 0u) {
+            mode = i;
+            break;
+        }
+    }
+    if (mode == word(game, self + 8u)) {
+        return 0x08CE0000u;  // the high half of the tables' address, loaded in the branch's delay slot
+    }
+    put(game, self + 8u, mode);
+
+    const u32 text = frame.at(0u);
+    const u32 prefix = self + 0xCu;
+    const auto compose = [&](u32 item, u32 suffix) {
+        func_08B7BB6C(game, text, prefix);
+        func_08B7B9AC(game, text, word(game, kItemNames + item * 4u));
+        func_08B7B9AC(game, text, word(game, kModeNames + word(game, self + 8u) * 4u));
+        func_08B7B9AC(game, text, suffix);
+    };
+
+    for (u32 item = 0u; item != 0x2Cu; ++item) {
+        if (func_08936498(game, self, item) != 0u) {
+            compose(item, 0x08CA21C8u);
+            const u32 widget = word(game, self + item * 4u + 0x13Cu);
+            func_08938B0C(game, widget, text, word(game, widget + 4u), word(game, widget + 8u));
+        }
+    }
+    for (u32 cursor = kPageItems;; ++cursor) {
+        const s32 item = s8_at(game, cursor);
+        if (item == 0x2C) break;
+        const u32 index = static_cast<u32>(item);
+        if (func_08936498(game, self, index) != 0u) {
+            compose(index, 0x08CA21D0u);
+            const u32 widget = word(game, self + index * 4u + 0x8Cu);
+            func_08937F60(game, widget, text, word(game, widget + 4u), word(game, widget + 8u));
+        }
+    }
+    func_08B7BB6C(game, text, prefix);
+    func_08B7B9AC(game, text, word(game, kModeNames + word(game, self + 8u) * 4u));
+    func_08B7B9AC(game, text, 0x08CA21D8u);
+    const u32 title = word(game, self + 0x1F0u);
+    return func_08937CA0(game, title, text, word(game, title + 4u), word(game, title + 8u));
 }
 
 // 0x08936C58 (a0 = object): s0 keeps a0 across the callee, whose answer becomes the tail call's second argument.

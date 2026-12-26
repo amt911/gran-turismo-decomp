@@ -12,50 +12,6 @@ namespace st_08AE9F98 {
 
 using namespace gt::game::structured;
 
-// Starts the subsystem: opens name (a1) with 0x08B83CE8, sets up 0x08B8443C/0x08B844D0, allocates count records
-// of 0x6C bytes and gets a handle from 0x08C7A998. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
-void func_08AEC030(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kHandle = 0x08D41F6Cu;
-    constexpr u32 kRecords = 0x08D41F80u;
-    const u32 count = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const auto log = [&](u32 line, u32 message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message});
-    };
-    const auto cleanup = [&] {
-        if (static_cast<s32>(word(rt, kHandle)) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, kHandle)});
-        if (word(rt, kRecords) != 0u) call(rt, ctx, 0x08AD85C8u, {word(rt, kRecords)});
-        call(rt, ctx, 0x08B84698u);
-        give(ctx, 0u);
-    };
-    put(rt, kHandle, 0xFFFFFFFFu);
-    const u32 opened = call(rt, ctx, 0x08B83CE8u, {name});
-    if (static_cast<s32>(opened) < 0) {
-        log(0x553u, 0x08C920BCu);
-        cleanup();
-        return;
-    }
-    call(rt, ctx, 0x08B8443Cu, {1u, 0u, opened});
-    call(rt, ctx, 0x08B844D0u, {0u, 0u});
-    put(rt, 0x08D41F84u, count);
-    const u32 records = call(rt, ctx, 0x08AD84B4u, {count * 0x6Cu, 1u});
-    put(rt, kRecords, records);
-    if (records == 0u) {
-        cleanup();
-        return;
-    }
-    const u32 handle = call(rt, ctx, 0x08C7A998u, {0x08C92084u, 0u, 1u, 1u, 0u});
-    put(rt, kHandle, handle);
-    if (static_cast<s32>(handle) < 0) {
-        log(0x569u, 0x08C9209Cu);
-        cleanup();
-        return;
-    }
-    put(rt, 0x08D41F64u, 1u);
-    give(ctx, 1u);
-}
-
 } // namespace st_08AE9F98
 } // namespace gt::game
 
@@ -155,4 +111,3 @@ GT_FUNCTION(0x08AEB850u, func_08AEB850, Word, (Game &game, u32 handle)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AEC030u, gt::game::st_08AE9F98::func_08AEC030, gt::ReturnKind::Word);

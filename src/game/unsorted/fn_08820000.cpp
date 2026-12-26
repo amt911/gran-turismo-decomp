@@ -1,12 +1,17 @@
 // Functions from 08820000 on, in address order.
+#include "gt/functions/0881.hpp"
 #include "gt/functions/0882.hpp"
+#include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -14,6 +19,48 @@
 namespace gt::game {
 
 using namespace structured;
+
+// From level 3 on, builds a list of random (row, amount) texts, rows taken from the range given by values[0] and values[1]
+// (slot 0x54), as many as values[2] says (slot 0x3C), and assigns the list to result.
+GT_FUNCTION(0x08820794u, func_08820794, Void, (Game &game, u32 result, u32 level, u32 values)) {
+    if (static_cast<s32>(level) < 3) return;
+    Frame frame(game, 0x50u);
+    const auto value_at = [&](u32 index) {
+        const u32 object = word(game, values + index * 4u);
+        if (object == 0u) gt_core_null_object_check(game);
+        return object;
+    };
+    const u32 low_object = value_at(0u);
+    const float low_value = call_virtual(game, low_object, 0x54u, {low_object}).f0;
+    const u32 high_object = value_at(1u);
+    const float high_value = call_virtual(game, high_object, 0x54u, {high_object}).f0;
+    u32 low = func_0881FC44(game, low_value);
+    if (static_cast<s32>(word(game, low + 0xCu) + 1u) < static_cast<s32>(word(game, 0x08CE2AD0u))) low += 0x10u;
+    const u32 high = func_0881FC44(game, high_value);
+    if (low == 0u || high == 0u) return;
+    const u32 count_object = value_at(2u);
+    const u32 count = call_virtual(game, count_object, 0x3Cu, {count_object}).v0;
+    const u32 list = frame.at(4u);
+    func_08A98C1C(game, list, count);
+    const float span = static_cast<float>(static_cast<s32>(word(game, high + 0xCu) - word(game, low + 0xCu) + 1u));
+    const u32 text = frame.at(0u);
+    for (u32 i = 0u; static_cast<s32>(count) > 0 && i != count; ++i) {
+        const u32 pick = truncated_word(func_08B1ECFC(game, span));
+        const u32 row = (pick + word(game, low + 0xCu)) * 16u + word(game, 0x08CE2ACCu);
+        const u32 limit = func_08930290(game, word(game, row), word(game, row + 4u));
+        // Called by address: the formatter is handed whatever this call leaves in a1.
+        const GuestResult random = call_address(game, 0x08B1ECFCu, {}, {static_cast<float>(static_cast<s32>(limit))});
+        const u32 amount = truncated_word(random.f0);
+        const u32 first = word(game, row);
+        const u32 second = word(game, row + 4u);
+        const u32 entry = word(game, word(game, list) + 0x14u) + i * 4u;
+        func_0884CC18(game, text, random.a1, first, second, amount);
+        if (entry != text) gt_core_holder_reset(game, entry, word(game, text));
+        gt_core_holder_destroy(game, text);
+    }
+    if (result != list) gt_core_holder_reset(game, result, word(game, list));
+    gt_core_holder_destroy(game, list);
+}
 
 GT_FUNCTION(0x08820A54u, func_08820A54, Void, (Game &game, u32 a0)) {
     {
@@ -306,6 +353,91 @@ GT_FUNCTION(0x088221F4u, func_088221F4, Void, (Game &game, u32 a0)) {
         put(game, slot, word(game, 0x08CE2B10u));
         func_08A53224(game, self, slot);
     }
+}
+
+// Defines a script class: builds its 0x5C-byte class object at frame +0xE8 from the symbol 0x08C9997C, adds its
+// 19 attributes (typed, plain value, or boxed) through func_08A535A4, releases each value and name, then registers
+// the class on the holder through func_08A7CE50, keeps it at 0x08CE2B10 and releases the handle.
+GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, u32 holder)) {
+    enum class Kind { kTyped, kValue, kBoxed };
+    struct Attribute {
+        Kind kind;
+        u32 name_slot;
+        u32 name;
+        u32 value_slot;   // what func_08A535A4 receives
+        u32 inner_slot;   // typed: the type symbol; boxed: the plain value inside
+        u32 object_slot;  // the new object's pointer, handed to func_08A52AB0
+        u32 type;
+        u32 vtable;
+        u32 flags;
+    };
+    static constexpr Attribute kAttributes[] = {
+        {Kind::kTyped, 0xE4u, 0x08C99994u, 0xE0u, 0x38u, 0x3Cu, 0x08C99748u, 0x08CB7F98u, 0x0u},
+        {Kind::kTyped, 0xDCu, 0x08C999A0u, 0xD8u, 0x30u, 0x34u, 0x08C9977Cu, 0x08CB7840u, 0x2u},
+        {Kind::kTyped, 0xD4u, 0x08C999ACu, 0xD0u, 0x28u, 0x2Cu, 0x08C9977Cu, 0x08CB7840u, 0x3u},
+        {Kind::kTyped, 0xCCu, 0x08C999C0u, 0xC8u, 0x20u, 0x24u, 0x08C9977Cu, 0x08CB7840u, 0x140u},
+        {Kind::kTyped, 0xC4u, 0x08C999C8u, 0xC0u, 0x18u, 0x1Cu, 0x08C9977Cu, 0x08CB7840u, 0x145u},
+        {Kind::kValue, 0xBCu, 0x08C999DCu, 0xB8u, 0x0u, 0x0u, 0x0u, 0x0u, 0x8Cu},
+        {Kind::kValue, 0xB4u, 0x08C999F0u, 0xB0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x90u},
+        {Kind::kValue, 0xACu, 0x08C99A08u, 0xA8u, 0x0u, 0x0u, 0x0u, 0x0u, 0x94u},
+        {Kind::kValue, 0xA4u, 0x08C99A1Cu, 0xA0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x98u},
+        {Kind::kValue, 0x9Cu, 0x08C99A34u, 0x98u, 0x0u, 0x0u, 0x0u, 0x0u, 0x9Cu},
+        {Kind::kValue, 0x94u, 0x08C99A48u, 0x90u, 0x0u, 0x0u, 0x0u, 0x0u, 0xA0u},
+        {Kind::kValue, 0x8Cu, 0x08C99A5Cu, 0x88u, 0x0u, 0x0u, 0x0u, 0x0u, 0xA4u},
+        {Kind::kValue, 0x84u, 0x08C99A70u, 0x80u, 0x0u, 0x0u, 0x0u, 0x0u, 0xA8u},
+        {Kind::kValue, 0x7Cu, 0x08C99A84u, 0x78u, 0x0u, 0x0u, 0x0u, 0x0u, 0xACu},
+        {Kind::kValue, 0x74u, 0x08C99A98u, 0x70u, 0x0u, 0x0u, 0x0u, 0x0u, 0xB4u},
+        {Kind::kTyped, 0x6Cu, 0x08C99AACu, 0x68u, 0x10u, 0x14u, 0x08C99730u, 0x08CB8110u, 0xB0u},
+        {Kind::kTyped, 0x64u, 0x08C99AC8u, 0x60u, 0x8u, 0xCu, 0x08C99748u, 0x08CB7F98u, 0x108u},
+        {Kind::kBoxed, 0x5Cu, 0x08C99AD8u, 0x58u, 0x54u, 0x4u, 0x0u, 0x0u, 0xB8u},
+        {Kind::kBoxed, 0x50u, 0x08C99AECu, 0x4Cu, 0x48u, 0x0u, 0x0u, 0x0u, 0xE0u},
+    };
+    Frame frame(game, 0x120u);
+    const auto sp = [&](u32 offset) { return frame.at(offset); };
+    const u32 handle = sp(0xE8u);
+    func_08A69B3C(game, sp(0x40u), 0x08C9997Cu);
+    const u32 made = func_08A5BC20(game, 0x5Cu, 4u);
+    func_08A54F3C(game, made, sp(0x40u), 0x14Cu);
+    put(game, sp(0x44u), made);
+    func_08A52AB0(game, handle, sp(0x44u));
+    func_08A69D68(game, sp(0x40u));
+    for (const Attribute &attribute : kAttributes) {
+        const u32 target = word(game, handle);
+        if (target == 0u) gt_core_null_object_check(game);
+        func_08A69B3C(game, sp(attribute.name_slot), attribute.name);
+        switch (attribute.kind) {
+        case Kind::kTyped: {
+            const u32 object = func_08A5BC20(game, 0x38u, 4u);
+            func_08A69B3C(game, sp(attribute.inner_slot), attribute.type);
+            func_08A52660(game, object, sp(attribute.inner_slot));
+            func_08A69D68(game, sp(attribute.inner_slot));
+            put(game, object, attribute.vtable);
+            put(game, sp(attribute.object_slot), object);
+            func_08A52AB0(game, sp(attribute.value_slot), sp(attribute.object_slot));
+            break;
+        }
+        case Kind::kValue:
+            func_08B8C1E4(game, sp(attribute.value_slot));
+            break;
+        case Kind::kBoxed: {
+            func_08B8C1E4(game, sp(attribute.inner_slot));
+            const u32 object = func_08A5BC20(game, 0x44u, 4u);
+            func_08A5B70C(game, object, sp(attribute.inner_slot), 0xAu);
+            put(game, sp(attribute.object_slot), object);
+            func_08A52AB0(game, sp(attribute.value_slot), sp(attribute.object_slot));
+            break;
+        }
+        }
+        func_08A535A4(game, target, sp(attribute.name_slot), sp(attribute.value_slot), 0xFFFFFFFFu, attribute.flags);
+        gt_core_holder_destroy(game, sp(attribute.value_slot));
+        if (attribute.kind == Kind::kBoxed) gt_core_holder_destroy(game, sp(attribute.inner_slot));
+        func_08A69D68(game, sp(attribute.name_slot));
+    }
+    const u32 owner = word(game, holder);
+    if (owner == 0u) gt_core_null_object_check(game);
+    func_08A7CE50(game, owner, handle);
+    put(game, 0x08CE2B10u, word(game, handle));
+    gt_core_holder_destroy(game, handle);
 }
 
 } // namespace gt::game

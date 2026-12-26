@@ -12,70 +12,6 @@ namespace st_08BADF14 {
 
 using namespace gt::game::structured;
 
-// Introsort loop over 8-byte records [first, last) with depth limit `limit` (a2): under 0x88 bytes returns 1; a zero limit
-// or the limit reached tail-calls 0x08BDAA80; each round picks a median pivot by key, splits with 0x08BDA6D8, recurses on
-// the upper part and continues on the lower.
-void func_08BDABCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0), limit = argument(ctx, 2);
-    u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    if (signed_of(last - first) < 0x88) {
-        give(ctx, 1u);
-        return;
-    }
-    if (limit == 0u) {
-        give(ctx, 0u);
-        tail_call(ctx, 0x08BDAA80u, {first, last, last, argument(ctx, 3)});
-        return;
-    }
-    u32 depth = limit;
-    put(rt, frame.at(0x14u), 0u);
-    for (;;) {
-        const s32 count = signed_of(last - first) >> 3;
-        const u32 middle = first + static_cast<u32>(count / 2) * 8u;
-        const u32 middle_key = word(rt, middle), first_key = word(rt, first);
-        put(rt, frame.at(0x10u), last - 8u);
-        const s32 first_middle = signed_of(call(rt, ctx, 0x08B35FD8u, {first_key, middle_key}));
-        depth -= 1u;
-        u32 pivot = first;
-        u32 last_key;
-        if (first_middle < 0) {
-            last_key = word(rt, last - 8u);
-            if (signed_of(call(rt, ctx, 0x08B35FD8u, {middle_key, last_key})) < 0) {
-                pivot = middle;
-            } else if (signed_of(call(rt, ctx, 0x08B35FD8u, {first_key, last_key})) < 0) {
-                pivot = word(rt, frame.at(0x10u));
-            }
-        } else {
-            last_key = word(rt, last - 8u);
-            if (signed_of(call(rt, ctx, 0x08B35FD8u, {first_key, last_key})) >= 0) {
-                if (signed_of(call(rt, ctx, 0x08B35FD8u, {middle_key, last_key})) < 0) {
-                    pivot = word(rt, frame.at(0x10u));
-                } else {
-                    pivot = middle;
-                }
-            }
-        }
-        const u32 low = word(rt, pivot), high = word(rt, pivot + 4u);
-        put(rt, frame.at(0u), low);
-        const u32 rounds = word(rt, frame.at(0x14u));
-        put(rt, frame.at(4u), high);
-        put(rt, frame.at(0x14u), rounds + 1u);
-        const u32 split = call(rt, ctx, 0x08BDA6D8u, {first, last, frame.at(0u), last_key});
-        call(rt, ctx, 0x08BDABCCu, {split, last, depth, split});
-        if (signed_of(split - first) < 0x88) {
-            give(ctx, 1u);
-            return;
-        }
-        last = split;
-        if (word(rt, frame.at(0x14u)) == limit) {
-            give(ctx, limit);
-            tail_call(ctx, 0x08BDAA80u, {first, last, last, split});
-            return;
-        }
-    }
-}
-
 // Heap build over 8-byte records [start, end) (a0, a1): under 16 bytes does nothing and returns 1; otherwise calls
 // 0x08BDB668(start, index, count) for index from (count - 2) / 2 down to 0 with the record at that index in t0:t1.
 void func_08BDB740(Runtime &rt, AllegrexContext &ctx) {
@@ -193,6 +129,5 @@ GT_FUNCTION(0x08BDAEBCu, func_08BDAEBC, Void, (Game &game, u32, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BDABCCu, gt::game::st_08BADF14::func_08BDABCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDB740u, gt::game::st_08BADF14::func_08BDB740, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDB9ECu, gt::game::st_08BADF14::func_08BDB9EC, gt::ReturnKind::Word);

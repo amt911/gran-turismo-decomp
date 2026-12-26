@@ -5,6 +5,11 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B4.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08BC.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
@@ -167,6 +172,230 @@ GT_FUNCTION(0x08900414u, func_08900414, Word, (Game &game, u32 self, u32 out, u3
     (void)func_08B18C3C(game, frame.at(24u), out);
     (void)func_08B18A98(game, frame.at(24u));
     return 1u;
+}
+
+// Constructor of `object`: three vtable words at +0, +4 and +8, then the members at their offsets are built and defaulted in turn.
+// Ends in a jump to func_089000CC, whose result it returns. The address of the member at +0x464 is kept in the frame.
+GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, u32 object)) {
+    const float one = 1.0f;
+    const float half = 0.5f;
+    const float nine_tenths = float_of(0x3F666666u);
+    const float hundred = 100.0f;
+    const float thousand = 1000.0f;
+    const float two_hundred = 200.0f;
+    const float tenth = float_of(0x3DCCCCCDu);
+    Frame frame(game, 0x50u);
+
+    put(game, object, 0x08CC5408u);
+    put(game, object + 4u, 0x08CC5438u);
+    put(game, object + 8u, 0x08CC5454u);
+
+    func_08BA0210(game);
+    func_08BA0140(game);
+    func_08BA1C34(game);
+    func_08BA2360(game);
+    put_float(game, object + 0x10u, one);
+    func_08BA22D4(game);
+    put_float(game, object + 0x14u, nine_tenths);
+    func_08BA21E4(game);
+    put_float(game, object + 0x18u, thousand);
+    func_08BA20F4(game);
+    put_float(game, object + 0x1Cu, one);
+    func_08BA2004(game);
+    put(game, object + 0x20u, 0u);
+    func_08BA1F14(game);
+    put_float(game, object + 0x24u, two_hundred);
+    func_08BA1E24(game);
+    put(game, object + 0x28u, 0u);
+    func_08BA1BA8(game);
+    func_08BA1704(game);
+    func_08BA1678(game);
+    put_float(game, object + 0x3Cu, hundred);
+    func_08BA1588(game);
+    put_float(game, object + 0x40u, thousand);
+    func_08BA1498(game);
+    put(game, object + 0x44u, 0u);
+    func_08BA1AB8(game);
+    func_08BA3718(game, object + 0x48u);
+    func_08B9FE44(game);
+    func_08BA1964(game);
+    func_08BC624C(game);
+
+    const u32 quaternion = object + 0x3F8u;
+    put_float(game, quaternion, one);
+    put_float(game, quaternion + 4u, one);
+    put_float(game, quaternion + 8u, one);
+    put(game, frame.at(0u), object + 0x464u);
+    put_float(game, quaternion + 0xCu, half);
+    func_08BCC9C8(game);
+
+    func_08BCBD68(game);
+    func_08BCBCDC(game);
+    func_08BCBBEC(game);
+    func_08BCBAFC(game);
+    func_08BCBA0C(game);
+    func_08BCB91C(game);
+    func_08BCB82C(game);
+    func_08BCB73C(game);
+    func_08BCB64C(game);
+    func_08BCB55C(game);
+
+    put_float(game, object + 0x42Cu, tenth);
+    put_float(game, object + 0x414u, tenth);
+    put_float(game, object + 0x41Cu, tenth);
+    put_float(game, object + 0x424u, tenth);
+    put_float(game, object + 0x428u, half);
+    put_float(game, object + 0x408u, one);
+    put_float(game, object + 0x40Cu, half);
+    put_float(game, object + 0x410u, half);
+    put_float(game, object + 0x418u, half);
+    put_float(game, object + 0x420u, half);
+    func_08BCC93C(game);
+
+    func_08BC5B70(game);
+    func_08BC5C54(game);
+    const u32 vector = object + 0x430u;
+    put(game, vector, 0u);
+    put_float(game, vector + 0xCu, one);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    put_float(game, object + 0x440u, one);
+    func_08BCC84C(game);
+
+    func_08BBA094(game);
+    func_08BCC75C(game);
+    func_08BBA094(game);
+    func_08BCC66C(game);
+    func_08BBA094(game);
+    func_08BCC57C(game);
+    func_08BBA094(game);
+    func_08BCC48C(game);
+    func_08BBA094(game);
+    func_08BCC39C(game);
+    func_08BBA094(game);
+    func_08BCC2AC(game);
+    func_08BBA1DC(game);
+    func_08BCC1BC(game);
+
+    func_08BC52E0(game);
+    put_float(game, object + 0x4A8u, hundred);
+    func_08BC53B0(game);
+    put_float(game, object + 0x4ACu, thousand);
+    func_08BC5480(game);
+    put(game, object + 0x4B0u, 0u);
+    func_08BC5550(game);
+    put8(game, object + 0x4B4u, 0u);
+    func_08BCC0CC(game);
+    frame.close();
+    return func_089000CC(game, object);
+}
+
+// Constructor of the object at `object`: installs three vtable words, constructs and defaults each member field in order,
+// then tail-calls 0x089000CC with the object.
+GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, u32 object)) {
+    const float one = 1.0f;
+    const float half = 0.5f;
+    const float hundred = 100.0f;
+    const float thousand = 1000.0f;
+    Frame frame(game, 0x50u);
+
+    put(game, object, 0x08CC5408u);
+    put(game, object + 4u, 0x08CC5438u);
+    put(game, object + 8u, 0x08CC5454u);
+
+    func_08BA0210(game);
+    func_08BA0140(game);
+    func_08BA1C34(game);
+    func_08BA2360(game);
+    put_float(game, object + 0x10u, one);
+    func_08BA22D4(game);
+    put_float(game, object + 0x14u, std::bit_cast<float>(0x3F666666u));  // 0.9
+    func_08BA21E4(game);
+    put_float(game, object + 0x18u, thousand);
+    func_08BA20F4(game);
+    put_float(game, object + 0x1Cu, one);
+    func_08BA2004(game);
+    put(game, object + 0x20u, 0u);
+    func_08BA1F14(game);
+    put_float(game, object + 0x24u, 200.0f);
+    func_08BA1E24(game);
+    put(game, object + 0x28u, 0u);
+    func_08BA1BA8(game);
+    func_08BA1704(game);
+    func_08BA1678(game);
+    put_float(game, object + 0x3Cu, hundred);
+    func_08BA1588(game);
+    put_float(game, object + 0x40u, thousand);
+    func_08BA1498(game);
+    put(game, object + 0x44u, 0u);
+    func_08BA1AB8(game);
+    func_08BA3718(game, object + 0x48u);
+    func_08B9FE44(game);
+    func_08BA1964(game);
+    func_08BC624C(game);
+    const u32 quaternion = object + 0x3F8u;
+    put_float(game, quaternion, one);
+    put_float(game, quaternion + 4u, one);
+    put_float(game, quaternion + 8u, one);
+    put(game, frame.at(0u), object + 0x464u);
+    put_float(game, quaternion + 0xCu, half);
+    func_08BCC9C8(game);
+    func_08BCBD68(game);
+    func_08BCBCDC(game);
+    func_08BCBBEC(game);
+    func_08BCBAFC(game);
+    func_08BCBA0C(game);
+    func_08BCB91C(game);
+    func_08BCB82C(game);
+    func_08BCB73C(game);
+    func_08BCB64C(game);
+    func_08BCB55C(game);
+    const float tenth = std::bit_cast<float>(0x3DCCCCCDu);  // 0.1
+    put_float(game, object + 0x42Cu, tenth);
+    put_float(game, object + 0x414u, tenth);
+    put_float(game, object + 0x41Cu, tenth);
+    put_float(game, object + 0x424u, tenth);
+    put_float(game, object + 0x428u, half);
+    put_float(game, object + 0x408u, one);
+    put_float(game, object + 0x40Cu, half);
+    put_float(game, object + 0x410u, half);
+    put_float(game, object + 0x418u, half);
+    put_float(game, object + 0x420u, half);
+    func_08BCC93C(game);
+    func_08BC5B70(game);
+    func_08BC5C54(game);
+    const u32 vector = object + 0x430u;
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    put_float(game, vector + 0xCu, one);
+    put_float(game, object + 0x440u, one);
+    func_08BCC84C(game);
+    func_08BBA094(game);
+    func_08BCC75C(game);
+    func_08BBA094(game);
+    func_08BCC66C(game);
+    func_08BBA094(game);
+    func_08BCC57C(game);
+    func_08BBA094(game);
+    func_08BCC48C(game);
+    func_08BBA094(game);
+    func_08BCC39C(game);
+    func_08BBA094(game);
+    func_08BCC2AC(game);
+    func_08BBA1DC(game);
+    func_08BCC1BC(game);
+    func_08BC52E0(game);
+    put_float(game, object + 0x4A8u, hundred);
+    func_08BC53B0(game);
+    put_float(game, object + 0x4ACu, thousand);
+    func_08BC5480(game);
+    put(game, object + 0x4B0u, 0u);
+    func_08BC5550(game);
+    put8(game, object + 0x4B4u, 0u);
+    func_08BCC0CC(game);
+    frame.close();
+    func_089000CC(game, object);
 }
 
 GT_FUNCTION(0x08900D94u, func_08900D94, Void, (Game &game, u32 out, u32 source, u32 a2)) {
@@ -388,6 +617,67 @@ GT_FUNCTION(0x08902884u, func_08902884, Void, (Game &game, u32 out, u32 object, 
     put(game, frame.at(0xC4u), 0xFFFFFFFFu);
     if (func_08902554(game, object, frame.at(0x90u), out) != 0u)
         put_float(game, out + 4u, float_at(game, frame.at(0x94u)));
+}
+
+// With a position at or below zero, or above self's word +0x14, copies other's 12 bytes to frame +0x14, raises its +4
+// float by 0.5, sets frame +0x50 / +0x54 to 0 / -1, runs func_08902554 and asks func_0890265C for the used position; a
+// negative answer writes 0 to out and -1.0 to out + 4. func_08900F94(self) is asked with that position, and with a
+// positive count at self + 0x54 the records at word(self + 0x58) (+ i * 0x28) are tried in a zig-zag walk: func_08902C00
+// writes a float at frame + 0x10, ending when it is at least zero (out + 4 = it, out = frame + 0xC); exhaustion writes
+// out + 4 = -1.0 and out = 0.
+GT_FUNCTION(0x08902F00u, func_08902F00, Void, (Game &game, u32 out, u32 self, u32 other, float position)) {
+    Frame frame(game, 0x90u);
+    float used = position;
+    if (position <= 0.0f || float_at(game, self + 0x14u) < position) {
+        gt_libc_memmove(game, frame.at(0x14u), other, 0xCu);
+        put_float(game, frame.at(0x18u), float_at(game, frame.at(0x18u)) + 0.5f);
+        put(game, frame.at(0x50u), 0u);
+        put(game, frame.at(0x54u), 0xFFFFFFFFu);
+        func_08902554(game, self, frame.at(0x20u), frame.at(0x14u));
+        put(game, frame.at(4u), word(game, frame.at(0x50u)));
+        put(game, frame.at(8u), word(game, frame.at(0x54u)));
+        const float value = func_0890265C(game, self, frame.at(0x14u), frame.at(4u));
+        put_float(game, frame.at(0xCu), value);
+        if (value < 0.0f) {
+            put(game, out, 0u);
+            put_float(game, out + 4u, -1.0f);
+            return;
+        }
+        put_float(game, frame.at(0u), 0.0f);
+        used = 0.0f < value ? float_at(game, frame.at(0xCu)) : float_at(game, frame.at(0u));
+    }
+    const u32 first = func_08900F94(game, self, used);
+    s32 count = static_cast<s32>(word(game, self + 0x54u));
+    if (count <= 0) {
+        put_float(game, out + 4u, -1.0f);
+        put(game, out, 0u);
+        return;
+    }
+    u32 cursor = first;
+    u32 index = 0u;
+    u32 sum = cursor + index;
+    for (;;) {
+        cursor = (index & 1u) != 0u ? sum : cursor - index;
+        const u32 adjusted = static_cast<s32>(cursor) < 0 ? cursor + static_cast<u32>(count) : cursor;
+        const u32 slot = static_cast<u32>(static_cast<s32>(adjusted) % count);
+        const u32 table = word(game, self + 0x58u);
+        const u32 record = table + slot * 0x28u;
+        const s32 following = static_cast<s32>(slot) + 1;
+        const u32 next = count == following ? table : table + static_cast<u32>(following) * 0x28u;
+        func_08902C00(game, frame.at(0xCu), self, other, record, next);
+        const float value = float_at(game, frame.at(0x10u));
+        if (0.0f <= value) {
+            put_float(game, out + 4u, value);
+            put_float(game, out, float_at(game, frame.at(0xCu)));
+            return;
+        }
+        ++index;
+        count = static_cast<s32>(word(game, self + 0x54u));
+        if (!(static_cast<s32>(index) < count)) break;
+        sum = cursor + index;
+    }
+    put_float(game, out + 4u, -1.0f);
+    put(game, out, 0u);
 }
 
 // func_08903350(this, i) -> the first word of entry i (8-byte entries at +0x58), or 0 when i isn't

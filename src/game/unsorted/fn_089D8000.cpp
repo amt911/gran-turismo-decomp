@@ -1,5 +1,6 @@
 // Functions from 089D8000 on, in address order.
 #include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
@@ -73,6 +74,34 @@ GT_FUNCTION(0x089D8410u, func_089D8410, Float, (Game &game, u32 a0)) {
 
 GT_FUNCTION(0x089D846Cu, func_089D846C, Void, (Game &game, u32 self, u32 value)) {
     put8(game, self + 141u, value);
+}
+
+// Registers the two classes and seven members when phase is 1 and magic is 0xFFFF; otherwise returns 1 or 0xFFFF.
+GT_FUNCTION(0x089D84E8u, func_089D84E8, Word, (Game &game, u32 phase, u32 magic)) {
+    Frame frame(game, 0x50u);
+    if (phase != 1u) return 1u;
+    if (magic != 0xFFFFu) return 0xFFFFu;
+    u32 result = func_08A92114(game, 0x08CF5280u, 0x08CA71C8u, 0xA8u, 0x089D8388u, 0x089D95C4u, 0x089D83ACu);
+    result = func_0897D534(game, 0x08CF5270u, 0x08CA71C8u, 0x089D9060u, 0x089D8EF8u);
+    struct Member {
+        u32 destination;
+        u32 name;
+        u32 pair;
+        u32 record_offset;
+    };
+    static constexpr Member members[] = {
+        {0x08CF52FCu, 0x08CA71D8u, 0x08C8D1C8u, 0x30u}, {0x08CF52ECu, 0x08CA71E8u, 0x08C8D1C0u, 0x28u},
+        {0x08CF52DCu, 0x08CA71FCu, 0x08C8D1B8u, 0x20u}, {0x08CF52CCu, 0x08CA7208u, 0x08C8D1B0u, 0x18u},
+        {0x08CF52BCu, 0x08CA7214u, 0x08C8D1A8u, 0x10u}, {0x08CF52ACu, 0x08CA7220u, 0x08C8D1A0u, 0x8u},
+        {0x08CF529Cu, 0x08CA7228u, 0x08C8D198u, 0x0u},
+    };
+    for (const Member &member : members) {
+        const u32 record = frame.at(member.record_offset);
+        put(game, record, word(game, member.pair));
+        put(game, record + 4u, word(game, member.pair + 4u));
+        result = func_08C045A0(game, member.destination, member.name, record);
+    }
+    return result;
 }
 
 // func_089D8738(this): +0x9C = +0x84 + +0x88 plus, for each of the virtual +0x1C8 parts, the three floats
@@ -721,6 +750,73 @@ GT_FUNCTION(0x089DB78Cu, func_089DB78C, Word, (Game &game)) {
     put(game, list + 0xCu, list + 4u);
     put(game, list + 8u, 0u);
     return list + 4u;
+}
+
+// Script registration of a class: names `object` through its virtual setter, replaces the weak handle at +0x38, then registers
+// the class members and methods on `object`. Returns what the last registration leaves.
+GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x70u);
+    const u32 name = frame.at(4u);
+    const u32 set_name = word(game, word(game, object) + 0x108u);
+    func_08B85EB8(game, name, 0x08CA752Cu, frame.at(1u));
+    call_address(game, set_name, {object, name});
+
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {
+        const u32 remaining = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, representation);
+    }
+
+    const u32 handle = func_08965B18(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+
+    // Copies one word of the constant member descriptors into the frame.
+    const auto copy = [&](u32 offset, u32 source) { put(game, frame.at(offset), word(game, source)); };
+
+    func_08B8850C(game, object, 0x08CF6F14u, 0x089DE970u);
+    copy(0x58u, 0x08C8D3F4u);
+    copy(0x5Cu, 0x08C8D3F8u);
+    copy(0x50u, 0x08C8D3ECu);
+    copy(0x54u, 0x08C8D3F0u);
+    func_08C06ED8(game, object, 0x08CA7440u, frame.at(0x58u), frame.at(0x50u));
+    func_08B878E8(game, object, 0x08CA7538u, 0x089DC10Cu, 0x089DC10Cu);
+    func_08B878E8(game, object, 0x08CA7544u, 0x089DF050u, 0x089DF050u);
+    func_08B878E8(game, object, 0x08CA754Cu, 0x089DE5C0u, 0x089DE5C0u);
+    func_08B878E8(game, object, 0x08CA7558u, 0x089DD580u, 0x089DD580u);
+    copy(0x48u, 0x08C8D3E4u);
+    copy(0x4Cu, 0x08C8D3E8u);
+    copy(0x40u, 0x08C8D3DCu);
+    copy(0x44u, 0x08C8D3E0u);
+    func_08C06D5C(game, object, 0x08CA74B4u, frame.at(0x48u), frame.at(0x40u));
+    func_08B878E8(game, object, 0x08CA74BCu, 0x089DC2C0u, 0x089DC2C0u);
+    func_08B878E8(game, object, 0x08CA7474u, 0x089DC564u, 0x089DC564u);
+    copy(0x38u, 0x08C8D3D4u);
+    copy(0x3Cu, 0x08C8D3D8u);
+    copy(0x30u, 0x08C8D3CCu);
+    copy(0x34u, 0x08C8D3D0u);
+    func_08C06D5C(game, object, 0x08CA7490u, frame.at(0x38u), frame.at(0x30u));
+    func_08B878E8(game, object, 0x08CA7480u, 0x089DC808u, 0x089DC808u);
+    copy(0x28u, 0x08C8D3C4u);
+    copy(0x2Cu, 0x08C8D3C8u);
+    copy(0x20u, 0x08C8D3BCu);
+    copy(0x24u, 0x08C8D3C0u);
+    func_08C06BE0(game, object, 0x08CA749Cu, frame.at(0x28u), frame.at(0x20u));
+    copy(0x14u, 0x08C8D3B0u);
+    copy(0x18u, 0x08C8D3B4u);
+    copy(0x1Cu, 0x08C8D3B8u);
+    copy(0x10u, 0x08C8D3ACu);
+    func_08C06BE0(game, object, 0x08CA74A8u, frame.at(0x18u), frame.at(0x10u));
+    copy(0x8u, 0x08C8D3A4u);
+    copy(0xCu, 0x08C8D3A8u);
+    func_08C06A78(game, object, 0x08CA7560u, frame.at(0x8u));
+    func_08B87108(game, object, 0x08CA7568u, 0x089DEFBCu);
+    func_08B87108(game, object, 0x08CA7570u, 0x089DEF28u);
+    func_08B87108(game, object, 0x08CA7578u, 0x089DD4ECu);
+    return func_08B87108(game, object, 0x08CA7580u, 0x089DEE70u);
 }
 
 // Destructor: releases the strings and the two ranges of records, then the base and the memory.

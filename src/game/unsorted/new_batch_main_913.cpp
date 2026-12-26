@@ -165,33 +165,6 @@ void init_two_words(Runtime &rt, AllegrexContext &ctx, u32 derived, u32 vtable, 
 // 0x0880D564: drops the owned block at +0xE8/+0xEC (0x0896D6A4 first, then 0x0880C020 with the saved a1,
 // then the virtual slot 0, then the lazily built global at 0x08D750F8/0x08D75100).
 
-// 0x08908F70: over the count (half at +4) of 0x10-byte entries at this->field_24, keeps the entry whose
-// 0x08908DD0(entry, a1) float beats the running best (starting at 0x7F7FFFFF); v0 = best entry, v1 = the
-// best float's bits, f0 = the last callee's float.
-void func_08908F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    float best = std::bit_cast<float>(0x7F7FFFFFu);
-    u32 best_entry = 0u;
-    const u32 count = half_u(rt, self + 4u);
-    if (static_cast<s32>(count) > 0) {
-        for (u32 i = 0u; static_cast<s32>(i) < static_cast<s32>(half_u(rt, self + 4u)); ++i) {
-            const u32 entry = word(rt, self + 0x24u) + (i << 4);
-            const GuestResult result = call_guest(rt, ctx, 0x08908DD0u, {entry, other}, {});
-            ctx.gpr[2] = result.v0;
-            ctx.gpr[3] = result.v1;
-            ctx.fpr[0] = result.f0;
-            if (result.f0 < best) {
-                best = result.f0;
-                best_entry = entry;
-            }
-        }
-    }
-    ctx.gpr[2] = best_entry;
-    ctx.gpr[3] = std::bit_cast<u32>(best);
-}
-
 // 0x08938BEC: 0x08938DC8 fills the 0x3C-byte record at sp+0x40, which is copied over sp, its words 0x20/0x10
 // land at this+4/+8; when the first one starts with 0x42445447 the base is set up (0x08938AA4 and
 // 0x0893A31C(this+0x28, field_C, 3)) and this+8 is returned, otherwise -1.
@@ -209,4 +182,3 @@ void func_08908F70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08939828u, gt::game::new_batch_main_913::func_08939828, gt::ReturnKind::Word);
-GT_DECOMP(0x08908F70u, gt::game::new_batch_main_913::func_08908F70, gt::ReturnKind::DoubleWord);

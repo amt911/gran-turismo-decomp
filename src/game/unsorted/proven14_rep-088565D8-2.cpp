@@ -142,10 +142,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
     if (mode > 0 && !set_in_frame) tail_call(ctx, set, {passed, answer});
 }
 
-void func_088565D8(Runtime &rt, AllegrexContext &ctx) {
-    convert_and_assign(rt, ctx, 0x088547C4u, 0x08854678u, 0x08C9E188u, 0x08C9E14Cu, 0x088A5974u, 0x088A746Cu, false, true);
-}
-
 // --- holder constructors (twelve members) -------------------------------------------------------------------------
 // a0 = self, a1 = text, a2 / a3 / t0 = three pairs. 0x08A69B3C(&temp, text) builds a temporary, 0x08A5BC20(0x2C, 4)
 // allocates the holder and 0x08A98220(holder, &temp) initialises it; the vtable goes in word 0, a2[0] -> +0x14,
@@ -234,4 +230,3 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p14::name, gt::ReturnKind::kind)
-MAIN193(0x088565D8u, func_088565D8, Word);

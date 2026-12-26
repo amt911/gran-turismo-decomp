@@ -432,6 +432,180 @@ GT_FUNCTION(0x08AADA98u, func_08AADA98, Word, (Game &game, u32 self)) {
     return func_08AAD7A0(game, self);
 }
 
+// Dispatches the selector (< 67) through the jump table at 0x08C8FEA8 and returns the selected call's result
+// (0 for a selector of 67 or more). The entries that build a temporary on the stack destroy it after the handler.
+GT_FUNCTION(0x08AADB10u, func_08AADB10, Word, (Game &game, u32 selector)) {
+    Frame frame(game, 0x90u);
+    if (selector >= 0x43u) return 0u;
+    constexpr u32 kState = 0x08CF6FDCu;
+    constexpr u32 kOther = 0x08CF6FD0u;
+    u32 result = 0u;
+    switch (selector) {
+    case 0: result = func_08A64CC8(game, 0u); break;
+    case 1: result = func_08A64D88(game); break;
+    case 2: result = func_08A64B7C(game, kState); break;
+    case 3: {
+        const u32 object = frame.at(0x70u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A64E8C(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 4: result = func_08A64FF0(game, kOther); break;
+    case 5: result = func_08A65154(game, kOther); break;
+    case 6: result = func_08A652B0(game, 0u); break;
+    case 7: {
+        const u32 object = frame.at(0x64u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A653F0(game, kState, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 8: result = func_08A65584(game); break;
+    case 9: result = func_08A65680(game, 0.0f); break;
+    case 10: {
+        const u32 object = frame.at(0x18u);
+        func_08A90470(game, object, 0x08CF6ED8u);
+        result = func_08A64A4C(game, kState, object);
+        gt_core_holder_destroy(game, object);
+        break;
+    }
+    case 11: {
+        const u32 object = frame.at(0x58u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A657E0(game, object, kState, kState);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 12: result = func_08A6598C(game, 0u); break;
+    case 13: result = func_08A65A54(game, 0u); break;
+    case 14: result = func_08A65B1C(game, 0u); break;
+    case 15: result = func_08A65BE4(game, 0u); break;
+    case 16: result = func_08A65CAC(game, 0u); break;
+    case 17: result = func_08A648D0(game, kState); break;
+    case 18: result = func_08A65D74(game, 0u); break;
+    case 19: result = func_08A65E3C(game, 0u); break;
+    case 20: {
+        const u32 object = frame.at(0x14u);
+        func_08A90470(game, object, 0x08CF6ED8u);
+        result = func_08A647A0(game, kState, object);
+        gt_core_holder_destroy(game, object);
+        break;
+    }
+    case 21: {
+        const u32 object = frame.at(0x4Cu);
+        func_08A75BDC(game, object, kState);
+        result = func_08A65F0C(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 22: result = func_08A66060(game); break;
+    case 23: result = func_08A66110(game); break;
+    case 24: result = func_08A66204(game); break;
+    case 25: result = func_08A66300(game, 0u); break;
+    case 26: result = func_08A663C0(game); break;
+    case 27: result = func_08A66478(game, 3u); break;
+    case 28: result = func_08A64624(game, kState); break;
+    case 29: {
+        const u32 object = frame.at(0x10u);
+        func_08B85EB8(game, object, 0x08C8FEA4u, frame.at(3u));
+        result = func_08A66548(game, object);
+        const u32 characters = word(game, object);
+        if (characters - 0xCu != 0x08D74FD0u) {
+            if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B8542C(game, characters - 0xCu);
+            }
+        }
+        break;
+    }
+    case 30: result = func_08A66750(game, 0u); break;
+    case 31: result = func_08A66810(game); break;
+    case 32: result = func_08A668C8(game, 0u); break;
+    case 33: result = func_08A66998(game, kOther); break;
+    case 34: result = func_08A66AFC(game, kOther); break;
+    case 35: {
+        const u32 object = frame.at(0x40u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A66C60(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 36: {
+        const u32 object = frame.at(0x34u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A66E04(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 37: {
+        const u32 object = frame.at(0x28u);
+        func_08A75BDC(game, object, kState);
+        result = func_08A66F68(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 38: {
+        const u32 object = frame.at(0x1Cu);
+        func_08A75BDC(game, object, kState);
+        result = func_08A6710C(game, object);
+        func_08A75A88(game, object);
+        break;
+    }
+    case 39: {
+        const u32 object = frame.at(0xCu);
+        func_08B85EB8(game, object, 0x08C8FEA4u, frame.at(2u));
+        result = func_08A67270(game, object);
+        const u32 characters = word(game, object);
+        if (characters - 0xCu != 0x08D74FD0u) {
+            if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B8542C(game, characters - 0xCu);
+            }
+        }
+        break;
+    }
+    case 40: {
+        const u32 object = frame.at(8u);
+        func_08A90470(game, object, 0x08CF6ED8u);
+        result = func_08A67480(game, object);
+        gt_core_holder_destroy(game, object);
+        break;
+    }
+    case 41: {
+        const u32 object = frame.at(4u);
+        func_08A90470(game, object, 0x08CF6ED8u);
+        result = func_08A675E4(game, object);
+        gt_core_holder_destroy(game, object);
+        break;
+    }
+    case 42: result = func_08A67740(game, 0u); break;
+    case 43: result = func_08A67810(game, 0u, 0u); break;
+    case 44: result = func_08A678E0(game); break;
+    case 45: result = func_08A679E4(game, 0u, 0u); break;
+    case 46: result = func_08A67ABC(game, 0u); break;
+    case 47: result = func_08A67B7C(game); break;
+    case 48: result = func_08A67C80(game, kState); break;
+    case 49: result = func_08A67DE4(game, 0u, 0u); break;
+    case 50: result = func_08A67EBC(game, 0u); break;
+    case 51: result = func_08A67F7C(game); break;
+    case 52: result = func_08A68070(game); break;
+    case 53: result = func_08A68120(game); break;
+    case 54: result = func_08A68214(game); break;
+    case 55: result = func_08A68310(game, 3u); break;
+    case 56: result = func_08A683D0(game); break;
+    case 57: result = func_08A68480(game); break;
+    case 58: result = func_08A6857C(game, 0u); break;
+    case 59: result = func_08A6864C(game, 0u, 0u); break;
+    case 60: result = func_08A6872C(game, 0u, 0u); break;
+    case 61: result = func_08A687FC(game); break;
+    case 62: result = func_08A688F0(game); break;
+    case 63: result = func_08A689EC(game, 0u); break;
+    case 64: result = func_08A68AB4(game, 0u); break;
+    case 65: result = func_08A68B7C(game, 0u); break;
+    default: result = func_08A68C3C(game); break;
+    }
+    return result;
+}
+
 GT_FUNCTION(0x08AAE204u, func_08AAE204, Word, (Game &game, u32 a0, u32 a1)) {
     return gt_core_holder_copy_2(game, a0, a1);
 }

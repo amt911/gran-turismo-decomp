@@ -1,0 +1,88 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088B.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+static void copy_sub_object_355(Game &game, u32 target, u32 source) {
+    if (source == target) return;
+    func_089641C4(game, target, source);
+    put(game, target + 0x10u, word(game, source + 0x10u));
+}
+
+} // namespace
+
+// Refreshes `self`: asks the object at +0x40 about its four entries, updates its 4x2 cells and hands its type-1 attributes to that object.
+GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    u32 result = func_088B1330(game);
+    if (result != 0u) {
+        for (u32 i = 0u; i < 4u; ++i) {
+            const u32 object = word(game, self + 0x40u);
+            const u32 accepted = call_virtual(game, object, 0x1Cu, {object, i}).v0;
+            result = accepted;
+            if (accepted != 0u) {
+                result = func_08898744(game, word(game, self + 0x34u), word(game, self + 0x40u), i);
+            }
+        }
+    }
+    const u32 object = word(game, self + 0x40u);
+    call_virtual(game, object, 0x18u, {object});
+    for (u32 row = 0u; row < 4u; ++row) {
+        for (u32 column = 0u; column < 2u; ++column) {
+            const u32 cell = func_088F8CC0(game, self, row, column);
+            if (cell != 0u) func_08898EB0(game);
+        }
+    }
+    for (u32 index = 0u; index < 4u; ++index) {
+        const u32 entry = func_088F8D58(game, self, index);
+        result = entry;
+        if (entry == 0u) continue;
+        const u32 handler = entry + 0x20u;
+        result = CarDriverParameter_type(game, handler);
+        if (result != 1u) continue;
+        const u32 found = func_0889854C(game, self, index);
+        const u32 receiver = word(game, self + 0x40u);
+        const u32 attribute = func_088970E0(game, handler);
+        result = func_088984E4(game, receiver, index, attribute, found);
+    }
+    return result;
+}
+
+// Copies `source` into record `index` at object+0xA8, propagating to the previous record in state 1 or the next one in state 0.
+GT_FUNCTION(0x08A05FA4u, func_08A05FA4, Word, (Game &game, u32 object, u32 index, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 vector = object + 0xA8u;
+    const u32 offset = index * 96u;
+    copy_sub_object_355(game, word(game, vector) + offset + 0x20u, source);
+    u32 begin = word(game, vector);
+    if (word(game, begin + offset + 8u) == 0u && signed_of(index - 1u) >= 0) {
+        const u32 previous = begin + (index - 1u) * 96u;
+        if (word(game, previous + 8u) == 1u) copy_sub_object_355(game, previous + 0x20u, source);
+    }
+    begin = word(game, vector);
+    const u32 record = begin + offset;
+    if (word(game, record + 8u) != 1u) return record;
+    const s32 shifted = signed_of(word(game, vector + 4u) - begin) >> 5;
+    const s32 count = static_cast<s32>(static_cast<u32>(shifted) * 0xAAAAAAABu);
+    const u32 next_index = index + 1u;
+    if (signed_of(next_index) >= count) return 0xAAAAAAABu;
+    const u32 next = begin + next_index * 96u;
+    if (word(game, next + 8u) != 0u) return next;
+    const u32 target = next + 0x20u;
+    if (source == target) return next;
+    const u32 left = func_089641C4(game, target, source);
+    put(game, target + 0x10u, word(game, source + 0x10u));
+    return left;
+}
+
+} // namespace gt::game

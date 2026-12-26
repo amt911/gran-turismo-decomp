@@ -196,89 +196,9 @@ void func_08B7BBF4(Runtime &rt, AllegrexContext &ctx) {
     restore_saved_r2167(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
 }
 
-// strtoull(errno_out, text, end_out, base): v1:v0 is the number, negated after a '-'; on overflow it is all ones and
-// *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
-void func_08B7E564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = argument(ctx, 1);
-    const u32 end_out = argument(ctx, 2);
-    u32 base = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                           {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    // The errno pointer and the sign stay in the frame and are read back after the calls.
-    put(rt, frame.at(4u), argument(ctx, 0));
-    constexpr u32 character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
-
-    u32 cursor = text;
-    s32 character = s8_at(rt, cursor);
-    while ((u8_at(rt, character_classes + static_cast<u32>(character)) & 8u) != 0u) {
-        ++cursor;
-        character = s8_at(rt, cursor);
-    }
-    u32 next = cursor + 1u;
-    u32 negative = 0u;
-    if (character == '-') negative = 1u;
-    const bool signed_number = character == '-' || character == '+';
-    put(rt, frame.at(0u), negative);
-    if (signed_number) {
-        character = s8_at(rt, next);
-        next = cursor + 2u;
-    }
-
-    if ((base == 0u || base == 16u) && character == '0' && (s8_at(rt, next) == 'x' || s8_at(rt, next) == 'X')) {
-        character = s8_at(rt, next + 1u);
-        base = 16u;
-        next += 2u;
-    } else if (base == 0u) {
-        base = character == '0' ? 8u : 10u;
-    }
-    const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
-
-    // The largest number that can still take another digit, and the largest digit it can take.
-    const u64 cutoff = call_wide(rt, ctx, 0x08B702B4u, {0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high});
-    const u32 cutoff_low = static_cast<u32>(cutoff), cutoff_high = static_cast<u32>(cutoff >> 32);
-    const u32 last_digit = call(rt, ctx, 0x08B708C4u, {0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high});
-
-    u64 number = 0u;
-    s32 status = 0;  // 0: no digit, 1: a number, -1: overflow
-    for (;;) {
-        const u32 classes = u8_at(rt, character_classes + static_cast<u32>(character));
-        s32 digit = character - '0';
-        if ((classes & 4u) == 0u) {
-            if ((classes & 3u) == 0u) break;
-            digit = character - ((classes & 1u) != 0u ? 'A' - 10 : 'a' - 10);
-        }
-        if (digit >= signed_of(base)) break;
-        const u32 low = static_cast<u32>(number), high = static_cast<u32>(number >> 32);
-        const bool overflow = status < 0 || cutoff_high < high || (cutoff_high == high && cutoff_low < low) ||
-                              (low == cutoff_low && high == cutoff_high && signed_of(last_digit) < digit);
-        character = s8_at(rt, next);
-        ++next;
-        if (overflow) {
-            status = -1;
-            continue;
-        }
-        status = 1;
-        const u64 wide_base = static_cast<u64>(base);
-        number = number * wide_base + static_cast<u64>(static_cast<s64>(digit));
-    }
-
-    if (status < 0) {
-        put(rt, word(rt, frame.at(4u)), 0x22u);
-        number = ~static_cast<u64>(0u);
-    } else if (word(rt, frame.at(0u)) != 0u) {
-        number = 0u - number;
-    }
-    if (end_out != 0u) put(rt, end_out, status != 0 ? next - 1u : text);
-    give_pair(ctx, static_cast<u32>(number), static_cast<u32>(number >> 32));
-    restore_saved_r2167(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-}
-
 } // namespace st_08B452EC_r2167
 } // namespace gt::game
 
 GT_DECOMP(0x08B452ECu, gt::game::st_08B452EC_r2167::func_08B452EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B644BCu, gt::game::st_08B452EC_r2167::func_08B644BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7BBF4u, gt::game::st_08B452EC_r2167::func_08B7BBF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7E564u, gt::game::st_08B452EC_r2167::func_08B7E564, gt::ReturnKind::Word);

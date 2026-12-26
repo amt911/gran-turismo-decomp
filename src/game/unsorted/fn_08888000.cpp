@@ -4,6 +4,7 @@
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
+#include "gt/functions/0891.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -218,6 +219,182 @@ GT_FUNCTION(0x0888879Cu, func_0888879C, Void, (Game &game, u32 holder)) {
     const u32 vtable = word(game, second);
     frame.close();
     call_address(game, word(game, vtable + 0xCu), {second});
+}
+
+// Builds an array of `count` 20-byte entries from self's slot 0x30 results and passes it to func_089101F0, then lets each
+// entry's object consume query items using the selected index's value.
+GT_FUNCTION(0x08888D58u, func_08888D58, Word, (Game &game, u32 self, u32 out, u32 query, u32 source)) {
+    Frame frame(game, 0x70u);
+    const u32 fp = frame.at(0u);
+    auto &[runtime, context] = game;
+    SavedAndReloaded saved(runtime, context, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu},
+                                                     {20u, 0x50u}, {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu},
+                                                     {30u, 0x60u}, {31u, 0x64u}});
+    put(game, fp + 0x24u, out);
+    const u32 count = call_virtual(game, self, 0x2Cu, {self}).v0;
+    if (static_cast<s32>(count) <= 0) return count;
+    const u32 index = call_virtual(game, source, 0x64u, {source}).v0;
+    if (static_cast<s32>(index) < 0 || static_cast<s32>(index) >= static_cast<s32>(count)) {
+        put(game, fp + 0x20u, 4u);
+    } else {
+        u32 flag = 0u;
+        const u32 item = call_virtual(game, query, 0x1Cu, {query, index}).v0;
+        if (item != 0u) {
+            call_virtual(game, item, 0x50u, {item, fp});
+            flag = u8_at(game, fp);
+        }
+        const u32 value = call_virtual(game, source, 0x60u, {source}).v0;
+        put(game, fp + 0x20u, value);
+        if (flag != 0u) put(game, fp + 0x20u, value == 1u ? 0u : value);
+    }
+    Frame array_frame(game, (count * 20u + 0x22u) & ~0xFu);
+    const u32 array = array_frame.at(0u);
+    u32 entry = array;
+    for (u32 i = 0u; i != count; ++i, entry += 0x14u) {
+        call_virtual(game, self, 0x30u, {fp, self, i});
+        const u32 object = word(game, fp);
+        u32 part0 = 0u;
+        u32 part1 = 0u;
+        u32 part2 = 0u;
+        u32 part3 = 0u;
+        if (object != 0u) {
+            call_virtual(game, object, 0x2Cu, {object, fp + 8u});
+            part0 = word(game, fp + 8u);
+            part1 = word(game, fp + 0xCu);
+            part2 = word(game, fp + 0x10u);
+            part3 = word(game, fp + 0x14u);
+        }
+        const u32 control = word(game, fp + 4u);
+        put(game, entry, part0);
+        put(game, entry + 4u, part1);
+        put(game, entry + 8u, part2);
+        put(game, entry + 0xCu, part3);
+        release_block(game, control);
+    }
+    func_089101F0(game, word(game, word(game, fp + 0x24u)), array, count);
+    entry = array;
+    u32 result = 0u;
+    for (u32 i = 0u; i != count; ++i, entry += 0x14u) {
+        call_virtual(game, self, 0x30u, {fp, self, i});
+        const u32 object = word(game, fp);
+        result = 0u;
+        if (object != 0u) {
+            const u32 item = call_virtual(game, query, 0x1Cu, {query, i}).v0;
+            if (item != 0u) {
+                const u32 second = call_virtual(game, query, 0x18u, {query, i}).v0;
+                u32 enabled = 0u;
+                if (call_virtual(game, second, 0xCu, {second}).v0 != 0u) {
+                    enabled = call_virtual(game, second, 0x10u, {second}).v0 != 0u ? 1u : 0u;
+                }
+                const u32 result_object = word(game, fp);
+                const u32 tail = static_cast<u32>(s8_at(game, entry + 0x11u));
+                const u32 destination = word(game, fp + 0x24u);
+                const u32 value = word(game, fp + 0x20u);
+                const u32 same = i == index ? 1u : 0u;
+                const u32 table = word(game, result_object);
+                const u32 target = word(game, table + 0x18u);
+                low_word_before(game, table);
+                high_word_before(game, target);
+                result = call_address(game, target, {result_object, destination, item, enabled, same, tail, value}).v0;
+            }
+        }
+        const u32 control = word(game, fp + 4u);
+        if (control != 0u) {
+            if (count_down(game, control + 4u)) {
+                result = call_virtual(game, control, 8u, {control}).v0;
+                if (count_down(game, control + 8u)) {
+                    result = call_virtual(game, control, 0xCu, {control}).v0;
+                } else {
+                    result = 1u;
+                }
+            } else {
+                result = 1u;
+            }
+        }
+    }
+    return result;
+}
+
+// Resizes the vector of 8-byte {object, shared pointer} entries at self + 0xC to source's count (slot 8) and refreshes each
+// entry from source and list->+0 (16-byte elements), making new objects through self->+0x18. With no source or an empty
+// list the vector is cleared.
+GT_FUNCTION(0x08889244u, func_08889244, Void, (Game &game, u32 self, u32 list, u32 source)) {
+    Frame frame(game, 0x50u);
+    const u32 entries = self + 0xCu;
+    bool empty = true;
+    if (source != 0u) {
+        const u32 vector = word(game, list);
+        empty = static_cast<u32>(signed_of(word(game, vector + 4u) - word(game, vector)) >> 4) == 0u;
+    }
+    if (empty) {
+        const u32 last = word(game, self + 0x10u);
+        const u32 first = word(game, entries);
+        func_08BA9498(game, entries, first, last);
+        return;
+    }
+    const u32 wanted = call_virtual(game, source, 8u, {source}).v0;
+    const u32 begin = word(game, entries);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    if (wanted < static_cast<u32>(signed_of(word(game, entries + 4u) - begin) >> 3)) {
+        const u32 last = word(game, self + 0x10u);
+        func_08BA9498(game, entries, begin + (wanted << 3), last);
+    } else {
+        const u32 last = word(game, entries + 4u);
+        const u32 first = word(game, entries);
+        const u32 size = static_cast<u32>(signed_of(last - first) >> 3);
+        func_08BA996C(game, entries, last, wanted - size, frame.at(0u));
+    }
+    func_0888879C(game, frame.at(0u));
+    if (signed_of(wanted) <= 0) return;
+    u32 index = 0u;
+    do {
+        const u32 current = index++;
+        const u32 base = word(game, entries);
+        const u32 entry = base + current * 8u;
+        u32 item = call_virtual(game, source, 0x1Cu, {source, current, base}).v0;
+        const u32 holder = call_virtual(game, source, 0x18u, {source, current}).v0;
+        s32 element = -1;
+        if (holder != 0u) element = signed_of(call_virtual(game, holder, 8u, {holder}).v0);
+        bool kept = false;
+        if (word(game, entry) != 0u) {
+            if (item == 0u || call_virtual(game, item, 0x24u, {item}).v0 != 0u) {
+                const u32 shared = word(game, entry + 4u);
+                put(game, entry, 0u);
+                put(game, entry + 4u, 0u);
+                release_block(game, shared);
+                continue;
+            }
+            kept = word(game, entry) != 0u;
+        }
+        if (!kept) {
+            if (item == 0u || element < 0) continue;
+            const u32 vector = word(game, list);
+            const u32 first = word(game, vector);
+            const s32 count = signed_of(word(game, vector + 4u) - first) >> 4;
+            if (element >= count) continue;
+            const u32 maker = word(game, self + 0x18u);
+            call_virtual(game, maker, 8u, {frame.at(8u), maker, item, first + (static_cast<u32>(element) << 4), vector + 0xCu});
+            const u32 made = word(game, frame.at(8u));
+            const u32 old_block = word(game, entry + 4u);
+            u32 block = word(game, frame.at(0xCu));
+            put(game, entry, made);
+            put(game, frame.at(0x10u), entry + 4u);
+            if (block != old_block) {
+                retain_block(game, block);
+                const u32 previous = word(game, word(game, frame.at(0x10u)));
+                release_block(game, previous);
+                put(game, word(game, frame.at(0x10u)), block);
+                block = word(game, frame.at(0xCu));
+            }
+            release_block(game, block);
+            if (word(game, entry) == 0u) continue;
+        }
+        if (item != 0u) {
+            const u32 target = word(game, entry);
+            call_virtual(game, target, 0x1Cu, {target, list, item});
+        }
+    } while (wanted != index);
 }
 
 // func_08888280 with other constants:

@@ -11,36 +11,6 @@ namespace st_08B2EA88 {
 
 using namespace gt::game::structured;
 
-// Shuts down the object by the state at +0. 1: 0x08C7A8D0 then 0x08C7A8C8 on the handle at +0x10, if any.
-// 2: 0x08C7B1E0 on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
-void func_08B2EE2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 handle = 0u;
-    u32 second = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 state = word(rt, object);
-        if (state == 1u) {
-            const u32 current = word(rt, object + 0x10u);
-            give(ctx, current);
-            if (current == 0u) return;
-            second = call_full(rt, ctx, 0x08C7A8D0u, {current, 0u, 0u, 0u, 0u}).a1;  // passed on as the callee left it
-            handle = word(rt, object + 0x10u);
-        } else {
-            if (state == 2u) {
-                const u32 active = u8_at(rt, object + 4u);
-                give(ctx, active);
-                if (active != 0u) call(rt, ctx, 0x08C7B1E0u, {word(rt, object + 0xCu)});
-                put8(rt, object + 4u, 0u);
-            } else {
-                give(ctx, 2u);
-            }
-            return;
-        }
-    }
-    tail_call(ctx, 0x08C7A8C8u, {handle, second});
-}
-
 } // namespace st_08B2EA88
 } // namespace gt::game
 
@@ -149,4 +119,3 @@ GT_FUNCTION(0x08B31A64u, func_08B31A64, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B2EE2Cu, gt::game::st_08B2EA88::func_08B2EE2C, gt::ReturnKind::Word);

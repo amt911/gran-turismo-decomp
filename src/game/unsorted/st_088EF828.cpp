@@ -13,38 +13,6 @@ namespace st_088EF828 {
 
 using namespace gt::game::structured;
 
-// a0 = self, a1 = object, a2 = extra, f12 = scale: asks object->vtable[0x1C]() for a handle, has the handle's virtual
-// slot 8 fill a 0x44-tagged descriptor in the frame, then calls 0x08B4A430(-frame[0x34], frame[0x38]).
-void func_088F1000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    const u32 extra = argument(ctx, 2);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x80u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {20u, 0x70u}, {31u, 0x6Cu}});
-    const u32 handle = call_virtual(rt, ctx, object, 0x1Cu, {object});
-    put(rt, frame.at(0x0u), 0x44u);
-    put(rt, frame.at(0x4u), 0u);
-    put(rt, frame.at(0x8u), extra);
-    put(rt, frame.at(0xCu), self);
-    put_float(rt, frame.at(0x10u), scale);
-    put(rt, frame.at(0x14u), 0u);
-    call_virtual(rt, ctx, handle, 0x8u, {handle, object, frame.at(0x0u)});
-    call_full(rt, ctx, 0x08B4A430u, {}, {-float_at(rt, frame.at(0x34u)), float_at(rt, frame.at(0x38u))});
-}
-
-// a0 = object: fills two floats at frame[0] and frame[4] with 0x08B498AC(frame + 4, frame, object->0x34), then returns
-// f0 = object->0x24 * frame[0] + object->0x28 * frame[4].
-void func_088F121C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    call_full(rt, ctx, 0x08B498ACu, {frame.at(4u), frame.at(0u)}, {float_at(rt, self + 0x34u)});
-    const float first = float_at(rt, frame.at(0u));
-    const float second = float_at(rt, frame.at(4u));
-    give_float(ctx, float_at(rt, self + 0x24u) * first + float_at(rt, self + 0x28u) * second);
-}
-
 } // namespace st_088EF828
 } // namespace gt::game
 
@@ -182,5 +150,3 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088F1000u, gt::game::st_088EF828::func_088F1000, gt::ReturnKind::Word);
-GT_DECOMP(0x088F121Cu, gt::game::st_088EF828::func_088F121C, gt::ReturnKind::Word);

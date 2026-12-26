@@ -666,6 +666,39 @@ GT_FUNCTION(0x08B1D860u, func_08B1D860, Word, (Game &game, u32 a0, u32 fallback)
     return result;
 }
 
+// Looks `key` up in the table at 0x08D68A94 and returns its tagged value as a 64-bit integer (floating values are converted).
+// `low` / `high` are the default, returned when there is no entry or its type is not handled.
+GT_FUNCTION(0x08B1DA9Cu, func_08B1DA9C, DoubleWord, (Game &game, u32 key, u32, u32 low, u32 high)) {
+    Frame frame(game, 0x10u);
+    const u32 slot = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
+    if (slot == 0u) return pair(low, high);
+    const u32 entry = word(game, slot);
+    if (entry == 0u) return pair(low, high);
+    const u32 type = word(game, entry);
+    if (type >= 6u) return pair(low, high);
+    // The jump table of the original: the address of the case selects the conversion.
+    switch (word(game, 0x08C93310u + type * 4u)) {
+    case 0x08B1DB04u: {
+        const u32 value = word(game, entry + 8u);
+        return pair(value, static_cast<u32>(static_cast<s32>(value) >> 31));
+    }
+    case 0x08B1DB14u:
+        return pair(word(game, entry + 8u), 0u);
+    case 0x08B1DB20u: {
+        const u32 first = word(game, entry + 8u);
+        return pair(first, word(game, entry + 0xCu));
+    }
+    case 0x08B1DB2Cu:
+        return func_08B6F37C(game, float_at(game, entry + 8u));
+    case 0x08B1DB40u: {
+        const u32 first = word(game, entry + 8u);
+        return func_08B6F1B8(game, first, word(game, entry + 0xCu));
+    }
+    default:
+        return pair(low, high);
+    }
+}
+
 GT_FUNCTION(0x08B1DCB8u, func_08B1DCB8, Void, (Game &game, u32 initialize, u32 priority)) {
     if (initialize == 1u) {
         if (priority == 0xFFFFu) func_08B1DDEC(game, 0x08D68AACu, 0x08D68AC4u, 0x08CB5368u, 0u);

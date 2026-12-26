@@ -3,6 +3,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BF.hpp"
@@ -561,6 +562,110 @@ if (count > 0) {
 }
 result = entry;
     return result;
+}
+
+// Merges the sorted 8-byte elements [first, middle) and [middle, last) (lengths len1, len2) using buffer (size elements): a half
+// that fits is parked and merged (0x08BF9DBC / 0x08BF9C34), else both are cut, the middle rotated, the left side merged by
+// recursion and the right side by going round again.
+GT_FUNCTION(0x08BFA3E0u, func_08BFA3E0, Void, (Game &game, u32 first, u32 middle, u32 last, u32 len1, u32 len2, u32 buffer, u32 size)) {
+    s32 left_length = signed_of(len1);
+    s32 right_length = signed_of(len2);
+    for (;;) {
+        Frame frame(game, 0x40u);
+        put(game, frame.at(4u), last);
+        if (right_length < left_length) {
+            if (signed_of(size) >= right_length) {
+                u32 parked_end = buffer;
+                const s32 count = signed_of(last - middle) >> 3;
+                for (s32 i = 0; i < count; ++i, parked_end += 8u) {
+                    const u32 low = word(game, middle + i * 8u);
+                    const u32 high = word(game, middle + i * 8u + 4u);
+                    put(game, parked_end, low);
+                    put(game, parked_end + 4u, high);
+                }
+                const u32 end = word(game, frame.at(4u));
+                frame.close();
+                func_08BF9C34(game, first, middle, buffer, parked_end, end);
+                return;
+            }
+        } else if (signed_of(size) >= left_length) {
+            u32 parked_end = buffer;
+            const s32 count = signed_of(middle - first) >> 3;
+            for (s32 i = 0; i < count; ++i, parked_end += 8u) {
+                const u32 low = word(game, first + i * 8u);
+                const u32 high = word(game, first + i * 8u + 4u);
+                put(game, parked_end, low);
+                put(game, parked_end + 4u, high);
+            }
+            const u32 end = word(game, frame.at(4u));
+            frame.close();
+            func_08BF9DBC(game, buffer, parked_end, middle, end, first);
+            return;
+        }
+        u32 first_cut;
+        s32 first_half;
+        s32 second_half;
+        if (right_length < left_length) {
+            first_half = left_length / 2;
+            first_cut = first + first_half * 8u;
+            const u32 found = func_08BFA370(game, middle, word(game, frame.at(4u)), first_cut);
+            put(game, frame.at(0u), found);
+            second_half = signed_of(found - middle) >> 3;
+        } else {
+            second_half = right_length / 2;
+            const u32 cut = middle + second_half * 8u;
+            put(game, frame.at(0u), cut);
+            first_cut = func_08BFA300(game, first, middle, cut);
+            first_half = signed_of(first_cut - first) >> 3;
+        }
+        const u32 new_middle = func_08BFA134(game, first_cut, middle, word(game, frame.at(0u)), left_length - first_half, second_half,
+                                             buffer, size);
+        func_08BFA3E0(game, first, first_cut, new_middle, first_half, second_half, buffer, size);
+        // The right side: the original jumps back to its own entry.
+        first = new_middle;
+        middle = word(game, frame.at(0u));
+        last = word(game, frame.at(4u));
+        left_length -= first_half;
+        right_length -= second_half;
+    }
+}
+
+// Inserts the word at `source` before `position` in the vector of words `self` (first +0, end +4, capacity end +8).
+// With room left the tail moves up one place; without, the words go to a new block of twice the size.
+GT_FUNCTION(0x08BFAA94u, func_08BFAA94, Word, (Game &game, u32 self, u32 position, u32 source)) {
+    Frame frame(game, 0x30u);
+    u32 end = word(game, self + 4u);
+    if (end != word(game, self + 8u)) {
+        if (end != 0u) {
+            put(game, end, word(game, end - 4u));
+            end = word(game, self + 4u);
+        }
+        put(game, self + 4u, end + 4u);
+        const u32 bytes = (end - 4u - position) & ~3u;
+        const u32 value = word(game, source);
+        const u32 left = gt_libc_memmove(game, end - bytes, position, bytes);
+        put(game, position, value);
+        return left;
+    }
+    u32 count = static_cast<u32>(signed_of(end - word(game, self)) >> 2);
+    if (count == 0x3FFFFFFFu) count = static_cast<u32>(func_08B5ADDC(game, 0x08CA5140u));
+    u32 size = 4u;
+    if (count != 0u) {
+        const u32 doubled = count << 1;
+        size = doubled < count ? 0xFFFFFFFCu : doubled << 2;
+    }
+    const u32 block = func_08A5BC20(game, size, 4u);
+    const u32 slot = func_08BF90D4(game, word(game, self), position, block);
+    if (slot != 0u) put(game, slot, word(game, source));
+    const u32 new_end = func_08BF90D4(game, position, word(game, self + 4u), slot + 4u);
+    func_08BF9044(game, word(game, self), word(game, self + 4u));
+    const u32 first = word(game, self);
+    if (first != 0u) func_08A5BC54(game, first);
+    const u32 capacity_end = block + size;
+    put(game, self + 8u, capacity_end);
+    put(game, self + 4u, new_end);
+    put(game, self, block);
+    return capacity_end;
 }
 
 GT_FUNCTION(0x08BFABF4u, func_08BFABF4, Word, (Game &game, u32 a0)) {

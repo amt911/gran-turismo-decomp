@@ -8,6 +8,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -548,6 +549,267 @@ GT_FUNCTION(0x088E9838u, func_088E9838, Void, (Game &game, u32 self, u32 from, u
     const u32 record = func_088DA788(game, self, to);
     put_float(game, record + 0x50u, value);
     const GuestResult result = call_virtual(game, word(game, self + 0x148u), 0x74u, {word(game, self + 0x148u), to}, {value});
+}
+
+// The race's per-frame notices: collects car keys (halfwords at race+0x13C) for each kind of event, tells the listener (race+0x134) through its
+// virtual slots, records cars for the session (race+0x640), advances car states and finishes the cars past the time limit.
+// Arguments: the race and the 64-bit time (low, high). Nothing is done without a world (race+0x148).
+GT_FUNCTION(0x088E9B90u, func_088E9B90, Void, (Game &game, u32 race, u32, u32 time_lo, u32 time_hi)) {
+    Frame frame(game, 0x70u);
+    put(game, frame.at(0x28u), time_lo);
+    put(game, frame.at(0x2Cu), time_hi);
+    if (word(game, race + 0x148u) == 0u) return;
+    const u32 rules = race + 4u;
+    // Counters and results that the original keeps in its frame and reads back after the calls.
+    const auto kept = [&](u32 offset) { return word(game, frame.at(offset)); };
+    const auto keep = [&](u32 offset, u32 value) { put(game, frame.at(offset), value); };
+    const auto key_at = [&](u32 index) { return u16_at(game, word(game, race + 0x138u) + index * 2u); };
+    const auto car_of = [&](u32 key) { return word(game, race + 0xC0u) + key * 0x2F8u; };
+    const auto keys = [&]() { return word(game, race + 0x13Cu); };
+    const auto listener = [&]() { return word(game, race + 0x134u); };
+    const auto skipped = [&](u32 car) {
+        return u8_at(game, car + 0x55u) != 0u || u8_at(game, car + 0x57u) != 0u || u8_at(game, car + 0x56u) != 0u;
+    };
+    const auto notify = [&](u32 slot, u32 collected) {
+        const u32 object = listener();
+        if (object != 0u && collected != 0u) call_virtual(game, object, slot, {object, rules, keys(), collected});
+    };
+    // A record per collected car for the session (`started`: the byte +5).
+    const auto record_cars = [&](u32 bound, bool started) {
+        if (s32_at(game, frame.at(bound)) <= 0) return;
+        for (u32 index = 0u; index != kept(bound); ++index) {
+            const u32 key = u16_at(game, keys() + index * 2u);
+            const u32 car = car_of(key);
+            if (word(game, car + 0x1Cu) != 0u) continue;
+            const u32 state = car + 0x30u;
+            const u32 record = func_088E4C08(game, word(game, race + 0x640u), key);
+            const u32 slot = word(game, state + 0x30u);
+            put16(game, record, key);
+            put16(game, record + 2u, word(game, state + 0x10u));
+            put8(game, record + 4u, slot);
+            put8(game, record + 5u, started ? 1u : 0u);
+            put(game, record + slot * 4u + 0x10u, func_088D09A8(game, state, slot));
+            const u32 body = word(game, word(game, race + 0xC0u) + key * 0x2F8u + 0xCu);
+            const float velocity = call_virtual(game, body, 0x1Cu, {body}).f0;
+            const u32 speed = truncated_word(psp_mul(velocity, float_of(0x40666666u)));
+            if (started) {
+                put16(game, record + 0xCu, 0u);
+                put16(game, record + 0xEu, 0u);
+            }
+            put16(game, record + slot * 2u + 0x50u, speed);
+            if (started) {
+                put(game, record + 8u, word(game, state + 0x78u));
+                put(game, record + 0x70u, word(game, state + 0x70u));
+            } else {
+                put(game, record + 0x70u, word(game, state + 0x140u));
+            }
+            put(game, record + 0x78u, word(game, race + 0x80u));
+            put(game, record + 0x7Cu, word(game, race + 0x84u));
+            func_088E4BC8(game, word(game, race + 0x640u), key);
+        }
+    };
+
+    if (RaceParameter_with_ghost(game, rules) == 0u) func_088E9A6C(game, race);
+    const u32 count = func_088DA160(game, race);
+    const bool any = signed_of(count) > 0;
+    func_088E9614(game, race);
+    const u64 clock = func_088DAAF4(game, race);
+    const u32 mode_a = static_cast<u32>(func_08B702B4(game, static_cast<u32>(clock), static_cast<u32>(clock >> 32), 0xEA60u, 0u));
+    keep(0x1Cu, mode_a);
+    keep(0x18u, RaceParameter_complete_type(game, rules));
+
+    u32 collected = 0u;
+    for (u32 index = 0u; any && index != count; ++index) {
+        const u32 key = key_at(index);
+        const u32 car = car_of(key);
+        if (skipped(car) || u8_at(game, car + 0x8Bu) == 0u) continue;
+        put16(game, keys() + collected * 2u, key);
+        ++collected;
+    }
+    notify(0x60u, collected);
+    collected = 0u;
+    for (u32 index = 0u; any && index != count; ++index) {
+        const u32 key = key_at(index);
+        const u32 car = car_of(key);
+        if (skipped(car) || u8_at(game, word(game, race + 0x618u)) == 0u) continue;
+        if (word(game, car + 0x1Cu) != 0u || u8_at(game, car + 0x88u) == 0u || u8_at(game, car + 0x89u) != 0u) continue;
+        put16(game, keys() + collected * 2u, key);
+        ++collected;
+    }
+    notify(0x64u, collected);
+    if (any) {
+        collected = 0u;
+        for (u32 index = 0u; index != count; ++index) {
+            const u32 key = key_at(index);
+            const u32 car = car_of(key);
+            if (skipped(car) || word(game, car + 0x1Cu) != 0u || u8_at(game, car + 0x8Au) == 0u) continue;
+            put16(game, keys() + collected * 2u, key);
+            ++collected;
+        }
+        notify(0x68u, collected);
+        keep(0x4u, 0u);
+        for (u32 index = 0u; index != count; ++index) {
+            const u32 key = key_at(index);
+            const u32 car = car_of(key);
+            if (skipped(car) || u8_at(game, car + 0x64u) == 0u || s32_at(game, car + 0x5Cu) <= 0) continue;
+            if (s32_at(game, car + 0x1FCu) < -1) continue;
+            const u32 at = kept(0x4u) * 2u;
+            keep(0x4u, kept(0x4u) + 1u);
+            put16(game, keys() + at, key);
+        }
+        if (kept(0x4u) != 0u) {
+            notify(0x5Cu, kept(0x4u));
+            if (word(game, race + 0x640u) != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x4u, false);
+        }
+    }
+
+    // the state pass
+    keep(0xCu, RaceParameter_race_limit_laps(game, rules));
+    keep(0x8u, RaceParameter_race_limit_minute(game, rules));
+    keep(0x0u, 0u);      // cars collected
+    keep(0x24u, 0u);     // cars done
+    keep(0x20u, ~0u);    // the first one done
+    keep(0x14u, ~0u);    // the first one past
+    keep(0x10u, 0u);     // cars past
+    for (u32 index = 0u; any && index != count; ++index) {
+        const u32 key = key_at(index);
+        const u32 car = car_of(key);
+        if (skipped(car)) continue;
+        const u32 state = car + 0x30u;
+        u32 next = kept(0x0u);
+        if (u8_at(game, state + 0x24u) != 0u) {
+            put16(game, keys() + next * 2u, key);
+            const u32 type = RaceParameter_start_type(game, rules);
+            next = kept(0x0u) + 1u;
+            const bool starting = type == 1u || RaceParameter_start_type(game, rules) == 6u;
+            if (starting && word(game, state + 0x14u) == 1u) {
+                if (signed_of(func_088DB2E4(game, race)) < 0 || signed_of(RaceParameter_rolling_player_grid(game, rules)) < 0) {
+                    if (kept(0x14u) == ~0u) keep(0x14u, kept(0x0u));
+                    keep(0x10u, kept(0x10u) + 1u);
+                } else if (func_088DB2E4(game, race) == key && listener() != 0u) {
+                    const u32 object = listener();
+                    call_virtual(game, object, 0x44u, {object, rules, word(game, race + 0x138u), count});
+                }
+            }
+            bool finished = false;
+            if (kept(0x18u) == 1u) {
+                finished = kept(0x8u) != 0u && s32_at(game, frame.at(0x1Cu)) >= s32_at(game, frame.at(0x8u));
+            } else if (kept(0x18u) == 0u && kept(0xCu) != 0u) {
+                finished = word(game, state + 0x14u) == kept(0xCu) + 1u;
+            }
+            if (finished) {
+                keep(0x20u, kept(0x20u) != ~0u ? kept(0x20u) : kept(0x0u));
+                keep(0x24u, kept(0x24u) + 1u);
+                func_088E8518(game, car, 1u);
+            }
+            if (listener() != 0u && func_088D6310(game, rules) == 1u) {
+                if (RaceParameter_with_ghost(game, rules) == 0u) {
+                    const u32 object = listener();
+                    call_virtual(game, object, 0xBCu, {object, key, key});
+                } else {
+                    const u32 target = word(game, car + 0x1FCu);
+                    if (signed_of(target) >= 0) {
+                        const u32 object = listener();
+                        call_virtual(game, object, 0xBCu, {object, key, target});
+                        const u32 world = word(game, race + 0x148u);
+                        call_virtual(game, world, 0x48u, {world, target});
+                    } else if (signed_of(target) < -1) {
+                        const u32 object = listener();
+                        call_virtual(game, object, 0xBCu, {object, key, 0xFFFFFFFFu});
+                    }
+                }
+            }
+        }
+        if (func_088DAA84(game, race) != 0u && listener() != 0u && word(game, state + 0x44u) != word(game, state + 0x40u)) {
+            const u32 viewer = word(game, race + 0x630u);
+            const u32 behind = word(game, car + 0x70u);
+            const u32 ahead = word(game, car + 0x74u);
+            if (viewer != 0u && signed_of(behind) < signed_of(ahead)) func_088E77D0(game, viewer, key, key_at(ahead));
+            const u32 reporter = listener();
+            call_virtual(game, reporter, 0x74u, {reporter, rules, key, word(game, car + 0x74u), word(game, car + 0x70u)});
+        }
+        keep(0x0u, next);
+    }
+    if (listener() != 0u) {
+        if (kept(0x0u) != 0u) {
+            notify(0x50u, kept(0x0u));
+            if (word(game, race + 0x640u) != 0u && u8_at(game, race + 0x27u) != 0u) record_cars(0x0u, true);
+        }
+        if (kept(0x10u) != 0u) {
+            const u32 object = listener();
+            call_virtual(game, object, 0x44u, {object, rules, keys() + kept(0x14u) * 2u, kept(0x10u)});
+        }
+        // the car states
+        for (u32 index = 0u; any && index != count; ++index) {
+            const u32 key = key_at(index);
+            const u32 car = car_of(key);
+            const u32 status = word(game, car + 0x84u);
+            u32 slot = 0u;
+            if (status == 1u) {
+                func_088E8A44(game, car, 3u);
+                slot = 0x9Cu;
+            } else if (status == 3u) {
+                func_088E8A44(game, car, 4u);
+                slot = 0xA0u;
+            } else if (status - 5u < 2u && u8_at(game, car + 0x57u) == 0u) {
+                func_088E8A44(game, car, 7u);
+                slot = 0xA4u;
+            }
+            if (slot == 0u) continue;
+            const u32 object = listener();
+            call_virtual(game, object, slot, {object, key});
+        }
+    }
+    // the mode's closing report
+    const u32 mode = kept(0x18u);
+    if (mode == 0u) {
+        if (kept(0x24u) != 0u) {
+            const u32 object = listener();
+            call_virtual(game, object, 0xA8u, {object, rules, keys() + kept(0x20u) * 2u, kept(0x24u), 0u, 1u});
+        }
+    } else if (mode == 1u) {
+        if (kept(0x8u) != 0u && listener() != 0u && s32_at(game, frame.at(0x1Cu)) >= s32_at(game, frame.at(0x8u))) {
+            if (RaceParameter_immediate_finish(game, rules) != 0u) {
+                keep(0x24u, 0u);
+                for (u32 index = 0u; any && index != count; ++index) {
+                    const u32 key = key_at(index);
+                    const u32 car = car_of(key);
+                    const u32 at = kept(0x24u) * 2u;
+                    if (u8_at(game, car + 0x55u) != 0u) continue;
+                    put16(game, keys() + at, key);
+                    keep(0x24u, kept(0x24u) + 1u);
+                    func_088E8518(game, car, 0u);
+                }
+                if (any) keep(0x20u, 0u);
+            }
+            if (kept(0x24u) != 0u) {
+                const u32 object = listener();
+                call_virtual(game, object, 0x6Cu, {object, rules, keys() + kept(0x20u) * 2u, kept(0x24u), 0u, 1u});
+            }
+        }
+    } else if (mode == 3u) {
+        const u32 object = listener();
+        if (object != 0u) call_virtual(game, object, 0xA8u, {object, rules, word(game, race + 0x138u), count, 0u, 1u});
+    }
+    // the cars past the time limit
+    const u32 limit_minutes = func_088D5D34(game, rules);
+    if (signed_of(limit_minutes) < 0) return;
+    const u64 limit = static_cast<u64>(static_cast<s64>(signed_of(limit_minutes)) * 60000);
+    collected = 0u;
+    for (u32 index = 0u; any && index != count; ++index) {
+        const u32 key = key_at(index);
+        const u32 car = car_of(key);
+        if (u8_at(game, car + 0x55u) != 0u) continue;
+        const u64 taken = func_088E855C(game, car, 0u, kept(0x28u), kept(0x2Cu));
+        if (static_cast<s64>(limit - taken) > 0) continue;
+        put16(game, keys() + collected * 2u, key);
+        ++collected;
+        func_088E8518(game, car, 0u);
+    }
+    const u32 object = listener();
+    if (object == 0u || collected == 0u) return;
+    frame.close();
+    call_virtual(game, object, 0x6Cu, {object, rules, keys(), collected, 0u, 1u});
 }
 
 GT_FUNCTION(0x088EAA7Cu, func_088EAA7C, Void, (Game &game, u32 self)) {

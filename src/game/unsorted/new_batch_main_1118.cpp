@@ -116,46 +116,9 @@ void base_ctor_vtable(Runtime &rt, AllegrexContext &ctx, u32 base, u32 vtable) {
     }
 }
 
-// --- vtable constructors that tail-call the member at +0x14 --------------------------------------------------------
-// 0x08A74468 (a0 = this, a1 = base copy's argument, a2): 0x08A725A0(this, a1), vtable 0x08CD3A18, 0x08A76ABC(this+0x14, a2).
-void func_08A74468(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A725A0u, 0x08CD3A18u, 0x08A76ABCu, ctx.gpr[6]);
-}
-// func_08A74468 with other constants:
-void func_08A7B4BC(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A5D5A0u, 0x08CD40C8u, 0x08A7C0F0u, ctx.gpr[6]);
-}
-// 0x08A749C4 (a0 = this, a1, a2): 0x08A80214(this, a1), vtable 0x08CD3A58, 0x08A90480(this+0x14, a2).
-void func_08A749C4(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A80214u, 0x08CD3A58u, 0x08A90480u, ctx.gpr[6]);
-}
-// 0x08A74F70 (a0 = this, a1, a2): 0x08A86BDC(this, a1), vtable 0x08CD3AA0, 0x08A90480(this+0x14, a2).
-void func_08A74F70(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A86BDCu, 0x08CD3AA0u, 0x08A90480u, ctx.gpr[6]);
-}
-// 0x08A87084 (a0 = this, a1): 0x08A76ACC(this), vtable 0x08CBEF70, 0x08A86D10(this+0x14, a1).
-void func_08A87084(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A76ACCu, 0x08CBEF70u, 0x08A86D10u, ctx.gpr[5]);
-}
-// 0x08A89F10 (a0 = this, a1): 0x08A76ACC(this), vtable 0x08CB7218, 0x08B88F44(this+0x14, a1).
-void func_08A89F10(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A76ACCu, 0x08CB7218u, 0x08B88F44u, ctx.gpr[5]);
-}
-// 0x08A91AA8 (a0 = this, a1, a2): 0x08A5D5A0(this, a1), vtable 0x08CD43D8, 0x08A92500(this+0x14, a2).
-void func_08A91AA8(Runtime &rt, AllegrexContext &ctx) {
-    ctor_member_tail(rt, ctx, 0x08A5D5A0u, 0x08CD43D8u, 0x08A92500u, ctx.gpr[6]);
-}
-
 // --- the assignment constructor and the two container constructors --------------------------------------------------
 } // namespace
 } // namespace new_batch_main_1118
 } // namespace gt::game
 
 #define NEW1118(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1118::name, gt::ReturnKind::kind)
-NEW1118(0x08A74468u, func_08A74468, Word);
-NEW1118(0x08A7B4BCu, func_08A7B4BC, Word);
-NEW1118(0x08A749C4u, func_08A749C4, Word);
-NEW1118(0x08A74F70u, func_08A74F70, Word);
-NEW1118(0x08A87084u, func_08A87084, Word);
-NEW1118(0x08A89F10u, func_08A89F10, Word);
-NEW1118(0x08A91AA8u, func_08A91AA8, Word);

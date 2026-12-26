@@ -407,6 +407,53 @@ GT_FUNCTION(0x08B21590u, func_08B21590, Word, (Game &game, u32 a0, u32 a1)) {
     return value;
 }
 
+// Builds a packet in `packet`: header (total size, id) then three length-prefixed fields from `halves` (u16 count of halves),
+// `bits` (bit count at +4, padded even) and `text` (u16 byte count, padded even); missing fields get their empty forms.
+GT_FUNCTION(0x08B215B8u, func_08B215B8, Word, (Game &game, u32 packet, u32 id, u32 halves, u32 bits, u32 text)) {
+    const u32 body = packet + 4u;
+    Frame frame(game, 0x30u);
+    u32 at;
+    if (halves == 0u) {
+        put16(game, packet + 4u, 4u);
+        put16(game, body + 2u, 0u);
+        at = packet + 8u;
+    } else {
+        const u32 length = u16_at(game, halves + 2u) * 2u + 4u;
+        gt_libc_memcpy(game, body, halves, length);
+        at = body + length;
+        put16(game, packet + 4u, length);
+    }
+    u32 next;
+    if (bits == 0u) {
+        put16(game, at, 6u);
+        put16(game, at + 2u, 0u);
+        put8(game, at + 4u, 0u);
+        next = at + 6u;
+    } else {
+        const u32 bytes = static_cast<u32>(static_cast<s32>(u8_at(game, bits + 4u) + 7u) >> 3);
+        const u32 size = (bytes + 6u) & ~1u;
+        gt_libc_memset(game, at, 0u, size);
+        gt_libc_memcpy(game, at, bits, bytes + 5u);
+        next = at + size;
+        put16(game, at, size);
+    }
+    u32 end;
+    if (text == 0u || u16_at(game, text) == 0u) {
+        put16(game, next, 2u);
+        end = next + 2u;
+    } else {
+        const u32 size = (u16_at(game, text) + 1u) & ~1u;
+        gt_libc_memset(game, next, 0u, size);
+        gt_libc_memcpy(game, next, text, u16_at(game, text));
+        end = next + size;
+        put16(game, next, size);
+    }
+    const u32 total = end - body + 4u;
+    put16(game, packet + 2u, id);
+    put16(game, packet, total);
+    return total;
+}
+
 GT_FUNCTION(0x08B21710u, func_08B21710, Void, (Game &game, u32 a0)) {
     gt_libc_memset(game, a0, 0u, 0x82u);
 }

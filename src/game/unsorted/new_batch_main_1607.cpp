@@ -100,37 +100,6 @@ void store_record_byte(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 // --- functions ----------------------------------------------------------------------------------------------------
 
-// 0x088A62C4: signed halfword at +0x192 of the record.
-void func_088A62C4(Runtime &rt, AllegrexContext &ctx) {
-    const Record r = locate_record(rt, ctx.gpr[4]);
-    leave_record(ctx, r);
-    ctx.gpr[2] = static_cast<u32>(static_cast<s32>(static_cast<s16>(rt.memory().load16(r.record + 0x192u))));
-}
-// 0x088A62E4: a1 stored as the halfword at +0x192; v0 = table.
-void func_088A62E4(Runtime &rt, AllegrexContext &ctx) { store_record_half(rt, ctx, 0x192u); }
-// 0x088A6304: unsigned halfword at +0x190.
-void func_088A6304(Runtime &rt, AllegrexContext &ctx) {
-    const Record r = locate_record(rt, ctx.gpr[4]);
-    leave_record(ctx, r);
-    ctx.gpr[2] = rt.memory().load16(r.record + 0x190u);
-}
-// 0x088A6324: a1 stored as the halfword at +0x190; v0 = table.
-void func_088A6324(Runtime &rt, AllegrexContext &ctx) { store_record_half(rt, ctx, 0x190u); }
-// 0x088A6344: unsigned byte at +0x15A.
-void func_088A6344(Runtime &rt, AllegrexContext &ctx) {
-    const Record r = locate_record(rt, ctx.gpr[4]);
-    leave_record(ctx, r);
-    ctx.gpr[2] = rt.memory().load8(r.record + 0x15Au);
-}
-// 0x088A63D4: unsigned byte at +0x198.
-void func_088A63D4(Runtime &rt, AllegrexContext &ctx) {
-    const Record r = locate_record(rt, ctx.gpr[4]);
-    leave_record(ctx, r);
-    ctx.gpr[2] = rt.memory().load8(r.record + 0x198u);
-}
-// 0x088A63F4: a1 stored as the byte at +0x198; v0 = table.
-void func_088A63F4(Runtime &rt, AllegrexContext &ctx) { store_record_byte(rt, ctx, 0x198u); }
-
 // 0x08AA6150: 0x08AA5E24(a0); v0 = a0.
 
 // 0x08ACC980: 0x08ACC8C0(a0); then 0x08ACC944(a0) as a tail call.
@@ -143,10 +112,3 @@ void func_088A63F4(Runtime &rt, AllegrexContext &ctx) { store_record_byte(rt, ct
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1607::name, gt::ReturnKind::kind)
-NEWM(0x088A62C4u, func_088A62C4, Word);
-NEWM(0x088A62E4u, func_088A62E4, Word);
-NEWM(0x088A6304u, func_088A6304, Word);
-NEWM(0x088A6324u, func_088A6324, Word);
-NEWM(0x088A6344u, func_088A6344, Word);
-NEWM(0x088A63D4u, func_088A63D4, Word);
-NEWM(0x088A63F4u, func_088A63F4, Word);

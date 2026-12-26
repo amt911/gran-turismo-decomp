@@ -4,6 +4,7 @@
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
@@ -189,6 +190,48 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, u32 self, u32 other))
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, target_block + offset, word(game, source_block + offset));
     const u32 last = u16_at(game, source_block + 0x30u);
     put16(game, target_block + 0x30u, last);
+}
+
+// When `self` has flag 4 at +0x60 and bit 27 at +0xE0, builds an object from a fixed name, hands it `item` and `value` through slot 0xCC
+// and returns what slot 0x3C of the child it gives back answers. Returns 1 otherwise; bit 27 is cleared when no object could be built.
+GT_FUNCTION(0x0896F7C4u, func_0896F7C4, Word, (Game &game, u32 self, u32 item, u32 value)) {
+    Frame frame(game, 0x50u);
+    if ((word(game, self + 0x60u) & 4u) == 0u || (word(game, self + 0xE0u) & 0x08000000u) == 0u) return 1u;
+    const u32 item_slot = frame.at(0x8u), item_holder = frame.at(0xCu), name = frame.at(0x10u);
+    const u32 made = frame.at(0x14u), output = frame.at(0x18u), array = frame.at(0x1Cu), array_end = frame.at(0x24u);
+    const u32 value_slot = frame.at(0x0u), value_holder = frame.at(0x4u);
+    func_08A76AA0(game, made);
+    func_08A69B3C(game, name, 0x08CA2B28u);
+    func_08A7BFD0(game, self, made, name);
+    func_08A69D68(game, name);
+    if (word(game, made) == 0u) {
+        put(game, self + 0xE0u, word(game, self + 0xE0u) & ~0x08000000u);
+        gt_core_holder_destroy(game, made);
+        return 1u;
+    }
+    func_08A76AA0(game, output);
+    for (u32 element = array; element != array_end; element += 4u) func_08A76AA0(game, element);
+    put(game, item_slot, item);
+    func_08A76AAC(game, item_holder, item_slot);
+    gt_core_holder_reset(game, array, word(game, item_holder));
+    gt_core_holder_destroy(game, item_holder);
+    put(game, value_slot, value);
+    func_08A76AAC(game, value_holder, value_slot);
+    gt_core_holder_reset(game, array + 4u, word(game, value_holder));
+    gt_core_holder_destroy(game, value_holder);
+    const u32 object = word(game, made);
+    if (object == 0u) gt_core_null_object_check(game);
+    call_virtual(game, object, 0xCCu, {object, output, 2u, array});
+    const u32 child = word(game, output);
+    u32 result = 1u;
+    if (child != 0u) result = call_virtual(game, child, 0x3Cu, {child}).v0;
+    for (u32 element = array_end; element != array;) {
+        element -= 4u;
+        gt_core_holder_destroy(game, element);
+    }
+    gt_core_holder_destroy(game, output);
+    gt_core_holder_destroy(game, made);
+    return result;
 }
 
 } // namespace gt::game

@@ -120,66 +120,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 
 // func_08AA6A4C: rebuilds the vector at self+0x1C, relinks the list at self+0x10 and calls func_08AA6178 for each index.
 
-// func_088E16D4: looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit
-// difference of a product and a callee's 64-bit result, or -1 on every failure exit.
-void func_088E16D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    if (index < 0) {
-        fail(ctx);
-        return;
-    }
-    const u32 limit = call(rt, ctx, 0x088D9F80u, {self});
-    if (!(index < static_cast<s32>(limit))) {
-        fail(ctx);
-        return;
-    }
-    if (call(rt, ctx, 0x088DAA84u, {self}) == 0u) {
-        fail(ctx);
-        return;
-    }
-    const u32 entry = word(rt, self + 0xC0u) + 760u * static_cast<u32>(index);
-    if (word(rt, entry + 0xCu) == 0u) {
-        fail(ctx);
-        return;
-    }
-    if (static_cast<s32>(word(rt, entry + 4u)) != 1) {
-        fail(ctx);
-        return;
-    }
-    if (call(rt, ctx, 0x088E85E8u, {entry}) == 0u) {
-        fail(ctx);
-        return;
-    }
-    const u32 scale = call(rt, ctx, 0x088D5D34u, {self + 4u});
-    if (static_cast<s32>(scale) < 0) {
-        fail(ctx);
-        return;
-    }
-    const u32 position = call(rt, ctx, 0x088D9C70u, {self});
-    const u32 position_hi = ctx.gpr[3];
-    const u32 lo_part = call(rt, ctx, 0x088E855Cu, {entry, ctx.gpr[5], position, position_hi});
-    const u32 hi_part = ctx.gpr[3];
-    if (static_cast<s32>(hi_part) < 0) {
-        fail(ctx);
-        return;
-    }
-    const u64 product = static_cast<u64>(scale) * 60000u;
-    const u32 lo = static_cast<u32>(product);
-    const u32 hi = static_cast<u32>(product >> 32);
-    const u32 difference_lo = lo - lo_part;
-    const u32 borrow = lo < difference_lo ? 1u : 0u;
-    const u32 difference_hi = hi - hi_part - borrow;
-    if (static_cast<s32>(difference_hi) >= 0) {
-        ctx.gpr[2] = difference_lo;
-        ctx.gpr[3] = difference_hi;
-    } else {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-    }
-}
-
 // func_089C970C: builds a 0x80-byte record on the stack, links it into the global list and returns 1 when the list head moved.
 
 // func_08B04908: a2 < 0 or a1 < a2 or not, calls func_08B01804 on *a0; on a non-zero answer tail-calls one of three
@@ -194,4 +134,3 @@ void func_088E16D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p13::name, gt::ReturnKind::Word)
-NEWM(0x088E16D4u, func_088E16D4);

@@ -1,0 +1,103 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The method of the second object of the pair at +4 when there is one, else that of the first at +0; 0.0 with neither.
+template <typename OnSecond, typename OnFirst>
+float pair_dispatch(Game &game, u32 pair_address, OnSecond on_second, OnFirst on_first) {
+    if (const u32 second = word(game, pair_address + 0x4u); second != 0u) return on_second(second);
+    if (const u32 first = word(game, pair_address); first != 0u) return on_first(first);
+    return 0.0f;
+}
+
+} // namespace
+
+// The 64-bit words at +0x30 / +0x34 of the object at self + 0x130 minus the result of func_088D9C70(self);
+// all ones when the difference is negative.
+GT_FUNCTION(0x088DA394u, func_088DA394, DoubleWord, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 state = word(game, self + 0x130u);
+    const u32 total_low = word(game, state + 0x30u);
+    const u32 total_high = word(game, state + 0x34u);
+    low_word_before(game, state);
+    const u64 used = func_088D9C70(game, self);
+    const u32 low = total_low - static_cast<u32>(used);
+    const u32 borrow = total_low < low ? 1u : 0u;
+    const u32 high = total_high - static_cast<u32>(used >> 32) - borrow;
+    if (static_cast<s32>(high) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    return pair(low, high);
+}
+
+// func_08900E14 of the second object or func_0890337C of the first, with a column and a row index.
+GT_FUNCTION(0x088FAE64u, func_088FAE64, Float, (Game &game, u32 self, u32 column, u32 index)) {
+    return pair_dispatch(
+        game, self, [&](u32 second) { return func_08900E14(game, second, column, index); },
+        [&](u32 first) { return func_0890337C(game, first, column, index); });
+}
+
+// func_0890103C of the second object or func_08903504 of the first, with one float.
+GT_FUNCTION(0x088FB0C8u, func_088FB0C8, Float, (Game &game, u32 self, float x)) {
+    return pair_dispatch(
+        game, self, [&](u32 second) { return func_0890103C(game, second, x); }, [&](u32 first) { return func_08903504(game, first, x); });
+}
+
+// func_089010EC of the second object or func_089035B4 of the first, with three floats.
+GT_FUNCTION(0x088FB17Cu, func_088FB17C, Float, (Game &game, u32 self, float a, float b, float c)) {
+    return pair_dispatch(
+        game, self, [&](u32 second) { return func_089010EC(game, second, a, b, c); },
+        [&](u32 first) { return func_089035B4(game, first, a, b, c); });
+}
+
+// Writes the current time to the holder `out`: the scaled 64-bit clock goes to +0x14 / +0x18 of a new object.
+GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
+    Frame frame(game, 0x30u);
+    const u64 clock = func_08B2DEE4(game);
+    const u64 scaled = func_08B1B740(game, static_cast<u32>(clock), static_cast<u32>(clock >> 32));
+    put(game, frame.at(0x4u), static_cast<u32>(scaled));
+    put(game, frame.at(0x8u), static_cast<u32>(scaled >> 32));
+    put(game, frame.at(0x10u), static_cast<u32>(scaled));
+    put(game, frame.at(0x14u), static_cast<u32>(scaled >> 32));
+    func_08A337A8(game, frame.at(0u));
+    const u32 holder = word(game, frame.at(0u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    // Both frame words are loaded before either store: the holder may overlap the frame.
+    const u32 second_word = word(game, frame.at(8u));
+    const u32 first_word = word(game, frame.at(4u));
+    put(game, holder + 0x18u, second_word);
+    put(game, holder + 0x14u, first_word);
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Multiplies the 64-bit number at self + 0x18 by the one the object's method (table slot 0x50) returns, makes a long
+// object of the product in a local holder and assigns it to `destination`.
+GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, u32 self, u32 destination, u32, u32 object_address)) {
+    Frame frame(game, 0x30u);
+    const u32 object = word(game, object_address);
+    const u32 low = word(game, self + 0x18u);
+    const u32 high = word(game, self + 0x1Cu);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x50u);
+    high_word_before(game, table);
+    const GuestResult answer = call_pointer(game, method, {object});
+    const u64 product = pair(low, high) * pair(answer.v0, answer.v1);
+    adhoc_new_long_object(game, frame.at(0u), answer.a1, static_cast<u32>(product), static_cast<u32>(product >> 32));
+    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace gt::game

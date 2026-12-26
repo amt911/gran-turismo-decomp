@@ -96,6 +96,54 @@ GT_FUNCTION(0x089B82F4u, func_089B82F4, Void, (Game &game, u32 self, u32 x)) {
     put8(game, self + 344u, 0u);
 }
 
+// Registers the script methods of the option menu class on `object`: names it through its virtual method at +0x108,
+// replaces the class handle at +0x38 (weak counts), then binds each attribute and method name to its handler.
+GT_FUNCTION(0x089B837Cu, func_089B837C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x30u);
+    const u32 name = frame.at(4u);
+    const u32 table = word(game, object);
+    const u32 set_name = word(game, table + 0x108u);
+    func_08B85EB8(game, name, 0x08CA5920u, frame.at(1u));
+    call_address(game, set_name, {object, name});
+
+    const u32 data = word(game, name);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u) {  // the shared empty string is not counted
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+
+    const u32 handle = func_089A24E4(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, object + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, object + 0x38u, handle);
+
+    func_08B8850C(game, object, 0x08CF6F14u, 0x089B6B2Cu);
+    func_08B8D51C(game, object, 0x08CA59F4u, 0x089B6B6Cu, 0u);
+    func_08B878E8(game, object, 0x08CA58D0u, 0x089B6BECu, 0x089B6BECu);
+
+    const u32 second_high = word(game, 0x08C8C9CCu);
+    const u32 second_low = word(game, 0x08C8C9C8u);
+    put(game, frame.at(0x14u), second_high);
+    put(game, frame.at(0x10u), second_low);
+    func_08BFE438(game, object, 0x08CA59FCu, frame.at(0x10u), 0u);
+
+    func_08B87108(game, object, 0x08CA5A08u, 0x089B7FD8u);
+    func_08B87108(game, object, 0x08CA5A14u, 0x089B6CE8u);
+    func_08B87108(game, object, 0x08CA5A1Cu, 0x089B6E00u);
+    func_08B87108(game, object, 0x08CA5A24u, 0x089B62BCu);
+    func_08B87108(game, object, 0x08CA5A30u, 0x089B7E40u);
+
+    const u32 source_high = word(game, 0x08C8C9C4u);
+    const u32 source_low = word(game, 0x08C8C9C0u);
+    put(game, frame.at(8u), source_low);
+    put(game, frame.at(0xCu), source_high);
+    func_08BFE2E8(game, object, 0x08CA5A40u, frame.at(8u));
+
+    return func_08B87108(game, object, 0x08CA5A4Cu, 0x089B7988u);
+}
+
 GT_FUNCTION(0x089B86A4u, func_089B86A4, Void, (Game &game)) {
     u32 object;
     {

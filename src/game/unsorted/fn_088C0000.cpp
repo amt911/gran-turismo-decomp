@@ -14,6 +14,202 @@ namespace gt::game {
 
 using namespace structured;
 
+// One step of the direction light toward `target` {x, y, ..., passed word at +0x18}. `self` holds the scene (+0), parameters (+4),
+// car (+8), input object (+0x1C), gate (+0x18) and state record (+0x24, countdown bytes +0x6D..+0x6F, phase bytes +0xF/+0x10).
+GT_FUNCTION(0x088C0738u, func_088C0738, Void, (Game &game, u32 self, u32 target)) {
+    Frame frame(game, 0xB0u);
+    const u32 state = word(game, self + 0x24u);
+    const float small_bearing = float_of(0x3EB2B8C2u);  // 0.34906584
+    const float half_bearing = float_of(0x3F490FDBu);   // 0.7853982
+    {
+        const u32 car = word(game, self + 8u);
+        if (s8_at(game, car + 3u) != 2 && u8_at(game, car + 0xEu) == 0u) {
+            put8(game, state + 0x6Fu, 0u);
+            put8(game, state + 0x6Du, 0u);
+            put8(game, state + 0x6Eu, 0u);
+            return;
+        }
+    }
+    const u32 phase = u8_at(game, state + 0x10u);
+    if (phase == 3u || phase == 4u) {
+        put8(game, state + 0x6Fu, 0u);
+        put8(game, state + 0x6Du, 0u);
+        put8(game, state + 0x6Eu, 0u);
+        return;
+    }
+
+    // The bearing of the target from the car, then how many of the four wheels are not raised.
+    const float turn = func_08B4A430(game, -float_at(game, target), float_at(game, target + 4u));
+    put_float(game, frame.at(8u), turn);
+    const float bearing = func_0893C60C(game, frame.at(8u), word(game, self + 0x2Cu) + 0x10u);
+    const float bearing_abs = std::fabs(bearing);
+    u32 grounded = 4u;
+    const u32 wheels = word(game, self + 8u);
+    for (u32 wheel = 0u; wheel < 4u; ++wheel) {
+        if (u8_at(game, wheels + 0x15Du + wheel * 0x118u) != 0u) --grounded;
+    }
+
+    // Common end: one tick off +0x6F, from a counter of 60 on keep it alive, then hand the light (-1: none) to the input object.
+    const auto finish = [&](u32 light, u32 flag, u32 counter) {
+        const u32 tick = u8_at(game, state + 0x6Fu);
+        if (tick != 0u) put8(game, state + 0x6Fu, tick - 1u);
+        if ((counter & 0xFFu) >= 0x3Cu) {
+            const u32 scene_now = func_088B1A0C(game, word(game, self));
+            if (!((scene_now - 2u) < 2u) && 0.0f < float_at(game, state + 0x44u)) {
+                const u32 input = word(game, self + 0x1Cu);
+                if (call_virtual(game, input, 0x18u, {input, 6u}).v0 != 0u) {
+                    const u32 block = frame.at(0x10u);
+                    put(game, block, 5u);
+                    put(game, block + 8u, 6u);
+                    put(game, block + 4u, 0u);
+                    const u32 element_count = word(game, self + 0x10u);
+                    const u32 element_table = word(game, self + 0xCu);
+                    put(game, block + 0xCu, u8_at(game, state + 0x11u));
+                    const u32 element = func_088DF13C(game, element_table, element_count);
+                    const float element_value = float_at(game, element);
+                    put_float(game, block + 0x14u, 0.0f);
+                    put_float(game, block + 0x10u, element_value);
+                    put_float(game, frame.at(0x40u), 0.0f);
+                    put_float(game, frame.at(0x3Cu), 0.0f);
+                    put_float(game, frame.at(0x38u), 0.0f);
+                    put_float(game, frame.at(0x44u), 1.0f);
+                    put_float(game, frame.at(0x4Cu), 0.0f);
+                    put_float(game, frame.at(0x48u), 0.0f);
+                    const u32 outer = call_virtual(game, input, 0x1Cu, {input}).v0;
+                    call_virtual(game, outer, 8u, {outer, input, block});
+                    const u32 car_now = word(game, self + 8u);
+                    const float offset_y = float_at(game, frame.at(0x38u)) - float_at(game, car_now + 0x10u);
+                    const float offset_z = float_at(game, frame.at(0x3Cu)) - float_at(game, car_now + 0x14u);
+                    const float distance = psp_mul(offset_y, offset_y) + psp_mul(offset_z, offset_z);
+                    const float first = func_08B4A430(game, -float_at(game, frame.at(0x44u)), float_at(game, frame.at(0x48u)));
+                    const u32 car_second = word(game, self + 8u);
+                    put_float(game, frame.at(4u), first);
+                    const float second = func_08B4A430(game, -float_at(game, car_second + 0x1Cu), float_at(game, car_second + 0x20u));
+                    put_float(game, frame.at(0u), second);
+                    const float difference = func_0893C60C(game, frame.at(4u), frame.at(0u));
+                    const u32 parameters = word(game, self + 4u);
+                    float angle = float_at(game, parameters + 0x78u);
+                    if (angle <= 0.0f) angle = half_bearing;
+                    const float span = float_at(game, parameters + 0x18u);
+                    const float share = span / func_08B49CC8(game, angle);
+                    const float shaped = func_08B499B8(game, difference);
+                    const u32 car_last = word(game, self + 8u);
+                    const float remaining = 1.0f - shaped;
+                    const float speed = float_at(game, car_last + 0x6C4u);
+                    const float squared = psp_mul(speed, speed);
+                    const float margin = psp_mul(squared, 0.08f);
+                    const float reached = psp_mul(share, remaining) + 4.0f;
+                    const float limit = reached + margin;
+                    if (distance <= 4.0f) {
+                        put8(game, state + 0x6Fu, 0u);
+                    } else if (distance <= psp_mul(limit, limit)) {
+                        float ticks = psp_mul(squared, 0.005f);
+                        ticks += 1.0f;
+                        ticks = psp_mul(ticks, 60.0f);
+                        const float two_power_31 = float_of(0x4F000000u);
+                        u32 count = truncated_word(ticks);
+                        if (two_power_31 <= ticks) count = truncated_word(ticks - two_power_31) | 0x80000000u;
+                        put8(game, state + 0x6Fu, count);
+                    }
+                }
+            }
+        }
+        if (light == 0xFFFFFFFFu) return;
+        const u32 input = word(game, self + 0x1Cu);
+        const u32 handler = call_virtual(game, input, 0x24u, {input, light}).v0;
+        func_088BF978(game, handler, flag, self);
+    };
+
+    // Scenes 2 and 3 reset the countdown and end with no light.
+    const u32 scene = func_088B1A0C(game, word(game, self));
+    if ((scene - 2u) < 2u) {
+        put8(game, state + 0x6Eu, 0u);
+        put8(game, state + 0x6Du, 0u);
+        finish(0xFFFFFFFFu, 0u, 0u);
+        return;
+    }
+    // Countdown running: the counter at +0x6E advances (past 59 it wraps to 180).
+    if (u8_at(game, state + 0x6Du) != 0u) {
+        const u32 current = u8_at(game, state + 0x6Eu);
+        u32 counter = current;
+        if (current != 0xFFu) {
+            counter = (current + 1u) & 0xFFu;
+            put8(game, state + 0x6Eu, counter);
+            if (counter >= 0x3Cu) {
+                counter = 0xFFFFFFB4u;
+                put8(game, state + 0x6Eu, counter);
+            }
+        }
+        u32 light = 0xFFFFFFFFu;
+        if (grounded == 4u && !(small_bearing <= bearing_abs) && u8_at(game, state + 0xFu) != 1u) {
+            const u32 next_phase = u8_at(game, state + 0x10u);
+            put8(game, state + 0x6Du, 0u);
+            light = next_phase == 9u ? 2u : next_phase == 8u ? 1u : 6u;
+        }
+        finish(light, 0u, counter);
+        return;
+    }
+    // No countdown: the light stays off unless the car is far from the target with a large bearing.
+    put8(game, state + 0x6Eu, 0u);
+    if (grounded != 0u) {
+        if (s32_at(game, state + 8u) < 0x3A98 || bearing_abs <= small_bearing) {
+            finish(0xFFFFFFFFu, 0u, 0u);
+            return;
+        }
+        const float y = float_at(game, target + 4u);
+        const float x = float_at(game, target);
+        if (!(400.0f < psp_mul(x, x) + psp_mul(y, y))) {
+            finish(0xFFFFFFFFu, 0u, 0u);
+            return;
+        }
+    }
+    // Two points from the input object decide `inside`; a near enough pass at the gate marks the target as passed.
+    u32 inside = bearing < 0.0f ? 1u : 0u;
+    const u32 input = word(game, self + 0x1Cu);
+    if (call_virtual(game, input, 0x18u, {input, 9u}).v0 != 0u && call_virtual(game, input, 0x18u, {input, 8u}).v0 != 0u) {
+        const u32 block = frame.at(0x10u);
+        put(game, block + 8u, 9u);
+        put(game, block, 1u);
+        put(game, block + 4u, 0u);
+        const u32 element_count = word(game, self + 0x10u);
+        const u32 element_table = word(game, self + 0xCu);
+        put(game, block + 0xCu, u8_at(game, state + 0x11u));
+        const u32 element = func_088DF13C(game, element_table, element_count);
+        const float element_value = float_at(game, element);
+        put_float(game, block + 0x14u, 0.0f);
+        put_float(game, block + 0x10u, element_value);
+        put_float(game, frame.at(0x40u), 0.0f);
+        put_float(game, frame.at(0x3Cu), 0.0f);
+        put_float(game, frame.at(0x38u), 0.0f);
+        const u32 outer = call_virtual(game, input, 0x1Cu, {input}).v0;
+        call_virtual(game, outer, 8u, {outer, input, block});
+        const u32 car_near = word(game, self + 8u);
+        const float near_y = float_at(game, frame.at(0x38u)) - float_at(game, car_near + 0x10u);
+        const float near_z = float_at(game, frame.at(0x3Cu)) - float_at(game, car_near + 0x14u);
+        put(game, block + 8u, 8u);
+        const u32 outer_second = call_virtual(game, input, 0x1Cu, {input}).v0;
+        call_virtual(game, outer_second, 8u, {outer_second, input, block});
+        const u32 car_far = word(game, self + 8u);
+        const float far_z = float_at(game, frame.at(0x3Cu)) - float_at(game, car_far + 0x14u);
+        const float far_y = float_at(game, frame.at(0x38u)) - float_at(game, car_far + 0x10u);
+        const float near_distance = psp_mul(near_y, near_y) + psp_mul(near_z, near_z);
+        const float far_distance = psp_mul(far_y, far_y) + psp_mul(far_z, far_z);
+        inside = near_distance < far_distance ? 1u : 0u;
+        const u32 gate = word(game, self + 0x18u);
+        if (1.0f < float_at(game, gate + 8u)) {
+            if (0.0f < psp_mul(near_y, far_y) + psp_mul(near_z, far_z)) put(game, target + 0x18u, 1u);
+        }
+    }
+    // The light only comes on past 45 degrees of bearing; the side picks 9 or 8.
+    if (!(half_bearing < bearing_abs)) {
+        finish(0xFFFFFFFFu, 0u, u8_at(game, state + 0x6Eu));
+        return;
+    }
+    const u32 marker = inside != 0u ? 1u : 2u;
+    put8(game, state + 0x6Du, marker);
+    finish(marker == 1u ? 9u : 8u, 1u, u8_at(game, state + 0x6Eu));
+}
+
 // 0x088C10B0 (a0 = a wheel-like object: +8 is a settings block, +0x24 a state block; a1 = an output block: word +0xC
 // and +0x10 cleared, the float answer at +8): 0x08B4A430(self, out, -a1[0], a1[4]) answers a float that 0x0893C60C
 // (sp + 4, sp) turns into the stored value. With the state block's byte +0xF equal to 1 the settings' +0x6C4 picks a
@@ -612,6 +808,180 @@ GT_FUNCTION(0x088C2A94u, func_088C2A94, Void, (Game &game, u32, u32 a1)) {
     func_088C2724(game, a1);
 }
 
+// The per-frame state machine of a track/camera object: self+4 holds two words and self+0x24 the state
+// object (its +2 halfword is the flag word, +0xA5 the state). The state picks one of the ten handlers,
+// which run the object's virtuals (slots 0x14 / 0x48 / 0x4C) and the 088BF978 callback; everything ends
+// by clearing flag bits 4 and 6, storing the state back and returning the new flags.
+GT_FUNCTION(0x088C2A9Cu, func_088C2A9C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    const u32 state = word(game, self + 0x24u);
+    const u32 holder = word(game, self + 8u);
+    const u32 entry_state = u8_at(game, state + 0xA5u);
+    const auto finish = [&](u32 flags, u32 value) {
+        flags &= 0xFFAFu;
+        put16(game, state + 2u, flags);
+        put8(game, state + 0xA5u, value);
+    };
+    u32 object;
+    u32 new_state = entry_state;
+    if (u8_at(game, holder + 0xEu) == 0u) {
+        const u32 initial = u16_at(game, state + 2u);
+        if ((initial & 4u) == 0u) {
+            finish(initial & ~8u, 0u);
+            return;
+        }
+        object = word(game, self + 0x1Cu);
+    } else {
+        object = word(game, self + 0x1Cu);
+    }
+    // 08AC2DC4: object's virtual at +0x14 gives the height; the two 088DF13C lookups (word(a0+0xC) and
+    // word(a0+0x10), since the original's s0 is a0 + 4) give the coordinates that the wrap test may
+    // push by that height.
+    const GuestResult level = call_virtual(game, object, 0x14u, {object});
+    const float height = level.f0;
+    const u32 first = word(game, self + 0xCu);
+    const u32 second = word(game, self + 0x10u);
+    const u32 first_point = func_088DF13C(game, first, second);
+    float first_coord = float_at(game, first_point);
+    const u32 second_point = func_088DF13C(game, word(game, self + 0xCu), word(game, self + 0x10u));
+    float second_coord = float_at(game, second_point + 4u);
+    const float half = height * 0.5f;
+    if (first_coord < half) first_coord += height;
+    if (second_coord < half) second_coord += height;
+    const u32 flags = u16_at(game, state + 2u);
+    // 08C2B24: with bit 0x40 set and bit 8 clear, bit 0x80 picks between state 6 (and 0x52 = 0x78, the
+    // same code as case 6 below) and pre-setting 0x94 so case 7 closes with state 7.
+    if ((flags & 0x40u) != 0u && (flags & 8u) == 0u) {
+        if ((flags & 0x80u) != 0u) {
+            put8(game, state + 0x52u, 0x78u);
+            finish(flags, 6u);
+            return;
+        }
+        put8(game, state + 0x94u, 1u);
+        finish(flags, 7u);
+        return;
+    }
+    if (new_state >= 10u) {
+        finish(flags, new_state);
+        return;
+    }
+    // The jump table at 0x08C89E24 for states 0..9.
+    switch (new_state) {
+    case 0u:
+    case 1u: {
+        // 08B94: the flag block, then either 088BF978(3, 1, self) or the 0xA7 flag.
+        if ((flags & 0x10u) == 0u) {
+            if (u8_at(game, state + 0xA7u) == 0u) {
+                finish(flags, 1u);
+                return;
+            }
+            put8(game, state + 0x52u, 0x78u);
+            finish(flags, 5u);
+            return;
+        }
+        u32 value = 2u;
+        // movz s0, v0, v1 sits in the jal's delay slot: it runs before the callee, with v0 = 4.
+        if ((flags & 0x20u) == 0u) value = 4u;
+        func_088BF978(game, 3u, 1u, self);
+        finish(u16_at(game, state + 2u), value);
+        return;
+    }
+    case 2u: {
+        // CBE4: with flag 0x20, the object's virtuals at +0x48 (range) and +0x4C (height) gate it.
+        if ((flags & 0x20u) == 0u) {
+            finish(flags, 4u);
+            return;
+        }
+        const GuestResult range = call_virtual(game, object, 0x48u, {object});
+        if (static_cast<s32>(range.v0) <= 0) {
+            finish(u16_at(game, state + 2u), 4u);
+            return;
+        }
+        const GuestResult level_result =
+            call_virtual(game, object, 0x4Cu, {object, static_cast<u32>(s8_at(game, state + 0xA6u))});
+        const float adjusted = level_result.f0 - 25.0f;  // 0x41C8
+        if (!(second_coord < adjusted) || !(adjusted <= first_coord)) {
+            finish(u16_at(game, state + 2u), 2u);
+            return;
+        }
+        const float limit = float_at(game, word(game, self + 8u) + 0x6C4u);
+        if (float_of(0x41DE38E4u) <= limit) {
+            finish(u16_at(game, state + 2u), 4u);
+            return;
+        }
+        func_088BF978(game, 4u, 1u, self);
+        finish(u16_at(game, state + 2u), 3u);
+        return;
+    }
+    case 3u: {
+        // C88: the height virtual at +0x4C (v0 = the slot, v1 = the table); a small result takes
+        // 088BF978(3, 1, self).
+        const GuestResult level_result =
+            call_virtual(game, object, 0x4Cu, {object, static_cast<u32>(s8_at(game, state + 0xA6u))});
+        const float value = level_result.f0;
+        if (value <= second_coord || first_coord < value) {  // both branches reach 08C2CCC
+            if (value + 0.5f <= first_coord) {
+                func_088BF978(game, 3u, 1u, self);
+                finish(u16_at(game, state + 2u), 4u);
+                return;
+            }
+            finish(u16_at(game, state + 2u), 3u);
+            return;
+        }
+        put8(game, state + 0x94u, 1u);
+        finish(u16_at(game, state + 2u), 9u);
+        return;
+    }
+    case 4u:
+        finish(flags, 4u);
+        return;
+    case 5u:
+        if (u8_at(game, state + 0xA7u) != 0u) {
+            finish(flags, 5u);
+            return;
+        }
+        put8(game, state + 0x52u, 0u);
+        finish(flags, 1u);
+        return;
+    case 6u:
+        if ((flags & 8u) == 0u) {
+            finish(flags, 6u);
+            return;
+        }
+        put8(game, state + 0x94u, 1u);
+        finish(flags, 8u);
+        return;
+    case 7u:
+    case 8u: {
+        // D28: clear bits 3 and 6 unless 0x94 is set.
+        if (u8_at(game, state + 0x94u) != 0u) {
+            finish(flags, new_state);
+            return;
+        }
+        const u32 cleared = flags & ~8u & ~0x40u;
+        put16(game, state + 2u, cleared);
+        finish(cleared, 1u);
+        return;
+    }
+    case 9u: {
+        // D50: clear bit 3, then the same 088BF978(3, 1, self) path as 08C2CCC.
+        if (u8_at(game, state + 0x94u) != 0u) {
+            finish(flags, 9u);
+            return;
+        }
+        const u32 cleared = flags & ~8u;
+        put16(game, state + 2u, cleared);
+        func_088BF978(game, 3u, 1u, self);
+        finish(u16_at(game, state + 2u), 4u);
+        return;
+    }
+    default:
+        // States >= 10 (and anything the table does not name) close the frame as they are.
+        finish(u16_at(game, state + 2u), new_state);
+        return;
+    }
+}
+
 GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, u32 a0)) {
     func_088C2A9C(game, a0);
 }
@@ -856,6 +1226,91 @@ GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, u32 a0, u32 other)) {
         put(game, best + 0x98u, std::bit_cast<u32>(distance));
         put8(game, best + 0xA0u, static_cast<u8>(word(game, other + 0x10u)));
     }
+}
+
+// Leaf over two car-like records p and q: projects q - p on p's axes, takes the clearances between the boxes and either keeps
+// the smallest in out +0x58/+0x5C/+0x60 with a byte at +0x4A/+0x4B, or raises out+0x44 (tag at +0x51 unless -1);
+// quiet & 0xFF suppresses some of the raises.
+GT_FUNCTION(0x088C3D5Cu, func_088C3D5C, Void, (Game &game, u32 p, u32 q, u32 tag, u32 quiet, u32 out)) {
+    const bool silent = (quiet & 0xFFu) != 0u;
+    const float dx = float_at(game, q + 0x28u) - float_at(game, p + 0x28u);
+    const float dy = float_at(game, q + 0x2Cu) - float_at(game, p + 0x2Cu);
+    const float dz = float_at(game, q + 0x30u) - float_at(game, p + 0x30u);
+    const float ax = float_at(game, p + 0x34u);
+    const float ay = float_at(game, p + 0x38u);
+    const float az = float_at(game, p + 0x3Cu);
+    const float bx = float_at(game, p + 0x40u);
+    const float by = float_at(game, p + 0x44u);
+    const float bz = float_at(game, p + 0x48u);
+    const float along = dx * ax + dy * ay + dz * az;
+    const float side = dx * bx + dy * by + dz * bz;
+    float along_gap;
+    if (0.0f < along) along_gap = along - (float_at(game, p + 0x4Cu) + float_at(game, q + 0x58u));
+    else along_gap = -along - (float_at(game, p + 0x58u) + float_at(game, q + 0x4Cu));
+    float side_gap;
+    if (0.0f < side) side_gap = side - (float_at(game, p + 0x54u) + float_at(game, q + 0x60u));
+    else side_gap = -side - (float_at(game, p + 0x60u) + float_at(game, q + 0x54u));
+    const float closing = bx * (float_at(game, q + 0x64u) - float_at(game, p + 0x64u)) +
+                          by * (float_at(game, q + 0x68u) - float_at(game, p + 0x68u)) +
+                          bz * (float_at(game, q + 0x6Cu) - float_at(game, p + 0x6Cu));
+    float predicted_gap = side_gap;
+    if (-0.1f < along_gap) {
+        if (0.0f < side) {
+            if (closing < 0.0f) predicted_gap = side_gap + closing;
+        } else if (0.0f < closing) {
+            predicted_gap = side_gap + closing * -0.1f;
+        }
+    }
+    if (predicted_gap < 0.3f && -0.1f < along_gap) {
+        const u32 slot = 0.0f < along ? 0x58u : 0x5Cu;
+        if (!(along_gap < float_at(game, out + slot))) return;
+        put_float(game, out + slot, along_gap);
+        u32 value = 0u;
+        if (side_gap < 0.0f) {
+            const u32 depth = truncated_word(side_gap * -100.0f);
+            value = 0xFAu;
+            if (depth < 0xFBu) value = depth & 0xFFu;
+        }
+        put8(game, out + (slot == 0x58u ? 0x4Au : 0x4Bu), value);
+        return;
+    }
+    if (side < 0.0f) return;
+    if (0.2f < along_gap) return;
+    if (side_gap < float_at(game, out + 0x60u)) put_float(game, out + 0x60u, side_gap);
+    const auto raise = [&](float limit) {
+        if (!(float_at(game, out + 0x44u) < limit)) return;
+        if (tag != 0xFFFFFFFFu) put8(game, out + 0x51u, tag);
+        put_float(game, out + 0x44u, limit);
+    };
+    float limit = 0.0f;
+    if (side_gap < 0.5f && along < 0.5f) {
+        limit = 1.0f;
+        if (-0.5f < along) {
+            if (!silent) raise(limit);
+            return;
+        }
+    }
+    if (0.0f < closing) {
+        if (side_gap < 0.5f) limit = 0.08f;
+        else if (side_gap < 4.0f) limit = 0.02f;
+        raise(limit);
+        return;
+    }
+    float gap = side_gap;
+    if (gap < 0.05f) gap = 0.05f;
+    const float speed = -closing;
+    const float time = gap / speed;
+    if (5.0f < time) {
+        limit = 0.1f;
+        if (!(gap < 0.5f)) {
+            limit = 0.05f;
+            if (!(gap < 4.0f)) limit = 0.0f;
+        }
+    } else {
+        limit = 1.0f;
+        if (!(time < 1.0f) && !(5.55f < speed)) limit = 0.5f;
+    }
+    if (!silent) raise(limit);
 }
 
 } // namespace gt::game

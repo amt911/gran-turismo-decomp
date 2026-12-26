@@ -15,23 +15,6 @@ namespace st_08ABFBE8 {
 
 using namespace gt::game::structured;
 
-// Constructor: sets up `self` with 0x08C3C654(self, base), stores `second` at +0xC and `third` at +0x10; returns that call's v0.
-void func_08ABFD8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 base = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 12u}});
-        result = call(rt, ctx, 0x08C3C654u, {self, base});
-        put(rt, self + 0x10u, third);
-        put(rt, self + 0xCu, second);
-    }
-    give(ctx, result);
-}
-
 } // namespace st_08ABFBE8
 } // namespace gt::game
 
@@ -151,4 +134,3 @@ GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, u32 self, u32 first, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ABFD8Cu, gt::game::st_08ABFBE8::func_08ABFD8C, gt::ReturnKind::Word);

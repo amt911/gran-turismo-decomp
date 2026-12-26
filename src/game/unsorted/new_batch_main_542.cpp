@@ -197,8 +197,6 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     ctx.gpr[2] = self;
 }
 
-void func_08C57A68(Runtime &rt, AllegrexContext &ctx) { stream_insert(rt, ctx, 0x24u); }
-
 // --- 0x088EB868 ---
 
 // 0x088EB868 (a0 = object, a1 = key): compares the key with the member +0x538's virtual +0x90 answer into the byte +0x522,
@@ -246,4 +244,3 @@ IndexedLookup lookup_at(Runtime &rt, u32 self, u32 base, u32 size_offset, u32 ta
 } // namespace gt::game
 
 #define NEW542(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_542::name, gt::ReturnKind::kind)
-NEW542(0x08C57A68u, func_08C57A68, Word);

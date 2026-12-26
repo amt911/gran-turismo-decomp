@@ -1004,6 +1004,41 @@ GT_FUNCTION(0x08BA6470u, func_08BA6470, Word, (Game &game, u32 self, u32, u32 ar
     return func_08B56940(game);
 }
 
+// Assigns the {value, shared block} pair at source to the spare one of the two slots of the object.
+GT_FUNCTION(0x08BA68F0u, func_08BA68F0, Word, (Game &game, u32 object, u32 source)) {
+    Frame frame(game, 0x10u);
+    const u32 slot = object + (1u - u8_at(game, object + 0x25u)) * 8u + 0x14u;
+    const u32 block = word(game, source + 4u);
+    const u32 value = word(game, source);
+    retain_block(game, block);
+    const u32 previous = word(game, slot + 4u);
+    put(game, slot, value);
+    u32 left = previous;
+    if (block != previous) {
+        retain_block(game, block);
+        if (block != 0u) left = 1u;
+        const u32 old_block = word(game, slot + 4u);
+        if (old_block != 0u) {
+            if (!count_down(game, old_block + 4u)) {
+                left = 1u;
+            } else {
+                call_virtual(game, old_block, 8u, {old_block});
+                left = 1u;
+                if (count_down(game, old_block + 8u)) left = call_virtual(game, old_block, 0xCu, {old_block}).v0;
+            }
+        }
+        put(game, slot + 4u, block);
+    }
+    if (block == 0u) return left;
+    if (!count_down(game, block + 4u)) return 1u;
+    call_virtual(game, block, 8u, {block});
+    if (!count_down(game, block + 8u)) return 1u;
+    const u32 table = word(game, block);
+    frame.close();
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 0xCu), {block}).v0;
+}
+
 GT_FUNCTION(0x08BA6B60u, func_08BA6B60, Word, (Game &game, u32 self)) {
     put(game, self, 0x08CC1730u);
     return func_08AF20E8(game, self);

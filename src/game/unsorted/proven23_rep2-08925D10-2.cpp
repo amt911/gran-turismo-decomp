@@ -130,74 +130,6 @@ constexpr u32 kReadErrorMessage = 0x08CB5D6Cu;
 // fills the rest, resetting the window when it runs out of input.
 
 // ===================================================================================================================
-// 0x08925D10
-// ===================================================================================================================
-// func_08925D10(self): refresh a scene object's state from its record. The record's index is
-// self[+4] + self[+0xC] * 0x268 (a zero index returns at once); 0x0892BB10 turns an index into the record.
-// Its word +0x28 and +0x24 are kept with the previous ones (the +0x14 / +0x28 words say which bits were already
-// seen), the floats at the record's +0x2C block come from 0x089299C8 / 0x089299D0, and the object's own virtual
-// slots (0x18 with 1, 2, 0x20, 4, 8 — or 0x28 with 8, 0xA, 0xC and 0x1C with 0x12 when self[+8] is set) answer
-// a feature mask at +0x30. v0 and +0x38 are the mask with the +0x34 bits cleared.
-void func_08925D10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 in_a1 = ctx.gpr[5];
-    const u32 in_a2 = ctx.gpr[6];
-    const u32 in_a3 = ctx.gpr[7];
-    u32 live_a1 = in_a1;
-    u32 live_a2 = in_a2;
-    GuestFrame frame(ctx, 0x10u);
-    const auto record_index = [&] { return word(rt, self + 4u) + word(rt, self + 0xCu) * 0x268u; };
-    // A virtual query: the object's vtable slot with (object, argument). call_slot_keep keeps f0 as the callee
-    // leaves it (the exit's f0 is the last callee's), and the callee starts with v0 = the slot. The asm reloads v1
-    // after every query, so only v0 (the answer) is read here.
-    const auto query = [&](u32 slot, u32 argument) {
-        return call_slot_keep(rt, ctx, self, slot, {self, argument, live_a2, in_a3}).v0 != 0u;
-    };
-    if (record_index() == 0u) {
-        // The asm returns with v0 still holding the self[+4] word it loaded first, and v1 holding self[+0xC]
-        // (loaded before its madd, which writes no GPR).
-        ctx.gpr[2] = word(rt, self + 4u);
-        ctx.gpr[3] = word(rt, self + 0xCu);
-        return;
-    }
-    put(rt, self + 0x14u, word(rt, self + 0x10u));
-    const u32 first_field = word(rt, call(rt, ctx, 0x0892BB10u, {record_index(), live_a1, live_a2, in_a3}) + 0x28u);
-    live_a1 = first_field;
-    live_a2 = word(rt, self + 0xCu);  // reloaded after the first call (`lw a2, 0xC(s0)`)
-    put(rt, self + 0x10u, first_field);
-    put(rt, self + 0x18u, first_field & ~word(rt, self + 0x14u));
-    const u32 seconds = call(rt, ctx, 0x0892BB10u, {record_index(), live_a1, live_a2, in_a3});
-    put_float(rt, self + 0x1Cu, call_keep(rt, ctx, 0x089299C8u, {seconds + 0x2Cu, live_a1, live_a2, in_a3}).f0);
-    const u32 thirds = call(rt, ctx, 0x0892BB10u, {record_index(), live_a1, live_a2, in_a3});
-    put_float(rt, self + 0x20u, call_keep(rt, ctx, 0x089299D0u, {thirds + 0x2Cu, live_a1, live_a2, in_a3}).f0);
-    put(rt, self + 0x28u, word(rt, self + 0x24u));
-    const u32 fourth_field = word(rt, call(rt, ctx, 0x0892BB10u, {record_index(), live_a1, live_a2, in_a3}) + 0x24u);
-    put(rt, self + 0x2Cu, fourth_field & ~word(rt, self + 0x28u));
-    put(rt, self + 0x34u, word(rt, self + 0x30u));
-    put(rt, self + 0x24u, fourth_field);
-    put(rt, self + 0x30u, 0u);
-    if (word(rt, self + 8u) == 0u) {
-        if (query(0x18u, 1u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 1u);
-        if (query(0x18u, 2u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 2u);
-        if (query(0x18u, 0x20u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 4u);
-        const u32 flags = word(rt, self + 0x30u);
-        if ((flags & 6u) == 0u) {
-            if (query(0x18u, 4u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 8u);
-            if (query(0x18u, 8u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 0x10u);
-        }
-    } else {
-        if (query(0x28u, 8u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 1u);
-        if (query(0x1Cu, 0x12u)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 2u);
-        if (query(0x28u, 0xAu)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 0x20u);
-        if (query(0x28u, 0xCu)) put(rt, self + 0x30u, word(rt, self + 0x30u) | 0x80u);
-    }
-    // v1 is the flags word on every path that reaches the end (the asm's last reload of it).
-    ctx.gpr[3] = word(rt, self + 0x30u);
-    ctx.gpr[2] = word(rt, self + 0x30u) & ~word(rt, self + 0x34u);
-    put(rt, self + 0x38u, ctx.gpr[2]);
-}
-
-// ===================================================================================================================
 // 0x08C5BA40
 // ===================================================================================================================
 // The conversion table 0x08B64C80(source + 0x6C) answers: a per-source object with a vtable and a 256-byte cache
@@ -233,4 +165,3 @@ s32 convert_character(Runtime &rt, AllegrexContext &ctx, u32 table, u32 raw) {
 } // namespace gt::game
 
 #define NEW215(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_215_p23::name, gt::ReturnKind::kind)
-NEW215(0x08925D10u, func_08925D10, Word);

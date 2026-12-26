@@ -19,37 +19,6 @@ namespace st_08AA6178 {
 
 using namespace gt::game::structured;
 
-// `self` (argument 0), float argument 0: takes the object at self + 4 (reporting a null one through 0x08A5BB7C with
-// 0x08CB30B0) and tail-calls 0x08C31394(object, float).
-void func_08AA9070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float value = float_argument(ctx, 0);
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        object = word(rt, self + 4u);
-        // the float argument reaches the tail callee in f12 (f20 is restored to value before the jump)
-        if (object == 0u) call_full(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u}, {value});
-        tail_call(ctx, 0x08C31394u, {object});
-    }
-}
-
-// `self` (argument 0), variadic (a3 is the alignment word, t2/t3 are the caller's last two words): 0x08B70F28 formats
-// the float argument as a 64-bit value, 0x08B3767C writes "%s/%s/rtext.rt2" into a stack buffer with it, 0x08B35F60
-// measures the text and 0x08BEED1C(self, text, length) applies it; returns self.
-void func_08AAB9D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 pad = argument(ctx, 3);
-    const u32 tail_first = argument(ctx, 6);
-    const u32 tail_second = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x30u);
-    const GuestResult value = call_full(rt, ctx, 0x08B70F28u, {self});
-    call(rt, ctx, 0x08B3767Cu, {frame.at(0u), 0x20u, 0x08CB31A8u, pad, value.v0, value.v1, tail_first, tail_second});
-    const u32 measured = call(rt, ctx, 0x08B35F60u, {frame.at(0u)});
-    call(rt, ctx, 0x08BEED1Cu, {self, frame.at(0u), measured});
-    give(ctx, self);
-}
-
 } // namespace st_08AA6178
 } // namespace gt::game
 
@@ -209,5 +178,3 @@ GT_FUNCTION(0x08AAD510u, func_08AAD510, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AA9070u, gt::game::st_08AA6178::func_08AA9070, gt::ReturnKind::Word);
-GT_DECOMP(0x08AAB9D8u, gt::game::st_08AA6178::func_08AAB9D8, gt::ReturnKind::Word);

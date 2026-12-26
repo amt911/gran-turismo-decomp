@@ -11,82 +11,6 @@ namespace st_08ADB508 {
 
 using namespace gt::game::structured;
 
-// printf-style: formats (a0 = format, a1.. = arguments) into a 0x100-byte stack buffer with 0x08B373EC and prints it
-// through 0x08ADBD84(buffer).
-void func_08ADBE50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x130u);
-    for (unsigned n = 1u; n < 8u; ++n) put(rt, frame.at(0x110u + n * 4u), argument(ctx, n));
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x114u), argument(ctx, 3)});
-    call(rt, ctx, 0x08ADBD84u, {frame.at(0u)});
-}
-
-// a0 >= 0 calls 0x08ADC4E0(a0, a1, sp+4, sp+8, sp+0xC); a0 < 0 calls 0x08ADC764(a1, sp) (which fills the three slots).
-// When that succeeds the slots go to 0x08ADEBA0(sp+4, a0, sp+8, sp+0xC, a2, a1) and its answer is returned; otherwise the
-// flag at 0x08CDFB3C bit 0 reports through 0x08AD83B8 and the answer is -2.
-void func_08ADF54C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), first);
-    u32 status;
-    if (signed_of(first) < 0) status = call(rt, ctx, 0x08ADC764u, {second, frame.at(0u)});
-    else status = call(rt, ctx, 0x08ADC4E0u, {first, second, frame.at(4u), frame.at(8u), frame.at(0xCu)});
-    if (status != 0u) {
-        give(ctx, status);  // the callee may return its v0 untouched
-        call(rt, ctx, 0x08ADEBA0u,
-             {word(rt, frame.at(4u)), word(rt, frame.at(0u)), word(rt, frame.at(8u)), word(rt, frame.at(0xCu)), third, second});
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0x49Du, 0x08C91114u, second});
-    give(ctx, 0xFFFFFFFEu);
-}
-
-// For each of the a1 words at a0: 0x08ADF670(word, a2, f12 = the entry float, kept for every call).
-void func_08ADF794(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 extra = argument(ctx, 2);
-    const float value = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    for (s32 index = 0; index < count; ++index)
-        call_full(rt, ctx, 0x08ADF670u, {word(rt, list + static_cast<u32>(index) * 4u), extra}, {value});
-}
-
-// Spills a2..t3 to sp+0x418, formats with 0x08B373EC(sp, a0, sp+0x418) and passes the text to 0x08ADF94C(sp, a1, f12 = 0.0).
-void func_08ADFA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = argument(ctx, 0);
-    const u32 argument_one = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x430u);
-    for (unsigned n = 2u; n < 8u; ++n) put(rt, frame.at(0x410u + n * 4u), argument(ctx, n));
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x418u)});
-    call_full(rt, ctx, 0x08ADF94Cu, {frame.at(0u), argument_one}, {0.0f});
-}
-
-// Spills a1..t3 to sp+0x424, formats with 0x08B373EC(sp, a0, sp+0x424) and passes the text to 0x08ADF94C(sp, 0, f12 = the
-// entry float).
-void func_08ADFA70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = argument(ctx, 0);
-    const float value = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x440u);
-    for (unsigned n = 1u; n < 8u; ++n) put(rt, frame.at(0x420u + n * 4u), argument(ctx, n));
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x424u)});
-    call_full(rt, ctx, 0x08ADF94Cu, {frame.at(0u), 0u}, {value});
-}
-
-// Formats (a0 = format, a1 = destination, a2..t3 = arguments) into a stack buffer with 0x08B373EC and hands it to
-// 0x08ADFEA0(buffer, destination); v0 is that call's answer.
-void func_08ADFF20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x430u);
-    for (unsigned n = 2u; n < 8u; ++n) put(rt, frame.at(0x410u + n * 4u), argument(ctx, n));
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x418u)});
-    call(rt, ctx, 0x08ADFEA0u, {frame.at(0u), destination});
-}
-
 // Builds a stack array of (word at 0x08D4069C) words rounded up to 16 bytes, fills it with 0x08ADE2B4(buffer, 0) (which
 // returns the count) and hands buffer, count, self to 0x08ADFD8C, all under 0x08AEB808 / 0x08AEB82C.
 void func_08ADFFF4(Runtime &rt, AllegrexContext &ctx) {
@@ -185,10 +109,4 @@ GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, u32 self, u32 flag, f
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ADBE50u, gt::game::st_08ADB508::func_08ADBE50, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADF54Cu, gt::game::st_08ADB508::func_08ADF54C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADF794u, gt::game::st_08ADB508::func_08ADF794, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFA18u, gt::game::st_08ADB508::func_08ADFA18, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFA70u, gt::game::st_08ADB508::func_08ADFA70, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFF20u, gt::game::st_08ADB508::func_08ADFF20, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADFFF4u, gt::game::st_08ADB508::func_08ADFFF4, gt::ReturnKind::Word);

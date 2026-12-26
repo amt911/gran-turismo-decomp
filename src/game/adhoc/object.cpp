@@ -1,121 +1,120 @@
 // Object: the root class of Adhoc values (initializer 0x276614 registers isInstanceOf, getDeepCopy,
 // toBool..toDouble, toString, defined, ...; config/symbol_addrs.txt). Its methods are natives
 // method(result holder, self holder, argc, argument).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::object {
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Object: the root class of Adhoc values (initializer 0x276614 registers isInstanceOf, getDeepCopy,
+// toBool..toDouble, toString, defined, ...; config/symbol_addrs.txt). Its methods are natives
+// method(result holder, self holder, argc, argument).
+using namespace gt::game::natives;
+
+// Virtual function: symbol toSymbol(this), into a symbol in the caller's frame.
+constexpr u32 kToSymbol = 0x5Cu;
+
+} // namespace
 
 // self.toInt(): a new integer with the value's integer conversion.
-void toInt(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    return_integer(rt, ctx, result, frame.at(0u), static_cast<std::uint32_t>(to_int(rt, ctx, self)));
+GT_FUNCTION(0x08A78EE0u, Object_toInt, Void, (Game &game, u32 out, u32 self_holder)) {
+    Frame frame(game, 0x20u);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    return_integer(game, out, frame.at(0u), to_int(game, self));
 }
 
 // self.toFloat(): a new float with the value's float conversion.
-void toFloat(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    return_float(rt, ctx, result, frame.at(0u), to_float(rt, ctx, self));
+GT_FUNCTION(0x08A791A0u, Object_toFloat, Void, (Game &game, u32 out, u32 self_holder)) {
+    Frame frame(game, 0x20u);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    return_float(game, out, frame.at(0u), to_float(game, self));
 }
 
 // self.isInstanceOf(class): whether self is an instance of the class argv[0] (argc is not checked).
-void isInstanceOf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kArgumentAsClass = 0x08A92548u;  // (holder *out, argument)
-    constexpr std::uint32_t kIsInstanceOf = 0x08A76F20u;     // (object *, class *) -> bool
-    constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t cls = frame.at(0x4u);
-    (void)call_guest(rt, ctx, kArgumentAsClass, {cls, argv});
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    const std::uint32_t is = call_guest(rt, ctx, kIsInstanceOf, {self, rt.memory().load32(cls)});
-    return_bool(rt, ctx, result, frame.at(0x0u), is);
-    (void)call_guest(rt, ctx, kHolderDestroy, {cls});
+GT_FUNCTION(0x08A78C6Cu, Object_isInstanceOf, Void, (Game &game, u32 out, u32 self_holder, u32, u32 argv)) {
+    Frame frame(game, 0x30u);
+    const u32 class_holder = frame.at(0x4u);
+    func_08A92548(game, class_holder, argv);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 wanted = word(game, class_holder);
+    if (wanted == 0u) gt_core_null_object_check(game);
+    const u32 is = gt_game_isInstanceOf(game, self, wanted);
+    return_bool(game, out, frame.at(0x0u), is);
+    gt_core_holder_destroy(game, class_holder);
 }
 
-constexpr std::uint32_t kToSymbolSlot = 23u;             // symbol toSymbol(this) (into a 16-byte symbol)
-constexpr std::uint32_t kSymbolDestroy = 0x08A69D68u;     // (symbol *)
-constexpr std::uint32_t kSymbolBytes = 0x10u;
-
-// self.getObjectAttribute(name): *result = self's attribute `name` (argv[0] as a symbol; argc is not
-// checked).
-void getObjectAttribute(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kGetAttribute = 0x08A774B0u;  // (object *, holder *result, symbol *)
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    const std::uint32_t name = rt.memory().load32(ctx.gpr[7]);
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t symbol = frame.at(0u);
-    (void)call_guest(rt, ctx, virtual_function(rt, name, kToSymbolSlot), {symbol, name});
-    (void)call_guest(rt, ctx, kGetAttribute, {self, result, symbol});
-    (void)call_guest(rt, ctx, kSymbolDestroy, {symbol});
+// self.getObjectAttribute(name): *out = self's attribute `name` (argv[0] as a symbol; argc is not checked).
+GT_FUNCTION(0x08A7758Cu, Object_getObjectAttribute, Void, (Game &game, u32 out, u32 self_holder, u32, u32 argv)) {
+    Frame frame(game, 0x20u);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 name = word(game, argv);
+    if (name == 0u) gt_core_null_object_check(game);
+    const u32 symbol = frame.at(0u);
+    call_virtual(game, name, kToSymbol, {symbol, name});
+    func_08A774B0(game, self, out, symbol);
+    func_08A69D68(game, symbol);
 }
 
 // self.setObjectAttribute(name, value), with exactly two arguments.
-void setObjectAttribute(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kHolderCopySelf = 0x08A76ABCu;  // (holder *out, const holder *self)
-    constexpr std::uint32_t kSetAttribute = 0x08A7761Cu;    // (object *, symbol *, holder *value)
-    constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
-    const std::uint32_t argv = ctx.gpr[7];
-    if (ctx.gpr[6] != 2u) return;
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t symbol = frame.at(0x0u);
-    const std::uint32_t holder = frame.at(kSymbolBytes);
-    (void)call_guest(rt, ctx, kHolderCopySelf, {holder});  // a1 = the self holder, as passed in
-    const std::uint32_t self = rt.memory().load32(holder);
-    const std::uint32_t name = rt.memory().load32(argv);
-    (void)call_guest(rt, ctx, virtual_function(rt, name, kToSymbolSlot), {symbol, name});
-    (void)call_guest(rt, ctx, kSetAttribute, {self, symbol, argv + 4u});
-    (void)call_guest(rt, ctx, kSymbolDestroy, {symbol});
-    (void)call_guest(rt, ctx, kHolderDestroy, {holder});
+GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, u32 self_holder, u32 argc, u32 argv)) {
+    Frame frame(game, 0x30u);
+    if (argc != 2u) return;
+    const u32 symbol = frame.at(0x0u);
+    const u32 holder = frame.at(0x4u);
+    func_08A76ABC(game, holder, self_holder);
+    const u32 self = word(game, holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 name = word(game, argv);
+    if (name == 0u) gt_core_null_object_check(game);
+    call_virtual(game, name, kToSymbol, {symbol, name});
+    func_08A7761C(game, self, symbol, argv + 4u);
+    func_08A69D68(game, symbol);
+    gt_core_holder_destroy(game, holder);
 }
 
 // self.toBool(): a new boolean with the value's truth.
-void toBool(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t truth = call_guest(rt, ctx, virtual_function(rt, self, kToBoolSlot), {self});
-    return_bool(rt, ctx, result, frame.at(0u), truth);
+GT_FUNCTION(0x08A78D84u, Object_toBool, Void, (Game &game, u32 out, u32 self_holder)) {
+    Frame frame(game, 0x20u);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 truth = call_virtual(game, self, kToBool, {self}).v0;
+    return_bool(game, out, frame.at(0u), truth);
 }
 
 // self.toULong(): a new 64-bit integer.
-void toULong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[3] = rt.memory().load32(self);  // the vtable: a method that returns no high word leaves it
-    const GuestResult value = call_guest(rt, ctx, virtual_function(rt, self, kToULongSlot), {self}, {});
-    return_long(rt, ctx, result, frame.at(0u), value.v0, value.v1);
+GT_FUNCTION(0x08A79128u, Object_toULong, Void, (Game &game, u32 out, u32 self_holder)) {
+    Frame frame(game, 0x20u);
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 made = frame.at(0u);
+    high_word_before(game, word(game, self));  // the table: a method that returns no high word leaves it
+    const GuestResult value = call_virtual(game, self, kToULong, {self});
+    adhoc_new_long_object(game, made, value.a1, value.v0, value.v1);
+    hand_back(game, out, made);
 }
 
 // self.defined(name): with exactly one argument, a new boolean telling whether `name` is defined on
 // the value; otherwise the result is left alone.
-void defined(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t name = ctx.gpr[7];
-    ctx.gpr[2] = 1u;  // the original's v0 on the early return (its compare constant)
-    if (argc != 1) return;  // before reading self, as the original (synthetic cases: a bad self faulted here only)
-    const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t is_defined = call_guest(rt, ctx, virtual_function(rt, self, kDefinedSlot), {self, name});
-    return_bool(rt, ctx, result, frame.at(0u), is_defined);
+GT_FUNCTION(0x08A79980u, Object_defined, Void, (Game &game, u32 out, u32 self_holder, u32 argc, u32 name)) {
+    Frame frame(game, 0x20u);
+    if (argc != 1u) return;  // before reading self
+    const u32 self = word(game, self_holder);
+    if (self == 0u) gt_core_null_object_check(game);
+    const u32 is_defined = call_virtual(game, self, kDefined, {self, name}).v0;
+    return_bool(game, out, frame.at(0u), is_defined);
 }
 
-} // namespace gt::adhoc::object
-
-GT_DECOMP(0x08A78EE0u, gt::adhoc::object::toInt, gt::ReturnKind::Void);
-GT_DECOMP(0x08A791A0u, gt::adhoc::object::toFloat, gt::ReturnKind::Void);
-GT_DECOMP(0x08A79980u, gt::adhoc::object::defined, gt::ReturnKind::Void);
-GT_DECOMP(0x08A78D84u, gt::adhoc::object::toBool, gt::ReturnKind::Void);
-GT_DECOMP(0x08A79128u, gt::adhoc::object::toULong, gt::ReturnKind::Void);
-GT_DECOMP(0x08A78C6Cu, gt::adhoc::object::isInstanceOf, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7758Cu, gt::adhoc::object::getObjectAttribute, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7788Cu, gt::adhoc::object::setObjectAttribute, gt::ReturnKind::Void);
+} // namespace gt::game

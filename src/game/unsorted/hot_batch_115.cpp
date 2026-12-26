@@ -1000,127 +1000,6 @@ void func_08A54B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {frame.at(0x18u)});
     ctx.gpr[2] = out;
 }
-// func_08B71394(a_lo, a_hi, b_lo, b_hi): libgcc's soft-float double multiply (_fpmul_parts + pack): both doubles are
-// unpacked by func_08B72314 into frame records {class, sign, exponent, fraction}. NaN, infinity and zero operands return
-// the corresponding record (sign = signs differ; inf x 0 gives the NaN record 0x08C966B0) through the packer func_08B72030.
-// Otherwise the 64 x 64-bit fraction product is built from four 32 x 32 multiplies, the exponents added (+4), the 128-bit
-// result is shifted right while its high word exceeds 0x1FFFFFFF (a dropped 1 bit sets the top bit of the low half) or
-// left until above 0x0FFFFFFF, the round-to-even fix-up on the low byte 0x80 applied and the result packed (v0:v1 = the double).
-void func_08B71394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t a = frame.at(0x10u);
-    const std::uint32_t b = frame.at(0x28u);
-    const std::uint32_t result = frame.at(0x40u);
-    put(rt, frame.at(0u), ctx.gpr[4]);
-    put(rt, frame.at(4u), ctx.gpr[5]);
-    put(rt, frame.at(8u), ctx.gpr[6]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
-    call_set(rt, ctx, 0x08B72314u, {frame.at(0u), a});
-    call_set(rt, ctx, 0x08B72314u, {frame.at(8u), b});
-    const std::uint32_t class_a = word(rt, a);
-    const std::uint32_t class_b = word(rt, b);
-    // The returned record takes the sign "the signs differ".
-    const auto sign_of_product = [&](std::uint32_t record) {
-        put(rt, record + 4u, word(rt, a + 4u) != word(rt, b + 4u) ? 1u : 0u);
-        call_set(rt, ctx, 0x08B72030u, {record});
-    };
-    if (class_a < 2u) return sign_of_product(a);
-    if (class_b < 2u) return sign_of_product(b);
-    if (class_a == 4u) {
-        if (class_b == 2u) return void(call_set(rt, ctx, 0x08B72030u, {0x08C966B0u}));
-        return sign_of_product(a);
-    }
-    if (class_b == 4u) {
-        if (class_a == 2u) return void(call_set(rt, ctx, 0x08B72030u, {0x08C966B0u}));
-        return sign_of_product(b);
-    }
-    if (class_a == 2u) return sign_of_product(a);
-    if (class_b == 2u) return sign_of_product(b);
-    const std::uint32_t a_low = word(rt, a + 0x10u);
-    const std::uint32_t a_high = word(rt, a + 0x14u);
-    const std::uint32_t b_low = word(rt, b + 0x10u);
-    const std::uint32_t b_high = word(rt, b + 0x14u);
-    const std::uint64_t cross_one = static_cast<std::uint64_t>(b_low) * a_high;
-    const std::uint64_t cross_two = static_cast<std::uint64_t>(a_low) * b_high;
-    const std::uint64_t top = static_cast<std::uint64_t>(b_high) * a_high;
-    const std::uint64_t bottom = static_cast<std::uint64_t>(b_low) * a_low;
-    const std::uint32_t one_low = static_cast<std::uint32_t>(cross_one);
-    const std::uint32_t one_high = static_cast<std::uint32_t>(cross_one >> 32);
-    const std::uint32_t two_low = static_cast<std::uint32_t>(cross_two);
-    const std::uint32_t two_high = static_cast<std::uint32_t>(cross_two >> 32);
-    const std::uint32_t top_low = static_cast<std::uint32_t>(top);
-    const std::uint32_t top_high = static_cast<std::uint32_t>(top >> 32);
-    const std::uint32_t bottom_low = static_cast<std::uint32_t>(bottom);
-    const std::uint32_t bottom_high = static_cast<std::uint32_t>(bottom >> 32);
-    const std::uint32_t middle_low = two_low + one_low;
-    const std::uint32_t middle_sum = two_high + one_high;
-    const std::uint32_t middle_high = (middle_low < two_low ? 1u : 0u) + middle_sum;
-    // Carry out of the 64-bit middle sum (it is worth 2^32 in the high product).
-    std::uint32_t carry_count_low = 0u;
-    std::uint32_t carry_count_high = 0u;
-    if (middle_high < two_high || (middle_high == two_high && middle_low < two_low)) carry_count_high = 1u;
-    std::uint32_t low_low = bottom_low;
-    std::uint32_t low_high = bottom_high + middle_low;
-    if (low_high < bottom_high) {
-        const std::uint32_t incremented = carry_count_low + 1u;
-        carry_count_high = (incremented < carry_count_low ? 1u : 0u) + carry_count_high;
-        carry_count_low = incremented;
-    }
-    const std::uint32_t partial = top_low + middle_high;
-    std::uint32_t high_low = carry_count_low + partial;
-    std::uint32_t high_high = carry_count_high + (top_high + (partial < top_low ? 1u : 0u));
-    high_high = (high_low < carry_count_low ? 1u : 0u) + high_high;
-    std::uint32_t exponent = word(rt, a + 8u) + word(rt, b + 8u) + 4u;
-    put(rt, result + 4u, (word(rt, a + 4u) ^ word(rt, b + 4u)) != 0u ? 1u : 0u);
-    put(rt, result + 8u, exponent);
-    if (0x1FFFFFFFu < high_high) {
-        bool again;
-        do {
-            const std::uint32_t dropped = high_low & 1u;
-            const std::uint32_t shifted_low = (high_high << 31) | (high_low >> 1);
-            const std::uint32_t shifted_high = high_high >> 1;
-            again = 0x1FFFFFFFu < shifted_high;
-            const std::uint32_t carried = low_high << 31;
-            high_low = shifted_low;
-            high_high = shifted_high;
-            ++exponent;
-            if (dropped != 0u) {
-                low_low = carried | (low_low >> 1);
-                low_high = 0x80000000u | (low_high >> 1);
-            }
-        } while (again);
-        put(rt, result + 8u, exponent);
-    }
-    if (!(0x0FFFFFFFu < high_high)) {
-        exponent = word(rt, result + 8u);
-        bool again;
-        do {
-            const std::uint32_t from_high_low = high_low >> 31;
-            const std::uint32_t from_low_low = low_low >> 31;
-            const std::uint32_t new_high = (high_high << 1) | from_high_low;
-            const std::uint32_t new_low_high = (low_high << 1) | from_low_low;
-            std::uint32_t new_low = high_low << 1;
-            const std::uint32_t new_low_low = low_low << 1;
-            --exponent;
-            if (signed_of(low_high) < 0) new_low |= 1u;
-            high_low = new_low;
-            high_high = new_high;
-            again = !(0x0FFFFFFFu < high_high);
-            low_low = new_low_low;
-            low_high = new_low_high;
-        } while (again);
-        put(rt, result + 8u, exponent);
-    }
-    if ((high_low & 0xFFu) == 0x80u && (high_low & 0x100u) == 0u && (low_low | low_high) != 0u) {
-        const std::uint32_t sum = high_low + 0x80u;
-        high_high = (sum < high_low ? 1u : 0u) + high_high;
-        high_low = sum & ~0xFFu;
-    }
-    put(rt, result + 0x10u, high_low);
-    put(rt, result + 0x14u, high_high);
-    put(rt, result, 3u);
-    call_set(rt, ctx, 0x08B72030u, {result, 0u});
-}
 // func_08BBAA74(self, actor): returns 0 when self->+8 (the world object) is null. Else graphics set-up calls
 // (func_08B56790, func_08B55140) and, with pos = func_08AF26F0(actor), dir = func_08AF2724(actor), the world's +0x68 value
 // goes through func_08AF8904. For each of the n elements of self->+0xC (virtual slot 8 count, slot 0xC fills an index half at
@@ -1230,7 +1109,6 @@ void func_08BBAA74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT115(0x08AC9CC8u, func_08AC9CC8, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT115(0x08A270ACu, func_08A270AC, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT115(0x08A54B50u, func_08A54B50, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT115(0x08B71394u, func_08B71394, DoubleWord);
 // HOT115(0x08BBAA74u, func_08BBAA74, Word);  // unregistered 2026-11-05: with the batch-329 set the synthetic gate (dealer,race)
 // deterministically faults the decompiled run at 0x0002594C where the original returns (a0=0x09492F20 a1=0x09EDBAB8). The
 // function reads frame +0x20 (lw 0x20($sp) at 08BBAC24, then 4 words from it) and never writes it: suspected stale-stack

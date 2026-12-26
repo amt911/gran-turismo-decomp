@@ -136,10 +136,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
     ctx.gpr[2] = release_block(rt, ctx, record);
 }
 
-void func_0884308C(Runtime &rt, AllegrexContext &ctx) {
-    format_converted(rt, ctx, 0x088418B4u, 0x08C9C584u, 0x0884177Cu, 0x0888EB9Cu, 0x20u);
-}
-
 // 0x0884DEA0 (a0 = the output string, a2 = count, a3 = pointer to the source object): a lookup (0x0884D660) and its
 // conversion (0x0884D3D8); a positive count stores the source object's virtual +0x3C at +0x88 of the looked-up object, a
 // non-positive one formats the stored value into the output. v0 = the stored value or the temporary's release.
@@ -229,4 +225,3 @@ void func_0884308C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p11::name, gt::ReturnKind::kind)
 
-NEW956(0x0884308Cu, func_0884308C, Word);

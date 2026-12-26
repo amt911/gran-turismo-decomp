@@ -10,63 +10,6 @@ namespace st_08920470 {
 
 using namespace gt::game::structured;
 
-// (a0 = object, a1 = record, a2 = a3): checks the record with 0x089261BC(object, record, a3, a3); when that answers
-// nonzero, releases the string at record + 0x5C8 and tail-calls 0x089281E4(object->field_1E0, 0); otherwise copies
-// 0x1D0 bytes from the table's +0x10 to object + 0x10, clears the byte at +0x1FC5 when it is 1 and returns 1.
-void func_08920470(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record_arg = argument(ctx, 1);
-    const u32 fourth = argument(ctx, 3);
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        call(rt, ctx, 0x089261BCu, {self, record_arg, fourth, fourth});
-        if (given(ctx) != 0u) {
-            call(rt, ctx, 0x08918298u, {word(rt, record_arg + 0x5C8u), 0u, 0u, 0u});
-            tail = true;
-        } else {
-            const u32 record = word(rt, self + 0x1E0u);
-            const u32 table = word(rt, record + 0x1FB4u);
-            const u32 end = table + 0x1E0u;
-            u32 from = table + 0x10u;
-            u32 to = self + 0x10u;
-            do {
-                const u32 w0 = word(rt, from);
-                const u32 w1 = word(rt, from + 4u);
-                const u32 w2 = word(rt, from + 8u);
-                const u32 w3 = word(rt, from + 0xCu);
-                put(rt, to, w0);
-                put(rt, to + 4u, w1);
-                put(rt, to + 8u, w2);
-                put(rt, to + 0xCu, w3);
-                from += 0x10u;
-                to += 0x10u;
-            } while (from != end);
-            const u32 flag = u8_at(rt, record + 0x1FC5u);
-            if (flag == 1u) put8(rt, record + 0x1FC5u, 0u);
-            give(ctx, 1u);
-        }
-    }
-    if (tail) {
-        tail_call(ctx, 0x089281E4u, {word(rt, self + 0x1E0u), 0u});
-    }
-}
-
-// (a0 = this, a1 = source): 0x08927A0C(source, this) copies the source in, then 0x08B507B8(this, ...) finishes with the
-// a1 the first callee left and the caller's a2/a3; returns this.
-void func_08927A88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    const u32 fourth = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    call(rt, ctx, 0x08927A0Cu, {source, self});
-    call_full(rt, ctx, 0x08B507B8u, {self, 0u, third, fourth});
-    give(ctx, self);
-}
-
 } // namespace st_08920470
 } // namespace gt::game
 
@@ -150,5 +93,3 @@ GT_FUNCTION(0x089279E0u, func_089279E0, Word, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08920470u, gt::game::st_08920470::func_08920470, gt::ReturnKind::Word);
-GT_DECOMP(0x08927A88u, gt::game::st_08920470::func_08927A88, gt::ReturnKind::Word);

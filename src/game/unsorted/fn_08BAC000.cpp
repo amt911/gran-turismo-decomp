@@ -1549,6 +1549,22 @@ GT_FUNCTION(0x08BAE8D0u, func_08BAE8D0, Void, (Game &game, u32 self)) {
     func_08B64654(game, self);
 }
 
+// Deleting destructor: drops the six shared references and the member at +0x20, then frees the object (the second argument).
+GT_FUNCTION(0x08BAE8E0u, func_08BAE8E0, Void, (Game &game, u32, u32 object)) {
+    {
+        Frame frame(game, 0x10);
+        if (object == 0u) return;
+        release_block(game, word(game, object + 0x58u));
+        release_block(game, word(game, object + 0x50u));
+        func_08B28DC4(game, object + 0x20u);
+        release_block(game, word(game, object + 0x1Cu));
+        release_block(game, word(game, object + 0x14u));
+        release_block(game, word(game, object + 0xCu));
+        release_block(game, word(game, object + 4u));
+    }
+    func_08B64654(game, object);
+}
+
 GT_FUNCTION(0x08BAEBACu, func_08BAEBAC, Word, (Game &game, u32 a0)) {
     put(game, a0, 0x08CC2F48u);
     return 0x08CC2F48u;
@@ -1690,6 +1706,44 @@ GT_FUNCTION(0x08BAF680u, func_08BAF680, Void, (Game &game, u32 out, u32 source))
     }
     const u32 object = word(game, source + 0x20u);
     put(game, out, object);
+}
+
+// Assigns a shared pair to self: when pair is null it clears the pair and releases the old control block;
+// otherwise it retains the new block, releases the old one and stores the new block at self+0x2C.
+GT_FUNCTION(0x08BAF6D4u, func_08BAF6D4, Void, (Game &game, u32 self, u32 pair)) {
+    Frame frame(game, 0x10u);
+    if (pair == 0u) {
+        const u32 holder = word(game, self + 0x2Cu);
+        put(game, self + 0x28u, 0u);
+        put(game, self + 0x2Cu, 0u);
+        if (holder == 0u) return;
+        if (!count_down(game, holder + 4u)) return;
+        call_virtual(game, holder, 8u, {holder});
+        if (!count_down(game, holder + 8u)) return;
+        frame.close();
+        call_virtual(game, holder, 0xCu, {holder});
+        return;
+    }
+    const u32 value = word(game, pair);
+    const u32 old_holder = word(game, self + 0x2Cu);
+    put(game, self + 0x28u, value);
+    const u32 new_holder = word(game, pair + 4u);
+    if (new_holder == old_holder) return;
+    if (new_holder != 0u) count_up(game, new_holder + 4u);
+    const u32 current = word(game, self + 0x2Cu);
+    if (current != 0u) {
+        if (!count_down(game, current + 4u)) {
+            put(game, self + 0x2Cu, new_holder);
+            return;
+        }
+        call_virtual(game, current, 8u, {current});
+        if (!count_down(game, current + 8u)) {
+            put(game, self + 0x2Cu, new_holder);
+            return;
+        }
+        call_virtual(game, current, 0xCu, {current});
+    }
+    put(game, self + 0x2Cu, new_holder);
 }
 
 // func_08BAFF30(this): p = *this; unless p - 12 is the shared empty buffer 0x08D75298 (then v0 = that address): when the count p[-1] is

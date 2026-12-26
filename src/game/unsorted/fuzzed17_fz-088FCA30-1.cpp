@@ -165,8 +165,6 @@ void construct_holder(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[16] = word(rt, frame.at(4u));
     release_shared(rt, ctx, ctx.gpr[16]);
 }
-void func_088FCA30(Runtime &rt, AllegrexContext &ctx) { construct_holder(rt, ctx); }
-
 // ---- 0x08AE5D60 ----
 // owner = a0, self = a1, flag = a2. self->vtable[0x2C](self) answering bit 0x80 set re-reads the code byte through
 // self->vtable[0x34](self) and stores it at self[0x54]; otherwise the byte at self[0x54] is the code. The high nibble
@@ -227,4 +225,3 @@ void func_088FCA30(Runtime &rt, AllegrexContext &ctx) { construct_holder(rt, ctx
 
 #define MAIN218(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_218_f17::name, gt::ReturnKind::kind)
 
-MAIN218(0x088FCA30u, func_088FCA30, Void);

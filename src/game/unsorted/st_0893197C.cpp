@@ -11,22 +11,6 @@ namespace st_0893197C {
 
 using namespace gt::game::structured;
 
-// Looks up the 64-bit id at object+0x100 (argument 1 selects what for) and returns byte 6 of the 16-byte record that
-// 0x08936584 fills; -1 when the id is all ones.
-void func_08933580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (word(rt, object + 0x100u) == 0xFFFFFFFFu && word(rt, object + 0x104u) == 0xFFFFFFFFu) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 table = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    const u32 selector = argument(ctx, 1);  // a1 as 0x089363FC leaves it
-    const u32 record = frame.at(0u);
-    call(rt, ctx, 0x08936584u, {table, selector, word(rt, object + 0x100u), word(rt, object + 0x104u), record});
-    give(ctx, u8_at(rt, record + 6u));
-}
-
 } // namespace st_0893197C
 } // namespace gt::game
 
@@ -117,4 +101,3 @@ GT_FUNCTION(0x08936184u, func_08936184, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08933580u, gt::game::st_0893197C::func_08933580, gt::ReturnKind::Word);

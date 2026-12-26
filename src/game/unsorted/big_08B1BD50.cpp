@@ -42,36 +42,7 @@ void call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u
     ctx.fpr[0] = result.f0;
 }
 
-void func_08B1BD50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, kBaseUpdate, {self});
-        call(rt, ctx, kReadValue, {self + 0x98u});
-        const float value = ctx.fpr[0];
-        call(rt, ctx, kStepMember, {self + 0x28u});
-        const float pending = float_at(rt, self + 0x90u);
-        const float previous = float_at(rt, self + 0x84u);
-        const float scaled = psp_mul(value, 64.0f);
-        const float quantised = psp_mul(static_cast<float>(trunc_w_s(scaled)), 0.015625f);
-        put_float(rt, self + 0x8Cu, (value + pending) - previous);
-        if (1.0f <= pending || previous < value) {
-            float clamped = quantised;
-            if (clamped < 0.0f) clamped = 0.0f;
-            else if (!(clamped < 1.0f)) clamped = 1.0f;
-            put_float(rt, self + 0x88u, clamped);
-        } else {
-            put(rt, self + 0x8Cu, 0u);
-        }
-        put_float(rt, self + 0x84u, value);
-        put(rt, self + 0x90u, 0u);
-        call(rt, ctx, kStepOutput, {self + 0x78u});
-    }
-    tail_call(ctx, kFinish, {self});
-}
-
 } // namespace
 } // namespace big_08B1BD50
 } // namespace gt::game
 
-GT_DECOMP(0x08B1BD50u, gt::game::big_08B1BD50::func_08B1BD50, gt::ReturnKind::Word);

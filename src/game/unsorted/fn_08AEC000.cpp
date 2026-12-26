@@ -2,6 +2,7 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -52,6 +53,57 @@ GT_FUNCTION(0x08AEC61Cu, func_08AEC61C, Word, (Game &game)) {
     return result;
 }
 
+// Tears down the global record table: disposes each active record, frees the record array and its index slot.
+GT_FUNCTION(0x08AECD60u, func_08AECD60, Void, (Game &game)) {
+    Frame frame(game, 0x20u);
+    constexpr u32 kTable = 0x08D41AD0u;
+    if (word(game, kTable + 0x464u) == 0u) return;
+    if (static_cast<s32>(word(game, kTable + 0x47Cu)) > 0) {
+        u32 offset = 0u;
+        s32 done = 0;
+        do {
+            const u32 record = word(game, kTable + 0x478u) + offset;
+            ++done;
+            offset += 0x60B0u;
+            if (static_cast<s32>(word(game, record + 0x14u)) >= 0) {
+                put(game, record + 0x10u, 0u);
+                call_address(game, 0x08C7AA08u, {word(game, record + 0x18u), 1u});
+                call_address(game, 0x08C7A9D8u, {word(game, record + 0x14u), 0u});
+                call_address(game, 0x08C7AAA0u, {word(game, record + 0x14u)});
+                put(game, record + 0x14u, 0xFFFFFFFFu);
+            }
+            func_08AEC800(game, record);
+            func_08AEEEF4(game, word(game, record + 4u));
+            const u32 value = word(game, record + 0x2Cu);
+            if (static_cast<s32>(value) >= 0) {
+                func_08AEEE50(game, word(game, record + 4u), word(game, record + 0x20u), value);
+                put8(game, record + 0x3Fu, 0u);
+                put(game, record + 0x2Cu, 0xFFFFFFFFu);
+            }
+            const u32 first = word(game, record + 0x1Cu);
+            if (static_cast<s32>(first) >= 0) {
+                call_address(game, 0x08C7A9E0u, {first});
+                put(game, record + 0x1Cu, 0xFFFFFFFFu);
+            }
+            const u32 second = word(game, record + 0x18u);
+            if (static_cast<s32>(second) >= 0) {
+                call_address(game, 0x08C7A9E0u, {second});
+                put(game, record + 0x18u, 0xFFFFFFFFu);
+            }
+        } while (done < static_cast<s32>(word(game, kTable + 0x47Cu)));
+    }
+    const u32 records = word(game, kTable + 0x478u);
+    if (records != 0u) {
+        func_08AD85C8(game, records);
+        put(game, kTable + 0x478u, 0u);
+    }
+    const u32 index = word(game, kTable + 0x474u);
+    if (static_cast<s32>(index) >= 0) {
+        call_address(game, 0x08C7A9E0u, {index});
+        put(game, kTable + 0x474u, 0xFFFFFFFFu);
+    }
+}
+
 GT_FUNCTION(0x08AECEBCu, func_08AECEBC, Word, (Game &game, u32 self)) {
     u32 kept_v1 = 0u;
     kept_v1 = word(game, self + 0x209Cu);
@@ -66,6 +118,91 @@ GT_FUNCTION(0x08AECFD4u, func_08AECFD4, Word, (Game &game, u32 a0)) {
     u32 kept_v1 = 0u;
     kept_v1 = word(game, a0 + 0x2094u);
     return a0 + kept_v1 + 0x20A0u;
+}
+
+// Takes the first free 0x60B0-byte entry (byte +0x38 clear) of the 0x08D41AD0 table, initialises it from the arguments and the
+// mode's flag pair (the ninth argument, on the stack, is a source handle; negative: the entry's own buffer) and answers its +4 word.
+// An unknown mode or a full table reports through 0x08AD83B8 and answers -1.
+GT_FUNCTION(0x08AED688u, func_08AED688, Word, (Game &game, u32 owner, u32 kind, u32 mode, u32 slot, u32 arg20, u32 arg24, u32 arg28, u32 arg3e)) {
+    Frame frame(game, 0x40u);
+    const u32 source = word(game, frame.at(0x40u));
+    // The report's fifth argument is the mode for an unknown one; a full table leaves the function's own there.
+    const auto fail = [&](u32 line, u32 message, u32 detail) {
+        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
+            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, line, message, detail, arg24, arg28, arg3e);
+        }
+        return 0xFFFFFFFFu;
+    };
+    u32 flags;
+    u32 extra;
+    if (mode == 0x34u || mode == 0x42u || mode == 0x69u || mode == 0x84u) {
+        flags = 0x1001u;
+        extra = 0x2000u;
+    } else if (mode == 0x20u || mode == 0x30u || mode == 0x40u || mode == 0x60u || mode == 0x80u || mode == 0xA0u ||
+               mode == 0xC0u || mode == 0x100u || mode == 0x140u || mode == 0x160u) {
+        flags = 0x1000u;
+        extra = 0x4000u;
+    } else {
+        return fail(0x968u, 0x08C92304u, mode);
+    }
+    put(game, frame.at(0u), flags);
+    put(game, frame.at(4u), extra);
+    const u32 count = word(game, 0x08D41AD0u + 0x47Cu);
+    if (signed_of(count) <= 0) return fail(0x975u, 0x08C92320u, arg20);
+    u32 entry = word(game, 0x08D41AD0u + 0x478u);
+    u32 found = 0u;
+    for (u32 index = 0u; index < count; ++index) {
+        const u32 occupied = u8_at(game, entry + 0x38u);
+        found = entry;
+        entry += 0x60B0u;
+        if (occupied == 0u) break;
+        if (index + 1u == count) return fail(0x975u, 0x08C92320u, arg20);
+    }
+    put(game, found + 8u, owner);
+    func_08AE0BAC(game, owner, 0u, 0u, 0u, 0u, found + 0xCu, arg28, arg3e);
+    put(game, found + 0x20u, arg20);
+    put(game, found + 0x24u, arg24);
+    put(game, found + 0x28u, arg28);
+    put8(game, found + 0x38u, 0u);
+    put16(game, found + 0x30u, word(game, frame.at(0u)));
+    put16(game, found + 0x32u, mode);
+    put8(game, found + 0x35u, slot);
+    put8(game, found + 0x36u, kind);
+    put8(game, found + 0x3Eu, arg3e);
+    put16(game, found + 0x42u, 0x1000u);
+    put(game, found + 0x2Cu, 0xFFFFFFFFu);
+    put8(game, found + 0x34u, 0xFFu);
+    put8(game, found + 0x37u, 0u);
+    put8(game, found + 0x39u, 0u);
+    put8(game, found + 0x3Au, 0u);
+    put8(game, found + 0x3Bu, 0u);
+    put8(game, found + 0x3Cu, 0u);
+    put8(game, found + 0x3Du, 0u);
+    put16(game, found + 0x40u, 0x1000u);
+    if (signed_of(source) < 0) {
+        put(game, found + 0x2084u, (found + 0x83u) & ~0x3Fu);
+        put(game, found + 0x2088u, 0x2000u);
+        put(game, found + 0x208Cu, 0xFFFFFFFFu);
+    } else {
+        func_08ADA4D8(game, source);
+        put(game, found + 0x208Cu, source);
+        func_08ADA644(game, source, 0x40u, 0x40u);
+        const u32 first = func_08ADA6E8(game, source);
+        put(game, found + 0x2084u, first);
+        const u32 second = func_08ADA718(game, source);
+        put(game, found + 0x2088u, second);
+    }
+    put(game, found + 0x209Cu, 0u);
+    put(game, found + 0x2098u, word(game, frame.at(4u)));
+    put(game, found + 0x60A8u, 0u);
+    put(game, found + 0x60ACu, 0u);
+    put16(game, found + 0x60A4u, 0x1000u);
+    put8(game, found + 0x38u, 1u);
+    put(game, found + 0x2090u, 0u);
+    put(game, found + 0x2094u, 0u);
+    put16(game, found + 0x60A6u, 0u);
+    call_address(game, 0x08C7AA08u, {word(game, found + 0x18u), 1u});
+    return word(game, found + 4u);
 }
 
 GT_FUNCTION(0x08AEDAC4u, func_08AEDAC4, Void, (Game &game, u32 a0)) {
@@ -424,6 +561,84 @@ GT_FUNCTION(0x08AEFF5Cu, func_08AEFF5C, Void, (Game &game)) {
         put(game, kGlobal + 0x544u, 0u);
         put(game, kGlobal + 0x540u, 0u);
     }
+}
+
+// Mixes the voice list into `frames` stereo s16 frames at `out`; the list (0x08D42018: next +4; a voice whose +8 id is
+// negative ends it) is walked between the import calls 0x08C7AA20 and 0x08C7AA08, and the ids seen go as a bit mask to
+// 0x08C7A9A0. While `fresh` a voice overwrites the output and clears the rest (gt_libc_memset); later voices add and clamp.
+GT_FUNCTION(0x08AEFFE0u, func_08AEFFE0, Word, (Game &game, u32 out, u32 frames_arg, u32 fresh_arg)) {
+    const s32 frames = static_cast<s32>(frames_arg);
+    u32 fresh = fresh_arg;
+    constexpr u32 kList = 0x08D42018u;
+    const auto next_voice = [&](u32 voice) {
+        const u32 next = word(game, voice + 4u);
+        return static_cast<s32>(word(game, next + 8u)) < 0 ? 0u : next;
+    };
+    if (next_voice(kList) == 0u) return fresh;
+    call_address(game, 0x08C7AA20u, {word(game, 0x08D42008u), 1u, 0u});
+    u32 mask = 0u;
+    const auto clamp = [](s32 value) {
+        return static_cast<u32>(std::min(std::max(value, -0x8000), 0x7FFF));
+    };
+    const auto sample = [&](u32 address) { return s16_at(game, address); };
+    for (u32 voice = next_voice(kList); voice != 0u; voice = next_voice(voice)) {
+        const s32 channels = s8_at(game, voice + 0x10u);
+        const s32 frame_bytes = channels != 2 ? 2 : 4;
+        mask |= 1u << (word(game, voice + 8u) & 31u);
+        const s32 queued = static_cast<s32>(word(game, voice + 0x24u));
+        s32 wanted = frames;
+        if (u8_at(game, voice + 0x11u) != 0u) {
+            const s32 rounded = static_cast<s32>(static_cast<u32>(queued) + static_cast<u32>(frame_bytes) - 1u);
+            wanted = std::min(frames, quotient(rounded, frame_bytes));
+        } else if (quotient(queued, frame_bytes) < frames) {
+            continue;
+        }
+        const s32 left = sample(voice + 0x14u);
+        const s32 right = sample(voice + 0x16u);
+        const bool unity = left == 0x1000 && right == 0x1000;
+        s32 done = 0;
+        while (done < wanted) {
+            const s32 size = static_cast<s32>(word(game, voice + 0x20u));
+            const s32 offset = static_cast<s32>(word(game, voice + 0x2Cu));
+            const s32 available = static_cast<s32>(static_cast<u32>(size) - static_cast<u32>(offset));
+            const s32 count = std::min(quotient(available, frame_bytes), wanted - done);
+            u32 from = word(game, voice + 0x1Cu) + static_cast<u32>(offset);
+            u32 to = out + static_cast<u32>(done) * 4u;
+            for (s32 i = 0; i < count && (channels == 1 || channels == 2); ++i, to += 4u) {
+                s32 in_left = sample(from);
+                s32 in_right = channels == 2 ? sample(from + 2u) : in_left;
+                from += static_cast<u32>(frame_bytes);
+                if (!unity) {
+                    in_left = (in_left * left) >> 12;
+                    in_right = (in_right * right) >> 12;
+                }
+                if (fresh != 0u) {
+                    put16(game, to, static_cast<u32>(in_left));
+                    put16(game, to + 2u, static_cast<u32>(in_right));
+                } else {
+                    put16(game, to, clamp(sample(to) + in_left));
+                    put16(game, to + 2u, clamp(sample(to + 2u) + in_right));
+                }
+            }
+            const s32 bytes = count * frame_bytes;
+            put(game, voice + 0x24u, word(game, voice + 0x24u) - static_cast<u32>(bytes));
+            const u64 played = ((static_cast<u64>(word(game, voice + 0x34u)) << 32) | word(game, voice + 0x30u)) +
+                               static_cast<u64>(static_cast<s64>(count));
+            put(game, voice + 0x30u, static_cast<u32>(played));
+            put(game, voice + 0x34u, static_cast<u32>(played >> 32));
+            const s32 moved = static_cast<s32>(static_cast<u32>(offset) + static_cast<u32>(bytes));
+            put(game, voice + 0x2Cu, static_cast<u32>(remainder(moved, size)));
+            done += count;
+        }
+        if (fresh != 0u && done < frames) {
+            const u32 rest = static_cast<u32>(frames - done) * 4u;
+            gt_libc_memset(game, out + static_cast<u32>(done) * 4u, 0u, rest);
+        }
+        fresh = 0u;
+    }
+    call_address(game, 0x08C7AA08u, {word(game, 0x08D42008u), 1u});
+    call_address(game, 0x08C7A9A0u, {word(game, 0x08D4200Cu), mask});
+    return fresh;
 }
 
 } // namespace gt::game

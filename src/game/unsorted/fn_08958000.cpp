@@ -438,6 +438,68 @@ GT_FUNCTION(0x0895A004u, func_0895A004, Void, (Game &game, u32 self, u32 a1)) {
     put8(game, car + 118u, static_cast<s32>(next) < 5 ? static_cast<u8>(static_cast<u8>(next)) : 1u);
 }
 
+// Fills `record` from the object's state (+8) and its animation: `header` at +0, flag byte, packed angles, positions and two
+// clamped halfwords at +0x2C built from the floats of the four entries given by func_08955300.
+GT_FUNCTION(0x0895A0D8u, func_0895A0D8, Void, (Game &game, u32 object, u32 record, u32 header)) {
+    Frame frame(game, 0x30u);
+    const u32 state = word(game, object + 8u);
+    put(game, record, header);
+    const u32 animation = func_08959180(game, word(game, object), u8_at(game, state));
+    put8(game, record + 4u, 0u);
+    put8(game, record + 7u, u8_at(game, animation + 0x76u));
+    const u32 level = u8_at(game, state + 0x5F8u);
+    put8(game, record + 4u, level < 0x10u ? level : 0xFu);
+    const u32 extra = func_08955990(game, object);
+    u32 flags = u8_at(game, record + 4u);
+    if (extra != 0u) {
+        flags |= 0x10u;
+        put8(game, record + 4u, flags);
+    }
+    flags = (u8_at(game, state + 0x5F9u) << 5) | flags;
+    put8(game, record + 4u, flags);
+    put16(game, record + 0x30u, u16_at(game, state + 0x58Eu));
+    const float fifteen = 15.0f;
+    const float half_degree = float_of(0x3C0EFA35u);  // in radians
+    const u32 first_angle = truncated_word(psp_mul(float_at(game, state + 0x534u), fifteen));
+    const u32 second_angle = truncated_word(psp_mul(float_at(game, state + 0x538u), fifteen));
+    put8(game, record + 5u, (first_angle << 4) | second_angle);
+    const float divided = float_at(game, state + 0x520u) / half_degree;
+    put8(game, record + 6u, truncated_word(divided));
+    for (u32 i = 0u; i != 2u; ++i) {
+        put_float(game, record + 8u + i * 4u, float_at(game, state + 0x10u + i * 4u));
+        put_float(game, record + 0x14u + i * 4u, float_at(game, state + 0x6CCu + i * 4u));
+    }
+    put_float(game, record + 0x10u, float_at(game, state + 0x704u));
+    put_float(game, record + 0x1Cu, float_at(game, state + 0x6F8u));
+    put_float(game, record + 0x20u, float_at(game, animation + 0x7Cu));
+    put_float(game, record + 0x24u, float_at(game, animation + 0x80u));
+    put_float(game, record + 0x28u, float_at(game, animation + 0x84u));
+    put(game, frame.at(4u), 0u);
+    put(game, frame.at(0u), 0u);
+    for (u32 i = 0u; i != 4u; ++i) {
+        const u32 entry = func_08955300(game, object, i);
+        const float second = float_at(game, entry + 0x8Cu);
+        const float first = float_at(game, entry + 0x88u);
+        const u32 total = frame.at((i >> 1) * 4u);
+        const float sum = first + second;
+        const float before = float_at(game, total);
+        put_float(game, total, before + sum);
+    }
+    const float scale = float_of(0x3DD0FAC6u);
+    for (u32 i = 0u; i != 2u; ++i) {
+        const float scaled = psp_mul(float_at(game, frame.at(i * 4u)), scale);
+        u32 value = 0u;
+        if (16000.0f < scaled) {
+            value = 0x3E80u;
+        } else if (scaled < -16000.0f) {
+            value = static_cast<u32>(-0x3E80);
+        } else {
+            value = truncated_word(scaled);
+        }
+        put16(game, record + 0x2Cu + i * 2u, value);
+    }
+}
+
 // func_0895B58C(this) -> whether the byte at +0x1 is 7.
 GT_FUNCTION(0x0895B58Cu, func_0895B58C, Word, (Game &game, u32 a0)) {
     return u8_at(game, a0 + 0x1u) == 7u ? 1u : 0u;

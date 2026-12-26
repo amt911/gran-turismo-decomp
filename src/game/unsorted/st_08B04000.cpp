@@ -50,93 +50,6 @@ static void finish_record_625(Runtime &rt, AllegrexContext &ctx, u32 record, u32
 
 } // namespace
 
-// Appends up to three 0x70-byte records to the table a0, shaped by a2; a1, a3, t0 go on to the helpers, t1 and t2 are
-// packed into each record, f12 / f13 go to 0x08B061D8. v0 = the old count + 3, or + 2 when the reach (a2+0x30) is zero.
-void func_08B07048(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 shape = argument(ctx, 2);
-    const u32 first_other = argument(ctx, 3);
-    const u32 second_other = argument(ctx, 4);
-    const u32 field_low = argument(ctx, 5);
-    const u32 field_high = argument(ctx, 6);
-    const float scale = float_argument(ctx, 0);
-    const float bound = float_argument(ctx, 1);
-    const float lowest = float_of(0xFF7FFFFFu);
-    GuestFrame frame(ctx, 0x160u);
-    const u32 start_point = frame.at(0x7Cu), end_point = frame.at(0x88u);
-    const u32 near_side = frame.at(0x94u), far_side = frame.at(0xA0u);
-    const u32 direction = frame.at(0xACu), spare = frame.at(0xDCu);
-
-    const u32 carried = call(rt, ctx, 0x08C4AC68u, {shape + 0x24u});
-    const u32 count = call(rt, ctx, 0x08B06C10u,
-                           {table, value, shape, first_other, second_other, field_low, field_high}, {scale, bound});
-    const u32 appended = table + count * 0x70u;
-    call(rt, ctx, 0x08B0562Cu, {shape, start_point, end_point});
-
-    const auto near_edge = call_full(rt, ctx, 0x08BDCCB8u, {shape + 0xCu, shape});
-    const u32 indexed = shape + count * 4u;
-    call(rt, ctx, 0x08BAE2FCu, {near_side, near_edge.v0, near_edge.v1});
-    const auto far_edge = call_full(rt, ctx, 0x08BDCCB8u, {shape + 0x18u, carried});
-    call(rt, ctx, 0x08BAE2FCu, {far_side, far_edge.v0, far_edge.v1});
-
-    const auto first_delta = call_full(rt, ctx, 0x08BDCCB8u, {far_side, second_other + 0x20u});
-    put(rt, frame.at(0x54u), first_delta.v0);
-    put(rt, frame.at(0x58u), first_delta.v1);
-    const auto second_delta = call_full(rt, ctx, 0x08C4AC70u, {frame.at(0x54u), first_other + 0x20u});
-    put(rt, frame.at(0x5Cu), second_delta.v0);
-    put(rt, frame.at(0x60u), second_delta.v1);
-    const auto boxed = call_full(rt, ctx, 0x08C4ACACu, {frame.at(0x5Cu), near_side});
-    const u32 behind = word(rt, boxed.v0);
-    call(rt, ctx, 0x08BAE2FCu, {spare, word(rt, behind), word(rt, behind + 4u)});
-    call(rt, ctx, 0x08BAC428u, {frame.at(0xD0u), spare, word(rt, boxed.v0 + 4u)});
-    call(rt, ctx, 0x08BAC428u, {direction, frame.at(0xD0u), boxed.v1});
-
-    write_record_geometry_625(rt, ctx, appended, start_point, near_side, far_side, frame.at(0x44u), spare);
-    float colour = float_at(rt, indexed + 0x34u);
-    put_float(rt, appended + 0x68u, lowest);
-    put_float(rt, appended + 0x60u, colour);
-    float offset = call_float(rt, ctx, 0x08BBBEC4u, {direction, start_point});
-    finish_record_625(rt, ctx, appended, first_other, second_other, value, field_low, field_high, scale, bound,
-                      offset);
-
-    const u32 second = appended + 0x70u;
-    write_record_geometry_625(rt, ctx, second, end_point, near_side, far_side, frame.at(0x34u), spare);
-    colour = float_at(rt, indexed + 0x38u);
-    put_float(rt, second + 0x68u, lowest);
-    put_float(rt, second + 0x60u, colour);
-    offset = call_float(rt, ctx, 0x08BBBEC4u, {direction, end_point});
-    finish_record_625(rt, ctx, second, first_other, second_other, value, field_low, field_high, scale, bound, offset);
-
-    float reach = float_at(rt, shape + 0x30u);
-    if (reach == 0.0f) {
-        put_float(rt, shape + (count + 2u) * 4u + 0x34u, 0.0f);
-        give(ctx, count + 2u);
-        return;
-    }
-    const u32 side = frame.at(0xB8u), third_point = frame.at(0xC4u);
-    const auto edge = call_full(rt, ctx, 0x08BDCCB8u, {shape + 0x18u, end_point});
-    call(rt, ctx, 0x08BAE2FCu, {side, edge.v0, edge.v1});
-    if (reach < 0.0f) {
-        const u32 mirrored = call(rt, ctx, 0x08C46D64u, {start_point});
-        reach = -reach;
-        call(rt, ctx, 0x08BAE364u, {third_point, mirrored});
-    } else {
-        const u32 x = word(rt, start_point), z = word(rt, start_point + 8u);
-        put(rt, third_point, x);
-        const u32 y = word(rt, start_point + 4u);
-        put(rt, third_point + 8u, z);
-        put(rt, third_point + 4u, y);
-    }
-    const u32 third = appended + 0xE0u;
-    write_record_geometry_625(rt, ctx, third, third_point, side, side, frame.at(0x1Cu), spare);
-    colour = float_at(rt, indexed + 0x3Cu);
-    put_float(rt, third + 0x60u, colour);
-    put(rt, third + 0x68u, 0u);
-    finish_record_625(rt, ctx, third, first_other, second_other, value, field_low, field_high, scale, bound, reach);
-    give(ctx, count + 3u);
-}
-
 } // namespace st_08B04000
 } // namespace gt::game
 
@@ -306,4 +219,3 @@ GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B07048u, gt::game::st_08B04000::func_08B07048, gt::ReturnKind::Word);

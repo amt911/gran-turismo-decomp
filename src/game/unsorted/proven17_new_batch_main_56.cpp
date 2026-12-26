@@ -342,46 +342,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // through its vtable slot 4; the array at +4 (count in the word before it, elements of 0x7C bytes) is destroyed last to first
 // through each element's vtable slot 0 and its header freed with 0x08B61FC0; vtable 0x08CC2990.
 
-// 0x088BF760 (a0 = this, a1 = a request): when the byte at request->+4 + 0x69E is set and this vtable slot 0x18(this, 3) is
-// non-zero the answer is 3; otherwise the request's pair 0x088DF13C(+8, +0xC) and the request's own floats go to a tail call
-// 0x088BBED4(this, 0; f12, f13, f14) (flag set) or 0x088BDC24(this, 0; f12..f15) (flag clear).
-void func_088BF760(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 request = ctx.gpr[5];
-    u32 pair = 0u;
-    u32 owner = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        owner = word(rt, request + 4u);
-        const bool flagged = byte_at(rt, owner + 0x69Eu) != 0u;
-        if (flagged) {
-            if (call_virtual(rt, ctx, self, 0x18u, {self, 3u}).v0 != 0u) {
-                ctx.gpr[2] = 3u;
-                return;
-            }
-            pair = call(rt, ctx, 0x088DF13Cu, {word(rt, request + 8u), word(rt, request + 0xCu)});
-            owner = word(rt, request + 4u);
-            ctx.fpr[12] = float_at(rt, pair);
-            ctx.fpr[14] = float_at(rt, owner + 0x14u);
-            ctx.fpr[13] = float_at(rt, owner + 0x10u);
-            target = 0x088BBED4u;
-        } else {
-            pair = call(rt, ctx, 0x088DF13Cu, {word(rt, request + 8u), word(rt, request + 0xCu)});
-            const u32 first = word(rt, request);
-            owner = word(rt, request + 4u);
-            ctx.fpr[12] = float_at(rt, pair);
-            ctx.fpr[15] = float_at(rt, first + 8u);
-            ctx.fpr[14] = float_at(rt, owner + 0x14u);
-            ctx.fpr[13] = float_at(rt, owner + 0x10u);
-            target = 0x088BDC24u;
-        }
-    }
-    ctx.gpr[2] = pair;
-    ctx.gpr[3] = owner;
-    tail_call(ctx, target, {self, 0u});
-}
-
 // 0x088C066C (a0 = this): a state step: 0x088BCA5C(this); when the state record (+0x24) has no pending count (+8 <= 0) and
 // the byte at this->+8 + 3 is 2, its float at +0x28 is put back, +0x24 / +0x34 cleared and 0x088BCC9C(this, 2) runs; then
 // states 7 and 9 (byte +0xA5) call 0x088BD0C4(this; f12 = 0); any other state runs 0x088BEC3C(this; f12 = 0), clears bit 0 of the word
@@ -465,4 +425,3 @@ void func_088BF760(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p17::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x088BF760u, func_088BF760, Word);

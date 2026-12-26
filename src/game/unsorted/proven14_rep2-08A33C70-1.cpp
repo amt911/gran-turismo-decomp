@@ -173,34 +173,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
 }
 
 
-// 0x08A33C70 (a0 = the destination): func_08B2DEE4()'s two-word answer goes to func_08B1B740, whose two words then
-// fill the frame's four cells (+4/+8 and +0x10/+0x14 — the original re-composes them from halves, a no-op);
-// func_08A337A8(sp) fills the holder at sp, reported through func_08A5BB7C(0x08CACCEC) when null and read anyway,
-// whose +0x14 and +0x18 take the two words; func_08A5BAD8 assigns it to a0 unless a0 is the frame cell, and
-// func_08A5B9EC releases it. (tools.sp_loads flags the original's `lw $s0, 0(sp)` after func_08A337A8: it is that
-// call's frame word, not a restore — modelled by reading frame + 0 below.)
-void func_08A33C70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const GuestResult range = call_guest(rt, ctx, 0x08B2DEE4u, {out}, {});
-    const GuestResult scaled = call_guest(rt, ctx, 0x08B1B740u, {range.v0, range.v1}, {});
-    put(rt, frame.at(4u), scaled.v0);
-    put(rt, frame.at(8u), scaled.v1);
-    put(rt, frame.at(0x10u), scaled.v0);
-    put(rt, frame.at(0x14u), scaled.v1);
-    // $a1 is threaded through: each later call sees what the previous callee left there.
-    u32 a1 = call_guest(rt, ctx, 0x08A337A8u, {frame.at(0u), scaled.v0, scaled.v1, scaled.v1 & 0xFFFFu}, {}).a1;
-    const u32 holder = word(rt, frame.at(0u));
-    if (holder == 0u) a1 = call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu, a1}, {}).a1;
-    // Both frame words are loaded before either store: the holder may overlap the frame.
-    const u32 second_word = word(rt, frame.at(8u));
-    const u32 first_word = word(rt, frame.at(4u));
-    put(rt, holder + 0x18u, second_word);
-    put(rt, holder + 0x14u, first_word);
-    if (out != frame.at(0u)) a1 = call_guest(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))}, {}).a1;
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0u), a1}, {}).v0;
-}
-
 // 0x08AB5620 (a0 = an object, a1 = a pointer to a holder pointer): a null holder ends the function with no work.
 // Otherwise the holder's virtual +0xDC is called with (holder, 0) while the object's +0x108 slot is fetched as the
 // tail target, the holder is re-read (reported through func_08A5BB7C(0x08CB3EC4) when null and read anyway) and its
@@ -329,4 +301,3 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p14::name, gt::ReturnKind::kind)
-NEW186(0x08A33C70u, func_08A33C70, Word);

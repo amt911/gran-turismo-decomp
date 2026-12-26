@@ -175,24 +175,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // 0x088333C0: create(frame+4) → lookup → destroy(frame+4) → 0x0885EDF8, whose result plus 0xC is the value.
 
-// 0x0884BA94 / 0x0884BB28: create(frame+0) → lookup → the conversion's 64-bit answer (v0 low, v1 high, a1 untouched)
-// goes to func_08A5DEE8(frame+4, a1, v0, v1); the frame+4 object is assigned and both temporaries destroyed.
-void func_0884BA94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call(rt, ctx, 0x08847008u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C9CBBCu});
-    const u32 found = call(rt, ctx, 0x08846E50u, {object});
-    const GuestResult pair = call_floats(rt, ctx, 0x088D47F4u, {found}, {});
-    call(rt, ctx, 0x08A5DEE8u, {slot, pair.a1, pair.v0, pair.v1});
-    if (destination != slot) call(rt, ctx, kAssign, {destination, word(rt, slot)});
-    call(rt, ctx, kDestroy, {slot});
-    call(rt, ctx, kDestroy, {temporary});
-}
-
 // 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
 
 // 0x08869BB4 (self, key, value, $f12 = amount): under the object's lock func_08B344E0(self), find the entry at +0x1B0
@@ -216,4 +198,3 @@ void func_0884BA94(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p8::name, gt::ReturnKind::kind)
-NEW532(0x0884BA94u, func_0884BA94, Word);

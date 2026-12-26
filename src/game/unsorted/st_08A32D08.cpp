@@ -12,25 +12,6 @@ namespace st_08A32D08 {
 
 using namespace gt::game::structured;
 
-// For the target holder (a0): 0x08A33604 builds a temporary from a1; the 64-bit answer of 0x08B1B668 for its object becomes, through
-// 0x08A83160, a new value that the target takes.
-void func_08A33BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = frame.at(0x0u);
-    const u32 temporary = frame.at(0x4u);
-    call(rt, ctx, 0x08A33604u, {temporary, source});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CACCECu});
-    const u64 answer = call_wide(rt, ctx, 0x08B1B668u, {object + 0x14u});
-    // a1 is passed on as the destructor left it.
-    const u32 leftover = call_full(rt, ctx, guest::holder_destroy, {temporary}).a1;
-    call(rt, ctx, 0x08A83160u, {value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32)});
-    if (target != value) call(rt, ctx, guest::holder_reset, {target, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-}
-
 } // namespace st_08A32D08
 } // namespace gt::game
 
@@ -108,4 +89,3 @@ GT_FUNCTION(0x08A34E98u, func_08A34E98, Void, (Game &game, u32 object, u32 a1)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A33BD4u, gt::game::st_08A32D08::func_08A33BD4, gt::ReturnKind::Word);

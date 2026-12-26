@@ -9,6 +9,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
@@ -64,6 +65,70 @@ GT_FUNCTION(0x08A04534u, func_08A04534, Void, (Game &game, u32 self)) {
         result = call_address(game, 0x08A780B0u, {self});
     }
     func_08A5BC54(game, self);
+}
+
+// Registers the script callbacks, tables and text on the object at a0: builds strings, retains/releases weak handles,
+// sets up the paired tables and calls the registration helpers.
+GT_FUNCTION(0x08A04860u, func_08A04860, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x90u);
+    const u32 vtable = word(game, self);
+    const u32 target = word(game, vtable + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA8D40u, frame.at(1u));
+    low_word_before(game, vtable);
+    call_address(game, target, {self, frame.at(4u)});
+    const u32 data = word(game, frame.at(4u));
+    if (data - 0xCu != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, data - 0xCu);
+    }
+    const u32 handle = func_08A76A94(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 previous = word(game, self + 0x38u);
+    if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08A04254u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x08A03FFCu);
+    func_08B86FB0(game, self, 0x08CA8DC0u, 0x08A04354u);
+    put(game, frame.at(0x78u), word(game, 0x08C8DD10u));
+    put(game, frame.at(0x7Cu), word(game, 0x08C8DD14u));
+    put(game, frame.at(0x70u), word(game, 0x08C8DD08u));
+    put(game, frame.at(0x74u), word(game, 0x08C8DD0Cu));
+    func_08C103C8(game, self, 0x08CA8DCCu, frame.at(0x78u), frame.at(0x70u));
+    put(game, frame.at(0x68u), word(game, 0x08C8DD00u));
+    put(game, frame.at(0x6Cu), word(game, 0x08C8DD04u));
+    put(game, frame.at(0x60u), word(game, 0x08C8DCF8u));
+    put(game, frame.at(0x64u), word(game, 0x08C8DCFCu));
+    func_08C103C8(game, self, 0x08CA8DD0u, frame.at(0x68u), frame.at(0x60u));
+    put(game, frame.at(0x58u), word(game, 0x08C8DCF0u));
+    put(game, frame.at(0x5Cu), word(game, 0x08C8DCF4u));
+    put(game, frame.at(0x50u), word(game, 0x08C8DCE8u));
+    put(game, frame.at(0x54u), word(game, 0x08C8DCECu));
+    func_08C103C8(game, self, 0x08CA8DD4u, frame.at(0x58u), frame.at(0x50u));
+    put(game, frame.at(0x48u), word(game, 0x08C8DCE0u));
+    put(game, frame.at(0x4Cu), word(game, 0x08C8DCE4u));
+    put(game, frame.at(0x40u), word(game, 0x08C8DCD8u));
+    put(game, frame.at(0x44u), word(game, 0x08C8DCDCu));
+    func_08C103C8(game, self, 0x08CA8DD8u, frame.at(0x48u), frame.at(0x40u));
+    put(game, frame.at(0x38u), word(game, 0x08C8DCD0u));
+    put(game, frame.at(0x3Cu), word(game, 0x08C8DCD4u));
+    put(game, frame.at(0x30u), word(game, 0x08C8DCC8u));
+    put(game, frame.at(0x34u), word(game, 0x08C8DCCCu));
+    func_08C103C8(game, self, 0x08CA8DDCu, frame.at(0x38u), frame.at(0x30u));
+    put(game, frame.at(0x28u), word(game, 0x08C8DCC0u));
+    put(game, frame.at(0x2Cu), word(game, 0x08C8DCC4u));
+    put(game, frame.at(0x20u), word(game, 0x08C8DCB8u));
+    put(game, frame.at(0x24u), word(game, 0x08C8DCBCu));
+    func_08C103C8(game, self, 0x08CA8DE0u, frame.at(0x28u), frame.at(0x20u));
+    put(game, frame.at(0x18u), word(game, 0x08C8DCB0u));
+    put(game, frame.at(0x1Cu), word(game, 0x08C8DCB4u));
+    put(game, frame.at(0x10u), word(game, 0x08C8DCA8u));
+    put(game, frame.at(0x14u), word(game, 0x08C8DCACu));
+    func_08C103C8(game, self, 0x08CA8DE4u, frame.at(0x18u), frame.at(0x10u));
+    func_08B878E8(game, self, 0x08CA8DE8u, 0x08A04704u, 0x08A04704u);
+    func_08B878E8(game, self, 0x08CA8DF4u, 0x08A04570u, 0x08A04570u);
+    put(game, frame.at(8u), word(game, 0x08C8DCA0u));
+    put(game, frame.at(0xCu), word(game, 0x08C8DCA4u));
+    return func_08C108DC(game, self, 0x08CA8E00u, frame.at(8u), 0u);
 }
 
 GT_FUNCTION(0x08A04BD0u, func_08A04BD0, Word, (Game &game)) {
@@ -431,6 +496,46 @@ GT_FUNCTION(0x08A05D1Cu, func_08A05D1C, Void, (Game &game)) {
     func_08A0598C(game, object);
 }
 
+// Propagates a source payload into the slot at index (and adjacent slots in its group).
+// self is the owning object, index selects the slot, source is the payload to copy.
+GT_FUNCTION(0x08A060F4u, func_08A060F4, Word, (Game &game, u32 self, u32 index, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 table = self + 0xA8u;
+    const u32 stride = index * 0x60u;
+    u32 base = word(game, table);
+    u32 payload = base + stride + 0x40u;
+    if (source != payload) {
+        func_089641C4(game, payload, source);
+        put(game, payload + 0x10u, word(game, source + 0x10u));
+        base = word(game, table);
+    }
+    if (word(game, stride + base + 8u) == 1u) {
+        const s32 previous = static_cast<s32>(index - 1u);
+        if (previous >= 0) {
+            const u32 element = base + static_cast<u32>(previous) * 0x60u;
+            if (word(game, element + 8u) == 0u) {
+                payload = element + 0x40u;
+                if (source != payload) {
+                    func_089641C4(game, payload, source);
+                    put(game, payload + 0x10u, word(game, source + 0x10u));
+                }
+            }
+        }
+    }
+    base = word(game, table);
+    if (word(game, stride + base + 8u) != 0u) return 0xAAAA0000u;
+    const u32 count = static_cast<u32>(static_cast<s32>(word(game, table + 4u) - base) >> 5) * 0xAAAAAAABu;
+    const s32 next = static_cast<s32>(index + 1u);
+    if (!(next < static_cast<s32>(count))) return 0xAAAAAAABu;
+    const u32 next_element = base + static_cast<u32>(next) * 0x60u;
+    if (word(game, next_element + 8u) != 1u) return 1u;
+    payload = next_element + 0x40u;
+    if (source == payload) return 1u;
+    const u32 copied = func_089641C4(game, payload, source);
+    put(game, payload + 0x10u, word(game, source + 0x10u));
+    return copied;
+}
+
 // Passes element a1 (96 bytes) of the array at +0xA8 to 08C111CC; nothing for a negative index.
 GT_FUNCTION(0x08A06418u, func_08A06418, Word, (Game &game, u32 self, u32 index)) {
     const u32 offset = index * 96u;
@@ -609,6 +714,44 @@ GT_FUNCTION(0x08A06FB0u, func_08A06FB0, Word, (Game &, u32 a0)) {
 // Member addresses: func_08A06FB8 / func_08A06FB0 / func_08A06FA8(this) -> this + 0x100 / 0xF4 / 0xE8;
 GT_FUNCTION(0x08A06FB8u, func_08A06FB8, Word, (Game &, u32 a0)) {
     return a0 + 0x100u;
+}
+
+// With command == 1 and value == 0xFFFF: registers seventeen name/constant table entries (a word pair copied out of each
+// source pair into a stack slot, then one four-argument call per entry). On the two early exits the result is the constant
+// the guard compared, else the last call's result.
+GT_FUNCTION(0x08A06FC0u, func_08A06FC0, Word, (Game &game, u32 command, u32 value)) {
+    if (command != 1u) return 1u;
+    if (value != 0xFFFFu) return 0xFFFFu;
+
+    Frame frame(game, 0xA0u);
+    func_08B2095C(game, 0x08CF5F5Cu, 0x08C8DDACu, 3u);
+    func_08A92114(game, 0x08CF5E30u, 0x08CA8F54u, 0x1B0u, 0x08A06E20u, 0x08A09268u, 0x08A06E44u);
+    func_0897D534(game, 0x08CF5E20u, 0x08CA8F54u, 0x08A09510u, 0x08A08F38u);
+
+    struct Entry {
+        u32 source;  // the word pair copied to the stack slot
+        u32 slot;    // frame offset of that slot (two words)
+        u32 name;    // first argument of the registration call
+        u32 key;     // second argument of the registration call
+    };
+    static constexpr Entry kEntries[] = {
+        {0x08C8DE50u, 0x80u, 0x08CF5F4Cu, 0x08CA8F60u}, {0x08C8DE48u, 0x78u, 0x08CF5F3Cu, 0x08CA8F70u},
+        {0x08C8DE40u, 0x70u, 0x08CF5F2Cu, 0x08CA8F7Cu}, {0x08C8DE38u, 0x68u, 0x08CF5F1Cu, 0x08CA8F88u},
+        {0x08C8DE30u, 0x60u, 0x08CF5F0Cu, 0x08CA8F98u}, {0x08C8DE28u, 0x58u, 0x08CF5EFCu, 0x08CA8FA0u},
+        {0x08C8DE20u, 0x50u, 0x08CF5EECu, 0x08CA8FA8u}, {0x08C8DE18u, 0x48u, 0x08CF5EDCu, 0x08CA8FB0u},
+        {0x08C8DE10u, 0x40u, 0x08CF5ECCu, 0x08CA8FC0u}, {0x08C8DE08u, 0x38u, 0x08CF5EBCu, 0x08CA8FD0u},
+        {0x08C8DE00u, 0x30u, 0x08CF5EACu, 0x08CA8FE8u}, {0x08C8DDF8u, 0x28u, 0x08CF5E9Cu, 0x08CA9004u},
+        {0x08C8DDF0u, 0x20u, 0x08CF5E8Cu, 0x08CA9014u}, {0x08C8DDE8u, 0x18u, 0x08CF5E7Cu, 0x08CA902Cu},
+        {0x08C8DDE0u, 0x10u, 0x08CF5E6Cu, 0x08CA9044u}, {0x08C8DDD8u, 0x08u, 0x08CF5E5Cu, 0x08CA9060u},
+        {0x08C8DDD0u, 0x00u, 0x08CF5E4Cu, 0x08CA9078u},
+    };
+    u32 result = 0u;
+    for (const Entry &entry : kEntries) {
+        put(game, frame.at(entry.slot), word(game, entry.source));
+        put(game, frame.at(entry.slot + 4u), word(game, entry.source + 4u));
+        result = func_08C12044(game, entry.name, entry.key, frame.at(entry.slot));
+    }
+    return result;
 }
 
 // The float at +0xC of element a1 (clamped to the list) of the list at +0x10C.

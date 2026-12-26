@@ -29,18 +29,6 @@ static u32 live_node_838(Runtime &rt, AllegrexContext &ctx, u32 node) {
 
 } // namespace
 
-// Calls 0x08AE34A8 on every node of the list at object (a0) +0x18; the next node is read before each call.
-void func_08AE3568(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = live_node_838(rt, ctx, word(rt, object + 0x18u));
-    while (node != 0u) {
-        const u32 next = live_node_838(rt, ctx, word(rt, node + 4u));
-        call(rt, ctx, 0x08AE34A8u, {node});
-        node = next;
-    }
-}
-
 } // namespace st_08AE0104
 } // namespace gt::game
 
@@ -215,4 +203,3 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, u32 object
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AE3568u, gt::game::st_08AE0104::func_08AE3568, gt::ReturnKind::Word);

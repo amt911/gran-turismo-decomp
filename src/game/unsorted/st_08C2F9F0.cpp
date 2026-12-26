@@ -42,16 +42,6 @@ static void write_halfword_445(Runtime &rt, AllegrexContext &ctx, u32 object, s3
 
 } // namespace
 
-// Writes the signed 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-void func_08C37B00(Runtime &rt, AllegrexContext &ctx) {
-    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s16>(argument(ctx, 1)));
-}
-
-// Writes the unsigned 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-void func_08C37C64(Runtime &rt, AllegrexContext &ctx) {
-    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s32>(argument(ctx, 1) & 0xFFFFu));
-}
-
 } // namespace st_08C2F9F0
 } // namespace gt::game
 
@@ -142,5 +132,3 @@ GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C37B00u, gt::game::st_08C2F9F0::func_08C37B00, gt::ReturnKind::Word);
-GT_DECOMP(0x08C37C64u, gt::game::st_08C2F9F0::func_08C37C64, gt::ReturnKind::Word);

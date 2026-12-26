@@ -155,18 +155,6 @@ void lookup_then_apply(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B7DCA4(a0, a1): a tail call of func_08B7DCE4(a0, a1, func_08B796C4() + 0x5C, 1). (The code after its `j` is another entry point of the same blob.)
-// Branches the routes do not take: none (a straight line).
-void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5];
-    std::uint32_t reentrant;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        reentrant = call_keep(rt, ctx, 0x08B796C4u, {a0, a1});
-    }
-    tail_call(ctx, 0x08B7DCE4u, {a0, a1, reentrant + 0x5Cu, 1u});
-}
-
 }  // namespace
 }  // namespace hot_batch_85
 }  // namespace gt::game
@@ -187,7 +175,6 @@ void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT85(0x08947A30u, func_08947A30, Float);
 // Not registered: every compared call had an empty list (the loop that tests, unlinks and frees nodes never ran).
 // HOT85(0x08BEE82Cu, func_08BEE82C, Word);
-HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7A900, ModuleMgrForUser).
 // HOT85(0x08A4D508u, func_08A4D508, Word);
 // Not registered: its two calls per route are not comparable (kernel isolation: sleep would block).

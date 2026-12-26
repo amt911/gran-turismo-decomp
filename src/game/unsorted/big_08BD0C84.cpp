@@ -464,28 +464,7 @@ struct FrameSaves {
     GuestFrame &frame;
 };
 
-void func_08BD0C84(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xF0u);
-    FrameSaves saves(rt, ctx, frame);
-    const Frame f{rt, ctx, frame, ctx.gpr[4]};
-    const u32 self = f.self;
-
-    f.call(0x08BD0310u, {frame.at(0x7Cu), self});  // the shared pointer to the current event, at sp+0x7C
-    f.step(0u);
-    switch (f.rd(self + 4u)) {
-    case 0x00u: state_0(f); break;
-    case 0x69u: state_69(f); break;
-    case 0x9Cu: state_9c(f); break;
-    case 0xBCu: state_bc(f); break;
-    case 0xCDu: state_cd(f); break;
-    case 0xE7u: state_e7(f); break;
-    default: break;
-    }
-    f.release(f.rd(frame.at(0x80u)));  // 08BD22E8: the event pointer's block
-}
-
 } // namespace
 } // namespace big_08BD0C84
 } // namespace gt::game
 
-GT_DECOMP(0x08BD0C84u, gt::game::big_08BD0C84::func_08BD0C84, gt::ReturnKind::Void);

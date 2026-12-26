@@ -238,33 +238,6 @@ void pair_apply(Runtime &rt, AllegrexContext &ctx, u32 first_build) {
 // from the signed integer at +0x108 converted to float, and divides by the count at +0x104 when it is non-zero. Unlocks.
 // Returns the ratio in $f0 (1.0 when there is no count).
 
-// 0x08C2B458 (a0 = list head): destroys every node between the head and itself. Per node: 0x08C2AA40(word(+0xC),
-// word(+0x10), sp), 0x08A5BC54(word(+0xC), (word(+0x14) - word(+0xC)) & ~3, 4) when that word is set,
-// 0x08A69D68(+8, a1 = that length, a2 = 4 — both still live in the registers at that call), 0x08A5BC54(node, 0x18, 4).
-// v0 = the last 0x08A5BC54's; an empty list leaves v0 alone.
-void func_08C2B458(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    u32 node = word(rt, self);
-    if (node == self) return;
-    u32 result;
-    do {
-        // `lw $s2, 0($s1)` fills the delay slot of the first call: the next node is read before it is touched.
-        const u32 next = word(rt, node);
-        call(rt, ctx, 0x08C2AA40u, {word(rt, node + 0xCu), word(rt, node + 0x10u), frame.at(0u)});
-        const u32 begin = word(rt, node + 0xCu);
-        // subu / sra 2 / sll 2: the length is computed before the branch, so a1 and a2 = 4 still hold it at the
-        // 0x08A69D68 call whether or not the block free runs (after the free they are the free's own leftovers).
-        const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, node + 0x14u) - begin) >> 2) << 2;
-        u32 length = bytes;
-        if (begin != 0u) length = call_result(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u}).a1;
-        call(rt, ctx, 0x08A69D68u, {node + 8u, length, 4u});
-        result = call(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
-        node = next;
-    } while (node != self);
-    ctx.gpr[2] = result;
-}
-
 // 0x08C323EC / 0x08C32494 / 0x08C3267C (a0 = unused, a1 = tree, a2 = holder of the new node): the key is the halfword /
 // byte / signed halfword left at sp by the find helper (0x08C31AD8 / 0x08C31BE0 / 0x08C31B5C); the insert helper
 // (0x08C31490 / 0x08C314D8 / 0x08C31550) gets it, then either the temporary is assigned to the holder or the found node's
@@ -307,4 +280,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_f1::name, gt::ReturnKind::kind)
-NEW536(0x08C2B458u, func_08C2B458, Word);

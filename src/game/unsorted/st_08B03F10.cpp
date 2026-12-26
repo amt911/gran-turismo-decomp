@@ -10,42 +10,6 @@ namespace st_08B03F10 {
 
 using namespace gt::game::structured;
 
-// Finishes the transform `self`: converts the float at word(source+0xD8)+0x60 with 0x08C45E40 into the record at self+0x30,
-// packs source+0x5C with 0x08C4AC84 into self+0xC, sums the two heights from 0x08BBBEC4, stores 1/total into both through
-// 0x08C4ACD0, scales self+0x64 by it and calls 0x08B057F0 on the array entry (word(self+0x6C) >> 12) & 0x3FF.
-void func_08B062BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 array = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x60u);
-    const GuestResult converted =
-        call_full(rt, ctx, 0x08C45E40u, {self}, {float_at(rt, word(rt, source + 0xD8u) + 0x60u)});
-    const u32 converted_low = converted.v0, converted_high = converted.v1;
-    put(rt, frame.at(0xCu), converted_low);
-    put(rt, frame.at(0x10u), converted_high);
-    put(rt, frame.at(0x20u), converted_low);
-    put(rt, frame.at(0x24u), converted_high);
-    call(rt, ctx, 0x08C46718u, {self + 0x30u, frame.at(0xCu), converted_high});
-    const u64 packed = call_wide(rt, ctx, 0x08C4AC84u, {self + 0xCu, source + 0x5Cu});
-    const u32 packed_low = static_cast<u32>(packed), packed_high = static_cast<u32>(packed >> 32);
-    put(rt, frame.at(0x20u), packed_low);
-    put(rt, frame.at(0x24u), packed_high);
-    put(rt, frame.at(4u), packed_low);
-    put(rt, frame.at(8u), packed_high);
-    call(rt, ctx, 0x08C4B5C8u, {self + 0x3Cu, packed_low, packed_high});
-    float total = call_float(rt, ctx, 0x08BBBEC4u, {self + 0x30u, self});
-    total = total + call_float(rt, ctx, 0x08BBBEC4u, {self + 0x3Cu, self + 0xCu});
-    const float scale = 1.0f / total;
-    put_float(rt, frame.at(0u), scale);
-    call(rt, ctx, 0x08C4ACD0u, {self + 0x30u, frame.at(0u)});
-    put_float(rt, frame.at(0u), scale);
-    call(rt, ctx, 0x08C4ACD0u, {self + 0x3Cu, frame.at(0u)});
-    const float scaled = psp_mul(scale, float_at(rt, self + 0x64u));
-    const u32 index = bit_field(word(rt, self + 0x6Cu), 12u, 10u);
-    put_float(rt, self + 0x64u, scaled);
-    call(rt, ctx, 0x08B057F0u, {array + index * 24u, self}, {float_at(rt, self + 0x60u)});
-}
-
 } // namespace st_08B03F10
 } // namespace gt::game
 
@@ -139,4 +103,3 @@ GT_FUNCTION(0x08B09040u, func_08B09040, Void, (Game &game, u32 object, u32 a1)) 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B062BCu, gt::game::st_08B03F10::func_08B062BC, gt::ReturnKind::Word);

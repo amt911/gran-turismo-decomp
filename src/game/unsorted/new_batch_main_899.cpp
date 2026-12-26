@@ -54,9 +54,6 @@ u32 query_pair(Runtime &rt, AllegrexContext &ctx, bool byte_result) {
     return byte_result ? rt.memory().load8(frame.at(0x14u)) : word(rt, frame.at(0u));
 }
 
-void func_08931A7C(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = query_pair(rt, ctx, false); }
-void func_089321E8(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = query_pair(rt, ctx, true); }
-
 // Constructor: the parent takes this/a1/a2/a3; the vtable at +0, the caller's a3 byte at +0x1C, a1 at +0x14 and a2 at
 // +0x18.
 
@@ -73,5 +70,3 @@ void func_089321E8(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = query_pair(
 } // namespace gt::game
 
 #define NEW899(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_899::name, gt::ReturnKind::kind)
-NEW899(0x08931A7Cu, func_08931A7C, Word);
-NEW899(0x089321E8u, func_089321E8, Word);

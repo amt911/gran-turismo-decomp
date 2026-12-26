@@ -233,6 +233,65 @@ GT_FUNCTION(0x088CC970u, func_088CC970, Word, (Game &game)) {
     return func_08AF20E8(game, 0x08CE9BB8u);
 }
 
+// Stepped setup of self: two virtual calls on object (slots 0x18, 0x1C) give a source and a target; 36 steps of the source's
+// base value, wrapped into [0, period), go through 0x088CC988 (option is its seventh argument).
+GT_FUNCTION(0x088CCBCCu, func_088CCBCC, Void, (Game &game, u32 self, u32 object, u32 option)) {
+    Frame frame(game, 0x40u);
+    const u32 context = word(game, self + 0x2Cu);
+    const u32 source = call_virtual(game, object, 0x18u, {object, context}).v0;
+    const u32 context_again = word(game, self + 0x2Cu);
+    const GuestResult target_result = call_virtual(game, object, 0x1Cu, {object, context_again});
+    const u32 target = target_result.v0;
+    if (target == 0u || source == 0u) return;
+    // The next virtual calls do not set a1: each callee sees what the previous one left there.
+    const u32 stepper = word(game, self + 0x63Cu);
+    const GuestResult period_result = call_virtual(game, stepper, 0x14u, {stepper, target_result.a1});
+    const float period = period_result.f0;
+    const GuestResult base_result = call_virtual(game, source, 0x50u, {source, period_result.a1});
+    const float base = base_result.f0;
+    const float scale = float_at(game, self + 0x608u);
+    put(game, self + 0x5D8u, 0x23u);
+    put(game, self + 0x5DCu, 0u);
+    put_float(game, self + 0x5E0u, base + psp_mul(scale, 35.0f));
+    put_float(game, self + 0x5E4u, base + psp_mul(scale, -0.0f));
+    put_float(game, self + 0x5E8u, base);
+    // f0 still holds the 35.0 of the multiplication: a period getter that writes nothing hands it back.
+    float_before(game, 35.0f);
+    func_088CBEB0(game, self);
+    put(game, self + 0x5F8u, 0u);
+    put(game, self + 0x5FCu, 0u);
+    call_virtual(game, target, 0x10u, {target, frame.at(0u)});
+    float value = base - psp_mul(float_at(game, self + 0x608u), 0.0f);
+    float element = float_at(game, frame.at(4u));
+    while (period <= value) value = value - period;
+    while (value < 0.0f) value = value + period;
+    u32 mode = word(game, self + 0x30u);
+    float_before(game, 0.0f);  // f0 at the call, as the wrap above leaves it
+    const u64 first = func_088CC988(game, self, mode, 0u, 0u, word(game, self + 0x5F8u), word(game, self + 0x5FCu), option, value, element);
+    element = float_at(game, self + 0x3Cu);
+    put(game, self + 0x5F8u, static_cast<u32>(first));
+    put(game, self + 0x5FCu, static_cast<u32>(first >> 32));
+    put(game, self + 0x5F0u, 0u);
+    put(game, self + 0x5F4u, 0u);
+    u32 cursor = self + 0x64u;
+    for (u32 index = 1u; index != 0x24u; ++index) {
+        const float offset = psp_mul(float_at(game, self + 0x608u), static_cast<float>(signed_of(index)));
+        value = base + offset;
+        while (period <= value) value = value - period;
+        // f0 at the call: the offset, or the 0.0 the test for a negative value loaded.
+        float_before(game, value < 0.0f ? 0.0f : offset);
+        while (value < 0.0f) value = value + period;
+        mode = word(game, self + 0x30u);
+        const u64 stepped =
+            func_088CC988(game, self, mode, 0u, index, word(game, self + 0x5F0u), word(game, self + 0x5F4u), option, value, element);
+        put(game, self + 0x5F0u, static_cast<u32>(stepped));
+        put(game, self + 0x5F4u, static_cast<u32>(stepped >> 32));
+        element = float_at(game, cursor);
+        cursor += 0x28u;
+    }
+    put8(game, self + 0x635u, 1u);
+}
+
 // 0x088CD2FC (a0 = object, a1 = index): builds the normal/tangent frame of element `index` (stride 40 at +0x30) from its own
 // floats and the next element's (index+1, or index-35 when that reaches 0x24), normalises both, and writes three vectors at
 // +0x640, +0x64C and +0x658 of the 36-byte slot. The 0x46 element takes the other operand order. v0 = object + index * 40.

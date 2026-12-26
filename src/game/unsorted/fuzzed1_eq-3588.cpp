@@ -85,61 +85,8 @@ u32 assign_count(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 block, u32 tem
     return word(rt, temporary);
 }
 
-// 0x0896301C (a0 = out: two shared pointers, a1 = {first name, second name}). Clears the output, then for each
-// non-null name builds the object through temporary shared pointers and copies it into the output.
-void func_0896301C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 names = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-
-    const u32 first = word(rt, names);
-    const u32 second = word(rt, names + 4u);
-    put(rt, out, 0u);
-    put(rt, out + 4u, 0u);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0x0Cu, 0u);
-
-    if (first != 0u) {
-        const u32 allocated = call(rt, ctx, 0x08B2B4D8u, {0x80u, first});
-        call(rt, ctx, 0x08BE43E4u, {frame.at(0u), allocated, 0x08B35254u});
-        const u32 object = call(rt, ctx, 0x08B62344u, {0xA0u});
-        call(rt, ctx, 0x08BE45C4u, {object, frame.at(0u), first, 0u});
-        put(rt, frame.at(0x18u), object);
-        const u32 counter = call(rt, ctx, 0x08B62344u, {0x10u});
-        put(rt, counter + 4u, 1u);
-        put(rt, counter + 0x0Cu, object);
-        put(rt, counter, 0x08CC6928u);
-        put(rt, counter + 8u, 1u);
-        put(rt, frame.at(0x1Cu), counter);
-        call(rt, ctx, 0x08B8E380u, {frame.at(0x1Cu), object, object, 1u});
-
-        release_count(rt, ctx, word(rt, frame.at(4u)));
-        const u32 built = word(rt, frame.at(0x18u));
-        ctx.gpr[2] = built;
-        u32 block = word(rt, frame.at(0x1Cu));
-        ctx.gpr[3] = word(rt, out + 4u);
-        put(rt, out, built);
-        block = assign_count(rt, ctx, out + 4u, block, frame.at(0x1Cu));
-        release_count(rt, ctx, block);
-    }
-
-    if (second == 0u) return;
-    const u32 allocated = call(rt, ctx, 0x08B59AC8u, {second});
-    call(rt, ctx, 0x08BE43E4u, {frame.at(8u), allocated, 0x08B59ADCu});
-    call(rt, ctx, 0x08BE449Cu, {frame.at(0x10u), frame.at(8u), second, 0u});
-    const u32 built = word(rt, frame.at(0x10u));
-    ctx.gpr[2] = built;
-    ctx.gpr[3] = word(rt, out + 0x0Cu);
-    u32 block = word(rt, frame.at(0x14u));
-    put(rt, out + 8u, built);
-    block = assign_count(rt, ctx, out + 0x0Cu, block, frame.at(0x14u));
-    release_count(rt, ctx, block);
-    release_count(rt, ctx, word(rt, frame.at(0x0Cu)));
-}
-
 } // namespace
 } // namespace new_batch_main_3588_f1
 } // namespace gt::game
 
 #define NEW3588(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3588_f1::name, gt::ReturnKind::kind)
-NEW3588(0x0896301Cu, func_0896301C, Word);

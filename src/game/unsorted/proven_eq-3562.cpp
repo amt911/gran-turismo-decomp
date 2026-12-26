@@ -44,8 +44,6 @@ void call_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
 
 // 0x08B2E030: the 64-bit result of 0x08B2DF58 plus 0x7E90.
 
-void func_08824F30(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A76AB4u, 0x08824838u); }
-
 // 0x0890F838: 0x0890F664(a0, a1, a3), then the object in a1 gets 0x08AB8774(object, 0) and a tail call of
 // 0x08AB8768(object) with f12 = 30.0f.
 
@@ -54,4 +52,3 @@ void func_08824F30(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 
 } // namespace gt::game
 
 #define NEW3562(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3562::name, gt::ReturnKind::kind)
-NEW3562(0x08824F30u, func_08824F30, Word);
