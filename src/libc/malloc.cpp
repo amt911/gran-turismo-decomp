@@ -14,7 +14,7 @@ namespace gt::game {
 using namespace structured;
 
 // malloc(size): memalign with the default alignment of 4.
-GT_FUNCTION(0x08B35DA0u, gt_libc_malloc, DoubleWord, (Game &game, u32 size)) {
+GT_FUNCTION(0x08B35DA0u, gt_libc_malloc, Word, (Game &game, u32 size)) {
     return gt_libc_memalign(game, 4u, size);
 }
 

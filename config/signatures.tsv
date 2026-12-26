@@ -24001,7 +24001,7 @@
 08B344E0	u32	1	0	1	0	v0	known	asm
 08B344EC	u32	1	0	1	0	v0	known	asm
 08B3453C	u32	1	0	1	0	v0	known	asm
-08B3457C	pair	1	0	1	0	v0 v1	known	asm
+08B3457C	u32	1	0	1	0	v0	known	asm
 08B34584	u32	1	0	1	0	v0	known	asm
 08B345D8	u32	1	0	1	0	v0	open	asm
 08B3464C	u32	1	0	1	0	v0	open	asm
@@ -24060,10 +24060,10 @@
 08B35598	u32	1	0	1	0	v0	known	asm
 08B3564C	u32	4	0	4	0	v0	known	asm
 08B356C8	u32	4	0	4	0	v0	known	asm
-08B35840	pair	2	0	2	0	v0 v1	open	asm
+08B35840	u32	2	0	2	0	v0	open	hand
 08B35D84	u32	1	0	1	0	v0	open	asm
 08B35D94	u32	1	0	1	0	v0	open	asm
-08B35DA0	pair	1	0	1	0	v0 v1	open	asm
+08B35DA0	u32	1	0	1	0	v0	open	hand
 08B35DAC	u32	2	0	2	0	v0	known	asm
 08B35DB4	u32	1	0	1	0	v0	open	asm
 08B35DDC	u32	2	0	2	0	v0	known	asm
@@ -25375,7 +25375,7 @@
 08B62260	void	0	0	0	0	-	open	hand
 08B62318	u32	0	0	0	0	v0	known	asm
 08B6233C	u32	1	0	1	0	v0	open	asm
-08B62344	pair	1	0	1	0	v0 v1	open	asm
+08B62344	u32	1	0	1	0	v0	open	asm
 08B623EC	u32	1	0	1	0	v0	open	asm
 08B623FC	u32	1	0	1	0	v0	open	asm
 08B6240C	u32	1	0	1	0	v0	open	asm
@@ -25453,7 +25453,7 @@
 08B645E4	u32	1	0	1	0	v0	open	asm
 08B645F4	u32	1	0	1	0	v0	open	asm
 08B64604	void	1	0	1	0	-	known	asm
-08B6461C	pair	1	0	1	0	v0 v1	open	asm
+08B6461C	u32	1	0	1	0	v0	open	asm
 08B64654	void	1	0	1	0	-	known	asm
 08B6466C	u32	8	0	8	0	v0	open	asm
 08B6467C	u32	5	0	5	0	v0	open	asm

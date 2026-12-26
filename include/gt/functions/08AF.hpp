@@ -239,7 +239,7 @@ GT_DECLARE(0x08AF52E4u, func_08AF52E4, Float, (Game &game, u32 a, u32 b, u32 c),
 GT_DECLARE(0x08AF5394u, func_08AF5394, Void, (Game &game, u32 out, u32 n, u32 p), (game, out, n, p))
 GT_DECLARE(0x08AF54ACu, func_08AF54AC, Void, (Game &game), (game))
 GT_DECLARE(0x08AF54B4u, func_08AF54B4, Void, (Game &game), (game))
-GT_DECLARE(0x08AF54BCu, func_08AF54BC, Word, (Game &game, u32 self, u32 dst, u32 src, u32 count), (game, self, dst, src, count))
+GT_DECLARE_GUEST(0x08AF54BCu, func_08AF54BC, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08AF5630u, func_08AF5630, Word, (Game &game, u32 self, u32 second), (game, self, second))
 GT_DECLARE(0x08AF5668u, func_08AF5668, Word, (Game &game, u32 self, u32 key, u32 a2, u32 a3), (game, self, key, a2, a3))
 GT_DECLARE(0x08AF569Cu, func_08AF569C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3), (game, self, a1, a2, a3))

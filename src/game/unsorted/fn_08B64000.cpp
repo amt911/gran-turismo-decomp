@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 a0)) {
     gt_libc_free(game, a0);
 }
 
-GT_FUNCTION(0x08B6461Cu, func_08B6461C, DoubleWord, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 a0)) {
     Frame frame(game, 0x10u);
     return func_08B62344(game, a0);
 }

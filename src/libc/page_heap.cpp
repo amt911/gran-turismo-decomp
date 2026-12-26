@@ -74,9 +74,8 @@ GT_FUNCTION(0x08B344E0u, gt_libc_page_heap_heap_lock, Word, (Game &game, u32 mut
 }
 
 // heap_unlock(mutex): sceKernelUnlockMutex(mutex, 1).
-GT_FUNCTION(0x08B3457Cu, gt_libc_page_heap_heap_unlock, DoubleWord, (Game &game, u32 mutex)) {
-    const GuestResult result = call_address(game, kUnlockMutex, {mutex, 1u});
-    return pair(result.v0, result.v1);
+GT_FUNCTION(0x08B3457Cu, gt_libc_page_heap_heap_unlock, Word, (Game &game, u32 mutex)) {
+    return call_address(game, kUnlockMutex, {mutex, 1u}).v0;
 }
 
 // size_class(size): sizes up to 0x68 in classes of 4 bytes; up to 0x7FF, the first class whose slot

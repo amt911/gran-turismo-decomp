@@ -7,7 +7,6 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -60,27 +59,6 @@ GT_FUNCTION(0x088A26E0u, func_088A26E0, Word, (Game &game, u32 self, u32 key, u3
     if (u8_at(game, self + 0x18u) != 0u) func_088A2364(game, word(game, self + 0x3Cu), key);
     put(game, self + 0x1Cu, word(game, self + 0x1Cu) + 1u);
     return object;
-}
-
-// Lazily builds the 0x1CB0-byte data block of the holder's owner (kept at owner+0x4C8) unless the owner's byte +0x4CC is set.
-GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, u32 holder)) {
-    Frame frame(game, 0x20u);
-    const u32 owner = word(game, holder);
-    if (u8_at(game, owner + 0x4CCu) != 0u) return;
-    const u32 created = static_cast<u32>(func_08B62344(game, 0x1CB0u));
-    gt_libc_memset(game, created, 0u, 0x1CB0u);
-    put(game, owner + 0x4C8u, created);
-    const u32 base = word(game, holder);
-    const s32 selected = s8_at(game, base + 8u);
-    const u32 block = word(game, base + 0x4C8u);  // read again: the clear may have reached the holder
-    low_word_before(game, static_cast<u32>(selected) * 128u);
-    high_word_before(game, base);
-    func_0892E51C(game, base + static_cast<u32>(selected) * 384u + 0x38u, block);
-    const u32 middle = block + 0x690u;
-    func_08944100(game, middle, block, word(game, holder) + 0xCu, 0xFFFFFFFFu);
-    const u32 last = block + 0x1B30u;
-    func_08951304(game, block, block + 0x1C30u, last, word(game, holder) + 0xCu);
-    put_float(game, block + 0x1CACu, func_08948D04(game, middle, last));
 }
 
 // Allocates and constructs a 0x318-byte object, stores it at object+0x4C4 of the holder's object and ends with

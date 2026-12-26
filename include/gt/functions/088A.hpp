@@ -270,7 +270,7 @@ GT_DECLARE(0x088A60E8u, func_088A60E8, Void, (Game &game, u32 holder, u32 first,
 GT_DECLARE(0x088A6144u, CarParameter_color_max, Word, (Game &game, u32 handle), (game, handle))
 GT_DECLARE(0x088A6164u, CarParameter_color, Word, (Game &game, u32 handle), (game, handle))
 GT_DECLARE(0x088A6184u, func_088A6184, Word, (Game &game, u32 a0), (game, a0))
-GT_DECLARE(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, u32 holder), (game, holder))
+GT_DECLARE_GUEST(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x088A627Cu, CarParameter_permanently_begin_info, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x088A62C4u, CarParameter_quicktune_power, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x088A62E4u, CarParameter_set_quicktune_power, Void, (Game &game, u32 self, u32 value), (game, self, value))

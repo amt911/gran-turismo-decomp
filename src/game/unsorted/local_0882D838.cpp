@@ -8,33 +8,9 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
-
-// Constructs the object: base constructor, table, a new 0x10-byte member at +0x18, the once-only static record at +0x1C
-// and the handle of the member at +0x14.
-GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, u32 self)) {
-    constexpr u32 guard = 0x08D75160u;
-    constexpr u32 record = 0x08D75168u;
-    Frame frame(game, 0x20u);
-    func_08A2A154(game, self);
-    put(game, self, 0x08CBBBC0u);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x10u));
-    func_08865D1C(game, member);
-    func_08A21F8C(game, member + 8u, 0x08CF6ED8u);
-    func_08835AA8(game, member + 0xCu, 0x08CF6ED8u);
-    put(game, self + 0x18u, member);
-    if (u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        put(game, record, 0x08CBE908u);
-        func_08B64494(game, guard);
-    }
-    const u32 held = word(game, self + 0x18u);
-    put(game, self + 0x1Cu, record);
-    const u32 handle = func_08860050(game, held);
-    put(game, self + 0x14u, handle);
-}
 
 // Lower bound of the key (key_ref points at the string pointer) in the tree at header + 8; a node has its children at +8 / +0xC
 // and its key string at +0x10, with the length 0xC before the text. Gives the node with an equal key, else the sentinel (header + 4).

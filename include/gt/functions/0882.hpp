@@ -250,7 +250,7 @@ GT_DECLARE(0x0882D4BCu, func_0882D4BC, Void, (Game &game, u32 record, u32 first,
 GT_DECLARE(0x0882D580u, MOrganizer_setWorldCameraMotion, Void, (Game &game, u32 a0, u32 a1, u32 count, u32 holder), (game, a0, a1, count, holder))
 GT_DECLARE(0x0882D66Cu, MOrganizer_setCarCameraMotion, Void, (Game &game, u32 a0, u32 a1, u32 count, u32 holder), (game, a0, a1, count, holder))
 GT_DECLARE_GUEST(0x0882D758u, func_0882D758, Word, (Game &game, u32 a0), (game, a0))
-GT_DECLARE(0x0882D838u, func_0882D838, Void, (Game &game, u32 self), (game, self))
+GT_DECLARE_GUEST(0x0882D838u, func_0882D838, Void, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x0882D918u, func_0882D918, Void, (Game &game, u32 out), (game, out))
 GT_DECLARE(0x0882D968u, func_0882D968, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x0882D9B8u, func_0882D9B8, Word, (Game &game, u32 out), (game, out))

@@ -29,8 +29,8 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
     put(game, object + 44u, 0u);
     put(game, object, class_pointer);
     put(game, object + 48u, 0u);
-    const u64 released = func_08B64494(game, guard);
-    return pair(object, static_cast<u32>(released >> 32));
+    (void)func_08B64494(game, guard);
+    return pair(object, object + 0x1Cu);  // v1 still holds the second list of the object
 }
 
 // The current entry of a table: the index is the byte at +0x25, the entries are 8 bytes from +0x14.

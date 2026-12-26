@@ -62,7 +62,7 @@ u32 align_up(u32 value, u32 mask) { return (value + mask) & ~mask; }
 
 // Allocates a block aligned to `align` with room for `size` bytes in the page heap; returns its
 // address or 0.
-GT_FUNCTION(0x08B35840u, gt_libc_memalign, DoubleWord, (Game &game, u32 align, u32 size)) {
+GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 size)) {
     auto &memory = game.rt.memory();
     Frame frame(game, 0x70u);
     (void)gt_libc_page_heap_heap_lock(game, kLockObject);
@@ -270,8 +270,8 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, DoubleWord, (Game &game, u32 align, u
             result = align_up(slot, align - 1u);
         }
     }
-    const u64 unlocked = gt_libc_page_heap_heap_unlock(game, kLockObject);
-    return pair(result, static_cast<u32>(unlocked >> 32));
+    (void)gt_libc_page_heap_heap_unlock(game, kLockObject);
+    return result;
 }
 
 } // namespace gt::game

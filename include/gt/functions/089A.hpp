@@ -232,7 +232,7 @@ GT_DECLARE(0x089A707Cu, func_089A707C, Word, (Game &game, u32 a0, u32 source), (
 GT_DECLARE(0x089A70D4u, func_089A70D4, Word, (Game &game, u32 object), (game, object))
 GT_DECLARE(0x089A7120u, func_089A7120, Word, (Game &game, u32 object), (game, object))
 GT_DECLARE(0x089A717Cu, func_089A717C, Word, (Game &game, u32 self), (game, self))
-GT_DECLARE(0x089A71C8u, func_089A71C8, Void, (Game &game, u32 object, u32 a1), (game, object, a1))
+GT_DECLARE(0x089A71C8u, func_089A71C8, Void, (Game &game, u32 object, u32 context), (game, object, context))
 GT_DECLARE(0x089A73B8u, func_089A73B8, Void, (Game &game, u32 self, u32 b), (game, self, b))
 GT_DECLARE(0x089A7414u, func_089A7414, Void, (Game &game, u32 owner, u32 context), (game, owner, context))
 GT_DECLARE(0x089A758Cu, func_089A758C, Word, (Game &game, u32 a0, u32 source), (game, a0, source))

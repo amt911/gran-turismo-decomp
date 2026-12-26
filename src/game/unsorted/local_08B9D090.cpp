@@ -37,8 +37,8 @@ u64 static_pair(Game &game, u32 guard, u32 object, u32 inner, u32 outer) {
                 put(game, object, outer);
                 put(game, object + 0x30u, 0u);
             }
-            const u64 result = func_08B64494(game, guard);
-            high = static_cast<u32>(result >> 32);
+            (void)func_08B64494(game, guard);
+            high = second_list;  // v1 still holds it
         }
     }
     return pair(object, high);
