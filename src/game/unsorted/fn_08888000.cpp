@@ -677,7 +677,7 @@ GT_FUNCTION(0x0888A2A8u, func_0888A2A8, Void, (Game &game, u32 self, u32 source)
         const u32 record = first + offset;
         offset += kRecordSize;
         if (!(index < static_cast<s32>((static_cast<u32>(static_cast<s32>(word(game, vector + 4u) - first) >> 2) * kRecordInverse)))) break;
-        const u32 object = call_pointer(game, word(game, word(game, source) + 0x18u), {source}).v0;
+        const u32 object = call_pointer(game, word(game, word(game, source) + 0x18u), {source, static_cast<u32>(index)}).v0;
         if (object == 0u) continue;
         const u32 value = call_pointer(game, word(game, word(game, source) + 0x3Cu), {source}).v0;
         func_088CD9C8(game, record, object, value);

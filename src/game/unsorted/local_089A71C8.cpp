@@ -30,13 +30,13 @@ void log_field(Game &game, u32 writer, u32 field, u32 name, u32 text) {
 } // namespace
 
 // Gets the writer of `object` and, under the heap lock, logs its fields +0x20..+0x34, releasing the members at +0x20.
-GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, u32 object, u32)) {
+GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, u32 object, u32 context)) {
     Frame frame(game, 0x50u);
     const u32 writer = func_089A717C(game, object);
     if (writer == 0u) return;
     const u32 table = word(game, writer);
     low_word_before(game, table);
-    call_address(game, word(game, table + 0x160u), {writer});
+    call_address(game, word(game, table + 0x160u), {writer, context});
     gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
 
     log_field(game, writer, object + 0x20u, 0x08CA4F9Cu, frame.at(0x14u));
