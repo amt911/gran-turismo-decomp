@@ -43,16 +43,7 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     return call_full(rt, ctx, target, arguments, floats);
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-// trunc.w.s
-s32 truncate(AllegrexContext &ctx, float value) { return static_cast<s32>(ctx.fpu_float_to_word(value, 1u)); }
-
 // 0x0893B824 (a0 = object, a1 = mode 0/1/other, a2, f12 = value): scales the value by the mode (0: divided by the float at
 // word(+0xC)+0x68, 1: times 100), truncates it, sets the byte at +0x74E of the record at word(+8) to 13 when it is too large
 // (>= 4 for mode 0, >= 40 for mode 1) and calls 0x0893B6EC when the byte at +0x74A is below 13; the value times 0x38D1B717 (capped
@@ -78,94 +69,6 @@ s32 truncate(AllegrexContext &ctx, float value) { return static_cast<s32>(ctx.fp
 // 0x0892AE14 once per pair with a block of (2, 0x20) on the frame, the pair's index (0x08B21590) looking up a halfword in one of two
 // tables (type 1 reads the signed table negated, unless the halfword at a2 + 4 is set, which skips the call).
 // v0 = a2 + 0x2C for an empty vector, else the end word read last.
-
-// 0x08991140 and 0x089912E8 (a0 = this): the same destructor. Stores two vtable words, takes a string slot of the frame (0x08A399C0 with 0x08CF6ED8), hands
-// it to the member at +0x12C (0x08A5BAD8), releases the 128 shared strings of the array at +0x228 (0x08B60804 / 0x08B8542C) unless
-// their header is the shared empty one at 0x08D74FD0, frees the two arrays at +0x214 and +0x1FC (0x08BEEA84 / 0x08A5BC54), releases the
-// string at +0x160 the same way and ends with 0x0897D548(this + 0x130), 0x08A5B9EC(this + 0x12C) and 0x08995714(this).
-void destroy_with_arrays(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 0x12Cu;
-    const u32 slot = frame.at(4u);
-    put(rt, self, 0x08CCC840u);
-    put(rt, self + 0x38u, 0x08CCCA9Cu);
-    call(rt, ctx, 0x08A399C0u, {slot, 0x08CF6ED8u});
-    const u32 text = word(rt, slot);
-    if (member != slot) call(rt, ctx, 0x08A5BAD8u, {member, text});
-    const u32 table = self + 0x228u;
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    if (table != 0u && table != self + 0x428u) {
-        u32 end = self + 0x428u;
-        u32 cursor;
-        do {
-            cursor = end - 4u;
-            const u32 item = word(rt, cursor);
-            const u32 header = item - 0xCu;
-            if (kEmptyString != header) {
-                const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {item - 4u, 0xFFFFFFFFu}));
-                if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(3u)});
-            }
-            end = cursor;
-        } while (table != cursor);
-    }
-    const u32 reference = self + 0x130u;
-    put(rt, reference, 0x08CCE158u);
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x214u), word(rt, self + 0x218u), frame.at(2u)});
-    {
-        const u32 base = word(rt, self + 0x214u);
-        const u32 size = static_cast<u32>((static_cast<s32>(word(rt, self + 0x21Cu) - base)) >> 2);
-        if (base != 0u) call(rt, ctx, 0x08A5BC54u, {base, size << 2, 4u});
-    }
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x1FCu), word(rt, self + 0x200u), frame.at(1u)});
-    {
-        const u32 base = word(rt, self + 0x1FCu);
-        const u32 size = static_cast<u32>((static_cast<s32>(word(rt, self + 0x204u) - base)) >> 2);
-        if (base != 0u) call(rt, ctx, 0x08A5BC54u, {base, size << 2, 4u});
-    }
-    const u32 string = word(rt, self + 0x160u);
-    const u32 header = string - 0xCu;
-    if (kEmptyString != header) {
-        const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {string - 4u, 0xFFFFFFFFu}));
-        if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    call(rt, ctx, 0x0897D548u, {reference});
-    call(rt, ctx, 0x08A5B9ECu, {member});
-    call(rt, ctx, 0x08995714u, {self});
-}
-
-// A vector member (begin, end, capacity words at `offset`): `release(begin, end, scratch)` is called and the storage freed when
-// it was allocated, as 0x08A5BC54(begin, bytes, 4) with the capacity in words rounded to whole words.
-void release_vector(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 self, u32 offset, u32 release, u32 scratch) {
-    call(rt, ctx, release, {word(rt, self + offset), word(rt, self + offset + 4u), frame.at(scratch)});
-    const u32 base = word(rt, self + offset);
-    const u32 words = static_cast<u32>(static_cast<s32>(word(rt, self + offset + 8u) - base) >> 2);
-    if (base != 0u) call(rt, ctx, 0x08A5BC54u, {base, words << 2, 4u});
-}
-
-// 0x089AE074 and 0x089AE21C (a0 = this): the same destructor. Vtable word, two handles released (0x08B35254), a member at +0x178
-// (0x08BF8B64), a vector at +0x12C, two strings (0x08A5B9EC at +0xB8, +0x68), six owned pointers (0x08A5B930, null ones skipped),
-// three vectors at +0x30, +0x24, +0x18 and 0x08A780B0(this).
-void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CBB598u);
-    call(rt, ctx, 0x08B35254u, {word(rt, self + 0xB0u)});
-    call(rt, ctx, 0x08B35254u, {word(rt, self + 0x58u)});
-    call(rt, ctx, 0x08BF8B64u, {self + 0x178u});
-    release_vector(rt, ctx, frame, self, 0x12Cu, 0x08BF919Cu, 3u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0xB8u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x68u});
-    for (const u32 offset : {0x54u, 0x50u, 0x4Cu, 0x48u, 0x44u, 0x40u}) {
-        const u32 owned = word(rt, self + offset);
-        if (owned != 0u) call(rt, ctx, 0x08A5B930u, {owned});
-    }
-    release_vector(rt, ctx, frame, self, 0x30u, 0x08BF8B48u, 2u);
-    release_vector(rt, ctx, frame, self, 0x24u, 0x08BF8B48u, 1u);
-    release_vector(rt, ctx, frame, self, 0x18u, 0x08BF8B48u, 0u);
-    call(rt, ctx, 0x08A780B0u, {self});
-}
 
 // 0x08A38540 (a0 = output string, a1, a2 = mode, a3 = pair of strings): mode below 2 builds from the string made of a1 (0x08A38038)
 // a value 0x08B1EEF0(object + 0x14) and passes it to 0x08A83160; otherwise two numbers are read from the strings at a3 and a3 + 4
@@ -296,16 +199,6 @@ void func_08A1CECC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = status;
 }
 
-// Releases a counted string whose text starts at `text` (header 0xC bytes before it): unless it is the shared empty string, 0x08B60804
-// (text - 4, -1) counts it down and a count that is not positive frees it with 0x08B8542C(header, slot).
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    const u32 header = text - 0xCu;
-    if (header == kEmptyString) return;
-    const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-    if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, slot});
-}
-
 // 0x08A6D698 (a0 = string object, a1 = result, a3 = pointer to an object): the object (null reports 0x08A5BB7C) answers virtual slot 0xC
 // into a frame string; the position of that string in this + 0x14 is searched (0x08B8D750(this + 0x14, text, 0, length)); when found, the
 // object's string again (slot 0xC) is spliced at that position (0x08B8634C(this + 0x14, position, min(its length, rest), 0));
@@ -425,51 +318,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // after it (with wrap-around, 0x088C52A0 / 0x088C5324) with 0x088BD8F8(keyframe, a1, a3's holder, a2, f12 = the float at word(a3) + 0x1360).
 // f0 = the smaller of the two results (the first one when they compare as not less).
 
-// 0x088567F4 and 0x08856AD8 (a0 = result string, a2 = count, a3 = pointer to an object): reads two numbers (0x088A5A48 from 0x08854678(0x088547C4's object)
-// into frame words +0x10 / +0x14); with count > 0 and a non-null object whose virtual slot 0x3C answers non-zero, formats with the
-// string 0x08C9E520 (the value of 0x08B48F04 truncated, 0x08B48C30, the second number, 0x08B48CFC), else with 0x08C9E518
-// (the value, 0x08B48C30) into a 0x80-byte frame buffer (0x08B3767C), copied into a string (0x08B85EB8, 0x08A6D2D4) and put into a0 (0x08A5BAD8).
-// Frame strings are released unless they are the shared empty string. v0 = the last call's result (0x08D74FD0 when the release is skipped).
-void format_numbers(Runtime &rt, AllegrexContext &ctx, u32 read_pair, u32 scale_function, u32 first_function) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    constexpr u32 kSource = 0x08D6950Cu;
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 result = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    call(rt, ctx, 0x088547C4u, {frame.at(0xCu)});
-    u32 object = word(rt, frame.at(0xCu));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 reader = call(rt, ctx, 0x08854678u, {object});
-    call(rt, ctx, read_pair, {reader, frame.at(0x10u), frame.at(0x14u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    const float value = float_at(rt, frame.at(0x10u));
-    bool plain = true;
-    if (count > 0) {
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});
-        plain = call_virtual(rt, ctx, object, 0x3Cu, {object}).v0 == 0u;
-    }
-    const float scaled = call_full(rt, ctx, scale_function, {kSource}, {value}).f0;
-    const u32 truncated = ctx.fpu_float_to_word(scaled, 1u);
-    if (plain) {
-        const u32 first = call(rt, ctx, first_function, {kSource});
-        call(rt, ctx, 0x08B3767Cu, {frame.at(0x18u), 0x80u, 0x08C9E518u, truncated, first});
-    } else {
-        const u32 first = call(rt, ctx, first_function, {kSource});
-        const u32 second = word(rt, frame.at(0x14u));
-        const u32 third = call(rt, ctx, 0x08B48CFCu, {kSource});
-        call(rt, ctx, 0x08B3767Cu, {frame.at(0x18u), 0x80u, 0x08C9E520u, truncated, first, second, third});
-    }
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), frame.at(0x18u), frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    if (result != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {result, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 text = word(rt, frame.at(4u));
-    ctx.gpr[2] = kEmptyString;
-    release_counted(rt, ctx, text, frame.at(0u));
-}
-
 // 0x088E44BC (a0 = pair of objects (word +0 = A, word +4 = B or 0), a1 = a record): the virtual slot 0x34 of A answers non-zero (B's, when A's is
 // zero): A's word +0x530 is set to 3 when it was zero (and 1 is returned either way); otherwise a state is read from A's world (0x08B089F8(A + 0xA8),
 // a byte at record + 0x81 after 0x088ED3F4), 0x08B0979C / 0x08B09A7C and 0x088ECAC8 refresh A and B, and slot 0x24 of A and of B (arguments the
@@ -514,22 +362,6 @@ void format_numbers(Runtime &rt, AllegrexContext &ctx, u32 read_pair, u32 scale_
 // released (0x08A5B9EC; the shared empty one 0x08D74FD0 aside, 0x08B60804 / 0x08B8542C). At the end the output string goes to a2
 // (0x08A5BAD8) and is released. v0 = the last release's result.
 
-// A vector of 4-byte elements with begin / end / capacity-end words at `vector`: push_back of the string at `element`, as the original does it:
-// room left: the element is constructed in place (0x08A76ABC(end, element), skipped for a null end) and end += 4; else 0x08B8A03C(vector, end, element).
-void push_back_string(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 element) {
-    const u32 end = word(rt, vector + 4u);
-    if (end == word(rt, vector + 8u)) {
-        call(rt, ctx, 0x08B8A03Cu, {vector, end, element});
-        return;
-    }
-    u32 next = end;
-    if (end != 0u) {
-        call(rt, ctx, 0x08A76ABCu, {end, element});
-        next = word(rt, vector + 4u);
-    }
-    put(rt, vector + 4u, next + 4u);
-}
-
 // 0x0881DD34 (a0 = result object (word +0 = a list holder), a1 = an object, a2 = flag byte): after 0x08A98A70(a0), for the 30 64-bit entries at a1 + 0x354
 // (stride 8) that are not the pair (-1, -1) (0x088A5EE0 reads one): with the flag, the entry (0x088A5EE0 / 0x088A6164 and a code from
 // 0x0881A8C0) is made into a frame string by 0x0884CD28; without it the string comes from 0x08857EE4(frame, entry, 0). Either way
@@ -561,24 +393,9 @@ void push_back_string(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 element
 // record (0, 0x10000, 0x08A13BE0, this) in the frame goes through 0x08B2E314 / 0x08B2E134 / 0x08B1B92C into +0x3C; the other words and bytes are
 // zeroed (1.0f at +0x1B0 / +0x1B4, 4 at +0x1B8) and 0x08ACF184(word 0x08CFFAAC, 1) ends it. v0 = that call's result.
 
-// The PSP's x / x for a value that is zero, infinite or NaN (always invalid): the default NaN, a NaN operand passed through.
-float psp_invalid_quotient(float value) {
-    if (std::isnan(value)) return value;
-    return std::bit_cast<float>(0x7FC00000u);
-}
-
 // 0x08B6AD94 (f12 = x, f13 = y): fmodf. y zero, x infinite or NaN gives (x * y) / (x * y); y NaN gives x * y; |x| < |y| gives x and
 // |x| == |y| a zero with x's sign (the table at 0x08C96218); otherwise the shift-and-subtract remainder on the mantissas, rebuilt
 // as a normal or a subnormal float. f0 = the result.
-
-// A counted string released as the 0x08D75298 family does it: unless it is the shared empty string, 0x08B60804(text - 4, -1) counts it down and
-// a count that is not positive frees it with 0x08B93554(header, slot).
-void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
-    const u32 header = text - 0xCu;
-    if (header == 0x08D75298u) return;
-    const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-    if (count <= 0) call(rt, ctx, 0x08B93554u, {header, slot});
-}
 
 // 0x0886C44C (a0 = object, a1 = key source, a2 = value text): makes a frame key string from a1 (0x08B93CD8) and looks it up in the string map
 // at word(a0 + 4) + 0x1F4 (0x08B93E98 finds the node, comparing the lengths and 0x08B36170 on the common part); a missing key inserts a node

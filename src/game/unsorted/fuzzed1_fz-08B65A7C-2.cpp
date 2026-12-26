@@ -118,44 +118,8 @@ void func_08B65A7C(Runtime &rt, AllegrexContext &ctx) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B7527C — run the state pass until it or the callback answers.
 
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08911B80 — format two names from a source object and install two counted holders.
-
-// The ll/sc reference decrement of the counted holder: a0 = the old value, v1 = the address, v0 = 1 (the `sc` answer).
-u32 atomic_decrement(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    return old;
-}
-
-// The shared holder's release: the strong count at +4, then the weak count at +8; the last of either runs the
-// holder's virtual destructor (slots 8 and 0xC of the vtable at +0, re-read before each call as the asm does).
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    if (holder == 0u) return;
-    if (atomic_decrement(rt, ctx, holder + 4u) != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 8u), {holder});
-    if (atomic_decrement(rt, ctx, holder + 8u) != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder});
-}
-
-// The string formatter 0x08B3767C (out, size, format, a3, t0, t1); the argument registers are set in address order.
-void format_text(Runtime &rt, AllegrexContext &ctx, u32 out, u32 format, u32 a3, u32 t0, u32 t1) {
-    ctx.gpr[6] = format;
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = 0x20u;
-    ctx.gpr[7] = a3;
-    ctx.gpr[8] = t0;
-    ctx.gpr[9] = t1;
-    call(rt, ctx, 0x08B3767Cu, {out, 0x20u, format, a3, t0, t1});
-}
-
-constexpr u32 kFormatSuffix = 0x08C8A5F8u;    // the fifth/sixth argument of both format calls
-constexpr u32 kKindNames = 0x08CDD8E4u;       // word table indexed by the source's type answer (its low two bits are kept)
-
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B01934 / 0x08B0225C — the record of one key in the object's two member containers.
@@ -175,64 +139,8 @@ struct Member {
     u32 update;       // the table's updater (0x08C46854 / 0x08C47DFC)
 };
 
-// The 0x08B01934 record's fields: a 15-bit value above bit 0, a 16-bit tag, then the sentinel the asm builds from
-// `addiu $v0, $zero, -1` (its `ins` masks print no hex 0x7FFF / 0xFFFF in the words themselves).
-constexpr u32 kRecordValueMask = 0x7FFFu;
-constexpr u32 kHalfWordMask = 0xFFFFu;
-constexpr u32 kRecordSentinel = 0xFFFFu;
-
-// The record copy the asm writes: two words for an 8-byte record, a word and a halfword for a 6-byte one (its sixth
-// byte is never part of the record).
-void copy_record(Runtime &rt, u32 destination, u32 source, u32 element_size) {
-    put(rt, destination, word(rt, source));
-    if (element_size == 8u) put(rt, destination + 4u, word(rt, source + 4u));
-    else rt.memory().store16(destination + 4u, rt.memory().load16(source + 4u));
-}
-
-u32 member_record(Runtime &rt, AllegrexContext &ctx, const Member &member, u32 frame, u32 record) {
-    const s32 key = static_cast<std::int16_t>(rt.memory().load16(member.index));
-    if (key == -1) {
-        const u32 end = word(rt, member.vector + 4u);
-        if (end == word(rt, member.vector + 8u)) {
-            call(rt, ctx, member.grow, {member.vector, end, record});
-        } else if (end != 0u) {
-            copy_record(rt, end, record, member.element_size);
-            put(rt, member.vector + 4u, end + member.element_size);
-        } else {
-            put(rt, member.vector + 4u, member.element_size);
-        }
-        return word(rt, member.vector + 4u) - member.element_size;
-    }
-    const u32 table = word(rt, member.index + 8u);
-    u32 indexed = 0u;
-    if (key >= 0) indexed = word(rt, table) + member.element_size * static_cast<u32>(key);
-    // The structure handed to the updater (sp+0x18) and the two surrounding ones; the words at sp+0x38 / sp+0x48 are
-    // the original's stale stack slots, so they are read, not invented.
-    put(rt, frame + 8u, word(rt, frame + 0x48u));
-    put(rt, frame + 0xCu, table);
-    put(rt, frame + 0x10u, indexed);
-    put(rt, frame + 0x14u, 0u);
-    put(rt, frame + 0x3Cu, table);
-    put(rt, frame + 0x40u, indexed);
-    put(rt, frame + 0x44u, 0u);
-    put(rt, frame + 0x4Cu, table);
-    put(rt, frame + 0x50u, indexed);
-    put(rt, frame + 0x54u, 0u);
-    put(rt, frame + 0x18u, word(rt, frame + 0x38u));
-    put(rt, frame + 0x1Cu, table);
-    put(rt, frame + 0x20u, indexed);
-    put(rt, frame + 0x24u, 0u);
-    call(rt, ctx, member.update, {frame + 0x60u, member.index, frame + 0x18u});
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(rt, frame + 0x28u + offset, word(rt, frame + 0x60u + offset));
-    copy_record(rt, indexed, record, member.element_size);
-    return indexed;
-}
-
-
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x0893ECC4 — the curve of the angle f12 (radians per second): revolutions per minute, then a piecewise ramp.
-
 
 } // namespace
 } // namespace new_batch_main_202_f1

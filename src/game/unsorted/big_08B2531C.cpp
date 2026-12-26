@@ -22,11 +22,8 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The decoder state of 0x08B2531C: a stream object whose fields the original keeps in registers and writes back around its two

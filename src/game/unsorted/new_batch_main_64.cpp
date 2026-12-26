@@ -48,90 +48,11 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 block) {
     virtual_call(rt, ctx, block, 0xCu);
 }
 
-// 0x0886D5A0 and 0x0886D88C (identical code; a0 = this): a destructor. Stores the vtable, runs 0x0886BF44(this, 0) and four times
-// 0x0886B600, and (when the object at +4 exists) tears the sub-object down: three virtual +0x2C releases of the slots at +0x1C..+0x24,
-// three list clears, releases of the shared blocks at +0x13C, +0x108, +0x100 and +0xF4, then member destructors and a tail call to 0x08B64654.
-u32 destroy_body(Runtime &rt, AllegrexContext &ctx, u32 self, bool delete_inner) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CBF748u);
-    call(rt, ctx, 0x0886BF44u, {self, 0u});
-    for (u32 round = 0u; round != 4u; ++round) call(rt, ctx, 0x0886B600u);
-    const u32 inner = word(rt, self + 4u);
-    if (inner == 0u) return 0u;
-    for (u32 slot = 0u; slot != 3u; ++slot) {
-        const u32 member = word(rt, inner + 0x1Cu + 4u * slot);
-        if (member == 0u) continue;
-        virtual_call(rt, ctx, member, 0x2Cu);
-        put(rt, inner + 0x1Cu + 4u * slot, 0u);
-    }
-    const u32 part = inner + 0xF8u;
-    call(rt, ctx, 0x08B95120u, {inner + 0x1F4u, word(rt, inner + 0x1F4u + 8u)});
-    call(rt, ctx, 0x08B93D3Cu, {inner + 0x1DCu, word(rt, inner + 0x1DCu + 8u)});
-    call(rt, ctx, 0x08B95080u, {inner + 0x1C4u, word(rt, inner + 0x1C4u + 8u)});
-    const u32 first_block = word(rt, inner + 0x13Cu);
-    put(rt, inner + 0xF8u, 0x08CC6850u);
-    if (first_block != 0u) release_shared(rt, ctx, first_block);
-    put(rt, part, 0x08CC6838u);
-    call(rt, ctx, 0x08B28DC4u, {part + 0x18u});
-    const u32 second_block = word(rt, part + 0x10u);
-    if (second_block != 0u) release_shared(rt, ctx, second_block);
-    const u32 third_block = word(rt, part + 8u);
-    if (third_block != 0u) release_shared(rt, ctx, third_block);
-    const u32 fourth_block = word(rt, inner + 0xF4u);
-    if (fourth_block != 0u) release_shared(rt, ctx, fourth_block);
-    call(rt, ctx, 0x0887D4ECu, {inner + 0x88u});
-    call(rt, ctx, 0x0890AFC0u, {inner + 0x60u});
-    put(rt, inner + 0x38u, 0x08CBFF08u);
-    call(rt, ctx, 0x0887C8E8u, {inner + 0x3Cu});
-    put(rt, inner + 0x38u, 0x08CD7118u);
-    put(rt, inner, 0x08CBF758u);
-    call(rt, ctx, 0x08B1FD74u, {inner});
-    if (delete_inner) call(rt, ctx, 0x08B64654u, {inner});
-    return inner;
-}
-// A release of a non-null block that only holds the weak count at +8: the last one calls virtual +0xC.
-void release_weak(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    if (decrement(rt, block + 8u) != 1u) return;
-    virtual_call(rt, ctx, block, 0xCu);
-}
-
-// 0x08BE1AD4 (a0 = this): a destructor. Stores the vtable 0x08CC68D0, releases the shared block at +0x68, drops one use of the counted string
-// at +0x50 (0x08B60804 on the word before it, the representation freed through 0x08B93554 when the count is not positive, unless it is
-// the shared empty one 0x08D75298), releases the blocks at +0x4C, +0x44, +0x3C and +0x2C, stores 0x08CC68F0, drops the weak count of
-// the block at +0x24 and stores the final vtable; v0 = that vtable 0x08CC3000.
-void destroy_members_08BE(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 self) {
-    put(rt, self, 0x08CC68D0u);
-    const u32 first = word(rt, self + 0x68u);
-    if (first != 0u) release_shared(rt, ctx, first);
-    const u32 text = word(rt, self + 0x50u);
-    if (text - 0xCu != 0x08D75298u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {text - 0xCu, frame.at(0)});
-    }
-    const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
-    for (const u32 offset : offsets) {
-        if (offset == 0x2Cu) put(rt, self, 0x08CC68F0u);
-        const u32 block = word(rt, self + offset);
-        if (block != 0u) release_shared(rt, ctx, block);
-    }
-    const u32 weak = word(rt, self + 0x24u);
-    if (weak != 0u) release_weak(rt, ctx, weak);
-    put(rt, self, 0x08CC3000u);
-    ctx.gpr[2] = 0x08CC3000u;
-}
 // A double-precision value as the soft-float library passes it: low word in the even register, high word in the odd one.
 struct Pair {
     u32 lo;
     u32 hi;
 };
-Pair constant_at(Runtime &rt, u32 address) { return {word(rt, address), word(rt, address + 4u)}; }
-// A call into the soft-float library with two pair arguments; the result pair is v0:v1.
-Pair call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, Pair first, Pair second) {
-    const GuestResult result = call_guest(rt, ctx, target, {first.lo, first.hi, second.lo, second.hi}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return {result.v0, result.v1};
-}
-
 // 0x08884788 (a0 = this, a2 = stream): reads a four-character tag (0x08AC2690) and, for 'LPRB' (0x4C505242), 'REND' (0x52454E44) or 'DISP'
 // (0x44495350), the tag's fields: 'LPRB' passes one value (0x08AC2900) to 0x08884758(this, value); 'DISP' puts one field in bit 3 of this[4]'s
 // word +0x10; 'REND' reads nine fields into bits 0..2 of the word +0x10 and builds the flag word at +0xC from the others. v0 = 0 always.
@@ -172,15 +93,7 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
 }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
 } // namespace
 
@@ -280,13 +193,6 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
 }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
 } // namespace
 
 // The reference-count steps of a shared object: `ll/sc` on a word of guest memory (single-threaded here, the host never
@@ -367,13 +273,6 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
 } // namespace
 
@@ -517,13 +416,6 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
 } // namespace
 

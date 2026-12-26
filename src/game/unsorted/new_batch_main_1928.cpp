@@ -35,16 +35,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A guest call with a0-a3 / t0-t3 set like the original sets them before the jal (a callee can read a register its
-// prototype does not name).
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-
 // The callee-saved registers a body keeps values in; the caller's values come back on scope exit (the harness compares them).
 class SavedRegisters {
 public:

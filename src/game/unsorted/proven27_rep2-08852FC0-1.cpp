@@ -35,47 +35,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// --- the attribute accessors (one per field) ---
-// a0 = the text a read goes into, a2 = 0 to read and > 0 to write, a3 = a pointer to the holder of the object the
-// attribute belongs to, a1 unused. Write: 0x088547C4 builds a handle at frame + 8 (0x08C9D3BC reports a missing one),
-// 0x08854678 hands out the container, 0x088A6608 the object, and the virtual +0x3C of the holder's object supplies the
-// value stored in the field; v0 = that value. Read: the same through 0x088A65E8, the field is appended to a temporary
-// text at frame + 0 by 0x08A85B1C, assigned over a0 by 0x08A5BAD8 when a0 is not that temporary, and released by
-// 0x08A5B9EC; v0 = the release's result.
-void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, bool half) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 container = call(rt, ctx, 0x08854678u, {owner});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 object = call(rt, ctx, 0x088A6608u, {container});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 value = call_indirect(rt, ctx, word(rt, word(rt, subject) + 0x3Cu), {subject});
-        if (half) rt.memory().store16(object + field, static_cast<std::uint16_t>(value));
-        else rt.memory().store8(object + field, static_cast<std::uint8_t>(value));
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 container = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = half ? rt.memory().load16(object + field) : rt.memory().load8(object + field);
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-    const u32 temporary = word(rt, frame.at(0u));
-    if (text != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {text, temporary});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08852FC0: the same accessor for the half field at +0x10A, written out so that what every callee leaves in
 // v0, v1, a1 and f0 is kept (the next callee starts from it, and the last one's is what this function returns).
 void call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,

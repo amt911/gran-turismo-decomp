@@ -36,19 +36,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -60,7 +47,6 @@ inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { ret
 inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 // The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
@@ -68,20 +54,6 @@ inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominato
     if (denominator == 0) return numerator >= 0 ? -1 : 1;
     if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
     return numerator / denominator;
-}
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
 }
 
 } // namespace
@@ -126,63 +98,6 @@ inline void count_up(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
     ctx.gpr[3] = address;
     ctx.gpr[2] = 1u;
 }
-
-
-
-// func_08B14A18(owner, file, request) -> bytes read, 0 or -1: one read of a buffered stream. request = {buffer +0,
-// length +4}; the stream state file+0x10 holds {handle +0, base +4, offset +8, left +0xC, generation +0x10}. The
-// length is capped to what is left; when the generation func_08B14724 reports differs from the stream's,
-// func_08B129F4 resyncs it. With a positive generation the 64 KiB pages the read touches (base>>16 .. (base +
-// length-1)>>16) are checked one by one with func_08B12D50; if all are ready func_08B33E50 reads them and a full read
-// in an unchanged generation is kept. Otherwise (and with generation <= 0) func_08B1297C runs first and the read is
-// retried once. A negative result stores func_08B1830C's error code at file+4 and returns -1; a positive one is copied
-// (func_08B13DC8 from base + offset, then the import 0x08C7AAF8 over the buffer) and advances offset / left.
-void func_08B14A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    const std::uint32_t file = ctx.gpr[5];
-    const std::uint32_t request = ctx.gpr[6];
-    const std::uint32_t stream = word(rt, file + 0x10u);
-    const std::uint32_t buffer = word(rt, request);
-    std::uint32_t length = word(rt, request + 4u);
-    if (word(rt, stream + 0xCu) < length) length = word(rt, stream + 0xCu);
-    std::uint32_t generation = call_set(rt, ctx, 0x08B14724u, {owner, file, request});
-    if (generation != word(rt, stream + 0x10u)) {
-        call_set(rt, ctx, 0x08B129F4u, {owner, file, generation});
-        generation = word(rt, stream + 0x10u);
-    }
-    const auto read = [&] { return call_set(rt, ctx, 0x08B33E50u, {word(rt, stream), buffer, length}); };
-    const auto direct_read = [&]() -> std::optional<std::uint32_t> {
-        if (signed_of(generation) <= 0) return std::nullopt;
-        const std::uint32_t base = word(rt, stream + 4u);
-        const std::uint32_t last_page = ((length != 0u ? length - 1u : 0u) + base) >> 16;
-        for (std::uint32_t page = base >> 16; page <= last_page; ++page) {
-            if (call_set(rt, ctx, 0x08B12D50u, {owner, page}) == 0u) return std::nullopt;
-        }
-        const std::uint32_t got = read();
-        if (got != length || call_set(rt, ctx, 0x08B14724u, {owner, buffer, length}) != generation) return std::nullopt;
-        return got;
-    };
-    std::uint32_t got;
-    if (const auto direct = direct_read()) {
-        got = *direct;
-    } else {
-        call_set(rt, ctx, 0x08B1297Cu, {owner, file});
-        got = read();
-    }
-    if (signed_of(got) < 0) {
-        put(rt, file + 4u, call_set(rt, ctx, 0x08B1830Cu, {got}));
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    if (got != 0u) {
-        call_set(rt, ctx, 0x08B13DC8u, {word(rt, stream + 4u) + word(rt, stream + 8u), buffer, got});
-        call_set(rt, ctx, 0x08C7AAF8u, {buffer, got});
-        put(rt, stream + 0xCu, word(rt, stream + 0xCu) - got);
-        put(rt, stream + 8u, got + word(rt, stream + 8u));
-    }
-    ctx.gpr[2] = got;
-}
-
 
 // func_08B22E94(out, object, params) -> out: builds a derived state from object in two programs, then hands it to
 // func_08B215B8(out, object+2, values, bits, func_08B218A4(object)). Values are 16-bit lists {+2 count, +4 values};
@@ -342,7 +257,6 @@ void func_08B22E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B215B8u, {out, tag, used_values, used_bits, extra});
     ctx.gpr[2] = out;
 }
-
 
 } // namespace hot_batch_121
 } // namespace gt::game

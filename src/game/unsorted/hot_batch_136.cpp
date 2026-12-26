@@ -31,18 +31,6 @@ inline GuestResult call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     return result;
 }
 
-
-// Releases the shared string whose data pointer sits at `slot` (libstdc++ copy-on-write: rep 0xC before the data, count
-// at -4): unless it is the empty rep 0x08D74FD0, func_08B60804(&count, -1) steps the count and func_08B8542C(rep, alloc)
-// frees it when the old count was not positive. `alloc` is the stack byte the original passes as the allocator.
-void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t alloc) {
-    const std::uint32_t text = word(rt, slot);
-    const std::uint32_t rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
-    if (static_cast<std::int32_t>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {rep, alloc});
-}
-
 } // namespace
 
 } // namespace hot_batch_136

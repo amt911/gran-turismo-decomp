@@ -35,33 +35,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A `jal` whose arguments are a0-a3, t0-t3 in order: what the callee does not take stays as the caller had it.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`.
-inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr u32 kAssign = 0x08A5BAD8u;
-constexpr u32 kDestroy = 0x08A5B9ECu;
-// Its refcounted-string empty holder and the release helper next to it.
-constexpr u32 kEmptyHolder = 0x08D74FD0u;
-constexpr u32 kFreeString = 0x08B8542Cu;
-// The library's failed-assert helper; 0x08CB30B8 is its "HObject" text, 0x08CB39CC its "MDeclValue" one.
-constexpr u32 kAssert = 0x08A5BB7Cu;
-constexpr u32 kObjectText = 0x08CB30B8u;
-constexpr u32 kValueText = 0x08CB39CCu;
-
 // --- func_08C2B54C ---
 // 0x08C2B54C (a0 = a vector, a1 = another vector): the libstdc++ vector<12-byte element>::operator=(const vector&) —
 // returns a0. An element is {refcounted word +0, word +4, refcounted word +8}; the copy assignment of an element is

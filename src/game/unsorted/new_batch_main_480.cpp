@@ -49,19 +49,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-               std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// `c.lt.s f, 0; bc1tl; neg.s`: a NaN keeps its sign bit, which `fabsf` would clear.
-float magnitude_of(float value) { return value < 0.0f ? -value : value; }
-
 // --- 0x0881FEF4 ---------------------------------------------------------------------------------------------------
 // a1 = a mode, a2 = the output block (a pointer at +0 and four slots at +4 / +8 / +0xC / +0x10 to fill).
 //
@@ -128,8 +115,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // A guest call: v0 / v1 / f0 of the callee are what the next instruction sees.
 GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
@@ -137,15 +122,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
     return result;
-}
-
-// A guest call with the argument registers written like the original writes them before the jal (a0-a3, t0-t3).
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, target, arguments).v0;
 }
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them, the caller's values come back.
@@ -171,147 +147,11 @@ private:
     u32 ra_;
 };
 
-// --- the two sprite submissions 0x088C7948 / 0x088C9918 ------------------------------------------------------------
-//
-// The packed colour the submissions send: 255 unless `raw` is below `limit`; then the scaled value (raw * 0.125, or
-// raw / limit for the second) is used — negative answers 0, above 1.0 answers scaled * 255, and the range in between
-// stays 255. The word keeps the byte in bits 24..31 and 0xFFFFFF below it unless the value does not fit a byte.
-u32 sprite_colour(float raw, float limit, bool eighth) {
-    float value = std::bit_cast<float>(0x437F0000u);  // 255.0
-    if (raw < limit) {
-        const float scaled = eighth ? psp_mul(raw, std::bit_cast<float>(0x3E000000u)) : raw / limit;
-        if (scaled < 0.0f) {
-            value = 0.0f;
-        } else if (std::bit_cast<float>(0x3F800000u) < scaled) {
-            value = psp_mul(scaled, std::bit_cast<float>(0x437F0000u));
-        }
-    }
-    // trunc.w.s, then the 2^31 split the compiler uses for the saturating conversion.
-    u32 truncated;
-    if (std::bit_cast<float>(0x4F000000u) <= value) {
-        truncated = static_cast<u32>(gt::trunc_word(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
-    } else {
-        truncated = static_cast<u32>(gt::trunc_word(value));
-    }
-    return truncated < 0x100u ? ((truncated << 24u) | 0x00FFFFFFu) : 0xFFFFFFFFu;
-}
-
-// The four 0x18-byte vertices the submission fills at `out`; the first store (out + 8) sits in the delay slot of the
-// branch that picks the variant, so it happens on both. `second`: {0, 1.0}, {1.0, 1.0}, {0, 0}, {1.0} as the two w
-// words; otherwise {1.0, 1.0}, {0, 1.0}, {1.0, 0}, {0}. Every vertex carries the colour at +8 and three floats from
-// the projection blocks the two 0x08B5A668 calls left in the frame (0x20, 0x30, 0x50, 0x40).
-void sprite_vertices(Runtime &rt, u32 out, bool second, u32 colour, u32 base) {
-    const u32 one = 0x3F800000u;
-    put(rt, out + 0x08u, colour);
-    if (second) {
-        put(rt, out + 0x00u, 0u);
-        put(rt, out + 0x04u, one);
-        put(rt, out + 0x18u, one);
-        put(rt, out + 0x1Cu, one);
-        put(rt, out + 0x30u, 0u);
-        put(rt, out + 0x34u, 0u);
-        put(rt, out + 0x48u, one);
-    } else {
-        put(rt, out + 0x00u, one);
-        put(rt, out + 0x04u, one);
-        put(rt, out + 0x18u, 0u);
-        put(rt, out + 0x1Cu, one);
-        put(rt, out + 0x30u, one);
-        put(rt, out + 0x34u, 0u);
-        put(rt, out + 0x48u, 0u);
-    }
-    put(rt, out + 0x20u, colour);
-    put(rt, out + 0x38u, colour);
-    put(rt, out + 0x4Cu, 0u);
-    put(rt, out + 0x50u, colour);
-    put(rt, out + 0x0Cu, word(rt, base + 0x20u));
-    put(rt, out + 0x10u, word(rt, base + 0x24u));
-    put(rt, out + 0x14u, word(rt, base + 0x28u));
-    put(rt, out + 0x24u, word(rt, base + 0x30u));
-    put(rt, out + 0x28u, word(rt, base + 0x34u));
-    put(rt, out + 0x2Cu, word(rt, base + 0x38u));
-    put(rt, out + 0x3Cu, word(rt, base + 0x50u));
-    put(rt, out + 0x40u, word(rt, base + 0x54u));
-    put(rt, out + 0x44u, word(rt, base + 0x58u));
-    put(rt, out + 0x54u, word(rt, base + 0x40u));
-    put(rt, out + 0x58u, word(rt, base + 0x44u));
-    put(rt, out + 0x5Cu, word(rt, base + 0x48u));
-}
-
-// The two submissions' common work, in the original's order: poke 1.0 into the first of the four 16-byte vertices at
-// a1, ask 0x08B5A668 for the two projection blocks in the frame (the alpha is the frame's 0x18 value, so the colour is
-// built between them), take a 0x60-byte display-list block, spin, transform each vertex into the frame through
-// 0x08B5A7F0, fill the 0x60-byte vertex block and submit it through the graphics library.
-void sprite_submit(Runtime &rt, AllegrexContext &ctx, u32 base, bool second, float limit, bool eighth) {
-    const u32 vertices = ctx.gpr[5];
-    const u32 one = 0x3F800000u;
-    ctx.gpr[20] = vertices;  // s4
-    put_float(rt, vertices + 0xCu, std::bit_cast<float>(one));
-    call_set(rt, ctx, 0x08B5A668u, {0u, base, vertices, 0u, 0u});
-    call_set(rt, ctx, 0x08B5A668u, {1u, base + 0x10u, base, 0u, 0u});
-    const u32 colour = sprite_colour(float_at(rt, base + 0x18u), limit, eighth);
-    const u32 out = call_set(rt, ctx, 0x08B550E0u, {0x60u});
-    call_set(rt, ctx, 0x08B56A00u, {0u});
-    ctx.gpr[17] = out;     // s1
-    ctx.gpr[21] = colour;  // s5
-    // The original's fixed four-pass delay: `v0 = 4`, then `v0 -= 1; bnez v0, self; v0 -= 1` — v0 ends at -1.
-    ctx.gpr[2] = 4u;
-    ctx.gpr[2] -= 1u;
-    while (ctx.gpr[2] != 0u) ctx.gpr[2] -= 1u;
-    ctx.gpr[2] -= 1u;
-    for (u32 i = 0u; i < 4u; ++i) {
-        put_float(rt, vertices + i * 16u + 0xCu, std::bit_cast<float>(one));
-        call_set(rt, ctx, 0x08B5A7F0u, {base + 0x20u + i * 16u, vertices + i * 16u});
-    }
-    sprite_vertices(rt, out, second, colour, base);
-    call_set(rt, ctx, 0x08B569A0u, {out + 0x48u});
-    call_set(rt, ctx, 0x08B56510u, {out + 0x48u});
-    call_set(rt, ctx, 0x08B555F8u, {out});
-    call_set(rt, ctx, 0x08B556A0u, {0u, 0u, 0x103u, 0u, 3u, 0x103u});
-    call_set(rt, ctx, 0x08B55588u, {4u, 4u});
-    call_set(rt, ctx, 0x08B56940u, {4u});
-}
-
 // 0x088C7948 (a0 unused, a1 = four 16-byte vertices, a2 = a flag masked to a byte): the second vertex variant is
 // taken when the low byte of a2 is set, and the alpha is the frame's 0x18 value scaled by 1/8 under 8.0.
 
 // 0x088C9918 (a0 unused, a1 = four 16-byte vertices, a2 = the variant flag): the same submission with the alpha
 // scaled by 1/12 under 12.0 and the second variant taken when a2 is zero.
-
-// --- the Adhoc matching member list 0x08A3013C ----------------------------------------------------------------------
-//
-// a0 = the output holder. The engine the global 0x08CF6648 points at is asked (0x08B09A04, then 0x08B2FC48) for up
-// to 0x10 records of 0x98 bytes at sp+0x20; a count of 0 or less ends the function (v0 = that count). The count sizes
-// a vector at sp+0x1C (0x08A98C1C) and a variable-length array of 4-byte holders just below the frame (0x08A6BA44
-// each). Per record four labelled parts are appended to its holder — the 64-bit value at +0/+4 through 0x08A5DEE8,
-// the text at +0x10 through 0x08B85EB8 and 0x08A6D2D4, the word at +8 through 0x08A85B1C, the byte at +0x90 through
-// 0x08A97A6C — and the holder is assigned into the vector's element `index` (0x08A76ABC, then 0x08A5BAD8). The vector
-// then replaces *out (0x08A5BAD8); the array's holders and the vector are destroyed, the array in reverse order.
-// The string cell a text part builds is released like 0x08B85EB8's other callers: skipped when its data pointer is the
-// shared empty cell 0x08D74FD0, else 0x08B60804(data - 4, -1) and, when that is not positive, 0x08B8542C(data - 0xC, sp).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 frame_base) {
-    if (data - 0xCu == 0x08D74FD0u) return;
-    const u32 references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame_base});
-}
-
-
-// --- the byte-code interpreter 0x08B73410 --------------------------------------------------------------------------
-//
-// a0 = byte stream, a1 = its end, a2 = state, a3 = the 0x99C-byte machine object. Each round reads one opcode byte:
-//   0x00..0x2F  the jump table at 0x08C967FC (data, decoded below),
-//   0x30..0x3F  the unknown-opcode handler 0x08B77B04(0, end, accumulator, out), v0 = its result and return,
-//   0x40..0x7F  accumulator += (opcode & 0x3F) * word(out+0x9B8)          (the `mtlo`/`madd` pair's low word),
-//   0x80..0xBF  entry[opcode & 0x3F] = {word(out+0x9B4) * decoded, 1},
-//   0xC0..0xFF  entry[opcode & 0x3F] = {kept value, 0}.
-// The loop ends when the next position reaches `end` (unsigned) or the accumulator stops being below word(state+0x4D0);
-// v0 is then 0. `out+0x998` is cleared on entry, `out+0x9C0` is the mode byte case 0x01 hands to 0x08B72704/0x08B72830,
-// and the pushed frames of case 0x0A stay below sp for the rest of the run (the epilogue reloads sp from fp).
-// Saved: s4 = end, s3 = state, s1 = out; s0 is the mode byte case 0x01 loads, s5 the recycled frame of cases 0x0A/0x0B.
-void copy_machine(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset < 0x99Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-}
-
 
 } // namespace
 } // namespace new_batch_main_468
@@ -354,45 +194,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// A guest call with float arguments in $f12-$f14 and a float result in $f0.
-GuestResult call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                   std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // --- 0x089FA8B4 ---
-
-// The colour conversion the original applies to each component: below zero gives 0, up to one scales by
-// 255 (truncated toward zero), above one clamps at 255. NaN takes the scaling path, as `c.lt.s`
-// against 0 and 1 both answer false; trunc.w.s of the NaN is the PSP's 0x7FFFFFFF.
-u32 component_byte(AllegrexContext &ctx, float value) {
-    if (value < 0.0f) return ctx.fpu_float_to_word(0.0f, 1u);
-    if (!(1.0f < value)) return ctx.fpu_float_to_word(psp_mul(value, 255.0f), 1u);
-    return ctx.fpu_float_to_word(255.0f, 1u);
-}
-
-// `dst = *scratch` unless they are the same holder, then the scratch is destroyed (the original's
-// func_08A5BAD8 / func_08A5B9EC pair).
-void hand_back(Runtime &rt, AllegrexContext &ctx, u32 dst, u32 scratch) {
-    if (dst != scratch) call(rt, ctx, 0x08A5BAD8u, {dst, word(rt, scratch)});
-    call(rt, ctx, 0x08A5B9ECu, {scratch});
-}
-
-// The reference-counted release of a std::string's representation (the same sequence as
-// src/game/adhoc/value.cpp's string_release): the shared empty representation is left alone, a
-// positive last count stops it, otherwise the allocation at chars - 0xC is freed with `allocator`.
-void string_release(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 allocator) {
-    const u32 representation = chars - 0xCu;
-    if (representation == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {representation, allocator});
-}
 
 // --- 0x088F7D54 ---
 
@@ -437,22 +239,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The TZ state the parser fills: two 0x1C-byte zone records from 0x08CE11FC (kind byte +0, the M rule's month / week /
-// day at +4 / +8 / +0xC, the rule's seconds at +0x10), each record's +0x18 word the zone's offset in seconds, and the two
-// name pointers at +0x3C / +0x40 of the block.
-constexpr u32 kZoneRecords = 0x08CE11FCu;              // `addiu $v1, $s6, 0x4CFC` (also `[$s6 + 0x4CFC]`)
-constexpr u32 kZoneRecord1 = kZoneRecords + 0x1Cu;     // the second record
-constexpr u32 kZoneFirstText = kZoneRecords + 0x10u;   // `addiu $s2, $v0, 0x4D0C`: record 0 + 0x10
-constexpr u32 kZoneStdOffset = kZoneRecords + 0x18u;   // `sw $t0, 0x18($v0)`
-constexpr u32 kZoneDstOffset = kZoneRecords + 0x34u;   // `sw $a2, 0x34($v0)`
-constexpr u32 kZoneStdName = 0x08CE1238u;              // `addiu $v0, $a1, 0x4D38`
-constexpr u32 kZoneDstName = kZoneStdName + 4u;        // `sw $v0, 0x4($a0)`
 
 // ---- 0x08B7E8D8: tzset ----------------------------------------------------------------------------------------------
 //
@@ -520,17 +306,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return result.v0;
 }
 
-// Sign-extended low byte, as `seb`.
-inline s32 signed_byte(u32 value) { return static_cast<std::int8_t>(value & 0xFFu); }
-
-// One character from a script stream: { object at +0 whose virtual slot 0x24 answers when the cursor is spent,
-// cursor at +8, end at +0xC }. The byte is unsigned (`lbu`); -1 means the stream is spent.
-u32 stream_byte(Runtime &rt, AllegrexContext &ctx, u32 stream) {
-    const u32 cursor = word(rt, stream + 8u);
-    if (cursor < word(rt, stream + 0xCu)) return rt.memory().load8(cursor);
-    return call_indirect(rt, ctx, word(rt, word(rt, stream) + 0x24u), {stream});
-}
-
 struct NativeShape {
     u32 frame_size;    // the original's `addiu $sp, $sp, -N`
     u32 first_table;   // descriptor offset of the copy taken before 0x08C5C4B4
@@ -538,251 +313,6 @@ struct NativeShape {
     u32 count;         // words in both copies (also the parser's argument count, t1)
     u32 output_slot;   // word index in the caller's output array (t1) that receives the parser's index
 };
-
-void script_native(Runtime &rt, AllegrexContext &ctx, const NativeShape &shape) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 pair1 = ctx.gpr[5];
-    const u32 pair2 = ctx.gpr[6];
-    const u32 object = ctx.gpr[7];
-    const u32 flags = ctx.gpr[8];
-    const u32 output = ctx.gpr[9];
-
-    GuestFrame frame(ctx, shape.frame_size);
-    const u32 table = frame.at(0x1Cu);                                   // `count` argument-descriptor words
-    const u32 slot_output = frame.at(shape.frame_size - 0x4Cu);           // 0x54 / 0x64: the caller's t1
-    const u32 slot_value = frame.at(shape.frame_size - 0x40u);            // 0x60 / 0x70: the returned v0
-    const u32 slot_other = frame.at(shape.frame_size - 0x3Cu);            // 0x64 / 0x74: the returned v1
-    const u32 slot_length = frame.at(shape.frame_size - 0x48u);           // 0x58 / 0x68: strlen of the walked text
-    const u32 slot_pointer = frame.at(shape.frame_size - 0x50u);          // 0x50 / 0x60: the walk's text cursor
-
-    u32 stream2 = word(rt, pair1);        // A: s6, the second stream
-    u32 second_object = word(rt, pair2);  // A: s2, the second pair's object
-    u32 value = word(rt, pair1 + 4u);     // A: s5, the first pair's value (later the parser's v0)
-    u32 next = word(rt, pair2 + 4u);      // A: s4, the second pair's value
-
-    put(rt, slot_output, output);
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D77478u});
-    put(rt, slot_value, 0u);
-    put(rt, slot_other, 0u);
-
-    const u32 holder = word(rt, object + 0x6Cu);
-    const u32 entries = word(rt, holder + 8u);
-    u32 entry = 0u;
-    if (index < entries) entry = word(rt, word(rt, holder + 4u) + index * 4u);
-    if (index >= entries || entry == 0u) {  // func_08B5A9FC: out-of-range, it does not return
-        call(rt, ctx, 0x08B5A9FCu, {object + 0x6Cu});
-        return;
-    }
-
-    call(rt, ctx, 0x08B64C80u, {object + 0x6Cu});
-    const u32 descriptor = word(rt, entry + 8u);
-    for (u32 i = 0u; i < shape.count; ++i) {
-        put(rt, table + 4u * i, word(rt, descriptor + shape.first_table + 4u * i));
-    }
-    put(rt, frame.at(0x18u), value);
-    put(rt, frame.at(0x14u), stream2);
-    put(rt, frame.at(0x10u), next);
-    put(rt, frame.at(0x0Cu), second_object);
-
-    // a0/a1/a2: the two pairs and the caller's a0, a3: the parser's index output (frame+0), t0: the copied table
-    // (it also writes the index there), t1: the count, t2: the object, t3: the flag word.
-    const GuestResult parsed = call_guest(rt, ctx, 0x08C5C4B4u,
-        {a0, frame.at(0x14u), frame.at(0x0Cu), frame.at(0u), table, shape.count, object, flags}, {});
-    ctx.gpr[2] = parsed.v0;
-    ctx.gpr[3] = parsed.v1;
-
-    value = parsed.v0;
-    u32 current = parsed.v1;
-    put(rt, frame.at(shape.frame_size - 0x60u), parsed.v0);
-    put(rt, frame.at(shape.frame_size - 0x5Cu), parsed.v1);
-    put(rt, frame.at(0x14u), parsed.v0);
-    put(rt, frame.at(0x18u), parsed.v1);
-
-    u32 first = 0u;      // A: s1, a character of the first stream
-    u32 s0_value = 0u;   // A: s0, a character of the second one
-
-    if (word(rt, flags) != 0u) {
-        first = parsed.v1;
-        stream2 = second_object;
-        s0_value = next;
-    } else {
-        if (parsed.v0 == 0u) {
-            first = parsed.v1;
-            current = 0xFFFFFFFFu;
-        } else if (parsed.v1 == 0xFFFFFFFFu) {
-            current = stream_byte(rt, ctx, parsed.v0);
-            if (current != 0xFFFFFFFFu) {
-                first = current;
-            } else {
-                first = 0xFFFFFFFFu;
-                value = 0u;
-            }
-        } else {
-            first = parsed.v1;
-            current = parsed.v1;
-        }
-
-        // A: s6 becomes 0 here; the second pair (s2/s4) is reduced the same way into s6 and s4.
-        stream2 = 0u;
-        u32 second = 0xFFFFFFFFu;
-        if (second_object != 0u) {
-            if (next == 0xFFFFFFFFu) next = stream_byte(rt, ctx, second_object);
-            if (next != 0xFFFFFFFFu) {
-                stream2 = second_object;
-                second = next;
-            }
-        }
-
-        if ((current == 0xFFFFFFFFu) == (second == 0xFFFFFFFFu)) {
-            s0_value = next;
-        } else {
-            // The pair disagrees: walk the text the parser selected (table+4*index).
-            const u32 selected = word(rt, frame.at(0u));
-            const u32 text = word(rt, table + 4u * selected);
-            const u32 length = call(rt, ctx, 0x08B35F60u, {text});
-            const u32 walker = word(rt, entry + 8u);
-            for (u32 i = 0u; i < shape.count; ++i) {
-                put(rt, table + 4u * i, word(rt, walker + shape.second_table + 4u * i));
-            }
-            const u32 text2 = word(rt, table + 4u * selected);
-            const s32 terminator = static_cast<std::int8_t>(rt.memory().load8(text2 + length));
-            u32 expected = 0xFFFFFFFFu;  // a1 = seb(s1), or -1 when there is no first stream
-            if (value != 0u) {
-                if (first == 0xFFFFFFFFu) {
-                    first = stream_byte(rt, ctx, value);
-                    if (first != 0xFFFFFFFFu) expected = static_cast<u32>(signed_byte(first));
-                } else {
-                    expected = static_cast<u32>(static_cast<s32>(signed_byte(first)));
-                }
-            }
-            if (static_cast<u32>(terminator) == expected) {
-                // The terminator matches: strlen of the same text, then the walk below (which runs only if the text
-                // grew in between), then `s1 = s0; s0 = s2`.
-                const u32 length2 = call(rt, ctx, 0x08B35F60u, {text2});
-                put(rt, slot_length, length2);
-                u32 walk_s0 = first;   // A: s0 = s1
-                u32 walk_s2 = next;    // A: s2 = s4
-                u32 counter = length;  // A: s3 = fp
-                if (length < length2) {
-                    u32 w_s0 = first;
-                    u32 w_s1 = first;
-                    u32 w_s2 = next;
-                    u32 w_s3 = length;
-                    u32 w_s5 = value;
-                    u32 w_s6 = stream2;
-                    u32 cursor = text2 + length;
-                    put(rt, slot_pointer, cursor);
-                    for (;;) {
-                        // One character from each stream (A: s5/s0 and s6/s2).
-                        if (w_s5 == 0u) {
-                            w_s1 = w_s0;
-                            w_s0 = 0xFFFFFFFFu;
-                        } else {
-                            w_s1 = w_s0;
-                            if (w_s0 == 0xFFFFFFFFu) {
-                                w_s0 = stream_byte(rt, ctx, w_s5);
-                                if (w_s0 != 0xFFFFFFFFu) {
-                                    w_s1 = w_s0;
-                                } else {
-                                    w_s1 = 0xFFFFFFFFu;
-                                    w_s5 = 0u;
-                                }
-                            }
-                        }
-                        u32 probe = 0xFFFFFFFFu;  // v0 = value+1 below; 0 = no second character
-                        if (w_s6 != 0u) {
-                            if (w_s2 == 0xFFFFFFFFu) {
-                                w_s2 = stream_byte(rt, ctx, w_s6);
-                                probe = w_s2;
-                                if (w_s2 == 0xFFFFFFFFu) w_s6 = 0u;
-                            } else {
-                                probe = w_s2;
-                            }
-                        }
-                        const bool first_spent = w_s0 == 0xFFFFFFFFu;
-                        probe += 1u;
-                        w_s0 = w_s1;
-                        if (first_spent == (probe == 0u)) break;  // both streams agree: done
-                        // Compare the text's byte with the first stream's character.
-                        const s32 text_byte = static_cast<std::int8_t>(rt.memory().load8(word(rt, slot_pointer)));
-                        u32 expect = 0xFFFFFFFFu;
-                        if (w_s5 != 0u) {
-                            if (w_s1 == 0xFFFFFFFFu) {
-                                const u32 fetched = stream_byte(rt, ctx, w_s5);
-                                if (fetched != 0xFFFFFFFFu) {
-                                    w_s0 = fetched;
-                                    expect = static_cast<u32>(signed_byte(fetched));
-                                } else {
-                                    w_s5 = 0u;
-                                }
-                            } else {
-                                expect = static_cast<u32>(signed_byte(w_s1));
-                            }
-                        }
-                        if (static_cast<u32>(text_byte) != expect) break;
-                        // Equal: consume one character of the first stream and advance the text cursor.
-                        if (w_s5 != 0u) {
-                            const u32 at = word(rt, w_s5 + 8u);
-                            if (at < word(rt, w_s5 + 0xCu)) {
-                                put(rt, w_s5 + 8u, at + 1u);
-                            } else {
-                                call_indirect(rt, ctx, word(rt, word(rt, w_s5) + 0x28u), {w_s5});
-                            }
-                            w_s0 = 0xFFFFFFFFu;
-                        }
-                        w_s3 += 1u;
-                        cursor = word(rt, slot_pointer) + 1u;
-                        put(rt, slot_pointer, cursor);
-                        if (word(rt, slot_length) != w_s3) continue;
-                        break;
-                    }
-                    walk_s0 = w_s0;
-                    walk_s2 = w_s2;
-                    counter = w_s3;
-                }
-                if (word(rt, slot_length) != counter) put(rt, flags, word(rt, flags) | 4u);
-                first = walk_s0;
-                s0_value = walk_s2;
-            } else {
-                s0_value = next;
-            }
-        }
-    }
-
-    // Tail: the parser's index goes to the caller's output array when no flag is set.
-    if (word(rt, flags) == 0u) put(rt, word(rt, slot_output) + 4u * shape.output_slot, word(rt, frame.at(0u)));
-
-    // One more character from the first stream, then from the second one; bit 1 says the two disagree.
-    u32 fetched = 0xFFFFFFFFu;
-    if (value != 0u) {
-        if (first == 0xFFFFFFFFu) {
-            fetched = stream_byte(rt, ctx, value);
-            if (fetched != 0xFFFFFFFFu) {
-                first = fetched;
-            } else {
-                first = 0xFFFFFFFFu;
-                value = 0u;
-            }
-        } else {
-            fetched = first;
-        }
-    }
-    if (stream2 == 0u) {
-        s0_value = 0xFFFFFFFFu;
-    } else if (s0_value == 0xFFFFFFFFu) {
-        s0_value = stream_byte(rt, ctx, stream2);
-    }
-    if (fetched != 0xFFFFFFFFu) {
-        if (s0_value != 0xFFFFFFFFu) put(rt, flags, word(rt, flags) | 2u);
-    } else if (s0_value == 0xFFFFFFFFu) {
-        put(rt, flags, word(rt, flags) | 2u);
-    }
-
-    put(rt, slot_value, value);
-    put(rt, slot_other, first);
-    ctx.gpr[2] = word(rt, slot_value);
-    ctx.gpr[3] = word(rt, slot_other);
-}
 
 } // namespace
 
@@ -835,47 +365,6 @@ Pair pair_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
     const GuestResult result = call_keep(rt, ctx, target, arguments, floats);
     return {result.v0, result.v1};
 }
-void park(Runtime &rt, u32 at, Pair pair) {
-    put(rt, at, pair.first);
-    put(rt, at + 4u, pair.second);
-}
-
-// The quaternion product the compiler inlines four times (x, y, z, w at +0, +4, +8, +0xC): `out` = a * b, one multiply and one
-// add/sub per instruction in the asm's own order — the rounding of each step is part of the result.
-void quat_product(Runtime &rt, u32 out, u32 a, u32 b) {
-    const float a0 = float_at(rt, a), a1 = float_at(rt, a + 4u), a2 = float_at(rt, a + 8u), a3 = float_at(rt, a + 0xCu);
-    const float b0 = float_at(rt, b), b1 = float_at(rt, b + 4u), b2 = float_at(rt, b + 8u), b3 = float_at(rt, b + 0xCu);
-    const float t10 = psp_mul(a0, b2), t15 = psp_mul(a0, b0), t14 = psp_mul(a2, b1), t11 = psp_mul(a1, b0);
-    float x = psp_mul(a1, b2);  // f2
-    float w = psp_mul(a3, b3);  // f3
-    float z = psp_mul(a2, b0);  // f1
-    float y = psp_mul(a0, b1);  // f0
-    x = x - t14;
-    const float t4 = psp_mul(a0, b3);
-    w = w - t15;
-    y = y - t11;
-    z = z - t10;
-    const float t10b = psp_mul(a1, b1);
-    const float t5 = psp_mul(a1, b3);
-    const float t6 = psp_mul(a2, b3);
-    const float t8 = psp_mul(a3, b0);
-    const float t7 = psp_mul(a2, b2);
-    const float t9 = psp_mul(a3, b1);
-    w = w - t10b;
-    const float t13 = psp_mul(a3, b2);
-    x = x + t4;
-    z = z + t5;
-    y = y + t6;
-    w = w - t7;
-    x = x + t8;
-    z = z + t9;
-    y = y + t13;
-    put_float(rt, out + 0xCu, w);
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, z);
-    put_float(rt, out + 8u, y);
-}
-
 // 0x08AFED50 (a0 = object, a1 = quaternion output, a2 = vec3 output, f12 = an angle): nothing when the float at +0x60 of the
 // object's +0xD8 member is zero (v0 = that member). Otherwise the vec3 out receives vec3(a0 + 0x20) + angle * vec3(a0 + 0x38) and
 // the quaternion goes through four stages: each one scales the vec4 {a0[0x50..0x58], 0} by 0.5 and multiplies it into the quaternion

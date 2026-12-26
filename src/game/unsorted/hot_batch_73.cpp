@@ -32,40 +32,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-// Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-void pair_call_b(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t pairs, std::uint32_t callee) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t second = ctx.gpr[6], third = ctx.gpr[7];
-    const std::uint32_t third_lo = word(rt, third);
-    const std::uint32_t second_hi = word(rt, second + 4u);
-    const std::uint32_t second_lo = word(rt, second);
-    const std::uint32_t static_hi = word(rt, pairs + 4u);
-    const std::uint32_t static_lo = word(rt, pairs);
-    const std::uint32_t third_hi = word(rt, third + 4u);
-    put(rt, frame.at(0x14u), second_hi);
-    put(rt, frame.at(0x10u), second_lo);
-    put(rt, frame.at(0x0Cu), third_hi);
-    put(rt, frame.at(8u), third_lo);
-    put(rt, frame.at(0u), static_lo);
-    put(rt, frame.at(4u), static_hi);
-    ctx.gpr[2] = call_guest(rt, ctx, callee, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
-}
-
-// Init handle: this[0] = this[1] = 0, byte this[8] = 0 (that one before the call), then initialiser(this, a2 + a1[3], 0);
-// a3 and t0-t3 reach the initialiser as they came. v0 = this.
-void init_handle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t initialiser) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t offset = word(rt, ctx.gpr[5] + 12u);
-    put(rt, self, 0u);
-    const std::uint32_t where = ctx.gpr[6] + offset;
-    put(rt, self + 4u, 0u);
-    rt.memory().store8(self + 8u, 0u);
-    (void)call_guest(rt, ctx, initialiser, {self, where, 0u});
-    ctx.gpr[2] = self;
-}
-
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
 // the value; the result replaces *p, and is v0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as func_08C3FEB8 /
@@ -98,17 +64,6 @@ void clamp_step(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, p, result);
     ctx.gpr[2] = result;
-}
-
-// Node initialisers: this[0] = a1, this[1] = *a2, this[2] = a2[1], this[3] = 0, then a per-type routine (tail call).
-void node_init_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
-    const std::uint32_t self = ctx.gpr[4], pair = ctx.gpr[6];
-    const std::uint32_t first = word(rt, pair), second = word(rt, pair + 4u);
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 8u, second);
-    put(rt, self + 4u, first);
-    put(rt, self + 12u, 0u);
-    tail_call(ctx, target, {});
 }
 
 } // namespace

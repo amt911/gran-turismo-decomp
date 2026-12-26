@@ -35,16 +35,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-// A call with float arguments (f12, f13, ...), result in f0.
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // The compiler's virtual call: `lw v1, 0(object); lw v0, offset(v1); jalr v0` — v1 is the table at the call.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
     const u32 table = word(rt, object);
@@ -55,8 +45,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
 }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 u32 load8u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // ---------------------------------------------------------------------------------------------------
 // 0x088D2098 (a0 = destination record, a1 = source record): a partial copy of a 0x314-byte packed record. The
 // original copies it as three overlapping 16-byte-block runs — source +0x09..+0xC9 into +0xC, +0xC9..+0x1C9 into
@@ -72,16 +60,6 @@ void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, s
 // record's +0x2C come from 0x089299C8 / 0x089299D0, and the object's own virtual slots answer a feature mask at
 // +0x30 (slot 0x18 with 1, 2, 0x20 and — only while bits 2 and 4 of the mask are clear — 4, 8; or, when word(+8)
 // is set, slot 0x28 with 8, 0xA, 0xC and slot 0x1C with 0x12). v0 and +0x38 are the mask with +0x34's bits cleared.
-
-// ---------------------------------------------------------------------------------------------------
-// 0x08C5BA40 (out = a0, state = a1, source = a2, c = a3, t0, begin = t1, end = t2): the format-string scanner.
-// `state` is {stream word at +0, byte at +4} (the byte is set when a 0xFF went out, and its characters are then
-// skipped). Every byte of [begin, end) is converted (convert_character) and written to the stream at state[0],
-// whose buffer is flushed through virtual slot 0x34 when full. '%' hands the escape to the stream's virtual slot 8
-// with (out, state, source, c, t0, character, 0), or — for "%E<c>" / "%O<c>" — with the character behind the
-// letter in t1 and the letter in t2. v0 = the state word, v1 = the state byte.
-constexpr u32 kConversionCache = 0x11Du;  // the table object's 256-byte cache, per source byte
-
 
 // ---------------------------------------------------------------------------------------------------
 // 0x08B472AC (a0 = object with a list at +0x2C): the list's count (func_08B1FDB0) sizes two arrays on the stack —
@@ -151,14 +129,6 @@ void func_08B472AC(Runtime &rt, AllegrexContext &ctx) {
         result = call_virtual(rt, ctx, self, 0xA4u, {self, word(rt, object)}).v0;
     }
     ctx.gpr[2] = result;
-}
-
-// ---------------------------------------------------------------------------------------------------
-void release_wide_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_cell, u32 flag_slot, u32 destroy) {
-    if (data - 0xCu == empty_cell) return;
-    const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(references) > 0) return;
-    (void)call(rt, ctx, destroy, {data - 0xCu, flag_slot});
 }
 
 // 0x088B0818 (a0 = object with a red-black tree at +8 under the lock +0x20, a1 = key string, a2 = pair {object,

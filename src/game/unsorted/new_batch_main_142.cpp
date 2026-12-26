@@ -30,8 +30,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
 // ---- func_08AFED50 ---------------------------------------------------------------------------------------------------
 // The object's vector helpers return a two-word result (v0, v1) that the caller parks in the frame and passes on by address.
 struct Pair {
@@ -43,51 +41,6 @@ Pair call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
     const GuestResult r = call_full(rt, ctx, target, arguments, floats);
     return {r.v0, r.v1};
 }
-void park(Runtime &rt, u32 at, Pair p) {
-    put(rt, at, p.v0);
-    put(rt, at + 4u, p.v1);
-}
-
-// The inlined cross product of two 4-float vectors: `pair` holds the pointers (q, r); the result goes to out[0..3].
-void cross_into(Runtime &rt, u32 pair, u32 out) {
-    const u32 q = word(rt, pair);
-    const u32 r = word(rt, pair + 4u);
-    const float q0 = float_at(rt, q), q1 = float_at(rt, q + 4u), q2 = float_at(rt, q + 8u), q3 = float_at(rt, q + 0xCu);
-    const float r0 = float_at(rt, r), r1 = float_at(rt, r + 4u), r2 = float_at(rt, r + 8u), r3 = float_at(rt, r + 0xCu);
-    const float t10 = psp_mul(q0, r2);
-    const float t15 = psp_mul(q0, r0);
-    const float t14 = psp_mul(q2, r1);
-    const float t11 = psp_mul(q1, r0);
-    float x = psp_mul(q1, r2);   // f2
-    float w = psp_mul(q3, r3);   // f3
-    float z = psp_mul(q2, r0);   // f1
-    float y = psp_mul(q0, r1);   // f0
-    x = x - t14;
-    const float t4 = psp_mul(q0, r3);
-    w = w - t15;
-    y = y - t11;
-    z = z - t10;
-    const float t10b = psp_mul(q1, r1);
-    const float t5 = psp_mul(q1, r3);
-    const float t6 = psp_mul(q2, r3);
-    const float t8 = psp_mul(q3, r0);
-    const float t7 = psp_mul(q2, r2);
-    const float t9 = psp_mul(q3, r1);
-    w = w - t10b;
-    const float t13 = psp_mul(q3, r2);
-    x = x + t4;
-    z = z + t5;
-    y = y + t6;
-    w = w - t7;
-    x = x + t8;
-    z = z + t9;
-    y = y + t13;
-    put_float(rt, out + 0xCu, w);
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, z);
-    put_float(rt, out + 8u, y);
-}
-
 struct Pass {
     u32 first_a1;                // a1 of the first helper (a0 is the frame vector E0)
     u32 park_a, park_b;          // where its result and the next one are parked
@@ -96,26 +49,6 @@ struct Pass {
     u32 park_c, park_d;
     u32 tmp, res, mid;           // the three vectors the fold works on
 };
-
-// One of the three identical rounds: a vector built from the frame vector E0 is scaled and crossed, folded through the object's
-// helpers and the result applied to the running vector at s4.
-void round_of_func_08AFED50(Runtime &rt, AllegrexContext &ctx, u32 self, u32 s2, u32 s7, u32 s4, u32 e0, const Pass &p) {
-    park(rt, p.park_a, call_pair(rt, ctx, 0x08BAC248u, {e0, p.first_a1}));
-    const Pair b = call_pair(rt, ctx, 0x08C45FE0u, {p.park_a}, {0.5f});
-    park(rt, p.park_b, b);
-    cross_into(rt, b.v1, p.cross_out);
-    call(rt, ctx, 0x08C466E0u, {p.cross_buf, p.park_b, p.cross_out, b.v1});
-    park(rt, p.park_c, call_pair(rt, ctx, 0x08C45EF0u, {p.cross_buf}, {p.scale}));
-    park(rt, p.park_d, call_pair(rt, ctx, 0x08C45FF8u, {self, p.park_c}));
-    const u32 holder = call(rt, ctx, 0x08C45DD8u, {p.park_d});
-    const u32 inner = word(rt, holder + 4u);
-    call(rt, ctx, 0x08C466E0u, {p.tmp, inner, word(rt, inner + 4u)});
-    call(rt, ctx, 0x08C4669Cu, {p.res, word(rt, holder), p.tmp});
-    call(rt, ctx, 0x08C4677Cu, {p.mid, p.res});
-    call(rt, ctx, 0x08AFE3F8u, {self, s2, p.mid});
-    const Pair e = call_pair(rt, ctx, 0x08C45E2Cu, {s2, s7});
-    call(rt, ctx, 0x08C468E4u, {s4, e.v0, e.v1});
-}
 
 // 0x08AFED50 (a0 = object, a1 = out vector, a2 = a pointer, f12 = an angle): nothing when the float at +0x60 of the object's
 // +0xD8 member is zero. Otherwise three rounds of the fold above (the first from the object's vector at +0x50) and a last

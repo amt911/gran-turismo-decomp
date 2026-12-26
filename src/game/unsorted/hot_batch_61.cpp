@@ -18,11 +18,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-constexpr std::uint32_t kAssignHolder = 0x08A61584u;  // (dest *holder, source *holder)
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu; // gt::core::holder_destroy
-constexpr std::uint32_t kFree = 0x08A5BC54u;          // (object, size, alignment)
-constexpr std::uint32_t kNil = 0x08A76AA0u;           // (holder *out): out = the global nil (src/game/adhoc/array.cpp)
-
 } // namespace
 
 // func_08B17308(this): when the byte +0x19DD is set, the words +0x19F0 and +0x19EC are cleared, func_08B28C74(this + 0x1984) and

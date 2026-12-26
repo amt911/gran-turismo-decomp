@@ -52,18 +52,6 @@ void func_08B590D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuState + 0x34u, 0u);
 }
 
-// func_08B58E84(a0): s = a0, or the state's word +0x2D4 when a0 is 0. func_08C7AAD8() and func_08C7AC48(0) run (imports), then the state's word +0x34 =
-// func_08C7AC40(s[2], 0, state[0x30], 0). v0 = that.
-void func_08B58E84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t object = ctx.gpr[4];
-    if (object == 0u) object = word(rt, kGuState + 0x2D4u);
-    (void)call_guest(rt, ctx, 0x08C7AAD8u, {});
-    (void)call_guest(rt, ctx, 0x08C7AC48u, {0u});
-    const std::uint32_t result = call_guest(rt, ctx, 0x08C7AC40u, {word(rt, object + 8u), 0u, word(rt, kGuState + 0x30u), 0u});
-    put(rt, kGuState + 0x34u, result);
-    ctx.gpr[2] = result;
-}
-
 // func_08B0C650(a0, a1): n = func_08B0C43C(a0, a1); -1 when n is 0, else a tail call to n->vtable[0x84 / 4](n, a0, a1, 1).
 void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5];
@@ -78,62 +66,6 @@ void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // ---- shape families (templates read in full by hand; the members' constants decoded with tools.family_members) ----------------------------------
-
-// Init handle with an index (18 instructions; the 16-instruction "init handle" of batches 66 / 73 plus a3): this[0] = this[1] = 0, byte this[8] = 0
-// (that one before the call), then initialiser(this, a2 + a1[3] + a3 * 4, 0) with a3 already shifted (the callee receives a3 << 2, and t0-t3 as they
-// came). v0 = this.
-// Branches: none, the function is straight-line.
-void init_handle_indexed(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t initialiser) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t shifted = ctx.gpr[7] << 2;
-    const std::uint32_t offset = word(rt, ctx.gpr[5] + 12u);
-    put(rt, self, 0u);
-    const std::uint32_t where = ctx.gpr[6] + offset + shifted;
-    put(rt, self + 4u, 0u);
-    rt.memory().store8(self + 8u, 0u);
-    (void)call_guest(rt, ctx, initialiser, {self, where, 0u, shifted});
-    ctx.gpr[2] = self;
-}
-
-// Pair call D (19 instructions): frame+0 = the static pair (words at `pairs`, `pairs` + 4), frame+8 = a2's pair; calls `callee`(a0, a1, &frame[0],
-// &frame[8], t0 = a3). v0 = its result.
-// Branches: none, the function is straight-line.
-void pair_call_d(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t pairs, std::uint32_t callee) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t second = ctx.gpr[6];
-    const std::uint32_t second_hi = word(rt, second + 4u);
-    const std::uint32_t second_lo = word(rt, second);
-    const std::uint32_t static_hi = word(rt, pairs + 4u);
-    const std::uint32_t static_lo = word(rt, pairs);
-    put(rt, frame.at(0xCu), second_hi);
-    put(rt, frame.at(8u), second_lo);
-    put(rt, frame.at(0u), static_lo);
-    put(rt, frame.at(4u), static_hi);
-    ctx.gpr[2] = call_guest(rt, ctx, callee, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), frame.at(8u), ctx.gpr[7]});
-}
-
-// Relocation loop (36 instructions, hot_leaves' func_08AF771C calls six members): a0 = the delta block, a1 = the address of a pointer field, a2 = how
-// many elements it points to. `relocate`(a0, a1, a2) fixes the pointer itself; when the pointer is then non-null and a2 is non-zero, `element`(
-// pointer + i * stride, a0) runs for i = 0 .. a2 - 1 (the pointer is read again before each call but the first). v0 = the last callee's result.
-// Branches the routes do not take (checked against the asm by hand, reading the targets): a2 = 0 with a non-null pointer (the bnez at 0x08C40438 falls to
-// the epilogue with v0 = the first callee's; its delay slot only sets s1) and a2 negative (the loop would run until the counter wraps; kept as `!=`). A
-// null pointer (the first bnez falls to the epilogue) does occur in the routes.
-void relocation_loop(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t relocate, std::uint32_t element, std::uint32_t stride) {
-    const std::uint32_t delta = ctx.gpr[4], slot = ctx.gpr[5], count = ctx.gpr[6];
-    // v0 goes through every call: some `element` routines are empty (0x08AFCE4C) and hand it back as it came.
-    ctx.gpr[2] = call_guest(rt, ctx, relocate, {});
-    const std::uint32_t first = word(rt, slot);
-    if (first != 0u && count != 0u) {
-        std::uint32_t offset = 0u, index = 0u;
-        do {
-            const std::uint32_t base = index == 0u ? first : word(rt, slot);
-            ++index;
-            ctx.gpr[2] = call_guest(rt, ctx, element, {base + offset, delta});
-            offset += stride;
-        } while (count != index);
-    }
-}
 
 // Handle wrapper (21 instructions): the wrapper is variadic (a2-t3 are spilled to its frame, dead), `maker`(a0, a1, a2, ... as they came) returns the
 // payload, then this[0] = payload, this[1] = a1, byte this[8] = 0. v0 = the stores' last value is left as the callee returned it.
@@ -204,7 +136,6 @@ void func_08BC47EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ha
 void func_08BC4964(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC48B4u); }
 void func_08BC4ADC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4A2Cu); }
 void func_08BC4C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4BA4u); }
-void func_08BC4DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4D2Cu); }
 void func_08BC4F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4EB4u); }
 void func_08BC5178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC50ACu); }
 void func_08BC5A08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC593Cu); }

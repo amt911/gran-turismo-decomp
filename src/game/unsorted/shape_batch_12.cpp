@@ -29,11 +29,6 @@ using s32 = std::int32_t;
 
 // float->int as trunc.w.s does it.
 namespace {
-[[maybe_unused]] s32 trunc_w_s(float value) {
-    if (!(value == value) || value >= 2147483648.0f) return 0x7FFFFFFF;
-    if (value <= -2147483648.0f) return static_cast<s32>(0x80000000u);
-    return static_cast<s32>(value);
-}
 // A guest call with float arguments; v0, v1 and f0 are left as the callee did.
 [[maybe_unused]] float call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                               std::initializer_list<float> floats) {

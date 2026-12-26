@@ -42,10 +42,6 @@ GuestResult call_set_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::
     ctx.fpr[0] = result.f0;
     return result;
 }
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_set_result(rt, ctx, target, arguments, {}).v0;
-}
-
 // A `lw v0, slot(vtable); jalr v0`: v0 starts at the target, as the real jump leaves it.
 GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                                 std::initializer_list<float> floats = {}) {
@@ -57,12 +53,6 @@ GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target, s
     ctx.fpr[0] = result.f0;
     return result;
 }
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_virtual_result(rt, ctx, target, arguments, {}).v0;
-}
-
-u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
-
 // s0-s7 and fp are callee-saved: set where the original sets them (a callee may read them), put back at the end.
 class SavedRegisters {
 public:
@@ -113,64 +103,6 @@ private:
 // (each released through the virtual at + 8 / + 0xC when it drops to zero), 0x08B8E5D8(this + 8, this + 0xC, sp),
 // 0x08B35254(this + 8) and the vtable 0x08CBF518 finish. v0 = 0x08CBF518.
 
-// 0x08C2605C and 0x08C27F70 (a0 = owner, a1 = list node, a2 = a word): 0x08A5BC20(0x18, 4, a2, a3) allocates a copy whose
-// members +0x10 / +0x14 are copied from the node's (+0x10 with 0x08A6972C, +0x14 with `second_copy`), the node's word and
-// the given word go to +0 / +4, and a node's +0xC child is copied with a recursive call at `address`. The node's +8 chain
-// is walked the same way, each new copy linked through +8 and back through the previous copy's +4. v0 = the first copy.
-u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy) {
-    const u32 owner = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 word_argument = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    u32 argument2 = word_argument;  // a2 while the allocator's own a2 is not written (it reads neither a2 nor a3)
-    ctx.gpr[20] = owner;           // s4
-    ctx.gpr[16] = node;            // s0
-    ctx.gpr[17] = word_argument;   // s1
-    const u32 created = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u, argument2, extra});
-    ctx.gpr[19] = created;  // s3
-    if (created + 0x10u != 0u) {
-        call_set(rt, ctx, 0x08A6972Cu, {created + 0x10u, node + 0x10u});
-        call_set(rt, ctx, second_copy, {created + 0x14u, node + 0x14u});
-    }
-    put(rt, created + 0xCu, 0u);
-    const u32 source = word(rt, node);
-    const u32 child = word(rt, node + 0xCu);
-    put(rt, created + 4u, word_argument);
-    put(rt, created, source);
-    put(rt, created + 8u, 0u);
-    if (child != 0u) {
-        argument2 = created;
-        put(rt, created + 0xCu, call_set(rt, ctx, address, {owner, child, created}));
-    }
-    u32 next = word(rt, node + 8u);
-    if (next == 0u) {
-        ctx.gpr[2] = created;
-        return created;
-    }
-    u32 previous = created;  // s2
-    for (;;) {
-        const u32 copy = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u, argument2, extra});
-        ctx.gpr[16] = copy;      // s0
-        ctx.gpr[18] = previous;  // s2
-        if (copy + 0x10u != 0u) {
-            call_set(rt, ctx, 0x08A6972Cu, {copy + 0x10u, next + 0x10u});
-            call_set(rt, ctx, second_copy, {copy + 0x14u, next + 0x14u});
-        }
-        put(rt, copy + 0xCu, 0u);
-        const u32 grandchild = word(rt, next + 0xCu);
-        put(rt, copy + 4u, previous);
-        put(rt, copy + 8u, 0u);
-        put(rt, copy, word(rt, next));
-        put(rt, previous + 8u, copy);
-        argument2 = copy;
-        if (grandchild != 0u) put(rt, copy + 0xCu, call_set(rt, ctx, address, {owner, grandchild, copy}));
-        next = word(rt, next + 8u);
-        previous = copy;
-        if (next == 0u) break;
-    }
-    ctx.gpr[2] = created;
-    return created;
-}
 // 0x088CFB14 (a0 = this, a1 = an object): 0x088DA788(word(this), word(this + 0x10)) answers a holder whose float and
 // this's +0x144 go to 0x088CFA9C(this, f12, f13) -> f22, then 0x088CF414(this, float(this + 0x140)) -> this + 0x114 and
 // 0x088CF4AC(this, f22) -> this + 0x120. The object's virtual +0x1C -> 0x088CF4F8(this, f0) -> this + 0x118,
@@ -202,51 +134,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // (this + 8 * slot) of the last move (or word(this + 0x644) - 1 when that is <= 0). v0 = 0 otherwise is what the loop's
 // own `slt` leaves.
 
-// 0x08BC97C8, 0x08BD2378 and 0x08BD5108 (a0 = this, the vtable word differs): this's word + 0x10 is released with
-// 0x08B34888; while its word + 0x2C is zero, 0x08B34B24 runs, the object at word(holder + 0x38) is released through its
-// first virtual with word(holder + 0x34) and both cleared, then 0x08B28BE0 and 0x08B64654; otherwise the count at + 0x2C
-// drops, and at zero the pair at + 0x34 / + 0x38 moves out (the first released through its virtual + 8, the second
-// through its first virtual with the first) and 0x08B34C1C runs when the byte at + 0x30 is set. The vtable 0x08CBF488
-// finishes and is v0.
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = word(rt, self + 0x10u);
-    ctx.gpr[17] = self;    // s1
-    ctx.gpr[16] = holder;  // s0
-    put(rt, self, vtable);
-    call_set(rt, ctx, 0x08B34888u, {holder});
-    if (word(rt, holder + 0x2Cu) == 0u) {
-        call_set(rt, ctx, 0x08B34B24u, {holder});
-        ctx.gpr[18] = holder + 0x34u;  // s2
-        const u32 held = word(rt, holder + 0x38u);
-        if (held != 0u) {
-            call_virtual(rt, ctx, word(rt, word(rt, held)), {held, word(rt, holder + 0x34u)});
-            put(rt, holder + 0x38u, 0u);
-            put(rt, holder + 0x34u, 0u);
-        }
-        call_set(rt, ctx, 0x08B28BE0u, {holder});
-        call_set(rt, ctx, 0x08B64654u, {holder});
-    } else {
-        u32 first = 0u;   // s2
-        u32 second = 0u;  // s3
-        put(rt, holder + 0x2Cu, word(rt, holder + 0x2Cu) - 1u);
-        if (word(rt, holder + 0x2Cu) == 0u) {
-            const u32 held = word(rt, holder + 0x34u);
-            if (held != 0u) {
-                second = word(rt, holder + 0x38u);
-                first = held;
-                put(rt, holder + 0x34u, 0u);
-                put(rt, holder + 0x38u, 0u);
-            }
-            if (byte_at(rt, holder + 0x30u) != 0u) call_set(rt, ctx, 0x08B34C1Cu, {holder});
-        }
-        call_set(rt, ctx, 0x08B34B24u, {holder});
-        if (first != 0u) call_virtual(rt, ctx, word(rt, word(rt, first) + 8u), {first});
-        if (second != 0u) call_virtual(rt, ctx, word(rt, word(rt, second)), {second, first});
-    }
-    put(rt, self, 0x08CBF488u);
-    ctx.gpr[2] = 0x08CBF488u;
-}
 // 0x08BE427C (a0 = a list head): each node of the circular list from word(a0) is released. Its child chain at node + 0x18
 // (next through + 4) is walked: the pair (sp + 8 = the previous child, sp + 4 = the child) goes to 0x08BBD1B8(node + 0x18)
 // which answers a pair kept in the stack block, then the child's virtual + 4 runs. The pointer at node + 0x10 has its

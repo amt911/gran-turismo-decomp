@@ -18,26 +18,10 @@ namespace {
 
 using namespace gt::game::hot;
 
-constexpr std::uint32_t kEmptyStringRep = 0x08D74FD0u; // the shared empty string's representation
-
-// The flags byte (+0x2F) of the object func_088A9A0C(this) answers (0 without one); `object` receives that object.
-std::uint32_t object_flags_byte(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t &object) {
-    GuestFrame frame(ctx, 0x10u);
-    object = call_guest(rt, ctx, 0x088A9A0Cu, {ctx.gpr[4]});
-    return object != 0u ? rt.memory().load8(object + 47u) : 0u;
-}
-
 } // namespace
 
 // --- Flag tests on the object func_088A9A0C(this) answers (byte +0x2F = flags, +0x2C = a flag byte); a null object answers 0 ---
 
-// func_088A9AF0 / 088A9CBC / 088A9CFC(this) -> 1 with an object whose flags bits 3-4 equal 3 / 1 / 2, else 0.
-void flags_field_equals(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t expected) {
-    std::uint32_t object;
-    const std::uint32_t flags = object_flags_byte(rt, ctx, object);
-    const bool answer = object != 0u && (flags & 24u) == expected;
-    ctx.gpr[2] = answer ? 1u : 0u;
-}
 // --- Others ---------------------------------------------------------------------------------------------------------
 
 // func_08B796C4() -> the current thread record: k0's word +4, else the global at 0x08CE0E60 (when k0 is 0 or its word is 0).

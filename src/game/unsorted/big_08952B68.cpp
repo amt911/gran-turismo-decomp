@@ -75,72 +75,9 @@ inline bool operator<=(F a, F b) { return a.v <= b.v; }
 inline bool operator>=(F a, F b) { return a.v >= b.v; }
 inline bool operator==(F a, F b) { return a.v == b.v; }
 inline bool operator!=(F a, F b) { return a.v != b.v; }
-inline F absf(F a) { return F(std::bit_cast<float>(std::bit_cast<u32>(a.v) & 0x7FFFFFFFu)); }  // abs.s
-inline F fl(Runtime &rt, u32 at) { return F(float_at(rt, at)); }
-inline void pf(Runtime &rt, u32 at, F value) { put_float(rt, at, value.v); }
-inline F pm(F a, F b) { return a * b; }
-inline F ps(F a, F b) { return a - b; }
-inline F pd(F a, F b) { return a / b; }
-inline F pa(F a, F b) { return a + b; }
-
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<F> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const F argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument.v;
-    }
-    const F *f = float_arguments.begin();
-    switch (float_arguments.size()) {
-    case 0: return call_keep(rt, ctx, address, arguments, {});
-    case 1: return call_keep(rt, ctx, address, arguments, {f[0].v});
-    case 2: return call_keep(rt, ctx, address, arguments, {f[0].v, f[1].v});
-    case 3: return call_keep(rt, ctx, address, arguments, {f[0].v, f[1].v, f[2].v});
-    default: return call_keep(rt, ctx, address, arguments, {f[0].v, f[1].v, f[2].v, f[3].v});
-    }
-}
-inline F call_f(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                std::initializer_list<F> float_arguments) {
-    return F(call_setf(rt, ctx, address, arguments, float_arguments).f0);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline s32 sext8(u32 value) { return static_cast<std::int8_t>(value); }
-inline s32 sext16(u32 value) { return static_cast<std::int16_t>(value); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
-// The shared state block at 0x08CDE230 (this function reads +0x1C0, +0x1C5 and +0x1CE).
-inline constexpr u32 kState = 0x08CDE230u;
-// The parameter blocks the record's kind selects, in .rodata; their offsets are the original's own (`lwc1 0xAC(s0)`).
-inline constexpr u32 kParamsA = 0x08CF323Cu;
-inline constexpr u32 kParamsB = 0x08CF312Cu;
-inline constexpr u32 kParamsC = 0x08CF301Cu;
-// Table of the rate/limit values func_0893ECA4 selects between.
-inline constexpr u32 kTableA = 0x08CF2FECu;
-inline constexpr u32 kTableB = 0x08CDE10Cu;  // the disasm tool shows 0x08CEE10C (a [LO] annotation 0x10000 too high); the original loads 0x08CDE10C
-// Constant floats in .rodata/.data the original loads.
-inline constexpr u32 kTwoPointSeven = 0x08CF3018u;
-inline constexpr u32 kLimitA = 0x08CF3010u;
-inline constexpr u32 kLimitB = 0x08CF3014u;
-inline constexpr u32 kK3 = 0x08CF300Cu;
-inline constexpr u32 kK4 = 0x08CF3004u;
-inline constexpr u32 kK5 = 0x08CF3008u;
-inline constexpr u32 kBlend = 0x08CDE108u;
-
-constexpr F kTwoPointSevenValue = std::bit_cast<float>(0x4031C71Du);   // 2.7777778
-constexpr F kFivePointFiveValue = std::bit_cast<float>(0x40B1C71Du);   // 5.5555556
-constexpr F kNegativeTwo = std::bit_cast<float>(0xC0000000u);          // -2.0
-constexpr F kEighthThousandth = std::bit_cast<float>(0x39000000u);     // 1/8192
-constexpr F kTwelfthThousandth = std::bit_cast<float>(0x39800000u);    // 1/4096
-
+  // abs.s
 } // namespace
 
 } // namespace big_08952B68
 } // namespace gt::game
-
 

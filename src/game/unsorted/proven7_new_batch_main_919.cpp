@@ -35,7 +35,6 @@ inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     take(ctx, call_guest(rt, ctx, target, arguments, {}));
     return ctx.gpr[2];
 }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // s0 is callee-saved and compared: bodies that use it set it like the original and the caller's value comes back.
 class SavedS0 {
 public:
@@ -50,15 +49,6 @@ private:
 };
 
 // --- tagged objects: a tag byte at +4, a vtable word at +0, then a tail call on the object + 8 (0x08A64E60 / EE0 / F3C) -----
-
-void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    put8(rt, self + 4u, tag);      // sb: the tag byte
-    ctx.gpr[2] = vtable;          // the address, loaded before it is stored
-    put(rt, self, vtable);        // vtable word at +0
-    put(rt, self + 4u, tag);      // the word +4 reloaded with its upper 24 bits cleared (`ins a2, zero, 8, 24`)
-    tail_call(ctx, tail, {self + 8u, ctx.gpr[5], tag});
-}
 
 // --- one call on this, then this itself as the result of the next call ------------------------------------------------
 

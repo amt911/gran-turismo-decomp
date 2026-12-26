@@ -14,71 +14,23 @@ constexpr std::uint32_t kHolderReset = 0x08A5BAD8u;
 constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
 
 constexpr std::uint32_t kSelfAsRootWindow = 0x089A354Cu;    // (holder *out) [a1 = self]
-constexpr std::uint32_t kRootWindowSetFocus = 0x089A301Cu;  // (root window *, widget *)
-constexpr std::uint32_t kSelfAsNode = 0x089BB3A8u;          // (holder *out) [a1 = self]
-constexpr std::uint32_t kNodeCopy = 0x089BB6C0u;            // (holder *out, node *, a2, a3)
 constexpr std::uint32_t kSelfAsRenderContext = 0x089AB370u; // (holder *out, [self or argument])
-constexpr std::uint32_t kArgumentAsEvent = 0x089FDB7Cu;     // (holder *out, argument)
-constexpr std::uint32_t kPushEvent = 0x0897783Cu;           // (event queue *, event holder *)
 constexpr std::uint32_t kSelfAsComposite = 0x08A01338u;     // (holder *out) [a1 = self]
-constexpr std::uint32_t kArgumentAsWidget = 0x08969244u;    // (holder *out, argument)
-constexpr std::uint32_t kAppendChildSlot = 142u;            // composite->append(context, child)
 constexpr std::uint32_t kRenderContextEvents = 0x14u;       // render context +0x14: its update context (event queue)
-constexpr std::uint32_t kSelfAsUpdateContext = 0x08978000u; // (holder *out) [a1 = self]
-constexpr std::uint32_t kSelfAsTextFace = 0x089896CCu;      // (holder *out) [a1 = self]
-constexpr std::uint32_t kTextFaceAdjustScale = 0x0898930Cu;
-constexpr std::uint32_t kSelfAsToolTipFace = 0x0897E844u;
-constexpr std::uint32_t kToolTipFaceRemove = 0x0897E3D0u;
 constexpr std::uint32_t kSelfAsMovieFace = 0x089BEE4Cu;
 constexpr std::uint32_t kMovieFaceUnload = 0x089C10C8u;
-constexpr std::uint32_t kRootWindowFocusedWidget = 0x089A3130u;  // (root window *) -> widget
 constexpr std::uint32_t kRenderContextFinish = 0x0897BB68u;      // (update context *)
-constexpr std::uint32_t kCompositeChildCount = 0xF0u;
-constexpr std::uint32_t kUpdateContextRenderContext = 0x08977260u;  // (update context *) -> render context
 constexpr std::uint32_t kHolderCopyRenderContext = 0x089AB244u;     // holder copy instances
-constexpr std::uint32_t kHolderCopyUpdateContext = 0x08977AE4u;
-constexpr std::uint32_t kSelfAsOptionMenu = 0x089B6204u;       // (holder *out, [self])
-constexpr std::uint32_t kOptionMenuCount = 0x089B5828u;        // (option menu *) -> item count
-constexpr std::uint32_t kOptionMenuCurrentItem = 0x089B5E18u;  // (holder *out, option menu *)
-constexpr std::uint32_t kOptionMenuItem = 0x089B5DB4u;         // (holder *out, option menu *, index)
-constexpr std::uint32_t kOptionMenuSetIndex = 0x089B7C80u;     // (option menu *, render context *, index)
 constexpr std::uint32_t kSelfAsIconBox = 0x089E5E50u;          // (holder *out) [a1 = self]
-constexpr std::uint32_t kIconBoxItemCount = 0x089E6B00u;       // (icon box *) -> count
-constexpr std::uint32_t kIconBoxItemVisible = 0x089E7700u;     // (icon box *, index) -> bool
 constexpr std::uint32_t kSelfAsListBox = 0x089CD62Cu;          // (holder *out) [a1 = self]
 constexpr std::uint32_t kListBoxSetItemCount = 0x089D027Cu;    // (list box *, count)
-constexpr std::uint32_t kCompositeChild = 0x08A00BF4u;         // (composite *, index) -> widget
-constexpr std::uint32_t kRemoveChildSlot = 141u;               // composite->remove(context, child)
-constexpr std::uint32_t kClearWindowSlot = 147u;               // composite->clear(context)
 constexpr std::uint32_t kUpdateContextSync = 0x089C4558u;      // (frames): jumped to
-constexpr std::uint32_t kListBoxItemWidget = 0x089CF584u;      // (holder *out, list box *, index, template)
-constexpr std::uint32_t kIconBoxItemWidget = 0x089E7AF4u;      // (holder *out, icon box *, index, template)
 constexpr std::uint32_t kRenderContextClosePage = 0x089AFC78u; // (render context *, root window *)
-constexpr std::uint32_t kIconBoxSetItemCount = 0x089E8848u;    // (icon box *, columns, rows)
 constexpr std::uint32_t kIconBoxSetItemTemplate = 0x089E6050u; // (icon box *, render context *, template *)
-constexpr std::uint32_t kIconBoxSetItemWidget = 0x089E778Cu;   // (icon box *, index, render context *, widget holder *)
-constexpr std::uint32_t kReportNull = 0x08A5BB7Cu;             // (message): what the originals do with a null pointer
 constexpr std::uint32_t kListBoxSetItemTemplate = 0x089CDC0Cu; // (list box *, render context *, template *)
 constexpr std::uint32_t kCompositeClearChildren = 0x089B8BA0u; // (child list *): the composite's +0xE8
 constexpr std::uint32_t kCompositeChildren = 0xE8u;
 constexpr std::uint32_t kClearChildSlot = 144u;                // composite->clear_children(context)
-constexpr std::uint32_t kRenderContextCommonPage = 0x089ABB0Cu;  // (render context *, std::string name) -> page or 0
-constexpr std::uint32_t kHolderCopyPage = 0x08A76AACu;          // thunk to holder_copy
-constexpr std::uint32_t kKeyFilter = 0x089D5B30u;               // () -> the key filter
-constexpr std::uint32_t kUpdateContextSetKeyFilter = 0x0897BB18u;  // (update context *, filter)
-constexpr std::uint32_t kSelfAsEvent = 0x089FDB7Cu;            // (holder *out) [a1 = self]
-constexpr std::uint32_t kDispatchEventSlot = 66u;              // event->dispatch() -> int
-constexpr std::uint32_t kUpdateContextPadButtonState = 0x08977270u;  // (update context *, button) -> int
-constexpr std::uint32_t kApplyAppendSlot = 148u;               // option menu->apply_append(context)
-constexpr std::uint32_t kNodePath = 0x089BCE20u;               // (std::string *out, node *, 0, separator)
-constexpr std::uint32_t kNodePathSeparator = 0x08CA5DA8u;
-constexpr std::uint32_t kSelfAsImageFace = 0x089E1104u;        // (holder *out) [a1 = self]
-constexpr std::uint32_t kImageFacePath = 0x089DFA28u;          // (face *) -> const std::string *
-constexpr std::uint32_t kImageFaceSetPath = 0x089E3200u;       // (face *, const std::string *)
-constexpr std::uint32_t kImageFaceSetTexcoord = 0x089E0428u;   // (u in $f12, v in $f13, face *, corner)
-constexpr std::uint32_t kNewStringObject = 0x08A6D2D4u;        // (holder *out, const std::string *)
-constexpr std::uint32_t kListBoxItemCount = 0x089CDFF0u;       // (list box *) -> int
-
 void destroy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder) {
     (void)call_guest(rt, ctx, kHolderDestroy, {holder});
 }

@@ -42,22 +42,10 @@ GuestResult callf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return callf(rt, ctx, target, arguments).v0;
 }
-// A `jalr` through a vtable slot: the callee starts with v0 = its own address.
-GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return callf(rt, ctx, target, arguments);
-}
 // A call with the argument registers set as the original sets them before the jal (a0-a3, t0-t3, in order).
 u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     return callf(rt, ctx, target, arguments).v0;
 }
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats) {
-    return callf(rt, ctx, target, arguments, floats);
-}
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // $f20 / $f21 are callee-saved; the originals save and restore them.
 struct SavedFloats {
     AllegrexContext &ctx;
@@ -208,33 +196,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-// The same with float arguments ($f12-f$f15).
-GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A guest call with the argument registers set like the original (a0-a3, t0-t3) and the float registers
-// $f12-$f15; v0 / v1 / f0 stay as the callee left them.
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keepf(rt, ctx, target, arguments, float_arguments);
-}
-
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // --- 0x08AC8110 ---
 // The stream driver's run loop: set the reader up (08B0C99C / 08B0C650), start the two callbacks
 // (08AC79B0 over 08B2E314/08B2E134), then pump 08AC7508 / 08AC7488 / 08AC7384 until 0x566 clears or the
@@ -304,18 +265,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
     }
     return call_keep(rt, ctx, target, arguments, floats);
 }
-// The null check the original compiles as "branch over a call to the null-message printer"; the code then goes on
-// with the null (the printer throws in the release build, this is the debug shape).
-u32 checked(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
-    if (pointer == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    return pointer;
-}
-// Destructor of the value-object library the batch uses: func_08A5B9EC(object).
-constexpr u32 kDestroy = 0x08A5B9ECu;
-
-// The element count of a begin/end pair as the asm computes it: `subu`, `sra 2`, then compared unsigned.
-u32 element_count(u32 begin, u32 end) { return static_cast<u32>(static_cast<s32>(end - begin) >> 2); }
-
 // f20, f21 and f22 are callee-saved: the original restores them from its frame on every exit.
 struct SavedFloats {
     AllegrexContext &ctx;
@@ -413,19 +362,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-// The same with float arguments in $f12-$f19.
-GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// `lbu` / `lhu` / `lh` / `seb` widen a loaded field the way the instruction does.
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<s8>(value))); }
-
 // $f20 and $f22 are callee-saved: the body sets them where the original does and the caller's values come back at exit.
 class SavedFloats {
 public:
@@ -448,9 +384,6 @@ private:
     unsigned indexes_[8]{};
     unsigned count_;
 };
-
-// The flag word the two vector writers check (0x08CDE508 + 0x14D); nonzero stores the vectors straight.
-constexpr u32 kVectorFlagBase = 0x08CDE508u;
 
 // 0x089419D8 (a0 = the section to fill, a1 = the packed record, a2 = a percentage byte, a3 = the mode, t0 = a config
 // object, f12 = a scale): fills the section's twelve parameters. In modes 1 and 3 the first value is the halfword at
@@ -537,8 +470,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     set_arguments(ctx, arguments);
     return call_result(rt, ctx, address, arguments).v0;
 }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // ---------------------------------------------------------------------------------------------------------------------
 // The child-walk pair 0x08A192D4 / 0x08A7B8C8: one body, two constant sets (the assertion strings the null checks
 // report and the separator of the path builder).

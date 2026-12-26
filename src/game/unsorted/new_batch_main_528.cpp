@@ -31,30 +31,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A guest call with the argument registers set like the original sets them before the `jal` (a0-a3, t0-t3 in order):
-// what the callee does not take stays as the caller had it.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : floats) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, floats);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
 class SavedRegisters {
@@ -108,51 +84,8 @@ private:
 // moved into this + 0x14 when it is not the temporary itself, released, and the list at +0x18 is emptied through
 // 0x08C1F510(this + 0x18) and pointed at itself.
 
-// The "apply a member of a holder" family (0x08A733AC, 0x08A96120, 0x08AA2508, 0x08AA257C, 0x08AB028C, 0x08AB1A10):
-// a0 = destination, the holder is a1 or a2. The holder's object is asked through the virtual at `member_offset`, the
-// answer wrapped by `constructor` into a temporary at sp, applied with 0x08A76ABC(destination, temporary) and the
-// temporary released; the answer is destination.
-void apply_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 member_offset, u32 constructor,
-                              u32 assert_message) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, holder);  // read before the assert, as the asm does
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {assert_message});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    const u32 value = call_indirect(rt, ctx, word(rt, table + member_offset), {object});
-    call_set(rt, ctx, constructor, {frame.at(0u), value});
-    call_set(rt, ctx, 0x08A76ABCu, {self, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = self;
-}
-
 // 0x08ABAB9C (a0 = this, a1 = node): under the lock at this + 0x14 (0x08B34888 / 0x08B28BE8), a node whose byte at +0x10
 // is clear is flagged, appended to the list at +0x44 / +0x48 and announced; the lock is released and 0x08B34B24 finishes.
-
-// 0x08ACB484 and 0x08ACC640 (a0 = this): under the lock at this + 0x60 (0x08B34888 / 0x08B34B24), waits out the byte at
-// +0x8D through 0x08B34B2C, runs the virtual at +0x20(this) and answers the word at +0x90 read after that call.
-void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x60u;
-    call_set(rt, ctx, 0x08B34888u, {self + 0x60u});
-    while (byte_u(rt, self + 0x8Du) != 0u) call_set(rt, ctx, 0x08B34B2Cu, {self + 0x60u});
-    const u32 vtable = word(rt, self);
-    const u32 function = word(rt, vtable + 0x20u);
-    ctx.gpr[2] = vtable;  // the asm's v0 at the jalr
-    ctx.gpr[3] = function;
-    call_keep(rt, ctx, function, {self});
-    const u32 answer = word(rt, self + 0x90u);
-    ctx.gpr[16] = answer;
-    call_set(rt, ctx, 0x08B34B24u, {self + 0x60u});
-    ctx.gpr[2] = answer;
-}
 
 // 0x08B0A9F4 (a0 = object): locks object + 0x48 (0x08B344E0), walks the 16-slot ring at object + 8 from the index at
 // object + 4 up to (not including) the one at object + 0, keeps every slot it reads (the load sits in the loop's branch

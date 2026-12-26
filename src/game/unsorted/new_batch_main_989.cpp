@@ -46,9 +46,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments).v0;
-}
 // `lw v1, 0(object); lw v0, slot(v1); jalr v0` — v1 = the table and v0 = the slot before the call, as the compiler sets them.
 GuestResult virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments,
                          std::initializer_list<float> float_arguments = {}) {
@@ -58,38 +55,6 @@ GuestResult virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.gpr[2] = target;
     return call_keep(rt, ctx, target, arguments, float_arguments);
 }
-u32 vcall(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    return virtual_call(rt, ctx, object, slot, arguments).v0;
-}
-s32 sext16(u32 value) { return static_cast<std::int16_t>(value); }
-s32 sext8(u32 value) { return static_cast<std::int8_t>(value); }
-u32 store16(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-    return value;
-}
-u32 load16(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-u32 load8(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-// MIPS32 `wsbh`: the two bytes of each halfword swapped.
-u32 wsbh(u32 value) { return ((value & 0x00FF00FFu) << 8) | ((value & 0xFF00FF00u) >> 8); }
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08BB0860 (a0 = object): a destructor. The vtable is set three times as the bases are destroyed; +0x58 is a
-// reference-counted block whose "empty" value is 0x08D75298 (its -0xC word), +0x54 / +0x4C / +0x3C / +0x2C are objects
-// with a counter at +4 that releases a counter at +8 (virtual slots 8, then 0xC only when each count was 1), +0x24 one
-// with only the +8 counter (slot 0xC). Ends in 0x08B64654(this); v0 is that call's.
-void release_pair(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    const u32 first = word(rt, object + 4u);
-    put(rt, object + 4u, first - 1u);
-    if (first != 1u) return;
-    (void)vcall(rt, ctx, object, 8u, {object});
-    const u32 second = word(rt, object + 8u);
-    put(rt, object + 8u, second - 1u);
-    if (second != 1u) return;
-    (void)vcall(rt, ctx, object, 0xCu, {object});
-}
-
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x088C6EB4 (a0 unused, a1 = object with a vtable, a2 = step state): advances one step. state[0] bits 0/1/2 select the
 // bookkeeping; a1's slot 0x14 answers the step's period, state[+0x10] + state[+0x14] the elapsed time; the pair of

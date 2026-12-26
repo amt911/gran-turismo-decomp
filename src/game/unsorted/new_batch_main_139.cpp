@@ -55,10 +55,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initia
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
 
-inline u8 load8(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
-inline u16 load16(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
-inline void store32(Runtime &rt, u32 address, u32 value) { rt.memory().store32(address, value); }
-
 // --- 0x08948324 ---
 
 // The two per-side values the original keeps in its frame at sp + 0xC (side 0) and sp + 0x10 (side 1), and the two sums at sp + 4
@@ -73,53 +69,6 @@ struct Sides {
 // clamps the larger-magnitude side at the band's edge and shoves the excess into the other. Each of the four blocks has its own
 // edge and its own side, so they are spelled out rather than parameterised.
 enum class Band { AboveZeroNear, AboveZeroFar, BelowZeroNear, BelowZeroFar };
-
-void apply_band(Sides &sides, float half, float blend, Band which) {
-    const float plus = psp_mul(blend, half + 1.0f);
-    const float minus = psp_mul(blend, 1.0f - half);
-    switch (which) {
-    case Band::AboveZeroNear:  // 0x089485D0: value0 = blend * (1 - half), clamp it at -1 after value1's edge.
-        sides.value[0] = minus;
-        sides.value[1] = plus;
-        if (1.0f < sides.value[1]) {
-            const float excess = sides.value[1] - 1.0f;
-            sides.value[1] = 1.0f;
-            sides.value[0] = sides.value[0] - excess;
-        }
-        if (sides.value[0] < -1.0f) sides.value[0] = -1.0f;
-        break;
-    case Band::AboveZeroFar:  // 0x08948664: the other way round.
-        sides.value[0] = minus;
-        sides.value[1] = plus;
-        if (1.0f < sides.value[0]) {
-            const float excess = sides.value[0] - 1.0f;
-            sides.value[0] = 1.0f;
-            sides.value[1] = sides.value[1] - excess;
-        }
-        if (sides.value[1] < -1.0f) sides.value[1] = -1.0f;
-        break;
-    case Band::BelowZeroNear:  // 0x08948904: value0 = blend * (half + 1), clamped at -1, then value1 at 0.
-        sides.value[0] = plus;
-        sides.value[1] = minus;
-        if (sides.value[0] < -1.0f) {
-            const float excess = sides.value[0] + 1.0f;
-            sides.value[0] = -1.0f;
-            sides.value[1] = sides.value[1] - excess;
-        }
-        if (0.0f < sides.value[1]) sides.value[1] = 0.0f;
-        break;
-    case Band::BelowZeroFar:  // 0x08948998: the other way round.
-        sides.value[0] = plus;
-        sides.value[1] = minus;
-        if (sides.value[1] < -1.0f) {
-            const float excess = sides.value[1] + 1.0f;
-            sides.value[1] = -1.0f;
-            sides.value[0] = sides.value[0] - excess;
-        }
-        if (0.0f < sides.value[0]) sides.value[0] = 0.0f;
-        break;
-    }
-}
 
 // --- 0x08B456D0 ---
 

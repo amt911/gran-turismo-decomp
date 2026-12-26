@@ -15,27 +15,6 @@ static u32 entry_list_bytes_r403(Runtime &rt) {
     return (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu;
 }
 
-// Unlinks the node from its intrusive list (object+0, +4); a node that is its own neighbour (not linked) is left alone.
-static void unlink_node_r403(Runtime &rt, u32 node) {
-    const u32 prev = word(rt, node);
-    if (prev == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, prev + 4u, next);
-    put(rt, word(rt, node + 4u), prev);
-    put(rt, node + 4u, node);
-    put(rt, node, node);
-}
-
-// The first node of the list whose +8 word is negative (the list head at list+0 is skipped), or 0.
-static u32 live_node_r403(Runtime &rt, u32 head) {
-    u32 node = head;
-    if (signed_of(word(rt, node + 8u)) < 0) return node;
-    for (node = word(rt, node + 4u); node != 0u; node = word(rt, node + 4u)) {
-        if (signed_of(word(rt, node + 8u)) < 0) return node;
-    }
-    return 0u;
-}
-
 } // namespace
 
 // Lists entries through 0x08ADE2B4 (mode 1) into a stack array and passes it to 0x08ADF794 with a0 and the float in f12.

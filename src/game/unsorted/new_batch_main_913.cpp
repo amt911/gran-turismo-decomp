@@ -30,13 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return ctx.gpr[2];
 }
-u32 half_u(Runtime &rt, u32 a) { return rt.memory().load16(a); }
-s32 half_s(Runtime &rt, u32 a) { return static_cast<s16>(rt.memory().load16(a)); }
-u32 byte_u(Runtime &rt, u32 a) { return rt.memory().load8(a); }
-void put_byte(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put_half(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-u32 sra(u32 value, u32 amount) { return static_cast<u32>(static_cast<s32>(value) >> (amount & 31u)); }
-
 // 0x08939828: builds a stack buffer of ((this->field_4->field_18 + 0x1E) & ~0xF) bytes and runs two
 // calls over it: 0x089393B4(this, a1, buffer) then 0x089396F8(this, buffer, a2).
 void func_08939828(Runtime &rt, AllegrexContext &ctx) {
@@ -57,110 +50,11 @@ void func_08939828(Runtime &rt, AllegrexContext &ctx) {
 // 0x08AE91CC: walks the same tree while the child key is non-negative, each round ORs the callee's
 // 0x160 mask into this->field_C and the half at this->field_10+0x70 into the node's half at +0x5C; v0 = 0.
 
-// The range destructor of both element sizes: per element, unless the stored word-0xC is the 0x08D75298
-// sentinel, 0x08B60804(word-4, -1) decides and a non-positive answer releases the element (0x08B93554).
-void destroy_range(Runtime &rt, AllegrexContext &ctx, u32 stride) {
-    const u32 last = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 p = ctx.gpr[4]; p != last; p += stride) {
-        const u32 value = word(rt, p);
-        const u32 element = value - 0x0Cu;
-        if (element != 0x08D75298u) {
-            const u32 answer = call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(answer) <= 0) call(rt, ctx, 0x08B93554u, {element, frame.at(0u)});
-        }
-    }
-}
-
 // 0x0880C0AC: releases the two-word block of this->field_30 (the small 0x0880C838 stub when the argument
 // holds a pointer, the zeroed pair otherwise), swaps the member at +0x208 and unlocks.
 
-// 0x08843680 / 0x08843DF4: opens a guarded local, formats the global record's member (+0x84 / +0x7C) into
-// the caller's string, releases both locals and closes the guard.
-void format_member(Runtime &rt, AllegrexContext &ctx, u32 offset) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 other = frame.at(4u);
-    call(rt, ctx, 0x088435A8u, {frame.at(0u)});
-    const u32 handle = word(rt, frame.at(0u));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9C7CCu});
-    const u32 record = call(rt, ctx, 0x08843404u, {handle});
-    call(rt, ctx, 0x08A85B1Cu, {other, word(rt, record + offset)});
-    if (out != other) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, other)});
-    call(rt, ctx, 0x08A5B9ECu, {other});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x08C24358 and its siblings: allocates a 0x24-byte record, constructs it at a1, fills the vtable and the
-// four words read from a2/a3, then 0x08A5D414(local, record), 0x08A7C5C8(a0, local) and releases the local.
-void construct_record(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 out = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 left = ctx.gpr[6];
-    const u32 right = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    const u32 right_first = word(rt, right);
-    const u32 left_first = word(rt, left);
-    const u32 right_second = word(rt, right + 4u);
-    const u32 left_second = word(rt, left + 4u);
-    const u32 memory = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A80214u, {memory, argument});
-    put(rt, memory, vtable);
-    put(rt, memory + 0x18u, left_second);
-    put(rt, memory + 0x14u, left_first);
-    put(rt, memory + 0x20u, right_second);
-    put(rt, memory + 0x1Cu, right_first);
-    put(rt, frame.at(0u), memory);
-    call(rt, ctx, 0x08A5D414u, {local, frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {out, local});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-}
-// 0x08C24FDC / 0x08C311E0: insert-move of the four-byte range [a2, this->field_4) over a1 with per-element
-// `element`(dest, src), then `finish`(end, this->field_4, sp); the size shrinks by (a2 - a1) & ~3 and v0 = a1.
-void insert_range(Runtime &rt, AllegrexContext &ctx, u32 element_call, u32 finish_call) {
-    const u32 self = ctx.gpr[4];
-    const u32 begin = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - first) >> 2);
-    u32 source = first;
-    u32 dest = begin;
-    if (static_cast<s32>(count) > 0) {
-        for (u32 i = 0u; i != count; ++i) {
-            call(rt, ctx, element_call, {dest, source});
-            source += 4u;
-            dest += 4u;
-        }
-    }
-    call(rt, ctx, finish_call, {dest, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((first - begin) & ~3u));
-    ctx.gpr[2] = begin;
-}
-
 // 0x08C4F268: copies 0x10-byte elements into a2, re-allocating the byte block at +0 (0x08B6461C) for the
 // count at +4 and copying it byte by byte; v0 is the final destination.
-
-// 0x08C5CC70 and its sibling: stores the flag (a2 != 0) at +4, `derived` at +0, runs `base_init` on
-// (this, 0, 0), swaps the vtable to `vtable`, and when a1 answers both 0x08B35FD8 probes, rebuilds the
-// stored string from the stack local (0x08B61B90 / `base_init` / 0x08B61BC8).
-void init_two_words(Runtime &rt, AllegrexContext &ctx, u32 derived, u32 vtable, u32 base_init) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self + 4u, ctx.gpr[6] != 0u ? 1u : 0u);
-    put(rt, self, derived);
-    put(rt, self + 8u, 0u);
-    call(rt, ctx, base_init, {self, 0u, 0u});
-    put(rt, self, vtable);
-    if (call(rt, ctx, 0x08B35FD8u, {argument, 0x08CB57E4u}) != 0u) {
-        if (call(rt, ctx, 0x08B35FD8u, {argument, 0x08CB57E8u}) != 0u) {
-            call(rt, ctx, 0x08B61B90u, {frame.at(0u), argument, 0u});
-            call(rt, ctx, base_init, {self, word(rt, frame.at(0u)), 0u});
-            call(rt, ctx, 0x08B61BC8u, {frame.at(0u)});
-        }
-    }
-}
 
 // 0x0880D564: drops the owned block at +0xE8/+0xEC (0x0896D6A4 first, then 0x0880C020 with the saved a1,
 // then the virtual slot 0, then the lazily built global at 0x08D750F8/0x08D75100).

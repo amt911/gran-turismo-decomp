@@ -35,19 +35,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -56,25 +43,10 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -119,7 +91,6 @@ inline void count_up(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
     ctx.gpr[2] = 1u;
 }
 
-
 // A static object built once behind its guard (func_08B6441C acquires, func_08B64494 releases).
 template <typename Init>
 inline void once(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t guard, Init init) {
@@ -128,132 +99,6 @@ inline void once(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
     init();
     call_set(rt, ctx, 0x08B64494u, {guard});
 }
-
-// func_088E29DC(self, owner): constructor of a 0x784-byte session object owned by `owner` (self+0). Clears its state
-// fields and counters (in the original's order), builds its members in place (func_088D65DC, func_08B28DCC,
-// func_08AD04AC, func_08B8ED84, func_08B28D34, func_08B1A5B4) and allocates its parts: objects of 0x314 / 0x38 / 8 / 8
-// / 4 / 8 / 0x15C / 0x80 bytes with their constructors, an array of four 0x2F8-byte entries (func_088E90F0 each, count
-// cookie 4), zeroed buffers of 0x120 / 0x20 / 0x340 bytes, three 8-byte half-word quads and two slot tables whose
-// entries start at -1. +0x614 points at the static object 0x08D75FF0 (vtable 0x08CC3748, built once). Last it opens
-// the channel func_08B19F10(self+0x718, {0, 0x3000}, func_08B2E134(func_08B2E314(2, 0))) and registers
-// func_088E3FB8() with the owner (func_088E537C).
-void func_088E29DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t owner = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const auto zero = [&](std::initializer_list<std::uint32_t> offsets) {
-        for (const std::uint32_t offset : offsets) put(rt, self + offset, 0u);
-    };
-    const auto zero8 = [&](std::uint32_t from, std::uint32_t to) {
-        for (std::uint32_t offset = from; offset <= to; ++offset) put8(rt, self + offset, 0u);
-    };
-    const auto made = [&](std::uint32_t bytes, std::uint32_t constructor) {
-        const std::uint32_t object = call_set(rt, ctx, 0x08B62344u, {bytes});
-        call_set(rt, ctx, constructor, {object});
-        return object;
-    };
-    const auto new_array = [&](std::uint32_t bytes) { return call_set(rt, ctx, 0x08B6461Cu, {bytes}); };  // operator new[]
-    put(rt, self, owner);
-    call_set(rt, ctx, 0x088D65DCu, {self + 4u});
-    call_set(rt, ctx, 0x088D65DCu, {self + 0xCu});
-    put(rt, self + 0x30u, 3u);
-    zero({0x80u, 0x88u, 0x84u, 0x8Cu});
-    put(rt, self + 0x34u, 0xFFFFFFFFu);
-    zero({0x90u, 0x94u, 0xA8u, 0xACu});
-    put(rt, self + 0xA0u, 0x1Eu);
-    zero({0xA4u, 0xB8u, 0xBCu});
-    put8(rt, self + 0x25u, 1u);
-    put8(rt, self + 0x27u, 1u);
-    zero({0x14u, 0x18u});
-    zero8(0x1Cu, 0x24u);
-    put8(rt, self + 0x26u, 0u);
-    put8(rt, self + 0x28u, 0u);
-    zero({0x38u, 0x3Cu, 0x40u});
-    put8(rt, self + 0x44u, 0u);
-    put8(rt, self + 0x45u, 0u);
-    zero({0x48u, 0x4Cu, 0x98u, 0xB0u, 0xC0u, 0xC4u});
-    call_set(rt, ctx, 0x08B28DCCu, {self + 0xC8u});
-    call_set(rt, ctx, 0x08B28DCCu, {self + 0xF0u});
-    zero({0x118u, 0x11Cu});
-    for (std::uint32_t offset = 0x124u; offset <= 0x154u; offset += 4u) put(rt, self + offset, 0u);
-    call_set(rt, ctx, 0x08AD04ACu, {self + 0x158u});
-    put(rt, self + 0x5E0u, 0x08CC4160u);
-    put8(rt, self + 0x58Cu, 1u);
-    put(rt, self + 0x5D8u, 0x08CC4140u);
-    for (std::uint32_t offset = 0x590u; offset <= 0x5B0u; offset += 4u) put(rt, self + offset, 0u);
-    zero8(0x5B4u, 0x5C1u);
-    zero({0x5C4u, 0x5C8u, 0x5CCu, 0x5D0u, 0x5D4u, 0x5DCu, 0x5E4u});
-    call_set(rt, ctx, 0x08B28DCCu, {self + 0x5E8u});
-    const std::uint32_t link = made(0x314u, 0x088D29B0u);
-    put(rt, self + 0x610u, link);
-    constexpr std::uint32_t kShared = 0x08D75FF0u;
-    once(rt, ctx, 0x08D75FE8u, [&] { put(rt, kShared, 0x08CC3748u); });
-    put(rt, self + 0x614u, kShared);
-    put(rt, self + 0x618u, word(rt, self + 0x610u));
-    put(rt, self + 0x648u, 0x1770u);
-    zero({0x61Cu, 0x620u});
-    put8(rt, self + 0x624u, 0u);
-    zero({0x628u, 0x62Cu, 0x630u, 0x634u, 0x63Cu, 0x640u, 0x644u, 0x64Cu, 0x650u, 0x654u, 0x65Cu, 0x664u, 0x660u});
-    call_set(rt, ctx, 0x08B8ED84u, {self + 0x668u});
-    call_set(rt, ctx, 0x08B8ED84u, {self + 0x678u});
-    call_set(rt, ctx, 0x08B8ED84u, {self + 0x688u});
-    zero({0x6A0u, 0x69Cu, 0x698u});
-    call_set(rt, ctx, 0x08B8ED84u, {self + 0x6A4u});
-    put(rt, self + 0x6C0u, 0xFFFFFFFFu);
-    put(rt, self + 0x6C4u, 0xFFFFFFFFu);
-    zero({0x6B4u, 0x6B8u, 0x6C8u});
-    call_set(rt, ctx, 0x08B28D34u, {self + 0x6CCu});
-    put8(rt, self + 0x6F8u, 1u);
-    zero({0x704u, 0x70Cu, 0x714u, 0x700u, 0x708u, 0x710u});
-    call_set(rt, ctx, 0x08B1A5B4u, {self + 0x718u});
-    zero({0x77Cu, 0x780u});
-    put(rt, self + 0x14u, made(0x38u, 0x088FEA94u));
-    put(rt, self + 0x18u, made(8u, 0x088FDF8Cu));
-    const std::uint32_t array = new_array(0xBE8u);
-    const std::uint32_t entries = array + 8u;
-    put(rt, array + 4u, 4u);
-    for (std::uint32_t k = 0u; k < 4u; ++k) call_set(rt, ctx, 0x088E90F0u, {entries + k * 0x2F8u});
-    put(rt, self + 0xC0u, entries);
-    put(rt, self + 0x12Cu, new_array(0x10u));
-    const std::uint32_t scratch = call_set(rt, ctx, 0x08B62344u, {0x120u});
-    put(rt, self + 0x130u, scratch);
-    call_set(rt, ctx, 0x08B36018u, {scratch, 0u, 0x120u});
-    for (const std::uint32_t offset : {0x138u, 0x140u, 0x13Cu}) {
-        const std::uint32_t quad = new_array(8u);
-        put(rt, self + offset, quad);
-        for (const std::uint32_t half : {6u, 0u, 2u, 4u}) put16(rt, quad + half, 0u);
-    }
-    const std::uint32_t flags = new_array(0x20u);
-    put(rt, self + 0x598u, flags);
-    call_set(rt, ctx, 0x08B36018u, {flags, 0u, 0x20u});
-    put(rt, self + 0x154u, made(8u, 0x088F5670u));
-    const std::uint32_t watcher = call_set(rt, ctx, 0x08B62344u, {4u});
-    call_set(rt, ctx, 0x088D2BC0u, {watcher, self});
-    put(rt, self + 0x61Cu, watcher);
-    const std::uint32_t reader = call_set(rt, ctx, 0x08B62344u, {8u});
-    call_set(rt, ctx, 0x088D2A68u, {reader, self, word(rt, self + 0x18u)});
-    put(rt, self + 0x620u, reader);
-    put(rt, self + 0x62Cu, made(0x15Cu, 0x088CEE6Cu));
-    put(rt, self + 0x634u, made(0x80u, 0x088E7730u));
-    const std::uint32_t big = new_array(0x340u);
-    put(rt, self + 0x644u, big);
-    call_set(rt, ctx, 0x08B36018u, {big, 0u, 0x340u});
-    put(rt, self + 0x77Cu, new_array(0xE0u));
-    put(rt, self + 0x780u, new_array(0x20u));
-    for (std::uint32_t k = 0u; k < 4u; ++k) {
-        put(rt, word(rt, self + 0x77Cu) + k * 0x38u + 0x20u, 0xFFFFFFFFu);
-        put(rt, word(rt, self + 0x780u) + k * 8u, 0xFFFFFFFFu);
-    }
-    const std::uint32_t mode = call_set(rt, ctx, 0x08B2E314u, {2u, 0u});
-    const std::uint32_t channel = call_set(rt, ctx, 0x08B2E134u, {mode});
-    put(rt, frame.at(4u), 0x3000u);
-    put(rt, frame.at(0u), 0u);
-    call_set(rt, ctx, 0x08B19F10u, {self + 0x718u, frame.at(0u), channel});
-    const std::uint32_t session = call_set(rt, ctx, 0x088E3FB8u, {});
-    put(rt, self + 0x63Cu, session);
-    call_set(rt, ctx, 0x088E537Cu, {session, owner});
-}
-
 
 // func_08B907F8(self): constructor of a 0x46A8-byte race-world object: the base part (func_08AD023C), its vtables
 // 0x08CBF5E8 / 0x08CBF654 and arena constants (+0x68..+0x8C), then each member built in place in the original's order
@@ -380,148 +225,11 @@ void func_08B907F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B8E998u, {self + 0x427Cu, 4u});
 }
 
-
 // One member of a script module built by build_module: its name string, the type name its constructor takes
 // (func_08A52660), its vtable and its slot in the module.
 struct ModuleMember {
     std::uint32_t name, type_name, vtable, slot;
 };
-
-// The script-module builder func_08828D74 and func_08834A8C share: a 0x5C-byte module (func_08A54F3C(module, name,
-// table_size)) whose members (0x38 bytes each) are registered with func_08A535A4(module, name, member, -1, slot), then
-// handed to owner->+0 (func_08A7CE50) and kept at `keep`. Every temporary sits in the original's stack slot: the module's
-// name at `name_slot` (the object pointer 4 bytes above), its reference at `ref_slot`, and member k's name / reference at
-// ref_slot - 4 - 8k / ref_slot - 8 - 8k, its type name / object pointer at name_slot - 8 - 8k / name_slot - 4 - 8k.
-void build_module(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const GuestFrame &frame, std::uint32_t owner,
-                  std::uint32_t module_name, std::uint32_t table_size, std::uint32_t name_slot, std::uint32_t ref_slot,
-                  std::initializer_list<ModuleMember> members, std::uint32_t module_message, std::uint32_t owner_message,
-                  std::uint32_t keep) {
-    const auto at = [&](std::uint32_t offset) { return frame.at(offset); };
-    const std::uint32_t module_ref = at(ref_slot);
-    call_set(rt, ctx, 0x08A69B3Cu, {at(name_slot), module_name});
-    const std::uint32_t module = call_set(rt, ctx, 0x08A5BC20u, {0x5Cu, 4u});
-    call_set(rt, ctx, 0x08A54F3Cu, {module, at(name_slot), table_size});
-    put(rt, at(name_slot + 4u), module);
-    call_set(rt, ctx, 0x08A52AB0u, {module_ref, at(name_slot + 4u)});
-    call_set(rt, ctx, 0x08A69D68u, {at(name_slot)});
-    std::uint32_t k = 0u;
-    for (const ModuleMember &m : members) {
-        const std::uint32_t name = at(ref_slot - 4u - 8u * k);
-        const std::uint32_t member_ref = at(ref_slot - 8u - 8u * k);
-        const std::uint32_t type_name = at(name_slot - 8u - 8u * k);
-        const std::uint32_t member_slot = at(name_slot - 4u - 8u * k);
-        const std::uint32_t target = word(rt, module_ref);
-        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {module_message});
-        call_set(rt, ctx, 0x08A69B3Cu, {name, m.name});
-        const std::uint32_t member = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-        call_set(rt, ctx, 0x08A69B3Cu, {type_name, m.type_name});
-        call_set(rt, ctx, 0x08A52660u, {member, type_name});
-        call_set(rt, ctx, 0x08A69D68u, {type_name});
-        put(rt, member, m.vtable);
-        put(rt, member_slot, member);
-        call_set(rt, ctx, 0x08A52AB0u, {member_ref, member_slot});
-        call_set(rt, ctx, 0x08A535A4u, {target, name, member_ref, 0xFFFFFFFFu, m.slot});
-        call_set(rt, ctx, kDestroy, {member_ref});
-        call_set(rt, ctx, 0x08A69D68u, {name});
-        ++k;
-    }
-    const std::uint32_t holder = word(rt, owner);
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {owner_message});
-    call_set(rt, ctx, 0x08A7CE50u, {holder, module_ref});
-    put(rt, keep, word(rt, module_ref));
-    call_set(rt, ctx, kDestroy, {module_ref});
-}
-
-// func_08828D74(owner): the script module named 0x08C9A214 (table 0x1C) with seven members, slots 0 to 0x18; kept at
-// 0x08CE2B3C (build_module).
-void func_08828D74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xB0u);
-    build_module(rt, ctx, frame, owner, 0x08C9A214u, 0x1Cu, 0x38u, 0x78u,
-                 {{0x08C9A224u, 0x08C9A230u, 0x08CB79B8u, 0u}, {0x08C9A238u, 0x08C9A244u, 0x08CB7B30u, 4u},
-                  {0x08C9A24Cu, 0x08C9A244u, 0x08CB7B30u, 8u}, {0x08C9A258u, 0x08C9A244u, 0x08CB7B30u, 0xCu},
-                  {0x08C9A268u, 0x08C9A244u, 0x08CB7B30u, 0x10u}, {0x08C9A274u, 0x08C9A244u, 0x08CB7B30u, 0x14u},
-                  {0x08C9A280u, 0x08C9A244u, 0x08CB7B30u, 0x18u}},
-                 0x08C9A1A8u, 0x08C9A28Cu, 0x08CE2B3Cu);
-}
-
-// func_08834A8C(owner): the script module named 0x08C9B500 (table 0x18) with eight members; kept at 0x08CE2B8C
-// (build_module). The owner pointer is also kept at sp+0x90, as the original spills it.
-void func_08834A8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xD0u);
-    put(rt, frame.at(0x90u), owner);
-    build_module(rt, ctx, frame, owner, 0x08C9B500u, 0x18u, 0x40u, 0x88u,
-                 {{0x08C9B510u, 0x08C9B4A8u, 0x08CB7840u, 9u}, {0x08C9B51Cu, 0x08C9B520u, 0x08CB7E20u, 0u},
-                  {0x08C9B528u, 0x08C9B530u, 0x08CB79B8u, 0xCu}, {0x08C9B538u, 0x08C9B4E0u, 0x08CB7F98u, 0x10u},
-                  {0x08C9B53Cu, 0x08C9B4E0u, 0x08CB7F98u, 0x12u}, {0x08C9B540u, 0x08C9B4E0u, 0x08CB7F98u, 0x14u},
-                  {0x08C9B550u, 0x08C9B4A8u, 0x08CB7840u, 0x16u}, {0x08C9B560u, 0x08C9B4A8u, 0x08CB7840u, 0x17u}},
-                 0x08C9B1D4u, 0x08C9B4F8u, 0x08CE2B8Cu);
-}
-
-
-// func_089645C4(self): registers a script class: ten native bindings on self->+0 (func_08B86FB0(class, name, fn) for
-// 0x08CA2358 / 0x08CA2368; func_08BE6098(class, name, fn, fn) and func_08BE6154(class, name, 0, 0x08964B48) for the
-// others), then each class of the static table 0x08CF3908 as a member (func_08A7CC30); the table holds 75 classes
-// (their getters called in order, built once behind the guard 0x08CF3900) and ends at its first zero. Last come the
-// classes func_089C4100() and func_089C40F4() and the value func_08991490 makes, handed to the class with
-// func_08A7CE50. A null class goes to func_08A5BB7C(0x08CA2350) first, each time it is read.
-void func_089645C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const auto target = [&] {
-        const std::uint32_t object = word(rt, self);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2350u});
-        return object;
-    };
-    struct Binding {
-        std::uint32_t kind, name, function;  // kind 0: func_08B86FB0, 1: func_08BE6098, 2: func_08BE6154
-    };
-    static constexpr Binding kBindings[] = {
-        {0u, 0x08CA2358u, 0x0896428Cu}, {0u, 0x08CA2368u, 0x08964294u}, {1u, 0x08CA2378u, 0x0896429Cu},
-        {1u, 0x08CA2380u, 0x0896432Cu}, {1u, 0x08CA238Cu, 0x089643BCu}, {2u, 0x08CA239Cu, 0x08964B48u},
-        {2u, 0x08CA23ACu, 0x08964B48u}, {1u, 0x08CA23BCu, 0x0896444Cu}, {1u, 0x08CA23CCu, 0x089644E4u},
-        {1u, 0x08CA23E0u, 0x0896457Cu},
-    };
-    for (const Binding &b : kBindings) {
-        const std::uint32_t object = target();
-        if (b.kind == 0u) call_set(rt, ctx, 0x08B86FB0u, {object, b.name, b.function});
-        else if (b.kind == 1u) call_set(rt, ctx, 0x08BE6098u, {object, b.name, b.function, b.function});
-        else call_set(rt, ctx, 0x08BE6154u, {object, b.name, 0u, b.function});
-    }
-    constexpr std::uint32_t kTable = 0x08CF3908u;
-    once(rt, ctx, 0x08CF3900u, [&] {
-        static constexpr std::uint32_t kGetters[75] = {
-        0x08A1170Cu, 0x08A0F03Cu, 0x08A0E844u, 0x08A0CF80u, 0x08A0C918u, 0x08A0C4BCu, 0x08A0C060u, 0x08A0B9B8u, 
-        0x08A06E14u, 0x08A04BD0u, 0x08A03A78u, 0x08A0355Cu, 0x08A003B4u, 0x089FF128u, 0x089FEDFCu, 0x089FDF80u, 
-        0x089FD934u, 0x089FC8BCu, 0x089FB8D4u, 0x089F7860u, 0x089F60E4u, 0x089F5A90u, 0x089F543Cu, 0x089F16E8u, 
-        0x089F0BF0u, 0x089ED9E4u, 0x089ED4C0u, 0x089ECF9Cu, 0x089E4D18u, 0x089DF9E4u, 0x089DA8B0u, 0x089D8374u, 
-        0x089D5B30u, 0x089D5458u, 0x089D4FF8u, 0x089D4CA0u, 0x089CC898u, 0x089CA6C0u, 0x089C40A0u, 0x089C35F0u, 
-        0x089C16E8u, 0x089BE7F0u, 0x089BA3DCu, 0x089B9E60u, 0x089B92A4u, 0x089B57E4u, 0x089B4FC4u, 0x089B47F4u, 
-        0x089B3404u, 0x089A88B8u, 0x089A6920u, 0x089A2B50u, 0x089A24E4u, 0x089A06CCu, 0x0899D000u, 0x0899C210u, 
-        0x0899B8ACu, 0x08999674u, 0x08995C6Cu, 0x08994488u, 0x089922DCu, 0x08991ACCu, 0x08A11E30u, 0x089915F0u, 
-        0x0898D810u, 0x08988ED8u, 0x0897E284u, 0x0897D6C0u, 0x0897721Cu, 0x08976CD0u, 0x089767ACu, 0x089742A4u, 
-        0x08965B18u, 0x08965418u, 0x08A141E8u
-        };
-        for (std::uint32_t i = 0u; i < 75u; ++i) put(rt, kTable + i * 4u, call_set(rt, ctx, kGetters[i], {}));
-    });
-    std::uint32_t object = word(rt, self);
-    for (std::uint32_t entry = kTable; word(rt, entry) != 0u; entry += 4u) {
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2350u});
-        call_set(rt, ctx, 0x08A7CC30u, {object, word(rt, entry)});
-        object = word(rt, self);
-    }
-    for (const std::uint32_t getter : {0x089C4100u, 0x089C40F4u}) {
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2350u});
-        call_set(rt, ctx, 0x08A7CC30u, {object, call_set(rt, ctx, getter, {})});
-        object = word(rt, self);
-    }
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2350u});
-    call_set(rt, ctx, 0x08991490u, {frame.at(0u)});
-    call_set(rt, ctx, 0x08A7CE50u, {object, frame.at(0u)});
-    call_set(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
 
 } // namespace hot_batch_119
 } // namespace gt::game

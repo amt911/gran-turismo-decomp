@@ -16,7 +16,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-
 // v0 / v1 / f0 of a callee stay in the context, as after the original's `jal`.
 inline void take(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[2] = result.v0;
@@ -30,23 +29,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A call with the argument registers set as the original sets them before the `jal` (a0-a3, t0-t3 in order): what the
-// callee does not take keeps the caller's value.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-// The compiler's multiply for an element count divided by 12 (the code takes the low half: `mult` then `mflo`):
-// `lui 0xAAAA; ori 0xAAAB`.
-constexpr u32 kElementEstimate = 0xAAAAAAABu;
-// MIPS `ins rt, rs, pos, size` with rs = $zero: clears `size` bits at `pos`.
-constexpr u32 insert_zero(u32 value, unsigned position, unsigned size) {
-    return value & ~(((1u << size) - 1u) << position);
-}
-
 } // namespace
 } // namespace big_08C0E874
 } // namespace gt::game

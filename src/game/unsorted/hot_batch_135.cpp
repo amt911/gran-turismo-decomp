@@ -40,30 +40,8 @@ void assign_and_destroy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     call_set(rt, ctx, 0x08A5B9ECu, {local});
 }
 
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
-// before the data, its count at -4): unless it is the empty rep 0x08D74FD0, func_08B60804(&count, -1) steps the count
-// and func_08B8542C(rep, frame) frees it when the old count was not positive. (As in hot_batch_128.)
-void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t frame_base) {
-    const std::uint32_t text = word(rt, slot);
-    const std::uint32_t rep = text - 0xCu;
-    ctx.gpr[4] = text - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == 0x08D74FD0u) return;
-    if (static_cast<std::int32_t>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {rep, frame_base});
-}
-
 } // namespace
 
-// The object at +4 (func_08A5BB7C reports 0x08CB30B0 when it is null), then a tail jump to `target`(object, a1).
-void forward_checked(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
-    const std::uint32_t argument = ctx.gpr[5];
-    const std::uint32_t object = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = 0x08CB30B0u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    tail_call(ctx, target, {object, argument});
-}
 // key = `lookup`(a1, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
 // local); with one, its virtual slot 0xF4(object, &string) gets `make`(&string, key). Two functions, two pairs.
 void string_from_key(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t lookup, std::uint32_t make) {
@@ -119,60 +97,6 @@ void half_field_native(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), field});
     assign_and_destroy(rt, ctx, result, frame.at(0u));
 }
-// The object a source local holds after `fill`(&local) (func_08A5BB7C reports `report` when null), passed to `use`; the
-// local is released. Shared by the script natives below.
-std::uint32_t use_filled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t local, std::uint32_t fill,
-                         std::initializer_list<std::uint32_t> fill_arguments, std::uint32_t report, std::uint32_t use) {
-    call_set(rt, ctx, fill, fill_arguments);
-    const std::uint32_t object = word(rt, local);
-    ctx.gpr[4] = report;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {report});
-    const std::uint32_t value = call_set(rt, ctx, use, {object}).v0;
-    call_set(rt, ctx, 0x08A5B9ECu, {local});
-    return value;
-}
-
-// out = virtual slot 0x9C(out, object, &key) of `object`, the key a new 0x18-byte node (func_08A5BC20(0x18, 4),
-// func_08A76ACC, vtable 0x08CB6B88, a copy of the name at +0x14 via func_08A6972C) held by func_08A76AB4(&key, &node);
-// the name is a temporary func_08A69B3C(&tmp, text) destroyed with func_08A69D68. tmp, holder and key are stack slots.
-void attribute_by_name(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t text,
-                       std::uint32_t out, std::uint32_t tmp, std::uint32_t holder, std::uint32_t key) {
-    const std::uint32_t method = word(rt, word(rt, object) + 0x9Cu);
-    call_set(rt, ctx, 0x08A69B3Cu, {tmp, text});
-    const std::uint32_t node = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u}).v0;
-    call_set(rt, ctx, 0x08A76ACCu, {node});
-    put(rt, node, 0x08CB6B88u);
-    call_set(rt, ctx, 0x08A6972Cu, {node + 0x14u, tmp});
-    put(rt, holder, node);
-    call_set(rt, ctx, 0x08A76AB4u, {key, holder});
-    call_set(rt, ctx, 0x08A69D68u, {tmp});
-    call_set(rt, ctx, method, {out, object, key});
-    call_set(rt, ctx, 0x08A5B9ECu, {key});
-}
-
-// Batch 158: more members of the 0x08AA91F8 family (tools.family_rows), verified by synthetic cases.
-void func_08AA8F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C313ACu); }
-void func_08AA9028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C3139Cu); }
-void func_08AA90B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C3138Cu); }
-void func_08AA93A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C31324u); }
-void func_08AA9438(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C24C48u); }
-void func_08AA9558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C312FCu); }
-// Batch 160: more members of the 0x08851864 family (tools.family_rows), verified by synthetic cases.
-void func_08851968(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x134u, false); }
-void func_08851A6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x136u, false); }
-void func_08852EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x108u, false); }
-void func_08852FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x10Au, false); }
-void func_088530C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x10Cu, false); }
-void func_088531C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x10Eu, false); }
-void func_088532CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x110u, false); }
-void func_088533D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x112u, false); }
-void func_088534D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x114u, false); }
-void func_088535D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x116u, false); }
-void func_088536DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x118u, false); }
-void func_088537E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x11Au, false); }
-void func_088538E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x11Cu, false); }
-void func_088539E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x11Eu, false); }
-void func_08853AEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { half_field_native(rt, ctx, 0x120u, false); }
 } // namespace hot_batch_135
 } // namespace gt::game
 

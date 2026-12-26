@@ -42,9 +42,6 @@ inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
-inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
@@ -70,64 +67,7 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// A virtual call the way the compiler issues it: v1 = the vtable (object[0]), v0 = the slot's function, then jalr v0. A callee that returns without setting v0 hands the function's address on to the caller's code, so both registers are set like the original sets them.
-inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
-}
 // ---- functions ----
-
-// The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`, then `addiu v0, zero, 1` in the delay slot); true when the old value was 1 (the count reached zero).
-inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    const std::uint32_t old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-
-// The two list walkers: the head of a singly linked list lives in a static word; every node's second word is a pointer to a vtable whose slot 8 is called with a0 = 0 (and v1 = the vtable, v0 = the slot's function), then the next node is node[0]. v0 ends as the last call's answer (the lui of the address pair when the list is empty), a0 = 0 after a call.
-inline void walk_list_calling_slot_8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t head_address) {
-    ctx.gpr[2] = lui_of(head_address);
-    std::uint32_t node = word(rt, head_address);
-    while (node != 0u) {
-        const std::uint32_t table = word(rt, node + 4u);
-        const std::uint32_t function = word(rt, table + 8u);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = function;
-        (void)call_set(rt, ctx, function, {0u});
-        node = word(rt, node);
-    }
-}
-// A counted-pointer slot assigned: when `replacement` differs from `previous` (the value read before), its count at +4 goes up (v1 = the address, v0 = 1), the block that was in the slot (when not null) is counted down at +4 (not 1: done) and, if that reached zero, destroyed through virtual slot 8 and counted down at +8 (reaching zero: virtual slot 0xC), then the slot gets the replacement.
-inline void assign_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t replacement, std::uint32_t previous) {
-    if (replacement == previous) return;
-    if (replacement != 0u) {
-        const std::uint32_t counter = word(rt, replacement + 4u);
-        ctx.gpr[3] = replacement + 4u;
-        ctx.gpr[2] = 1u;
-        put(rt, replacement + 4u, counter + 1u);
-    }
-    const std::uint32_t block = word(rt, slot);
-    if (block != 0u && count_down(rt, ctx, block + 4u)) {
-        (void)call_virtual_full(rt, ctx, block, 8u, {block});
-        if (count_down(rt, ctx, block + 8u)) (void)call_virtual_full(rt, ctx, block, 0xCu, {block});
-    }
-    put(rt, slot, replacement);
-}
 
 // func_089101F0(view = a0, records = a1, count = a2): ranks `count` 20-byte records. With count > 0: f22 = func_08AB8990(view, 0, 0), a 3-float vector copied from func_08AB8940(view, 0) to frame +4, and, when func_08AB8718(view) >= 2, the same pair with index 1 (vector to frame +0x10, f23 = the float). For each record: its 3 floats are rotated by func_08B4AA68 (twice, frame vectors +0x10 and +4), a = max(sqrt(func_08B4A720(v)), 1) and b = max(sqrt(func_08B4A720(v')), 1), key = (f22 / a + f23 / b) squared-and-scaled with the record's float at +0xC (k * (k * w) with k = f22 / a + f23 / b); an 8-byte element (index, key bits) is stored in a stack array; func_08BDBB44(array, end, 2 * floor(log2(count))) sorts it and func_08BDB970(array, end) finishes it; then walking the sorted array from the last element to the first, the record named by the element's low byte gets byte +0x10 = its rank (0, 1, 2, ...) and byte +0x11 = the signed byte of the table at 0x08C8A5F4 (3 from the fifth rank on). v0 = the last record address.
 // Branches the routes do not take (checked against the asm by hand): count <= 0 or 1, the second vector (func_08AB8718 >= 2) and ranks above 3.
@@ -221,21 +161,6 @@ void func_089101F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// The two singleton-string getters: a holder fetched with func_088248E4 (null reports through func_08A5BB7C(0x08C99B4C) and is read anyway), field +0x14 of it, the holder released with func_08A5B9EC, then `resolver(field)` and func_08A97A6C(sp, answer) fill a frame string that func_08A5BAD8(out, *(sp)) copies into `out` unless out is that frame address, and func_08A5B9EC(sp) ends it.
-inline void fetch_singleton_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t resolver) {
-    GuestFrame frame(ctx, 0x20);
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t holder = frame.at(4u);
-    (void)call_set(rt, ctx, 0x088248E4u, {holder});
-    std::uint32_t object = word(rt, holder);
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    const std::uint32_t field = word(rt, object + 0x14u);
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
-    const std::uint32_t answer = call_set(rt, ctx, resolver, {field});
-    (void)call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), answer});
-    if (out != frame.at(0u)) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 // ---- end of functions ----
 
 }  // namespace

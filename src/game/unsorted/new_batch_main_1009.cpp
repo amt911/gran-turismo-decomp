@@ -22,8 +22,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // v0 / v1 / f0 of a callee stay in the context, as after the original's `jal`.
 inline void take(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[2] = result.v0;
@@ -37,37 +35,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A call with the argument registers set as the original sets them before the `jal` (a0-a3, t0-t3 in order): what the
-// callee does not take keeps the caller's value.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// The compiler's multiply for an element count divided by 12 (the code takes the low half: `mult` then `mflo`):
-// `lui 0xAAAA; ori 0xAAAB`.
-constexpr u32 kElementEstimate = 0xAAAAAAABu;
-// MIPS `ins rt, rs, pos, size` with rs = $zero: clears `size` bits at `pos`.
-constexpr u32 insert_zero(u32 value, unsigned position, unsigned size) {
-    return value & ~(((1u << size) - 1u) << position);
-}
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
 // func_08B6A500(x = f12) -> f0: the library arc sine (fdlibm's asinf; the coefficients at 0x08CB6320..0x08CB6344 are its
 // pS5..pS0 and qS4..qS1). |x| > 1 answers the PSP's default NaN (the asm's (x - x) / (x - x)); |x| == 1 answers
 // x * pi/2 + x * -4.37e-8 (the split constant at 0x08CB6310 / 0x08CB6314). |x| <= 0x31FFFFFF answers huge + x > 1 -> x.
@@ -77,7 +44,6 @@ inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(add
 // f12 and f0 end equal on every exit. The operands are bounded, so the PSP's inf * 0 NaN cannot arise here. The NaN of
 // the |x| > 1 answer is the default one (0x7FC00000, from 0/0); a NaN *argument* comes back quieted by the original, and
 // quiet_NaN() is the same bit pattern for every payload of the synthetic and captured inputs.
-
 
 // 0x08AEE144(owner = a0, index = a1): creates the indexed sub-manager of the global audio state at 0x08D41AD0.
 // 0x08AD8960(owner, 0x08C92378, 0x08D41FB0, 0x10) and 0x08AD8960(owner, 0x08C9238C, 0x08D41FB4, 0x4000) register it,

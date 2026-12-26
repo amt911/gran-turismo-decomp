@@ -31,74 +31,6 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_result(rt, ctx, target, arguments).v0;
 }
-// `lw v0, slot(vtable); jalr v0`: the callee starts with v0 = its own address.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call_result(rt, ctx, target, arguments);
-}
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-
-// --- the two map inserts ------------------------------------------------------------------------------------
-// a0 = the map, a1 = a holder whose first word is the tree. The key is `key_function(map, 0)`. With no tree, zero is
-// released on the map (func_08A5BAD8) and the answer is 1. With a tree, the key is looked up (func_08A76F20): found ->
-// the holder's tree is released and the answer is 1; not found -> func_08A76AA0 puts a new node in the frame's first
-// word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
-// back, else 0.
-void map_insert(Runtime &rt, AllegrexContext &ctx, u32 key_function) {
-    const u32 map = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    u32 inserted = 1u;
-    const u32 tree = word(rt, holder);
-    if (tree == 0u) {
-        call(rt, ctx, 0x08A5BAD8u, {map, 0u});
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    const u32 key = call(rt, ctx, key_function, {map, 0u});
-    if (call(rt, ctx, 0x08A76F20u, {tree, key}) != 0u) {
-        call(rt, ctx, 0x08A5BAD8u, {map, word(rt, holder)});
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    inserted = 0u;  // the delay slot of the call below
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    const u32 node = word(rt, frame.at(0u));
-    if (node != 0u) {
-        inserted = 1u;  // the delay slot of the call below
-        call(rt, ctx, 0x08A5BAD8u, {map, node});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = inserted;
-}
-
-// --- the member-pair dispatch (5 addresses) -----------------------------------------------------------------
-// a0 = the result holder, a1 = two (offset, function) pairs, a2 = the base object. The packed word at +0x18 resp.
-// +0x20 has bit 0 set when the call is indirect, and its upper bits are an offset (arithmetic, over 2) added to a2
-// (first) resp. to the first result (second). The target is the word at +0x14 resp. +0x1C, or the virtual at that
-// word of the adjusted object. `last_call` runs with a0 = the holder and a1 = the second result, and v0 = the holder.
-void dispatch_pair(Runtime &rt, AllegrexContext &ctx, u32 last_call) {
-    const u32 holder = ctx.gpr[4];
-    const u32 pairs = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first_offset = word(rt, pairs + 0x18u);
-    const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
-    const u32 first_function = word(rt, pairs + 0x14u);
-    const u32 first_target =
-        (first_offset & 1u) != 0u ? word(rt, word(rt, first_object) + first_function) : first_function;
-    const u32 first_result = call_virtual(rt, ctx, first_target, {first_object}).v0;
-    const u32 second_offset = word(rt, pairs + 0x20u);
-    const u32 second_object = first_result + static_cast<u32>(signed_of(second_offset) >> 1);
-    const u32 second_function = word(rt, pairs + 0x1Cu);
-    const u32 second_target =
-        (second_offset & 1u) != 0u ? word(rt, word(rt, second_object) + second_function) : second_function;
-    const u32 second_result = call_virtual(rt, ctx, second_target, {second_object}).v0;
-    call(rt, ctx, last_call, {holder, second_result});
-    ctx.gpr[2] = holder;
-}
-
 // --- the boxed-pair comparisons (6 addresses) ---------------------------------------------------------------
 // a0 = the counted value (low word +0x18, high word +0x1C), a1 = destination, a3 = a pointer to the holder word.
 // The holder's object is reported through func_08A5BB7C when null and then read anyway; its virtual at `slot` answers
@@ -111,55 +43,6 @@ enum class PairTest {
     NotLessA,  // !(a < b), i.e. a >= b
     NotLessB,  // !(b < a), i.e. b >= a
 };
-
-void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 slot, PairTest test, bool sign_high) {
-    const u32 pair = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_ref = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, pair + 0x18u);
-    const u32 high = word(rt, pair + 0x1Cu);
-    const u32 holder = word(rt, holder_ref);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_text});
-    ctx.gpr[3] = word(rt, holder);  // v1 = the vtable at the jalr: a method with no high word leaves it
-    const GuestResult loaded = call_virtual(rt, ctx, word(rt, word(rt, holder) + slot), {holder});
-    const auto below = [sign_high](u32 left, u32 right, u32 left_low, u32 right_low) {
-        const bool high_below = sign_high ? signed_of(left) < signed_of(right) : left < right;
-        return high_below || (left == right && left_low < right_low);
-    };
-    bool value = false;
-    switch (test) {
-    case PairTest::Less: value = below(loaded.v1, high, loaded.v0, low); break;
-    case PairTest::NotLessA: value = !below(high, loaded.v1, low, loaded.v0); break;
-    case PairTest::NotLessB: value = !below(loaded.v1, high, loaded.v0, low); break;
-    }
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value ? 1u : 0u, loaded.v0});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// --- the two frame-cell builders ----------------------------------------------------------------------------
-// a0 = the destination, a1 = the argument of the first builder. Two frame cells are built (first_maker and
-// func_08A3F8E8); each holder is reported when null (first_text / 0x08CADA70) and read anyway. The first's record
-// name (func_08B21C64 at +0x18) goes to func_08B21858 on the second (+0x14), the second cell is assigned to a0
-// (func_08A5BAD8) unless a0 already is the cell, and both cells are released (func_08A5B9EC).
-void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 first_text) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_cell = frame.at(0u);
-    const u32 second_cell = frame.at(4u);
-    call(rt, ctx, first_maker, {first_cell, ctx.gpr[5]});
-    call(rt, ctx, 0x08A3F8E8u, {second_cell});
-    const u32 first = word(rt, first_cell);
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {first_text});
-    const u32 second = word(rt, second_cell);
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADA70u});
-    const u32 name = call(rt, ctx, 0x08B21C64u, {first + 0x18u});
-    call(rt, ctx, 0x08B21858u, {second + 0x14u, name});
-    if (out != second_cell) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, second_cell)});
-    call(rt, ctx, 0x08A5B9ECu, {second_cell});
-    call(rt, ctx, 0x08A5B9ECu, {first_cell});
-}
 
 // --- the one-off bodies -------------------------------------------------------------------------------------
 // 0x08A142C8 (a0 = manager, a1 = a text cell): lock func_08B34888(manager + 0xAC) and wait out the word at +0x108

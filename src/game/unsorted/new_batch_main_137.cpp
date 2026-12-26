@@ -23,44 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A call with float arguments in f12..: v0, v1 and f0 are the callee's afterwards.
-GuestResult callf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments, std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// `trunc.w.s`: round toward zero, saturating (NaN and positive overflow give 0x7FFFFFFF).
-s32 trunc_w_s(float value) {
-    if (value != value) return 0x7FFFFFFF;
-    if (value >= 2147483648.0f) return 0x7FFFFFFF;
-    if (value <= -2147483648.0f) return static_cast<s32>(0x80000000u);
-    return static_cast<s32>(value);
-}
-
-// --- 0x08810FAC (a0 = object, a1 = destination, a2, a3, t0, t1): draws a seven-digit counter and two small numbers into `destination`
-// through 0x089DB078 / 0x089DAEA0 (glyph rows of the table at *(object + 0x224)); ends with a tail call to 0x089DB5CC.
-// The table's float at +8 is a row count n; row i starts at table + ((i - (n - 1)) << 4) + 0x300.
-u32 row_address(Runtime &rt, u32 table, s32 index) {
-    const s32 count = trunc_w_s(float_at(rt, table + 8u));
-    return table + (static_cast<u32>(index - (count - 1)) << 4) + 0x300u;
-}
-void glyph(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 slot, u32 row, float f14, float f15) {
-    callf(rt, ctx, 0x089DB078u, {destination, slot}, {float_at(rt, row), float_at(rt, row + 4u), f14, f15});
-}
-
-
-
-float float_from(u32 bits) { return std::bit_cast<float>(bits); }
-// The FPU's divide: 0/0 and inf/inf are the PSP's default NaN (0x7FC00000).
-float psp_div(float a, float b) {
-    if ((a == 0.0f && b == 0.0f) || (std::isinf(a) && std::isinf(b))) return float_from(0x7FC00000u);
-    return a / b;
-}
-float field(Runtime &rt, u32 base, u32 offset) { return float_at(rt, base + offset); }
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-
 // --- 0x08B6975C: argument reduction of a double (a0 = low word, a1 = high word) modulo pi/2 (the fdlibm __ieee754_rem_pio2 shape) with
 // the double arithmetic done by the soft-float helpers: 0x08B712B0 / 0x08B71328 (the two add-class ops), 0x08B71394 (multiply),
 // 0x08B71DC8 (to int), 0x08B71CE0 (from int), 0x08B6E268 (absolute value), 0x08B71980 (compare), 0x08B6C518 (large-argument reduction).
@@ -69,18 +31,6 @@ struct Dbl {
     u32 lo;
     u32 hi;
 };
-Dbl dbl_op(Runtime &rt, AllegrexContext &ctx, u32 target, Dbl a, Dbl b) {
-    const GuestResult r = callf(rt, ctx, target, {a.lo, a.hi, b.lo, b.hi}, {});
-    return {r.v0, r.v1};
-}
-// `ext rd, rs, 20, 11`: the biased exponent field of a double's high word.
-s32 exponent_of(u32 high) { return static_cast<s32>((high << 1) >> 21); }
-Dbl dbl_const(Runtime &rt, u32 address) { return {word(rt, address), word(rt, address + 4u)}; }
-void put_dbl(Runtime &rt, u32 address, Dbl value) {
-    put(rt, address, value.lo);
-    put(rt, address + 4u, value.hi);
-}
-
 // --- 0x08B76AC0 (a0 = an index object, a1 = a key): looks `key` up in the object's table of ranges, (re)building the table first when
 // the packed header word at +0x10 says it is stale. obj+0x10: bit 0 = built, bit 1 = list-of-lists, bit 2 = packed ranges, bits 3-10 =
 // the packed kind, bits 11.. = the entry count; obj+0xC = the table (+0 next, +4 count, +8.. entry pointers), obj+0 = the lowest key.

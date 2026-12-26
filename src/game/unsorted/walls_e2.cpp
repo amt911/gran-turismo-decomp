@@ -45,7 +45,7 @@ u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 sext_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 swapped(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw
+  // Allegrex wsbw
 u32 round16(u32 value) { return value & ~15u; }
 
 constexpr u32 kFacetId = 0x08D77484u;
@@ -225,10 +225,6 @@ struct Slot {
     unsigned reg;
     u32 offset;
 };
-void save_slots(Runtime &rt, const AllegrexContext &ctx, u32 base, std::initializer_list<Slot> slots) {
-    for (const Slot &slot : slots) put(rt, base + slot.offset, ctx.gpr[slot.reg]);
-}
-
 class SavedRegisters {
 public:
     explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
@@ -250,16 +246,6 @@ private:
     u32 saved_[9];
     bool released_{false};
 };
-
-// The stream's virtual base (the `ios` part): object + the offset stored at table - 0xC.
-u32 ios_of(Runtime &rt, u32 object) { return object + word(rt, word(rt, object) - 0xCu); }
-
-constexpr u32 kSetState = 0x08C54CFCu;
-
-// The 60-byte record 0x08B0EC60 fills (the original copies it 16 bytes at a time, then 12).
-void copy_record(Runtime &rt, u32 to, u32 from) {
-    for (u32 i = 0u; i != 0x3Cu; i += 4u) put(rt, to + i, word(rt, from + i));
-}
 
 }  // namespace
 }  // namespace walls_e2

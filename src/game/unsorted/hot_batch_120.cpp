@@ -55,26 +55,8 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
-constexpr std::uint32_t kLock = 0x08B344E0u;
-constexpr std::uint32_t kUnlock = 0x08B3457Cu;
-// The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
-constexpr std::uint32_t kAssign = 0x08A5BAD8u;
-constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -119,7 +101,6 @@ inline void count_up(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
     ctx.gpr[2] = 1u;
 }
 
-
 // A virtual call `object->slot(f12)` with one float argument (`lw v1, 0(object); lw v0, slot(v1); jalr v0`).
 inline float call_virtual_float(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object,
                                 std::uint32_t slot, float argument) {
@@ -135,13 +116,6 @@ inline std::uint32_t float_to_unsigned(psprecomp::AllegrexContext &ctx, float va
     if (!(limit <= value)) return ctx.fpu_float_to_word(value, 1u);
     return ctx.fpu_float_to_word(value - limit, 1u) | 0x80000000u;
 }
-// The original's unsigned-to-float conversion (halve with the low bit kept, convert, double).
-inline float unsigned_float(std::uint32_t value) {
-    if (signed_of(value) >= 0) return static_cast<float>(signed_of(value));
-    const float half = static_cast<float>(signed_of((value >> 1) | (value & 1u)));
-    return half + half;
-}
-
 // A tween record (0x24 bytes): +4 exponent, +8 start, +0xC (start's second word), +0x10 target, +0x14 duration,
 // +0x18 current, +0x1C elapsed, +0x20 flags (bit 0 restart, bit 1 running, bit 2 eased). Restart: start = value, the
 // target / current / their second words follow it, bits 0-1 cleared.

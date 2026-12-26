@@ -76,10 +76,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-
 } // namespace
 
 #define G ctx.gpr
@@ -176,25 +172,6 @@ void copy_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 so
     store8(out + 9u, load8(source + 9u));
 }
 
-// The poll of 0x08AEE608: 0x08C7B118 until its bit 0x20 is set. A nonzero status of 0x08AD9E64 gives 0 (failure); otherwise it
-// waits through 0x08C7A988 and polls again. Once set, bit 0 of the flag word at 0x08CDFB3C reports through 0x08AD83B8 (0xBD4).
-u32 poll_until_flagged(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    for (;;) {
-        call_here(rt, ctx, 0x08C7B118u);
-        if ((ctx.gpr[2] & 0x20u) != 0u) break;
-        call_here(rt, ctx, 0x08AD9E64u);
-        ctx.gpr[4] = 0xC350u;
-        if (ctx.gpr[2] != 0u) return 0u;
-        call_here(rt, ctx, 0x08C7A988u);
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xBD4u, 0x08C924C4u});
-    }
-    return 1u;
-}
-
-// 0x08AEE608: polls until 0x08C7B118 reports its flag (see poll_until_flagged); returns 1 when it is set, 0 on failure.
-void func_08AEE608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(4u), G[31]); put(rt, frame.at(0u), G[16]); call_here(rt, ctx, 0x08C7B118u); G[2] &= 0x20u; G[3] = 1u; if (G[2] != 0u) goto done; G[16] = 0x08CE0000u; G[2] = word(rt, 0x08CDFB3Cu) & 1u; { const bool set = G[2] != 0u; G[2] = 0x08CE0000u; if (set) goto report_bcb; } poll: call_here(rt, ctx, 0x08C7B118u); G[2] &= 0x20u; { const bool set = G[2] != 0u; G[2] = word(rt, 0x08CDFB3Cu); if (set) goto flagged; } call_here(rt, ctx, 0x08AD9E64u); G[4] = 0xC350u; G[3] = 0u; if (G[2] != 0u) goto done; call_here(rt, ctx, 0x08C7A988u); goto poll; flagged: G[2] &= 1u; { const bool set = G[2] != 0u; G[2] = 0x08CE0000u; if (set) goto report_bd4; } G[3] = 1u; goto done; report_bd4: G[4] = word(rt, 0x08CDFB40u); G[5] = 0x08C91F50u; G[7] = 0x08C924C4u; G[6] = 0xBD4u; call_here(rt, ctx, 0x08AD83B8u); G[3] = 1u; goto done; report_bcb: G[4] = word(rt, 0x08CDFB40u); G[5] = 0x08C91F50u; G[7] = 0x08C924D4u; G[6] = 0xBCBu; call_here(rt, ctx, 0x08AD83B8u); goto poll; done: G[16] = word(rt, frame.at(0u)); G[2] = G[3]; } } }
 #undef G
 #undef load8
 #undef load16

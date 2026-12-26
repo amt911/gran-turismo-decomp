@@ -13,14 +13,7 @@ namespace {
 // The fresh value the original's callee leaves in caller-saved argument register n after the first call; only the
 // equivalence harness exposes it (the call is a throw in the real game, so the code after it is unreachable there).
 #ifdef EQUIV_MAX_CALLS
-static u32 fresh_argument_r3088(const AllegrexContext &, unsigned n) {
-    extern u32 o_fresh[64][8] asm("_ZN12_GLOBAL__N_17o_freshE");
-    return o_fresh[0][n];
-}
 #else
-static u32 fresh_argument_r3088(const AllegrexContext &ctx, unsigned n) {
-    return argument(ctx, n);
-}
 #endif
 
 } // namespace

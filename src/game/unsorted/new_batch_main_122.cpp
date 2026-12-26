@@ -31,26 +31,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// A `lw v0, slot(vtable); jalr v0` call: v1 and f0 of the callee reach the next instruction like v0 does, and a callee that writes
-// no v0 hands on its own address (hot_common's call_indirect rule).
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-u32 call_virtual_v0(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    return call_virtual(rt, ctx, object, slot, arguments).v0;
-}
-
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-
 // 0x08AC972C (a0 = destination, a1 = destination again in s5, a2 = length, a3 = a holder whose word +4 points at a table, t0 = an
 // index). The table's header sits at +0x30: [begin, end) of entry pointers. Each entry's word +0x10 names a string table with a
 // count (func_08ADC988(entry[4], 0)); the index runs over the concatenation of those tables. The first entry whose range holds t0
@@ -100,18 +81,6 @@ void func_08B51F7C(Runtime &rt, AllegrexContext &ctx) {
 // (lock[4] or the old tail points at it) and lock[4] = sp. A flag byte set, a node pushed and a negative lock[0x24] save lock[0x20]
 // into lock[0x24] and the id from func_08B2E0B0 into lock[0x1C]. After the resume a pushed node calls func_08B2E0A4(id) when the
 // flag is set, func_08C7AA98(id) always, and the round starts again; nothing pushed returns with the resume's answer in v0.
-
-// A shared object whose last use runs `slot` with itself; the weak count is released the same way afterwards.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    const u32 uses = rt.memory().load32(object + 4u);
-    put(rt, object + 4u, uses - 1u);
-    if (uses != 1u) return;
-    (void)call_virtual_v0(rt, ctx, object, 8u, {object});
-    const u32 weak = rt.memory().load32(object + 8u);
-    put(rt, object + 8u, weak - 1u);
-    if (weak != 1u) return;
-    (void)call_virtual_v0(rt, ctx, object, slot, {object});
-}
 
 // 0x088763E8 (a0 = the array): the five two-word slots built over a cleared header. *(a0) is zeroed, then the ten words at
 // a0 + 4 .. a0 + 0x28 (five pairs). Each slot then gets an object of 0x38 bytes (vtable 0x08CBFD38, words +4 and +8 zero, the shared

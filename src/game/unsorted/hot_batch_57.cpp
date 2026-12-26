@@ -19,31 +19,10 @@ namespace {
 
 using namespace gt::game::hot;
 
-// Appends two words to the display list and returns the new write pointer.
-std::uint32_t append_two(psprecomp::Runtime &rt, std::uint32_t first, std::uint32_t second) {
-    const std::uint32_t list = word(rt, kGuListPointer);
-    put(rt, list, first);
-    put(rt, list + 4u, second);
-    put(rt, kGuListPointer, list + 8u);
-    return list + 8u;
-}
-
-void set_flags(psprecomp::Runtime &rt, std::uint32_t bits) { put(rt, kGuFlags, word(rt, kGuFlags) | bits); }
-
-// The library's "flags |= 2, then the command helper on the command block" tails: a0 = the block.
-void flag_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
-    set_flags(rt, 2u);
-    tail_call(ctx, target, {kGuCommandBlock});
-}
-
 } // namespace
 
 // --- Vectors of floats: d = a op b, v op= s, dot and length products -----------------------------------------
 
-// d = a + b / a - b over `count` floats (d = a0, a = a1, b = a2).
-void add_components(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t count) {
-    for (std::uint32_t i = 0; i < count; ++i) put_float(rt, ctx.gpr[4] + 4u * i, float_at(rt, ctx.gpr[5] + 4u * i) + float_at(rt, ctx.gpr[6] + 4u * i));
-}
 void sub_components(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t count) {
     for (std::uint32_t i = 0; i < count; ++i) put_float(rt, ctx.gpr[4] + 4u * i, float_at(rt, ctx.gpr[5] + 4u * i) - float_at(rt, ctx.gpr[6] + 4u * i));
 }
@@ -62,12 +41,6 @@ void sub_components(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 
 // --- Tails that only prepare arguments ------------------------------------------------------------------------
 
-// func_08B52D58(this): func_08B58E28(this[0], this[1], this[2], this[3]) (returns this in v0 until the callee sets it).
-void func_08B52D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    ctx.gpr[2] = self;
-    tail_call(ctx, 0x08B58E28u, {word(rt, self), word(rt, self + 4u), word(rt, self + 8u), word(rt, self + 12u)});
-}
 // func_08B2EFDC(a, b): func_08B1C590(0x08D69138, b, a, b).
 void func_08B2EFDC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1C590u, {0x08D69138u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});

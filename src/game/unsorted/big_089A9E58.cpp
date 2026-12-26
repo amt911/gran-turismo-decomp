@@ -22,7 +22,6 @@ inline void take(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
 }
-u32 address_high(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
                       std::initializer_list<float> float_arguments = {}) {
     const GuestResult result = call_guest(rt, ctx, address, arguments, float_arguments);

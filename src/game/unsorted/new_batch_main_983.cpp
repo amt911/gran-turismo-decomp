@@ -57,26 +57,6 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.f0;
 }
 
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-u32 half(Runtime &rt, u32 a) { return rt.memory().load16(a); }
-void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-
-// Arithmetic shift right, as `sra`.
-s32 sar(s32 value, unsigned bits) { return static_cast<s32>(value >> bits); }
-// `mult` + `mflo`: the low 32 bits of the signed product.
-u32 mult_low(s32 a, s32 b) { return static_cast<u32>(static_cast<std::int64_t>(a) * static_cast<std::int64_t>(b)); }
-// The compiler's signed `x / 2` (`srl 31`, add, `sra 1`), which the heap helpers use for the parent index.
-s32 divide_by_two(s32 value) {
-    const u32 sign = static_cast<u32>(value) >> 31u;
-    return static_cast<s32>((static_cast<u32>(value) + sign)) >> 1;
-}
-// The compiler's `x / 6` over a byte distance: `sra 1`, then the 0xAAAAAAAB reciprocal's low word.
-u32 divide_by_six(u32 bytes) { return mult_low(sar(static_cast<s32>(bytes), 1), -1431655765); }
-// `min` (signed), as Allegrex's MIN.
-s32 signed_min(s32 a, s32 b) { return a < b ? a : b; }
-
 // The callee-saved registers (s0-s7, fp) a function that saves them restores before returning.
 struct Saved {
     AllegrexContext &ctx;
@@ -101,47 +81,10 @@ struct SavedFloat20 {
     SavedFloat20 &operator=(const SavedFloat20 &) = delete;
 };
 
-// --- 0x08B43FC8 ---
-// --- 0x08C16480 ---
-// __push_heap over 0x2C-byte elements (two words, two float4s at +8 and +0x18, a word at +0x28): a0 = first,
-// a1 = hole index, a2 = top index, a3 = the value, t0 = the comparator. The hole moves up while the parent
-// compares less than the value; v0 is the value's last word (what the final store leaves behind).
-void copy_element_2c(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-}
-// --- 0x08911B80 ---
-// a0 = an object (the byte at +0x31 and the two 0x10-byte blocks at +0x34 and +0x3C), a1 / a2 = the two arguments
-// the block fillers take, a3 = an object whose vtable slots 0x108 and 0x10C answer two parts. Formats the two names
-// into a 0x20-byte buffer (08B3767C), fills a block per name (08BC0808) and releases each temporary's references.
-void release_reference(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    u32 count = word(rt, object + 4u);
-    put(rt, object + 4u, count - 1u);
-    if (count != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    count = word(rt, object + 8u);
-    put(rt, object + 8u, count - 1u);
-    if (count != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
-
 // --- 0x08AE6BCC ---
 // a0 = a circular list head (its +0 holds the first node), a1 = the value stored at the node's +0x10, a2 = the kind
 // (a 13-entry jump table clamps a3's value per kind into a2), a3 = extra, t0 = the count (a float is derived from
 // it), t1 = a selector. Builds / relinks the global node at 0x08D409C0 and answers it (0 when nothing is built).
-
-// --- 0x08BDF848 ---
-// Vector assignment over 0x1C-byte elements (begin/end/capacity at +0/+4/+8): a0 = the destination, a1 = the
-// source. Not enough capacity: the source is copied into a fresh buffer and the old one destroyed. Otherwise the
-// shared head is copy-assigned (08BDDFDC / 08BDEC3C per element) and the source's tail is either constructed
-// after it or the destination's tail is destroyed. v0 = a0.
-void copy_element_1c(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    // The first word sits in the first call's delay slot, before the two sub-objects are copy-assigned.
-    const u32 first = word(rt, source);
-    put(rt, destination, first);
-    call(rt, ctx, 0x08BDDFDCu, {destination + 4u, source + 4u});
-    call(rt, ctx, 0x08BDEC3Cu, {destination + 0x10u, source + 0x10u});
-}
 
 // --- 0x08C7125C ---
 // a0 = an object (vtable at +0, the sub-object at self + word(vtable - 0xC)), a2 and a3 = two more arguments for the
@@ -166,62 +109,6 @@ float component_float(Runtime &rt, AllegrexContext &ctx, u32 object) {
     call_indirect(rt, ctx, word(rt, word(rt, object) + 0x54u), {object});
     return ctx.fpr[0];
 }
-// The reference-counted temporary: release the block behind `raw` unless it is the static sentinel 0x08D74FD0 or
-// the count at raw-4 is still positive (08B60804 / 08B8542C).
-void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 raw, u32 flag_address) {
-    const u32 control = raw - 0xCu;
-    if (control == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {raw - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {control, flag_address});
-}
-
-// --- 0x08ACFAF0 ---
-// a0 = an object to destroy: stores the vtable 0x08CD6B38, destroys the elements of the two runs at +0x44C..+0x2A4
-// and +0x1A8+0xFC..+0xFC (0xD4 bytes each) through their vtable's first slot, calls 08B28DC4 on +0xB8, empties the
-// two 0x18-byte containers at +0xAC and +0x94 (each steps its +4 cursor back, releasing the reference-counted
-// element it names, then frees the two lists behind its -8 node's +0x80 and +0x84), and tail-calls 0x08ABCF2C.
-void release_element(Runtime &rt, AllegrexContext &ctx, u32 element) {
-    const u32 first = word(rt, element + 4u);
-    put(rt, element + 4u, first - 1u);
-    if (first != 1u) return;
-    const u32 vtable = word(rt, element);
-    call_indirect(rt, ctx, word(rt, vtable + 8u), {element});
-    const u32 second = word(rt, element + 8u);
-    put(rt, element + 8u, second - 1u);
-    if (second != 1u) return;
-    call_indirect(rt, ctx, word(rt, vtable + 0xCu), {element});
-}
-void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 end = word(rt, address - 4u);
-    while (word(rt, address + 4u) != end) {
-        const u32 current = word(rt, address + 4u);
-        if (current == word(rt, address)) {
-            const u32 block = word(rt, current + 0x80u);
-            put(rt, address + 4u, block + 0x78u);
-            put(rt, address, block);
-        } else {
-            put(rt, address + 4u, current - 8u);
-        }
-        const u32 element = word(rt, word(rt, address + 4u) + 4u);
-        if (element != 0u) release_element(rt, ctx, element);
-    }
-    const u32 node = word(rt, address - 8u);
-    put(rt, address + 8u, 0u);
-    if (node == 0u) return;
-    u32 link = word(rt, node + 0x80u);
-    while (link != 0u) {
-        const u32 next = word(rt, link + 0x80u);
-        call(rt, ctx, 0x08B35254u, {link});
-        link = next;
-    }
-    u32 entry = node;
-    while (entry != 0u) {
-        const u32 next = word(rt, entry + 0x84u);
-        call(rt, ctx, 0x08B35254u, {entry});
-        entry = next;
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_983
 } // namespace gt::game

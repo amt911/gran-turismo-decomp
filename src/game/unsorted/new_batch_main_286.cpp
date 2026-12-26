@@ -70,9 +70,6 @@ struct InsertCallees {
     u32 destroy;        // destroys the old range
 };
 constexpr u32 kThrow = 0x08B5ADDCu;    // the length_error throw
-constexpr u32 kAllocate = 0x08B35DA0u; // operator new
-constexpr u32 kFree = 0x08B35254u;     // operator delete
-
 // How the original leaves v0 when it returns: some copies end with `addu v0, a0, zero` (v0 = whatever a0 holds at the
 // epilogue), the other one with the capacity it just stored in the vector.
 enum class Return { A0, Capacity };
@@ -85,23 +82,6 @@ struct Registration {
     u32 source;
     u32 offset;
 };
-constexpr Registration kRegistrations[] = {
-    {0x08CF5724u, 0x08CA78ECu, 0x08C8D680u, 0x68u},
-    {0x08CF5714u, 0x08CA78F8u, 0x08C8D678u, 0x60u},
-    {0x08CF5704u, 0x08CA7904u, 0x08C8D670u, 0x58u},
-    {0x08CF56F4u, 0x08CA7918u, 0x08C8D668u, 0x50u},
-    {0x08CF56E4u, 0x08CA7924u, 0x08C8D660u, 0x48u},
-    {0x08CF56D4u, 0x08CA7930u, 0x08C8D658u, 0x40u},
-    {0x08CF56C4u, 0x08CA7940u, 0x08C8D650u, 0x38u},
-    {0x08CF56B4u, 0x08CA7950u, 0x08C8D648u, 0x30u},
-    {0x08CF56A4u, 0x08CA795Cu, 0x08C8D640u, 0x28u},
-    {0x08CF5694u, 0x08CA7968u, 0x08C8D638u, 0x20u},
-    {0x08CF5684u, 0x08CA7978u, 0x08C8D630u, 0x18u},
-    {0x08CF5674u, 0x08CA7980u, 0x08C8D628u, 0x10u},
-    {0x08CF5664u, 0x08CA7994u, 0x08C8D620u, 0x08u},
-    {0x08CF5654u, 0x08CA79A4u, 0x08C8D618u, 0x00u},
-};
-
 } // namespace
 
 // 0x08BA86F4 (a0 = vector of {word, shared-pointer} elements, a1 = position, a2 = count, a3 = the value to copy): the
@@ -206,15 +186,6 @@ struct SavedFramePointer {
     SavedFramePointer &operator=(const SavedFramePointer &) = delete;
 };
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// MIPS `ins rt, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B04000 (a0 = the object): the two passes described at the top of the file.
 
@@ -225,15 +196,6 @@ struct DoubleWord {
     u32 low;
     u32 high;
 };
-DoubleWord double_constant(Runtime &rt, u32 address) {
-    return DoubleWord{word(rt, address), word(rt, address + 4u)};
-}
-DoubleWord double_operation(Runtime &rt, AllegrexContext &ctx, u32 function, DoubleWord left, DoubleWord right) {
-    const GuestResult result =
-        call_set(rt, ctx, function, {left.low, left.high, right.low, right.high});
-    return DoubleWord{result.v0, result.v1};
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 } // namespace
 } // namespace new_batch_main_248
@@ -277,7 +239,6 @@ using s32 = std::int32_t;
 
 // ---------------------------------------------------------------------------------------------------------------
 
-
 // ---------------------------------------------------------------------------------------------------------------
 
 // 0x0897BC08 (a0 = self): push_back(true) on the bit vector at self + 0x74 {begin word pointer +0, begin offset +4,
@@ -297,15 +258,6 @@ using s32 = std::int32_t;
 // self+0x30; 0x088C969C closes on two of the vectors. The frame gets a matrix (vec_a with w 1 in rows 0 and 1,
 // vec_c with w 1 in row 2), transformed by vec_c (0x08B4A8D4), normalized, so is vec_b; their cross product fills
 // the third row of the matrix the four output vectors go through (0x08B4A774). v0 = that last call's.
-
-// ---------------------------------------------------------------------------------------------------------------
-// The libstdc++ copy-on-write std::string the tokenizer builds (the 0x08A6xxxx / 0x08B86xxx library): the object is one
-// word, the rep pointer; the rep keeps the length at -0xC, the capacity at -8 and the shared flag at -4, the characters
-// start at the rep and the shared empty rep is 0x08D74FD0.
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-// 0x08B864EC reserves; so does the release pair 0x08B60804 (count down) + 0x08B8542C (free).
-constexpr u32 kStringReserve = 0x08B864ECu;
-constexpr u32 kStringRelease = 0x08B8542Cu;
 
 // 0x08A76330 (a0 = self, a1 = pointer to the character cursor): tokenize until the NUL. An iteration clears the working
 // string (the shared empty rep), skips the whitespace (0x9, 0xA, 0xB, 0xC, 0xD, 0x20), then takes one token: an
@@ -370,8 +322,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-
-constexpr u32 kEnd = 0xFFFFFFFFu;
 
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating
 // one (32 + its number).
@@ -541,12 +491,7 @@ private:
 // more after it, when no node has 2), then puts those 2 units back right away, and finally builds the 0x338-byte object
 // (vtable 0x08CC30D0, 0x088B301C(object, a1, a2)) that out's +4 takes. v0 is that constructor's result.
 namespace pool {
-constexpr u32 kState = 0x08D75F5Cu;   // +0x00, +0x04 begin, +0x08 end, +0x0C sentinel next, +0x10, +0x14 list head,
                                       // +0x18 chunk units, +0x1C, +0x20 in use, +0x24 peak
-constexpr u32 kOnce = 0x08D75F50u;
-constexpr u32 kSentinel = 0x08D75F68u;
-constexpr u32 kUnitBytes = 8u;
-
 } // namespace pool
 
 // --- 0x088FCCCC ---
@@ -558,15 +503,7 @@ constexpr u32 kUnitBytes = 8u;
 // into lock + 0x34 (its previous +0x38 disposed of through vtable slot 0, and +0x38 set to the once-guarded 0x08D76448). The
 // lock is released (0x08B34B24) and the control block dropped twice. v0 is 1 or the last vtable call's result.
 namespace shared {
-constexpr u32 kObjectVtable = 0x08CC4300u;
-constexpr u32 kControlVtable = 0x08CC4370u;
-constexpr u32 kHolderVtable = 0x08CC4388u;
-constexpr u32 kPairSource = 0x08C8A4D8u;   // {function, adjustment} the 0x08BBC08C decode starts from
-constexpr u32 kOnce = 0x08D761B0u;
-constexpr u32 kDeleter = 0x08D76448u;
-constexpr u32 kDeleterVtable = 0x08CC43A0u;
 } // namespace shared
-
 
 // --- 0x08C7759C: std::basic_filebuf's underflow (the throws it reaches name it) ---
 // A0's filebuf is checked (bit 3 of +0x2C set, +0x82 clear), a pending putback is folded back into the get area (+0x8C), and an

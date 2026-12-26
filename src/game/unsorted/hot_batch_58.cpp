@@ -18,14 +18,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-// Appends `count` words to the display list.
-void append(psprecomp::Runtime &rt, std::uint32_t first, std::uint32_t second = 0u, bool two = false) {
-    const std::uint32_t list = word(rt, kGuListPointer);
-    put(rt, list, first);
-    if (two) put(rt, list + 4u, second);
-    put(rt, kGuListPointer, list + (two ? 8u : 4u));
-}
-
 } // namespace
 
 // --- Pair shims: (v0, v1) = (a0, a1) ----------------------------------------------------------------------------
@@ -38,13 +30,6 @@ void sub_components(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 }
 // --- Small objects --------------------------------------------------------------------------------------------
 
-// func_08C53CDC(delta, p*) / func_08C53CC4: *p += delta unless it is 0 (v0 = the old word).
-void add_unless_zero(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t old = word(rt, ctx.gpr[5]);
-    ctx.gpr[2] = old;
-    ctx.gpr[3] = old + ctx.gpr[4];
-    if (old != 0u) put(rt, ctx.gpr[5], old + ctx.gpr[4]);
-}
 // --- std::map lookups with 32-bit keys: nodes {left +8, right +12, key +16}, the header at tree + 4, root at +8 ---
 
 std::uint32_t lower_bound(psprecomp::Runtime &rt, std::uint32_t tree, std::uint32_t key, bool is_signed) {

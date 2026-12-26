@@ -56,29 +56,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
     return call_set(rt, ctx, ctx.gpr[2], arguments, floats);
 }
-// The null check the original compiles as "branch over a call to the null-message printer"; the code then goes on
-// with the null (the printer throws in the release build, this is the debug shape).
-u32 checked(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
-    if (pointer == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    return pointer;
-}
-// Destructor of the value-object library the batch uses: func_08A5B9EC(object).
-constexpr u32 kDestroy = 0x08A5B9ECu;
-
-// The element count of a begin/end pair as the asm computes it: `subu`, `sra 2`, then compared unsigned.
-u32 element_count(u32 begin, u32 end) { return static_cast<u32>(static_cast<s32>(end - begin) >> 2); }
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the empty
-// rep is 0x08D74FD0, the count 4 bytes before the data): unless the rep is the empty one, func_08B60804 steps
-// the count by -1 and func_08B8542C(rep, scratch) frees it when the old count was not positive.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
-    const u32 text = word(rt, slot);
-    const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
-    if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {rep, scratch});
-}
-
 // f20, f21 and f22 are callee-saved: the original restores them from its frame on every exit.
 struct SavedFloats {
     AllegrexContext &ctx;

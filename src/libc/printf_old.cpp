@@ -15,25 +15,8 @@
 namespace gt::libc {
 namespace {
 
-constexpr std::uint32_t kFormat = 0x08B36358u;            // (sink *, fmt, va_list) -> count
-constexpr std::uint32_t kMemcpy = 0x08B79A88u;            // src/libc/memcpy.cpp
-constexpr std::uint32_t kSinkInit = 0x08B36290u;          // sink base constructor (below)
-constexpr std::uint32_t kStringSinkInit = 0x08B37314u;    // (sink *, char *buffer)
-constexpr std::uint32_t kStringSinkDestroy = 0x08B37364u; // vtable reset + base destructor
-constexpr std::uint32_t kBoundedSinkInit = 0x08B3749Cu;   // (sink *, char *buffer, size)
-constexpr std::uint32_t kBoundedSinkDestroy = 0x08B374FCu;
 constexpr std::uint32_t kVsprintf = 0x08B373ECu;
 constexpr std::uint32_t kVsnprintf = 0x08B375C8u;
-constexpr std::uint32_t kVprint = 0x08B3A710u;            // (fmt, va_list): the unbuffered front end's core
-
-constexpr std::uint32_t kSinkVtable = 0x08CDA878u;
-constexpr std::uint32_t kStringSinkVtable = 0x08CDA898u;
-constexpr std::uint32_t kBoundedSinkVtable = 0x08CDA8B8u;
-constexpr std::uint32_t kOtherSinkVtable = 0x08CDA8D8u;   // a third sink, zeroed +4..+0xC
-
-constexpr std::uint32_t kWritePointer = 0x20u;
-constexpr std::uint32_t kRoomLeft = 0x24u;
-
 // Spills the register arguments from a{first} on (up to t3) where the original puts them and
 // returns the va_list pointing at the first one.
 std::uint32_t spill_varargs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const GuestFrame &frame,
@@ -45,15 +28,6 @@ std::uint32_t spill_varargs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 }
 
 } // namespace
-
-// other_sink_init(sink): vtable and three cleared words.
-void other_sink_init(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t sink = ctx.gpr[4];
-    rt.memory().store32(sink, kOtherSinkVtable);
-    rt.memory().store32(sink + 0xCu, 0u);
-    rt.memory().store32(sink + 0x4u, 0u);
-    rt.memory().store32(sink + 0x8u, 0u);
-}
 
 // sprintf(buffer, fmt, ...).
 void sprintf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -67,13 +41,6 @@ void snprintf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x40u);
     const std::uint32_t va = spill_varargs(rt, ctx, frame, 7u);
     ctx.gpr[2] = call_guest(rt, ctx, kVsnprintf, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], va});
-}
-
-// func_08B376B4(fmt, ...): the variadic front end of 0x08B3A710 (fmt, va_list).
-void func_08B376B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t va = spill_varargs(rt, ctx, frame, 5u);
-    ctx.gpr[2] = call_guest(rt, ctx, kVprint, {ctx.gpr[4], va});
 }
 
 } // namespace gt::libc

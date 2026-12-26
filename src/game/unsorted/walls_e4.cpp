@@ -68,22 +68,8 @@ u32 call_method(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::in
 }
 
 constexpr u32 kAllocate = 0x08B62344u;
-constexpr u32 kAssert = 0x08A5BB7Cu;
-constexpr u32 kLock = 0x08B344E0u;
-constexpr u32 kUnlock = 0x08B3457Cu;
 constexpr u32 kOwnerLock = 0x08B34888u;
 constexpr u32 kOwnerUnlock = 0x08B34B24u;
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-constexpr u32 kGameGlobal = 0x08CF68E8u;
-
-// A reference-counted string's release: `data` points at the characters, the count sits at data - 4.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
-    if (data - 0xCu == kEmptyStringRep) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {data - 0xCu, allocator});
-    }
-}
-
 // ---- 0x08906A44 / 0x0890703C ----
 
 // The original keeps its arguments and objects in saved registers; callees spill them to stacks that stay visible.
@@ -223,14 +209,6 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     if (made_block != 0u) put(rt, made_block + 4u, word(rt, made_block + 4u) + 1u);
     call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, 0x08CA16DCu, 0u, owner_pointer, frame.at(0u)});
     release_block(rt, ctx, word(rt, frame.at(4u)));
-}
-
-// ---- 0x0892FDA0 ----
-// ---- 0x08990D6C ----
-s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, clamped; NaN -> 0x7FFFFFFF
-    if (value < -2147483648.0f) return INT32_MIN;
-    if (!(value < 2147483648.0f)) return INT32_MAX;
-    return static_cast<s32>(value);
 }
 
 }  // namespace

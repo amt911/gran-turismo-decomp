@@ -52,9 +52,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments).v0;
 }
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // s0-s7 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -80,89 +77,6 @@ private:
 // 4-byte word), four more commands (0x08C7AC00, 0x08C7AC40, 0x08C7AC30, 0x08C7AC50, 0x08C7AAB0, 0x08B84B5C, 0x08C7AC38),
 // and two buffers handed to 0x08B56B70 and 0x08B59C90 with the second one's word +0x2C rounded up to a multiple of 0x2000.
 
-// --- two sorted-list inserts of one 0x14-byte node (0x08BD0978, 0x08BE191C) --------------------------------------------
-// The list hangs at owner + 0x98 (a sentinel node whose word +0 is the first one); every node's word +8 points 0xC bytes
-// before its key. The arguments reach the compare helper func_08B36170 as (node's payload, the word the caller's a1 points
-// at, the larger of the two keys - `movz v0, sp, v1` picks the slot holding the key when the caller's is smaller). A node
-// whose byte +0x14 is set gets a new 0x14-byte node from func_08B62344 with the vtable below, holding a3, a2's second word
-// and a2's first word, appended at node + 0x18; otherwise the function pointer in a2's first word (offset by a2's second
-// word through the table at a3, when that word is odd) is called with a3 + (a2's second word >> 1). func_08BBCFA0(owner)
-// runs last and v0 = 1 when something was inserted or called.
-void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_source = ctx.gpr[5];
-    const u32 description = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 first_word = word(rt, description);
-    const u32 second_word = word(rt, description + 4u);  // the beqz's delay slot: read before the branch
-    u32 inserted = 0u;
-    ctx.gpr[22] = self;
-    ctx.gpr[17] = key_source;
-    ctx.gpr[30] = argument;
-    ctx.gpr[16] = 0u;
-    if (word(rt, self) == 0u) {
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    call_set(rt, ctx, 0x08B34888u, {word(rt, self) + 0x6Cu});
-    const u32 owner = word(rt, self);
-    const u32 sentinel = owner + 0x98u;
-    u32 node = word(rt, sentinel);
-    u32 current = sentinel;
-    if (node != sentinel) {
-        const u32 key_owner = word(rt, key_source);     // s4, read once before the loop
-        const u32 wanted = word(rt, key_owner - 0xCu);  // s0
-        for (;;) {
-            current = node;
-            const u32 payload = word(rt, node + 8u);
-            const u32 key = word(rt, payload - 0xCu);
-            const u32 larger = (wanted < key) ? key : wanted;  // `movz v0, sp, v1`
-            // a3..t3 are the caller's registers, passed on as they are (the callee copies t3 only to compare it with itself)
-            const u32 answer = call_set(rt, ctx, 0x08B36170u, {payload, key_owner, larger, ctx.gpr[7], ctx.gpr[8],
-                                                              ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-            ctx.gpr[16] = wanted;
-            if (answer != 0u || key != wanted) {
-                const u32 next = word(rt, current);  // the bnel's delay slot
-                current = next;
-                if (next == sentinel) break;
-                node = next;
-                continue;
-            }
-            break;
-        }
-    }
-    if (current != sentinel) {
-        if (byte_u(rt, current + 0x14u) != 0u) {
-            const u32 item = call_set(rt, ctx, 0x08B62344u, {0x14u});
-            put(rt, item, vtable);
-            put(rt, item + 8u, argument);
-            put(rt, item + 0x10u, second_word);
-            put(rt, item + 4u, 0u);
-            put(rt, item + 0xCu, first_word);
-            const u32 list = current + 0x18u;
-            const u32 last = word(rt, list + 4u);
-            put(rt, list + 4u, item);  // the beqz's delay slot: the tail is written for an empty list too
-            if (last != 0u) {
-                put(rt, last + 4u, item);
-            } else {
-                put(rt, list, item);
-            }
-            put(rt, item + 4u, 0u);
-            inserted = 1u;
-            put(rt, list + 8u, word(rt, list + 8u) + 1u);
-        } else {
-            const u32 position = argument + static_cast<u32>(signed_of(second_word) >> 1);  // `sra`, not `srl`
-            u32 target = first_word;
-            if ((second_word & 1u) != 0u) target = word(rt, word(rt, position) + first_word);
-            inserted = 1u;
-            call_indirect(rt, ctx, target, {position});
-        }
-    }
-    call_set(rt, ctx, 0x08BBCFA0u, {self});
-    ctx.gpr[2] = inserted;
-}
 // --- a pair of shared-pointer pairs assigned into self (0x0887B980) -------------------------------------------------------
 // func_0887B980(self = a0, source = a1, second = a2): the caller's a1 / a2 go to self +0x2C / +0x30, a pair of
 // shared-pointer pairs built by func_08963418 into a temporary (frame +8) is assigned to self +0/+4 and +8/+0xC (use count
@@ -282,21 +196,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// A virtual call the way the compiler issues it: v1 = vtable (object[0]), v0 = the slot's function, then `jalr v0`.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments);
-}
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<s16>(value))); }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them and the caller's values come back.
 class SavedRegisters {
 public:
@@ -479,39 +378,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, leaving v0/v1/f0 as the callee left them: the original reads those after the `jal` where a shape needs
-// the answer more than a pointer (the float getters of 0x089ACEE8, 0x08B498AC in 0x0895B8C4).
-GuestResult call_set_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// The same with float arguments (f12, f13, ...), v0/v1/f0 as the callee left them.
-GuestResult call_setf_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                           std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned float_reg = 12u;
-    for (const float argument : float_arguments) {
-        if (float_reg <= 19u) ctx.fpr[float_reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them (a callee may read them) and the
 // caller's values come back at the end.
 class SavedRegisters {
@@ -557,24 +423,6 @@ private:
 // (a byte at +0x1C picks the way) either copies its two vectors straight out or takes copies through 0x08B4BAA8 /
 // 0x08B4AA34 / 0x08B4B858; 0x08C3FBBC and 0x08C3FB94 publish the two vectors at table0 + index*0x20 (+0x10 for the
 // second); a non-negative s16 at +6 recurses last with the results. v0 is the last call's result, as the asm leaves it.
-
-// The stream buffer 0x08C57080 walks: +8 is the read cursor, +0xC the end; the virtual at +0x24 answers the current
-// character when the cursor reached the end (the peek), the one at +0x28 the next character and advances (the take).
-u32 stream_peek(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
-    const u32 cursor = word(rt, buffer + 8u);
-    if (cursor < word(rt, buffer + 0xCu)) return rt.memory().load8(cursor);
-    const u32 table = word(rt, buffer);
-    return call_indirect(rt, ctx, word(rt, table + 0x24u), {buffer});
-}
-u32 stream_take(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
-    const u32 cursor = word(rt, buffer + 8u);
-    if (cursor < word(rt, buffer + 0xCu)) {
-        put(rt, buffer + 8u, cursor + 1u);
-        return rt.memory().load8(cursor);
-    }
-    const u32 table = word(rt, buffer);
-    return call_indirect(rt, ctx, word(rt, table + 0x28u), {buffer});
-}
 
 // 0x088C10B0 (a0 = a wheel-like object: +8 is a settings block, +0x24 a state block; a1 = an output block: word +0xC
 // and +0x10 cleared, the float answer at +8): 0x08B4A430(self, out, -a1[0], a1[4]) answers a float that 0x0893C60C
@@ -668,19 +516,11 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B65A7C — __gnu_cxx::__verbose_terminate_handler.
 
-constexpr u32 kTerminateCalled = 0x08D72BA8u;  // one byte: the recursion guard of the terminate handler
-
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B7527C — run the state pass until it or the callback answers.
 
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08911B80 — format two names from a source object and install two counted holders.
-
-constexpr u32 kFormatSuffix = 0x08C8A5F8u;    // the fifth/sixth argument of both format calls
-constexpr u32 kKindNames = 0x08CDD8E4u;       // word table indexed by the source's type answer (its low two bits are kept)
-
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B01934 / 0x08B0225C — the record of one key in the object's two member containers.
@@ -699,59 +539,6 @@ struct Member {
     u32 grow;         // the vector's growth function (0x08C47C08 / 0x08C47728)
     u32 update;       // the table's updater (0x08C46854 / 0x08C47DFC)
 };
-
-// The 0x08B01934 record's fields: a 15-bit value above bit 0, a 16-bit tag, then the sentinel the asm builds from
-// `addiu $v0, $zero, -1` (its `ins` masks print no hex 0x7FFF / 0xFFFF in the words themselves).
-constexpr u32 kRecordValueMask = 0x7FFFu;
-constexpr u32 kHalfWordMask = 0xFFFFu;
-constexpr u32 kRecordSentinel = 0xFFFFu;
-
-// The record copy the asm writes: two words for an 8-byte record, a word and a halfword for a 6-byte one (its sixth
-// byte is never part of the record).
-void copy_record(Runtime &rt, u32 destination, u32 source, u32 element_size) {
-    put(rt, destination, word(rt, source));
-    if (element_size == 8u) put(rt, destination + 4u, word(rt, source + 4u));
-    else rt.memory().store16(destination + 4u, rt.memory().load16(source + 4u));
-}
-
-u32 member_record(Runtime &rt, AllegrexContext &ctx, const Member &member, u32 frame, u32 record) {
-    const s32 key = static_cast<std::int16_t>(rt.memory().load16(member.index));
-    if (key == -1) {
-        const u32 end = word(rt, member.vector + 4u);
-        if (end == word(rt, member.vector + 8u)) {
-            call(rt, ctx, member.grow, {member.vector, end, record});
-        } else if (end != 0u) {
-            copy_record(rt, end, record, member.element_size);
-            put(rt, member.vector + 4u, end + member.element_size);
-        } else {
-            put(rt, member.vector + 4u, member.element_size);
-        }
-        return word(rt, member.vector + 4u) - member.element_size;
-    }
-    const u32 table = word(rt, member.index + 8u);
-    u32 indexed = 0u;
-    if (key >= 0) indexed = word(rt, table) + member.element_size * static_cast<u32>(key);
-    // The structure handed to the updater (sp+0x18) and the two surrounding ones; the words at sp+0x38 / sp+0x48 are
-    // the original's stale stack slots, so they are read, not invented.
-    put(rt, frame + 8u, word(rt, frame + 0x48u));
-    put(rt, frame + 0xCu, table);
-    put(rt, frame + 0x10u, indexed);
-    put(rt, frame + 0x14u, 0u);
-    put(rt, frame + 0x3Cu, table);
-    put(rt, frame + 0x40u, indexed);
-    put(rt, frame + 0x44u, 0u);
-    put(rt, frame + 0x4Cu, table);
-    put(rt, frame + 0x50u, indexed);
-    put(rt, frame + 0x54u, 0u);
-    put(rt, frame + 0x18u, word(rt, frame + 0x38u));
-    put(rt, frame + 0x1Cu, table);
-    put(rt, frame + 0x20u, indexed);
-    put(rt, frame + 0x24u, 0u);
-    call(rt, ctx, member.update, {frame + 0x60u, member.index, frame + 0x18u});
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(rt, frame + 0x28u + offset, word(rt, frame + 0x60u + offset));
-    copy_record(rt, indexed, record, member.element_size);
-    return indexed;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x0893ECC4 — the curve of the angle f12 (radians per second): revolutions per minute, then a piecewise ramp.
@@ -812,19 +599,6 @@ u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, s
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-
-// The release of a string cell `data` (data - 0xC is the cell, the shared empty one being 0x08D74FD0): the count at
-// data - 4 goes down through 08B60804 and, when it reaches 0, 08B8542C frees the cell with `flag`'s address as the
-// tag output. v0 is the last call's result; a skipped cell leaves v0 alone.
-void release_cell(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag_address) {
-    const u32 cell = data - 0xCu;
-    if (cell == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {cell, flag_address});
-    }
-}
-
 // --- 0x08AE6BCC ---
 // a0 = a list sentinel (its first word is rewritten), a1..a3 = the values, t0 = a count, t1 = a flag. Announces the
 // request (08AE6E94), measures it (08AE69A0) and, with the measure's answer added to a3 when t1 is set, clamps the
@@ -895,16 +669,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same with float arguments ($f12, $f13, ...).
-GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x089F3D20 (a0 = object): stores the two vtables (at +0 and +0x38), destroys the eight temporaries at
 // +0x24C..+0x268 through 0x08A5B9EC, then releases the eight holders at +0x22C..+0x248: a holder whose

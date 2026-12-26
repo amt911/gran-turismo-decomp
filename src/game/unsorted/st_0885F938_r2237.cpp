@@ -16,9 +16,6 @@ static void restore_saved_r2237(Runtime &rt, AllegrexContext &ctx, const GuestFr
     for (const auto &[reg, offset] : slots) ctx.gpr[reg] = word(rt, frame.at(offset));
 }
 
-// ra as the last `jal` of a function leaves it, when the epilogue loaded ra before that call.
-static void leave_return_address_r2237(AllegrexContext &ctx, u32 address) { ctx.gpr[31] = address; }
-
 } // namespace
 
 // Processes two 0x30-byte records starting at a2 for the object self (a0) and index (a1): applies the count from

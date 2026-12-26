@@ -22,50 +22,9 @@ namespace {
 
 using namespace gt::game::hot;
 
-inline void take(psprecomp::AllegrexContext &ctx, const GuestResult &result) {
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-// A guest call whose results stay in the registers like the original's: v0 / v1 / f0 of the callee are what the next instruction sees, and a callee that sets
-// no v0 hands the previous one on to the code after it (the caller's own v0 is what call_guest starts the callee with).
-inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, address, arguments, float_arguments);
-    take(ctx, result);
-    return result;
-}
-inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
-    return call_keep(rt, ctx, address, arguments, {}).v0;
-}
 // The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
 inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
-inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments);
-}
-
-
-
-
 // ---- functions ----
-
-
-
-
-
-// The current matrix of the state block's stack: the word at +0xFE0 + 4 x (the index at +0xFF0). v0 / v1 / a2 keep
-// the pointers the original leaves.
-std::uint32_t current_matrix(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = kGuState;
-    ctx.gpr[2] = (word(rt, kGuState + 0xFF0u) << 2) + kGuState;
-    ctx.gpr[6] = word(rt, ctx.gpr[2] + 0xFE0u);
-    return ctx.gpr[6];
-}
 
 // The shared start of func_08B4F2E4 / func_08B4F3B0 / func_08B4F47C (their first 38 instructions): the matrix at a0 in
 // VFPU M200, and the sine and cosine of f12 in C100 by the polynomial of func_08B498AC (coefficients at `coefficients`).
@@ -161,18 +120,6 @@ void func_08B4F47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     v::unary(ctx, 0u, 0x01u, 0x04u, 4u);         // vmov.q C010, C100
     v::unit(ctx, 0x02u, 4u);                     // vidt.q C020
     rotation_end(rt, ctx);
-}
-
-// One step of func_08B542AC's test: the transformed point in C200 (w in its last lane) is compared with -w and w
-// (vslt / vsge with prefixes), the per-axis outside flags gather in C110 / C100 (vmax), their minimum goes to C200 and
-// vcmp.t ez sets condition bit 4.
-void frustum_step(psprecomp::AllegrexContext &ctx) {
-    namespace v = gt::vfpu;
-    v::prefix(ctx, 1u, 0xFFu);                   // vpfxt W, W, W, W
-    v::compare3(ctx, 0x07u, 0x08u, 0x08u, 4u, 7u);  // vslt.q C130, C200, C200
-    v::prefix(ctx, 1u, 0x700FFu);                // vpfxt -W, -W, -W, W
-    v::compare3(ctx, 0x06u, 0x08u, 0x08u, 4u, 6u);  // vsge.q C120, C200, C200
-    v::min_max(ctx, 0x05u, 0x05u, 0x07u, 3u, true); // vmax.t C110, C110, C130
 }
 
 }  // namespace

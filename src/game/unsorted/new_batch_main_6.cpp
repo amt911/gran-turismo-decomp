@@ -37,34 +37,7 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    return call_full(rt, ctx, target, arguments, floats).f0;
-}
-
-// `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-
-// The VFPU operands of the `vmmul.q M100, E200, M000` in 0x08B5661C: destination M100 (register 4), target M000 (0), and
-// the transposed source E200 (0x28: matrix 2 with bit 5 set). tools.disasm prints the mnemonic, not the vs/vt fields.
-constexpr u32 kTransposedMatrix2 = 0x28u;
-
 // --- a0 = an output block, a1 = a second word; the vararg registers are saved in the frame, the initializer runs and its
 // v0, a1 and a zero byte go into the block (v0 stays the callee's).
 void variadic_init(Runtime &rt, AllegrexContext &ctx, u32 target) {
@@ -86,52 +59,7 @@ void variadic_init(Runtime &rt, AllegrexContext &ctx, u32 target) {
 // --- script attribute, scalar: a0 = the parameter block, a1 = pointer to the object; the object is null-checked (assert
 // with `message`), its virtual getter's result is stored as a half or a byte at self + offset.
 enum class Scalar { Half, Byte };
-void store_scalar_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, u32 offset, Scalar kind) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual(rt, ctx, object, slot, {object});
-    if (kind == Scalar::Half) put_half(rt, self + offset, result.v0);
-    else put_byte(rt, self + offset, result.v0);
-}
-// The same, but the getter's v0 and v1 both go into the block (two words at +0x18 / +0x1C).
-void store_pair_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual(rt, ctx, object, slot, {object});
-    put(rt, self + 0x18u, result.v0);
-    put(rt, self + 0x1Cu, result.v1);
-}
-// The same, reduced to a flag: a byte at +0x14, 1 when the getter's v0 is non-zero (`sltu`).
-void store_flag_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual(rt, ctx, object, slot, {object});
-    const u32 flag = result.v0 != 0u ? 1u : 0u;
-    put_byte(rt, self + 0x14u, flag);
-    ctx.gpr[2] = flag;
-}
-
 // --- a lookup in a scope on the frame: `open` fills the frame slot, the object it produced is null-checked (assert with
-
-// --- fixed-point: (value * factor) as a 32-bit product, then the compiler's signed division by 1000 (`0x10624DD3`, shift 6).
-s32 scaled_by_1000(s32 value, u32 factor) {
-    const s32 product = static_cast<s32>(static_cast<u32>(value) * factor);
-    return product / 1000;
-}
-// The same for the compiler's signed division by 100 (`0x51EB851F`, shift 5, sign correction).
-s32 scaled_by_100(s32 value, u32 factor) {
-    const s32 product = static_cast<s32>(static_cast<u32>(value) * factor);
-    return product / 100;
-}
 
 // 0x08BC5178: builds a three-word block at a0 out of the initializer 0x08BC50AC's v0 and a1.
 void func_08BC5178(Runtime &rt, AllegrexContext &ctx) { variadic_init(rt, ctx, 0x08BC50ACu); }
@@ -240,19 +168,6 @@ void func_08BC60E4(Runtime &rt, AllegrexContext &ctx) { variadic_init(rt, ctx, 0
 // 0x088FE308 (a0 = an object): 0x08B344E0(object + 0x10), byte +0xB = 0, 0x0896275C(object->+0x10), 0x08B36018 of
 // object->+0x44 with (0, 0x20), then a tail call 0x08B3457C(object + 0x10).
 
-// --- 0x0892CF40 / 0x0892D108 / 0x0892D164 / 0x0892D648 / 0x0892D6A4: the u16 at +0x10A and +0x10C are each scaled by
-// (u16 at a2 + 0) / (u16 at a2 + 2), as a signed 32-bit product divided by 100; v0 is the first result.
-void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    const u32 factors = ctx.gpr[6];
-    const s32 first = scaled_by_100(static_cast<s32>(rt.memory().load16(self + 0x10Au)),
-                                    rt.memory().load16(factors));
-    const s32 second = scaled_by_100(static_cast<s32>(rt.memory().load16(self + 0x10Cu)),
-                                     rt.memory().load16(factors + 2u));
-    put_half(rt, self + 0x10Au, static_cast<u32>(first));
-    put_half(rt, self + 0x10Cu, static_cast<u32>(second));
-    ctx.gpr[2] = static_cast<u32>(first);
-}
 // 0x089C6A58 (a0 = an object): installs the vtable 0x08CCD338, destroys the member at +0x240 through its first vtable
 // word (unless it is empty or the end marker at +0x4D0), 0x08B22AF0(object + 0x208), tail call 0x08978B04(object).
 

@@ -33,52 +33,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-constexpr std::uint32_t kGuardAcquire = 0x08B6441Cu; // (guard) -> whether this caller must construct (C++ static locals)
-constexpr std::uint32_t kGuardRelease = 0x08B64494u; // (guard)
-constexpr std::uint32_t kAtExit = 0x08B77B1Cu;       // (function): registers a destructor for exit
-
-// Pair call A: copies the pair at `pairs` (static) to frame+0 and the pair a2 points to to frame+8, then calls `callee`
-// (a0, a1, &frame[0], &frame[8], t0 = a2[0], t1 = a2[1], t2 = pairs[1], t3 as it was); v0 = its result.
-void pair_call_a(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t pairs, std::uint32_t callee) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t source = ctx.gpr[6];
-    const std::uint32_t arg_hi = word(rt, source + 4u), arg_lo = word(rt, source);
-    const std::uint32_t static_hi = word(rt, pairs + 4u), static_lo = word(rt, pairs);
-    put(rt, frame.at(12u), arg_hi);
-    put(rt, frame.at(8u), arg_lo);
-    put(rt, frame.at(0u), static_lo);
-    put(rt, frame.at(4u), static_hi);
-    ctx.gpr[2] = call_guest(rt, ctx, callee, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), frame.at(8u), arg_lo, arg_hi, static_hi, ctx.gpr[11]});
-}
-
-// Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-void pair_call_b(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t pairs, std::uint32_t callee) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t second = ctx.gpr[6], third = ctx.gpr[7];
-    const std::uint32_t third_lo = word(rt, third);
-    const std::uint32_t second_hi = word(rt, second + 4u);
-    const std::uint32_t second_lo = word(rt, second);
-    const std::uint32_t static_hi = word(rt, pairs + 4u);
-    const std::uint32_t static_lo = word(rt, pairs);
-    const std::uint32_t third_hi = word(rt, third + 4u);
-    put(rt, frame.at(0x14u), second_hi);
-    put(rt, frame.at(0x10u), second_lo);
-    put(rt, frame.at(0x0Cu), third_hi);
-    put(rt, frame.at(8u), third_lo);
-    put(rt, frame.at(0u), static_lo);
-    put(rt, frame.at(4u), static_hi);
-    ctx.gpr[2] = call_guest(rt, ctx, callee, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
-}
-
-// worker(this, a1, constant); v0 = this.
-void call_with_constant(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t worker, std::uint32_t constant) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    (void)call_guest(rt, ctx, worker, {self, ctx.gpr[5], constant});
-    ctx.gpr[2] = self;
-}
-
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
 // the value; the result replaces *p, and is v0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as func_08C3FEB8 /
@@ -110,39 +64,6 @@ void clamp_step(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, p, result);
     ctx.gpr[2] = result;
-}
-
-// Node initialisers: this[0] = a1, this[1] = *a2, this[2] = a2[1], this[3] = 0, then a per-type routine (tail call).
-void node_init_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
-    const std::uint32_t self = ctx.gpr[4], pair = ctx.gpr[6];
-    const std::uint32_t first = word(rt, pair), second = word(rt, pair + 4u);
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 8u, second);
-    put(rt, self + 4u, first);
-    put(rt, self + 12u, 0u);
-    tail_call(ctx, target, {});
-}
-
-// The accessor of a function-local static container: while its guard byte is 0 and func_08B6441C(guard) lets this caller build it, the container is
-// made empty (+16 = +12 = its header at +4; +4, +8, +20 cleared), func_08B64494(guard) releases the guard and func_08B77B1C(destructor) registers
-// the destructor for exit. v0 = the container's address.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): func_08B6441C answering 0 (another caller is
-// building it: the beqz lands on the epilogue, and v0 = the object is set there; the delay slot a0 = guard is dead).
-void get_empty_container(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t guard, std::uint32_t object,
-                         std::uint32_t destructor) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (static_cast<std::int8_t>(rt.memory().load8(guard)) == 0 && call_guest(rt, ctx, kGuardAcquire, {guard}) != 0u) {
-            put(rt, object + 16u, object + 4u);
-            put(rt, object + 20u, 0u);
-            put(rt, object + 4u, 0u);
-            put(rt, object + 8u, 0u);
-            put(rt, object + 12u, object + 4u);
-            (void)call_guest(rt, ctx, kGuardRelease, {guard});
-            (void)call_guest(rt, ctx, kAtExit, {destructor});
-        }
-    }
-    ctx.gpr[2] = object;
 }
 
 } // namespace

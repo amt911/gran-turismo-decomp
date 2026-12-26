@@ -21,17 +21,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-constexpr std::uint32_t kAssignHolder = 0x08A61584u;  // (dest *holder, source *holder)
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;  // gt::core::holder_destroy
-constexpr std::uint32_t kNil = 0x08A76AA0u;            // (holder *out): out = the global nil (src/game/adhoc/array.cpp)
-constexpr std::uint32_t kFree = 0x08A5BC54u;          // (object, size, alignment)
-
-// The tail of the value-building wrappers: dest = holder (assign), then the local holder is destroyed; v0 is the destroy's.
-void finish_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t destination, std::uint32_t holder) {
-    (void)call_guest(rt, ctx, kAssignHolder, {destination, holder});
-    ctx.gpr[2] = call_guest(rt, ctx, kHolderDestroy, {holder});
-}
-
 } // namespace
 
 // --- Node initialisers: this[0] = a, this[1] = *p, this[2] = p[1], this[3] = 0, then a per-type routine (tail call) ---
@@ -50,31 +39,8 @@ float out_float(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::ui
 }
 // --- What looks like range erases of a vector of words: (vec, first, last) -> first, a memmove of the tail then a per-type routine ---
 
-void erase_range(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t after_move) {
-    const std::uint32_t vec = ctx.gpr[4], first = ctx.gpr[5], last = ctx.gpr[6];
-    const std::uint32_t bytes = (last - first) & ~3u;
-    const std::uint32_t tail = word(rt, vec + 4u) - last;
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_guest(rt, ctx, 0x08B79BACu, {first, last, tail});
-    (void)call_guest(rt, ctx, after_move, {tail + first, word(rt, vec + 4u), frame.at(0u)});
-    put(rt, vec + 4u, word(rt, vec + 4u) - bytes);
-    ctx.gpr[2] = first;
-}
 // --- Destructors (vtable set, members destroyed, then freed or handed on) ---
 
-// func_08C298A4 / func_08C1EB60(this): vtable (0x08CD41C8 / 0x08CD22B8), the holder +8 destroyed, vtable 0x08CD1F30, the holder +4
-// destroyed, then func_08B64654(this) (tail call).
-void two_holder_destructor(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t vtable) {
-    const std::uint32_t self = ctx.gpr[4];
-    put(rt, self, vtable);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = call_guest(rt, ctx, kHolderDestroy, {self + 8u});
-        put(rt, self, 0x08CD1F30u);
-        ctx.gpr[2] = call_guest(rt, ctx, kHolderDestroy, {self + 4u});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
 // --- Argument shufflers ----------------------------------------------------------------------------------------
 
 // func_08B28CD4(l): func_08B34880(l), func_08B28C04(l), then func_08B34B1C(l) (tail call).
@@ -86,15 +52,6 @@ void func_08B28CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = call_guest(rt, ctx, 0x08B28C04u, {l});
     }
     tail_call(ctx, 0x08B34B1Cu, {l});
-}
-// func_08B1B99C(o): func_08B2E224(o), then func_08B2E28C(o) (tail call).
-void func_08B1B99C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t o = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08B2E224u, {o});
-    }
-    tail_call(ctx, 0x08B2E28Cu, {o});
 }
 } // namespace hot_batch_59
 } // namespace gt::game

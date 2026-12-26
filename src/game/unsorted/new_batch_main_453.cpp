@@ -42,28 +42,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-// `lw v1, (object); lw v0, slot(v1); jalr v0`: v0 holds the target at the call and v1 the vtable, so a slot that never
-// writes v1 hands the vtable back to the caller.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// The high half the loader leaves in a relocated `lui` (the low half is the `addiu`'s immediate): a function that returns
-// with such a pair untouched leaves this value in v0.
-constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
-constexpr u32 kTransposedMatrix2 = 0x28u;
-
 // 0x08A83FB8 (a0 = object, a1 = destination, a3 = holder of the value): the object at *a3 answers its virtual at +0x50
 // with a 64-bit value that is xored with a0's +0x18 / +0x1C, turned into a new shared control block by 0x08A83160
 // (v0/v1 of the slot are its high/low words) and assigned to a1 unless a1 is the frame, which is released instead.
@@ -117,8 +95,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline std::int8_t byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
 inline void take(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
@@ -159,32 +135,6 @@ private:
     u32 saved_[8];
     u32 saved_fp_;
 };
-
-// The guarded static D_08D750F8 (guard byte, func_08B6441C / func_08B64494) holds D_08D75100 (set to
-// D_08CBCD90 on the first call); then `slot` = D_08D75100. s1 = the guard, s2 = the holder, v0 = the lui
-// of the high half (0x08D70000) when the guard was set or func_08B6441C answered 0, the last call's
-// otherwise.
-inline void guarded_holder(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 guard = 0x08D750F8u, holder = 0x08D75100u;
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = static_cast<u32>(byte_at(rt, guard));
-    ctx.gpr[17] = guard;
-    bool acquired = false;
-    if (ctx.gpr[2] == 0u) {
-        const u32 answer = call_set(rt, ctx, 0x08B6441Cu, {guard});
-        if (answer != 0u) acquired = true;
-        else ctx.gpr[2] = 0x08D70000u;
-    } else {
-        ctx.gpr[2] = 0x08D70000u;
-    }
-    ctx.gpr[18] = holder;
-    if (acquired) {
-        ctx.gpr[2] = 0x08CBCD90u;
-        put(rt, holder, 0x08CBCD90u);
-        call_set(rt, ctx, 0x08B64494u, {guard});
-    }
-    put(rt, slot, holder);
-}
 
 // ---------------------------------------------------------------------------------------------------------
 // func_08B2E620 (a0 = a stack object the initializer at 0x08B7A13C fills, a1 = a thread record):
@@ -367,10 +317,6 @@ GuestResult call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::in
     ctx.fpr[0] = result.f0;
     return result;
 }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 sext16(u32 value) { return static_cast<std::int16_t>(value & 0xFFFFu); }
-
 // --- the "register every name of a list" tail (seven instances) ------------------------------------------------------
 
 // --- 0x088D4014 -----------------------------------------------------------------------------------------------------
@@ -461,28 +407,6 @@ struct ValueParser {
     u32 varint_small;   // the varint reader of case 1
     u32 varint_large;   // the varint reader of case 9
 };
-
-// Case 13 and up (and 5-8, whose table entries point at the error call): the original calls the same abort and then
-// indexes the table with whatever the abort left in v0, which faults; the abort itself never returns.
-constexpr u32 kValueCodeError = 0x08B77B04u;
-
-
-// --- 0x08B2A0EC: HSV to RGB. f12 = hue, f13 = saturation, f14 = value; a0/a1/a2 = the three output floats.
-// With a zero saturation all three outputs are the value (written third, second, first — the order the asm uses).
-// Otherwise the hue is wrapped into [0, 1), scaled by 6 and split into a sector (hue * 6 mod 6) and its fraction; the six
-// sectors store permutations of the value, the low value (1 - saturation) * value and the two interpolated ones.
-// v0 on every exit: the table path leaves the sector entry's address there (the jump through the table does), 0 when
-// the sector is not 0..5, and untouched (whatever the caller had) when the saturation is zero.
-constexpr u32 kHsvSectorTable = 0x08C93A40u;
-
-// --- 0x08ADCF48 (a0 = a record, a2/a3 = a 64-bit accumulator, t0 = flags): keeps the accumulator inside the record's
-// range. The range is the word at +0x24 (base) and the word at +0x28 (limit), sign-extended to 64 bits; flags bit 4
-// replaces it with 0..+0x20 and bit 5 with -1..-1. When the range is not a forward interval, or the accumulator is
-// already below the limit, the accumulator passes through, capped at the record's ceiling word at +0x20 (a signed 64-bit
-// comparison): v0 is the low word. Otherwise the record's signed byte +0xA is the step count: zero wraps the accumulator
-// modulo the range length, a negative count or an accumulator that a positive count overshoots re-bases it through the
-// 64-bit modulo of 0x08B6FBA4, and a positive count that lands inside the range moves it by that many range lengths.
-constexpr u32 kModulo64 = 0x08B6FBA4u;
 
 } // namespace
 } // namespace new_batch_main_443
@@ -583,11 +507,6 @@ private:
     AllegrexContext &ctx_;
     float saved_[12];
 };
-
-// The compiler's string release: header = pointer - 0xC (kept in the callee-saved register `header_register`); unless it
-// is the shared empty block 0x08D74FD0, 0x08B60804(pointer - 4, -1) drops a reference and a non-positive answer goes on
-// to 0x08B8542C(header, marker).
-constexpr u32 kEmptyString = 0x08D74FD0u;
 
 // 0x089DBCE8 (a0 = this): the vtable words 0x08CBC738 (at +0) and 0x08CBC970 (at +0x38) are stored, this + 0x13C and
 // +0x138 are released (0x08A5B9EC), the counted block at this + 0x134 is freed, then three ranges of two 0xC-byte
@@ -698,15 +617,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// `lw v1, 0(object); lw v0, slot(v1); jalr v0`: the object's first word is its vtable.
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee reads them from the caller's
 // context) and the caller's values come back at the end.
 class SavedRegisters {
@@ -750,65 +660,6 @@ private:
 //
 // Gate detail of the earlier draft: `s0: original 0x08D691D8, decompiled 0x08D691D9` (no other register or byte of this
 // function differed). The viewport's third float is 480.0f (0x43F00000 at 0x08AF5244), not 1440.0f.
-
-// --- 0x08A9C340 -----------------------------------------------------------------------------------------------------
-// a0 = this. Nothing (with v0 = the byte) when this's byte +0x7C is already set; else it is set and 0x08A920E0(0)
-// answers a list whose nodes (through their word +0x10) get their +4 virtuals called, then their +8 virtuals.
-// 0x08AA0AA4(&local) answers an object that replaces this + 0x34 unless it already is that address;
-// 0x08A5BC20(0x38, 4) answers an object that 0x08A7E914 initializes with 0x08CF6F0C, and this + 0x38 adopts it through
-// 0x08A76AB4(&second, object). Then 0x08A7BE18(this + 0x38, this + 0x34) and 0x08A7BFD0(this + 0x34, this + 0x3C,
-// 0x08CF6F38) / 0x08A7BFD0(this + 0x34, this + 0x40, 0x08CF6FEC) run; a missing this + 0x38 or + 0x34 first calls
-// 0x08A5BB7C(0x08CB2570). v0 = the last call's.
-//
-// Gate detail of the earlier draft: `v0: original 0x0000006E, decompiled 0x00000000`. The one-time flag test is on the
-// byte itself (`lbu v0, 0x7C(a0); bnez v0, epilogue`), so a set byte returns its value, not an untouched v0.
-// Left unregistered (see the MAIN445 block at the end): registering it drops ~390 callees' evidence.
-[[maybe_unused]] void func_08A9C340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;  // s2
-    const u32 flag = byte_at(rt, self + 0x7Cu);
-    ctx.gpr[2] = flag;
-    if (flag != 0u) return;
-    put_byte(rt, self + 0x7Cu, 1u);
-    const u32 list = call_set(rt, ctx, 0x08A920E0u, {0u});
-    ctx.gpr[17] = list;  // s1
-    if (list != 0u) {
-        u32 node = list;
-        for (;;) {
-            ctx.gpr[16] = node;
-            call_indirect(rt, ctx, word(rt, node + 4u), {0u});
-            node = word(rt, node + 0x10u);
-            if (node == 0u) break;
-        }
-        node = list;
-        for (;;) {
-            ctx.gpr[16] = node;
-            call_indirect(rt, ctx, word(rt, node + 8u), {0u});
-            node = word(rt, node + 0x10u);
-            if (node == 0u) break;
-        }
-    }
-    const u32 first_slot = frame.at(8u);   // s0
-    const u32 second_slot = frame.at(4u);  // s1
-    call_set(rt, ctx, 0x08AA0AA4u, {first_slot});
-    if (self + 0x34u != first_slot) call_set(rt, ctx, 0x08A5BAD8u, {self + 0x34u, word(rt, first_slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {first_slot});
-    const u32 object = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    ctx.gpr[16] = object;
-    call_set(rt, ctx, 0x08A7E914u, {object, 0x08CF6F0Cu});
-    put(rt, frame.at(0u), object);
-    call_set(rt, ctx, 0x08A76AB4u, {second_slot, frame.at(0u)});
-    if (self + 0x38u != second_slot) call_set(rt, ctx, 0x08A5BAD8u, {self + 0x38u, word(rt, second_slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {second_slot});
-    if (word(rt, self + 0x38u) == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_set(rt, ctx, 0x08A7BE18u, {word(rt, self + 0x38u), word(rt, self + 0x34u)});
-    if (word(rt, self + 0x34u) == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_set(rt, ctx, 0x08A7BFD0u, {word(rt, self + 0x34u), self + 0x3Cu, 0x08CF6F38u});
-    if (word(rt, self + 0x34u) == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_set(rt, ctx, 0x08A7BFD0u, {word(rt, self + 0x34u), self + 0x40u, 0x08CF6FECu});
-}
 
 // --- 0x0885FAA4 -----------------------------------------------------------------------------------------------------
 // --- 0x08A243FC -----------------------------------------------------------------------------------------------------

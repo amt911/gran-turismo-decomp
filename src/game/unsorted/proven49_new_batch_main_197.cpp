@@ -45,16 +45,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The string-block release the SDK's string class uses (0x08B60804 / 0x08B8542C): a block whose header is the static 0x08D74FD0 stays.
-void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
-    const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, flag});
-}
-
 // --- 0x08B51BF8: the next path segment of a character lexer ---------------------------------------------------------------
 // The lexer at this + 0xC20 (0x08B51EE8 advances it: text at +0x18, length at +0x1C, position at +0x20, current character at +8,
 // a has-character flag at +0xC, an ASCII flag at +0x10). 0x08B51F38 answers the current character entry (lexer + 4), or 0 at the end.
@@ -74,16 +64,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
 // words; its key is the signed word at +0x134 of the object its first word points at. Equal keys compare the elements' second words
 // (signed) and the larger one goes first, so the merge runs from the highest key down.
 namespace {
-void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
-    for (s32 i = 0; i < count; ++i) {
-        end -= 8u;
-        const u32 first = word(rt, end);
-        const u32 second = word(rt, end + 4u);
-        destination -= 8u;
-        put(rt, destination, first);
-        put(rt, destination + 4u, second);
-    }
-}
 } // namespace
 
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
@@ -125,14 +105,6 @@ void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
 // then wins when its high word is positive, or when it is zero and the low word is larger than the best so far. v0 = the best low
 // word.
 namespace {
-void copy_block(Runtime &rt, u32 source, u32 destination) {
-    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
-        for (u32 inner = 0u; inner != 0x10u; inner += 4u)
-            put(rt, destination + offset + inner, word(rt, source + offset + inner));
-    }
-    for (u32 offset = 0u; offset != 0xCu; offset += 4u)
-        put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
-}
 } // namespace
 // --- 0x08B67C70: a converted float through the state at 0x08C96698 ---------------------------------------------------------
 // f12 = the value. 0x08B6BE8C converts it and that is the answer when the state is -1; otherwise the state must pass 0x08B6EC94 for

@@ -33,23 +33,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
 inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, address, arguments).v0;
 }
-// The argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order); the registers the list
-// does not name keep what the previous callee left, as in the asm.
-inline GuestResult call_set_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
-                                 std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments);
-}
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    return call_set_keep(rt, ctx, address, arguments).v0;
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // s0 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedS0 {
 public:

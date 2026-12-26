@@ -55,52 +55,6 @@ inline GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 address, s
 inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {
     return call_result(rt, ctx, address, arguments, {}).v0;
 }
-// `lw v1, slot(a0)` / `lw v0, offset(v1)` / `jalr v0`: a callee that returns without writing v0 hands its own address
-// on, so v0 and v1 are set the way the original sets them before the jalr.
-inline GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
-                                       std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_result(rt, ctx, function, arguments, {});
-}
-inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    return call_virtual_result(rt, ctx, object, offset, arguments).v0;
-}
-// A virtual call whose only argument is $f12 (the original loads the constant into f12 and a0 = the object).
-inline void call_slot_float(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, float value) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    (void)call_result(rt, ctx, function, {object}, {value});
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline s32 byte_s(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
-// The release of a counted string cell, inlined at several places by the original: nothing happens when the data
-// pointer 0xC below `data` is the shared empty cell 0x08D74FD0, otherwise the count at data - 4 is decremented
-// (func_08B60804) and, when that answer is not positive, func_08B8542C(data - 0xC, flag) disposes of it.
-inline void release_cell(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = data - 4u;  // the delay slot of the beq
-    if (data - 0x0Cu == 0x08D74FD0u) return;
-    const u32 references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    ctx.gpr[4] = data - 0x0Cu;
-    ctx.gpr[5] = flag;  // the delay slot of the bgtz
-    if (static_cast<s32>(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0x0Cu, flag});
-}
-// The `bltz` / `slti 0x100` / `div.s 255.0` sequence at the end of every channel read: a signed byte-shaped answer
-// scaled into 0..1 (negative answers 0, 0x100 and above 255/255 = 1).
-inline float unit_channel(s32 value) {
-    if (value < 0) return 0.0f;
-    if (value >= 0x100) return 255.0f / 255.0f;
-    return static_cast<float>(value) / 255.0f;
-}
-
 // func_08911FAC(self = a0, holder = a1, source = a2): the initialiser of `self`, under the lock `self`
 // (func_08B344E0 / func_08B3457C). A non-zero byte at self+0x28 means it is already initialised: only the unlock runs.
 // Otherwise the byte slot 0x38 of `source` goes to self+0x2B; its slot 0x110 fills a frame structure at sp+0x24 whose

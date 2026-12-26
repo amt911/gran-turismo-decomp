@@ -55,10 +55,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The high half a `lui`/`lw` pair builds before the relocation's offset is added (the register the
-// original leaves behind, never a value the function returns).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // `jalr $a0`: the target is also the first argument and, unlike `lw v0, slot; jalr v0`, the call
 // leaves v0 to the caller's value, so the callee starts from the registers as they stand.
 u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {

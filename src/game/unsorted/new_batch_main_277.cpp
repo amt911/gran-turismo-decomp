@@ -59,9 +59,7 @@ private:
 
 // --- the convert-and-assign family (three members) ----------------------------------------------------------------
 
-
 // --- holder constructors (twelve members) -------------------------------------------------------------------------
-
 
 // --- singletons ----------------------------------------------------------------------------------------------------
 // 0x08BA9388 (a0 = first slot, a1 = end, a2 = source): assigns the source's 8-byte shared slot (a raw word, then the
@@ -182,28 +180,6 @@ private:
     std::array<float, 8> saved_{};
 };
 
-// A guest call with float arguments ($f12, $f13, ... in order); f0 is the answer.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<float> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, {}, arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The string-map constructors.
-//
-// a0 = self. `base(self)` constructs the base, `first(0)` answers the head of a list whose next pointer is at +0x0C.
-// For each node: its word at +0 is turned into a temporary string at sp + 4 (0x08B85EB8(text, node->word, &flag) with
-// the flag byte at sp + 2), copied into the pair at sp + 0x10 (0x08B88F44(pair, text)), inserted into self's map
-// (0x08BE9D90(self, pair)) and both temporaries are released with 0x08B60804 / 0x08B8542C: a COW cell whose data
-// pointer is not the shared empty 0x08D74FD0 is dropped, and a non-positive reference count disposes it (the first
-// with the scratch byte sp + 1, the second with sp).
-// ---------------------------------------------------------------------------------------------------------------
-constexpr u32 kEmptyString = 0x08D74FD0u;
-
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08A3397C / 0x08A33AA8: the fixed-point pair adders.
 //
@@ -214,30 +190,6 @@ constexpr u32 kEmptyString = 0x08D74FD0u;
 // temporary itself; the temporary is always released (0x08A5B9EC). v0 = the last release's answer.
 // ---------------------------------------------------------------------------------------------------------------
 
-
-// ---------------------------------------------------------------------------------------------------------------
-// The four rotation helpers.
-//
-// a0 = four floats at +0, +4, +8, +0xC; a1, a2, a3 are output floats (which of them receives what differs per
-// variant). Each computes one 08C5250C argument, stores its answer, asks 08B499B8 about it, and then calls the
-// angle helper 08B4A430(x, y) once or twice depending on whether that answer is zero. The `-2.0f` variants fold the
-// negated product into the argument instead of into the angle input (`lui 0xC000` is -2.0f).
-// ---------------------------------------------------------------------------------------------------------------
-void store_float(Runtime &rt, u32 address, float value) { put_float(rt, address, value); }
-
-// `s == 0` picks the one-call arm: the first output gets 0.0f and the second the angle; otherwise the first output
-// gets the first angle and the second the second. The zero store happens before its call (the asm's delay slot).
-void two_angles(Runtime &rt, AllegrexContext &ctx, bool zero, float x1, float y1, float x2, float y2, u32 first,
-                u32 second) {
-    if (zero) {
-        store_float(rt, first, 0.0f);
-        store_float(rt, second, call_floats(rt, ctx, 0x08B4A430u, {x1, y1}).f0);
-    } else {
-        store_float(rt, first, call_floats(rt, ctx, 0x08B4A430u, {x1, y1}).f0);
-        store_float(rt, second, call_floats(rt, ctx, 0x08B4A430u, {x2, y2}).f0);
-    }
-}
-
 // p0..p3 are the four inputs (read before any call: an output may alias a0). Each product and each difference is its
 // own statement, so every one rounds once, as the PSP's scalar operations did.
 struct Quat {
@@ -245,24 +197,6 @@ struct Quat {
     float p0p1, p0p2, p0p3, p1p2, p1p3, p2p3;
     float p0sq, p1sq, p2sq;
 };
-
-Quat load_quat(Runtime &rt, u32 base) {
-    Quat q{};
-    q.p0 = float_at(rt, base + 0u);
-    q.p1 = float_at(rt, base + 4u);
-    q.p2 = float_at(rt, base + 8u);
-    q.p3 = float_at(rt, base + 0xCu);
-    q.p0p1 = q.p0 * q.p1;
-    q.p0p2 = q.p0 * q.p2;
-    q.p0p3 = q.p0 * q.p3;
-    q.p1p2 = q.p1 * q.p2;
-    q.p1p3 = q.p1 * q.p3;
-    q.p2p3 = q.p2 * q.p3;
-    q.p0sq = q.p0 * q.p0;
-    q.p1sq = q.p1 * q.p1;
-    q.p2sq = q.p2 * q.p2;
-    return q;
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08A4F784: the glyph-image fill.
@@ -456,14 +390,10 @@ private:
 // --- 0x08B636A0, 0x08B72830, 0x08B75DA0: the four-argument wrappers of read_stream_value -------------------------
 // (a0 = the kind byte, a1 = the base, a2 = the cursor into the serialized stream, a3 = where the value goes)
 
-
-
 // 0x089CB3F4 (a0 = this): the destructor of a record with four container triples. The vtable 0x08CC9FD8 goes to word(this)
 // and 0x08CCA230 to word(this + 0x38); the triples at +0x150 and +0x144 are walked by 0x08C01F00 and those at +0x138 and
 // +0x12C by 0x08BEEA84 (the flag each one writes sits at sp + 3, + 2, + 1 and + 0), each released through 0x08A5BC54 with
 // 4-byte elements for the latter two; 0x08A0DD40(this) finishes.
-
-
 
 } // namespace
 } // namespace new_batch_main_195
@@ -647,16 +577,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The string-block release the SDK's string class uses (0x08B60804 / 0x08B8542C): a block whose header is the static 0x08D74FD0 stays.
-void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
-    const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, flag});
-}
-
 // --- 0x08B8B630: std::__push_heap over 24-byte elements -------------------------------------------------------------------
 // Element = {two words at +0 and +4, a vector of u16 at +8 (begin / end at +8 / +0xC, compared by 0x08B8A72C)}. a0 = base, a1 = hole
 // index, a2 = top index, a3 = the value; the parent index is (hole - 1) / 2 (signed), and 0x08B8AD88 assigns the vector member. The
@@ -757,23 +677,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// A `lw v0, slot(vtable); jalr v0` call: the callee starts with v0 = its own address (one that never writes v0 returns it).
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call_keep(rt, ctx, target, arguments);
-}
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// The 32-bit wrap-around of the original's arithmetic (a signed overflow is UB in C++, not on the PSP).
-u32 wrap_add(s32 a, s32 b) { return static_cast<u32>(a) + static_cast<u32>(b); }
-s32 wrap_sub(s32 a, s32 b) { return signed_of(static_cast<u32>(a) - static_cast<u32>(b)); }
-// The low word of a signed 32-bit product, as `mult` / `mflo` leave it.
-s32 mult_lo(s32 a, s32 b) {
-    return signed_of(static_cast<u32>(static_cast<std::int64_t>(a) * static_cast<std::int64_t>(b)));
-}
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 slot_of(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, object) + offset); }
-
 // 0x088E60B4(self): a frame value of the 0x08CExxxx value library. It locks the two holders self[0] and self[4] (their
 // +0xC4), asks 0x088ECA80(self[0]) for the current object and, when that object's byte +8 is not zero, 0x088ECA38(self[0])
 // picks the path: without it the object's virtual slot 0x54(self[0], object, sp, sp + 4) makes the second value, else the
@@ -790,103 +693,6 @@ u32 slot_of(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, obje
 // destroyed. (tools.sp_loads lists the two `lw $s1, 4($sp)`: that word is the frame object's own first word, written by
 // 0x089A6A7C and read back as word(frame.at(4)) here — not a spilled s1.)
 
-// The counted-pointer pieces of 0x088FEB9C (the intrusive pair strong count +4 / weak count +8): the counters are ll / sc
-// loops in the original (one thread here, so a load and a store), and a release runs the object's virtual slots 8 and, for
-// the last weak count, 0xC — both with the incoming pointer in a1, as the original leaves it there.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object, u32 incoming) {
-    (void)call_virtual(rt, ctx, slot_of(rt, object, 8u), {object, incoming});
-    const u32 weak = word(rt, object + 8u);
-    put(rt, object + 8u, weak - 1u);
-    if (weak == 1u) (void)call_virtual(rt, ctx, slot_of(rt, object, 0xCu), {object, incoming});
-}
-void assign_counted(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 incoming) {
-    if (incoming != 0u) put(rt, incoming + 4u, word(rt, incoming + 4u) + 1u);
-    const u32 old = word(rt, slot);
-    if (old != 0u) {
-        const u32 strong = word(rt, old + 4u);
-        put(rt, old + 4u, strong - 1u);
-        if (strong == 1u) release_counted(rt, ctx, old, incoming);
-    }
-    put(rt, slot, incoming);
-}
-
-// 0x08C07E24 / 0x08C070FC: the assignment of a vector whose elements are 8 / 16 bytes {begin +0, end +4, capacity end
-// +8}; `other == self` returns this. With n = the element count of `other`:
-//   - n above this's capacity: a new block of element * n bytes comes from 0x08B35840(0x10, bytes), UninitCopy(other.begin,
-//     other.end, block, sp) fills it, DestroyRange(this.begin, this.end, sp + 3) destroys the old elements, a non-null old
-//     block is released with 0x08B35254, this[8] = block + bytes, this[0] = block;
-//   - n not above this's size: the n elements are assigned (8-byte: two word copies; 16-byte: 0x089641C4) and DestroyTail
-//     (the end of them, this.end, sp + 2) destroys the rest;
-//   - otherwise the first `size` elements are assigned and UninitCopy(other.begin + (this.end - this.begin & ~(element-1)),
-//     other.end, this.end, sp + 1) copies the rest.
-// Then this[4] = this[0] + element * n; v0 = this.
-template <u32 Element, u32 UninitCopy, u32 DestroyRange, u32 DestroyTail, bool AssignByCall>
-void vector_assign(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kShift = Element == 8u ? 3u : 4u;
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    if (other == self) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    u32 source = word(rt, other);
-    u32 source_end = word(rt, other + 4u);
-    const u32 begin = word(rt, self);
-    const u32 capacity = static_cast<u32>(signed_of(word(rt, self + 8u) - begin) >> kShift);
-    u32 count = static_cast<u32>(signed_of(source_end - source) >> kShift);
-    const auto assign = [&](u32 destination, u32 from) {
-        if (AssignByCall) {
-            (void)call(rt, ctx, 0x089641C4u, {destination, from});
-        } else {
-            put(rt, destination, word(rt, from));
-            put(rt, destination + 4u, word(rt, from + 4u));
-        }
-    };
-    u32 bytes;
-    if (capacity < count) {
-        count <<= kShift;
-        const u32 block = call(rt, ctx, 0x08B35840u, {0x10u, count});
-        (void)call(rt, ctx, UninitCopy, {source, source_end, block, frame.at(0u)});
-        (void)call(rt, ctx, DestroyRange, {word(rt, self), word(rt, self + 4u), frame.at(3u)});
-        const u32 old = word(rt, self);
-        if (old != 0u) (void)call(rt, ctx, 0x08B35254u, {old});
-        put(rt, self + 8u, block + count);
-        put(rt, self, block);
-        bytes = count;
-    } else {
-        u32 end = word(rt, self + 4u);
-        const u32 size = static_cast<u32>(signed_of(end - begin) >> kShift);
-        u32 destination = begin;
-        if (!(size < count)) {
-            if (signed_of(count) > 0) {
-                for (u32 index = 0u; index != count; ++index) {
-                    assign(destination, source);
-                    source += Element;
-                    destination += Element;
-                }
-                end = word(rt, self + 4u);
-            }
-            (void)call(rt, ctx, DestroyTail, {destination, end, frame.at(2u)});
-        } else {
-            if (signed_of(size) > 0) {
-                for (u32 index = 0u; index != size; ++index) {
-                    assign(destination, source);
-                    source += Element;
-                    destination += Element;
-                }
-                source = word(rt, other);
-                source_end = word(rt, other + 4u);
-                end = word(rt, self + 4u);
-            }
-            const u32 used = (end - begin) & ~(Element - 1u);
-            (void)call(rt, ctx, UninitCopy, {source + used, source_end, end, frame.at(1u)});
-        }
-        bytes = count << kShift;
-    }
-    put(rt, self + 4u, word(rt, self) + bytes);
-    ctx.gpr[2] = self;
-}
 // 0x08B14A18(owner, file, request) -> bytes read, 0 or -1: one read of a buffered stream. request = {buffer +0, length
 // +4}; the stream state file[0x10] holds {handle +0, base +4, offset +8, left +0xC, generation +0x10}. The length is
 // capped to what is left; a generation 0x08B14724 reports that differs from the stream's is resynced by 0x08B129F4.

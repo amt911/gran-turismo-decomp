@@ -16,16 +16,6 @@ static float virtual_float_r223(Runtime &rt, AllegrexContext &ctx, u32 object, u
     return call_float(rt, ctx, word(rt, word(rt, object) + slot), arguments, floats);
 }
 
-// The record lookup writes past its buffer in a 0x20-byte frame, over the slots holding the saved registers s0-s2: the
-// original then gives its caller whatever those slots hold.
-static void reload_saved_slots_r223(Runtime &rt, AllegrexContext &ctx, u32 slots) {
-    for (u32 i = 0u; i < 3u; ++i) ctx.gpr[16u + i] = word(rt, slots + 4u * i);
-}
-
-// s0, which the callees inherit and may hand back changed.
-static void set_s0_r223(AllegrexContext &ctx, u32 value) { ctx.gpr[16] = value; }
-static u32 get_s0_r223(const AllegrexContext &ctx) { return ctx.gpr[16]; }
-
 // The float argument of a tail call.
 static void set_f12_r223(AllegrexContext &ctx, float value) { ctx.fpr[12] = value; }
 

@@ -34,34 +34,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order).
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-// The same with float argument registers (f12-f15) as well.
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// `ins rt, rs, pos, size`: the size bits at pos of `base` become the low bits of `value`, the rest stand.
-inline u32 ins(u32 base, u32 value, unsigned position, unsigned size) {
-    const u32 low = size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u);
-    const u32 mask = low << position;
-    return (base & ~mask) | ((value << position) & mask);
-}
-// Signed half of a word: `srl v, x, 31; addu v, v, x; sra v, v, 1` — a division by two truncating toward zero.
-inline s32 half_word(s32 value) { return value / 2; }
-
 // 0x089A5DD0: constructor — two vtables, a name/descriptor call at +0x128, a flag word at +0x138 (bit 7 from the global byte
 // at 0x08CF38F0), two two-way lists and a flag word at +0x60; v0 is that last word.
 

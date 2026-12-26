@@ -53,49 +53,11 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 address, std::initi
     return result;
 }
 
-// The same for a callee that takes f12.
-GuestResult call_with_float(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                            float f12) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    ctx.fpr[12] = f12;
-    const GuestResult result = call_guest(rt, ctx, address, arguments, {f12});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// `lw v1, 0(object); lw v0, slot(v1); jalr v0`.
-u32 call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_full(rt, ctx, ctx.gpr[2], arguments).v0;
-}
-
 inline u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 inline void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 // `ins reg, zero, 0, 4`: clear the low four bits.
 inline u32 align16(u32 value) { return (value >> 4) << 4; }
-inline s32 max_of(s32 a, s32 b) { return a < b ? b : a; }
-
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-constexpr u32 kAssert = 0x08A5BB7Cu;
 constexpr u32 kAtomicAdd = 0x08B60804u;
-
-// The release of a reference counted string: `data` is its character pointer, `flag` a byte of the caller's frame.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
-    const u32 rep = data - 0xCu;
-    ctx.gpr[2] = kEmptyStringRep;
-    if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(call_full(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}).v0) <= 0) {
-        (void)call_full(rt, ctx, 0x08B8542Cu, {rep, flag});
-    }
-}
 
 // ---- 0x08C6F004 ----
 void func_08C6F004(Runtime &rt, AllegrexContext &ctx) {
@@ -173,59 +135,6 @@ struct LiveRegisters {
     AllegrexContext &ctx;
     u32 saved[9];
 };
-
-// ---- 0x08A4D0E8 ----
-// ---- 0x08A1E0BC ----
-constexpr u32 kAssertNoObject = 0x08CAA324u;
-constexpr u32 kAssertNoSource = 0x08CAA370u;
-
-// The object pointer at `address`, asserting when it is null.
-u32 checked_object(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 object = word(rt, address);
-    if (object == 0u) (void)call_full(rt, ctx, kAssert, {kAssertNoObject});
-    return object;
-}
-
-// Copies the names of the list object at `holder` into a new array of 20 byte records, ending with an empty one.
-u32 collect_names(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 item_slot, u32 name_slot, u32 flag) {
-    const u32 list = word(rt, holder);
-    const u32 count = call_slot(rt, ctx, list, 0x7Cu, {list});
-    const u32 names = call_full(rt, ctx, 0x08B6461Cu, {(count + 1u) * 20u}).v0;
-    if (static_cast<s32>(count) > 0) {
-        u32 record = names;
-        for (u32 i = 0u;;) {
-            const u32 object = checked_object(rt, ctx, holder);
-            (void)call_slot(rt, ctx, object, 0x84u, {item_slot, object, i});
-            ++i;
-            const u32 item = checked_object(rt, ctx, item_slot);
-            (void)call_slot(rt, ctx, item, 0xCu, {name_slot, item});
-            (void)call_full(rt, ctx, 0x08A5B9ECu, {item_slot});
-            (void)call_full(rt, ctx, 0x08B7C830u, {record, word(rt, name_slot), 0x14u});
-            const u32 name = word(rt, name_slot);
-            record += 0x14u;
-            release_string(rt, ctx, name, flag);
-            if (i == count) break;
-        }
-    }
-    put_byte(rt, names + count * 20u, 0u);
-    return names;
-}
-
-// ---- 0x08A1E4B4 ----
-// ---- 0x089AFA10 ----
-constexpr u32 kFunctorVtable = 0x08CCFD88u;
-constexpr u32 kEmptyFunctorVtable = 0x08CCEAB8u;
-constexpr u32 kEntryVtable = 0x08CCEAC8u;
-constexpr u32 kEntryHandler = 0x08BF8A30u;
-constexpr u32 kListLock = 0x08CF4AA4u;
-constexpr u32 kFlagLock = 0x08CF4A7Cu;
-constexpr u32 kLock = 0x08B344E0u;
-constexpr u32 kUnlock = 0x08B3457Cu;
-
-// ---- 0x08A13BE0 ----
-constexpr u32 kEnter = 0x08B34888u;
-constexpr u32 kLeave = 0x08B34B24u;
-constexpr u32 kSetState = 0x08A1369Cu;
 
 }  // namespace
 }  // namespace walls_d1
