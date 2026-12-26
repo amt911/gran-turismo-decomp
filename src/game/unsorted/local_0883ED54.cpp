@@ -22,7 +22,7 @@ u32 call_keep(Game &game, u32 target, std::initializer_list<u32> arguments) {
     return call_pair(game, target, arguments).low;
 }
 
-Pair call_slot(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
+Pair call_checked_slot(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
     constexpr u32 kNullText = 0x08C9BD48u;
     if (object == 0u) call_keep(game, 0x08A5BB7Cu, {kNullText});
     const u32 table = word(game, object);
@@ -47,10 +47,10 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
     if (argc < 2) return;
 
     const u32 picks_ref = frame.at(0x08u);
-    const u32 pick_count = call_slot(game, word(game, argv + 4u), 0x3Cu, {word(game, argv + 4u)}).low;
+    const u32 pick_count = call_checked_slot(game, word(game, argv + 4u), 0x3Cu, {word(game, argv + 4u)}).low;
     call_keep(game, 0x08A98C1Cu, {picks_ref, pick_count});
     const u32 source = word(game, argv);
-    const s32 size = static_cast<s32>(call_slot(game, source, 0x7Cu, {source}).low);
+    const s32 size = static_cast<s32>(call_checked_slot(game, source, 0x7Cu, {source}).low);
     const u32 pairs = call_keep(game, 0x08B6461Cu, {static_cast<u32>(size) << 3});
     u32 kept = 0u;
 
@@ -58,23 +58,23 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
     for (s32 index = 0; index < size; ++index) {
         const u32 element_ref = frame.at(0x0Cu);
         const u32 list = word(game, argv);
-        call_slot(game, list, 0x84u, {element_ref, list, static_cast<u32>(index)});
+        call_checked_slot(game, list, 0x84u, {element_ref, list, static_cast<u32>(index)});
         u32 element = word(game, element_ref);
         if (element == 0u) call_keep(game, 0x08A5BB7Cu, {kNullText});
         const u32 string_class = call_keep(game, 0x08A6BF34u, {});
         Pair key{};
         if (call_keep(game, 0x08A76F20u, {element, string_class}) == 0u) {
             element = word(game, element_ref);
-            key = call_slot(game, element, 0x50u, {element});
+            key = call_checked_slot(game, element, 0x50u, {element});
         } else {
             element = word(game, element_ref);
             const u32 text_ref = frame.at(0x10u);
-            call_slot(game, element, 0x0Cu, {text_ref, element});
+            call_checked_slot(game, element, 0x0Cu, {text_ref, element});
             key = {0xFFFFFFFFu, 0xFFFFFFFFu};
             if (word(game, word(game, text_ref) - 0xCu) != 0u) {
                 const u32 owner = word(game, argv);
                 const u32 owner_text_ref = frame.at(0x14u);
-                call_slot(game, owner, 0x0Cu, {owner_text_ref, owner});
+                call_checked_slot(game, owner, 0x0Cu, {owner_text_ref, owner});
                 key = call_pair(game, 0x08930170u, {word(game, owner_text_ref)});
                 release_string(game, owner_text_ref, frame.at(1u));
             }

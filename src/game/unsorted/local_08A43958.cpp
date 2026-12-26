@@ -10,16 +10,6 @@ namespace gt::game {
 
 using namespace structured;
 
-namespace {
-
-u32 call_slot(Game &game, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(game, object);
-    const u32 function = word(game, table + offset);
-    low_word_before(game, table); return call_address(game, function, arguments).v0;
-}
-
-} // namespace
-
 // 0x08A43958 (a0 = the output, a1 = the first input object, a2 = the second input object's holder): three cleanup
 // paths chosen by the first input: with `word(a2)` set, 0x08A40AD0(output) is asked through 0x08A76F20(word(a2), .)
 // and a non-zero answer takes the first path (the first input's virtual slot 0xC fills sp+0x18, 0x08A40E90 fills

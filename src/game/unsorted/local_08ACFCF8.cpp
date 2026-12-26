@@ -13,7 +13,7 @@ using namespace structured;
 
 namespace {
 
-u32 call_slot(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
+u32 call_method(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
     return call_pointer(game, target, arguments).v0;
 }
 
@@ -26,10 +26,10 @@ u32 decrement(Runtime &rt, u32 address) {
 void release_element(Game &game, u32 element) {
     const u32 vtable = word(game, element);
     if (decrement(game, element + 4u) != 1u) return;
-    call_slot(game, vtable, word(game, vtable + 8u), {element});
+    call_method(game, vtable, word(game, vtable + 8u), {element});
     const u32 second_vtable = word(game, element);
     if (decrement(game, element + 8u) != 1u) return;
-    call_slot(game, second_vtable, word(game, second_vtable + 0xCu), {element});
+    call_method(game, second_vtable, word(game, second_vtable + 0xCu), {element});
 }
 
 void destroy_container(Game &game, u32 container) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, u32 self)) {
                                                  while (more) {
                                                      element -= 0xD4u;
                                                      const u32 vtable = word(game, element);
-                                                     call_slot(game, vtable, word(game, vtable), {element});
+                                                     call_method(game, vtable, word(game, vtable), {element});
                                                      more = element != high;
                                                  }
                                              }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, u32 self)) {
                                                while (more) {
                                                    element -= 0xD4u;
                                                    const u32 vtable = word(game, element);
-                                                   call_slot(game, vtable, word(game, vtable), {element});
+                                                   call_method(game, vtable, word(game, vtable), {element});
                                                    more = element != low;
                                                }
                                            }

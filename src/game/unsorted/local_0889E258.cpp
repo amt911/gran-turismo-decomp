@@ -10,7 +10,7 @@ using namespace structured;
 
 namespace {
 
-u32 call_slot(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
+u32 call_method(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
     return call_pointer(game, target, arguments).v0;
 }
 
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, u32 self, u32 source)
             const u32 held = word(game, slot + 4u);
             if (held != 0u) {
                 const u32 vtable = word(game, held);
-                call_slot(game, vtable, word(game, vtable), {held});
+                call_method(game, vtable, word(game, vtable), {held});
                 put(game, slot + 4u, 0u);
                 put(game, slot, 0u);
             }
@@ -65,10 +65,10 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, u32 self, u32 source)
         }
         if (control != 0u && decrement(game, control + 4u) == 1u) {
             const u32 vtable = word(game, control);
-            call_slot(game, vtable, word(game, vtable + 8u), {control});
+            call_method(game, vtable, word(game, vtable + 8u), {control});
             if (decrement(game, control + 8u) == 1u) {
                 const u32 second = word(game, control);
-                call_slot(game, second, word(game, second + 0xCu), {control});
+                call_method(game, second, word(game, second + 0xCu), {control});
             }
         }
     }
@@ -76,10 +76,10 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, u32 self, u32 source)
     if (control == 0u) return;
     if (decrement(game, control + 4u) == 1u) {
         const u32 vtable = word(game, control);
-        call_slot(game, vtable, word(game, vtable + 8u), {control});
+        call_method(game, vtable, word(game, vtable + 8u), {control});
         if (decrement(game, control + 8u) == 1u) {
             const u32 second = word(game, control);
-            call_slot(game, second, word(game, second + 0xCu), {control});
+            call_method(game, second, word(game, second + 0xCu), {control});
         }
     }
     if (decrement(game, control + 4u) != 1u) {
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, u32 self, u32 source)
     }
     {
         const u32 vtable = word(game, control);
-        call_slot(game, vtable, word(game, vtable + 8u), {control});
+        call_method(game, vtable, word(game, vtable + 8u), {control});
     }
     if (decrement(game, control + 8u) != 1u) {
         return;

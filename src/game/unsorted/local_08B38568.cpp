@@ -29,7 +29,7 @@ void string_push_back(Game &game, u32 out, u32 character) {
     put8(game, base + grown, static_cast<u8>(terminator));
 }
 
-u32 call_slot(Game &game, u32 object, u32 offset) {
+u32 call_own_slot(Game &game, u32 object, u32 offset) {
     const u32 table = word(game, object);
     const u32 function = word(game, table + offset);
     return call_pointer(game, function, {object}).v0;
@@ -57,7 +57,7 @@ void release_slot(Game &game, u32 slot) {
     if (object == 0u) return;
     const u32 count = word(game, object + 4u) - 1u;
     put(game, object + 4u, count);
-    if (count == 0u) call_slot(game, object, 0x4u);
+    if (count == 0u) call_own_slot(game, object, 0x4u);
 }
 
 void acquire_slot(Runtime &rt, u32 slot) {
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, u32 text)) {
     put(game, made + 0x10u, 0u);
     put8(game, made + 0x14u, flag);
     if (previous == 0xFFFFFFFFu) {  // unreachable, the branch exists in the original: 08B38F18
-        call_slot(game, made, 0x4u);
+        call_own_slot(game, made, 0x4u);
         {
             const u32 answer = func_08B388D4(game, 0x08CB55B0u);
             return answer;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, u32 text)) {
     for (;;) {
         u32 current = func_08B38938(game, text);
         if (current == 0xFFFFFFFFu) {  // 08B39090
-            call_slot(game, made, 0x4u);
+            call_own_slot(game, made, 0x4u);
             {
                 const u32 answer = func_08B388D4(game, 0x08CB55B0u);
                 return answer;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, u32 text)) {
         } else {
             const u32 after = func_08B38938(game, text);
             if (after == 0xFFFFFFFFu) {  // 08B390B4, through the result's slot 4
-                call_slot(game, made, 0x4u);
+                call_own_slot(game, made, 0x4u);
                 {
                     const u32 answer = func_08B388D4(game, 0x08CB55B0u);
                     return answer;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, u32 text)) {
         }
         if (current == 0x5Du) break;
         if (current == 0xFFFFFFFFu) {
-            call_slot(game, made, 0x4u);
+            call_own_slot(game, made, 0x4u);
             {
                 const u32 answer = func_08B388D4(game, 0x08CB55B0u);
                 return answer;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, u32 text)) {
     if (old != 0u) {
         const u32 count = word(game, old + 4u) - 1u;
         put(game, old + 4u, count);
-        if (count == 0u) call_slot(game, old, 0x4u);
+        if (count == 0u) call_own_slot(game, old, 0x4u);
     }
     put(game, slot + 4u, made);
     put(game, made + 4u, word(game, made + 4u) + 1u);
