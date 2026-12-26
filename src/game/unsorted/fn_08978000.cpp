@@ -394,7 +394,7 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
         const u32 slot_object = word(game, slot);
         const u32 hook = word(game, word(game, object) + 0x108u);
         if (slot_object == 0u) gt_core_null_object_check(game);
-        call_address(game, word(game, word(game, slot_object) + 0x0Cu), {frame.at(4u), slot_object});
+        call_pointer(game, word(game, word(game, slot_object) + 0x0Cu), {frame.at(4u), slot_object});
         call_address(game, hook, {object, frame.at(4u)});
         const u32 value = word(game, frame.at(4u));
         const u32 record = value - 0x0Cu;

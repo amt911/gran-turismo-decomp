@@ -119,7 +119,7 @@ GT_FUNCTION(0x08965454u, func_08965454, Word, (Game &game)) {
 GT_FUNCTION(0x089654E8u, func_089654E8, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
     const u32 r = func_0896545C(game, self, word(game, self + 0x1Cu));
-    if (r == 2u) (void)call_address(game, word(game, word(game, self) + 0x120u), {self});
+    if (r == 2u) (void)call_slot(game, self, 0x120u, {self});
     return r;
 }
 

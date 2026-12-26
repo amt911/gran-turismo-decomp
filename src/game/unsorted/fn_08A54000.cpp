@@ -603,7 +603,7 @@ GT_FUNCTION(0x08A564C0u, func_08A564C0, Void, (Game &game, u32 a0)) {
         Frame frame(game, 0x10u);
         (void)gt_core_null_object_check(game);
     }
-    call_address(game, word(game, word(game, object) + 360u), {object});
+    call_pointer(game, word(game, word(game, object) + 360u), {object});
 }
 
 // func_08A5657C(this): the virtual +0x168 of the object at +0x14 (func_08A5BB7C(message) when null; tail call).
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08A5657Cu, func_08A5657C, Void, (Game &game, u32 a0)) {
         Frame frame(game, 0x10u);
         (void)gt_core_null_object_check(game);
     }
-    call_address(game, word(game, word(game, object) + 360u), {object});
+    call_pointer(game, word(game, word(game, object) + 360u), {object});
 }
 
 GT_FUNCTION(0x08A5677Cu, func_08A5677C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {

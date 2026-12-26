@@ -1694,7 +1694,7 @@ GT_FUNCTION(0x0892BB1Cu, func_0892BB1C, Void, (Game &game, u32 self, u32 a1)) {
     if (object == 0u) return;
     {
         Frame frame(game, 0x10u);
-        (void)call_address(game, word(game, word(game, object) + 0x10u), {object, u16_at(game, word(game, self + 0x60u) + 0x2u), a1, holder + 0x5Cu});
+        (void)call_slot(game, object, 0x10u, {object, u16_at(game, word(game, self + 0x60u) + 0x2u), a1, holder + 0x5Cu});
     }
     answer = word(game, self + 0x260u) + 0x5Cu;
     put(game, self + 0x6Cu, answer);

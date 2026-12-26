@@ -118,7 +118,7 @@ GT_FUNCTION(0x089D8738u, func_089D8738, Void, (Game &game, u32 self)) {
             put(game, self + 0x9Cu, std::bit_cast<u32>(total + sum));
         }
     }
-    call_address(game, word(game, word(game, self) + 0x19Cu), {self});
+    call_slot(game, self, 0x19Cu, {self});
 }
 
 // func_089D87E0(this, float total): rescales the layout (+0x9C is the current total) to total >= 0 — the two
@@ -351,7 +351,7 @@ GT_FUNCTION(0x089D9D2Cu, func_089D9D2C, Word, (Game &game, u32 self, u32 a1)) {
     if ((word(game, self + 0x60u) & 0x40000u) == 0u) {
         return 1u;
     }
-    (void)call_address(game, word(game, word(game, self) + 0x1C4u), {self, 1u});
+    (void)call_slot(game, self, 0x1C4u, {self, 1u});
     return result;
 }
 
@@ -424,7 +424,7 @@ GT_FUNCTION(0x089DA070u, func_089DA070, Void, (Game &game, u32 self, u32 i, floa
             put_float(game, call_pointer(game, word(game, word(game, self) + 468u), {self, i}).v0 + 12u, value);
         }
     }
-    call_address(game, word(game, word(game, self) + 408u), {self});
+    call_slot(game, self, 408u, {self});
 }
 
 // Stores the float in a child picked by index (or the default one), then calls the method at +0x198.

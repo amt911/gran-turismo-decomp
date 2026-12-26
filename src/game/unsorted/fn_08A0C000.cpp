@@ -806,7 +806,7 @@ GT_FUNCTION(0x08A0F0CCu, func_08A0F0CC, Word, (Game &game, u32 self)) {
     u32 kept_v1 = 0u;
     {
         Frame frame(game, 0x10u);
-        (void)call_address(game, word(game, word(game, self) + 0x1B8u), {self});
+        (void)call_slot(game, self, 0x1B8u, {self});
         call_pointer(game, word(game, word(game, self) + 0x19Cu), {self});
     }
     kept_v1 = word(game, self);
@@ -818,7 +818,7 @@ GT_FUNCTION(0x08A0F114u, func_08A0F114, Word, (Game &game, u32 self)) {
     u32 kept_v1 = 0u;
     {
         Frame frame(game, 0x10u);
-        (void)call_address(game, word(game, word(game, self) + 0x1B8u), {self});
+        (void)call_slot(game, self, 0x1B8u, {self});
         call_pointer(game, word(game, word(game, self) + 0x19Cu), {self});
     }
     kept_v1 = word(game, self);
@@ -842,7 +842,7 @@ GT_FUNCTION(0x08A0F514u, func_08A0F514, Void, (Game &game, u32 self, u32 a1)) {
         Frame frame(game, 0x10u);
         holds = call_pointer(game, word(game, word(game, self) + 0x1ACu), {self, a1}).v0;
     }
-    if (holds != 0u) call_address(game, word(game, word(game, self) + 0x1B8u), {self});
+    if (holds != 0u) call_slot(game, self, 0x1B8u, {self});
 }
 
 // func_08A0F560(this, other): func_089BD1E0(this, other), then other's flag bits 16, 17, 20..23 and 24..27

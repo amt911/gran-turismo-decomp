@@ -247,7 +247,7 @@ GT_FUNCTION(0x08968A98u, func_08968A98, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08968B00u, func_08968B00, Void, (Game &game, u32 x, u32 node)) {
     Frame frame(game, 0x10u);
     for (u32 item = word(game, node + 144u); item != 0u; item = word(game, item + 84u))
-        (void)call_address(game, word(game, word(game, item) + 448u), {item, x});
+        (void)call_slot(game, item, 448u, {item, x});
     if (call_pointer(game, word(game, word(game, node) + 412u), {node}).v0 == 0u) return;
     for (u32 child = word(game, node + 244u); child != 0u; child = func_08968A38(game, child))
         (void)func_08968B00(game, x, child);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08968B9Cu, func_08968B9C, Void, (Game &game, u32 x, u32 node)) {
     u32 answer = 0u;
     Frame frame(game, 0x10u);
     for (u32 item = word(game, node + 144u); item != 0u; item = word(game, item + 84u))
-        (void)call_address(game, word(game, word(game, item) + 0x1BCu), {item, x});
+        (void)call_slot(game, item, 0x1BCu, {item, x});
     answer = call_pointer(game, word(game, word(game, node) + 0x19Cu), {node}).v0;
     if (answer == 0u) return;
     for (u32 child = word(game, node + 244u); child != 0u; child = func_08968A38(game, child))

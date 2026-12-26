@@ -329,7 +329,7 @@ GT_FUNCTION(0x089A932Cu, func_089A932C, Void, (Game &game, u32 self, u32 p, u32 
     const u32 m = n + 1u;
     if (!((n - 1u) < 7u)) {
           // v0 = the vtable, the slot's function sits in t2
-        call_address(game, word(game, word(game, self) + 0x10Cu), {self, word(game, 0x08C8CC00u), 2u, p, q, 0u});
+        call_slot(game, self, 0x10Cu, {self, word(game, 0x08C8CC00u), 2u, p, q, 0u});
         return;
     }
     const float divisor = static_cast<float>(signed_of(m));
@@ -362,7 +362,7 @@ GT_FUNCTION(0x089A932Cu, func_089A932C, Void, (Game &game, u32 self, u32 p, u32 
         put_float(game, second + t1 - 0x10u + 4u, f1);
         if (signed_of(m) < signed_of(t2)) break;
     }
-    call_address(game, word(game, word(game, self) + 0x10Cu), {self, word(game, 0x08C8CC14u), pairs, frame.at(0u), second, 0u});
+    call_slot(game, self, 0x10Cu, {self, word(game, 0x08C8CC14u), pairs, frame.at(0u), second, 0u});
 }
 
 // func_089A9478(this, holder *h): func_08A4DB18(the global renderer, *h, &current entry + 0x10).

@@ -393,7 +393,7 @@ GT_FUNCTION(0x089FD82Cu, func_089FD82C, Void, (Game &game, u32 self)) {
         Frame frame(game, 0x10u);
         for (u32 node = word(game, self + 0x10u); node != header; node = func_08B5F100(game, node)) {
             const u32 object = word(game, node + 0x14u);
-            if (object != 0u) (void)call_address(game, word(game, word(game, object) + 0x4u), {object});
+            if (object != 0u) (void)call_slot(game, object, 0x4u, {object});
         }
     }
     func_08BF913C(game, self + 0x4u, word(game, self + 0xCu));
@@ -1033,7 +1033,7 @@ GT_FUNCTION(0x089FF3E0u, func_089FF3E0, Void, (Game &game, u32 a0, u32 a1)) {
         const u32 self = a0;
         Frame frame(game, 0x10u);
         for (u32 child = word(game, self + 0x84u); child != 0u; child = word(game, child + 0x54u))
-            call_address(game, word(game, word(game, child) + 0x1A8u), {child, u8_at(game, self + 0x98u)});
+            call_slot(game, child, 0x1A8u, {child, u8_at(game, self + 0x98u)});
     }
 }
 

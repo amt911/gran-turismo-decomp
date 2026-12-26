@@ -320,7 +320,7 @@ GT_FUNCTION(0x08B516F4u, func_08B516F4, Void, (Game &game, u32 self)) {
     put(game, self, 0x08CDAC58u);
     if (child != 0u) {
         Frame frame(game, 0x10u);
-        call_address(game, word(game, word(game, child) + 4u), {child});
+        call_slot(game, child, 4u, {child});
     }
     func_08B64654(game, self);
 }

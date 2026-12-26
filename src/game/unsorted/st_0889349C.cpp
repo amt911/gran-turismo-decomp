@@ -115,7 +115,7 @@ GT_FUNCTION(0x08898804u, func_08898804, Void, (Game &game, u32 self, u32 a1, u32
     }
     const u32 object = word(game, self + 0x40u);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x24u), {object, x});
+    call_slot(game, object, 0x24u, {object, x});
 }
 
 } // namespace gt::game

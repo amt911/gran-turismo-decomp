@@ -542,7 +542,7 @@ GT_FUNCTION(0x08A923F4u, func_08A923F4, Void, (Game &game, u32 out, u32 start)) 
     (void)func_08A76AA0(game, frame.at(0u));
     (void)func_08A7BFD0(game, node, frame.at(0u), 0x08CF6F14u);
     if (const u32 found = word(game, frame.at(0u)); found != 0u) {
-        (void)call_address(game, word(game, word(game, found) + 0xCCu), {found, out, 0u, 0u});
+        (void)call_slot(game, found, 0xCCu, {found, out, 0u, 0u});
         const u32 value = word(game, out);
         if (value == 0u) (void)gt_core_null_object_check(game);
         put(game, value + 12u, start);
@@ -642,7 +642,7 @@ GT_FUNCTION(0x08A928E8u, func_08A928E8, Void, (Game &game, u32 out, u32 a1, u32 
         (void)func_08A76AA0(game, frame.at(12u));
         const u32 found = word(game, frame.at(8u));
         if (found == 0u) (void)gt_core_null_object_check(game);
-        (void)call_address(game, word(game, word(game, found) + 204u), {found, frame.at(12u), b, c});
+        (void)call_slot(game, found, 204u, {found, frame.at(12u), b, c});
         (void)gt_core_holder_destroy(game, frame.at(12u));
     }
     (void)gt_core_holder_destroy(game, frame.at(8u));
@@ -870,7 +870,7 @@ GT_FUNCTION(0x08A93838u, func_08A93838, Word, (Game &game, u32 self, u32 item, u
         const u32 size = call_pointer(game, word(game, word(game, target) + 216u), {target}).v0;
         target = word(game, self + 32u);
         if (target == 0u) (void)gt_core_null_object_check(game);
-        if (cursor < size) (void)call_address(game, word(game, word(game, target) + 224u), {target, word(game, self + 36u), item, 1u});
+        if (cursor < size) (void)call_slot(game, target, 224u, {target, word(game, self + 36u), item, 1u});
         else (void)func_08A94A28(game, target, item, 1u);
         cursor = word(game, self + 36u) + 1u;
         put(game, self + 36u, cursor);

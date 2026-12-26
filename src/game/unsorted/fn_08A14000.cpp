@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A14B14u, func_08A14B14, Word, (Game &game, u32 self)) {
     do {
         func_08B28C44(game, self + 0xD8u);
         if (word(game, self + 0x108u) != 0u) {
-            call_address(game, word(game, word(game, factory) + 0x12Cu), {factory});
+            call_slot(game, factory, 0x12Cu, {factory});
             func_089B4108(game, frame.at(0x10u));
             gt_libc_snprintf(game, frame.at(0x14u), 0x80u, 0x08CA9B18u, self + 0x10Du, self + 0x18Du, self + 0x18Du);
             context = word(game, frame.at(0xCu));

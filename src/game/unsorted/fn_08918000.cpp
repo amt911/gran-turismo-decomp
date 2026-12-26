@@ -738,7 +738,7 @@ GT_FUNCTION(0x0891A568u, func_0891A568, Word, (Game &game, u32 self)) {
     put(game, self, 0x08CC5BF0u);
     const u32 child = word(game, self + 0x1F8u);
     if (child != 0u) {
-        call_address(game, word(game, word(game, child) + 0x4u), {child});
+        call_slot(game, child, 0x4u, {child});
         put(game, self + 0x1F8u, 0u);
     }
     frame.close();
@@ -803,7 +803,7 @@ GT_FUNCTION(0x0891A6D4u, func_0891A6D4, Word, (Game &game, u32 self)) {
     put(game, self, 0x08CC5C48u);
     const u32 child = word(game, self + 0x1F8u);
     if (child != 0u) {
-        call_address(game, word(game, word(game, child) + 0x4u), {child});
+        call_slot(game, child, 0x4u, {child});
         put(game, self + 0x1F8u, 0u);
     }
     frame.close();

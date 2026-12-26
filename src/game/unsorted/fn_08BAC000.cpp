@@ -1648,7 +1648,7 @@ GT_FUNCTION(0x08BAEC80u, func_08BAEC80, Void, (Game &game, u32 self)) {
         const u32 strong = word(game, shared + 4u);
         put(game, shared + 4u, strong - 1u);
         if (strong != 1u) return;
-        call_address(game, word(game, word(game, shared) + 8u), {shared});
+        call_pointer(game, word(game, word(game, shared) + 8u), {shared});
         const u32 weak = word(game, shared + 8u);
         put(game, shared + 8u, weak - 1u);
         if (weak != 1u) return;

@@ -461,7 +461,7 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, u32 s2)) {
     const u32 source = word(game, s2 + 0x2Cu);
     if (source != 0u) {
         const u32 buffer = frame.at(0xF0u);
-        call_address(game, word(game, word(game, source) + 8u), {buffer, source});
+        call_slot(game, source, 8u, {buffer, source});
         copy_bytes(game, s3, buffer, 0xEDu);
     } else {
         func_08B215B8(game, s3, 0u, 0u, 0u, 0u);

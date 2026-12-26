@@ -1013,7 +1013,7 @@ GT_FUNCTION(0x0899BEC0u, func_0899BEC0, Word, (Game &game, u32 self)) {
         const u32 object = word(game, frame.at(0x10u));
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 begin_now = word(game, frame.at(0x18u)), end_now = word(game, frame.at(0x1Cu));
-        call_address(game, word(game, word(game, object) + 0xCCu), {object, holder, static_cast<u32>(signed_of(end_now - begin_now) >> 2), begin_now});
+        call_slot(game, object, 0xCCu, {object, holder, static_cast<u32>(signed_of(end_now - begin_now) >> 2), begin_now});
         gt_core_holder_destroy(game, holder);
         const u32 array = word(game, frame.at(0x18u));
         func_08B856B0(game, array, word(game, frame.at(0x1Cu)), frame.at(0u));

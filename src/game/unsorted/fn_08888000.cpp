@@ -1028,8 +1028,8 @@ GT_FUNCTION(0x0888B3E0u, func_0888B3E0, Void, (Game &game, u32 self)) {
         const u32 entry = func_088DA588(game, word(game, self + 4u), i);
         ++i;
         if (entry != 0u) {
-            (void)call_address(game, word(game, word(game, entry) + 16u), {entry, 1u});
-            (void)call_address(game, word(game, word(game, entry) + 28u), {entry, 0u});
+            (void)call_slot(game, entry, 16u, {entry, 1u});
+            (void)call_pointer(game, word(game, word(game, entry) + 28u), {entry, 0u});
         }
     } while (i != count);
 }

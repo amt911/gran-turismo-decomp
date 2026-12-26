@@ -24,7 +24,7 @@ GT_FUNCTION(0x08AC0030u, func_08AC0030, Void, (Game &game, u32 self)) {
         if (u8_at(game, self + 92u) == 0u) {
             put8(game, self + 92u, 1u);
             put8(game, self + 93u, 0u);
-            (void)call_address(game, word(game, word(game, self) + 4u), {self});
+            (void)call_slot(game, self, 4u, {self});
         }
     }
     func_08B34B24(game, self + 4u);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AC0248u, func_08AC0248, Void, (Game &game, u32, u32 object)) {
         (void)func_08B0EA58(game, object);
     }
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 4u), {object});
+    call_slot(game, object, 4u, {object});
 }
 
 // func_08AC0640 with other constants:

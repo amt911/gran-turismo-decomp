@@ -1042,7 +1042,7 @@ GT_FUNCTION(0x08A77444u, func_08A77444, Void, (Game &game, u32 out, u32 x)) {
     Frame frame(game, 0x10u);
     const u32 value = call_pointer(game, word(game, word(game, x) + 0x24u), {x}).v0;
     (void)func_08A923F4(game, out, value);
-    if (const u32 object = word(game, out); object != 0u) (void)call_address(game, word(game, word(game, object) + 0x1Cu), {object, x});
+    if (const u32 object = word(game, out); object != 0u) (void)call_slot(game, object, 0x1Cu, {object, x});
 }
 
 // func_08A774B0(this, out, key) -> whether this's virtual +0x18 finds an object for key: then its virtual
@@ -1050,7 +1050,7 @@ GT_FUNCTION(0x08A77444u, func_08A77444, Void, (Game &game, u32 out, u32 x)) {
 GT_FUNCTION(0x08A774B0u, func_08A774B0, Word, (Game &game, u32 self, u32 out, u32 key)) {
     Frame frame(game, 0x30u);
     (void)func_08A5D438(game, frame.at(4u));
-    (void)call_address(game, word(game, word(game, self) + 0x18u), {self, frame.at(4u), key});
+    (void)call_slot(game, self, 0x18u, {self, frame.at(4u), key});
     u32 found = 0u;
     if (word(game, frame.at(4u)) != 0u) {
         put(game, frame.at(0u), self);
@@ -1074,13 +1074,13 @@ GT_FUNCTION(0x08A7761Cu, func_08A7761C, Void, (Game &game, u32 object, u32 owner
     const u32 out = frame.at(4u);
     const u32 cell = frame.at(8u);
     func_08A5D438(game, out);
-    call_address(game, word(game, word(game, object) + 0x18u), {object, out, owner});
+    call_slot(game, object, 0x18u, {object, out, owner});
     if (word(game, out) != 0u) {
         put(game, frame.at(0u), object);
         func_08A76AAC(game, cell, frame.at(0u));
         const u32 handle = word(game, out);
         if (handle == 0u) gt_core_null_object_check(game);
-        call_address(game, word(game, word(game, handle) + 0x20u), {handle, cell, limit});
+        call_pointer(game, word(game, word(game, handle) + 0x20u), {handle, cell, limit});
         gt_core_holder_destroy(game, cell);
     }
     gt_core_holder_destroy(game, out);

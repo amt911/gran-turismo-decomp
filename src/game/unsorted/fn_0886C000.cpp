@@ -46,14 +46,14 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, u32 self, u32 index, 
     u32 holder = word(game, self + 4u);
     const u32 old = word(game, holder + (index << 2) + 0x1Cu);
     if (old != 0u) {
-        call_address(game, word(game, word(game, old) + 0x2Cu), {old});
+        call_slot(game, old, 0x2Cu, {old});
         low_word_before(game, word(game, self + 4u) + (index << 2)); answer = word(game, self + 4u) + (index << 2);
         put(game, answer + 0x1Cu, 0u);
         holder = word(game, self + 4u);
     }
     u32 head = 0u;  // s0 when the listener loop starts
     const auto bind = [&](u32 field, u32 kind, u32 constant) {
-        const u32 made = call_address(game, word(game, word(game, object) + 0x18u), {object}).v0;
+        const u32 made = call_pointer(game, word(game, word(game, object) + 0x18u), {object}).v0;
         put(game, holder + field, made);
         const u32 current = word(game, self + 4u);
         const u32 child = word(game, current + field);
@@ -62,11 +62,11 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, u32 self, u32 index, 
             const u32 code = func_0887BD94(game, kind);
             call_address(game, method, {child, code});
             const u32 second = word(game, word(game, self + 4u) + field);
-            call_address(game, word(game, word(game, second) + 0x14u), {second, self});
+            call_pointer(game, word(game, word(game, second) + 0x14u), {second, self});
             const u32 third = word(game, word(game, self + 4u) + field);
-            call_address(game, word(game, word(game, third) + 0x18u), {third, constant});
+            call_pointer(game, word(game, word(game, third) + 0x18u), {third, constant});
             const u32 fourth = word(game, word(game, self + 4u) + field);
-            call_address(game, word(game, word(game, fourth) + 0x28u), {fourth});
+            call_pointer(game, word(game, word(game, fourth) + 0x28u), {fourth});
             head = word(game, word(game, self + 4u) + 4u);
         } else {
             head = word(game, current + 4u);

@@ -410,7 +410,7 @@ GT_FUNCTION(0x088F9350u, func_088F9350, Void, (Game &game, u32 self)) {
     for (u32 i = 0; i < 4u; ++i) {
         if (((word(game, self + 0x2Cu + ((i >> 5) << 2)) >> (i & 31u)) & 1u) != 0u) continue;
         const u32 entry = func_088F8D58(game, self, i);
-        if (entry != 0u) call_address(game, word(game, word(game, entry) + 0x30u), {entry});
+        if (entry != 0u) call_slot(game, entry, 0x30u, {entry});
     }
 }
 
@@ -1377,8 +1377,8 @@ GT_FUNCTION(0x088FBC98u, func_088FBC98, Void, (Game &game, u32 self, u32 x, u32 
             (void)func_08961310(game, current + 1344u);
         }
     }
-    if (usable) call_address(game, word(game, word(game, self) + 64u), {self, word(game, x + 8u), object});
-    else call_address(game, word(game, word(game, self) + 68u), {self});
+    if (usable) call_slot(game, self, 64u, {self, word(game, x + 8u), object});
+    else call_slot(game, self, 68u, {self});
 }
 
 } // namespace gt::game

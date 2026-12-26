@@ -333,7 +333,7 @@ GT_FUNCTION(0x088B4A70u, func_088B4A70, Void, (Game &game, u32 self, u32 x)) {
         (void)func_088BB3F0(game, self + 60u, x, value, self + 8u, word(game, self + 24u), u8_at(game, self + 1020u));
     }
     const u32 listener = word(game, self + 56u);
-    call_address(game, word(game, word(game, listener) + 16u), {listener, self + 4u});
+    call_slot(game, listener, 16u, {listener, self + 4u});
 }
 
 // func_088B4AE8(this, config): this[0x38] = func_088B4384(config[8]); the 0xB4 bytes at this + 0x3C are cleared (memset); the vectors / lists at this + 0x1B8, 0x1BC, 0x1CC, 0x1E0, 0x1EC, 0x1F8, 0x204, 0x210 and 0x21C are zeroed (three words each, this + 0x1C8, 0x1D8 and 0x1DC too) and the halfwords this[0x228..0x22C] are 0xFFFF; the record {config[0], config[4], func_088B199C(owner), config[8]}

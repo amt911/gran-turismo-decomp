@@ -80,7 +80,7 @@ GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, u32 self, u32 object)
     if (visible != 0u) {
         flags = word(game, record + 0x58u) | 0x2000u;
         put(game, record + 0x58u, flags);
-        call_address(game, word(game, word(game, object) + 0x138u), {object, 1u});
+        call_slot(game, object, 0x138u, {object, 1u});
         const u32 floats = object + 0x140u;  // addiu v0, s2, 0x140
         const float x0 = float_at(game, object + 0x140u), x1 = float_at(game, floats + 4u);
         flags = word(game, record + 0x58u);

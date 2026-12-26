@@ -190,20 +190,20 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
 GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, u32 self, u32 fp, u32 first, u32 second)) {
     Frame frame(game, 0x40u);
     if (first == 0u || second == 0u) return;
-    const u32 count = call_address(game, word(game, word(game, self) + 0x24u), {self}).v0;
+    const u32 count = call_pointer(game, word(game, word(game, self) + 0x24u), {self}).v0;
     if (signed_of(count) <= 0) return;
     const u32 pair = frame.at(8u), copy = frame.at(0u);
     for (u32 index = 0u; index != count; ++index) {
-        call_address(game, word(game, word(game, self) + 0x28u), {pair, self, index});
+        call_slot(game, self, 0x28u, {pair, self, index});
         u32 block = word(game, pair + 4u);
         if (word(game, pair) != 0u) {
-            const u32 item = call_address(game, word(game, word(game, first) + 0x18u), {first, index}).v0;
-            bool ready = call_address(game, word(game, word(game, item) + 0xCu), {item}).v0 != 0u;
+            const u32 item = call_pointer(game, word(game, word(game, first) + 0x18u), {first, index}).v0;
+            bool ready = call_pointer(game, word(game, word(game, item) + 0xCu), {item}).v0 != 0u;
             if (ready) ready = call_address(game, word(game, word(game, item) + 0x10u), {item}).v0 != 0u;
             if (ready) {
                 const u32 answer = call_address(game, word(game, word(game, first) + 0x1Cu), {first, index}).v0;
                 if (answer != 0u) {
-                    const u32 chosen = call_address(game, word(game, word(game, second) + 0x64u), {second}).v0;
+                    const u32 chosen = call_pointer(game, word(game, word(game, second) + 0x64u), {second}).v0;
                     const u32 object = word(game, pair);
                     const u32 same = (index == chosen) ? 1u : 0u;
                     call_address(game, word(game, word(game, object) + 0x10u), {object, fp, answer, second, same});
@@ -311,7 +311,7 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, u32 self, u32 object)
         put(game, frame.at(0x10u), 0xFFFFFFFFu);
         put(game, record, 0x08CCED90u);
         put(game, frame.at(0x14u), holder);
-        call_address(game, word(game, word(game, object) + 8u), {object, record});
+        call_slot(game, object, 8u, {object, record});
         const u32 data = word(game, frame.at(0xCu));
         put(game, record, 0x08CCD990u);  // the delay slot of the beq: runs on both paths
         release_cell(game, data, frame.at(0u));
@@ -411,18 +411,18 @@ GT_FUNCTION(0x08A233B0u, func_08A233B0, Void, (Game &game, u32, u32, u32 count, 
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 object = word(game, list + 4u * index);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        values[index] = call_address(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
+        values[index] = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     }
     u32 object = word(game, list + 0xCu);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    call_address(game, word(game, word(game, object) + 0xCu), {frame.at(4u), object});
+    call_slot(game, object, 0xCu, {frame.at(4u), object});
     const u32 named = func_08B20A54(game, 0x08CF64C4u, word(game, frame.at(4u)), 0xFFFFFFFFu);
     object = word(game, list + 0x10u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 third = call_address(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
+    const u32 third = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     object = word(game, list + 0x14u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const float scale = call_address(game, word(game, word(game, object) + 0x54u), {object}).f0;
+    const float scale = call_pointer(game, word(game, word(game, object) + 0x54u), {object}).f0;
     const u32 record = frame.at(8u) + values[0] * 0x44u;
     put_float(game, record + 0x10u, scale);
     put(game, record, values[1] + (values[2] << 10));
@@ -520,7 +520,7 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, u32
     const u32 object = word(game, source);
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 text = frame.at(0x10u);
-    call_address(game, word(game, word(game, object) + 0xCu), {text, object});
+    call_slot(game, object, 0xCu, {text, object});
     const u32 needle = 0x08CB07C0u;
     const u32 first = func_08C24530(game, text, needle, 0u, 1u);
     if (first == 0xFFFFFFFFu) {

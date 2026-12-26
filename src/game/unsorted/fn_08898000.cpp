@@ -364,7 +364,7 @@ GT_FUNCTION(0x088994F8u, func_088994F8, Void, (Game &game, u32 self, u32 i, u32 
     Frame frame(game, 0x20u);
     (void)func_0892B6B0(game, frame.at(0u), a2);
     const u32 target = func_088F8D58(game, word(game, self + 0xCu), i);
-    if (target != 0u) call_address(game, word(game, word(game, target) + 0x68u), {target, frame.at(0u)});
+    if (target != 0u) call_slot(game, target, 0x68u, {target, frame.at(0u)});
 }
 
 // Through the object at +0x40 of the record at +0xC (its virtual +0x1C gives r): func_088995CC(this, _,

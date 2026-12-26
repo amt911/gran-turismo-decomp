@@ -503,7 +503,7 @@ GT_FUNCTION(0x08A1AB58u, func_08A1AB58, Void, (Game &game, u32 self, float dt)) 
         if (object == 0u) return;
         if (word(game, self + 0x90u) == 0u) put(game, self + 0x90u, func_08A5CB28(game));
         if (func_08B1A844(game) == 0u) {
-            (void)call_address(game, word(game, word(game, object) + 0x114u), {object});
+            (void)call_slot(game, object, 0x114u, {object});
             (void)func_0897D118(game, object);
             call_pointer(game, word(game, word(game, object) + 0x118u), {object}, {dt});
         }

@@ -380,7 +380,7 @@ GT_FUNCTION(0x08A89174u, func_08A89174, Word, (Game &game, u32 a0, u32 a1)) {
 // the path kept (+0x1C).
 GT_FUNCTION(0x08A8917Cu, func_08A8917C, Word, (Game &game, u32 self, u32 path, u32 flags)) {
     Frame frame(game, 0x20u);
-    (void)call_address(game, word(game, word(game, self) + 0x11Cu), {self, path, flags});
+    (void)call_slot(game, self, 0x11Cu, {self, path, flags});
     const u32 text = word(game, path);
     if (word(game, text - 12u) == 0u) return 0u;
     const bool writing = (flags & 6u) != 0u;

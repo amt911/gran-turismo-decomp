@@ -541,8 +541,8 @@ GT_FUNCTION(0x08B82420u, func_08B82420, Word, (Game &game)) {
     }
     put(game, 0x08D740E4u, 0x08D72E54u);
     put(game, 0x08D740E0u, 0x08D72EC4u);
-    for (u32 index = 0u; index + 1u < 0x200u; ++index) put8(game, 0x08D73CD4u + index, 0u);
-    for (u32 index = 0u; index + 1u < 0x200u; ++index) put8(game, 0x08D73ED4u + index, 0u);
+    for (u32 index = 0u; index < 0x200u; ++index) put8(game, 0x08D73CD4u + index, 0u);
+    for (u32 index = 0u; index < 0x200u; ++index) put8(game, 0x08D73ED4u + index, 0u);
     const u32 first = call_address(game, 0x08C7ABB0u, {0xFFFFFFFFu, 0x1C0u, 0u}).v0;
     put(game, 0x08D740D4u + 4u, first);
     if (static_cast<s32>(first) < 0) {

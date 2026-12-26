@@ -353,7 +353,7 @@ GT_FUNCTION(0x089B5098u, func_089B5098, Void, (Game &game, u32 a0)) {
     {
         Frame frame(game, 0x10u);
         for (u32 child = word(game, a0 + 0x84u); child != 0u; child = word(game, child + 0x54u))
-            call_address(game, word(game, word(game, child) + 0x1B8u), {child});
+            call_slot(game, child, 0x1B8u, {child});
     }
 }
 
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089B5140u, func_089B5140, Void, (Game &game, u32 a0)) {
     {
         Frame frame(game, 0x10u);
         for (u32 child = word(game, a0 + 0x84u); child != 0u; child = word(game, child + 0x54u))
-            call_address(game, word(game, word(game, child) + 0x1B4u), {child});
+            call_slot(game, child, 0x1B4u, {child});
     }
 }
 
@@ -388,7 +388,7 @@ GT_FUNCTION(0x089B518Cu, func_089B518C, Void, (Game &game, u32 a0)) {
     {
         Frame frame(game, 0x10u);
         for (u32 child = word(game, a0 + 0x84u); child != 0u; child = word(game, child + 0x54u))
-            call_address(game, word(game, word(game, child) + 0x1B0u), {child});
+            call_slot(game, child, 0x1B0u, {child});
     }
 }
 
@@ -407,7 +407,7 @@ GT_FUNCTION(0x089B522Cu, func_089B522C, Void, (Game &game, u32 a0)) {
     {
         Frame frame(game, 0x10u);
         for (u32 child = word(game, a0 + 0x84u); child != 0u; child = word(game, child + 0x54u))
-            call_address(game, word(game, word(game, child) + 0x19Cu), {child});
+            call_slot(game, child, 0x19Cu, {child});
     }
     put(game, a0 + 0x9Cu, 0u);
 }
@@ -423,7 +423,7 @@ GT_FUNCTION(0x089B530Cu, func_089B530C, Word, (Game &game, u32 self, u32 x)) {
     bool all = true;
     for (u32 child = word(game, self + 132u); child != 0u; child = word(game, child + 84u)) {
         if (call_pointer(game, word(game, word(game, child) + 0x1ACu), {child, x}).v0 == 0u) all = false;
-        else (void)call_address(game, word(game, word(game, child) + 0x1B8u), {child});
+        else (void)call_slot(game, child, 0x1B8u, {child});
     }
     if (!all) {
         return 0u;
@@ -809,7 +809,7 @@ GT_FUNCTION(0x089B6FB0u, func_089B6FB0, Void, (Game &game, u32 self, u32 x)) {
     (void)func_08A7BFD0(game, self, frame.at(16u), frame.at(0u));
     (void)func_08A69D68(game, frame.at(0u));
     if (const u32 style = word(game, frame.at(16u)); style != 0u)
-        (void)call_address(game, word(game, word(game, self) + 564u), {self, x, style});
+        (void)call_slot(game, self, 564u, {self, x, style});
     (void)func_08A02244(game, self, x);
     gt_core_holder_destroy(game, frame.at(16u));
 }

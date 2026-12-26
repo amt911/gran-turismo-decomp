@@ -399,7 +399,7 @@ GT_FUNCTION(0x08866AB0u, func_08866AB0, Word, (Game &game, u32 self, u32 a1, u32
     if (second == 0u) {
         low_word_before(game, 0u); return 0u;
     }
-    call_address(game, word(game, word(game, second) + 0x10u), {second, a1});
+    call_slot(game, second, 0x10u, {second, a1});
     return 1u;
 }
 
@@ -500,9 +500,9 @@ GT_FUNCTION(0x08866FBCu, func_08866FBC, Void, (Game &game, u32 self, float dt)) 
     put(game, frame.at(24u), frame.at(0u));
     put(game, frame.at(20u), word(game, self + 16280u));
     put(game, frame.at(28u), 0u);
-    (void)call_address(game, word(game, word(game, view) + 48u), {view, frame.at(20u), view});
+    (void)call_slot(game, view, 48u, {view, frame.at(20u), view});
     const u32 again = word(game, self + 144u);
-    (void)call_address(game, word(game, word(game, again) + 20u), {again});
+    (void)call_pointer(game, word(game, word(game, again) + 20u), {again});
     (void)func_08865FF4(game, self + 16216u);
     (void)func_08866DF8(game, self, dt);
     float speed = float_at(game, self + 16316u);

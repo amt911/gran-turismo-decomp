@@ -458,7 +458,7 @@ GT_FUNCTION(0x088CDD7Cu, func_088CDD7C, Void, (Game &game, u32 self, u32 object)
     put_float(game, self + 0xCu, result.f0);
     result = call_slot(game, object, 0x1Cu, {object});
     put_float(game, self + 0x10u, result.f0);
-    call_address(game, word(game, word(game, object) + 0x18u), {object, self + 0x14u});
+    call_slot(game, object, 0x18u, {object, self + 0x14u});
     const u32 vtable = word(game, object);
     const u32 value = call_pointer(game, word(game, vtable + 0x20u), {object, vtable}).v0;
     put8(game, self + 0x20u, static_cast<u8>(value));

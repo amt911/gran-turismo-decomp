@@ -76,8 +76,7 @@ GT_FUNCTION(0x08A83E98u, func_08A83E98, Word, (Game &game, u32 self, u32 out, u3
     const u32 low_mask = word(game, self + 0x18u);
     const u32 high_mask = word(game, self + 0x1Cu);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 vtable = word(game, object);
-    const GuestResult both = call_pointer(game, word(game, vtable + 0x50u), {object});
+    const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 result_lo = both.v0;
     const u32 result_hi = both.v1;
     func_08A83160(game, frame.at(0u), out, low_mask & result_lo, high_mask & result_hi);

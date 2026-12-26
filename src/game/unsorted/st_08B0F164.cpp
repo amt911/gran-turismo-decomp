@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B105D0u, func_08B105D0, Void, (Game &game, u32 self)) {
         Frame frame(game, 0x10u);
         call_virtual(game, self, 0x18u, {self});
         frame.close();
-        call_address(game, word(game, word(game, self) + 0xCu), {self});
+        call_slot(game, self, 0xCu, {self});
     }
 }
 

@@ -708,9 +708,10 @@ GT_FUNCTION(0x089C5D80u, MManager_unloadProject, Void, (Game &game, u32, u32 a1,
     (void)func_089B3840(game, frame.at(4u), x);
     u32 object = word(game, frame.at(0u));
     if (n == 2u) {
-        object = word(game, x + 4u);
-        if (object == 0u) (void)gt_core_null_object_check(game);
-        flag = call_pointer(game, word(game, word(game, object) + 48u), {object}).v0;
+        const u32 second = word(game, x + 4u);
+        if (second == 0u) (void)gt_core_null_object_check(game);
+        flag = call_virtual(game, second, 0x30u, {second}).v0;
+        object = word(game, frame.at(0u));
     }
     if (object == 0u) (void)gt_core_null_object_check(game);
     (void)func_089C5A28(game, object, frame.at(4u), flag);

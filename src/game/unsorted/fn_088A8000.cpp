@@ -30,10 +30,10 @@ GT_FUNCTION(0x088A81A0u, func_088A81A0, Void, (Game &game, u32 self, u32 source)
     if (source == 0u || word(game, self + 8u) == 0u || s16_at(game, self + 12u) < 0) return;
     Frame frame(game, 0x80u);
     const u32 position = frame.at(44u), matrix = frame.at(68u), velocity = frame.at(56u), spin = frame.at(32u);
-    (void)call_address(game, word(game, word(game, source) + 16u), {source, position});
-    (void)call_address(game, word(game, word(game, source) + 20u), {source, matrix});
-    (void)call_address(game, word(game, word(game, source) + 24u), {source, velocity});
-    (void)call_address(game, word(game, word(game, source) + 28u), {source, spin});
+    (void)call_slot(game, source, 16u, {source, position});
+    (void)call_pointer(game, word(game, word(game, source) + 20u), {source, matrix});
+    (void)call_pointer(game, word(game, word(game, source) + 24u), {source, velocity});
+    (void)call_pointer(game, word(game, word(game, source) + 28u), {source, spin});
     (void)func_08B4BAA8(game, matrix, spin);
     const auto slot = static_cast<u32>(s16_at(game, self + 12u));
     const u32 body = func_08B03BB4(game, word(game, self + 8u), slot);
@@ -57,10 +57,10 @@ GT_FUNCTION(0x088A82F8u, func_088A82F8, Void, (Game &game, u32 self, u32 source,
     if (a == 0u) return;
     Frame frame(game, 0x70u);
     const u32 position = frame.at(28u), matrix = frame.at(52u), velocity = frame.at(40u), spin = frame.at(16u);
-    (void)call_address(game, word(game, word(game, source) + 16u), {source, position});
-    (void)call_address(game, word(game, word(game, source) + 20u), {source, matrix});
-    (void)call_address(game, word(game, word(game, source) + 24u), {source, velocity});
-    (void)call_address(game, word(game, word(game, source) + 28u), {source, spin});
+    (void)call_slot(game, source, 16u, {source, position});
+    (void)call_pointer(game, word(game, word(game, source) + 20u), {source, matrix});
+    (void)call_pointer(game, word(game, word(game, source) + 24u), {source, velocity});
+    (void)call_pointer(game, word(game, word(game, source) + 28u), {source, spin});
     (void)func_08B4BAA8(game, matrix, spin);
     put(game, frame.at(4u), b);
     put(game, frame.at(8u), 1u);
@@ -79,8 +79,8 @@ GT_FUNCTION(0x088A82F8u, func_088A82F8, Void, (Game &game, u32 self, u32 source,
 GT_FUNCTION(0x088A84B0u, func_088A84B0, Void, (Game &game, u32 self, u32 object)) {
     Frame frame(game, 0x10u);
     func_088CDCFC(game, self, object);
-    call_address(game, word(game, word(game, object) + 0x40u), {object, self + 0x9Cu});
-    call_address(game, word(game, word(game, object) + 0x44u), {object, self + 0x54u});
+    call_pointer(game, word(game, word(game, object) + 0x40u), {object, self + 0x9Cu});
+    call_pointer(game, word(game, word(game, object) + 0x44u), {object, self + 0x54u});
     const u32 pointer = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     if (pointer != 0u) {
         func_088FA224(game, self + 0xACu, pointer);

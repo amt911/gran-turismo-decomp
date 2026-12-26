@@ -391,7 +391,7 @@ GT_FUNCTION(0x08991B98u, func_08991B98, Word, (Game &game, u32 self)) {
     const u32 object = word(game, self + 0x9Cu);
     if (object != 0u) {
         Frame frame(game, 0x10u);
-        call_address(game, word(game, word(game, object) + 0x1B8u), {object});
+        call_slot(game, object, 0x1B8u, {object});
     }
     return func_08A10C54(game, self);
 }
@@ -454,9 +454,9 @@ GT_FUNCTION(0x08991DECu, func_08991DEC, Void, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         for (u32 item = word(game, self + 132u); item != 0u; item = word(game, item + 84u))
-            call_address(game, word(game, word(game, item) + 0x198u), {item});
+            call_slot(game, item, 0x198u, {item});
     }
-    call_address(game, word(game, word(game, self) + 0x19Cu), {self});
+    call_slot(game, self, 0x19Cu, {self});
 }
 
 // 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at

@@ -667,11 +667,11 @@ GT_FUNCTION(0x088A1AF4u, func_088A1AF4, Void, (Game &game, u32 self, u32 index))
     if (slot == -1) return;
     Frame frame(game, 0x10u);
     const u32 record = word(game, self + 8u) + static_cast<u32>(slot) * 1072u;
-    if (call_pointer(game, word(game, word(game, record) + 124u), {record}).v0 != 0u) (void)call_address(game, word(game, word(game, self) + 40u), {self, index});
+    if (call_pointer(game, word(game, word(game, record) + 124u), {record}).v0 != 0u) (void)call_slot(game, self, 40u, {self, index});
     (void)func_0894D1EC(game, word(game, self + 84u), index);
     (void)func_0894D24C(game, word(game, self + 84u), index);
     const u32 value = func_0894CFF8(game, word(game, self + 84u), index);
-    (void)call_address(game, word(game, word(game, record) + 224u), {record, value});
+    (void)call_pointer(game, word(game, word(game, record) + 224u), {record, value});
     put(game, record + 620u, word(game, self + 72u));
 }
 

@@ -455,7 +455,7 @@ GT_FUNCTION(0x08B15AC8u, func_08B15AC8, Void, (Game &game, u32, u32 object)) {
         (void)func_08B0EA58(game, object);
     }
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 4u), {object});
+    call_slot(game, object, 4u, {object});
 }
 
 // func_08B15B10(this, a, b): the object +0x54's +0x34 = a and +0x38 = b.

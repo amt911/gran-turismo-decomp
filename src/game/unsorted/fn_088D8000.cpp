@@ -158,7 +158,7 @@ GT_FUNCTION(0x088DA030u, func_088DA030, Word, (Game &game, u32 a0, u32 base)) {
 GT_FUNCTION(0x088DA064u, func_088DA064, Void, (Game &game, u32 a0, u32 a1)) {
     const u32 object = word(game, a0 + 1484u);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 68u), {object, a1});
+    call_slot(game, object, 68u, {object, a1});
 }
 
 // func_088DA0AC(_, x): func_088E43C0(x) (tail call).
@@ -341,7 +341,7 @@ GT_FUNCTION(0x088DA6A8u, func_088DA6A8, Void, (Game &game, u32 a0, u32 a1, u32 a
     Frame frame(game, 0x10u);
     const u32 flag = a3 & 0xFFu;
     const u32 object = word(game, a0 + 0x134u);
-    if (object != 0u) call_address(game, word(game, word(game, object) + 0x94u), {object, a1, a2, flag});
+    if (object != 0u) call_slot(game, object, 0x94u, {object, a1, a2, flag});
 }
 
 // func_088DA74C with other constants:
@@ -591,7 +591,7 @@ GT_FUNCTION(0x088DAF88u, func_088DAF88, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x088DAFBCu, func_088DAFBC, Void, (Game &game, u32 self, u32 x)) {
     put(game, self + 308u, x);
     if (x == 0u) return;
-    call_address(game, word(game, word(game, x) + 8u), {x, self});
+    call_slot(game, x, 8u, {x, self});
 }
 
 // Forwards to virtual +0x58 of the object at a1+0x134, if there is one.
@@ -862,7 +862,7 @@ GT_FUNCTION(0x088DBB10u, func_088DBB10, Void, (Game &game, u32 self, u32, u32 a2
         }
     }
     if (static_cast<s32>(collected) > 0)
-        (void)call_address(game, word(game, word(game, owner) + 68u), {owner, self + 4u, frame.at(0u), collected});
+        (void)call_slot(game, owner, 68u, {owner, self + 4u, frame.at(0u), collected});
 }
 
 // Two passes over the entries of `self`; the first classifies them into a byte array on the frame,

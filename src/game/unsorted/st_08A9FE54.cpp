@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, u32 holder,
             size = 4u;
             u32 bits = 0u;
             const u32 floating = word(game, holder);
-            if (floating != 0u) bits = bits_of(call_address(game, word(game, word(game, floating) + 0x54u), {floating}).f0);
+            if (floating != 0u) bits = bits_of(call_pointer(game, word(game, word(game, floating) + 0x54u), {floating}).f0);
             low = bits;
             high = 0u;
             break;

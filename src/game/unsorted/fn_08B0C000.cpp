@@ -779,7 +779,7 @@ GT_FUNCTION(0x08B0E190u, func_08B0E190, Void, (Game &game, u32 self)) {
         }
         func_08B34B24(game, self + 0x4u);
     }
-    if (finish) call_address(game, word(game, word(game, self) + 0x24u), {self});
+    if (finish) call_slot(game, self, 0x24u, {self});
 }
 
 // func_08B0E234(this): under the lock +0x4, func_08B34B2C(+0x4) unless the state +0xA4 is 3.

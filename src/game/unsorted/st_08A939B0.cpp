@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, u32 self, u32 other)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    call_address(game, word(game, word(game, self) + 0x11Cu), {self, other});
+    call_slot(game, self, 0x11Cu, {self, other});
     const u32 member = self + 0x1Cu;
     if (member != other) gt_core_holder_reset(game, member, word(game, other));
     put(game, self + 0x14u, 0u);

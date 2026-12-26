@@ -688,7 +688,7 @@ GT_FUNCTION(0x08AC9540u, func_08AC9540, Void, (Game &game, u32 self, u32 request
         put8(game, item + 53u, 1u);
         func_08AB9CFC(game);
     }
-    if (marked) call_address(game, word(game, word(game, self) + 0x40u), {self, request});
+    if (marked) call_slot(game, self, 0x40u, {self, request});
 }
 
 // func_08AC9854(this, request): unless the request's item (+0x4) is marked (+0x34), this's virtual
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08AC9854u, func_08AC9854, Void, (Game &game, u32 self, u32 request
     const u32 item = word(game, request + 0x4u);
     {
         Frame frame(game, 0x10u);
-        if (u8_at(game, item + 0x34u) == 0u) (void)call_address(game, word(game, word(game, self) + 0x78u), {self, request, 1u});
+        if (u8_at(game, item + 0x34u) == 0u) (void)call_slot(game, self, 0x78u, {self, request, 1u});
         (void)gt_libc_page_heap_heap_lock(game, 0x08D00150u);
         (void)func_08AD569C(game, item);
         func_08B2B800(game, 0x08D00178u, item);

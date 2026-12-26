@@ -587,7 +587,7 @@ GT_FUNCTION(0x08A819B4u, func_08A819B4, Word, (Game &game, u32 scope, u32 iterab
 
     u32 iterable = word(game, iterable_ref);
     if (iterable == 0u) (void)gt_core_null_object_check(game);
-    call_address(game, word(game, word(game, iterable) + 0xA8u), {iterator, iterable});
+    call_slot(game, iterable, 0xA8u, {iterator, iterable});
 
     for (;;) {
         u32 holder = word(game, iterator);
@@ -602,7 +602,7 @@ GT_FUNCTION(0x08A819B4u, func_08A819B4, Word, (Game &game, u32 scope, u32 iterab
         func_08A76ABC(game, current, word(game, holder + 0x14u) + 4u);
         u32 object = word(game, current);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        call_address(game, word(game, word(game, object) + 0x84u), {key, object, 0u});
+        call_pointer(game, word(game, word(game, object) + 0x84u), {key, object, 0u});
         func_08A818A0(game, found, scope, key);
         gt_core_holder_destroy(game, key);
 
@@ -845,7 +845,7 @@ GT_FUNCTION(0x08A82864u, func_08A82864, Word, (Game &game, u32 self, u32 key, u3
             if (frame.at(0x18u) != node + 0x10u) (void)gt_core_holder_reset(game, frame.at(0x18u), word(game, node + 0x10u));
             u32 object = word(game, first + 0x2Cu);
             if (object == 0u) (void)gt_core_null_object_check(game);
-            call_address(game, word(game, word(game, object) + 0xCCu), {object, results, 2u, pair});
+            call_slot(game, object, 0xCCu, {object, results, 2u, pair});
             object = word(game, frame.at(8u));
             if (object == 0u) (void)gt_core_null_object_check(game);
             const u32 answer = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0;

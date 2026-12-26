@@ -773,7 +773,7 @@ GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, u32 self, u32 a1)) {
     func_08A76AA0(game, s4);
     const u32 obj = word(game, self + 0x1Cu);
     if (obj == 0u) gt_core_null_object_check(game);
-    call_address(game, word(game, word(game, obj) + 0xCCu), {obj, s4, 1u, s2});
+    call_slot(game, obj, 0xCCu, {obj, s4, 1u, s2});
     const u32 owner = word(game, sp + 0xCu);
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 ret = call_pointer(game, word(game, word(game, owner) + 0x30u), {owner}).v0;

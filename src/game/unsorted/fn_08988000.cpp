@@ -66,7 +66,7 @@ GT_FUNCTION(0x08988F44u, func_08988F44, Word, (Game &game, u32 self, u32 x)) {
     u32 answer = 0u;
     {
         Frame frame(game, 0x10u);
-        (void)call_address(game, word(game, word(game, x) + 0x110u), {x, word(game, self + 0x1E4u)});
+        (void)call_slot(game, x, 0x110u, {x, word(game, self + 0x1E4u)});
         (void)func_08983F74(game, self + 0xF0u, x);
         (void)func_089A9478(game, x, self + 0x1F4u);
         func_08983440(game, self + 0xF0u);

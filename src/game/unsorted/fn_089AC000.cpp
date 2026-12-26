@@ -504,7 +504,7 @@ GT_FUNCTION(0x089AF890u, func_089AF890, Void, (Game &game, u32 self)) {
     }
     const u32 object = word(game, self + 188u);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 352u), {object, self});
+    call_slot(game, object, 352u, {object, self});
 }
 
 GT_FUNCTION(0x089AF91Cu, func_089AF91C, Word, (Game &game, u32 self)) {

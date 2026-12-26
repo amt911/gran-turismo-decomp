@@ -939,7 +939,7 @@ GT_FUNCTION(0x089B3704u, func_089B3704, Void, (Game &game, u32 self)) {
     const u32 object = word(game, self + 0x11Cu);
     if (object != 0u) {
         Frame frame(game, 0x10u);
-        call_address(game, word(game, word(game, object) + 0x130u), {object});
+        call_slot(game, object, 0x130u, {object});
     }
     func_089BCB40(game, self);
 }

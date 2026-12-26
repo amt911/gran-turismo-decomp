@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B18AE4u, func_08B18AE4, Word, (Game &game, u32 text)) {
 // When a1 (the object) is non-null, tail-calls its virtual +0x1C with (object, word(a0 + 4)); otherwise returns with v0 untouched.
 GT_FUNCTION(0x08B18BCCu, func_08B18BCC, Void, (Game &game, u32 holder, u32 object, u32 a2)) {
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x1Cu), {object, word(game, holder + 4u), a2});
+    call_slot(game, object, 0x1Cu, {object, word(game, holder + 4u), a2});
 }
 
 } // namespace gt::game

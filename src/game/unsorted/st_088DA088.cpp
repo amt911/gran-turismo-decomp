@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088DA088u, func_088DA088, Void, (Game &game, u32 self)) {
     const u32 inner = word(game, self + 0x5CCu);
     if (inner == 0u) return;
-    call_address(game, word(game, word(game, inner) + 0x48u), {inner});
+    call_slot(game, inner, 0x48u, {inner});
 }
 
 // func_088DA288(self): compares the 64-bit pair at self+0xA8/+0xAC with 0x088D9C70(self); a non-zero pair that is smaller

@@ -95,11 +95,11 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, u32 self)) {
             const u32 vt7 = word(game, s7);
             if (r - 4u < 2u) {
                 call_address(game, word(game, vt7 + 0x10u), {s7, 1u});
-                call_address(game, word(game, word(game, s7) + 0x1Cu), {s7, 1u});
+                call_pointer(game, word(game, word(game, s7) + 0x1Cu), {s7, 1u});
             } else {
                 const u32 flag_b = static_cast<u32>(u8_at(game, fp + 9u));
                 call_address(game, word(game, vt7 + 0x10u), {s7, flag_b});
-                call_address(game, word(game, word(game, s7) + 0x1Cu), {s7, 0u});
+                call_pointer(game, word(game, word(game, s7) + 0x1Cu), {s7, 0u});
             }
             put8(game, s7 + 0xCu, static_cast<u8>(1u));
             put8(game, s7 + 0xBu, static_cast<u8>(0u));

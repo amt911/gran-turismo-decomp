@@ -30,7 +30,7 @@ GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, u32 self, u32 a, u32 
         call_virtual(game, again, 0xD8u, {again});
     }
     func_088E8DE0(game, self, a, b, c, d);
-    const u32 display = word(game, self + 0x2E4u);
+    u32 display = word(game, self + 0x2E4u);
     if (display != 0u && word(game, self + 0x1Cu) == 1u) {
         const s32 wanted = s8_at(game, display + 0x35u);
         if (signed_of(u8_at(game, self + 0x17u)) != wanted) {
@@ -38,6 +38,7 @@ GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, u32 self, u32 a, u32 
             put8(game, self + 0x17u, on ? 1u : 0u);
             const u32 target = word(game, self + 0xCu);
             call_virtual(game, target, on ? 0x5Cu : 0x60u, {target});
+            display = word(game, self + 0x2E4u);
         }
         const s32 wanted_second = s8_at(game, display + 0x34u);
         if (signed_of(u8_at(game, self + 0x16u)) != wanted_second) {

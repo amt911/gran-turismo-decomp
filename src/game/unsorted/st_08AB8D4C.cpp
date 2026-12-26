@@ -120,7 +120,7 @@ GT_FUNCTION(0x08ABB5F0u, func_08ABB5F0, Void, (Game &game, u32 holder)) {
     if (object == 0u) {
         return;
     }
-    call_address(game, word(game, word(game, object) + 0x38u), {object, holder});
+    call_slot(game, object, 0x38u, {object, holder});
 }
 
 } // namespace gt::game

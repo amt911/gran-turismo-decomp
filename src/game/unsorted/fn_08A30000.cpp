@@ -588,7 +588,7 @@ GT_FUNCTION(0x08A32350u, func_08A32350, Void, (Game &game, u32 self, u32 a, u32 
     (void)func_08B51740(game, object, self + 24u, 0x08A32D14u, 0x08A32F9Cu, 0x08A32618u);
     const bool done = func_08B51D60(game, word(game, self + 1068u)) == 0u;
     const u32 kept = word(game, self + 1068u);
-    if (kept != 0u) (void)call_address(game, word(game, word(game, kept) + 4u), {kept});
+    if (kept != 0u) (void)call_slot(game, kept, 4u, {kept});
     put(game, self + 1068u, 0u);
 }
 
@@ -674,7 +674,7 @@ GT_FUNCTION(0x08A32824u, func_08A32824, Void, (Game &game, u32 self)) {
     put(game, self, 0x08CB8AC8u);
     Frame frame(game, 0x20u);
     const u32 owned = word(game, self + 1068u);
-    if (owned != 0u) (void)call_address(game, word(game, word(game, owned) + 4u), {owned});
+    if (owned != 0u) (void)call_slot(game, owned, 4u, {owned});
     put(game, self + 1068u, 0u);
     (void)func_08B876E0(game, word(game, self + 1056u), word(game, self + 1060u), frame.at(0u));
     const u32 begin = word(game, self + 1056u);
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08A32974u, func_08A32974, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     put(game, self, 0x08CB8AC8u);
     const u32 inner = word(game, self + 0x42Cu);
-    if (inner != 0u) call_address(game, word(game, word(game, inner) + 4u), {inner});
+    if (inner != 0u) call_slot(game, inner, 4u, {inner});
     put(game, self + 0x42Cu, 0u);
     const u32 array = self + 0x420u;
     func_08B876E0(game, word(game, array), word(game, array + 4u), frame.at(0));

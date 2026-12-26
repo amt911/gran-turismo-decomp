@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AD02C8u, func_08AD02C8, Void, (Game &game, u32 self, float t)) {
         (void)func_08B34B24(game, self + 0x4u);
         call_pointer(game, word(game, word(game, self) + 0x48u), {self});
         if (pending != 0u) return;
-        call_address(game, word(game, word(game, self) + 0x44u), {self});
+        call_slot(game, self, 0x44u, {self});
     }
     call_address(game, word(game, word(game, self) + (u8_at(game, self + 93u) != 0u ? 0x0u : 0x28u)), {self}, {t});
 }
@@ -1246,7 +1246,7 @@ GT_FUNCTION(0x08AD2B50u, func_08AD2B50, Void, (Game &game, u32 self, float dt)) 
         if (index >= 0) {
             u32 record = base + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
             while (record != 0u) {
-                call_address(game, word(game, word(game, record) + 0x58u), {record});
+                call_pointer(game, word(game, word(game, record) + 0x58u), {record});
                 index = signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, record + 0xEu)))));
                 record = base + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
                 if (index < 0) break;

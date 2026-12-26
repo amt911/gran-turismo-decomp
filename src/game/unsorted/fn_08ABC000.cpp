@@ -20,21 +20,21 @@ GT_FUNCTION(0x08ABC008u, func_08ABC008, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x54u), {object, holder});
+    call_slot(game, object, 0x54u, {object, holder});
 }
 
 GT_FUNCTION(0x08ABC034u, func_08ABC034, Void, (Game &game, u32 holder, u32 a1)) {
     if (holder == 0u) return;  // v0 untouched, as in the original
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x58u), {object, holder, a1});
+    call_slot(game, object, 0x58u, {object, holder, a1});
 }
 
 GT_FUNCTION(0x08ABC10Cu, func_08ABC10C, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x68u), {object, holder});
+    call_slot(game, object, 0x68u, {object, holder});
 }
 
 // func_08ABC138(holder) -> the virtual at +0x6C of *holder (object, holder), 0 when either is null.
@@ -49,14 +49,14 @@ GT_FUNCTION(0x08ABC17Cu, func_08ABC17C, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x70u), {object, holder});
+    call_slot(game, object, 0x70u, {object, holder});
 }
 
 GT_FUNCTION(0x08ABC1A8u, func_08ABC1A8, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x74u), {object, holder});
+    call_slot(game, object, 0x74u, {object, holder});
 }
 
 GT_FUNCTION(0x08ABC1D4u, func_08ABC1D4, Word, (Game &game)) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08ABC584u, func_08ABC584, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x2Cu), {object, holder});
+    call_slot(game, object, 0x2Cu, {object, holder});
 }
 
 // func_08ABC608(holder, x) -> the held object's virtual +0x1C(holder, x), 0 without one.
@@ -334,28 +334,28 @@ GT_FUNCTION(0x08ABC92Cu, func_08ABC92C, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x14u), {object, holder});
+    call_slot(game, object, 0x14u, {object, holder});
 }
 
 GT_FUNCTION(0x08ABCC48u, func_08ABCC48, Void, (Game &game, u32 holder, float f0)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x38u), {object, holder}, {f0});
+    call_slot(game, object, 0x38u, {object, holder}, {f0});
 }
 
 GT_FUNCTION(0x08ABCC74u, func_08ABCC74, Void, (Game &game, u32 holder)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x2Cu), {object, holder});
+    call_slot(game, object, 0x2Cu, {object, holder});
 }
 
 GT_FUNCTION(0x08ABCCA0u, func_08ABCCA0, Void, (Game &game, u32 holder, float f0)) {
     if (holder == 0u) return;
     const u32 object = word(game, holder);
     if (object == 0u) return;
-    call_address(game, word(game, word(game, object) + 0x3Cu), {object, holder}, {f0});
+    call_slot(game, object, 0x3Cu, {object, holder}, {f0});
 }
 
 GT_FUNCTION(0x08ABCCCCu, func_08ABCCCC, Word, (Game &game)) {

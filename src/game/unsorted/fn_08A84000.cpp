@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A847DCu, func_08A847DC, Void, (Game &game, u32 self)) {
         object = word(game, self + 0x1Cu);
         if (object == 0u) (void)gt_core_null_object_check(game);
     }
-    call_address(game, word(game, word(game, object) + 0x20u), {object});
+    call_slot(game, object, 0x20u, {object});
 }
 
 GT_FUNCTION(0x08A84890u, func_08A84890, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
@@ -426,7 +426,7 @@ GT_FUNCTION(0x08A852C4u, func_08A852C4, Void, (Game &game, u32 self)) {
     put(game, self, 0x08CBEA58u);
     {
         Frame frame(game, 0x10u);
-        if (object != 0u) (void)call_address(game, word(game, word(game, object) + 0x4u), {object});
+        if (object != 0u) (void)call_slot(game, object, 0x4u, {object});
         func_08A780B0(game, self);
     }
     func_08A5BC54(game, self);

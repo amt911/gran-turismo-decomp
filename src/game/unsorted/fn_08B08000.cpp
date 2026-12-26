@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B08754u, func_08B08754, Void, (Game &game, u32 self, u32 value))
             }
         }
     }
-    call_address(game, word(game, word(game, self) + 0xD8u), {self, 0x10u});
+    call_slot(game, self, 0xD8u, {self, 0x10u});
 }
 
 // func_08B08840(this): vtable 0x08CD79F8, the words +0x4..+0x2B and the 16 pairs from +0x2C cleared, byte +0xAC = 0.

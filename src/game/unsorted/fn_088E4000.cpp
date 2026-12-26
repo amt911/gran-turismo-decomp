@@ -527,11 +527,11 @@ GT_FUNCTION(0x088E5AE8u, func_088E5AE8, Word, (Game &game, u32 self)) {
         if (word(game, word(game, self) + 0xA4u) != 0u) {
             func_08B2E2B8(game, 0x4E20u);
             const u32 inner = word(game, word(game, self) + 0xA4u);
-            if (inner != 0u) call_address(game, word(game, word(game, inner) + 0x2Cu), {inner});
+            if (inner != 0u) call_slot(game, inner, 0x2Cu, {inner});
             put(game, word(game, self) + 0xA4u, 0u);
         }
         const u32 b = word(game, self + 4u);
-        if (b != 0u) call_address(game, word(game, word(game, b) + 4u), {b});
+        if (b != 0u) call_slot(game, b, 4u, {b});
         obj = word(game, self);
         if (obj != 0u) {
             tail = true;
@@ -1116,7 +1116,7 @@ GT_FUNCTION(0x088E7BECu, func_088E7BEC, Void, (Game &game, u32 self)) {
         put8(game, word(game, word(game, self) + 0x618u), 1u);
     }
     const u32 owner = word(game, self + 8u);
-    call_address(game, word(game, word(game, owner) + 0x7Cu), {owner, word(game, self + 0x10u)});
+    call_slot(game, owner, 0x7Cu, {owner, word(game, self + 0x10u)});
 }
 
 GT_FUNCTION(0x088E7E94u, func_088E7E94, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {

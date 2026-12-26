@@ -250,7 +250,7 @@ GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, u32 self, u32 index, 
     u32 table = word(game, self + 0xCu);
     u32 entry = word(game, table + offset + 0x40u);
     if (entry != 0u) {
-        call_address(game, word(game, word(game, entry) + 0x2Cu), {entry});
+        call_slot(game, entry, 0x2Cu, {entry});
         table = word(game, self + 0xCu);
         put(game, table + offset + 0x40u, 0u);
     }

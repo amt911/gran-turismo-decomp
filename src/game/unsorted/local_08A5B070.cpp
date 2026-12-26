@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, u32 source, u32 desti
             if (made == 0u) gt_core_null_object_check(game);
             const u32 store = word(game, word(game, made) + 0xF4u);
             const u32 item = object_of(game, argument_value, kArgumentName);
-            low_word_before(game, word(game, item)); call_address(game, word(game, word(game, item) + 0x84u), {element, item, index});
+            low_word_before(game, word(game, item)); call_slot(game, item, 0x84u, {element, item, index});
             ++index;
             call_address(game, store, {made, element});  // jalr s2: v0 is not the target
             gt_core_holder_destroy(game, element);

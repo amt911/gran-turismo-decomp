@@ -777,7 +777,7 @@ GT_FUNCTION(0x089BA4D8u, func_089BA4D8, Void, (Game &game, u32 self, u32 x)) {
     if (x == 0u) return;
     {
         Frame frame(game, 0x10u);
-        call_address(game, word(game, word(game, self) + 0x164u), {self, x});
+        call_slot(game, self, 0x164u, {self, x});
     }
     const u32 link = word(game, x + 0x14u);
     if (link == 0u) return;
@@ -785,7 +785,7 @@ GT_FUNCTION(0x089BA4D8u, func_089BA4D8, Void, (Game &game, u32 self, u32 x)) {
       // v0 on the empty exit
     if (object == 0u) return;
       // v0: the vtable, at the jump
-    call_address(game, word(game, word(game, self) + 0x154u), {self, object});
+    call_slot(game, self, 0x154u, {self, object});
 }
 
 GT_FUNCTION(0x089BA54Cu, func_089BA54C, Word, (Game &game, u32 self, u32 pointer, u32 argument_value)) {
@@ -940,10 +940,10 @@ GT_FUNCTION(0x089BAA60u, func_089BAA60, Void, (Game &game, u32 self, u32 x)) {
     if (const u32 link = word(game, x + 0x14u); link != 0u) {
         if (const u32 object = word(game, link + 0x14u); object != 0u) {
             Frame frame(game, 0x10u);
-            (void)call_address(game, word(game, word(game, self) + 0x150u), {self, object});
+            (void)call_slot(game, self, 0x150u, {self, object});
         }
     }
-    call_address(game, word(game, word(game, self) + 0x160u), {self, x});
+    call_slot(game, self, 0x160u, {self, x});
 }
 
 // func_089BA9B4 with other constants:
@@ -1243,14 +1243,14 @@ GT_FUNCTION(0x089BB6C0u, func_089BB6C0, Void, (Game &game, u32 out, u32 node, u3
     (void)func_089BB55C(game, word(game, out), node);
     (void)func_08A76AA0(game, frame.at(4u));
     (void)func_08A5D438(game, frame.at(8u));
-    (void)call_address(game, word(game, word(game, node) + 268u), {node, frame.at(8u), 0x08CF6F24u});
+    (void)call_slot(game, node, 268u, {node, frame.at(8u), 0x08CF6F24u});
     if (const u32 handler = word(game, frame.at(8u)); handler != 0u)
-        (void)call_address(game, word(game, word(game, handler) + 28u), {handler, frame.at(4u), out});
+        (void)call_slot(game, handler, 28u, {handler, frame.at(4u), out});
     if (word(game, frame.at(4u)) != 0u) {
         (void)func_08A76AA0(game, frame.at(12u));
         const u32 value = word(game, frame.at(4u));
         if (value == 0u) (void)gt_core_null_object_check(game);
-        (void)call_address(game, word(game, word(game, value) + 204u), {value, frame.at(12u), a, b});
+        (void)call_slot(game, value, 204u, {value, frame.at(12u), a, b});
         (void)gt_core_holder_destroy(game, frame.at(12u));
     }
     (void)gt_core_holder_destroy(game, frame.at(8u));
@@ -1287,7 +1287,7 @@ GT_FUNCTION(0x089BB8F4u, func_089BB8F4, Void, (Game &game, u32 self, u32 out, u3
             gt_core_holder_destroy(game, frame.at(0u));
             return;
         }
-        call_address(game, word(game, word(game, node) + 0x10Cu), {node, out, key});
+        call_slot(game, node, 0x10Cu, {node, out, key});
         if (word(game, out) != 0u) return;
     }
 }

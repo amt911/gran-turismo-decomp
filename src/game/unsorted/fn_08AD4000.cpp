@@ -1245,7 +1245,7 @@ GT_FUNCTION(0x08AD6D8Cu, func_08AD6D8C, Word, (Game &game, u32 self, u32 request
     const u32 link = func_08C3E24C(game, pool, voice);
     (void)func_08B2A934(game, self + 64u, link, 0u);
     (void)func_08B2A934(game, self + 80u, link, 0u);
-    if (started != 0u) (void)call_address(game, word(game, word(game, started) + 12u), {started, 0u}, {1.0f});
+    if (started != 0u) (void)call_slot(game, started, 12u, {started, 0u}, {1.0f});
     return started;
 }
 

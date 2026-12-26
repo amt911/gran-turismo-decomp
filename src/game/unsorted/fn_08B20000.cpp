@@ -582,7 +582,7 @@ GT_FUNCTION(0x08B21A4Cu, func_08B21A4C, Void, (Game &game, u32 self)) {
     const u32 pending = word(game, self + 0x6Cu);
     if (pending == 0u) return;
     Frame frame(game, 0x10u);
-    (void)call_address(game, word(game, word(game, sink) + 0xCu), {sink, pending});
+    (void)call_slot(game, sink, 0xCu, {sink, pending});
     put(game, self + 0x6Cu, 0u);
 }
 

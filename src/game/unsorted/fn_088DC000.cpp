@@ -964,7 +964,7 @@ GT_FUNCTION(0x088DFF0Cu, func_088DFF0C, Void, (Game &game, u32 self, u32 second,
         put(game, state + 0x30u, 0u);
         put(game, state + 0x34u, 0u);
         const u32 listener = word(game, self + 0x134u);
-        if (listener != 0u) call_address(game, word(game, word(game, listener) + 0x48u), {listener, self + 4u, mark_lo, mark_hi});
+        if (listener != 0u) call_slot(game, listener, 0x48u, {listener, self + 4u, mark_lo, mark_hi});
         const u32 watcher = word(game, self + 0x620u);
         const u32 stamp = RaceParameter_start_type(game, self + 4u);
         if (func_088D2AB0(game, watcher, stamp) != 0u) func_088DBB10(game, self, second, now_lo(), now_hi());

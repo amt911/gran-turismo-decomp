@@ -1299,7 +1299,7 @@ GT_FUNCTION(0x08B86DB8u, func_08B86DB8, Void, (Game &game, u32 a0)) {
         Frame frame(game, 0x10u);
         (void)gt_core_null_object_check(game);
     }
-    call_address(game, word(game, word(game, object) + 236u), {object});
+    call_pointer(game, word(game, word(game, object) + 236u), {object});
 }
 
 // The count at +0x3C times the virtual size of the object at +0x38.

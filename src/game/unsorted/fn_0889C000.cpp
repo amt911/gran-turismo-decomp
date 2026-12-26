@@ -181,7 +181,7 @@ GT_FUNCTION(0x0889DBACu, func_0889DBAC, Void, (Game &game, u32 self, u32 a1, u32
     bool fill = call_pointer(game, word(game, word(game, self) + 0x20u), {self, a1}).v0 != 0u;
     if (fill) fill = call_pointer(game, word(game, word(game, x) + 0x30u), {x}).v0 == 0u;
     if (fill) {
-        (void)call_address(game, word(game, word(game, x) + 0x10u), {x, self + 0x38u});
+        (void)call_slot(game, x, 0x10u, {x, self + 0x38u});
         const float value = func_08911290(game, self + 0x30u);
         put(game, self + 0x44u, std::bit_cast<u32>(value));
     } else {

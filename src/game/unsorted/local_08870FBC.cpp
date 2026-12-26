@@ -40,7 +40,7 @@ GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, u32 self)) {
     const u32 first_obj = word(game, self + 0xCu);
     const u32 x = word(game, first_obj + 0x80u);
     if (x != 0u) {
-        call_address(game, word(game, word(game, x) + 0x2Cu), {x});
+        call_slot(game, x, 0x2Cu, {x});
         put(game, word(game, self + 0xCu) + 0x80u, 0u);
     }
     const u32 second_obj = word(game, self + 0x10u);

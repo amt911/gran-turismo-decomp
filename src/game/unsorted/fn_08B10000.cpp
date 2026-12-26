@@ -859,7 +859,7 @@ GT_FUNCTION(0x08B12854u, func_08B12854, Word, (Game &game, u32 self, u32 request
         return func_08B1093C(game, self, request);
     }
     const u32 returned = frame.at(64u), status = frame.at(0u);
-    (void)call_address(game, word(game, word(game, self) + 160u), {returned, self, request});
+    (void)call_slot(game, self, 160u, {returned, self, request});
     for (u32 i = 0u; i < 64u; i += 4u) put(game, status + i, word(game, returned + i));
     if (const u32 error = word(game, status); error != 0u) {
         put(game, request + 168u, error);

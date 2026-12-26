@@ -180,7 +180,7 @@ GT_FUNCTION(0x08920BA8u, func_08920BA8, Void, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     const u32 source = word(game, word(game, self + 8u) + 580u);
     if (source != 0u) {
-        (void)call_address(game, word(game, word(game, source) + 36u), {frame.at(0u), source});
+        (void)call_slot(game, source, 36u, {frame.at(0u), source});
         const u32 y = word(game, frame.at(4u)), z = word(game, frame.at(8u)), w = word(game, frame.at(12u));
         put(game, self + 12u, word(game, frame.at(0u)));
         put(game, self + 24u, w);
