@@ -29,19 +29,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// A `lb`: the byte sign-extended to 32 bits.
-inline u32 signed_byte(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-inline s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
 // A guest call whose results stay in the registers like the original's: v0 / v1 / f0 of the callee are what the next
 // instruction sees, and a callee that sets no v0 hands the previous one on to the code after it.
 inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
@@ -56,35 +43,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
                              std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, address, arguments, {});
 }
-// The same with the argument registers written like the original writes them before the jal.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, {}).v0;
-}
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The value-object end of a message: the temporary at frame +4 is assigned to `target` (skipped when the target IS
-// that temporary) and destroyed; 0x08A5BAD8 assigns, 0x08A5B9EC destroys.
-void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08A1C408 (a0 = the destination value object): build the value object at sp+4 through 0x08A1C370, report a null
 // word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
@@ -105,30 +63,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 // store the vtable 0x08CD91A0 at +0, initialise the six 0x2C-byte sub-objects at +0x18D4..+0x19B0 through
 // 0x08B28D34, and clear +0x19FC (word), +0x19DC / +0x19DD (bytes) and +0x19E4..+0x19F0 (four words).
 // v0 = the last 0x08B28D34 result (nothing after the calls writes v0).
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08B5AADC .. 0x08B5B2DC (a0 = a C string): the libstdc++-style report that builds a string cell at sp+4 from a0
-// (0x08C74A68(temporary, a0, &byte)), allocates the 8-byte message object (0x08B61E98(8)), builds it from the cell
-// (the per-function constructor), then throws it with 0x08B62498(object, message, callback) — which never returns
-// (`tools.disasm` ends it without a `jr $ra`), the same message at both call sites. The cell is released on the way
-// (0x08B60804(data - 4, -1), and 0x08C74884(cell, sp) when the count is not positive) unless it is the shared empty
-// cell 0x08D77498.
-// Note: after the first throw the asm would loop back into the release while the count stays positive; that path is
-// unreachable because the callee does not return, and it is not reproduced.
-void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u32 callback) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x08C74A68u, {temporary, self, frame.at(1u)});
-    const u32 object = call_set(rt, ctx, 0x08B61E98u, {8u});
-    call_set(rt, ctx, build, {object, temporary});
-    const u32 data = word(rt, temporary);
-    const u32 cell = data - 0xCu;
-    if (cell == 0x08D77498u) call_set(rt, ctx, 0x08B62498u, {object, message, callback});
-    const u32 references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(references) <= 0) call_set(rt, ctx, 0x08C74884u, {cell, frame.at(0u)});
-    call_set(rt, ctx, 0x08B62498u, {object, message, callback});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08BC1FE8 (a0 = the object): s0 = object->+0x10, lock = s0 + 0x6C, table = s0 + 8. Lock (0x08B34888), refill
@@ -159,57 +93,9 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // v0 = the index, or -1 when the range is empty or no byte matched. Branches: a3 == 0, the range test, the answer.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x089C9670 (a0 = the object): destructor-shaped. Store the vtable 0x08CBB888 at +0, release the list at +0x1C
-// through 0x08C012FC(a0 + 0x14, word(a0 + 0x1C)), point the pair at +0x20 / +0x24 to +0x2C, clear +0x1C / +0x24 /
-// +0x28/+0x2C's tail word, run 0x089C946C(a0), release +0x50 (0x08C01C34(a0 + 0x48, word(a0 + 0x50))), destroy the
-// value objects at +0x40 / +0x3C / +0x38 (0x08A5B9EC), release the block at +0x30 (0x08C00980), release the list
-// again (0x08C012FC(a0 + 0x14, word(a0 + 0x1C))) and tail-jump to 0x08A780B0(a0).
-// v0 = the tail call's. Branches: none.
-void func_089C9670(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 list = self + 0x14u;
-    put(rt, self, 0x08CBB888u);
-    call_set(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
-    const u32 pair = self + 0x18u;
-    put(rt, list + 0x10u, pair);
-    put(rt, list + 0xCu, pair);
-    put(rt, list + 8u, 0u);
-    put(rt, list + 0x14u, 0u);
-    call_set(rt, ctx, 0x089C946Cu, {self});
-    call_set(rt, ctx, 0x08C01C34u, {self + 0x48u, word(rt, self + 0x50u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call_set(rt, ctx, 0x08C00980u, {self + 0x30u});
-    call_set(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B0957C (a0 = destination, a1 = source): copy 0x24 bytes (nine words) forward from a1 to a0. The original picks
 // an unaligned `lwl`/`lwr` path when either pointer is not word-aligned; both paths copy the same bytes, so only the
 // result matters. v0 = the last word read (the one at source + 0x20). No branches, no calls.
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x0882E98C (a0 = the destination value object): build a handle at sp+4 (0x088297A8), report a null word through
-// 0x08A5BB7C(0x08C9A2F8), unwrap it (0x088294D0), destroy the temporary, chain 0x0885E710(handle) and
-// 0x08917918(first, 1), build the message at sp with 0x08A85B1C(sp, second), assign it to a0 and destroy sp.
-// v0 = the last destroy's. Branches: the null holder and a0 == sp (assignment skipped).
-void func_0882E98C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
-    const u32 handle = word(rt, temporary);
-    if (handle == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 inner = call_set(rt, ctx, 0x088294D0u, {handle});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 first = call_set(rt, ctx, 0x0885E710u, {inner});
-    const u32 second = call_set(rt, ctx, 0x08917918u, {first, 1u});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), second});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run 0x08977260(object), hand its answer to 0x089B17B8, whose
@@ -243,32 +129,6 @@ void func_0882E98C(Runtime &rt, AllegrexContext &ctx) {
 // record, with s0 = record + 4: 0x08BDD7C8(s0->+0xC, s0->+0x10, sp+1), release s0->+0xC when not null (0x08B35254),
 // 0x08BDD7B8(s0->+0, s0->+4, sp) and release s0->+0 when not null. An empty range does nothing and leaves v0 alone.
 // v0 = the last 0x08B35254 result (or the last 0x08BDD7B8 when the final head word is null).
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x0887F3B4 (a0 = the object): destructor-shaped. Store 0x08CC1130 at +0 and 0x08CC116C at +0x70, run
-// 0x0886AA0C(a0, 5), (a0, 2), (a0, 4) and (a0, 3), then when +0x78 is not null call its first virtual with
-// a1 = word(a0 + 0x74) and clear +0x78 / +0x74; store 0x08CC1180 at +0x70 and tail-jump to 0x0886A858(a0).
-// v0 = the tail call's. Branches: the null +0x78 (the virtual call and both clears are skipped).
-void func_0887F3B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC1130u);
-    put(rt, self + 0x70u, 0x08CC116Cu);
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 5u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 2u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 4u});
-    call_set(rt, ctx, 0x0886AA0Cu, {self, 3u});
-    const u32 inner = word(rt, self + 0x78u);
-    if (inner != 0u) {
-        const u32 callee = word(rt, word(rt, inner));
-        const u32 argument = word(rt, self + 0x74u);
-        call_indirect(rt, ctx, callee, {inner, argument});
-        put(rt, self + 0x78u, 0u);
-        put(rt, self + 0x74u, 0u);
-    }
-    put(rt, self + 0x70u, 0x08CC1180u);
-    tail_call(ctx, 0x0886A858u, {self});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ABA868 (a0 = the object): allocate one 0x80-byte block per 0x08C1A1B8(0x08CFFA70) entry
@@ -308,6 +168,3 @@ void func_0887F3B4(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183::name, gt::ReturnKind::kind)
-NEW183(0x0882E98Cu, func_0882E98C, Word);
-NEW183(0x0887F3B4u, func_0887F3B4, Word);
-NEW183(0x089C9670u, func_089C9670, Word);

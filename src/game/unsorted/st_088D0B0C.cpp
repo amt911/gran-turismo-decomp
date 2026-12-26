@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088D0B0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -27,74 +31,65 @@ static void copy_bytes_535(Runtime &rt, u32 destination, u32 source, u32 count) 
 
 } // namespace
 
+} // namespace st_088D0B0C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088D0B0C;
+
 // (holder, f12 = scale): asks 0x088DB5C4(word(holder)); when that is zero returns f0 = scale, otherwise asks again and
 // tail-calls 0x088FB0C8(answer, scale), with the answer still in v0.
-void func_088D2BC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x088DB5C4u, {word(rt, holder)}) == 0u) {
-        give_float(ctx, scale);
-        return;
+GT_FUNCTION(0x088D2BC8u, func_088D2BC8, Float, (Game &game, u32 holder, float scale)) {
+    Frame frame(game, 0x20u);
+    if (func_088DB5C4(game, word(game, holder)) == 0u) {
+        return scale;
     }
-    const u32 answer = call(rt, ctx, 0x088DB5C4u, {word(rt, holder)});
-    give(ctx, answer);
-    tail_call(ctx, 0x088FB0C8u, {answer});
+    const u32 answer = func_088DB5C4(game, word(game, holder));
+    frame.close();
+    return func_088FB0C8(game, answer, scale);
 }
 
 // (self, value): lets the object at self->vtable[0x14C] answer virtual slot 0x2C(self, value); when that answer is
 // non-null its virtual slot 0x18(answer, value) is the result, otherwise 0.
-void func_088D2C30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 helper = word(rt, word(rt, self) + 0x14Cu);
-    const u32 answer = call_virtual(rt, ctx, helper, 0x2Cu, {helper, value});
+GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, u32 self, u32 value)) {
+    Frame frame(game, 0x10u);
+    const u32 helper = word(game, word(game, self) + 0x14Cu);
+    const u32 answer = call_virtual(game, helper, 0x2Cu, {helper, value}).v0;
     u32 result = 0u;
-    if (answer != 0u) result = call_virtual(rt, ctx, answer, 0x18u, {answer, value});
-    give(ctx, result);
+    if (answer != 0u) result = call_virtual(game, answer, 0x18u, {answer, value}).v0;
+    return result;
 }
 
 // (self, value, f12 = scale): f0 = 0 when 0x088DB5C4(word(self)) is zero; otherwise 0x088FAC80(&pair, second answer, value)
 // with the scale, and f0 is the pair's word +4 clamped at zero from below.
-void func_088D2C8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    if (call(rt, ctx, 0x088DB5C4u, {word(rt, self)}) == 0u) {
-        give_float(ctx, 0.0f);
-        return;
+GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, u32 self, u32 value, float scale)) {
+    Frame frame(game, 0x30u);
+    if (func_088DB5C4(game, word(game, self)) == 0u) {
+        return 0.0f;
     }
-    const u32 second = call(rt, ctx, 0x088DB5C4u, {word(rt, self)});
-    call(rt, ctx, 0x088FAC80u, {frame.at(0u), second, value}, {scale});
-    const float raw = float_at(rt, frame.at(4u));
-    give_float(ctx, raw < 0.0f ? 0.0f : raw);
+    const u32 second = func_088DB5C4(game, word(game, self));
+    func_088FAC80(game, frame.at(0u), second, value, scale);
+    const float raw = float_at(game, frame.at(4u));
+    return raw < 0.0f ? 0.0f : raw;
 }
 
 // (self): calls 0x08B09298(self + slot * 40) for slot = s8(self + 0x79) (wrapping to 0 and clearing it when it is 3 or
 // more), then advances byte +0x79 and, while byte +0x78 is below 3, byte +0x78; v0 = the new +0x79.
-void func_088D45D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const s32 pick = s8_at(rt, self + 0x79u);
+GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x10u);
+    const s32 pick = s8_at(game, self + 0x79u);
     u32 index = static_cast<u32>(pick);
     if (pick >= 3) {
-        put8(rt, self + 0x79u, 0u);
+        put8(game, self + 0x79u, 0u);
         index = 0u;
     }
-    call(rt, ctx, 0x08B09298u, {self + index * 40u});
-    const s32 count = s8_at(rt, self + 0x78u);
-    const u32 next = u8_at(rt, self + 0x79u) + 1u;
-    put8(rt, self + 0x79u, next);
-    if (count < 3) put8(rt, self + 0x78u, static_cast<u32>(count + 1));
-    give(ctx, next);
+    func_08B09298(game, self + index * 40u, a1);
+    const s32 count = s8_at(game, self + 0x78u);
+    const u32 next = u8_at(game, self + 0x79u) + 1u;
+    put8(game, self + 0x79u, next);
+    if (count < 3) put8(game, self + 0x78u, static_cast<u32>(count + 1));
 }
 
-} // namespace st_088D0B0C
 } // namespace gt::game
-
-GT_DECOMP(0x088D2BC8u, gt::game::st_088D0B0C::func_088D2BC8, gt::ReturnKind::Float);
-GT_DECOMP(0x088D2C30u, gt::game::st_088D0B0C::func_088D2C30, gt::ReturnKind::Word);
-GT_DECOMP(0x088D2C8Cu, gt::game::st_088D0B0C::func_088D2C8C, gt::ReturnKind::Float);
-GT_DECOMP(0x088D45D8u, gt::game::st_088D0B0C::func_088D45D8, gt::ReturnKind::Word);

@@ -178,8 +178,8 @@ def test_an_argument_register_counts_only_when_both_runs_set_it_since_the_last_c
     original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
     decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
     assert "o_unset[k][1] = k > 0u && ctx.gpr[5] == o_fresh[k - 1u][1];" in original
-    assert ("const bool d_unset1 = !(equiv_explicit_args & 2u) && (k == 0u ? callee.gpr[5] == d_entry[1]"
-            " : callee.gpr[5] == d_last[1]);") in decompiled
+    assert ("const bool d_unset1 = !(equiv_explicit_args & 2u) && (typed || (k == 0u ? callee.gpr[5] == d_entry[1]"
+            " : callee.gpr[5] == d_last[1]));") in decompiled
     assert '(o_unset[k][1] || d_unset1 || callee.gpr[5] == o_args[k][1]), "equiv: a1 at call"' in decompiled
     assert "d_last[1] = callee.gpr[5];" in decompiled
     assert '(o_funset[k][0] || d_funset0 || same_float(callee.fpr[12], o_fargs[k][0])), "equiv: f12 at call"' in decompiled

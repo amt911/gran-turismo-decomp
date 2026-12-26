@@ -50,13 +50,6 @@ struct SavedS {
         for (int i = 0; i < 8; ++i) ctx.gpr[16 + i] = saved[i];
     }
 };
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<s8>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<s16>(rt.memory().load16(a)); }
-u32 byte_at(Runtime &rt, u32 a) { return rt.memory().load8(a); }
-u32 half_at(Runtime &rt, u32 a) { return rt.memory().load16(a); }
-void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<u8>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<u16>(v)); }
-
 // 0x08AD3E70: counts entries into 0x08D404D0; on the first one builds a 60-byte record through 0x08B10204 (text from 0x08B37640 over
 // 0x08AD354C's result), copies it to sp+0 (the by-value argument area), stores its word +0x20 at 0x08D404CC and calls 0x08AD3D7C with it.
 // Any later entry returns 0x60000 (the `lui` left in v0).
@@ -105,16 +98,6 @@ void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<u16>(
 // passed to 0x08C4B5C8(a0+0x3C, ...). With f21 = 0x08BBBEC4(a0+0x30, a0) + 0x08BBBEC4(a0+0x3C, a0+0xC) the ratio 1/f21 goes to both
 // halves through 0x08C4ACD0, the float at +0x64 is multiplied by it and 0x08B057F0(base + 24 * bits 12..21 of the word +0x6C, a0, float +0x60) ends it.
 
-// 0x088E9258 (a0 = left, a1 = key 0..5, a2 = right): a three-way ordering predicate on two records, selected by key (0 for a key of 6 or more):
-// 0: flag(right) < flag(left), flag = word +0xC set and word +4 == 1 and 0x088E85E8(record) nonzero; 1: word +0x48 of right < left (signed);
-// 2: float +0x30 of right < left; 3: word +0xAC of left < right (unsigned); 4: 0x088D09CC(left + 0x30) < 0x088D09CC(right + 0x30) (unsigned);
-// 5: 0x088A595C(+0xC record + 8) of left < right's (signed; a null left gives 0, a null right 0). v0 = the answer.
-u32 record_flag(Runtime &rt, AllegrexContext &ctx, u32 record) {
-    if (word(rt, record + 0xCu) == 0u) return 0u;
-    if (word(rt, record + 4u) != 1u) return 0u;
-    return call(rt, ctx, 0x088E85E8u, {record}) != 0u ? 1u : 0u;
-}
-
 // 0x08937918 (a0 = owner, a1 passed on, a2/a3 = arguments, t0 = out word): after 0x0893656C(a0) and a lookup 0x08936578(a0, a1', a2, a3)
 // that answers zero, finds an entry through 0x08939920(a0 + 0x1F4, 0) (-1: nothing), 0x08938EF0 -> record; builds a path in sp+8
 // (0x08B7BB6C(buffer, a0 + 0xC), 0x08B7B9AC(buffer, 0x08CA2220)), opens it with 0x08B0C99C(object at sp+0x108, buffer, 0, 0) and,
@@ -142,30 +125,6 @@ u32 record_flag(Runtime &rt, AllegrexContext &ctx, u32 record) {
 // (float)result. A 1920 x >= 1080 display gives offsets 0, size f20 and f2 * 1088 / 1080; any other fits the pair (sp+8, sp+0xC) by the smaller of
 // pair.y / f2 and pair.x / f20 as scale and centres it (offsets (pair - size) * 0.5).
 
-// Copies `chunks` blocks of 16 bytes (four words loaded, then four stored) and then, when `tail` is set, the last 12 bytes (+8, +0, +4).
-void copy_blocks(Runtime &rt, u32 source, u32 destination, u32 chunks, bool tail) {
-    for (u32 i = 0; i < chunks; ++i) {
-        const u32 w0 = word(rt, source);
-        const u32 w1 = word(rt, source + 4u);
-        const u32 w2 = word(rt, source + 8u);
-        const u32 w3 = word(rt, source + 0xCu);
-        put(rt, destination, w0);
-        put(rt, destination + 4u, w1);
-        put(rt, destination + 8u, w2);
-        put(rt, destination + 0xCu, w3);
-        source += 16u;
-        destination += 16u;
-    }
-    if (tail) {
-        const u32 w2 = word(rt, source + 8u);
-        const u32 w0 = word(rt, source);
-        const u32 w1 = word(rt, source + 4u);
-        put(rt, destination + 8u, w2);
-        put(rt, destination, w0);
-        put(rt, destination + 4u, w1);
-    }
-}
-
 // 0x088934C4 (a0 = object): under the lock 0x08B344EC(a0 + 4) swaps the signed bytes +0 and +2 of the object (the pair of slot indices), then
 // for each of the +3 (signed byte) 1000-byte records copies the 332-byte block of the slot that was at +2 over the block of the slot that
 // was at +0 (base +0x38 + 332 * slot), and copies the 9936-byte block (base +0xFD8 + 9936 * slot) of the first over the second. It ends by
@@ -182,113 +141,17 @@ void copy_blocks(Runtime &rt, u32 source, u32 destination, u32 chunks, bool tail
 // calls vtable slot 0x3C of *a3 (a null source raises through 0x08A5BB7C(0x08CA39E8)); a negative answer clears the byte +0x128, otherwise
 // the byte is set to 1 and the answer stored at +0x12C. Modes 0 and 1 release the state (0x08A5B9EC(sp+8)) and answer its result; other modes answer 1.
 
-// 0x08BD44C4 (a0 = record, a1 = context): after the lock 0x08909B30(record + 0xC), the kind word +0x20 picks the path: 3 ->
-// 0x08AF2978(context, record, float +0x28); other than 2 -> 0x08AF213C(record, context, 0); 2 -> 0x08BD2E04 and 0x08BD2DDC(context, signed byte +0x24)
-// then 0x089099A0(record + 0xC) says how to continue: zero ends; 1 -> 0x08906304(first, table +0x30 of **(record + 4) + 48 * 0x089099FC() + 4)
-// gives the float for 0x08AF2978(context, record); other -> 0x08909A28/0x08909A38 and 0x08BD32F8 build a 20-byte result at sp+0x40
-// (arguments context, record, ..., at sp+0x10) that is copied to sp+0x24.
-void func_08BD44C4(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 record = ctx.gpr[4];
-    const u32 context = ctx.gpr[5];
-    const u32 lock = record + 0xCu;
-    call(rt, ctx, 0x08909B30u, {lock});
-    const u32 kind = word(rt, record + 0x20u);
-    if (kind == 3u) {
-        call_f(rt, ctx, 0x08AF2978u, {context, record}, {float_at(rt, record + 0x28u)});
-        return;
-    }
-    if (kind != 2u) {
-        call(rt, ctx, 0x08AF213Cu, {record, context, 0u});
-        return;
-    }
-    const u32 value_six = call(rt, ctx, 0x08BD2E04u, {frame.at(0u), context, 0u});
-    const u32 inner = word(rt, record + 4u);
-    const u32 saved_result = call(rt, ctx, 0x08BD2DDCu, {context, static_cast<u32>(signed_byte(rt, record + 0x24u))});
-    const u32 answer = call(rt, ctx, 0x089099A0u, {lock});
-    if (answer == 0u) return;
-    const u32 fifth = word(rt, inner);
-    if (answer == 1u) {
-        const u32 index = call(rt, ctx, 0x089099FCu, {lock, 0u});
-        const u32 table = word(rt, fifth + 0x30u) + index * 48u + 4u;
-        const GuestResult scale = call_f(rt, ctx, 0x08906304u, {value_six, table}, {});
-        call_f(rt, ctx, 0x08AF2978u, {context, record}, {scale.f0});
-        return;
-    }
-    call(rt, ctx, 0x08909A28u, {lock, 0u});
-    const u32 first = ctx.gpr[2];
-    const u32 second = call(rt, ctx, 0x08909A38u, {lock});
-    put(rt, frame.at(0x10u), context);
-    put(rt, frame.at(0x14u), record);
-    put(rt, frame.at(0x18u), saved_result);
-    put(rt, frame.at(0x1Cu), fifth);
-    put(rt, frame.at(0x20u), value_six);
-    call(rt, ctx, 0x08BD32F8u, {frame.at(0x40u), first, second, frame.at(0x10u)});
-    put(rt, frame.at(0x24u), word(rt, frame.at(0x40u)));
-    put(rt, frame.at(0x28u), word(rt, frame.at(0x44u)));
-    put(rt, frame.at(0x2Cu), word(rt, frame.at(0x48u)));
-    put(rt, frame.at(0x30u), word(rt, frame.at(0x4Cu)));
-    put(rt, frame.at(0x34u), word(rt, frame.at(0x50u)));
-    ctx.gpr[3] = word(rt, frame.at(0x4Cu));
-    ctx.gpr[2] = word(rt, frame.at(0x50u));
-}
-
-u32 load_unaligned(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
-}
-
 // 0x08817C2C (a0 = destination table, a1 = packed source): runs 0x08817988(a0) and 0x08817960(a0), stores the (unaligned) word at a1 in
 // +0, reads the entry count from the word at a1+4 and, for each of up to 100 entries of 0x94 bytes at a1+8 whose index is below the count,
 // appends the entry to the table at a0+4 (record i at +0x10 + 0x94 * word(+8)) and calls 0x08B89DD4(a0 + 4, 1). v0 = the source cursor
 // after the 100 steps (a1 + 8 + 100 * 0x94).
 
-// Drops one reference of a counted block (strong count at +4, weak at +8): the strong count reaching zero runs vtable slot 8, the weak count
-// reaching zero then vtable slot 0xC. v0 is 1 (the store-conditional's flag) unless a slot ran last.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    const u32 strong = word(rt, block + 4u);
-    put(rt, block + 4u, strong - 1u);
-    ctx.gpr[2] = 1u;
-    if (strong != 1u) return;
-    call(rt, ctx, word(rt, word(rt, block) + 8u), {block});
-    const u32 weak = word(rt, block + 8u);
-    put(rt, block + 8u, weak - 1u);
-    ctx.gpr[2] = 1u;
-    if (weak != 1u) return;
-    call(rt, ctx, word(rt, word(rt, block) + 0xCu), {block});
-}
-
 // 0x088890AC (a0 = collection): for each of the 0x088884D4(a0) items asks the collection (vtable slot 0x28 then slot 0x30, each (sp, a0, index))
 // for a result pair at sp: its object (word 0) gets its vtable slot 0x30 run and its counted block (word 1) is released.
 // v0 = the count when it is not positive, else the last call's result.
-
-// 0x08B5CC1C (a0 = owner): frees the two element tables (word +4 and word +0xC, `count` = word +8 entries each): every nonzero element whose
-// 0x08B60804(element + 4, -1) answers 1 gets its vtable slot 4 called, then the table is freed with 0x08B61FC0; the six pointers of the block
-// at +0x10 are freed one by one and the block itself last (a tail call). v0 follows the asm (the last compare / call / sum).
-void free_table(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 table_offset, u32 &v0) {
-    u32 table = word(rt, owner + table_offset);
-    u32 count = word(rt, owner + 8u);
-    if (count != 0u) {
-        u32 index = 0u;
-        for (;;) {
-            const u32 element = word(rt, table + index * 4u);
-            if (element != 0u) {
-                v0 = call(rt, ctx, 0x08B60804u, {element + 4u, 0xFFFFFFFFu});
-                if (v0 == 1u) call(rt, ctx, word(rt, word(rt, element) + 4u), {element});
-                table = word(rt, owner + table_offset);
-                count = word(rt, owner + 8u);
-            }
-            ++index;
-            v0 = index < count ? 1u : 0u;
-            if (v0 == 0u) break;
-        }
-    }
-    if (table != 0u) v0 = call(rt, ctx, 0x08B61FC0u, {table});
-}
 
 } // namespace
 } // namespace new_batch_main_117_p11
 } // namespace gt::game
 
 #define NEW117(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_117_p11::name, gt::ReturnKind::kind)
-NEW117(0x08BD44C4u, func_08BD44C4, Word);

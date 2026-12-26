@@ -176,52 +176,6 @@ void func_088EC7D8(Runtime &rt, AllegrexContext &ctx) {
 // a2 is assigned the temporary; the byte self+0x3C is set, 0x08B1C47C runs, the vector is emptied
 // (func_08BF8B48 then func_08A5BC54) and the guard is released (0x089FD82C). v0 is the last call's.
 
-// ---------------------------------------------------------------------------------------------------
-// The standard library's COW string: a cell header sits 0xC bytes before the data pointer (length at
-// -0xC, capacity at -8, reference count at -4); the shared empty string is the cell 0x08D74FD0.
-constexpr u32 kStringEmptyCell = 0x08D74FD0u;
-constexpr u32 kStringExchangeAndAdd = 0x08B60804u;  // __exchange_and_add(int *, int), the old value
-constexpr u32 kStringRepDestroy = 0x08B8542Cu;      // _Rep::_M_destroy(rep *, const allocator &)
-constexpr u32 kStringFromCString = 0x08B85EB8u;     // string(out, const char *, const allocator &)
-constexpr u32 kStringAssign = 0x08B855E0u;          // operator=(const string &)
-constexpr u32 kStringGrow = 0x08B864ECu;            // the growth of an append
-
-// The release of the cell the string at `slot` holds: the shared empty cell does nothing, otherwise
-// the reference count at data-4 goes down and at zero the cell is destroyed with `flag_slot` (the
-// allocator argument the original passes from its frame).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 flag_slot) {
-    const u32 data = word(rt, slot);
-    if (data - 0xCu == kStringEmptyCell) {
-        ctx.gpr[4] = slot;  // the branch's delay slot
-        return;
-    }
-    const u32 references = call(rt, ctx, kStringExchangeAndAdd, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(references) > 0) {
-        ctx.gpr[4] = slot;
-        return;
-    }
-    ctx.gpr[4] = slot;
-    (void)call(rt, ctx, kStringRepDestroy, {data - 0xCu, flag_slot});
-}
-
-// `basic_string::push_back` inline: the cell grows (func_08B864EC(slot, length + 1)) when its capacity
-// is short or it is shared, then the byte goes at the current length, the reference count is cleared,
-// the new length stored and the terminator written behind the byte.
-void append_byte(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
-    const u32 data = word(rt, slot);
-    const u32 length = word(rt, data - 0xCu);
-    const u32 capacity = word(rt, data - 0x8u);
-    const u32 shared = word(rt, data - 0x4u);
-    const u32 want = length + 1u;
-    if (capacity < want || static_cast<s32>(shared) > 0) (void)call(rt, ctx, kStringGrow, {slot, want});
-    const u32 current = word(rt, slot);
-    const u32 current_length = word(rt, current - 0xCu);
-    put8(rt, current + current_length, value);
-    put(rt, current - 0x4u, 0u);
-    put(rt, current - 0xCu, want);
-    put8(rt, current + want, 0u);
-}
-
 // 0x08A473D0 (a0 = the string to build, a1 = the source string): when the word at 0x08D69524 is below
 // 10 and its bit in 0x3D8 is set, the source is copied through a COW string that turned every '.' (0x2E)
 // into a ',' (0x2C) (push_back inline, the growth through func_08B864EC), that copy is rebuilt from its
@@ -251,27 +205,6 @@ void append_byte(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
 // sends it to func_08B46AA0 instead, and a byte at +0x32 picks func_08B471FC over func_08B4665C after
 // func_08B3F910 / func_08B463D4 marked it (the marked arm's 0x94 virtual carries 1 in a2). v0 is the
 // queue's answer, 0 when the list is empty, or the last virtual call's.
-
-// ---------------------------------------------------------------------------------------------------
-// Shared pointers of the standard library: an object's reference count sits at control+8 (the ll/sc
-// loops of the original), and a released count of one runs the object's virtual 0xC with the control
-// block as a0. Wide strings use their own empty cell (0x08D75298) and _M_destroy (0x08B93554).
-void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
-u32 count_down(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    if (control == 0u) return;
-    if (count_down(rt, control + 8u) == 1u) (void)call_virtual(rt, ctx, control, 0x0Cu, {control});
-}
-void release_wide_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag_slot) {
-    if (data - 0xCu == 0x08D75298u) return;
-    const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(references) > 0) return;
-    (void)call(rt, ctx, 0x08B93554u, {data - 0xCu, flag_slot});
-}
 
 // 0x088B0818 (a0 = object with a tree at +8 under the lock +0x20, a1 = a key string, a2 = a pair
 // {object, control block}): under the lock, a null pair does nothing. The key is copy-constructed at

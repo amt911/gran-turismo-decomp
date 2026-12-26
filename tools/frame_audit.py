@@ -25,13 +25,14 @@ PROLOGUE_WORDS = 12
 
 # `void func_ADDR(Runtime &rt, AllegrexContext &ctx) {` with or without the `psprecomp::` qualifiers; the body runs to the
 # matching brace (one line for the old emitter-style bodies, many for structured ones).
-_BODY = re.compile(r"^void func_([0-9A-F]{8})\((?:psprecomp::)?Runtime &rt, (?:psprecomp::)?AllegrexContext &ctx\) \{",
-                   re.MULTILINE)
-_NEXT_BODY = re.compile(r"^void func_[0-9A-F]{8}\(", re.MULTILINE)
-_FRAME = re.compile(r"Guest(Var)?Frame frame\(ctx, (0x[0-9A-F]+)u\)")
+# or `GT_FUNCTION(0xADDRu, name, Kind, (Game &game, ...)) {`, a function with real parameters (host/direct_call.hpp).
+_BODY = re.compile(r"^(?:void func_([0-9A-F]{8})\((?:psprecomp::)?Runtime &rt, (?:psprecomp::)?AllegrexContext &ctx\)"
+                   r"|GT_FUNCTION\(0x([0-9A-F]{8})u, \w+, \w+,\s*\([^()]*\)\)) \{", re.MULTILINE)
+_NEXT_BODY = re.compile(r"^(?:void func_[0-9A-F]{8}\(|GT_FUNCTION\()", re.MULTILINE)
+_FRAME = re.compile(r"(?:Guest(Var)?)?Frame frame\((?:ctx|game), (0x[0-9A-F]+)u\)")
 _SP_WRITE = re.compile(r"(?:gpr\[29\]|\bG\[29\])\s*(?:[-+]=|=(?!=))")
 # A frame after the first whose size is computed: `GuestFrame list(ctx, <expression>)`, or `.emplace(ctx, <expression>)` of an optional one.
-_RUN_TIME_FRAME = re.compile(r"(?:\bGuest(?:Var)?Frame \w+|\.emplace)\(ctx, (?!(?:0x[0-9A-Fa-f]+|\d+)u?\))")
+_RUN_TIME_FRAME = re.compile(r"(?:\b(?:Guest(?:Var)?)?Frame \w+|\.emplace)\((?:ctx|game), (?!(?:0x[0-9A-Fa-f]+|\d+)u?\))")
 _ALLOCA = re.compile(r"\bframe\.alloca_bytes\(\s*[^,()]*(?:\([^()]*\))?[^,()]*,\s*(0x[0-9A-Fa-f]+|\d+)u?\s*,\s*(\d+)u?\s*\)")
 
 
@@ -67,7 +68,7 @@ def declared_bodies(source: str) -> dict[int, Body]:
         frame = _FRAME.search(text)
         if frame:
             allocas = tuple((int(add, 0), int(bits)) for add, bits in _ALLOCA.findall(text))
-            bodies[int(match.group(1), 16)] = Body(int(frame.group(2), 16), frame.group(1) is not None, allocas,
+            bodies[int(match.group(1) or match.group(2), 16)] = Body(int(frame.group(2), 16), frame.group(1) is not None, allocas,
                                                      _RUN_TIME_FRAME.search(text, frame.end()) is not None,
                                                      _SP_WRITE.search(text) is not None)
     return bodies

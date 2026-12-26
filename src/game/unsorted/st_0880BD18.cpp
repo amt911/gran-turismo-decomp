@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0880BD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0880.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,20 +29,24 @@ static void draw_record_r40(Runtime &rt, AllegrexContext &ctx, u32 target, u32 s
 
 } // namespace
 
-// Constructor of the object at `self`: runs the base constructor 0x0896BDF8, then stores the vtables 0x08CBA148 and
-// 0x08CBA380 and clears the words at +0xE8 and +0xEC.
-void func_0880BD18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CBA148u);
-    put(rt, self + 0x38u, 0x08CBA380u);
-    put(rt, self + 0xECu, 0u);
-    put(rt, self + 0xE8u, 0u);
-    give(ctx, 0x08CBA148u);
-}
-
 } // namespace st_0880BD18
 } // namespace gt::game
 
-GT_DECOMP(0x0880BD18u, gt::game::st_0880BD18::func_0880BD18, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0880BD18;
+
+// Constructor of the object at `self`: runs the base constructor 0x0896BDF8, then stores the vtables 0x08CBA148 and
+// 0x08CBA380 and clears the words at +0xE8 and +0xEC.
+GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    func_0896BDF8(game, self);
+    put(game, self, 0x08CBA148u);
+    put(game, self + 0x38u, 0x08CBA380u);
+    put(game, self + 0xECu, 0u);
+    put(game, self + 0xE8u, 0u);
+    return 0x08CBA148u;
+}
+
+} // namespace gt::game

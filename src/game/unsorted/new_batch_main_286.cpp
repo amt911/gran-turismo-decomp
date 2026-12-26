@@ -70,9 +70,6 @@ struct InsertCallees {
     u32 destroy;        // destroys the old range
 };
 constexpr u32 kThrow = 0x08B5ADDCu;    // the length_error throw
-constexpr u32 kAllocate = 0x08B35DA0u; // operator new
-constexpr u32 kFree = 0x08B35254u;     // operator delete
-
 // How the original leaves v0 when it returns: some copies end with `addu v0, a0, zero` (v0 = whatever a0 holds at the
 // epilogue), the other one with the capacity it just stored in the vector.
 enum class Return { A0, Capacity };
@@ -85,23 +82,6 @@ struct Registration {
     u32 source;
     u32 offset;
 };
-constexpr Registration kRegistrations[] = {
-    {0x08CF5724u, 0x08CA78ECu, 0x08C8D680u, 0x68u},
-    {0x08CF5714u, 0x08CA78F8u, 0x08C8D678u, 0x60u},
-    {0x08CF5704u, 0x08CA7904u, 0x08C8D670u, 0x58u},
-    {0x08CF56F4u, 0x08CA7918u, 0x08C8D668u, 0x50u},
-    {0x08CF56E4u, 0x08CA7924u, 0x08C8D660u, 0x48u},
-    {0x08CF56D4u, 0x08CA7930u, 0x08C8D658u, 0x40u},
-    {0x08CF56C4u, 0x08CA7940u, 0x08C8D650u, 0x38u},
-    {0x08CF56B4u, 0x08CA7950u, 0x08C8D648u, 0x30u},
-    {0x08CF56A4u, 0x08CA795Cu, 0x08C8D640u, 0x28u},
-    {0x08CF5694u, 0x08CA7968u, 0x08C8D638u, 0x20u},
-    {0x08CF5684u, 0x08CA7978u, 0x08C8D630u, 0x18u},
-    {0x08CF5674u, 0x08CA7980u, 0x08C8D628u, 0x10u},
-    {0x08CF5664u, 0x08CA7994u, 0x08C8D620u, 0x08u},
-    {0x08CF5654u, 0x08CA79A4u, 0x08C8D618u, 0x00u},
-};
-
 } // namespace
 
 // 0x08BA86F4 (a0 = vector of {word, shared-pointer} elements, a1 = position, a2 = count, a3 = the value to copy): the
@@ -114,41 +94,10 @@ constexpr Registration kRegistrations[] = {
 // 0x08BDC188 / 0x08B8ECAC, message 0x08CA1A44). This one leaves v0 = the capacity it computed (or untouched when
 // count == 0). hot_batch_116.cpp keeps a parked copy of this body; delete that one when this registers.
 
-// 0x089E519C (a0 = mode, a1 = 0xFFFF for the wildcard): mode 1 with 0xFFFF sets two objects up (0x08B28DCC twice, then
-// 0x08A92114 and 0x0897D534 with their tables) and registers the fourteen descriptors; mode 1 with any other a1 returns
-// 0xFFFF. Mode 0 with 0xFFFF shuts the two objects down (0x08B28DC4 on the second, then a tail call on the first); any
-// other mode returns 0xFFFF (mode out of range: the same, as the branch's delay slot sets v0 either way).
-void func_089E519C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x80u);
-    const u32 mode = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    if (mode == 1u) {
-        ctx.gpr[2] = 0xFFFFu;
-        if (argument != 0xFFFFu) return;
-        call_set(rt, ctx, 0x08B28DCCu, {0x08CF575Cu});
-        call_set(rt, ctx, 0x08B28DCCu, {0x08CF5734u});
-        call_set(rt, ctx, 0x08A92114u,
-                 {0x08CF5638u, 0x08CA78E0u, 0x1F0u, 0x089E4D24u, 0x089E94F8u, 0x089E4D48u});
-        call_set(rt, ctx, 0x0897D534u, {0x08CF5628u, 0x08CA78E0u, 0x089E67DCu, 0x089E6798u});
-        for (const Registration &registration : kRegistrations) {
-            put(rt, frame.at(registration.offset), word(rt, registration.source));
-            put(rt, frame.at(registration.offset + 4u), word(rt, registration.source + 4u));
-            call_set(rt, ctx, 0x08C09694u,
-                     {registration.name, registration.label, frame.at(registration.offset), 0x08CF5628u});
-        }
-        return;
-    }
-    ctx.gpr[2] = 0xFFFFu;
-    if (mode != 0u) return;
-    if (argument != 0xFFFFu) return;
-    call_set(rt, ctx, 0x08B28DC4u, {0x08CF5734u});
-    tail_call(ctx, 0x08B28DC4u, {0x08CF575Cu});
-}
 } // namespace new_batch_main_247
 } // namespace gt::game
 
 #define MAIN247(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_247::name, gt::ReturnKind::kind)
-MAIN247(0x089E519Cu, func_089E519C, Word);
 
 // ---- from main-session batch 248 (draft c8ac2029cf4361b6655599a54467da832f7902af) ----
 // New batch 248 (main session): hand-written drafts from `tools/disasm`, not gated yet.
@@ -237,92 +186,8 @@ struct SavedFramePointer {
     SavedFramePointer &operator=(const SavedFramePointer &) = delete;
 };
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// MIPS `ins rt, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B04000 (a0 = the object): the two passes described at the top of the file.
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08921584 (a0 = the object): the virtual queries and the two clamps described at the top of the file.
-void func_08921584(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];   // s1
-    SavedRegisters<3> saved(ctx);  // s0-s2
-    GuestFrame frame(ctx, 0x20u);
-    // 0x089260EC answers the object the eight virtual queries go to (a0+8 holds it).
-    u32 object = call_set(rt, ctx, 0x089260ECu, {word(rt, self + 0x8u)}).v0;  // s0
-    // Slot 0x30: two rate queries; each answer arrives in f0 and is moved into f23/f22 in the *next* call's delay slot,
-    // so f23 holds the first answer and f22 the second.
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x30u), {object, 0u});
-    const float answer_first = ctx.fpr[0];   // f23
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x30u), {object, 4u});
-    const float answer_second = ctx.fpr[0];  // f22
-    // Slot 0x1C: the four signs (1, 2, 3, 4) become +-0.5 or 0 into f21/f20, then the two flags at 0x13/0x12.
-    float scale_x = float_bits(0xBF000000u);  // f21 = -0.5
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 1u});
-    if (ctx.gpr[2] == 0u) scale_x = 0.0f;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 2u});
-    if (ctx.gpr[2] != 0u) scale_x = float_bits(0x3F000000u);
-    float scale_y = float_bits(0xBF000000u);  // f20 = -0.5, set before the query below
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 3u});
-    if (ctx.gpr[2] == 0u) scale_y = 0.0f;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 4u});
-    if (ctx.gpr[2] != 0u) scale_y = float_bits(0x3F000000u);
-    const u32 flag_13 = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 0x13u});  // s2
-    const u32 flag_12 = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, 0x12u});  // v1
-    if (byte_at(rt, self + 0x34u) == 0u) {
-        if (flag_13 != 0u) {
-            // 0x089216B4: the height at +0x30 follows the rate, clamped into [1e-6, 180]; +0x14 drifts by 0.01 * scale_y.
-            const float drift = psp_mul(scale_y, float_bits(0xBC23D70Au));  // f20 * -0.01
-            const float step = scale_x / float_bits(0x40400000u);            // f21 / 3
-            put_float(rt, self + 0x14u, float_at(rt, self + 0x14u) + drift);
-            float value = float_at(rt, self + 0x30u) + step;
-            const float low = float_bits(0x358637BDu);   // 1e-6
-            const float high = float_bits(0x43340000u);  // 180
-            if (value < low) value = low;
-            if (high < value) value = high;
-            put_float(rt, self + 0x30u, value);
-        } else if (flag_12 != 0u) {
-            // 0x0892172C: the two rates move the position at +0x1C/+0x20.
-            const float move_x = psp_mul(scale_y + answer_first, float_bits(0x3CA3D70Au));   // (f20 + f23) * 0.02
-            const float move_y = psp_mul(scale_x + answer_second, float_bits(0xBCA3D70Au));  // (f21 + f22) * -0.02
-            put_float(rt, self + 0x1Cu, float_at(rt, self + 0x1Cu) + move_x);
-            put_float(rt, self + 0x20u, float_at(rt, self + 0x20u) + move_y);
-        } else {
-            // 0x08921770: the idling path: +0x2C drifts and stops at 0, then the two angles wrap into [-pi, pi].
-            float speed = float_at(rt, self + 0x2Cu) + psp_mul(scale_x, float_bits(0x3DCCCCCDu));  // f21 * 0.1
-            if (speed < 0.0f) speed = 0.0f;
-            put_float(rt, self + 0x2Cu, speed);
-            const float pi = float_bits(0x40490FDBu);
-            const float two_pi = float_bits(0x40C90FDBu);
-            float yaw = float_at(rt, self + 0xCu) + psp_mul(answer_second, float_bits(0x3CA3D70Au));
-            if (pi < yaw) yaw = yaw - two_pi;
-            else if (yaw < -pi) yaw = yaw + two_pi;
-            put_float(rt, self + 0xCu, yaw);
-            float pitch = float_at(rt, self + 0x10u) + psp_mul(answer_first, float_bits(0x3CA3D70Au));
-            if (pi < pitch) pitch = pitch - two_pi;
-            else if (pitch < -pi) pitch = pitch + two_pi;
-            put_float(rt, self + 0x10u, pitch);
-        }
-    }
-    // 0x0892189C: slot 0x28 with 0x1C toggles the flag at +0x34; with 0x1B it resets both vectors, the angles and the flag.
-    if (call_indirect(rt, ctx, word(rt, word(rt, object) + 0x28u), {object, 0x1Cu}) != 0u) {
-        put8(rt, self + 0x34u, byte_at(rt, self + 0x34u) ^ 1u);
-    }
-    if (call_indirect(rt, ctx, word(rt, word(rt, object) + 0x28u), {object, 0x1Bu}) != 0u) {
-        for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(rt, self + offset, 0u);
-        put_float(rt, self + 0x30u, float_bits(0x42480000u));  // 50
-        put_float(rt, self + 0x2Cu, float_bits(0x40A00000u));  // 5
-        put8(rt, self + 0x34u, 0u);
-    }
-    ctx.gpr[2] = self + 0xCu;  // v0 = the object at +0xC (0x089218D8, the exit's delay slot)
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The soft-double helpers 0x08B71394 (multiply), 0x08B71328 (add) and 0x08B712B0 (subtract) take two 64-bit values in
@@ -331,87 +196,12 @@ struct DoubleWord {
     u32 low;
     u32 high;
 };
-DoubleWord double_constant(Runtime &rt, u32 address) {
-    return DoubleWord{word(rt, address), word(rt, address + 4u)};
-}
-DoubleWord double_operation(Runtime &rt, AllegrexContext &ctx, u32 function, DoubleWord left, DoubleWord right) {
-    const GuestResult result =
-        call_set(rt, ctx, function, {left.low, left.high, right.low, right.high});
-    return DoubleWord{result.v0, result.v1};
-}
-
-// 0x08B6C158 (a0/a1 = the 64-bit value, a2/a3 = a second one): the three-range polynomial described at the top.
-void func_08B6C158(Runtime &rt, AllegrexContext &ctx) {
-    const DoubleWord value{ctx.gpr[4], ctx.gpr[5]};   // s4, s5
-    const DoubleWord other{ctx.gpr[6], ctx.gpr[7]};   // sp+0x10, sp+0x14
-    SavedRegisters<8> saved(ctx);                     // s0-s7
-    GuestFrame frame(ctx, 0x50u);
-    const u32 magnitude = insert_bits(value.high, 0u, 31u, 1u);   // s2: `ins s2, zero, 31, 1`
-    const bool small_constant_maybe = !(0x3E3FFFFFu < magnitude);
-    // 0x08B71DC8: the odd/even classification; a zero answer returns the constant pair at 0x08CB6818 unchanged.
-    if (small_constant_maybe && call_set(rt, ctx, 0x08B71DC8u, {value.low, value.high}).v0 == 0u) {
-        const DoubleWord answer = double_constant(rt, 0x08CB6818u);
-        ctx.gpr[2] = answer.low;
-        ctx.gpr[3] = answer.high;
-        return;
-    }
-    // The eleven-step polynomial in value*value (0x08B6C1D4-0x08B6C2D4).
-    const DoubleWord square = double_operation(rt, ctx, 0x08B71394u, value, value);  // s0, s1
-    DoubleWord series = double_operation(rt, ctx, 0x08B71394u, square, double_constant(rt, 0x08CB6820u));
-    series = double_operation(rt, ctx, 0x08B71328u, series, double_constant(rt, 0x08CB6828u));
-    series = double_operation(rt, ctx, 0x08B71394u, square, series);
-    series = double_operation(rt, ctx, 0x08B712B0u, series, double_constant(rt, 0x08CB6830u));
-    series = double_operation(rt, ctx, 0x08B71394u, square, series);
-    series = double_operation(rt, ctx, 0x08B71328u, series, double_constant(rt, 0x08CB6838u));
-    series = double_operation(rt, ctx, 0x08B71394u, square, series);
-    series = double_operation(rt, ctx, 0x08B712B0u, series, double_constant(rt, 0x08CB6840u));
-    series = double_operation(rt, ctx, 0x08B71394u, square, series);
-    series = double_operation(rt, ctx, 0x08B71328u, series, double_constant(rt, 0x08CB6848u));
-    series = double_operation(rt, ctx, 0x08B71394u, square, series);  // s6, s7
-    DoubleWord result;
-    if (magnitude <= 0x3FD33332u) {
-        // 0x08B6C3EC: the small-magnitude branch.
-        const DoubleWord first = double_operation(rt, ctx, 0x08B71394u, square, double_constant(rt, 0x08CB6850u));
-        const DoubleWord scaled = double_operation(rt, ctx, 0x08B71394u, square, series);
-        const DoubleWord product = double_operation(rt, ctx, 0x08B71394u, value, other);
-        const DoubleWord moved = double_operation(rt, ctx, 0x08B712B0u, scaled, product);
-        const DoubleWord shifted = double_operation(rt, ctx, 0x08B712B0u, first, moved);
-        result = double_operation(rt, ctx, 0x08B712B0u, double_constant(rt, 0x08CB6818u), shifted);
-    } else {
-        // 0x08B6C2F0: the other two share their tail; only the saved constant pair and the subtracted pair differ.
-        DoubleWord saved_pair;   // sp+0x0 / sp+0x4
-        DoubleWord stored_pair;  // s2 / s3
-        if (magnitude <= 0x3FE90000u) {
-            // 0x08B6C4A8: the constant's exponent drops by 0x200000 and 0x08CB6818 moves into the saved slot.
-            // The pair goes through the frame: 0x08B6C4AC/(0x08B6C4B0) store it, 0x08B6C4BC/(0x08B6C4C0) load it back.
-            put(rt, frame.at(0x8u), 0u);
-            put(rt, frame.at(0xCu), magnitude + 0xFFE00000u);
-            stored_pair = DoubleWord{word(rt, frame.at(0x8u)), word(rt, frame.at(0xCu))};
-            saved_pair = double_operation(rt, ctx, 0x08B712B0u, double_constant(rt, 0x08CB6818u), stored_pair);
-        } else {
-            stored_pair = double_constant(rt, 0x08CB6858u);
-            saved_pair = double_constant(rt, 0x08CB6860u);
-        }
-        const DoubleWord first = double_operation(rt, ctx, 0x08B71394u, square, double_constant(rt, 0x08CB6850u));
-        const DoubleWord restored = double_operation(rt, ctx, 0x08B712B0u, first, stored_pair);
-        const DoubleWord scaled = double_operation(rt, ctx, 0x08B71394u, square, series);
-        const DoubleWord product = double_operation(rt, ctx, 0x08B71394u, value, other);
-        const DoubleWord moved = double_operation(rt, ctx, 0x08B712B0u, scaled, product);
-        const DoubleWord shifted = double_operation(rt, ctx, 0x08B712B0u, restored, moved);
-        result = double_operation(rt, ctx, 0x08B712B0u, saved_pair, shifted);
-    }
-    ctx.gpr[2] = result.low;
-    ctx.gpr[3] = result.high;
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 } // namespace
 } // namespace new_batch_main_248
 } // namespace gt::game
 
 #define NEW248(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_248::name, gt::ReturnKind::kind)
-NEW248(0x08921584u, func_08921584, Word);
-NEW248(0x08B6C158u, func_08B6C158, DoubleWord);
 
 // ---- from main-session batch 249 (draft 947f9e94ef1dff7ac647c8d11d82ab4bb895155e) ----
 // New batch, main session 249: hand-written structured C from `tools/disasm`, not gated here.
@@ -449,7 +239,6 @@ using s32 = std::int32_t;
 
 // ---------------------------------------------------------------------------------------------------------------
 
-
 // ---------------------------------------------------------------------------------------------------------------
 
 // 0x0897BC08 (a0 = self): push_back(true) on the bit vector at self + 0x74 {begin word pointer +0, begin offset +4,
@@ -469,15 +258,6 @@ using s32 = std::int32_t;
 // self+0x30; 0x088C969C closes on two of the vectors. The frame gets a matrix (vec_a with w 1 in rows 0 and 1,
 // vec_c with w 1 in row 2), transformed by vec_c (0x08B4A8D4), normalized, so is vec_b; their cross product fills
 // the third row of the matrix the four output vectors go through (0x08B4A774). v0 = that last call's.
-
-// ---------------------------------------------------------------------------------------------------------------
-// The libstdc++ copy-on-write std::string the tokenizer builds (the 0x08A6xxxx / 0x08B86xxx library): the object is one
-// word, the rep pointer; the rep keeps the length at -0xC, the capacity at -8 and the shared flag at -4, the characters
-// start at the rep and the shared empty rep is 0x08D74FD0.
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-// 0x08B864EC reserves; so does the release pair 0x08B60804 (count down) + 0x08B8542C (free).
-constexpr u32 kStringReserve = 0x08B864ECu;
-constexpr u32 kStringRelease = 0x08B8542Cu;
 
 // 0x08A76330 (a0 = self, a1 = pointer to the character cursor): tokenize until the NUL. An iteration clears the working
 // string (the shared empty rep), skips the whitespace (0x9, 0xA, 0xB, 0xC, 0xD, 0x20), then takes one token: an
@@ -542,8 +322,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-
-constexpr u32 kEnd = 0xFFFFFFFFu;
 
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating
 // one (32 + its number).
@@ -713,12 +491,7 @@ private:
 // more after it, when no node has 2), then puts those 2 units back right away, and finally builds the 0x338-byte object
 // (vtable 0x08CC30D0, 0x088B301C(object, a1, a2)) that out's +4 takes. v0 is that constructor's result.
 namespace pool {
-constexpr u32 kState = 0x08D75F5Cu;   // +0x00, +0x04 begin, +0x08 end, +0x0C sentinel next, +0x10, +0x14 list head,
                                       // +0x18 chunk units, +0x1C, +0x20 in use, +0x24 peak
-constexpr u32 kOnce = 0x08D75F50u;
-constexpr u32 kSentinel = 0x08D75F68u;
-constexpr u32 kUnitBytes = 8u;
-
 } // namespace pool
 
 // --- 0x088FCCCC ---
@@ -730,15 +503,7 @@ constexpr u32 kUnitBytes = 8u;
 // into lock + 0x34 (its previous +0x38 disposed of through vtable slot 0, and +0x38 set to the once-guarded 0x08D76448). The
 // lock is released (0x08B34B24) and the control block dropped twice. v0 is 1 or the last vtable call's result.
 namespace shared {
-constexpr u32 kObjectVtable = 0x08CC4300u;
-constexpr u32 kControlVtable = 0x08CC4370u;
-constexpr u32 kHolderVtable = 0x08CC4388u;
-constexpr u32 kPairSource = 0x08C8A4D8u;   // {function, adjustment} the 0x08BBC08C decode starts from
-constexpr u32 kOnce = 0x08D761B0u;
-constexpr u32 kDeleter = 0x08D76448u;
-constexpr u32 kDeleterVtable = 0x08CC43A0u;
 } // namespace shared
-
 
 // --- 0x08C7759C: std::basic_filebuf's underflow (the throws it reaches name it) ---
 // A0's filebuf is checked (bit 3 of +0x2C set, +0x82 clear), a pending putback is folded back into the get area (+0x8C), and an

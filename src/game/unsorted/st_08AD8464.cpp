@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AD8464 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -53,65 +56,62 @@ void func_08AD8464(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, sink, {frame.at(0u)});
 }
 
+} // namespace st_08AD8464
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AD8464;
+
 // Allocates a block descriptor for handle -1 (a = buffer, b = size, c = arg) and answers what 0x08ADA094 returns.
-void func_08ADA488(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08ADA094u, {0xFFFFFFFFu, argument(ctx, 0), argument(ctx, 1), argument(ctx, 2)});
+GT_FUNCTION(0x08ADA488u, func_08ADA488, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    Frame frame(game, 0x10u);
+    return func_08ADA094(game, 0xFFFFFFFFu, a0, a1, a2);
 }
 
 // Looks up the record for 0x08C90C4C with 0x08AD9E74; rounds its +0x1C up to a multiple of `step` and +0x20 less that
 // growth down to a multiple of `round`, storing step/round/aligned/base at +0x30/+0x34/+0x28/+0x2C.
-void func_08ADA644(Runtime &rt, AllegrexContext &ctx) {
-    const u32 step = argument(ctx, 1);
-    const u32 round = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call(rt, ctx, 0x08AD9E74u, {argument(ctx, 0), 0x08C90C4Cu});
-    if (record == 0u) return;
-    const u32 offset = word(rt, record + 0x1Cu);
+GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32 round)) {
+    Frame frame(game, 0x10u);
+    const u32 record = func_08AD9E74(game, a0, 0x08C90C4Cu);
+    if (record == 0u) return record;
+    const u32 offset = word(game, record + 0x1Cu);
     u32 aligned = offset;
     if (static_cast<s32>(step) > 0) aligned = static_cast<u32>(quotient(static_cast<s32>(offset + step - 1u), static_cast<s32>(step))) * step;
-    u32 base = word(rt, record + 0x20u) - (aligned - offset);
+    u32 base = word(game, record + 0x20u) - (aligned - offset);
     if (static_cast<s32>(round) > 0) base = static_cast<u32>(quotient(static_cast<s32>(base), static_cast<s32>(round))) * round;
-    put(rt, record + 0x34u, round);
-    put(rt, record + 0x28u, aligned);
-    put(rt, record + 0x2Cu, base);
-    put(rt, record + 0x30u, step);
-    give(ctx, base);
+    put(game, record + 0x34u, round);
+    put(game, record + 0x28u, aligned);
+    put(game, record + 0x2Cu, base);
+    put(game, record + 0x30u, step);
+    return base;
 }
 
 // Copies `count` bytes from `source` into the buffer 0x08AD9E74 gives for (owner, 0x08C90CDC) in chunks (0x08ADA968 /
 // 0x08B79A88, reported with 0x08ADA778), setting the buffer's +0x15 byte after each chunk; answers the bytes copied.
-void func_08ADABE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 buffer = call(rt, ctx, 0x08AD9E74u, {owner, 0x08C90CDCu});
-    give(ctx, 0u);
-    if (buffer == 0u) return;
+GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, u32 source, u32 count)) {
+    Frame frame(game, 0x20u);
+    const u32 buffer = func_08AD9E74(game, owner, 0x08C90CDCu);
+    if (buffer == 0u) return 0u;
     u32 done = 0u;
-    give(ctx, 0u);
-    if (static_cast<s32>(count) <= 0) return;
+    if (static_cast<s32>(count) <= 0) return 0u;
     do {
-        const u32 available = call(rt, ctx, 0x08ADAAC8u, {owner});
+        const u32 available = func_08ADAAC8(game, owner);
         const u32 remaining = count - done;
         u32 chunk = remaining;
         if (!(static_cast<s32>(remaining) < static_cast<s32>(available)))
-            chunk = call(rt, ctx, 0x08ADAAC8u, {owner});
+            chunk = func_08ADAAC8(game, owner);
         if (static_cast<s32>(chunk) <= 0) break;
-        const u32 storage = call(rt, ctx, 0x08ADA968u, {owner});
-        call(rt, ctx, guest::memcpy, {storage, source + done, chunk});
+        const u32 storage = func_08ADA968(game, owner);
+        gt_libc_memcpy(game, storage, source + done, chunk);
         done += chunk;
-        call(rt, ctx, 0x08ADA778u, {owner, chunk});
-        put8(rt, buffer + 0x15u, 1u);
+        func_08ADA778(game, owner, chunk);
+        put8(game, buffer + 0x15u, 1u);
     } while (static_cast<s32>(done) < static_cast<s32>(count));
-    give(ctx, done);
+    return done;
 }
 
-} // namespace st_08AD8464
 } // namespace gt::game
 
 GT_DECOMP(0x08AD8464u, gt::game::st_08AD8464::func_08AD8464, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADA488u, gt::game::st_08AD8464::func_08ADA488, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADA644u, gt::game::st_08AD8464::func_08ADA644, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADABE0u, gt::game::st_08AD8464::func_08ADABE0, gt::ReturnKind::Word);

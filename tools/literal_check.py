@@ -23,7 +23,7 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-_FUNCTION = re.compile(r"^(?:\[\[maybe_unused\]\] )?void func_([0-9A-F]{8})\(", re.MULTILINE)
+_FUNCTION = re.compile(r"^(?:(?:\[\[maybe_unused\]\] )?void func_([0-9A-F]{8})\(|GT_FUNCTION\(0x([0-9A-F]{8})u,)", re.MULTILINE)
 _LITERAL = re.compile(r"\b0x([0-9A-Fa-f]+)u?\b")
 # gt::throw_call(frame, ctx, TARGET, RETURN_ADDRESS, ...): TARGET a literal or a `constexpr u32` name.
 _THROW = re.compile(r"\bthrow_call\(\s*\w+\s*,\s*ctx\s*,\s*(\w+)\s*,\s*0x([0-9A-Fa-f]+)u?\s*,")
@@ -36,9 +36,9 @@ def strip_comments(text: str) -> str:
 
 
 def function_literals(source: str) -> dict[int, set[int]]:
-    """Runtime address of each `void func_X(` -> the hexadecimal literals (>= 5) of its body."""
+    """Runtime address of each `void func_X(` or `GT_FUNCTION(0xX, ` -> the hexadecimal literals (>= 5) of its body."""
     found: dict[int, set[int]] = {}
-    starts = [(m.start(), int(m[1], 16)) for m in _FUNCTION.finditer(source)]
+    starts = [(m.end(), int(m[1] or m[2], 16)) for m in _FUNCTION.finditer(source)]
     for index, (start, address) in enumerate(starts):
         line_end = source.find("\n", start)
         first_line = source[start:line_end if line_end >= 0 else len(source)]
@@ -91,7 +91,7 @@ def throw_calls(source: str) -> dict[int, list[tuple[int | None, int]]]:
     """Runtime address of each body -> (target, return address) of its `throw_call`s."""
     constants = {name: int(value, 16) for name, value in _CONSTANT.findall(source)}
     found: dict[int, list[tuple[int | None, int]]] = {}
-    starts = [(m.start(), int(m[1], 16)) for m in _FUNCTION.finditer(source)]
+    starts = [(m.end(), int(m[1] or m[2], 16)) for m in _FUNCTION.finditer(source)]
     for start, address in starts:
         end = source.find("\n}\n", start)
         for target, returns in _THROW.findall(strip_comments(source[start:end if end >= 0 else len(source)])):

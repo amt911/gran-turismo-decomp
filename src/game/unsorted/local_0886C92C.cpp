@@ -1,0 +1,72 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
+    const u32 rep = data - 0xCu;
+    if (rep == empty_rep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, rep);
+}
+
+} // namespace
+
+GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, u32 destination, u32 text)) {
+    Frame frame(game, 0x40u);
+    put(game, destination, 0u);
+    put(game, destination + 4u, 0u);
+    put(game, destination + 8u, 0u);
+    put(game, destination + 12u, 0u);
+    if (text == 0u || s8_at(game, text) == 0) {
+        return;
+    }
+    const u32 whole = frame.at(4);
+    const u32 field = frame.at(8);
+    func_08B93CD8(game, whole, text, frame.at(2));
+    u32 start = 0u;
+    u32 fields = 0u;
+    u32 out = destination;
+    u32 empty_rep;
+    for (;;) {
+        const u32 comma = func_08B93BCC(game, whole, 0x2Cu, start);
+        const u32 span = comma - start;
+        const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
+        // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
+        if (word(game, word(game, whole) - 0xCu) < start) func_08B5AEDC(game, 0x08C9F728u);
+        func_08B9479C(game, field, whole, start, count);
+        start = 0xFFFFFFFFu;
+        u32 space;
+        while ((space = func_08B93BCC(game, field, 0x20u, 0u)) != start) {
+            const u32 length = word(game, word(game, field) - 0xCu);
+            u32 rest = length - space;
+            if (length < space) rest = static_cast<u32>(func_08B5AEDC(game, 0x08C9F740u));
+            func_08B943A0(game, field, space, rest < 2u ? rest : 1u, 0u);
+        }
+        const u64 number = func_08B77BF4(game, word(game, field));
+        const float single = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
+        put_float(game, out, single);
+        if (comma == space) {
+            empty_rep = 0x08D75298u;
+            release_rep(game, word(game, field), empty_rep, frame.at(1));
+            break;
+        }
+        empty_rep = word(game, 0x08CB6050u);
+        start = comma + 1u;
+        release_rep(game, word(game, field), empty_rep, frame.at(1));
+        ++fields;
+        out += 4u;
+        if (fields == 4u) break;
+    }
+    release_rep(game, word(game, whole), empty_rep, frame.at(0));
+}
+
+} // namespace gt::game

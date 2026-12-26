@@ -103,49 +103,6 @@ void func_08A625E8(Runtime &rt, AllegrexContext &ctx) {
     release_text_r20(rt, ctx, data, frame.at(0u));
 }
 
-// Destructor of self: sets vtable 0x08CCB980, destroys the elements of the vector at +0x24 from the end down (virtual
-// +0xC then +4 on each), releases the objects at +0x3C, +0x54 and +0x4C, frees the vector storage, releases +0x1C and
-// calls 0x08A780B0(self).
-void func_08A63A6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    Saved prologue(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    KeptRegisters_r20 kept(ctx);
-    const u32 vector = self + 0x24u;
-    kept.saved(1, vector);
-    kept.saved(2, self);
-    put(rt, self, 0x08CCB980u);
-    for (;;) {
-        const u32 end = word(rt, vector + 4u);
-        const u32 remaining = static_cast<u32>(signed_of(end - word(rt, self + 0x24u)) >> 2);
-        give_pair(ctx, remaining, end);
-        if (remaining == 0u) break;
-        const u32 element = word(rt, end - 4u);
-        kept.saved(0, element);
-        const u32 table = word(rt, element);
-        const u32 destroy = word(rt, table + 0xCu);
-        give_pair(ctx, table, destroy);
-        // The loop test leaves self in a1; the second virtual gets a1 as the first one left it.
-        const u32 left = call_full(rt, ctx, destroy, {element, self}).a1;
-        const u32 second_table = word(rt, element);
-        const u32 release = word(rt, second_table + 4u);
-        give_pair(ctx, second_table, release);
-        call_full(rt, ctx, release, {element, left});
-        put(rt, vector + 4u, word(rt, vector + 4u) - 4u);
-    }
-    call(rt, ctx, 0x08A72B94u, {word(rt, self + 0x3Cu), self});
-    call(rt, ctx, guest::holder_destroy, {self + 0x54u});
-    call(rt, ctx, guest::holder_destroy, {self + 0x4Cu});
-    call(rt, ctx, 0x08C1FBC4u, {word(rt, self + 0x24u), word(rt, vector + 4u), frame.at(0u)});
-    const u32 base = word(rt, self + 0x24u);
-    const u32 capacity = static_cast<u32>(signed_of(word(rt, vector + 8u) - base) >> 2);
-    give(ctx, capacity);
-    if (base != 0u) call(rt, ctx, 0x08A5BC54u, {base, capacity * 4u, 4u});
-    const u32 buffer = word(rt, self + 0x1Cu);
-    if (buffer != 0u) call(rt, ctx, guest::object_release_weak, {buffer});
-    call(rt, ctx, 0x08A780B0u, {self});
-}
-
 // Reads a text from the source in *a2 (virtual +0xC into a text slot) and, when it is non-empty, stores its first byte
 // at offset a1 of the text at self+0x14, making either text unique with 0x08B88FF8 first; releases the read text.
 void func_08A6FD00(Runtime &rt, AllegrexContext &ctx) {
@@ -191,5 +148,4 @@ void func_08A6FD00(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A61780u, gt::game::st_08A61780::func_08A61780, gt::ReturnKind::Word);
 GT_DECOMP(0x08A617C4u, gt::game::st_08A61780::func_08A617C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A625E8u, gt::game::st_08A61780::func_08A625E8, gt::ReturnKind::Void);
-GT_DECOMP(0x08A63A6Cu, gt::game::st_08A61780::func_08A63A6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6FD00u, gt::game::st_08A61780::func_08A6FD00, gt::ReturnKind::Word);

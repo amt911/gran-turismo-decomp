@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4E01C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -74,15 +76,19 @@ static void draw_outlined_sprite_804(Runtime &rt, AllegrexContext &ctx, u32 self
 
 } // namespace
 
-// Resets the sprite list of self with flag 1: clears the pending scroll at +0xA0 and tail-calls 0x08A4E6F4(self, 1, flag).
-void func_08A4EE08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1) & 0xFFu;
-    put(rt, self + 0xA0u, 0u);
-    tail_call(ctx, 0x08A4E6F4u, {self, 1u, flag});
-}
-
 } // namespace st_08A4E01C
 } // namespace gt::game
 
-GT_DECOMP(0x08A4EE08u, gt::game::st_08A4E01C::func_08A4EE08, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A4E01C;
+
+// Resets the sprite list of self with flag 1: clears the pending scroll at +0xA0 and tail-calls 0x08A4E6F4(self, 1, flag).
+GT_FUNCTION(0x08A4EE08u, func_08A4EE08, Void, (Game &game, u32 self, u32 a1)) {
+    const u32 flag = a1 & 0xFFu;
+    put(game, self + 0xA0u, 0u);
+    func_08A4E6F4(game, self, 1u, flag);
+}
+
+} // namespace gt::game

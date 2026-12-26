@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C548C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -54,88 +57,84 @@ static void advance_r427(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
 
 } // namespace
 
+} // namespace st_08C548C4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C548C4;
+
 // Constructor: vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
 // caller tail-calls 0x08B64654(self).
-void func_08C55D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        put(rt, self, 0x08CDB174u);
-        put(rt, self + 8u, 0x08CDB088u);
-        put(rt, self + 4u, 0u);
-        call(rt, ctx, 0x08B6543Cu, {self + 8u});
+        Frame frame(game, 0x10u);
+        Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        put(game, self, 0x08CDB174u);
+        put(game, self + 8u, 0x08CDB088u);
+        put(game, self + 4u, 0u);
+        func_08B6543C(game, self + 8u);
     }
-    tail_call(ctx, 0x08B64654u, {self});
+    func_08B64654(game, self);
 }
 
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
 // conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, a3 and t0. Returns the state's stream.
-void func_08C5BA40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 state = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 fill = static_cast<u32>(static_cast<s8>(argument(ctx, 3)));
-    const u32 extra = argument(ctx, 4);
-    u32 cursor = argument(ctx, 5);
-    const u32 end = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 failed = u8_at(rt, state + 4u);
-    const u32 first_stream = word(rt, state);
-    put(rt, frame.at(0x34u), extra);
-    put(rt, frame.at(0x30u), fill);
-    put8(rt, frame.at(0x14u), failed);
-    put(rt, frame.at(0x10u), first_stream);
-    const u32 facet = call(rt, ctx, 0x08B64C80u, {source + 0x6Cu});
+GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, u32 state, u32 source, u32 a3, u32 extra, u32 cursor, u32 end)) {
+    const u32 fill = static_cast<u32>(static_cast<s8>(a3));
+    Frame frame(game, 0x70u);
+    const u32 failed = u8_at(game, state + 4u);
+    const u32 first_stream = word(game, state);
+    put(game, frame.at(0x34u), extra);
+    put(game, frame.at(0x30u), fill);
+    put8(game, frame.at(0x14u), failed);
+    put(game, frame.at(0x10u), first_stream);
+    const u32 facet = func_08B64C80(game, source + 0x6Cu);
     while (cursor != end) {
-        if (narrow_character_r427(rt, ctx, facet, s8_at(rt, cursor)) != '%') {
-            if (u8_at(rt, frame.at(0x14u)) == 0u) {
-                const u32 character = u8_at(rt, cursor);
-                const u32 stream = word(rt, frame.at(0x10u));
-                const u32 position = word(rt, stream + 0x14u);
+        if (narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor)) != '%') {
+            if (u8_at(game, frame.at(0x14u)) == 0u) {
+                const u32 character = u8_at(game, cursor);
+                const u32 stream = word(game, frame.at(0x10u));
+                const u32 position = word(game, stream + 0x14u);
                 u32 written;
-                if (position < word(rt, stream + 0x18u)) {
-                    put8(rt, position, character);
-                    put(rt, stream + 0x14u, position + 1u);
+                if (position < word(game, stream + 0x18u)) {
+                    put8(game, position, character);
+                    put(game, stream + 0x14u, position + 1u);
                     written = character;
                 } else {
-                    written = call_virtual(rt, ctx, stream, 0x34u, {stream, character});
+                    written = call_virtual(game, stream, 0x34u, {stream, character}).v0;
                 }
-                if (written == 0xFFFFFFFFu) put8(rt, frame.at(0x14u), 1u);
+                if (written == 0xFFFFFFFFu) put8(game, frame.at(0x14u), 1u);
             }
             cursor += 1u;
             continue;
         }
         if (cursor + 1u == end) break;
-        s32 conversion = narrow_character_r427(rt, ctx, facet, s8_at(rt, cursor + 1u));
+        s32 conversion = narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor + 1u));
         s32 modifier = 0;
         if (conversion == 'E' || conversion == 'O') {
             modifier = conversion;
             cursor += 2u;
             if (cursor == end) break;
-            conversion = narrow_character_r427(rt, ctx, facet, s8_at(rt, cursor));
+            conversion = narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor));
         } else {
             cursor += 1u;
         }
-        const u32 next_stream = call_virtual(rt, ctx, out, 8u,
-                                             {out, frame.at(0x10u), source, fill, extra, static_cast<u32>(conversion),
-                                              static_cast<u32>(modifier)});
-        const u32 next_failed = given_high(ctx);
-        put(rt, frame.at(0x24u), next_failed);
-        put(rt, frame.at(0x10u), next_stream);
-        put8(rt, frame.at(0x14u), next_failed);
-        put(rt, frame.at(0x20u), next_stream);
-        put(rt, frame.at(0x8u), next_stream);
-        put8(rt, frame.at(0xCu), next_failed);
+        const GuestResult both = call_virtual(game, out, 8u, {out, frame.at(0x10u), source, fill, extra, static_cast<u32>(conversion), static_cast<u32>(modifier)});
+        const u32 next_stream = both.v0;
+        const u32 next_failed = both.v1;
+        put(game, frame.at(0x24u), next_failed);
+        put(game, frame.at(0x10u), next_stream);
+        put8(game, frame.at(0x14u), next_failed);
+        put(game, frame.at(0x20u), next_stream);
+        put(game, frame.at(0x8u), next_stream);
+        put8(game, frame.at(0xCu), next_failed);
         cursor += 1u;
     }
-    const u32 final_stream = word(rt, frame.at(0x10u));
-    put8(rt, frame.at(0x4u), u8_at(rt, frame.at(0x14u)));
-    give_pair(ctx, final_stream, u8_at(rt, frame.at(0x4u)));
+    const u32 final_stream = word(game, frame.at(0x10u));
+    put8(game, frame.at(0x4u), u8_at(game, frame.at(0x14u)));
+    return pair(final_stream, word(game, frame.at(0x4u)));  // the whole word: only its low byte was written
 }
 
-} // namespace st_08C548C4
 } // namespace gt::game
-
-GT_DECOMP(0x08C55D88u, gt::game::st_08C548C4::func_08C55D88, gt::ReturnKind::Word);
-GT_DECOMP(0x08C5BA40u, gt::game::st_08C548C4::func_08C5BA40, gt::ReturnKind::Word);

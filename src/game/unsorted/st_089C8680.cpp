@@ -1,4 +1,17 @@
 // Structured rewrites of functions from 089C8680 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -22,221 +35,207 @@ static void release_string_071(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
+} // namespace st_089C8680
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089C8680;
+
 // Sets the string of entry `key` (a1) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
 // with an empty string first when the key is missing.
-void func_089C8680(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x10u), argument(ctx, 1));
-    const u32 block = word(rt, self + 0x2Cu);
+GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, u32 self, u32 a1, u32 value)) {
+    Frame frame(game, 0x40u);
+    put(game, frame.at(0x10u), a1);
+    const u32 block = word(game, self + 0x2Cu);
     const u32 map = block + 0x18u;
-    u32 entry = call(rt, ctx, 0x08C009CCu, {map, frame.at(0x10u)});
+    u32 entry = func_08C009CC(game, map, frame.at(0x10u));
     const u32 end = block + 0x1Cu;
-    const u32 key = word(rt, frame.at(0x10u));
-    if (entry == end || key < word(rt, entry + 0x10u)) {
+    const u32 key = word(game, frame.at(0x10u));
+    if (entry == end || key < word(game, entry + 0x10u)) {
         constexpr u32 empty_header = 0x08D74FD0u;
-        put(rt, frame.at(0x4u), empty_header + 0xCu);
-        put(rt, frame.at(0x8u), key);
-        call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(0x4u), key});
-        entry = call(rt, ctx, 0x08C0154Cu, {map, entry, frame.at(0x8u)});
-        release_string_071(rt, ctx, word(rt, frame.at(0xCu)), frame.at(0x1u));
-        const u32 pair_text = word(rt, frame.at(0x4u));
-        give(ctx, pair_text);
-        release_string_071(rt, ctx, pair_text, frame.at(0u));
+        put(game, frame.at(0x4u), empty_header + 0xCu);
+        put(game, frame.at(0x8u), key);
+        func_08B88F44(game, frame.at(0xCu), frame.at(0x4u));
+        entry = func_08C0154C(game, map, entry, frame.at(0x8u));
+        release_string_071(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0x1u));
+        const u32 pair_text = word(game, frame.at(0x4u));
+        release_string_071(game.rt, game.ctx, pair_text, frame.at(0u));
     } else {
-        give(ctx, 0x08D70000u);  // the upper half of the empty header's address
+          // the upper half of the empty header's address
     }
-    call(rt, ctx, 0x08B855E0u, {entry + 0x14u, value});
+    func_08B855E0(game, entry + 0x14u, value);
 }
 
 // Builds into `out` (a0) from the strings *first (a1) and *second (a2): a copy of first is replaced by second when first
 // is shorter or does not end with second. Returns out.
-void func_089C8818(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, u32 first, u32 second)) {
+    Frame frame(game, 0x40u);
     const u32 result = frame.at(0xCu);
-    const s32 first_length = s32_at(rt, word(rt, first) - 0xCu);
-    const s32 second_length = s32_at(rt, word(rt, second) - 0xCu);
-    call(rt, ctx, 0x08B88F44u, {result, first});
+    const s32 first_length = s32_at(game, word(game, first) - 0xCu);
+    const s32 second_length = s32_at(game, word(game, second) - 0xCu);
+    func_08B88F44(game, result, first);
     bool replace = true;
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
-        if (word(rt, word(rt, first) - 0xCu) < start) call(rt, ctx, 0x08B5AEDCu, {0x08CA663Cu, first, start});
-        call(rt, ctx, 0x08B8D96Cu, {frame.at(0x8u), first, start, static_cast<u32>(second_length)});
-        const u32 second_text = word(rt, second);
-        const u32 tail_text = word(rt, frame.at(0x8u));
-        const u32 length = word(rt, second_text - 0xCu);
-        put(rt, frame.at(0x10u), length);
-        const u32 tail_length = word(rt, tail_text - 0xCu);
+        if (word(game, word(game, first) - 0xCu) < start) func_08B5AEDC(game, 0x08CA663Cu);
+        func_08B8D96C(game, frame.at(0x8u), first, start, static_cast<u32>(second_length));
+        const u32 second_text = word(game, second);
+        const u32 tail_text = word(game, frame.at(0x8u));
+        const u32 length = word(game, second_text - 0xCu);
+        put(game, frame.at(0x10u), length);
+        const u32 tail_length = word(game, tail_text - 0xCu);
         const u32 shorter = tail_length < length ? frame.at(0x14u) : frame.at(0x10u);
-        put(rt, frame.at(0x14u), tail_length);
-        const u32 difference = call(rt, ctx, guest::memcmp, {second_text, tail_text, word(rt, shorter), shorter});
+        put(game, frame.at(0x14u), tail_length);
+        const u32 difference = gt_libc_memcmp(game, second_text, tail_text, word(game, shorter));
         replace = difference != 0u || length != tail_length;
-        release_string_071(rt, ctx, tail_text, frame.at(0x2u));
+        release_string_071(game.rt, game.ctx, tail_text, frame.at(0x2u));
     }
-    if (replace) call(rt, ctx, 0x08B89054u, {result, second});
-    if (call(rt, ctx, 0x08AA43CCu, {result}) == 0u) {
-        const u32 source = call(rt, ctx, 0x08A5CC40u, {out});
-        call(rt, ctx, 0x08B89124u, {frame.at(0x4u), source, result});
-        call(rt, ctx, 0x08B855E0u, {result, frame.at(0x4u)});
-        release_string_071(rt, ctx, word(rt, frame.at(0x4u)), frame.at(0x1u));
+    if (replace) func_08B89054(game, result, second);
+    if (func_08AA43CC(game, result) == 0u) {
+        const u32 source = func_08A5CC40(game);
+        func_08B89124(game, frame.at(0x4u), source, result);
+        func_08B855E0(game, result, frame.at(0x4u));
+        release_string_071(game.rt, game.ctx, word(game, frame.at(0x4u)), frame.at(0x1u));
     }
-    call(rt, ctx, 0x08AA58D4u, {out, result});
-    release_string_071(rt, ctx, word(rt, result), frame.at(0u));
-    give(ctx, out);
+    func_08AA58D4(game, out, result);
+    release_string_071(game.rt, game.ctx, word(game, result), frame.at(0u));
 }
 
 // Only for mode (a2) 2: gets the handle of a1, asks the two objects in the pair at a3 for their strings (virtual +0xC)
 // and passes handle and strings to 0x089C8C70.
-void func_089C8EE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 a1, u32 mode, u32 pair)) {
+    Frame frame(game, 0x30u);
     if (mode != 2u) {
-        give(ctx, 2u);
-        return;
+        return 2u;
     }
     const u32 holder = frame.at(0xCu);
-    call(rt, ctx, 0x089C5850u, {holder, argument(ctx, 1)});
-    const u32 handle = word(rt, holder);
-    if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08CA63A0u});
-    const u32 first = word(rt, pair);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6304u});
+    func_089C5850(game, holder, a1);
+    const u32 handle = word(game, holder);
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 first = word(game, pair);
+    if (first == 0u) gt_core_null_object_check(game);
     const u32 first_string = frame.at(0x8u);
-    call_virtual(rt, ctx, first, 0xCu, {first_string, first});
-    const u32 second = word(rt, pair + 4u);
-    if (second == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6304u});
+    call_virtual(game, first, 0xCu, {first_string, first});
+    const u32 second = word(game, pair + 4u);
+    if (second == 0u) gt_core_null_object_check(game);
     const u32 second_string = frame.at(0x4u);
-    call_virtual(rt, ctx, second, 0xCu, {second_string, second});
-    call(rt, ctx, 0x089C8C70u, {handle, first_string, second_string});
-    const u32 second_text = word(rt, second_string);
-    give(ctx, 0x08D70000u);  // the upper half of the empty header's address
-    release_string_071(rt, ctx, second_text, frame.at(0x1u));
-    release_string_071(rt, ctx, word(rt, first_string), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {holder});
+    call_virtual(game, second, 0xCu, {second_string, second});
+    func_089C8C70(game, handle, first_string, second_string);
+    const u32 second_text = word(game, second_string);
+      // the upper half of the empty header's address
+    release_string_071(game.rt, game.ctx, second_text, frame.at(0x1u));
+    release_string_071(game.rt, game.ctx, word(game, first_string), frame.at(0u));
+    return gt_core_holder_destroy(game, holder);
 }
 
 // Constructor of the object at a0: base class, vtable 0x08CBB888, its empty lists, two new 0x38-byte members named by the
 // strings at 0x08CA63AC / 0x08CA63BC, default settings, then runs every registered initialiser.
-void func_089C99DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
     const u32 first_name = frame.at(0x8u);
-    call(rt, ctx, 0x08A76ACCu, {object});
+    func_08A76ACC(game, object);
 
-    put(rt, object, 0x08CBB888u);
+    put(game, object, 0x08CBB888u);
     const u32 map_header = object + 0x18u;
-    put(rt, object + 0x24u, map_header);
-    put(rt, object + 0x20u, map_header);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x1Cu, 0u);
+    put(game, object + 0x24u, map_header);
+    put(game, object + 0x20u, map_header);
+    put(game, object + 0x28u, 0u);
+    put(game, object + 0x18u, 0u);
+    put(game, object + 0x1Cu, 0u);
     const u32 list = object + 0x30u;
-    put(rt, object + 0x30u, list);
-    put(rt, object + 0x2Cu, 0u);
-    put(rt, list + 4u, list);
-    call(rt, ctx, 0x08977AE4u, {object + 0x38u, 0x08CF6ED8u, list, map_header});
+    put(game, object + 0x30u, list);
+    put(game, object + 0x2Cu, 0u);
+    put(game, list + 4u, list);
+    func_08977AE4(game, object + 0x38u, 0x08CF6ED8u);
 
-    call(rt, ctx, 0x08A69B3Cu, {first_name, 0x08CA63ACu});
-    const u32 first_block = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call(rt, ctx, 0x08A7E914u, {first_block, first_name});
-    put(rt, frame.at(0xCu), first_block);
-    call(rt, ctx, 0x08A76AB4u, {object + 0x3Cu, frame.at(0xCu)});
-    call(rt, ctx, 0x08A69D68u, {first_name});
+    func_08A69B3C(game, first_name, 0x08CA63ACu);
+    const u32 first_block = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, first_block, first_name);
+    put(game, frame.at(0xCu), first_block);
+    func_08A76AB4(game, object + 0x3Cu, frame.at(0xCu));
+    func_08A69D68(game, first_name);
 
     const u32 second_name = frame.at(0u);
-    call(rt, ctx, 0x08A69B3Cu, {second_name, 0x08CA63BCu});
-    const u32 second_block = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call(rt, ctx, 0x08A7E914u, {second_block, second_name});
-    put(rt, frame.at(0x4u), second_block);
-    call(rt, ctx, 0x08A76AB4u, {object + 0x40u, frame.at(0x4u)});
-    call(rt, ctx, 0x08A69D68u, {second_name});
+    func_08A69B3C(game, second_name, 0x08CA63BCu);
+    const u32 second_block = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, second_block, second_name);
+    put(game, frame.at(0x4u), second_block);
+    func_08A76AB4(game, object + 0x40u, frame.at(0x4u));
+    func_08A69D68(game, second_name);
 
     constexpr u32 defaults = 0x08C8CC74u;
-    const u32 last_default = word(rt, defaults + 0x1Cu);
+    const u32 last_default = word(game, defaults + 0x1Cu);
     u32 values[7];
-    for (u32 i = 0u; i < 7u; ++i) values[i] = word(rt, defaults + i * 4u);
-    put8(rt, object + 0x46u, 1u);
-    put8(rt, object + 0x44u, 0u);
-    put8(rt, object + 0x45u, 0u);
-    put8(rt, object + 0x47u, 0u);
+    for (u32 i = 0u; i < 7u; ++i) values[i] = word(game, defaults + i * 4u);
+    put8(game, object + 0x46u, 1u);
+    put8(game, object + 0x44u, 0u);
+    put8(game, object + 0x45u, 0u);
+    put8(game, object + 0x47u, 0u);
     const u32 second_map_header = object + 0x4Cu;
-    put(rt, object + 0x58u, second_map_header);
-    put(rt, object + 0x5Cu, 0u);
-    put(rt, object + 0x4Cu, 0u);
-    put(rt, object + 0x50u, 0u);
-    put(rt, object + 0x54u, second_map_header);
-    put(rt, object + 0x7Cu, last_default);
-    for (u32 i = 0u; i < 7u; ++i) put(rt, object + 0x60u + i * 4u, values[i]);
+    put(game, object + 0x58u, second_map_header);
+    put(game, object + 0x5Cu, 0u);
+    put(game, object + 0x4Cu, 0u);
+    put(game, object + 0x50u, 0u);
+    put(game, object + 0x54u, second_map_header);
+    put(game, object + 0x7Cu, last_default);
+    for (u32 i = 0u; i < 7u; ++i) put(game, object + 0x60u + i * 4u, values[i]);
 
-    u32 node = call(rt, ctx, 0x0897D4ACu,
-                    {0u, second_map_header, last_default, values[0], values[1], values[2], values[3], values[4]});
+    u32 node = func_0897D4AC(game, 0u);
     if (node == 0u) return;
     // 0x0897D4AC leaves its guard's address in a0, which the first initialiser receives.
-    call_pointer(rt, ctx, word(rt, node + 4u), {0x08CF4098u});
-    for (node = word(rt, node + 0xCu); node != 0u; node = word(rt, node + 0xCu)) {
-        call_pointer(rt, ctx, word(rt, node + 4u));
+    call_pointer(game, word(game, node + 4u), {0x08CF4098u});
+    for (node = word(game, node + 0xCu); node != 0u; node = word(game, node + 0xCu)) {
+        call_pointer(game, word(game, node + 4u), {});
     }
 }
 
 // For a positive mode (a2): makes an object from the handle of `key` (a1) and the object in holder (a3), `count` times
 // (1, or what the virtual +0x30 of holder[1] says for mode 2), and stores it in the smart pointer `destination` (a0).
-void func_089CA118(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destination, u32 key, s32 mode, u32 holder)) {
+    Frame frame(game, 0x40u);
     const u32 made = frame.at(0x8u);
-    call(rt, ctx, 0x089B395Cu, {made, 0x08CF6ED8u});
+    func_089B395C(game, made, 0x08CF6ED8u);
     const u32 handle_holder = frame.at(0xCu);
     if (mode > 0) {
-        call(rt, ctx, 0x089C5850u, {handle_holder, key});
+        func_089C5850(game, handle_holder, key);
         u32 count = 1u;
         if (mode == 2) {
-            const u32 counted = word(rt, holder + 4u);
-            if (counted == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6304u});
-            count = call_virtual(rt, ctx, counted, 0x30u, {counted});
+            const u32 counted = word(game, holder + 4u);
+            if (counted == 0u) gt_core_null_object_check(game);
+            count = call_virtual(game, counted, 0x30u, {counted}).v0;
         }
-        const u32 handle = word(rt, handle_holder);
-        if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08CA63A0u});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6304u});
+        const u32 handle = word(game, handle_holder);
+        if (handle == 0u) gt_core_null_object_check(game);
+        const u32 object = word(game, holder);
+        if (object == 0u) gt_core_null_object_check(game);
         const u32 name = frame.at(0x4u);
-        call_virtual(rt, ctx, object, 0xCu, {name, object});
-        call(rt, ctx, 0x089C9F24u, {handle, made, name, count});
-        const u32 name_text = word(rt, name);
-        give(ctx, 0x08D74FD0u);
-        release_string_071(rt, ctx, name_text, frame.at(0u));
-        if (destination != made) call(rt, ctx, guest::holder_reset, {destination, word(rt, made)});
-        call(rt, ctx, guest::holder_destroy, {handle_holder});
+        call_virtual(game, object, 0xCu, {name, object});
+        func_089C9F24(game, handle, made, name, count);
+        const u32 name_text = word(game, name);
+        release_string_071(game.rt, game.ctx, name_text, frame.at(0u));
+        if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
+        gt_core_holder_destroy(game, handle_holder);
     }
-    call(rt, ctx, guest::holder_destroy, {made});
+    return gt_core_holder_destroy(game, made);
 }
 
 // Copies into `destination` (a1) the characters of the string built from `source` (a0) that fill columns `start` (a3) to
 // `end` (t0), if they are at most `limit` (a2) bytes. A character's byte length comes from the table at 0x08C9316C.
-void func_089CC0E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const s32 limit = signed_of(argument(ctx, 2));
-    const s32 start = signed_of(argument(ctx, 3));
-    const u32 end = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, u32 source, u32 destination, s32 limit, s32 start, u32 end)) {
+    Frame frame(game, 0x30u);
     constexpr u32 character_lengths = 0x08C9316Cu;
-    put8(rt, destination, 0u);
-    call(rt, ctx, 0x089CC040u, {frame.at(0x4u), source});
-    const u32 text = word(rt, frame.at(0x4u));
-    const s32 length = s32_at(rt, text - 0xCu);
+    put8(game, destination, 0u);
+    func_089CC040(game, frame.at(0x4u), source);
+    const u32 text = word(game, frame.at(0x4u));
+    const s32 length = s32_at(game, text - 0xCu);
 
     u32 cursor = text;
     bool inside = true;
     s32 first_byte = 0;
     for (s32 column = 0; inside && column < start; ++column) {
-        const s32 size = s8_at(rt, character_lengths + u8_at(rt, cursor));
+        const s32 size = s8_at(game, character_lengths + u8_at(game, cursor));
         first_byte += size;
         inside = first_byte < length;
         cursor += static_cast<u32>(size);
@@ -244,7 +243,7 @@ void func_089CC0E0(Runtime &rt, AllegrexContext &ctx) {
     s32 end_byte = first_byte;
     const s32 columns = signed_of(end - static_cast<u32>(start));
     for (s32 column = 0; inside && column < columns; ++column) {
-        const s32 size = s8_at(rt, character_lengths + u8_at(rt, cursor));
+        const s32 size = s8_at(game, character_lengths + u8_at(game, cursor));
         end_byte += size;
         inside = end_byte < length;
         cursor += static_cast<u32>(size);
@@ -252,72 +251,59 @@ void func_089CC0E0(Runtime &rt, AllegrexContext &ctx) {
     if (inside && limit >= end_byte - first_byte) {
         const s32 bytes = end_byte - first_byte;
         for (s32 i = 0; i < bytes; ++i) {
-            put8(rt, destination + static_cast<u32>(i), u8_at(rt, text + static_cast<u32>(first_byte + i)));
+            put8(game, destination + static_cast<u32>(i), u8_at(game, text + static_cast<u32>(first_byte + i)));
         }
     }
-    release_string_071(rt, ctx, text, frame.at(0u));
+    release_string_071(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Under the heap lock, takes the smart pointer at object+0x154 (a0) and empties it, detaches `listener` (a1) from it,
 // attaches the one in `next` (a2) and `listener` to that, then stores `next` in the object.
-void func_089CDA4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 listener = argument(ctx, 1);
-    const u32 next = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, u32 object, u32 listener, u32 next)) {
+    Frame frame(game, 0x40u);
     constexpr u32 empty_holder = 0x08CF6ED8u;
     constexpr u32 mutex = 0x08CF5134u;
     const u32 previous = frame.at(0x4u);
     const u32 slot = object + 0x154u;
-    call(rt, ctx, 0x08969188u, {previous, empty_holder});
-    const u32 saved_state = word(rt, object + 0x198u);
-    call(rt, ctx, guest::heap_lock, {mutex});
-    if (previous != slot) call(rt, ctx, guest::holder_reset, {previous, word(rt, slot)});
-    put(rt, object + 0x198u, 0xFFFFFFFFu);
+    func_08969188(game, previous, empty_holder);
+    const u32 saved_state = word(game, object + 0x198u);
+    gt_libc_page_heap_heap_lock(game, mutex);
+    if (previous != slot) gt_core_holder_reset(game, previous, word(game, slot));
+    put(game, object + 0x198u, 0xFFFFFFFFu);
     const u32 empty = frame.at(0u);
-    call(rt, ctx, 0x08969188u, {empty, empty_holder});
-    if (slot != empty) call(rt, ctx, guest::holder_reset, {slot, word(rt, empty)});
-    call(rt, ctx, guest::holder_destroy, {empty});
-    call(rt, ctx, guest::heap_unlock, {mutex});
+    func_08969188(game, empty, empty_holder);
+    if (slot != empty) gt_core_holder_reset(game, slot, word(game, empty));
+    gt_core_holder_destroy(game, empty);
+    gt_libc_page_heap_heap_unlock(game, mutex);
 
-    u32 old_object = word(rt, previous);
+    u32 old_object = word(game, previous);
     if (old_object != 0u) {
         if (listener != 0u) {
-            call(rt, ctx, 0x089BA4D8u, {old_object, listener});
-            old_object = word(rt, previous);
+            func_089BA4D8(game, old_object, listener);
+            old_object = word(game, previous);
         }
-        if (old_object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6984u});
-        call(rt, ctx, 0x089BA6CCu, {old_object, 0u});
+        if (old_object == 0u) gt_core_null_object_check(game);
+        func_089BA6CC(game, old_object, 0u);
     }
-    if (word(rt, next) != 0u) {
+    if (word(game, next) != 0u) {
         const u32 added = frame.at(0x8u);
-        call(rt, ctx, 0x08969178u, {added, next});
-        u32 new_object = word(rt, added);
-        if (new_object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6984u});
-        call(rt, ctx, 0x089BA6CCu, {new_object, object + 0xE8u});
-        new_object = word(rt, added);
+        func_08969178(game, added, next);
+        u32 new_object = word(game, added);
+        if (new_object == 0u) gt_core_null_object_check(game);
+        func_089BA6CC(game, new_object, object + 0xE8u);
+        new_object = word(game, added);
         if (listener != 0u) {
-            if (new_object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6984u});
-            call(rt, ctx, 0x089BAA60u, {new_object, listener});
+            if (new_object == 0u) gt_core_null_object_check(game);
+            func_089BAA60(game, new_object, listener);
         }
-        call(rt, ctx, guest::holder_destroy, {added});
+        gt_core_holder_destroy(game, added);
     }
-    call(rt, ctx, guest::heap_lock, {mutex});
-    if (slot != next) call(rt, ctx, guest::holder_reset, {slot, word(rt, next)});
-    give(ctx, 1u);
-    put8(rt, object + 0x1C4u, 1u);
-    put(rt, object + 0x198u, saved_state);
-    call(rt, ctx, guest::heap_unlock, {mutex});
-    call(rt, ctx, guest::holder_destroy, {previous});
+    gt_libc_page_heap_heap_lock(game, mutex);
+    if (slot != next) gt_core_holder_reset(game, slot, word(game, next));
+    put8(game, object + 0x1C4u, 1u);
+    put(game, object + 0x198u, saved_state);
+    gt_libc_page_heap_heap_unlock(game, mutex);
+    gt_core_holder_destroy(game, previous);
 }
 
-} // namespace st_089C8680
 } // namespace gt::game
-
-GT_DECOMP(0x089C8680u, gt::game::st_089C8680::func_089C8680, gt::ReturnKind::Word);
-GT_DECOMP(0x089C8818u, gt::game::st_089C8680::func_089C8818, gt::ReturnKind::Word);
-GT_DECOMP(0x089C8EE0u, gt::game::st_089C8680::func_089C8EE0, gt::ReturnKind::Word);
-GT_DECOMP(0x089C99DCu, gt::game::st_089C8680::func_089C99DC, gt::ReturnKind::Word);
-GT_DECOMP(0x089CA118u, gt::game::st_089C8680::func_089CA118, gt::ReturnKind::Word);
-GT_DECOMP(0x089CC0E0u, gt::game::st_089C8680::func_089CC0E0, gt::ReturnKind::Void);
-GT_DECOMP(0x089CDA4Cu, gt::game::st_089C8680::func_089CDA4C, gt::ReturnKind::Word);

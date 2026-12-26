@@ -1,0 +1,96 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// pair_virtual(this, pair *a, pair *b) with the member's vtable slot: a and b copied to the stack (a at +0x10, b at
+// +8), then this's virtual at that slot runs with (this, &a copy, &b copy); t2-t5 and v1 hold the words as the
+// original leaves them.
+u32 pair_virtual(Game &game, u32 self, u32 a1_given, u32 a2, u32 slot) {
+    const u32 table = word(game, self);
+    const u32 b0 = word(game, a2);
+    const u32 a1 = word(game, a1_given + 4u);
+    const u32 a0 = word(game, a1_given);
+    const u32 b1 = word(game, a2 + 4u);
+    Frame frame(game, 0x40u);
+    put(game, frame.at(0x14u), a1);
+    put(game, frame.at(0x10u), a0);
+    put(game, frame.at(0xCu), b1);
+    put(game, frame.at(8u), b0);
+    const u32 target = word(game, table + slot);
+    return call_pointer(game, target, {self, frame.at(0x10u), frame.at(8u)}).v0;
+}
+
+} // namespace
+
+// Templates of their families (the members are the batch 145 rows below).
+GT_FUNCTION(0x08C59774u, func_08C59774, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 8u);
+}
+
+GT_FUNCTION(0x08C597CCu, func_08C597CC, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 12u);
+}
+
+GT_FUNCTION(0x08C59824u, func_08C59824, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 16u);
+}
+
+GT_FUNCTION(0x08C5987Cu, func_08C5987C, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 20u);
+}
+
+GT_FUNCTION(0x08C598D4u, func_08C598D4, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 24u);
+}
+
+GT_FUNCTION(0x08C5992Cu, func_08C5992C, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 28u);
+}
+
+GT_FUNCTION(0x08C59984u, func_08C59984, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 32u);
+}
+
+GT_FUNCTION(0x08C599DCu, func_08C599DC, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 36u);
+}
+
+GT_FUNCTION(0x08C59A34u, func_08C59A34, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 40u);
+}
+
+GT_FUNCTION(0x08C59A8Cu, func_08C59A8C, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 44u);
+}
+
+GT_FUNCTION(0x08C59AE4u, func_08C59AE4, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 48u);
+}
+
+GT_FUNCTION(0x08C5A378u, func_08C5A378, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 12u);
+}
+
+GT_FUNCTION(0x08C5A3D0u, func_08C5A3D0, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 16u);
+}
+
+GT_FUNCTION(0x08C5A428u, func_08C5A428, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 20u);
+}
+
+GT_FUNCTION(0x08C5A480u, func_08C5A480, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 24u);
+}
+
+GT_FUNCTION(0x08C5A4D8u, func_08C5A4D8, Word, (Game &game, u32 self, u32 a1_given, u32 a2)) {
+    return pair_virtual(game, self, a1_given, a2, 28u);
+}
+
+} // namespace gt::game

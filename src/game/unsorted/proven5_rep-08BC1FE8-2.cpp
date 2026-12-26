@@ -29,19 +29,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// A `lb`: the byte sign-extended to 32 bits.
-inline u32 signed_byte(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-inline s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
 // A guest call whose results stay in the registers like the original's: v0 / v1 / f0 of the callee are what the next
 // instruction sees, and a callee that sets no v0 hands the previous one on to the code after it.
 inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
@@ -56,35 +43,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
                              std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, address, arguments, {});
 }
-// The same with the argument registers written like the original writes them before the jal.
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, {}).v0;
-}
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The value-object end of a message: the temporary at frame +4 is assigned to `target` (skipped when the target IS
-// that temporary) and destroyed; 0x08A5BAD8 assigns, 0x08A5B9EC destroys.
-void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08A1C408 (a0 = the destination value object): build the value object at sp+4 through 0x08A1C370, report a null
 // word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
@@ -105,54 +63,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 // store the vtable 0x08CD91A0 at +0, initialise the six 0x2C-byte sub-objects at +0x18D4..+0x19B0 through
 // 0x08B28D34, and clear +0x19FC (word), +0x19DC / +0x19DD (bytes) and +0x19E4..+0x19F0 (four words).
 // v0 = the last 0x08B28D34 result (nothing after the calls writes v0).
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08B5AADC .. 0x08B5B2DC (a0 = a C string): the libstdc++-style report that builds a string cell at sp+4 from a0
-// (0x08C74A68(temporary, a0, &byte)), allocates the 8-byte message object (0x08B61E98(8)), builds it from the cell
-// (the per-function constructor), then throws it with 0x08B62498(object, message, callback) — which never returns
-// (`tools.disasm` ends it without a `jr $ra`), the same message at both call sites. The cell is released on the way
-// (0x08B60804(data - 4, -1), and 0x08C74884(cell, sp) when the count is not positive) unless it is the shared empty
-// cell 0x08D77498.
-// Note: after the first throw the asm would loop back into the release while the count stays positive; that path is
-// unreachable because the callee does not return, and it is not reproduced.
-void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u32 callback) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x08C74A68u, {temporary, self, frame.at(1u)});
-    const u32 object = call_set(rt, ctx, 0x08B61E98u, {8u});
-    call_set(rt, ctx, build, {object, temporary});
-    const u32 data = word(rt, temporary);
-    const u32 cell = data - 0xCu;
-    if (cell == 0x08D77498u) call_set(rt, ctx, 0x08B62498u, {object, message, callback});
-    const u32 references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(references) <= 0) call_set(rt, ctx, 0x08C74884u, {cell, frame.at(0u)});
-    call_set(rt, ctx, 0x08B62498u, {object, message, callback});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08BC1FE8 (a0 = the object): s0 = object->+0x10, lock = s0 + 0x6C, table = s0 + 8. Lock (0x08B34888), refill
-// the table with object->+0xC (0x08B2CE7C), and when 0x08B2D1A8(table) equals s0->+0x68 run 0x08B34CA0(lock);
-// unlock (0x08B34B24). Then a tail jump to 0x08BBEA18(object->+0x10 + 0x98, s0).
-// Branches: the equality (0x08B34CA0 is not run when they differ).
-void func_08BC1FE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 owner;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        owner = word(rt, self + 0x10u);
-        const u32 source = word(rt, self + 0xCu);  // s2: loaded before the lock call
-        const u32 lock = owner + 0x6Cu;
-        call_set(rt, ctx, 0x08B34888u, {lock});
-        call_set(rt, ctx, 0x08B2CE7Cu, {owner + 8u, source});
-        const u32 table_answer = call_set(rt, ctx, 0x08B2D1A8u, {owner + 8u});
-        if (table_answer == word(rt, owner + 0x68u)) {  // the asm loads owner->+0x68 after the call returns
-            call_set(rt, ctx, 0x08B34CA0u, {lock});
-        }
-        call_set(rt, ctx, 0x08B34B24u, {lock});
-    }
-    tail_call(ctx, 0x08BBEA18u, {word(rt, self + 0x10u) + 0x98u, owner});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08C064C8 (a0 = self, a1 = the object, a2 = the extra argument): the two-table dispatch of a pointer-to-member
@@ -272,4 +182,3 @@ void func_08BC1FE8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p5::name, gt::ReturnKind::kind)
-NEW183(0x08BC1FE8u, func_08BC1FE8, Word);

@@ -1,0 +1,77 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Writes to `out` a copy of the string of `source` with the 26 letters starting at `first_letter` shifted by `delta`.
+void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) {
+    Frame frame(game, 0x30u);
+    const u32 string_slot = frame.at(4u);
+    const u32 holder = func_08A6BF80(game, source);
+    func_08B85EB8(game, string_slot, word(game, holder), frame.at(1u));
+    u32 data = word(game, string_slot);
+    const s32 length = s32_at(game, data - 0xCu);
+    if (length > 0) {
+        u32 converted = 0u;
+        u32 index = 0u;
+        do {
+            bool past_end = index != 0u && !(index < word(game, data - 0xCu));
+            if (!past_end) {
+                if (s32_at(game, data - 4u) >= 0) {
+                    func_08B88FF8(game, string_slot);
+                    data = word(game, string_slot);
+                }
+                const u32 character = static_cast<u32>(s8_at(game, data + index));
+                if (((character - first_letter) & 0xFFu) >= 0x1Au) {
+                    ++index;
+                    data = word(game, string_slot);
+                    continue;
+                }
+                converted = static_cast<u32>(static_cast<s32>(static_cast<s8>(character + delta)));
+                past_end = !(index < word(game, data - 0xCu));
+            }
+            u32 header = data - 0xCu;
+            if (past_end) {
+                // Out of range: the original goes on with what the call returns, and with its argument as the text.
+                header = static_cast<u32>(func_08B5AEDC(game, 0x08CB0794u));
+                data = 0x08CB0794u;
+            }
+            if (s32_at(game, header + 8u) >= 0) {
+                func_08B88FF8(game, string_slot);
+                data = word(game, string_slot);
+            }
+            put8(game, data + index, converted);
+            ++index;
+            data = word(game, string_slot);
+        } while (static_cast<u32>(length) != index);
+    }
+    func_08A6D2D4(game, out, string_slot);
+    data = word(game, string_slot);
+    const u32 representation = data - 0xCu;
+    if (representation != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, representation);
+    }
+}
+
+} // namespace
+
+// Writes to `out` the string of `source` in upper case.
+GT_FUNCTION(0x08A6F888u, func_08A6F888, Void, (Game &game, u32 out, u32 source)) {
+    convert_case(game, out, source, 0x61u, 0xFFFFFFE0u);
+}
+
+// Writes to `out` the string of `source` in lower case.
+GT_FUNCTION(0x08A6FA6Cu, func_08A6FA6C, Void, (Game &game, u32 out, u32 source)) {
+    convert_case(game, out, source, 0x41u, 0x20u);
+}
+
+} // namespace gt::game

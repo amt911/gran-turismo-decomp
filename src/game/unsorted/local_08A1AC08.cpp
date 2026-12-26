@@ -1,0 +1,114 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The object held by the holder, after the null check of the shared pointer (which only reports, the value is used either way).
+u32 checked_target(Game &game, u32 self) {
+    const u32 target = word(game, self);
+    if (target == 0u) gt_core_null_object_check(game);
+    return target;
+}
+
+// On first use (guard byte) fills the table with the results of the builders, then adds every word of it up to the first zero to
+// the object held by self.
+template <u32 Count>
+void add_table_words(Game &game, u32 self, u32 guard, u32 table, u32 (*const (&builders)[Count])(Game &)) {
+    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        for (u32 index = 0u; index < Count; ++index) put(game, table + index * 4u, builders[index](game));
+        func_08B64494(game, guard);
+    }
+    if (word(game, table) == 0u) return;
+    u32 entry = table;
+    do {
+        const u32 target = checked_target(game, self);
+        func_08A7CC30(game, target, word(game, entry));
+        entry += 4u;
+    } while (word(game, entry) != 0u);
+}
+
+// Builds a value object at `temporary`, hands it to the object held by self and destroys it.
+template <typename Maker>
+void add_value(Game &game, u32 self, u32 temporary, Maker make) {
+    const u32 target = checked_target(game, self);
+    make(game, temporary);
+    func_08A7CE50(game, target, temporary);
+    gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace
+
+// Registers the eight table words (table 0x08CF63E8, guard 0x08CF63E0) and eight value objects with the object held by self,
+// then runs five more steps on self.
+GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    static constexpr u32 (*builders[8])(Game &) = {func_08A2A110, func_08A2379C, func_08A21E28, func_08A214C8,
+                                                   func_08A20814, func_08A1CAD0, func_08A1C0B0, func_08A1B2DC};
+    add_table_words(game, self, 0x08CF63E0u, 0x08CF63E8u, builders);
+    add_value(game, self, frame.at(0x1Cu), func_08A2982C);
+    add_value(game, self, frame.at(0x18u), func_08A29588);
+    add_value(game, self, frame.at(0x14u), func_08A1AEDC);
+    add_value(game, self, frame.at(0x10u), func_08A278B0);
+    add_value(game, self, frame.at(0xCu), func_08A270AC);
+    add_value(game, self, frame.at(0x8u), func_08A25498);
+    add_value(game, self, frame.at(0x4u), func_08A26B98);
+    add_value(game, self, frame.at(0x0u), func_08A20010);
+    func_08A2A724(game, self);
+    func_08A2A824(game, self);
+    func_08A2A5F8(game, self);
+    func_08A2A950(game, self);
+    return func_08A1ED68(game, self);
+}
+
+// The same shape with 19 table words (table 0x08CF65B8, guard 0x08CF65A0) and four value objects, followed by the update
+// functions on self.
+GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    static constexpr u32 (*builders[19])(Game &) = {func_08A443E0, func_08A43C90, func_08A40AD0, func_08A40ADC, func_08A3E9A4,
+                                                    func_08A3D6CC, func_08A3A2CC, func_08A398B0, func_08A38A2C, func_08A37D0C,
+                                                    func_08A34D34, func_08A3309C, func_08A32264, func_08A3CB38, func_08A34088,
+                                                    func_08A2DDA0, func_08A2D108, func_08A31CBC, func_08A36D2C};
+    add_table_words(game, self, 0x08CF65A0u, 0x08CF65B8u, builders);
+    const u32 found = func_08A2C248(game);
+    func_08AA3040(game, found, self);
+    func_08A4A3A0(game, self);
+    func_08A47388(game, self);
+    func_08A46DCC(game, self);
+    add_value(game, self, frame.at(0xCu), func_08A2C594);
+    add_value(game, self, frame.at(0x8u), func_08A3D394);
+    add_value(game, self, frame.at(0x4u), func_08A30AC8);
+    add_value(game, self, frame.at(0x0u), func_08A2D068);
+    func_08A46340(game, self);
+    func_08A46B74(game, self);
+    func_08A4691C(game, self);
+    func_08A46A48(game, self);
+    func_08A46CA0(game, self);
+    func_08A459E0(game, self);
+    func_08A45B0C(game, self);
+    func_08A45C38(game, self);
+    func_08A45D64(game, self);
+    func_08A45E90(game, self);
+    func_08A45FBC(game, self);
+    func_08A460E8(game, self);
+    func_08A458B4(game, self);
+    func_08A46214(game, self);
+    func_08A45404(game, self);
+    func_08A45788(game, self);
+    func_08A45530(game, self);
+    return func_08A4565C(game, self);
+}
+
+} // namespace gt::game

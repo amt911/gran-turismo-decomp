@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B42E74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -56,125 +59,112 @@ void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, status != 0u ? 1u : 0u);
 }
 
+} // namespace st_08B42E74
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B42E74;
+
 // With a1 (short) below 0x20 and a2 (short) non-negative: asks the object's virtual +0xA0 and sends a 0xC-byte block on
 // the stack (inverse of that answer, -1, a1, a2) to 0x08B42A90(this, 0x4E2B, block, 0xC, 1, 1, 0, 0). Else v0 = 0.
-void func_08B43370(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = argument(ctx, 0);
-    const u32 small = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 1))));
-    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 2))));
+GT_FUNCTION(0x08B43370u, func_08B43370, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+    Frame frame(game, 0x20u);
+    const u32 small = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
+    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
     if (signed_of(small) < 0x20 && signed_of(length) >= 0) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), 0u);
-        const u32 answer = call_virtual(rt, ctx, self, 0xA0u, {self});
-        put8(rt, frame.at(0u), answer ^ 1u);
-        put(rt, frame.at(4u), 0xFFFFFFFFu);
-        put16(rt, frame.at(8u), small);
-        put16(rt, frame.at(0xAu), length);
-        call(rt, ctx, 0x08B42A90u, {self, 0x4E2Bu, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u});
-    } else {
-        give(ctx, 0u);
+        put(game, frame.at(0u), 0u);
+        put(game, frame.at(4u), 0u);
+        put(game, frame.at(8u), 0u);
+        const u32 answer = call_virtual(game, self, 0xA0u, {self}).v0;
+        put8(game, frame.at(0u), answer ^ 1u);
+        put(game, frame.at(4u), 0xFFFFFFFFu);
+        put16(game, frame.at(8u), small);
+        put16(game, frame.at(0xAu), length);
+        func_08B42A90(game, self, 0x4E2Bu, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u);
     }
 }
 
 // When t0 is 0xC, the record's half +8 (unsigned) is below 0x20 and its half +0xA is non-negative and self's entry at
 // self + 0x948 + 2*half is zero: calls 0x08B40B48(self, half+8, half+0xA) and tail-calls 0x08B43370(self, the halves).
 // Otherwise v0 = 0xC, 2*half or that entry.
-void func_08B434D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 3);
-    const u32 tag = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, 0x0Cu);
+GT_FUNCTION(0x08B434D0u, func_08B434D0, Void, (Game &game, u32 self, u32, u32, u32 record, u32 tag)) {
+    Frame frame(game, 0x10u);
     if (tag != 0x0Cu) return;
-    const u32 index = u16_at(rt, record + 8u);
+    const u32 index = u16_at(game, record + 8u);
     const u32 doubled = index << 1;
-    give(ctx, doubled);
     if (index >= 0x20u) return;
-    const s32 length = s16_at(rt, record + 0xAu);
-    give(ctx, doubled + self);
+    const s32 length = s16_at(game, record + 0xAu);
     if (length < 0) return;
-    const u32 entry = static_cast<u32>(s16_at(rt, self + doubled + 0x948u));
-    give(ctx, entry);
+    const u32 entry = static_cast<u32>(s16_at(game, self + doubled + 0x948u));
     if (entry != 0u) return;
-    call(rt, ctx, 0x08B40B48u, {self, index & 0xFFFFu, static_cast<u32>(length)});
-    tail_call(ctx, 0x08B43370u, {self, static_cast<u32>(s16_at(rt, record + 8u)), static_cast<u32>(s16_at(rt, record + 0xAu))});
+    func_08B40B48(game, self, index & 0xFFFFu, static_cast<u32>(length));
+    frame.close();
+    func_08B43370(game, self, static_cast<u32>(s16_at(game, record + 8u)), static_cast<u32>(s16_at(game, record + 0xAu)));
 }
 
 // With a1 (short) below 0x20 and the table half at self + 0x948 + 2*a1 equal to the virtual +0x90 answer: when the
 // virtual +0xA0 answers nonzero calls 0x08B40B48 and 0x08B43370 and returns 1; else sends 0x08B429D0(self, 0xA, block, 0xC, 1).
 // Otherwise returns 0. a0 = self.
-void func_08B44348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 1))));
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, u32 self, u32 a1)) {
+    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
+    Frame frame(game, 0x30u);
     if (signed_of(index) >= 0x20) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    const u32 expected = static_cast<u32>(s16_at(rt, self + (index << 1) + 0x948u));
-    if (expected != call_virtual(rt, ctx, self, 0x90u, {self})) {
-        give(ctx, 0u);
-        return;
+    const u32 expected = static_cast<u32>(s16_at(game, self + (index << 1) + 0x948u));
+    if (expected != call_virtual(game, self, 0x90u, {self}).v0) {
+        return 0u;
     }
-    const u32 available = call_virtual(rt, ctx, self, 0xA0u, {self});
+    const u32 available = call_virtual(game, self, 0xA0u, {self}).v0;
     if (available != 0u) {
-        call(rt, ctx, 0x08B40B48u, {self, index, 0u, 0xCu, 1u});
-        call(rt, ctx, 0x08B43370u, {self, index, static_cast<u32>(s16_at(rt, self + (index << 1) + 0x948u))});
-        give(ctx, 1u);
-        return;
+        func_08B40B48(game, self, index, 0u);
+        func_08B43370(game, self, index, static_cast<u32>(s16_at(game, self + (index << 1) + 0x948u)));
+        return 1u;
     }
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0u), 0u);
-    put16(rt, frame.at(8u), index);
-    put(rt, frame.at(4u), 0u);
-    put16(rt, frame.at(0xAu), 0u);
-    const u32 answer = call(rt, ctx, 0x08B429D0u, {self, 0xAu, frame.at(0u), 0xCu, 1u});
-    give(ctx, answer);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0u), 0u);
+    put16(game, frame.at(8u), index);
+    put(game, frame.at(4u), 0u);
+    put16(game, frame.at(0xAu), 0u);
+    const u32 answer = func_08B429D0(game, self, 0xAu, frame.at(0u), 0xCu, 1u);
+    return answer;
 }
 
 // Looks up the record of the block at this + 0x8DC for word(request) (0x08B3F210) or request + 0x1A (0x08B3F144); a
 // record whose word +8 differs from word(request) returns 0. With virtual +0xA0 nonzero and a record, the three words go
 // into a 0x58-byte frame block (0x08B3F478/0x08B36018/0x08B3E7FC) sent to 0x08B42A90(this, 0x4E25, ...) and its half +0
 // to 0x08B41F70. Then 0x08B402AC, 0x08B43A38 and 1.
-void func_08B44698(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 request = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x80u);
+GT_FUNCTION(0x08B44698u, func_08B44698, Word, (Game &game, u32 self, u32 request)) {
+    Frame frame(game, 0x80u);
     const u32 block = self + 0x8DCu;
-    u32 entry = call(rt, ctx, 0x08B3F210u, {block, word(rt, request), argument(ctx, 2)});
-    if (entry == 0u) entry = call(rt, ctx, 0x08B3F144u, {block, request + 0x1Au});
+    u32 entry = func_08B3F210(game, block, word(game, request));
+    if (entry == 0u) entry = func_08B3F144(game, block, request + 0x1Au);
     if (entry != 0u) {
-        const u32 key = word(rt, request);
-        const u32 found = word(rt, entry + 8u);
+        const u32 key = word(game, request);
+        const u32 found = word(game, entry + 8u);
         if (found != key) {
-            give(ctx, 0u);
-            return;
+            return 0u;
         }
     }
-    const bool ready = call_virtual(rt, ctx, self, 0xA0u, {self}) != 0u;
+    const bool ready = call_virtual(game, self, 0xA0u, {self}).v0 != 0u;
     if (ready) {
         if (entry != 0u) {
-            call(rt, ctx, 0x08B3F478u, {frame.at(8u)});
-            call(rt, ctx, guest::memset, {frame.at(0u), 0u, 0x58u});
-            call(rt, ctx, 0x08B3E7FCu, {frame.at(8u), entry});
-            call(rt, ctx, 0x08B42A90u, {self, 0x4E25u, frame.at(0u), 0x58u, 0u, 1u, 0u, 0u});
-            call(rt, ctx, 0x08B41F70u, {self, u16_at(rt, entry)});
+            func_08B3F478(game, frame.at(8u));
+            gt_libc_memset(game, frame.at(0u), 0u, 0x58u);
+            func_08B3E7FC(game, frame.at(8u), entry);
+            func_08B42A90(game, self, 0x4E25u, frame.at(0u), 0x58u, 0u, 1u, 0u, 0u);
+            func_08B41F70(game, self, u16_at(game, entry));
         }
     } else if (entry != 0u) {
-        call(rt, ctx, 0x08B41F70u, {self, u16_at(rt, entry)});
+        func_08B41F70(game, self, u16_at(game, entry));
     }
-    call(rt, ctx, 0x08B402ACu, {self});
-    call(rt, ctx, 0x08B43A38u, {self});
-    give(ctx, 1u);
+    func_08B402AC(game, self);
+    func_08B43A38(game, self);
+    return 1u;
 }
 
-} // namespace st_08B42E74
 } // namespace gt::game
 
 GT_DECOMP(0x08B42E74u, gt::game::st_08B42E74::func_08B42E74, gt::ReturnKind::Word);
-GT_DECOMP(0x08B43370u, gt::game::st_08B42E74::func_08B43370, gt::ReturnKind::Word);
-GT_DECOMP(0x08B434D0u, gt::game::st_08B42E74::func_08B434D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B44348u, gt::game::st_08B42E74::func_08B44348, gt::ReturnKind::Word);
-GT_DECOMP(0x08B44698u, gt::game::st_08B42E74::func_08B44698, gt::ReturnKind::Word);

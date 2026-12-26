@@ -45,9 +45,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return call_set(rt, ctx, target, arguments);
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // s0-s1 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:

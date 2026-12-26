@@ -1,4 +1,15 @@
 // Structured rewrites of functions from 088779F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0890.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,148 +39,143 @@ static u32 unsigned_word_312(float value) {
 
 } // namespace
 
+} // namespace st_088779F8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088779F8;
+
 // Reads a list of floats from the stream `a1` into a temporary array and, with 2 or more arguments, hands it to
 // 0x0890AF90 of the thing 0x08875878 finds for the object `a0`. The array and the reader's string are freed.
-void func_088779F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 input = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 owner = call(rt, ctx, 0x08875878u, {object, 0u});
+GT_FUNCTION(0x088779F8u, func_088779F8, Void, (Game &game, u32 object, u32 input)) {
+    Frame frame(game, 0x40u);
+    const u32 owner = func_08875878(game, object);
     if (owner == 0u) return;
 
     const u32 reader = frame.at(0x14u);
-    call(rt, ctx, 0x08AB85F0u, {reader, input});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    put(rt, frame.at(8u), 0u);     // the array: start,
-    put(rt, frame.at(0xCu), 0u);   // end,
-    put(rt, frame.at(0x10u), 0u);  // end of storage
+    func_08AB85F0(game, reader, input);
+    func_08AB856C(game, reader);
+    put(game, frame.at(8u), 0u);     // the array: start,
+    put(game, frame.at(0xCu), 0u);   // end,
+    put(game, frame.at(0x10u), 0u);  // end of storage
     while (true) {
-        const u32 item = call(rt, ctx, 0x08AB856Cu, {reader});
-        if (item == 0u || s8_at(rt, item) == 0) break;
-        const u32 low = call(rt, ctx, 0x08B77BF4u, {item});
-        const float value = call_float(rt, ctx, 0x08B71EC8u, {low, given_high(ctx)});
-        const u32 end = word(rt, frame.at(0xCu));
-        const u32 limit = word(rt, frame.at(0x10u));
-        put_float(rt, frame.at(4u), value);
+        const u32 item = func_08AB856C(game, reader);
+        if (item == 0u || s8_at(game, item) == 0) break;
+        const u64 both = func_08B77BF4(game, item);
+        const u32 low = static_cast<u32>(both);
+        const float value = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+        const u32 end = word(game, frame.at(0xCu));
+        const u32 limit = word(game, frame.at(0x10u));
+        put_float(game, frame.at(4u), value);
         if (end == limit) {
-            call(rt, ctx, 0x08B9A5C4u, {frame.at(8u), end, frame.at(4u)});
+            func_08B9A5C4(game, frame.at(8u), end, frame.at(4u));
         } else if (end == 0u) {
-            put(rt, frame.at(0xCu), end + 4u);
+            put(game, frame.at(0xCu), end + 4u);
         } else {
-            put_float(rt, end, value);
-            put(rt, frame.at(0xCu), word(rt, frame.at(0xCu)) + 4u);
+            put_float(game, end, value);
+            put(game, frame.at(0xCu), word(game, frame.at(0xCu)) + 4u);
         }
     }
 
-    if (s32_at(rt, frame.at(0x1Cu)) >= 2) {
-        const u32 values = word(rt, frame.at(8u));
-        const s32 count = signed_of(word(rt, frame.at(0xCu)) - values) >> 2;
-        call(rt, ctx, 0x0890AF90u, {owner, static_cast<u32>(count), values, name});
-    } else {
-        give(ctx, word(rt, frame.at(8u)));
+    if (s32_at(game, frame.at(0x1Cu)) >= 2) {
+        func_0890AF90(game);
     }
-    call(rt, ctx, 0x08B9A574u, {word(rt, frame.at(8u)), word(rt, frame.at(0xCu)), frame.at(1u)});
-    if (word(rt, frame.at(8u)) != 0u) call(rt, ctx, guest::free, {word(rt, frame.at(8u))});
+    func_08B9A574(game, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+    if (word(game, frame.at(8u)) != 0u) gt_libc_free(game, word(game, frame.at(8u)));
 
-    const u32 text = word(rt, frame.at(0x14u));
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, frame.at(0x14u));
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads from the stream `a1`: a first name gives (through 0x088755B4 of `a0`) a value that, with arguments left, is
 // passed to 0x08881D28 of part 2 of the thing the second name finds.
-void func_088782F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 kept = call(rt, ctx, 0x088755B4u, {self, first});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const u32 found = call(rt, ctx, 0x088756F0u, {self, 0x08CA0088u, name});
+    func_08AB85F0(game, reader, a1);
+    const u32 first = func_08AB856C(game, reader);
+    const u32 kept = func_088755B4(game, self, first);
+    const u32 name = func_08AB856C(game, reader);
+    if (s32_at(game, frame.at(0xCu)) > 0) {
+        const u32 found = func_088756F0(game, self, 0x08CA0088u, name);
         if (found != 0u) {
-            const u32 part = call(rt, ctx, 0x0886A9A0u, {found, 2u});
-            if (part != 0u) call(rt, ctx, 0x08881D28u, {part, kept});
+            const u32 part = func_0886A9A0(game, found, 2u);
+            if (part != 0u) func_08881D28(game, part, kept);
         }
     }
-    const u32 text = word(rt, frame.at(4u));
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, frame.at(4u));
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads two names from the stream `a1`; with arguments left, the first becomes an index (0x08A517A4) that is passed to
 // 0x0886F8AC of part 5 of the thing the second name finds in `a0`.
-void func_08878E14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {reader});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const s32 index = signed_of(call(rt, ctx, 0x08A517A4u, {first}));
+    func_08AB85F0(game, reader, a1);
+    func_08AB856C(game, reader);
+    const u32 second = func_08AB856C(game, reader);
+    if (s32_at(game, frame.at(0xCu)) > 0) {
+        const s32 index = signed_of(func_08A517A4(game));
         if (index >= 0) {
-            const u32 found = call(rt, ctx, 0x088756F0u, {self, 0u, second});
+            const u32 found = func_088756F0(game, self, 0u, second);
             if (found != 0u) {
-                const u32 part = call(rt, ctx, 0x0886A9A0u, {found, 5u});
-                if (part != 0u) call(rt, ctx, 0x0886F8ACu, {part, static_cast<u32>(index)});
+                const u32 part = func_0886A9A0(game, found, 5u);
+                if (part != 0u) func_0886F8AC(game);
             }
         }
     }
-    const u32 text = word(rt, frame.at(4u));
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, frame.at(4u));
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads a value and a name from the stream `a1`; with arguments left, the value goes to 0x0886F84C of what
 // 0x08B9A72C makes of part 1 of the thing the name finds in `a0`.
-void func_088790C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 token = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 value = call(rt, ctx, 0x08B77BFCu, {token});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const u32 found = call(rt, ctx, 0x088756F0u, {self, 0u, name});
+    func_08AB85F0(game, reader, a1);
+    const u32 token = func_08AB856C(game, reader);
+    func_08B77BFC(game, token);
+    const u32 name = func_08AB856C(game, reader);
+    if (s32_at(game, frame.at(0xCu)) > 0) {
+        const u32 found = func_088756F0(game, self, 0u, name);
         if (found != 0u) {
-            const u32 part = call(rt, ctx, 0x0886A9A0u, {found, 1u});
-            const u32 target = call(rt, ctx, 0x08B9A72Cu, {part});
-            if (target != 0u) call(rt, ctx, 0x0886F84Cu, {target, value});
+            const u32 part = func_0886A9A0(game, found, 1u);
+            const u32 target = func_08B9A72C(game, part);
+            if (target != 0u) func_0886F84C(game);
         }
     }
-    const u32 text = word(rt, frame.at(4u));
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, frame.at(4u));
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads from the stream `a1` and decodes a string of hex digits into single bits (digit i gives bit i & 3 of its
 // value), stored from a start position on into part 2 of an item of `a0`; a negative position sets them all instead.
-void func_08879190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(0xCu);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 start = word(rt, 0x08C8981Cu);
-    const u32 length = word(rt, 0x08C8981Cu + 4u);
-    put(rt, frame.at(4u), start);
-    put(rt, frame.at(8u), length);
-    call(rt, ctx, 0x08875658u, {self, frame.at(4u), reader, 2u});
-    const u32 digits = call(rt, ctx, 0x08AB856Cu, {reader});
+    func_08AB85F0(game, reader, a1);
+    const u32 start = word(game, 0x08C8981Cu);
+    const u32 length = word(game, 0x08C8981Cu + 4u);
+    put(game, frame.at(4u), start);
+    put(game, frame.at(8u), length);
+    func_08875658(game, self, frame.at(4u), reader, 2u);
+    const u32 digits = func_08AB856C(game, reader);
 
-    if (s32_at(rt, frame.at(0x14u)) >= 2) {
-        const u32 object = call(rt, ctx, 0x0886B2F4u, {word(rt, self)});
-        if (object != 0u && call(rt, ctx, 0x0886A950u, {object, 0x08CA008Cu}) != 0u) {
-            const u32 target = call(rt, ctx, 0x0886A9A0u, {object, 2u});
-            if (s32_at(rt, frame.at(4u)) < 0) {
-                call(rt, ctx, 0x088852C4u, {target, word(rt, frame.at(8u)) != 0u ? 1u : 0u});
-            } else if (s32_at(rt, frame.at(8u)) > 0) {
+    if (s32_at(game, frame.at(0x14u)) >= 2) {
+        const u32 object = func_0886B2F4(game, word(game, self));
+        if (object != 0u && func_0886A950(game, object, 0x08CA008Cu) != 0u) {
+            const u32 target = func_0886A9A0(game, object, 2u);
+            if (s32_at(game, frame.at(4u)) < 0) {
+                func_088852C4(game, target, word(game, frame.at(8u)) != 0u ? 1u : 0u);
+            } else if (s32_at(game, frame.at(8u)) > 0) {
                 s32 index = 0;
-                s32 character = s8_at(rt, digits);
+                s32 character = s8_at(game, digits);
                 while (character != 0) {
-                    const u32 position = word(rt, frame.at(4u)) + static_cast<u32>(index);
+                    const u32 position = word(game, frame.at(4u)) + static_cast<u32>(index);
                     const u32 code = static_cast<u32>(character);
                     const bool is_digit = code - '0' < 10u;
                     const bool is_hex = is_digit || code - 'A' < 6u || code - 'a' < 6u;
@@ -182,60 +188,58 @@ void func_08879190(Runtime &rt, AllegrexContext &ctx) {
                             value = code - case_offset - 0x37u;
                         }
                         const u32 flag = static_cast<u32>(signed_of(value) >> bit) & 1u;
-                        call(rt, ctx, 0x088852D0u, {target, position, flag, code});
+                        func_088852D0(game, target, position, flag);
                     }
-                    if (index >= s32_at(rt, frame.at(8u))) break;
-                    character = s8_at(rt, digits + static_cast<u32>(index / 4));
+                    if (index >= s32_at(game, frame.at(8u))) break;
+                    character = s8_at(game, digits + static_cast<u32>(index / 4));
                 }
             }
         }
     }
-    const u32 text = word(rt, reader);
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, reader);
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads a value from the stream `a1`; with arguments left, every element of the list of `a0` gets it through
 // 0x088758FC.
-void func_088794DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x40u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 token = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 value = call(rt, ctx, 0x08B77BFCu, {token});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const s32 count = signed_of(call(rt, ctx, 0x0886B2E0u, {word(rt, self)}));
+    func_08AB85F0(game, reader, a1);
+    const u32 token = func_08AB856C(game, reader);
+    const u32 value = func_08B77BFC(game, token);
+    if (s32_at(game, frame.at(0xCu)) > 0) {
+        const s32 count = signed_of(func_0886B2E0(game, word(game, self)));
         if (count > 0) {
             for (s32 index = 0; index != count; ++index) {
-                const u32 element = call(rt, ctx, 0x0886BC5Cu, {word(rt, self), static_cast<u32>(index)});
-                call(rt, ctx, 0x088758FCu, {self, element, value});
+                const u32 element = func_0886BC5C(game, word(game, self), static_cast<u32>(index));
+                func_088758FC(game, self, element, value);
             }
         }
     }
-    const u32 text = word(rt, reader);
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, reader);
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads an id and two numbers from the stream `a1`; with arguments left, both numbers become fixed point (x 2^20,
 // at most 0x800000) and go with the id to the handler of `a0` (virtual +8). One argument means zero for both, two
 // mean zero for the second.
-void func_08879B00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, u32 owner, u32 a1)) {
+    Frame frame(game, 0x50u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 id = call(rt, ctx, 0x08B77BFCu, {name});
-    const u32 first_token = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 first_low = call(rt, ctx, 0x08B77BF4u, {first_token});
-    const float first = call_float(rt, ctx, 0x08B71EC8u, {first_low, given_high(ctx)});
-    const u32 second_token = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 second_low = call(rt, ctx, 0x08B77BF4u, {second_token});
-    const float second = call_float(rt, ctx, 0x08B71EC8u, {second_low, given_high(ctx)});
+    func_08AB85F0(game, reader, a1);
+    const u32 name = func_08AB856C(game, reader);
+    const u32 id = func_08B77BFC(game, name);
+    const u32 first_token = func_08AB856C(game, reader);
+    const u64 both = func_08B77BF4(game, first_token);
+    const u32 first_low = static_cast<u32>(both);
+    const float first = func_08B71EC8(game, first_low, static_cast<u32>(both >> 32));
+    const u32 second_token = func_08AB856C(game, reader);
+    const u64 both_2 = func_08B77BF4(game, second_token);
+    const u32 second_low = static_cast<u32>(both_2);
+    const float second = func_08B71EC8(game, second_low, static_cast<u32>(both_2 >> 32));
 
-    const s32 arguments = s32_at(rt, frame.at(0xCu));
+    const s32 arguments = s32_at(game, frame.at(0xCu));
     if (arguments > 0) {
         u32 x = unsigned_word_312(first * 1024.0f) << 10;
         u32 y = unsigned_word_312(second * 1024.0f) << 10;
@@ -246,118 +250,89 @@ void func_08879B00(Runtime &rt, AllegrexContext &ctx) {
             if (0x00800000u < y) y = 0x00800000u;
             if (0x00800000u < x) x = 0x00800000u;
         }
-        const u32 handler = call(rt, ctx, 0x0886B080u, {word(rt, owner)});
-        if (handler != 0u) call_virtual(rt, ctx, handler, 8u, {handler, id, x, y});
+        const u32 handler = func_0886B080(game, word(game, owner));
+        if (handler != 0u) call_virtual(game, handler, 8u, {handler, id, x, y});
     }
-    const u32 text = word(rt, reader);
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    const u32 text = word(game, reader);
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads two words from the stream `a1` and applies the second to `a0` (0x088757EC), then lets 0x08879E14 read the
 // rest of the stream into `a0`.
-void func_0887A038(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x0887A038u, func_0887A038, Void, (Game &game, u32 destination, u32 source)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {reader, source});
-    call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    call(rt, ctx, 0x088757ECu, {destination, name});
-    call(rt, ctx, 0x08879E14u, {destination, source});
-    const u32 text = word(rt, reader);
-    give(ctx, 0x08D75298u);
-    release_string_312(rt, ctx, text, frame.at(0u));
+    func_08AB85F0(game, reader, source);
+    func_08AB856C(game, reader);
+    const u32 name = func_08AB856C(game, reader);
+    func_088757EC(game, destination, name);
+    func_08879E14(game, destination, source);
+    const u32 text = word(game, reader);
+    release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads two names from the stream `a1`; with arguments left, builds a new 0x7C-byte item from the second, configures
 // its part 3, connects it to the description 0x0886C798 makes of the first name and adds it to `a0`.
-void func_0887A28C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x40u);
     const u32 reader = frame.at(8u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {reader});
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {reader});
-    if (s32_at(rt, frame.at(0x10u)) > 0) {
-        const u32 owner = word(rt, self);
-        const u32 block = call(rt, ctx, 0x08B62344u, {0x7Cu});
-        call(rt, ctx, 0x0887FFBCu, {block, second, owner});
-        const u32 part = call(rt, ctx, 0x0886A9A0u, {block, 3u});
+    func_08AB85F0(game, reader, a1);
+    const u32 first = func_08AB856C(game, reader);
+    const u32 second = func_08AB856C(game, reader);
+    if (s32_at(game, frame.at(0x10u)) > 0) {
+        const u32 owner = word(game, self);
+        const u32 block = static_cast<u32>(func_08B62344(game, 0x7Cu));
+        func_0887FFBC(game, block, second, owner);
+        const u32 part = func_0886A9A0(game, block, 3u);
         if (part != 0u) {
-            const u32 flags = word(rt, part + 0x10u);
-            put(rt, part + 0xCu, 0x24u);
-            put(rt, part + 0x10u, with_bit_field(flags | 3u, 0u, 2u, 1u));
+            const u32 flags = word(game, part + 0x10u);
+            put(game, part + 0xCu, 0x24u);
+            put(game, part + 0x10u, with_bit_field(flags | 3u, 0u, 2u, 1u));
         }
-        call(rt, ctx, 0x0886C798u, {frame.at(4u), word(rt, self), first});
-        call(rt, ctx, 0x0887F7C8u, {block, word(rt, frame.at(4u))});
-        call(rt, ctx, 0x0886ADECu, {block, 1u});
-        call(rt, ctx, 0x0886B2E8u, {word(rt, self), block});
-        const u32 described = word(rt, frame.at(4u));
-        give(ctx, 0x08D70000u);
-        release_string_312(rt, ctx, described, frame.at(1u));
-    } else {
-        give(ctx, 0x08D75298u);
+        func_0886C798(game, frame.at(4u), word(game, self), first);
+        func_0887F7C8(game, block, word(game, frame.at(4u)));
+        func_0886ADEC(game, block, 1u);
+        func_0886B2E8(game, word(game, self), block);
+        const u32 described = word(game, frame.at(4u));
+        release_string_312(game.rt, game.ctx, described, frame.at(1u));
     }
-    release_string_312(rt, ctx, word(rt, reader), frame.at(0u));
+    release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
 }
 
 // Reads a name from the stream `a1`; with arguments left, the thing 0x088756F0 finds in `a0` gets (0x0886DF90) the
 // description 0x0886C798 makes of that name.
-void func_0887A830(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 reader = frame.at(8u);
-    call(rt, ctx, 0x08AB85F0u, {reader, argument(ctx, 1)});
-    const u32 name = call(rt, ctx, 0x08AB856Cu, {reader});
-    if (s32_at(rt, frame.at(0x10u)) > 0) {
-        const u32 found = call(rt, ctx, 0x088756F0u, {self, 0x08CA0084u, 0x08CA0074u});
+    func_08AB85F0(game, reader, a1);
+    const u32 name = func_08AB856C(game, reader);
+    if (s32_at(game, frame.at(0x10u)) > 0) {
+        const u32 found = func_088756F0(game, self, 0x08CA0084u, 0x08CA0074u);
         if (found != 0u) {
-            call(rt, ctx, 0x0886C798u, {frame.at(4u), word(rt, self), name});
-            call(rt, ctx, 0x0886DF90u, {found, word(rt, frame.at(4u))});
-            const u32 described = word(rt, frame.at(4u));
-            give(ctx, 0x08D70000u);
-            release_string_312(rt, ctx, described, frame.at(1u));
-        } else {
-            give(ctx, 0x08D70000u);
+            func_0886C798(game, frame.at(4u), word(game, self), name);
+            func_0886DF90(game, found, word(game, frame.at(4u)));
+            const u32 described = word(game, frame.at(4u));
+            release_string_312(game.rt, game.ctx, described, frame.at(1u));
         }
-    } else {
-        give(ctx, 0x08D75298u);
     }
-    release_string_312(rt, ctx, word(rt, reader), frame.at(0u));
+    release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
 }
 
 // Destructor of `a0`: releases the object at +8 (virtual +0, with the word at +4), clears both, sets the base table
 // and continues in 0x08B64654.
-void func_0887AC44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x0887AC44u, func_0887AC44, Void, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CBFDA8u);
-        const u32 child = word(rt, self + 8u);
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CBFDA8u);
+        const u32 child = word(game, self + 8u);
         if (child != 0u) {
-            call_virtual(rt, ctx, child, 0u, {child, word(rt, self + 4u)});
-            put(rt, self + 8u, 0u);
-            put(rt, self + 4u, 0u);
+            call_virtual(game, child, 0u, {child, word(game, self + 4u)});
+            put(game, self + 8u, 0u);
+            put(game, self + 4u, 0u);
         }
-        put(rt, self, 0x08CBFDE8u);
-        give(ctx, 0x08CBFDE8u);
+        put(game, self, 0x08CBFDE8u);
     }
-    tail_call(ctx, 0x08B64654u, {self});
+    func_08B64654(game, self);
 }
 
-} // namespace st_088779F8
 } // namespace gt::game
-
-GT_DECOMP(0x088779F8u, gt::game::st_088779F8::func_088779F8, gt::ReturnKind::Word);
-GT_DECOMP(0x088782F8u, gt::game::st_088779F8::func_088782F8, gt::ReturnKind::Word);
-GT_DECOMP(0x08878E14u, gt::game::st_088779F8::func_08878E14, gt::ReturnKind::Word);
-GT_DECOMP(0x088790C0u, gt::game::st_088779F8::func_088790C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08879190u, gt::game::st_088779F8::func_08879190, gt::ReturnKind::Word);
-GT_DECOMP(0x088794DCu, gt::game::st_088779F8::func_088794DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08879B00u, gt::game::st_088779F8::func_08879B00, gt::ReturnKind::Word);
-GT_DECOMP(0x0887A038u, gt::game::st_088779F8::func_0887A038, gt::ReturnKind::Word);
-GT_DECOMP(0x0887A28Cu, gt::game::st_088779F8::func_0887A28C, gt::ReturnKind::Word);
-GT_DECOMP(0x0887A830u, gt::game::st_088779F8::func_0887A830, gt::ReturnKind::Word);
-GT_DECOMP(0x0887AC44u, gt::game::st_088779F8::func_0887AC44, gt::ReturnKind::Word);

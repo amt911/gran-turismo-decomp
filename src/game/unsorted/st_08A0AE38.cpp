@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08A0AE38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -36,87 +43,84 @@ static void replace_resource_356(Runtime &rt, AllegrexContext &ctx, u32 object, 
 
 } // namespace
 
+} // namespace st_08A0AE38
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A0AE38;
+
 // Returns the third of the floats 0x08A0AD9C writes for the object in a0.
-void func_08A0AE38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A0AD9Cu, {argument(ctx, 0), frame.at(0u), frame.at(4u), frame.at(8u)});
-    give_float(ctx, float_at(rt, frame.at(8u)));
+GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 a0)) {
+    Frame frame(game, 0x20u);
+    func_08A0AD9C(game, a0, frame.at(0u), frame.at(4u), frame.at(8u));
+    return float_at(game, frame.at(8u));
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the third replaced by f12.
-void func_08A0AF60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float replacement = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A0AD9Cu, {object, frame.at(0u), frame.at(4u), frame.at(8u)});
-    const float first = float_at(rt, frame.at(0u));
-    const float second = float_at(rt, frame.at(4u));
-    call(rt, ctx, 0x08A0AF00u, {object}, {first, second, replacement});
+GT_FUNCTION(0x08A0AF60u, func_08A0AF60, Word, (Game &game, u32 object, float replacement)) {
+    Frame frame(game, 0x30u);
+    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
+    const float first = float_at(game, frame.at(0u));
+    const float second = float_at(game, frame.at(4u));
+    return func_08A0AF00(game, object, first, second, replacement);
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the second replaced by f12.
-void func_08A0AFB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float replacement = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A0AD9Cu, {object, frame.at(0u), frame.at(4u), frame.at(8u)});
-    const float first = float_at(rt, frame.at(0u));
-    const float third = float_at(rt, frame.at(8u));
-    call(rt, ctx, 0x08A0AF00u, {object}, {first, replacement, third});
+GT_FUNCTION(0x08A0AFB0u, func_08A0AFB0, Word, (Game &game, u32 object, float replacement)) {
+    Frame frame(game, 0x30u);
+    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
+    const float first = float_at(game, frame.at(0u));
+    const float third = float_at(game, frame.at(8u));
+    return func_08A0AF00(game, object, first, replacement, third);
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the first replaced by f12.
-void func_08A0B000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float replacement = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A0AD9Cu, {object, frame.at(0u), frame.at(4u), frame.at(8u)});
-    const float second = float_at(rt, frame.at(4u));
-    const float third = float_at(rt, frame.at(8u));
-    call(rt, ctx, 0x08A0AF00u, {object}, {replacement, second, third});
+GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, u32 object, float replacement)) {
+    Frame frame(game, 0x30u);
+    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
+    const float second = float_at(game, frame.at(4u));
+    const float third = float_at(game, frame.at(8u));
+    return func_08A0AF00(game, object, replacement, second, third);
 }
 
 // Converts a1 with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
-void func_08A0B09C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, u32 object, u32 a1)) {
     u32 value;
     {
-        GuestFrame frame(ctx, 0x10u);
-        value = call(rt, ctx, 0x089F9F7Cu, {argument(ctx, 1)});
+        Frame frame(game, 0x10u);
+        value = func_089F9F7C(game, a1);
     }
-    tail_call(ctx, 0x08A0B050u, {object, value});
+    func_08A0B050(game, object, value);
 }
 
 // Allocates a 0x24-byte block, fills it from a1 and a2 (0x08A0BA2C) and hands a pointer to it to 0x08965854 on the object in a0.
-void func_08A0BE48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A0BA2Cu, {block, first, second});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08965854u, {object, frame.at(0u)});
+GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, u32 first, u32 second)) {
+    Frame frame(game, 0x30u);
+    const u32 block = func_08A5BC20(game, 0x24u, 4u);
+    func_08A0BA2C(game, block, first, second);
+    put(game, frame.at(0u), block);
+    func_08965854(game, object, frame.at(0u));
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-void func_08A0BF5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    apply_text_356(rt, ctx, object, 0x08CA92DCu, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(rt, ctx, object, 0x08965418u);
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08A0BEB8u});
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F24u, 0x08A0BC44u});
+GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    apply_text_356(game.rt, game.ctx, object, 0x08CA92DCu, frame.at(4u), frame.at(1u), frame.at(0u));
+    replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x08A0BEB8u);
+    return func_08B8A004(game, object, 0x08CF6F24u, 0x08A0BC44u);
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
 // five named entries, each with a copy of its 8-byte value on the stack.
-void func_08A0CDA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    apply_text_356(rt, ctx, object, 0x08CA9454u, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(rt, ctx, object, 0x08965418u);
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F24u, 0x08A0CBA4u});
+GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, u32 object)) {
+    u32 result = 0u;
+    Frame frame(game, 0x40u);
+    apply_text_356(game.rt, game.ctx, object, 0x08CA9454u, frame.at(4u), frame.at(1u), frame.at(0u));
+    replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
+    result = func_08B8A004(game, object, 0x08CF6F24u, 0x08A0CBA4u);
 
     struct Entry {
         u32 source, name, slot, add;
@@ -129,84 +133,65 @@ void func_08A0CDA4(Runtime &rt, AllegrexContext &ctx) {
         {0x08C8DF74u, 0x08CA947Cu, 0x8u, 0x08C1433Cu},
     };
     for (const Entry &entry : entries) {
-        const u32 low = word(rt, entry.source);
-        const u32 high = word(rt, entry.source + 4u);
-        put(rt, frame.at(entry.slot), low);
-        put(rt, frame.at(entry.slot + 4u), high);
-        give(ctx, entry.source);
-        call(rt, ctx, entry.add, {object, entry.name, frame.at(entry.slot), 0u, low, high});
+        const u32 low = word(game, entry.source);
+        const u32 high = word(game, entry.source + 4u);
+        put(game, frame.at(entry.slot), low);
+        put(game, frame.at(entry.slot + 4u), high);
+        low_word_before(game, entry.source);
+        result = call_address(game, entry.add, {object, entry.name, frame.at(entry.slot), 0u, low, high}).v0;
     }
+    return result;
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers its handlers.
-void func_08A0DDC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    apply_text_356(rt, ctx, object, 0x08CA9574u, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(rt, ctx, object, 0x08A003B4u);
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08A0DA0Cu});
-    call(rt, ctx, 0x08B878E8u, {object, 0x08CA9494u, 0x08A0DA4Cu, 0x08A0DA4Cu});
-    call(rt, ctx, 0x08B878E8u, {object, 0x08CA94A4u, 0x08A0DB48u, 0x08A0DB48u});
-    call(rt, ctx, 0x08B878E8u, {object, 0x08CA94B4u, 0x08A0DC44u, 0x08A0DC44u});
-    call(rt, ctx, 0x08B878E8u, {object, 0x08CA94C4u, 0x08A0D870u, 0x08A0D870u});
+GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    apply_text_356(game.rt, game.ctx, object, 0x08CA9574u, frame.at(4u), frame.at(1u), frame.at(0u));
+    replace_resource_356(game.rt, game.ctx, object, 0x08A003B4u);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x08A0DA0Cu);
+    func_08B878E8(game, object, 0x08CA9494u, 0x08A0DA4Cu, 0x08A0DA4Cu);
+    func_08B878E8(game, object, 0x08CA94A4u, 0x08A0DB48u, 0x08A0DB48u);
+    func_08B878E8(game, object, 0x08CA94B4u, 0x08A0DC44u, 0x08A0DC44u);
+    return func_08B878E8(game, object, 0x08CA94C4u, 0x08A0D870u, 0x08A0D870u);
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-void func_08A0EF38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    apply_text_356(rt, ctx, object, 0x08CA95E0u, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(rt, ctx, object, 0x08A76A94u);
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08A0EE9Cu});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CA95ECu, 0x08A0EBF4u});
+GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    apply_text_356(game.rt, game.ctx, object, 0x08CA95E0u, frame.at(4u), frame.at(1u), frame.at(0u));
+    replace_resource_356(game.rt, game.ctx, object, 0x08A76A94u);
+    func_08B8850C(game, object, 0x08CF6F14u, 0x08A0EE9Cu);
+    return func_08B87108(game, object, 0x08CA95ECu, 0x08A0EBF4u);
 }
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for the low nibble of the byte at a1+0x63,
 // or as the empty string when there is none.
-void func_08A0F990(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B20920u, {frame.at(4u), 0x08C8E004u});
-    const u32 index = u8_at(rt, source + 0x63u) & 0xFu;
-    const u32 text = call(rt, ctx, 0x08B20968u, {frame.at(4u), index});
+GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, u32 result, u32 source)) {
+    Frame frame(game, 0x20u);
+    func_08B20920(game, frame.at(4u), 0x08C8E004u);
+    const u32 index = u8_at(game, source + 0x63u) & 0xFu;
+    const u32 text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
-        call(rt, ctx, 0x08B85EB8u, {result, text, frame.at(0u)});
+        func_08B85EB8(game, result, text, frame.at(0u));
     } else {
-        put(rt, result, 0x08D74FDCu);
+        put(game, result, 0x08D74FDCu);
     }
-    give(ctx, result);
+    return result;
 }
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for bits 20..23 of the word at a1+0x60,
 // or as the empty string when there is none.
-void func_08A0FA1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B20920u, {frame.at(4u), 0x08C8E004u});
-    const u32 index = bit_field(word(rt, source + 0x60u), 20u, 4u);
-    const u32 text = call(rt, ctx, 0x08B20968u, {frame.at(4u), index});
+GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, u32 result, u32 source)) {
+    Frame frame(game, 0x20u);
+    func_08B20920(game, frame.at(4u), 0x08C8E004u);
+    const u32 index = bit_field(word(game, source + 0x60u), 20u, 4u);
+    const u32 text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
-        call(rt, ctx, 0x08B85EB8u, {result, text, frame.at(0u)});
+        func_08B85EB8(game, result, text, frame.at(0u));
     } else {
-        put(rt, result, 0x08D74FDCu);
+        put(game, result, 0x08D74FDCu);
     }
-    give(ctx, result);
+    return result;
 }
 
-} // namespace st_08A0AE38
 } // namespace gt::game
-
-GT_DECOMP(0x08A0AE38u, gt::game::st_08A0AE38::func_08A0AE38, gt::ReturnKind::Float);
-GT_DECOMP(0x08A0AF60u, gt::game::st_08A0AE38::func_08A0AF60, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0AFB0u, gt::game::st_08A0AE38::func_08A0AFB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0B000u, gt::game::st_08A0AE38::func_08A0B000, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0B09Cu, gt::game::st_08A0AE38::func_08A0B09C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0BE48u, gt::game::st_08A0AE38::func_08A0BE48, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0BF5Cu, gt::game::st_08A0AE38::func_08A0BF5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0CDA4u, gt::game::st_08A0AE38::func_08A0CDA4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0DDC0u, gt::game::st_08A0AE38::func_08A0DDC0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0EF38u, gt::game::st_08A0AE38::func_08A0EF38, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0F990u, gt::game::st_08A0AE38::func_08A0F990, gt::ReturnKind::Word);
-GT_DECOMP(0x08A0FA1Cu, gt::game::st_08A0AE38::func_08A0FA1C, gt::ReturnKind::Word);

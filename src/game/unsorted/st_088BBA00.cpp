@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088BBA00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088B.hpp"
+#include "gt/functions/088C.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -19,81 +23,6 @@ static void reload_saved_registers_r379(Runtime &rt, AllegrexContext &ctx, const
 }
 
 } // namespace
-
-// a0 = argument, a1 = owner (block = owner[0x24], object = owner[0x1C]). For each of block+0x58 / +0x5C above 5.0 calls the
-// object's virtual slots 0x28 / 0x2C twice (first with the argument, then with the answer), keeping the second answer when
-// it is not negative. Picks the result by block byte 0x13 (1 -> slot 0x28 answer, 2 -> slot 0x2C answer, else the first
-// valid one, with byte 0x96 != 3/4 and byte 0x12 filters) or -1.
-void func_088BBA00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 block = word(rt, owner + 0x24u);
-    const u32 object = word(rt, owner + 0x1Cu);
-    GuestFrame frame(ctx, 0x20u);
-    s32 first = -1;
-    if (5.0f < float_at(rt, block + 0x58u)) {
-        first = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, static_cast<u32>(first)}));
-        if (again >= 0) first = again;
-    }
-    s32 second = -1;
-    if (5.0f < float_at(rt, block + 0x5Cu)) {
-        second = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, static_cast<u32>(second)}));
-        if (again >= 0) second = again;
-    }
-    const u32 kind = u8_at(rt, block + 0x13u);
-    if (kind == 1u) {
-        if (first >= 0) return give(ctx, static_cast<u32>(first));
-    } else {
-        if (kind == 2u && second >= 0) return give(ctx, static_cast<u32>(second));
-        if (first >= 0 && s8_at(rt, block + 0x96u) != 3 && u8_at(rt, block + 0x12u) != 2u) {
-            return give(ctx, static_cast<u32>(first));
-        }
-    }
-    if (second < 0) return give(ctx, static_cast<u32>(-1));
-    if (s8_at(rt, block + 0x96u) == 4) return give(ctx, static_cast<u32>(-1));
-    if (u8_at(rt, block + 0x12u) != 1u) return give(ctx, static_cast<u32>(second));
-    give(ctx, static_cast<u32>(-1));
-}
-
-// a0 = self (sub = self[0x24], q = self[8], r = self[0x18]), f12 = target: moves sub+0x24 toward target by
-// q[0x4F4] * r[0x34] (clamped at target), stores target at sub+0x34, damps the delta into sub+4 and stores the result at
-// sub+0x24 (also returned in f0). v0 ends as self[8].
-void func_088BC000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float target = float_argument(ctx, 0);
-    const u32 sub = word(rt, self + 0x24u);
-    const u32 q = word(rt, self + 8u);
-    const u32 r = word(rt, self + 0x18u);
-    const float original = float_at(rt, sub + 0x24u);
-    const float step = psp_mul(float_at(rt, q + 0x4F4u), float_at(rt, r + 0x34u));
-    put_float(rt, sub + 0x34u, target);
-    float value = original;
-    if (original < target) {
-        value = step + original;
-        if (target < value) {
-            value = target;
-        }
-        put_float(rt, sub + 0x24u, value);
-    } else if (target < original) {
-        value = original - step;
-        if (value < target) {
-            value = target;
-        }
-        put_float(rt, sub + 0x24u, value);
-    }
-    value = value - original;
-    const float previous = float_at(rt, sub + 4u);
-    const float difference = value - previous;
-    const float damped = psp_mul(psp_mul(difference, difference), float_of(0x3A83126Fu));
-    const float next = 0.0f < difference ? value - damped : value + damped;
-    const float result = next + original;
-    put_float(rt, sub + 4u, next);
-    put_float(rt, sub + 0x24u, result);
-    give(ctx, q);
-    give_float(ctx, result);
-}
 
 // Fills entry a3 (40 bytes each) of object a0 with a placement for mode a1 / word a2 (f12 = scale, f13 = height); t2,
 // when not null, may adjust it. t0 and t1 are stored in the entry and returned.
@@ -174,124 +103,89 @@ void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
     reload_saved_registers_r379(rt, ctx, frame);  // a callee may have written over the slots
 }
 
+} // namespace st_088BBA00
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088BBA00;
+
+// a0 = self (sub = self[0x24], q = self[8], r = self[0x18]), f12 = target: moves sub+0x24 toward target by
+// q[0x4F4] * r[0x34] (clamped at target), stores target at sub+0x34, damps the delta into sub+4 and stores the result at
+// sub+0x24 (also returned in f0). v0 ends as self[8].
+GT_FUNCTION(0x088BC000u, func_088BC000, Word, (Game &game, u32 self, float target)) {
+    const u32 sub = word(game, self + 0x24u);
+    const u32 q = word(game, self + 8u);
+    const u32 r = word(game, self + 0x18u);
+    const float original = float_at(game, sub + 0x24u);
+    const float step = psp_mul(float_at(game, q + 0x4F4u), float_at(game, r + 0x34u));
+    put_float(game, sub + 0x34u, target);
+    float value = original;
+    if (original < target) {
+        value = step + original;
+        if (target < value) {
+            value = target;
+        }
+        put_float(game, sub + 0x24u, value);
+    } else if (target < original) {
+        value = original - step;
+        if (value < target) {
+            value = target;
+        }
+        put_float(game, sub + 0x24u, value);
+    }
+    value = value - original;
+    const float previous = float_at(game, sub + 4u);
+    const float difference = value - previous;
+    const float damped = psp_mul(psp_mul(difference, difference), float_of(0x3A83126Fu));
+    const float next = 0.0f < difference ? value - damped : value + damped;
+    const float result = next + original;
+    put_float(game, sub + 4u, next);
+    put_float(game, sub + 0x24u, result);
+    return q;
+}
+
 // Returns 1.0f when the float argument is at or below the float at a0+0x2C, 0.0f when it is at or above the one at
 // a0+0x30, else the linear fraction between the two bounds.
-void func_088CF4AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float low = float_at(rt, self + 0x2Cu);
-    const float value = float_argument(ctx, 0);
+GT_FUNCTION(0x088CF4ACu, func_088CF4AC, Float, (Game &game, u32 self, float value)) {
+    const float low = float_at(game, self + 0x2Cu);
     if (value <= low) {
-        give_float(ctx, 1.0f);
-        return;
+        return 1.0f;
     }
-    const float high = float_at(rt, self + 0x30u);
+    const float high = float_at(game, self + 0x30u);
     if (high <= value) {
-        give_float(ctx, 0.0f);
-        return;
+        return 0.0f;
     }
     const float span = high - low;
-    give_float(ctx, psp_mul(high - value, 1.0f / span));
+    return psp_mul(high - value, 1.0f / span);
 }
 
 // Copies the 0x1CC-byte record from src to dst (unaligned-safe), resets fields when flag & 0xFF == 1, then returns
 // src + 0x088D06A4(word[src + 0x1C4], word[src + 0x1BC], flag, src + 0x1C0).
-void func_088D06AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 src = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    u32 last_of_block = 0u;  // the word from +0x1BC, still in a1 at the call
+GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, u32 dst, u32 src, u32 a2)) {
+    const u32 flag = a2 & 0xFFu;
+    Frame frame(game, 0x10u);
     for (u32 offset = 0u; offset < 0x1C0u; offset += 0x10u) {
         u32 words[4];
-        for (u32 i = 0u; i < 4u; ++i) words[i] = unaligned_word(rt, src + offset + i * 4u);
-        for (u32 i = 0u; i < 4u; ++i) put(rt, dst + offset + i * 4u, words[i]);
-        last_of_block = words[3];
+        for (u32 i = 0u; i < 4u; ++i) words[i] = unaligned_word(game, src + offset + i * 4u);
+        for (u32 i = 0u; i < 4u; ++i) put(game, dst + offset + i * 4u, words[i]);
     }
-    const u32 tail_0 = unaligned_word(rt, src + 0x1C0u);
-    const u32 tail_1 = unaligned_word(rt, src + 0x1C4u);
-    const u32 tail_2 = unaligned_word(rt, src + 0x1C8u);
-    put(rt, dst + 0x1C0u, tail_0);
-    put(rt, dst + 0x1C8u, tail_2);
-    put(rt, dst + 0x1C4u, tail_1);
+    const u32 tail_0 = unaligned_word(game, src + 0x1C0u);
+    const u32 tail_1 = unaligned_word(game, src + 0x1C4u);
+    const u32 tail_2 = unaligned_word(game, src + 0x1C8u);
+    put(game, dst + 0x1C0u, tail_0);
+    put(game, dst + 0x1C8u, tail_2);
+    put(game, dst + 0x1C4u, tail_1);
     if (flag == 1u) {
-        put(rt, dst + 0x78u, 0x481907FFu);
-        put(rt, dst + 0x18u, flag);
-        put(rt, dst + 0x10u, 0u);
-        put(rt, dst + 0x14u, flag);
+        put(game, dst + 0x78u, 0x481907FFu);
+        put(game, dst + 0x18u, flag);
+        put(game, dst + 0x10u, 0u);
+        put(game, dst + 0x14u, flag);
     }
-    const u32 size = call(rt, ctx, 0x088D06A4u, {tail_1, last_of_block, flag, src + 0x1C0u, dst + 0x1C0u, src + 0x1C0u, dst});
-    give(ctx, src + size);
+    func_088D06A4(game);
 }
 
-// Resets the animation state at `self` (+0x19C..+0x1CC, +0x24/+0x34/+0x5A/+0x5B/+0x28/+0x5C) from `vector`, runs the
-// transform 0x08B4A8D4 on a copy of it and the step functions 0x088D0B0C, 0x088D0A14, 0x088D0A60, 0x088D12AC,
-// 0x088D0AB4 (and 0x088DB0AC when it answers), 0x088D13E0, 0x088D0D78, 0x088D0DC4, 0x088D0CCC; unless byte +0x27 or
-// +0x25 is 1, ends with 0x088D10E4, 0x088D1034, 0x088D0AD8. a2 = context, a3 = clock, t0 = converter, t1 = source.
-void func_088D1858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 vector = argument(ctx, 1);
-    const u32 context = argument(ctx, 2);
-    const u32 clock = argument(ctx, 3);
-    const u32 converter = argument(ctx, 4);
-    const u32 source = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 from = self + 0x19Cu;
-    const u32 target = self + 0x1ACu;
-    const u32 result = self + 0x1BCu;
-    put_float(rt, target, float_at(rt, self + 0x19Cu));
-    put(rt, self + 0x10u, word(rt, self + 0x14u));
-    put_float(rt, self + 4u, float_at(rt, self));
-    put_float(rt, target + 4u, float_at(rt, from + 4u));
-    put_float(rt, target + 8u, float_at(rt, from + 8u));
-    put_float(rt, target + 0xCu, float_at(rt, from + 0xCu));
-    put8(rt, self + 0x24u, 0u);
-    put8(rt, self + 0x34u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put8(rt, self + 0x5Au, 0u);
-    put8(rt, self + 0x5Bu, 0u);
-    put(rt, self + 0x5Cu, 0u);
-    const u32 saved = word(rt, self + 0x2Cu);
-    put_float(rt, from, float_at(rt, vector));
-    put_float(rt, from + 4u, float_at(rt, vector + 4u));
-    put_float(rt, frame.at(0x14u), float_at(rt, vector + 4u));
-    put_float(rt, from + 8u, float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0x18u), float_at(rt, vector + 8u));
-    put_float(rt, from + 0xCu, float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x1Cu), float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x10u), float_at(rt, self + 0x19Cu));
-    call(rt, ctx, 0x08B4A8D4u, {frame.at(0x10u), frame.at(0x10u), target});
-    put_float(rt, self + 0x1BCu, float_at(rt, frame.at(0x10u)));
-    put_float(rt, result + 4u, float_at(rt, frame.at(0x14u)));
-    put_float(rt, result + 8u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, result + 0xCu, float_at(rt, frame.at(0x1Cu)));
-    put_float(rt, frame.at(0u), float_at(rt, vector));
-    put_float(rt, frame.at(4u), float_at(rt, vector + 4u));
-    put_float(rt, frame.at(8u), float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0xCu), float_at(rt, vector + 0xCu));
-    call(rt, ctx, 0x088D0B0Cu, {self, frame.at(0u), clock});
-    call(rt, ctx, 0x088D0A14u, {self, clock});
-    call(rt, ctx, 0x088D0A60u, {self, clock});
-    call(rt, ctx, 0x088D12ACu, {self, converter, source, clock});
-    if (call(rt, ctx, 0x088D0AB4u, {self}) != 0u) call(rt, ctx, 0x088DB0ACu, {converter, source});
-    call(rt, ctx, 0x088D13E0u, {self, source, converter, clock});
-    call(rt, ctx, 0x088D0D78u, {self, source, converter});
-    call(rt, ctx, 0x088D0DC4u, {self, source, converter, context, clock});
-    call(rt, ctx, 0x088D0CCCu, {self, source, converter});
-    if (u8_at(rt, self + 0x27u) == 1u) return give(ctx, 1u);
-    const u32 halted = u8_at(rt, self + 0x25u);
-    give(ctx, halted);  // stays in v0 if the callees leave it alone
-    if (halted == 1u) return;
-    call(rt, ctx, 0x088D10E4u, {self, context, converter, source, saved});
-    call(rt, ctx, 0x088D1034u, {self, context, clock, saved});
-    call(rt, ctx, 0x088D0AD8u, {self});
-}
-
-} // namespace st_088BBA00
 } // namespace gt::game
 
-GT_DECOMP(0x088BBA00u, gt::game::st_088BBA00::func_088BBA00, gt::ReturnKind::Word);
-GT_DECOMP(0x088BC000u, gt::game::st_088BBA00::func_088BC000, gt::ReturnKind::Word);
 GT_DECOMP(0x088CC988u, gt::game::st_088BBA00::func_088CC988, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF4ACu, gt::game::st_088BBA00::func_088CF4AC, gt::ReturnKind::Float);
-GT_DECOMP(0x088D06ACu, gt::game::st_088BBA00::func_088D06AC, gt::ReturnKind::Word);
-GT_DECOMP(0x088D1858u, gt::game::st_088BBA00::func_088D1858, gt::ReturnKind::Word);

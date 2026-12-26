@@ -37,10 +37,11 @@ from tools.family_members import (R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, SHT_PRX_R
 from tools.progress import LOAD_BASE, decompiled_functions, load_functions
 
 TABLE = Path("config/signatures.tsv")
+IMPORTS = Path("config/import_arguments.tsv")
 BY_HAND = Path("config/signatures_by_hand.tsv")
 HEADER = """\
 # tools/signatures.py writes this file from the asm; do not edit it (corrections: signatures_by_hand.tsv).
-# address, result, integer arguments, float arguments, the same two when unknown callees read all they can,
+# address, result, integer arguments (`+`: and `...` after them), float arguments, the same two when unknown callees read all they can,
 # results a caller reads or may read (v0 v1 f0), whether every caller is known, where the line comes from
 """
 
@@ -125,9 +126,9 @@ def effects(word: int) -> tuple[int, int]:
             reads, writes = rs | rt, rt
         elif function == 0x20:
             reads, writes = rt, rd
-    elif op in (0x20, 0x21, 0x23, 0x24, 0x25, 0x30):
+    elif op in (0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x30):  # an lwl comes before its lwr: the two together keep nothing of the old value
         reads, writes = rs, rt
-    elif op in (0x22, 0x26):  # lwl, lwr keep part of the old value
+    elif op == 0x26:  # lwr completes what the lwl read
         reads, writes = rs | rt, rt
     elif op in (0x28, 0x29, 0x2A, 0x2B, 0x2E):
         reads = rs | rt
@@ -155,6 +156,7 @@ class Flow:
     successors: list[list[int]]
     calls: dict[int, tuple[int | None, int | None]] = field(default_factory=dict)
     returns: set[int] = field(default_factory=set)
+    passes: dict[int, int] = field(default_factory=dict)  # argument registers that a call behind a register surely gets (`with_passes`)
 
 
 def flow(words: Sequence[int], address: int) -> Flow:
@@ -238,7 +240,7 @@ def _live(body: Flow, arguments: Mapping[int, int], results: int, unknown: int) 
                 callee, back = body.calls[index]
                 after = live[back] if back is not None and back < size else 0
                 wanted = results if back is None else after & RESULTS
-                out |= (unknown if callee is None else arguments.get(callee, 0)) | after & ~CLOBBERED
+                out |= (unknown | body.passes.get(index, 0) if callee is None else arguments.get(callee, 0)) | after & ~CLOBBERED
                 if callee is not None and wanted & ~needs.get(callee, 0):
                     needs[callee] = needs.get(callee, 0) | wanted
             value = body.reads[index] | out & ~body.writes[index]
@@ -247,13 +249,14 @@ def _live(body: Flow, arguments: Mapping[int, int], results: int, unknown: int) 
     return (live[0] if size else 0) & ARGUMENTS, needs
 
 
-def solve(flows: Mapping[int, Flow], unknown: int = 0,
-          returned: Mapping[int, int] | None = None) -> tuple[dict[int, int], dict[int, int]]:
+def solve(flows: Mapping[int, Flow], unknown: int = 0, returned: Mapping[int, int] | None = None,
+          imports: Mapping[int, int] | None = None, gives: Mapping[int, int] | None = None) -> tuple[dict[int, int], dict[int, int]]:
     """({function: argument registers it reads}, {function: results some caller reads}), at the fixed point over the call
-    graph. `unknown` are the registers a callee behind a pointer is taken to read, and `returned` the results that a function
-    gives to callers nobody knows."""
+    graph. `unknown` are the registers a callee behind a pointer is taken to read, `returned` the results that a function
+    gives to callers nobody knows, `imports` the registers that the Sony imports read, and `gives` the only results that some
+    functions have, whatever is read after them (a function that hands on its result seems to read all three)."""
     callers = _callers(flows)
-    arguments: dict[int, int] = {}
+    arguments: dict[int, int] = dict(imports or {})
     results: dict[int, int] = dict(returned or {})
     todo = set(flows)
     while todo:
@@ -264,11 +267,107 @@ def solve(flows: Mapping[int, Flow], unknown: int = 0,
                 arguments[function] = arguments.get(function, 0) | entry
                 again |= callers[function]
             for callee, wanted in needs.items():
+                wanted &= (gives or {}).get(callee, RESULTS)
                 if callee in flows and wanted & ~results.get(callee, 0):
                     results[callee] = results.get(callee, 0) | wanted
                     again.add(callee)
         todo = again
     return arguments, results
+
+
+def set_on_purpose(flows: Mapping[int, Flow], arguments: Mapping[int, int]) -> dict[int, int]:
+    """{function: result registers that it writes and does not read itself}. A compiler drops a write nobody needs, so the value
+    is for the caller: the function returns it, whatever its registration says."""
+    found: dict[int, int] = {}
+    for function, body in flows.items():
+        size, changed, runs = len(body.reads), True, _unset(body, 0, lambda callee: 0).keys()
+        live, after = [0] * size, [0] * size
+        while changed:
+            changed = False
+            for index in range(size - 1, -1, -1):
+                out = 0
+                for target in body.successors[index]:
+                    out |= live[target]
+                if index in body.calls:
+                    callee, back = body.calls[index]
+                    out |= ARGUMENTS if callee is None else arguments.get(callee, 0)
+                    out |= live[back] & ~CLOBBERED if back is not None and back < size else 0
+                after[index], value = out, body.reads[index] | out & ~body.writes[index]
+                if value != live[index]:
+                    live[index], changed = value, True
+        found[function] = mask(r for r in (2, 3, FLOAT) if any(body.writes[i] & ~after[i] & 1 << r for i in runs if i not in body.calls))
+    return found
+
+
+def _set_for(body: Flow, entry: int, arguments: Mapping[int, int]) -> dict[int, int]:
+    """{index of a call: argument registers whose value nothing is known to read}: `entry` are the ones that come in like that, the
+    rest are writes of this function."""
+    size, changed = len(body.reads), True
+    live, after = [0] * size, [0] * size
+    while changed:
+        changed = False
+        for index in range(size - 1, -1, -1):
+            out = 0
+            for target in body.successors[index]:
+                out |= live[target]
+            if index in body.calls:
+                callee, back = body.calls[index]
+                out |= arguments.get(callee or 0, 0) | (live[back] & ~CLOBBERED if back is not None and back < size else 0)
+            after[index], value = out, body.reads[index] | out & ~body.writes[index]
+            if value != live[index]:
+                live[index], changed = value, True
+    states, work = {0: entry & ~live[0]} if size else {}, [0] if size else []
+    left = {}
+    while work:
+        index = work.pop()
+        state, targets = (states[index] & ~body.writes[index] | body.writes[index] & ~after[index]) & ARGUMENTS, body.successors[index]
+        if index in body.calls:
+            left[index] = left.get(index, 0) | state
+            back = body.calls[index][1]
+            state, targets = 0, [] if back is None else [back]
+        for target in targets:
+            if target < size and (target not in states or state & ~states[target]):
+                states[target] = states.get(target, 0) | state
+                work.append(target)
+    return left
+
+
+def with_passes(flows: Mapping[int, Flow], imports: Mapping[int, int] | None = None) -> None:
+    """Notes what every call behind a register surely gets: the argument registers that the function sets for nothing else, and
+    the ones before the last of them, which are arguments too: they hold what came in."""
+    arguments, _ = solve(flows, imports=imports)
+    for body in flows.values():
+        if any(callee is None for callee, _ in body.calls.values()):
+            for index, state in _set_for(body, 0, arguments).items():
+                if body.calls[index][0] is None:
+                    ints, floats = count(state, INT_ARGUMENTS), count(state, FLOAT_ARGUMENTS)
+                    body.passes[index] = mask([*INT_ARGUMENTS[:ints], *FLOAT_ARGUMENTS[:floats]])
+
+
+def handed_on(flows: Mapping[int, Flow], returns: set[int], imports: Mapping[int, int] | None = None) -> dict[int, int]:
+    """{function: argument registers that it only hands on to a callee behind a pointer, and that some caller sets for nothing else}. The
+    function never reads them, so its own asm does not tell them from what is left in the register; the caller does, because a compiler
+    drops a write nobody needs. One that some other caller leaves unset is no argument: it is what was left in the register."""
+    most, _ = solve(flows, ARGUMENTS, imports=imports)
+    found: dict[int, int] = {}
+    while True:
+        arguments, _ = solve(flows, imports={**(imports or {}), **found})
+        new: dict[int, int] = {}
+        for function, body in flows.items():
+            if not any(most.get(callee or 0, 0) & ~arguments.get(callee or 0, 0) for callee, _ in body.calls.values() if callee in flows):
+                continue
+            for index, state in _set_for(body, found.get(function, 0), arguments).items():
+                callee = body.calls[index][0]
+                given = state & most.get(callee or 0, 0) & ~arguments.get(callee or 0, 0) if callee in flows else 0
+                if given:
+                    new[callee or 0] = new.get(callee or 0, 0) | given
+        trial = solve(flows, imports={**(imports or {}), **{f: found.get(f, 0) | new.get(f, 0) for f in found.keys() | new.keys()}})[0]
+        junk = not_passed(flows, trial, returns)
+        new = {f: given & ~junk.get(f, 0) for f, given in new.items() if given & ~junk.get(f, 0)}
+        if not new:
+            return found
+        for function, given in new.items():
+            found[function] = found.get(function, 0) | given
 
 
 def _unset(body: Flow, entry: int, after: Callable[[int | None], int | None]) -> dict[int, int]:
@@ -309,12 +408,12 @@ def returning(flows: Mapping[int, Flow]) -> set[int]:
     return found
 
 
-def left_unset(flows: Mapping[int, Flow], returns: set[int]) -> dict[int, int]:
+def left_unset(flows: Mapping[int, Flow], returns: set[int], gives: Mapping[int, int] | None = None) -> dict[int, int]:
     """{function: result registers that it can return with without having set them on the way}. Such a register holds what was
     there by chance, so it is no result: a compiled function that returns a value sets it on every path. A callee nobody
-    knows is taken to set them all."""
+    knows is taken to set them all, and one of `gives` sets only those."""
     callers = _callers(flows)
-    unset: dict[int, int] = {}
+    unset: dict[int, int] = {a: RESULTS & ~given for a, given in (gives or {}).items()}
 
     def after(callee: int | None) -> int | None:
         return None if callee in flows and callee not in returns else unset.get(callee or 0, 0)
@@ -322,7 +421,7 @@ def left_unset(flows: Mapping[int, Flow], returns: set[int]) -> dict[int, int]:
     todo = set(flows)
     while todo:
         again: set[int] = set()
-        for function in todo:
+        for function in todo - (gives or {}).keys():
             body, out = flows[function], 0
             for index, state in _unset(body, RESULTS, after).items():
                 if index in body.returns:
@@ -358,6 +457,16 @@ def not_passed(flows: Mapping[int, Flow], arguments: Mapping[int, int], returns:
     return found
 
 
+def saved_from(words: Sequence[int]) -> int | None:
+    """N when a function stores all the argument registers from the N-th on side by side in its frame: one with `...` after N
+    parameters (va_start points there)."""
+    at = {word >> 16 & 31: word & 0xFFFF for word in words if word >> 26 == 0x2B and word >> 21 & 31 == 29 and 4 <= word >> 16 & 31 <= 11}
+    first = 11
+    while first - 1 in at and 11 in at and at[first] - at[first - 1] == 4:
+        first -= 1
+    return first - 4 if first < 11 else None
+
+
 def count(registers: int, order: Sequence[int]) -> int:
     """Arguments up to the last register of `order` in the mask."""
     return max((number + 1 for number, register in enumerate(order) if registers >> register & 1), default=0)
@@ -374,13 +483,15 @@ class Signature:
     read: str  # the results a known caller reads or an open function returns: "v0 v1 f0", "-" for none
     known: bool
     source: str = "asm"
+    variadic: bool = False  # takes more integers after those, as many as each caller passes
 
     def line(self) -> str:
-        return "\t".join([f"{self.address:08X}", self.result, str(self.ints), str(self.floats), str(self.most_ints),
+        return "\t".join([f"{self.address:08X}", self.result, f"{self.ints}{'+' * self.variadic}", str(self.floats), str(self.most_ints),
                           str(self.most_floats), self.read, "known" if self.known else "open", self.source])
 
 
 RESULT_KINDS = ("void", "u32", "float", "pair")
+_RESULT_REGISTERS = {"void": 0, "u32": V0, "float": F0, "pair": V0 | V1}
 KIND_RESULTS = {"Void": 0, "Word": V0, "DoubleWord": V0 | V1, "Float": F0}  # gt::ReturnKind
 
 
@@ -441,24 +552,56 @@ def built_in(words: Sequence[int], relocs: Mapping[int, int], segments: Sequence
     return {(high + low + LOAD_BASE) & 0xFFFFFFFF for high in highs for low in lows}
 
 
-def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[int, str], stored: set[int]) -> dict[int, Signature]:
-    """Runtime address -> signature of every function of `sizes` (ELF vaddr -> bytes)."""
-    flows, built = {}, set(stored)
+def _with_last_callees(flows: Mapping[int, Flow], purpose: Mapping[int, int]) -> dict[int, int]:
+    """`purpose`, and what the callee that a function ends with (`j`) sets for it."""
+    out = dict(purpose)
+    changed = True
+    while changed:
+        changed = False
+        for function, body in flows.items():
+            handed = 0
+            for callee, back in body.calls.values():
+                handed |= out.get(callee or 0, 0) if back is None else 0
+            if handed & ~out[function]:
+                out[function], changed = out[function] | handed, True
+    return out
+
+
+def _declared(kind: int, purpose: int) -> int:
+    """The results of a function with callers nobody knows: those of its registration, corrected by what the asm sets on purpose. The
+    gate compares v0 alone for a `Word`, so a second word or a float that the registration forgot was never noticed."""
+    if kind & F0 or purpose & F0 and not purpose & V0:
+        return F0
+    return kind | V1 if kind & V0 and purpose & V1 else kind
+
+
+def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[int, str], stored: set[int],
+               imports: Mapping[int, int] | None = None, silent: Iterable[int] = (),
+               by_hand: Mapping[int, str] | None = None) -> dict[int, Signature]:
+    """Runtime address -> signature of every function of `sizes` (ELF vaddr -> bytes). `by_hand`: the results that a line by hand
+    gives, which count for the functions that hand them on as well. `silent`: the imports that return nothing."""
+    gives = {a: _RESULT_REGISTERS[kind] for a, kind in (by_hand or {}).items()} | dict.fromkeys(silent, 0)
+    flows, built, saves = {}, set(stored), {}
     for vaddr, size in sizes.items():
         if not image.base <= vaddr < image.base + len(image.text):
             continue  # an import stub (.sceStub.text)
         words, relocs = image.function(vaddr, size)
         flows[vaddr + LOAD_BASE] = flow(words, vaddr + LOAD_BASE)
+        saves[vaddr + LOAD_BASE] = saved_from(words)
         built |= built_in(words, relocs, image.segments)
     called = {callee for body in flows.values() for callee, _ in body.calls.values()}
     # A function with callers nobody knows returns what its registration declares, less what it may leave unset: so do the
     # callees it ends with.
     returns = returning(flows)
-    unset = left_unset(flows, returns)
-    returned = {a: KIND_RESULTS[registered[a]] & ~unset.get(a, 0) for a in flows
+    unset = left_unset(flows, returns, gives)
+    with_passes(flows, imports)
+    handed = handed_on(flows, returns, imports)
+    imports = {**(imports or {}), **handed}
+    purpose = _with_last_callees(flows, set_on_purpose(flows, solve(flows, imports=imports)[0]))
+    returned = {a: gives.get(a, _declared(KIND_RESULTS[registered[a]], purpose[a] & ~unset.get(a, 0)) & ~unset.get(a, 0)) for a in flows
                 if a in registered and not (a in called and a not in built)}
-    arguments, results = solve(flows, returned=returned)
-    most, _ = solve(flows, ARGUMENTS)
+    arguments, results = solve(flows, returned=returned, imports=imports, gives=gives)
+    most, _ = solve(flows, ARGUMENTS, imports=imports)
     extra = not_passed(flows, arguments, returns)
     table = {}
     for address in sorted(flows):
@@ -466,9 +609,10 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
         read = results.get(address, 0)
         known = address in called and address not in built
         names = " ".join(name for name, bit in (("v0", V0), ("v1", V1), ("f0", F0)) if read & bit)
+        variadic = saves[address] is not None and extra.get(address, 0) >> INT_ARGUMENTS[-1] & 1 == 1
         table[address] = Signature(address, result_kind(read),
-                                   count(reads, INT_ARGUMENTS), count(reads, FLOAT_ARGUMENTS),
-                                   count(at_most, INT_ARGUMENTS), count(at_most, FLOAT_ARGUMENTS), names or "-", known)
+                                   saves[address] if variadic else count(reads, INT_ARGUMENTS), count(reads, FLOAT_ARGUMENTS),
+                                   count(at_most, INT_ARGUMENTS), count(at_most, FLOAT_ARGUMENTS), names or "-", known, variadic=variadic)
     return table
 
 
@@ -477,14 +621,34 @@ def read_table(path: Path) -> dict[int, Signature]:
     for line in path.read_text().splitlines():
         if line and not line.startswith("#"):
             a, result, ints, floats, most_ints, most_floats, read, known, source = line.split("\t")
-            table[int(a, 16)] = Signature(int(a, 16), result, int(ints), int(floats), int(most_ints), int(most_floats), read,
-                                          known == "known", source)
+            table[int(a, 16)] = Signature(int(a, 16), result, int(ints.rstrip("+")), int(floats), int(most_ints), int(most_floats), read,
+                                          known == "known", source, ints.endswith("+"))
     return table
 
 
-def with_hand_lines(table: Mapping[int, Signature], text: str) -> dict[int, Signature]:
-    """The table with the corrections of signatures_by_hand.tsv. A line that corrects nothing is an error: the asm says it."""
-    out = dict(table)
+def read_imports(text: str) -> dict[int, int]:
+    """config/import_arguments.tsv: address of the stub -> the argument registers it reads."""
+    return {int(address, 16): mask(4 + n for n in range(8) if int(read, 16) >> n & 1) for address, read, *_ in _rows(text)}
+
+
+def without_result(text: str) -> set[int]:
+    """The imports of that file that return nothing."""
+    return {int(address, 16) for address, _, result, *_ in _rows(text) if result == "void"}
+
+
+def _rows(text: str) -> list[list[str]]:
+    return [line.split("\t") for line in text.splitlines() if line and not line.startswith("#")]
+
+
+def converted_functions(source: str) -> set[int]:
+    """The functions of a source file that GT_FUNCTION registers: their ReturnKind comes from the table."""
+    return {int(address, 16) for address in re.findall(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,", source, re.MULTILINE)}
+
+
+def read_hand_lines(text: str, table: Mapping[int, Signature], converted: Iterable[int] = ()) -> dict[int, tuple[str, int, int]]:
+    """signatures_by_hand.tsv: address -> (result, integer arguments, float arguments). `table` is what the asm gives alone: a line
+    that corrects nothing is an error, but for the `converted` functions, whose registration already has what the line says."""
+    out: dict[int, tuple[str, int, int]] = {}
     for number, line in enumerate(text.splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
@@ -498,11 +662,18 @@ def with_hand_lines(table: Mapping[int, Signature], text: str) -> dict[int, Sign
         if result not in RESULT_KINDS:
             raise ValueError(f"{where}: {result} is none of {', '.join(RESULT_KINDS)}")
         old = table[address]
-        if (old.result, old.ints, old.floats) == (result, ints, floats):
+        if address not in converted and (old.result, old.ints, old.floats) == (result, ints, floats):
             raise ValueError(f"{where}: {fields[0]} already has that signature")
-        out[address] = Signature(address, result, ints, floats, max(ints, old.most_ints), max(floats, old.most_floats),
-                                 old.read, old.known, "hand")
+        out[address] = result, ints, floats
     return out
+
+
+def with_hand_lines(table: Mapping[int, Signature], lines: Mapping[int, tuple[str, int, int]]) -> dict[int, Signature]:
+    """The table with the corrections of signatures_by_hand.tsv."""
+    return dict(table) | {address: Signature(address, result, ints, floats, max(ints, table[address].most_ints),
+                                             max(floats, table[address].most_floats), table[address].read, table[address].known, "hand",
+                                             table[address].variadic)
+                          for address, (result, ints, floats) in lines.items()}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -514,6 +685,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--src", type=Path, default=Path("src"))
     parser.add_argument("--table", type=Path, default=TABLE)
     parser.add_argument("--by-hand", type=Path, default=BY_HAND)
+    parser.add_argument("--imports", type=Path, default=IMPORTS)
     args = parser.parse_args(argv)
     if args.addresses:
         table = read_table(args.table)
@@ -523,15 +695,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     elf = args.elf.read_bytes()
     image = TextImage.from_elf(elf)
     kinds: dict[int, str] = {}
+    converted: set[int] = set()
     for path in sorted(args.src.rglob("*.cpp")):
-        kinds |= registered_kinds(path.read_text())
+        kinds |= registered_kinds(source := path.read_text())
+        converted |= converted_functions(source)
     unread = sorted({vaddr + LOAD_BASE for vaddr in decompiled_functions(args.src)} - kinds.keys())
     if unread:
         print(f"no return kind read for {len(unread)} registrations: {' '.join(f'{a:08X}' for a in unread[:8])}", file=sys.stderr)
         return 1
-    table = signatures(image, load_functions(args.functions_tsv), kinds, pointed_at(elf, image.segments))
+    given = (image, load_functions(args.functions_tsv), kinds, pointed_at(elf, image.segments),
+             *((read_imports(text), without_result(text)) if (text := args.imports.read_text() if args.imports.is_file() else "") else ({}, set())))
+    table = signatures(*given)
     if args.by_hand.is_file():
-        table = with_hand_lines(table, args.by_hand.read_text())
+        lines = read_hand_lines(args.by_hand.read_text(), table, converted)
+        table = with_hand_lines(signatures(*given, by_hand={a: result for a, (result, _, _) in lines.items()}), lines)
     text = HEADER + "".join(table[a].line() + "\n" for a in sorted(table))
     if args.check:
         same = args.table.is_file() and args.table.read_text() == text

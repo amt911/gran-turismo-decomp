@@ -51,51 +51,6 @@ private:
     u32 saved_[8];
 };
 
-
-// Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
-// (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
-constexpr u32 kNodeTable = 0x60u;
-constexpr u32 kNodeSize = 84u;
-constexpr u32 kNodeNext = 0x52u;
-
-// 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
-// word a2 points at (its address), else a1. A range of less than four elements is looked at by its element count, so a count
-// of 0 or less answers a1 without reading a2.
-void find_unrolled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    const u32 value_address = ctx.gpr[6];
-    const s32 blocks = static_cast<s32>(last - first) >> 4;
-    u32 cursor = first;
-    ctx.gpr[2] = last;
-    if (blocks > 0) {
-        const u32 value = word(rt, value_address);
-        for (s32 block = 0; block < blocks; ++block) {
-            for (u32 lane = 0u; lane < 4u; ++lane) {
-                if (word(rt, cursor) == value) {
-                    ctx.gpr[2] = cursor;
-                    return;
-                }
-                cursor += 4u;
-            }
-        }
-    }
-    const s32 remaining = static_cast<s32>(last - cursor) >> 2;
-    if (remaining >= 1 && remaining <= 3) {
-        const u32 value = word(rt, value_address);
-        for (s32 index = 0; index < remaining; ++index) {
-            if (word(rt, cursor) == value) {
-                ctx.gpr[2] = cursor;
-                return;
-            }
-            cursor += 4u;
-        }
-    }
-    ctx.gpr[2] = last;
-}
-void func_08C47208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_unrolled(rt, ctx); }
-void func_08C47338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_unrolled(rt, ctx); }
-
 // The tree insert with a position hint over keys that are strings (a string's characters at word +0x10 of a node, its length at
 // characters - 0xC). Its callees are insert a key without a hint (0x08B948FC), insert next to a node (0x08B947FC), memcmp
 // and the neighbour of a node (0x08B5F174 before, 0x08B5F100 after). Words of the tree: +4 is the header node, +0xC / +0x10 the first / last
@@ -104,48 +59,6 @@ struct HintInsert {
     u32 insert_unique;   // (tree, key)
     u32 insert_at;       // (tree, x, y, key)
 };
-// The order of two strings: memcmp over the shorter length, the length difference when the prefix is equal.
-s32 string_order(Runtime &rt, AllegrexContext &ctx, u32 left, u32 right) {
-    const u32 left_length = word(rt, left - 0xCu);
-    const u32 right_length = word(rt, right - 0xCu);
-    const u32 shorter = right_length < left_length ? right_length : left_length;
-    const u32 result = call(rt, ctx, 0x08B36170u, {left, right, shorter});
-    return static_cast<s32>(result != 0u ? result : left_length - right_length);
-}
-u32 insert_with_hint(Runtime &rt, AllegrexContext &ctx, const HintInsert &callees) {
-    const u32 tree = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    const auto insert_unique = [&]() { return call(rt, ctx, callees.insert_unique, {tree, key}); };
-    const auto insert_at = [&](u32 x, u32 y) { return call(rt, ctx, callees.insert_at, {tree, x, y, key}); };
-    if (position == tree + 4u) {
-        if (word(rt, tree + 0x14u) != 0u) {
-            const u32 last = word(rt, tree + 0x10u);
-            if (string_order(rt, ctx, word(rt, last + 0x10u), word(rt, key)) < 0) return insert_at(0u, last);
-        }
-        return insert_unique();
-    }
-    if (string_order(rt, ctx, word(rt, key), word(rt, position + 0x10u)) < 0) {
-        if (position == word(rt, tree + 0xCu)) return insert_at(position, position);
-        const u32 before = call(rt, ctx, 0x08B5F174u, {position, position});
-        if (string_order(rt, ctx, word(rt, before + 0x10u), word(rt, key)) >= 0) return insert_unique();
-        if (word(rt, before + 0xCu) != 0u) return insert_at(position, position);
-        return insert_at(0u, before);
-    }
-    if (string_order(rt, ctx, word(rt, position + 0x10u), word(rt, key)) >= 0) return position;
-    if (word(rt, tree + 0x10u) == position) return insert_at(0u, position);
-    const u32 after = call(rt, ctx, 0x08B5F100u, {position, word(rt, key)});
-    if (string_order(rt, ctx, word(rt, key), word(rt, after + 0x10u)) >= 0) return insert_unique();
-    if (word(rt, position + 0xCu) != 0u) return insert_at(after, after);
-    return insert_at(0u, position);
-}
-void hint_insert(Runtime &rt, AllegrexContext &ctx, const HintInsert &callees) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[2] = insert_with_hint(rt, ctx, callees);
-}
-void func_08B94A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { hint_insert(rt, ctx, {0x08B948FCu, 0x08B947FCu}); }
-
 // Static initialisers: when a0 is 1 and a1 is 0xFFFF, 0x08A92114 registers the object O (a0 = the table's first word, size a2)
 // and 0x0897D534 on it, then each row copies two words from a table into the frame (a pair) and calls the row callee with
 // (entry, name, &pair, O); rows run from the last frame slot down to offset 0. v0 is 1 (a0 differs), 0xFFFF (a1 differs) or the
@@ -172,35 +85,6 @@ struct StaticInit {
     const StaticRow *rows;
     u32 row_count;
 };
-void static_init(Runtime &rt, AllegrexContext &ctx, const StaticInit &init) {
-    GuestFrame frame(ctx, init.frame_size);
-    SavedRegisters saved(ctx);
-    const u32 argument0 = ctx.gpr[4];
-    const u32 argument1 = ctx.gpr[5];
-    ctx.gpr[2] = 1u;
-    if (argument0 != 1u) return;
-    ctx.gpr[2] = 0xFFFFu;
-    if (init.s0_before_first_call) ctx.gpr[16] = init.s0;
-    ctx.gpr[17] = init.s1;
-    if (argument1 != 0xFFFFu) return;
-    ctx.gpr[8] = init.first_t0;
-    ctx.gpr[9] = init.first_t1;
-    call(rt, ctx, 0x08A92114u, {init.object + 0x10u, init.name, init.size, init.first_a3, init.first_t0, init.first_t1});
-    ctx.gpr[16] = init.s0;
-    call(rt, ctx, 0x0897D534u, {init.object, init.name, init.second_a2, init.second_a3});
-    for (u32 row = 0u; row < init.row_count; ++row) {
-        const StaticRow &entry = init.rows[row];
-        const u32 pair = frame.at((init.row_count - 1u - row) * 8u);
-        const u32 low = word(rt, entry.pair_source);
-        const u32 high = word(rt, entry.pair_source + 4u);
-        ctx.gpr[8] = low;
-        ctx.gpr[9] = high;
-        put(rt, pair, low);
-        put(rt, pair + 4u, high);
-        call(rt, ctx, init.row_callee, {entry.entry, entry.name, pair, init.object});
-    }
-}
-
 const StaticRow kRows089890C8[] = {{0x08CF433Cu, 0x08CA397Cu, 0x08C8C0F0u}, {0x08CF432Cu, 0x08CA3990u, 0x08C8C0E8u},
                                    {0x08CF431Cu, 0x08CA3994u, 0x08C8C0E0u}, {0x08CF430Cu, 0x08CA399Cu, 0x08C8C0D8u},
                                    {0x08CF42FCu, 0x08CA39A4u, 0x08C8C0D0u}};
@@ -216,36 +100,8 @@ const StaticRow kRows089F63BC[] = {{0x08CF5A6Cu, 0x08CA8378u, 0x08C8D9D4u}, {0x0
                                    {0x08CF5A2Cu, 0x08CA83A0u, 0x08C8D9B4u}, {0x08CF5A1Cu, 0x08CA83A8u, 0x08C8D9ACu},
                                    {0x08CF5A0Cu, 0x08CA83B4u, 0x08C8D9A4u}, {0x08CF59FCu, 0x08CA83B8u, 0x08C8D99Cu}};
 
-void func_089890C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF42D0u, 0x08CA3970u, 0x200u, 0x08988EECu,
-                                 0x0898A0C0u, 0x08988F10u, 0x0898AB10u, 0x0898AACCu, 0x08BEFD08u, kRows089890C8, 5u};
-    static_init(rt, ctx, init);
-}
-void func_089CA7B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF4EC0u, 0x08CA66A0u, 0x170u, 0x089CA6D4u,
-                                 0x089CAF80u, 0x089CA6F8u, 0x089CB144u, 0x089CB100u, 0x08C01DC0u, kRows089CA7B0, 5u};
-    static_init(rt, ctx, init);
-}
-void func_0899D690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CA0000u, false, 0x08CF46E8u, 0x08CA48A0u, 0x170u, 0x0899D014u,
-                                 0x0899E65Cu, 0x0899D038u, 0x0899E22Cu, 0x0899E1E8u, 0x08BF40C0u, kRows0899D690, 8u};
-    static_init(rt, ctx, init);
-}
-void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CB0000u, false, 0x08CF59D0u, 0x08CA836Cu, 0xA0u, 0x089F60F8u,
-                                 0x089F7534u, 0x089F611Cu, 0x089F7098u, 0x089F6F30u, 0x08C0B584u, kRows089F63BC, 8u};
-    static_init(rt, ctx, init);
-}
-
 } // namespace
 } // namespace hot_batch_342
 } // namespace gt::game
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
-HOT342(0x08C47208u, func_08C47208, Word);
-HOT342(0x08C47338u, func_08C47338, Word);
-HOT342(0x08B94A58u, func_08B94A58, Word);
-HOT342(0x089890C8u, func_089890C8, Word);
-HOT342(0x089CA7B0u, func_089CA7B0, Word);
-HOT342(0x0899D690u, func_0899D690, Word);
-HOT342(0x089F63BCu, func_089F63BC, Word);

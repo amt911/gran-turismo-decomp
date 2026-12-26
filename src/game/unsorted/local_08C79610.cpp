@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 construct_stream_tables_213(Game &game, u32 object, u32 part, u32 vtt, u32 table, u32 part_table) {
+    const u32 base_table = word(game, vtt + 4u);
+    put8(game, part + 0x74u, 0u);
+    const u32 base_offset = word(game, base_table - 0xCu);
+    const u32 base_value = word(game, vtt + 8u);
+    put(game, part + 0x70u, 0u);
+    put(game, object + base_offset, base_value);
+    put(game, object, table);
+    put(game, part, part_table);
+    put8(game, part + 0x75u, 0u);
+    put(game, part + 0x78u, 0u);
+    put(game, part + 0x7Cu, 0u);
+    put(game, part + 0x80u, 0u);
+    put(game, part + 0x84u, 0u);
+    return part_table;
+}
+u32 set_open_state_213(Game &game, u32 object, bool opened) {
+    const u32 table = word(game, object);
+    const u32 stream = object + word(game, table - 0xCu);
+    const u32 state = opened ? 0u : word(game, stream + 0x14u) | 4u;
+    return func_08C54CFC(game, stream, state);
+}
+
+} // namespace
+
+// Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xAC, buffer at +8, opened with mode | 8.
+GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, u32 object, u32 name, u32 mode)) {
+    Frame frame(game, 0x20u);
+    const u32 part = object + 0xACu;
+    const u32 buffer = object + 8u;
+    func_08B65660(game, part);
+    construct_stream_tables_213(game, object, part, 0x08CDC2F8u, 0x08CDC314u, 0x08CDC328u);
+    put(game, object + 4u, 0u);
+    func_08C771D4(game, buffer);
+    func_08C54A7C(game, part, buffer);
+    const bool opened = func_08C7835C(game, buffer, name, mode | 8u) != 0u;
+    return set_open_state_213(game, object, opened);
+}
+
+// Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xA8, buffer at +4, opened with mode | 0x10.
+GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, u32 object, u32 name, u32 mode)) {
+    Frame frame(game, 0x20u);
+    const u32 part = object + 0xA8u;
+    const u32 buffer = object + 4u;
+    func_08B65660(game, part);
+    construct_stream_tables_213(game, object, part, 0x08CDC358u, 0x08CDC374u, 0x08CDC388u);
+    func_08C771D4(game, buffer);
+    func_08C54A7C(game, part, buffer);
+    const bool opened = func_08C7835C(game, buffer, name, mode | 0x10u) != 0u;
+    return set_open_state_213(game, object, opened);
+}
+
+} // namespace gt::game

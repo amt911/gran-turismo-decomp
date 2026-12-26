@@ -1,0 +1,183 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 copy_range(Game &game, u32 source, u32 last, u32 destination, u32 callee) {
+    Frame frame(game, 0x10u);
+    if (source != last) {
+        do {
+            if (destination != 0u) (void)call_address(game, callee, {destination, source});
+            source += 4u;
+            destination += 4u;
+        } while (last != source);
+    }
+    return destination;
+}
+
+// walk_nodes_virtual (all its branches are taken by the routes): for each node from *a0 to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
+u32 walk_nodes_virtual(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
+    u32 node = word(game, a0);
+    const u32 end = word(game, a1);
+    {
+        Frame frame(game, 0x10u);
+        if (node != end) {
+            do {
+                const u32 object = word(game, node + 4u);
+                (void)call_pointer(game, word(game, word(game, object) + offset), {object, x});
+                node = word(game, node);
+            } while (node != end);
+        }
+    }
+    return x;
+}
+
+// walk_nodes_virtual (all its branches are taken by the routes): for each node from *a0 to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
+void walk_nodes_virtual_void(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
+    u32 node = word(game, a0);
+    const u32 end = word(game, a1);
+    {
+        Frame frame(game, 0x10u);
+        if (node != end) {
+            do {
+                const u32 object = word(game, node + 4u);
+                (void)call_pointer(game, word(game, word(game, object) + offset), {object, x});
+                node = word(game, node);
+            } while (node != end);
+        }
+    }
+}
+
+// clamp_step: the two-bound step shared by func_08C4045C and func_08C3FEB8. `limits` holds the bounds (+8 lower, +12 upper) and the
+// words +0 / +4 added to the value; the result replaces *p, and is v0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): the word +4 nonzero while +12 is 0 (loads the lower bound +8 in
+// the delay slot of the bne, as when +12 is set), and a lower bound at or above the upper one (r2 = value < lower in the branch's delay slot, then
+// word +4 when it holds, else word +0).
+void clamp_step_void(Game &game, u32 limits, u32 p) {
+    const u32 x = word(game, p);
+    u32 result = 0u;
+    if (x != 0u) {
+        const u32 upper = word(game, limits + 12u);
+        u32 lower = 0u;
+        bool bounded = true;
+        if (upper != 0u) {
+            lower = word(game, limits + 8u);
+        } else if (word(game, limits + 4u) != 0u) {
+            lower = word(game, limits + 8u);
+        } else {
+            bounded = false;
+            result = word(game, limits) + x;
+        }
+        if (bounded) {
+            u32 base;
+            if (lower < upper) base = x < upper ? word(game, limits) : word(game, limits + 4u);
+            else base = x < lower ? word(game, limits + 4u) : word(game, limits);
+            result = base + x;
+        }
+    }
+    put(game, p, result);
+}
+
+} // namespace
+
+// func_08B856F4(first, last, dest) -> dest after the copy, as func_08C250A0 with func_08A76ABC (branches the routes do not take: see copy_range).
+GT_FUNCTION(0x08B856F4u, func_08B856F4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    (void)(copy_range(game, a0, a1, a2, 0x08A76ABCu));
+}
+
+// func_08C250A0(first, last, dest) -> dest after the copy: dest[i] (when not null) is built from first[i] by func_08A6972C(dest, element)
+// (branches the routes do not take: see copy_range).
+GT_FUNCTION(0x08C250A0u, func_08C250A0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return copy_range(game, a0, a1, a2, 0x08A6972Cu);
+}
+
+// func_08C3F42C(begin*, end*, x) -> x: the nodes from *begin to *end, vtable[12](object, x) on each node's object (word +4).
+GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, u32 a0, u32 a1, u32 x)) {
+    walk_nodes_virtual_void(game, a0, a1, x, 12u);
+}
+
+// func_08C3F490(begin*, end*, x) -> x: the same with vtable[0].
+GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, u32 a0, u32 a1, u32 x)) {
+    return walk_nodes_virtual(game, a0, a1, x, 0u);
+}
+
+GT_FUNCTION(0x08C3FEB8u, func_08C3FEB8, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+// Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
+GT_FUNCTION(0x08C4015Cu, func_08C4015C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C4022Cu, func_08C4022C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C40294u, func_08C40294, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C402FCu, func_08C402FC, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C40364u, func_08C40364, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+// func_08C4045C(limits, p) / func_08C3FEB8(limits, p): *p = 0 for a zero *p; else *p = *p + (limits word +0 or +4, chosen by comparing *p with the bounds
+// +8 and +12); v0 = the new *p. Unsigned compares. Branches the routes do not take: see clamp_step.
+GT_FUNCTION(0x08C4045Cu, func_08C4045C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C405D4u, func_08C405D4, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C407B4u, func_08C407B4, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C4089Cu, func_08C4089C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C40DECu, func_08C40DEC, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C40E54u, func_08C40E54, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C40F3Cu, func_08C40F3C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C410DCu, func_08C410DC, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C4123Cu, func_08C4123C, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C412A4u, func_08C412A4, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+GT_FUNCTION(0x08C414ACu, func_08C414AC, Void, (Game &game, u32 limits, u32 p)) {
+    clamp_step_void(game, limits, p);
+}
+
+} // namespace gt::game

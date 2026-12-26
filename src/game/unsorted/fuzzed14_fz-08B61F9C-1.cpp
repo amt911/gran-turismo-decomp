@@ -55,20 +55,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The high half a `lui`/`lw` pair builds before the relocation's offset is added (the register the
-// original leaves behind, never a value the function returns).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
-// `jalr $a0`: the target is also the first argument and, unlike `lw v0, slot; jalr v0`, the call
-// leaves v0 to the caller's value, so the callee starts from the registers as they stand.
-u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // --- the fatal-path wrappers: jalr a0, then 0x08B77B04, no epilogue ----------------------------------
 
 // 0x08B64564 (a0 = the function to run): a 0x10-byte frame, s0 spilled to sp in the jalr's delay

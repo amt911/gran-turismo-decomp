@@ -35,25 +35,6 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_result(rt, ctx, target, arguments).v0;
 }
-// The same, with the argument registers the original sets before the `jal` (a0-a3, t0-t3 in order).
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call(rt, ctx, target, arguments);
-}
-// `lw v0, slot(vtable); jalr v0`: the callee starts with v0 = its own address, as the original enters it.
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call(rt, ctx, target, arguments);
-}
-GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target,
-                                std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call_result(rt, ctx, target, arguments);
-}
-
 // --- the multimap inserts (2 addresses) ----------------------------------------------------------------------
 // a1 = the map (moved to a0), a2 = the holder; `prepare` fills the frame for the map's key, read as the first
 // byte of sp. With no node (the holder's first word zero), `insert` adds the key with sp+8 as its a0, the holder
@@ -62,59 +43,10 @@ GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target,
 // destruction's answer on both paths.
 enum class KeyLoad { UnsignedByte, SignedByte };
 
-u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
-    const u32 value = rt.memory().load8(address);
-    return kind == KeyLoad::SignedByte ? static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))) : value;
-}
-
-void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert, KeyLoad kind) {
-    const u32 map = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = frame.at(0u);
-    const u32 node_slot = frame.at(4u);
-    const u32 key_slot = frame.at(8u);
-    call_set(rt, ctx, prepare, {map, pair});
-    const u32 node = word(rt, holder);
-    const u32 key = load_key(rt, pair, kind);
-    if (node == 0u) {
-        call_set(rt, ctx, insert, {key_slot, key});
-        if (holder != key_slot) call_set(rt, ctx, 0x08A5BAD8u, {holder, word(rt, key_slot)});
-        ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {key_slot});
-        return;
-    }
-    const u32 target = word(rt, word(rt, node) + 0xF4u);  // the jal's delay slot
-    call_set(rt, ctx, insert, {node_slot, key});
-    call(rt, ctx, target, {node, node_slot});  // v0 = insert's answer entering the virtual, as the asm
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {node_slot});
-}
-
-
 // 0x08C328B4 (a0 = holder, a1 = object, a2 = the output holder): func_08A950D0 builds a 0x10-byte record at sp
 // from the holder's word at +8; the object at a1 + 4 (reported through func_08A5BB7C against 0x08CB30B0 when null)
 // takes its virtual at vtable +0x110 with a0 = the object, a1 = the record's word at +0x14 and a2 = the holder's
 // word at +8. The output is released when it is not sp, then the record: v0 = that destruction's answer.
-
-// --- a constructor plus two name tests (4 addresses) ---------------------------------------------------------
-// a0 = this, a1 = the boolean the base constructor stores, a2 = a name pointer the base keeps. The vtable is
-// stored at *this, then func_08B35FD8(a1, name) tells the type: the first name miss returns its own answer, the
-// second leaves 0, a match constructs the sub-object at this + 8 (func_08B61BC8 then func_08B61B90). v0 = the
-// last call's answer on every path.
-void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, base_constructor, {self, name});
-    put(rt, self, vtable);
-    if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E4u}) != 0u) {
-        if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E8u}) != 0u) {
-            call_set(rt, ctx, 0x08B61BC8u, {self + 8u});
-            ctx.gpr[2] = call_set(rt, ctx, 0x08B61B90u, {self + 8u, flag, 0u});
-        }
-    }
-}
-
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is created by func_088D6AD0; a loop of at
 // most 0x1C2 rounds waits for it: func_088D6B38 answers 1 (return 1), func_08B1A844 answers non-zero (return 0),
@@ -151,29 +83,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // table 0x08D74FD0 (func_08B60804 answers > 0, else func_08B8542C); release +0xA0, func_089B8884(+0x84),
 // func_089BBAC8(a0), and func_08A5BC54(a0, 0xF0, 4). v0 = the last answer.
 
-// --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
-// a0 = the output holder. `first(a0 = sp)` and func_08A3F8E8(a0 = sp+4) build two handles (each checked against an
-// "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
-// output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
-void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 first_text) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_cell = frame.at(0u);
-    const u32 second_cell = frame.at(4u);
-    call_set(rt, ctx, first_maker, {first_cell, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    call_set(rt, ctx, 0x08A3F8E8u, {second_cell, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 first = word(rt, first_cell);
-    if (first == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {first_text});
-    const u32 second = word(rt, second_cell);
-    if (second == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADA70u});
-    const u32 name = call_set(rt, ctx, 0x08B21C64u, {first + 0x18u});
-    call_set(rt, ctx, 0x08B21858u, {second + 0x14u, name});
-    if (out != second_cell) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, second_cell)});
-    call_set(rt, ctx, 0x08A5B9ECu, {second_cell});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {first_cell});
-}
-
-
 // 0x08A411A8 (a0 = object with a word vector at +0x14/+0x18, a1 = holder pointer, a2 = a value): the holder's
 // index (virtual +0x3C) picks an element of the vector (each 4 bytes); a negative index leaves v0 = the index
 // and an index past the end leaves v0 = the vector's begin (the asm's v0 at that point); otherwise
@@ -187,42 +96,6 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
 // 64-bit number in `order`; func_08A97A6C(sp, bool) builds a bool value object that func_08A5BAD8 copies into
 // a1 unless it already is the frame address, and func_08A5B9EC releases it.
 enum class PairOrder { UnsignedLess, UnsignedAtLeast, SignedLess, SignedGreater };
-
-void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 slot, PairOrder order) {
-    const u32 pair = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_ref = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, pair + 0x18u);
-    const u32 high = word(rt, pair + 0x1Cu);
-    const u32 object = word(rt, holder_ref);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {assert_text});
-    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
-    const GuestResult loaded = call_virtual_result(rt, ctx, word(rt, word(rt, object) + slot), {object});
-    bool less = false;
-    switch (order) {
-    case PairOrder::UnsignedLess:
-        less = loaded.v1 < high || (loaded.v1 == high && loaded.v0 < low);
-        break;
-    case PairOrder::UnsignedAtLeast:
-        // asm: the flag is 0 when pair < loaded (sltu high < v1, or high == v1 and low < v0), else 1: pair >= loaded.
-        less = !(high < loaded.v1 || (loaded.v1 == high && low < loaded.v0));
-        break;
-    case PairOrder::SignedLess:
-        less = static_cast<s32>(loaded.v1) < static_cast<s32>(high) || (loaded.v1 == high && loaded.v0 < low);
-        break;
-    case PairOrder::SignedGreater:
-        less = static_cast<s32>(high) < static_cast<s32>(loaded.v1) || (loaded.v1 == high && low < loaded.v0);
-        break;
-    }
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), less ? 1u : 0u, loaded.v0});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-void func_08A5E86C(Runtime &rt, AllegrexContext &ctx) {
-    pair_compare_emit(rt, ctx, 0x08CB0080u, 0x50u, PairOrder::UnsignedAtLeast);
-}
 
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
 // pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
@@ -250,36 +123,8 @@ void func_08A5E86C(Runtime &rt, AllegrexContext &ctx) {
 // again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
 // the frame address; func_08A5B9EC releases it.
 
-// The Allegrex `wsbw`: byte order reversed within the word (a big-endian 64-bit load is two of these).
-u32 swap_bytes(u32 value) {
-    return (value >> 24) | ((value >> 8) & 0xFF00u) | ((value << 8) & 0xFF0000u) | (value << 24);
-}
-
-// A 64-bit value printed through a value object: 0x088418B4(sp + 4) fills a holder (reported through
-// func_08A5BB7C(0x08C9C584) when null), func_0884177C(object) is released at once, and func_0888EB9C(object)'s
-// object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); func_08A83160(sp, a1, low, high)
-// builds the value object that func_08A5BAD8 assigns to a0 unless it is the frame address; func_08A5B9EC ends it.
-void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
-    const u32 out = ctx.gpr[4];
-    const u32 width = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x088418B4u, {frame.at(4u), width});
-    const u32 holder = word(rt, frame.at(4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C584u});
-    const u32 object = call_set(rt, ctx, 0x0884177Cu, {holder});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 value = call_set(rt, ctx, 0x0888EB9Cu, {object});
-    const u32 high = swap_bytes(word(rt, value + offset));
-    const u32 low = swap_bytes(word(rt, value + offset + 4u));
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), width, low, high});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-
 } // namespace
 } // namespace new_batch_main_537_p5
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p5::name, gt::ReturnKind::kind)
-NEW537(0x08A5E86Cu, func_08A5E86C, Word);

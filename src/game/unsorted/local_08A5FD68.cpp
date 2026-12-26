@@ -1,0 +1,167 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+enum class Operand { Word, SignedHalf, SignedByte, UnsignedHalf, UnsignedByte };
+
+enum class Binary {
+    Add,
+    Subtract,
+    Xor,
+    And,
+    Or,
+    ShiftLeft,
+    ShiftRight,
+    ShiftRightArithmetic,
+    ValueBelowField,
+    FieldBelowValue,
+    ValueSignedBelowField,
+    FieldSignedBelowValue,
+};
+
+u32 operand_at(Runtime &rt, u32 address, Operand operand) {
+    switch (operand) {
+    case Operand::Word: return word(rt, address);
+    case Operand::SignedHalf:
+        return static_cast<u32>(s16_at(rt, address));
+    case Operand::SignedByte:
+        return static_cast<u32>(s8_at(rt, address));
+    case Operand::UnsignedHalf: return u16_at(rt, address);
+    case Operand::UnsignedByte: return u8_at(rt, address);
+    }
+    return 0u;
+}
+
+u32 apply_binary(Binary binary, u32 field, u32 value) {
+    switch (binary) {
+    case Binary::Add: return field + value;
+    case Binary::Subtract: return field - value;
+    case Binary::Xor: return field ^ value;
+    case Binary::And: return field & value;
+    case Binary::Or: return field | value;
+    case Binary::ShiftLeft: return field << (value & 31u);
+    case Binary::ShiftRight: return field >> (value & 31u);
+    case Binary::ShiftRightArithmetic: return static_cast<u32>(static_cast<s32>(field) >> (value & 31u));
+    case Binary::ValueBelowField: return value < field ? 1u : 0u;
+    case Binary::FieldBelowValue: return field < value ? 1u : 0u;
+    case Binary::ValueSignedBelowField:
+        return static_cast<s32>(value) < static_cast<s32>(field) ? 1u : 0u;
+    case Binary::FieldSignedBelowValue:
+        return static_cast<s32>(field) < static_cast<s32>(value) ? 1u : 0u;
+    }
+    return 0u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A5FD68u, func_08A5FD68, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::Word);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    func_08A5FA8C(game, frame.at(0), apply_binary(Binary::Subtract, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08A602F0u, func_08A602F0, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::Word);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_bool_object(game, frame.at(0), apply_binary(Binary::FieldBelowValue, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08A73E84u, func_08A73E84, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::And, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08A73F04u, func_08A73F04, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::Or, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08A73F84u, func_08A73F84, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::Xor, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08AB0A30u, func_08AB0A30, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x48u), {box}).v0;
+    adhoc_new_bool_object(game, frame.at(0), apply_binary(Binary::FieldBelowValue, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08AB0F64u, func_08AB0F64, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::ShiftRightArithmetic, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08AB2510u, func_08AB2510, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::And, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+GT_FUNCTION(0x08AB2710u, func_08AB2710, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::ShiftRightArithmetic, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+} // namespace gt::game

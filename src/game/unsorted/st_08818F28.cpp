@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -25,46 +31,40 @@ static void move_holder_505(Runtime &rt, AllegrexContext &ctx, u32 destination, 
 
 } // namespace
 
-// The low nibble of byte (t0 + 2) of the record 0x0881A840 returns for the arguments it passes on.
-void func_0881A8C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 offset = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call(rt, ctx, 0x0881A840u, {});
-    give(ctx, u8_at(rt, record + offset + 0x2u) & 0xFu);
-}
+} // namespace st_08818F28
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08818F28;
 
 // When 0x0881A8C0(object, a1, a2, a3, t0) is positive, stores t0, a2 and a3 at object + 0xC, +0x10 and +0x14 and returns
 // 1 (v1 = 1), otherwise stores nothing and returns 0 (v1 = 0).
-void func_0881A968(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 fourth = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 answer = call(rt, ctx, 0x0881A8C0u, {object, argument(ctx, 1), second, third, fourth});
+GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, u32 object, u32 a1, u32 second, u32 third, u32 fourth)) {
+    Frame frame(game, 0x20u);
+    const u32 answer = func_0881A8C0(game, object, a1, second, third, fourth);
     if (signed_of(answer) <= 0) {
-        give_pair(ctx, 0u, 0u);
-        return;
+        return 0u;
     }
-    put(rt, object + 0xCu, fourth);
-    put(rt, object + 0x10u, second);
-    put(rt, object + 0x14u, third);
-    give_pair(ctx, 1u, 1u);
+    put(game, object + 0xCu, fourth);
+    put(game, object + 0x10u, second);
+    put(game, object + 0x14u, third);
+    return 1u;
 }
 
 // Removes the last entry (key a2 & 0xFFFF, tag t0 & 0xFF) from the table at a1 (4-byte entries, up to 100, a zero key ends
 // it): the entries after it shift down and the last slot is cleared. Returns 1 (v0 = v1) when one was found, else 0.
-void func_0881AB64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 1);
-    const u32 key = argument(ctx, 2) & 0xFFFFu;
-    const u32 tag = argument(ctx, 4) & 0xFFu;
+GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, u32, u32 table, u32 a2, u32, u32 a4)) {
+    const u32 key = a2 & 0xFFFFu;
+    const u32 tag = a4 & 0xFFu;
     u32 entry = table;
     s32 found = -1;
     u32 index = 0u;
     u32 last = 0x64u;
     for (;;) {
-        const u32 entry_key = u16_at(rt, entry);
-        if (entry_key == key && (u8_at(rt, entry + 2u) ^ tag) == 0u) found = static_cast<s32>(index);
+        const u32 entry_key = u16_at(game, entry);
+        if (entry_key == key && (u8_at(game, entry + 2u) ^ tag) == 0u) found = static_cast<s32>(index);
         entry += 4u;
         if (entry_key == 0u) {
             last = index - 1u;
@@ -76,7 +76,6 @@ void func_0881AB64(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
     }
-    u32 result = 0u;
     if (found >= 0) {
         const u32 after = last + 1u;
         if (static_cast<u32>(found) < after) {
@@ -84,39 +83,35 @@ void func_0881AB64(Runtime &rt, AllegrexContext &ctx) {
             u32 out = in;
             const u32 count = after - static_cast<u32>(found);
             for (u32 k = 0u; k < count; ++k) {
-                const u32 next_key = u16_at(rt, in + 4u);
-                const u32 next_tag = u16_at(rt, in + 6u);
-                put16(rt, out, next_key);
-                put16(rt, out + 2u, next_tag);
+                const u32 next_key = u16_at(game, in + 4u);
+                const u32 next_tag = u16_at(game, in + 6u);
+                put16(game, out, next_key);
+                put16(game, out + 2u, next_tag);
                 in += 4u;
                 out += 4u;
             }
         }
         const u32 cleared = table + (last * 4u);
-        put8(rt, cleared + 2u, 0u);
-        put16(rt, cleared, 0u);
-        result = 1u;
+        put8(game, cleared + 2u, 0u);
+        put16(game, cleared, 0u);
     }
-    give_pair(ctx, result, result);
 }
 
 // Scans the 0x1E 8-byte entries at object + 0x354 for the one whose key pair (a2, a3) of 0x088A5EE0 and value of
 // 0x088A6164 equal (a2, a3, t0); returns its index, or -1 when the key pair is (-1, -1) or none matches.
-void func_0881AD9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 wanted_key1 = argument(ctx, 2);
-    const u32 wanted_key2 = argument(ctx, 3);
-    const u32 wanted_value = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    u32 probe = argument(ctx, 0) + 0x354u;
+GT_FUNCTION(0x0881AD9Cu, CarCollection_get_index_favorite, Word,
+            (Game &game, u32 a0, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
+    Frame frame(game, 0x30u);
+    u32 probe = a0 + 0x354u;
     u32 index = 0u;
     for (;;) {
-        const GuestResult key = call_full(rt, ctx, 0x088A5EE0u, {probe});
+        const u64 key = CarParameter_car_code(game, probe);
         const u32 current = probe;
         probe += 8u;
-        const u32 value = call(rt, ctx, 0x088A6164u, {current});
-        if (key.v0 == wanted_key1 && key.v1 == wanted_key2 && value == wanted_value) break;
+        const u32 value = CarParameter_color(game, current);
+        if (static_cast<u32>(key) == wanted_key1 && static_cast<u32>(key >> 32) == wanted_key2 && value == wanted_value) break;
         index += 1u;
-        if (key.v0 == 0xFFFFFFFFu && key.v1 == 0xFFFFFFFFu) {
+        if (static_cast<u32>(key) == 0xFFFFFFFFu && static_cast<u32>(key >> 32) == 0xFFFFFFFFu) {
             index = 0xFFFFFFFFu;
             break;
         }
@@ -125,71 +120,61 @@ void func_0881AD9C(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
     }
-    give(ctx, index);
+    return index;
 }
 
 // Copies `item` (a1) into the entry of self's table at +0x354 whose key (0x088A5EE0, 0x088A6164) matches item's, using
 // 0x0881AD9C to find it; returns 1 (v0 = v1) when found, else 0.
-void func_0881AFA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 item = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult key = call_full(rt, ctx, 0x088A5EE0u, {item});
-    const u32 extra = call(rt, ctx, 0x088A6164u, {item});
-    const s32 index = signed_of(call(rt, ctx, 0x0881AD9Cu, {self, item, key.v0, key.v1, extra}));
+GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &game, u32 self, u32 item)) {
+    Frame frame(game, 0x20u);
+    const u64 key = CarParameter_car_code(game, item);
+    const u32 extra = CarParameter_color(game, item);
+    const s32 index = signed_of(CarCollection_get_index_favorite(game, self, item, static_cast<u32>(key), static_cast<u32>(key >> 32), extra));
     const u32 entry = self + 0x354u + static_cast<u32>(index) * 8u;
     u32 result = 0u;
     if (index >= 0) {
-        call(rt, ctx, 0x088A6C18u, {entry, item});
+        CarParameter_deep_copy(game, entry, item);
         result = 1u;
     }
-    give_pair(ctx, result, result);
+    return result;
 }
 
 // Script native (result holder a0, argc a2, argv a3): with arguments, parses a key with 0x0881BF5C(owner, argc, argv,
 // &key, &extra) where owner comes from 0x0881BD98/0x0881B068. A key of (-1, -1) makes the result a false boolean
 // (0x08A97A6C), otherwise the entry 0x0881AEC8 finds for the key (a2, a3, t0) becomes the value (0x08857EE4).
-void func_0881E7D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 argc = argument(ctx, 2);
-    const u32 argv = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 result, u32 a1, u32 argc, u32 argv)) {
+    Frame frame(game, 0x40u);
     if (signed_of(argc) <= 0) return;
     const u32 owner_slot = frame.at(8u);
-    call(rt, ctx, 0x0881BD98u, {owner_slot});
-    const u32 owner = call(rt, ctx, 0x0881B068u, {checked_holder_505(rt, ctx, owner_slot, 0x08C98F48u)});
-    call(rt, ctx, guest::holder_destroy, {owner_slot});
-    call(rt, ctx, 0x0881BF5Cu, {owner, argc, argv, frame.at(0x10u), frame.at(0xCu)});
-    const u32 key_low = word(rt, frame.at(0x10u));
-    const u32 key_high = word(rt, frame.at(0x14u));
-    const u32 extra = word(rt, frame.at(0xCu));
+    func_0881BD98(game, owner_slot, a1);
+    const u32 owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, owner_slot, 0x08C98F48u));
+    gt_core_holder_destroy(game, owner_slot);
+    func_0881BF5C(game, owner, argc, argv, frame.at(0x10u), frame.at(0xCu));
+    const u32 key_low = word(game, frame.at(0x10u));
+    const u32 key_high = word(game, frame.at(0x14u));
+    const u32 extra = word(game, frame.at(0xCu));
     if (key_low == 0xFFFFFFFFu && key_high == 0xFFFFFFFFu) {
         const u32 slot = frame.at(4u);
-        call(rt, ctx, guest::new_bool_object, {slot, 0u});
-        move_holder_505(rt, ctx, result, slot);
+        adhoc_new_bool_object(game, slot, 0u);
+        move_holder_505(game.rt, game.ctx, result, slot);
         return;
     }
-    const u32 entry = call(rt, ctx, 0x0881AEC8u, {owner, 0u, key_low, key_high, extra});
-    call(rt, ctx, 0x08857EE4u, {frame.at(0u), entry, 0u});
-    move_holder_505(rt, ctx, result, frame.at(0u));
+    const u32 entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
+    func_08857EE4(game, frame.at(0u), entry, 0u);
+    move_holder_505(game.rt, game.ctx, result, frame.at(0u));
 }
 
 // Binary search of `count` (a2) entries from offset a1 in the table at base (a0) with entry stride a3: asks
 // compare(base, offset) where offset = start + (count / 2) * stride (signed 64-bit multiply, low word); zero returns
 // that offset, negative halves the count, positive moves the start up to it. Returns the start when nothing is left.
-void func_0881FB90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = argument(ctx, 0);
-    const u32 stride = argument(ctx, 3);
-    const u32 compare = argument(ctx, 4);
-    u32 start = argument(ctx, 1);
-    u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, u32 count, u32 stride, u32 compare)) {
+    Frame frame(game, 0x30u);
     for (;;) {
         const u32 half = count >> 1;
         if (half == 0u) break;
         const s64 product = static_cast<s64>(static_cast<s32>(half)) * static_cast<s32>(stride);
         const u32 offset = start + static_cast<u32>(product);
-        const s32 answer = signed_of(call(rt, ctx, compare, {base, offset}));
+        const s32 answer = signed_of(call_address(game, compare, {base, offset}).v0);
         if (answer == 0) {
             start = offset;
             break;
@@ -201,25 +186,16 @@ void func_0881FB90(Runtime &rt, AllegrexContext &ctx) {
         count -= half;
         start = offset;
     }
-    give(ctx, start);
+    return start;
 }
 
 // Searches the 16-word table at 0x08CE2ACC (0x08CE2AD0) for the float argument f12 with comparator 0x0881FB5C; returns the
 // found index.
-void func_0881FC44(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(8u), bits_of(float_argument(ctx, 0)));
-    call(rt, ctx, 0x0881FB90u, {frame.at(0u), word(rt, 0x08CE2ACCu), word(rt, 0x08CE2AD0u), 0x10u, 0x0881FB5Cu});
+GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float f0)) {
+    Frame frame(game, 0x20u);
+    put(game, frame.at(8u), bits_of(f0));
+    return func_0881FB90(game, frame.at(0u), word(game, 0x08CE2ACCu), word(game, 0x08CE2AD0u), 0x10u, 0x0881FB5Cu);
 }
 
-} // namespace st_08818F28
 } // namespace gt::game
 
-GT_DECOMP_NESTED(0x0881A8C0u, gt::game::st_08818F28::func_0881A8C0, gt::ReturnKind::Word);
-GT_DECOMP(0x0881A968u, gt::game::st_08818F28::func_0881A968, gt::ReturnKind::Word);
-GT_DECOMP(0x0881AB64u, gt::game::st_08818F28::func_0881AB64, gt::ReturnKind::Word);
-GT_DECOMP(0x0881AD9Cu, gt::game::st_08818F28::func_0881AD9C, gt::ReturnKind::Word);
-GT_DECOMP(0x0881AFA0u, gt::game::st_08818F28::func_0881AFA0, gt::ReturnKind::Word);
-GT_DECOMP(0x0881E7D0u, gt::game::st_08818F28::func_0881E7D0, gt::ReturnKind::Void);
-GT_DECOMP(0x0881FB90u, gt::game::st_08818F28::func_0881FB90, gt::ReturnKind::Word);
-GT_DECOMP(0x0881FC44u, gt::game::st_08818F28::func_0881FC44, gt::ReturnKind::Word);

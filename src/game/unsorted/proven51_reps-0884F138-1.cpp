@@ -45,16 +45,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The string-block release the SDK's string class uses (0x08B60804 / 0x08B8542C): a block whose header is the static 0x08D74FD0 stays.
-void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
-    const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, flag});
-}
-
 // --- 0x08B51BF8: the next path segment of a character lexer ---------------------------------------------------------------
 // The lexer at this + 0xC20 (0x08B51EE8 advances it: text at +0x18, length at +0x1C, position at +0x20, current character at +8,
 // a has-character flag at +0xC, an ASCII flag at +0x10). 0x08B51F38 answers the current character entry (lexer + 4), or 0 at the end.
@@ -74,16 +64,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
 // words; its key is the signed word at +0x134 of the object its first word points at. Equal keys compare the elements' second words
 // (signed) and the larger one goes first, so the merge runs from the highest key down.
 namespace {
-void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
-    for (s32 i = 0; i < count; ++i) {
-        end -= 8u;
-        const u32 first = word(rt, end);
-        const u32 second = word(rt, end + 4u);
-        destination -= 8u;
-        put(rt, destination, first);
-        put(rt, destination + 4u, second);
-    }
-}
 } // namespace
 
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
@@ -91,59 +71,6 @@ void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
 // does a zero byte. The virtual at +0x50 answers a flag word whose bits 1, 4, 8, 0x10, 0x20 are written as the five values 2, 7, 3,
 // 0xA, 0xB of the block at this + 4 (0x0890B030), then 0x0890AEAC gets (enabled, status & 1) and 0x0890B014's answer for index 2 goes
 // to the byte at this + 0x15.
-
-// --- 0x08B40514: reload a 0x230-byte parameter block into this ------------------------------------------------------------
-// a0 = this, a1 = the block. The virtual at +0x9C of *this gates the whole thing; then, when the byte at block + 4 is set, the
-// virtual at +0x54 of the object at this + 0xB0 is asked for (0x4E9B, 0, 1) and a negative answer aborts. The 0x348 bytes at
-// this + 0x990 are cleared, the words at block + 5 (0x20 bytes) go to this + 0x998 and the 0x200 bytes at block + 0x25 to
-// this + 0x9B8; the halfword at block + 0x22C becomes this + 0xBCE and 1 this + 0xBD0. Then this + 0x12C is locked, 0x08B402E4
-// runs on (this, this + 0xBB8, -1, 1, 0), unlocked again, and the bytes at this + 0xB6, +0xB7, +0xBA become 1 with this + 0x93C = 0.
-// --- 0x0884F138: copy a 0x80-byte message of a named object ---------------------------------------------------------------
-// a0 = the destination string, a1 = passed on to 0x0884D660 (the string constructor's source), a2 = a signed count, a3 = a pointer to
-// the object pointer. The string looked up in 0x0884D660 is released right after 0x0884D3D8 takes the message object out of it.
-// With a positive count the object's virtual +0xC is asked into this frame's +0x10 and 0x08B7C830 copies 0x80 bytes from the buffer
-// 0x08896FB0 answers to it; otherwise 0x08B85EB8 / 0x08A6D2D4 rebuild the destination. Each temporary block is released the SDK way.
-void func_0884F138(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 object_pointer = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 temporary = frame.at(0xCu);
-    // As release_block, but v0 holds the static header's address at the test (and on the exit that keeps the block); a2 is the
-    // value the original still has in it (the delay slots of the calls before set it).
-    const auto release_temporary = [&](u32 block, u32 flag, u32 a2) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        const u32 header = block - 0xCu;
-        if (header == 0x08D74FD0u) return;
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu, a2})) > 0) return;
-        call(rt, ctx, 0x08B8542Cu, {header, flag, a2});
-    };
-    call(rt, ctx, 0x0884D660u, {temporary, source});
-    const u32 name = word(rt, temporary);
-    if (name == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
-    const u32 message = call(rt, ctx, 0x0884D3D8u, {name});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, object_pointer);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        call_indirect(rt, ctx, word(rt, table + 0xCu), {frame.at(0x10u), object});
-        const u32 buffer = call(rt, ctx, 0x08896FB0u, {message, object});
-        const u32 block = word(rt, frame.at(0x10u));
-        call(rt, ctx, 0x08B7C830u, {buffer, block, 0x80u});
-        release_temporary(word(rt, frame.at(0x10u)), frame.at(1u), 0x80u);
-        return;
-    }
-    const u32 buffer = call(rt, ctx, 0x08896FB0u, {message, source});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), buffer, frame.at(2u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u), frame.at(2u)});
-    if (destination != frame.at(8u))
-        call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(8u)), frame.at(2u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), word(rt, frame.at(8u)), frame.at(2u)});
-    release_temporary(word(rt, frame.at(4u)), frame.at(0u), frame.at(2u));
-}
 
 // --- 0x088F024C: whether a table row's flag applies to a (row, column) key -------------------------------------------------
 // a0 = this, a1 = a pointer to a two-word key. Every word at this + 4 .. +0x1C must be set, the byte at +0x24 must be set and the
@@ -166,14 +93,6 @@ void func_0884F138(Runtime &rt, AllegrexContext &ctx) {
 // then wins when its high word is positive, or when it is zero and the low word is larger than the best so far. v0 = the best low
 // word.
 namespace {
-void copy_block(Runtime &rt, u32 source, u32 destination) {
-    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
-        for (u32 inner = 0u; inner != 0x10u; inner += 4u)
-            put(rt, destination + offset + inner, word(rt, source + offset + inner));
-    }
-    for (u32 offset = 0u; offset != 0xCu; offset += 4u)
-        put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
-}
 } // namespace
 
 // --- 0x08B67C70: a converted float through the state at 0x08C96698 ---------------------------------------------------------
@@ -201,4 +120,3 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197_p51::name, gt::ReturnKind::kind)
-NEW197(0x0884F138u, func_0884F138, Word);

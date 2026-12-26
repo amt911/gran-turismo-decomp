@@ -25,6 +25,12 @@ def test_declared_frames_takes_the_first_frame_of_each_body():
     assert frame_audit.declared_frames(source) == {0x08804028: 0x20, 0x08804200: 0x30}
 
 
+def test_declared_frames_of_functions_with_real_parameters():
+    source = ("GT_FUNCTION(0x08804028u, func_08804028, Void,\n            (Game &game, u32 self)) {\n    Frame frame(game, 0x20u);\n}\n"
+              "GT_FUNCTION(0x08804100u, without, Word, (Game &)) {\n    return 0u;\n}\n" + body(0x08804200, 0x30))
+    assert frame_audit.declared_frames(source) == {0x08804028: 0x20, 0x08804200: 0x30}
+
+
 def test_asm_frame_finds_the_first_stack_allocation_near_the_entry():
     assert frame_audit.asm_frame([0x3C02004C, addiu_sp(-0x30), JR_RA, addiu_sp(0x30)]) == 0x30
     assert frame_audit.asm_frame([JR_RA, NOP]) is None

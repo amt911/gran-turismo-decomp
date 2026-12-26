@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BF9C34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -42,16 +44,20 @@ static void release_string_664(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// Tail-calls virtual slot +0x38 of the object at a0.
-void func_08BFD3F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x38u);
-    give(ctx, table);
-    tail_call(ctx, target, {});
-}
-
 } // namespace st_08BF9C34
 } // namespace gt::game
 
-GT_DECOMP(0x08BFD3F0u, gt::game::st_08BF9C34::func_08BFD3F0, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BF9C34;
+
+// Tail-calls virtual slot +0x38 of the object at a0.
+GT_FUNCTION(0x08BFD3F0u, func_08BFD3F0, Word, (Game &game, u32 object)) {
+    const u32 table = word(game, object);
+    const u32 target = word(game, table + 0x38u);
+    low_word_before(game, table);
+    return call_address(game, target, {object}).v0;
+}
+
+} // namespace gt::game

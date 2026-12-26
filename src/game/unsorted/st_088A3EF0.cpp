@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088A3EF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0895.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -72,17 +75,6 @@ static void release_owner_reference_r2258(Runtime &rt, AllegrexContext &ctx, u32
 
 } // namespace
 
-// Forwards to 0x08955AD0(object at a0+0x18, 0.0f) when it exists, otherwise returns the null object value (v0 = 0).
-void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0x18u);
-    if (object != 0u) {
-        give(ctx, object);
-        tail_call(ctx, 0x08955AD0u, {object}, {0.0f});
-        return;
-    }
-    give(ctx, 0u);
-}
-
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
 void func_08970938(Runtime &rt, AllegrexContext &ctx) {
     const u32 stream = argument(ctx, 1);
@@ -119,6 +111,21 @@ void func_08970B80(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088A3EF0
 } // namespace gt::game
 
-GT_DECOMP(0x088A3EF0u, gt::game::st_088A3EF0::func_088A3EF0, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088A3EF0;
+
+// Forwards to 0x08955AD0(object at a0+0x18, 0.0f) when it exists, otherwise returns the null object value (v0 = 0).
+GT_FUNCTION(0x088A3EF0u, func_088A3EF0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const u32 object = word(game, a0 + 0x18u);
+    if (object != 0u) {
+        return func_08955AD0(game, object, a1, a2, 0.0f);
+    }
+    return 0u;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08970938u, gt::game::st_088A3EF0::func_08970938, gt::ReturnKind::Word);
 GT_DECOMP(0x08970B80u, gt::game::st_088A3EF0::func_08970B80, gt::ReturnKind::Word);

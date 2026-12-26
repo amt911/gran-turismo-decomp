@@ -31,18 +31,9 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A call with float arguments ($f12, $f13, ...).
-inline u32 call_keep_f(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    take(ctx, call_guest(rt, ctx, address, arguments, float_arguments));
-    return ctx.gpr[2];
-}
 inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, address, arguments).v0;
 }
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
 class SavedRegisters {

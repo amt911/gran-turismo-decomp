@@ -1,0 +1,34 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0895.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+} // namespace
+
+GT_FUNCTION(0x089557CCu, func_089557CC, Void, (Game &game, u32 a0, u32 a1)) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    kept_v1 = word(game, a0 + 8u);
+    answer = sext(u16_at(game, kept_v1 + 0x74Cu), 16u);
+    if (static_cast<s32>(answer) <= 0) put16(game, kept_v1 + 0x74Cu, a1);
+}
+
+GT_FUNCTION(0x08B08A0Cu, func_08B08A0C, Word, (Game &game, u32 a0, u32 a1)) {
+    u32 answer = 0u;
+    if (a1 != 0u) return 0xFFFFFFFFu;
+    answer = word(game, a0);
+    return sext(u16_at(game, answer + 0x3Cu), 16u);
+}
+
+} // namespace gt::game

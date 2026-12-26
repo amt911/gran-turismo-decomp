@@ -1,0 +1,96 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0890.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C6.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// 0x08908F70: over the count (half at +4) of 0x10-byte entries at this->field_24, keeps the entry whose
+// 0x08908DD0(entry, a1) float beats the running best (starting at 0x7F7FFFFF); v0 = best entry, v1 = the
+// best float's bits, f0 = the last callee's float.
+GT_FUNCTION(0x08908F70u, func_08908F70, DoubleWord, (Game &game, u32 self, u32 other)) {
+    Frame frame(game, 0x40u);
+    float best = float_of(0x7F7FFFFFu);
+    u32 best_entry = 0u;
+    const u32 count = u16_at(game, self + 4u);
+    if (static_cast<s32>(count) > 0) {
+        for (u32 i = 0u; static_cast<s32>(i) < static_cast<s32>(u16_at(game, self + 4u)); ++i) {
+            const u32 entry = word(game, self + 0x24u) + (i << 4);
+            const float score = func_08908DD0(game, entry, other);
+            if (score < best) {
+                best = score;
+                best_entry = entry;
+            }
+        }
+    }
+    return pair(best_entry, bits_of(best));
+}
+
+// Looks up the first path segment (up to the first '/') in the list at scope+0xC via 0x08B7B8C4; returns the entry,
+// recurses on the rest after a '/', or returns 0. High result word is the last callee's.
+GT_FUNCTION(0x08B1DEB4u, func_08B1DEB4, DoubleWord, (Game &game, u32 scope, u32 path)) {
+    Frame frame(game, 0x60u);
+    u32 result = 0u;
+    const u64 slash_result = gt_libc_strchrnul(game, path, 0x2Fu);
+    const u32 slash = static_cast<u32>(slash_result);
+    u32 high = static_cast<u32>(slash_result >> 32);
+    const u32 length = slash - path;
+    if (length < 0x40u) {
+        const u64 copy_result = func_08B7C830(game, frame.at(0u), path, length);
+        high = static_cast<u32>(copy_result >> 32);
+        u32 entry = word(game, scope + 0xCu);
+        put8(game, frame.at(0u) + length, 0u);
+        while (entry != 0u) {
+            const u64 compare_result = func_08B7B8C4(game, frame.at(0u), word(game, entry + 4u));
+            high = static_cast<u32>(compare_result >> 32);
+            const s32 order = signed_of(static_cast<u32>(compare_result));
+            if (order > 0) {
+                entry = word(game, entry + 0x14u);
+                continue;
+            }
+            if (order != 0) {
+                entry = 0u;
+                break;
+            }
+            const s32 slash_character = s8_at(game, slash);
+            if (slash_character == 0x2Fu) {
+                const u64 nested = func_08B1DEB4(game, entry, slash + 1u);
+                entry = static_cast<u32>(nested);
+                high = static_cast<u32>(nested >> 32);
+            } else {
+                high = static_cast<u32>(slash_character);
+            }
+            break;
+        }
+        result = entry;
+    }
+    return pair(result, high);
+}
+
+// money_put::put for a digit string: copies the iterator at a1 and calls the international (flag byte a2 set, 0x08C6500C) or
+// local (0x08C65724) formatter with ios a3, fill character t0 and digits t1. Returns the iterator it gives back.
+GT_FUNCTION(0x08C65E3Cu, func_08C65E3C, DoubleWord, (Game &game, u32 self, u32 source, u32 flag, u32 ios, u32 fill, u32 digits)) {
+    Frame frame(game, 0x30u);
+    const u32 result = frame.at(0u);
+    const u32 iterator = frame.at(8u);
+    const u32 failed = u8_at(game, source + 4u);
+    const u32 buffer = word(game, source);
+    put8(game, iterator + 4u, failed);
+    put(game, iterator, buffer);
+    const u32 fill_character = static_cast<u32>(static_cast<s8>(fill));
+    const u64 written = (flag & 0xFFu) != 0u
+        ? func_08C6500C(game, self, iterator, ios, fill_character, digits)
+        : func_08C65724(game, self, iterator, ios, fill_character, digits);
+    put(game, result, static_cast<u32>(written));
+    put8(game, result + 4u, static_cast<u32>(written >> 32));
+    put(game, frame.at(0x10u), static_cast<u32>(written));
+    return pair(word(game, result), word(game, result + 4u));
+}
+
+} // namespace gt::game

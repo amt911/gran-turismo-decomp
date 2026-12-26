@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088107A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0881.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,26 +26,26 @@ static void set_quad_r41(Runtime &rt, AllegrexContext &ctx, std::initializer_lis
 
 } // namespace
 
-// Calls 0x08B1B420(word(a0)) and writes its packed result as three words: the signed low halfword at a1, the byte at
-// bits 16-23 at a2 and the byte at bits 24-31 at a3. Returns the halfword.
-void func_0881799C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 out_half = argument(ctx, 1);
-    const u32 out_byte1 = argument(ctx, 2);
-    const u32 out_byte2 = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 packed = call(rt, ctx, 0x08B1B420u, {word(rt, source)});
-    put(rt, frame.at(0u), packed);
-    const u32 half = static_cast<u32>(s16_at(rt, frame.at(0u)));
-    const u32 byte1 = u8_at(rt, frame.at(2u));
-    const u32 byte2 = u8_at(rt, frame.at(3u));
-    put(rt, out_half, half);
-    put(rt, out_byte1, byte1);
-    put(rt, out_byte2, byte2);
-    give(ctx, half);
-}
-
 } // namespace st_088107A4
 } // namespace gt::game
 
-GT_DECOMP(0x0881799Cu, gt::game::st_088107A4::func_0881799C, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088107A4;
+
+// Calls 0x08B1B420(word(a0)) and writes its packed result as three words: the signed low halfword at a1, the byte at
+// bits 16-23 at a2 and the byte at bits 24-31 at a3. Returns the halfword.
+GT_FUNCTION(0x0881799Cu, func_0881799C, Void, (Game &game, u32 source, u32 out_half, u32 out_byte1, u32 out_byte2)) {
+    Frame frame(game, 0x30u);
+    const u32 packed = func_08B1B420(game, word(game, source));
+    put(game, frame.at(0u), packed);
+    const u32 half = static_cast<u32>(s16_at(game, frame.at(0u)));
+    const u32 byte1 = u8_at(game, frame.at(2u));
+    const u32 byte2 = u8_at(game, frame.at(3u));
+    put(game, out_half, half);
+    put(game, out_byte1, byte1);
+    put(game, out_byte2, byte2);
+}
+
+} // namespace gt::game

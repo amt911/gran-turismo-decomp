@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0FD48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -27,72 +29,63 @@ static void copy_record_zr462(Runtime &rt, u32 dst, u32 from) {
 
 } // namespace
 
+} // namespace st_08B0FD48
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B0FD48;
+
 // Calls 0x08B0F448(record, value1, value2, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-void func_08B0FD48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 value1 = argument(ctx, 1);
-    const u32 value2 = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(rt, pair + 4u);
-    const u32 low = word(rt, pair);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08B0F448u, {frame.at(0x10u), value1, value2, frame.at(0u), flag});
-    copy_record_zr462(rt, dst, frame.at(0x10u));
-    give(ctx, dst);
+GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+    const u32 flag = a4 & 0xFFu;
+    Frame frame(game, 0x60u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const u32 high = word(game, pair + 4u);
+    const u32 low = word(game, pair);
+    put(game, frame.at(0xCu), high);
+    put(game, frame.at(8u), low);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    func_08B0F448(game, frame.at(0x10u), value1, value2, frame.at(0u), flag);
+    copy_record_zr462(game, dst, frame.at(0x10u));
+    return dst;
 }
 
 // Calls 0x08B0F4E0(record, value1, value2, &block, flag) with block {pair.lo, pair.hi, 0, 0} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-void func_08B0FF00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 value1 = argument(ctx, 1);
-    const u32 value2 = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(rt, pair + 4u);
-    const u32 low = word(rt, pair);
-    put(rt, frame.at(4u), high);
-    put(rt, frame.at(0u), low);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call(rt, ctx, 0x08B0F4E0u, {frame.at(0x10u), value1, value2, frame.at(0u), flag});
-    copy_record_zr462(rt, dst, frame.at(0x10u));
-    give(ctx, dst);
+GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+    const u32 flag = a4 & 0xFFu;
+    Frame frame(game, 0x60u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const u32 high = word(game, pair + 4u);
+    const u32 low = word(game, pair);
+    put(game, frame.at(4u), high);
+    put(game, frame.at(0u), low);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    func_08B0F4E0(game, frame.at(0x10u), value1, value2, frame.at(0u), flag);
+    copy_record_zr462(game, dst, frame.at(0x10u));
+    return dst;
 }
 
 // Calls 0x08B0F448(record, value1, value2, &block, flag) with block {pair.lo, pair.hi, 0, 0} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-void func_08B0FFA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 value1 = argument(ctx, 1);
-    const u32 value2 = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(rt, pair + 4u);
-    const u32 low = word(rt, pair);
-    put(rt, frame.at(4u), high);
-    put(rt, frame.at(0u), low);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call(rt, ctx, 0x08B0F448u, {frame.at(0x10u), value1, value2, frame.at(0u), flag});
-    copy_record_zr462(rt, dst, frame.at(0x10u));
-    give(ctx, dst);
+GT_FUNCTION(0x08B0FFA4u, func_08B0FFA4, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+    const u32 flag = a4 & 0xFFu;
+    Frame frame(game, 0x60u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const u32 high = word(game, pair + 4u);
+    const u32 low = word(game, pair);
+    put(game, frame.at(4u), high);
+    put(game, frame.at(0u), low);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    func_08B0F448(game, frame.at(0x10u), value1, value2, frame.at(0u), flag);
+    copy_record_zr462(game, dst, frame.at(0x10u));
+    return dst;
 }
 
-} // namespace st_08B0FD48
 } // namespace gt::game
-
-GT_DECOMP(0x08B0FD48u, gt::game::st_08B0FD48::func_08B0FD48, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0FF00u, gt::game::st_08B0FD48::func_08B0FF00, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0FFA4u, gt::game::st_08B0FD48::func_08B0FFA4, gt::ReturnKind::Word);

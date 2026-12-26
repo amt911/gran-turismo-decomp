@@ -47,23 +47,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// `lw v0, something; jalr target`: the callee starts with the v0 the caller already held (not the target).
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0_before;
-    return call_set(rt, ctx, target, arguments);
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// The Allegrex `wsbh`: the bytes of each halfword swapped.
-u32 bswap16(u32 value) { return ((value & 0xFFu) << 8) | ((value >> 8) & 0xFFu); }
-u32 sign_extend_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-// A constant record size (index * 384) built by the original as `(i << 9) - (i << 7)`.
-u32 record_offset(Runtime &rt, u32 holder) { return static_cast<u32>(signed_byte_at(rt, holder + 8u)) * 384u; }
-
 // s0-s1 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -85,178 +68,7 @@ private:
 
 // --- 56 bytes ---
 
-// 0x088DC1B8 (a0 = this, a1 = a byte value): stores the value at this + 0x30 (unchanged when it is the same) and its low
-// byte at this->0x130 + 1; when this->0x640 holds something, 0x088E649C(that, the byte at this + 0x30) finishes. v0 = the
-// pointer at this + 0x130 on both paths.
-void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 current = word(rt, self + 0x30u);
-    if (current != value) put(rt, self + 0x30u, value);
-    const u32 status = word(rt, self + 0x130u);
-    put_byte(rt, status + 1u, value);
-    const u32 pending = word(rt, self + 0x640u);
-    ctx.gpr[2] = status;
-    if (pending != 0u) tail_call(ctx, 0x088E649Cu, {pending, byte_at(rt, self + 0x30u)});
-}
-
-// 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
-void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 object = word(rt, self + 0x38u);
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x74u), {object, self, first, second});
-}
-
-// 0x08B49688 (a0 = a category): 2 for 14 and above, 0 for the categories 0, 10, 11 and 12 (the mask 0x1C01), 1 otherwise.
-void func_08B49688(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    const u32 category = ctx.gpr[4];
-    u32 result = 2u;
-    if (category < 14u) result = (category < 13u && ((1u << category) & 0x1C01u) != 0u) ? 0u : 1u;
-    ctx.gpr[2] = result;
-}
-
-// 0x08B93AE8 (a0 = a tree header, a1 = a pointer to the key): the lower-bound walk of a binary tree (the key at node + 0x10,
-// children at +8 and +0xC) and the address of the first node not below the key (a0 + 4 when the tree is empty). v0 = that.
-void func_08B93AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 position = self + 4u;
-    u32 node = word(rt, self + 8u);
-    if (node != 0u) {
-        const s32 key = static_cast<s32>(word(rt, ctx.gpr[5]));
-        while (node != 0u) {
-            if (static_cast<s32>(word(rt, node + 0x10u)) < key) {
-                node = word(rt, node + 0xCu);
-            } else {
-                position = node;
-                node = word(rt, node + 8u);
-            }
-        }
-    }
-    ctx.gpr[2] = position;
-}
-
 // --- 60 bytes ---
-
-// 0x088757B0 (a0 = an object, a1 = a value): examines 0x088756F0(a0, 0x08C9FF90, a1); a nonzero answer goes to
-// 0x0886A9A0(answer, 2) as a tail call, zero is returned.
-void func_088757B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 found;
-    {
-        found = call_set(rt, ctx, 0x088756F0u, {ctx.gpr[4], 0x08C9FF90u, ctx.gpr[5]});
-    }
-    if (found != 0u) tail_call(ctx, 0x0886A9A0u, {found, 2u});
-}
-
-// 0x088A6364 (a0 = a pointer to a holder, a1 = a byte): records the byte in the holder's current record (holder->8 signed
-// byte index * 384) at +0x15A, then 0x0892ED70(record + 0x38) finishes. v0 = the index << 7 the original leaves.
-void func_088A6364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = word(rt, self);
-    put_byte(rt, holder + record_offset(rt, holder) + 0x15Au, ctx.gpr[5]);
-    const u32 next = word(rt, self);
-    const s32 next_index = signed_byte_at(rt, next + 8u);
-    ctx.gpr[2] = static_cast<u32>(next_index) << 7;
-    tail_call(ctx, 0x0892ED70u, {next + static_cast<u32>(next_index * 384) + 0x38u});
-}
-
-// 0x088D5A34 (a0 = a pointer to a holder, a1 = a value): stores the value's halfword bytes swapped at holder + 0xC and, at
-// holder + 8, 0x0200 when the value is zero and 0 otherwise (`wsbh` of the halfword 2 is 0x0200). v0 = the holder.
-void func_088D5A34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 holder = word(rt, self);
-    put_half(rt, holder + 0xCu, bswap16(value));
-    const u32 reloaded = word(rt, self);
-    ctx.gpr[2] = reloaded;
-    put_half(rt, reloaded + 8u, value != 0u ? 0u : bswap16(2u));
-}
-
-// 0x088DC784 (a0 = this, a1 = a bit count): sets bits 0..count-1 of the byte at this->0x130 + 0xE (an `sllv`, so only the low
-// five bits of the count index a bit). v0 = the byte it wrote last.
-void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    if (count < 0) return;
-    const u32 self = ctx.gpr[4];
-    u32 result = ctx.gpr[2];
-    for (s32 bit = 0; bit <= count; ++bit) {
-        const u32 holder = word(rt, self + 0x130u);
-        const u32 mask = (1u << (static_cast<u32>(bit) & 31u)) | byte_at(rt, holder + 0xEu);
-        result = mask;
-        put_byte(rt, holder + 0xEu, mask);
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
-// returned.
-void func_08B2E250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(0u);
-    put(rt, local, 0x08B2E230u);
-    put(rt, local + 4u, 0u);
-    const u32 handle = call_set(rt, ctx, 0x08B1B96Cu, {local, 0u, 1u});
-    put(rt, 0x08D68D84u, handle);
-}
-
-// 0x08B388FC (a0 = a pointer to a string block): steps the end pointer at +8 down over continuation bytes (a negative signed
-// byte with its top two bits at 0, i.e. 0x80-0xBF) until it reaches the start at +4 or a non-continuation byte. v0 = that byte
-// sign-extended, or the start when the loop ran out.
-void func_08B388FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 limit = word(rt, self + 4u);
-    u32 result = word(rt, self + 8u);
-    for (;;) {
-        const u32 current = word(rt, self + 8u);
-        if (current == limit) {
-            result = current;
-            break;
-        }
-        const u32 previous = current - 1u;
-        put(rt, self + 8u, previous);
-        const u32 byte = byte_at(rt, previous);
-        const u32 sign_extended = sign_extend_byte(byte);
-        result = sign_extended;
-        if (static_cast<s32>(sign_extended) >= 0 || (byte & 0xC0u) != 0u) break;
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x08B56384 (a0 = this): ORs the pairs at +0xD18/+0xD20 and +0xD1C/+0xD24 back into +0xD18/+0xD1C, takes the record at
-// this + 0xD00 + (this->0xD10) * 4 and hands it to 0x08B57F2C(record, record). v0 = the +0xD18 word.
-void func_08B56384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = word(rt, self + 0xD10u);
-    const u32 first = word(rt, self + 0xD18u) | word(rt, self + 0xD20u);
-    const u32 second = word(rt, self + 0xD1Cu) | word(rt, self + 0xD24u);
-    const u32 record = word(rt, self + (index << 2) + 0xD00u);
-    put(rt, self + 0xD18u, first);
-    put(rt, self + 0xD1Cu, second);
-    ctx.gpr[2] = first;
-    tail_call(ctx, 0x08B57F2Cu, {record, record});
-}
-
-// 0x08B5C018 (a0 = first, a1 = other, a2 = last): splices the (a0, a2) chain into the list next to a1 (the +0/+4 links),
-// doing nothing when the chain is empty. v0 = the other node's next link on the splice path.
-void func_08B5C018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 last = ctx.gpr[6];
-    if (first == last) return;
-    const u32 last_next = word(rt, last + 4u);
-    const u32 other_next = word(rt, other + 4u);
-    const u32 first_next = word(rt, first + 4u);
-    put(rt, first + 4u, last_next);
-    put(rt, last_next, first);
-    put(rt, last + 4u, other_next);
-    put(rt, other_next, last);
-    put(rt, other + 4u, first_next);
-    put(rt, first_next, other);
-    ctx.gpr[2] = other_next;
-}
 
 // --- 64 bytes ---
 
@@ -264,31 +76,8 @@ void func_08B5C018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // to the shared empty holder 0x08CF6ED8, then the class's checked cast(out, source) fills it in as a tail call. The instances
 // differ only in the copy and the cast (src/game/adhoc/as_class.cpp carries the same pairs in its table).
 
-// 0x088A6028 (a0 = a pointer to a holder): 1 when the current record (index * 384, as 0x088A6364 reads it) holds two -1
-// words at +8 and +0xC, else 0.
-void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = word(rt, ctx.gpr[4]);
-    const u32 record = holder + record_offset(rt, holder) + 0x30u;
-    u32 vacant = 0u;
-    if (word(rt, record + 8u) == 0xFFFFFFFFu && word(rt, record + 0xCu) == 0xFFFFFFFFu) vacant = 1u;
-    ctx.gpr[2] = vacant;
-}
-
 } // namespace
 } // namespace new_batch_12
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
-NEW12(0x088DC1B8u, func_088DC1B8, Word);
-NEW12(0x08B0DD50u, func_08B0DD50, Word);
-NEW12(0x08B49688u, func_08B49688, Word);
-NEW12(0x08B93AE8u, func_08B93AE8, Word);
-NEW12(0x088757B0u, func_088757B0, Word);
-NEW12(0x088A6364u, func_088A6364, Word);
-NEW12(0x088D5A34u, func_088D5A34, Word);
-NEW12(0x088DC784u, func_088DC784, Word);
-NEW12(0x08B2E250u, func_08B2E250, Word);
-NEW12(0x08B388FCu, func_08B388FC, Word);
-NEW12(0x08B56384u, func_08B56384, Word);
-NEW12(0x08B5C018u, func_08B5C018, Word);
-NEW12(0x088A6028u, func_088A6028, Word);

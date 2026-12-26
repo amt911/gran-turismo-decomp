@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B00484 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,32 +28,30 @@ static void copy_record_116(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
+} // namespace st_08B00484
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B00484;
+
 // (owner, key, object, extra): follows the chain of 8-byte nodes (at owner +0x44) that starts at object +0xEC and calls
 // 0x08B03CE4(owner, key, object, node, extra) for every node whose half +2 equals key.
-void func_08B03E1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 object = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const s32 head = s16_at(rt, object + 0xECu);
+GT_FUNCTION(0x08B03E1Cu, func_08B03E1C, Void, (Game &game, u32 owner, u32 key, u32 object, u32 extra)) {
+    Frame frame(game, 0x60u);
+    const s32 head = s16_at(game, object + 0xECu);
     if (head < 0) return;
-    u32 node = word(rt, owner + 0x44u) + static_cast<u32>(head) * 8u;
-    give(ctx, node);
+    u32 node = word(game, owner + 0x44u) + static_cast<u32>(head) * 8u;
     while (node != 0u) {
-        if (static_cast<u32>(s16_at(rt, node + 2u)) == key) call(rt, ctx, 0x08B03CE4u, {owner, key, object, node, extra});
-        const s32 next = s16_at(rt, node + 6u);
+        if (static_cast<u32>(s16_at(game, node + 2u)) == key) func_08B03CE4(game, owner, key, object, node, extra);
+        const s32 next = s16_at(game, node + 6u);
         if (next < 0) {
-            give(ctx, static_cast<u32>(next));
             break;
         }
-        const u32 nodes = word(rt, owner + 0x44u);
-        give(ctx, nodes);
+        const u32 nodes = word(game, owner + 0x44u);
         node = nodes + static_cast<u32>(next) * 8u;
     }
 }
 
-} // namespace st_08B00484
 } // namespace gt::game
-
-GT_DECOMP(0x08B03E1Cu, gt::game::st_08B00484::func_08B03E1C, gt::ReturnKind::Word);

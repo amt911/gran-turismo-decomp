@@ -8,7 +8,8 @@ import pytest
 from tools.equiv.__main__ import _registration
 from tools.equiv.table_rows import single_row
 
-SRC = Path(__file__).resolve().parents[2] / "src" / "core"
+# The tables of src/core before their functions got real parameters, with two rows of each kind.
+SRC = Path(__file__).resolve().parent / "data" / "table_rows"
 
 
 def one(name: str, address: int) -> str:

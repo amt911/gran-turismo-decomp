@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08AAAB6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -18,58 +26,6 @@ static u32 scaled_count_r2137(float scale, u32 count) {
 }
 
 } // namespace
-
-// Looks `key` (a1) up in the map at self+8 (0x08C31D6C), inserts a new node when absent or ordered before the node found,
-// then hands the word at +4 of the node's value and the holder self+4 to 0x08A71B00; returns the value and releases the key.
-void func_08AAAB6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = word(rt, self + 4u);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    const u32 name = frame.at(4u);
-    const u32 map = self + 8u;
-    call(rt, ctx, 0x08B85EB8u, {name, key, frame.at(2u)});
-    const u32 found = call(rt, ctx, 0x08C31D6Cu, {map, name});
-
-    u32 node = found;
-    bool insert = self + 0xCu == found;
-    if (!insert) {
-        const u32 name_data = word(rt, name);
-        const u32 name_length = word(rt, name_data - 0xCu);
-        const u32 node_data = word(rt, found + 0x10u);
-        const u32 node_length = word(rt, node_data - 0xCu);
-        put(rt, frame.at(8u), name_length);
-        put(rt, frame.at(0xCu), node_length);
-        const u32 shorter = node_length < name_length ? node_length : name_length;
-        u32 difference = name_length - node_length;
-        const u32 order = call(rt, ctx, 0x08B36170u, {name_data, node_data, shorter});
-        if (order != 0u) difference = order;
-        if (signed_of(difference) < 0) insert = true;
-    }
-    if (insert) {
-        const u32 entry = frame.at(0x10u);
-        call(rt, ctx, 0x08B88F44u, {entry, name});
-        put(rt, frame.at(0x14u), 0u);
-        node = call(rt, ctx, 0x08C335FCu, {map, found, entry});
-        const u32 entry_string = word(rt, entry);
-        const u32 entry_rep = entry_string - 0xCu;
-        if (entry_rep != 0x08D74FD0u &&
-            signed_of(call(rt, ctx, 0x08B60804u, {entry_string - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {entry_rep, frame.at(1u)});
-        }
-    }
-
-    const u32 value = word(rt, node + 0x14u);
-    give(ctx, value);
-    call(rt, ctx, 0x08A71B00u, {holder, word(rt, value + 4u)});
-    const u32 name_string = word(rt, name);
-    const u32 name_rep = name_string - 0xCu;
-    if (name_rep != 0x08D74FD0u &&
-        signed_of(call(rt, ctx, 0x08B60804u, {name_string - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {name_rep, frame.at(0u)});
-    }
-}
 
 // Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
 // the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
@@ -216,6 +172,61 @@ void func_08C5F1C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AAAB6C_r2137
 } // namespace gt::game
 
-GT_DECOMP(0x08AAAB6Cu, gt::game::st_08AAAB6C_r2137::func_08AAAB6C, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AAAB6C_r2137;
+
+// Looks `key` (a1) up in the map at self+8 (0x08C31D6C), inserts a new node when absent or ordered before the node found,
+// then hands the word at +4 of the node's value and the holder self+4 to 0x08A71B00; returns the value and releases the key.
+GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, u32 self, u32 key)) {
+    Frame frame(game, 0x40u);
+    const u32 holder = word(game, self + 4u);
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 name = frame.at(4u);
+    const u32 map = self + 8u;
+    func_08B85EB8(game, name, key, frame.at(2u));
+    const u32 found = func_08C31D6C(game, map, name);
+
+    u32 node = found;
+    bool insert = self + 0xCu == found;
+    if (!insert) {
+        const u32 name_data = word(game, name);
+        const u32 name_length = word(game, name_data - 0xCu);
+        const u32 node_data = word(game, found + 0x10u);
+        const u32 node_length = word(game, node_data - 0xCu);
+        put(game, frame.at(8u), name_length);
+        put(game, frame.at(0xCu), node_length);
+        const u32 shorter = node_length < name_length ? node_length : name_length;
+        u32 difference = name_length - node_length;
+        const u32 order = gt_libc_memcmp(game, name_data, node_data, shorter);
+        if (order != 0u) difference = order;
+        if (signed_of(difference) < 0) insert = true;
+    }
+    if (insert) {
+        const u32 entry = frame.at(0x10u);
+        func_08B88F44(game, entry, name);
+        put(game, frame.at(0x14u), 0u);
+        node = func_08C335FC(game, map, found, entry);
+        const u32 entry_string = word(game, entry);
+        const u32 entry_rep = entry_string - 0xCu;
+        if (entry_rep != 0x08D74FD0u &&
+            signed_of(func_08B60804(game, entry_string - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B8542C(game, entry_rep);
+        }
+    }
+
+    const u32 value = word(game, node + 0x14u);
+    func_08A71B00(game, holder, word(game, value + 4u));
+    const u32 name_string = word(game, name);
+    const u32 name_rep = name_string - 0xCu;
+    if (name_rep != 0x08D74FD0u &&
+        signed_of(func_08B60804(game, name_string - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, name_rep);
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08C58450u, gt::game::st_08AAAB6C_r2137::func_08C58450, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5F1C8u, gt::game::st_08AAAB6C_r2137::func_08C5F1C8, gt::ReturnKind::DoubleWord);

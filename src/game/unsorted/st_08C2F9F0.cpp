@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08C2F9F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -35,121 +42,93 @@ static void write_halfword_445(Runtime &rt, AllegrexContext &ctx, u32 object, s3
 
 } // namespace
 
+} // namespace st_08C2F9F0
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C2F9F0;
+
 // Destroys every node of the list whose sentinel is the argument.
-void func_08C2F9F0(Runtime &rt, AllegrexContext &ctx) {
-    destroy_nodes_445(rt, ctx, argument(ctx, 0));
+GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, u32 a0)) {
+    destroy_nodes_445(game.rt, game.ctx, a0);
 }
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
 // empty text.
-void func_08C308D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
+GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, u32 begin, u32 end)) {
     const u32 length = end - begin;
-    GuestFrame frame(ctx, 0x20u);
+    Frame frame(game, 0x20u);
     u32 text = 0x08D74FDCu;
     if (begin != end) {
-        const u32 block = call(rt, ctx, 0x08B8543Cu, {length, 0u});
+        const u32 block = func_08B8543C(game, length, 0u);
         text = block + 0xCu;
         if (length == 1u) {
-            put8(rt, text, u8_at(rt, begin));
+            put8(game, text, u8_at(game, begin));
         } else {
-            call(rt, ctx, guest::memcpy, {text, begin, length});
+            gt_libc_memcpy(game, text, begin, length);
         }
-        const u32 terminator = u8_at(rt, 0x08CB7430u);
-        put(rt, block, length);
-        put(rt, block + 8u, 0u);
-        put8(rt, text + length, terminator);
+        const u32 terminator = u8_at(game, 0x08CB7430u);
+        put(game, block, length);
+        put(game, block + 8u, 0u);
+        put8(game, text + length, terminator);
     }
-    give(ctx, text);
+    return text;
 }
 
 // Calls 0x08B88F44(destination, source) for each word in [first, end), skipping the call while destination is null; returns
 // the destination after the last word.
-void func_08C30DAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
+GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, u32 first, u32 end, u32 destination)) {
+    Frame frame(game, 0x10u);
     for (u32 source = first; source != end; source += 4u) {
-        if (destination != 0u) call(rt, ctx, 0x08B88F44u, {destination, source});
+        if (destination != 0u) func_08B88F44(game, destination, source);
         destination += 4u;
     }
-    give(ctx, destination);
 }
 
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
-void func_08C30ED8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    const u32 extra = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 element = begin; element != end; element += 4u) call(rt, ctx, 0x08B855E0u, {element, extra});
+GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, u32 begin, u32 end, u32 extra)) {
+    Frame frame(game, 0x10u);
+    for (u32 element = begin; element != end; element += 4u) func_08B855E0(game, element, extra);
 }
 
 // Turns `source` into a pair with 0x08C31444 and passes it on to 0x08C318F8 for `object` (the second argument).
-void func_08C31920(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
+GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, u32, u32 object, u32 source)) {
     u64 pair = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        pair = call_wide(rt, ctx, 0x08C31444u, {source});
+        Frame frame(game, 0x10u);
+        pair = func_08C31444(game, source);
     }
     // The second argument register is whatever 0x08C31444 left in it.
-    tail_call(ctx, 0x08C318F8u, {object, argument(ctx, 1), static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
+    return func_08C318F8(game, object, object, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
 }
 
 // Passes `holder` to 0x08C32AD4(target, ...). When the held object's virtual slot 0xEC answers the word at 0x08CDF7C4, an
 // empty string is passed instead, the object's slot 0xF4 then gets that string, and the string is destroyed.
-void func_08C32FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    u32 object = word(rt, holder);
+GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, u32, u32 target, u32 holder)) {
+    Frame frame(game, 0x20u);
+    u32 object = word(game, holder);
     if (object == 0u) {
-        give(ctx, 0u);
-        call(rt, ctx, 0x08C32AD4u, {target, holder});
-        return;
+        return func_08C32AD4(game, target, holder);
     }
-    const u32 kind = call_virtual(rt, ctx, object, 0xECu, {object, holder, holder});
-    const u32 text_kind = word(rt, 0x08CDF7C4u);
+    const u32 kind = call_virtual(game, object, 0xECu, {object, holder, holder}).v0;
+    const u32 text_kind = word(game, 0x08CDF7C4u);
     if (kind != text_kind) {
-        call(rt, ctx, 0x08C32AD4u, {target, holder, text_kind});
-        return;
+        return func_08C32AD4(game, target, holder);
     }
-    call(rt, ctx, 0x08A76AA0u, {frame.at(0u), holder, text_kind});
-    call(rt, ctx, 0x08C32AD4u, {target, frame.at(0u)});
-    object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
-    call_virtual(rt, ctx, object, 0xF4u, {object, frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+    func_08A76AA0(game, frame.at(0u));
+    func_08C32AD4(game, target, frame.at(0u));
+    object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    call_virtual(game, object, 0xF4u, {object, frame.at(0u)});
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // Destroys every node of the list whose sentinel is the argument.
-void func_08C35220(Runtime &rt, AllegrexContext &ctx) {
-    destroy_nodes_445(rt, ctx, argument(ctx, 0));
+GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 a0)) {
+    destroy_nodes_445(game.rt, game.ctx, a0);
 }
 
-// Writes the signed 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-void func_08C37B00(Runtime &rt, AllegrexContext &ctx) {
-    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s16>(argument(ctx, 1)));
-}
-
-// Writes the unsigned 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-void func_08C37C64(Runtime &rt, AllegrexContext &ctx) {
-    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s32>(argument(ctx, 1) & 0xFFFFu));
-}
-
-} // namespace st_08C2F9F0
 } // namespace gt::game
 
-GT_DECOMP(0x08C2F9F0u, gt::game::st_08C2F9F0::func_08C2F9F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C308D4u, gt::game::st_08C2F9F0::func_08C308D4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C30DACu, gt::game::st_08C2F9F0::func_08C30DAC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C30ED8u, gt::game::st_08C2F9F0::func_08C30ED8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C31920u, gt::game::st_08C2F9F0::func_08C31920, gt::ReturnKind::Word);
-GT_DECOMP(0x08C32FCCu, gt::game::st_08C2F9F0::func_08C32FCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C35220u, gt::game::st_08C2F9F0::func_08C35220, gt::ReturnKind::Word);
-GT_DECOMP(0x08C37B00u, gt::game::st_08C2F9F0::func_08C37B00, gt::ReturnKind::Word);
-GT_DECOMP(0x08C37C64u, gt::game::st_08C2F9F0::func_08C37C64, gt::ReturnKind::Word);

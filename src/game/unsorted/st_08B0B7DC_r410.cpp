@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0B7DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -22,18 +24,23 @@ static void copy_record_627(Runtime &rt, u32 destination, u32 source) {
 
 } // namespace
 
-// (record, a1, a2, a3 = mode byte): calls 0x08B0F840 with a2 as its third argument, a zero 2-word value as the
-// fourth, `a3 & 0xFF` as t0 and no ranges.
-void func_08B0F8F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x10u}});
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08B0F840u, {argument(ctx, 0), argument(ctx, 1), frame.at(0u), argument(ctx, 2), mode});
-}
-
 } // namespace st_08B0B7DC_r410
 } // namespace gt::game
 
-GT_DECOMP(0x08B0F8F0u, gt::game::st_08B0B7DC_r410::func_08B0F8F0, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B0B7DC_r410;
+
+// (record, a1, a2, a3 = mode byte): calls 0x08B0F840 with a2 as its third argument, a zero 2-word value as the
+// fourth, `a3 & 0xFF` as t0 and no ranges.
+GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const u32 mode = a3 & 0xFFu;
+    Frame frame(game, 0x20u);
+    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(4u), 0u);
+    return func_08B0F840(game, a0, a1, frame.at(0u), a2, mode);
+}
+
+} // namespace gt::game

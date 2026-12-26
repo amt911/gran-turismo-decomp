@@ -1,0 +1,38 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
+    for (u32 index = 0u; index < words; ++index) put(rt, destination + index * 4u, word(rt, source + index * 4u));
+}
+
+// The text at a0 + 0xC with 0x08CA21EC (or 0x08CA21FC) is handed to 0x08939D50(a0 + 0x1F4 / a0 + 0x2D0), then
+// 0x08B0CE58(sp + 0x40) and 0x08B0EC60(sp + 0x180, sp + 0x80) fill a 60-byte record that is copied down to sp and again
+// to sp + 0x40; v0 = word(sp + 0x50).
+u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
+    Frame frame(game, 0x1D0u);
+    func_08B7BB6C(game, frame.at(0x80u), self + 0xCu);
+    func_08B7B9AC(game, frame.at(0x80u), suffix);
+    func_08939D50(game, self + field, frame.at(0x80u));
+    func_08B0CE58(game, frame.at(0x40u));
+    func_08B0EC60(game, frame.at(0x180u), frame.at(0x80u));
+    copy_words(game, frame.at(0u), frame.at(0x180u), 15u);  // 60 bytes: three 4-word rounds and three words
+    copy_words(game, frame.at(0x40u), frame.at(0u), 15u);
+    return word(game, frame.at(0x50u));
+}
+
+} // namespace
+
+GT_FUNCTION(0x089371B0u, func_089371B0, Word, (Game &game, u32 self)) {
+    return copy_built_text(game, self, 0x2D0u, 0x08CA21FCu);
+}
+
+} // namespace gt::game

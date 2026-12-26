@@ -1,0 +1,54 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Shared by func_089E18BC (bit 3) and func_089E19BC (bit 2): reads or writes one flag bit of the object reached through ref.
+template <unsigned Bit>
+void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
+    Frame frame(game, 0x20u);
+    if (mode == 0u) {
+        func_089E1104(game, frame.at(4u), source);
+        const u32 object = word(game, frame.at(4u));
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 flags = word(game, object + 0x1B0u);
+        const u32 flag = (flags >> Bit) & 1u;
+        adhoc_new_bool_object(game, frame.at(8u), flag);
+        if (out != frame.at(8u)) gt_core_holder_reset(game, out, word(game, frame.at(8u)));
+        gt_core_holder_destroy(game, frame.at(8u));
+        gt_core_holder_destroy(game, frame.at(4u));
+        return;
+    }
+    if (signed_of(mode) <= 0) return;
+    func_089E1104(game, frame.at(0u), source);
+    const u32 target = word(game, frame.at(0u));
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 object = word(game, ref);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 answer = call_virtual(game, object, 0x30u, {object}).v0 & 0xFFu;
+    const u32 flags = word(game, target + 0x1B0u);
+    put(game, target + 0x1B0u, (flags & ~(1u << Bit)) | ((answer & 1u) << Bit));
+    gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+// Gets or sets flag bit 3 of the holder object; out is the destination holder, source feeds func_089E1104, mode selects the route.
+GT_FUNCTION(0x089E18BCu, func_089E18BC, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
+    flag_accessor<3u>(game, out, source, mode, ref);
+}
+
+// Gets or sets flag bit 2 of the holder object; out is the destination holder, source feeds func_089E1104, mode selects the route.
+GT_FUNCTION(0x089E19BCu, func_089E19BC, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
+    flag_accessor<2u>(game, out, source, mode, ref);
+}
+
+} // namespace gt::game

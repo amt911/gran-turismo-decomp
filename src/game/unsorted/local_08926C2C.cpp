@@ -1,0 +1,60 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Resets a camera rig: the base at +0x10 (func_08B4E648), three vectors cleared, fov 38, near 0.1, far 8000, the timings
+// 50 / 1100 / 250, 5500 and 10, the vectors handed to func_08926008.
+GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    func_08B4E648(game, self + 16u);
+    for (u32 at = 80u; at <= 124u; at += 4u) put(game, self + at, 0u);
+    put_float(game, self + 128u, 38.0f);
+    put(game, self + 132u, 0x3DCCCCCDu);
+    put_float(game, self + 136u, 8000.0f);
+    put(game, self + 140u, 50u);
+    put(game, self + 148u, 250u);
+    put(game, self + 144u, 1100u);
+    put_float(game, self + 156u, 5500.0f);
+    put_float(game, self + 168u, 10.0f);
+    for (const u32 at : {152u, 160u, 164u, 172u, 176u, 188u, 180u, 184u}) put(game, self + at, 0u);
+    func_08926008(game, self + 16u);
+    for (const u32 at : {484u, 496u, 488u, 492u, 500u}) put(game, self + at, 0u);
+    return self + 484u;
+}
+
+// Builds a record from a lookup and two conversions, formats a string from it into the output string `out`, and releases the
+// record (unless it is the shared empty block). Gives what the last release leaves.
+GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source)) {
+    Frame frame(game, 0x30u);
+    const u32 local = frame.at(4u);
+    const u32 record = frame.at(8u);
+    const u32 text_local = frame.at(0xCu);
+    func_08A2D338(game, local, source);
+    const u32 holder = word(game, local);
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 value = func_08B09658(game, func_08A2D1B8(game, holder));
+    func_08B85EB8(game, record, value, frame.at(1u));
+    func_08A6D2D4(game, text_local, record);
+    if (out != text_local) gt_core_holder_reset(game, out, word(game, text_local));
+    gt_core_holder_destroy(game, text_local);
+    const u32 block = word(game, record);
+    const u32 inner = block - 0xCu;
+    if (inner != 0x08D74FD0u) {
+        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, inner);
+    }
+    return gt_core_holder_destroy(game, local);
+}
+
+} // namespace gt::game

@@ -35,9 +35,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return call_full(rt, ctx, target, arguments, floats).v0;
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 // MIPS `wsbh`: swap the bytes inside each halfword.
 u32 swap_bytes_in_half(u32 value) { return ((value & 0x00FF00FFu) << 8u) | ((value & 0xFF00FF00u) >> 8u); }
@@ -73,7 +70,6 @@ private:
 // times 0x2FA0BE83 taken from the LOW word of the multiply (`mult` + `mflo`).
 
 // --- 0x08BAF270 / 0x08BC0190 / 0x08BCFFF8 (340 bytes, identical bodies): keeps the reference at +0x2C alive, invokes the
-
 
 // --- 0x08BC0DFC (340 bytes): assigns the reference at a1 to the member at +0x28 / +0x2C, incrementing the new one and
 // --- 0x08C2EB94 (340 bytes): sifts the value at sp+0x10 down the binary heap a0 between a1 and a2 using the comparator
@@ -129,187 +125,6 @@ void func_08847B38(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A951B8, then swaps the two states through the slot +0xE0 of each temporary with the values from slot +0xDC; finally
 // assigns the temporary to a1 and releases it.
 
-// --- 0x08AF56D8 (340 bytes): copies the 16-byte vector at a1 into a0 and dispatches on a3 (0..5, 1 when it fits in v0)
-// --- 0x08C50F00 (86 insns): walks the tree at *a0 / +8 by the key record at a1 (+0 a marker byte, +4 the byte pointer,
-// +8 its signed length). Per node: the flag byte at +0x10 decides against the marker, then the signed length at +0x18
-// against the key's; only equal lengths compare bytes (node +0x14 vs the key's pointer) and a shorter node key goes right.
-// Returns the node (or a0+4 when the walk goes right off the tree / the tree is empty).
-void func_08C50F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 root = word(rt, base + 8u);
-    const u32 head = base + 4u;
-    if (root == 0u) {
-        ctx.gpr[2] = head;
-        return;
-    }
-    const u32 marker = byte_at(rt, argument);
-    const u32 key = argument + 4u;
-    u32 node = root;
-    u32 result = head;
-    for (;;) {
-        const u32 flag = byte_at(rt, node + 0x10u);
-        u32 child;
-        bool right = false;
-        bool left = false;
-        if (flag == 0u) {
-            if (marker != 0u) right = true;
-        } else if (marker == 0u) {
-            left = true;
-        }
-        if (right) {
-            child = word(rt, node + 0xCu);
-        } else if (left) {
-            child = word(rt, node + 8u);
-            result = node;
-        } else {
-            // t1 = node + 0x10 + 4 (`addiu v1,a2,0x10` then `addiu t1,v1,4`); the length is t1+4.
-            const s32 node_length = static_cast<s32>(word(rt, node + 0x10u + 4u + 4u));
-            const s32 key_length = static_cast<s32>(word(rt, key + 4u));
-            if (node_length < key_length) {
-                child = word(rt, node + 0xCu);
-            } else if (key_length < node_length) {
-                child = word(rt, node + 8u);
-                result = node;
-            } else {
-                bool node_less = false;
-                if (node_length > 0) {
-                    const u32 node_bytes = word(rt, node + 0x10u + 4u);
-                    const u32 key_bytes = word(rt, key);
-                    for (s32 i = 0; i < node_length; ++i) {
-                        const u32 node_byte = byte_at(rt, node_bytes + static_cast<u32>(i));
-                        const u32 key_byte = byte_at(rt, key_bytes + static_cast<u32>(i));
-                        if (node_byte < key_byte) {
-                            node_less = true;
-                            break;
-                        }
-                        if (key_byte < node_byte) break;
-                    }
-                }
-                if (node_less) {
-                    child = word(rt, node + 0xCu);
-                } else {
-                    child = word(rt, node + 8u);
-                    result = node;
-                }
-            }
-        }
-        if (child == 0u) {
-            ctx.gpr[2] = result;
-            return;
-        }
-        node = child;
-    }
-}
-
-// --- 0x08929ADC (348 bytes): the one-time registration (a0 = 1) or release (a0 = 0) of the shared objects at
-// 0x08CF28D0..0x08CF28F0, gated on a1 = 0xFFFF; a0 and a1 are plain enums, everything it touches is a global.
-void func_08929ADC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    if (mode == 1u) {
-        if (selector != 0xFFFFu) {
-            ctx.gpr[2] = 0xFFFFu;
-            return;
-        }
-        call(rt, ctx, 0x0892A794u, {0x08CF28F0u, 0x08C8A8A8u});
-        call(rt, ctx, 0x0892A794u, {0x08CF28E4u, 0x08C8A8A8u});
-        call(rt, ctx, 0x08929C8Cu, {0x08CF28DCu, 0x08CF28E4u});
-        call(rt, ctx, 0x08929A08u, {0x08CF28D8u});
-        call(rt, ctx, 0x08929EF8u, {0x08CF28D0u, 0x08CA1AACu, 0x08CF28D8u});
-        const u32 previous = word(rt, 0x08D76A14u);
-        put(rt, 0x08D76A14u, 0x08CF28C8u);
-        put(rt, 0x08CF28C8u, previous);
-        put(rt, 0x08CF28C8u + 4u, 0x08CF28D0u);
-        ctx.gpr[2] = 0x08CF0000u;  // the `lui v0, 1` the asm leaves v0 with on this exit
-        return;
-    }
-    if (mode != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (selector != 0xFFFFu) {
-        ctx.gpr[2] = 0xFFFFu;
-        return;
-    }
-    call(rt, ctx, 0x08929F0Cu, {0x08CF28D0u});
-    call(rt, ctx, 0x08929A48u, {0x08CF28D8u});
-    call_indirect(rt, ctx, word(rt, word(rt, 0x08CF28DCu)), {0x08CF28DCu});
-    call(rt, ctx, 0x08BDD878u, {word(rt, 0x08CF28E4u), word(rt, 0x08CF28F0u - 8u), frame.at(1u)});
-    if (word(rt, 0x08CF28E4u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, 0x08CF28E4u)});
-    call(rt, ctx, 0x08BDD878u, {word(rt, 0x08CF28F0u), word(rt, 0x08CF28F0u + 4u), frame.at(0u)});
-    const u32 block = word(rt, 0x08CF28F0u);
-    ctx.gpr[2] = block;
-    if (block != 0u) ctx.gpr[2] = call(rt, ctx, 0x08B35254u, {block});
-}
-
-// --- 0x08A3EC10 (348 bytes): copies the 0xED-byte state of the object at this+0x14 (read through its slot +8 into the
-// --- 0x08ABD44C (87 insns): walks the list at this+0x20 while the word at +0xC is set, accumulating a transform into the
-// --- 0x08B196B8 (87 insns): parses the dot-separated / bracketed string at a2 into `self` (a0), copying the object at a1
-// and using a3 as the separator fallback. An empty string (or a failed parse) clears self through 0x08B18A58 and returns
-// self; otherwise it accumulates through 0x08B1916C / 0x08B19538 / 0x08B18B18 / 0x08B18A98.
-void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 string = ctx.gpr[6];
-    const u32 fallback = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const auto clear_and_return = [&]() {
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-        put_byte(rt, self + 8u, 0u);
-        ctx.gpr[2] = self;
-    };
-    if (string == 0u) {
-        call(rt, ctx, 0x08B18A58u, {self, source});
-        ctx.gpr[2] = self;
-        return;
-    }
-    u32 cursor = string;
-    for (;;) {
-        if (signed_byte_at(rt, cursor) == 0) {
-            call(rt, ctx, 0x08B18A58u, {self, source});
-            ctx.gpr[2] = self;
-            return;
-        }
-        u32 inner = 0u;  // s1
-        u32 token = call(rt, ctx, 0x08B18B58u, {cursor});
-        u32 tail = 0u;  // s3
-        if (token != 0u && signed_byte_at(rt, token) == 0x5B) {
-            tail = token + 1u;
-            inner = call(rt, ctx, 0x08B7BA50u, {tail, 0x5Du});
-            if (inner == 0u) {
-                clear_and_return();
-                return;
-            }
-            tail = call(rt, ctx, 0x08B18B98u, {tail, inner});
-        }
-        const u32 value = call(rt, ctx, 0x08B1916Cu, {source, cursor, token});
-        const u32 selected = (inner | token) != 0u ? tail : fallback;
-        cursor = token + 1u;
-        if (value == 0u) {
-            clear_and_return();
-            return;
-        }
-        call(rt, ctx, 0x08B19538u, {frame.at(0u), source, value, selected});
-        call(rt, ctx, 0x08B18B18u, {source, frame.at(0u)});
-        call(rt, ctx, 0x08B18A98u, {frame.at(0u)});
-        if (token == 0u) {
-            call(rt, ctx, 0x08B18A58u, {self, source});
-            ctx.gpr[2] = self;
-            return;
-        }
-        if (inner != 0u) {
-            const s32 after = signed_byte_at(rt, inner + 1u);
-            cursor = inner + 1u;
-            if ((after ^ 0x2E) == 0) cursor = inner + 2u;
-        }
-    }
-}
-
 // --- 0x08B948FC (87 insns): a tree lookup of the key object in *a1 through the comparison helper 0x08B36170 on the key
 // bytes at +0x10 (sizes from the object headers at -0xC), returning the node in v0 and, in v1, whether the entry was
 // found (0) or the tree would need a new node (1). The 08B947FC helper is this family's insertion link.
@@ -322,6 +137,3 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW973(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_973::name, gt::ReturnKind::kind)
 NEW973(0x08847B38u, func_08847B38, Word);
-NEW973(0x08C50F00u, func_08C50F00, Word);
-NEW973(0x08929ADCu, func_08929ADC, Void);
-NEW973(0x08B196B8u, func_08B196B8, Word);

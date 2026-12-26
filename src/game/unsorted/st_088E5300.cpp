@@ -1,154 +1,130 @@
 // Structured rewrites of functions from 088E5300 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088E5300 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Returns 1 when the object's +0x548 word is not -1 and equals its +0x54C word and its virtual +0x38 returns nonzero
 // and its virtual +0x34 returns nonzero; 0 otherwise.
-void func_088E5300(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, self);
-    const u32 field = word(rt, object + 0x548u);
+GT_FUNCTION(0x088E5300u, func_088E5300, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, self);
+    const u32 field = word(game, object + 0x548u);
     u32 result = 0u;
-    if (field != 0xFFFFFFFFu && field == word(rt, object + 0x54Cu)) {
-        if (call_virtual(rt, ctx, object, 0x38u, {object, field, 0u}) != 0u) {
-            const u32 owner = word(rt, self);
-            if (call_virtual(rt, ctx, owner, 0x34u, {owner, 0u, 0u}) != 0u) result = 1u;
+    if (field != 0xFFFFFFFFu && field == word(game, object + 0x54Cu)) {
+        if (call_virtual(game, object, 0x38u, {object, field, 0u}).v0 != 0u) {
+            const u32 owner = word(game, self);
+            if (call_virtual(game, owner, 0x34u, {owner, 0u, 0u}).v0 != 0u) result = 1u;
         }
     }
-    give(ctx, result);
+    return result;
 }
 
 // Locks the object's +0x50 record path: locks +0xEC, stores a2 and a3 at +0x30/+0x34 of the record from
 // virtual +0x50(object, -1), then unlocks +0xEC (tail call).
-void func_088E642C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
+GT_FUNCTION(0x088E642Cu, func_088E642C, Word, (Game &game, u32 self, u32, u32 first, u32 second)) {
     u32 owner;
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-        owner = word(rt, self);
-        const u32 record = call_virtual(rt, ctx, owner, 0x50u, {owner, 0xFFFFFFFFu});
+        Frame frame(game, 0x10u);
+        gt_libc_page_heap_heap_lock(game, word(game, self) + 0xECu);
+        owner = word(game, self);
+        const u32 record = call_virtual(game, owner, 0x50u, {owner, 0xFFFFFFFFu}).v0;
         if (record != 0u) {
-            put(rt, record + 0x30u, first);
-            put(rt, record + 0x34u, second);
+            put(game, record + 0x30u, first);
+            put(game, record + 0x34u, second);
         }
-        owner = word(rt, self);
+        owner = word(game, self);
     }
-    tail_call(ctx, guest::heap_unlock, {owner + 0xECu});
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, owner + 0xECu));
 }
 
 // If 0x088E511C(object) is nonzero, calls 0x088E6548(object) and the object's virtual +0x68(inner, a1 & 0xFF, a2). Always returns 1.
-void func_088E65E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1) & 0xFFu;
-    const u32 extra = argument(ctx, 2);
-    if (call(rt, ctx, 0x088E511Cu, {object}) != 0u) {
-        call(rt, ctx, 0x088E6548u, {object});
-        const u32 inner = word(rt, object);
-        call_virtual(rt, ctx, inner, 0x68u, {inner, value, extra});
+GT_FUNCTION(0x088E65E0u, func_088E65E0, Void, (Game &game, u32 object, u32 a1, u32 extra)) {
+    Frame frame(game, 0x10u);
+    const u32 value = a1 & 0xFFu;
+    if (func_088E511C(game, object) != 0u) {
+        func_088E6548(game, object);
+        const u32 inner = word(game, object);
+        call_virtual(game, inner, 0x68u, {inner, value, extra});
     }
-    give(ctx, 1u);
 }
 
 // Locks +0xEC, sets byte +7 of the record from virtual +0x50(inner, -1), unlocks +0x50's member +0xEC,
 // then returns 0x088E511C(self) with its low bit flipped.
-void func_088E66C0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = argument(ctx, 0);
-    call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-    const u32 current = word(rt, self);
-    const u32 entry = call_virtual(rt, ctx, current, 0x50u, {current, 0xFFFFFFFFu});
-    if (entry != 0u) put8(rt, entry + 7u, 1u);
-    call(rt, ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
-    give(ctx, (call(rt, ctx, 0x088E511Cu, {self}) ^ 1u) & 0xFFu);
+GT_FUNCTION(0x088E66C0u, func_088E66C0, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    gt_libc_page_heap_heap_lock(game, word(game, self) + 0xECu);
+    const u32 current = word(game, self);
+    const u32 entry = call_virtual(game, current, 0x50u, {current, 0xFFFFFFFFu}).v0;
+    if (entry != 0u) put8(game, entry + 7u, 1u);
+    gt_libc_page_heap_heap_unlock(game, word(game, self) + 0xECu);
+    return (func_088E511C(game, self) ^ 1u) & 0xFFu;
 }
 
 // Locks the object's +0xEC, stores a2 and a3 at +0x28/+0x2C of the record from its virtual +0x50(object, -1),
 // then unlocks +0xEC (tail call).
-void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
+GT_FUNCTION(0x088E6A9Cu, func_088E6A9C, Void, (Game &game, u32 self, u32, u32 first, u32 second)) {
     u32 member;
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 found = call_virtual(rt, ctx, object, 0x50u, {object, 0xFFFFFFFFu});
+        Frame frame(game, 0x10u);
+        gt_libc_page_heap_heap_lock(game, word(game, self) + 0xECu);
+        const u32 object = word(game, self);
+        const u32 found = call_virtual(game, object, 0x50u, {object, 0xFFFFFFFFu}).v0;
         if (found != 0u) {
-            put(rt, found + 0x28u, first);
-            put(rt, found + 0x2Cu, second);
+            put(game, found + 0x28u, first);
+            put(game, found + 0x2Cu, second);
         }
-        member = word(rt, self) + 0xECu;
+        member = word(game, self) + 0xECu;
     }
-    tail_call(ctx, guest::heap_unlock, {member});
+    gt_libc_page_heap_heap_unlock(game, member);
 }
 
 // If the object's signed byte +0x52D is 1: locks +0xEC, virtual +0x50(inner, -1), clears byte +6 of the record and the
 // object's +0x52D, then unlocks +0xEC (tail call). Otherwise returns v0 = the object.
-void func_088E6B84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x088E6B84u, func_088E6B84, Void, (Game &game, u32 self)) {
     bool tail = false;
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = word(rt, self);
-        give(ctx, object);
-        if (s8_at(rt, object + 0x52Du) == 1) {
-            call(rt, ctx, guest::heap_lock, {object + 0xECu});
-            const u32 current = word(rt, self);
-            const u32 record = call_virtual(rt, ctx, current, 0x50u, {current, 0xFFFFFFFFu});
+        Frame frame(game, 0x10u);
+        const u32 object = word(game, self);
+        if (s8_at(game, object + 0x52Du) == 1) {
+            gt_libc_page_heap_heap_lock(game, object + 0xECu);
+            const u32 current = word(game, self);
+            const u32 record = call_virtual(game, current, 0x50u, {current, 0xFFFFFFFFu}).v0;
             if (record != 0u) {
-                put8(rt, record + 6u, 0u);
-                put8(rt, word(rt, self) + 0x52Du, 0u);
+                put8(game, record + 6u, 0u);
+                put8(game, word(game, self) + 0x52Du, 0u);
             }
             tail = true;
         }
     }
-    if (tail) tail_call(ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
+    if (tail) gt_libc_page_heap_heap_unlock(game, word(game, self) + 0xECu);
 }
 
 // Locks +0x50 record path: locks +0xEC, reads the signed half at +0x1C of the record from virtual +0x50(inner, a1)
 // (0 when none), unlocks +0xEC and returns it.
-void func_088E6F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 which = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
+GT_FUNCTION(0x088E6F94u, func_088E6F94, Word, (Game &game, u32 self, u32 which)) {
+    Frame frame(game, 0x10u);
     u32 result = 0u;
-    call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-    const u32 object = word(rt, self);
-    const u32 found = call_virtual(rt, ctx, object, 0x50u, {object, which});
-    if (found != 0u) result = static_cast<u32>(s16_at(rt, found + 0x1Cu));
-    call(rt, ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
-    give(ctx, result);
+    gt_libc_page_heap_heap_lock(game, word(game, self) + 0xECu);
+    const u32 object = word(game, self);
+    const u32 found = call_virtual(game, object, 0x50u, {object, which}).v0;
+    if (found != 0u) result = static_cast<u32>(s16_at(game, found + 0x1Cu));
+    gt_libc_page_heap_heap_unlock(game, word(game, self) + 0xECu);
+    return result;
 }
 
 // Stores a1 at +0, a2 at +4, a3 at +8 and t0 at +0xC of the object at a0.
-void func_088E7790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    put(rt, self, argument(ctx, 1));
-    put(rt, self + 4u, argument(ctx, 2));
-    put(rt, self + 8u, argument(ctx, 3));
-    put(rt, self + 0xCu, argument(ctx, 4));
+GT_FUNCTION(0x088E7790u, func_088E7790, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    put(game, self, a1);
+    put(game, self + 4u, a2);
+    put(game, self + 8u, a3);
+    put(game, self + 0xCu, a4);
 }
 
-} // namespace st_088E5300
 } // namespace gt::game
-
-GT_DECOMP(0x088E5300u, gt::game::st_088E5300::func_088E5300, gt::ReturnKind::Word);
-GT_DECOMP(0x088E642Cu, gt::game::st_088E5300::func_088E642C, gt::ReturnKind::Word);
-GT_DECOMP(0x088E65E0u, gt::game::st_088E5300::func_088E65E0, gt::ReturnKind::Word);
-GT_DECOMP(0x088E66C0u, gt::game::st_088E5300::func_088E66C0, gt::ReturnKind::Word);
-GT_DECOMP(0x088E6A9Cu, gt::game::st_088E5300::func_088E6A9C, gt::ReturnKind::Word);
-GT_DECOMP(0x088E6B84u, gt::game::st_088E5300::func_088E6B84, gt::ReturnKind::Word);
-GT_DECOMP(0x088E6F94u, gt::game::st_088E5300::func_088E6F94, gt::ReturnKind::Word);
-GT_DECOMP(0x088E7790u, gt::game::st_088E5300::func_088E7790, gt::ReturnKind::Word);

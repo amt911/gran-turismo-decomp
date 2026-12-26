@@ -1,0 +1,81 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// A new holder in `out`: allocates `size` bytes (aligned to 4), runs `construct` on them and hands the object,
+// through a stack slot, to func_08A76AB4.
+template <class Construct>
+void holder_new(Game &game, u32 out, u32 size, u32 frame_size, Construct construct) {
+    Frame frame(game, frame_size);
+    const u32 object = func_08A5BC20(game, size, 4u);
+    construct(object);
+    put(game, frame.at(0u), object);
+    func_08A76AB4(game, out, frame.at(0u));
+}
+
+} // namespace
+
+// out = holder of a new 28-byte func_08848D00(value).
+GT_FUNCTION(0x08848DB8u, func_08848DB8, Void, (Game &game, u32 out, u32 value)) {
+    holder_new(game, out, 28u, 0x20u, [&](u32 object) { func_08848D00(game, object, value); });
+}
+
+// out = holder of a new 28-byte func_08857E1C(count, low byte of flag).
+GT_FUNCTION(0x08857EE4u, func_08857EE4, Void, (Game &game, u32 out, u32 count, u32 flag)) {
+    holder_new(game, out, 28u, 0x30u, [&](u32 object) { func_08857E1C(game, object, count, flag & 0xFFu); });
+}
+
+// Clears bits 18-19 of +0x60, releases +0x74 (func_08A5B930) and resets the smart pointers +0x64..+0x70.
+GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    const u32 flags = word(game, self + 0x60u);
+    const u32 object = word(game, self + 0x74u);
+    put(game, self + 0x60u, flags & ~0x000C0000u);
+    if (object != 0u) gt_core_object_release_weak(game, object);
+    put(game, self + 0x74u, 0u);
+    u32 result = 0u;
+    for (u32 index = 0u; index < 4u; ++index) {
+        const u32 member = self + 0x64u + index * 4u;
+        const u32 temporary = frame.at(0xCu - index * 4u);
+        func_08A76AAC(game, temporary, 0x08CF6ED8u);
+        const u32 value = word(game, temporary);
+        if (member != temporary) gt_core_holder_reset(game, member, value);
+        result = gt_core_holder_destroy(game, temporary);
+    }
+    return result;
+}
+
+// out = holder of a new 32-byte func_08A57714(first, second, third).
+GT_FUNCTION(0x08A57B54u, func_08A57B54, Void, (Game &game, u32 out, u32 first, u32 second, u32 third)) {
+    holder_new(game, out, 32u, 0x30u, [&](u32 object) { func_08A57714(game, object, first, second, third); });
+}
+
+// out = holder of a new 24-byte func_08A5F3F8(value).
+GT_FUNCTION(0x08A5FA8Cu, func_08A5FA8C, Void, (Game &game, u32 out, u32 value)) {
+    holder_new(game, out, 24u, 0x20u, [&](u32 object) { func_08A5F3F8(game, object, value); });
+}
+
+// out = holder of a new 32-byte func_08A82AF0(first, second).
+GT_FUNCTION(0x08A83160u, func_08A83160, Void, (Game &game, u32 out, u32, u32 first, u32 second)) {
+    holder_new(game, out, 32u, 0x30u, [&](u32 object) { func_08A82AF0(game, object, 0u, first, second); });
+}
+
+// out = holder of a new 36-byte func_08A94564(source, size, extra).
+GT_FUNCTION(0x08A950D0u, func_08A950D0, Void, (Game &game, u32 out, u32 source, u32 size, u32 extra)) {
+    holder_new(game, out, 36u, 0x30u, [&](u32 object) { func_08A94564(game, object, source, size, extra); });
+}
+
+} // namespace gt::game

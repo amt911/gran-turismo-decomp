@@ -35,7 +35,6 @@ inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     take(ctx, call_guest(rt, ctx, target, arguments, {}));
     return ctx.gpr[2];
 }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // s0 is callee-saved and compared: bodies that use it set it like the original and the caller's value comes back.
 class SavedS0 {
 public:
@@ -50,15 +49,6 @@ private:
 };
 
 // --- tagged objects: a tag byte at +4, a vtable word at +0, then a tail call on the object + 8 (0x08A64E60 / EE0 / F3C) -----
-
-void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    put8(rt, self + 4u, tag);      // sb: the tag byte
-    ctx.gpr[2] = vtable;          // the address, loaded before it is stored
-    put(rt, self, vtable);        // vtable word at +0
-    put(rt, self + 4u, tag);      // the word +4 reloaded with its upper 24 bits cleared (`ins a2, zero, 8, 24`)
-    tail_call(ctx, tail, {self + 8u, ctx.gpr[5], tag});
-}
 
 // --- one call on this, then this itself as the result of the next call ------------------------------------------------
 
@@ -83,11 +73,6 @@ void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, 
 
 // 0x08A5176C: func_08B2E924(this) runs under a 0x10 frame with s0 = this, then func_08A5159C(this) takes over.
 
-// 0x08A64E60: tag 3, vtable 0x08CD2908, then func_08A75D04 on the object + 8.
-void func_08A64E60(Runtime &rt, AllegrexContext &ctx) {
-    tagged_object_tail(rt, ctx, 0x3u, 0x08CD2908u, 0x08A75D04u);
-}
-
 // 0x08A65EE0: tag 0x15, vtable 0x08CD2BD8, then func_08A75D04 on the object + 8.
 
 // 0x08A66F3C: tag 0x25, vtable 0x08CD2E58, then func_08A75D04 on the object + 8.
@@ -97,18 +82,6 @@ void func_08A64E60(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A98290: func_08A5D444(a0, a1) then func_08A8DC88(a1, its answer).
 
 // 0x08AC4440: five zero words at +0x120..+0x130 of the object, then func_08B0C99C on the object + 8 (tail call).
-
-// 0x08ACCD34 (a0, a1 = object, a2 = a word, a3 = an argument): a2 is stored at the global 0x08D00408 and its address becomes
-// a3; the tail call func_08C7AD20 gets word(a1+0xB4), word(a1+0xBC), word(a1+0xD0), 0x08D00408 and a3 as t0.
-void func_08ACCD34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 last = ctx.gpr[7];
-    put(rt, 0x08D00408u, ctx.gpr[6]);
-    const u32 argument3 = word(rt, object + 0xD0u);
-    const u32 argument0 = word(rt, object + 0xB4u);
-    const u32 argument1 = word(rt, object + 0xBCu);  // the jump's delay slot runs before the tail call
-    tail_call(ctx, 0x08C7AD20u, {argument0, argument1, argument3, 0x08D00408u, last});
-}
 
 // 0x08AD0878: func_08B2F0D4(a0..a3) runs under a 0x10 frame, then slot 0x24 of the vtable of the singleton word 0x08CFFAAC
 // is tail-called with the singleton as a0.
@@ -121,15 +94,6 @@ void func_08ACCD34(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B31960: v0 = 1 when func_08C7B1F8(a0) answered exactly 1 (`xori v0, v0, 1` then `sltiu v0, v0, 1`).
 
-// 0x08B322A0: func_08C7ADF0(a0) runs under a 0x10 frame, then the byte 0x08D6916C is cleared (`sb zero` in the return's delay).
-void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C7ADF0u, {ctx.gpr[4]});
-    }
-    put8(rt, 0x08D6916Cu, 0u);
-}
-
 // 0x08BE96DC: func_08B88F44(this, 0) runs under a 0x10 frame with s0 = this; v0 = this.
 
 // 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: one call on this, v0 = this.
@@ -139,6 +103,3 @@ void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p7::name, gt::ReturnKind::kind)
-NEW919(0x08A64E60u, func_08A64E60, Word);
-NEW919(0x08ACCD34u, func_08ACCD34, Word);
-NEW919(0x08B322A0u, func_08B322A0, Word);

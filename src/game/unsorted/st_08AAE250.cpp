@@ -1,4 +1,14 @@
 // Structured rewrites of functions from 08AAE250 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -21,60 +31,61 @@ static void release_string_r23(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
+} // namespace st_08AAE250
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AAE250;
+
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
-void func_08AAE250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 weak = word(rt, self + 0xCu);
-    give(ctx, weak);
-    if (weak != 0u) call(rt, ctx, 0x08A5B930u, {weak});
-    put(rt, self + 0xCu, 0u);
+GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
+    Frame frame(game, 0x10u);
+    const u32 weak = word(game, self + 0xCu);
+    result = weak;
+    if (weak != 0u) result = gt_core_object_release_weak(game, weak);
+    put(game, self + 0xCu, 0u);
+    return result;
 }
 
 // Initialiser for the object at `self`: formats the text 0x08CB3BD8, passes it to the object's virtual +0x108 method,
 // replaces the handle at +0x38 with the one from 0x08A70C44 (releasing the old), and registers four callbacks.
-void func_08AB3034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
-    const u32 table = word(rt, self);
-    give(ctx, table);
-    const u32 method = word(rt, table + 0x108u);  // read before the formatting call
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB3BD8u, frame.at(1u)});
-    call(rt, ctx, method, {self, text});
-    release_string_r23(rt, ctx, word(rt, text), frame.at(0u));
-    const u32 handle = call(rt, ctx, 0x08A70C44u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, self + 0x38u);
-    give(ctx, old);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, handle);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08AB2F70u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x08AB2E20u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3BE4u, 0x08AB3168u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3BF0u, 0x08AB3420u});
+    const u32 table = word(game, self);
+    const u32 method = word(game, table + 0x108u);  // read before the formatting call
+    func_08B85EB8(game, text, 0x08CB3BD8u, frame.at(1u));
+    call_address(game, method, {self, text});
+    release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
+    const u32 handle = func_08A70C44(game);
+    if (handle != 0u) gt_core_object_retain_weak(game, handle);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, handle);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x08AB2F70u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x08AB2E20u);
+    func_08B87108(game, self, 0x08CB3BE4u, 0x08AB3168u);
+    return func_08B87108(game, self, 0x08CB3BF0u, 0x08AB3420u);
 }
 
 // (array of row pointers, rows, columns, stride in words, float outputs at t0/t1/t2): folds the min, max and squared sums of
 // the rows, then writes max(|max|, |min|), sqrt(largest row sum/columns) and, if t2 is set, sqrt(total/(rows*columns)).
-void func_08AB8FD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = argument(ctx, 0);
-    const s32 rows = signed_of(argument(ctx, 1));
-    const s32 columns = signed_of(argument(ctx, 2));
-    const u32 stride = argument(ctx, 3) * 4u;
-    const u32 peak_output = argument(ctx, 4);
-    const u32 row_output = argument(ctx, 5);
-    const u32 total_output = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
+            (Game &game, u32 array, s32 rows, s32 columns, u32 a3, u32 peak_output, u32 row_output, u32 total_output)) {
+    const u32 stride = a3 * 4u;
+    Frame frame(game, 0x30u);
     float minimum = 0.0f;
     float maximum = 0.0f;
     float max_row = 0.0f;
     float total = 0.0f;
     for (s32 row = 0; row < rows; ++row) {
-        u32 cursor = word(rt, array + static_cast<u32>(row) * 4u);
+        u32 cursor = word(game, array + static_cast<u32>(row) * 4u);
         float sum = 0.0f;
         for (s32 column = 0; column < columns; ++column) {
-            const float value = float_at(rt, cursor);
+            const float value = float_at(game, cursor);
             cursor += stride;
             sum = sum + psp_mul(value, value);
             if (!(minimum < value)) minimum = value;
@@ -82,83 +93,63 @@ void func_08AB8FD8(Runtime &rt, AllegrexContext &ctx) {
         }
         total = total + sum;
         if (max_row < sum) max_row = sum;
-        give(ctx, cursor);
     }
     const float absmax = std::fabs(maximum);
     const float absmin = std::fabs(minimum);
-    put_float(rt, peak_output, (absmax < absmin) ? absmin : absmax);
-    const float row_level = call_float(rt, ctx, 0x08B49D7Cu, {}, {max_row / static_cast<float>(columns)});
-    put_float(rt, row_output, row_level);
+    put_float(game, peak_output, (absmax < absmin) ? absmin : absmax);
+    const float row_level = func_08B49D7C(game, max_row / static_cast<float>(columns));
+    put_float(game, row_output, row_level);
     if (total_output != 0u) {
         const u32 count = static_cast<u32>(rows) * static_cast<u32>(columns);
-        give(ctx, count);
-        const float level = call_float(rt, ctx, 0x08B49D7Cu, {}, {total / static_cast<float>(signed_of(count))});
-        put_float(rt, total_output, level);
+        const float level = func_08B49D7C(game, total / static_cast<float>(signed_of(count)));
+        put_float(game, total_output, level);
     }
 }
 
 // (object, value): links `object` at the head of the list at 0x08D77180 (vtable 0x08CD5FB8, next, self), then
 // 0x08C3C138(object+0xC, object) runs and value goes to object+0x18.
-void func_08ABA0BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
+GT_FUNCTION(0x08ABA0BCu, func_08ABA0BC, Void, (Game &game, u32 object, u32 value)) {
     constexpr u32 kHead = 0x08D77180u;
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, object, 0x08CD5FB8u);
+    Frame frame(game, 0x10u);
+    put(game, object, 0x08CD5FB8u);
     const u32 node = object + 4u;
-    const u32 old_head = word(rt, kHead);
-    put(rt, object + 8u, object);
-    put(rt, object + 4u, old_head);
-    put(rt, kHead, node);
-    give(ctx, node);
-    call(rt, ctx, 0x08C3C138u, {object + 0xCu, object, 0x08D70000u});
-    put(rt, object + 0x18u, value);
+    const u32 old_head = word(game, kHead);
+    put(game, object + 8u, object);
+    put(game, object + 4u, old_head);
+    put(game, kHead, node);
+    func_08C3C138(game, object + 0xCu, object);
+    put(game, object + 0x18u, value);
 }
 
 // (selector, value): when value is 0xFFFF, selector 1 registers the 0x08CFFA70 / 0x08CB432C pair (4) and tail-calls
 // 0x08B28DCC(0x08CFFA2C); selector 0 releases 0x08CFFA2C and tail-calls 0x08C3C284(0x08CFFA70). Else returns 0xFFFF or 1.
-void func_08ABA6A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
+GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 value)) {
     if (selector != 1u && selector != 0u) {
-        give(ctx, 1u);
-        return;
+        return 1u;
     }
-    give(ctx, 0xFFFFu);
-    if (value != 0xFFFFu) return;
+    if (value != 0xFFFFu) return 0xFFFFu;
     if (selector == 1u) {
         {
-            GuestFrame frame(ctx, 0x10u);
-            call(rt, ctx, 0x08C3C230u, {0x08CFFA70u, 0x08CB432Cu, 4u});
-            call(rt, ctx, 0x08C3C1B4u, {0x08CFFA54u});
+            Frame frame(game, 0x10u);
+            func_08C3C230(game, 0x08CFFA70u, 0x08CB432Cu, 4u);
+            func_08C3C1B4(game, 0x08CFFA54u);
         }
-        tail_call(ctx, 0x08B28DCCu, {0x08CFFA2Cu});
-        return;
+        return func_08B28DCC(game, 0x08CFFA2Cu);
     }
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B28DC4u, {0x08CFFA2Cu});
-        call(rt, ctx, 0x08C3C274u, {0x08CFFA54u});
+        Frame frame(game, 0x10u);
+        func_08B28DC4(game, 0x08CFFA2Cu);
+        func_08C3C274(game, 0x08CFFA54u);
     }
-    tail_call(ctx, 0x08C3C284u, {0x08CFFA70u});
+    return func_08C3C284(game, 0x08CFFA70u);
 }
 
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its
 // address at 0x08CFFB24.
-void func_08ABDCBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B7C830u, {0x08CFFB2Cu, self, 0x10u});
-    put(rt, 0x08CFFB24u, 0x08CFFB2Cu);
-    give(ctx, 0x08D00000u);
+GT_FUNCTION(0x08ABDCBCu, func_08ABDCBC, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    func_08B7C830(game, 0x08CFFB2Cu, self, 0x10u);
+    put(game, 0x08CFFB24u, 0x08CFFB2Cu);
 }
 
-} // namespace st_08AAE250
 } // namespace gt::game
-
-GT_DECOMP(0x08AAE250u, gt::game::st_08AAE250::func_08AAE250, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB3034u, gt::game::st_08AAE250::func_08AB3034, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB8FD8u, gt::game::st_08AAE250::func_08AB8FD8, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABA0BCu, gt::game::st_08AAE250::func_08ABA0BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABA6A4u, gt::game::st_08AAE250::func_08ABA6A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABDCBCu, gt::game::st_08AAE250::func_08ABDCBC, gt::ReturnKind::Word);

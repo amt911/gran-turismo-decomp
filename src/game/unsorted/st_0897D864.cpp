@@ -1,112 +1,99 @@
 // Structured rewrites of functions from 0897D864 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0898.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_0897D864 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Tail call to 0x0897D814 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-void func_0897D864(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    tail_call(ctx, 0x0897D814u, {1u, 0xFFFFu});
+GT_FUNCTION(0x0897D864u, func_0897D864, Word, (Game &game)) {
+    return func_0897D814(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x0897E0AC with a0 = *(0x08CF40BC); v0 = 0x08CF0000 before the jump.
-void func_0897E21C(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0897E21Cu, func_0897E21C, Word, (Game &game)) {
     const u32 table = 0x08CF0000u;
-    const u32 value = word(rt, table + 0x40BCu);
-    give(ctx, table);
-    tail_call(ctx, 0x0897E0ACu, {value});
+    const u32 value = word(game, table + 0x40BCu);
+    return func_0897E0AC(game, value);
 }
 
 // (a0 = object): returns 1 when float_at(a0 + 0x20C) * 0.9f < float_at(a0 + 0x208), else 0.
-void func_0897E39C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float scaled = float_at(rt, self + 0x20Cu) * 0.9f;
-    const float limit = float_at(rt, self + 0x208u);
-    give(ctx, scaled < limit ? 1u : 0u);
+GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, u32 self)) {
+    const float scaled = float_at(game, self + 0x20Cu) * 0.9f;
+    const float limit = float_at(game, self + 0x208u);
+    return scaled < limit ? 1u : 0u;
 }
 
 // Calls 0x089BD4DC and, when the result is non-null, tail-calls 0x089A2BF8(result, 0); returns otherwise.
-void func_0897E3D0(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, u32 a0)) {
     u32 result;
     {
-        GuestFrame frame(ctx, 0x10u);
-        result = call(rt, ctx, 0x089BD4DCu);
+        Frame frame(game, 0x10u);
+        result = func_089BD4DC(game, a0);
     }
-    if (result != 0u) tail_call(ctx, 0x089A2BF8u, {result, 0u});
+    if (result != 0u) func_089A2BF8(game, result, 0u);
 }
 
 // Tail call to 0x0897E594 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-void func_0897E68C(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    tail_call(ctx, 0x0897E594u, {1u, 0xFFFFu});
+GT_FUNCTION(0x0897E68Cu, func_0897E68C, Word, (Game &game)) {
+    return func_0897E594(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x0897E594 with a0 = 0, a1 = 0xFFFF; no arguments of its own.
-void func_0897E698(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    tail_call(ctx, 0x0897E594u, {0u, 0xFFFFu});
+GT_FUNCTION(0x0897E698u, func_0897E698, Word, (Game &game)) {
+    return func_0897E594(game, 0u, 0xFFFFu);
 }
 
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
-void func_0897F128(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0897F128u, func_0897F128, Word, (Game &game)) {
     const u32 table = 0x08CF0000u;
-    const u32 value = word(rt, table + 0x40E8u);
-    give(ctx, table);
-    tail_call(ctx, 0x0897EBCCu, {value});
+    const u32 value = word(game, table + 0x40E8u);
+    return func_0897EBCC(game, value);
 }
 
 // (a0 = object): calls 0x08BEEFA0(); if the word at result + 0x14 is zero, tail-calls 0x0896BA38(object).
-void func_0897FC48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
     u32 field_14;
     {
-        GuestFrame frame(ctx, 0x10u);
-        field_14 = word(rt, call(rt, ctx, 0x08BEEFA0u) + 0x14u);
+        Frame frame(game, 0x10u);
+        field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
-    if (field_14 == 0u) tail_call(ctx, 0x0896BA38u, {self});
+    if (field_14 == 0u) return func_0896BA38(game, self);
+    return result;
 }
 
 // (a0 = object): returns f0 = (float_at(a0 + 0xA0) + 21.0f) * float_at(a0 + 0xC0).
-void func_089833AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float base = float_at(rt, self + 0xA0u);
-    const float scale = float_at(rt, self + 0xC0u);
-    give_float(ctx, psp_mul(base + 21.0f, scale));
+GT_FUNCTION(0x089833ACu, func_089833AC, Float, (Game &game, u32 self)) {
+    const float base = float_at(game, self + 0xA0u);
+    const float scale = float_at(game, self + 0xC0u);
+    return psp_mul(base + 21.0f, scale);
 }
 
 // Tail call to 0x089834A4 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-void func_08983A0C(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    tail_call(ctx, 0x089834A4u, {1u, 0xFFFFu});
+GT_FUNCTION(0x08983A0Cu, func_08983A0C, Word, (Game &game)) {
+    return func_089834A4(game, 1u, 0xFFFFu);
 }
 
 // (a0 = object): calls 0x08BEF7E8(); if the word at result + 0x14 is zero, tail-calls 0x0897D66C(object).
-void func_089842D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x089842D4u, func_089842D4, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
     u32 field_14;
     {
-        GuestFrame frame(ctx, 0x10u);
-        field_14 = word(rt, call(rt, ctx, 0x08BEF7E8u) + 0x14u);
+        Frame frame(game, 0x10u);
+        field_14 = word(game, (result = func_08BEF7E8(game)) + 0x14u);
     }
-    if (field_14 == 0u) tail_call(ctx, 0x0897D66Cu, {self});
+    if (field_14 == 0u) return func_0897D66C(game);
+    return result;
 }
 
-} // namespace st_0897D864
 } // namespace gt::game
-
-GT_DECOMP(0x0897D864u, gt::game::st_0897D864::func_0897D864, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E21Cu, gt::game::st_0897D864::func_0897E21C, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E39Cu, gt::game::st_0897D864::func_0897E39C, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E3D0u, gt::game::st_0897D864::func_0897E3D0, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E68Cu, gt::game::st_0897D864::func_0897E68C, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E698u, gt::game::st_0897D864::func_0897E698, gt::ReturnKind::Word);
-GT_DECOMP(0x0897F128u, gt::game::st_0897D864::func_0897F128, gt::ReturnKind::Word);
-GT_DECOMP(0x0897FC48u, gt::game::st_0897D864::func_0897FC48, gt::ReturnKind::Word);
-GT_DECOMP(0x089833ACu, gt::game::st_0897D864::func_089833AC, gt::ReturnKind::Float);
-GT_DECOMP(0x08983A0Cu, gt::game::st_0897D864::func_08983A0C, gt::ReturnKind::Word);
-GT_DECOMP(0x089842D4u, gt::game::st_0897D864::func_089842D4, gt::ReturnKind::Word);

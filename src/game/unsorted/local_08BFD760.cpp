@@ -1,0 +1,56 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// func_08BFD760 only: make_holder's body with what the original does differently: the argument registers it leaves
+// before the 0x08A69D68 call, `sw s1, 0(sp)` in the delay slot of the 0x08A5D414 call (after 0x08A69D68), a0 of
+// 0x08A7C5C8 reloaded from sp+0x10, and a1 left as 0x08A7C5C8 left it at the 0x08A5B9EC release.
+void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
+    Frame frame(game, 0x50u);
+    const u32 temporary = frame.at(8u);  // s0 = sp + 8
+    const u32 slot = frame.at(4u);       // s4 = sp + 4
+    put(game, frame.at(0x10u), self);  // sw a0, 0x10(sp)
+    const u32 first = word(game, pair_value);
+    const u32 second = word(game, pair_value + 4u);
+    const u32 third_first = word(game, third);
+    const u32 fourth_first = word(game, fourth);
+    const u32 third_second = word(game, third + 4u);
+    const u32 fourth_second = word(game, fourth + 4u);
+    func_08A69B3C(game, temporary, text);
+    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, object, temporary);
+           // lui a2 (relocated)
+    ;       // v1
+    put(game, object, vtable);
+    put(game, object + 0x14u, first);
+    put(game, object + 0x18u, second);
+    put(game, object + 0x20u, third_second);
+    put(game, object + 0x1Cu, third_first);
+    put(game, object + 0x28u, fourth_second);
+    put(game, object + 0x24u, fourth_first);
+      // v0 as stored at +0x18
+                 // addu a1, s2, zero
+    func_08A69D68(game, temporary);
+    put(game, frame.at(0u), object);  // the jal's delay slot
+    func_08A5D414(game, slot, frame.at(0u));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);  // lw a0, 0x10(sp)
+    gt_core_holder_destroy(game, slot);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BFD760u, func_08BFD760, Void, (Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+    make_holder_08BFD760(game, self, text, pair_value, third, fourth, 0x08CCEDF0u);
+}
+
+} // namespace gt::game

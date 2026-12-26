@@ -1,0 +1,143 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases the member at +4 of `object` through the first method of its table, handing it the word at +0, then clears both.
+// Without a member, v0 is what `left` (the result of the call made before) holds.
+u32 release_member(Game &game, u32 object, u32 left) {
+    const u32 member = word(game, object + 4u);
+    if (member == 0u) return left;
+    const u32 result = call_virtual(game, member, 0u, {member, word(game, object)}).v0;
+    put(game, object, 0u);
+    put(game, object + 4u, 0u);
+    return result;
+}
+
+// Takes `node` out of its doubly linked list and inserts it at the front of the list anchored at `anchor`.
+void move_to_front(Game &game, u32 node, u32 anchor) {
+    const u32 next = word(game, node);
+    put(game, node + 0xCu, 0u);
+    if (next != node) {
+        put(game, next + 4u, word(game, node + 4u));
+        const u32 previous = word(game, node + 4u);
+        put(game, node + 4u, node);
+        put(game, previous, next);
+        put(game, node, node);
+    }
+    const u32 front = word(game, anchor);
+    put(game, node + 4u, anchor);
+    put(game, front + 4u, node);
+    const u32 link = word(game, node + 4u);
+    put(game, node, front);
+    put(game, link, node);
+}
+
+} // namespace
+
+// Empties the global list at 0x08D75F5C from the back, resets its fields and frees its storage.
+GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
+    Frame frame(game, 0x20u);
+    const u32 head = 0x08D75F5Cu;
+    u32 cursor = word(game, head + 4u);
+    while (cursor != word(game, head)) {
+        func_08BB1534(game);
+        cursor -= 4u;
+    }
+    func_08BB1324(game, head, word(game, head), word(game, head + 4u));
+    const u32 first = word(game, head);
+    const u32 last = word(game, head + 4u);
+    put(game, head + 0xCu, 0x08D75F68u);
+    put(game, head + 0x10u, 0u);
+    put(game, head + 0x1Cu, 0u);
+    put(game, head + 0x20u, 0u);
+    put(game, head + 0x24u, 0u);
+    put(game, head + 0x14u, 0u);
+    func_08BB1304(game, first, last);
+    const u32 storage = word(game, head);
+    if (storage != 0u) gt_libc_free(game, storage);
+}
+
+// Reads two values from the object in `source_slot` (virtual +0x58, converted by 0x08B71EC8; the first one is from self's words
+// at +0x18), combines them as floats and assigns the resulting string to `destination`.
+GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, u32 self, u32 destination, u32, u32 source_slot)) {
+    Frame frame(game, 0x40u);
+
+    u32 source = word(game, source_slot);
+    if (source == 0u) gt_core_null_object_check(game);
+    u32 table = word(game, source);
+    u32 method = word(game, table + 0x58u);
+    low_word_before(game, table);
+    call_address(game, method, {source, method});
+    const float first = func_08B71EC8(game, word(game, self + 0x18u), word(game, self + 0x1Cu));
+
+    source = word(game, source_slot);
+    if (source == 0u) gt_core_null_object_check(game);
+    table = word(game, source);
+    method = word(game, table + 0x58u);
+    low_word_before(game, table);
+    const GuestResult raw = call_address(game, method, {source, method});
+    const float second = func_08B71EC8(game, raw.v0, raw.v1);
+
+    const float combined = func_08B6728C(game, first, second);
+    const u64 value = func_08B70F28(game, combined);
+    func_08A8B098(game, frame.at(0u), 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Calls 0x08ACB4F8 on the object, then releases the member at +4.
+GT_FUNCTION(0x08ACB5BCu, func_08ACB5BC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 left = func_08ACB4F8(game, object);
+    return release_member(game, object, left);
+}
+
+// Calls 0x08ACC0EC on the object, then releases the member at +4.
+GT_FUNCTION(0x08ACC13Cu, func_08ACC13C, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 left = func_08ACC0EC(game, object);
+    return release_member(game, object, left);
+}
+
+// Calls 0x08ACC6B4 on the object, then releases the member at +4.
+GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 left = func_08ACC6B4(game, object);
+    return release_member(game, object, left);
+}
+
+// Creates an entry for `id` with 0x08ADB278: marks it (+0x10 = 1), starts it, moves it to the front of the list at 0x08D40644,
+// then runs 0x08ADD674 on it and, if its +0x70 is set, 0x08AE2088(1).
+GT_FUNCTION(0x08ADBA04u, func_08ADBA04, Void, (Game &game, u32 id)) {
+    Frame frame(game, 0x10u);
+    const u32 node = func_08ADB278(game, id, 0x08C90DECu);
+    if (node == 0u) return;
+    put8(game, node + 0x10u, 1u);
+    func_08ADF910(game, id, 0u);
+    func_08ADC27C(game, id, 1u);
+    func_08AEB808(game);
+    const u32 next = word(game, node);
+    move_to_front(game, node, 0x08D40644u);
+    const u32 child = word(game, node + 0x70u);
+    func_08ADD674(game, node, next, 0x08D40000u, 0x08D40644u);
+    func_08AEB82C(game);
+    if (child != 0u) func_08AE2088(game, 1u);
+}
+
+} // namespace gt::game

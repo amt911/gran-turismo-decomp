@@ -31,15 +31,6 @@ GuestResult call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.fpr[0] = result.f0;
     return result;
 }
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // s0-s7 and fp are callee-saved: the body sets them like the original (a callee may read them) and the caller's
 // values come back.
 class SavedRegisters {
@@ -178,28 +169,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// A virtual call `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original (the callee starts
-// with v0 = its own address).
-GuestResult call_virtual_keep(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                              std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    const u32 target = ctx.gpr[2];
-    u32 reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, target, arguments);
-}
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    return call_virtual_keep(rt, ctx, object, slot, arguments).v0;
-}
-
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // s0-s7 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -333,42 +302,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-// A `lw v0, slot(vtable); jalr v0` call: v0 starts as the target (hot_common's call_indirect rule), v0/v1/f0 afterwards
-// are the callee's.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 target = word(rt, word(rt, object) + slot);
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-u32 call_virtual_v0(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    return call_virtual(rt, ctx, object, slot, arguments).v0;
-}
-
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-
-// MIPS `ins rd, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-
 // s0-s7 and fp are callee-saved: the harness compares them, so the caller's values come back at the end even though the
 // body keeps its state in C++ locals.
 class SavedRegisters {
@@ -496,9 +429,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-
 // The callee-saved registers the originals save in their prologue and restore before returning.
 struct Saved {
     AllegrexContext &ctx;
@@ -510,30 +440,6 @@ struct Saved {
         for (unsigned i = 0; i < 7u; ++i) ctx.gpr[16u + i] = saved[i];
     }
 };
-
-// Byte-reversed word (`wsbw`): these linker tables hold big-endian values.
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
-
-// The `addiu v1, s2, -1; srl v0, v1, 31; addu v0, v0, v1; sra v0, v0, 1` sequence: (value - 1) / 2, truncating toward
-// zero, in 32-bit wrapping arithmetic.
-s32 halve_parent(s32 hole) {
-    const u32 shifted = static_cast<u32>(hole) - 1u;
-    const u32 sum = shifted + (shifted >> 31);
-    return static_cast<s32>(sum) >> 1;
-}
-
-// One byte at +7 of an object with `bit` set, the value left in v0 (the selector table's byte group).
-void set_flag_byte(Runtime &rt, AllegrexContext &ctx, u32 object, u32 bit) {
-    const u32 byte = rt.memory().load8(object + 7u) | bit;
-    put8(rt, object + 7u, byte);
-    ctx.gpr[2] = byte;
-}
-// One word of an object with `bit` set, the value left in v0 (the selector table's +0x20 / +0x24 / +0x28 groups).
-void set_flag_word(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, u32 bit) {
-    const u32 value = word(rt, object + offset) | bit;
-    put(rt, object + offset, value);
-    ctx.gpr[2] = value;
-}
 
 // --- 0x0892AB78 ---
 // a0 = an object, a1 = a selector 0..0x2C, a2 = a gate word. With a2 == 0 nothing happens (v0 keeps the caller's
@@ -643,45 +549,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-u32 call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
-
-inline s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-inline u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline void put_half(Runtime &rt, u32 address, u16 value) { rt.memory().store16(address, value); }
-inline void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-inline float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
-// 0x088800F4's four decoder tags, as its `lui` / `ori` pairs build them. 0x534C4F44 is assembled by two `ori`s with a
-// `lui` of the other tag in between, so it is a named constant instead of a literal of the body.
-constexpr u32 kTagMVar = 0x4D564152u;
-constexpr u32 kTagMina = 0x414E494Du;
-constexpr u32 kTagSlod = 0x534C4F44u;
-constexpr u32 kTagTwlm = 0x54574C4Du;
-// `ins v0, 1, 5, 3`: bits 5..7 of the word at sp+0x1C become 1.
-constexpr u32 kInsertMask = ~(0x7u << 5);
-constexpr u32 kInsertValue = 1u << 5;
-
-// The module format's big-endian words: Allegrex `wsbw` swaps the four bytes.
-inline u32 swapped(u32 value) {
-    return (value >> 24) | ((value >> 8) & 0xFF00u) | ((value << 8) & 0xFF0000u) | (value << 24);
-}
-
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
 class SavedRegisters {
@@ -701,44 +568,6 @@ private:
     u32 fp_;
     u32 saved_[8];
 };
-
-// The counted block a `word + 8` record carries: the block at `pointer` (its base is pointer - 0xC) is skipped when it is
-// the shared empty block 0x08D74FD0, or when 0x08B60804(pointer - 4, -1) answers a positive count; otherwise
-// 0x08B8542C(pointer - 0xC, marker) frees it.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {pointer - 0xCu, marker});
-}
-
-// `mult` + the 0x51EB851F magic: the signed 32-bit product the source halfwords make, divided by 100 and truncated toward
-// zero (`sra 31` correction).
-u32 hundredth_of(u16 value, u16 factor) {
-    const s32 product = std::bit_cast<s32>(static_cast<u32>(value) * static_cast<u32>(factor));
-    return static_cast<u32>(product / 100);
-}
-
-// ---- 0x0892CF9C / 0x0892D1C0 ----
-// a1 = the running sums, a2 = the section: every byte 0xC0..0xCF is raised by a fresh load of the section's byte
-// `first_byte`, the byte +0xBD by its byte `second_byte`, and the u16 limits at +0x10A / +0x10C become the low halves of
-// (their value times the section's halfword) / 100. v0 = the first quotient (the asm leaves it there; the second one goes
-// to t3 and is only stored).
-void raise_levels(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 second_byte, u32 first_half, u32 second_half) {
-    const u32 sums = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    for (u32 offset = 0xC0u; offset < 0xD0u; ++offset) {
-        const u32 current = rt.memory().load8(sums + offset);
-        const u32 delta = rt.memory().load8(source + first_byte);
-        rt.memory().store8(sums + offset, static_cast<u8>(current + delta));
-    }
-    const u32 flags = rt.memory().load8(sums + 0xBDu);
-    rt.memory().store8(sums + 0xBDu, static_cast<u8>(flags + rt.memory().load8(source + second_byte)));
-    const u32 first = hundredth_of(half_at(rt, sums + 0x10Au), half_at(rt, source + first_half));
-    const u32 second = hundredth_of(half_at(rt, sums + 0x10Cu), half_at(rt, source + second_half));
-    put_half(rt, sums + 0x10Au, static_cast<u16>(first));
-    put_half(rt, sums + 0x10Cu, static_cast<u16>(second));
-    ctx.gpr[2] = first;
-}
 
 // ---- 0x08C3D12C ----
 // libstdc++ vector<word>::_M_insert_aux with operator new (a0 = begin/end/capacity words at +0/+4/+8, a1 = the insertion
@@ -765,19 +594,6 @@ void raise_levels(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 second_
 // source) is assigned through its slot 0xC into a third local, 0x089C9F24(second, &first, &third, count) runs, the
 // assigned block is released (0x08B60804 / 0x08B8542C unless it is the shared empty block), the destination is released
 // against the first local unless it is that local, and both locals are closed. v0 = the last close's answer.
-
-// ---- 0x08890554 ----
-// a0 = the address of the module header word: undoes the load relocation. The byte-swapped link address at the header's
-// +4 is the amount to subtract (0, and v0 = 0, when it is clean); the field is cleared and every pointer field of the
-// three section tables and of the header gets it added to its unswapped value and is swapped back. Table one: swapped
-// count at +0xF0, records of 0x10 bytes at the swapped base +0xF4, the pointer at +8 of each. Table two: count +0xE8,
-// records of 0x20 at +0xEC, pointer +8. Table three: count +0xD8, records of 0x20 at +0xDC — the entry table at +0x14
-// holds 0x10-byte records whose +0 and +4 are pointers, and the record's own +4 / +8 / +0xC / +0x14 follow. Then the three
-// table bases and the header's +0xA0 / +0xA4 / +0xAC / +0xB4 / +0xBC / +0xCC. The `slt` counts are signed: a swapped count
-// whose top bit is set runs no iteration. v0 = 1 (relocated) or 0.
-void unswap_subtract(Runtime &rt, u32 address, u32 delta) {
-    put(rt, address, swapped(swapped(word(rt, address)) + delta));
-}
 
 // ---- 0x088800F4 ----
 // a0 = the object (its word +0x74 is the state block), a1 / a2 = the two arguments. Two guarded setup calls first
@@ -849,23 +665,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline u32 sext8(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-inline u32 sext16(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
-// A `sw` copy of `bytes` bytes (the original copies them in 0x10-byte groups).
-void copy_block(Runtime &rt, u32 source, u32 destination, u32 bytes) {
-    for (u32 i = 0u; i != bytes; i += 4u) put(rt, destination + i, word(rt, source + i));
-}
-
 // --- 0x08995F54 -------------------------------------------------------------------------------------------------------
 // (a0 = request, a1 = id): request 1 with id 0xFFFF runs the module's registration chain (0x08B28DCC, 0x08A92114 with
 // six arguments, 0x08B2095C, 0x0897D534 and seven 0x08BF0BD4 entries whose two-word payloads come from the table at

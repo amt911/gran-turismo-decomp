@@ -1,0 +1,92 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089E.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+constexpr u32 kEmptyString = 0x08D74FDCu;
+constexpr u32 kPropertyBase = 0x08CCD990u;
+
+// Releases the shared string data at `data`, returning its allocation when the last reference is gone.
+void release_string(Game &game, u32 data) {
+    const u32 rep = data - 12u;
+    if (rep == kEmptyStringRep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        func_08B8542C(game, rep);
+}
+
+// Builds a path property in `descriptor` whose text is stored at `text`, querying the visitor's vtable.
+void visit_string(Game &game, u32 text, u32 descriptor, u32 visitor, bool vtable_in_a3 = false) {
+    put(game, descriptor + 0x8u, 0xFFFFFFFFu);
+    put(game, descriptor + 0x4u, kEmptyString);
+    put(game, text, kEmptyString);
+    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor + 0xCu, text);
+    const u32 vtable = word(game, visitor);
+    if (vtable_in_a3) {
+        call_pointer(game, word(game, vtable + 0x8u), {visitor, descriptor, kEmptyString, vtable});
+    } else {
+        high_word_before(game, kEmptyString);
+        call_pointer(game, word(game, vtable + 0x8u), {visitor, descriptor, vtable});
+    }
+    put(game, descriptor, kPropertyBase);
+    release_string(game, word(game, descriptor + 0x4u));
+}
+
+// Builds a path property for `self` through `visitor`, hands it to `setter`, then releases both strings.
+void path_property(Game &game, u32 self, u32 visitor, u32 setter) {
+    Frame frame(game, 0x40u);
+    visit_string(game, frame.at(0x8u), frame.at(0xCu), visitor);
+    func_089ECF44(game, frame.at(0x4u), visitor, frame.at(0x8u));
+    call_address(game, setter, {self, frame.at(0x4u)});
+    release_string(game, word(game, frame.at(0x4u)));
+    release_string(game, word(game, frame.at(0x8u)));
+}
+
+// Passes the path property built for `self` by `visitor` to the named setter.
+void path_to_setter(Game &game, u32 self, u32 visitor, u32 setter) {
+    path_property(game, self, visitor, setter);
+}
+
+} // namespace
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F30A0.
+GT_FUNCTION(0x089F46E4u, func_089F46E4, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F30A0u);
+}
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F2DC8.
+GT_FUNCTION(0x089F48D0u, func_089F48D0, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F2DC8u);
+}
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F2E30.
+GT_FUNCTION(0x089F4A1Cu, func_089F4A1C, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F2E30u);
+}
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F2E98.
+GT_FUNCTION(0x089F4B68u, func_089F4B68, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F2E98u);
+}
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F2FD0.
+GT_FUNCTION(0x089F4F4Cu, func_089F4F4C, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F2FD0u);
+}
+
+// Builds a path property for `self` via `visitor` and passes it to func_089F3038.
+GT_FUNCTION(0x089F5098u, func_089F5098, Void, (Game &game, u32 self, u32 visitor)) {
+    path_to_setter(game, self, visitor, 0x089F3038u);
+}
+
+} // namespace gt::game

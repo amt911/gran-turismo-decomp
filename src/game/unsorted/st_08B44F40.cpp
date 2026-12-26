@@ -1,32 +1,32 @@
 // Structured rewrites of functions from 08B44F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B44F40 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Dispatches the record at word(object + 0x10) for self: unless the entry from 0x08B47B28 belongs to another owner (virtual +0x90),
 // calls the handler for the record's id +0x14. Then, with virtual +0xA0 nonzero and the entry live, finishes through 0x08B42A90 or 0x08B411D4.
-void func_08B456D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
+GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, u32 self, u32 object)) {
+    u32 result = 0u;
     u32 record = 0u, entry = 0u, next = 0u;
     {
-        GuestFrame frame(ctx, 0x20u);
-        record = word(rt, object + 0x10u);
-        entry = call(rt, ctx, 0x08B47B28u, {record, 0u});
+        Frame frame(game, 0x20u);
+        record = word(game, object + 0x10u);
+        entry = func_08B47B28(game, record, 0u);
         bool dispatch = true;
-        if (u8_at(rt, entry) != 0u) {
-            const u32 handle = word(rt, entry + 4u);
-            if (handle != 0xFFFFFFFFu) dispatch = handle == call_virtual(rt, ctx, self, 0x90u, {self});
+        if (u8_at(game, entry) != 0u) {
+            const u32 handle = word(game, entry + 4u);
+            if (handle != 0xFFFFFFFFu) dispatch = handle == call_virtual(game, self, 0x90u, {self}).v0;
         }
         if (dispatch) {
             u32 handler = 0u;
             bool lookup_only = false;
-            switch (word(rt, record + 0x14u)) {
+            switch (word(game, record + 0x14u)) {
             case 1u: handler = 0x08B4135Cu; break;
             case 2u: handler = 0x08B42850u; break;
             case 3u: handler = 0x08B43FC8u; break;
@@ -57,60 +57,47 @@ void func_08B456D0(Runtime &rt, AllegrexContext &ctx) {
             default: break;
             }
             if (handler != 0u) {
-                const u32 context = word(rt, object + 0xCu);
-                const u32 found = call(rt, ctx, 0x08B47B28u, {record, 0u});
+                const u32 context = word(game, object + 0xCu);
+                const u32 found = func_08B47B28(game, record, 0u);
                 // t1 is not set: it is passed on as it stands
-                call(rt, ctx, handler,
-                     {self, object, context, found, u16_at(rt, record), argument(ctx, 5), word(rt, record + 8u), word(rt, record + 0xCu)});
+                call_pointer(game, handler, {self, object, context, found, u16_at(game, record)});
             } else if (lookup_only) {
-                call(rt, ctx, 0x08B47B28u, {record, 0u});
+                func_08B47B28(game, record, 0u);
             }
         }
-        if (call_virtual(rt, ctx, self, 0xA0u, {self}) == 0u) return;
-        give(ctx, 0xFFFFFFFFu);
-        if (u8_at(rt, entry) == 0u) return;
-        next = word(rt, entry + 4u);
-        put8(rt, entry, 0u);
+        if ((result = call_virtual(game, self, 0xA0u, {self}).v0) == 0u) return result;
+        if (u8_at(game, entry) == 0u) return 0xFFFFFFFFu;
+        next = word(game, entry + 4u);
+        put8(game, entry, 0u);
     }
     if (next != 0xFFFFFFFFu) {
-        tail_call(ctx, 0x08B411D4u, {self, next, word(rt, record + 0x14u), entry, u16_at(rt, record), 1u});
-        return;
+        return func_08B411D4(game, self, next, word(game, record + 0x14u), entry, u16_at(game, record), 1u);
     }
-    tail_call(ctx, 0x08B42A90u,
-              {self, word(rt, record + 0x14u), entry, u16_at(rt, record), 0u, 1u, word(rt, record + 8u), word(rt, record + 0xCu)});
+    return func_08B42A90(game, self, word(game, record + 0x14u), entry, u16_at(game, record), 0u, 1u, word(game, record + 8u), word(game, record + 0xCu));
 }
 
 // owner holds a function at +4 and its value at +8; a1/a2/a3 fill a block in the frame (a3 as a halfword at +8). With a function and a
 // non-zero halfword: builds a buffer (0x08B47AB8, 0x08B47C00), calls the function with the block and the value, then 0x08B47ACC.
-void func_08B47F3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 argument1 = argument(ctx, 1);
-    const u32 argument2 = argument(ctx, 2);
-    const u32 argument3 = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x560u);
-    const u32 function = word(rt, owner + 4u);
-    give(ctx, function);
+GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, u32 owner, u32 argument1, u32 argument2, u32 argument3)) {
+    Frame frame(game, 0x560u);
+    const u32 function = word(game, owner + 4u);
     if (function == 0u) return;
     const u32 buffer = frame.at(0x18u);
-    put(rt, frame.at(0xCu), argument1);
-    put(rt, frame.at(4u), argument2);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put16(rt, frame.at(8u), argument3);
+    put(game, frame.at(0xCu), argument1);
+    put(game, frame.at(4u), argument2);
+    put(game, frame.at(0u), 0u);
+    put(game, frame.at(0x10u), 0u);
+    put16(game, frame.at(8u), argument3);
     if ((argument3 & 0xFFFFu) == 0u) return;
-    call(rt, ctx, 0x08B47AB8u, {buffer});
-    const u32 length = u16_at(rt, frame.at(8u));
-    if (call(rt, ctx, 0x08B47C00u, {buffer, word(rt, frame.at(4u)), length}) != 0u) {
-        const u32 value = word(rt, owner + 8u);
-        const u32 target = word(rt, owner + 4u);
-        put(rt, frame.at(0x10u), buffer);
-        call_pointer(rt, ctx, target, {frame.at(0u), value});
+    func_08B47AB8(game, buffer);
+    const u32 length = u16_at(game, frame.at(8u));
+    if (func_08B47C00(game, buffer, word(game, frame.at(4u)), length) != 0u) {
+        const u32 value = word(game, owner + 8u);
+        const u32 target = word(game, owner + 4u);
+        put(game, frame.at(0x10u), buffer);
+        call_pointer(game, target, {frame.at(0u), value});
     }
-    call(rt, ctx, 0x08B47ACCu, {buffer});
+    func_08B47ACC(game);
 }
 
-} // namespace st_08B44F40
 } // namespace gt::game
-
-GT_DECOMP(0x08B456D0u, gt::game::st_08B44F40::func_08B456D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B47F3Cu, gt::game::st_08B44F40::func_08B47F3C, gt::ReturnKind::Word);

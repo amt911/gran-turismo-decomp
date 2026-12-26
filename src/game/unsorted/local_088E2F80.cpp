@@ -1,0 +1,393 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_shared(Game &game, u32 control) {
+    if (control == 0u) return;
+    const u32 uses = word(game, control + 4u);
+    put(game, control + 4u, uses - 1u);
+    if (uses != 1u) return;
+    u32 vtable = word(game, control);
+    call_pointer(game, word(game, vtable + 8u), {control});
+    const u32 weak = word(game, control + 8u);
+    put(game, control + 8u, weak - 1u);
+    if (weak != 1u) return;
+    vtable = word(game, control);
+    call_pointer(game, word(game, vtable + 0xCu), {control});
+}
+
+void destroy_array(Game &game, u32 self) {
+    constexpr u32 kElement = 0x2F8u;
+    constexpr u32 kElementVtable = 0x08CC1AA8u;
+    u32 array = word(game, self + 0xC0u);
+    if (array == 0u) return;
+    for (u32 offset = 0u; offset != 0xBE0u; offset += kElement) {
+        const u32 base = word(game, self + 0xC0u);
+        func_088E8184(game, base + offset);
+    }
+    array = word(game, self + 0xC0u);
+    if (array == 0u) return;
+    u32 element = array + word(game, array - 4u) * kElement;
+    while (element != word(game, self + 0xC0u)) {
+        element -= kElement;
+        const u32 job = word(game, element + 0x2B0u);
+        put(game, element + 0x2E8u, kElementVtable);
+        func_08B34888(game, job);
+        if (word(game, job + 0x2Cu) == 0u) {
+            func_08B34B24(game, job);
+            const u32 slot = job + 0x34u;
+            const u32 helper = word(game, slot + 4u);
+            if (helper != 0u) {
+                const u32 vtable = word(game, helper);
+                call_pointer(game, word(game, vtable), {helper, word(game, job + 0x34u)});
+                put(game, slot + 4u, 0u);
+                put(game, job + 0x34u, 0u);
+            }
+            func_08B28BE0(game);
+            func_08B64654(game, job);
+            continue;
+        }
+        u32 first = 0u;
+        u32 second = 0u;
+        put(game, job + 0x2Cu, word(game, job + 0x2Cu) - 1u);
+        if (word(game, job + 0x2Cu) == 0u) {
+            const u32 held = word(game, job + 0x34u);
+            if (held != 0u) {
+                second = word(game, job + 0x38u);
+                first = held;
+                put(game, job + 0x34u, 0u);
+                put(game, job + 0x38u, 0u);
+            }
+            if (u8_at(game, job + 0x30u) != 0u) (void)func_08B34C1C(game, job);
+        }
+        func_08B34B24(game, job);
+        if (first != 0u) {
+            const u32 vtable = word(game, first);
+            call_pointer(game, word(game, vtable + 8u), {first});
+        }
+        if (second != 0u) {
+            const u32 vtable = word(game, second);
+            call_pointer(game, word(game, vtable), {second, first});
+        }
+    }
+    func_08B61FC0(game, word(game, self + 0xC0u) - 8u);
+    put(game, self + 0xC0u, 0u);
+}
+
+void destroy_object(Game &game, u32 self) {
+    Frame frame(game, 0x30u);
+    func_088D9B1C(game, self, 1u);
+    func_088D7214(game, self, 1u);
+    {
+        const u32 pointer = word(game, self + 0x77Cu);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x77Cu, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x780u);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x780u, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x61Cu);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x61Cu, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x620u);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x620u, 0u);
+        }
+    }
+    const u32 owned = word(game, self + 0x594u);
+    if (owned != 0u) {
+        const u32 vtable = word(game, owned);
+        call_pointer(game, word(game, vtable + 8u), {owned});
+        put(game, self + 0x594u, 0u);
+    }
+    {
+        const u32 pointer = word(game, self + 0x13Cu);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x13Cu, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x138u);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x138u, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x140u);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x140u, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x130u);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x130u, 0u);
+        }
+    }
+    func_088E4464(game, word(game, self + 0x63Cu));
+    {
+        const u32 object = word(game, self + 0x63Cu);
+        if (object != 0u) {
+            func_088E5A34(game, object);
+            func_08B64654(game, object);
+            put(game, self + 0x63Cu, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x12Cu);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x12Cu, 0u);
+        }
+    }
+    destroy_array(game, self);
+    {
+        const u32 object = word(game, self + 0x18u);
+        if (object != 0u) {
+            func_088FDFD8(game, object);
+            func_08B64654(game, object);
+            put(game, self + 0x18u, 0u);
+        }
+    }
+    {
+        const u32 object = word(game, self + 0x14u);
+        if (object != 0u) {
+            func_088FE99C(game, object);
+            func_08B64654(game, object);
+            put(game, self + 0x14u, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x644u);
+        if (pointer != 0u) {
+            func_08B61FC0(game, pointer);
+            put(game, self + 0x644u, 0u);
+        }
+    }
+    {
+        const u32 object = word(game, self + 0x154u);
+        if (object != 0u) {
+            func_088F4A40(game, object);
+            func_08B64654(game, object);
+            put(game, self + 0x154u, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x598u);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x598u, 0u);
+        }
+    }
+    func_08B19F60(game, self + 0x718u);
+    {
+        const u32 pointer = word(game, self + 0x62Cu);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x62Cu, 0u);
+        }
+    }
+    {
+        const u32 pointer = word(game, self + 0x634u);
+        if (pointer != 0u) {
+            func_08B64654(game, pointer);
+            put(game, self + 0x634u, 0u);
+        }
+    }
+    func_08B1A3F4(game, self + 0x718u);
+    func_08B28BE0(game);
+
+    release_shared(game, word(game, self + 0x6B8u));
+    release_shared(game, word(game, self + 0x6B0u));
+    release_shared(game, word(game, self + 0x6A8u));
+    func_08B8FE44(game, word(game, self + 0x698u), word(game, self + 0x69Cu), frame.at(1u));
+    if (word(game, self + 0x698u) != 0u) (void)gt_libc_free(game, word(game, self + 0x698u));
+    release_shared(game, word(game, self + 0x694u));
+    release_shared(game, word(game, self + 0x68Cu));
+    release_shared(game, word(game, self + 0x684u));
+    release_shared(game, word(game, self + 0x67Cu));
+    release_shared(game, word(game, self + 0x674u));
+    release_shared(game, word(game, self + 0x66Cu));
+    func_08B8FE44(game, word(game, self + 0x65Cu), word(game, self + 0x660u), frame.at(0u));
+    if (word(game, self + 0x65Cu) != 0u) (void)gt_libc_free(game, word(game, self + 0x65Cu));
+
+    const u32 holder = self + 0x610u;
+    const u32 helper = word(game, holder + 4u);
+    if (helper != 0u) {
+        const u32 vtable = word(game, helper);
+        call_pointer(game, word(game, vtable), {helper, word(game, self + 0x610u)});
+        put(game, holder + 4u, 0u);
+        put(game, self + 0x610u, 0u);
+    }
+    func_08B28DC4(game, self + 0x5E8u);
+    put(game, self + 0x5D8u, 0x08CC3728u);
+    put(game, self + 0x5E0u, 0x08CC3728u);
+    func_08AD0574(game);
+    func_08B28DC4(game, self + 0xF0u);
+    func_08B28DC4(game, self + 0xC8u);
+    func_088D5CF0(game, self + 0xCu);
+    func_088D5CF0(game, self + 4u);
+}
+
+void push_string(Game &game, u32 vector, u32 value) {
+    const u32 end = word(game, vector + 4u);
+    if (end == word(game, vector + 8u)) {
+        func_08C25730(game, vector, end, value);
+        return;
+    }
+    if (end != 0u) (void)func_08A6972C(game, end, value);
+    put(game, vector + 4u, (end != 0u ? word(game, vector + 4u) : 0u) + 4u);
+}
+
+} // namespace
+
+GT_FUNCTION(0x088E2F80u, func_088E2F80, Void, (Game &game, u32 self)) {
+    destroy_object(game, self);
+}
+
+GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, u32 self)) {
+    destroy_object(game, self);
+}
+
+GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)) {
+    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyText = 0x08CF6FDCu;
+    Frame frame(game, 0x50u);
+    const u32 quoted = frame.at(4u);      // copy of a quoted token
+    const u32 identifier = frame.at(8u);  // copy of an identifier token
+    const u32 current = frame.at(0xCu);   // the token being built
+    const u32 vector = frame.at(0x10u);
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    u32 text = word(game, source);
+
+    while (s8_at(game, text) != 0) {
+        put(game, current, kEmptyRep + 0xCu);
+        s32 c = s8_at(game, text);
+        while ((c == 0xC || c == 0x20 || c == 0xA || c == 0xD || c == 0x9 || c == 0xB)) {
+            ++text;
+            c = s8_at(game, text);
+        }
+        if ((static_cast<u32>(c - 'A') < 26u || static_cast<u32>(c - 'a') < 26u) || c == '_') {
+            u32 byte = static_cast<u32>(c);
+            for (;;) {
+                ++text;
+                {
+                    u32 data = word(game, current);
+                    const u32 length = word(game, data - 0xCu);
+                    const u32 rep = data - 0xCu;
+                    const u32 grown = length + 1u;
+                    if (word(game, rep + 4u) < grown || static_cast<s32>(word(game, rep + 8u)) > 0) {
+                        func_08B864EC(game, current, grown);
+                        data = word(game, current);
+                    }
+                    put8(game, data + word(game, data - 0xCu), static_cast<u8>(byte));
+                    data = word(game, current);
+                    put(game, data - 4u, 0u);
+                    put(game, data - 0xCu, grown);
+                    put8(game, data + grown, 0u);
+                }
+                c = s8_at(game, text);
+                if (c == 0 || !(static_cast<u32>(c - '0') < 10u || (static_cast<u32>(c - 'A') < 26u || static_cast<u32>(c - 'a') < 26u) || c == '_')) break;
+                byte = static_cast<u32>(c);
+            }
+            func_08A69654(game, identifier, current);
+            push_string(game, vector, identifier);
+            func_08A69D68(game, identifier);
+        } else if (c == '\'') {
+            ++text;
+            c = s8_at(game, text);
+            while (c != 0 && c != '\'') {
+                if (c == '\\' && s8_at(game, text + 1u) == '\'') {
+                    ++text;
+                    c = s8_at(game, text);
+                }
+                if (c != 0) {
+                    {
+                        u32 c_given = static_cast<u32>(c);
+                        u32 data = word(game, current);
+                        const u32 length = word(game, data - 0xCu);
+                        const u32 rep = data - 0xCu;
+                        const u32 grown = length + 1u;
+                        if (word(game, rep + 4u) < grown || static_cast<s32>(word(game, rep + 8u)) > 0) {
+                            func_08B864EC(game, current, grown);
+                            data = word(game, current);
+                        }
+                        put8(game, data + word(game, data - 0xCu), static_cast<u8>(c_given));
+                        data = word(game, current);
+                        put(game, data - 4u, 0u);
+                        put(game, data - 0xCu, grown);
+                        put8(game, data + grown, 0u);
+                    }
+                    ++text;
+                }
+                c = s8_at(game, text);
+            }
+            if (c == '\'') {
+                func_08A69654(game, quoted, current);
+                ++text;
+                push_string(game, vector, quoted);
+                func_08A69D68(game, quoted);
+            }
+        } else if (c == ':') {
+            if (s8_at(game, text + 1u) != ':') {
+                ++text;
+            } else {
+                const u32 end = word(game, vector + 4u);
+                const u32 begin = word(game, vector);
+                text += 2u;
+                if (begin == end) push_string(game, vector, kEmptyText);
+            }
+        }
+        // Any other character is left in place, as in the original.
+        const u32 data = word(game, current);
+        const u32 rep = data - 0xCu;
+        if (rep != kEmptyRep) {
+            if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B8542C(game, rep);
+            }
+        }
+    }
+
+    func_08A760B4(game, self, vector);
+    func_08C24F04(game, word(game, vector), word(game, vector + 4u));
+    const u32 begin = word(game, vector);
+    if (begin != 0u) (void)func_08A5BC54(game, begin);
+}
+
+} // namespace gt::game

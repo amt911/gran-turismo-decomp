@@ -1,0 +1,201 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08BC.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// ptmf_chain(this, object, flag) with the member's two pointer-to-member offsets: r = (object->*first)(object, ...);
+// then (r->*second)(r, flag & 0xFF) (tail call).
+u32 ptmf_chain(Game &game, u32 self, u32 a1, u32 a2, u32 first, u32 second) {
+    const u32 flag = a2 & 0xFFu;
+    Frame frame(game, 0x10u);
+    const u32 tagged = word(game, self + first + 4u);
+    const u32 function = word(game, self + first);
+    const u32 object = a1 + static_cast<u32>(static_cast<s32>(tagged) >> 1);
+    const u32 target = ((tagged & 1u) != 0u ? word(game, word(game, object) + function) : function);
+    const u32 result = call_pointer(game, target, {object, a1, function}).v0;
+    const u32 second_tagged = word(game, self + second + 4u);
+    const u32 second_function = word(game, self + second);
+    const u32 adjustment = static_cast<u32>(static_cast<s32>(second_tagged) >> 1);
+    const u32 receiver = result + adjustment;
+    const u32 next = ((second_tagged & 1u) != 0u ? word(game, word(game, receiver) + second_function) : second_function);
+    if ((second_tagged & 1u) != 0u) {
+        low_word_before(game, word(game, receiver) + second_function);
+    } else {
+        low_word_before(game, 0u);
+    }
+    frame.close();
+    return call_address(game, next, {receiver, flag}).v0;
+}
+
+// guarded_init() with the member's guard, instance, factory and table: once (the guard byte clear and
+// func_08B6441C(&guard) granting it): o = instance(), o->+8 = table, o->+0x2C = factory(), o->+0x30 = 0,
+// func_08B18DFC(instance()), then func_08B64494(&guard) (tail call).
+void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
+    u32 kept_v1 = 0u;
+    Frame frame(game, 0x10u);
+    kept_v1 = static_cast<u32>(s8_at(game, guard));
+    if (kept_v1 != 0u) return;
+    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    const u32 object = call_address(game, instance, {}).v0;
+    const u32 made = call_address(game, factory, {}).v0;
+    kept_v1 = table;
+    put(game, object + 8u, table);
+    put(game, object + 0x2Cu, made);
+    put(game, object + 0x30u, 0u);
+    const u32 again = call_address(game, instance, {}).v0;
+    func_08B18DFC(game, again);
+    frame.close();
+    func_08B64494(game, guard);
+}
+
+} // namespace
+
+// Batch 154 rows (tools.family_rows).
+GT_FUNCTION(0x08B8CC60u, func_08B8CC60, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08B9D1F0u, func_08B9D1F0, Void, (Game &game)) {
+    guarded_init(game, 0x08D75688u, 0x08B9D090u, 0x08B9BDE0u, 0x08CA0104u);
+}
+
+GT_FUNCTION(0x08B9D41Cu, func_08B9D41C, Void, (Game &game)) {
+    guarded_init(game, 0x08D75700u, 0x08B9D2BCu, 0x08B9ADA8u, 0x08CA0110u);
+}
+
+GT_FUNCTION(0x08B9D648u, func_08B9D648, Void, (Game &game)) {
+    guarded_init(game, 0x08D75698u, 0x08B9D4E8u, 0x08B9BED0u, 0x08CA0118u);
+}
+
+GT_FUNCTION(0x08B9D88Cu, func_08B9D88C, Void, (Game &game)) {
+    guarded_init(game, 0x08D756A0u, 0x08B9D714u, 0x08B9BED0u, 0x08CA0124u);
+}
+
+GT_FUNCTION(0x08B9DAB8u, func_08B9DAB8, Void, (Game &game)) {
+    guarded_init(game, 0x08D756A8u, 0x08B9D958u, 0x08B9BED0u, 0x08CA012Cu);
+}
+
+GT_FUNCTION(0x08B9DCE4u, func_08B9DCE4, Void, (Game &game)) {
+    guarded_init(game, 0x08D756B0u, 0x08B9DB84u, 0x08B9BED0u, 0x08CA0130u);
+}
+
+GT_FUNCTION(0x08B9E328u, func_08B9E328, Void, (Game &game)) {
+    guarded_init(game, 0x08D75690u, 0x08B9E208u, 0x08B9BED0u, 0x08CA0134u);
+}
+
+GT_FUNCTION(0x08B9E5DCu, func_08B9E5DC, Void, (Game &game)) {
+    guarded_init(game, 0x08D756B8u, 0x08B9E47Cu, 0x08B9BED0u, 0x08CA015Cu);
+}
+
+GT_FUNCTION(0x08B9E808u, func_08B9E808, Void, (Game &game)) {
+    guarded_init(game, 0x08D756C0u, 0x08B9E6A8u, 0x08B9BED0u, 0x08CA0164u);
+}
+
+GT_FUNCTION(0x08BB97B0u, func_08BB97B0, Void, (Game &game)) {
+    guarded_init(game, 0x08D76040u, 0x08BB964Cu, 0x08BB9194u, 0x08CA0B94u);
+}
+
+GT_FUNCTION(0x08BB99C4u, func_08BB99C4, Void, (Game &game)) {
+    guarded_init(game, 0x08D76038u, 0x08BB9860u, 0x08BB9194u, 0x08CA0BA4u);
+}
+
+GT_FUNCTION(0x08BC5250u, func_08BC5250, Void, (Game &game)) {
+    guarded_init(game, 0x08D76290u, 0x08BC50ACu, 0x08BBD42Cu, 0x08CA0DF4u);
+}
+
+GT_FUNCTION(0x08BC5AE0u, func_08BC5AE0, Void, (Game &game)) {
+    guarded_init(game, 0x08D762A0u, 0x08BC593Cu, 0x08BBD42Cu, 0x08CA0E50u);
+}
+
+GT_FUNCTION(0x08BC5F4Cu, func_08BC5F4C, Void, (Game &game)) {
+    guarded_init(game, 0x08D762A8u, 0x08BC5DA8u, 0x08BBD42Cu, 0x08CA0E70u);
+}
+
+GT_FUNCTION(0x08BC61BCu, func_08BC61BC, Void, (Game &game)) {
+    guarded_init(game, 0x08D76298u, 0x08BC6018u, 0x08BBD42Cu, 0x08CA0E80u);
+}
+
+// Templates of their families (pending members; the other members are the batch 154 rows below).
+GT_FUNCTION(0x08BEB47Cu, func_08BEB47C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BEE1E4u, func_08BEE1E4, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BF2BC0u, func_08BF2BC0, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BF40F0u, func_08BF40F0, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BF67ACu, func_08BF67AC, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BFC02Cu, func_08BFC02C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BFDBD4u, func_08BFDBD4, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08BFF4E0u, func_08BFF4E0, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C004ACu, func_08C004AC, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C03FE4u, func_08C03FE4, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C05D14u, func_08C05D14, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C07AB8u, func_08C07AB8, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C0A5A8u, func_08C0A5A8, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C0BD68u, func_08C0BD68, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C15454u, func_08C15454, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C1D100u, func_08C1D100, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+GT_FUNCTION(0x08C1E4FCu, func_08C1E4FC, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+    return ptmf_chain(game, self, a1, a2, 0x14u, 0x24u);
+}
+
+} // namespace gt::game

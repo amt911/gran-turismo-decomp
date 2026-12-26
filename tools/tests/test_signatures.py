@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from tools.progress import LOAD_BASE
-from tools.signatures import (ARGUMENTS, F0, FLOAT, V0, V1, Signature, built_in, count, effects, flow, left_unset, main, mask, not_passed,
-                              pointed_at, read_table, registered_kinds, result_kind, returning, signatures, solve, with_hand_lines, FLOAT_ARGUMENTS,
-                              INT_ARGUMENTS)
+from tools.signatures import (handed_on, with_passes, ARGUMENTS, F0, FLOAT, FLOAT_ARGUMENTS, INT_ARGUMENTS, Signature, V0, V1, built_in, count, effects, flow,
+                              left_unset, converted_functions, main, mask, not_passed, pointed_at, read_hand_lines, read_imports, read_table, saved_from, set_on_purpose, without_result, _declared, _with_last_callees, registered_kinds, result_kind,
+                              returning, signatures, solve, with_hand_lines)
 from tools.family_members import SHT_PRX_RELOC, TextImage
 
 REPO = Path(__file__).resolve().parents[2]
@@ -130,7 +130,7 @@ def test_results_are_those_a_caller_reads():
 
 
 @pytest.mark.parametrize("word, reads, writes", [
-    (sw(A0, SP), [A0, SP], []), (imm(0x22, A0, A1), [A0, A1], [A0]), (imm(0x38, A0, A1), [A0, A1], [A0]),
+    (sw(A0, SP), [A0, SP], []), (imm(0x22, A0, A1), [A1], [A0]), (imm(0x26, A0, A1), [A0, A1], [A0]), (imm(0x38, A0, A1), [A0, A1], [A0]),
     (0x11 << 26 | 4 << 21 | A0 << 16 | 12 << 11, [A0], [FLOAT + 12]), (0x11 << 26 | A0 << 16 | 12 << 11, [FLOAT + 12], [A0]),
     (fpu(0x3C, 0, 12, 13), [FLOAT + 12, FLOAT + 13], []), (fpu(0x20, 1, 2, kind=20), [FLOAT + 2], [FLOAT + 1]),
     (fpu(4, 1, 2), [FLOAT + 2], [FLOAT + 1]), (0x1F << 26 | A0 << 21 | V << 16, [A0], [V]),
@@ -258,12 +258,25 @@ def test_the_table_and_the_lines_by_hand(tmp_path):
     path.write_text("# header\n" + line.line() + "\n")
     table = read_table(path)
     assert table == {A: line}
-    fixed = with_hand_lines(table, f"# why\n{A:08X}\tvoid\t3\t0\tthe third is passed through\n")[A]
+    fixed = with_hand_lines(table, read_hand_lines(f"# why\n{A:08X}\tvoid\t3\t0\tthe third is passed through\n", table))[A]
     assert (fixed.result, fixed.ints, fixed.floats, fixed.source, fixed.known) == ("void", 3, 0, "hand", True)
     for wrong in (f"{A:08X}\tu32\t2\t1\tsame as computed", f"{A:08X}\tvoid\t3\t0\t ", f"{B:08X}\tvoid\t0\t0\tx", f"{A:08X}\tint\t0\t0\tx"):
         with pytest.raises(ValueError, match="signatures_by_hand.tsv:1"):
-            with_hand_lines(table, wrong)
+            read_hand_lines(wrong, table)
     assert main([f"{A:08X}", "1", "--table", str(path)]) == 0
+
+
+def test_a_line_by_hand_stays_when_its_function_already_has_the_result_it_gives():
+    # GT_FUNCTION takes its kind from the table, so once a function is converted the asm and its registration say what the line says
+    table = {A: Signature(A, "void", 1, 0, 1, 0, "-", True)}
+    line = f"{A:08X}\tvoid\t1\t0\tv0 is what the last callee left\n"
+    assert read_hand_lines(line, table, converted={A}) == {A: ("void", 1, 0)}
+    with pytest.raises(ValueError, match="already has"):
+        read_hand_lines(line, table)
+
+
+def test_converted_functions_are_those_that_gt_function_registers():
+    assert converted_functions("GT_FUNCTION(0x08804010u, f, Void, (Game &game)) {\n}\nGT_DECOMP(0x08804020u, gt::game::g, gt::ReturnKind::Void);\n") == {0x08804010}
 
 
 def test_a_registration_whose_kind_cannot_be_read_stops_the_tool(tmp_path, capsys):
@@ -282,3 +295,78 @@ ELF, FUNCTIONS = REPO / "extracted" / "EBOOT.elf", REPO / "recomp" / "analysis" 
 def test_the_committed_table_is_what_the_asm_gives(capsys, monkeypatch):
     monkeypatch.chdir(REPO)
     assert main(["--check"]) == 0, capsys.readouterr().out
+
+
+def test_a_function_that_jumps_to_an_import_hands_on_what_the_import_reads():
+    lock = {A: flow([0x24050001, j(B), addu(A2, ZERO, ZERO)], A)}  # li a1, 1; j the stub; a2 = 0
+    imports = read_imports(f"# a comment\n{B:08X}\t07\tint\tsceKernelLockLwMutex\tprototype\n")
+    assert imports == {B: 1 << 4 | 1 << 5 | 1 << 6}
+    assert solve(lock, imports=imports)[0][A] == 1 << 4
+    assert solve(lock)[0].get(A, 0) == 0
+
+
+def test_a_result_by_hand_counts_for_the_functions_that_hand_it_on():
+    flows = {A: flow([jal(B), NOP, JR_RA, NOP], A), B: flow([JR_RA, addu(V, ZERO, ZERO)], B)}
+    assert solve(flows, returned={A: V0})[1][B] == V0
+    assert solve(flows, returned={A: V0}, gives={B: 0})[1].get(B, 0) == 0
+    assert left_unset(flows, {A, B}).get(A, 0) & V0 == 0
+    assert left_unset(flows, {A, B}, {B: 0})[A] == V0 | V1 | F0 and left_unset(flows, {A, B}, {B: F0})[A] == V0 | V1
+
+
+def test_a_function_that_saves_the_rest_of_its_arguments_side_by_side():
+    save = [sw(r, 29, 0x20 + 4 * r) for r in range(6, 12)]
+    assert saved_from([*save, JR_RA, NOP]) == 2
+    assert saved_from([sw(6, 29, 0x10), *save[1:], JR_RA, NOP]) == 3 and saved_from([sw(A1, 29, 4), JR_RA, NOP]) is None
+    line = Signature(A, "void", 2, 0, 8, 0, "-", True, variadic=True)
+    assert line.line().split("\t")[2] == "2+"
+
+
+def test_the_ellipsis_survives_the_file(tmp_path):
+    line = Signature(A, "void", 2, 0, 8, 0, "-", True, variadic=True)
+    (tmp_path / "t.tsv").write_text(line.line() + "\n")
+    assert read_table(tmp_path / "t.tsv") == {A: line}
+
+
+def test_a_value_that_the_function_does_not_read_is_its_result():
+    both = {A: flow([lw(V, A0), lw(3, A0, 4), JR_RA, NOP], A)}  # v0 and v1, nobody reads either
+    assert set_on_purpose(both, {}) == {A: V0 | V1}
+    scratch = {A: flow([lw(3, A0, 4), lw(V, 3), JR_RA, NOP], A)}  # v1 only leads to v0
+    assert set_on_purpose(scratch, {}) == {A: V0}
+    ends = {A: flow([j(B), NOP], A), B: both[A]}
+    assert _with_last_callees(ends, {A: 0, B: V0 | V1}) == {A: V0 | V1, B: V0 | V1}
+
+
+def test_a_registration_that_forgot_the_second_word_or_the_float():
+    assert _declared(V0, V0 | V1) == V0 | V1 and _declared(V0, V0) == V0 and _declared(0, V1) == 0
+    assert _declared(V0, F0) == F0 and _declared(V0, F0 | V0) == V0 and _declared(F0, V0) == F0
+
+
+def test_an_import_that_returns_nothing_leaves_the_caller_without_a_result():
+    assert without_result(f"{B:08X}\t01\tvoid\tsceKernelCpuResumeIntr\tprototype\n{C:08X}\t01\tint\tsceIoClose\tprototype\n") == {B}
+    ends = {A: flow([j(B), NOP], A)}
+    assert left_unset(ends, {A}, {B: 0})[A] == V0 | V1 | F0 and left_unset(ends, {A}).get(A, 0) == 0
+
+
+def test_an_argument_that_a_function_only_hands_on_to_a_pointer():
+    # A: v0 = the method of a0's table; `jr v0` with a1 as it came in. B sets a1 for that call and for nothing else.
+    hands_on = flow([lw(2, 4), lw(2, 2, 8), jr(2), NOP], A)
+    sets = flow([jal(A), addu(5, 16, 0), jr(31), NOP], B)
+    leaves = flow([jal(C), NOP, jal(A), addu(4, 2, 0), jr(31), NOP], B)
+    empty = flow([jr(31), NOP], C)
+    a1 = 1 << 5
+    assert handed_on({A: hands_on, B: sets, C: empty}, {A, B, C}) == {A: a1}
+    assert handed_on({A: hands_on, B: leaves, C: empty}, {A, B, C}) == {}
+
+
+def test_what_the_caller_reads_itself_is_no_argument_on_purpose():
+    hands_on = flow([lw(2, 4), lw(2, 2, 8), jr(2), NOP], A)
+    reads = flow([lw(5, 4), sw(5, 4, 4), jal(A), NOP, jr(31), NOP], B)
+    assert handed_on({A: hands_on, B: reads}, {A, B}) == {}
+
+
+def test_the_arguments_before_one_that_the_function_sets():
+    # a2 = 1 for the method: a1, which nothing sets, is an argument as well
+    body = {A: flow([lw(3, 4), imm(9, 6, 0, 1), lw(2, 3, 0x88), jr(2), NOP], A)}
+    assert solve(body)[0][A] == 1 << 4
+    with_passes(body)
+    assert solve(body)[0][A] == 1 << 4 | 1 << 5

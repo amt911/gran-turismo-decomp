@@ -10,15 +10,6 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The counted pair at `slot` (data) / `slot + 4` (count): data stored, the new count retained, the replaced one released, count stored.
-static void counted_assign_r44(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 data, u32 counted) {
-    put(rt, slot, data);
-    if (counted == word(rt, slot + 4u)) return;
-    retain_block(rt, ctx, counted);
-    release_block(rt, ctx, word(rt, slot + 4u));
-    put(rt, slot + 4u, counted);
-}
-
 // The original keeps `value` in s0 while it calls, and what its callees leave in guest memory depends on it.
 struct HeldInS0_r44 {
     AllegrexContext &context;

@@ -11,271 +11,197 @@
 // Modding: the driver aids and the AI level a car gets are decided here; a mod that wants, say, every
 // driver to have the traction-control aid, or a different AI range, changes the setters (set_assist_tcs,
 // set_ai_level). Keep the original behaviour for the differential gate and make such changes opt-in.
-
-#include "decomp_registry.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/car_driver_parameter.hpp"
-#include "guest_call.hpp"
-#include "../adhoc/natives.hpp"
+#include "gt/game/natives.hpp"
 
-#include <cstdint>
 
-namespace gt::game::car_driver_parameter {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-using guest::View;
-using namespace gt::adhoc;
+using ::gt::guest::View;
+using namespace gt::game::natives;
 
-constexpr std::uint32_t kSelfAsCarDriverParameter = 0x0884D660u;  // (holder *out) [a1 = self]
-constexpr std::uint32_t kCarDriverParameterCore = 0x0884D3D8u;
-
-std::uint32_t word(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load32(address); }
-
-// The data of the handle in a0.
-View<CarDriverParameterData> data_of(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return *View<CarDriverParameterHandle>(rt.memory(), ctx.gpr[4]).data();
+// The data of the handle in `self`.
+View<CarDriverParameterData> data_of(Game &game, u32 self) {
+    return *View<CarDriverParameterHandle>(game.rt.memory(), self).data();
 }
 
-// A flag's getter answers whether the byte is set: `sltu v0, zero, v0` on the sign-extended byte, so a negative byte
-// counts too (a "positive" test returned 0 for -1; synthetic cases found it, 2026-10-25).
-std::uint32_t nonzero(std::int8_t value) { return value != 0 ? 1u : 0u; }
-std::uint32_t sign_extended(std::int8_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value)); }
+// A flag's getter answers whether the byte is set, negative bytes included.
+u32 nonzero(s8 value) { return value != 0 ? 1u : 0u; }
+u32 sign_extended(s8 value) { return static_cast<u32>(static_cast<s32>(value)); }
 
 // A percentage as GT stores it: clamped to 0..100, plus one.
-std::uint8_t percent_plus_one(std::uint32_t value) {
-    const auto percent = static_cast<std::int32_t>(value);
-    const std::uint32_t clamped =
-        percent > 100 ? 100u : percent < 0 ? 0u : static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(percent)));
-    return static_cast<std::uint8_t>(clamped + 1u);
+u8 percent_plus_one(u32 value) {
+    const auto percent = static_cast<s32>(value);
+    const u32 clamped =
+        percent > 100 ? 100u : percent < 0 ? 0u : static_cast<u32>(static_cast<s32>(static_cast<s8>(percent)));
+    return static_cast<u8>(clamped + 1u);
 }
-// An AI skill value: clamped to 10..200.
-std::uint8_t skill(std::uint32_t value) {
-    const auto v = static_cast<std::int32_t>(value);
-    return static_cast<std::uint8_t>(v < 10 ? 10u : v > 200 ? 200u : (value & 255u));
+
+// The engine object of `self`, with the holder in the caller's frame, dropped before returning.
+u32 core_of_self(Game &game, u32 self, u32 holder) {
+    func_0884D660(game, holder, self);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 core = func_0884D3D8(game, object);
+    (void)gt_core_holder_destroy(game, holder);
+    return core;
+}
+
+// Argument `index` as a whole number, with the null check of the original.
+u32 checked_int_argument(Game &game, u32 arguments, u32 index) {
+    const u32 object = word(game, arguments + 4u * index);
+    if (object == 0u) gt_core_null_object_check(game);
+    return to_int(game, object);
 }
 
 } // namespace
 
-// --- Script attributes: one setter (a1 = value) and one getter (-> v0) each -------------------------
-
-void set_manual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).manual() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void manual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).manual()); }
-void set_assist_tcs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).assist_tcs() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void assist_tcs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).assist_tcs()); }
-void set_assist_asm(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).assist_asm() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void assist_asm(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).assist_asm()); }
-void set_steering_assist_type(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    data_of(rt, ctx).steering_assist_type() = static_cast<std::int8_t>(ctx.gpr[5]);
-}
-void steering_assist_type(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = sign_extended(data_of(rt, ctx).steering_assist_type());
-}
-void set_active_steering(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    data_of(rt, ctx).active_steering() = static_cast<std::int8_t>(ctx.gpr[5]);
-}
-void active_steering(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = sign_extended(data_of(rt, ctx).active_steering()); }
-void set_active_brake_level(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    data_of(rt, ctx).active_brake_level() = static_cast<std::int8_t>(ctx.gpr[5]);
-}
-void active_brake_level(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = sign_extended(data_of(rt, ctx).active_brake_level());
-}
-void set_physics_pro(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).physics_pro() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void physics_pro(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).physics_pro()); }
-void set_academy_flag(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).academy_flag() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void academy_flag(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).academy_flag()); }
-void set_assist_4was(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).assist_4was() = static_cast<std::int8_t>(ctx.gpr[5]); }
-void assist_4was(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = nonzero(data_of(rt, ctx).assist_4was()); }
-
-// type: the setter leaves the data address in v0 (the original's last load).
-void set_type(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    data.type() = ctx.gpr[5];
-    ctx.gpr[2] = data.address();
-}
-void type(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).type(); }
-
-// special_driver_model_identity: a value below 7 goes to unk_B0, a larger one to the attribute's own byte.
-void set_special_driver_model_identity(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    const auto v = static_cast<std::int32_t>(ctx.gpr[5]);
-    if (v < 7) {
-        data.special_driver_model_identity() = 0;
-        data.unk_B0() = static_cast<std::int8_t>(v);
-    } else {
-        data.special_driver_model_identity() = static_cast<std::int8_t>(v);
-        data.unk_B0() = 0;
-    }
-}
-void special_driver_model_identity(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    std::int8_t value = data.special_driver_model_identity();
-    if (value <= 0) value = data.unk_B0();
-    ctx.gpr[2] = sign_extended(value);
+// set_manual(value): stores the manual flag byte.
+GT_FUNCTION(0x08896FD0u, CarDriverParameter_set_manual, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).manual() = static_cast<s8>(value);
 }
 
-// --- Methods -----------------------------------------------------------------------------------------
+// manual(): whether the manual flag byte is set.
+GT_FUNCTION(0x08896FC0u, CarDriverParameter_manual, Word, (Game &game, u32 self)) {
+    return nonzero(data_of(game, self).manual());
+}
 
-// setAISkill(first, second): both clamped to 10..200; the AI bytes around them are cleared.
-void set_ai_skill(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    const std::uint8_t first = skill(ctx.gpr[5]), second = skill(ctx.gpr[6]);
-    data.unk_AB() = first;
-    data.unk_A8() = second;
-    const std::uint32_t base = data.address() + 0xA8u;
-    for (const std::uint32_t at : {7u, 1u, 2u, 4u, 5u, 6u}) rt.memory().store8(base + at, 0u);
+// set_assist_tcs(value): stores the traction-control flag byte.
+GT_FUNCTION(0x08896FECu, CarDriverParameter_set_assist_tcs, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).assist_tcs() = static_cast<s8>(value);
 }
-// setAILevel(level)
-void set_ai_level(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).ai_level() = percent_plus_one(ctx.gpr[5]); }
-// isHuman: the type is 0.
-void is_human(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).type() == 0u ? 1u : 0u; }
-// is_human with other constants:
-void func_088977C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).type() == 0u ? 1u : 0u; }
-// setRTAUnadjustable(v) / getRTAUnadjustable
-void set_rta_unadjustable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    data.rta_unadjustable() = static_cast<std::uint8_t>(ctx.gpr[5] | data.rta_unadjustable());
+
+// set_assist_asm(value): stores the ASM flag byte.
+GT_FUNCTION(0x08897008u, CarDriverParameter_set_assist_asm, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).assist_asm() = static_cast<s8>(value);
 }
-void rta_unadjustable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).rta_unadjustable(); }
-// setPlayer(number): the driver is human (type 0) with that number.
-void set_player(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
+
+// assist_asm(): whether the ASM flag byte is set.
+GT_FUNCTION(0x08896FF8u, CarDriverParameter_assist_asm, Word, (Game &game, u32 self)) {
+    return nonzero(data_of(game, self).assist_asm());
+}
+
+// set_active_steering(value): stores the active-steering flag byte.
+GT_FUNCTION(0x08897054u, CarDriverParameter_set_active_steering, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).active_steering() = static_cast<s8>(value);
+}
+
+// active_steering(): the sign-extended active-steering byte.
+GT_FUNCTION(0x08897048u, CarDriverParameter_active_steering, Word, (Game &game, u32 self)) {
+    return sign_extended(data_of(game, self).active_steering());
+}
+
+// set_physics_pro(value): stores the physics-pro flag byte.
+GT_FUNCTION(0x08897024u, CarDriverParameter_set_physics_pro, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).physics_pro() = static_cast<s8>(value);
+}
+
+// physics_pro(): whether the physics-pro flag byte is set.
+GT_FUNCTION(0x08897014u, CarDriverParameter_physics_pro, Word, (Game &game, u32 self)) {
+    return nonzero(data_of(game, self).physics_pro());
+}
+
+// set_type(value): stores the type and leaves the data address in v0.
+GT_FUNCTION(0x08897574u, CarDriverParameter_set_type, Word, (Game &game, u32 self, u32 value)) {
+    const View<CarDriverParameterData> data = data_of(game, self);
+    data.type() = value;
+    return data.address();
+}
+
+// type(): the driver type.
+GT_FUNCTION(0x088977D4u, CarDriverParameter_type, Word, (Game &game, u32 self)) {
+    return data_of(game, self).type();
+}
+
+// set_ai_level(value): the percentage clamped to 0..100, plus one.
+GT_FUNCTION(0x08897290u, CarDriverParameter_set_ai_level, Void, (Game &game, u32 self, u32 value)) {
+    data_of(game, self).ai_level() = percent_plus_one(value);
+}
+
+// is_human(): the type is 0.
+GT_FUNCTION(0x08897788u, CarDriverParameter_is_human, Word, (Game &game, u32 self)) {
+    return data_of(game, self).type() == 0u ? 1u : 0u;
+}
+
+// is_human with other constants: the type is 0.
+GT_FUNCTION(0x088977C0u, func_088977C0, Word, (Game &game, u32 self)) {
+    return data_of(game, self).type() == 0u ? 1u : 0u;
+}
+
+// set_player(number): the driver is human (type 0) with that number.
+GT_FUNCTION(0x08897554u, CarDriverParameter_set_player, Void, (Game &game, u32 self, u32 value)) {
+    const View<CarDriverParameterData> data = data_of(game, self);
     data.type() = 0u;
-    data.unk_A0() = ctx.gpr[5];
-}
-// getControllerPort: the user number of a human driver, else -1.
-void get_controller_port(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarDriverParameterData> data = data_of(rt, ctx);
-    ctx.gpr[2] = data.type() != 0u ? 0xFFFFFFFFu : data.unk_A0().value();
-}
-// setDefault: clears the driver's settings (140 bytes), marks it as having no player (type -1) and resets the
-// AI bytes, then hands the data to func_08896D94.
-void set_default(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t block = word(rt, self);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, 0x08B36018u, {block, 0u, 140u});
-        (void)call_guest(rt, ctx, 0x0894BEFCu, {block + 140u});
-    }
-    rt.memory().store32(block + 156u, 0xFFFFFFFFu);
-    rt.memory().store8(block + 176u, 0u);
-    rt.memory().store32(block + 160u, 0u);
-    rt.memory().store8(block + 183u, 0u);
-    rt.memory().store32(block + 172u, 0u);
-    rt.memory().store32(block + 164u, 0u);
-    rt.memory().store32(block + 168u, 0u);
-    for (std::uint32_t at = 177u; at <= 182u; ++at) rt.memory().store8(block + at, 0u);
-    tail_call(ctx, 0x08896D94u, {self + 0x8u, block + 160u});
+    data.unk_A0() = value;
 }
 
-// --- Natives --------------------------------------------------------------------------------------------
-
-namespace {
-// The engine object of self (a1), the holder dropped.
-std::uint32_t core_of_self(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return self_core(rt, ctx, kSelfAsCarDriverParameter, kCarDriverParameterCore);
+// get_controller_port: the user number of a human driver, else -1.
+GT_FUNCTION(0x0889779Cu, CarDriverParameter_get_controller_port, Word, (Game &game, u32 self)) {
+    const View<CarDriverParameterData> data = data_of(game, self);
+    return data.type() != 0u ? 0xFFFFFFFFu : data.unk_A0().value();
 }
-} // namespace
 
-// isHuman() -> boolean
-void MCarDriverParameter_isHuman(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = core_of_self(rt, ctx);
-    const std::uint32_t human = call_guest(rt, ctx, 0x08897788u, {core});
-    GuestFrame frame(ctx, 0x10u);
-    return_bool(rt, ctx, result, frame.at(0u), human);
+// set_default: clears the driver's settings (140 bytes), marks it as having no player (type -1), resets the AI
+// bytes, then hands the data to func_08896D94.
+GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, u32 self)) {
+    const u32 block = word(game, self);
+    Frame frame(game, 0x10u);
+    (void)gt_libc_memset(game, block, 0u, 140u);
+    (void)func_0894BEFC(game, block + 140u);
+    const View<CarDriverParameterData> data(game.rt.memory(), block);
+    data.type() = 0xFFFFFFFFu;
+    data.unk_B0() = 0;
+    data.unk_A0() = 0u;
+    put8(game, block + 0xB7u, 0u);
+    put(game, block + 0xACu, 0u);
+    put(game, block + 0xA4u, 0u);
+    put(game, block + 0xA8u, 0u);
+    for (u32 at = 0xB1u; at <= 0xB6u; ++at) put8(game, block + at, 0u);
+    frame.close();
+    return func_08896D94(game, self + 0x8u);
 }
+
+// isHuman() -> boolean.
+GT_FUNCTION(0x0884D81Cu, MCarDriverParameter_isHuman, Void, (Game &game, u32 result, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 core = core_of_self(game, self, frame.at(0x4u));
+    const u32 human = CarDriverParameter_is_human(game, core);
+    return_bool(game, result, frame.at(0x0u), human);
+}
+
 // setAILevel(level), with at least one argument.
-void MCarDriverParameter_setAILevel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    const std::uint32_t core = core_of_self(rt, ctx);
-    (void)call_guest(rt, ctx, 0x08897290u, {core, int_argument(rt, ctx, argv, 0u)});
+GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
+    if (static_cast<s32>(argc) <= 0) return;
+    Frame frame(game, 0x20u);
+    const u32 core = core_of_self(game, self, frame.at(0x0u));
+    const u32 level = checked_int_argument(game, argv, 0u);
+    CarDriverParameter_set_ai_level(game, core, level);
 }
+
 // setPlayer(number), with at least one argument.
-void MCarDriverParameter_setPlayer(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    const std::uint32_t core = core_of_self(rt, ctx);
-    (void)call_guest(rt, ctx, 0x08897554u, {core, int_argument(rt, ctx, argv, 0u)});
-}
-// setDefault()
-void MCarDriverParameter_setDefault(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t core = core_of_self(rt, ctx);
-    (void)call_guest(rt, ctx, 0x0889793Cu, {core});
-}
-// setAISkill(first, second), with at least two arguments.
-void MCarDriverParameter_setAISkill(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc < 2) return;
-    const std::uint32_t core = core_of_self(rt, ctx);
-    const std::uint32_t first = int_argument(rt, ctx, argv, 0u);
-    const std::uint32_t second = int_argument(rt, ctx, argv, 1u);
-    (void)call_guest(rt, ctx, 0x0889722Cu, {core, first, second});
-}
-// setRTAUnadjustable(v), with at least one argument.
-void MCarDriverParameter_setRTAUnadjustable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    const std::uint32_t core = core_of_self(rt, ctx);
-    (void)call_guest(rt, ctx, 0x088970A0u, {core, int_argument(rt, ctx, argv, 0u)});
-}
-// getRTAUnadjustable() -> integer
-void MCarDriverParameter_getRTAUnadjustable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = core_of_self(rt, ctx);
-    return_int(rt, ctx, result, call_guest(rt, ctx, 0x08897094u, {core}));
+GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
+    if (static_cast<s32>(argc) <= 0) return;
+    Frame frame(game, 0x20u);
+    const u32 core = core_of_self(game, self, frame.at(0x0u));
+    const u32 number = checked_int_argument(game, argv, 0u);
+    CarDriverParameter_set_player(game, core, number);
 }
 
-} // namespace gt::game::car_driver_parameter
+// setDefault().
+GT_FUNCTION(0x0884D9F0u, MCarDriverParameter_setDefault, Void, (Game &game, u32, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 core = core_of_self(game, self, frame.at(0x0u));
+    CarDriverParameter_set_default(game, core);
+}
 
-namespace car_driver_parameter_registrations {
-using gt::ReturnKind;
-#define CAR_DRIVER_PARAMETER(address, name, kind) GT_DECOMP_NESTED(address, gt::game::car_driver_parameter::name, ReturnKind::kind)
-
-CAR_DRIVER_PARAMETER(0x08896FD0u, set_manual, Void);
-CAR_DRIVER_PARAMETER(0x08896FC0u, manual, Word);
-CAR_DRIVER_PARAMETER(0x08896FECu, set_assist_tcs, Void);
-CAR_DRIVER_PARAMETER(0x08897008u, set_assist_asm, Void);
-CAR_DRIVER_PARAMETER(0x08896FF8u, assist_asm, Word);
-CAR_DRIVER_PARAMETER(0x08897054u, set_active_steering, Void);
-CAR_DRIVER_PARAMETER(0x08897048u, active_steering, Word);
-CAR_DRIVER_PARAMETER(0x08897024u, set_physics_pro, Void);
-CAR_DRIVER_PARAMETER(0x08897014u, physics_pro, Word);
-CAR_DRIVER_PARAMETER(0x08897574u, set_type, Word);
-CAR_DRIVER_PARAMETER(0x088977D4u, type, Word);
-CAR_DRIVER_PARAMETER(0x08897290u, set_ai_level, Void);
-CAR_DRIVER_PARAMETER(0x08897788u, is_human, Word);
-CAR_DRIVER_PARAMETER(0x088977C0u, func_088977C0, Word);
-CAR_DRIVER_PARAMETER(0x08897554u, set_player, Void);
-CAR_DRIVER_PARAMETER(0x0889779Cu, get_controller_port, Word);
-CAR_DRIVER_PARAMETER(0x0889793Cu, set_default, Void);
-CAR_DRIVER_PARAMETER(0x0884D81Cu, MCarDriverParameter_isHuman, Void);
-CAR_DRIVER_PARAMETER(0x0884D77Cu, MCarDriverParameter_setAILevel, Void);
-CAR_DRIVER_PARAMETER(0x0884D950u, MCarDriverParameter_setPlayer, Void);
-CAR_DRIVER_PARAMETER(0x0884D9F0u, MCarDriverParameter_setDefault, Void);
-// Not registered: compared 0 in every fast, dense and full run of the PR (the pad routes never call them on their own,
-// and no decompiled GT_DECOMP_NESTED caller reached them either), so nothing could verify them; they run as the recompiled originals.
-// CAR_DRIVER_PARAMETER(0x08896FDCu, assist_tcs, Word);
-// CAR_DRIVER_PARAMETER(0x0889703Cu, set_steering_assist_type, Void);
-// CAR_DRIVER_PARAMETER(0x08897030u, steering_assist_type, Word);
-// CAR_DRIVER_PARAMETER(0x08897088u, set_active_brake_level, Void);
-// CAR_DRIVER_PARAMETER(0x0889707Cu, active_brake_level, Word);
-// CAR_DRIVER_PARAMETER(0x088970C8u, set_academy_flag, Void);
-// CAR_DRIVER_PARAMETER(0x088970B8u, academy_flag, Word);
-// CAR_DRIVER_PARAMETER(0x08897070u, set_assist_4was, Void);
-// CAR_DRIVER_PARAMETER(0x08897060u, assist_4was, Word);
-// CAR_DRIVER_PARAMETER(0x08897130u, set_special_driver_model_identity, Void);
-// CAR_DRIVER_PARAMETER(0x08897118u, special_driver_model_identity, Word);
-// CAR_DRIVER_PARAMETER(0x0889722Cu, set_ai_skill, Void);
-// CAR_DRIVER_PARAMETER(0x088970A0u, set_rta_unadjustable, Void);
-// CAR_DRIVER_PARAMETER(0x08897094u, rta_unadjustable, Word);
-// CAR_DRIVER_PARAMETER(0x0884D6A0u, MCarDriverParameter_setAISkill, Void);
-// CAR_DRIVER_PARAMETER(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void);
-// CAR_DRIVER_PARAMETER(0x0884E468u, MCarDriverParameter_getRTAUnadjustable, Void);
-#undef CAR_DRIVER_PARAMETER
-} // namespace car_driver_parameter_registrations
+} // namespace gt::game

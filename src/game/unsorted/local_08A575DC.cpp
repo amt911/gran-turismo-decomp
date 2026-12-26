@@ -1,0 +1,56 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Calls the virtual slot 0x28 of the object at a0. When it answers nonzero, 0x08A56884 yields an item (0x08CAF778 is the name
+// used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
+// the object. Answers v0 and v1 of that last result.
+GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const GuestResult answered = call_virtual(game, self, 0x28u, {self});
+    if (answered.v0 == 0u) return func_08A76E00(game);
+    high_word_before(game, answered.v1);
+    GuestResult last = call_address(game, 0x08A56884u, {frame.at(0u), self});
+    const u32 item = word(game, frame.at(0u));
+    if (item == 0u) {
+        high_word_before(game, last.v1);
+        last = call_address(game, 0x08A5BB7Cu, {});
+    }
+    const u32 item_vtable = word(game, item);
+    const u32 method = word(game, item_vtable + 0x58u);
+    low_word_before(game, item_vtable);
+    high_word_before(game, last.v1);
+    low_word_before(game, item_vtable);
+    const GuestResult called = call_address(game, method, {item, method});
+    gt_core_holder_destroy(game, frame.at(0u));
+    return pair(called.v0, called.v1);
+}
+
+// Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
+// constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF. Other modes leave 0xFFFF in v0.
+GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priority)) {
+    Frame frame(game, 0x10u);
+    u32 result = 0xFFFFu;
+    if (mode == 1u) {
+        if (priority != 0xFFFFu) return 0xFFFFu;
+        for (u32 object = 0x08D63C88u; object != 0x08D68888u; object += 0x130u) result = func_08B0DC34(game, object);
+        return result;
+    }
+    if (mode != 0u) return 0xFFFFu;
+    if (priority != 0xFFFFu) return 0xFFFFu;
+    for (u32 object = 0x08D68888u; object != 0x08D63C88u;) {
+        object -= 0x130u;
+        result = call_virtual(game, object, 0u, {object}).v0;
+    }
+    return result;
+}
+
+} // namespace gt::game

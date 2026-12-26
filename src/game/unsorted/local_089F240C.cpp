@@ -1,0 +1,94 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Builds a string from a pair of words of self, OR-ing the low and high words with the pair returned by the object's
+// virtual method at +0x50, and releases the temporary holder through the constructor and cleanup calls.
+u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destination, u32 list) {
+    Frame frame(game, 0x30u);
+    const u32 object = word(game, list);
+    const u32 low = word(game, self + 0x18u);
+    const u32 high = word(game, self + 0x1Cu);
+    if (object == 0u) gt_core_null_object_check(game);
+    const GuestResult answer = call_virtual(game, object, 0x50u, {object});
+    adhoc_new_long_object(game, frame.at(0u), destination, low | answer.v0, high | answer.v1);
+    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+// Inserts the entry for map into the tree held at holder: releases the holder's zero or the found tree, otherwise asks
+// func_08A76AA0 for a node in the frame, releases a non-zero node, and destroys the temporary.
+GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, u32 holder)) {
+    Frame frame(game, 0x30u);
+    const u32 tree = word(game, holder);
+    if (tree == 0u) {
+        gt_core_holder_reset(game, map, 0u);
+        return;
+    }
+    const u32 key = func_089F1724(game);
+    if (gt_game_isInstanceOf(game, tree, key) != 0u) {
+        gt_core_holder_reset(game, map, word(game, holder));
+        return;
+    }
+    func_08A76AA0(game, frame.at(0u));
+    const u32 node = word(game, frame.at(0u));
+    if (node != 0u) gt_core_holder_reset(game, map, node);
+    gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Builds the string 0x08CB0080 for destination from self and list, then releases the temporary holder.
+GT_FUNCTION(0x08A5ED84u, func_08A5ED84, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+    return or_pair_into_string(game, 0x08CB0080u, 0x08A5DEE8u, self, destination, list);
+}
+
+// 0x08B11080: opens the root 0x08D47468 (0x08B34888), walks the list headed at 0x08D47460 (node + 8 is the next) and asks each node's
+// object: vtable +0x1C with (object, a0) first; when that is non-zero, vtable +0x20 with the object, and the walk stops at that
+// node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
+GT_FUNCTION(0x08B11080u, func_08B11080, DoubleWord, (Game &game, u32 query)) {
+    constexpr u32 root = 0x08D47468u;
+    Frame frame(game, 0x20u);
+    func_08B34888(game, root);
+    u32 found = 0u;
+    u32 last_high = 0u;
+    u32 node = word(game, 0x08D47460u);
+    while (node != 0u) {
+        const u32 object = word(game, node);
+        if (call_virtual(game, object, 0x1Cu, {object, query}).v0 != 0u) {
+            const GuestResult second = call_virtual(game, object, 0x20u, {object});
+            found = second.v0;
+            last_high = second.v1;
+            if ((found | last_high) != 0u) break;
+        }
+        node = word(game, node + 8u);
+    }
+    func_08B34B24(game, root);
+    return pair(found, last_high);
+}
+
+// Spreads a 16-word block into registers and stack slots for the sixteen-element constructor.
+GT_FUNCTION(0x08B50C8Cu, func_08B50C8C, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x50u);
+    const u32 sp = frame.at(0u);
+    float values[16];
+    for (u32 i = 0u; i < 16u; ++i) values[i] = float_at(game, source + i * 4u);
+    for (u32 i = 0u; i < 8u; ++i) put(game, sp + i * 4u, self + 0x20u + i * 4u);
+    for (u32 i = 0u; i < 8u; ++i) put_float(game, sp + 0x20u + i * 4u, values[8u + i]);
+    func_08B50EFC(game, self, self + 4u, self + 8u, self + 0xCu, self + 0x10u, self + 0x14u, self + 0x18u, self + 0x1Cu,
+                  values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7]);
+}
+
+} // namespace gt::game

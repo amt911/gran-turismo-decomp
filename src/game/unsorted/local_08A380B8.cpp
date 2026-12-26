@@ -1,0 +1,89 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// lower_bound(*key) in a tree (header at +4, root at +8, node keys unsigned at +16). An empty tree gives end() without reading the key.
+u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
+    u32 result = tree + 4u;
+    u32 node = word(game, tree + 8u);
+    if (node == 0u) return result;
+    const u32 key = word(game, key_pointer);
+    while (node != 0u) {
+        if (word(game, node + 16u) < key) {
+            node = word(game, node + 12u);
+        } else {
+            result = node;
+            node = word(game, node + 8u);
+        }
+    }
+    return result;
+}
+
+} // namespace
+
+// Puts the vtable in the object, calls func_08A37DD0(1) and ends in func_08A780B0(object).
+GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    put(game, object, 0x08CD16E0u);
+    func_08A37DD0(game, 1u);
+    frame.close();
+    return func_08A780B0(game, object);
+}
+
+// Looks up entry `index`; when found, clamps the level by the floats at 0x08CB60B8 / BC, scales it by the one at 0x08CB60C0,
+// truncates it and calls func_08AE0EB0 with the given duration.
+GT_FUNCTION(0x08AE1044u, func_08AE1044, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float level, float duration)) {
+    Frame frame(game, 0x20u);
+    const u32 found = func_08ADDCD4(game, static_cast<s32>(index), 0x08C912F0u);
+    if (found == 0u) return 0u;
+    const float low = float_at(game, 0x08CB60B8u);
+    float clamped = low;
+    if (level < low) {
+        const float high = float_at(game, 0x08CB60BCu);
+        if (level < high) clamped = high;
+        else if (level < low) clamped = level;
+    }
+    const float scaled = psp_mul(clamped, float_at(game, 0x08CB60C0u));
+    return func_08AE0EB0(game, found, static_cast<s32>(truncated_word(scaled)), 0u, duration);
+}
+
+// The first node of the tree whose key is not below *key_pointer, or end().
+GT_FUNCTION(0x08BF9104u, func_08BF9104, Word, (Game &game, u32 tree, u32 key_pointer)) {
+    return tree_lower_bound(game, tree, key_pointer);
+}
+
+// The first node of the tree whose key is not below *key_pointer, or end().
+GT_FUNCTION(0x08BFE7D0u, func_08BFE7D0, Word, (Game &game, u32 tree, u32 key_pointer)) {
+    return tree_lower_bound(game, tree, key_pointer);
+}
+
+// The first node of the tree whose key is not below *key_pointer, or end().
+GT_FUNCTION(0x08C009CCu, func_08C009CC, Word, (Game &game, u32 tree, u32 key_pointer)) {
+    return tree_lower_bound(game, tree, key_pointer);
+}
+
+// The first node of the tree whose key is not below *key_pointer, or end().
+GT_FUNCTION(0x08C1D250u, func_08C1D250, Word, (Game &game, u32 tree, u32 key_pointer)) {
+    return tree_lower_bound(game, tree, key_pointer);
+}
+
+// The first node of the tree whose key is not below *key_pointer, or end().
+GT_FUNCTION(0x08C25AF4u, func_08C25AF4, Word, (Game &game, u32 tree, u32 key_pointer)) {
+    return tree_lower_bound(game, tree, key_pointer);
+}
+
+} // namespace gt::game

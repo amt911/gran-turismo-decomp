@@ -1,0 +1,60 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0898.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// --- 0898310C / 0898325C: a destructor: stores two vtable words, releases the members at 0x1F8, 0x1F4 and the object at
+// 0x1E4, frees the blocks behind 0x1E0, 0x1D4, 0x1BC and 0x120 (each a reference-counted block with a 0xC-byte header,
+// released through 0x08B60804 / 0x08B8542C unless it is the shared empty block), then destroys the sub-objects at 0xF0
+// and `this`.
+void destroy_with_members(Game &game, u32 self) {
+    Frame frame(game, 0x30u);
+    const u32 empty = 0x08D74FD0u;
+    put(game, self, 0x08CCCAB8u);
+    put(game, self + 0x38u, 0x08CCCCF4u);
+    gt_core_holder_destroy(game, self + 0x1F8u);
+    gt_core_holder_destroy(game, self + 0x1F4u);
+    func_08BEEE28(game, self + 0x1E4u);
+    u32 block = word(game, self + 0x1E0u);
+    if (block - 0xCu != empty) {
+        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B8542C(game, block - 0xCu);
+        }
+    }
+    put(game, self + 0xF0u, 0x08CCE158u);
+    func_08BEEA84(game, word(game, self + 0x1D4u), word(game, self + 0x1D8u));
+    if (word(game, self + 0x1D4u) != 0u) {
+        func_08A5BC54(game, word(game, self + 0x1D4u));
+    }
+    func_08BEEA84(game, word(game, self + 0x1BCu), word(game, self + 0x1C0u));
+    if (word(game, self + 0x1BCu) != 0u) {
+        func_08A5BC54(game, word(game, self + 0x1BCu));
+    }
+    block = word(game, self + 0x120u);
+    if (block - 0xCu != empty) {
+        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B8542C(game, block - 0xCu);
+        }
+    }
+    func_0897D548(game, self + 0xF0u);
+    func_0896BC0C(game, self);
+}
+
+} // namespace
+
+GT_FUNCTION(0x0898310Cu, func_0898310C, Void, (Game &game, u32 self)) {
+    destroy_with_members(game, self);
+}
+
+} // namespace gt::game

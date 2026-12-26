@@ -1,179 +1,148 @@
 // Structured rewrites of functions from 08A5586C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08A5586C {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Runs 0x08A55774 on the object held in the global at 0x08CF6DE8.
-void func_08A5586C(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08CF0000u);
-    tail_call(ctx, 0x08A55774u, {word(rt, 0x08CF6DE8u)});
+GT_FUNCTION(0x08A5586Cu, func_08A5586C, Word, (Game &game)) {
+    return func_08A55774(game, word(game, 0x08CF6DE8u));
 }
 
 // Runs 0x08A558BC with the constants (1, 0xFFFF).
-void func_08A5590C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A558BCu, {1u, 0xFFFFu});
+GT_FUNCTION(0x08A5590Cu, func_08A5590C, Word, (Game &game)) {
+    return func_08A558BC(game, 1u, 0xFFFFu);
 }
 
 // Runs 0x08A55BB8 on the object held in the global at 0x08CF6E04.
-void func_08A55C98(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08CF0000u);
-    tail_call(ctx, 0x08A55BB8u, {word(rt, 0x08CF6E04u)});
+GT_FUNCTION(0x08A55C98u, func_08A55C98, Word, (Game &game)) {
+    return func_08A55BB8(game, word(game, 0x08CF6E04u));
 }
 
 // Runs 0x08A561E0 with the constants (1, 0xFFFF).
-void func_08A56230(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A561E0u, {1u, 0xFFFFu});
+GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
+    return func_08A561E0(game, 1u, 0xFFFFu);
 }
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A76E0C fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0x5C writes the result. Returns result.
-void func_08A56A24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (call_virtual(rt, ctx, object, 0x28u, {object}) == 0u) {
-        call(rt, ctx, 0x08A76E0Cu, {result, object});
+GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, u32 result, u32 object)) {
+    Frame frame(game, 0x20u);
+    if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
+        func_08A76E0C(game, result);
     } else {
-        call(rt, ctx, 0x08A56884u, {frame.at(0u), object});
-        const u32 value = word(rt, frame.at(0u));
-        if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF778u});
-        call_virtual(rt, ctx, value, 0x5Cu, {result, value});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+        func_08A56884(game, frame.at(0u), object);
+        const u32 value = word(game, frame.at(0u));
+        if (value == 0u) gt_core_null_object_check(game);
+        call_virtual(game, value, 0x5Cu, {result, value});
+        gt_core_holder_destroy(game, frame.at(0u));
     }
-    give(ctx, result);
+    return result;
 }
 
 // (result, owner, source holder): the source's virtual +0x5C builds a temporary, which the virtual +0x148 of the object at
 // owner+0x14 receives as (result, object, owner, temporary). The temporary is destroyed; returns result.
-void func_08A56F80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 source_holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 target = word(rt, owner + 0x14u);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF798u});
-    const u32 table = word(rt, target);
-    const u32 source = word(rt, source_holder);
-    const u32 method = word(rt, table + 0x148u);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF778u});
-    call_virtual(rt, ctx, source, 0x5Cu, {frame.at(0u), source});
-    call(rt, ctx, method, {result, target, owner, frame.at(0u)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    give(ctx, result);
+GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, u32 result, u32 owner, u32 source_holder)) {
+    Frame frame(game, 0x30u);
+    const u32 target = word(game, owner + 0x14u);
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, target);
+    const u32 source = word(game, source_holder);
+    const u32 method = word(game, table + 0x148u);
+    if (source == 0u) gt_core_null_object_check(game);
+    call_virtual(game, source, 0x5Cu, {frame.at(0u), source});
+    call_address(game, method, {result, target, owner, frame.at(0u)});
+    func_08A69D68(game, frame.at(0u));
+    return result;
 }
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A78490 fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0xC writes the result. Returns result.
-void func_08A5767C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (call_virtual(rt, ctx, object, 0x28u, {object}) == 0u) {
-        call(rt, ctx, 0x08A78490u, {result, object});
+GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, u32 result, u32 object)) {
+    Frame frame(game, 0x20u);
+    if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
+        func_08A78490(game, result, object);
     } else {
-        call(rt, ctx, 0x08A56884u, {frame.at(0u), object});
-        const u32 value = word(rt, frame.at(0u));
-        if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF778u});
-        call_virtual(rt, ctx, value, 0xCu, {result, value});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+        func_08A56884(game, frame.at(0u), object);
+        const u32 value = word(game, frame.at(0u));
+        if (value == 0u) gt_core_null_object_check(game);
+        call_virtual(game, value, 0xCu, {result, value});
+        gt_core_holder_destroy(game, frame.at(0u));
     }
-    give(ctx, result);
+    return result;
 }
 
 // (holder): puts into the holder a new integer object with the number that virtual +0x7C of the object from
 // 0x08A57854 returns.
-void func_08A57E50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 a1)) {
+    Frame frame(game, 0x20u);
     const u32 source = frame.at(0u);
     const u32 integer = frame.at(4u);
-    call(rt, ctx, 0x08A57854u, {source});
-    const u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF7ECu});
-    const u32 number = call_virtual(rt, ctx, object, 0x7Cu, {object});
-    call(rt, ctx, guest::new_integer_object, {integer, number});
-    if (holder != integer) call(rt, ctx, guest::holder_reset, {holder, word(rt, integer)});
-    call(rt, ctx, guest::holder_destroy, {integer});
-    call(rt, ctx, guest::holder_destroy, {source});
+    func_08A57854(game, source, a1);
+    const u32 object = word(game, source);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 number = call_virtual(game, object, 0x7Cu, {object}).v0;
+    adhoc_new_integer_object(game, integer, number);
+    if (holder != integer) gt_core_holder_reset(game, holder, word(game, integer));
+    gt_core_holder_destroy(game, integer);
+    return gt_core_holder_destroy(game, source);
 }
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
-void func_08A582C4(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08CF0000u);
-    tail_call(ctx, 0x08A58118u, {word(rt, 0x08CF6E24u)});
+GT_FUNCTION(0x08A582C4u, func_08A582C4, Word, (Game &game)) {
+    return func_08A58118(game, word(game, 0x08CF6E24u));
 }
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at
 // offset to destination, cutting the length to the size from virtual +0x120 of the object at +0x14.
-void func_08A58794(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 offset = argument(ctx, 1);
-    const u32 destination = argument(ctx, 2);
-    u32 length = argument(ctx, 3);
+GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, u32 stream, u32 offset, u32 destination, u32 length)) {
     u32 data;
     {
-        GuestFrame frame(ctx, 0x20u);
+        Frame frame(game, 0x20u);
         const auto size = [&] {
-            const u32 object = word(rt, stream + 0x14u);
-            if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF798u});
-            return call_virtual(rt, ctx, object, 0x120u, {object});
+            const u32 object = word(game, stream + 0x14u);
+            if (object == 0u) gt_core_null_object_check(game);
+            return call_virtual(game, object, 0x120u, {object}).v0;
         };
         if (offset >= size()) {
-            give(ctx, 0u);
-            return;
+            return 0u;
         }
         const u32 end = offset + length;
         if (size() < end) length = size() - offset;
-        data = word(rt, stream + 0x1Cu);
+        data = word(game, stream + 0x1Cu);
         if (data == 0u) {
-            const u32 buffer = word(rt, stream + 0x18u);
-            if (buffer == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF7A0u});
-            data = word(rt, buffer + 0xCu);
+            const u32 buffer = word(game, stream + 0x18u);
+            if (buffer == 0u) gt_core_null_object_check(game);
+            data = word(game, buffer + 0xCu);
         }
     }
-    give(ctx, data);
-    tail_call(ctx, guest::memcpy, {data + offset, destination, length});
+    return gt_libc_memcpy(game, data + offset, destination, length);
 }
 
 // (unused, object): releases one strong reference of the object, if there is one.
-void func_08A58910(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    if (object != 0u) tail_call(ctx, guest::object_release, {object});
+GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, u32, u32 object)) {
+    if (object != 0u) gt_core_object_release(game, object);
 }
 
 // (owner, value): calls virtual +4 of the object at owner+0x38, if there is one, then stores value there.
-void func_08A58928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, owner + 0x38u);
+GT_FUNCTION(0x08A58928u, func_08A58928, Void, (Game &game, u32 owner, u32 value)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, owner + 0x38u);
     if (object != 0u) {
-        const u32 table = word(rt, object);
-        give(ctx, table);
-        call(rt, ctx, word(rt, table + 4u), {object, value});
-    } else {
-        give(ctx, 0u);
+        const u32 table = word(game, object);
+        low_word_before(game, table);
+        call_address(game, word(game, table + 4u), {object, value});
     }
-    put(rt, owner + 0x38u, value);
+    put(game, owner + 0x38u, value);
 }
 
-} // namespace st_08A5586C
 } // namespace gt::game
-
-GT_DECOMP(0x08A5586Cu, gt::game::st_08A5586C::func_08A5586C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5590Cu, gt::game::st_08A5586C::func_08A5590C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A55C98u, gt::game::st_08A5586C::func_08A55C98, gt::ReturnKind::Word);
-GT_DECOMP(0x08A56230u, gt::game::st_08A5586C::func_08A56230, gt::ReturnKind::Word);
-GT_DECOMP(0x08A56A24u, gt::game::st_08A5586C::func_08A56A24, gt::ReturnKind::Word);
-GT_DECOMP(0x08A56F80u, gt::game::st_08A5586C::func_08A56F80, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5767Cu, gt::game::st_08A5586C::func_08A5767C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A57E50u, gt::game::st_08A5586C::func_08A57E50, gt::ReturnKind::Word);
-GT_DECOMP(0x08A582C4u, gt::game::st_08A5586C::func_08A582C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A58794u, gt::game::st_08A5586C::func_08A58794, gt::ReturnKind::Word);
-GT_DECOMP(0x08A58910u, gt::game::st_08A5586C::func_08A58910, gt::ReturnKind::Word);
-GT_DECOMP(0x08A58928u, gt::game::st_08A5586C::func_08A58928, gt::ReturnKind::Word);

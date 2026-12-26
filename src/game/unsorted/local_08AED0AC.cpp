@@ -1,0 +1,239 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 stop_player(Game &game, u32 player) {
+    func_08AEC800(game, player);
+    func_08AEEEF4(game, word(game, player + 4u));
+    const u32 position = word(game, player + 0x2Cu);
+    if (static_cast<s32>(position) >= 0) {
+        func_08AEEE50(game, word(game, player + 4u), word(game, player + 0x20u), position);
+        put8(game, player + 0x3Fu, 0u);
+        put(game, player + 0x2Cu, 0xFFFFFFFFu);
+    }
+    const u32 channel = word(game, player + 0x208Cu);
+    if (static_cast<s32>(channel) >= 0) {
+        func_08ADA528(game, channel);
+        put(game, player + 0x208Cu, 0xFFFFFFFFu);
+    }
+    put8(game, player + 0x38u, 0u);
+    return call_address(game, 0x08C7AA20u, {word(game, player + 0x18u), 1u, 0u}).v0;
+}
+
+bool wait_stream_idle(Game &game, u32 player) {
+    constexpr u32 kPollMicroseconds = 0x2710u;
+    while (func_08AEEFD4(game, word(game, player + 4u), 0u) != 0u) {
+        if (u8_at(game, player + 0x3Au) != 0u) {
+            stop_player(game, player);
+            return false;
+        }
+        call_address(game, 0x08C7A988u, {kPollMicroseconds});
+    }
+    return true;
+}
+
+bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
+    constexpr u32 kPollMicroseconds = 0x2710u;
+    constexpr u32 kDebugFlags = 0x08CDFB3Cu;
+    constexpr u32 kLogger = 0x08CDFB40u;
+    constexpr u32 kSourceName = 0x08C91F50u;
+    const u32 available_out = locals;          // sp + 0x2040
+    const u32 samples_out = locals + 0x04u;    // sp + 0x2044
+    const u32 more_out = locals + 0x08u;       // sp + 0x2048
+    const u32 flag_out = locals + 0x0Cu;       // sp + 0x204C
+    const u32 extra_out = locals + 0x10u;      // sp + 0x2050
+    const u32 data_out = locals + 0x14u;       // sp + 0x2054
+    const u32 bytes_out = locals + 0x18u;      // sp + 0x2058
+    const u32 position_out = locals + 0x1Cu;   // sp + 0x205C
+
+    if (u8_at(game, player + 0x3Au) != 0u) {
+        stop_player(game, player);
+        return false;
+    }
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Cu))))) != 0u || static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x37u))))) != 0u) return true;
+
+    if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u)))))) < 0) {
+        if (func_08AEC6F8(game, player) == 0u) return true;
+        const u32 channel = word(game, player + 0x208Cu);
+        if (static_cast<s32>(channel) >= 0) {
+            if (func_08ADB138(game, channel) == 0u) {
+                while (func_08ADB138(game, word(game, player + 0x208Cu)) == 0u) {
+                    if (u8_at(game, player + 0x3Au) != 0u) {
+                        stop_player(game, player);
+                        return false;
+                    }
+                    call_address(game, 0x08C7A988u, {kPollMicroseconds});
+                }
+            }
+        }
+        s32 length = static_cast<s32>(word(game, player + 0x2088u));
+        const s32 limit = static_cast<s32>(word(game, player + 0x28u));
+        const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x36u)))));
+        if (limit < length) length = limit;
+
+        if (mode == 0u) {
+            gt_libc_memcpy(game, word(game, player + 0x2084u), word(game, player + 0x20u), static_cast<u32>(length));
+        } else if (mode == 1u) {
+            func_08AEEE1C(game, word(game, player + 4u), word(game, player + 0x20u), player + 0x2Cu, available_out);
+            if (!wait_stream_idle(game, player)) return false;
+            const u32 position = word(game, player + 0x2Cu);
+            if (static_cast<s32>(position) < 0) {
+                put8(game, player + 0x37u, 1u);
+                if (u8_at(game, player + 0x3Au) != 0u) {
+                    stop_player(game, player);
+                    return false;
+                }
+                return true;
+            }
+            const s32 available = static_cast<s32>(word(game, available_out));
+            if (available < length) length = available;
+            func_08AEEEB8(game, word(game, player + 4u), word(game, player + 0x20u), position, word(game, player + 0x24u), word(game, player + 0x2084u), static_cast<u32>(length));
+            if (!wait_stream_idle(game, player)) return false;
+        }
+
+        call_address(game, 0x08C7AAE0u, {});
+        u32 error = call_address(game, 0x08C7AB18u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, player + 0x2084u), static_cast<u32>(length)}).v0;
+        if (static_cast<s32>(error) < 0) {
+            if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x89Cu, 0x08C9224Cu, error);
+    }
+            put8(game, player + 0x3Cu, 1u);
+            return true;
+        }
+        const u32 loops = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Eu)))));
+        if (static_cast<s32>(loops) >= 0) {
+            error = call_address(game, 0x08C7AB60u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), loops != 0u ? loops : 0xFFFFFFFFu}).v0;
+            if (static_cast<s32>(error) < 0) {
+                if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8A7u, 0x08C922ECu, error);
+    }
+                put8(game, player + 0x3Cu, 1u);
+                return true;
+            }
+        }
+    }
+
+    u32 error = call_address(game, 0x08C7AB28u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), samples_out}).v0;
+    if (static_cast<s32>(error) < 0) {
+        if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8B4u, 0x08C922D0u, error);
+    }
+        put8(game, player + 0x3Cu, 1u);
+        return true;
+    }
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Du))))) != 0u) {
+        call_address(game, 0x08C7AB68u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), more_out});
+    } else {
+        put(game, more_out, 1u);
+    }
+    const s32 samples = static_cast<s32>(word(game, samples_out));
+
+    bool decode = false;
+    if (samples > 0) {
+        const s32 room = static_cast<s32>(func_08AECEBC(game, player));
+        decode = room >= static_cast<s32>(static_cast<u32>(samples) << 2) && word(game, more_out) != 0u;
+    }
+    if (decode) {
+        error = call_address(game, 0x08C7AB40u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), buffer, samples_out, flag_out, extra_out}).v0;
+        if (static_cast<s32>(error) < 0) {
+            if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8CFu, 0x08C922B8u, error);
+    }
+            put8(game, player + 0x3Cu, 1u);
+            return true;
+        }
+        func_08AECECC(game, player, buffer, word(game, samples_out));
+        put8(game, player + 0x3Du, 1u);
+        if (word(game, flag_out) != 0u) {
+            func_08AEC800(game, player);
+            func_08AEEEF4(game, word(game, player + 4u));
+            const u32 position = word(game, player + 0x2Cu);
+            if (static_cast<s32>(position) >= 0) {
+                func_08AEEE50(game, word(game, player + 4u), word(game, player + 0x20u), position);
+                put8(game, player + 0x3Fu, 0u);
+                put(game, player + 0x2Cu, 0xFFFFFFFFu);
+            }
+            put8(game, player + 0x3Cu, 1u);
+            return false;
+        }
+    }
+
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x36u))))) == 1u && static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Fu))))) != 0u) {
+        if (func_08AEEFD4(game, word(game, player + 4u), 0u) != 0u) return true;
+        call_address(game, 0x08C7AAE0u, {});
+        error = call_address(game, 0x08C7AB58u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, player + 0x60A0u)}).v0;
+        if (static_cast<s32>(error) < 0) {
+            if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x901u, 0x08C9227Cu, error);
+    }
+            put8(game, player + 0x3Cu, 1u);
+            return true;
+        }
+        put8(game, player + 0x3Fu, 0u);
+    }
+
+    error = call_address(game, 0x08C7AB30u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), data_out, bytes_out, position_out}).v0;
+    if (static_cast<s32>(error) < 0) {
+        if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x90Du, 0x08C92298u, error);
+    }
+        put8(game, player + 0x3Cu, 1u);
+        return true;
+    }
+    const u32 bytes = word(game, bytes_out);
+    if (static_cast<s32>(bytes) <= 0) return true;
+    const u32 kind = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x36u)))));
+    const u32 position = word(game, position_out);
+    if (kind == 0u) {
+        gt_libc_memcpy(game, word(game, data_out), word(game, player + 0x20u) + position, bytes);
+        call_address(game, 0x08C7AAE0u, {});
+        error = call_address(game, 0x08C7AB58u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, bytes_out)}).v0;
+        if (static_cast<s32>(error) >= 0) return false;
+        if ((word(game, kDebugFlags) & 1u) != 0u) {
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x91Eu, 0x08C9227Cu, error);
+    }
+        put8(game, player + 0x3Cu, 1u);
+        return true;
+    }
+    if (kind == 1u) {
+        func_08AEEEB8(game, word(game, player + 4u), word(game, player + 0x20u), word(game, player + 0x2Cu), word(game, player + 0x24u) + position, word(game, data_out), bytes);
+        const u32 queued = word(game, bytes_out);
+        put8(game, player + 0x3Fu, static_cast<u8>(kind));
+        put(game, player + 0x60A0u, queued);
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, u32 holder)) {
+    constexpr u32 kPollMicroseconds = 0x2710u;
+    constexpr u32 kDebugFlags = 0x08CDFB3Cu;
+    Frame frame(game, 0x2090u);
+    const u32 buffer = frame.at(0x3Fu) & ~63u;
+    const u32 player = word(game, holder);
+    while (word(game, player + 0x10u) != 0u) {
+        call_address(game, 0x08C7AA20u, {word(game, player + 0x18u), 1u, 0u});
+        call_address(game, 0x08C7AA08u, {word(game, player + 0x18u), 1u});
+        if (word(game, player + 0x10u) == 0u) break;
+        if (stream_step(game, player, frame.at(0x2040u), buffer)) {
+            call_address(game, 0x08C7A988u, {kPollMicroseconds});
+        }
+    }
+    if ((word(game, kDebugFlags) & 4u) != 0u) {
+        const u32 value = call_address(game, 0x08C7AA28u, {0u}).v0;
+        func_08AD8464(game, 0x08C92260u, value, word(game, 0x08D41F40u));
+    }
+    return 0u;
+}
+
+} // namespace gt::game

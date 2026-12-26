@@ -1,0 +1,92 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Task body for record {index, session}: waits for the slot's byte +0x11 to clear and for the queue at session+0xF0, then
+// notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
+GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, u32 record)) {
+    Frame frame(game, 0x20u);
+    const u32 index = word(game, record);
+    const u32 session = word(game, record + 4u);
+    const u32 slot = word(game, session + 0xC0u) + index * 760u;
+    const u32 queue = session + 0xF0u;
+    while (u8_at(game, slot + 0x11u) != 0u) {
+        const u32 status = func_08B1A844(game);
+        if (status != 0u) return status;
+        func_08B2E2B8(game, 0x1F4u);
+    }
+    while (func_08B3453C(game, queue) == 0u) {
+        const u32 status = func_08B1A844(game);
+        if (status != 0u) return status;
+        func_08B2E2B8(game, 0x1F4u);
+    }
+    const u32 handler = word(game, session + 0x148u);
+    const u32 lock = session + 0xC8u;
+    call_virtual(game, handler, 0x2Cu, {handler, index});
+    gt_libc_page_heap_heap_lock(game, lock);
+    put(game, slot + 0x2C8u, 3u);
+    const u64 answer = func_088D9C24(game, session, index, word(game, session + 0x90u), word(game, session + 0x94u));
+    put(game, slot + 0x2D0u, static_cast<u32>(answer));
+    put(game, slot + 0x2D4u, static_cast<u32>(answer >> 32));
+    put8(game, slot + 0x2B4u, 0u);
+    gt_libc_page_heap_heap_unlock(game, lock);
+    const u32 observer = word(game, session + 0x14Cu);
+    if (observer != 0u) func_088F8A20(game, observer, static_cast<s32>(index));
+    frame.close();
+    return gt_libc_page_heap_heap_unlock(game, queue);
+}
+
+// Walks the halfword stream from self[+0x20] to self[+0x2C]; returns 1 when it ends there, 0 when a check fails.
+// Each step reads a halfword index and checks the 16-byte record index*16 of table self[+0x40] with 0x08B278A0(self, +0xC, s8 +0xE),
+// stopping on zero. Indexes >= 0x101 use the flag byte at 0x08C937C0+index-0x101 and the table self[+0x48] likewise.
+GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    auto &[runtime, context] = game;
+    SavedAndReloaded saved(runtime, context, frame,
+                           {{18u, 0x8u}, {31u, 0x20u}, {23u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u},
+                            {20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}});
+    u32 cursor = word(game, self + 0x20u);
+    const u32 end = word(game, self + 0x2Cu);
+    if (cursor == end) return 1u;
+    const auto check_record = [&](u32 table, u32 index) {
+        const u32 record = word(game, self + table) + (index << 4);
+        return func_08B278A0(game, self, u16_at(game, record + 0xCu),
+                              static_cast<u32>(s8_at(game, record + 0xEu))) != 0u;
+    };
+    for (;;) {
+        const u32 index = u16_at(game, cursor);
+        u32 next = cursor + 2u;
+        if (!check_record(0x40u, index)) return 0u;
+        if (index >= 0x101u) {
+            u32 second = cursor + 2u;
+            const u32 flag = u8_at(game, 0x08C937C0u + index - 0x101u);
+            if (flag != 0u) {
+                if (func_08B278A0(game, self, u16_at(game, cursor + 2u),
+                                  static_cast<u32>(s8_at(game, 0x08C937C0u + index - 0x101u))) == 0u) return 0u;
+                second = cursor + 4u;
+            }
+            const u32 second_index = u16_at(game, second);
+            next = second + 2u;
+            if (!check_record(0x48u, second_index)) return 0u;
+            const u32 second_flag = u8_at(game, 0x08C937E0u + (second_index & 0xFFu));
+            if (second_flag != 0u) {
+                if (func_08B278A0(game, self, u16_at(game, second + 2u),
+                                  static_cast<u32>(s8_at(game, 0x08C937E0u + (second_index & 0xFFu)))) == 0u) return 0u;
+                next = second + 4u;
+            }
+        }
+        if (end == next) return 1u;
+        cursor = next;
+    }
+}
+
+} // namespace gt::game

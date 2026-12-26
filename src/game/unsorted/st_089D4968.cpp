@@ -1,141 +1,128 @@
 // Structured rewrites of functions from 089D4968 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089D.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_089D4968 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Registration step for the object at a0: builds the temporary at sp+4 (08B85EB8), calls the vtable method at +0x108 on it, takes
 // the value back (releasing the temporary), registers it at +0x38 (08A5BA08/08A5B930) and sets the object's three callbacks.
-void func_089D5970(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA6DB0u, frame.at(1u)});
-    call(rt, ctx, method, {self, frame.at(4u)});
-    const u32 cell = word(rt, frame.at(4u));
+GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA6DB0u, frame.at(1u));
+    call_address(game, method, {self, frame.at(4u)});
+    const u32 cell = word(game, frame.at(4u));
     const u32 text = cell - 0xCu;
     if (text != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {cell - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {text, frame.at(0u)});
+        if (static_cast<s32>(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B8542C(game, text);
         }
     }
-    const u32 found = call(rt, ctx, 0x089D5B30u);
-    if (found != 0u) call(rt, ctx, 0x08A5BA08u, {found});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, found);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x089D5A90u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x089D58D0u});
-    call(rt, ctx, 0x08B8D51Cu, {self, 0x08CA6DC0u, 0x089D57ECu, 0u});
+    const u32 found = func_089D5B30(game);
+    if (found != 0u) gt_core_object_retain_weak(game, found);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, found);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x089D5A90u);
+    func_08B8A004(game, self, 0x08CF6F24u, 0x089D58D0u);
+    return func_08B8D51C(game, self, 0x08CA6DC0u, 0x089D57ECu, 0u);
 }
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
-void func_089D86E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B20920u, {frame.at(0u), 0x08C8D174u});
-    const u32 parsed = call(rt, ctx, 0x08B20A54u, {frame.at(0u), word(rt, holder), 0u});
-    put(rt, self + 0x7Cu, parsed);
-    give(ctx, parsed);
+GT_FUNCTION(0x089D86E8u, func_089D86E8, Word, (Game &game, u32 self, u32 holder)) {
+    Frame frame(game, 0x20u);
+    func_08B20920(game, frame.at(0u), 0x08C8D174u);
+    const u32 parsed = func_08B20A54(game, frame.at(0u), word(game, holder), 0u);
+    put(game, self + 0x7Cu, parsed);
+    return parsed;
 }
 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x18; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
-void func_089DA210(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 index = argument(ctx, 1);
-    const float value = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 vtable = word(rt, self);
-    const u32 reversed = u8_at(rt, self + 0x8Cu);
-    const u32 entry_at = word(rt, vtable + 0x1D4u);
+GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, u32 self, u32 index, float value)) {
+    Frame frame(game, 0x20u);
+    const u32 vtable = word(game, self);
+    const u32 reversed = u8_at(game, self + 0x8Cu);
+    const u32 entry_at = word(game, vtable + 0x1D4u);
     if (reversed != 0u) {
-        const u32 count = call(rt, ctx, word(rt, vtable + 0x1C8u), {self, index});
+        const u32 count = call_pointer(game, word(game, vtable + 0x1C8u), {self, index}).v0;
         index = count - index - 1u;
     }
-    const u32 entry = call(rt, ctx, entry_at, {self, index});
-    put_float(rt, entry + 0x18u, value);
-    give(ctx, entry);
+    const u32 entry = call_address(game, entry_at, {self, index}).v0;
+    put_float(game, entry + 0x18u, value);
+    return entry;
 }
 
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
-void func_089DC10C(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 holder)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    const u32 result = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x089DB3B4u, {frame.at(0xCu)});
+    Frame frame(game, 0x50u);
+    func_089DB3B4(game, frame.at(0xCu), a1);
     if (mode == 0u) {
-        call(rt, ctx, 0x08B20920u, {frame.at(0x1Cu), 0x08CDEAB8u});
-        const u32 object = word(rt, frame.at(0xCu));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        const u32 value = call(rt, ctx, 0x08B20968u, {frame.at(0x1Cu), word(rt, object + 0xE8u)});
+        func_08B20920(game, frame.at(0x1Cu), 0x08CDEAB8u);
+        const u32 object = word(game, frame.at(0xCu));
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 value = func_08B20968(game, frame.at(0x1Cu), word(game, object + 0xE8u));
         if (value != 0u) {
-            call(rt, ctx, 0x08B85EB8u, {frame.at(4u), value, frame.at(2u)});
-            call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-            if (result != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {result, word(rt, frame.at(8u))});
-            call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-            const u32 text = word(rt, frame.at(4u));
+            func_08B85EB8(game, frame.at(4u), value, frame.at(2u));
+            func_08A6D2D4(game, frame.at(8u), frame.at(4u));
+            if (result != frame.at(8u)) gt_core_holder_reset(game, result, word(game, frame.at(8u)));
+            gt_core_holder_destroy(game, frame.at(8u));
+            const u32 text = word(game, frame.at(4u));
             if (text - 0xCu != kEmptyString) {
-                if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-                    call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(1u)});
+                if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+                    func_08B8542C(game, text - 0xCu);
                 }
             }
         }
     } else if (mode == 1u) {
-        const u32 source = word(rt, holder);
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA74F8u});
-        call_virtual(rt, ctx, source, 0xCu, {frame.at(0x10u), source});
-        const u32 object = word(rt, frame.at(0xCu));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        call(rt, ctx, 0x08B20920u, {frame.at(0x14u), 0x08CDEAB8u});
-        const u32 parsed = call(rt, ctx, 0x08B20A54u, {frame.at(0x14u), word(rt, frame.at(0x10u)), word(rt, 0x08C8CC04u)});
-        put(rt, object + 0xE8u, parsed);
-        const u32 text = word(rt, frame.at(0x10u));
+        const u32 source = word(game, holder);
+        if (source == 0u) gt_core_null_object_check(game);
+        call_virtual(game, source, 0xCu, {frame.at(0x10u), source});
+        const u32 object = word(game, frame.at(0xCu));
+        if (object == 0u) gt_core_null_object_check(game);
+        func_08B20920(game, frame.at(0x14u), 0x08CDEAB8u);
+        const u32 parsed = func_08B20A54(game, frame.at(0x14u), word(game, frame.at(0x10u)), word(game, 0x08C8CC04u));
+        put(game, object + 0xE8u, parsed);
+        const u32 text = word(game, frame.at(0x10u));
         if (text - 0xCu != kEmptyString) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
+            if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08B8542C(game, text - 0xCu);
             }
         }
     }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
+    return gt_core_holder_destroy(game, frame.at(0xCu));
 }
 
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
-void func_089DF050(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 arg = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 arg)) {
+    Frame frame(game, 0x30u);
     const u32 object_slot = frame.at(4u);
-    call(rt, ctx, 0x089DB3B4u, {object_slot});
+    func_089DB3B4(game, object_slot, a1);
     if (mode == 0u) {
-        const u32 object = word(rt, frame.at(4u));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        call(rt, ctx, 0x089DDCC4u, {frame.at(0u), object});
-        if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+        const u32 object = word(game, frame.at(4u));
+        if (object == 0u) gt_core_null_object_check(game);
+        func_089DDCC4(game, frame.at(0u), object);
+        if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+        gt_core_holder_destroy(game, frame.at(0u));
     } else if (mode == 1u) {
-        const u32 object = word(rt, frame.at(4u));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        call(rt, ctx, 0x089DEBD4u, {object, arg});
+        const u32 object = word(game, frame.at(4u));
+        if (object == 0u) gt_core_null_object_check(game);
+        func_089DEBD4(game, object, arg);
     }
-    call(rt, ctx, 0x08A5B9ECu, {object_slot});
+    return gt_core_holder_destroy(game, object_slot);
 }
 
-} // namespace st_089D4968
 } // namespace gt::game
-
-GT_DECOMP(0x089D5970u, gt::game::st_089D4968::func_089D5970, gt::ReturnKind::Word);
-GT_DECOMP(0x089D86E8u, gt::game::st_089D4968::func_089D86E8, gt::ReturnKind::Word);
-GT_DECOMP(0x089DA210u, gt::game::st_089D4968::func_089DA210, gt::ReturnKind::Word);
-GT_DECOMP(0x089DC10Cu, gt::game::st_089D4968::func_089DC10C, gt::ReturnKind::Word);
-GT_DECOMP(0x089DF050u, gt::game::st_089D4968::func_089DF050, gt::ReturnKind::Word);

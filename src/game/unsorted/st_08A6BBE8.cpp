@@ -1,38 +1,38 @@
 // Structured rewrites of functions from 08A6BBE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08A6BBE8 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Builds a string from name, converts it, hands the result to 0x08A8220C on the object held at holder[0], then destroys both
 // temporaries. Returns what 0x08A8220C returned.
-void func_08A6BBE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, u32 holder, u32 name)) {
+    Frame frame(game, 0x30u);
     const u32 text = frame.at(0x4u);
     const u32 converted = frame.at(0x8u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB05D8u});
-    call(rt, ctx, 0x08B85EB8u, {text, name, frame.at(0x1u)});
-    call(rt, ctx, 0x08A6D2D4u, {converted, text});
-    const u32 result = call(rt, ctx, 0x08A8220Cu, {object, converted});
-    call(rt, ctx, guest::holder_destroy, {converted});
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08B85EB8(game, text, name, frame.at(0x1u));
+    func_08A6D2D4(game, converted, text);
+    const u32 result = func_08A8220C(game, object, converted);
+    gt_core_holder_destroy(game, converted);
 
-    const u32 characters = word(rt, text);
+    const u32 characters = word(game, text);
     const u32 body = characters - 0xCu;
     if (body != 0x08D74FD0u) {  // not the shared empty string
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {body, frame.at(0u)});
+        const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
+        if (references <= 0) func_08B8542C(game, body);
     }
-    give(ctx, result);
+    return result;
 }
 
-} // namespace st_08A6BBE8
 } // namespace gt::game
-
-GT_DECOMP(0x08A6BBE8u, gt::game::st_08A6BBE8::func_08A6BBE8, gt::ReturnKind::Word);

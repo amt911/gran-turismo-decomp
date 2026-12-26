@@ -191,14 +191,6 @@ void owner_rebuild(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
     }
 }
 
-// 0x08A5F0A4 (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C1F298 until the sentinel word 0x08CF6FDC.
-void func_08A5F0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB00E8u, 0x08A5E0C8u, 0x08A5DD38u, 0x08A5D8E0u, 0x08CB00F0u, 0x08C8EA94u, 0x08C1F298u});
-}
 // The failure call of the original (0x08A5BB7C) with the address of a message in a0, taken when a pointer it needs is null.
 void fail_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 message) {
     ctx.gpr[4] = message;
@@ -287,60 +279,6 @@ void object_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const 
     ctx.gpr[18] = word(rt, frame.at(0x18u));
 }
 
-// 0x08BC97C8 (a0 = an object; its +0x10 part goes to 0x08B34888, and the object gets the vtable 0x08CBF488 at the end): with the count
-// +0x2C at zero, the pending pair at +0x34 / +0x38 is released (its +4 piece's first virtual runs on the old +0x34 word, which is then cleared;
-// 0x08B28BE0 and 0x08B64654 run on the part); otherwise the count drops by one and, at zero, the pending pair is taken and the flag byte
-// +0x30 releases through 0x08B34C1C. Then 0x08B34B24 runs on the part, and the taken pair's virtuals +8 (on the first piece) and +0 (on
-// the second, with the first as argument) run.
-void func_08BC97C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); G[2] = 0x08CC5240u; G[17] = G[4]; G[16] = word(rt, G[4] + 0x10u); put(rt, G[4], G[2]); G[4] = G[16]; call_here(rt, ctx, 0x08B34888u); G[2] = word(rt, G[16] + 0x2Cu); G[4] = G[16]; if (G[2] == 0u) { G[18] = G[16] + 0x34u; call_here(rt, ctx, 0x08B34B24u); G[4] = word(rt, G[18] + 4u); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x34u); call_here(rt, ctx, G[2]); put(rt, G[18] + 4u, 0u); put(rt, G[16] + 0x34u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } else { G[2] = word(rt, G[16] + 0x2Cu); G[19] = 0u; G[18] = 0u; G[2] -= 1u; put(rt, G[16] + 0x2Cu, G[2]); G[3] = word(rt, G[16] + 0x2Cu); if (G[3] == 0u) { G[2] = word(rt, G[16] + 0x34u); if (G[2] != 0u) { G[19] = word(rt, G[16] + 0x38u); G[18] = G[2]; put(rt, G[16] + 0x34u, 0u); put(rt, G[16] + 0x38u, 0u); } G[2] = load8(G[16] + 0x30u); if (G[2] != 0u) { G[4] = G[16]; call_here(rt, ctx, 0x08B34C1Cu); } } G[4] = G[16]; call_here(rt, ctx, 0x08B34B24u); if (G[18] != 0u) { G[3] = word(rt, G[18]); G[2] = word(rt, G[3] + 8u); G[4] = G[18]; call_here(rt, ctx, G[2]); } G[4] = G[19]; if (G[19] != 0u) { G[3] = word(rt, G[19]); G[2] = word(rt, G[3]); G[5] = G[18]; call_here(rt, ctx, G[2]); } } G[2] = 0x08CBF488u; put(rt, G[17], G[2]); G[17] = word(rt, frame.at(0x4u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); } }
-// 0x08A608E4 (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C1F4C8 until the sentinel word 0x08CF6FDC.
-void func_08A608E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB0160u, 0x08A5FC4Cu, 0x08A5F8F0u, 0x08A5F50Cu, 0x08CB0168u, 0x08C8EBE8u, 0x08C1F4C8u});
-}
-// 0x08A7414C (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C24E6C until the sentinel word 0x08CF6FDC.
-void func_08A7414C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB0C10u, 0x08A7350Cu, 0x08A73208u, 0x08A72E4Cu, 0x08CB0C18u, 0x08C8EEC4u, 0x08C24E6Cu});
-}
-// 0x08A841F4 (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C29AD8 until the sentinel word 0x08CF6FDC.
-void func_08A841F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB16F4u, 0x08A83340u, 0x08A82FB0u, 0x08A82C30u, 0x08CB16FCu, 0x08C8F1F8u, 0x08C29AD8u});
-}
-// 0x08A86910 (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C2A294 until the sentinel word 0x08CF6FDC.
-void func_08A86910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB1884u, 0x08A85CDCu, 0x08A85980u, 0x08A855E0u, 0x08CB1888u, 0x08C8F394u, 0x08C2A294u});
-}
-// 0x08A96EC0 (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C2D750 until the sentinel word 0x08CF6FDC.
-void func_08A96EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB2250u, 0x08A96280u, 0x08A95F7Cu, 0x08A95BC0u, 0x08CB2258u, 0x08C8F830u, 0x08C2D750u});
-}
-// 0x08AB102C (a0 = the owner): calls the owner's virtual +0x108 on a scratch word at sp+4 (after 0x08B85EB8 fills it), then the same
-// virtual is called again with the scratch as its argument; the word it leaves is checked against the 0x08D74FD0 sentinel (the cleanup
-// 0x08B60804 / 0x08B8542C runs when it is not). Then 0x08A76A94 yields a pointer that 0x08A5BA08 is given, the owner's word +0x38 is
-// replaced, 0x08B8850C / 0x08B8A004 / 0x08B878E8 run on the owner, a 0x138-byte table is copied into the frame, and the 0xC-byte entries of
-// the frame table are passed to 0x08C377C8 until the sentinel word 0x08CF6FDC.
-void func_08AB102C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    owner_rebuild(rt, ctx, {0x08CB3AE0u, 0x08AB03ECu, 0x08AB00E8u, 0x08AAFD0Cu, 0x08CB3AE8u, 0x08C90018u, 0x08C377C8u});
-}
 // Shape of 0x08BD2378, 0x08BD5108, 0x08BE2D10 and 0x08BE38CC: *a0 becomes `vtable` (given), then the object at a0+0x10 (`obj`) is torn
 // down. If its counter (+0x2C) is 0: 0x08B34B24 on it, then its pending pointer (+0x34, with the word at +0x38 as its own vtable
 // argument) is released through the vtable, then 0x08B28BE0 and 0x08B64654 on it. Otherwise the counter is decremented, and when it
@@ -421,14 +359,6 @@ void release_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
     ctx.gpr[16] = word(rt, frame.at(0x0u));
 }
 
-// Decompiled from `tools.disasm`: sets *a0 to vtable 0x08CC53E0 and tears down the object at +0x10 (see release_object).
-void func_08BD2378(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); G[2] = 0x08CC53E0u; G[17] = G[4]; G[16] = word(rt, G[4] + 0x10u); put(rt, G[4], G[2]); G[4] = G[16]; call_here(rt, ctx, 0x08B34888u); G[2] = word(rt, G[16] + 0x2Cu); G[4] = G[16]; if (G[2] == 0u) { G[18] = G[16] + 0x34u; call_here(rt, ctx, 0x08B34B24u); G[4] = word(rt, G[18] + 4u); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x34u); call_here(rt, ctx, G[2]); put(rt, G[18] + 4u, 0u); put(rt, G[16] + 0x34u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } else { G[2] = word(rt, G[16] + 0x2Cu); G[19] = 0u; G[18] = 0u; G[2] -= 1u; put(rt, G[16] + 0x2Cu, G[2]); G[3] = word(rt, G[16] + 0x2Cu); if (G[3] == 0u) { G[2] = word(rt, G[16] + 0x34u); if (G[2] != 0u) { G[19] = word(rt, G[16] + 0x38u); G[18] = G[2]; put(rt, G[16] + 0x34u, 0u); put(rt, G[16] + 0x38u, 0u); } G[2] = load8(G[16] + 0x30u); if (G[2] != 0u) { G[4] = G[16]; call_here(rt, ctx, 0x08B34C1Cu); } } G[4] = G[16]; call_here(rt, ctx, 0x08B34B24u); if (G[18] != 0u) { G[3] = word(rt, G[18]); G[2] = word(rt, G[3] + 8u); G[4] = G[18]; call_here(rt, ctx, G[2]); } G[4] = G[19]; if (G[19] != 0u) { G[3] = word(rt, G[19]); G[2] = word(rt, G[3]); G[5] = G[18]; call_here(rt, ctx, G[2]); } } G[2] = 0x08CBF488u; put(rt, G[17], G[2]); G[17] = word(rt, frame.at(0x4u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); } }
-// Decompiled from `tools.disasm`: sets *a0 to vtable 0x08CC5570 and tears down the object at +0x10 (see release_object).
-void func_08BD5108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); G[2] = 0x08CC5570u; G[17] = G[4]; G[16] = word(rt, G[4] + 0x10u); put(rt, G[4], G[2]); G[4] = G[16]; call_here(rt, ctx, 0x08B34888u); G[2] = word(rt, G[16] + 0x2Cu); G[4] = G[16]; if (G[2] == 0u) { G[18] = G[16] + 0x34u; call_here(rt, ctx, 0x08B34B24u); G[4] = word(rt, G[18] + 4u); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x34u); call_here(rt, ctx, G[2]); put(rt, G[18] + 4u, 0u); put(rt, G[16] + 0x34u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } else { G[2] = word(rt, G[16] + 0x2Cu); G[19] = 0u; G[18] = 0u; G[2] -= 1u; put(rt, G[16] + 0x2Cu, G[2]); G[3] = word(rt, G[16] + 0x2Cu); if (G[3] == 0u) { G[2] = word(rt, G[16] + 0x34u); if (G[2] != 0u) { G[19] = word(rt, G[16] + 0x38u); G[18] = G[2]; put(rt, G[16] + 0x34u, 0u); put(rt, G[16] + 0x38u, 0u); } G[2] = load8(G[16] + 0x30u); if (G[2] != 0u) { G[4] = G[16]; call_here(rt, ctx, 0x08B34C1Cu); } } G[4] = G[16]; call_here(rt, ctx, 0x08B34B24u); if (G[18] != 0u) { G[3] = word(rt, G[18]); G[2] = word(rt, G[3] + 8u); G[4] = G[18]; call_here(rt, ctx, G[2]); } G[4] = G[19]; if (G[19] != 0u) { G[3] = word(rt, G[19]); G[2] = word(rt, G[3]); G[5] = G[18]; call_here(rt, ctx, G[2]); } } G[2] = 0x08CBF488u; put(rt, G[17], G[2]); G[17] = word(rt, frame.at(0x4u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); } }
-// Decompiled from `tools.disasm`: sets *a0 to vtable 0x08CC6910 and tears down the object at +0x10 (see release_object).
-void func_08BE2D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    release_object(rt, ctx, 0x08CC6910u);
-}
 #undef G
 #undef load8
 #undef load16
@@ -439,14 +369,6 @@ void func_08BE2D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT226(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_226::name, gt::ReturnKind::kind)
-HOT226(0x08A5F0A4u, func_08A5F0A4, Word);
 // HOT226(0x08BC97C8u, func_08BC97C8, Word);  // no comparable synthetic case yet
-HOT226(0x08A608E4u, func_08A608E4, Word);
-HOT226(0x08A7414Cu, func_08A7414C, Word);
-HOT226(0x08A841F4u, func_08A841F4, Word);
-HOT226(0x08A86910u, func_08A86910, Word);
-HOT226(0x08A96EC0u, func_08A96EC0, Word);
-HOT226(0x08AB102Cu, func_08AB102C, Word);
 // HOT226(0x08BD2378u, func_08BD2378, Word);  // no comparable synthetic case yet
 // HOT226(0x08BD5108u, func_08BD5108, Word);  // no comparable synthetic case yet
-HOT226(0x08BE2D10u, func_08BE2D10, Word);

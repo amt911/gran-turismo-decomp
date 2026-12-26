@@ -399,40 +399,7 @@ void Screen::reset_state(u32 root) {
     rt.memory().store8(self + 8u, 1u);
 }
 
-void func_08813284(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 data = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x230u);
-    Screen screen{rt, ctx, ctx.gpr[29], self};
-
-    for (u32 n = 0u; n != 0x57u; ++n) screen.set(0x24u + 4u * n, 0u);
-    for (u32 n = 0u; n != 0x24u; ++n) screen.set(0x180u + 4u * n, 0u);
-    const u32 record = screen.call(0x08893730u, {screen.field(4u), 0u});
-    screen.call(0x08969244u, {screen.sp + 0x188u, data});
-    const u32 root = screen.get(screen.sp + 0x188u);
-    screen.call(kRefDrop, {screen.sp + 0x188u});
-    screen.set(0x17Cu, root);
-
-    screen.build_widgets(root, record);
-
-    for (u32 n = 0u; n != 4u; ++n) {
-        const u32 widget = screen.field(0xB0u + 4u * n);
-        const u32 child = screen.find(widget, 0x08C98C00u, 0x34u);
-        screen.call(0x08A0F114u, {screen.get(child + 0x90u)});
-    }
-    screen.find_into(root, 0x08C98C08u, 0x30u, 0x160u);
-
-    screen.load_points(data);
-    screen.load_colours(data);
-    screen.load_title(data);
-    if (static_cast<s32>(mode) >= 5) screen.load_limits(data);
-    screen.reset_state(root);
-    ctx.gpr[2] = 1u;
-}
-
 }  // namespace
 }  // namespace walls_e9
 }  // namespace gt::game
 
-GT_DECOMP(0x08813284u, gt::game::walls_e9::func_08813284, gt::ReturnKind::Word);

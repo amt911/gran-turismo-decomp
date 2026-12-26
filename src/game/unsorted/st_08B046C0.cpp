@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B046C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -36,51 +39,44 @@ static float floored_total_117(Runtime &rt, u32 record, float total, float scale
 
 } // namespace
 
+} // namespace st_08B046C0
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B046C0;
+
 // Walks a chain of 84-byte elements in the table at owner +0x60, from the index in record +4 until a negative link (+0x52).
 // Each element whose kind (+0x50) is below 3 is given to the visitor object (a3, virtual +0xC) with a1 and three of its floats.
-void func_08B046C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 passed = argument(ctx, 1);
-    const u32 record = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    const s32 first = s16_at(rt, record + 4u);
+GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, u32 owner, u32 passed, u32 record, u32 visitor)) {
+    const s32 first = s16_at(game, record + 4u);
     if (first < 0) {
-        give(ctx, static_cast<u32>(first));
-        return;
+        return static_cast<u32>(first);
     }
-    GuestFrame frame(ctx, 0x60u);
+    Frame frame(game, 0x60u);
     u32 result = static_cast<u32>(first) * 84u;
-    u32 element = word(rt, owner + 0x60u) + result;
+    u32 element = word(game, owner + 0x60u) + result;
     while (element != 0u) {
-        if (u8_at(rt, element + 0x50u) < 3u) {
-            call_virtual(rt, ctx, visitor, 0xCu, {visitor, passed, element + 0xCu, element},
-                         {float_at(rt, element + 0x34u), float_at(rt, element + 0x24u), float_at(rt, element + 0x2Cu)});
+        if (u8_at(game, element + 0x50u) < 3u) {
+            call_virtual(game, visitor, 0xCu, {visitor, passed, element + 0xCu, element}, {float_at(game, element + 0x34u), float_at(game, element + 0x24u), float_at(game, element + 0x2Cu)});
         }
-        const s32 next = s16_at(rt, element + 0x52u);
+        const s32 next = s16_at(game, element + 0x52u);
         result = static_cast<u32>(next) * 12u;
         if (next < 0) break;
-        result = word(rt, owner + 0x60u);
+        result = word(game, owner + 0x60u);
         element = result + static_cast<u32>(next) * 84u;
     }
-    give(ctx, result);
+    return result;
 }
 
 // Sums two 0x08BBBEC4 products (vectors a0 +0 / +0xC against a2 +0x38 / +0x50) and adds the floored, record-scaled total.
 // a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
-void func_08B0603C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vectors = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 block = argument(ctx, 2);
-    const float scale = float_argument(ctx, 0);
-    const float cap = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const float along_first = call_float(rt, ctx, 0x08BBBEC4u, {vectors, block + 0x38u});
-    const float along_second = call_float(rt, ctx, 0x08BBBEC4u, {vectors + 0xCu, block + 0x50u});
-    give_float(ctx, floored_total_117(rt, record, along_first + along_second, scale, cap));
+GT_FUNCTION(0x08B0603Cu, func_08B0603C, Float, (Game &game, u32 vectors, u32 record, u32 block, float scale, float cap)) {
+    Frame frame(game, 0x20u);
+    const float along_first = func_08BBBEC4(game, vectors, block + 0x38u);
+    const float along_second = func_08BBBEC4(game, vectors + 0xCu, block + 0x50u);
+    return floored_total_117(game, record, along_first + along_second, scale, cap);
 }
 
-} // namespace st_08B046C0
 } // namespace gt::game
-
-GT_DECOMP(0x08B046C0u, gt::game::st_08B046C0::func_08B046C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0603Cu, gt::game::st_08B046C0::func_08B0603C, gt::ReturnKind::Float);

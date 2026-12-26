@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089868A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0898.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -37,20 +42,26 @@ static bool is_hex_digit_zr925(u32 character) {
 
 } // namespace
 
+} // namespace st_089868A8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089868A8;
+
 // Reads the next token of `stream` into the string `text` and returns its kind: -1 end of input, 0x100 name (or '...'),
 // 0x101 number, 0x102 "..." string, otherwise the single character read.
-void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
+GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, u32 stream, u32 text)) {
     constexpr u32 end_of_input = 0xFFFFFFFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const auto read = [&] { return call(rt, ctx, 0x089865DCu, {stream}); };
-    const auto read_raw = [&] { return call(rt, ctx, 0x089EC9C8u, {stream}); };
-    const auto unread = [&](u32 character) { call(rt, ctx, 0x089EC958u, {stream, character}); };
-    const auto append = [&](u32 character) { append_zr925(rt, ctx, text, character); };
+    Frame frame(game, 0x30u);
+    const auto read = [&] { return func_089865DC(game, stream); };
+    const auto read_raw = [&] { return func_089EC9C8(game, stream); };
+    const auto unread = [&](u32 character) { func_089EC958(game, stream, character); };
+    const auto append = [&](u32 character) { append_zr925(game.rt, game.ctx, text, character); };
     const auto assign_single = [&](u32 character) {
-        const u32 length = word(rt, word(rt, text) - 12u);
-        call(rt, ctx, 0x08BEFC38u, {text, 0u, length, 1u, character});
+        const u32 length = word(game, word(game, text) - 12u);
+        func_08BEFC38(game, text, 0u, length, 1u, character);
     };
 
     u32 current;
@@ -58,10 +69,9 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
         current = read();
     } while (current == ' ' || current == '\f' || current == '\n' || current == '\r' || current == '\t' || current == '\v');
     if (current == end_of_input) {
-        give(ctx, end_of_input);
-        return;
+        return end_of_input;
     }
-    call(rt, ctx, 0x08B8634Cu, {text, 0u, word(rt, word(rt, text) - 12u), 0u});
+    func_08B8634C(game, text, 0u, word(game, word(game, text) - 12u), 0u);
 
     // A name.
     if (is_letter_zr925(current) || current == '_') {
@@ -70,22 +80,19 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
             current = read();
         } while (current != end_of_input && (is_digit_zr925(current) || is_letter_zr925(current) || current == '_'));
         unread(current);
-        give(ctx, 0x100u);
-        return;
+        return 0x100u;
     }
     // A single-quoted name.
     if (current == '\'') {
         for (;;) {
             const u32 next = read_raw();
             if (next == end_of_input) {
-                give(ctx, end_of_input);
-                return;
+                return end_of_input;
             }
             if (next == '\'') break;
             append(next);
         }
-        give(ctx, 0x100u);
-        return;
+        return 0x100u;
     }
 
     // A sign belongs to a number only when a digit or a point follows it.
@@ -94,8 +101,8 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
         current = read();
         if (!is_digit_zr925(current) && current != '.') {
             unread(current);
-            if (s32_at(rt, word(rt, text) - 4u) >= 0) call(rt, ctx, 0x08B88FF8u, {text});
-            current = static_cast<u32>(s8_at(rt, word(rt, text)));
+            if (s32_at(game, word(game, text) - 4u) >= 0) func_08B88FF8(game, text);
+            current = static_cast<u32>(s8_at(game, word(game, text)));
         }
     }
 
@@ -110,8 +117,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
                     digit = read();
                 } while (digit != end_of_input && is_hex_digit_zr925(digit));
                 unread(digit);
-                give(ctx, 0x101u);
-                return;
+                return 0x101u;
             }
             unread(digit);
             unread(prefix);
@@ -123,8 +129,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
                     digit = read();
                 } while (digit != end_of_input && digit - '0' < 2u);
                 unread(digit);
-                give(ctx, 0x101u);
-                return;
+                return 0x101u;
             }
             unread(digit);
             unread(prefix);
@@ -135,8 +140,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
                 digit = read();
             } while (digit != end_of_input && digit - '0' < 8u);
             unread(digit);
-            give(ctx, 0x101u);
-            return;
+            return 0x101u;
         } else {
             unread(prefix);
         }
@@ -163,8 +167,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
         if (!is_digit_zr925(digit)) {
             unread(digit);
             assign_single('.');
-            give(ctx, current);
-            return;
+            return current;
         }
         append('.');
         do {
@@ -177,8 +180,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
         for (;;) {
             u32 next = read_raw();
             if (next == end_of_input) {
-                give(ctx, end_of_input);
-                return;
+                return end_of_input;
             }
             if (next == '"') break;
             if (next == '\\') {
@@ -193,27 +195,23 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
                 case 'v': next = 11u; break;
                 default:
                     if (next == end_of_input) {
-                        give(ctx, end_of_input);
-                        return;
+                        return end_of_input;
                     }
                     break;
                 }
             }
             if (next != 0u) append(next);
         }
-        give(ctx, 0x102u);
-        return;
+        return 0x102u;
     } else {
         assign_single(static_cast<u32>(static_cast<s32>(static_cast<s8>(current))));
-        give(ctx, current);
-        return;
+        return current;
     }
 
     // The exponent, kept only when digits follow; otherwise everything read for it goes back to the stream.
     if (current != 'e' && current != 'E') {
         unread(current);
-        give(ctx, 0x101u);
-        return;
+        return 0x101u;
     }
     const u32 marker = current;
     u32 digit = read();
@@ -224,16 +222,14 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
             unread(digit);
             unread(sign);
             unread(marker);
-            give(ctx, 0x101u);
-            return;
+            return 0x101u;
         }
         append(marker);
         append(sign);
     } else if (!is_digit_zr925(digit)) {
         unread(digit);
         unread(marker);
-        give(ctx, 0x101u);
-        return;
+        return 0x101u;
     } else {
         append(marker);
     }
@@ -242,10 +238,7 @@ void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
         digit = read();
     } while (digit != end_of_input && is_digit_zr925(digit));
     unread(digit);
-    give(ctx, 0x101u);
+    return 0x101u;
 }
 
-} // namespace st_089868A8
 } // namespace gt::game
-
-GT_DECOMP(0x089868A8u, gt::game::st_089868A8::func_089868A8, gt::ReturnKind::Word);

@@ -86,15 +86,6 @@ inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offse
                         std::initializer_list<u32> arguments = {}, std::initializer_list<float> floats = {}) {
     return call_virtual_result(rt, ctx, object, offset, arguments, floats).v0;
 }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-
 // s0-s7 are callee-saved: the original saves and restores them.
 struct SavedRegisters {
     AllegrexContext &ctx;
@@ -128,140 +119,6 @@ struct SavedRegisters {
 // plus the transform's +0x18/+0x1C, or 0x08B4AD64(sp, transform, pair); +0x18 = 0. Finally 0x08B555F8(block),
 // 0x08B556A0(0, 0, 0x103, 0x101, 3, 0x103) and v0 = 0x08B55588(a1, a2).
 
-// One reference release as the original inlines it: decrement the strong count at object + 4 (alp: the ll/sc loop,
-// one core); if it was the last one, call virtual slot 8 (dispose) and decrement the weak count at + 8; if that was the
-// last one, call virtual slot 0xC (delete). v0 = 1 unless a virtual call ran, which leaves its result.
-u32 release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return ctx.gpr[2];
-    const u32 strong = word(rt, object + 4u);
-    put(rt, object + 4u, strong - 1u);
-    ctx.gpr[2] = 1u;
-    if (strong != 1u) return 1u;
-    u32 value = call_virtual(rt, ctx, object, 8u, {object});
-    const u32 weak = word(rt, object + 8u);
-    put(rt, object + 8u, weak - 1u);
-    ctx.gpr[2] = 1u;
-    if (weak != 1u) return 1u;
-    value = call_virtual(rt, ctx, object, 0xCu, {object});
-    ctx.gpr[2] = value;
-    return value;
-}
-
-// 0x08B99268 family (a0 = an object holding a holder pair at +0 / +4): builds a 0x2C (0x30) byte object from
-// 0x08B62344 + 0x088B11D4 with the vtable `table1` (and a zero byte at +0x2C for the 0x30 one), a 0x10-byte holder
-// `table2` around it, has 0x08B8E380 fill a holder from the pair (retaining the strong count), a 0x68-byte object
-// from 0x08B62344 + 0x088B0418 with a `table3` holder around it (0x08B97820), lets 0x088B0C18 run on the 0x68 object,
-// and releases the three holders ([sp+4], [sp+0x14], [sp+0xC]).
-void make_and_release_object(Runtime &rt, AllegrexContext &ctx, u32 inner_size, u32 table1, u32 table2, u32 table3,
-                             bool clear_tail) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 inner = call_set(rt, ctx, 0x08B62344u, {inner_size});
-    (void)call_set(rt, ctx, 0x088B11D4u, {inner});
-    put(rt, inner, table1);
-    if (clear_tail) put8(rt, inner + 0x2Cu, 0u);
-    put(rt, frame.at(8u), inner);
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first, table2);
-    put(rt, first + 4u, 1u);
-    put(rt, first + 8u, 1u);
-    put(rt, first + 0xCu, inner);
-    put(rt, frame.at(0xCu), first);
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), inner, inner, 1u});
-    put(rt, frame.at(0x10u), word(rt, self));
-    const u32 strong = word(rt, self + 4u);
-    put(rt, frame.at(0x14u), strong);
-    if (strong != 0u) {
-        const u32 count = word(rt, strong + 4u);
-        put(rt, strong + 4u, count + 1u);
-    }
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0x68u});
-    put(rt, frame.at(0u), second);
-    (void)call_set(rt, ctx, 0x088B0418u, {second, frame.at(0x10u), frame.at(8u)});
-    const u32 third = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, third, table3);
-    put(rt, third + 4u, 1u);
-    put(rt, third + 8u, 1u);
-    put(rt, third + 0xCu, second);
-    put(rt, frame.at(4u), third);
-    (void)call_set(rt, ctx, 0x08B97820u, {frame.at(4u), second == 0u ? 0u : second + 0x20u, second});
-    ctx.gpr[2] = call_set(rt, ctx, 0x088B0C18u, {frame.at(0u)});
-    ctx.gpr[2] = release_object(rt, ctx, word(rt, frame.at(4u)));
-    ctx.gpr[2] = release_object(rt, ctx, word(rt, frame.at(0x14u)));
-    ctx.gpr[2] = release_object(rt, ctx, word(rt, frame.at(0xCu)));
-}
-// release_object as func_08B9A258 inlines it, with v1 as the original leaves it: object + 4 (also for a null object,
-// the beqz delay slot), object + 8 after the weak decrement, or the last virtual call's own v1. s0 = the object.
-void release_object_b9a258(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    ctx.gpr[16] = object;
-    ctx.gpr[3] = object + 4u;
-    if (object == 0u) return;
-    const u32 strong = word(rt, object + 4u);
-    put(rt, object + 4u, strong - 1u);
-    ctx.gpr[2] = 1u;
-    if (strong != 1u) return;
-    (void)call_virtual(rt, ctx, object, 8u, {object});
-    ctx.gpr[3] = object + 8u;
-    const u32 weak = word(rt, object + 8u);
-    put(rt, object + 8u, weak - 1u);
-    ctx.gpr[2] = 1u;
-    if (weak != 1u) return;
-    (void)call_virtual(rt, ctx, object, 0xCu, {object});
-}
-
-// The same builder as make_and_release_object, used only by func_08B9A258, in its original's order: [sp+0] is stored
-// after 0x088B0418 (the next jal's delay slot), 0x08B97820 takes a3 = 1 and 0x088B0C18 takes a0 = the word at [sp+0].
-void make_and_release_object_b9a258(Runtime &rt, AllegrexContext &ctx, u32 table1, u32 table2, u32 table3) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    const u32 inner = call_set(rt, ctx, 0x08B62344u, {0x2Cu});
-    ctx.gpr[16] = inner;
-    (void)call_set(rt, ctx, 0x088B11D4u, {inner});
-    put(rt, inner, table1);
-    put(rt, frame.at(8u), inner);
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first, table2);
-    put(rt, first + 4u, 1u);
-    put(rt, first + 8u, 1u);
-    put(rt, first + 0xCu, inner);
-    put(rt, frame.at(0xCu), first);
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), inner, inner, 1u});
-    const u32 holder = word(rt, self + 4u);
-    const u32 value = word(rt, self);
-    put(rt, frame.at(0x14u), holder);
-    put(rt, frame.at(0x10u), value);
-    if (holder != 0u) {
-        const u32 count = word(rt, holder + 4u);
-        put(rt, holder + 4u, count + 1u);
-    }
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0x68u});
-    ctx.gpr[16] = second;
-    (void)call_set(rt, ctx, 0x088B0418u, {second, frame.at(0x10u), frame.at(8u)});
-    put(rt, frame.at(0u), second);
-    const u32 third = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, third + 4u, 1u);
-    put(rt, third + 0xCu, second);
-    put(rt, third, table3);
-    put(rt, third + 8u, 1u);
-    put(rt, frame.at(4u), third);
-    (void)call_set(rt, ctx, 0x08B97820u, {frame.at(4u), second == 0u ? 0u : second + 0x20u, second, 1u});
-    (void)call_set(rt, ctx, 0x088B0C18u, {word(rt, frame.at(0u))});
-    release_object_b9a258(rt, ctx, word(rt, frame.at(4u)));
-    release_object_b9a258(rt, ctx, word(rt, frame.at(0x14u)));
-    release_object_b9a258(rt, ctx, word(rt, frame.at(0xCu)));
-}
-void func_08B9A258(Runtime &rt, AllegrexContext &ctx) {
-    make_and_release_object_b9a258(rt, ctx, 0x08CBFCE0u, 0x08CBFD90u, 0x08CBFBF8u);
-}
-
-// The original's null-object debug assert: 0x08A5BB7C(message) before the dereference that will fault anyway.
-inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
-}
-
 // 0x0881C89C (a0 = result object, a1 = source with a count at +0x00 and an element array at +0x30, a2 = a mode byte):
 // for each of `count` 0x22-byte elements, sums the low nibbles of the 0x20 bytes at +2 (the mode byte makes the first
 // non-zero nibble count as 1 and stops the scan); an element with no nibble is skipped. Then 0x08930EBC(element's
@@ -278,11 +135,6 @@ inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 me
 // table[0x14][index] and the holder loop of 0x08A5BAD8. The collected table is appended to the size at [object+0x14]
 // through 0x08A76AA0(sp+4) with 0x08B85798 or 0x08B85F30, then the output holder is assigned the table. Releases follow
 // the 0x08D74FD0 empty-string singleton / 0x08B60804 count check / 0x08B8542C path. v0 = the last call's result.
-
-// 0x08A5BAD8(destination, *source) unless they are the same address (the original's `beq` guards).
-inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    if (destination != source) (void)call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, source)});
-}
 
 // 0x08851420 (a0 = output holder): 0x088547C4(sp+0x10) gives an object, 0x08854678(object) a value, and
 // 0x088A5C18(value, sp+0x24) fills three 12-entry halfword tables at sp+0x28 / sp+0x40 / sp+0x58. Three holders
@@ -326,4 +178,3 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_f14::name, gt::ReturnKind::kind)
-MAIN23(0x08B9A258u, func_08B9A258, Word);

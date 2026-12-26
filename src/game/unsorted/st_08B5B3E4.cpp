@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B5B3E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -32,30 +36,33 @@ namespace {
 
 } // namespace
 
-// Sets the vtable word at self (a0) to 0x08CDAE40. The node behind self (link word at +4, less 0xC) is unlinked when it is
-// not the list head 0x08D77498: 0x08B60804(link - 4, -1) runs and, when it returns <= 0, 0x08C74884(node, sp). Then
-// 0x08B640F4(self) and 0x08B64654(self) run; v0 is the last call's.
-void func_08B5B3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 link = word(rt, self + 4u);
-    const u32 node = link - 0xCu;
-    put(rt, self, 0x08CDAE40u);
-    if (node != 0x08D77498u && static_cast<s32>(call(rt, ctx, 0x08B60804u, {link - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08C74884u, {node, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08B640F4u, {self});
-    call(rt, ctx, 0x08B64654u, {self});
-}
-
-// Static constructor forwarding to 0x08B61B90(0x08D6E118, 0x08C95D4C, 0) with a tail call.
-void func_08B5C218(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B61B90u, {0x08D6E118u, 0x08C95D4Cu, 0u});
-}
-
 } // namespace st_08B5B3E4
 } // namespace gt::game
 
-GT_DECOMP(0x08B5B3E4u, gt::game::st_08B5B3E4::func_08B5B3E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B5C218u, gt::game::st_08B5B3E4::func_08B5C218, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B5B3E4;
+
+// Sets the vtable word at self (a0) to 0x08CDAE40. The node behind self (link word at +4, less 0xC) is unlinked when it is
+// not the list head 0x08D77498: 0x08B60804(link - 4, -1) runs and, when it returns <= 0, 0x08C74884(node, sp). Then
+// 0x08B640F4(self) and 0x08B64654(self) run; v0 is the last call's.
+GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const u32 link = word(game, self + 4u);
+    const u32 node = link - 0xCu;
+    put(game, self, 0x08CDAE40u);
+    if (node != 0x08D77498u && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08C74884(game, node);
+    }
+    func_08B640F4(game, self);
+    func_08B64654(game, self);
+}
+
+// Static constructor forwarding to 0x08B61B90(0x08D6E118, 0x08C95D4C, 0) with a tail call.
+GT_FUNCTION(0x08B5C218u, func_08B5C218, Word, (Game &game)) {
+    return func_08B61B90(game, 0x08D6E118u, 0x08C95D4Cu);
+}
+
+} // namespace gt::game

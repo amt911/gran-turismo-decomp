@@ -98,17 +98,6 @@ private:
 // 0x08AC1028 (a0-a3, t0 = a two-word source, t1 = a flag): builds a 16-byte block at sp (the source's two words at +8 and
 // +0xC, zeros at +0 and +4), passes it in t0 with t1 masked to a byte, and calls 0x08AC0F08.
 
-// 0x08AC4658 (an initializer): 0x08C7ACD8(), 0x08B2EE2C(0x08CFFCB8), 0x08B2B6F4(0x08CFFCF4) and 0x08B35254(its result).
-void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    u32 found;
-    {
-        call_set(rt, ctx, 0x08C7ACD8u, {ctx.gpr[4]});
-        call_set(rt, ctx, 0x08B2EE2Cu, {0x08CFFCB8u});
-        found = call_set(rt, ctx, 0x08B2B6F4u, {0x08CFFCF4u});
-    }
-    tail_call(ctx, 0x08B35254u, {found});
-}
-
 // 0x08AD22D4 (a0 = this, a1 = a value): 0x08AD2060(this), then 0x08C3DDB8(this + 0x2A4, value) finishes.
 
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
@@ -288,4 +277,3 @@ void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p6::name, gt::ReturnKind::kind)
-NEW12(0x08AC4658u, func_08AC4658, Word);

@@ -1,0 +1,329 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base) {
+    u32 result = 0u;
+    const u32 text = word(game, slot);
+    const u32 rep = text - 0xCu;
+    if (rep == empty) {
+        return empty;  // the original compares the rep with v0 = the empty rep, which a Word caller returns (synthetic cases)
+    }
+    if (signed_of((result = func_08B60804(game, text - 4u, 0xFFFFFFFFu))) > 0) return result;
+    return call_address(game, release, {rep, frame_base}).v0;
+}
+
+// The shared body of func_0883C988 / func_0883CCC8 (target, count, args): nothing when count <= 0. A frame record
+// (func_0893600C; ended by func_08932448) is filled by func_08935B10(record, .., func_0883B848(args) as 64 bits); its name
+// `getter`(record) becomes the text: the 4 bytes at 0x08C9C45C when the name is 0x08C9C460, otherwise the name formatted
+// by func_08B3767C into a 0x80-byte buffer with 0x08C9C478, or with 0x08C9C470 and func_08B48CFC(0x08D6950C) when count is
+// 1 or args->+4's virtual slot 0x3C is nonzero (func_08A5BB7C(0x08C9BD48) for a null object); func_08A6D2D4(temp,
+// &string) of it builds a value object that goes to target.
+void record_name(Game &game, u32 target, u32 count, u32 args, u32 getter) {
+    if (signed_of(count) <= 0) return;
+    Frame frame(game, 0x230u);
+    const u32 record = frame.at(0x90u);
+    const u32 buffer = frame.at(0xCu);
+    func_0893600C(game, record);
+    const u64 both = func_0883B848(game, args);
+    const u32 low = static_cast<u32>(both);
+    func_08935B10(game, record, count, low, static_cast<u32>(both >> 32));
+    const u32 name = call_address(game, getter, {record}).v0;
+    if (gt_libc_strcmp(game, name, 0x08C9C460u) == 0u) {
+        for (u32 offset = 0u; offset < 4u; ++offset) put8(game, buffer + offset, u8_at(game, 0x08C9C45Cu + offset));
+    } else {
+        bool numbered = count == 1u;
+        if (!numbered) {
+            const u32 object = word(game, args + 4u);
+            if (object == 0u) gt_core_null_object_check(game);
+            numbered = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u;
+        }
+        if (numbered) {
+            const u32 number = UnitSystem_get_unit_of_rpm(game, 0x08D6950Cu);
+            gt_libc_snprintf(game, buffer, 0x80u, 0x08C9C470u, name, number);
+        } else {
+            gt_libc_snprintf(game, buffer, 0x80u, 0x08C9C478u, name);
+        }
+    }
+    const u32 text = frame.at(4u);
+    const u32 temporary = frame.at(8u);
+    func_08B85EB8(game, text, buffer, frame.at(1u));
+    func_08A6D2D4(game, temporary, text);
+    {
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    }
+    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    func_08932448(game);
+}
+
+} // namespace
+
+// func_0883C988(target, count, args): record_name with func_0893628C.
+GT_FUNCTION(0x0883C988u, MSpecDB_getCarCatalogPsRpm, Void, (Game &game, u32 target, u32 count, u32 args)) {
+    record_name(game, target, count, args, 0x0893628Cu);
+}
+
+// func_0883CCC8(target, count, args): record_name with func_089362D8.
+GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 target, u32 count, u32 args)) {
+    record_name(game, target, count, args, 0x089362D8u);
+}
+
+// func_08877B68(self): a tokenizer over a string at frame +0x14 (func_08AB85F0) gives a name (func_08AB856C) and then float
+// tokens (func_08B77BF4 to double, func_08B71EC8 to float) collected in a frame vector<float> (inline, or func_08B9A5C4
+// when full). When the tokenizer counted at least 2 tokens, func_0887CCA8(func_0886AFA8(self->+0) + 4, count, floats,
+// name) takes them. The vector is destroyed (func_08B9A574) and freed (func_08B35254), and the string released.
+GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x40u);
+    const u32 tokens = frame.at(0x14u);
+    const u32 floats = frame.at(8u);
+    const u32 scratch = frame.at(4u);
+    func_08AB85F0(game, tokens, a1);
+    const u32 name = func_08AB856C(game, tokens);
+    put(game, floats, 0u);
+    put(game, floats + 4u, 0u);
+    put(game, floats + 8u, 0u);
+    for (;;) {
+        const u32 token = func_08AB856C(game, tokens);
+        if (token == 0u || static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, token)))) == 0u) break;
+        const u64 both = func_08B77BF4(game, token);
+        const u32 low = static_cast<u32>(both);
+        const float answer = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+        put_float(game, scratch, answer);
+        const u32 end = word(game, floats + 4u);
+        if (end == word(game, floats + 8u)) {
+            func_08B9A5C4(game, floats, end, scratch);
+            continue;
+        }
+        u32 next = 4u;
+        if (end != 0u) {
+            put_float(game, end, answer);
+            next = word(game, floats + 4u) + 4u;
+        }
+        put(game, floats + 4u, next);
+    }
+    if (!(signed_of(word(game, frame.at(0x1Cu))) < 2)) {
+        const u32 owner = func_0886AFA8(game, word(game, self));
+        const u32 begin = word(game, floats);
+        const u32 count = static_cast<u32>(signed_of(word(game, floats + 4u) - begin) >> 2);
+        func_0887CCA8(game, owner + 4u, count, begin, name);
+    }
+    func_08B9A574(game, word(game, floats), word(game, floats + 4u));
+    if (word(game, floats) != 0u) gt_libc_free(game, word(game, floats));
+    release_string(game, tokens, 0x08D75298u, 0x08B93554u, frame.at(0u));
+}
+
+// func_0897F1D8(self, text): under the lock at 0x08CF4100 the string self->+0x1E4 + 8 is replaced by text (cleared through
+// a swap with an empty temporary, func_08BEEF60, when text is empty; otherwise assigned by func_08B8A4C0(.., text,
+// strlen)), comparing old and new (func_08B36170 over the shorter length, then the length difference); func_0897E2E0(self)
+// runs after the unlock when they differ. The old copy (func_08B88F44) is released.
+GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, u32 self, u32 holder)) {
+    constexpr u32 kLockWord = 0x08CF4100u;
+    constexpr u32 kEmpty = 0x08D74FD0u;
+    Frame frame(game, 0x40u);
+    const u32 old = frame.at(8u);
+    gt_libc_page_heap_heap_lock(game, kLockWord);
+    func_08B88F44(game, old, word(game, self + 0x1E4u) + 8u);
+    const u32 text = word(game, holder);
+    if (word(game, text - 0xCu) == 0u) {
+        const u32 empty = frame.at(4u);
+        put(game, empty, kEmpty + 0xCu);
+        func_08BEEF60(game, empty, word(game, self + 0x1E4u) + 8u);
+        release_string(game, empty, kEmpty, 0x08B8542Cu, frame.at(1u));
+    } else {
+        const u32 target = word(game, self + 0x1E4u) + 8u;
+        const u32 length = gt_libc_strlen(game, text);
+        func_08B8A4C0(game, target, text, length);
+    }
+    const u32 current = word(game, word(game, self + 0x1E4u) + 8u);
+    const u32 previous = word(game, old);
+    const u32 new_length = word(game, current - 0xCu);
+    const u32 old_length = word(game, previous - 0xCu);
+    put(game, frame.at(0xCu), new_length);
+    put(game, frame.at(0x10u), old_length);
+    const u32 shorter = old_length < new_length ? old_length : new_length;
+    const u32 compared = gt_libc_memcmp(game, current, previous, shorter);
+    const u32 differs = compared != 0u ? compared : new_length - old_length;
+    release_string(game, old, kEmpty, 0x08B8542Cu, frame.at(0u));
+    gt_libc_page_heap_heap_unlock(game, kLockWord);
+    if (differs != 0u) func_0897E2E0(game, self);
+}
+
+// func_089C9024(self, key, value): under the lock 0x08CF4E98, formats "key / func_08B49634(0x08D69524) / value" with the
+// pattern 0x08CA6664 and walks the string-keyed tree self+0x48 for the first node whose key contains it
+// (func_08C008DC(key, text, -1, length) != -1). That node's value object gets func_089F0AFC, and the node is unlinked
+// (func_08B5F444), its value and key released, freed (func_08A5BC54(node, 0x18, 4)) and the count self+0x5C lowered.
+GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, u32 self, u32 key, u32 value)) {
+    Frame frame(game, 0xB0u);
+    const u32 tree = self + 0x48u;
+    const u32 header = self + 0x4Cu;
+    const u32 text = frame.at(8u);
+    const u32 name = frame.at(4u);
+    gt_libc_page_heap_heap_lock(game, 0x08CF4E98u);
+    const u32 stamp = func_08B49634(game, word(game, 0x08D69524u));
+    gt_libc_snprintf(game, text, 0x80u, 0x08CA6664u, word(game, key), stamp, word(game, value));
+    for (u32 node = word(game, tree + 0xCu); node != header;) {
+        func_08B88F44(game, name, node + 0x10u);
+        const u32 length = gt_libc_strlen(game, text);
+        if (func_08C008DC(game, name, text, 0xFFFFFFFFu, length) == 0xFFFFFFFFu) {
+            node = func_08B5F100(game, node);
+            release_string(game, name, 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+            continue;
+        }
+        release_string(game, name, 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+        func_089F09EC(game, name, node + 0x14u);
+        const u32 object = word(game, name);
+        if (object == 0u) gt_core_null_object_check(game);
+        func_089F0AFC(game, object);
+        const u32 removed = func_08B5F444(game, node, header);
+        gt_core_holder_destroy(game, removed + 0x14u);
+        release_string(game, removed + 0x10u, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+        func_08A5BC54(game, removed);
+        put(game, tree + 0x14u, word(game, tree + 0x14u) - 1u);
+        gt_core_holder_destroy(game, name);
+        break;
+    }
+    gt_libc_page_heap_heap_unlock(game, 0x08CF4E98u);
+}
+
+// func_089EF70C with other constants:
+GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 second, u32 a2, u32 args)) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    Frame frame(game, 0x40u);
+    if (signed_of(a2) > 0) {
+        const u32 object = word(game, args);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 text = frame.at(0x14u);
+        const u32 source = frame.at(0x10u);
+        kept_v1 = word(game, object);
+        answer = word(game, kept_v1 + 0xCu);
+        call_pointer(game, answer, {text, object});
+        func_089EE140(game, source, second);
+        const u32 record = word(game, source);
+        if (record == 0u) gt_core_null_object_check(game);
+        put(game, record + 0x230u, func_08B20A54(game, 0x08CF586Cu, word(game, text), 0xFFFFFFFFu));
+        gt_core_holder_destroy(game, source);
+        release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+        return;
+    }
+    const u32 source = frame.at(4u);
+    func_089EE140(game, source, second);
+    const u32 record = word(game, source);
+    if (record == 0u) gt_core_null_object_check(game);
+    const u32 name = func_08B20968(game, 0x08CF586Cu, word(game, record + 0x230u));
+    const u32 text = frame.at(8u);
+    const u32 temporary = frame.at(0xCu);
+    func_08B85EB8(game, text, name, frame.at(2u));
+    func_08A6D2D4(game, temporary, text);
+    {
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    }
+    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    gt_core_holder_destroy(game, source);
+}
+
+// func_089EF70C(target, a1, count, args): a script property of the record r, the word of the value object func_089EE140
+// fills (func_08A5BB7C(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = func_08B20A54(0x08CF5874, the
+// string args->+0's virtual slot 0xC fills, -1) (func_08A5BB7C(0x08CA7E0C) first for a null object; the string is
+// released after); otherwise func_08A6D2D4(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
+// that goes to target.
+GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 a2, u32 args)) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    Frame frame(game, 0x40u);
+    if (signed_of(a2) > 0) {
+        const u32 object = word(game, args);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 text = frame.at(0x14u);
+        const u32 source = frame.at(0x10u);
+        kept_v1 = word(game, object);
+        answer = word(game, kept_v1 + 0xCu);
+        call_pointer(game, answer, {text, object});
+        func_089EE140(game, source, second);
+        const u32 record = word(game, source);
+        if (record == 0u) gt_core_null_object_check(game);
+        put(game, record + 0x22Cu, func_08B20A54(game, 0x08CF5874u, word(game, text), 0xFFFFFFFFu));
+        gt_core_holder_destroy(game, source);
+        release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+        return;
+    }
+    const u32 source = frame.at(4u);
+    func_089EE140(game, source, second);
+    const u32 record = word(game, source);
+    if (record == 0u) gt_core_null_object_check(game);
+    const u32 name = func_08B20968(game, 0x08CF5874u, word(game, record + 0x22Cu));
+    const u32 text = frame.at(8u);
+    const u32 temporary = frame.at(0xCu);
+    func_08B85EB8(game, text, name, frame.at(2u));
+    func_08A6D2D4(game, temporary, text);
+    {
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    }
+    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    gt_core_holder_destroy(game, source);
+}
+
+// func_08B8634C(self, position, removed, inserted): the libstdc++ copy-on-write string _M_mutate: the gap at position
+// changes from `removed` to `inserted` bytes. When the new length exceeds the capacity or the rep is shared, a new rep
+// (func_08B8543C(length, capacity, frame)) gets the head and the tail copied (one byte inline, else func_08B79A88), the old
+// rep is released and replaces it; otherwise the tail moves in place (one byte inline, else func_08B79BAC). The rep's
+// count becomes 0, its length the new one, and a terminator is written.
+GT_FUNCTION(0x08B8634Cu, func_08B8634C, Word, (Game &game, u32 self, u32 position, u32 removed, u32 inserted)) {
+    Frame frame(game, 0x30u);
+    u32 data = word(game, self);
+    const u32 length = word(game, data - 0xCu);
+    const u32 capacity = word(game, data - 8u);
+    const u32 total = length + inserted - removed;
+    const u32 tail = length - position - removed;
+    const auto copy = [&](u32 to, u32 from, u32 bytes, u32 mover) {
+        if (bytes == 1u) put8(game, to, u8_at(game, from));
+        else call_address(game, mover, {to, from, bytes});
+    };
+    if (capacity < total || signed_of(word(game, data - 4u)) > 0) {
+        const u32 rep = func_08B8543C(game, total, capacity);
+        const u32 fresh = rep + 0xCu;
+        if (position != 0u) copy(fresh, word(game, self), position, 0x08B79A88u);
+        if (tail != 0u) copy(fresh + position + inserted, word(game, self) + position + removed, tail, 0x08B79A88u);
+        release_string(game, self, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+        put(game, self, fresh);
+        data = fresh;
+    } else if (tail != 0u && inserted != removed) {
+        copy(data + position + inserted, data + position + removed, tail, 0x08B79BACu);
+        data = word(game, self);
+    }
+    put(game, data - 4u, 0u);
+    put(game, data - 0xCu, total);
+    put8(game, data + total, 0u);
+    return data + total;
+}
+
+} // namespace gt::game

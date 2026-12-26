@@ -1,104 +1,115 @@
 // Module: the Adhoc module system (initializer 0x27AF54: "Module"; load, defineModule, defineClass,
 // import, removeStatic, clearStatic, ...).
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::module {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-constexpr std::uint32_t kCurrentModule = 0x08A7C3A4u;   // (holder *out): the calling script's module
-constexpr std::uint32_t kClearStatics = 0x08A7D24Cu;    // (module *): drops its static members
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
-constexpr std::uint32_t kRemoveStatic = 0x08A7DE18u;    // (module *, symbol *)
-constexpr std::uint32_t kDefineModule = 0x08A7CE50u;    // (module *, module holder *)
-constexpr std::uint32_t kDefineNamedModule = 0x08A7CBA8u;  // (module *, symbol *, module holder *)
-constexpr std::uint32_t kDefineAttribute = 0x08C203C8u; // (module *, symbol *, value holder *)
-constexpr std::uint32_t kNilValue = 0x08A76AA0u;        // (holder *out): nil
-constexpr std::uint32_t kHolderCopy = 0x08A76ABCu;      // (holder *out, const holder *)
-constexpr std::uint32_t kToSymbolSlot = 23u;            // symbol toSymbol(this) (16 bytes)
-constexpr std::uint32_t kSymbolDestroy = 0x08A69D68u;
-constexpr std::uint32_t kSymbolBytes = 0x10u;
+// Module: the Adhoc module system (initializer 0x27AF54: "Module"; load, defineModule, defineClass,
+// import, removeStatic, clearStatic, ...).
+constexpr u32 kToSymbolSlot = 0x5Cu;  // symbol toSymbol(this) (16 bytes)
 
-void destroy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder) {
-    (void)call_guest(rt, ctx, kHolderDestroy, {holder});
+void destroy(Game &game, u32 holder) { (void)call_address(game, gt_core_holder_destroy_address, {holder}); }
+void check_object(Game &game, u32 object) {
+    if (object == 0u) (void)call_address(game, gt_core_null_object_check_address, {});
 }
-void to_symbol(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t out) {
-    (void)call_guest(rt, ctx, virtual_function(rt, object, kToSymbolSlot), {out, object});
-}
+void to_symbol(Game &game, u32 object, u32 out) { call_virtual(game, object, kToSymbolSlot, {out, object}); }
 
 } // namespace
 
 // Module.clearStatic(): clears the static members of the calling script's module.
-void clearStatic(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t module = frame.at(0u);
-    (void)call_guest(rt, ctx, kCurrentModule, {module});
-    (void)call_guest(rt, ctx, kClearStatics, {rt.memory().load32(module)});  // NULL is not checked
-    (void)call_guest(rt, ctx, kHolderDestroy, {module});
+GT_FUNCTION(0x08A7D3CCu, Module_clearStatic, Void, (Game &game, u32, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 holder = frame.at(0u);
+    func_08A7C3A4(game, holder, source);
+    const u32 module = word(game, holder);
+    check_object(game, module);
+    func_08A7D24C(game, module);
+    destroy(game, holder);
 }
 
 // Module.removeStatic(name), with exactly one argument.
-void removeStatic(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t module = frame.at(0x0u);
-    const std::uint32_t symbol = frame.at(0x10u);
-    (void)call_guest(rt, ctx, kCurrentModule, {module});
-    if (ctx.gpr[6] == 1u) {
-        to_symbol(rt, ctx, rt.memory().load32(argv), symbol);
-        (void)call_guest(rt, ctx, kRemoveStatic, {rt.memory().load32(module), symbol});
-        (void)call_guest(rt, ctx, kSymbolDestroy, {symbol});
+GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source, u32 argc, u32 argv)) {
+    Frame frame(game, 0x30u);
+    const u32 holder = frame.at(4u);
+    func_08A7C3A4(game, holder, source);
+    if (argc == 1u) {
+        const u32 module = word(game, holder);
+        check_object(game, module);
+        const u32 object = word(game, argv);
+        check_object(game, object);
+        to_symbol(game, object, frame.at(0u));
+        func_08A7DE18(game, module, frame.at(0u));
+        (void)call_address(game, func_08A69D68_address, {frame.at(0u)});
     }
-    destroy(rt, ctx, module);
+    destroy(game, holder);
 }
 
 // Module.defineModule(module) / defineModule(name, module).
-void defineModule(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t argc = ctx.gpr[6];
-    const std::uint32_t argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t module = frame.at(0x0u);
-    const std::uint32_t other = frame.at(0x4u);
-    const std::uint32_t symbol = frame.at(0x10u);
-    (void)call_guest(rt, ctx, kCurrentModule, {module});
+GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source, u32 argc, u32 argv)) {
+    Frame frame(game, 0x30u);
+    const u32 holder = frame.at(0xCu);
+    func_08A7C3A4(game, holder, source);
     if (argc == 1u) {
-        (void)call_guest(rt, ctx, kCurrentModule, {other, argv});  // the argument as a module
-        (void)call_guest(rt, ctx, kDefineModule, {rt.memory().load32(module), other});
-        destroy(rt, ctx, other);
+        const u32 module = word(game, holder);
+        check_object(game, module);
+        const u32 other = frame.at(8u);
+        func_08A7C3A4(game, other, argv);
+        func_08A7CE50(game, module, other);
+        destroy(game, other);
     } else if (argc == 2u) {
-        to_symbol(rt, ctx, rt.memory().load32(argv), symbol);
-        (void)call_guest(rt, ctx, kCurrentModule, {other, argv + 4u});
-        (void)call_guest(rt, ctx, kDefineNamedModule, {rt.memory().load32(module), symbol, other});
-        destroy(rt, ctx, other);
-        (void)call_guest(rt, ctx, kSymbolDestroy, {symbol});
+        const u32 module = word(game, holder);
+        check_object(game, module);
+        const u32 object = word(game, argv);
+        check_object(game, object);
+        const u32 symbol = frame.at(4u);
+        to_symbol(game, object, symbol);
+        func_08A7C3A4(game, frame.at(0u), argv + 4u);
+        func_08A7CBA8(game, module, symbol, frame.at(0u));
+        destroy(game, frame.at(0u));
+        (void)call_address(game, func_08A69D68_address, {symbol});
     }
-    destroy(rt, ctx, module);
+    destroy(game, holder);
 }
 
 // Module.defineAttribute(name[, value = nil]).
-void defineAttribute(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t argc = ctx.gpr[6];
-    const std::uint32_t argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t module = frame.at(0x0u);
-    const std::uint32_t value = frame.at(0x4u);
-    const std::uint32_t symbol = frame.at(0x10u);
-    (void)call_guest(rt, ctx, kCurrentModule, {module});
-    if (argc == 1u || argc == 2u) {
-        to_symbol(rt, ctx, rt.memory().load32(argv), symbol);
-        if (argc == 1u) (void)call_guest(rt, ctx, kNilValue, {value});
-        else (void)call_guest(rt, ctx, kHolderCopy, {value, argv + 4u});
-        (void)call_guest(rt, ctx, kDefineAttribute, {rt.memory().load32(module), symbol, value});
-        destroy(rt, ctx, value);
-        (void)call_guest(rt, ctx, kSymbolDestroy, {symbol});
+GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 source, u32 argc, u32 argv)) {
+    Frame frame(game, 0x40u);
+    const u32 holder = frame.at(0x10u);
+    func_08A7C3A4(game, holder, source);
+    if (argc == 1u) {
+        const u32 module = word(game, holder);
+        check_object(game, module);
+        const u32 object = word(game, argv);
+        check_object(game, object);
+        const u32 symbol = frame.at(0xCu);
+        to_symbol(game, object, symbol);
+        const u32 value = frame.at(8u);
+        func_08A76AA0(game, value);
+        func_08C203C8(game, module, symbol, value);
+        destroy(game, value);
+        (void)call_address(game, func_08A69D68_address, {symbol});
+    } else if (argc == 2u) {
+        const u32 module = word(game, holder);
+        check_object(game, module);
+        const u32 object = word(game, argv);
+        check_object(game, object);
+        const u32 symbol = frame.at(4u);
+        to_symbol(game, object, symbol);
+        const u32 value = frame.at(0u);
+        func_08A76ABC(game, value, argv + 4u);
+        func_08C203C8(game, module, symbol, value);
+        destroy(game, value);
+        (void)call_address(game, func_08A69D68_address, {symbol});
     }
-    destroy(rt, ctx, module);
+    destroy(game, holder);
 }
 
-} // namespace gt::adhoc::module
-
-GT_DECOMP(0x08A7D3CCu, gt::adhoc::module::clearStatic, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7E2B0u, gt::adhoc::module::removeStatic, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7CEC8u, gt::adhoc::module::defineModule, gt::ReturnKind::Void);
-GT_DECOMP(0x08A7CFE8u, gt::adhoc::module::defineAttribute, gt::ReturnKind::Void);
+} // namespace gt::game

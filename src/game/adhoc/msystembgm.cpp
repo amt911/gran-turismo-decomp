@@ -1,30 +1,24 @@
 // MSystemBGM: the scripts' interface to the background music system.
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::msystembgm {
-namespace {
+namespace gt::game {
 
-constexpr std::uint32_t kBgmContextSize = 0x08AC329Cu;  // () -> int
-constexpr std::uint32_t kBgmPlayOrStop = 0x08A202F0u;   // (result, argc, argv, play): shared by play/stop
+using namespace structured;
 
-} // namespace
-
-// MSystemBGM.getContextSize() -> integer.
-void getContextSize(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t size = call_guest(rt, ctx, kBgmContextSize, {});
-    return_integer(rt, ctx, result, frame.at(0u), size);
+// MSystemBGM.getContextSize() -> integer. `out` is the holder that receives the result.
+GT_FUNCTION(0x08A20514u, MSystemBGM_getContextSize, Void, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 size = func_08AC329C(game);
+    gt::game::natives::return_integer(game, out, frame.at(0u), size);
 }
 
-// MSystemBGM.stop(...): the play/stop body with play = 0 (play() jumps there with 1).
-void stop(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    tail_call(ctx, kBgmPlayOrStop, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 0u});
+// MSystemBGM.stop(...): the play/stop body (result, argc, argv, play) with play = 0; it does not read argc and argv.
+GT_FUNCTION(0x08A20414u, MSystemBGM_stop, Void, (Game &game, u32 out)) {
+    func_08A202F0(game, out, 0u, 0u, 0u);
 }
 
-} // namespace gt::adhoc::msystembgm
-
-GT_DECOMP(0x08A20514u, gt::adhoc::msystembgm::getContextSize, gt::ReturnKind::Void);
-GT_DECOMP(0x08A20414u, gt::adhoc::msystembgm::stop, gt::ReturnKind::Void);
+} // namespace gt::game

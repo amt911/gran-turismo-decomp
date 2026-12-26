@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08860080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0888.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -130,39 +132,42 @@ void func_08860080(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+} // namespace st_08860080
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08860080;
+
 // Clears the halfword count at self+0x7A, then asks word(self+0x48) virtual slot 0x30 about each non-null word at
 // 0x08C89A10 and appends the non-negative answers as halfwords at self+0x7C. With self+0x48 null only the count is cleared.
-void func_08884EF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    u32 owner = word(rt, self + 0x48u);
-    put16(rt, self + 0x7Au, 0u);
+GT_FUNCTION(0x08884EF8u, func_08884EF8, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    u32 owner = word(game, self + 0x48u);
+    put16(game, self + 0x7Au, 0u);
     if (owner == 0u) return;
-    u32 value = word(rt, 0x08C89A10u);
-    put(rt, frame.at(4u), word(rt, 0x08C89A14u));
-    put(rt, frame.at(0u), value);
-    give(ctx, value);
+    u32 value = word(game, 0x08C89A10u);
+    put(game, frame.at(4u), word(game, 0x08C89A14u));
+    put(game, frame.at(0u), value);
     if (value != 0u) {
         u32 cursor = frame.at(4u);
         do {
-            owner = word(rt, self + 0x48u);
-            const s32 result = signed_of(call_virtual(rt, ctx, owner, 0x30u, {owner, value}));
+            owner = word(game, self + 0x48u);
+            const s32 result = signed_of(call_virtual(game, owner, 0x30u, {owner, value}).v0);
             if (result >= 0) {
-                const u32 count = u16_at(rt, self + 0x7Au);
+                const u32 count = u16_at(game, self + 0x7Au);
                 const u32 slot = self + static_cast<u32>(static_cast<s32>(static_cast<s16>(count)) * 2u) + 0x7Cu;
-                put16(rt, slot, static_cast<u32>(result));
-                put16(rt, self + 0x7Au, count + 1u);
+                put16(game, slot, static_cast<u32>(result));
+                put16(game, self + 0x7Au, count + 1u);
             }
-            value = word(rt, cursor);
+            value = word(game, cursor);
             cursor += 4u;
-            give(ctx, value);
         } while (value != 0u);
     }
 }
 
-} // namespace st_08860080
 } // namespace gt::game
 
 GT_DECOMP(0x08860080u, gt::game::st_08860080::func_08860080, gt::ReturnKind::Word);
-GT_DECOMP(0x08884EF8u, gt::game::st_08860080::func_08884EF8, gt::ReturnKind::Word);

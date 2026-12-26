@@ -1,0 +1,75 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases the children of `object`: the block at +0x10, then the block at +8.
+// Returns the result v0 the original leaves and, in the high word, the block at +8 that still needs its destructor.
+static u64 release_children_660(Game &game, u32 object, u32 initial) {
+    u32 result = initial;
+    const u32 first = word(game, object + 0x10u);
+    if (first != 0u) {
+        if (count_down(game, first + 4u)) {
+            call_virtual(game, first, 8u, {first});
+            if (count_down(game, first + 8u)) {
+                result = call_virtual(game, first, 0xCu, {first}).v0;
+            } else {
+                result = 1u;
+            }
+        } else {
+            result = 1u;
+        }
+    }
+    const u32 block = word(game, object + 8u);
+    if (block == 0u) return pair(result, 0u);
+    if (!count_down(game, block + 4u)) return pair(1u, 0u);
+    call_virtual(game, block, 8u, {block});
+    if (!count_down(game, block + 8u)) return pair(1u, 0u);
+    return pair(result, block);
+}
+
+} // namespace
+
+// Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
+GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    put(game, object, 0x08CC6838u);
+    const u32 initial = func_08B28DC4(game, object + 0x18u);
+    const u64 released = release_children_660(game, object, initial);
+    const u32 last_block = static_cast<u32>(released >> 32);
+    if (last_block != 0u) {
+        const u32 vtable = word(game, last_block);
+        frame.close();
+        low_word_before(game, vtable);
+        return call_address(game, word(game, vtable + 0xCu), {last_block}).v0;
+    }
+    return static_cast<u32>(released);
+}
+
+// Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
+GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 extra_block = word(game, object + 0x44u);
+    put(game, object, 0x08CC6850u);
+    release_block(game, extra_block);
+    put(game, object, 0x08CC6838u);
+    const u32 initial = func_08B28DC4(game, object + 0x18u);
+    const u64 released = release_children_660(game, object, initial);
+    const u32 last_block = static_cast<u32>(released >> 32);
+    if (last_block != 0u) {
+        const u32 vtable = word(game, last_block);
+        frame.close();
+        low_word_before(game, vtable);
+        return call_address(game, word(game, vtable + 0xCu), {last_block}).v0;
+    }
+    return static_cast<u32>(released);
+}
+
+} // namespace gt::game

@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08BA51C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0888.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -24,166 +32,145 @@ static void assign_pair_140(Runtime &rt, AllegrexContext &ctx, u32 destination, 
     }
 }
 
-// Assigns the pair at a2 to every pair in [a0, a1).
-static void fill_pairs_140(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 slot = first; slot != last; slot += 8u) {
-        assign_pair_140(rt, ctx, slot, source);
-    }
-}
-
-// Copy-constructs the pairs of [a0, a1) at a2 (a null cursor skips the record) and returns the cursor past the last one.
-static void copy_construct_pairs_140(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    for (u32 source = argument(ctx, 0); source != end; source += 8u, destination += 8u) {
-        if (destination == 0u) continue;
-        put(rt, destination, word(rt, source));
-        const u32 block = word(rt, source + 4u);
-        put(rt, destination + 4u, block);
-        retain_block(rt, ctx, block);
-    }
-    give(ctx, destination);
-}
-
 } // namespace
-
-// Takes [a1, a2) out of the buffer object a0 (end pointer at +4): moves the tail down over it, hands the leftover tail to
-// 0x08B9A584 and drops the end pointer by the range size rounded down to words. Returns a1.
-void func_08BA51C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = argument(ctx, 0);
-    const u32 begin = argument(ctx, 1);
-    const u32 end = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 removed = (end - begin) & ~3u;
-    const u32 tail_size = word(rt, buffer + 4u) - end;
-    call(rt, ctx, guest::memmove, {begin, end, tail_size});
-    call(rt, ctx, 0x08B9A584u, {tail_size + begin, word(rt, buffer + 4u), frame.at(0u)});
-    put(rt, buffer + 4u, word(rt, buffer + 4u) - removed);
-    give(ctx, begin);
-}
-
-// a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
-// block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
-void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 one = bits_of(1.0f);
-    const u32 object = word(rt, self + 8u);
-    const s32 count = s16_at(rt, object + 0x7Au);
-    if (count > 0) {
-        put(rt, frame.at(0xCu), one);
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), 0u);
-        give(ctx, static_cast<u32>(count));
-        call(rt, ctx, 0x088854DCu, {object, frame.at(0u), 0u});
-        call(rt, ctx, 0x08B4A774u, {frame.at(0u), word(rt, self + 8u), frame.at(0u)});
-    } else {
-        const u32 source = word(rt, self + 0x10u);
-        const u32 transform = word(rt, self + 0xCu);
-        const u32 block = word(rt, source + 0x30u);
-        const u32 z = word(rt, block + 0xCu);
-        const u32 x = word(rt, block + 4u);
-        const u32 y = word(rt, block + 8u);
-        put(rt, frame.at(8u), z);
-        put(rt, frame.at(0u), x);
-        put(rt, frame.at(4u), y);
-        put(rt, frame.at(0xCu), one);
-        give(ctx, block);
-        call(rt, ctx, 0x08B4A774u, {frame.at(0u), transform, frame.at(0u), source});
-    }
-    const u32 y = word(rt, frame.at(4u));
-    const u32 z = word(rt, frame.at(8u));
-    const u32 x = word(rt, frame.at(0u));
-    put(rt, out + 4u, y);
-    put(rt, out, x);
-    put(rt, out + 8u, z);
-}
-
-// a0 = object, a1 = argument for 0x08884B1C. When the member at +8 answers 0x08884D6C, rebuilds the members and registers
-// them again (unless 0x08B543B4 refuses the entries at +8's +0x9C), then ends in 0x08B56940.
-void func_08BA6544(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 extra = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (call(rt, ctx, 0x08884D6Cu, {word(rt, self + 8u), word(rt, self + 0x1Cu)}) == 0u) return;
-        call(rt, ctx, 0x08B569A0u);
-        call(rt, ctx, 0x08B566BCu, {word(rt, self + 8u)});
-        const u32 table = word(rt, self + 8u);
-        const s32 count = s16_at(rt, table + 0x9Au);
-        const u32 entries = table + 0x9Cu;
-        give(ctx, static_cast<u32>(count));
-        bool accepted = true;
-        if (count > 0) accepted = call(rt, ctx, 0x08B543B4u, {static_cast<u32>(count), entries}) != 0u;
-        if (accepted) {
-            const u32 created = count > 0 ? call(rt, ctx, 0x08884B1Cu, {extra}) : call(rt, ctx, 0x08884B1Cu, {extra, entries});
-            put(rt, self + 0x18u, created);
-            const u32 reference = word(rt, self + 0x1Cu);
-            call(rt, ctx, 0x08884BD8u, {word(rt, self + 0xCu), reference});
-            call(rt, ctx, 0x08AFA170u,
-                 {word(rt, self + 0x10u), reference, word(rt, self + 0x14u), word(rt, self + 0x18u)});
-        }
-    }
-    tail_call(ctx, 0x08B56940u, {});
-}
-
-// Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-void func_08BA7770(Runtime &rt, AllegrexContext &ctx) {
-    fill_pairs_140(rt, ctx);
-}
-
-// Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-void func_08BA7880(Runtime &rt, AllegrexContext &ctx) {
-    fill_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA7F84(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA8074(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA9158(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA91A8(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA9248(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
-
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-void func_08BA92E8(Runtime &rt, AllegrexContext &ctx) {
-    copy_construct_pairs_140(rt, ctx);
-}
 
 } // namespace st_08BA51C0
 } // namespace gt::game
 
-GT_DECOMP(0x08BA51C0u, gt::game::st_08BA51C0::func_08BA51C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA61DCu, gt::game::st_08BA51C0::func_08BA61DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA6544u, gt::game::st_08BA51C0::func_08BA6544, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA7770u, gt::game::st_08BA51C0::func_08BA7770, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA7880u, gt::game::st_08BA51C0::func_08BA7880, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA7F84u, gt::game::st_08BA51C0::func_08BA7F84, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA8074u, gt::game::st_08BA51C0::func_08BA8074, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA9158u, gt::game::st_08BA51C0::func_08BA9158, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA91A8u, gt::game::st_08BA51C0::func_08BA91A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA9248u, gt::game::st_08BA51C0::func_08BA9248, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA92E8u, gt::game::st_08BA51C0::func_08BA92E8, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BA51C0;
+
+// Assigns the pair at a2 to every pair in [a0, a1).
+static void fill_pairs_140(Game &game, u32 first, u32 last, u32 source) {
+    Frame frame(game, 0x20u);
+    for (u32 slot = first; slot != last; slot += 8u) {
+        assign_pair_140(game.rt, game.ctx, slot, source);
+    }
+}
+
+// Copy-constructs the pairs of [a0, a1) at a2 (a null cursor skips the record) and returns the cursor past the last one.
+static u32 copy_construct_pairs_140(Game &game, u32 a0, u32 end, u32 destination) {
+    for (u32 source = a0; source != end; source += 8u, destination += 8u) {
+        if (destination == 0u) continue;
+        put(game, destination, word(game, source));
+        const u32 block = word(game, source + 4u);
+        put(game, destination + 4u, block);
+        retain_block(game, block);
+    }
+    return destination;
+}
+
+// Takes [a1, a2) out of the buffer object a0 (end pointer at +4): moves the tail down over it, hands the leftover tail to
+// 0x08B9A584 and drops the end pointer by the range size rounded down to words. Returns a1.
+GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, u32 buffer, u32 begin, u32 end)) {
+    Frame frame(game, 0x30u);
+    const u32 removed = (end - begin) & ~3u;
+    const u32 tail_size = word(game, buffer + 4u) - end;
+    gt_libc_memmove(game, begin, end, tail_size);
+    func_08B9A584(game, tail_size + begin, word(game, buffer + 4u));
+    put(game, buffer + 4u, word(game, buffer + 4u) - removed);
+}
+
+// a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
+// block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
+GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, u32 self, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 one = bits_of(1.0f);
+    const u32 object = word(game, self + 8u);
+    const s32 count = s16_at(game, object + 0x7Au);
+    if (count > 0) {
+        put(game, frame.at(0xCu), one);
+        put(game, frame.at(0u), 0u);
+        put(game, frame.at(4u), 0u);
+        put(game, frame.at(8u), 0u);
+        func_088854DC(game, object, frame.at(0u), 0u);
+        func_08B4A774(game, frame.at(0u), word(game, self + 8u), frame.at(0u));
+    } else {
+        const u32 source = word(game, self + 0x10u);
+        const u32 transform = word(game, self + 0xCu);
+        const u32 block = word(game, source + 0x30u);
+        const u32 z = word(game, block + 0xCu);
+        const u32 x = word(game, block + 4u);
+        const u32 y = word(game, block + 8u);
+        put(game, frame.at(8u), z);
+        put(game, frame.at(0u), x);
+        put(game, frame.at(4u), y);
+        put(game, frame.at(0xCu), one);
+        func_08B4A774(game, frame.at(0u), transform, frame.at(0u));
+    }
+    const u32 y = word(game, frame.at(4u));
+    const u32 z = word(game, frame.at(8u));
+    const u32 x = word(game, frame.at(0u));
+    put(game, out + 4u, y);
+    put(game, out, x);
+    put(game, out + 8u, z);
+}
+
+// a0 = object, a1 = argument for 0x08884B1C. When the member at +8 answers 0x08884D6C, rebuilds the members and registers
+// them again (unless 0x08B543B4 refuses the entries at +8's +0x9C), then ends in 0x08B56940.
+GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, u32 self, u32 extra)) {
+    u32 result = 0u;
+    {
+        Frame frame(game, 0x20u);
+        if ((result = func_08884D6C(game, word(game, self + 8u), word(game, self + 0x1Cu))) == 0u) return result;
+        func_08B569A0(game);
+        func_08B566BC(game, word(game, self + 8u));
+        const u32 table = word(game, self + 8u);
+        const s32 count = s16_at(game, table + 0x9Au);
+        const u32 entries = table + 0x9Cu;
+        bool accepted = true;
+        if (count > 0) accepted = func_08B543B4(game, static_cast<u32>(count), entries) != 0u;
+        if (accepted) {
+            const u32 created = count > 0 ? func_08884B1C(game, extra) : func_08884B1C(game, extra);
+            put(game, self + 0x18u, created);
+            const u32 reference = word(game, self + 0x1Cu);
+            func_08884BD8(game, word(game, self + 0xCu), reference);
+            func_08AFA170(game, word(game, self + 0x10u), reference, word(game, self + 0x14u), word(game, self + 0x18u));
+        }
+    }
+    return func_08B56940(game);
+}
+
+// Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
+GT_FUNCTION(0x08BA7770u, func_08BA7770, Void, (Game &game, u32 first, u32 last, u32 source)) {
+    fill_pairs_140(game, first, last, source);
+}
+
+// Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
+GT_FUNCTION(0x08BA7880u, func_08BA7880, Void, (Game &game, u32 first, u32 last, u32 source)) {
+    fill_pairs_140(game, first, last, source);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA7F84u, func_08BA7F84, Word, (Game &game, u32 a0, u32 end, u32 destination)) {
+    return copy_construct_pairs_140(game, a0, end, destination);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA8074u, func_08BA8074, Void, (Game &game, u32 a0, u32 end, u32 destination)) {
+    copy_construct_pairs_140(game, a0, end, destination);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA9158u, func_08BA9158, Word, (Game &game, u32 a0, u32 end, u32 destination)) {
+    return copy_construct_pairs_140(game, a0, end, destination);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA91A8u, func_08BA91A8, Void, (Game &game, u32 a0, u32 end, u32 destination)) {
+    copy_construct_pairs_140(game, a0, end, destination);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA9248u, func_08BA9248, Void, (Game &game, u32 a0, u32 end, u32 destination)) {
+    copy_construct_pairs_140(game, a0, end, destination);
+}
+
+// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA92E8u, func_08BA92E8, Word, (Game &game, u32 a0, u32 end, u32 destination)) {
+    return copy_construct_pairs_140(game, a0, end, destination);
+}
+
+} // namespace gt::game

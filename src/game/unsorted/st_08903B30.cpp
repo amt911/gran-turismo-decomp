@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08903B30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0890.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -42,37 +44,39 @@ static float segment_length_547(Runtime &rt, AllegrexContext &ctx, u32 base, u32
 
 } // namespace
 
+} // namespace st_08903B30
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08903B30;
+
 // a0 = mesh, a1 = hit record (output), a2/a3 = segment ends, t0 = cell index: tests the segment against the triangles
 // of collision cell mesh+0x7C[t0], keeps the nearest crossing and fills the hit record (+0x0..+0x34). Returns 1 on a
 // hit, 0 otherwise.
-void func_08903B30(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x08903B30u, func_08903B30, Word, (Game &game, u32 mesh, u32 hit, u32 from, u32 to, u32 cell_index)) {
     struct Vec {
         float x, y, z;
     };
-    const u32 mesh = argument(ctx, 0);
-    const u32 hit = argument(ctx, 1);
-    const u32 from = argument(ctx, 2);
-    const u32 to = argument(ctx, 3);
-    const u32 cell_index = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x60u);
+    Frame frame(game, 0x60u);
     const auto at = [&](u32 address) {
-        return Vec{float_at(rt, address), float_at(rt, address + 4u), float_at(rt, address + 8u)};
+        return Vec{float_at(game, address), float_at(game, address + 4u), float_at(game, address + 8u)};
     };
-    const u32 cell = word(rt, mesh + 0x7Cu) + cell_index * 16u;
+    const u32 cell = word(game, mesh + 0x7Cu) + cell_index * 16u;
     const Vec p = at(from);
     const Vec end = at(to);
     const float dx = end.x - p.x;
     const float dy = end.y - p.y;
     const float dz = end.z - p.z;
-    const s32 count = s16_at(rt, cell);
+    const s32 count = s16_at(game, cell);
     if (count <= 0) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    const u32 triangles = word(rt, mesh + 0x78u);
-    const u32 vertices = word(rt, mesh + 0x74u);
+    const u32 triangles = word(game, mesh + 0x78u);
+    const u32 vertices = word(game, mesh + 0x74u);
     const auto vertex = [&](u32 triangle, u32 corner) {
-        return vertices + u16_at(rt, triangles + triangle * 12u + corner * 2u) * 16u;
+        return vertices + u16_at(game, triangles + triangle * 12u + corner * 2u) * 16u;
     };
     const auto along = [&](float x, float y, float z) { return (psp_mul(dx, x) + psp_mul(dy, y)) + psp_mul(dz, z); };
     float best = float_of(0x7F7FFFFFu);
@@ -81,9 +85,9 @@ void func_08903B30(Runtime &rt, AllegrexContext &ctx) {
     float best_v = 0.0f;
     float best_w = 0.0f;
     Vec normal{0.0f, 0.0f, 0.0f};
-    u32 list = word(rt, cell + 8u);
+    u32 list = word(game, cell + 8u);
     for (s32 i = 0; i < count; ++i, list += 2u) {
-        const u32 triangle = u16_at(rt, list);
+        const u32 triangle = u16_at(game, list);
         const Vec va = at(vertex(triangle, 0u));
         const Vec vb = at(vertex(triangle, 1u));
         const Vec a{va.x - p.x, va.y - p.y, va.z - p.z};
@@ -119,25 +123,24 @@ void func_08903B30(Runtime &rt, AllegrexContext &ctx) {
         normal = n;
     }
     if (best_triangle < 0) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
     const u32 triangle = static_cast<u32>(best_triangle);
-    put_float(rt, hit, p.x + psp_mul(dx, best));
-    const float y0 = float_at(rt, from + 4u);
-    put_float(rt, hit + 4u, y0 + psp_mul(best, float_at(rt, to + 4u) - y0));
-    put(rt, hit + 0x34u, cell_index);
-    const float z0 = float_at(rt, from + 8u);
-    const float z1 = float_at(rt, to + 8u);
-    put(rt, hit + 0x30u, triangle);
-    put_float(rt, hit + 8u, z0 + psp_mul(best, z1 - z0));
+    put_float(game, hit, p.x + psp_mul(dx, best));
+    const float y0 = float_at(game, from + 4u);
+    put_float(game, hit + 4u, y0 + psp_mul(best, float_at(game, to + 4u) - y0));
+    put(game, hit + 0x34u, cell_index);
+    const float z0 = float_at(game, from + 8u);
+    const float z1 = float_at(game, to + 8u);
+    put(game, hit + 0x30u, triangle);
+    put_float(game, hit + 8u, z0 + psp_mul(best, z1 - z0));
     const u32 corner_a = vertex(triangle, 0u);
     const u32 corner_b = vertex(triangle, 1u);
     const u32 corner_c = vertex(triangle, 2u);
     for (u32 axis = 0u; axis < 12u; axis += 4u) {
-        const float fa = float_at(rt, corner_a + axis);
-        const float fb = float_at(rt, corner_b + axis);
-        const float fc = float_at(rt, corner_c + axis);
+        const float fa = float_at(game, corner_a + axis);
+        const float fb = float_at(game, corner_b + axis);
+        const float fc = float_at(game, corner_c + axis);
         float low;
         float high;
         if (fa < fb) {
@@ -147,19 +150,19 @@ void func_08903B30(Runtime &rt, AllegrexContext &ctx) {
             low = fb < fc ? fb : fc;
             high = fa < fc ? fc : fa;
         }
-        float value = float_at(rt, hit + axis);
+        float value = float_at(game, hit + axis);
         if (high < value) value = high;
         if (low < value) low = value;
-        put_float(rt, hit + axis, low);
+        put_float(game, hit + axis, low);
     }
     const u32 record = triangles + triangle * 12u;
-    put(rt, hit + 0xCu, u8_at(rt, record + 6u) & 0x1Fu);
-    put(rt, hit + 0x10u, u8_at(rt, record + 7u));
+    put(game, hit + 0xCu, u8_at(game, record + 6u) & 0x1Fu);
+    put(game, hit + 0x10u, u8_at(game, record + 7u));
     const float scale = 1.0f / (best_v + (best_u + best_w));
     const auto blend = [&](u32 offset, u32 mask, u32 step_bits) {
         const float step = float_of(step_bits);
         const auto weight = [&](u32 corner) {
-            return psp_mul(static_cast<float>(signed_of(u8_at(rt, corner + offset) & mask)), step);
+            return psp_mul(static_cast<float>(signed_of(u8_at(game, corner + offset) & mask)), step);
         };
         const float wa = weight(corner_a);
         const float wb = weight(corner_b);
@@ -172,70 +175,61 @@ void func_08903B30(Runtime &rt, AllegrexContext &ctx) {
         }
         return value;
     };
-    put_float(rt, hit + 0x14u, blend(0xEu, 0xFFu, 0x3B808081u));
-    put_float(rt, hit + 0x18u, blend(0xFu, 0x7Fu, 0x3C010204u));
+    put_float(game, hit + 0x14u, blend(0xEu, 0xFFu, 0x3B808081u));
+    put_float(game, hit + 0x18u, blend(0xFu, 0x7Fu, 0x3C010204u));
     const float inverse = 1.0f / std::sqrt((psp_mul(normal.x, normal.x) + psp_mul(normal.y, normal.y)) + psp_mul(normal.z, normal.z));
     const float nx = psp_mul(normal.x, inverse);
-    put_float(rt, hit + 0x24u, psp_mul(normal.z, inverse));
-    put_float(rt, hit + 0x1Cu, nx);
-    put_float(rt, hit + 0x20u, psp_mul(normal.y, inverse));
+    put_float(game, hit + 0x24u, psp_mul(normal.z, inverse));
+    put_float(game, hit + 0x1Cu, nx);
+    put_float(game, hit + 0x20u, psp_mul(normal.y, inverse));
     const Vec origin = at(corner_a);
-    const float offset = (psp_mul(nx, origin.x) + psp_mul(float_at(rt, hit + 0x20u), origin.y)) +
-                         psp_mul(float_at(rt, hit + 0x24u), origin.z);
-    put_float(rt, hit + 0x2Cu, best);
-    put_float(rt, hit + 0x28u, -offset);
-    give(ctx, 1u);
+    const float offset = (psp_mul(nx, origin.x) + psp_mul(float_at(game, hit + 0x20u), origin.y)) +
+                         psp_mul(float_at(game, hit + 0x24u), origin.z);
+    put_float(game, hit + 0x2Cu, best);
+    put_float(game, hit + 0x28u, -offset);
+    return 1u;
 }
 
 // a0 = result (float[3]), a1 = point, a2/a3/t0/t1 = four vertices (12-byte xyz triples): point-in-quad test with two
 // barycentric parameters at out[0]/out[1] and the point's height difference at out[2]. Returns 1 when inside, 0 otherwise.
-void func_08905594(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 point = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4);
-    const u32 fourth = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x10u);
-    const float ax = float_at(rt, first), ay = float_at(rt, first + 4u), az = float_at(rt, first + 8u);
-    const float bx = float_at(rt, second), by = float_at(rt, second + 4u), bz = float_at(rt, second + 8u);
-    const float cx = float_at(rt, third), cy = float_at(rt, third + 4u), cz = float_at(rt, third + 8u);
-    const float dx = float_at(rt, fourth), dy = float_at(rt, fourth + 4u), dz = float_at(rt, fourth + 8u);
+GT_FUNCTION(0x08905594u, func_08905594, Word, (Game &game, u32 out, u32 point, u32 first, u32 second, u32 third, u32 fourth)) {
+    Frame frame(game, 0x10u);
+    const float ax = float_at(game, first), ay = float_at(game, first + 4u), az = float_at(game, first + 8u);
+    const float bx = float_at(game, second), by = float_at(game, second + 4u), bz = float_at(game, second + 8u);
+    const float cx = float_at(game, third), cy = float_at(game, third + 4u), cz = float_at(game, third + 8u);
+    const float dx = float_at(game, fourth), dy = float_at(game, fourth + 4u), dz = float_at(game, fourth + 8u);
     const float zero = 0.0f;
     const float e_cx = cx - ax;
     const float e_cz = cz - az;
     const float e_dx = dx - bx;
     const float e_dz = dz - bz;
     if (e_cx == zero && e_cz == zero && e_dx == zero && e_dz == zero) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    const float px = float_at(rt, point), pz = float_at(rt, point + 8u);
+    const float px = float_at(game, point), pz = float_at(game, point + 8u);
     const float p_ax = px - ax;
     const float p_az = pz - az;
     const float cross_ac = psp_mul(e_cx, p_az) - psp_mul(e_cz, p_ax);
     if (zero < cross_ac) {
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    give(ctx, 0u);
     const float b_ax = bx - ax;
     const float b_az = bz - az;
     const float cross_ab = psp_mul(p_az, b_ax) - psp_mul(p_ax, b_az);
-    if (cross_ab < zero) return;
+    if (cross_ab < zero) return 0u;
     const float d_cx = dx - cx;
     const float d_cz = dz - cz;
     const float cross_cd = psp_mul(pz - cz, d_cx) - psp_mul(px - cx, d_cz);
-    if (zero < cross_cd) return;
+    if (zero < cross_cd) return 0u;
     const float cross_bd = psp_mul(e_dx, pz - bz) - psp_mul(e_dz, px - bx);
-    if (cross_bd < zero) return;
+    if (cross_bd < zero) return 0u;
     const float rel_x = d_cx - b_ax;
     const float rel_z = d_cz - b_az;
     const float edge_ab = psp_mul(p_az, rel_x) - psp_mul(p_ax, rel_z);
     if (e_cx == zero && e_cz == zero) {
         const float denominator = psp_mul(b_az, rel_x) - psp_mul(b_ax, rel_z);
-        put_float(rt, out, -cross_ab / edge_ab);
-        put_float(rt, out + 4u, edge_ab / denominator);
+        put_float(game, out, -cross_ab / edge_ab);
+        put_float(game, out + 4u, edge_ab / denominator);
     } else {
         const float term_a = psp_mul(e_cx, b_az);
         const float term_b = psp_mul(e_cz, b_ax);
@@ -249,52 +243,42 @@ void func_08905594(Runtime &rt, AllegrexContext &ctx) {
         const float scaled = psp_mul(difference, four_cross);
         const float negated = psp_mul(cross_ab, -2.0f);
         const float root = std::sqrt(psp_mul(plus, plus) + scaled);
-        put_float(rt, out + 4u, negated / (plus - root));
-        put_float(rt, out, (cross_ac + cross_ac) / (minus - root));
+        put_float(game, out + 4u, negated / (plus - root));
+        put_float(game, out, (cross_ac + cross_ac) / (minus - root));
     }
-    const float u = float_at(rt, out);
-    const float v = float_at(rt, out + 4u);
+    const float u = float_at(game, out);
+    const float v = float_at(game, out + 4u);
     const float one = 1.0f;
     const float rest_u = one - u;
     const float rest_v = one - v;
-    give(ctx, 1u);
-    const float py = float_at(rt, point + 4u);
+    const float py = float_at(game, point + 4u);
     const float height = psp_mul(psp_mul(rest_u, rest_v), ay) + psp_mul(psp_mul(u, rest_v), by) +
                          psp_mul(psp_mul(rest_u, v), cy) + psp_mul(psp_mul(u, v), dy);
-    put_float(rt, out + 8u, py - height);
+    put_float(game, out + 8u, py - height);
+    return 1u;
 }
 
 // a0 = object, a1 = argument passed on: hands the words at +4, +8, +0xC and +0x10 to 0x08905F30(pointer, a1) in turn
 // and tail-calls it with the word at +0x14.
-void func_08905F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
+GT_FUNCTION(0x08905F54u, func_08905F54, Void, (Game &game, u32 object, u32 arg)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08905F30u, {word(rt, object + 4u), arg});
-        call(rt, ctx, 0x08905F30u, {word(rt, object + 8u), arg});
-        call(rt, ctx, 0x08905F30u, {word(rt, object + 0xCu), arg});
-        call(rt, ctx, 0x08905F30u, {word(rt, object + 0x10u), arg});
-        tail_call(ctx, 0x08905F30u, {word(rt, object + 0x14u), arg});
+        Frame frame(game, 0x10u);
+        func_08905F30(game, word(game, object + 4u), arg);
+        func_08905F30(game, word(game, object + 8u), arg);
+        func_08905F30(game, word(game, object + 0xCu), arg);
+        func_08905F30(game, word(game, object + 0x10u), arg);
+        frame.close();
+        func_08905F30(game, word(game, object + 0x14u), arg);
     }
 }
 
 // a0 = object, a1 = index, a2 = passed as a1 and a2: v0 = word(object+0x30) + (0x08907D64(object, a2, a2) + a1) * 48,
 // v1 = the sum * 16.
-void func_0890804C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 offset = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 base = call(rt, ctx, 0x08907D64u, {object, third, third});
+GT_FUNCTION(0x0890804Cu, func_0890804C, Word, (Game &game, u32 object, u32 offset, u32 third)) {
+    Frame frame(game, 0x10u);
+    const u32 base = func_08907D64(game);
     const u32 index = base + offset;
-    give_pair(ctx, word(rt, object + 0x30u) + (index << 6) - (index << 4), index << 4);
+    return word(game, object + 0x30u) + (index << 6) - (index << 4);
 }
 
-} // namespace st_08903B30
 } // namespace gt::game
-
-GT_DECOMP(0x08903B30u, gt::game::st_08903B30::func_08903B30, gt::ReturnKind::Word);
-GT_DECOMP(0x08905594u, gt::game::st_08903B30::func_08905594, gt::ReturnKind::Word);
-GT_DECOMP(0x08905F54u, gt::game::st_08903B30::func_08905F54, gt::ReturnKind::Word);
-GT_DECOMP(0x0890804Cu, gt::game::st_08903B30::func_0890804C, gt::ReturnKind::Word);

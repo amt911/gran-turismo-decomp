@@ -1,0 +1,151 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0880.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+s32 trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<s32>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<s32>(value);
+}
+
+void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
+      // the delay slot of the compare
+    if (data - 0xCu == empty) return;
+    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+      // the delay slot of the branch
+    if (signed_of(references) <= 0) call_address(game, dispose, {data - 0xCu, flag});
+}
+
+// 0x08A5E164 / 0x08A5E1FC(self, target, hole, holder): adds (or subtracts, 0x08A5E1FC) the 64-bit word at holder->+0's
+// virtual slot 0x50 to self's 64-bit [s0 = +0x18, s1 = +0x1C], and func_08A5DEE8 makes the temporary at frame +0 from
+// the two halves (its a1 passed on), which the target receives. A null holder is reported as 0x08CB0080.
+u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
+    Frame frame(game, 0x30u);
+    const u32 low = word(game, self + 0x18u);
+    const u32 high = word(game, self + 0x1Cu);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const GuestResult addend = call_virtual(game, object, 0x50u, {object});
+    u32 sum_low;
+    u32 sum_high;
+    if (subtract) {
+        sum_low = low - addend.v0;
+        sum_high = high - addend.v1 - (sum_low > low ? 1u : 0u);
+    } else {
+        sum_low = low + addend.v0;
+        sum_high = high + addend.v1 + (sum_low < low ? 1u : 0u);
+    }
+    adhoc_new_long_object(game, frame.at(0u), addend.a1, sum_low, sum_high);
+    {
+        u32 temporary = frame.at(0u);
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        return gt_core_holder_destroy(game, temporary);
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x0880D148u, func_0880D148, Word, (Game &game, u32 self, u32 text)) {
+    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kStringRepDestroy = 0x08B8542Cu;
+    Frame frame(game, 0x20u);
+    const u32 target = word(game, self + 4u);
+    const u32 offset = u8_at(game, text) == 0x2Fu ? 1u : 0u;
+    func_08B85EB8(game, frame.at(4u), text + offset, frame.at(1u));
+    const u32 result = func_089A33F0(game, target, frame.at(4u));
+    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    return result;
+}
+
+GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, u32 self, u32 text)) {
+    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kStringRepDestroy = 0x08B8542Cu;
+    Frame frame(game, 0x20u);
+    const u32 target = word(game, self + 4u);
+    const u32 offset = u8_at(game, text) == 0x2Fu ? 1u : 0u;
+    func_08B85EB8(game, frame.at(4u), text + offset, frame.at(1u));
+    const u32 result = func_089A32C4(game, target, frame.at(4u));
+    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    return result;
+}
+
+// 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
+// releases the string at self->+0x64 (0x08D74FD0 / func_08B8542C), runs func_089BBAC8(self) and frees self (0x6C bytes).
+GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, u32 self)) {
+    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kStringRepDestroy = 0x08B8542Cu;
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CC7808u);
+    put(game, self + 0x38u, 0x08CC79A4u);
+    gt_core_holder_destroy(game, self + 0x68u);
+    release_cell(game, word(game, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_089BBAC8(game, self);
+    func_08A5BC54(game, self);
+}
+
+// 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
+// and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / func_08B8542C), runs func_089B8884(self + 0xE8)
+// and func_0896BC0C(self).
+GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, u32 self)) {
+    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kStringRepDestroy = 0x08B8542Cu;
+    Frame frame(game, 0x20u);
+    put(game, self, 0x08CB9A00u);
+    put(game, self + 0x38u, 0x08CB9C58u);
+    gt_core_holder_destroy(game, self + 0x10Cu);
+    gt_core_holder_destroy(game, self + 0x108u);
+    release_cell(game, word(game, self + 0x104u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_089B8884(game, self + 0xE8u);
+    return func_0896BC0C(game, self);
+}
+
+// 0x08A238A8(self): for each of the two objects at self + 0x5C and self + 0x60, when present: func_08ABB72C(f12 =
+// self->+0x74 for the first, +0x80 for the second), func_08ABB6D4(f12, f13 = +0x7C / +0x84, +0x88) and
+// func_08ABB6A4(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
+GT_FUNCTION(0x08A238A8u, func_08A238A8, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        u32 object = word(game, self + 0x5Cu);
+        if (object != 0u) {
+            func_08ABB72C(game, object, float_at(game, self + 0x74u));
+            object = word(game, self + 0x5Cu);
+            func_08ABB6D4(game, object, float_at(game, self + 0x78u), float_at(game, self + 0x7Cu));
+            object = word(game, self + 0x5Cu);
+            func_08ABB6A4(game, object, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+        }
+        object = word(game, self + 0x60u);
+        if (object == 0u) {
+            return;
+        }
+        func_08ABB72C(game, object, float_at(game, self + 0x80u));
+        object = word(game, self + 0x60u);
+        func_08ABB6D4(game, object, float_at(game, self + 0x84u), float_at(game, self + 0x88u));
+    }
+    func_08ABB6A4(game, word(game, self + 0x60u), static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+}
+
+GT_FUNCTION(0x08A5E164u, func_08A5E164, Word, (Game &game, u32 self, u32 target, u32, u32 holder)) {
+    return value_add_sub(game, self, target, holder, false);
+}
+
+GT_FUNCTION(0x08A5E1FCu, func_08A5E1FC, Word, (Game &game, u32 self, u32 target, u32, u32 holder)) {
+    return value_add_sub(game, self, target, holder, true);
+}
+
+} // namespace gt::game

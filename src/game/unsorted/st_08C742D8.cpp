@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C742D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -44,22 +47,25 @@ void func_08C74398(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, block);
 }
 
-// Calls guest::strlen(a2) and tail-calls 0x08C752BC with the caller's arguments (a0, a1, a2) and the length as a3.
-void func_08C7546C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    u32 length;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        length = call(rt, ctx, guest::strlen, {count});
-    }
-    tail_call(ctx, 0x08C752BCu, {string, position, count, length});
-}
-
 } // namespace st_08C742D8
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C742D8;
+
+// Calls guest::strlen(a2) and tail-calls 0x08C752BC with the caller's arguments (a0, a1, a2) and the length as a3.
+GT_FUNCTION(0x08C7546Cu, func_08C7546C, Word, (Game &game, u32 string, u32 position, u32 count)) {
+    u32 length;
+    {
+        Frame frame(game, 0x10u);
+        const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+        length = gt_libc_strlen(game, count);
+    }
+    return func_08C752BC(game, string, position, count, length);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08C74398u, gt::game::st_08C742D8::func_08C74398, gt::ReturnKind::Word);
-GT_DECOMP(0x08C7546Cu, gt::game::st_08C742D8::func_08C7546C, gt::ReturnKind::Word);

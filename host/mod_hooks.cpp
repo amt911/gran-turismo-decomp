@@ -1,5 +1,6 @@
 #include "mod_hooks.hpp"
 
+#include "direct_call.hpp"
 #include "mod_camera.hpp"
 #include "mod_services.hpp"
 #include "tilt_free.hpp"
@@ -177,6 +178,7 @@ bool install_hook(psprecomp::Runtime &rt, std::uint32_t address, GtHookFn fn, Ho
     const std::string name = "mod:" + owner.mod_id;
     chains().emplace(address, Chain{original, {Link{fn, std::move(owner)}}});
     rt.register_function(address, &trampoline, name);
+    hold_direct_calls(address, true);  // decompiled callers go through the dispatcher too, or the hook would not see them
     return true;
 }
 
@@ -229,6 +231,7 @@ void remove_hooks_for(psprecomp::Runtime &rt, const GtMod *mod) {
         links.erase(std::remove_if(links.begin(), links.end(), [mod](const Link &l) { return l.owner.mod == mod; }), links.end());
         if (links.empty()) {
             rt.register_function(it->first, it->second.original, "mod:removed");
+            hold_direct_calls(it->first, false);
             it = chains().erase(it);
         } else {
             ++it;

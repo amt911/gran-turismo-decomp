@@ -52,17 +52,6 @@ Words call_words(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return Words{result.v0, result.v1};
 }
 
-// `lw v0, off(vtable); jalr v0`: v1 = the table, v0 = the slot's function before the call, arguments in a0 onwards.
-// Afterwards v0 / v1 / f0 are the callee's, as after the `jalr`.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
-                         std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-
 // The callee-saved registers a body keeps state in (s0 onwards): the original puts the caller's back on every exit.
 template <unsigned Count>
 struct SavedS {
@@ -87,34 +76,6 @@ struct SavedFp {
     SavedFp &operator=(const SavedFp &) = delete;
 };
 
-// A run of lwl/lwr or lwc1/swc1 pairs is one unaligned word copy.
-void copy_bytes(Runtime &rt, u32 to, u32 from, u32 bytes) {
-    for (u32 i = 0u; i < bytes; i += 4u) put(rt, to + i, word(rt, from + i));
-}
-
-// The `ext` instruction: `size` bits of `value` from bit `position` up.
-u32 bits(u32 value, unsigned position, unsigned size) { return (value >> position) & ((1u << size) - 1u); }
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08B03448: the closest approach of two 2-D segments, both parameters clamped into [0,1].
-// f22 = d(a1,a1), f21 = d(a3,a3), f24 = d(a1,&tmp), f23 = d(a3,&tmp) through 0x08BBBEC4 (float results). The three
-// degenerate cases write zeros (out1 = t0, out2 = t1); the general one solves for out1's parameter and recomputes
-// out2's from it. The 0x08BAC270 / 0x08BAC428 pair only fills a stack temporary. v0 ends as the last call's.
-float clamp01(float x) {
-    if (x < 0.0f) return 0.0f;
-    if (!(x < 1.0f)) return 1.0f;
-    return x;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08AEF1D0 (a0 = selector, a1 = source values): fixed-point (12-bit fraction) geometry setup.
-// s3 = a0 (mode at +0x18, index at +0x1C), s1 = a1. The two 0x08AF0E9C lookups scale a1's +4 / +8; a table entry at
-// 0x08CE09D0 picked by 2*[a1+0x24] + [a1+0x1C] scales them again; 0x08AD9860 picks between the two (when it answers 0
-// they are averaged); then the mode selects which block of state (0x08D41AD0 rows and the pointer at +0x4B0) gets the
-// results.
-s32 mul32(s32 a, s32 b) { return static_cast<s32>(static_cast<u32>(a) * static_cast<u32>(b)); }
-s32 fixed12(s32 a, s32 b) { return mul32(a, b) >> 12; }
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x089164E8 (a0 = object, a1 = a 4-row matrix to fill, f12 = a scale): builds two anchors through 0x088D32E0 (the
 // second at scale + 1), a basis from their cross product (0x08B4A8D4), the up vector, the normalised anchor
@@ -130,31 +91,6 @@ s32 fixed12(s32 a, s32 b) { return mul32(a, b) >> 12; }
 // fields are updated from them. Audio-like update: the exits are 1 (busy) or whether +4 of the record is set.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08BE1DA4 (a0 = object): destructor with intrusive reference counts. The vtable 0x08CC68D0 goes in first, then the
-// shared holders at +0x68, +0x4C, +0x44, +0x3C and +0x2C have their +4 and +8 counts decremented, each reaching 0
-// running the virtuals at vtable +8 / +0xC. The +0x50 buffer is freed (0x08B93554) unless it is the 0x08D75298
-// sentinel or 0x08B60804(buffer - 4, -1) still counts users. The +0x24 holder is released through +8 / vtable +0xC
-// only, and 0x08B64654(this) closes. v0 is that last call's.
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    const u32 users = word(rt, object + 4u);
-    put(rt, object + 4u, users - 1u);
-    if (users != 1u) return;
-    call_virtual(rt, ctx, object, 8u, {object});
-    const u32 counters = word(rt, object + 8u);
-    put(rt, object + 8u, counters - 1u);
-    if (counters != 1u) return;
-    call_virtual(rt, ctx, object, 0xCu, {object});
-}
-void release_holder_tail(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    const u32 users = word(rt, object + 8u);
-    put(rt, object + 8u, users - 1u);
-    if (users != 1u) return;
-    call_virtual(rt, ctx, object, 0xCu, {object});
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // 0x08B6D284 (a0:a1 = a double, a2:a3 = another, t0 = a flag): a chain of 64-bit operations. A magnitude at or below
 // 0x3E3FFFFF asks 0x08B71DC8 first; a non-zero answer (and the > case always) runs the 0x08B71394 / 0x08B712B0 /
 // 0x08B71328 chain with the 64-bit constants at 0x08CB68A0..0x08CB68D4; t0 == 0 takes a shorter chain. v0:v1 is the
@@ -165,78 +101,6 @@ void release_holder_tail(Runtime &rt, AllegrexContext &ctx, u32 object) {
 // and 2 compare the angles with the float at *(a0+8)+0x6C4; any other mode compares f13 <= f12 and the flags, and the
 // long path asks the virtual at *(*(a0+0x1C))+0x18, computes an angle through 0x088DF13C / 0x088BC0C4 / 0x0893C60C
 // and tests its magnitude against 0.2778 and 1.0472. v0 = the mode, or 0 / 1 / 2 as the tests decide.
-
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08902C00 and 0x08905000 are one body (0x08902C00 here; a0 = a float pair out, a1/a2/a3/t0 = three 0x28-byte
-// geometry structs): 0x08905594 picks the edge pair; the distance at +0x24 of the two structs folds into +0x48 of a
-// local record; then the gap is measured as two cross products, a scale and a length (0x08B4AA68, 0x08B4A5E8,
-// 0x08B4AA34, 0x08B4A720). out[0] = sqrt(length) * (record[3] - 1 on the edge-pair path, record[3] otherwise);
-// out[1] = the folded distance, or -1 when the wrap's check fails. v0 = the output pointer.
-void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg_a2, u32 arg_a3, u32 arg_t0) {
-    SavedS<8> saved(ctx);
-    SavedFp saved_fp(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 record = frame.at(0x48u);
-    const u32 other_vec = frame.at(0x54u);
-    const u32 measure_vec = frame.at(0x60u);
-    u32 selector = call(rt, ctx, 0x08905594u, {record, arg_a2, arg_a3, arg_t0, arg_a3 + 0x0Cu, arg_t0 + 0x0Cu});
-    if (selector == 0u) {
-        if (call(rt, ctx, 0x08905594u,
-                 {record, arg_a2, arg_a3 + 0x0Cu, arg_t0 + 0x0Cu, arg_a3 + 0x18u, arg_t0 + 0x18u}) == 0u) {
-            put_float(rt, out, 0.0f);
-            put_float(rt, out + 4u, -1.0f);
-            ctx.gpr[2] = out;
-            return;
-        }
-    }
-    float wrapped = -1.0f;
-    const float reach = float_at(rt, record);
-    if (std::fabs(reach) < std::bit_cast<float>(0x7F7FFFFFu)) {
-        const float limit = float_at(rt, arg_a3 + 0x24u);
-        const float scale = float_at(rt, arg_a1 + 0x14u);
-        float value = float_at(rt, arg_t0 + 0x24u);
-        if (value < limit) value += scale;
-        value -= limit;
-        wrapped = limit + value * reach;
-        if (scale < wrapped) wrapped -= scale;
-    }
-    const auto measure = [&](u32 first, u32 second, u32 third) {
-        copy_bytes(rt, second, first, 0x0Cu);
-        call_keep(rt, ctx, 0x08B4A5E8u, {second}, {reach});
-        copy_bytes(rt, third, other_vec, 0x0Cu);
-        call(rt, ctx, 0x08B4AA34u, {third, third, second});
-        copy_bytes(rt, measure_vec, third, 0x0Cu);
-        return call_float(rt, ctx, 0x08B4A720u, {measure_vec});
-    };
-    float result;
-    if (selector != 0u) {
-        const u32 first = frame.at(0x24u);
-        put_float(rt, frame.at(0x2Cu), float_at(rt, arg_t0 + 0x14u) - float_at(rt, arg_t0 + 0x08u));
-        put_float(rt, frame.at(0x5Cu), float_at(rt, arg_a3 + 0x14u) - float_at(rt, arg_a3 + 0x08u));
-        put_float(rt, other_vec, float_at(rt, arg_a3 + 0x0Cu) - float_at(rt, arg_a3 + 0x00u));
-        put_float(rt, frame.at(0x24u), float_at(rt, arg_t0 + 0x0Cu) - float_at(rt, arg_t0 + 0x00u));
-        put(rt, frame.at(0x58u), 0u);
-        put(rt, frame.at(0x28u), 0u);
-        call(rt, ctx, 0x08B4AA68u, {first, first, other_vec});
-        result = std::sqrt(measure(frame.at(0x24u), frame.at(0x30u), frame.at(0x3Cu))) *
-                 (float_at(rt, frame.at(0x4Cu)) - 1.0f);
-    } else {
-        const u32 first = frame.at(0x00u);
-        const float from = float_at(rt, arg_a3 + 0x0Cu);
-        put_float(rt, frame.at(0x5Cu), float_at(rt, arg_a3 + 0x20u) - float_at(rt, arg_a3 + 0x14u));
-        put_float(rt, frame.at(0x08u), float_at(rt, arg_t0 + 0x20u) - float_at(rt, arg_t0 + 0x14u));
-        put_float(rt, other_vec, float_at(rt, arg_a3 + 0x18u) - from);
-        put_float(rt, frame.at(0x00u), float_at(rt, arg_t0 + 0x18u) - float_at(rt, arg_t0 + 0x0Cu));
-        put(rt, frame.at(0x58u), 0u);
-        put(rt, frame.at(0x04u), 0u);
-        call(rt, ctx, 0x08B4AA68u, {first, first, other_vec});
-        result = std::sqrt(measure(frame.at(0x00u), frame.at(0x0Cu), frame.at(0x18u))) *
-                 float_at(rt, frame.at(0x4Cu));
-    }
-    put_float(rt, out, result);
-    put_float(rt, out + 4u, wrapped);
-    ctx.gpr[2] = out;
-}
 
 } // namespace
 } // namespace new_batch_main_696

@@ -1,0 +1,192 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/vfpu.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
+
+// vscl where the scalar is the destination operand of the multiply, as the original compiles it (both NaNs give the scalar).
+inline void scale_with_scalar(Game &game, u32 destination, u32 source, u32 scalar, u32 length) {
+    auto &context = (game).ctx;
+    float from[4]{}, scalar_value[4]{};
+    context.read_vfpu_vector_with_source_prefix(from, source, length, 0u);
+    scalar_value[0] = float_of(context.vfpu_scalar_bits(scalar & 0x7Fu));
+    const u32 original_prefix = context.vfpu_ctrl[1];
+    context.vfpu_ctrl[1] = original_prefix & ~0xFFu;
+    context.apply_vfpu_source_prefix(scalar_value, length, 1u);
+    context.vfpu_ctrl[1] = original_prefix;
+    float result[4]{};
+    for (u32 lane = 0u; lane < length; ++lane) {
+        const u32 source_bits = bits_of(from[lane]);
+        const u32 scalar_bits = bits_of(scalar_value[lane]);
+        const bool source_nan = (source_bits & 0x7F800000u) == 0x7F800000u && (source_bits & 0x007FFFFFu) != 0u;
+        const bool scalar_nan = (scalar_bits & 0x7F800000u) == 0x7F800000u && (scalar_bits & 0x007FFFFFu) != 0u;
+        if (source_nan && scalar_nan)
+            result[lane] = float_of((lane == 0u ? scalar_bits : source_bits) | 0x00400000u);
+        else
+            result[lane] = from[lane] * scalar_value[lane];
+    }
+    context.write_vfpu_vector_with_destination_prefix(result, destination, length);
+}
+
+// Binary vector operation where the source is the destination operand of the host instruction (both NaNs give the source).
+inline void binary_from_source(Game &game, vfpu::Binary operation, u32 destination, u32 source, u32 target, u32 length) {
+    auto &context = (game).ctx;
+    float from[4]{}, against[4]{}, result[4]{};
+    context.read_vfpu_vector_with_source_prefix(from, source, length, 0u);
+    context.read_vfpu_vector_with_source_prefix(against, target, length, 1u);
+    for (u32 lane = 0u; lane < length; ++lane) {
+        const u32 source_bits = bits_of(from[lane]);
+        const u32 target_bits = bits_of(against[lane]);
+        const bool source_nan = (source_bits & 0x7F800000u) == 0x7F800000u && (source_bits & 0x007FFFFFu) != 0u;
+        const bool target_nan = (target_bits & 0x7F800000u) == 0x7F800000u && (target_bits & 0x007FFFFFu) != 0u;
+        if (source_nan && target_nan) {
+            result[lane] = float_of(source_bits | 0x00400000u);
+        } else {
+            switch (operation) {
+            case vfpu::Binary::Add: result[lane] = from[lane] + against[lane]; break;
+            case vfpu::Binary::Sub: result[lane] = from[lane] - against[lane]; break;
+            case vfpu::Binary::Mul: result[lane] = from[lane] * against[lane]; break;
+            default: result[lane] = from[lane] / against[lane]; break;
+            }
+        }
+    }
+    context.write_vfpu_vector_with_destination_prefix(result, destination, length);
+}
+
+// func_08B4F174 helper: starts the rotation about the second axis from `angle` (f12), optionally loading the
+// input matrix `matrix`; the trig coefficients are at `coefficients`. Leaves v0 as lui_of(coefficients).
+void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool load_matrix = true) {
+    low_word_before(game, bits_of(angle));
+    vfpu::constant(game.ctx, 0x00u, 1u, 8u);
+    vfpu::load_half(game.ctx, 0x44u, 0x3800u);
+    vfpu::constant(game.ctx, 0x20u, 1u, 9u);
+    vfpu::move_to(game.ctx, bits_of(angle), 0x24u);
+    vfpu::constant(game.ctx, 0x40u, 1u, 6u);
+    vfpu::constant(game.ctx, 0x60u, 1u, 15u);
+    binary_from_source(game, vfpu::Binary::Sub, 0x04u, 0x24u, 0x00u, 1u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x40u, 0x40u, 0x44u, 1u);
+    low_word_before(game, lui_of(coefficients));
+    if (load_matrix)
+        for (u32 column = 0u; column < 4u; ++column)
+            vfpu::load_quad(game.rt, game.ctx, 8u + column, matrix + 0x10u * column);
+    vfpu::load_quad(game.rt, game.ctx, 0x01u, coefficients);
+    vfpu::unary(game.ctx, 1u, 0x04u, 0x04u, 2u);
+    vfpu::scale(game.ctx, 0x44u, 0x04u, 0x40u, 2u);
+    vfpu::float_to_int(game.ctx, 17u, 0x44u, 0x44u, 0u, 2u);
+    vfpu::int_to_float(game.ctx, 0x44u, 0x44u, 0u, 2u);
+    vfpu::scale(game.ctx, 0x44u, 0x44u, 0x60u, 2u);
+    vfpu::prefix(game.ctx, 1u, 0xE5u);
+    binary_from_source(game, vfpu::Binary::Sub, 0x04u, 0x04u, 0x00u, 2u);
+    binary_from_source(game, vfpu::Binary::Sub, 0x04u, 0x04u, 0x44u, 2u);
+    vfpu::unary(game.ctx, 1u, 0x04u, 0x04u, 2u);
+    vfpu::prefix(game.ctx, 1u, 0xE0u);
+    binary_from_source(game, vfpu::Binary::Sub, 0x04u, 0x04u, 0x00u, 2u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x00u, 0x04u, 0x04u, 2u);
+    scale_with_scalar(game, 0x44u, 0x00u, 0x61u, 2u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x40u, 0x00u, 0x04u, 2u);
+    vfpu::prefix(game.ctx, 1u, 0xE0u);
+    binary_from_source(game, vfpu::Binary::Add, 0x44u, 0x44u, 0x41u, 2u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x44u, 0x44u, 0x00u, 2u);
+    vfpu::prefix(game.ctx, 1u, 0xE5u);
+    binary_from_source(game, vfpu::Binary::Add, 0x44u, 0x44u, 0x01u, 2u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x44u, 0x44u, 0x00u, 2u);
+    vfpu::prefix(game.ctx, 1u, 0xE0u);
+    binary_from_source(game, vfpu::Binary::Add, 0x44u, 0x44u, 0x01u, 2u);
+    binary_from_source(game, vfpu::Binary::Mul, 0x44u, 0x44u, 0x40u, 2u);
+}
+
+} // namespace
+
+// 0x08B3177C (self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
+// time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
+GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 state = word(game, self + 0xCu);
+    if (static_cast<s32>(state) < 0) return;
+    const u32 pending = u8_at(game, self + 8u);
+    const u32 lock = self + 0x8FCu;
+    if (pending != 0u) {
+        put8(game, self + 8u, 0u);
+        frame.close();
+        func_08B3027C(game, self);
+        return;
+    }
+    gt_libc_page_heap_heap_lock(game, lock);
+    bool expired = false;
+    if (u8_at(game, self + 5u) == 0u && s32_at(game, self + 0x12A8u) < 0) {
+        const u64 time = func_08B2E05C(game);
+        const u32 low = static_cast<u32>(time);
+        const s32 high = static_cast<s32>(time >> 32);
+        const s32 limit_high = static_cast<s32>(word(game, self + 0x12B4u));
+        if (limit_high < high) {
+            expired = true;
+        } else if (limit_high == high) {
+            expired = word(game, self + 0x12B0u) < low;
+        }
+    }
+    bool restart = expired;
+    gt_libc_page_heap_heap_unlock(game, lock);
+    if (!expired) {
+        const u32 timed = u8_at(game, self + 0x9648u);
+        if (timed != 0u) {
+            const u64 now = func_08B2E05C(game);
+            const u32 now_low = static_cast<u32>(now);
+            const u32 now_high = static_cast<u32>(now >> 32);
+            const u32 start_low = word(game, self + 0x9640u);
+            const u32 start_high = word(game, self + 0x9644u);
+            u32 low = now_low - start_low;
+            const u32 borrow = now_low < low ? 1u : 0u;
+            u32 high = now_high - start_high - borrow;
+            const u32 sign = static_cast<u32>(static_cast<s32>(high) >> 31);
+            low ^= sign;
+            high ^= sign;
+            const u32 magnitude_low = low - sign;
+            const u32 carry = low < magnitude_low ? 1u : 0u;
+            const s32 magnitude_high = static_cast<s32>(high - sign - carry);
+            if (magnitude_high > 0) {
+                restart = true;
+            } else if (magnitude_high == 0) {
+                const u32 over = 0x00989680u < magnitude_low ? 1u : 0u;
+                restart = over != 0u;
+            }
+        }
+    }
+    if (restart) {
+        func_08B2F70C(game, self, 8u);
+        frame.close();
+        func_08B3027C(game, self);
+        return;
+    }
+    frame.close();
+    func_08B31600(game, self);
+}
+
+// func_08B4F174(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
+// func_08B4F3B0 without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
+GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, u32 matrix, float angle)) {
+    rotation_start(game, matrix, angle, 0x08CB69F0u, false);
+    binary_from_source(game, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
+    vfpu::prefix(game.ctx, 0u, 0x4A001u);
+    vfpu::unary(game.ctx, 0u, 0x00u, 0x04u, 4u);
+    vfpu::unit(game.ctx, 0x01u, 4u);
+    vfpu::prefix(game.ctx, 0u, 0x0A010u);
+    vfpu::unary(game.ctx, 0u, 0x02u, 0x04u, 4u);
+    vfpu::unit(game.ctx, 0x03u, 4u);
+    vfpu::store_quad(game.rt, game.ctx, 3u, matrix + 0x30u);
+    vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
+    vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
+    vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
+    return lui_of(0x08CB69F0u);
+}
+
+} // namespace gt::game

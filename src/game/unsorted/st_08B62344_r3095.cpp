@@ -12,13 +12,6 @@ namespace {
 
 // The ios part of a stream (its virtual base): the offset is stored at table - 0xC.
 static u32 ios_of_r3095(Runtime &rt, u32 stream) { return stream + word(rt, word(rt, stream) - 0xCu); }
-// Calls a guest function with the ra the original jal would leave (the fuzz header's call_guest keeps the caller's ra).
-static GuestResult call_with_return_r3095(Runtime &rt, AllegrexContext &ctx, u32 function, u32 return_address,
-                                          std::initializer_list<u32> arguments) {
-    ctx.gpr[31] = return_address;
-    return call_full(rt, ctx, function, arguments);
-}
-
 } // namespace
 
 // Stream insertion of a number: stream (a0), value (a2, a3) formatted by the num_put facet at ios+0x80 (virtual +0x14, or +0x18

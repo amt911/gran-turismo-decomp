@@ -1,0 +1,61 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases one reference to the string whose characters are at word(slot); the header lies 0xC bytes before them.
+void release_string(Game &game, u32 slot) {
+    const u32 data = word(game, slot);
+    const u32 header = data - 0xCu;
+    if (header == 0x08D75298u) return;
+    if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B93554(game, header);
+}
+
+// Reads one record from `data`; when its count is positive, builds a 0x7C-byte object for it and attaches it to the owner.
+void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u32)) {
+    Frame frame(game, 0x50u);
+    const u32 reader = frame.at(0x8u);
+    func_08AB85F0(game, reader, data);
+    const u32 name_index = func_08AB856C(game, reader);
+    const u32 kind = func_08AB856C(game, reader);
+    const u32 first = func_088755B4(game, owner, func_08AB856C(game, reader));
+    const u32 second = func_08875584(game, owner, func_08AB856C(game, reader));
+    const u32 flag = func_08AB856C(game, reader);
+    if (static_cast<s32>(word(game, frame.at(0x10u))) > 0) {
+        const u32 list = word(game, owner);
+        const u32 object = static_cast<u32>(func_08B62344(game, 0x7Cu));
+        func_0887FFBC(game, object, kind, list);
+        func_08875418(game, owner, object, first, second, flag);
+        func_0886C798(game, frame.at(0x4u), word(game, owner), name_index);
+        attach(game, object, word(game, frame.at(0x4u)));
+        func_0886ADEC(game, object, 1u);
+        func_0886B2E8(game, word(game, owner), object);
+        release_string(game, frame.at(0x4u));
+    }
+    release_string(game, frame.at(0x8u));
+}
+
+} // namespace
+
+// Reads a record from `data` for `owner`; the new object is attached with func_0887F7C8.
+GT_FUNCTION(0x08879E14u, func_08879E14, Void, (Game &game, u32 owner, u32 data)) {
+    read_record(game, owner, data, func_0887F7C8);
+}
+
+// Reads a record from `data` for `owner`; func_0887F870 takes only the new object.
+GT_FUNCTION(0x0887A0D8u, func_0887A0D8, Void, (Game &game, u32 owner, u32 data)) {
+    read_record(game, owner, data, [](Game &inner, u32 object, u32) { func_0887F870(inner, object); });
+}
+
+} // namespace gt::game

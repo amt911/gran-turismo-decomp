@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08BD64D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/functions/08BD.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -98,231 +106,181 @@ static void step_object_146(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
+} // namespace st_08BD64D4
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BD64D4;
+
 // Destructor of the object in a0: drops one use of the shared state at +0x10 (or, with no count at +0x2C, tears the state
 // down), then continues in the base destructor 0x08BAEF88.
-void func_08BD64D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, u32 self)) {
     {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 state = word(rt, self + 0x10u);
-        put(rt, self, 0x08CC5648u);
-        give(ctx, 0x08CC5648u);
-        call(rt, ctx, 0x08B34888u, {state});
-        const u32 uses = word(rt, state + 0x2Cu);
+        Frame frame(game, 0x20u);
+        const u32 state = word(game, self + 0x10u);
+        put(game, self, 0x08CC5648u);
+        func_08B34888(game, state);
+        const u32 uses = word(game, state + 0x2Cu);
         if (uses == 0u) {
-            give(ctx, uses);
-            call(rt, ctx, 0x08B34B24u, {state});
-            const u32 held = word(rt, state + 0x38u);
+            func_08B34B24(game, state);
+            const u32 held = word(game, state + 0x38u);
             if (held != 0u) {
-                call_virtual(rt, ctx, held, 0u, {held, word(rt, state + 0x34u)});
-                put(rt, state + 0x38u, 0u);
-                put(rt, state + 0x34u, 0u);
+                call_virtual(game, held, 0u, {held, word(game, state + 0x34u)});
+                put(game, state + 0x38u, 0u);
+                put(game, state + 0x34u, 0u);
             }
-            call(rt, ctx, 0x08B28BE0u, {state});
-            call(rt, ctx, 0x08B64654u, {state});
+            func_08B28BE0(game);
+            func_08B64654(game, state);
         } else {
             u32 object = 0u;
             u32 owner = 0u;
-            const u32 left = word(rt, state + 0x2Cu) - 1u;
-            put(rt, state + 0x2Cu, left);
-            give(ctx, left);
-            if (word(rt, state + 0x2Cu) == 0u) {
-                const u32 pointer = word(rt, state + 0x34u);
+            const u32 left = word(game, state + 0x2Cu) - 1u;
+            put(game, state + 0x2Cu, left);
+            if (word(game, state + 0x2Cu) == 0u) {
+                const u32 pointer = word(game, state + 0x34u);
                 if (pointer != 0u) {
-                    owner = word(rt, state + 0x38u);
+                    owner = word(game, state + 0x38u);
                     object = pointer;
-                    put(rt, state + 0x34u, 0u);
-                    put(rt, state + 0x38u, 0u);
+                    put(game, state + 0x34u, 0u);
+                    put(game, state + 0x38u, 0u);
                 }
-                const u32 flag = u8_at(rt, state + 0x30u);
-                give(ctx, flag);
-                if (flag != 0u) call(rt, ctx, 0x08B34C1Cu, {state});
+                const u32 flag = u8_at(game, state + 0x30u);
+                if (flag != 0u) func_08B34C1C(game, state);
             }
-            call(rt, ctx, 0x08B34B24u, {state});
-            if (object != 0u) call_virtual(rt, ctx, object, 8u, {object});
-            if (owner != 0u) call_virtual(rt, ctx, owner, 0u, {owner, object});
+            func_08B34B24(game, state);
+            if (object != 0u) call_virtual(game, object, 8u, {object});
+            if (owner != 0u) call_virtual(game, owner, 0u, {owner, object});
         }
     }
-    tail_call(ctx, 0x08BAEF88u, {self});
-}
-
-// Runs the bound method of the object in a0 once (see run_once_146).
-void func_08BD6860(Runtime &rt, AllegrexContext &ctx) {
-    run_once_146(rt, ctx);
-}
-
-// One step of the object in a0 for the request in a1 (see step_object_146).
-void func_08BD6A6C(Runtime &rt, AllegrexContext &ctx) {
-    step_object_146(rt, ctx);
-}
-
-// Runs the bound method of the object in a0 once (see run_once_146).
-void func_08BD6E64(Runtime &rt, AllegrexContext &ctx) {
-    run_once_146(rt, ctx);
-}
-
-// One step of the object in a0 for the request in a1 (see step_object_146).
-void func_08BD7070(Runtime &rt, AllegrexContext &ctx) {
-    step_object_146(rt, ctx);
+    return func_08BAEF88(game, self);
 }
 
 // Builds in a0 a pair {created object, shared wrapper} from the source pair a1 {object, shared block}; a2 and a3 go to the
 // creator 0x089625E0. An empty source gives an empty pair. Returns a0.
-void func_08BD75B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 extra = argument(ctx, 2);
-    const u32 option = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, source);
+GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, u32 destination, u32 source, u32 extra, u32 option)) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, source);
     if (object == 0u) {
-        put(rt, destination, 0u);
-        put(rt, destination + 4u, 0u);
-        give(ctx, destination);
+        put(game, destination, 0u);
+        put(game, destination + 4u, 0u);
         return;
     }
-    const u32 created = call(rt, ctx, 0x089625E0u, {object, extra, option});
-    const u32 shared = word(rt, source + 4u);
-    const u32 held = word(rt, source);
-    retain_block(rt, ctx, shared);
-    put(rt, destination, created);
+    const u32 created = func_089625E0(game, object, extra, option);
+    const u32 shared = word(game, source + 4u);
+    const u32 held = word(game, source);
+    retain_block(game, shared);
+    put(game, destination, created);
     const u32 slot = destination + 4u;
     if (shared != 0u) {
-        count_up(rt, ctx, shared + 4u);
-        count_up(rt, ctx, shared + 4u);
+        count_up(game, shared + 4u);
+        count_up(game, shared + 4u);
     }
-    const u32 wrapper = call(rt, ctx, 0x08B62344u, {0x18u});
-    put(rt, wrapper + 4u, 1u);
-    put(rt, wrapper, 0x08CC2FA8u);
-    put(rt, wrapper + 8u, 1u);
-    put(rt, wrapper + 0xCu, created);
-    put(rt, wrapper + 0x10u, held);
-    put(rt, wrapper + 0x14u, shared);
-    retain_block(rt, ctx, shared);
-    put(rt, slot, wrapper);
-    release_block(rt, ctx, shared);
-    const u32 stored = word(rt, slot);
-    if (stored == 0u) call(rt, ctx, 0x0896264Cu, {held, created});
-    release_block(rt, ctx, shared);
-    call(rt, ctx, 0x08B8E380u, {slot, created, created});
-    release_block(rt, ctx, shared);
-    give(ctx, destination);
+    const u32 wrapper = static_cast<u32>(func_08B62344(game, 0x18u));
+    put(game, wrapper + 4u, 1u);
+    put(game, wrapper, 0x08CC2FA8u);
+    put(game, wrapper + 8u, 1u);
+    put(game, wrapper + 0xCu, created);
+    put(game, wrapper + 0x10u, held);
+    put(game, wrapper + 0x14u, shared);
+    retain_block(game, shared);
+    put(game, slot, wrapper);
+    release_block(game, shared);
+    const u32 stored = word(game, slot);
+    if (stored == 0u) func_0896264C(game, held, created);
+    release_block(game, shared);
+    func_08B8E380(game, slot, created, created);
+    release_block(game, shared);
 }
 
 // Insertion sort of the 8-byte pairs in [a0, a1), ordered by the string their first word points to. a2 is a comparator byte.
-void func_08BDA574(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    put8(rt, frame.at(0x10u), argument(ctx, 2));
+GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, u32 first, u32 last, u32 a2)) {
+    Frame frame(game, 0x40u);
+    put8(game, frame.at(0x10u), a2);
     if (first == last) return;
     for (u32 element = first + 8u; element != last; element += 8u) {
-        const u32 key = word(rt, element);
-        const u32 head = word(rt, first);
-        const u32 value = word(rt, element + 4u);
-        if (signed_of(call(rt, ctx, guest::strcmp, {key, head})) >= 0) {
-            put(rt, frame.at(4u), value);
-            put(rt, frame.at(0u), key);
-            call(rt, ctx, 0x08BDA4F0u, {element, frame.at(0u), element});
+        const u32 key = word(game, element);
+        const u32 head = word(game, first);
+        const u32 value = word(game, element + 4u);
+        if (signed_of(gt_libc_strcmp(game, key, head)) >= 0) {
+            put(game, frame.at(4u), value);
+            put(game, frame.at(0u), key);
+            func_08BDA4F0(game, element, frame.at(0u), element);
         } else {
             // Smaller than the first pair: shift the whole sorted run up and put it in front.
             const u32 distance = element - first;
-            give(ctx, distance);
             const s32 count = signed_of(distance) >> 3;
             u32 from = element;
             u32 to = element + 8u;
             for (s32 i = 0; i < count; ++i) {
                 from -= 8u;
-                const u32 low = word(rt, from), high = word(rt, from + 4u);
+                const u32 low = word(game, from), high = word(game, from + 4u);
                 to -= 8u;
-                give(ctx, low);
-                put(rt, to, low);
-                put(rt, to + 4u, high);
+                put(game, to, low);
+                put(game, to + 4u, high);
             }
-            put(rt, first + 4u, value);
-            put(rt, first, key);
+            put(game, first + 4u, value);
+            put(game, first, key);
         }
     }
 }
 
 // Insertion sort of the 8-byte pairs in [a0, a1): the first 16 by 0x08BDA574, each later one inserted by 0x08BDA4F0.
-void func_08BDA64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    const u32 comparator = argument(ctx, 2);
+GT_FUNCTION(0x08BDA64Cu, func_08BDA64C, Void, (Game &game, u32 first, u32 last, u32 comparator)) {
     if (signed_of(last - first) < 0x88) {
         {
-            GuestFrame frame(ctx, 0x20u);
+            Frame frame(game, 0x20u);
         }
-        give(ctx, 1u);
-        tail_call(ctx, 0x08BDA574u, {first, last, comparator});
+        func_08BDA574(game, first, last, comparator);
         return;
     }
-    GuestFrame frame(ctx, 0x20u);
+    Frame frame(game, 0x20u);
     u32 next = first + 0x80u;
-    give(ctx, 0u);
-    call(rt, ctx, 0x08BDA574u, {first, next, comparator});
+    func_08BDA574(game, first, next, comparator);
     while (next != last) {
         const u32 element = next;
-        const u32 low = word(rt, element), high = word(rt, element + 4u);
+        const u32 low = word(game, element), high = word(game, element + 4u);
         next += 8u;
-        put(rt, frame.at(0u), low);
-        put(rt, frame.at(4u), high);
-        give(ctx, low);
-        call(rt, ctx, 0x08BDA4F0u, {element, frame.at(0u), next});
+        put(game, frame.at(0u), low);
+        put(game, frame.at(4u), high);
+        func_08BDA4F0(game, element, frame.at(0u), next);
     }
 }
 
 // Heap push: moves the hole at index a1 of the pair heap a0 up while its parent's string sorts before the new one (not above
 // index a2), then stores the pair at a3 there. t0 is a comparator byte.
-void func_08BDA784(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = argument(ctx, 0);
-    s32 hole = signed_of(argument(ctx, 1));
-    const s32 top = signed_of(argument(ctx, 2));
-    const u32 pair = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, u32 base, s32 hole, s32 top, u32 pair, u32 a4)) {
+    Frame frame(game, 0x40u);
     const u32 before = static_cast<u32>(hole) - 1u;
     s32 parent = signed_of(before) / 2;
-    give(ctx, before + (before >> 31));
-    put8(rt, frame.at(0u), argument(ctx, 4));
-    const u32 key = word(rt, pair);
-    const u32 value = word(rt, pair + 4u);
+    put8(game, frame.at(0u), a4);
+    const u32 key = word(game, pair);
+    const u32 value = word(game, pair + 4u);
     u32 slot = base + static_cast<u32>(hole) * 8u;
     if (top < hole) {
         for (;;) {
             slot = base + static_cast<u32>(parent) * 8u;
-            const u32 parent_key = word(rt, slot);
-            const s32 order = signed_of(call(rt, ctx, guest::strcmp, {parent_key, key}));
+            const u32 parent_key = word(game, slot);
+            const s32 order = signed_of(gt_libc_strcmp(game, parent_key, key));
             const u32 target = base + static_cast<u32>(hole) * 8u;
             if (order >= 0) {
-                give(ctx, static_cast<u32>(hole) * 8u);
                 slot = target;
                 break;
             }
             const s32 above = signed_of(static_cast<u32>(parent) - 1u) / 2;
-            const u32 parent_value = word(rt, slot + 4u);
-            give(ctx, parent_value);
+            const u32 parent_value = word(game, slot + 4u);
             const bool climb = top < parent;
             hole = parent;
-            put(rt, target + 4u, parent_value);
+            put(game, target + 4u, parent_value);
             parent = above;
-            put(rt, target, parent_key);
+            put(game, target, parent_key);
             if (!climb) break;
         }
     }
-    put(rt, slot, key);
-    put(rt, slot + 4u, value);
+    put(game, slot, key);
+    put(game, slot + 4u, value);
 }
 
-} // namespace st_08BD64D4
 } // namespace gt::game
 
-GT_DECOMP(0x08BD64D4u, gt::game::st_08BD64D4::func_08BD64D4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD6860u, gt::game::st_08BD64D4::func_08BD6860, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD6A6Cu, gt::game::st_08BD64D4::func_08BD6A6C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD6E64u, gt::game::st_08BD64D4::func_08BD6E64, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD7070u, gt::game::st_08BD64D4::func_08BD7070, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD75B4u, gt::game::st_08BD64D4::func_08BD75B4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDA574u, gt::game::st_08BD64D4::func_08BDA574, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDA64Cu, gt::game::st_08BD64D4::func_08BDA64C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDA784u, gt::game::st_08BD64D4::func_08BDA784, gt::ReturnKind::Word);

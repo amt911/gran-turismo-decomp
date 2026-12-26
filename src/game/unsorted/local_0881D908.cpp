@@ -1,0 +1,39 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0881.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
+    call_address(game, producer, {object_address});
+    const u32 object = word(game, object_address);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+// 0x0881D908 (a0 = the destination string): the same shape, the value being the word at +0.
+GT_FUNCTION(0x0881D908u, MCarCollection_getAllCarTypeCount, Word, (Game &game, u32 a0, u32)) {
+    Frame frame(game, 0x20u);
+    {
+        const u32 out = a0;
+        const u32 object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
+        const u32 record = func_0881B068(game, object);
+        gt_core_holder_destroy(game, frame.at(4u));
+        adhoc_new_integer_object(game, frame.at(0u), word(game, record + 0u));
+        {
+            u32 temporary = frame.at(0u);
+            if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+            return gt_core_holder_destroy(game, temporary);
+        }
+    }
+}
+
+} // namespace gt::game

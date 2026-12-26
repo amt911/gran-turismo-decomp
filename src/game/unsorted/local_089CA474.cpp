@@ -1,0 +1,259 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 stream_peek(Game &game, u32 buffer) {
+    const u32 cursor = word(game, buffer + 8u);
+    if (cursor < word(game, buffer + 0xCu)) return u8_at(game, cursor);
+    const u32 table = word(game, buffer);
+    return call_pointer(game, word(game, table + 0x24u), {buffer}).v0;
+}
+
+u32 stream_take(Game &game, u32 buffer) {
+    const u32 cursor = word(game, buffer + 8u);
+    if (cursor < word(game, buffer + 0xCu)) {
+        put(game, buffer + 8u, cursor + 1u);
+        return u8_at(game, cursor);
+    }
+    const u32 table = word(game, buffer);
+    return call_pointer(game, word(game, table + 0x28u), {buffer}).v0;
+}
+
+struct Member {
+    u32 vector;       // begin, end, cap
+    u32 index;        // the s16 key; the table object at index + 8
+    u32 element_size; // 8 (0x08B01934) or 6 (0x08B0225C)
+    u32 grow;         // the vector's growth function (0x08C47C08 / 0x08C47728)
+    u32 update;       // the table's updater (0x08C46854 / 0x08C47DFC)
+};
+
+void copy_record(Runtime &rt, u32 destination, u32 source, u32 element_size) {
+    put(rt, destination, word(rt, source));
+    if (element_size == 8u) put(rt, destination + 4u, word(rt, source + 4u));
+    else put16(rt, destination + 4u, u16_at(rt, source + 4u));
+}
+
+u32 member_record(Game &game, const Member &member, u32 frame, u32 record) {
+    const s32 key = s16_at(game, member.index);
+    if (key == -1) {
+        const u32 end = word(game, member.vector + 4u);
+        if (end == word(game, member.vector + 8u)) {
+            call_address(game, member.grow, {member.vector, end, record});
+        } else if (end != 0u) {
+            copy_record(game, end, record, member.element_size);
+            put(game, member.vector + 4u, end + member.element_size);
+        } else {
+            put(game, member.vector + 4u, member.element_size);
+        }
+        return word(game, member.vector + 4u) - member.element_size;
+    }
+    const u32 table = word(game, member.index + 8u);
+    u32 indexed = 0u;
+    if (key >= 0) indexed = word(game, table) + member.element_size * static_cast<u32>(key);
+    // The structure handed to the updater (sp+0x18) and the two surrounding ones; the words at sp+0x38 / sp+0x48 are
+    // the original's stale stack slots, so they are read, not invented.
+    put(game, frame + 8u, word(game, frame + 0x48u));
+    put(game, frame + 0xCu, table);
+    put(game, frame + 0x10u, indexed);
+    put(game, frame + 0x14u, 0u);
+    put(game, frame + 0x3Cu, table);
+    put(game, frame + 0x40u, indexed);
+    put(game, frame + 0x44u, 0u);
+    put(game, frame + 0x4Cu, table);
+    put(game, frame + 0x50u, indexed);
+    put(game, frame + 0x54u, 0u);
+    put(game, frame + 0x18u, word(game, frame + 0x38u));
+    put(game, frame + 0x1Cu, table);
+    put(game, frame + 0x20u, indexed);
+    put(game, frame + 0x24u, 0u);
+    call_address(game, member.update, {frame + 0x60u, member.index, frame + 0x18u});
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame + 0x28u + offset, word(game, frame + 0x60u + offset));
+    copy_record(game, indexed, record, member.element_size);
+    return indexed;
+}
+
+u32 call_through(Game &game, u32 v0_before, u32 target, std::initializer_list<u32> arguments = {}) {
+    low_word_before(game, v0_before);
+    const u32 result = call_address(game, target, arguments, {}).v0;
+    return result;
+}
+
+void release_cell(Game &game, u32 data, u32 flag_address) {
+    const u32 cell = data - 0xCu;
+    if (cell == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, cell);
+    }
+}
+
+} // namespace
+
+// --- 0x089CA474 ---
+// a0 = the output string cell, a1 = a name, a2 = 1 (a fixed text, 08B8A4C0 with 0x08CA668C and 8) or 2 (a string
+// from a3 + 4's virtual +0xC, appended with 08B855E0), a3 = the source object. Continues only while the cell at
+// sp+0xC holds a non-empty string (word at cell - 0xC): builds two temporaries (089C5850, 089BAC14), a third from
+// the source's virtual +0xC, joins them with 089CA288 into the output cell and releases everything. v0 is the last
+// release's answer.
+GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 name, u32 kind, u32 source)) {
+    Frame frame(game, 0x50u);
+    const u32 empty = 0x08D74FD0u;
+    put(game, frame.at(0xCu), empty + 0xCu);
+    if (kind == 1u) {
+        func_08B8A4C0(game, frame.at(0xCu), 0x08CA668Cu, 8u);
+    } else if (kind == 2u) {
+        const u32 inner = word(game, source + 4u);
+        if (inner == 0u) gt_core_null_object_check(game);
+        const u32 vtable = word(game, inner);
+        const u32 target = word(game, vtable + 0xCu);
+        call_through(game, vtable, target, {frame.at(8u), inner});
+        func_08B855E0(game, frame.at(0xCu), frame.at(8u));
+        release_cell(game, word(game, frame.at(8u)), frame.at(2u));
+    }
+    const u32 handle = word(game, frame.at(0xCu));
+    if (word(game, handle - 0xCu) == 0u) {
+    } else {
+        const u32 text = frame.at(0x10u);
+        const u32 value = frame.at(0x14u);
+        func_089C5850(game, text, name);
+        func_089BAC14(game, value);
+        const u32 first = word(game, text);
+        if (first == 0u) gt_core_null_object_check(game);
+        const u32 inner = word(game, source);
+        if (inner == 0u) gt_core_null_object_check(game);
+        const u32 vtable = word(game, inner);
+        const u32 target = word(game, vtable + 0xCu);
+        call_through(game, vtable, target, {frame.at(4u), inner});
+        func_089CA288(game, first, value, frame.at(4u), frame.at(0xCu));
+        release_cell(game, word(game, frame.at(4u)), frame.at(1u));
+        if (out != value) gt_core_holder_reset(game, out, word(game, value));
+        gt_core_holder_destroy(game, value);
+        gt_core_holder_destroy(game, text);
+    }
+    release_cell(game, word(game, frame.at(0xCu)), frame.at(0u));
+}
+
+// --- 0x08A24E54 ---
+// a0 = an object whose +0x58 stream exists (nothing happens, v0 = 0, when it is null): re-reads the stream's name
+// (08A23838, 08ABBB60, 08B85EB8 into the frame) and assigns it to the two string cells at +0x64 and +0x68
+// (08B89124, 08B855E0), giving each copy to a two-base temporary over +0x10 / +0x34 (08AC08D4, 08AC0B68), then
+// releases the temporaries and the three frame cells from the last one back.
+GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x60u);
+    if (word(game, self + 0x58u) == 0u) {
+        return;
+    }
+    func_08A23838(game, self);
+    const u32 stream = word(game, self + 0x58u);
+    const u32 empty = 0x08D74FD0u;
+    put(game, frame.at(0x14u), empty + 0xCu);
+    put(game, frame.at(0x10u), empty + 0xCu);
+    const u32 text = frame.at(0x18u);
+    const u32 name = func_08ABBB60(game, stream);
+    func_08B85EB8(game, text, name, frame.at(5u));
+    func_08B89124(game, frame.at(0xCu), self + 0x64u, text);
+    func_08B855E0(game, frame.at(0x10u), frame.at(0xCu));
+    release_cell(game, word(game, frame.at(0xCu)), frame.at(4u));
+    func_08B89124(game, frame.at(8u), self + 0x68u, text);
+    func_08B855E0(game, frame.at(0x14u), frame.at(8u));
+    release_cell(game, word(game, frame.at(8u)), frame.at(3u));
+    // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
+    put(game, frame.at(0x2Cu), 0x08AB930Cu);
+    put(game, frame.at(0x30u), self + 0x10u);
+    put(game, frame.at(0x34u), 0x08AB91D8u);
+    put(game, frame.at(0x38u), self + 0x10u);
+    func_08AC08D4(game, word(game, frame.at(0x10u)), frame.at(0x2Cu));
+    put(game, frame.at(0x1Cu), 0x08AB930Cu);
+    put(game, frame.at(0x20u), self + 0x34u);
+    put(game, frame.at(0x24u), 0x08AB91D8u);
+    put(game, frame.at(0x28u), self + 0x34u);
+    func_08AC08D4(game, word(game, frame.at(0x14u)), frame.at(0x1Cu));
+    func_08AC0B68(game);
+    release_cell(game, word(game, frame.at(0x18u)), frame.at(2u));
+    release_cell(game, word(game, frame.at(0x14u)), frame.at(1u));
+    release_cell(game, word(game, frame.at(0x10u)), frame.at(0u));
+}
+
+GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, u32 self, u32 value, u32 tag)) {
+    constexpr u32 kRecordValueMask = 0x7FFFu;
+    constexpr u32 kHalfWordMask = 0xFFFFu;
+    constexpr u32 kRecordSentinel = 0xFFFFu;
+    Frame frame(game, 0x80u);
+    const u32 base = frame.at(0u);
+    // The record: the 15-bit value above bit 0 (the asm clears bit 0 first, so the stack word it loads is dead), the
+    // 16-bit tag, then the sentinel word.
+    const u32 record0 = ((value & kRecordValueMask) << 1) | ((tag & kHalfWordMask) << 16);
+    put(game, base, record0);
+    put16(game, base + 2u, static_cast<u16>(tag));
+    put16(game, base + 6u, static_cast<u16>(kRecordSentinel));
+    put16(game, base + 4u, static_cast<u16>(kRecordSentinel));
+    const Member member{self + 0x44u, self + 0x50u, 8u, 0x08C47C08u, 0x08C46854u};
+    return member_record(game, member, base, base);
+}
+
+GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x80u);
+    const u32 base = frame.at(0u);
+    // The record is the constant sentinel {0xFFFF, 0x0000, 0xFFFF}; the second argument register is reused as its first
+    // word and neither of the function's value arguments is read.
+    put(game, base, 0xFFFFu);
+    put16(game, base + 4u, 0xFFFFu);
+    const Member member{self + 0x7Cu, self + 0x88u, 6u, 0x08C47728u, 0x08C47DFCu};
+    return member_record(game, member, base, base);
+}
+
+// 0x08C57080 (a0 = stream object, a1 = output bytes, a2 = limit, a3 = delimiter byte): 0x08C55FDC(sp, self, 1) writes
+// a status byte at sp; a zero byte ends with no data. Otherwise the buffer at self + word(self[0] - 0xC) + 0x78 is
+// peeked and its characters copied to the output until the delimiter, end of buffer or the limit; each copy bumps the
+// counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
+// 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
+GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, u32 self, u32 output, s32 limit, u32 a3)) {
+    Frame frame(game, 0x30u);
+    const u32 delimiter = a3 & 0xFFu;
+    put(game, self + 4u, 0u);
+    func_08C55FDC(game, frame.at(0u), self, 1u);
+    u32 state = 0u;
+    if (u8_at(game, frame.at(0u)) != 0u) {
+        const u32 buffer = word(game, self + word(game, word(game, self) - 0xCu) + 0x78u);
+        u32 character = stream_peek(game, buffer);
+        for (;;) {
+            if (!(static_cast<s32>(word(game, self + 4u) + 1u) < limit)) {
+                state = character != 0xFFFFFFFFu ? 0u : 2u;
+                break;
+            }
+            if (character == 0xFFFFFFFFu) {
+                state = 2u;
+                break;
+            }
+            if (character == delimiter) break;
+            put8(game, output, character);
+            output += 1u;
+            put(game, self + 4u, word(game, self + 4u) + 1u);
+            character = stream_take(game, buffer);
+            if (character != 0xFFFFFFFFu) character = stream_peek(game, buffer);
+        }
+    }
+    if (limit > 0) put8(game, output, 0u);
+    if (word(game, self + 4u) == 0u) state |= 4u;
+    if (state != 0u) {
+        const u32 derived = self + word(game, word(game, self) - 0xCu);
+        func_08C54CFC(game, derived, word(game, derived + 0x14u) | state);
+    }
+    return self;
+}
+
+} // namespace gt::game

@@ -1,0 +1,80 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
+    call_address(game, producer, {object_address});
+    const u32 object = word(game, object_address);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 a0, u32)) {
+    Frame frame(game, 0x20u);
+    {
+        const u32 out = a0;
+        const u32 object = produce(game, 0x089F2518u, frame.at(4u), 0x08CA8158u);
+        const u32 value = func_089F174C(game, object);
+        func_08A6D2D4(game, frame.at(0u), value);
+        {
+            u32 temporary = frame.at(0u);
+            u32 object_address = frame.at(4u);
+            {
+                if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+                gt_core_holder_destroy(game, temporary);
+            }
+            return gt_core_holder_destroy(game, object_address);
+        }
+    }
+}
+
+// 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
+// string at frame+0 with a 0x80-byte buffer at frame+8.
+GT_FUNCTION(0x08A406E4u, func_08A406E4, Word, (Game &game, u32 target, u32)) {
+    Frame frame(game, 0xA0u);
+    const u32 object = produce(game, 0x08A3F684u, frame.at(4u), 0x08CADA84u);
+    func_08A4064C(game, frame.at(0u), object, frame.at(8u), 0x80u);
+    {
+        u32 temporary = frame.at(0u);
+        u32 object_address = frame.at(4u);
+        {
+            if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+            gt_core_holder_destroy(game, temporary);
+        }
+        return gt_core_holder_destroy(game, object_address);
+    }
+}
+
+GT_FUNCTION(0x08A71594u, adhoc_init_26D844_peek, Word, (Game &game, u32 a0, u32)) {
+    Frame frame(game, 0x20u);
+    {
+        const u32 out = a0;
+        const u32 object = produce(game, 0x08A70F28u, frame.at(0u), 0x08CB0A14u);
+        const u32 value = func_08A710DC(game, object);
+        adhoc_new_integer_object(game, frame.at(4u), value);
+        {
+            u32 temporary = frame.at(4u);
+            u32 object_address = frame.at(0u);
+            {
+                if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+                gt_core_holder_destroy(game, temporary);
+            }
+            return gt_core_holder_destroy(game, object_address);
+        }
+    }
+}
+
+} // namespace gt::game

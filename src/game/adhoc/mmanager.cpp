@@ -1,34 +1,28 @@
 // MManager: the scripts' registry of native classes (MManager.registerClass(class)).
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::mmanager {
-namespace {
+namespace gt::game {
 
-constexpr std::uint32_t kManager = 0x089C5850u;        // (holder *out, self): the manager
-constexpr std::uint32_t kArgumentAsClass = 0x08A92548u; // (holder *out, argument): argument as a class
-constexpr std::uint32_t kRegister = 0x089C7CD4u;       // (manager *, class holder *)
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
+using namespace structured;
 
-} // namespace
-
-// MManager.registerClass(class): with exactly one argument, registers it.
-void registerClass(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[5];
-    const std::uint32_t argc = ctx.gpr[6];
-    const std::uint32_t argument = ctx.gpr[7];
+// MManager.registerClass(class): with exactly one argument, registers it. `self` is the script object of the manager.
+GT_FUNCTION(0x089C7EC0u, MManager_registerClass, Void, (Game &game, u32, u32 self, u32 argc, u32 argument)) {
     if (argc != 1u) return;
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t manager = frame.at(0x0u);
-    const std::uint32_t cls = frame.at(0x4u);
-    (void)call_guest(rt, ctx, kManager, {manager, self});
-    (void)call_guest(rt, ctx, kArgumentAsClass, {cls, argument});
-    (void)call_guest(rt, ctx, kRegister, {rt.memory().load32(manager), cls});  // NULL is not checked
-    (void)call_guest(rt, ctx, kHolderDestroy, {cls});
-    (void)call_guest(rt, ctx, kHolderDestroy, {manager});
+    Frame frame(game, 0x20u);
+    const u32 manager_holder = frame.at(0x0u);
+    const u32 class_holder = frame.at(0x4u);
+    func_089C5850(game, manager_holder, self);
+    func_08A92548(game, class_holder, argument);
+    const u32 manager = word(game, manager_holder);
+    if (manager == 0u) gt_core_null_object_check(game);  // and the registration goes on with the null manager
+    func_089C7CD4(game, manager, class_holder);
+    gt_core_holder_destroy(game, class_holder);
+    gt_core_holder_destroy(game, manager_holder);
 }
 
-} // namespace gt::adhoc::mmanager
-
-GT_DECOMP(0x089C7EC0u, gt::adhoc::mmanager::registerClass, gt::ReturnKind::Void);
+} // namespace gt::game

@@ -1,0 +1,98 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release(Game &game, u32 string, u32 scratch) {
+    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    const u32 data = word(game, string);
+    const u32 rep = data - 0xCu;
+    if (rep == kEmptyRep) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, rep);
+}
+
+u32 element_at(Game &game, u32 begin, u32 index, u32 name) {
+    const u32 element = word(game, begin + index * 4u);
+    if (element == 0u) gt_core_null_object_check(game);
+    return element;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, u32 node, u32 log)) {
+    constexpr u32 kFormatNode = 0x08CB42B0u;
+    constexpr u32 kFormatOpen = 0x08CB42BCu;
+    constexpr u32 kChildName = 0x08CB4274u;
+    constexpr u32 kFormatClose = 0x08CB42C0u;
+    constexpr u32 kChainName = 0x08CB4250u;
+    constexpr u32 kFormatChain = 0x08CB42C4u;
+    Frame frame(game, 0x60u);
+
+    if (u8_at(game, node + 0x10u) != 0u) {
+        const u32 name = frame.at(0x14u);
+        const u32 text = frame.at(0x10u);
+        func_08AB7054(game, name, node);
+        const u32 name_data = word(game, name);
+        func_08AB7004(game, text, node);
+        func_08A767EC(game, log, kFormatNode, name_data, word(game, text));
+        release(game, text, frame.at(4u));
+        release(game, name, frame.at(3u));
+        if (word(game, node + 0x14u) != word(game, node + 0x18u)) {
+            func_08A767EC(game, log, kFormatOpen);
+            func_08A768CC(game, log);
+            for (u32 index = 0u; index < ((word(game, node + 0x18u) - word(game, node + 0x14u)) >> 2); ++index) {
+        const u32 child = element_at(game, word(game, node + 0x14u), index, kChildName);
+        const u32 target = word(game, word(game, child) + 0x18u);
+        call_pointer(game, target, {child, log});
+    }
+            func_08A768E0(game, log);
+        }
+        func_08A767EC(game, log, kFormatClose);
+        return;
+    }
+
+    const u32 chain = frame.at(0x18u);  // begin, end, capacity
+    put(game, chain, 0u);
+    put(game, chain + 4u, 0u);
+    put(game, chain + 8u, 0u);
+    func_08AB70A4(game, node, chain);
+    for (u32 index = 0u; index < ((word(game, chain + 4u) - word(game, chain)) >> 2); ++index) {
+        const u32 link = element_at(game, word(game, chain), index, kChainName);
+        const u32 name = frame.at(0xCu);
+        func_08AAE2D4(game, name, link);
+        const u32 name_data = word(game, name);
+        const u32 link_again = element_at(game, word(game, chain), index, kChainName);
+        const u32 text = frame.at(8u);
+        func_08AAE224(game, text, link_again);
+        func_08A767EC(game, log, kFormatChain, name_data, word(game, text));
+        release(game, text, frame.at(2u));
+        release(game, name, frame.at(1u));
+        func_08A768CC(game, log);
+    }
+    for (u32 index = 0u; index < ((word(game, node + 0x18u) - word(game, node + 0x14u)) >> 2); ++index) {
+        const u32 child = element_at(game, word(game, node + 0x14u), index, kChildName);
+        const u32 target = word(game, word(game, child) + 0x18u);
+        call_pointer(game, target, {child, log});
+    }
+    for (u32 index = 0u; index < ((word(game, chain + 4u) - word(game, chain)) >> 2); ++index) {
+        func_08A768E0(game, log);
+        func_08A767EC(game, log, kFormatClose);
+    }
+    func_08C3BACC(game, word(game, chain), word(game, chain + 4u), frame.at(0u));
+    const u32 storage = word(game, chain);
+    if (storage != 0u) func_08A5BC54(game, storage);
+}
+
+} // namespace gt::game

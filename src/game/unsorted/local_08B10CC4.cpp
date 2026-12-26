@@ -1,0 +1,34 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void relink_members(Game &game, u32 self, u32 other, u32 member_offset) {
+    {
+        Frame frame(game, 0x20u);
+        func_08B34888(game, self + 0x14u);
+        func_08B34888(game, other + 4u);
+        func_08B1FCD4(game, self + member_offset, other + 0x3Cu);
+        put(game, other + 0xA4u, 0u);
+        func_08B34B24(game, other + 4u);
+    }
+    func_08B34B24(game, self + 0x14u);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08B10CC4u, func_08B10CC4, Void, (Game &game, u32 self, u32 other)) {
+    relink_members(game, self, other, 0x58u);
+}
+
+GT_FUNCTION(0x08B11434u, func_08B11434, Void, (Game &game, u32 self, u32 other)) {
+    relink_members(game, self, other, 0x4Cu);
+}
+
+} // namespace gt::game

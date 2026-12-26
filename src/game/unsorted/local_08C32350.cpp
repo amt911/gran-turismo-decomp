@@ -1,0 +1,78 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_string(Game &game, u32 slot, u32 frame_base) {
+    const u32 text = word(game, slot);
+    const u32 rep = text - 0xCu;
+    if (rep == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, rep);
+}
+
+// key = `lookup`(a1, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
+// local); with one, its virtual slot 0xF4(object, &string) gets `make`(&string, key). Two functions, two pairs.
+u32 string_from_key(Game &game, u32 a1, u32 out, u32 lookup, u32 make) {
+    Frame frame(game, 0x20u);
+    call_address(game, lookup, {a1, frame.at(8u)});
+    const u32 object = word(game, out);
+    if (object == 0u) {
+        call_address(game, make, {frame.at(4u), word(game, frame.at(8u))});
+        {
+            u32 local = frame.at(4u);
+            if (out != local) gt_core_holder_reset(game, out, word(game, local));
+            return gt_core_holder_destroy(game, local);
+        }
+    }
+    const u32 method = word(game, word(game, object) + 0xF4u);
+    low_word_before(game, word(game, object)); call_address(game, make, {frame.at(0u), word(game, frame.at(8u))});
+    call_address(game, method, {object, frame.at(0u)});
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace
+
+GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, u32, u32 a1, u32 out)) {
+    return string_from_key(game, a1, out, 0x08C319D8u, 0x08BF3BD0u);
+}
+
+GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, u32, u32 a1, u32 out)) {
+    return string_from_key(game, a1, out, 0x08C31A58u, 0x08BE9040u);
+}
+
+// A key string (empty, then func_08C32AAC(a1, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
+// unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
+// is released.
+GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, u32, u32 a1, u32 out)) {
+    Frame frame(game, 0x30u);
+    const u32 key = frame.at(0xCu);
+    put(game, key, 0x08D74FDCu);
+    func_08C32AAC(game, a1, key);
+    const u32 object = word(game, out);
+    if (object == 0u) {
+        func_08A6D2D4(game, frame.at(8u), key);
+        {
+            u32 local = frame.at(8u);
+            if (out != local) gt_core_holder_reset(game, out, word(game, local));
+            gt_core_holder_destroy(game, local);
+        }
+    } else {
+        const u32 method = word(game, word(game, object) + 0xF4u);
+        func_08A6D2D4(game, frame.at(4u), key);
+        call_address(game, method, {object, frame.at(4u)});
+        gt_core_holder_destroy(game, frame.at(4u));
+    }
+    release_string(game, key, frame.at(0u));
+}
+
+} // namespace gt::game

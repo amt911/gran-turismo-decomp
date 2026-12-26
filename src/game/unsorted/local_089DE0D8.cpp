@@ -1,0 +1,77 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089D.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Copies `count` float pairs from `source` into one of the two vectors at self + base (12 bytes apart, chosen by
+// bit `bit` of self+0x140), after shrinking (08BF1080) or growing (08BF1768) it. The vector's begin is re-read per pair.
+void assign_points(Game &game, u32 self, u32 source, u32 count, u32 base, u32 bit) {
+    Frame frame(game, 0x20u);
+    const u32 field = self + base + bit_field(word(game, self + 0x140u), bit, 1u) * 12u;
+    const u32 begin = word(game, field);
+    const u32 end = word(game, field + 4u);
+    const u32 room = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
+    if (count < room) {
+        func_08BF1080(game, field, begin + count * 8u, end);
+    } else {
+        func_08BF1768(game, field, end, count - room, frame.at(0u));
+    }
+    for (u32 index = 0u; index < count; ++index) {
+        const u32 flag = bit_field(word(game, self + 0x140u), bit, 1u);
+        const float x = float_at(game, source + index * 8u);
+        const u32 target = word(game, self + base + flag * 12u) + index * 8u;
+        put_float(game, target, x);
+        put_float(game, target + 4u, float_at(game, source + index * 8u + 4u));
+    }
+}
+
+} // namespace
+
+// Sets the points of the vector at self + 0xEC + 12 * bit7(self+0x140) to `count` float pairs from `source`.
+GT_FUNCTION(0x089DE0D8u, func_089DE0D8, Void, (Game &game, u32 self, u32 source, u32 count)) {
+    assign_points(game, self, source, count, 0xECu, 7u);
+}
+
+// Sets the points of the vector at self + 0x104 + 12 * bit8(self+0x140) to `count` float pairs from `source`.
+GT_FUNCTION(0x089DE240u, func_089DE240, Void, (Game &game, u32 self, u32 source, u32 count)) {
+    assign_points(game, self, source, count, 0x104u, 8u);
+}
+
+// Writes to the time held by `out` (a holder) the 64-bit difference between the time of `source` and the value of 08B2DFB4.
+GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
+    Frame frame(game, 0x40u);
+    const u64 offset = func_08B2DFB4(game);
+    func_08A33604(game, frame.at(0u), source);
+    const u32 holder = word(game, frame.at(0u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u64 local = func_08B1B668(game, holder + 0x14u);
+    gt_core_holder_destroy(game, frame.at(0u));
+    func_08A337A8(game, frame.at(4u));
+    const u32 target = word(game, frame.at(4u));
+    if (target == 0u) gt_core_null_object_check(game);
+    const u64 difference = local - offset;
+    const u64 answer = func_08B1B740(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32));
+    const u32 low = static_cast<u32>(answer);
+    const u32 high = static_cast<u32>(answer >> 32);
+    put(game, frame.at(0x10u), low);
+    put(game, frame.at(0x14u), high);
+    put(game, frame.at(8u), low);
+    put(game, frame.at(0xCu), high);
+    put(game, target + 0x18u, high);
+    put(game, target + 0x14u, low);
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+} // namespace gt::game

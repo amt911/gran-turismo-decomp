@@ -1,0 +1,67 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+struct EscapeStrings {
+    u32 quote;           // the quote written before and after (and passed to the scan call)
+    u32 escapes[7];      // in jump-table order for the characters 7, 8, 9, 10, 11, 12, 13
+    u32 hex_format;      // format for any other character
+};
+
+u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings) {
+    Frame frame(game, 0x40u);
+    call_virtual(game, object, 0xCu, {frame.at(4), object});
+    u32 text = word(game, frame.at(4));
+    func_08B85EB8(game, out, strings.quote, frame.at(1));
+    u32 c = u8_at(game, text);
+    while (c != 0u) {
+        const s32 ch = static_cast<s32>(static_cast<u32>(static_cast<s8>(c)));
+        const u32 control = static_cast<u32>(ch) - 7u;
+        if (control < 7u) {
+            func_08BEED1C(game, out, strings.escapes[control], 2u);
+        } else if (static_cast<u32>(ch) - 0x20u < 0x5Fu) {
+            const u32 data = word(game, out);
+            const u32 grown = word(game, data - 0xCu) + 1u;
+            if (word(game, data - 8u) < grown || static_cast<s32>(word(game, data - 4u)) > 0) func_08B864EC(game, out, grown);
+            const u32 current = word(game, out);
+            put8(game, current + word(game, current - 0xCu), static_cast<u32>(ch));
+            const u32 base = word(game, out);
+            put(game, base - 4u, 0u);
+            put(game, base - 0xCu, grown);
+            put8(game, base + grown, 0u);
+        } else {
+            gt_libc_snprintf(game, frame.at(8), 10u, strings.hex_format, static_cast<u32>(ch));
+            const u32 length = gt_libc_strlen(game, frame.at(8));
+            func_08BEED1C(game, out, frame.at(8), length);
+        }
+        ++text;
+        c = u8_at(game, text);
+    }
+    func_08BEED1C(game, out, strings.quote, 1u);
+    const u32 data = word(game, frame.at(4));
+    const u32 header = data - 0xCu;
+    if (header != 0x08D74FD0u) {
+        const u32 refs = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        if (!(static_cast<s32>(refs) > 0)) func_08B8542C(game, header);
+        return out;
+    }
+    return out;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, u32 out, u32 object)) {
+    return escape_string(game, out, object, {0x08CB08BCu, {0x08CB08C0u, 0x08CB08C4u, 0x08CB08D4u, 0x08CB08CCu, 0x08CB08D8u, 0x08CB08C8u, 0x08CB08D0u}, 0x08CB08DCu});
+}
+
+} // namespace gt::game

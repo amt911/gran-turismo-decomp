@@ -1,0 +1,92 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0897.hpp"
+#include "gt/functions/0898.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Gives back one reference to a string's characters; the shared empty string is never counted.
+void release_string(Game &game, u32 data) {
+    const u32 block = data - 0xCu;
+    if (block == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, block);
+}
+
+// Compares two strings as the original's inlined compare does: zero when equal. The two lengths are left in the frame.
+u32 compare_strings(Game &game, u32 text, u32 literal, u32 text_slot, u32 literal_slot) {
+    const u32 text_length = word(game, text - 0xCu);
+    put(game, text_slot, text_length);
+    const u32 literal_length = word(game, literal - 0xCu);
+    put(game, literal_slot, literal_length);
+    const u32 shortest = word(game, literal_length < text_length ? literal_slot : text_slot);
+    const u32 answer = gt_libc_memcmp(game, text, literal, shortest);
+    return answer != 0u ? answer : text_length - literal_length;
+}
+
+// When the name of `self` (+4) is one of the literals `first` or `second`, reads a braced block from `stream`,
+// offering each item to the object at self+0xC and passing over those it does not take.
+void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
+    Frame frame(game, 0x50u);
+    const u32 copy_a = frame.at(0x14u), copy_b = frame.at(0x10u), cell = frame.at(0x20u);
+    func_08B88F44(game, copy_a, self + 4u);
+    func_08B85EB8(game, frame.at(0xCu), first, frame.at(6u));
+    const u32 literal = word(game, frame.at(0xCu));
+    const u32 difference = compare_strings(game, word(game, copy_a), literal, frame.at(0x1Cu), frame.at(0x18u));
+    release_string(game, literal);
+    bool equal = true;
+    if (difference != 0u) {
+        func_08B88F44(game, copy_b, self + 4u);
+        func_08B85EB8(game, frame.at(8u), second, frame.at(4u));
+        const u32 other = word(game, frame.at(8u));
+        const u32 difference_other = compare_strings(game, word(game, copy_b), other, frame.at(0x18u), frame.at(0x1Cu));
+        release_string(game, other);
+        equal = difference_other == 0u;
+        release_string(game, word(game, copy_b));
+    }
+    release_string(game, word(game, copy_a));
+    if (!equal) return;
+    put(game, cell, 0x08D74FDCu);
+    func_08987A74(game, stream, cell);
+    while (true) {
+        const u32 item = func_08987A74(game, stream, cell);
+        if (item == 0xFFFFFFFFu || item == 0x7Du) break;
+        const u32 owner = word(game, self + 0xCu);
+        if (call_virtual(game, owner, 8u, {owner, stream, cell}).v0 == 0u) func_0898682C(game, stream, 0);
+    }
+    release_string(game, word(game, cell));
+}
+
+} // namespace
+
+// Reads the block of `stream` for `self` when its name is one of the two literals of this class.
+GT_FUNCTION(0x08975314u, func_08975314, Void, (Game &game, u32 self, u32 stream)) {
+    scan_block(game, self, stream, 0x08CA2CE0u, 0x08CA2D58u);
+}
+
+// Reads the block of `stream` for `self` when its name is one of the two literals of this class.
+GT_FUNCTION(0x089A16CCu, func_089A16CC, Void, (Game &game, u32 self, u32 stream)) {
+    scan_block(game, self, stream, 0x08CA4A7Cu, 0x08CA4AF4u);
+}
+
+// Reads the block of `stream` for `self` when its name is one of the two literals of this class.
+GT_FUNCTION(0x089F8B2Cu, func_089F8B2C, Void, (Game &game, u32 self, u32 stream)) {
+    scan_block(game, self, stream, 0x08CA84ECu, 0x08CA856Cu);
+}
+
+// Reads the block of `stream` for `self` when its name is one of the two literals of this class.
+GT_FUNCTION(0x08A05D3Cu, func_08A05D3C, Void, (Game &game, u32 self, u32 stream)) {
+    scan_block(game, self, stream, 0x08CA8E4Cu, 0x08CA8EC4u);
+}
+
+} // namespace gt::game

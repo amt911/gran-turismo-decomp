@@ -1,0 +1,100 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Shape A: s0 = *a1; if s0 == 0 return 0; f = first(a0); if match(s0, f) == 0 return 0; destroy(a0, *a1); return 1.
+u32 lookup_then_match(Game &game, u32 self, u32 block, u32 first) {
+    Frame frame(game, 0x10u);
+    const u32 s0 = word(game, block);
+    if (s0 == 0u) {
+        low_word_before(game, 0u); return 0u;
+    }
+    const u32 found = call_address(game, first, {self, block}).v0;
+    if (gt_game_isInstanceOf(game, s0, found) == 0u) {
+        return 0u;
+    }
+    gt_core_holder_reset(game, self, word(game, block));
+    return 1u;
+}
+
+void release_pair(Game &game, u32 block) {
+    const u32 object = word(game, block + 4u);
+    if (object == 0u) return;
+    const u32 argument_value = word(game, block);
+    const u32 table = word(game, object);
+    call_pointer(game, word(game, table), {object, argument_value});
+    put(game, block + 4u, 0u);
+    put(game, block, 0u);
+}
+
+} // namespace
+
+GT_FUNCTION(0x088180FCu, func_088180FC, Word, (Game &game, u32 self, u32 block)) {
+    return lookup_then_match(game, self, block, 0x08817A4Cu);
+}
+
+// Vtable store, then release of the member at +0x70 and a tail call with this.
+GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CC1058u);
+        release_pair(game, self + 0x70u);
+    }
+    return func_0886A858(game, self);
+}
+
+GT_FUNCTION(0x089B608Cu, func_089B608C, Word, (Game &game, u32 self, u32 block)) {
+    return lookup_then_match(game, self, block, 0x089B57F0u);
+}
+
+GT_FUNCTION(0x089EE0D4u, func_089EE0D4, Word, (Game &game, u32 self, u32 block)) {
+    return lookup_then_match(game, self, block, 0x089ED9F0u);
+}
+
+GT_FUNCTION(0x08A39078u, func_08A39078, Word, (Game &game, u32 self, u32 block)) {
+    return lookup_then_match(game, self, block, 0x08A38A38u);
+}
+
+// Vtable store, a call with the member's value at +0x14, release of that member, tail call with this.
+GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CD13B0u);
+        func_08A3D718(game, word(game, self + 0x14u));
+        release_pair(game, self + 0x14u);
+    }
+    return func_08A780B0(game, self);
+}
+
+GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block)) {
+    return lookup_then_match(game, self, block, 0x08A82A68u);
+}
+
+// Call on the member at +0x368, release of the member at +0x360, tail call with this + 0x248.
+GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        func_08B1A3F4(game, self + 0x368u);
+        release_pair(game, self + 0x360u);
+    }
+    return func_08B0C808(game, self + 0x248u);
+}
+
+} // namespace gt::game

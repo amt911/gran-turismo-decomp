@@ -35,12 +35,6 @@ inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     take(ctx, call_guest(rt, ctx, target, arguments, {}));
     return ctx.gpr[2];
 }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// Allegrex `wsbw` (BSHFL, sa = 3): the four bytes of the word in reverse order.
-inline u32 wsbw(u32 value) {
-    return ((value & 0x000000FFu) << 24) | ((value & 0x0000FF00u) << 8) |
-           ((value & 0x00FF0000u) >> 8) | ((value & 0xFF000000u) >> 24);
-}
 // s0 is callee-saved and compared: bodies that use it set it like the original and the caller's value comes back.
 class SavedS0 {
 public:
@@ -56,65 +50,7 @@ private:
 
 // --- tagged objects: a tag byte at +4, a vtable word at +0, then a tail call on the object + 8 (0x08A64E60 / EE0 / F3C) -----
 
-void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    put8(rt, self + 4u, tag);      // sb: the tag byte
-    ctx.gpr[2] = vtable;          // the address, loaded before it is stored
-    put(rt, self, vtable);        // vtable word at +0
-    put(rt, self + 4u, tag);      // the word +4 reloaded with its upper 24 bits cleared (`ins a2, zero, 8, 24`)
-    tail_call(ctx, tail, {self + 8u, ctx.gpr[5], tag});
-}
-
 // --- one call on this, then this itself as the result of the next call ------------------------------------------------
-
-// 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: func_N(a0) runs under a 0x10 frame with s0 = a0, then
-// v0 = s0 (this body's own argument, still in s0 after the call).
-void call_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, target, {self});
-    }
-    ctx.gpr[2] = self;
-}
-// 0x08A5176C / 0x08B1B99C: func_N(this) runs, then the work goes on in a tail call with this as a0.
-void call_then_tail_self(Runtime &rt, AllegrexContext &ctx, u32 first, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, first, {self});
-    }
-    tail_call(ctx, tail, {self});
-}
-// 0x08B114A4: func_N(a0) runs with s0 = a1, then a1 (the second argument) goes to the tail call as a0.
-void call_then_tail_second(Runtime &rt, AllegrexContext &ctx, u32 first, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        call(rt, ctx, first, {self});
-    }
-    tail_call(ctx, tail, {second});
-}
-// 0x08A72600 / 0x08A98290: func_08A5D444(a0, a1) runs with s0 = a1, then the answer goes to the tail call as a1 and a1 to it as a0.
-void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    u32 answer;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call(rt, ctx, 0x08A5D444u, {first, second});
-    }
-    tail_call(ctx, tail, {second, answer});
-}
 
 // --- the bodies -----------------------------------------------------------------------------------------------------------
 
@@ -126,18 +62,6 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 
 // 0x088BF94C (a0 = a byte, a1 = object): the object at word(a1 + 0x24) gets the byte at +0x15 and +0x10, and zero words at
 // +0x84, +0x20, +0x54, +0x7C and +0x80; then func_088BF82C runs with the object (tail call).
-
-// 0x088FDD68: func_088FD9AC(a0) runs under a 0x10 frame; v1 = the word at +8 of its answer, byte-reversed (`wsbw v1, v1`),
-// and f0 = those bits as a float (`mtc1 v1, f0`).
-void func_088FDD68(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x088FD9ACu, {ctx.gpr[4]});
-    }
-    ctx.gpr[3] = wsbw(word(rt, object + 8u));
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[3]);
-}
 
 // 0x08930864: func_089306DC(0, 0) runs under a 0x10 frame; v0 = 1 when it answered non-zero (`sltu v0, zero, v0`).
 
@@ -185,4 +109,3 @@ void func_088FDD68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p5::name, gt::ReturnKind::kind)
-NEW919(0x088FDD68u, func_088FDD68, Float);

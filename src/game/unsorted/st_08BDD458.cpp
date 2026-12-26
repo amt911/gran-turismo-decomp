@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08BDD458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0892.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08BD.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -81,123 +88,75 @@ static u32 release_children_660(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
+} // namespace st_08BDD458
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BDD458;
+
 // Destructor of `object` (a0): destroys its two arrays of three members, resets the vtable words and ends in 0x08925F98(object).
-void func_08BDD458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BDD458u, func_08BDD458, Word, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x20u);
-        destroy_arrays_660(rt, ctx, object);
+        Frame frame(game, 0x20u);
+        destroy_arrays_660(game.rt, game.ctx, object);
     }
-    tail_call(ctx, 0x08925F98u, {object});
+    return func_08925F98(game, object);
 }
 
 // Deleting form of the destructor of `object` (a0): as 08BDD458, then hands the object to 0x08B64654.
-void func_08BDD558(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BDD558u, func_08BDD558, Void, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x20u);
-        destroy_arrays_660(rt, ctx, object);
-        call(rt, ctx, 0x08925F98u, {object});
+        Frame frame(game, 0x20u);
+        destroy_arrays_660(game.rt, game.ctx, object);
+        func_08925F98(game, object);
     }
-    tail_call(ctx, 0x08B64654u, {object});
+    func_08B64654(game, object);
 }
 
 // Walks the 16-byte records of [first, end): passes words +4 and +8 to 0x08BDD7D8, then frees the block at +4 if there is one.
-void func_08BDDC68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
+GT_FUNCTION(0x08BDDC68u, func_08BDDC68, Void, (Game &game, u32 first, u32 end)) {
+    Frame frame(game, 0x20u);
     for (u32 record = first; record != end; record += 0x10u) {
-        call(rt, ctx, 0x08BDD7D8u, {word(rt, record + 4u), word(rt, record + 8u), frame.at(0u)});
-        const u32 block = word(rt, record + 4u);
-        give(ctx, block);
-        if (block != 0u) call(rt, ctx, guest::free, {block});
-    }
-}
-
-// Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
-void func_08BE0010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 last_block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CC6838u);
-        give(ctx, 0x08CC6838u);
-        call(rt, ctx, 0x08B28DC4u, {object + 0x18u});
-        last_block = release_children_660(rt, ctx, object);
-    }
-    if (last_block != 0u) {
-        const u32 vtable = word(rt, last_block);
-        give(ctx, vtable);
-        tail_call(ctx, word(rt, vtable + 0xCu), {last_block});
+        func_08BDD7D8(game, word(game, record + 4u), word(game, record + 8u));
+        const u32 block = word(game, record + 4u);
+        if (block != 0u) gt_libc_free(game, block);
     }
 }
 
 // Deleting destructor of `object` (a0): releases +0x18 and the shared blocks at +0x10 and +8, then hands the object to 0x08B64654.
-void func_08BE0128(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CC6838u);
-        give(ctx, 0x08CC6838u);
-        call(rt, ctx, 0x08B28DC4u, {object + 0x18u});
-        release_block(rt, ctx, word(rt, object + 0x10u));
-        release_block(rt, ctx, word(rt, object + 8u));
+        Frame frame(game, 0x10u);
+        put(game, object, 0x08CC6838u);
+        func_08B28DC4(game, object + 0x18u);
+        release_block(game, word(game, object + 0x10u));
+        release_block(game, word(game, object + 8u));
     }
-    tail_call(ctx, 0x08B64654u, {object});
-}
-
-// Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
-void func_08BE03BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 last_block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 extra_block = word(rt, object + 0x44u);
-        put(rt, object, 0x08CC6850u);
-        release_block(rt, ctx, extra_block);
-        put(rt, object, 0x08CC6838u);
-        give(ctx, 0x08CC6838u);
-        call(rt, ctx, 0x08B28DC4u, {object + 0x18u});
-        last_block = release_children_660(rt, ctx, object);
-    }
-    if (last_block != 0u) {
-        const u32 vtable = word(rt, last_block);
-        give(ctx, vtable);
-        tail_call(ctx, word(rt, vtable + 0xCu), {last_block});
-    }
+    func_08B64654(game, object);
 }
 
 // Deleting destructor of `object` (a0): runs the pointer-to-member at +0xC/+0x10 on the sub-object at +8, then hands the object to 0x08B64654.
-void func_08BE0724(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
+GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, u32 object)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 flags = word(rt, object + 0x10u);
-        put(rt, object, 0x08CC68C0u);
+        Frame frame(game, 0x10u);
+        const u32 flags = word(game, object + 0x10u);
+        put(game, object, 0x08CC68C0u);
         const u32 adjustment = static_cast<u32>(signed_of(flags) >> 1);
-        const u32 target = word(rt, object + 8u) + adjustment;
+        const u32 target = word(game, object + 8u) + adjustment;
         u32 method = 0u;
         if ((flags & 1u) != 0u) {
-            const u32 vtable = word(rt, target);
-            method = word(rt, vtable + word(rt, object + 0xCu));
+            const u32 vtable = word(game, target);
+            method = word(game, vtable + word(game, object + 0xCu));
         } else {
-            method = word(rt, object + 0xCu);
+            method = word(game, object + 0xCu);
         }
-        call_pointer(rt, ctx, method, {target, adjustment});
-        put(rt, object, 0x08CC52E0u);
-        give(ctx, 0x08CC52E0u);
+        call_pointer(game, method, {target, adjustment});
+        put(game, object, 0x08CC52E0u);
     }
-    tail_call(ctx, 0x08B64654u, {object});
+    func_08B64654(game, object);
 }
 
-} // namespace st_08BDD458
 } // namespace gt::game
 
-GT_DECOMP(0x08BDD458u, gt::game::st_08BDD458::func_08BDD458, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDD558u, gt::game::st_08BDD458::func_08BDD558, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDDC68u, gt::game::st_08BDD458::func_08BDDC68, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE0010u, gt::game::st_08BDD458::func_08BE0010, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE0128u, gt::game::st_08BDD458::func_08BE0128, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE03BCu, gt::game::st_08BDD458::func_08BE03BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE0724u, gt::game::st_08BDD458::func_08BE0724, gt::ReturnKind::Word);

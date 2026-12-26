@@ -1,0 +1,60 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// --- holder constructors (3 functions) ------------------------------------------------------------------------------------
+// a0 = self, a1 = text, a2 = a pair of words, a3 / t0 = two more pairs. 0x08A5BC20(0x2C, 4) allocates the holder,
+// 0x08A98220(holder, &temp) initialises it, the vtable goes in word 0, a2[0] -> +0x14, a2[1] -> +0x18, a3[1] -> +0x20,
+// a3[0] -> +0x1C, t0[1] -> +0x28, t0[0] -> +0x24; 0x08A69D68(&temp) finishes the temporary, the holder is stored into the
+// caller's slot (a stack word) by 0x08A5D414(&slot, &temp), 0x08A7C5C8(self, &slot) takes it and 0x08A5B9EC(&slot) releases
+// it. Before 0x08A69D68 the asm leaves a1 = a2[0], a2 = 0x08B80000, v1 = 0x08B867AC and v0 = a2[1].
+void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
+    Frame frame(game, 0x50u);
+    const u32 temp = frame.at(0x8u);
+    const u32 slot = frame.at(0x4u);
+    put(game, frame.at(0x10u), self);  // the asm spills a0 here and reloads it for the last call
+    const u32 first = word(game, pair_value);
+    const u32 second = word(game, pair_value + 4u);
+    const u32 third_first = word(game, third);
+    const u32 third_second = word(game, third + 4u);
+    const u32 fourth_first = word(game, fourth);
+    const u32 fourth_second = word(game, fourth + 4u);
+    func_08A69B3C(game, temp, text);
+    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, object, temp);
+    put(game, object, vtable);
+    put(game, object + 0x14u, first);
+    put(game, object + 0x18u, second);
+    put(game, object + 0x20u, third_second);
+    put(game, object + 0x1Cu, third_first);
+    put(game, object + 0x24u, fourth_first);
+    put(game, object + 0x28u, fourth_second);
+            // a1 = s2 (set by the asm before the branch, read by the callee)
+      // a2 = the lui half of 0x08B867AC
+    ;  // v1 = a2 + 0x27AC
+           // v0 = s3 on every path of the branch
+    func_08A69D68(game, temp);
+    put(game, frame.at(0u), object);
+    func_08A5D414(game, slot, frame.at(0u));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);
+    gt_core_holder_destroy(game, slot);
+}
+
+} // namespace
+
+// --- holder wrappers ---------------------------------------------------------------------------------------------------------
+GT_FUNCTION(0x08BFEFACu, func_08BFEFAC, Void, (Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+    make_holder(game, self, text, pair_value, third, fourth, 0x08CCEF20u);
+}
+
+} // namespace gt::game

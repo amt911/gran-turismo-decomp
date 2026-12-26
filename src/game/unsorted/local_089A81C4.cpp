@@ -1,0 +1,126 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089A.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 notify(Game &game, const Frame &frame, u32 self, u32 arg, u32 member) {
+    const u32 args = frame.at(0x68u);
+    const u32 second = frame.at(0x6Cu);
+    const u32 third = frame.at(0x70u);
+    const u32 temp_arg = frame.at(0x64u);
+    const u32 temp_self = frame.at(0x5Cu);
+
+    func_08A76AA0(game, args);
+    for (u32 slot = second; slot != frame.at(0x74u); slot += 4u) (void)func_08A76AA0(game, slot);
+    put(game, frame.at(0x60u), arg);
+    func_08A76AAC(game, temp_arg, frame.at(0x60u));
+    gt_core_holder_reset(game, second, word(game, temp_arg));
+    gt_core_holder_destroy(game, temp_arg);
+    put(game, frame.at(0x58u), self);
+    func_08A76AAC(game, temp_self, frame.at(0x58u));
+    gt_core_holder_reset(game, third, word(game, temp_self));
+    gt_core_holder_destroy(game, temp_self);
+
+    const u32 watcher = word(game, self + member);
+    if (watcher == 0u) (void)gt_core_null_object_check(game);
+    const u32 vptr = word(game, watcher);
+    const u32 slot_target = word(game, vptr + 0xCCu);
+    low_word_before(game, vptr);  // `lw v0, 0(s0); lw v1, 0xCC(v0); jalr v1`
+    call_address(game, slot_target, {watcher, args, 2u, second});
+    for (u32 slot = third;; slot -= 4u) {
+        gt_core_holder_destroy(game, slot);
+        if (slot == second) break;
+    }
+    return gt_core_holder_destroy(game, args);
+}
+
+void finish_member(Game &game, u32 self, u32 member) {
+    const u32 object = word(game, self + member);
+    if (object == 0u) return;
+    const u32 vptr = word(game, object);
+    const u32 slot_target = word(game, vptr + 0x1B8u);
+    ;  // `lw v1, 0(a0); lw v0, 0x1B8(v1); jalr v0`
+    call_pointer(game, slot_target, {object});
+}
+
+} // namespace
+
+GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, u32 self, u32 arg)) {
+    constexpr u32 kMutex = 0x08CF4994u;
+    constexpr u32 kEmptyRefGlobal = 0x08CF6ED8u;
+    Frame frame(game, 0xA0u);
+
+    const u32 target = func_089A717C(game, self);
+    if (target == 0u) return;  // v0 = 0
+    const u32 state = func_089A6EA4(game, self);
+    const u32 flag = func_089A6F38(game, self);
+    func_089A6EF0(game, self, 3u);
+    func_089A6F84(game, self, 2u);
+
+    if (state == 0u) {
+        if (word(game, self + 0x2Cu) != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (word(game, self + 0x30u) != 0u) notify(game, frame, self, arg, 0x30u);
+    } else if (state == 1u) {
+        if (flag == 0u && word(game, self + 0x2Cu) != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (word(game, self + 0x30u) != 0u) notify(game, frame, self, arg, 0x30u);
+    }
+    if (word(game, self + 0x34u) != 0u) notify(game, frame, self, arg, 0x34u);
+
+    gt_libc_page_heap_heap_lock(game, kMutex);
+    finish_member(game, self, 0x20u);
+    finish_member(game, self, 0x24u);
+    {
+        u32 temp = frame.at(0x14u);
+        func_08A0FD28(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x20u, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    {
+        u32 temp = frame.at(0x10u);
+        func_08A0FD28(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x24u, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    {
+        u32 temp = frame.at(0x0Cu);
+        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x28u, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    {
+        u32 temp = frame.at(0x08u);
+        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x2Cu, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    {
+        u32 temp = frame.at(0x04u);
+        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x30u, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    {
+        u32 temp = frame.at(0x00u);
+        func_08A76AAC(game, temp, kEmptyRefGlobal);
+        gt_core_holder_reset(game, self + 0x34u, word(game, temp));
+        gt_core_holder_destroy(game, temp);
+    }
+    put(game, self + 0x38u, 3u);
+    gt_libc_page_heap_heap_unlock(game, kMutex);
+
+    const u32 vptr = word(game, target);
+    const u32 slot_target = word(game, vptr + 0x164u);
+    ;  // `lw v1, 0(s4); lw v0, 0x164(v1); jalr v0`
+    call_address(game, slot_target, {target, arg});
+}
+
+} // namespace gt::game

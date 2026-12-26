@@ -1,0 +1,107 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Gives the temporary holder's object to target (unless they are the same) and destroys the temporary.
+void keep_temporary(Game &game, u32 target, u32 temporary) {
+    if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+    gt_core_holder_destroy(game, temporary);
+}
+// Drops one reference of the string at slot; the shared empty string is left alone.
+void release_string(Game &game, u32 slot) {
+    const u32 text = word(game, slot);
+    const u32 rep = text - 0xCu;
+    if (rep == 0x08D74FD0u) return;
+    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, rep);
+}
+// The object a holder points to; a null one is reported first.
+u32 checked_object(Game &game, u32 holder) {
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+} // namespace
+
+// Nothing when count < 2. The name is the string of args[0], the value is read from args[1] (as 64 bits when it is of one of two
+// kinds); a new value object made from the lookup goes to target.
+GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target, u32 count, u32 args)) {
+    if (static_cast<s32>(count) < 2) return;
+    Frame frame(game, 0x30u);
+    const u32 text = frame.at(8u);
+    u32 object = checked_object(game, args);
+    call_virtual(game, object, 0xCu, {text, object});
+    object = checked_object(game, args + 4u);
+    bool wide = gt_game_isInstanceOf(game, object, func_08A5D70C(game)) != 0u;
+    if (!wide) {
+        object = checked_object(game, args + 4u);
+        wide = gt_game_isInstanceOf(game, object, func_08A82A5C(game)) != 0u;
+    }
+    object = word(game, args + 4u);
+    const u32 characters = word(game, text);
+    if (object == 0u) gt_core_null_object_check(game);
+    u32 value;
+    if (wide) {
+        const GuestResult number = call_virtual(game, object, 0x50u, {object});
+        value = func_0892C810(game, characters, number.a1, number.v0, number.v1);
+    } else {
+        value = func_08937A60(game, characters, call_virtual(game, object, 0x3Cu, {object}).v0);
+    }
+    const u32 temporary = frame.at(4u);
+    adhoc_new_bool_object(game, temporary, value);
+    keep_temporary(game, target, temporary);
+    release_string(game, text);
+}
+
+// A script property of an object named by source. With count > 0 the value in holder is set (a string or a 64-bit number);
+// otherwise the property is read into a new value object that goes to target.
+GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 source, u32 count, u32 holder)) {
+    const bool set = static_cast<s32>(count) > 0;
+    Frame frame(game, 0x40u);
+    const u32 slot = frame.at(set ? 0xCu : 8u);
+    func_08847008(game, slot, source);
+    const u32 value = word(game, slot);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 object = func_08846E50(game, value);
+    gt_core_holder_destroy(game, slot);
+    if (!set) {
+        const u64 number = func_088D5E80(game, object);
+        const u32 temporary = frame.at(4u);
+        adhoc_new_long_object(game, temporary, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+        keep_temporary(game, target, temporary);
+        return;
+    }
+    u32 argument = checked_object(game, holder);
+    const u32 kind = func_08A6BF34(game);
+    const bool text = gt_game_isInstanceOf(game, argument, kind) != 0u;
+    argument = checked_object(game, holder);
+    if (text) {
+        const u32 string = frame.at(0x10u);
+        call_virtual(game, argument, 0xCu, {string, argument});
+        func_088D5FA4(game, object, word(game, string));
+        release_string(game, string);
+        return;
+    }
+    const GuestResult number = call_virtual(game, argument, 0x50u, {argument});
+    func_088D5ED0(game, object, number.a1, number.v0, number.v1, 0u);
+}
+
+} // namespace gt::game

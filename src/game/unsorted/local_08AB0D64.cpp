@@ -1,0 +1,69 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+enum class Operand { Word, SignedHalf, SignedByte, UnsignedHalf, UnsignedByte };
+
+enum class Binary {
+    Add,
+    Subtract,
+    Xor,
+    And,
+    ShiftLeft,
+    ShiftRightArithmetic,
+    ValueBelowField,
+    FieldBelowValue,
+    FieldSignedBelowValue,
+};
+
+u32 operand_at(Runtime &rt, u32 address, Operand operand) {
+    switch (operand) {
+    case Operand::Word: return word(rt, address);
+    case Operand::SignedHalf:
+        return static_cast<u32>(s16_at(rt, address));
+    case Operand::SignedByte:
+        return static_cast<u32>(s8_at(rt, address));
+    case Operand::UnsignedHalf: return u16_at(rt, address);
+    case Operand::UnsignedByte: return u8_at(rt, address);
+    }
+    return 0u;
+}
+
+u32 apply_binary(Binary binary, u32 field, u32 value) {
+    switch (binary) {
+    case Binary::Add: return field + value;
+    case Binary::Subtract: return field - value;
+    case Binary::Xor: return field ^ value;
+    case Binary::And: return field & value;
+    case Binary::ShiftLeft: return field << (value & 31u);
+    case Binary::ShiftRightArithmetic: return static_cast<u32>(static_cast<s32>(field) >> (value & 31u));
+    case Binary::ValueBelowField: return value < field ? 1u : 0u;
+    case Binary::FieldBelowValue: return field < value ? 1u : 0u;
+    case Binary::FieldSignedBelowValue:
+        return static_cast<s32>(field) < static_cast<s32>(value) ? 1u : 0u;
+    }
+    return 0u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08AB0D64u, func_08AB0D64, Word, (Game &game, u32 self, u32 holder, u32, u32 a3)) {
+    Frame frame(game, 0x20u);
+    const u32 box = word(game, a3);
+    const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
+    if (box == 0u) gt_core_null_object_check(game);
+    const u32 value = call_pointer(game, word(game, word(game, box) + 0x4Cu), {box}).v0;
+    adhoc_new_integer_object(game, frame.at(0), apply_binary(Binary::And, field, value));
+    if (holder != frame.at(0)) gt_core_holder_reset(game, holder, word(game, frame.at(0)));
+    return gt_core_holder_destroy(game, frame.at(0));
+}
+
+} // namespace gt::game

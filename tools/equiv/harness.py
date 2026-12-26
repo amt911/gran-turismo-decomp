@@ -126,21 +126,23 @@ def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
         "}")
 
 
-def _decomp_call(vfpu: bool) -> list[str]:
+def _decomp_call(vfpu: bool, real_parameters: bool = False) -> list[str]:
     # A register counts only when both runs set it since the previous call (or, for the decompiled run, since entry):
     # the original's unset registers hold the oracle's fresh garbage, the decompiled run's hold what they held at its
     # previous call. Scratch in a register the other run does not pass is no difference. An argument call_guest passes
     # explicitly is always set (equiv_explicit_args), whatever its value: f(a); g(a) for the original's f(a); g(b).
+    # A call of a function with real parameters (direct_call.hpp) passes all it reads: config/signatures.tsv, from the asm.
+    # So does every call in the body of one: nothing there leaves an argument in a register for the callee to find.
     registers = []
     for n, r in enumerate(ARGUMENTS):
-        registers.append(f"    const bool d_unset{n} = !(equiv_explicit_args & {1 << n}u) && (k == 0u ? callee.gpr[{r}] == d_entry[{n}]"
-                         f" : callee.gpr[{r}] == d_last[{n}]);")
+        registers.append(f"    const bool d_unset{n} = !(equiv_explicit_args & {1 << n}u) && (typed || (k == 0u ? callee.gpr[{r}] == d_entry[{n}]"
+                         f" : callee.gpr[{r}] == d_last[{n}]));")
         registers.append(f"    assert((o_unset[k][{n}] || d_unset{n} || callee.gpr[{r}] == o_args[k][{n}])"
                          f' && "equiv: {NAMES[r]} at call");')
     floats = []
     for j in range(8):
-        floats.append(f"    const bool d_funset{j} = !(equiv_explicit_fargs & {1 << j}u) && (k == 0u ?"
-                      f" same_float(callee.fpr[{12 + j}], d_fentry[{j}]) : same_float(callee.fpr[{12 + j}], d_flast[{j}]));")
+        floats.append(f"    const bool d_funset{j} = !(equiv_explicit_fargs & {1 << j}u) && (typed || (k == 0u ?"
+                      f" same_float(callee.fpr[{12 + j}], d_fentry[{j}]) : same_float(callee.fpr[{12 + j}], d_flast[{j}])));")
         floats.append(f"    assert((o_funset[k][{j}] || d_funset{j} || same_float(callee.fpr[{12 + j}], o_fargs[k][{j}]))"
                       f' && "equiv: f{12 + j} at call");')
     remember = [f"    d_last[{n}] = callee.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
@@ -152,6 +154,7 @@ def _decomp_call(vfpu: bool) -> list[str]:
         "    __VERIFIER_assume(k < ko);",
         '    assert(target == o_target[k] && "equiv: call target");',
         '    assert(callee.gpr[29] == o_sp[k] && "equiv: sp at call");',
+        "    const bool typed = true;" if real_parameters else "    const bool typed = (equiv_explicit_args >> 31u) != 0u;",
         registers,
         floats,
         remember,
@@ -283,7 +286,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "}  // namespace",
         _keep_allowed(keep_masks or {}),
         _orig_call(spills, model_vfpu),
-        _decomp_call(model_vfpu),
+        _decomp_call(model_vfpu, decomp_symbol.endswith("_entry")),
         "int main() {",
         "    // the entry RAM and one RAM per modelled call, uninitialised: symbolic. Rows of one object, not one array",
         "    // each: a read through bases[epoch] then indexes one array instead of choosing among up to 65 (the",

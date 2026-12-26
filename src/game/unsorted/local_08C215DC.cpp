@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The same with the member at +8 built by 0x08B5C230(this, text, flag) and released / refilled around the parse.
+u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
+    u32 result = 0u;
+    const u32 flag = a2 != 0u ? 1u : 0u;
+    Frame frame(game, 0x20u);
+    put(game, self + 4u, flag);
+    put(game, self, 0x08CDB7C0u);
+    const u32 member = func_08B5C230(game);
+    put(game, self + 8u, member);
+    put(game, self, 0x08CDBA98u);
+    if ((result = gt_libc_strcmp(game, text, 0x08CB57E4u)) == 0u) return result;
+    if ((result = gt_libc_strcmp(game, text, 0x08CB57E8u)) == 0u) return result;
+    func_08B61BC8(game, self + 8u);
+    return func_08B61B90(game, self + 8u, text);
+}
+
+// 0x08C215DC / 0x08C216A4 (a0 = a descriptor with a value at +8, a1 = a target): the object 0x08A6158C(a1) points at (null
+// asserts with 0x08CB0284) is asked through its vtable slot 0x30; depending on the flag either 0x08A61DD4(a1, +8) runs first
+// and a converted frame string (0x08A85B1C(frame + 4, full_argument)) or 0x08A85B1C(frame, plain_argument) is applied to a1 with
+// 0x08A61584, and the string is released.
+u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32 full_argument, u32 plain_argument) {
+    Frame frame(game, 0x30u);
+    const u32 holder = func_08A6158C(game, target);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const bool set = call_virtual(game, object, 0x30u, {object}).v0 != 0u;
+    if (set == full_when_set) {
+        func_08A61DD4(game, target, word(game, descriptor + 8u));
+        adhoc_new_integer_object(game, frame.at(4), full_argument);
+        func_08A61584(game, target, frame.at(4));
+        return gt_core_holder_destroy(game, frame.at(4));
+    } else {
+        adhoc_new_integer_object(game, frame.at(0), plain_argument);
+        func_08A61584(game, target, frame.at(0));
+        return gt_core_holder_destroy(game, frame.at(0));
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x08C215DCu, func_08C215DC, Word, (Game &game, u32 descriptor, u32 target)) {
+    return flag_convert(game, descriptor, target, true, 1u, 0u);
+}
+
+GT_FUNCTION(0x08C5F9A8u, func_08C5F9A8, Word, (Game &game, u32 self, u32 text, u32 a2)) {
+    return keyed_constructor_b(game, self, text, a2);
+}
+
+} // namespace gt::game

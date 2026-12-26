@@ -1,0 +1,127 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Compares the 64-bit value in the block at self+0x130 (low +0x38, high +0x3C) with 1000 times the signed byte
+// at self+offset+0x78, via func_088D9C70; returns a nonzero difference only when the value is below the sum.
+GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, u32 self, u32 offset)) {
+    Frame frame(game, 0x20u);
+    const u32 block = word(game, self + 0x130u);
+    const u32 storedLow = word(game, block + 0x38u);
+    const u32 storedHigh = word(game, block + 0x3Cu);
+    const u32 entry = offset + self;
+    u32 difference = 0u;
+    if ((storedLow | storedHigh) != 0u) {
+        const u32 factor = static_cast<u32>(s8_at(game, entry + 0x78u));
+        if (factor != 0xFFFFFFFFu) {
+            low_word_before(game, 0xFFFFFFFFu);
+            high_word_before(game, factor);
+            const u64 now = func_088D9C70(game, self);
+            const u32 nowLow = static_cast<u32>(now);
+            const u32 nowHigh = static_cast<u32>(now >> 32);
+            const u64 product = static_cast<u64>(factor) * 1000u;
+            const u64 upper = (((product >> 32) << 32) | (product >> 32))
+                + static_cast<u64>(static_cast<s64>(1000) * (static_cast<s32>(factor) >> 31));
+            const u32 targetLow = storedLow + static_cast<u32>(product);
+            const u32 carry = targetLow < storedLow ? 1u : 0u;
+            const u32 targetHigh = storedHigh + static_cast<u32>(upper) + carry;
+            if (nowHigh < targetHigh || (nowHigh == targetHigh && nowLow < targetLow)) {
+                difference = targetLow - nowLow;
+            }
+        }
+    }
+    return difference;
+}
+
+// Gets a 64-bit base from func_08B2E05C, adds the index trunc(red*1000)*1000 to it, stores the pair at
+// object+0x280/+0x284, and stores trunc(green*255) and trunc(blue*255) at +0x288/+0x28C; returns blue.
+GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, u32 object, float red, float green, float blue)) {
+    Frame frame(game, 0x20u);
+    const u64 base = func_08B2E05C(game);
+    const u32 baseLow = static_cast<u32>(base);
+    const u32 baseHigh = static_cast<u32>(base >> 32);
+    const s32 index = static_cast<s32>(truncated_word(psp_mul(red, 1000.0f)));
+    const s32 greenByte = static_cast<s32>(truncated_word(psp_mul(green, 255.0f)));
+    const s32 blueByte = static_cast<s32>(truncated_word(psp_mul(blue, 255.0f)));
+    const u32 scaled = static_cast<u32>(index);
+    u32 offset = (scaled << 7) - (scaled << 2);
+    offset += scaled;
+    offset <<= 3;
+    const u32 low = baseLow + offset;
+    const u32 carry = low < baseLow ? 1u : 0u;
+    const u32 high = baseHigh + (static_cast<s32>(offset) < 0 ? 0xFFFFFFFFu : 0u) + carry;
+    put(game, object + 0x28Cu, static_cast<u32>(blueByte) & 0xFFu);
+    put(game, object + 0x280u, low);
+    put(game, object + 0x284u, high);
+    put(game, object + 0x288u, static_cast<u32>(greenByte) & 0xFFu);
+    return static_cast<u32>(blueByte) & 0xFFu;
+}
+
+// Builds a line through temporaries at sp+8, sp+0xC and sp+4: func_08AB2D80 fills sp+8 (with source value),
+// func_08AB3330 builds sp+0xC from it, func_08A6D2D4 turns it into sp+4 and copies it to out if needed;
+// releases the temporaries and checks the head against 0x08D74FD0.
+GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
+    Frame frame(game, 0x30u);
+    func_08AB2D80(game, frame.at(8u), source);
+    const u32 object = word(game, frame.at(8u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08AB3330(game, frame.at(0xCu), object);
+    gt_core_holder_destroy(game, frame.at(8u));
+    func_08A6D2D4(game, frame.at(4u), frame.at(0xCu));
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+    gt_core_holder_destroy(game, frame.at(4u));
+    const u32 temporary = word(game, frame.at(0xCu));
+    const u32 head = temporary - 0xCu;
+    if (head != 0x08D74FD0u) {
+        const u32 result = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(result) <= 0) func_08B8542C(game, head);
+    }
+}
+
+// strcasecmp: folds bytes through the ctype table at 0x08C96BD9 while equal and nonzero, then returns
+// fold(first) - fold(second) in v0 and the last second byte + 0x20 in v1.
+GT_FUNCTION(0x08B7B8C4u, func_08B7B8C4, DoubleWord, (Game &game, u32 first, u32 second)) {
+    constexpr u32 table = 0x08C96BD9u;
+    u32 c1 = u8_at(game, first);
+    u32 c2;
+    const auto fold_signed = [&](u32 byte) {
+        const u32 extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte)));
+        return (u8_at(game, table + extended) & 1u) != 0u ? extended + 0x20u : extended;
+    };
+    if (static_cast<s8>(c1) == 0) {
+        c2 = u8_at(game, second);
+    } else {
+        for (;;) {
+            c2 = u8_at(game, second);
+            const u32 folded1 = fold_signed(c1);
+            const u32 folded2 = fold_signed(c2);
+            ++first;
+            ++second;
+            if (folded1 != folded2) break;
+            c1 = u8_at(game, first);
+            if (static_cast<s8>(c1) == 0) {
+                c2 = u8_at(game, second);
+                break;
+            }
+        }
+    }
+    const auto fold = [&](u32 byte) {
+        return (u8_at(game, table + byte) & 1u) != 0u ? byte + 0x20u : byte;
+    };
+    return pair(fold(c1) - fold(c2), c2 + 0x20u);
+}
+
+} // namespace gt::game

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0884739C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -29,74 +33,68 @@ static u32 script_integer_r502(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 
 } // namespace
 
+} // namespace st_0884739C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0884739C;
+
 // Script method: with at least six arguments (a2 = count, a3 = argument array), sets three pairs of race parameter values.
-void func_0884739C(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x0884739Cu, MRaceParameter_setBoostParams, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
+    Frame frame(game, 0x40u);
     if (count < 6) return;
-    const u32 parameter = race_parameter_r502(rt, ctx, frame.at(0u));
+    const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
     u32 values[6];
-    for (u32 i = 0u; i < 6u; ++i) values[i] = script_integer_r502(rt, ctx, arguments + i * 4u);
-    call(rt, ctx, 0x088D4E68u, {parameter, 0u, values[0]});
-    call(rt, ctx, 0x088D4E68u, {parameter, 1u, values[1]});
-    call(rt, ctx, 0x088D4EE4u, {parameter, 0u, values[2]});
-    call(rt, ctx, 0x088D4EE4u, {parameter, 1u, values[3]});
-    call(rt, ctx, 0x088D4F48u, {parameter, 0u, values[4]});
-    call(rt, ctx, 0x088D4F48u, {parameter, 1u, values[5]});
+    for (u32 i = 0u; i < 6u; ++i) values[i] = script_integer_r502(game.rt, game.ctx, arguments + i * 4u);
+    RaceParameter_set_boost_param_0(game, parameter, 0u, values[0]);
+    RaceParameter_set_boost_param_0(game, parameter, 1u, values[1]);
+    RaceParameter_set_boost_param_1(game, parameter, 0u, values[2]);
+    RaceParameter_set_boost_param_1(game, parameter, 1u, values[3]);
+    RaceParameter_set_boost_param_2(game, parameter, 0u, values[4]);
+    RaceParameter_set_boost_param_2(game, parameter, 1u, values[5]);
 }
 
 // Script method: with at least two arguments (a2 = count, a3 = argument array), passes both integers to 0x088D5988.
-void func_088477A0(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
+    Frame frame(game, 0x30u);
     if (count < 2) return;
-    const u32 parameter = race_parameter_r502(rt, ctx, frame.at(0u));
-    const u32 first = script_integer_r502(rt, ctx, arguments);
-    const u32 second = script_integer_r502(rt, ctx, arguments + 4u);
-    call(rt, ctx, 0x088D5988u, {parameter, first, second});
+    const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
+    const u32 first = script_integer_r502(game.rt, game.ctx, arguments);
+    const u32 second = script_integer_r502(game.rt, game.ctx, arguments + 4u);
+    RaceParameter_set_event_v(game, parameter, first, second);
 }
 
 // Asks the source at +0x40 of the record at a0+0xC for an object and tail-calls its virtual +0x10 with a2; 0.0 when
 // there is no source or object.
-void func_08899410(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 2);
+GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, u32 self, u32 a1, u32 value)) {
     u32 object = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 source = word(rt, word(rt, self + 0xCu) + 0x40u);
-        if (source != 0u) object = call_virtual(rt, ctx, source, 0x1Cu, {source});
+        Frame frame(game, 0x10u);
+        const u32 source = word(game, word(game, self + 0xCu) + 0x40u);
+        if (source != 0u) object = call_virtual(game, source, 0x1Cu, {source, a1}).v0;
     }
     if (object == 0u) {
-        give_float(ctx, 0.0f);
-        return;
+        return 0.0f;
     }
-    const u32 table = word(rt, object);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0x10u), {object, value});
+    const u32 table = word(game, object);
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 0x10u), {object, value}).f0;
 }
 
 // Releases the shared-pointer block at a0+4: virtual +8 on the last use, then tail-calls virtual +0xC on the last weak use.
-void func_0889B624(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, u32 a0)) {
     u32 block = 0u;
     {
-        GuestFrame frame(ctx, 0x10u);
-        block = word(rt, argument(ctx, 0) + 4u);
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
+        Frame frame(game, 0x10u);
+        block = word(game, a0 + 4u);
+        if (block == 0u || !count_down(game, block + 4u)) return;
+        call_virtual(game, block, 8u, {block});
+        if (!count_down(game, block + 8u)) return;
     }
-    const u32 table = word(rt, block);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0xCu), {block});
+    const u32 table = word(game, block);
+    call_address(game, word(game, table + 0xCu), {block});
 }
 
-} // namespace st_0884739C
 } // namespace gt::game
-
-GT_DECOMP(0x0884739Cu, gt::game::st_0884739C::func_0884739C, gt::ReturnKind::Void);
-GT_DECOMP(0x088477A0u, gt::game::st_0884739C::func_088477A0, gt::ReturnKind::Void);
-GT_DECOMP(0x08899410u, gt::game::st_0884739C::func_08899410, gt::ReturnKind::Float);
-GT_DECOMP(0x0889B624u, gt::game::st_0884739C::func_0889B624, gt::ReturnKind::Word);

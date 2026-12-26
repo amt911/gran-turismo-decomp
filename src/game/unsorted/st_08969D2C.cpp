@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08969D2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -34,288 +36,246 @@ static u32 divide_by_size_562(Runtime &rt, u32 self, u32 source, u32 sizes, u32 
 
 } // namespace
 
+} // namespace st_08969D2C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08969D2C;
+
 // Sets up to four values of self from optional float pointers (x, y, width, height), converted according to the mode
 // 0x08965BD4(self) reports: 1 as fractions of the parent's size, 2 relative to the parent's position, 3 as they are.
-void func_08969D2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 x = argument(ctx, 1);
-    const u32 y = argument(ctx, 2);
-    const u32 width = argument(ctx, 3);
-    const u32 height = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 mode = call(rt, ctx, 0x08965BD4u, {self});
+GT_FUNCTION(0x08969D2Cu, func_08969D2C, Void, (Game &game, u32 self, u32 x, u32 y, u32 width, u32 height)) {
+    Frame frame(game, 0x30u);
+    const u32 mode = func_08965BD4(game, self);
     if (mode == 2u) {
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), 0u);
-        const u32 parent = call(rt, ctx, 0x08965CE0u, {self});
-        if (parent != 0u) call(rt, ctx, 0x08969B98u, {parent, frame.at(8u), frame.at(0xCu), 0u, 0u});
-        if (x != 0u) call(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, x) - float_at(rt, frame.at(8u))});
-        if (y != 0u) call(rt, ctx, 0x08965C14u, {self}, {float_at(rt, y) - float_at(rt, frame.at(0xCu))});
-        if (width != 0u) call(rt, ctx, 0x08965C40u, {self}, {float_at(rt, width)});
-        if (height != 0u) call(rt, ctx, 0x08965C90u, {self}, {float_at(rt, height)});
+        put(game, frame.at(8u), 0u);
+        put(game, frame.at(0xCu), 0u);
+        const u32 parent = func_08965CE0(game, self);
+        if (parent != 0u) func_08969B98(game, parent, frame.at(8u), frame.at(0xCu), 0u, 0u);
+        if (x != 0u) func_08965BE8(game, self, float_at(game, x) - float_at(game, frame.at(8u)));
+        if (y != 0u) func_08965C14(game, self, float_at(game, y) - float_at(game, frame.at(0xCu)));
+        if (width != 0u) func_08965C40(game, self, float_at(game, width));
+        if (height != 0u) func_08965C90(game, self, float_at(game, height));
         return;
     }
-    give(ctx, 1u);
     if (mode == 3u) {
-        if (x != 0u) call(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, x)});
-        if (y != 0u) call(rt, ctx, 0x08965C14u, {self}, {float_at(rt, y)});
-        if (width != 0u) call(rt, ctx, 0x08965C40u, {self}, {float_at(rt, width)});
-        if (height != 0u) call(rt, ctx, 0x08965C90u, {self}, {float_at(rt, height)});
+        if (x != 0u) func_08965BE8(game, self, float_at(game, x));
+        if (y != 0u) func_08965C14(game, self, float_at(game, y));
+        if (width != 0u) func_08965C40(game, self, float_at(game, width));
+        if (height != 0u) func_08965C90(game, self, float_at(game, height));
         return;
     }
     if (mode != 1u) return;
-    const u32 parent = call(rt, ctx, 0x08965CE0u, {self});
+    const u32 parent = func_08965CE0(game, self);
     if (parent == 0u) return;
-    call(rt, ctx, 0x08969B98u, {parent, frame.at(0u), frame.at(4u), frame.at(0xCu), frame.at(8u)});
+    func_08969B98(game, parent, frame.at(0u), frame.at(4u), frame.at(0xCu), frame.at(8u));
     if (x != 0u) {
-        const float size = float_at(rt, frame.at(0xCu));
+        const float size = float_at(game, frame.at(0xCu));
         float fraction = 0.0f;
-        if (0.0f < size) fraction = (float_at(rt, x) - float_at(rt, frame.at(0u))) / size;
-        call(rt, ctx, 0x08965BE8u, {self}, {fraction});
+        if (0.0f < size) fraction = (float_at(game, x) - float_at(game, frame.at(0u))) / size;
+        func_08965BE8(game, self, fraction);
     }
     if (y != 0u) {
-        const float size = float_at(rt, frame.at(8u));
+        const float size = float_at(game, frame.at(8u));
         float fraction = 0.0f;
-        if (0.0f < size) fraction = (float_at(rt, y) - float_at(rt, frame.at(4u))) / size;
-        call(rt, ctx, 0x08965C14u, {self}, {fraction});
+        if (0.0f < size) fraction = (float_at(game, y) - float_at(game, frame.at(4u))) / size;
+        func_08965C14(game, self, fraction);
     }
     if (width != 0u) {
-        const float size = float_at(rt, frame.at(0xCu));
+        const float size = float_at(game, frame.at(0xCu));
         float fraction = 1.0f;
-        if (0.0f < size) fraction = float_at(rt, width) / size;
-        call(rt, ctx, 0x08965C40u, {self}, {fraction});
+        if (0.0f < size) fraction = float_at(game, width) / size;
+        func_08965C40(game, self, fraction);
     }
     if (height != 0u) {
-        const float size = float_at(rt, frame.at(8u));
+        const float size = float_at(game, frame.at(8u));
         float fraction = 1.0f;
-        if (0.0f < size) fraction = float_at(rt, height) / size;
-        call(rt, ctx, 0x08965C90u, {self}, {fraction});
+        if (0.0f < size) fraction = float_at(game, height) / size;
+        func_08965C90(game, self, fraction);
     }
 }
 
 // Writes node's rectangle (+0x70..+0x7C) to the optional outputs x, y, width, height by its mode (0x08965BD4): 2 as stored,
 // 3 position less the parent's, 1 scaled by the parent's size (found recursively).
-void func_0896A35C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = argument(ctx, 0);
-    const u32 x = argument(ctx, 1);
-    const u32 y = argument(ctx, 2);
-    const u32 width = argument(ctx, 3);
-    const u32 height = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 mode = call(rt, ctx, 0x08965BD4u, {node});
+GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, u32 node, u32 x, u32 y, u32 width, u32 height)) {
+    u32 result = 0u;
+    Frame frame(game, 0x30u);
+    const u32 mode = func_08965BD4(game, node);
     if (mode == 2u) {
-        give(ctx, 3u);
-        if (x != 0u) put_float(rt, x, float_at(rt, node + 0x70u));
-        if (y != 0u) put_float(rt, y, float_at(rt, node + 0x74u));
-        if (width != 0u) put_float(rt, width, float_at(rt, node + 0x78u));
-        if (height != 0u) put_float(rt, height, float_at(rt, node + 0x7Cu));
+        result = 3u;
+        if (x != 0u) put_float(game, x, float_at(game, node + 0x70u));
+        if (y != 0u) put_float(game, y, float_at(game, node + 0x74u));
+        if (width != 0u) put_float(game, width, float_at(game, node + 0x78u));
+        if (height != 0u) put_float(game, height, float_at(game, node + 0x7Cu));
     } else if (mode == 3u) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        const u32 parent = call(rt, ctx, 0x08965BE0u, {node});
-        if (parent != 0u) call(rt, ctx, 0x08969B98u, {parent, frame.at(0u), frame.at(4u), 0u, 0u});
-        if (x != 0u) put_float(rt, x, float_at(rt, node + 0x70u) - float_at(rt, frame.at(0u)));
-        if (y != 0u) put_float(rt, y, float_at(rt, node + 0x74u) - float_at(rt, frame.at(4u)));
-        if (width != 0u) put_float(rt, width, float_at(rt, node + 0x78u));
-        if (height != 0u) put_float(rt, height, float_at(rt, node + 0x7Cu));
+        put(game, frame.at(0u), 0u);
+        put(game, frame.at(4u), 0u);
+        const u32 parent = func_08965BE0(game, node); result = parent;
+        if (parent != 0u) result = func_08969B98(game, parent, frame.at(0u), frame.at(4u), 0u, 0u);
+        if (x != 0u) put_float(game, x, float_at(game, node + 0x70u) - float_at(game, frame.at(0u)));
+        if (y != 0u) put_float(game, y, float_at(game, node + 0x74u) - float_at(game, frame.at(4u)));
+        if (width != 0u) put_float(game, width, float_at(game, node + 0x78u));
+        if (height != 0u) put_float(game, height, float_at(game, node + 0x7Cu));
     } else if (mode == 1u) {
-        const u32 parent = call(rt, ctx, 0x08965BE0u, {node});
-        if (parent == 0u) return;
-        call(rt, ctx, 0x0896A35Cu, {parent, 0u, 0u, frame.at(4u), frame.at(0u)});
-        if (x != 0u) put_float(rt, x, psp_mul(float_at(rt, node + 0x70u), float_at(rt, frame.at(4u))));
-        if (y != 0u) put_float(rt, y, psp_mul(float_at(rt, node + 0x74u), float_at(rt, frame.at(0u))));
-        if (width != 0u) put_float(rt, width, psp_mul(float_at(rt, node + 0x78u), float_at(rt, frame.at(4u))));
-        if (height != 0u) put_float(rt, height, psp_mul(float_at(rt, node + 0x7Cu), float_at(rt, frame.at(0u))));
+        const u32 parent = func_08965BE0(game, node); result = parent;
+        if (parent == 0u) return result;
+        result = func_0896A35C(game, parent, 0u, 0u, frame.at(4u), frame.at(0u));
+        if (x != 0u) put_float(game, x, psp_mul(float_at(game, node + 0x70u), float_at(game, frame.at(4u))));
+        if (y != 0u) put_float(game, y, psp_mul(float_at(game, node + 0x74u), float_at(game, frame.at(0u))));
+        if (width != 0u) put_float(game, width, psp_mul(float_at(game, node + 0x78u), float_at(game, frame.at(4u))));
+        if (height != 0u) put_float(game, height, psp_mul(float_at(game, node + 0x7Cu), float_at(game, frame.at(0u))));
     } else {
-        give(ctx, 1u);
+        return 1u;
     }
+    return result;
 }
 
 // When 0x08966174(object) answers non-zero, takes object's width and height and hands them to 0x08966E24.
-void func_0896A4E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x08966174u, {object}) == 0u) return;
-    call(rt, ctx, 0x0896A35Cu, {object, 0u, 0u, frame.at(0u), frame.at(4u)});
-    call(rt, ctx, 0x08966E24u, {object, frame.at(0u), frame.at(4u)});
+GT_FUNCTION(0x0896A4E0u, func_0896A4E0, Word, (Game &game, u32 object)) {
+    u32 result = 0u;
+    Frame frame(game, 0x20u);
+    if ((result = func_08966174(game, object)) == 0u) return result;
+    func_0896A35C(game, object, 0u, 0u, frame.at(0u), frame.at(4u));
+    return func_08966E24(game, object, frame.at(0u), frame.at(4u));
 }
 
 // Writes object's width and height to the optional outputs: from the pair at object+0x80 when 0x08966174 answers non-zero,
 // otherwise through 0x0896A35C.
-void func_0896A860(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 width = argument(ctx, 1);
-    const u32 height = argument(ctx, 2);
+GT_FUNCTION(0x0896A860u, func_0896A860, Void, (Game &game, u32 object, u32 width, u32 height)) {
     {
-        GuestFrame frame(ctx, 0x10u);
-        if (call(rt, ctx, 0x08966174u, {object, width, height}) != 0u) {
+        Frame frame(game, 0x10u);
+        if (func_08966174(game, object) != 0u) {
             if (width != 0u) {
-                const u32 size = word(rt, object + 0x80u);
-                give(ctx, size);
-                put_float(rt, width, float_at(rt, size));
+                const u32 size = word(game, object + 0x80u);
+                put_float(game, width, float_at(game, size));
             }
             if (height != 0u) {
-                const u32 size = word(rt, object + 0x80u);
-                give(ctx, size);
-                put_float(rt, height, float_at(rt, size + 4u));
+                const u32 size = word(game, object + 0x80u);
+                put_float(game, height, float_at(game, size + 4u));
             }
             return;
         }
     }
-    tail_call(ctx, 0x0896A35Cu, {object, 0u, 0u, width, height});
+    func_0896A35C(game, object, 0u, 0u, width, height);
 }
 
 // Sets up to four values of object from optional float pointers (x, y, width, height), converted according to its mode
 // (0x08965BD4): 1 divided by the parent's size, 2 as they are, 3 position plus the parent's.
-void func_0896A9C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 x = argument(ctx, 1);
-    const u32 y = argument(ctx, 2);
-    const u32 width = argument(ctx, 3);
-    const u32 height = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 mode = call(rt, ctx, 0x08965BD4u, {object});
+GT_FUNCTION(0x0896A9C4u, func_0896A9C4, Void, (Game &game, u32 object, u32 x, u32 y, u32 width, u32 height)) {
+    Frame frame(game, 0x30u);
+    const u32 mode = func_08965BD4(game, object);
     if (mode == 2u) {
-        give(ctx, 3u);
-        if (x != 0u) call(rt, ctx, 0x08965BE8u, {object}, {float_at(rt, x)});
-        if (y != 0u) call(rt, ctx, 0x08965C14u, {object}, {float_at(rt, y)});
-        if (width != 0u) call(rt, ctx, 0x08965C40u, {object}, {float_at(rt, width)});
-        if (height != 0u) call(rt, ctx, 0x08965C90u, {object}, {float_at(rt, height)});
+        if (x != 0u) func_08965BE8(game, object, float_at(game, x));
+        if (y != 0u) func_08965C14(game, object, float_at(game, y));
+        if (width != 0u) func_08965C40(game, object, float_at(game, width));
+        if (height != 0u) func_08965C90(game, object, float_at(game, height));
     } else if (mode == 3u) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        const u32 parent = call(rt, ctx, 0x08965CE0u, {object});
-        if (parent != 0u) call(rt, ctx, 0x08969B98u, {parent, frame.at(0u), frame.at(4u), 0u, 0u});
-        if (x != 0u) call(rt, ctx, 0x08965BE8u, {object}, {float_at(rt, x) + float_at(rt, frame.at(0u))});
-        if (y != 0u) call(rt, ctx, 0x08965C14u, {object}, {float_at(rt, y) + float_at(rt, frame.at(4u))});
-        if (width != 0u) call(rt, ctx, 0x08965C40u, {object}, {float_at(rt, width)});
-        if (height != 0u) call(rt, ctx, 0x08965C90u, {object}, {float_at(rt, height)});
+        put(game, frame.at(0u), 0u);
+        put(game, frame.at(4u), 0u);
+        const u32 parent = func_08965CE0(game, object);
+        if (parent != 0u) func_08969B98(game, parent, frame.at(0u), frame.at(4u), 0u, 0u);
+        if (x != 0u) func_08965BE8(game, object, float_at(game, x) + float_at(game, frame.at(0u)));
+        if (y != 0u) func_08965C14(game, object, float_at(game, y) + float_at(game, frame.at(4u)));
+        if (width != 0u) func_08965C40(game, object, float_at(game, width));
+        if (height != 0u) func_08965C90(game, object, float_at(game, height));
     } else if (mode == 1u) {
-        const u32 parent = call(rt, ctx, 0x08965CE0u, {object});
+        const u32 parent = func_08965CE0(game, object);
         if (parent == 0u) return;
-        call(rt, ctx, 0x0896A35Cu, {parent, 0u, 0u, frame.at(4u), frame.at(0u)});
+        func_0896A35C(game, parent, 0u, 0u, frame.at(4u), frame.at(0u));
         if (x != 0u) {
-            const float size = float_at(rt, frame.at(4u));
+            const float size = float_at(game, frame.at(4u));
             float fraction = 0.0f;
-            if (0.0f < size) fraction = float_at(rt, x) / size;
-            call(rt, ctx, 0x08965BE8u, {object}, {fraction});
+            if (0.0f < size) fraction = float_at(game, x) / size;
+            func_08965BE8(game, object, fraction);
         }
         if (y != 0u) {
-            const float size = float_at(rt, frame.at(0u));
+            const float size = float_at(game, frame.at(0u));
             float fraction = 0.0f;
-            if (0.0f < size) fraction = float_at(rt, y) / size;
-            call(rt, ctx, 0x08965C14u, {object}, {fraction});
+            if (0.0f < size) fraction = float_at(game, y) / size;
+            func_08965C14(game, object, fraction);
         }
         if (width != 0u) {
-            const float size = float_at(rt, frame.at(4u));
+            const float size = float_at(game, frame.at(4u));
             float fraction = 1.0f;
-            if (0.0f < size) fraction = float_at(rt, width) / size;
-            call(rt, ctx, 0x08965C40u, {object}, {fraction});
+            if (0.0f < size) fraction = float_at(game, width) / size;
+            func_08965C40(game, object, fraction);
         }
         if (height != 0u) {
-            const float size = float_at(rt, frame.at(0u));
+            const float size = float_at(game, frame.at(0u));
             float fraction = 1.0f;
-            if (0.0f < size) fraction = float_at(rt, height) / size;
-            call(rt, ctx, 0x08965C90u, {object}, {fraction});
+            if (0.0f < size) fraction = float_at(game, height) / size;
+            func_08965C90(game, object, fraction);
         }
-    } else {
-        give(ctx, 1u);
     }
 }
 
 // Stores at out the pair self+0xBC, self+0xC0 divided by self's width and height (0 where the size is not above 0); returns out.
-void func_0896B164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 self = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
-    const float width = float_at(rt, frame.at(0u));
-    const float height = float_at(rt, frame.at(4u));
+GT_FUNCTION(0x0896B164u, func_0896B164, Word, (Game &game, u32 out, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_0896A35C(game, self, 0u, 0u, frame.at(0u), frame.at(4u));
+    const float width = float_at(game, frame.at(0u));
+    const float height = float_at(game, frame.at(4u));
     float x = 0.0f;
     float y = 0.0f;
-    if (0.0f < width) x = float_at(rt, self + 0xBCu) / width;
-    if (0.0f < height) y = float_at(rt, self + 0xC0u) / height;
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, y);
-    give(ctx, out);
+    if (0.0f < width) x = float_at(game, self + 0xBCu) / width;
+    if (0.0f < height) y = float_at(game, self + 0xC0u) / height;
+    put_float(game, out, x);
+    put_float(game, out + 4u, y);
+    return out;
 }
 
 // When self has a block at +0xD0, stores there the two pairs of source divided by self's width and height.
-void func_0896B324(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (word(rt, self + 0xD0u) == 0u) {
-        give(ctx, 0u);
+GT_FUNCTION(0x0896B324u, func_0896B324, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    if (word(game, self + 0xD0u) == 0u) {
         return;
     }
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
-    give(ctx, divide_by_size_562(rt, self, source, frame.at(0u), 0u));
+    func_0896A35C(game, self, 0u, 0u, frame.at(0u), frame.at(4u));
+    (void)(divide_by_size_562(game, self, source, frame.at(0u), 0u));
 }
 
 // As 0x0896B324, with the results at +0x10..+0x1C of the block at self+0xD0.
-void func_0896B4D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (word(rt, self + 0xD0u) == 0u) {
-        give(ctx, 0u);
+GT_FUNCTION(0x0896B4D4u, func_0896B4D4, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    if (word(game, self + 0xD0u) == 0u) {
         return;
     }
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
-    give(ctx, divide_by_size_562(rt, self, source, frame.at(0u), 0x10u));
+    func_0896A35C(game, self, 0u, 0u, frame.at(0u), frame.at(4u));
+    (void)(divide_by_size_562(game, self, source, frame.at(0u), 0x10u));
 }
 
 // Passes self's y through 0x08965D34 (with f12, f13) and sets the adjusted y back; returns what 0x08965D34 answered.
-void func_0896B5C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, frame.at(4u), 0u, 0u});
-    put(rt, frame.at(0u), word(rt, frame.at(4u)));
-    const u32 answer = call(rt, ctx, 0x08965D34u, {frame.at(0u)}, {first, second});
-    put(rt, frame.at(4u), word(rt, frame.at(0u)));
-    call(rt, ctx, 0x0896A9C4u, {self, 0u, frame.at(4u), 0u, 0u});
-    give(ctx, answer);
+GT_FUNCTION(0x0896B5C0u, func_0896B5C0, Word, (Game &game, u32 self, float first, float second)) {
+    Frame frame(game, 0x30u);
+    func_0896A35C(game, self, 0u, frame.at(4u), 0u, 0u);
+    put(game, frame.at(0u), word(game, frame.at(4u)));
+    const u32 answer = func_08965D34(game, frame.at(0u), first, second);
+    put(game, frame.at(4u), word(game, frame.at(0u)));
+    func_0896A9C4(game, self, 0u, frame.at(4u), 0u, 0u);
+    return answer;
 }
 
 // Passes self's x through 0x08965D34 (with f12, f13) and sets the adjusted x back; returns what 0x08965D34 answered.
-void func_0896B660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x0896A35Cu, {self, frame.at(4u), 0u, 0u, 0u});
-    put(rt, frame.at(0u), word(rt, frame.at(4u)));
-    const u32 answer = call(rt, ctx, 0x08965D34u, {frame.at(0u)}, {first, second});
-    put(rt, frame.at(4u), word(rt, frame.at(0u)));
-    call(rt, ctx, 0x0896A9C4u, {self, frame.at(4u), 0u, 0u, 0u});
-    give(ctx, answer);
+GT_FUNCTION(0x0896B660u, func_0896B660, Word, (Game &game, u32 self, float first, float second)) {
+    Frame frame(game, 0x30u);
+    func_0896A35C(game, self, frame.at(4u), 0u, 0u, 0u);
+    put(game, frame.at(0u), word(game, frame.at(4u)));
+    const u32 answer = func_08965D34(game, frame.at(0u), first, second);
+    put(game, frame.at(4u), word(game, frame.at(0u)));
+    func_0896A9C4(game, self, frame.at(4u), 0u, 0u, 0u);
+    return answer;
 }
 
 // Returns self+0xC0 divided by self's height, or 0 when the height is not above 0.
-void func_0896B700(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, 0u, frame.at(0u)});
-    const float height = float_at(rt, frame.at(0u));
+GT_FUNCTION(0x0896B700u, func_0896B700, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_0896A35C(game, self, 0u, 0u, 0u, frame.at(0u));
+    const float height = float_at(game, frame.at(0u));
     float ratio = 0.0f;
-    if (0.0f < height) ratio = float_at(rt, self + 0xC0u) / height;
-    give_float(ctx, ratio);
+    if (0.0f < height) ratio = float_at(game, self + 0xC0u) / height;
+    return ratio;
 }
 
-} // namespace st_08969D2C
 } // namespace gt::game
-
-GT_DECOMP(0x08969D2Cu, gt::game::st_08969D2C::func_08969D2C, gt::ReturnKind::Word);
-GT_DECOMP(0x0896A35Cu, gt::game::st_08969D2C::func_0896A35C, gt::ReturnKind::Void);
-GT_DECOMP(0x0896A4E0u, gt::game::st_08969D2C::func_0896A4E0, gt::ReturnKind::Word);
-GT_DECOMP(0x0896A860u, gt::game::st_08969D2C::func_0896A860, gt::ReturnKind::Word);
-GT_DECOMP(0x0896A9C4u, gt::game::st_08969D2C::func_0896A9C4, gt::ReturnKind::Void);
-GT_DECOMP(0x0896B164u, gt::game::st_08969D2C::func_0896B164, gt::ReturnKind::Word);
-GT_DECOMP(0x0896B324u, gt::game::st_08969D2C::func_0896B324, gt::ReturnKind::Word);
-GT_DECOMP(0x0896B4D4u, gt::game::st_08969D2C::func_0896B4D4, gt::ReturnKind::Word);
-GT_DECOMP(0x0896B5C0u, gt::game::st_08969D2C::func_0896B5C0, gt::ReturnKind::Word);
-GT_DECOMP(0x0896B660u, gt::game::st_08969D2C::func_0896B660, gt::ReturnKind::Word);
-GT_DECOMP(0x0896B700u, gt::game::st_08969D2C::func_0896B700, gt::ReturnKind::Float);

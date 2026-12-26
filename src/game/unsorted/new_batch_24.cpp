@@ -31,25 +31,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order).
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original.
-inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // s0-s7 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -121,99 +102,17 @@ private:
 // and 0x08C9326C (halfword at 2*(13*choice + result), 0xD entries). v0 packs the low halfword (a sign-extended halfword:
 // ((index*25 + extra) * 4 + first answer + 1)) and the high halfword (byte first+1, byte day) with `ins`.
 
-// func_08C1667C(base = a0, left = a1, reference = a2, key = a3): the partition step of a quick sort over 0x2C-byte records:
-// func_08A15D54(reference, left, key) advances `left` while it answers nonzero; `right` - 0x2C is walked down the same way
-// with func_08A15D54(reference, key, right); while left < right the two records are swapped (words +0/+4, floats +8/+0xC/
-// +0x10/+0x14 and +0x18/+0x1C/+0x20/+0x24, word +0x28, through the frame at sp+8..sp+0x28) and left advances once more.
-// The original's pointer-equality guards around the float blocks cannot fire for two distinct records. v0 = left.
-// --- the insert-one-element shape of 0x08C2B298 and 0x08C3548C ---------------------------------------------------------
-// (a0 = a vector {begin, finish, end} of 4-byte slots, a1 = the position, a2 = the source object): with room at the end
-// (finish != end) the slot after finish is move-constructed from finish - 4 so finish can advance, the new element is
-// move-constructed from the source into a frame slot, the slots from the position up are shifted by one (assign at
-// destination/source pairs four bytes apart) and the frame slot is
-// assigned to the position and destroyed. Without room the vector is doubled (4 bytes when empty, 0xFFFFFFFC on overflow),
-// allocated with func_08A5BC20, the head copied into it, the element move-constructed, the tail copied after it, the old
-// range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
-void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = position;
-    ctx.gpr[18] = source;
-    ctx.gpr[16] = self;
-    const u32 finish = word(rt, self + 4u);
-    if (finish == word(rt, self + 8u)) {
-        const u32 begin = word(rt, self);
-        const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
-        if (size == 0x3FFFFFFFu) call_set(rt, ctx, 0x08B5ADDCu, {message});
-        u32 bytes;
-        if (size == 0u) {
-            bytes = 4u;
-        } else {
-            const u32 doubled = size << 1;
-            bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;
-        }
-        const u32 buffer = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        ctx.gpr[19] = buffer;
-        const u32 head = call_set(rt, ctx, copy_range, {begin, position, buffer, frame.at(2u)});
-        ctx.gpr[17] = head;
-        if (head != 0u) call_set(rt, ctx, move_element, {head, source});
-        const u32 tail = call_set(rt, ctx, copy_range, {position, word(rt, self + 4u), head + 4u, frame.at(1u)});
-        ctx.gpr[17] = tail;
-        call_set(rt, ctx, destroy_range, {word(rt, self), word(rt, self + 4u), frame.at(0u)});
-        const u32 old_begin = word(rt, self);
-        const u32 old_bytes = static_cast<u32>(signed_of(word(rt, self + 8u) - old_begin) >> 2) << 2;
-        if (old_begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {old_begin, old_bytes, 4u});
-        put(rt, self + 8u, buffer + bytes);
-        ctx.gpr[2] = buffer + bytes;  // v0 on exit
-        put(rt, self + 4u, tail);
-        put(rt, self, buffer);
-        return;
-    }
-    if (finish != 0u) call_set(rt, ctx, move_element, {finish, finish - 4u});
-    const u32 grown = word(rt, self + 4u);
-    put(rt, self + 4u, grown + 4u);
-    call_set(rt, ctx, move_element, {frame.at(4u), source});
-    const u32 new_finish = word(rt, self + 4u);
-    u32 destination = new_finish - 8u;
-    u32 from = new_finish - 0xCu;
-    const s32 count = signed_of((new_finish - 8u) - position) >> 2;
-    ctx.gpr[20] = frame.at(4u);
-    ctx.gpr[19] = static_cast<u32>(count);
-    for (s32 i = 0; i < count; ++i) {  // shift [position, finish - 2) up by one, back to front
-        ctx.gpr[18] = static_cast<u32>(i);
-        ctx.gpr[17] = from;
-        ctx.gpr[16] = destination;
-        call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, from)});
-        destination -= 4u;
-        from -= 4u;
-    }
-    if (position != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {position, word(rt, frame.at(4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-void func_08C2B298(Runtime &rt, AllegrexContext &ctx) {
-    insert_one_element(rt, ctx, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, 0x08CB1CA0u);
-}
-void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
-    insert_one_element(rt, ctx, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
-}
-
-
 // func_08880BAC(self = a0): releases the two objects at self + 4 and self + 8 through their virtual slot 0x2C (each field
 // cleared), func_08880874(self), the shared object at self + 0x34, stores the vtable word 0x08CBF368 at self + 0x20 and
 // releases the shared object at self + 0x18; the shared object at self + 0x10 then loses one use, and when that was the
 // last one its slot 8 runs, its weak count (+8) goes down and on the last one the function ends in a tail jump to its
 // slot 0xC (a0 = the object).
 
-
 // func_08A386E8(out = a0, source = a1, mode = a2, argument = a3): builds a value object from the source through
 // func_08A38038(slot, source), whose object's virtual slot 0x54 answers the floats; for mode 2 and up two of them
 // (argument and argument + 4, each built by func_08A87CD8) are interpolated with func_08B1EFBC(object + 0x14, first,
 // second), otherwise the pair (0.0, 1.0) is used. func_08A87EEC(&result, f12) builds the result value, which is assigned
 // to `out` (func_08A5BAD8, skipped when it is the temporary itself) and the temporaries are destroyed (func_08A5B9EC).
-
 
 // func_08C6F004(output = a0, source = a1, begin = a2, end = a3): formats the pieces of `source` (separated by NULs, from
 // func_08C74968(slot, begin, end, slot2)) into `output`, which starts as the empty string 0x08D77498 + 0xC. Each pass
@@ -223,13 +122,11 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // is short or the word -4 of the data is positive) at data + (length + 1) and the piece moves past its NUL
 // (func_08B35F60). The temporary format at frame +4 is released at the end. v0 = output.
 
-
 // func_08A14778(owner = a0): builds the 0x1B0-byte object (func_08A5BC20(0x1B0, 4), constructed by func_08A2A154, vtable
 // word 0x08CD04B0), the member at +0x18 (func_08A1A914) and two at +0xAC and +0xD8 (func_08B28D34); the compiler's inline
 // copies put the 0x80 bytes at 0x08C8E2B0 at +0x10D and the eight words at 0x08C8E290 at +0x190, then +0x10D gets 0x80
 // zero bytes and +0x18D 0x20 (func_08B36018), 0x80 bytes are copied from 0x08CA9A84 (func_08B7C830) and the member +0x14
 // points at +0x18. func_08A2A218(owner, &object) finishes; v0 is its answer.
-
 
 // func_08C74B68(self = a0, position = a1, count = a2, inserted = a3): the length/byte step of a string replace: the new
 // length is length + inserted - count; when the capacity is short or the word -4 of the data is positive,
@@ -245,7 +142,6 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // func_0889C2C0(self + 0x28, first, source_a, source_b, t0 & 0xFF, self + 0x24) and kept at self + 0x24; func_08912E08(self
 // + 0x30) runs and, unless t1 & 0xFF is set, the function ends in a tail jump to func_08911D80(self + 0x30, self + 0x24,
 // source_a, first).
-
 
 // func_08A5159C(self = a0): under the lock 0x08CF6D34 (func_08B344E0 / 08B3457C), byte self + 0x5C cleared, walks the
 // entries self + 0x24 downwards from index (word +0x24) + 1 modulo the halfword +0x1C to index inclusive: when the flag
@@ -263,7 +159,6 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // ending at self + 0x118 (steps of 0x1C), 0x08CBF428 / 0x08CC16A0 at self + 0x20, 0x08CC2AD8 at self + 0x10,
 // func_088A7548(self + 8), 0x08CC2AE8 at self and func_08B64654(self). v0 = its result.
 
-
 // func_0890F664(first = a0, list = a1, holder = a2): runs holder's virtual slot 8 (one answer) and func_08AB8718(list)
 // (the other), takes the smaller of the two as the count and for every index below it: holder's slot 0xC(holder, index, 0)
 // selects an object (0 when it is null), that object's slot 8 decides (above zero goes on, else the object is 0), its slot
@@ -272,121 +167,12 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // the value did not change, its slot 0x18 and func_08AB8A04(list, index, sp+8) run, else func_08AB8720(list, index). Each
 // step ends with func_08AB897C(list, index, 0, 1.0).
 
-
-
-// func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
-// selector is 0x68 or more), each choosing the three codes handed to func_08B584D0 and the two colours handed to
-// func_08B584F4(a, a, a) and the tail jump to func_08B583FC(b, b, b); some entries take their colours from the low byte of
-// value (one of them its complement).
-void func_08B5853C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = ctx.gpr[4] - 0x42u;
-    const u32 value = ctx.gpr[5] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    // 0: 0x08B58590, 1: 0x08B58578, 2: 0x08B585A8, 3: 0x08B585C0, 4: 0x08B585DC, 5: 0x08B585F4, 6: 0x08B5860C,
-    // 7: 0x08B58624, 8: 0x08B5863C, 9: 0x08B58654, 10: 0x08B5866C, 11: 0x08B58684, 12: 0x08B5869C, 13: 0x08B586B4,
-    // 14: 0x08B586CC.
-    static constexpr std::uint8_t kHandler[0x68] = {
-        7,  0,  0,  0,  0,  0,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  8,  0,  2,  0,  0,  0,  5,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  9,  0,  3,  0,  0,  0,  6,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0,  0,  0,  0,  12, 0,  0,  0,  0,  0,  0,
-        0,  0,  0,  0,  0,  0,  0,  0,  0,  13, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  14, 0,  0,  0,  10, 11,
-    };
-    const unsigned handler = selector < 0x68u ? kHandler[selector] : 0u;
-    u32 first = 0x400u;
-    u32 second = 0x302u;
-    u32 third = 0x303u;
-    u32 left = 0xFFu;
-    u32 right = 0xFFu;
-    switch (handler) {
-    case 1u:
-        first = 0x401u;
-        second = 0x302u;
-        third = 0x302u;
-        break;
-    case 2u:
-        second = 0x304u;
-        third = 0x305u;
-        break;
-    case 3u:
-        left = value;
-        right = (~value) & 0xFFu;
-        second = 0x30Au;
-        third = 0x30Au;
-        break;
-    case 4u:
-        second = 0x302u;
-        third = 0x30Au;
-        break;
-    case 5u:
-        second = 0x304u;
-        third = 0x30Au;
-        break;
-    case 6u:
-        left = value;
-        second = 0x30Au;
-        third = 0x30Au;
-        break;
-    case 7u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x302u;
-        break;
-    case 8u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x304u;
-        break;
-    case 9u:
-        first = 0x402u;
-        second = 0x30Au;
-        third = 0x30Au;
-        right = value;
-        break;
-    case 10u:
-        left = value;
-        second = 0x30Au;
-        third = 0x30Au;
-        right = 0u;
-        break;
-    case 11u:
-        second = 0x30Au;
-        third = 0x30Au;
-        left = 0u;
-        right = value;
-        break;
-    case 12u:
-        second = 0x30Au;
-        third = 0x302u;
-        left = 0u;
-        break;
-    case 13u:
-        second = 0x30Au;
-        third = 0x304u;
-        left = 0u;
-        break;
-    case 14u:
-        first = 0x401u;
-        second = 0x30Au;
-        third = 0x30Au;
-        left = value;
-        right = value;
-        break;
-    default:
-        break;
-    }
-    call_set(rt, ctx, 0x08B584D0u, {first, second, third});
-    call_set(rt, ctx, 0x08B584F4u, {left, left, left});
-    tail_call(ctx, 0x08B583FCu, {right, right, right});
-}
-
 // func_089A9E58(self = a0, pairs = a1, extra = a2, f12 = a scale): builds a vertex list and hands it to the object's
 // virtual slot 0x10C. With a positive scale: the direction from pairs[0]/pairs[1] to pairs[2]/pairs[3] scaled by
 // scale / 2 / its length, and four steps along `pairs` (0x10-byte records) writing two points per step at sp and, when
 // `extra` is set, the record's own at sp + 0x20; the call gets (self, word 0x08C8CC14, 4, sp, extra ? sp + 0x20 : 0).
 // Otherwise four fixed points (extra's first and third records around pairs) and the call gets (self, word 0x08C8CC24, 2,
 // sp + 0x20, extra ? sp : 0). v0 = that call's answer.
-
 
 // func_08C35F34(base = a0, index = a1, limit = a2, value = a3): the heap step of a 12-byte-record queue: when limit is
 // below the index the record is inserted by walking up from parent (index - 1) / 2 -- the record's word +4 holder's word
@@ -400,7 +186,6 @@ void func_08B5853C(Runtime &rt, AllegrexContext &ctx) {
 // 1, zeros and the two bytes +0x60C/+0x60D - 0x24 records of 0x28 bytes with words +8..+0x1C and +0x50..+0x58 cleared and
 // 0x24 records of 0x24 bytes with words -0xC..+8 cleared, 1 at +0x65C and zeros at +0x658/+0x660); destruction: from
 // 0x08CE9030 down to 0x08CE6E10, func_088CBBC8 and func_08B28DC4 each. Anything else does nothing.
-
 
 // func_08B0029C(self = a0, a1 = a record, a2 = three floats, a3 = four floats, t0 = three floats or 0, t1 = three floats or
 // 0, t2/t3 = flag bytes, and three stack words at caller sp +0/+4/+8): stores a3's four floats at self, a2's three at
@@ -420,105 +205,8 @@ void func_08B5853C(Runtime &rt, AllegrexContext &ctx) {
 // frame +0xC), func_08B855E0(frame +0xC, frame +4) and the release of frame +4. func_08AA58D4(out, frame +0xC) and the
 // release of frame +0xC finish. v0 = out.
 
-
-// The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = a2): byte out cleared, the
-// record at text + *(text - 0xC); when its word +0x14 is zero the object at +0x70 (when set) is asked through
-// func_08C70238, and with `flag` set and the record's word +0xC holding 0x1000 the digit run is walked: the first character
-// at the record's +0x78 object (its byte cursor +8 while below +0xC, else its virtual slot 0x24), then the table at the
-// record's +0x7C (word +0x18's bytes, sign-extended) tests bit 8 of that character and of each following one (each cursor
-// read, an exhausted cursor asking the slot, -1 ending the run): the loop consumes characters while their bit 8 stays set,
-// and 0x08C55F84's exit (a 0xFF character) keeps two flag bits. The record's word +0x14 goes into the flags (4 when it is
-// set or the flags are not zero) and func_08C54CFC(record, flags | word +0x14) ends the function; otherwise byte out
-// becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
-void locale_digit_step(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = flag;
-    ctx.gpr[16] = text;
-    u32 data = word(rt, text);
-    put8(rt, out, 0u);
-    const u32 record = text + word(rt, data - 0xCu);
-    u32 flags = 0u;
-    bool treat = false;  // every path of the original ends in the flags step
-    if (word(rt, record + 0x14u) != 0u) {
-        treat = true;
-    } else {
-        const u32 inner = word(rt, record + 0x70u);
-        if (inner != 0u) {
-            call_set(rt, ctx, 0x08C70238u, {inner});
-            data = word(rt, text);
-        }
-        if (flag != 0u) {
-            treat = true;  // straight to the flags step with flags 0
-        } else {
-            const u32 now = text + word(rt, data - 0xCu);
-            if ((word(rt, now + 0xCu) & 0x1000u) == 0u) {
-                treat = true;
-            } else {
-                const u32 state = word(rt, now + 0x78u);
-                const auto next_character = [&](bool advance) {
-                    const u32 cursor = word(rt, state + 8u);
-                    if (cursor < word(rt, state + 0xCu)) {
-                        const u32 value = byte_u(rt, cursor);
-                        if (advance) put(rt, state + 8u, cursor + 1u);
-                        return value;
-                    }
-                    return call_virtual_at(rt, ctx, state, advance ? 0x28u : 0x24u, {state});  // consuming has its own method
-                };
-                u32 character = next_character(false);
-                u32 table = word(rt, text + word(rt, word(rt, text) - 0xCu) + 0x7Cu);
-                if (table == 0u) call_set(rt, ctx, 0x08B5A9FCu, {});
-                if (character + 1u == 0u) {
-                    flags = 2u;
-                    treat = true;
-                } else if ((sext8(byte_u(rt, word(rt, table + 0x18u) + (character & 0xFFu))) & 8u) == 0u) {
-                    treat = true;
-                } else {
-                    for (;;) {
-                        const u32 value = next_character(true);
-                        if (value + 1u == 0u) {
-                            flags = 2u;
-                            treat = true;
-                            break;
-                        }
-                        const u32 peeked = next_character(false);
-                        if (peeked == 0xFFFFFFFFu) {
-                            flags = 2u;
-                            treat = true;
-                            break;
-                        }
-                        const u32 index = (peeked & 0xFFu) + word(rt, table + 0x18u);
-                        if ((sext8(byte_u(rt, index)) & 8u) == 0u) {
-                            treat = true;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    const u32 record_now = text + word(rt, word(rt, text) - 0xCu);
-    const u32 held = word(rt, record_now + 0x14u);
-    if (held != 0u || flags != 0u) {
-        tail_call(ctx, 0x08C54CFCu, {record_now, held | (flags | 4u)});
-        return;
-    }
-    put8(rt, out, 1u);
-    ctx.gpr[2] = 1u;
-}
-void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ctx); }
-
-
 } // namespace
 } // namespace new_batch_24
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_24::name, gt::ReturnKind::kind)
-NEW24(0x08C2B298u, func_08C2B298, Word);
-NEW24(0x08C3548Cu, func_08C3548C, Word);
-NEW24(0x08B5853Cu, func_08B5853C, Word);
-NEW24(0x08C55FDCu, func_08C55FDC, Word);

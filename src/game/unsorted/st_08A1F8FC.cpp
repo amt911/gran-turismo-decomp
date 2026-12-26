@@ -1,4 +1,16 @@
 // Structured rewrites of functions from 08A1F8FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A1.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -40,181 +52,174 @@ static void property_apply_r511(Runtime &rt, AllegrexContext &ctx, u32 setter, u
 
 } // namespace
 
+} // namespace st_08A1F8FC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A1F8FC;
+
 // (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instances of the class of 0x08A82A5C) or +0x3C value
 // into a temporary string and assigns it to `out` as a new object.
-void func_08A1F8FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0xA0u);
+GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 out, s32 count, u32 slot)) {
+    Frame frame(game, 0xA0u);
     if (count <= 0) return;
-    const u32 value = word(rt, slot);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA480u});
-    const u32 type = call(rt, ctx, 0x08A82A5Cu);
-    const bool is_instance = call(rt, ctx, guest::isInstanceOf, {value, type}) != 0u;
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA480u});
+    const u32 value = word(game, slot);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 type = func_08A82A5C(game);
+    const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
+    const u32 object = word(game, slot);
+    if (object == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(0xCu);
     if (is_instance) {
-        const u32 low = call_virtual(rt, ctx, object, 0x40u, {object});
-        const u32 high = given_high(ctx);
-        call(rt, ctx, 0x08ABE53Cu, {low, high, text, 0x80u});
+        const GuestResult both = call_virtual(game, object, 0x40u, {object});
+        const u32 low = both.v0;
+        const u32 high = both.v1;
+        func_08ABE53C(game, low, high, text, 0x80u);
     } else {
-        const u32 number = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        call(rt, ctx, 0x08ABE760u, {number, text, 0x80u});
+        const u32 number = call_virtual(game, object, 0x3Cu, {object}).v0;
+        func_08ABE760(game, number, text, 0x80u);
     }
     const u32 string = frame.at(4u);
     const u32 holder = frame.at(8u);
-    call(rt, ctx, 0x08B85EB8u, {string, text, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {holder, string});
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    const u32 characters = word(rt, string);
+    func_08B85EB8(game, string, text, frame.at(1u));
+    func_08A6D2D4(game, holder, string);
+    if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
+    gt_core_holder_destroy(game, holder);
+    const u32 characters = word(game, string);
     const u32 header = characters - 0xCu;
     if (header == 0x08D74FD0u) {  // the shared empty string is never released
-        give(ctx, 0x08D74FD0u);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+    if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B8542C(game, header);
     }
 }
 
 // (-, -, count, objects): with count >= 4, passes the virtual +0x3C value of each of the first four objects to 0x08B0997C
 // with its index, on the receiver held at 0x08CF6648.
-void func_08A2E128(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 objects = argument(ctx, 3);
+GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, s32 count, u32 objects)) {
     if (count < 4) return;
     u32 receiver = 0u;
     u32 value = 0u;
     {
-        GuestFrame frame(ctx, 0x20u);
+        Frame frame(game, 0x20u);
         for (u32 index = 0u; index < 4u; ++index) {
-            const u32 object = word(rt, objects + index * 4u);
-            receiver = word(rt, 0x08CF6648u);  // read before the null check
-            if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC378u});
-            value = call_virtual(rt, ctx, object, 0x3Cu, {object});
-            if (index < 3u) call(rt, ctx, 0x08B0997Cu, {receiver, index, value});
+            const u32 object = word(game, objects + index * 4u);
+            receiver = word(game, 0x08CF6648u);  // read before the null check
+            if (object == 0u) gt_core_null_object_check(game);
+            value = call_virtual(game, object, 0x3Cu, {object}).v0;
+            if (index < 3u) func_08B0997C(game, receiver, index, value);
         }
     }
-    tail_call(ctx, 0x08B0997Cu, {receiver, 3u, value});
+    func_08B0997C(game, receiver, 3u, value);
 }
 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
 // and the 0xED bytes at +0x18 from the source into it, and returns it in the holder.
-void func_08A3FE08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 a1)) {
+    Frame frame(game, 0x30u);
     const u32 source_holder = frame.at(0u);
     const u32 clone_holder = frame.at(4u);
-    call(rt, ctx, 0x08A3F76Cu, {source_holder, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-    call(rt, ctx, 0x08A3F988u, {clone_holder});
-    const u32 source = word(rt, source_holder);
-    u32 clone = word(rt, clone_holder);
+    func_08A3F76C(game, source_holder, a1);
+    func_08A3F988(game, clone_holder);
+    const u32 source = word(game, source_holder);
+    u32 clone = word(game, clone_holder);
     if (source == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08CADA50u});
-        clone = word(rt, clone_holder);
+        gt_core_null_object_check(game);
+        clone = word(game, clone_holder);
     }
-    if (clone == 0u) call(rt, ctx, guest::null_object_check, {0x08CADA84u});
-    const u32 member = word(rt, source + 0x14u);
-    const u32 copied_member = call_virtual(rt, ctx, member, 0x10u, {member});
+    if (clone == 0u) gt_core_null_object_check(game);
+    const u32 member = word(game, source + 0x14u);
+    const u32 copied_member = call_virtual(game, member, 0x10u, {member}).v0;
     u32 from = source + 0x18u;
     u32 to = clone + 0x18u;
     const bool aligned = ((from | to) & 3u) == 0u;
-    put(rt, clone + 0x14u, copied_member);
+    put(game, clone + 0x14u, copied_member);
     if (aligned) {
         for (const u32 end = source + 0xF8u; from != end; from += 0x10u, to += 0x10u) {
-            const u32 first = word(rt, from), second = word(rt, from + 4u);
-            const u32 third = word(rt, from + 8u), fourth = word(rt, from + 0xCu);
-            put(rt, to, first);
-            put(rt, to + 4u, second);
-            put(rt, to + 8u, third);
-            put(rt, to + 0xCu, fourth);
+            const u32 first = word(game, from), second = word(game, from + 4u);
+            const u32 third = word(game, from + 8u), fourth = word(game, from + 0xCu);
+            put(game, to, first);
+            put(game, to + 4u, second);
+            put(game, to + 8u, third);
+            put(game, to + 0xCu, fourth);
         }
-        const u32 first = word(rt, from), second = word(rt, from + 4u), third = word(rt, from + 8u);
-        put(rt, to, first);
-        put(rt, to + 4u, second);
-        put(rt, to + 8u, third);
-        put8(rt, to + 0xCu, u8_at(rt, from + 0xCu));
+        const u32 first = word(game, from), second = word(game, from + 4u), third = word(game, from + 8u);
+        put(game, to, first);
+        put(game, to + 4u, second);
+        put(game, to + 8u, third);
+        put8(game, to + 0xCu, u8_at(game, from + 0xCu));
     } else {
         for (const u32 end = source + 0x100u; from != end; from += 8u, to += 8u) {
-            const u32 first = u16_at(rt, from), second = u16_at(rt, from + 2u);
-            const u32 third = u16_at(rt, from + 4u), fourth = u16_at(rt, from + 6u);
-            put16(rt, to, first);
-            put16(rt, to + 2u, second);
-            put16(rt, to + 4u, third);
-            put16(rt, to + 6u, fourth);
+            const u32 first = u16_at(game, from), second = u16_at(game, from + 2u);
+            const u32 third = u16_at(game, from + 4u), fourth = u16_at(game, from + 6u);
+            put16(game, to, first);
+            put16(game, to + 2u, second);
+            put16(game, to + 4u, third);
+            put16(game, to + 6u, fourth);
         }
-        const u32 first = u16_at(rt, from), second = u16_at(rt, from + 2u);
-        put16(rt, to, first);
-        put16(rt, to + 2u, second);
-        put8(rt, to + 4u, u8_at(rt, from + 4u));
+        const u32 first = u16_at(game, from), second = u16_at(game, from + 2u);
+        put16(game, to, first);
+        put16(game, to + 2u, second);
+        put8(game, to + 4u, u8_at(game, from + 4u));
     }
-    if (out != clone_holder) call(rt, ctx, guest::holder_reset, {out, word(rt, clone_holder)});
-    call(rt, ctx, guest::holder_destroy, {clone_holder});
-    call(rt, ctx, guest::holder_destroy, {source_holder});
+    if (out != clone_holder) gt_core_holder_reset(game, out, word(game, clone_holder));
+    gt_core_holder_destroy(game, clone_holder);
+    return gt_core_holder_destroy(game, source_holder);
 }
 
 // (object, list, slot): with an empty slot, hands each of the object's +0x3C entries to 0x08A56824 with the slot; otherwise, when the
 // slot value's virtual +0x78 is true, stores up to that many items (virtual +0x7C / +0x84) into the list.
-void func_08A5AB64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 list = argument(ctx, 1);
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 held = word(rt, slot);
+GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, u32 self, u32 list, u32 slot)) {
+    u32 result = 0u;
+    Frame frame(game, 0x40u);
+    const u32 held = word(game, slot);
     if (held == 0u) {
-        if (word(rt, self + 0x3Cu) != 0u) {
+        if (word(game, self + 0x3Cu) != 0u) {
             u32 index = 0u;
             do {
-                const u32 source = word(rt, self + 0x38u);
-                if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CAFB04u});
-                const u32 stride = call_virtual(rt, ctx, source, 0x120u, {source});
+                const u32 source = word(game, self + 0x38u);
+                if (source == 0u) gt_core_null_object_check(game);
+                const u32 stride = call_virtual(game, source, 0x120u, {source}).v0;
                 const u32 offset = index * stride;
                 ++index;
-                u32 base = word(rt, list + 0x1Cu);
+                u32 base = word(game, list + 0x1Cu);
                 if (base == 0u) {
-                    const u32 storage = word(rt, list + 0x18u);
-                    if (storage == 0u) call(rt, ctx, guest::null_object_check, {0x08CAFB0Cu});
-                    base = word(rt, storage + 0xCu);
+                    const u32 storage = word(game, list + 0x18u);
+                    if (storage == 0u) gt_core_null_object_check(game);
+                    base = word(game, storage + 0xCu);
                 }
-                call(rt, ctx, 0x08A57B54u, {frame.at(4u), self + 0x38u, list + 0x18u, base + offset});
-                const u32 item = word(rt, frame.at(4u));
-                if (item == 0u) call(rt, ctx, guest::null_object_check, {0x08CAFBB4u});
-                call(rt, ctx, 0x08A56824u, {item, slot});
-                call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-            } while (index < word(rt, self + 0x3Cu));
+                func_08A57B54(game, frame.at(4u), self + 0x38u, list + 0x18u, base + offset);
+                const u32 item = word(game, frame.at(4u));
+                if (item == 0u) gt_core_null_object_check(game);
+                func_08A56824(game, item, slot);
+                gt_core_holder_destroy(game, frame.at(4u));
+            } while (index < word(game, self + 0x3Cu));
         }
-        give(ctx, 0u);
-        return;
+        return 0u;
     }
-    if (call_virtual(rt, ctx, held, 0x78u, {held}) == 0u) return;
-    const u32 sized = word(rt, slot);
-    if (sized == 0u) call(rt, ctx, guest::null_object_check, {0x08CAFB14u});
-    u32 count = call_virtual(rt, ctx, sized, 0x7Cu, {sized});
-    const u32 limit = word(rt, self + 0x3Cu);
+    if ((result = call_virtual(game, held, 0x78u, {held}).v0) == 0u) return result;
+    const u32 sized = word(game, slot);
+    if (sized == 0u) gt_core_null_object_check(game);
+    u32 count = call_virtual(game, sized, 0x7Cu, {sized}).v0;
+    const u32 limit = word(game, self + 0x3Cu);
     const bool clamped = limit < count;
     if (clamped) count = limit;
     if (count == 0u) {
-        give(ctx, clamped ? 1u : 0u);
-        return;
+        return clamped ? 1u : 0u;
     }
     u32 index = 0u;
     do {
-        const u32 source = word(rt, slot);
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CAFB14u});
-        call_virtual(rt, ctx, source, 0x84u, {frame.at(0u), source, index});
-        call(rt, ctx, 0x08A5670Cu, {list, index, frame.at(0u)});
+        const u32 source = word(game, slot);
+        if (source == 0u) gt_core_null_object_check(game);
+        call_virtual(game, source, 0x84u, {frame.at(0u), source, index});
+        func_08A5670C(game, list, index, frame.at(0u));
         ++index;
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+        result = gt_core_holder_destroy(game, frame.at(0u));
     } while (count != index);
+    return result;
 }
 
-} // namespace st_08A1F8FC
 } // namespace gt::game
-
-GT_DECOMP(0x08A1F8FCu, gt::game::st_08A1F8FC::func_08A1F8FC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2E128u, gt::game::st_08A1F8FC::func_08A2E128, gt::ReturnKind::Word);
-GT_DECOMP(0x08A3FE08u, gt::game::st_08A1F8FC::func_08A3FE08, gt::ReturnKind::Word);
-GT_DECOMP(0x08A5AB64u, gt::game::st_08A1F8FC::func_08A5AB64, gt::ReturnKind::Word);

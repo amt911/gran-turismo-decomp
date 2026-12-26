@@ -1,0 +1,70 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0890.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+#include <cmath>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Which NaN two NaN operands leave depends on their order in the compiled original; a plain product or sum lets the compiler swap them.
+inline float ordered_mul(float first, float second) { return std::isnan(first) ? first + first : psp_mul(first, second); }
+inline float ordered_add(float first, float second) { return std::isnan(first) ? first + first : first + second; }
+// Subdivides the line from (left, top) to (right, bottom) into as many pieces as the smaller scaled extent allows
+// (one per 64 units of the wider extent), calling func_08B55218 for each piece from start to end along the second axis.
+void subdivide_pairs(Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v) {
+    Frame frame(game, 0x50u);
+    const float scale = 0.015625f;
+    const float width = right - left;
+    const float height = end_u - start_u;
+    const float scaled_width = ordered_mul(float_of(bits_of(width) & 0x7FFFFFFFu), scale);
+    const float scaled_height = ordered_mul(float_of(bits_of(height) & 0x7FFFFFFFu), scale);
+    const bool first_narrower = scaled_width < scaled_height;
+    put_float(game, frame.at(4u), scaled_width);
+    put_float(game, frame.at(0u), scaled_height);
+    const float picked = first_narrower ? scaled_height : scaled_width;
+    const float result = func_08B661E8(game, picked);
+    const u32 steps = truncated_word(result);
+    const float step = static_cast<float>(static_cast<s32>(steps));
+    const float step_height = height / step;
+    const float step_width = width / step;
+    if (static_cast<s32>(steps) > 0) {
+        float x = left;
+        float u = start_u;
+        u32 count = 0u;
+        do {
+            const float next_x = ordered_add(x, step_width);
+            const float next_u = ordered_add(u, step_height);
+            ++count;
+            func_08B55218(game, x, top, next_x, bottom, u, start_v, next_u, end_v);
+            x = next_x;
+            u = next_u;
+        } while (steps != count);
+    }
+}
+
+} // namespace
+
+// Steps between two line segments (see subdivide_pairs); takes the eight corner coordinates.
+GT_FUNCTION(0x0890E7DCu, func_0890E7DC, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
+    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+}
+
+// Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
+GT_FUNCTION(0x089C5394u, func_089C5394, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
+    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+}
+
+// Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
+GT_FUNCTION(0x08AF5040u, func_08AF5040, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
+    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+}
+
+} // namespace gt::game

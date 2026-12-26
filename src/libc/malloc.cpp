@@ -5,60 +5,27 @@
 // Runtime addresses: malloc 0x08B35DA0, _malloc_r 0x08B35DAC. Name evidence: memalign with the
 // default alignment 4, and the _r twin's argument shift. calloc (0x08B35DDC) and realloc (0x08B35E3C)
 // sit right after, by shape (malloc + memset 0; malloc + memcpy + free).
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 
-#include "decomp_registry.hpp"
-#include "guest_call.hpp"
 
-namespace gt::libc {
-namespace {
+namespace gt::game {
 
-constexpr std::uint32_t kMemalign = 0x08B35840u;
-constexpr std::uint32_t kMalloc = 0x08B35DA0u;
-constexpr std::uint32_t kFree = 0x08B35254u;    // src/libc/free.cpp
-constexpr std::uint32_t kMemset = 0x08B36018u;  // src/libc/memset.cpp
-constexpr std::uint32_t kMemcpy = 0x08B79A88u;  // src/libc/memcpy.cpp
-
-} // namespace
+using namespace structured;
 
 // malloc(size): memalign with the default alignment of 4.
-void malloc(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = call_guest(rt, ctx, kMemalign, {4u, ctx.gpr[4]});
-}
-// malloc with other constants:
-void func_08B35D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = call_guest(rt, ctx, kMemalign, {4096u, ctx.gpr[4]});
+GT_FUNCTION(0x08B35DA0u, gt_libc_malloc, Word, (Game &game, u32 size)) {
+    return gt_libc_memalign(game, 4u, size);
 }
 
-void malloc_r(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = call_guest(rt, ctx, kMalloc, {ctx.gpr[5]});
+// malloc variant: memalign with a page alignment of 4096.
+GT_FUNCTION(0x08B35D94u, func_08B35D94, Word, (Game &game, u32 size)) {
+    return static_cast<u32>(gt_libc_memalign(game, 0x1000u, size));
 }
 
-// calloc(count, size): malloc(count * size) (the product wraps, unchecked) cleared to zero.
-void calloc(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t bytes = ctx.gpr[4] * ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t block = call_guest(rt, ctx, kMalloc, {bytes});
-    if (block != 0u) (void)call_guest(rt, ctx, kMemset, {block, 0u, bytes});
-    ctx.gpr[2] = block;
+// malloc_r(reent, size): the reentrant twin ignores its reent argument and calls malloc(size).
+GT_FUNCTION(0x08B35DACu, gt_libc_malloc_r, Word, (Game &game, u32, u32 size)) {
+    return static_cast<u32>(gt_libc_malloc(game, size));
 }
 
-// realloc(old, size): a new block of `size` bytes with `size` bytes copied from `old` — whatever the
-// old block's size (a quirk kept as is) — and `old` freed, even when the new allocation failed.
-void realloc(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t old = ctx.gpr[4];
-    const std::uint32_t size = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t block = call_guest(rt, ctx, kMalloc, {size});
-    if (block != 0u && old != 0u) (void)call_guest(rt, ctx, kMemcpy, {block, old, size});
-    if (old != 0u) (void)call_guest(rt, ctx, kFree, {old});
-    ctx.gpr[2] = block;
-}
-
-} // namespace gt::libc
-
-GT_DECOMP(0x08B35DA0u, gt::libc::malloc, gt::ReturnKind::Word);
-GT_DECOMP(0x08B35D94u, gt::libc::func_08B35D94, gt::ReturnKind::Word);
-GT_DECOMP(0x08B35DACu, gt::libc::malloc_r, gt::ReturnKind::Word);
-// calloc and realloc are never called on the three routes: written, registered once a route reaches them.
-// GT_DECOMP(0x08B35DDCu, gt::libc::calloc, gt::ReturnKind::Word);
-// GT_DECOMP(0x08B35E3Cu, gt::libc::realloc, gt::ReturnKind::Word);
+} // namespace gt::game

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B6518C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -29,41 +32,49 @@ static void write_string_647(Runtime &rt, AllegrexContext &ctx, u32 text) {
 
 } // namespace
 
+} // namespace st_08B6518C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B6518C;
+
 // (a0 = object, a1 = inherited value, a2 = pointer or null, a3 = flag byte, t0 = boolean): initializes the object in place:
 // vtable 0x08CDC170 at +0, the t0 boolean (0/1) at +4, the flag byte at +0xC (only when the pointer is non-null), +0x10 and
 // +0x14 zero, +0x18 = the pointer (or 0x08B64CC0() when it is null) and the two 0x100-byte buffers at +0x1D and +0x11D zeroed
 // with guest::memset, with the bytes at +0x1C and +0x21D cleared. Returns the last memset's answer (v0).
-void func_08B6518C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 inherited = argument(ctx, 1);
-    const u32 pointer = argument(ctx, 2);
-    const bool flagged = (argument(ctx, 3) & 0xFFu) != 0u;
-    const bool word_at_four = argument(ctx, 4) != 0u;
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CDC170u);
-    put(rt, self + 4u, word_at_four ? 1u : 0u);
+GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, u32 self, u32 inherited, u32 pointer, u32 a3, u32 a4)) {
+    u32 result = 0u;
+    const bool flagged = (a3 & 0xFFu) != 0u;
+    const bool word_at_four = a4 != 0u;
+    Frame frame(game, 0x10u);
+    put(game, self, 0x08CDC170u);
+    put(game, self + 4u, word_at_four ? 1u : 0u);
     if (pointer == 0u) {
-        put8(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, call(rt, ctx, 0x08B64CC0u, {self, inherited}));
+        put8(game, self + 0xCu, 0u);
+        put(game, self + 0x10u, 0u);
+        put(game, self + 0x14u, 0u);
+        put(game, self + 0x18u, func_08B64CC0(game));
     } else {
-        put8(rt, self + 0xCu, flagged ? 1u : 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, pointer);
+        put8(game, self + 0xCu, flagged ? 1u : 0u);
+        put(game, self + 0x10u, 0u);
+        put(game, self + 0x14u, 0u);
+        put(game, self + 0x18u, pointer);
     }
-    call(rt, ctx, guest::memset, {self + 0x1Du, 0u, 0x100u});
-    put8(rt, self + 0x1Cu, 0u);
-    call(rt, ctx, guest::memset, {self + 0x11Du, 0u, 0x100u});
-    put8(rt, self + 0x21Du, 0u);
+    gt_libc_memset(game, self + 0x1Du, 0u, 0x100u);
+    put8(game, self + 0x1Cu, 0u);
+    result = gt_libc_memset(game, self + 0x11Du, 0u, 0x100u);
+    put8(game, self + 0x21Du, 0u);
+    return result;
 }
 
 // atan2(f12 = y, f13 = x) returning f0: NaN and infinities answer the IEEE results (y + x, +-pi/2, 0, pi, +-pi/4, +-3pi/4),
 // x == 1 tail-calls atanf (0x08B65F0C); a zero y or x answers +-0 / pi / +-pi/2. Otherwise z = atanf(fabsf(y / x)) (0x08B663A4
 // then 0x08B65F0C), +-pi/2 when |y|/|x| > 2^60 and 0 when a negative x has |y/x| < 2^-60, and the sign pair m picks the
 // quadrant: z, -z, pi - (z - pi_lo) or (z - pi_lo) - pi.
-void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
+    float result = 0.0f;
     constexpr u32 kPi = 0x08CB6358u;
     constexpr u32 kNegativePi = 0x08CB635Cu;
     constexpr u32 kNegativeHalfPi = 0x08CB6360u;
@@ -75,36 +86,29 @@ void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 kNegativeZero = 0x08CB6378u;
     constexpr u32 kHalfPiAlt = 0x08CB637Cu;
     constexpr u32 kPiLow = 0x08CB6380u;
-    GuestFrame frame(ctx, 0x10u);
-    const float y = float_argument(ctx, 0);
-    const float x = float_argument(ctx, 1);
+    Frame frame(game, 0x10u);
     const u32 y_bits = bits_of(y);
     const u32 x_bits = bits_of(x);
     const u32 ay = y_bits & ~0x80000000u;
     const u32 ax = x_bits & ~0x80000000u;
-    give_float(ctx, y);
     if (signed_of(ax) > 0x7F800000) {
-        give_float(ctx, y + x);
-        return;
+        return y + x;
     }
     if (signed_of(ay) > 0x7F800000) {
-        give_float(ctx, y + x);
-        return;
+        return y + x;
     }
     if (x_bits == 0x3F800000u) {
-        tail_call(ctx, 0x08B65F0Cu, {});
-        return;
+        frame.close();
+        return func_08B65F0C(game, y);
     }
     const u32 m = (y_bits >> 31) | ((static_cast<u32>(signed_of(x_bits) >> 30)) & 2u);
     if (ay == 0u) {
-        if (m == 2u) give_float(ctx, float_at(rt, kPi));
-        else if (m < 3u) give_float(ctx, y);
-        else give_float(ctx, float_at(rt, kNegativePi));
-        return;
+        if (m == 2u) return float_at(game, kPi);
+        else if (m < 3u) return y;
+        else return float_at(game, kNegativePi);
     }
     if (ax == 0u) {
-        give_float(ctx, signed_of(y_bits) < 0 ? float_at(rt, kNegativeHalfPi) : float_at(rt, kHalfPi));
-        return;
+        return signed_of(y_bits) < 0 ? float_at(game, kNegativeHalfPi) : float_at(game, kHalfPi);
     }
     if (ax == 0x7F800000u) {
         if (ay == ax) {
@@ -112,42 +116,37 @@ void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
             if (m == 1u) constant = kNegativeQuarterPi;
             else if (m == 2u) constant = kThreeQuarterPi;
             else if (m == 3u) constant = kNegativeThreeQuarterPi;
-            give_float(ctx, float_at(rt, constant));
+            return float_at(game, constant);
         } else {
             u32 constant = 0u;
             if (m == 1u) constant = kNegativeZero;
             else if (m == 2u) constant = kPi;
             else if (m == 3u) constant = kNegativePi;
-            give_float(ctx, m == 0u ? 0.0f : float_at(rt, constant));
+            return m == 0u ? 0.0f : float_at(game, constant);
         }
-        return;
     }
     if (ay == 0x7F800000u) {
-        give_float(ctx, signed_of(y_bits) < 0 ? float_at(rt, kNegativeHalfPi) : float_at(rt, kHalfPi));
-        return;
+        return signed_of(y_bits) < 0 ? float_at(game, kNegativeHalfPi) : float_at(game, kHalfPi);
     }
     const s32 k = (signed_of(ay) - signed_of(ax)) >> 23;
     float z;
     if (k >= 0x3D) {
-        z = float_at(rt, kHalfPiAlt);
+        z = float_at(game, kHalfPiAlt);
     } else if (signed_of(x_bits) < 0 && k < -0x3C) {
         z = 0.0f;
     } else {
         const float ratio = y / x;
-        give_float(ctx, ratio);  // div.s sits in the delay slot of the fabsf call
-        const float absolute = call_float(rt, ctx, 0x08B663A4u, {}, {ratio});
-        z = call_float(rt, ctx, 0x08B65F0Cu, {}, {absolute});  // mov.s f12, f0 sits in the atanf call's delay slot
+          // div.s sits in the delay slot of the fabsf call
+        const float absolute = func_08B663A4(game, ratio);
+        z = func_08B65F0C(game, absolute);  // mov.s f12, f0 sits in the atanf call's delay slot
     }
     switch (m) {
-    case 0u: give_float(ctx, z); break;
-    case 1u: give_float(ctx, float_of(bits_of(z) ^ 0x80000000u)); break;
-    case 2u: give_float(ctx, float_at(rt, kPi) - (z - float_at(rt, kPiLow))); break;
-    default: give_float(ctx, (z - float_at(rt, kPiLow)) - float_at(rt, kPi)); break;
+    case 0u: result = z; break;
+    case 1u: result = float_of(bits_of(z) ^ 0x80000000u); break;
+    case 2u: result = float_at(game, kPi) - (z - float_at(game, kPiLow)); break;
+    default: result = (z - float_at(game, kPiLow)) - float_at(game, kPi); break;
     }
+    return result;
 }
 
-} // namespace st_08B6518C
 } // namespace gt::game
-
-GT_DECOMP(0x08B6518Cu, gt::game::st_08B6518C::func_08B6518C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B6A844u, gt::game::st_08B6518C::func_08B6A844, gt::ReturnKind::Float);

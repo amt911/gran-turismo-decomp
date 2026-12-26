@@ -1,0 +1,158 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0881.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0892.hpp"
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/vfpu.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Converts a signed index to a soft double and, when negative, scales it by the double whose high word is given.
+u64 convert_scaled(Game &game, s32 index, u32 multiplier_high) {
+    Frame frame(game, 0x10u);
+    const u64 value = func_08B71CE0(game, static_cast<u32>(index));
+    if (index < 0) {
+        return func_08B71328(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, multiplier_high);
+    }
+    return value;
+}
+
+} // namespace
+
+// func_088A6C78() * 30 + 0x320.
+GT_FUNCTION(0x0881AA18u, func_0881AA18, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    const u32 value = func_088A6C78(game);
+    return (value << 5) - (value << 1) + 0x320u;
+}
+
+// Looks up the object through func_08927120(source, x, y), then tail-calls its virtual +0x38 with the object and both floats.
+GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, u32 source, float x, float y)) {
+    Frame frame(game, 0x20u);
+    const u32 object = func_08927120(game, source);
+    const u32 target = word(game, word(game, object) + 0x38u);
+    frame.close();
+    low_word_before(game, object);
+    return call_address(game, target, {object}, {x, y}).v0;
+}
+
+// Transforms (x, y, 1) by the 3x3 matrix at m (rows m, m+0xC, m+0x18) and stores the first two lanes at m+0x18 / m+0x1C.
+GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, float y)) {
+    Frame frame(game, 0x10u);
+    put_float(game, frame.at(0u), x);
+    put_float(game, frame.at(4u), y);
+    vfpu::load_scalar(game.rt, game.ctx, 0x04u, matrix);
+    vfpu::load_scalar(game.rt, game.ctx, 0x24u, matrix + 4u);
+    vfpu::load_scalar(game.rt, game.ctx, 0x05u, matrix + 0xCu);
+    vfpu::load_scalar(game.rt, game.ctx, 0x25u, matrix + 0x10u);
+    vfpu::load_scalar(game.rt, game.ctx, 0x06u, matrix + 0x18u);
+    vfpu::load_scalar(game.rt, game.ctx, 0x26u, matrix + 0x1Cu);
+    vfpu::load_scalar(game.rt, game.ctx, 0x08u, frame.at(0u));
+    vfpu::load_scalar(game.rt, game.ctx, 0x28u, frame.at(4u));
+    vfpu::move_to(game.ctx, 0x3F800000u, 0x48u);
+    vfpu::transform(game.ctx, 0x00u, 0x24u, 0x08u, 3u, 3u);
+    vfpu::store_scalar(game.rt, game.ctx, 0x00u, matrix + 0x18u);
+    vfpu::store_scalar(game.rt, game.ctx, 0x20u, matrix + 0x1Cu);
+}
+
+// Variadic forwarder: spills the six trailing argument registers, records that va_list at self + 0x24 and calls the virtual
+// function at +0x20 with the arguments unchanged.
+GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth,
+                                               u32 fifth, u32 sixth, u32 seventh)) {
+    Frame frame(game, 0x30u);
+    const u32 table = word(game, self);
+    const u32 variadic = frame.at(0x18u);
+    put(game, variadic, second);
+    put(game, variadic + 4u, third);
+    put(game, variadic + 8u, fourth);
+    put(game, variadic + 12u, fifth);
+    put(game, variadic + 16u, sixth);
+    put(game, variadic + 20u, seventh);
+    put(game, self + 0x24u, variadic);
+    return call_pointer(game, word(game, table + 0x20u),
+                        {self, first, second, third, fourth, fifth, sixth, seventh}).v0;
+}
+
+// Tail-calls the virtual +0x58 of the object held at *holder, passing the object and the method address; v0 starts as the table.
+GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, u32 holder)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x58u);
+    frame.close();
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, method, {object, method});
+    return pair(result.v0, result.v1);
+}
+
+// Tail-calls the virtual +0x50 of the object held at *holder with the object; v1 starts as the table.
+GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, u32 holder)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x50u);
+    frame.close();
+    high_word_before(game, table);
+    const GuestResult result = call_pointer(game, method, {object});
+    return pair(result.v0, result.v1);
+}
+
+// Tail-calls the virtual +0x40 of the object held at *holder with the object; v1 starts as the table.
+GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, u32 holder)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x40u);
+    frame.close();
+    high_word_before(game, table);
+    const GuestResult result = call_pointer(game, method, {object});
+    return pair(result.v0, result.v1);
+}
+
+// Converts the signed halfword at self+0x14 to a soft double and, when it is negative, multiplies it by 7.5.
+GT_FUNCTION(0x08AAFD80u, func_08AAFD80, DoubleWord, (Game &game, u32 self)) {
+    return convert_scaled(game, s16_at(game, self + 0x14u), 0x40F00000u);
+}
+
+// Converts the signed byte at self+0x14 to a soft double and, when it is negative, multiplies it by 3.75.
+GT_FUNCTION(0x08AB1504u, func_08AB1504, DoubleWord, (Game &game, u32 self)) {
+    return convert_scaled(game, s8_at(game, self + 0x14u), 0x40700000u);
+}
+
+// Constructor: sets up self with 0x08C3C654(self, base), then stores second at +0xC and third at +0x10.
+GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, u32 self, u32 base, u32 second, u32 third)) {
+    Frame frame(game, 0x10u);
+    func_08C3C654(game, self, base);
+    put(game, self + 0x10u, third);
+    put(game, self + 0xCu, second);
+}
+
+// (word(a0 + 0x2094) + a1) / word(a0 + 0x2098), with the remainder subtracted from the divisor and the result clamped to
+// word(a0 + 0x209C) - a1; 0 when the divisor is 0.
+GT_FUNCTION(0x08AECFA4u, func_08AECFA4, Word, (Game &game, u32 self, u32 offset)) {
+    const u32 divisor = word(game, self + 0x2098u);
+    if (divisor == 0u) return 0u;
+    const u32 numerator = word(game, self + 0x2094u) + offset;
+    const s32 span = signed_of(word(game, self + 0x209Cu) - offset);
+    const s32 rem = remainder(signed_of(numerator), signed_of(divisor));
+    const s32 available = signed_of(divisor - static_cast<u32>(rem));
+    return static_cast<u32>(span < available ? span : available);
+}
+
+} // namespace gt::game

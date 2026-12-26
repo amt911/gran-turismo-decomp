@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BF9F3C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/functions/08C5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -37,61 +42,61 @@ static void build_code_table_zr469(Runtime &rt, AllegrexContext &ctx, u32 facet,
 
 } // namespace
 
+} // namespace st_08BF9F3C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08BF9F3C;
+
 // visit(object, count, source, visitor): fills a temporary table of count - 1 halfwords from the source, calls
 // visitor(object, index, table[index - 1]) for index 1 .. count - 1, releases the table and returns what the last
 // call left in v0.
-void func_08C50034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count, u32 source, u32 visitor)) {
+    Frame frame(game, 0x40u);
     const u32 size = count - 1u;
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
+    put(game, frame.at(4u), 0u);
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
     u32 bytes = 0u;
     u32 table = 0u;
     if (size != 0u) {
         bytes = size * 2u;
-        table = call(rt, ctx, 0x08B35DA0u, {bytes});
+        table = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
-    put(rt, frame.at(0xCu), table + bytes);
-    put(rt, frame.at(4u), table);
-    put(rt, frame.at(8u), table);
-    put16(rt, frame.at(2u), 0u);
-    give(ctx, table + bytes);
-    call(rt, ctx, 0x08C4FD44u, {table, size, frame.at(2u), frame.at(1u)});
-    const u32 start = word(rt, frame.at(4u));
-    put(rt, frame.at(8u), bytes + start);
+    put(game, frame.at(0xCu), table + bytes);
+    put(game, frame.at(4u), table);
+    put(game, frame.at(8u), table);
+    put16(game, frame.at(2u), 0u);
+    func_08C4FD44(game, table, size, frame.at(2u));
+    const u32 start = word(game, frame.at(4u));
+    put(game, frame.at(8u), bytes + start);
     if (size != 0u) {
         u32 factor = count;
         u32 remaining = size * 2u - 2u;
         for (u32 index = 0u; index != size; ++index) {
-            const u32 slot = remaining + word(rt, frame.at(4u));
-            const float scale = call_float(rt, ctx, 0x08B1EF70u, {source});
+            const u32 slot = remaining + word(game, frame.at(4u));
+            const float scale = func_08B1EF70(game, source);
             remaining -= 2u;
             const float product = psp_mul(scale, unsigned_to_float_zr469(factor));
             --factor;
-            put16(rt, slot, static_cast<u32>(gt::trunc_word(product)));
+            put16(game, slot, static_cast<u32>(gt::trunc_word(product)));
         }
     }
     if (!(count < 2u)) {
         for (u32 index = 1u; index != count; ++index) {
-            const u32 entry = word(rt, frame.at(4u)) + (index - 1u) * 2u;
-            const u32 value = u16_at(rt, entry);
-            give(ctx, entry);
-            call(rt, ctx, visitor, {object, index, value});
+            const u32 entry = word(game, frame.at(4u)) + (index - 1u) * 2u;
+            const u32 value = u16_at(game, entry);
+            low_word_before(game, entry);
+            call_address(game, visitor, {object, index, value});
         }
     }
-    if (count < 2u) give(ctx, 1u);  // the `count < 2` test is still in v0 for the release
-    const u32 table_start = word(rt, frame.at(4u));
-    call(rt, ctx, 0x08C4FC40u, {table_start, word(rt, frame.at(8u)), frame.at(0u)});
-    const u32 allocated = word(rt, frame.at(4u));
-    if (allocated != 0u) call(rt, ctx, 0x08B35254u, {allocated});
+    if (count < 2u) {}  // the `count < 2` test is still in v0 for the release
+    const u32 table_start = word(game, frame.at(4u));
+    func_08C4FC40(game, table_start, word(game, frame.at(8u)));
+    const u32 allocated = word(game, frame.at(4u));
+    if (allocated != 0u) gt_libc_free(game, allocated);
 }
 
-} // namespace st_08BF9F3C
 } // namespace gt::game
-
-GT_DECOMP(0x08C50034u, gt::game::st_08BF9F3C::func_08C50034, gt::ReturnKind::Word);

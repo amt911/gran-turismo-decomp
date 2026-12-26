@@ -1,0 +1,34 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0888.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
+// twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
+u32 destroy_held_object(Game &game, u32 self) {
+    Frame frame(game, 0x10u);
+    put(game, self, 0x08CC16E8u);
+    func_0888598C(game, self);
+    const u32 held = word(game, self + 0xCu);
+    if (held != 0u) {
+        func_08885CEC(game, held);
+        func_08B64654(game, held);
+    }
+    put(game, self + 0xCu, 0u);
+    put(game, self, 0x08CBF428u);
+    return 0x08CBF428u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08885EB0u, func_08885EB0, Word, (Game &game, u32 self)) {
+    return destroy_held_object(game, self);
+}
+
+} // namespace gt::game

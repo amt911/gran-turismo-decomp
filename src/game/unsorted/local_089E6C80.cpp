@@ -1,0 +1,151 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+// A function-local static, guarded by the flag byte at `flag`: 0x08B6441C(flag) says whether this call constructs it; the object at
+// `object` is built by `construct(object, klass, size)`, gets `vtable`, is registered by 0x08B9D88C, and 0x08B64494(flag) ends the guard.
+void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 construct, u32 vtable) {
+    bool end_guard = false;
+    {
+        Frame frame(game, 0x10u);
+        const u32 guard = sext(u8_at(game, flag), 8);
+        if (guard == 0u) {
+            const u32 acquired = static_cast<u32>(func_08B6441C(game, flag));
+            if (acquired != 0u) {
+                if (object != 0u) {
+                    call_address(game, construct, {object, klass, size});
+                    put(game, object, vtable);
+                    func_08B9D88C(game);
+                }
+                end_guard = true;
+            }
+        }
+    }
+    if (end_guard) func_08B64494(game, flag);
+}
+
+// a0 = self: when the virtual at +0x28 answers 0 the result is `fallback(self, self)`, else a handle is built in the frame
+// (0x08A56884(frame, self)), the object at its address (0x08A5BB7C reports a null one) answers its virtual `slot`, and the handle is
+// released (0x08A5B9EC); the result is that answer.
+u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
+    Frame frame(game, 0x20u);
+    const u32 available = call_pointer(game, word(game, word(game, self) + 0x28u), {self}).v0;
+    u32 result;
+    if (available == 0u) {
+        result = call_address(game, fallback, {self, self}).v0;
+    } else {
+        func_08A56884(game, frame.at(0u), self);
+        const u32 object = word(game, frame.at(0u));
+        if (object == 0u) gt_core_null_object_check(game);
+        result = call_pointer(game, word(game, word(game, object) + slot), {object}).v0;
+        gt_core_holder_destroy(game, frame.at(0u));
+    }
+    return result;
+}
+
+// Under the lock 0x08CF575C: whether 0 <= a1 < 0x089E6B00(a0) and a flag of the record 0x089E5A1C(a0, a1) (the bits of `mask` in the word
+// at +0x20) is set; v0 = 1 or 0. The lock is released with 0x08B3457C(lock).
+u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
+    Frame frame(game, 0x10u);
+    gt_libc_page_heap_heap_lock(game, 0x08CF575Cu);
+    bool set = false;
+    if (static_cast<s32>(index) >= 0) {
+        const u32 count = func_089E6B00(game, self);
+        const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
+        if (inside) {
+            const u32 record = func_089E5A1C(game, self, index);
+            const u32 bits = word(game, record + 0x20u) & mask;
+            set = bits != 0u;
+        }
+    }
+    gt_libc_page_heap_heap_unlock(game, 0x08CF575Cu);
+    return set ? 1u : 0u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x089E6C80u, func_089E6C80, Word, (Game &game, u32 self, u32 index)) {
+    return record_flag_set(game, self, index, 0x100000u);
+}
+
+GT_FUNCTION(0x089E6E60u, func_089E6E60, Word, (Game &game, u32 self, u32 index)) {
+    return record_flag_set(game, self, index, 0x80000u);
+}
+
+GT_FUNCTION(0x089E7340u, func_089E7340, Word, (Game &game, u32 self, u32 index)) {
+    return record_flag_set(game, self, index, 0x40000u);
+}
+
+GT_FUNCTION(0x089E7520u, func_089E7520, Word, (Game &game, u32 self, u32 index)) {
+    return record_flag_set(game, self, index, 0x20000u);
+}
+
+GT_FUNCTION(0x089E7700u, func_089E7700, Word, (Game &game, u32 self, u32 index)) {
+    return record_flag_set(game, self, index, 0x10000u);
+}
+
+GT_FUNCTION(0x08A57034u, func_08A57034, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DA8u, 0x30u);
+}
+
+GT_FUNCTION(0x08A570C0u, func_08A570C0, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DB0u, 0x34u);
+}
+
+GT_FUNCTION(0x08A5714Cu, func_08A5714C, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DB8u, 0x38u);
+}
+
+GT_FUNCTION(0x08A571D8u, func_08A571D8, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DC0u, 0x3Cu);
+}
+
+GT_FUNCTION(0x08A57304u, func_08A57304, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DD4u, 0x44u);
+}
+
+GT_FUNCTION(0x08A57390u, func_08A57390, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DDCu, 0x48u);
+}
+
+GT_FUNCTION(0x08A5741Cu, func_08A5741C, Word, (Game &game, u32 self)) {
+    return answer_virtual(game, self, 0x08A76DE4u, 0x4Cu);
+}
+
+GT_FUNCTION(0x08BA2D18u, func_08BA2D18, Void, (Game &game)) {
+    construct_once(game, 0x08D75410u, 0x08D75CF8u, 0x08CA024Cu, 0x70u, 0x08BA2CD4u, 0x08CC0B30u);
+}
+
+GT_FUNCTION(0x08BA2E08u, func_08BA2E08, Void, (Game &game)) {
+    construct_once(game, 0x08D75418u, 0x08D75D08u, 0x08CA0264u, 0x6Cu, 0x08BA2DC4u, 0x08CC0AE0u);
+}
+
+GT_FUNCTION(0x08BA2EF8u, func_08BA2EF8, Void, (Game &game)) {
+    construct_once(game, 0x08D75420u, 0x08D75D18u, 0x08CA0278u, 0x68u, 0x08BA2EB4u, 0x08CC0A90u);
+}
+
+GT_FUNCTION(0x08BA2FE8u, func_08BA2FE8, Void, (Game &game)) {
+    construct_once(game, 0x08D75428u, 0x08D75D28u, 0x08CA0290u, 0x64u, 0x08BA2FA4u, 0x08CC0A40u);
+}
+
+GT_FUNCTION(0x08BA30D8u, func_08BA30D8, Void, (Game &game)) {
+    construct_once(game, 0x08D75430u, 0x08D75D38u, 0x08CA029Cu, 0x60u, 0x08BA3094u, 0x08CC09F0u);
+}
+
+} // namespace gt::game

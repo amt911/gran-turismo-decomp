@@ -1,33 +1,33 @@
 // Structured rewrites of functions from 0892A454 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0892.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_0892A454 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
-void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 field_b0 = word(rt, self + 0xB0u);
-    if (field_b0 == 0xFFFFFFFFu && word(rt, self + 0xB4u) == field_b0) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
+GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 field_b0 = word(game, self + 0xB0u);
+    if (field_b0 == 0xFFFFFFFFu && word(game, self + 0xB4u) == field_b0) {
+        return 0xFFFFFFFFu;
     }
-    const u32 handle = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    const u32 low = word(rt, self + 0xB0u);  // both read again after the call
-    const u32 high = word(rt, self + 0xB4u);
-    call(rt, ctx, 0x08936584u, {handle, argument(ctx, 1), low, high, frame.at(0u)});
-    give(ctx, u8_at(rt, frame.at(2u)));
+    const u32 handle = func_089363FC(game);
+    const u32 low = word(game, self + 0xB0u);  // both read again after the call
+    const u32 high = word(game, self + 0xB4u);
+    func_08936584(game, handle, 0u, low, high, frame.at(0u));
+    return u8_at(game, frame.at(2u));
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
 // lookup fails or one of the pairs at +0x18..+0x60 is all ones, else whether 0x0892ED70 accepts the object.
-void func_08935640(Runtime &rt, AllegrexContext &ctx) {
+GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, u32 object, u32, u32 id_low, u32 id_high)) {
     // {offset in the object, offset in the second record}, in the order they are stored.
     static constexpr u32 kFields[][2] = {
         {0x1Cu, 0x04u}, {0x20u, 0x08u}, {0x24u, 0x0Cu}, {0x28u, 0x28u}, {0x2Cu, 0x2Cu}, {0x30u, 0x58u},
@@ -40,83 +40,67 @@ void func_08935640(Runtime &rt, AllegrexContext &ctx) {
         {0xC4u, 0xB4u}, {0xC8u, 0x98u}, {0xCCu, 0x9Cu}, {0xD0u, 0x90u}, {0xD4u, 0x94u}, {0xD8u, 0x18u},
         {0xDCu, 0x1Cu}, {0xE0u, 0x20u}, {0xE4u, 0x24u},
     };
-    const u32 object = argument(ctx, 0);
-    const u32 id_low = argument(ctx, 2);
-    const u32 id_high = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x150u);
+    Frame frame(game, 0x150u);
     const u32 first_record = frame.at(0u);
     const u32 second_record = frame.at(0x18u);
     // The id lives in the frame and is read back from there after each call.
     const u32 saved_low = frame.at(0xF0u);
     const u32 saved_high = frame.at(0xF4u);
-    put(rt, saved_low, id_low);
-    put(rt, saved_high, id_high);
+    put(game, saved_low, id_low);
+    put(game, saved_high, id_high);
 
-    const u32 holder = call(rt, ctx, 0x089363FCu, {object, argument(ctx, 1), id_low, id_high});
-    if (call(rt, ctx, 0x089368DCu, {holder, 0u, word(rt, saved_low), word(rt, saved_high)}) == 0u) {
-        give(ctx, 0u);
-        return;
+    const u32 holder = func_089363FC(game);
+    if (func_089368DC(game, holder, 0u, word(game, saved_low), word(game, saved_high)) == 0u) {
+        return 0u;
     }
-    const u32 second_holder = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {second_holder, 0u, word(rt, saved_low), word(rt, saved_high), first_record});
-    if (word(rt, first_record + 8u) == 0xFFFFFFFFu && word(rt, first_record + 0xCu) == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
+    const u32 second_holder = func_089363FC(game);
+    func_08936584(game, second_holder, 0u, word(game, saved_low), word(game, saved_high), first_record);
+    if (word(game, first_record + 8u) == 0xFFFFFFFFu && word(game, first_record + 0xCu) == 0xFFFFFFFFu) {
+        return 0u;
     }
-    const u32 third_holder = call(rt, ctx, 0x089363FCu);
-    if (call(rt, ctx, 0x089368DCu,
-             {third_holder, 0u, word(rt, first_record + 8u), word(rt, first_record + 0xCu)}) == 0u) {
-        give(ctx, 0u);
-        return;
+    const u32 third_holder = func_089363FC(game);
+    if (func_089368DC(game, third_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu)) == 0u) {
+        return 0u;
     }
-    const u32 fourth_holder = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u,
-         {fourth_holder, 0u, word(rt, first_record + 8u), word(rt, first_record + 0xCu), second_record});
-    call(rt, ctx, 0x089322CCu, {object});
+    const u32 fourth_holder = func_089363FC(game);
+    func_08936584(game, fourth_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu), second_record);
+    func_089322CC(game, object);
 
     // The original stages these pairs of the second record in its frame, where the later calls still see them.
     static constexpr u32 kStaged[] = {0x38u, 0x30u, 0x70u, 0x78u, 0x80u};
     u32 staged = 0xF8u;
     for (const u32 field : kStaged) {
-        put(rt, frame.at(staged), word(rt, second_record + field));
-        put(rt, frame.at(staged + 4u), word(rt, second_record + field + 4u));
+        put(game, frame.at(staged), word(game, second_record + field));
+        put(game, frame.at(staged + 4u), word(game, second_record + field + 4u));
         staged += 8u;
     }
-    put(rt, object, word(rt, first_record));
-    put(rt, object + 4u, word(rt, first_record + 4u));
-    put(rt, object + 0x18u, word(rt, second_record));
-    put(rt, object + 8u, word(rt, saved_low));
-    put(rt, object + 0xCu, word(rt, saved_high));
-    for (const auto &field : kFields) put(rt, object + field[0], word(rt, second_record + field[1]));
-    put(rt, object + 0xE8u, 0xFFFFFFFFu);
-    put(rt, object + 0xECu, 0xFFFFFFFFu);
+    put(game, object, word(game, first_record));
+    put(game, object + 4u, word(game, first_record + 4u));
+    put(game, object + 0x18u, word(game, second_record));
+    put(game, object + 8u, word(game, saved_low));
+    put(game, object + 0xCu, word(game, saved_high));
+    for (const auto &field : kFields) put(game, object + field[0], word(game, second_record + field[1]));
+    put(game, object + 0xE8u, 0xFFFFFFFFu);
+    put(game, object + 0xECu, 0xFFFFFFFFu);
 
     for (u32 offset = 0x18u; offset <= 0x60u; offset += 8u) {
-        if (word(rt, object + offset) == 0xFFFFFFFFu && word(rt, object + offset + 4u) == 0xFFFFFFFFu) {
-            give(ctx, 0u);
-            return;
+        if (word(game, object + offset) == 0xFFFFFFFFu && word(game, object + offset + 4u) == 0xFFFFFFFFu) {
+            return 0u;
         }
     }
     // The pairs +0x64 and +0xA0..+0xAC of the second record are still in the argument registers here.
-    call(rt, ctx, 0x08934238u,
-         {object, word(rt, second_record + 0x64u), word(rt, second_record + 0x68u), word(rt, second_record + 0x6Cu),
-          word(rt, second_record + 0xA8u), word(rt, second_record + 0xACu), word(rt, second_record + 0xA0u),
-          word(rt, second_record + 0xA4u)});
-    const u32 extra_low = word(rt, first_record + 0x10u);
-    const u32 extra_high = word(rt, first_record + 0x14u);
-    put8(rt, object + 0x10u, 0u);
+    func_08934238(game, object);
+    const u32 extra_low = word(game, first_record + 0x10u);
+    const u32 extra_high = word(game, first_record + 0x14u);
+    put8(game, object + 0x10u, 0u);
     u32 accepted;
     if (extra_low != 0xFFFFFFFFu || extra_high != 0xFFFFFFFFu) {
-        call(rt, ctx, 0x089354CCu, {object, 0u, extra_low, extra_high});
-        accepted = call(rt, ctx, 0x0892ED70u, {object});
+        func_089354CC(game, object, 0u, extra_low, extra_high);
+        accepted = func_0892ED70(game, object);
     } else {
-        accepted = call(rt, ctx, 0x0892ED70u, {object, 0u, extra_low, extra_high});
+        accepted = func_0892ED70(game, object);
     }
-    give(ctx, accepted != 0u ? 1u : 0u);
+    return accepted != 0u ? 1u : 0u;
 }
 
-} // namespace st_0892A454
 } // namespace gt::game
-
-GT_DECOMP(0x089333A0u, gt::game::st_0892A454::func_089333A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08935640u, gt::game::st_0892A454::func_08935640, gt::ReturnKind::Word);

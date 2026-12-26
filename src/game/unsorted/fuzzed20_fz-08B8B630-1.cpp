@@ -45,16 +45,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The string-block release the SDK's string class uses (0x08B60804 / 0x08B8542C): a block whose header is the static 0x08D74FD0 stays.
-void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
-    const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, flag});
-}
-
 // --- 0x08B51BF8: the next path segment of a character lexer ---------------------------------------------------------------
 // The lexer at this + 0xC20 (0x08B51EE8 advances it: text at +0x18, length at +0x1C, position at +0x20, current character at +8,
 // a has-character flag at +0xC, an ASCII flag at +0x10). 0x08B51F38 answers the current character entry (lexer + 4), or 0 at the end.
@@ -62,87 +52,11 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block, u32 flag) {
 // length. A '"' toggles the quoted state and is copied like any other character; a '>' outside quotes ends the segment, and when the
 // character copied before it was a '/' the segment is closed by a zero byte and the kind becomes 3.
 
-// --- 0x08B8B630: std::__push_heap over 24-byte elements -------------------------------------------------------------------
-// Element = {two words at +0 and +4, a vector of u16 at +8 (begin / end at +8 / +0xC, compared by 0x08B8A72C)}. a0 = base, a1 = hole
-// index, a2 = top index, a3 = the value; the parent index is (hole - 1) / 2 (signed), and 0x08B8AD88 assigns the vector member. The
-// loop moves the parent down while parent < value and stops at the top index, then puts the value into the hole. That last assignment
-// is the original's `j 0x08B8AD88` (the epilogue sits in its delay slot), so the frame is closed and the function tail-calls it; only
-// a value that already lies in the hole's slot skips the assignment and answers the value's first word.
-void func_08B8B630(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 top = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    u32 hole = ctx.gpr[5];
-    u32 tail_destination = 0u;
-    u32 tail_source = 0u;
-    bool tail = false;
-    u32 left_a2 = ctx.gpr[6];  // a2/a3 as the original leaves them for the tail call (entry values until the loop sets them)
-    u32 left_a3 = ctx.gpr[7];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        s32 parent = static_cast<s32>(hole - 1u) / 2;
-        const auto slot = [&](u32 index) { return base + index * 24u; };
-        const auto assign_vector = [&](u32 destination, u32 source) {
-            if (destination != source) ctx.gpr[2] = call(rt, ctx, 0x08B8AD88u, {destination, source, destination, destination - 8u});  // a2/a3 from 0x08B8B704/08
-        };
-        // Returns true when the assignment is the function's tail call (the addresses differ).
-        const auto place_value = [&]() -> bool {
-            const u32 first = word(rt, value);
-            const u32 second = word(rt, value + 4u);
-            put(rt, slot(hole), first);
-            put(rt, slot(hole) + 4u, second);
-            ctx.gpr[2] = first;
-            tail_destination = slot(hole) + 8u;
-            tail_source = value + 8u;
-            return tail_destination != tail_source;
-        };
-        bool done = false;
-        if (static_cast<s32>(top) >= static_cast<s32>(hole)) {
-            tail = place_value();
-            done = true;
-        }
-        while (!done) {
-            const u32 parent_slot = slot(static_cast<u32>(parent));
-            const bool parent_less = call(rt, ctx, 0x08B8A72Cu,
-                                          {word(rt, parent_slot + 8u), word(rt, parent_slot + 0xCu), word(rt, value + 8u),
-                                           word(rt, value + 0xCu)}) != 0u;
-            left_a2 = slot(hole) + 8u;  // 0x08B8B708 (a2) and 0x08B8B704 (a3), after the compare
-            left_a3 = slot(hole);
-            if (!parent_less) {
-                tail = place_value();
-                break;
-            }
-            const u32 parent_first = word(rt, parent_slot);
-            const u32 parent_second = word(rt, parent_slot + 4u);
-            put(rt, slot(hole), parent_first);
-            put(rt, slot(hole) + 4u, parent_second);
-            assign_vector(slot(hole) + 8u, parent_slot + 8u);
-            hole = static_cast<u32>(parent);
-            if (static_cast<s32>(top) >= static_cast<s32>(hole)) {
-                tail = place_value();
-                break;
-            }
-            parent = static_cast<s32>(hole - 1u) / 2;
-        }
-    }
-    if (tail) tail_call(ctx, 0x08B8AD88u, {tail_destination, tail_source, left_a2, left_a3});
-}
-
 // --- 0x08BF9C34: merge of two ranges of 8-byte elements, backwards ---------------------------------------------------------
 // a0 / a1 = first range [begin, end), a2 / a3 = second range, t0 = one past the destination; v0 = the new start. An element is two
 // words; its key is the signed word at +0x134 of the object its first word points at. Equal keys compare the elements' second words
 // (signed) and the larger one goes first, so the merge runs from the highest key down.
 namespace {
-void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
-    for (s32 i = 0; i < count; ++i) {
-        end -= 8u;
-        const u32 first = word(rt, end);
-        const u32 second = word(rt, end + 4u);
-        destination -= 8u;
-        put(rt, destination, first);
-        put(rt, destination + 4u, second);
-    }
-}
 } // namespace
 
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
@@ -184,14 +98,6 @@ void copy_elements_backward(Runtime &rt, u32 end, u32 destination, s32 count) {
 // then wins when its high word is positive, or when it is zero and the low word is larger than the best so far. v0 = the best low
 // word.
 namespace {
-void copy_block(Runtime &rt, u32 source, u32 destination) {
-    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
-        for (u32 inner = 0u; inner != 0x10u; inner += 4u)
-            put(rt, destination + offset + inner, word(rt, source + offset + inner));
-    }
-    for (u32 offset = 0u; offset != 0xCu; offset += 4u)
-        put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
-}
 } // namespace
 
 // --- 0x08B67C70: a converted float through the state at 0x08C96698 ---------------------------------------------------------
@@ -219,4 +125,3 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 } // namespace gt::game
 
 #define NEW197(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_197_f20::name, gt::ReturnKind::kind)
-NEW197(0x08B8B630u, func_08B8B630, Word);

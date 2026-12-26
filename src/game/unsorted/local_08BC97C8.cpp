@@ -1,0 +1,57 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08BC.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 release_holder(Game &game, u32 self, u32 vtable) {
+    const u32 holder = word(game, self + 0x10u);
+    put(game, self, vtable);
+    func_08B34888(game, holder);
+    if (word(game, holder + 0x2Cu) == 0u) {
+        func_08B34B24(game, holder);
+        const u32 held = word(game, holder + 0x38u);
+        if (held != 0u) {
+            call_pointer(game, word(game, word(game, held)), {held, word(game, holder + 0x34u)});
+            put(game, holder + 0x38u, 0u);
+            put(game, holder + 0x34u, 0u);
+        }
+        func_08B28BE0(game);
+        func_08B64654(game, holder);
+    } else {
+        u32 first = 0u;
+        u32 second = 0u;
+        put(game, holder + 0x2Cu, word(game, holder + 0x2Cu) - 1u);
+        if (word(game, holder + 0x2Cu) == 0u) {
+            const u32 held = word(game, holder + 0x34u);
+            if (held != 0u) {
+                second = word(game, holder + 0x38u);
+                first = held;
+                put(game, holder + 0x34u, 0u);
+                put(game, holder + 0x38u, 0u);
+            }
+            if (u8_at(game, holder + 0x30u) != 0u) func_08B34C1C(game, holder);
+        }
+        func_08B34B24(game, holder);
+        if (first != 0u) call_pointer(game, word(game, word(game, first) + 8u), {first});
+        if (second != 0u) call_pointer(game, word(game, word(game, second)), {second, first});
+    }
+    put(game, self, 0x08CBF488u);
+    return 0x08CBF488u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x20u);
+    return release_holder(game, a0, 0x08CC5240u);
+}
+
+} // namespace gt::game

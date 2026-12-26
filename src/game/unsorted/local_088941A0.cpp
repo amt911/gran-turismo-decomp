@@ -1,0 +1,110 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
+    for (unsigned i = 0u; i < 4u; ++i)
+        put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+}
+
+void copy_3c(Runtime &rt, u32 destination, u32 source) {
+    for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
+}
+
+} // namespace
+
+// 0x088941A0 (a0 = a holder of the source, a1 = the destination): 0x24 bytes copied (sixteen-byte turns and the last
+// word; swl / swr when either side is misaligned, the same bytes either way), then v0 = destination + 0x08894020's
+// answer with (a0, a1) the last block's third and fourth words and (a2) the end of the destination.
+GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, u32 a0, u32 destination)) {
+    Frame frame(game, 0x10u);
+    const u32 source = word(game, a0);
+    const u32 end = source + 0x20u;
+    u32 from = source;
+    u32 to = destination;
+    while (from != end) {
+        const u32 part0 = word(game, from);
+        const u32 part1 = word(game, from + 4u);
+        const u32 part2 = word(game, from + 8u);
+        const u32 part3 = word(game, from + 0xCu);
+        own_put_unaligned(game, to, part0);
+        own_put_unaligned(game, to + 4u, part1);
+        own_put_unaligned(game, to + 8u, part2);
+        own_put_unaligned(game, to + 0xCu, part3);
+        from += 0x10u;
+        to += 0x10u;
+    }
+    own_put_unaligned(game, to, word(game, from));
+    return destination + func_08894020(game);
+}
+
+// 0x088FE08C (a0 = out, a1 = source, a2 / a3 = a pair): 0x08B0CE58(sp+0x80) and 0x088FDF98(out); with a2 the pair fills
+// sp+0xC0 through 0x08B10170 and its 0x3C bytes reach sp+0x80 through sp+0x40, else 0x08B10204 fills sp+0x100 and its
+// bytes reach sp+0x80 through sp plus out+4 = sp+0xA0. Out then takes sp+0xA0 (or 0 when sp+0x90 / +0x94 are both
+// zero) and, when non-zero, goes to 0x088FDFE0; v0 = what out holds.
+GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, u32 out, u32 source, u32 a2, u32 a3)) {
+    Frame frame(game, 0x160u);
+    const u32 sp = frame.at(0u);
+    func_08B0CE58(game, sp + 0x80u);
+    func_088FDF98(game, out);
+    if (a2 != 0u) {
+        func_08B10170(game, sp + 0xC0u, source, a2, a3, 1u);
+        copy_3c(game, sp + 0x40u, sp + 0xC0u);
+        copy_3c(game, sp + 0x80u, sp + 0x40u);
+    } else {
+        func_08B10204(game, sp + 0x100u, source, 1u);
+        copy_3c(game, sp, sp + 0x100u);
+        copy_3c(game, sp + 0x80u, sp);
+        put(game, out + 4u, word(game, sp + 0xA0u));
+    }
+    if ((word(game, sp + 0x90u) | word(game, sp + 0x94u)) == 0u) put(game, out, 0u);
+    else put(game, out, word(game, sp + 0xA0u));
+    if (word(game, out) != 0u) func_088FDFE0(game, word(game, out));
+}
+
+// 0x08AD5460 (a0 = the object, a1 = the source): 0x08AD5394(a0, a1), the temporary at sp+0x40 filled by 0x08B10204,
+// its 0x3C bytes copied to sp; when the first word is zero the object takes +0xC = 1, +8 = sp+0x10 and +4 = sp+0x20
+// and v0 = 1, else v0 = 0.
+GT_FUNCTION(0x08AD5460u, func_08AD5460, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x90u);
+    const u32 temporary = frame.at(0x40u);
+    func_08AD5394(game, self);
+    func_08B10204(game, temporary, source, 1u);
+    copy_3c(game, frame.at(0u), temporary);
+    if (word(game, frame.at(0u)) != 0u) {
+        return 0u;
+    }
+    put8(game, self + 0xCu, 1u);
+    put(game, self + 8u, word(game, frame.at(0x10u)));
+    put(game, self + 4u, word(game, frame.at(0x20u)));
+    return 1u;
+}
+
+// 0x08B0EC60 (a0 = the object to build, a1 = a target buffer): 0x08B0CE58 constructs in a0, the temporary is filled
+// for a1 and 0x08B0EA48 takes the block; its 0x3C-byte payload (+0xA8) goes into a0 (the register the original copies
+// into), then the block and the temporary are released; v0 = a0.
+GT_FUNCTION(0x08B0EC60u, func_08B0EC60, Void, (Game &game, u32 self, u32 target)) {
+    Frame frame(game, 0x110u);
+    func_08B0CE58(game, self);
+    func_08B0E0CC(game, frame.at(0u));
+    const u32 block = func_08B0EA48(game, frame.at(0u), target);
+    if (block != 0u) {
+        put(game, block + 0x7Cu, 4u);
+        func_08B0DE3C(game, block);
+        copy_3c(game, self, block + 0xA8u);
+        func_08B0EA58(game, block);
+    }
+    func_08B0DDF0(game, frame.at(0u));
+}
+
+} // namespace gt::game

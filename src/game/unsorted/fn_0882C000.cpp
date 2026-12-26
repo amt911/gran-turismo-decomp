@@ -1,0 +1,283 @@
+// Functions from 0882C000 on, in address order.
+#include "gt/functions/0882.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/0886.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/0891.hpp"
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+// When count > 0: fetches a handle (0x088297A8 into a stack slot, 0x088294D0 on it, 0x08A5B9EC, 0x0885EDF8), gets an
+// object from the slot the caller passed (a method at +0x3C, and at +0x30 for a second slot when count >= 2, the second
+// result defaulting to 1), then 0x088D6928 with the handle's value. Calls 0x08A5BB7C with a message when a pointer is null.
+GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u32 a1, u32 count, u32 slot)) {
+    Frame frame(game, 0x30u);
+    if (static_cast<s32>(count) > 0) {
+        func_088297A8(game, frame.at(0u), a1);
+        u32 handle = word(game, frame.at(0u));
+        if (handle == 0u) gt_core_null_object_check(game);
+        handle = func_088294D0(game, handle);
+        gt_core_holder_destroy(game, frame.at(0u));
+        const u32 value = func_0885EDF8(game, handle);
+        const u32 object = word(game, slot);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 first = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
+        u32 second = 1u;
+        if (static_cast<s32>(count) >= 2) {
+            const u32 object2 = word(game, slot + 4u);
+            if (object2 == 0u) gt_core_null_object_check(game);
+            second = call_pointer(game, word(game, word(game, object2) + 0x30u), {object2}).v0;
+        }
+        func_088D6928(game, value, first, second);
+    }
+}
+
+// 0x0882C234 (a0 = object): stores the vtable at +0, clears +0x14, releases the shared pointer at +0x1C (its vtable's
+// first entry, given the word at +0x18) and clears both, calls 0x08A2A4B0, then tail-calls 0x08A5BC54(object, 0x20, 4).
+GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, u32 self)) {
+    {
+        Frame frame(game, 0x10u);
+        put(game, self, 0x08CBBBC0u);
+        put(game, self + 0x14u, 0u);
+        const u32 holder_slot = self + 0x18u;
+        const u32 holder = word(game, holder_slot + 4u);
+        if (holder != 0u) {
+            const u32 vtable = word(game, holder);
+            call_pointer(game, word(game, vtable), {holder, word(game, holder_slot)});
+            put(game, holder_slot + 4u, 0u);
+            put(game, holder_slot, 0u);
+        }
+        func_08A2A4B0(game, self);
+    }
+    func_08A5BC54(game, self);
+}
+
+// Looks the object up for a1 and applies the string form of the first script argument to it.
+GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32 key, u32, u32 arguments)) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, arguments);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0xCu);
+    call_address(game, method, {frame.at(0x8u), object});
+    func_088297A8(game, frame.at(0x4u), key);
+    const u32 found = word(game, frame.at(0x4u));
+    if (found == 0u) gt_core_null_object_check(game);
+    const u32 target = func_088294D0(game, found);
+    func_0885F43C(game, target, word(game, frame.at(0x8u)));
+    gt_core_holder_destroy(game, frame.at(0x4u));
+    const u32 text = word(game, frame.at(0x8u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        const u32 references = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
+    }
+}
+
+GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 object = func_08A5BC20(game, 0x20u, 0x4u);
+    func_0882D838(game, object);
+    put(game, frame.at(0u), object);
+    func_08A2A218(game, out, frame.at(0u));
+}
+
+GT_FUNCTION(0x0882D968u, func_0882D968, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 block = func_08A5BC20(game, 0x20u, 4u);
+    func_0882D838(game, block);
+    put(game, frame.at(0u), block);
+    return func_08A2A218(game, self, frame.at(0u));
+}
+
+GT_FUNCTION(0x0882D9B8u, func_0882D9B8, Word, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 made = frame.at(0u);
+    func_0882D918(game, made);
+    if (out != made) gt_core_holder_reset(game, out, word(game, made));
+    return gt_core_holder_destroy(game, made);
+}
+
+// 0x0882E8B0 (a0 = output, a1): a temporary at sp+8 comes from 0x088297A8, 0x088294D0 / 0x0885E710 reduce it and
+// 0x08917A98 classifies it; the answer picks the result at sp+4 (0) or sp (1), which 0x08A85B1C builds and which is
+// assigned to a0 when it is not that temporary. v0 = the last destroy's.
+GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u32 out, u32 a1)) {
+    Frame frame(game, 0x30u);
+    func_088297A8(game, frame.at(8u), a1);
+    const u32 first = word(game, frame.at(8u));
+    if (first == 0u) gt_core_null_object_check(game);
+    const u32 reduced = func_088294D0(game, first);
+    gt_core_holder_destroy(game, frame.at(8u));
+    const u32 value = func_0885E710(game, reduced);
+    if (func_08917A98(game, value) == 0u) {
+        adhoc_new_integer_object(game, frame.at(0u), 1u);
+        if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+        return gt_core_holder_destroy(game, frame.at(0u));
+    }
+    adhoc_new_integer_object(game, frame.at(4u), 0u);
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 0x0882E98C (a0 = the destination value object): build a handle at sp+4 (0x088297A8), report a null word through
+// 0x08A5BB7C(0x08C9A2F8), unwrap it (0x088294D0), destroy the temporary, chain 0x0885E710(handle) and
+// 0x08917918(first, 1), build the message at sp with 0x08A85B1C(sp, second), assign it to a0 and destroy sp.
+// v0 = the last destroy's. Branches: the null holder and a0 == sp (assignment skipped).
+GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target, u32 a1)) {
+    Frame frame(game, 0x20u);
+    const u32 temporary = frame.at(4u);
+    func_088297A8(game, temporary, a1);
+    const u32 handle = word(game, temporary);
+    if (handle == 0u) gt_core_null_object_check(game);
+    const u32 inner = func_088294D0(game, handle);
+    gt_core_holder_destroy(game, temporary);
+    const u32 first = func_0885E710(game, inner);
+    const u32 second = func_08917918(game, first);
+    adhoc_new_integer_object(game, frame.at(0u), second);
+    {
+        u32 temporary = frame.at(0u);
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        return gt_core_holder_destroy(game, temporary);
+    }
+}
+
+GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 slot = frame.at(0x0u);
+    adhoc_new_integer_object(game, slot, word(game, 0x08CE0A00u));
+    if (self != slot) gt_core_holder_reset(game, self, word(game, slot));
+    return gt_core_holder_destroy(game, slot);
+}
+
+// func_0882F04C(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
+// func_088294D0(w) of the value object func_088297A8(temp, key) fills (destroyed after; func_08A5BB7C(0x08C9A2F8) for a
+// zero word), o = func_088DCD28(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
+// args->+4's slot 0x3C : -1) (func_08A5BB7C(0x08C9A2B4) first for a null argument object); func_08A87EEC(temp; f12 = f)
+// builds a value object that goes to target.
+GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 target, u32 key, u32 count, u32 args)) {
+    if (signed_of(count) < 0) return;
+    Frame frame(game, 0x30u);
+    const auto slot = [&](u32 address) {
+        const u32 object = word(game, address);
+        if (object == 0u) gt_core_null_object_check(game);
+        return call_virtual(game, object, 0x3Cu, {object}).v0;
+    };
+    const u32 index = slot(args);
+    const u32 source = frame.at(4u);
+    func_088297A8(game, source, key);
+    const u32 value = word(game, source);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 record = func_088294D0(game, value);
+    gt_core_holder_destroy(game, source);
+    const u32 owner = func_0885EDF8(game, record);
+    const u32 object = func_088DCD28(game, owner, index);
+    float result = -1.0f;
+    if (object != 0u) {
+        const u32 argument = signed_of(count) < 2 ? 0xFFFFFFFFu : slot(args + 4u);
+        const float answer = call_virtual(game, object, 0x28u, {object, argument}).f0;
+        result = answer;
+    }
+    const u32 temporary = frame.at(0u);
+    adhoc_new_float_object(game, temporary, result);
+    {
+        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+        gt_core_holder_destroy(game, temporary);
+    }
+}
+
+// 0x0882F5C0 (a0 = destination): func_088297A8(sp + 4) fills a holder (reported through
+// func_08A5BB7C(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (func_08A5B9EC)
+// right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
+// again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
+// the frame address; func_08A5B9EC releases it.
+GT_FUNCTION(0x0882F5C0u, MOrganizer_getCurrentCourseCode, Word, (Game &game, u32 out, u32 a1)) {
+    Frame frame(game, 0x20u);
+    func_088297A8(game, frame.at(4u), a1);
+    const u32 holder = word(game, frame.at(4u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 object = func_088294D0(game, holder);
+    gt_core_holder_destroy(game, frame.at(4u));
+    const u64 first = func_0885E9D8(game, object);
+    if (static_cast<u32>(first) == 0xFFFFFFFFu && static_cast<u32>(first >> 32) == 0xFFFFFFFFu) return static_cast<u32>(first);
+    const u64 second = func_0885E9D8(game, object);
+    adhoc_new_long_object(game, frame.at(0u), 0xFFFFFFFFu, static_cast<u32>(second), static_cast<u32>(second >> 32));
+    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// 0x0882F7A0: builds a counted thing from a1 (0x088297A8/0x088294D0) and the record at a3; the flags for the first
+// three block members (a3 + 4 / + 8 / + 0xC, asked through vtable slot +0x3C, only when a2 reaches 2 / 3 / 4) become
+// a2-a4 of 0x08861CB0, and the handle from a3's first member becomes its a1. Then the result is handed back through the
+// caller's a0 (via 0x08A97A6C/0x08A5BAD8) and the temporaries are released.
+GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u32 arg1, s32 count, u32 record)) {
+    Frame frame(game, 0x40u);
+    u32 flag1 = 0;
+    u32 flag2 = 0;
+    u32 flag3 = 0;
+    if (count <= 0) return;
+    if (count >= 2) {
+        const u32 member = word(game, record + 4u);
+        if (member == 0u) gt_core_null_object_check(game);
+        flag1 = call_pointer(game, word(game, word(game, member) + 0x3Cu), {member}).v0 != 0u ? 1u : 0u;
+    }
+    if (count >= 3) {
+        const u32 member = word(game, record + 8u);
+        if (member == 0u) gt_core_null_object_check(game);
+        flag2 = call_pointer(game, word(game, word(game, member) + 0x3Cu), {member}).v0 != 0u ? 1u : 0u;
+    }
+    if (count >= 4) {
+        const u32 member = word(game, record + 0xCu);
+        if (member == 0u) gt_core_null_object_check(game);
+        flag3 = call_pointer(game, word(game, word(game, member) + 0x3Cu), {member}).v0 != 0u ? 1u : 0u;
+    }
+    const u32 temporary = frame.at(8);
+    func_088297A8(game, temporary, arg1);
+    const u32 element = word(game, temporary);
+    if (element == 0u) gt_core_null_object_check(game);
+    const u32 value = func_088294D0(game, element);
+    gt_core_holder_destroy(game, temporary);
+    u32 handle = 0;
+    u32 made = 0;
+    if (word(game, record) != 0u) {
+        func_08847008(game, frame.at(0), record);
+        const u32 scratch = word(game, frame.at(0));
+        if (scratch == 0u) gt_core_null_object_check(game);
+        handle = func_08846E50(game, scratch);
+        made = 1;
+    }
+    const u32 result = func_08861CB0(game, value, handle, flag1, flag2, flag3, 0u);
+    const u32 holder = frame.at(4);
+    adhoc_new_bool_object(game, holder, result);
+    if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
+    gt_core_holder_destroy(game, holder);
+    if (made != 0u) gt_core_holder_destroy(game, frame.at(0));
+}
+
+// 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
+// is read at +0x5BA (a byte) and func_08A97A6C builds the value at frame+0 from it.
+GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 destination, u32 a1)) {
+    Frame frame(game, 0x20u);
+    const u32 temporary = frame.at(4u);
+    func_088297A8(game, temporary, a1);
+    const u32 object = word(game, temporary);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 found = func_088294D0(game, object);
+    const u32 record = func_0885EDF8(game, found);
+    gt_core_holder_destroy(game, temporary);
+    adhoc_new_bool_object(game, frame.at(0u), u8_at(game, record + 0x5BAu));
+    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+} // namespace gt::game

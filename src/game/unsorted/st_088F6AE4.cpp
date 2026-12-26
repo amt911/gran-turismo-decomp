@@ -1,23 +1,24 @@
 // Structured rewrites of functions from 088F6AE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088F6AE4 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Writes the normalised direction of (x, y, z) at +0..+8 into +0x10..+0x18 (1, 0, 0 when the horizontal length is zero)
 // and returns f0 = x*x + z*z + y*y.
-void func_088F6AE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vec = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
+GT_FUNCTION(0x088F6AE4u, func_088F6AE4, Void, (Game &game, u32 vec)) {
+    Frame frame(game, 0x30u);
+    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
                                         {23u, 0x1Cu}, {24u, 0x20u}, {25u, 0x24u}});
-    const float x = float_at(rt, vec);
-    const float y = float_at(rt, vec + 4u);
-    const float z = float_at(rt, vec + 8u);
+    const float x = float_at(game, vec);
+    const float y = float_at(game, vec + 4u);
+    const float z = float_at(game, vec + 8u);
     const float planar = std::sqrt(x * x + z * z);
     const float sum = planar * planar + y * y;
     const float length = std::sqrt(sum);
@@ -26,9 +27,9 @@ void func_088F6AE4(Runtime &rt, AllegrexContext &ctx) {
     float out_14 = 0.0f;
     float out_18 = 0.0f;
     if (planar != 0.0f) {
-        const float angle = call_float(rt, ctx, 0x088F7A88u, {}, {x, z});
-        const float first_part = call_float(rt, ctx, 0x08B662C4u, {}, {angle});
-        const float second_part = call_float(rt, ctx, 0x08B66524u, {}, {angle});
+        const float angle = func_088F7A88(game, x, z);
+        const float first_part = func_08B662C4(game, angle);
+        const float second_part = func_08B66524(game, angle);
         if (planar < y) {
             const float d = y / length;
             const float s = std::sqrt(1.0f - d * d);
@@ -43,13 +44,9 @@ void func_088F6AE4(Runtime &rt, AllegrexContext &ctx) {
             out_18 = second_part * e;
         }
     }
-    give_float(ctx, sum);
-    put_float(rt, vec + 0x18u, out_18);
-    put_float(rt, vec + 0x10u, out_10);
-    put_float(rt, vec + 0x14u, out_14);
+    put_float(game, vec + 0x18u, out_18);
+    put_float(game, vec + 0x10u, out_10);
+    put_float(game, vec + 0x14u, out_14);
 }
 
-} // namespace st_088F6AE4
 } // namespace gt::game
-
-GT_DECOMP(0x088F6AE4u, gt::game::st_088F6AE4::func_088F6AE4, gt::ReturnKind::Word);

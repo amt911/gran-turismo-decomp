@@ -1,0 +1,40 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B0.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// func_08B0CC6C / func_08B0CCEC: the object at a0 gets its vtable, the 8-byte value at a1 and the byte a2; v0 = 0x08B0C9B8.
+u32 build_object(Game &game, u32 self, u32 source, u32 a2) {
+    const u32 flag = a2 & 0xFFu;
+    Frame frame(game, 0x10u);
+    func_08B0CBCC(game, self);
+    put(game, self, 0x08CD7B68u);
+    put(game, self + 0x20u, 0u);
+    put(game, self + 0x24u, 0u);
+    const u32 low = word(game, source);
+    const u32 high = word(game, source + 4u);
+    put8(game, self + 0x14u, flag);
+    put(game, self + 0x28u, low);
+    put(game, self + 0x2Cu, high);
+    put(game, self + 0x18u, 0x08B0C9B8u);
+    put8(game, self + 0x30u, 0u);
+    put(game, self + 0x1Cu, 0u);
+    return 0x08B0C9B8u;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08B0CC6Cu, func_08B0CC6C, Word, (Game &game, u32 self, u32 source, u32 a2)) {
+    return build_object(game, self, source, a2);
+}
+
+GT_FUNCTION(0x08B0CCECu, func_08B0CCEC, Word, (Game &game, u32 self, u32 source, u32 a2)) {
+    return build_object(game, self, source, a2);
+}
+
+} // namespace gt::game

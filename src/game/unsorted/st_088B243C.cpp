@@ -1,36 +1,33 @@
 // Structured rewrites of functions from 088B243C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088B243C {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Marks the object word(a0) when it is not yet marked (byte +0x52D): locks its mutex +0xEC, asks its vtable slot 0x50
 // for (object, -1), stores the answer's byte +6 and the object's +0x52D when non-zero; always unlocks the mutex.
-void func_088E6B0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, self);
-    const s32 marked = s8_at(rt, object + 0x52Du);
+GT_FUNCTION(0x088E6B0Cu, func_088E6B0C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    const u32 object = word(game, self);
+    const s32 marked = s8_at(game, object + 0x52Du);
     if (marked != 0) {
-        give(ctx, static_cast<u32>(marked));
         return;
     }
-    call(rt, ctx, 0x08B344E0u, {object + 0xECu});
-    const u32 owner = word(rt, self);
-    const u32 answer = call_virtual(rt, ctx, owner, 0x50u, {owner, 0xFFFFFFFFu});
+    gt_libc_page_heap_heap_lock(game, object + 0xECu);
+    const u32 owner = word(game, self);
+    const u32 answer = call_virtual(game, owner, 0x50u, {owner, 0xFFFFFFFFu}).v0;
     if (answer != 0u) {
-        put8(rt, answer + 6u, 1u);
-        put8(rt, word(rt, self) + 0x52Du, 1u);
-        give(ctx, 1u);
+        put8(game, answer + 6u, 1u);
+        put8(game, word(game, self) + 0x52Du, 1u);
     }
-    tail_call(ctx, 0x08B3457Cu, {word(rt, self) + 0xECu});
+    frame.close();
+    gt_libc_page_heap_heap_unlock(game, word(game, self) + 0xECu);
 }
 
-} // namespace st_088B243C
 } // namespace gt::game
-
-GT_DECOMP(0x088E6B0Cu, gt::game::st_088B243C::func_088E6B0C, gt::ReturnKind::Word);

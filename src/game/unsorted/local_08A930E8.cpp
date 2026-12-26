@@ -1,0 +1,100 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Drops one reference of the string at `text` and frees its block (at text - 0xC) with the last one; the empty string stays.
+void drop_string(Game &game, u32 text) {
+    const u32 block = text - 0xCu;
+    if (block == 0x08D74FD0u) return;
+    const u32 left = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
+    if (signed_of(left) <= 0) func_08B8542C(game, block);
+}
+
+// The holder at self + 0x38 when it exists and has its word at +4 set, else null.
+u32 ready_holder(Game &game, u32 self) {
+    const u32 holder = word(game, self + 0x38u);
+    if (holder != 0u && word(game, holder + 4u) != 0u) return holder;
+    return 0u;
+}
+
+} // namespace
+
+// After func_08A7F3D0, only with a ready holder: an empty list gets the holder assigned to the value found or inserted in the container;
+// otherwise a first node whose string equals the one at 0x08CB1FD0 is destroyed, the holder is told (+0x11C) and the node is linked back.
+GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, u32 self, u32 first, u32 container, u32 list)) {
+    Frame frame(game, 0x70u);
+    func_08A7F3D0(game, self, first, container, list);
+    const u32 node = word(game, list);
+    if (node == list) {
+        if (ready_holder(game, self) == 0u) return;
+        const u32 key = frame.at(0x20u);
+        func_08A6972C(game, key, 0x08CF6F08u);
+        const u32 found = func_08BFE7D0(game, container, key);
+        u32 placed = found;
+        if (found == container + 4u || word(game, key) < word(game, found + 0x10u)) {
+            const u32 spare = frame.at(0xCu);
+            const u32 value = frame.at(0x2Cu);
+            func_08A5D438(game, spare);
+            func_08A6972C(game, value, key);
+            func_08A5D424(game, frame.at(0x30u), spare);
+            placed = func_08BFEBAC(game, container, found, value);
+            gt_core_holder_destroy(game, frame.at(0x30u));
+            func_08A69D68(game, value);
+            gt_core_holder_destroy(game, spare);
+        }
+        const u32 slot = placed + 0x14u;
+        put(game, frame.at(0x14u), ready_holder(game, self));
+        func_08A924F0(game, frame.at(0x18u), frame.at(0x14u));
+        func_08A91A38(game, frame.at(0x1Cu), key, frame.at(0x18u));
+        if (slot != frame.at(0x1Cu)) gt_core_holder_reset(game, slot, word(game, frame.at(0x1Cu)));
+        gt_core_holder_destroy(game, frame.at(0x1Cu));
+        gt_core_holder_destroy(game, frame.at(0x18u));
+        func_08A69D68(game, key);
+        return;
+    }
+    const u32 temporary = frame.at(8u);
+    func_08B85EB8(game, temporary, 0x08CB1FD0u, frame.at(3u));
+    const u32 text = word(game, temporary);
+    const u32 node_text = word(game, node + 8u);
+    const u32 node_length = word(game, node_text - 0xCu);
+    const u32 text_length = word(game, text - 0xCu);
+    put(game, frame.at(0x24u), node_length);
+    put(game, frame.at(0x28u), text_length);
+    const u32 shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
+    const u32 compare = gt_libc_memcmp(game, word(game, node + 8u), text, word(game, shorter));
+    const u32 difference = compare != 0u ? compare : node_length - text_length;
+    drop_string(game, text);
+    if (difference != 0u) return;
+    if (ready_holder(game, self) == 0u) return;
+
+    const u32 front = word(game, list);
+    func_08B5C094(game, front);
+    drop_string(game, word(game, front + 8u));
+    func_08A5BC54(game, front);
+    const u32 holder = ready_holder(game, self);
+    call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
+    const u32 name = frame.at(0x10u);
+    func_08B85EB8(game, name, 0x08CB1FD0u, frame.at(4u));
+    const u32 head = word(game, list);
+    const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
+    if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, name);
+    func_08B5C078(game, fresh, head);
+    drop_string(game, word(game, name));
+}
+
+} // namespace gt::game

@@ -1,0 +1,50 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Builds the representation of a string from the characters in [first, last) and returns its data pointer.
+// An empty range gives the shared empty representation; a null first with a different last is reported as an error.
+u32 string_from_range(Game &game, u32 first, u32 last) {
+    Frame frame(game, 0x20u);
+    if (first == last) return 0x08D77498u + 0xCu;
+    if (first == 0u && last != 0u) {
+        func_08B5AADC(game, 0x08CB5874u);
+        return 0u;
+    }
+    const u32 length = last - first;
+    const u32 representation = func_08C74398(game, length, 0u);
+    const u32 data = representation + 0xCu;
+    if (length == 1u) {
+        put8(game, data, u8_at(game, first));
+    } else {
+        gt_libc_memcpy(game, data, first, length);
+    }
+    const u32 terminator = u8_at(game, 0x08CDBE28u);
+    put(game, representation, length);
+    put(game, representation + 8u, 0u);
+    put8(game, data + length, terminator);
+    return data;
+}
+
+} // namespace
+
+// Data pointer of a new string holding the characters in [first, last).
+GT_FUNCTION(0x08C7488Cu, func_08C7488C, Word, (Game &game, u32 first, u32 last)) {
+    return string_from_range(game, first, last);
+}
+
+// Data pointer of a new string holding the characters in [first, last).
+GT_FUNCTION(0x08C76750u, func_08C76750, Word, (Game &game, u32 first, u32 last)) {
+    return string_from_range(game, first, last);
+}
+
+} // namespace gt::game

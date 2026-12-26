@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089010EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0890.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -34,17 +36,18 @@ static u32 angle_sign_546(Runtime &rt, AllegrexContext &ctx, u32 object, float f
 
 } // namespace
 
-// a0 = object, f12/f13/f14 = three floats; returns 1, -1 or 0 from the sign pattern of the three angles.
-void func_089011E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    const float third = float_argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, angle_sign_546(rt, ctx, object, first, second, third));  // v0
-}
-
 } // namespace st_089010EC
 } // namespace gt::game
 
-GT_DECOMP(0x089011E4u, gt::game::st_089010EC::func_089011E4, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_089010EC;
+
+// a0 = object, f12/f13/f14 = three floats; returns 1, -1 or 0 from the sign pattern of the three angles.
+GT_FUNCTION(0x089011E4u, func_089011E4, Word, (Game &game, u32 object, float first, float second, float third)) {
+    Frame frame(game, 0x20u);
+    return angle_sign_546(game.rt, game.ctx, object, first, second, third);  // v0
+}
+
+} // namespace gt::game

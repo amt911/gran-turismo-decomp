@@ -10,290 +10,202 @@
 // Modding: the garage limits and the ownership queries come out of here (getOneCarMax is the constant 10,
 // the favourites are 30 slots); a mod that wants a bigger garage changes them. Keep the original
 // behaviour for the differential gate and make such changes opt-in.
-
-#include "decomp_registry.hpp"
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/car_collection.hpp"
-#include "guest_call.hpp"
-#include "../adhoc/natives.hpp"
+#include "gt/game/natives.hpp"
 
-#include <cstdint>
-#include <optional>
 
-namespace gt::game::car_collection {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-using guest::View;
-using namespace gt::adhoc;
+using ::gt::guest::View;
+using namespace gt::game::natives;
 
-constexpr std::uint32_t kSelfAsCarCollection = 0x0881BD98u;  // (holder *out) [a1 = self]
-constexpr std::uint32_t kCarCollectionCore = 0x0881B068u;    // (collection *) -> its engine object
-constexpr std::uint32_t kCarCollectionFind = 0x0881BF5Cu;    // (core, argc, argv, u64 *code, int *index) -> kind
-constexpr std::uint32_t kCarCollectionHasKind1 = 0x0881A8F0u;  // (core, -, u64 code) -> count
-constexpr std::uint32_t kCarCollectionHasKind2 = 0x0881A8C0u;  // (core, -, u64 code, index) -> count
-constexpr std::uint32_t kCarCollectionHasFavorite = 0x0881AEA4u;      // (core, -, u64 code, index) -> bool
-constexpr std::uint32_t kRecordIndex = 0x089301C4u;     // (code low, code high) -> index of the car's record
-constexpr std::uint32_t kColorCount = 0x08930458u;      // (code low, code high) -> how many colours the car has
-constexpr std::uint32_t kCarParameterCarCode = 0x088A5EE0u;  // CarParameter::car_code (handle) -> 64-bit code
-constexpr std::uint32_t kFavoriteCount = 30u;           // MCarCollection::getFavoriteSize
+// self as the collection into the holder, then its engine object; the holder is dropped before returning.
+u32 collection_core(Game &game, u32 self, u32 holder) {
+    func_0881BD98(game, holder, self);
+    const u32 target = word(game, holder);
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 core = func_0881B068(game, target);
+    gt_core_holder_destroy(game, holder);
+    return core;
+}
+
+// Calls list(holder, core) to fill the holder, then hands it back to result and destroys it.
+template <typename List>
+void return_list(Game &game, u32 result, u32 holder, List list, u32 core) {
+    list(game, holder, core);
+    hand_back(game, result, holder);
+}
+
+// Calls list(holder, core, extra) to fill the holder, then hands it back to result and destroys it.
+template <typename List>
+void return_list(Game &game, u32 result, u32 holder, List list, u32 core, u32 extra) {
+    list(game, holder, core, extra);
+    hand_back(game, result, holder);
+}
 
 } // namespace
 
-// --- Engine -------------------------------------------------------------------------------------------
-
 // The record of the car with the code (a2:a3) in the collection a0 (34 bytes each, from CarCollectionData::unk_30).
-void func_0881A840(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarCollectionData> collection(rt.memory(), ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t index = call_guest(rt, ctx, kRecordIndex, {ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = collection.unk_30() + index * 34u;
+GT_FUNCTION(0x0881A840u, func_0881A840, Word, (Game &game, u32 collection, u32, u32 code_low, u32 code_high)) {
+    const View<CarCollectionData> data(game.rt.memory(), collection);
+    Frame frame(game, 0x10u);
+    const u32 index = func_089301C4(game, code_low, code_high);
+    return data.unk_30() + index * 34u;
 }
 
 // Sums, over the car's colours, the low nibble of the record's byte (colour + 2): how many of the car the
 // player owns (hasCar and getCarCount, for a car given by its code alone).
-void func_0881A8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t low = ctx.gpr[6], high = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t record = call_guest(rt, ctx, 0x0881A840u, {ctx.gpr[4], ctx.gpr[5], low, high});
-    const auto colors = static_cast<std::int32_t>(call_guest(rt, ctx, kColorCount, {low, high}));
-    std::uint32_t total = 0u;
-    for (std::int32_t i = 0; i < colors; ++i) total += rt.memory().load8(record + static_cast<std::uint32_t>(i) + 2u) & 0xFu;
-    ctx.gpr[2] = total;
-}
-
-// getFlg: bit t1 of the high nibble of the record's byte (t0 + 2).
-void get_flg(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t offset = ctx.gpr[8], bit = ctx.gpr[9];  // t0 / t1, kept across the call as the original does
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t record = call_guest(rt, ctx, 0x0881A840u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const std::uint32_t flags = rt.memory().load8(record + offset + 2u) >> 4;
-    ctx.gpr[2] = (flags >> (bit & 31u)) & 1u;
-}
-
-// getFavoriteSize: the number of favourite slots.
-void get_favorite_size(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = kFavoriteCount; }
-
-// getCarCountFavorite: the index of the first empty favourite slot (its car code is all ones), or 30.
-void get_car_count_favorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const View<CarCollectionData> collection(rt.memory(), ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x20u);
-    for (std::uint32_t i = 0; i != kFavoriteCount; ++i) {
-        const GuestResult code = call_guest(rt, ctx, kCarParameterCarCode, {collection.favorites(i).address()}, {});
-        if (code.v0 == 0xFFFFFFFFu && code.v1 == 0xFFFFFFFFu) {
-            ctx.gpr[2] = i;
-            return;
-        }
-    }
-    ctx.gpr[2] = kFavoriteCount;
+GT_FUNCTION(0x0881A8F0u, func_0881A8F0, Word, (Game &game, u32 collection, u32 second, u32 code_low, u32 code_high)) {
+    Frame frame(game, 0x10u);
+    const u32 record = func_0881A840(game, collection, second, code_low, code_high);
+    const s32 colors = static_cast<s32>(func_08930458(game, code_low, code_high));
+    u32 total = 0u;
+    for (s32 i = 0; i < colors; ++i) total += u8_at(game, record + static_cast<u32>(i) + 2u) & 0xFu;
+    return total;
 }
 
 // hasFavorite:  -> 1 when func_0881AD9C(...) isn't negative, else 0.
-void has_favorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = ~call_guest(rt, ctx, 0x0881AD9Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}) >> 31;
+GT_FUNCTION(0x0881AEA4u, CarCollection_has_favorite, Word, (Game &game, u32 collection, u32 second, u32 key1, u32 key2, u32 value)) {
+    Frame frame(game, 0x10u);
+    return (~CarCollection_get_index_favorite(game, collection, second, key1, key2, value)) >> 31;
 }
 
 // func_0881AC68(this) -> func_0881AA94(this, this + 0x34).
-void func_0881AC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x0881AA94u, {self, self + 52u, ctx.gpr[6], ctx.gpr[7]});
+GT_FUNCTION(0x0881AC68u, func_0881AC68, Void, (Game &game, u32 self, u32, u32 second, u32 third, u32 fourth)) {
+    Frame frame(game, 0x10u);
+    func_0881AA94(game, self, self + 52u, second, third, fourth);
 }
 
 // func_0881AC84(this) -> func_0881AA94(this, this + 0x1C4).
-void func_0881AC84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x0881AA94u, {self, self + 452u, ctx.gpr[6], ctx.gpr[7]});
+GT_FUNCTION(0x0881AC84u, func_0881AC84, Void, (Game &game, u32 self, u32, u32 second, u32 third, u32 fourth)) {
+    Frame frame(game, 0x10u);
+    func_0881AA94(game, self, self + 452u, second, third, fourth);
 }
 
-void func_0881ACA0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = (ctx.gpr[5] << 2) + ctx.gpr[4] + 0x34u; }
-void func_0881ACB0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = (ctx.gpr[5] << 2) + ctx.gpr[4] + 0x1C4u; }
+// The address of entry a1 in the second list at +0x1C4 of the collection a0.
+GT_FUNCTION(0x0881ACB0u, func_0881ACB0, Word, (Game &game, u32 collection, u32 index)) {
+    return (index << 2) + collection + 0x1C4u;
+}
 
 // func_0881AA44(this) -> 34 * the word +0x0 + 48 + func_0881AA18(this).
-void func_0881AA44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t base = View<CarCollectionData>(rt.memory(), self).unk_00() * 34u + 48u;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = base + call_guest(rt, ctx, 0x0881AA18u, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
+GT_FUNCTION(0x0881AA44u, func_0881AA44, Word, (Game &game, u32 self)) {
+    const u32 base = View<CarCollectionData>(game.rt.memory(), self).unk_00() * 34u + 48u;
+    Frame frame(game, 0x10u);
+    return base + func_0881AA18(game);
 }
-
-// --- Natives --------------------------------------------------------------------------------------------
 
 // MCarCollection.hasCar(car...) -> boolean: the arguments name a car (its code, plus an index for
 // kind 2); no car (code -1) gives false, otherwise whether the collection holds at least one.
-void MCarCollection_hasCar(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    auto &memory = rt.memory();
-    std::uint32_t core = 0u;
-    with_self(rt, ctx, kSelfAsCarCollection, [&](std::uint32_t collection) { core = call_guest(rt, ctx, kCarCollectionCore, {collection}); });
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t index = frame.at(0x0u);
-    const std::uint32_t code = frame.at(0x8u);  // u64, 8-aligned
-    const std::uint32_t kind =
-        call_guest(rt, ctx, kCarCollectionFind, {core, static_cast<std::uint32_t>(argc), argv, code, index});
-    const std::uint32_t low = memory.load32(code);
-    const std::uint32_t high = memory.load32(code + 4u);
-    std::uint32_t has = 0u;
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
-        std::int32_t count = 0;
-        if (kind == 1u) count = static_cast<std::int32_t>(call_guest(rt, ctx, kCarCollectionHasKind1, {core, 0u, low, high}));
-        else if (kind == 2u)
-            count = static_cast<std::int32_t>(
-                call_guest(rt, ctx, kCarCollectionHasKind2, {core, 0u, low, high, memory.load32(index)}));
-        has = count > 0 ? 1u : 0u;
+GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
+    if (static_cast<s32>(argc) <= 0) return;
+    Frame frame(game, 0x40u);
+    const u32 core = collection_core(game, self, frame.at(0x8u));
+    const u32 index = frame.at(0xCu);
+    const u32 code = frame.at(0x10u);
+    const u32 kind = func_0881BF5C(game, core, argc, argv, code, index);
+    const u32 low = word(game, code);
+    const u32 high = word(game, code + 4u);
+    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
+        return_bool(game, result, frame.at(0x4u), 0u);
+        return;
     }
-    GuestFrame value(ctx, 0x20u);
-    return_bool(rt, ctx, result, value.at(0u), has);
+    u32 has = 0u;
+    if (kind == 1u) {
+        has = static_cast<s32>(func_0881A8F0(game, core, 0u, low, high)) > 0 ? 1u : 0u;
+    } else if (kind == 2u) {
+        has = static_cast<s32>(func_0881A8C0(game, core, 0u, low, high, word(game, index))) > 0 ? 1u : 0u;
+    }
+    return_bool(game, result, frame.at(0x0u), has);
 }
 
 // MCarCollection.hasFavorite(car...) -> boolean (false for no car).
-void MCarCollection_hasFavorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    auto &memory = rt.memory();
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t index = frame.at(0x0u);
-    const std::uint32_t code = frame.at(0x8u);
-    const std::uint32_t kind = call_guest(rt, ctx, kCarCollectionFind, {core, static_cast<std::uint32_t>(argc), argv, code, index});
-    const std::uint32_t low = memory.load32(code);
-    const std::uint32_t high = memory.load32(code + 4u);
-    std::uint32_t favorite = 0u;
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu)
-        favorite = call_guest(rt, ctx, kCarCollectionHasFavorite, {core, kind, low, high, memory.load32(index)});
-    return_boolean(rt, ctx, result, favorite);
+GT_FUNCTION(0x0881E6C0u, MCarCollection_hasFavorite, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
+    if (static_cast<s32>(argc) <= 0) return;
+    Frame frame(game, 0x40u);
+    const u32 core = collection_core(game, self, frame.at(0x8u));
+    const u32 index = frame.at(0xCu);
+    const u32 code = frame.at(0x10u);
+    const u32 kind = func_0881BF5C(game, core, argc, argv, code, index);
+    const u32 low = word(game, code);
+    const u32 high = word(game, code + 4u);
+    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
+        return_bool(game, result, frame.at(0x4u), 0u);
+        return;
+    }
+    const u32 favorite = CarCollection_has_favorite(game, core, kind, low, high, word(game, index));
+    return_bool(game, result, frame.at(0x0u), favorite);
 }
 
 // getOneCarMax() -> 10.
-void MCarCollection_getOneCarMax(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { return_int(rt, ctx, ctx.gpr[4], 10u); }
-
-// getMyAllCarCount() / getMyCarTypeCount() -> how many cars / car types the player owns.
-void MCarCollection_getMyAllCarCount(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const View<CarCollectionData> collection(rt.memory(), self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore));
-    return_int(rt, ctx, result, static_cast<std::uint32_t>(collection.my_all_car_count().value()));
-}
-void MCarCollection_getMyCarTypeCount(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const View<CarCollectionData> collection(rt.memory(), self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore));
-    return_int(rt, ctx, result, static_cast<std::uint32_t>(collection.my_car_type_count().value()));
+GT_FUNCTION(0x0881D7ACu, MCarCollection_getOneCarMax, Void, (Game &game, u32 result)) {
+    Frame frame(game, 0x20u);
+    return_integer(game, result, frame.at(0u), 10u);
 }
 
-// getFavoriteSize() / getCarCountFavorite(): the engine function of the collection, the integer back.
-void MCarCollection_getFavoriteSize(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    return_int(rt, ctx, result, call_guest(rt, ctx, 0x0881AF28u, {core}));
-}
-void MCarCollection_getCarCountFavorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    return_int(rt, ctx, result, call_guest(rt, ctx, 0x0881AF30u, {core}));
+// getMyAllCarCount() -> how many cars the player owns.
+GT_FUNCTION(0x0881D7F0u, MCarCollection_getMyAllCarCount, Void, (Game &game, u32 result, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 core = collection_core(game, self, frame.at(0x4u));
+    const View<CarCollectionData> collection(game.rt.memory(), core);
+    return_integer(game, result, frame.at(0x0u), static_cast<u32>(collection.my_all_car_count().value()));
 }
 
 // getCarCount(car...) -> how many of the car the player owns: the arguments name a car (its code, plus an
 // index for kind 2); no car gives 0.
-void MCarCollection_getCarCount(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 0) return;
-    auto &memory = rt.memory();
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t index = frame.at(0x0u);
-    const std::uint32_t code = frame.at(0x8u);
-    const std::uint32_t kind = call_guest(rt, ctx, kCarCollectionFind, {core, static_cast<std::uint32_t>(argc), argv, code, index});
-    const std::uint32_t low = memory.load32(code);
-    const std::uint32_t high = memory.load32(code + 4u);
-    std::uint32_t count = 0u;
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
-        if (kind == 1u) count = call_guest(rt, ctx, kCarCollectionHasKind1, {core, 0u, low, high});
-        else if (kind == 2u) count = call_guest(rt, ctx, kCarCollectionHasKind2, {core, 0u, low, high, memory.load32(index)});
+GT_FUNCTION(0x0881D674u, MCarCollection_getCarCount, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
+    if (static_cast<s32>(argc) <= 0) return;
+    Frame frame(game, 0x40u);
+    const u32 core = collection_core(game, self, frame.at(0x8u));
+    const u32 index = frame.at(0xCu);
+    const u32 code = frame.at(0x10u);
+    const u32 kind = func_0881BF5C(game, core, argc, argv, code, index);
+    const u32 low = word(game, code);
+    const u32 high = word(game, code + 4u);
+    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
+        return_integer(game, result, frame.at(0x4u), 0u);
+        return;
     }
-    return_int(rt, ctx, result, count);
-}
-
-// The natives that hand back a list holder: core = the collection's engine object, then `list(out, core[, extra])`
-// fills a holder on the stack that becomes *result.
-void return_list(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t result, std::uint32_t list,
-                 std::uint32_t core, std::optional<std::uint32_t> extra = std::nullopt) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t out = frame.at(0u);
-    if (extra) (void)call_guest(rt, ctx, list, {out, core, *extra});
-    else (void)call_guest(rt, ctx, list, {out, core});
-    if (result != out) (void)call_guest(rt, ctx, kHolderResetFunction, {result, rt.memory().load32(out)});
-    destroy(rt, ctx, out);
+    u32 count = 0u;
+    if (kind == 1u) count = func_0881A8F0(game, core, 0u, low, high);
+    else if (kind == 2u) count = func_0881A8C0(game, core, 0u, low, high, word(game, index));
+    return_integer(game, result, frame.at(0x0u), count);
 }
 
 // getRecentlyRodeCars() -> the recently driven cars (func_0881D994).
-void MCarCollection_getRecentlyRodeCars(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    return_list(rt, ctx, result, 0x0881D994u, core);
+GT_FUNCTION(0x0881DAD8u, MCarCollection_getRecentlyRodeCars, Void, (Game &game, u32 result, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 core = collection_core(game, self, frame.at(0x4u));
+    return_list(game, result, frame.at(0x0u), func_0881D994, core);
 }
 
 // getMyCarTypeCountEachMaker() -> the owned car types per maker (func_0881C89C(out, core, 1)).
-void MCarCollection_getMyCarTypeCountEachMaker(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    return_list(rt, ctx, result, 0x0881C89Cu, core, 1u);
+GT_FUNCTION(0x0881EFB8u, MCarCollection_getMyCarTypeCountEachMaker, Void, (Game &game, u32 result, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 core = collection_core(game, self, frame.at(0x4u));
+    return_list(game, result, frame.at(0x0u), func_0881C89C, core, 1u);
 }
 
 // listupFavorite([flag]) -> the favourites (func_0881DD34(out, core, flag)); flag = argv[0].toBool(), 1 without
 // arguments. A null argument is reported (0x08C98EFC) and used anyway.
-void MCarCollection_listupFavorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    const std::uint32_t core = self_core(rt, ctx, kSelfAsCarCollection, kCarCollectionCore);
-    std::uint32_t flag = 1u;
-    if (argc > 0) {
-        const std::uint32_t argument = rt.memory().load32(argv);
-        if (argument == 0u) (void)call_guest(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-        flag = call_guest(rt, ctx, virtual_function(rt, argument, kToBoolSlot), {argument});
+GT_FUNCTION(0x0881EBE0u, MCarCollection_listupFavorite, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
+    Frame frame(game, 0x30u);
+    const u32 core = collection_core(game, self, frame.at(0x8u));
+    if (static_cast<s32>(argc) <= 0) {
+        return_list(game, result, frame.at(0x0u), func_0881DD34, core, 1u);
+        return;
     }
-    return_list(rt, ctx, result, 0x0881DD34u, core, flag);
+    const u32 argument = word(game, argv);
+    if (argument == 0u) gt_core_null_object_check(game);
+    const u32 flag = call_virtual(game, argument, kToBool, {argument}).v0;
+    return_list(game, result, frame.at(0x4u), func_0881DD34, core, flag);
 }
 
-} // namespace gt::game::car_collection
-
-namespace car_collection_registrations {
-using gt::ReturnKind;
-#define CAR_COLLECTION(address, name, kind) GT_DECOMP_NESTED(address, gt::game::car_collection::name, ReturnKind::kind)
-
-CAR_COLLECTION(0x0881D538u, MCarCollection_hasCar, Void);
-CAR_COLLECTION(0x0881E6C0u, MCarCollection_hasFavorite, Void);
-CAR_COLLECTION(0x0881AC68u, func_0881AC68, Word);
-CAR_COLLECTION(0x0881AC84u, func_0881AC84, Word);
-CAR_COLLECTION(0x0881ACB0u, func_0881ACB0, Word);
-CAR_COLLECTION(0x0881AA44u, func_0881AA44, Word);
-CAR_COLLECTION(0x0881D7F0u, MCarCollection_getMyAllCarCount, Void);
-CAR_COLLECTION(0x0881D674u, MCarCollection_getCarCount, Void);
-CAR_COLLECTION(0x0881AEA4u, has_favorite, Word);
-// Verified through nested verification (2026-10-13): compared directly (9 and 3 cases) once the whole
-// subsystem was installed, 0 mismatches, sabotage pinned on each.
-CAR_COLLECTION(0x0881A840u, func_0881A840, Word);
-CAR_COLLECTION(0x0881A8F0u, func_0881A8F0, Word);
-// Batch 137: reached by the save_garage route (its four car-list views).
-CAR_COLLECTION(0x0881D7ACu, MCarCollection_getOneCarMax, Void);
-CAR_COLLECTION(0x0881DAD8u, MCarCollection_getRecentlyRodeCars, Void);
-CAR_COLLECTION(0x0881EFB8u, MCarCollection_getMyCarTypeCountEachMaker, Void);
-CAR_COLLECTION(0x0881EBE0u, MCarCollection_listupFavorite, Void);
-// Not registered: compared 0 in every fast, dense and full run (the pad routes never call them on their own,
-// directly or through a decompiled caller), so nothing could verify them; they run as the recompiled originals.
-// func_0881ACA0, get_flg and getMyCarTypeCount stayed at 0 with save_garage too (2026-10-25).
-// CAR_COLLECTION(0x0881A9CCu, get_flg, Word);
-// CAR_COLLECTION(0x0881AF28u, get_favorite_size, Word);
-// CAR_COLLECTION(0x0881AF30u, get_car_count_favorite, Word);
-// CAR_COLLECTION(0x0881ACA0u, func_0881ACA0, Word);
-// CAR_COLLECTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Void);
-// CAR_COLLECTION(0x0881ECECu, MCarCollection_getFavoriteSize, Void);
-// CAR_COLLECTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Void);
-#undef CAR_COLLECTION
-} // namespace car_collection_registrations
+} // namespace gt::game

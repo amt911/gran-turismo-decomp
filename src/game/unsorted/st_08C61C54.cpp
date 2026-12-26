@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08C61C54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08C6.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -71,21 +77,25 @@ static void push_back_r2282(Runtime &rt, AllegrexContext &ctx, u32 string, u32 b
 
 } // namespace
 
+} // namespace st_08C61C54
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C61C54;
+
 // money_get's extraction: parses an amount from [*a1, *a2) with the locale of the stream a3, sets the error bits at t0 and
 // swaps the digits into the string at t1. Returns the iterator where it stopped (buffer, cached character).
-void func_08C61C54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_address = argument(ctx, 1);
-    const u32 last_address = argument(ctx, 2);
-    const u32 stream = argument(ctx, 3);
-    const u32 error_state = argument(ctx, 4);
-    const u32 units = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
-    const Saved saved(rt, ctx, frame,
+GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
+            (Game &game, u32, u32 first_address, u32 last_address, u32 stream, u32 error_state, u32 units)) {
+    Frame frame(game, 0xA0u);
+    const Saved saved(game.rt, game.ctx, frame,
                       {{16u, 0x70u}, {17u, 0x74u}, {18u, 0x78u}, {19u, 0x7Cu}, {20u, 0x80u}, {21u, 0x84u}, {22u, 0x88u},
                        {23u, 0x8Cu}, {30u, 0x90u}, {31u, 0x94u}});
-    put(rt, frame.at(0x58u), stream);
-    put(rt, frame.at(0x5Cu), error_state);
-    put(rt, frame.at(0x60u), units);
+    put(game, frame.at(0x58u), stream);
+    put(game, frame.at(0x5Cu), error_state);
+    put(game, frame.at(0x60u), units);
     // The original keeps its state in the frame and reads it back after calls, so these are the variables themselves.
     const u32 groups = frame.at(0x00u);  // std::string of the digit counts between separators
     const u32 digits = frame.at(0x04u);  // std::string of the amount
@@ -105,82 +115,82 @@ void func_08C61C54(Runtime &rt, AllegrexContext &ctx) {
     const u32 part2 = frame.at(0x50u);
     const u32 part0 = frame.at(0x54u);
 
-    StreamIterator_r2282 last{word(rt, last_address), word(rt, last_address + 4u)};
-    StreamIterator_r2282 first{word(rt, first_address), word(rt, first_address + 4u)};
+    StreamIterator_r2282 last{word(game, last_address), word(game, last_address + 4u)};
+    StreamIterator_r2282 first{word(game, first_address), word(game, first_address + 4u)};
 
     // The cached money punctuation of the locale, built on first use.
     const u32 locale = stream + 0x6Cu;
-    put(rt, ctype, call(rt, ctx, 0x08B64C80u, {locale}));
-    const u32 facet_id = call(rt, ctx, 0x08B5C2B0u, {0x08D77494u});
-    const u32 locale_body = word(rt, word(rt, frame.at(0x58u)) + 0x6Cu);
-    put(rt, frame.at(0x68u), 0u);
-    put(rt, frame.at(0x6Cu), 0u);
-    const u32 cache_slot = word(rt, locale_body + 0xCu) + facet_id * 4u;
-    u32 facet = word(rt, cache_slot);
+    put(game, ctype, func_08B64C80(game, locale));
+    const u32 facet_id = func_08B5C2B0(game, 0x08D77494u);
+    const u32 locale_body = word(game, word(game, frame.at(0x58u)) + 0x6Cu);
+    put(game, frame.at(0x68u), 0u);
+    put(game, frame.at(0x6Cu), 0u);
+    const u32 cache_slot = word(game, locale_body + 0xCu) + facet_id * 4u;
+    u32 facet = word(game, cache_slot);
     if (facet == 0u) {
-        const u32 created = call(rt, ctx, 0x08B62344u, {0x44u});
-        put(rt, created, 0x08CDBAB8u);
-        put(rt, created + 0x04u, 0u);
-        put(rt, created + 0x08u, 0u);
-        put(rt, created + 0x0Cu, 0u);
-        put8(rt, created + 0x10u, 0u);
-        put8(rt, created + 0x11u, 0u);
-        put8(rt, created + 0x12u, 0u);
-        for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(rt, created + offset, 0u);
-        put8(rt, created + 0x43u, 0u);
-        call(rt, ctx, 0x08C614E4u, {created, locale});
-        call(rt, ctx, 0x08B5C2F8u, {word(rt, locale), created, facet_id});
-        facet = word(rt, cache_slot);
+        const u32 created = func_08B62344(game, 0x44u);
+        put(game, created, 0x08CDBAB8u);
+        put(game, created + 0x04u, 0u);
+        put(game, created + 0x08u, 0u);
+        put(game, created + 0x0Cu, 0u);
+        put8(game, created + 0x10u, 0u);
+        put8(game, created + 0x11u, 0u);
+        put8(game, created + 0x12u, 0u);
+        for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, created + offset, 0u);
+        put8(game, created + 0x43u, 0u);
+        func_08C614E4(game, created, locale);
+        func_08B5C2F8(game, word(game, locale), created, facet_id);
+        facet = word(game, cache_slot);
     }
 
     // The grouping flag is read before the empty string (and, without a mandatory sign, before the flag) goes to the frame.
-    const u32 positive_size = word(rt, facet + 0x20u);
-    put(rt, atoms, facet + 0x38u);
-    const bool has_mandatory_sign = positive_size != 0u && word(rt, facet + 0x28u) != 0u;
-    if (has_mandatory_sign) put(rt, mandatory_sign, 1u);
-    const u32 grouped = u8_at(rt, facet + 0x10u);
-    if (!has_mandatory_sign) put(rt, mandatory_sign, 0u);
-    put(rt, groups, 0x08D774A4u);  // the empty string
-    if (grouped != 0u) call(rt, ctx, 0x08C75840u, {groups, 0x20u});
-    put(rt, digits, 0x08D774A4u);
-    call(rt, ctx, 0x08C75840u, {digits, 0x20u});
+    const u32 positive_size = word(game, facet + 0x20u);
+    put(game, atoms, facet + 0x38u);
+    const bool has_mandatory_sign = positive_size != 0u && word(game, facet + 0x28u) != 0u;
+    if (has_mandatory_sign) put(game, mandatory_sign, 1u);
+    const u32 grouped = u8_at(game, facet + 0x10u);
+    if (!has_mandatory_sign) put(game, mandatory_sign, 0u);
+    put(game, groups, 0x08D774A4u);  // the empty string
+    if (grouped != 0u) func_08C75840(game, groups, 0x20u);
+    put(game, digits, 0x08D774A4u);
+    func_08C75840(game, digits, 0x20u);
 
-    const u32 format = word(rt, facet + 0x34u);
-    put(rt, sign_size, 0u);
-    put(rt, pattern, format);
-    put(rt, digit_atoms, word(rt, atoms) + 1u);
-    put(rt, part3, static_cast<u32>(s8_at(rt, pattern + 3u)));
-    put(rt, part0, static_cast<u32>(s8_at(rt, pattern)));
-    put(rt, part2, static_cast<u32>(s8_at(rt, pattern + 2u)));
-    put(rt, digits_before_point, 0u);
-    put(rt, count, 0u);
-    put(rt, point_found, 0u);
-    put(rt, negative, 0u);
+    const u32 format = word(game, facet + 0x34u);
+    put(game, sign_size, 0u);
+    put(game, pattern, format);
+    put(game, digit_atoms, word(game, atoms) + 1u);
+    put(game, part3, static_cast<u32>(s8_at(game, pattern + 3u)));
+    put(game, part0, static_cast<u32>(s8_at(game, pattern)));
+    put(game, part2, static_cast<u32>(s8_at(game, pattern + 2u)));
+    put(game, digits_before_point, 0u);
+    put(game, count, 0u);
+    put(game, point_found, 0u);
+    put(game, negative, 0u);
 
     // Skips the white space in front of the iterator.
     const auto skip_spaces = [&] {
-        while (differ_r2282(rt, ctx, first, last)) {
-            const u32 character = peek_r2282(rt, ctx, first);
-            if (!is_space_r2282(rt, word(rt, ctype), character)) break;
-            advance_r2282(rt, ctx, first);
+        while (differ_r2282(game.rt, game.ctx, first, last)) {
+            const u32 character = peek_r2282(game.rt, game.ctx, first);
+            if (!is_space_r2282(game, word(game, ctype), character)) break;
+            advance_r2282(game.rt, game.ctx, first);
         }
     };
 
     for (u32 position = 0u; position < 4u; ++position) {
-        switch (s8_at(rt, pattern + position)) {
+        switch (s8_at(game, pattern + position)) {
         case 0:
-            put(rt, valid_flag, 1u);
+            put(game, valid_flag, 1u);
             if (position != 3u) skip_spaces();
             break;
 
         case 1: {  // at least one space is required here
             bool space = false;
-            if (differ_r2282(rt, ctx, first, last)) {
-                const u32 character = peek_r2282(rt, ctx, first);
-                space = is_space_r2282(rt, word(rt, ctype), character);
+            if (differ_r2282(game.rt, game.ctx, first, last)) {
+                const u32 character = peek_r2282(game.rt, game.ctx, first);
+                space = is_space_r2282(game, word(game, ctype), character);
             }
-            put(rt, valid_flag, space ? 1u : 0u);
-            if (space) advance_r2282(rt, ctx, first);
+            put(game, valid_flag, space ? 1u : 0u);
+            if (space) advance_r2282(game.rt, game.ctx, first);
             // The white space after it is skipped even when the required one was missing.
             if (position != 3u) skip_spaces();
             break;
@@ -188,158 +198,155 @@ void func_08C61C54(Runtime &rt, AllegrexContext &ctx) {
 
         case 2: {  // the currency symbol
             const bool wanted =
-                (word(rt, word(rt, frame.at(0x58u)) + 0xCu) & 0x200u) != 0u  // showbase
-                || word(rt, sign_size) >= 2u || position == 0u ||
-                (position == 1u && (word(rt, mandatory_sign) != 0u || word(rt, part0) == 3u || word(rt, part2) == 1u)) ||
-                (position == 2u && (word(rt, part3) == 4u || (word(rt, mandatory_sign) != 0u && word(rt, part3) == 3u)));
+                (word(game, word(game, frame.at(0x58u)) + 0xCu) & 0x200u) != 0u  // showbase
+                || word(game, sign_size) >= 2u || position == 0u ||
+                (position == 1u && (word(game, mandatory_sign) != 0u || word(game, part0) == 3u || word(game, part2) == 1u)) ||
+                (position == 2u && (word(game, part3) == 4u || (word(game, mandatory_sign) != 0u && word(game, part3) == 3u)));
             if (!wanted) {
-                put(rt, valid_flag, 1u);
+                put(game, valid_flag, 1u);
                 break;
             }
-            put(rt, symbol_size, word(rt, facet + 0x18u));
+            put(game, symbol_size, word(game, facet + 0x18u));
             u32 matched = 0u;
-            while (differ_r2282(rt, ctx, first, last) && matched < word(rt, symbol_size)) {
-                const s32 character = static_cast<s8>(peek_r2282(rt, ctx, first));
-                if (character != s8_at(rt, word(rt, facet + 0x14u) + matched)) break;
-                advance_r2282(rt, ctx, first);
+            while (differ_r2282(game.rt, game.ctx, first, last) && matched < word(game, symbol_size)) {
+                const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
+                if (character != s8_at(game, word(game, facet + 0x14u) + matched)) break;
+                advance_r2282(game.rt, game.ctx, first);
                 ++matched;
             }
-            const bool complete = matched == word(rt, symbol_size) ||
-                                  (matched == 0u && (word(rt, word(rt, frame.at(0x58u)) + 0xCu) & 0x200u) == 0u);
-            put(rt, valid_flag, complete ? 1u : 0u);
+            const bool complete = matched == word(game, symbol_size) ||
+                                  (matched == 0u && (word(game, word(game, frame.at(0x58u)) + 0xCu) & 0x200u) == 0u);
+            put(game, valid_flag, complete ? 1u : 0u);
             break;
         }
 
         case 3:  // the first character of the sign
-            if (word(rt, facet + 0x20u) != 0u && differ_r2282(rt, ctx, first, last) &&
-                static_cast<s8>(peek_r2282(rt, ctx, first)) == s8_at(rt, word(rt, facet + 0x1Cu))) {
-                put(rt, sign_size, word(rt, facet + 0x20u));
-                put(rt, valid_flag, 1u);
-                advance_r2282(rt, ctx, first);
-            } else if (word(rt, facet + 0x28u) != 0u && differ_r2282(rt, ctx, first, last) &&
-                       static_cast<s8>(peek_r2282(rt, ctx, first)) == s8_at(rt, word(rt, facet + 0x24u))) {
-                put(rt, sign_size, word(rt, facet + 0x28u));
-                advance_r2282(rt, ctx, first);
-                put(rt, negative, 1u);
-                put(rt, valid_flag, 1u);
-            } else if (word(rt, facet + 0x20u) != 0u && word(rt, facet + 0x28u) == 0u) {
-                put(rt, negative, 1u);
-                put(rt, valid_flag, 1u);
+            if (word(game, facet + 0x20u) != 0u && differ_r2282(game.rt, game.ctx, first, last) &&
+                static_cast<s8>(peek_r2282(game.rt, game.ctx, first)) == s8_at(game, word(game, facet + 0x1Cu))) {
+                put(game, sign_size, word(game, facet + 0x20u));
+                put(game, valid_flag, 1u);
+                advance_r2282(game.rt, game.ctx, first);
+            } else if (word(game, facet + 0x28u) != 0u && differ_r2282(game.rt, game.ctx, first, last) &&
+                       static_cast<s8>(peek_r2282(game.rt, game.ctx, first)) == s8_at(game, word(game, facet + 0x24u))) {
+                put(game, sign_size, word(game, facet + 0x28u));
+                advance_r2282(game.rt, game.ctx, first);
+                put(game, negative, 1u);
+                put(game, valid_flag, 1u);
+            } else if (word(game, facet + 0x20u) != 0u && word(game, facet + 0x28u) == 0u) {
+                put(game, negative, 1u);
+                put(game, valid_flag, 1u);
             } else {
-                put(rt, valid_flag, word(rt, mandatory_sign) != 0u ? 0u : 1u);
+                put(game, valid_flag, word(game, mandatory_sign) != 0u ? 0u : 1u);
             }
             break;
 
         case 4: {  // the amount
             bool missing_digits = false;  // a separator with no digits before it
-            while (differ_r2282(rt, ctx, first, last)) {
-                const s32 character = static_cast<s8>(peek_r2282(rt, ctx, first));
-                const u32 found = call(rt, ctx, 0x08B79998u, {word(rt, digit_atoms), static_cast<u32>(character), 10u});  // memchr
+            while (differ_r2282(game.rt, game.ctx, first, last)) {
+                const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
+                const u32 found = func_08B79998(game, word(game, digit_atoms), static_cast<u32>(character), 10u);  // memchr
                 if (found != 0u) {
-                    const u32 digit = u8_at(rt, word(rt, 0x08CE0E18u) + (found - word(rt, atoms)));
-                    push_back_r2282(rt, ctx, digits, digit);
-                    put(rt, count, word(rt, count) + 1u);
-                } else if (s8_at(rt, facet + 0x11u) == character && word(rt, point_found) == 0u) {
-                    const u32 before = word(rt, count);
-                    put(rt, point_found, 1u);
-                    put(rt, digits_before_point, before);
-                    put(rt, count, 0u);
-                } else if (u8_at(rt, facet + 0x10u) != 0u && s8_at(rt, facet + 0x12u) == character && word(rt, point_found) == 0u) {
-                    const u32 group = word(rt, count);
+                    const u32 digit = u8_at(game, word(game, 0x08CE0E18u) + (found - word(game, atoms)));
+                    push_back_r2282(game.rt, game.ctx, digits, digit);
+                    put(game, count, word(game, count) + 1u);
+                } else if (s8_at(game, facet + 0x11u) == character && word(game, point_found) == 0u) {
+                    const u32 before = word(game, count);
+                    put(game, point_found, 1u);
+                    put(game, digits_before_point, before);
+                    put(game, count, 0u);
+                } else if (u8_at(game, facet + 0x10u) != 0u && s8_at(game, facet + 0x12u) == character && word(game, point_found) == 0u) {
+                    const u32 group = word(game, count);
                     if (group == 0u) {
                         missing_digits = true;
-                        put(rt, point_found, 0u);
+                        put(game, point_found, 0u);
                         break;
                     }
-                    push_back_r2282(rt, ctx, groups, group);
-                    put(rt, count, 0u);
-                    put(rt, point_found, 0u);
+                    push_back_r2282(game.rt, game.ctx, groups, group);
+                    put(game, count, 0u);
+                    put(game, point_found, 0u);
                 } else {
                     break;
                 }
-                advance_r2282(rt, ctx, first);
+                advance_r2282(game.rt, game.ctx, first);
             }
-            put(rt, valid_flag, missing_digits ? 0u : 1u);
-            if (word(rt, word(rt, digits) - 0xCu) == 0u) put(rt, valid_flag, 0u);
+            put(game, valid_flag, missing_digits ? 0u : 1u);
+            if (word(game, word(game, digits) - 0xCu) == 0u) put(game, valid_flag, 0u);
             break;
         }
 
         default:
-            put(rt, valid_flag, 1u);
+            put(game, valid_flag, 1u);
             break;
         }
-        if (position != 3u && word(rt, valid_flag) == 0u) break;
+        if (position != 3u && word(game, valid_flag) == 0u) break;
     }
 
     // The rest of a sign of more than one character comes after everything else.
-    const bool long_sign = word(rt, sign_size) >= 2u;
-    bool valid = word(rt, valid_flag) != 0u;
+    const bool long_sign = word(game, sign_size) >= 2u;
+    bool valid = word(game, valid_flag) != 0u;
     if (valid && long_sign) {
-        const u32 sign = word(rt, facet + (word(rt, negative) != 0u ? 0x24u : 0x1Cu));
+        const u32 sign = word(game, facet + (word(game, negative) != 0u ? 0x24u : 0x1Cu));
         u32 matched = 1u;
-        while (differ_r2282(rt, ctx, first, last) && matched != word(rt, sign_size)) {
-            const s32 character = static_cast<s8>(peek_r2282(rt, ctx, first));
-            if (character != s8_at(rt, sign + matched)) break;
-            advance_r2282(rt, ctx, first);
+        while (differ_r2282(game.rt, game.ctx, first, last) && matched != word(game, sign_size)) {
+            const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
+            if (character != s8_at(game, sign + matched)) break;
+            advance_r2282(game.rt, game.ctx, first);
             ++matched;
         }
-        if (matched != word(rt, sign_size)) valid = false;
+        if (matched != word(game, sign_size)) valid = false;
     }
 
     if (valid) {
         // Drop the leading zeros, keeping one digit.
-        if (word(rt, word(rt, digits) - 0xCu) >= 2u) {
-            const u32 nonzero = call(rt, ctx, 0x08C73830u, {digits, 0x30u, 0u});  // find_first_not_of('0')
+        if (word(game, word(game, digits) - 0xCu) >= 2u) {
+            const u32 nonzero = func_08C73830(game, digits, 0x30u, 0u);  // find_first_not_of('0')
             if (nonzero != 0u) {
-                const u32 length = word(rt, word(rt, digits) - 0xCu);
+                const u32 length = word(game, word(game, digits) - 0xCu);
                 u32 erased = nonzero == 0xFFFFFFFFu ? length - 1u : nonzero;
                 if (erased >= length) erased = length;
-                call(rt, ctx, 0x08C74B68u, {digits, 0u, erased, 0u});
+                func_08C74B68(game, digits, 0u, erased, 0u);
             }
         }
-        if (word(rt, negative) != 0u) {
-            u32 data = word(rt, digits);
-            if (s32_at(rt, data - 4u) >= 0) {
-                call(rt, ctx, 0x08C75524u, {digits, 0u, data});  // unshare the string
-                data = word(rt, digits);
+        if (word(game, negative) != 0u) {
+            u32 data = word(game, digits);
+            if (s32_at(game, data - 4u) >= 0) {
+                func_08C75524(game, digits);  // unshare the string
+                data = word(game, digits);
             }
-            if (s8_at(rt, data) != '0') {
-                if (s32_at(rt, data - 4u) >= 0) call(rt, ctx, 0x08C75524u, {digits, 0u, data});
-                call(rt, ctx, 0x08C74FACu, {digits, 0u, 0u, 1u, 0x2Du});  // insert '-' in front
-                put(rt, word(rt, digits) - 4u, 0xFFFFFFFFu);
+            if (s8_at(game, data) != '0') {
+                if (s32_at(game, data - 4u) >= 0) func_08C75524(game, digits);
+                func_08C74FAC(game, digits, 0u, 0u, 1u, 0x2Du);  // insert '-' in front
+                put(game, word(game, digits) - 4u, 0xFFFFFFFFu);
             }
         }
         bool grouping_matches = true;
-        if (word(rt, word(rt, groups) - 0xCu) != 0u) {
-            push_back_r2282(rt, ctx, groups, word(rt, word(rt, point_found) != 0u ? digits_before_point : count));
-            grouping_matches = call(rt, ctx, 0x08B60568u, {word(rt, facet + 0x08u), word(rt, facet + 0x0Cu), groups}) != 0u;
+        if (word(game, word(game, groups) - 0xCu) != 0u) {
+            push_back_r2282(game.rt, game.ctx, groups, word(game, word(game, point_found) != 0u ? digits_before_point : count));
+            grouping_matches = func_08B60568(game, word(game, facet + 0x08u), word(game, facet + 0x0Cu), groups) != 0u;
         }
         // After a decimal point there must be exactly the locale's number of fraction digits.
-        if (word(rt, point_found) != 0u && s32_at(rt, facet + 0x2Cu) > 0 && word(rt, facet + 0x2Cu) != word(rt, count)) valid = false;
+        if (word(game, point_found) != 0u && s32_at(game, facet + 0x2Cu) > 0 && word(game, facet + 0x2Cu) != word(game, count)) valid = false;
         if (!grouping_matches) valid = false;
     }
 
     if (valid) {
-        call(rt, ctx, 0x08C766E8u, {word(rt, frame.at(0x60u)), digits});  // swap
+        func_08C766E8(game, word(game, frame.at(0x60u)), digits);  // swap
     } else {
-        const u32 state = word(rt, frame.at(0x5Cu));
-        put(rt, state, word(rt, state) | 4u);
+        const u32 state = word(game, frame.at(0x5Cu));
+        put(game, state, word(game, state) | 4u);
     }
-    if (!differ_r2282(rt, ctx, first, last)) {
-        const u32 state = word(rt, frame.at(0x5Cu));
-        put(rt, state, word(rt, state) | 2u);  // eofbit
+    if (!differ_r2282(game.rt, game.ctx, first, last)) {
+        const u32 state = word(game, frame.at(0x5Cu));
+        put(game, state, word(game, state) | 2u);  // eofbit
     }
 
-    put(rt, frame.at(0x0Cu), first.buffer);
-    put(rt, frame.at(0x10u), first.cached);
-    call(rt, ctx, 0x08C757D8u, {digits});
-    call(rt, ctx, 0x08C757D8u, {groups});
-    put(rt, frame.at(0x6Cu), word(rt, frame.at(0x10u)));
-    put(rt, frame.at(0x68u), word(rt, frame.at(0x0Cu)));
-    give_pair(ctx, word(rt, frame.at(0x68u)), word(rt, frame.at(0x6Cu)));
+    put(game, frame.at(0x0Cu), first.buffer);
+    put(game, frame.at(0x10u), first.cached);
+    func_08C757D8(game, digits);
+    func_08C757D8(game, groups);
+    put(game, frame.at(0x6Cu), word(game, frame.at(0x10u)));
+    put(game, frame.at(0x68u), word(game, frame.at(0x0Cu)));
+    return pair(word(game, frame.at(0x68u)), word(game, frame.at(0x6Cu)));
 }
 
-} // namespace st_08C61C54
 } // namespace gt::game
-
-GT_DECOMP(0x08C61C54u, gt::game::st_08C61C54::func_08C61C54, gt::ReturnKind::DoubleWord);

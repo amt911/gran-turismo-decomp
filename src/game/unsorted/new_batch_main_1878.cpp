@@ -53,10 +53,6 @@ inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
 
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm does and the caller's values come back.
 class SavedRegisters {
 public:
@@ -96,14 +92,6 @@ private:
     AllegrexContext &ctx_;
     float saved_[12];
 };
-
-// The float constants the original keeps in .rodata, by their encoded value (0x3C23D70A = 0.01f, 0x411CCCCD = 9.8f).
-inline constexpr float kHundredth = std::bit_cast<float>(0x3C23D70Au);
-inline constexpr float kNinePointEight = std::bit_cast<float>(0x411CCCCDu);
-// The table the source-pointer object's vtable routes through (0x08C8A420, four words).
-inline constexpr u32 kGuBlockWords = 0x08C8A420u;
-// The byte at +0x14D of this singleton selects the frame-row layout in 0x089419D8.
-inline constexpr u32 kRowLayout = 0x08CDE508u;
 
 // 0x088BF3BC (a0 = the car record, a1 = the view, a2 = the pair the result drives).
 

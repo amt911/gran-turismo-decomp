@@ -1,0 +1,72 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// reserve(count) for a vector of 8-byte elements {begin, end, capacity end}. Returns the new end, or 0 when nothing changed.
+// The stack bytes at +0 and +1 are empty tag objects handed to the element helpers.
+template <typename Move, typename Destroy>
+u32 vector_reserve(Game &game, u32 self, u32 count, u32 length_message, Move move_elements, Destroy destroy_elements) {
+    Frame frame(game, 0x30u);
+    u32 vector = self;
+    if (0x1FFFFFFFu < count) {
+        func_08B5ADDC(game, length_message);
+        vector = length_message; // the original goes on with a0 as the call left it
+    }
+    const u32 begin = word(game, vector);
+    const u32 capacity = static_cast<u32>(static_cast<s32>(word(game, vector + 8u) - begin) >> 3);
+    if (!(capacity < count)) return 0u;
+    const u32 end = word(game, vector + 4u);
+    const u32 old_count = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
+    u32 bytes = 0u;
+    u32 block = 0u;
+    if (count != 0u) {
+        bytes = count << 3;
+        block = static_cast<u32>(gt_libc_malloc(game, bytes));
+    }
+    move_elements(game, begin, end, block, frame.at(0u));
+    destroy_elements(game, word(game, self), word(game, self + 4u), frame.at(1u));
+    const u32 old_begin = word(game, self);
+    if (old_begin != 0u) gt_libc_free(game, old_begin);
+    put(game, self + 8u, block + bytes);
+    put(game, self + 4u, block + (old_count << 3));
+    put(game, self, block);
+    return block + (old_count << 3);
+}
+
+} // namespace
+
+// Reserves room for `count` 8-byte elements in the vector.
+GT_FUNCTION(0x08B8E998u, func_08B8E998, Void, (Game &game, u32 vector, u32 count)) {
+    vector_reserve(
+        game, vector, count, 0x08C9F59Cu,
+        [](Game &g, u32 first, u32 last, u32 out, u32) { func_08B8E770(g, first, last, out); },
+        [](Game &g, u32 first, u32 last, u32) { func_08B8E584(g, first, last); });
+}
+
+// Reserves room for `count` 8-byte elements in the vector.
+GT_FUNCTION(0x08BA8600u, func_08BA8600, Word, (Game &game, u32 vector, u32 count)) {
+    return vector_reserve(
+        game, vector, count, 0x08CA0708u,
+        [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA7FD4(g, first, last, out); },
+        [](Game &g, u32 first, u32 last, u32 tag) { func_08BA76B8(g, first, last, tag); });
+}
+
+// Reserves room for `count` 8-byte elements in the vector.
+GT_FUNCTION(0x08BA9CC4u, func_08BA9CC4, Word, (Game &game, u32 vector, u32 count)) {
+    return vector_reserve(
+        game, vector, count, 0x08CA0730u,
+        [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA91A8(g, first, last, out); },
+        [](Game &g, u32 first, u32 last, u32 tag) { func_08BA8D90(g, first, last, tag); });
+}
+
+} // namespace gt::game

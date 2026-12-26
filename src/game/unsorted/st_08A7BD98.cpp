@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A7BD98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -22,114 +27,95 @@ static bool same_key_words_815(Runtime &rt, AllegrexContext &ctx, u32 self, u32 
 
 } // namespace
 
+} // namespace st_08A7BD98
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A7BD98;
+
 // Forwards to 0x08A7BD0C with the arguments (1, 0xFFFF).
-void func_08A7BD98(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A7BD0Cu, {1u, 0xFFFFu});
+GT_FUNCTION(0x08A7BD98u, func_08A7BD98, Word, (Game &game)) {
+    return func_08A7BD0C(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08A7BD0C with the arguments (0, 0xFFFF).
-void func_08A7BDA4(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A7BD0Cu, {0u, 0xFFFFu});
+GT_FUNCTION(0x08A7BDA4u, func_08A7BDA4, Word, (Game &game)) {
+    return func_08A7BD0C(game, 0u, 0xFFFFu);
 }
 
 // Builds a temporary value from `first`, hands the object of a second temporary, `second` and that value to 0x08A9D890,
 // destroys both temporaries and returns its result.
-void func_08A7C194(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second)) {
+    Frame frame(game, 0x30u);
     const u32 outer = frame.at(4u);
     const u32 inner = frame.at(8u);
-    call(rt, ctx, 0x08A9DD14u, {outer});
-    put(rt, frame.at(0u), first);
-    call(rt, ctx, 0x08A7C0E0u, {inner, frame.at(0u)});
-    const u32 object = word(rt, outer);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1348u});
-    const u32 result = call(rt, ctx, 0x08A9D890u, {object, second, inner});
-    call(rt, ctx, guest::holder_destroy, {inner});
-    call(rt, ctx, guest::holder_destroy, {outer});
-    give(ctx, result);
+    func_08A9DD14(game, outer);
+    put(game, frame.at(0u), first);
+    func_08A7C0E0(game, inner, frame.at(0u));
+    const u32 object = word(game, outer);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 result = func_08A9D890(game, object, second, inner);
+    gt_core_holder_destroy(game, inner);
+    gt_core_holder_destroy(game, outer);
+    return result;
 }
 
 // Forwards to 0x08A7EF54 with the global object at 0x08CFF448.
-void func_08A7F134(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08D00000u);
-    tail_call(ctx, 0x08A7EF54u, {word(rt, 0x08CFF448u)});
+GT_FUNCTION(0x08A7F134u, func_08A7F134, Word, (Game &game)) {
+    return func_08A7EF54(game, word(game, 0x08CFF448u));
 }
 
 // Forwards to 0x08A8040C with the arguments (1, 0xFFFF).
-void func_08A8045C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A8040Cu, {1u, 0xFFFFu});
+GT_FUNCTION(0x08A8045Cu, func_08A8045C, Word, (Game &game)) {
+    return func_08A8040C(game, 1u, 0xFFFFu);
 }
 
 // Returns 1 when `self` and the object `*slot` have equal words at +0x14 and +0x18, else 0.
-void func_08A8091C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 slot = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const bool same = same_key_words_815(rt, ctx, self, slot);
-    give(ctx, same ? 1u : 0u);
+GT_FUNCTION(0x08A8091Cu, func_08A8091C, Word, (Game &game, u32 self, u32 slot)) {
+    Frame frame(game, 0x10u);
+    const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
+    return same ? 1u : 0u;
 }
 
 // The inverse of 0x08A8091C: returns 1 when the words at +0x14 or +0x18 of `self` and `*slot` differ, else 0.
-void func_08A809A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 slot = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const bool same = same_key_words_815(rt, ctx, self, slot);
-    give(ctx, same ? 0u : 1u);
+GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) {
+    Frame frame(game, 0x10u);
+    const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
+    return same ? 0u : 1u;
 }
 
 // Forwards to 0x08A80D88 with the global object at 0x08CFF490.
-void func_08A80EC4(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, 0x08D00000u);
-    tail_call(ctx, 0x08A80D88u, {word(rt, 0x08CFF490u)});
+GT_FUNCTION(0x08A80EC4u, func_08A80EC4, Word, (Game &game)) {
+    return func_08A80D88(game, word(game, 0x08CFF490u));
 }
 
 // Forwards to 0x08A80F28 with the arguments (1, 0xFFFF).
-void func_08A80F78(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08A80F28u, {1u, 0xFFFFu});
+GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
+    return func_08A80F28(game, 1u, 0xFFFFu);
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A816C4 and destroys it.
-void func_08A81838(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x08A810F4u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15FCu});
-    call(rt, ctx, 0x08A816C4u, {object, extra});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1, u32 mode, u32 extra)) {
+    Frame frame(game, 0x20u);
+    if (mode != 1u) return 1u;
+    func_08A810F4(game, frame.at(0u), a1);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08A816C4(game, object, extra);
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A81C60 and destroys it.
-void func_08A81E4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x08A810F4u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15FCu});
-    call(rt, ctx, 0x08A81C60u, {object, extra});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 a1, u32 mode, u32 extra)) {
+    Frame frame(game, 0x20u);
+    if (mode != 1u) return 1u;
+    func_08A810F4(game, frame.at(0u), a1);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08A81C60(game, object, extra);
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
-} // namespace st_08A7BD98
 } // namespace gt::game
-
-GT_DECOMP(0x08A7BD98u, gt::game::st_08A7BD98::func_08A7BD98, gt::ReturnKind::Word);
-GT_DECOMP(0x08A7BDA4u, gt::game::st_08A7BD98::func_08A7BDA4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A7C194u, gt::game::st_08A7BD98::func_08A7C194, gt::ReturnKind::Word);
-GT_DECOMP(0x08A7F134u, gt::game::st_08A7BD98::func_08A7F134, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8045Cu, gt::game::st_08A7BD98::func_08A8045C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8091Cu, gt::game::st_08A7BD98::func_08A8091C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A809A8u, gt::game::st_08A7BD98::func_08A809A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A80EC4u, gt::game::st_08A7BD98::func_08A80EC4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A80F78u, gt::game::st_08A7BD98::func_08A80F78, gt::ReturnKind::Word);
-GT_DECOMP(0x08A81838u, gt::game::st_08A7BD98::func_08A81838, gt::ReturnKind::Word);
-GT_DECOMP(0x08A81E4Cu, gt::game::st_08A7BD98::func_08A81E4C, gt::ReturnKind::Word);

@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08860500 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -63,115 +69,107 @@ void func_08860500(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, word(rt, self) + 0x3FDBu, 0u);
 }
 
+} // namespace st_08860500
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08860500;
+
 // (self, count, x, y, z, w): replaces the counted pairs at self+0x4490 by those 0x08963418 builds from (x+y, z+w), fills a local
 // vector with `count` elements of two counted pairs, sets its two extra pairs and moves it into self+0x44A0.
-void func_08863D8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 block_x = argument(ctx, 2);
-    const u32 block_y = argument(ctx, 3);
-    const u32 block_z = argument(ctx, 4);
-    const u32 block_w = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xC0u);
+GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, u32 self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
+    Frame frame(game, 0xC0u);
     const u32 pair = self + 0x4490u;
-    if (call(rt, ctx, 0x089624FCu, {pair}) != 0u) return;
+    if (func_089624FC(game, pair) != 0u) return;
 
     const u32 sum_x = block_x + block_y;
     const u32 sum_z = block_z + block_w;
-    put(rt, frame.at(0x14u), sum_x);
-    put(rt, frame.at(0x18u), sum_z);
-    call(rt, ctx, 0x08963418u, {frame.at(0x48u), frame.at(0x14u)});
+    put(game, frame.at(0x14u), sum_x);
+    put(game, frame.at(0x18u), sum_z);
+    func_08963418(game, frame.at(0x48u), frame.at(0x14u));
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
-        const u32 data = word(rt, frame.at(0x48u + offset));
-        const u32 counted = word(rt, frame.at(0x4Cu + offset));
-        give(ctx, data);
-        counted_assign_r2002(rt, ctx, pair + offset, data, counted);
+        const u32 data = word(game, frame.at(0x48u + offset));
+        const u32 counted = word(game, frame.at(0x4Cu + offset));
+        counted_assign_r2002(game.rt, game.ctx, pair + offset, data, counted);
     }
-    release_block(rt, ctx, word(rt, frame.at(0x54u)));
-    release_block(rt, ctx, word(rt, frame.at(0x4Cu)));
+    release_block(game, word(game, frame.at(0x54u)));
+    release_block(game, word(game, frame.at(0x4Cu)));
 
     const u32 elements = frame.at(0x58u);
-    for (u32 offset = 0x58u; offset <= 0x70u; offset += 4u) put(rt, frame.at(offset), 0u);
-    put(rt, frame.at(0x10u), static_cast<u32>(quotient(signed_of(block_z), signed_of(count))));
+    for (u32 offset = 0x58u; offset <= 0x70u; offset += 4u) put(game, frame.at(offset), 0u);
+    put(game, frame.at(0x10u), static_cast<u32>(quotient(signed_of(block_z), signed_of(count))));
     const u32 step_x = static_cast<u32>(quotient(signed_of(block_x), signed_of(count)));
-    put(rt, frame.at(0xCu), step_x);
-    give(ctx, step_x);
-    call(rt, ctx, 0x08B904D8u, {elements, count});
+    put(game, frame.at(0xCu), step_x);
+    func_08B904D8(game, elements, count);
 
     if (signed_of(count) > 0) {
         for (u32 i = 0u; i != count; ++i) {
             const u32 element = frame.at(0x38u);
-            call(rt, ctx, 0x08962AC0u, {element, pair, frame.at(0xCu)});
-            const u32 end = word(rt, frame.at(0x5Cu));
-            const u32 capacity_end = word(rt, frame.at(0x60u));
-            give(ctx, capacity_end);
+            func_08962AC0(game, element, pair, frame.at(0xCu));
+            const u32 end = word(game, frame.at(0x5Cu));
+            const u32 capacity_end = word(game, frame.at(0x60u));
             if (end == capacity_end) {
-                call(rt, ctx, 0x08B8F81Cu, {elements, end, element});
+                func_08B8F81C(game, elements, end, element);
             } else {
-                give(ctx, word(rt, element));
                 if (end != 0u) {
                     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
-                        const u32 data = word(rt, element + offset);
-                        const u32 counted = word(rt, element + offset + 4u);
-                        give(ctx, data);
-                        put(rt, end + offset, data);
-                        put(rt, end + offset + 4u, counted);
-                        retain_block(rt, ctx, counted);
+                        const u32 data = word(game, element + offset);
+                        const u32 counted = word(game, element + offset + 4u);
+                        put(game, end + offset, data);
+                        put(game, end + offset + 4u, counted);
+                        retain_block(game, counted);
                     }
                 }
-                put(rt, frame.at(0x5Cu), word(rt, frame.at(0x5Cu)) + 0x10u);
+                put(game, frame.at(0x5Cu), word(game, frame.at(0x5Cu)) + 0x10u);
             }
-            release_block(rt, ctx, word(rt, frame.at(0x44u)));
-            release_block(rt, ctx, word(rt, frame.at(0x3Cu)));
+            release_block(game, word(game, frame.at(0x44u)));
+            release_block(game, word(game, frame.at(0x3Cu)));
         }
     }
 
-    const GuestResult key = call_full(rt, ctx, 0x089626C8u, {pair});
-    put(rt, frame.at(4u), key.v0);
-    put(rt, frame.at(8u), key.v1);
-    put(rt, frame.at(0x80u), key.v0);
-    put(rt, frame.at(0x84u), key.v1);
-    call(rt, ctx, 0x08962AC0u, {frame.at(0x28u), pair, frame.at(4u)});
+    const u64 key = func_089626C8(game, pair);
+    put(game, frame.at(4u), static_cast<u32>(key));
+    put(game, frame.at(8u), static_cast<u32>(key >> 32));
+    put(game, frame.at(0x80u), static_cast<u32>(key));
+    put(game, frame.at(0x84u), static_cast<u32>(key >> 32));
+    func_08962AC0(game, frame.at(0x28u), pair, frame.at(4u));
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
-        const u32 data = word(rt, frame.at(0x28u + offset));
-        const u32 counted = word(rt, frame.at(0x2Cu + offset));
-        give(ctx, data);
-        counted_assign_r2002(rt, ctx, frame.at(0x64u + offset), data, counted);
+        const u32 data = word(game, frame.at(0x28u + offset));
+        const u32 counted = word(game, frame.at(0x2Cu + offset));
+        counted_assign_r2002(game.rt, game.ctx, frame.at(0x64u + offset), data, counted);
     }
-    release_block(rt, ctx, word(rt, frame.at(0x34u)));
-    release_block(rt, ctx, word(rt, frame.at(0x2Cu)));
+    release_block(game, word(game, frame.at(0x34u)));
+    release_block(game, word(game, frame.at(0x2Cu)));
 
     const u32 target = self + 0x44A0u;
     if (target != elements) {
-        const u32 old_begin = word(rt, target);
-        const u32 old_end = word(rt, target + 4u);
-        const u32 old_capacity_end = word(rt, target + 8u);
-        put(rt, target, 0u);
-        put(rt, target + 4u, 0u);
-        put(rt, target + 8u, 0u);
-        put(rt, frame.at(0x1Cu), old_begin);
-        put(rt, frame.at(0x20u), old_end);
-        put(rt, frame.at(0x24u), old_capacity_end);
-        give(ctx, old_begin);
-        call(rt, ctx, 0x08B8FE44u, {old_begin, old_end, frame.at(1u), old_capacity_end});
-        const u32 freed = word(rt, frame.at(0x1Cu));  // read back from the stack after the call
-        if (freed != 0u) call(rt, ctx, 0x08B35254u, {freed, elements});
-        call(rt, ctx, 0x08B90024u, {target, elements});
+        const u32 old_begin = word(game, target);
+        const u32 old_end = word(game, target + 4u);
+        const u32 old_capacity_end = word(game, target + 8u);
+        put(game, target, 0u);
+        put(game, target + 4u, 0u);
+        put(game, target + 8u, 0u);
+        put(game, frame.at(0x1Cu), old_begin);
+        put(game, frame.at(0x20u), old_end);
+        put(game, frame.at(0x24u), old_capacity_end);
+        func_08B8FE44(game, old_begin, old_end, frame.at(1u));
+        const u32 freed = word(game, frame.at(0x1Cu));  // read back from the stack after the call
+        if (freed != 0u) gt_libc_free(game, freed);
+        func_08B90024(game, target, elements);
         for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
-            const u32 data = word(rt, frame.at(0x64u + offset));
-            const u32 counted = word(rt, frame.at(0x68u + offset));
-            give(ctx, data);
-            counted_assign_r2002(rt, ctx, target + 0xCu + offset, data, counted);
+            const u32 data = word(game, frame.at(0x64u + offset));
+            const u32 counted = word(game, frame.at(0x68u + offset));
+            counted_assign_r2002(game.rt, game.ctx, target + 0xCu + offset, data, counted);
         }
     }
-    release_block(rt, ctx, word(rt, frame.at(0x70u)));
-    release_block(rt, ctx, word(rt, frame.at(0x68u)));
-    call(rt, ctx, 0x08B8FE44u, {word(rt, elements), word(rt, frame.at(0x5Cu)), frame.at(0u)});
-    if (word(rt, elements) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, elements)});
+    release_block(game, word(game, frame.at(0x70u)));
+    release_block(game, word(game, frame.at(0x68u)));
+    func_08B8FE44(game, word(game, elements), word(game, frame.at(0x5Cu)), frame.at(0u));
+    if (word(game, elements) != 0u) gt_libc_free(game, word(game, elements));
 }
 
-} // namespace st_08860500
 } // namespace gt::game
 
 GT_DECOMP(0x08860500u, gt::game::st_08860500::func_08860500, gt::ReturnKind::Word);
-GT_DECOMP(0x08863D8Cu, gt::game::st_08860500::func_08863D8C, gt::ReturnKind::Word);

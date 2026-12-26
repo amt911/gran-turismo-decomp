@@ -1,0 +1,64 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
+    u32 result = 0u;
+    result = ((storage + 0x8000u) & 0xFFFF0000u);
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return result;
+    if ((result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+        put(game, storage, vtable);
+        return static_cast<u32>(func_08B64494(game, guard));
+    }
+    return result;
+}
+
+} // namespace
+
+// 0x0889436C (a0 = out object, a1 = pointer to the source pointer): allocates a 0x24-byte node into *a0, builds the
+// function-local singleton, then copies the source's first 0x24 bytes into the node; v0 is the last word copied.
+GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, u32 self, u32 a1in)) {
+    Frame frame(game, 0x20u);
+    const u32 node = static_cast<u32>(func_08B62344(game, 0x24u));
+    put(game, node + 0x1Cu, 0u);
+    put(game, self, node);
+    singleton_once(game, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u);
+    put(game, self + 4u, 0x08D75ED0u);
+    const u32 src = word(game, a1in);
+    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, node + i, word(game, src + i));
+    const u32 last = word(game, src + 0x20u);
+    put(game, node + 0x20u, last);
+    return last;
+}
+
+// 0x088A78D4 (a0 = out, a1 = pointer to a pointer, a2 = flag byte): builds the object by one of two allocators, stores it
+// and the singleton at *out, then tail-calls func_088A5450 with (*out, *a1).
+GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, u32 out, u32 a1in, u32 a2)) {
+    const u32 next_a2 = a2 & (0xFFu);
+    Frame frame(game, 0x20u);
+    u32 obj;
+    if (next_a2 != 0u) {
+        obj = func_08B2B3EC(game, 0x4D8u);
+        func_088A73E4(game, obj);
+        put(game, obj, 0x08CC2BE8u);
+    } else {
+        obj = static_cast<u32>(func_08B62344(game, 0x4D8u));
+        func_088A7310(game, obj);
+    }
+    put(game, out, obj);
+    singleton_once(game, 0x08D75F28u, 0x08D75F30u, 0x08CC2C00u);
+    put(game, out + 4u, 0x08D75F30u);
+    frame.close();
+    return func_088A5450(game, word(game, out), word(game, a1in));
+}
+
+} // namespace gt::game

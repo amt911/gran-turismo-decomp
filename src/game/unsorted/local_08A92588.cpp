@@ -1,0 +1,126 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Builds an entry from `seed` into the holder `result`, copies it into `out` and destroys both holders.
+u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 result) {
+    func_08A924F0(game, temporary, seed);
+    func_08A91A38(game, result, key, temporary);
+    if (out != result) gt_core_holder_reset(game, out, word(game, result));
+    gt_core_holder_destroy(game, result);
+    return gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace
+
+// Lookup-or-create of the entry for `key` in `map`, stored in the holder `out`. The key word at 0x08CF6F08 builds from the
+// node at map+0x38 directly; the one at 0x08CF6F14 is never created.
+GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, u32 map, u32 out, u32 key)) {
+    Frame frame(game, 0x40u);
+    if (word(game, key) == word(game, 0x08CF6F08u)) {
+        const u32 root = word(game, map + 0x38u);
+        u32 chosen = 0u;
+        if (root != 0u && word(game, root + 4u) != 0u) chosen = root;
+        put(game, frame.at(0xCu), chosen);
+        return build_entry(game, out, key, frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
+    }
+    func_08A7D708(game, map, out, key);
+    const u32 existing = word(game, out);
+    if (existing != 0u) return existing;
+    if (word(game, key) == word(game, 0x08CF6F14u)) return 0x08CF0000u;
+    const u32 node = word(game, map + 0x38u);
+    if (node == 0u) return 0x08CF0000u;
+    if (word(game, node + 4u) == 0u) return 0u;
+    const u32 found = func_08A7BCC0(game, node);
+    const u32 found_key = word(game, found);
+    if (word(game, key) != found_key) {
+        call_virtual(game, node, 0x10Cu, {node, out, key});
+    } else {
+        put(game, frame.at(0u), node);
+        build_entry(game, out, key, frame.at(0u), frame.at(4u), frame.at(8u));
+    }
+    return func_08A7BEBC(game, map, key, out);
+}
+
+// Tears down the arena unless it is the main one: frees its chains, tables and buffers, runs its callback and frees the data
+// of the flagged records, then ends in 0x08B7ADCC on the record chain.
+GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, u32 arena)) {
+    Frame frame(game, 0x20u);
+    if (word(game, 0x08CE0E60u) == arena) return;
+    const u32 block = word(game, arena + 0x40u);
+    if (block != 0u) {
+        put(game, block + 4u, word(game, arena + 0x44u));
+        put(game, block + 8u, 1u << (word(game, arena + 0x44u) & 31u));
+        func_08B82318(game, arena, block);
+    }
+    u32 node = word(game, arena + 0x48u);
+    while (node != 0u) {
+        const u32 next = word(game, node);
+        func_08B82318(game, arena, node);
+        node = next;
+    }
+    u32 table = word(game, arena + 0x4Cu);
+    if (table != 0u) {
+        for (u32 i = 0u; i < 15u; ++i) {
+            u32 entry = word(game, table + i * 4u);
+            if (entry == 0u) continue;
+            do {
+                const u32 next = word(game, entry);
+                func_08B354A4(game, arena, entry);
+                entry = next;
+            } while (entry != 0u);
+            table = word(game, arena + 0x4Cu);
+        }
+        func_08B354A4(game, arena, table);
+    }
+    u32 ring = word(game, arena + 0x148u);
+    const u32 sentinel = arena + 0x14Cu;
+    if (ring != 0u && ring != sentinel) {
+        do {
+            const u32 next = word(game, ring);
+            func_08B354A4(game, arena, ring);
+            ring = next;
+        } while (ring != sentinel);
+    }
+    const u32 buffer = word(game, arena + 0x54u);
+    u32 second = buffer;  // what the second argument register holds when the callback is called
+    if (buffer != 0u) second = call_address(game, 0x08B354A4u, {arena, buffer}).a1;
+    if (word(game, arena + 0x38u) == 0u) return;
+    call_pointer(game, word(game, arena + 0x3Cu), {arena, second});
+    for (u32 chain = arena + 0x25Cu; chain != 0u; chain = word(game, chain)) {
+        const u32 count = word(game, chain + 4u);
+        u32 record = word(game, chain + 8u);
+        if (signed_of(count - 1u) < 0) continue;
+        u32 done = 0u;
+        do {
+            const u32 flag = u16_at(game, record + 0xCu) & 0x80u;
+            ++done;
+            if (flag != 0u) {
+                const u32 data = word(game, record + 0x10u);
+                if (data != 0u) {
+                    func_08B354A4(game, arena, data);
+                    put(game, record + 0x10u, 0u);
+                }
+            }
+            record += 0x5Cu;
+        } while (count != done);
+    }
+    const u32 head = word(game, arena + 0x25Cu);
+    if (head == 0u) return;
+    frame.close();
+    func_08B7ADCC(game, arena, head);
+}
+
+} // namespace gt::game

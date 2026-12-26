@@ -1,0 +1,84 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void copy_blocks(Runtime &rt, u32 source, u32 target) {
+    for (u32 offset = 0u; offset < 0x20u; offset += 0x10u) {
+        const u32 first = word(rt, source + offset);
+        const u32 second = word(rt, source + offset + 4u);
+        const u32 third = word(rt, source + offset + 8u);
+        const u32 fourth = word(rt, source + offset + 0xCu);
+        put(rt, target + offset, first);
+        put(rt, target + offset + 4u, second);
+        put(rt, target + offset + 8u, third);
+        put(rt, target + offset + 0xCu, fourth);
+    }
+}
+
+} // namespace
+
+// Opens two resources named by templates on the stack, then builds the two objects that use them.
+GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x70u);
+    const u32 error = frame.at(0x00u);
+    const u32 first_request = frame.at(0x04u);
+    const u32 second_request = frame.at(0x30u);
+
+    constexpr u32 kFirstTemplate = 0x08CDF72Cu;
+    copy_blocks(game, kFirstTemplate, first_request);
+    const u32 tail8 = word(game, kFirstTemplate + 0x28u);
+    const u32 tail0 = word(game, kFirstTemplate + 0x20u);
+    const u32 tail4 = word(game, kFirstTemplate + 0x24u);
+    put(game, first_request + 0x28u, tail8);
+    put(game, first_request + 0x20u, tail0);
+    put(game, first_request + 0x24u, tail4);
+    put(game, first_request, self);
+
+    constexpr u32 kSecondTemplate = 0x08CDF700u;
+    copy_blocks(game, kSecondTemplate, second_request);
+    const u32 last0 = word(game, kSecondTemplate + 0x20u);
+    const u32 last8 = word(game, kSecondTemplate + 0x28u);
+    const u32 last4 = word(game, kSecondTemplate + 0x24u);
+    put(game, second_request + 0x20u, last0);
+    put(game, second_request + 0x28u, last8);
+    put(game, second_request + 0x24u, last4);
+    put(game, second_request, self);
+
+    const u32 first_handle = call_address(game, 0x08C7AC98u, {first_request, error}).v0;
+    u32 status = word(game, error);
+    put(game, self, first_handle);
+    if (status != 0u) {
+        return;
+    }
+    const u32 second_handle = call_address(game, 0x08C7AC98u, {second_request, error}).v0;
+    status = word(game, error);
+    put(game, self + 4u, second_handle);
+    if (status != 0u) {
+        return;
+    }
+    func_08A4F4D8(game);
+    u32 object = static_cast<u32>(func_08B62344(game, 0x14u));
+    func_08A4FD08(game, object, 0x08CAF384u);
+    put(game, self + 8u, object);
+    if (object != 0u) {
+        if (func_08A4FB80(game, object, word(game, self), 0u) != 0u) {
+            const u32 target = word(game, self + 8u);
+            const u32 handle = word(game, self);
+            func_08A4FA18(game, target, handle, 0u);
+        }
+    }
+    object = static_cast<u32>(func_08B62344(game, 0x60u));
+    func_08A50EC0(game, object);
+    put(game, self + 0xCu, object);
+    if (object != 0u) func_08A511E0(game, object, word(game, self + 4u));
+}
+
+} // namespace gt::game

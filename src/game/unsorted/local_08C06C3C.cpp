@@ -1,0 +1,52 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// func_08C06C3C only: make_holder with the registers the asm leaves set, and the entry a0 spilled at sp + 0x10 and
+// reloaded for the 0x08A7C5C8 call. Asm: `lw fp, 0(t0)` (fp is the fourth pair's first word, not sp), s2 = first word of
+// a2, s4 = sp + 4 (the slot), s6 = word(t0 + 4), `sw a0, 0x10(sp)` before the first call and `lw a0, 0x10(sp)` before 0x08A7C5C8.
+void make_holder_spilled(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
+    Frame frame(game, 0x50u);
+    const u32 temp = frame.at(0x8u);
+    const u32 slot = frame.at(0x4u);
+    const u32 first = word(game, pair_value);
+    const u32 second = word(game, pair_value + 4u);
+    const u32 third_first = word(game, third);
+    const u32 fourth_first = word(game, fourth);
+    const u32 third_second = word(game, third + 4u);
+    const u32 fourth_second = word(game, fourth + 4u);
+    put(game, frame.at(0x10u), self);
+    func_08A69B3C(game, temp, text);
+    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, object, temp);
+    put(game, object, vtable);
+    put(game, object + 0x14u, first);
+    put(game, object + 0x18u, second);
+    put(game, object + 0x20u, third_second);
+    put(game, object + 0x1Cu, third_first);
+    put(game, object + 0x28u, fourth_second);
+    put(game, object + 0x24u, fourth_first);
+    func_08A69D68(game, temp);
+    put(game, frame.at(0u), object);
+    func_08A5D414(game, slot, frame.at(0u));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);
+    gt_core_holder_destroy(game, slot);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08C06C3Cu, func_08C06C3C, Void, (Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+    make_holder_spilled(game, self, text, pair_value, third, fourth, 0x08CCF6A0u);
+}
+
+} // namespace gt::game

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A9E8E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A9.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -640,20 +642,23 @@ static s32 format_stream_r2262(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
 
 } // namespace
 
-// printf of the game's output stream: a0 = the stream object (its virtual methods supply the arguments and take the
-// text; +4..+0x1C hold the printf state), a1 = the format. Returns the number of bytes written, -1 when a write failed.
-void func_08A9E8E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 format = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x320u);
-    // The prologue's register slots (s0-s7, fp, ra): later code reads these stack words.
-    const Saved saved(rt, ctx, frame,
-                      {{16u, 0x2F0u}, {17u, 0x2F4u}, {18u, 0x2F8u}, {19u, 0x2FCu}, {20u, 0x300u},
-                       {21u, 0x304u}, {22u, 0x308u}, {23u, 0x30Cu}, {30u, 0x310u}, {31u, 0x314u}});
-    give(ctx, static_cast<u32>(format_stream_r2262(rt, ctx, frame, stream, format)));
-}
-
 } // namespace st_08A9E8E8
 } // namespace gt::game
 
-GT_DECOMP(0x08A9E8E8u, gt::game::st_08A9E8E8::func_08A9E8E8, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08A9E8E8;
+
+// printf of the game's output stream: a0 = the stream object (its virtual methods supply the arguments and take the
+// text; +4..+0x1C hold the printf state), a1 = the format. Returns the number of bytes written, -1 when a write failed.
+GT_FUNCTION(0x08A9E8E8u, func_08A9E8E8, Word, (Game &game, u32 stream, u32 format)) {
+    Frame frame(game, 0x320u);
+    // The prologue's register slots (s0-s7, fp, ra): later code reads these stack words.
+    const Saved saved(game.rt, game.ctx, frame,
+                      {{16u, 0x2F0u}, {17u, 0x2F4u}, {18u, 0x2F8u}, {19u, 0x2FCu}, {20u, 0x300u},
+                       {21u, 0x304u}, {22u, 0x308u}, {23u, 0x30Cu}, {30u, 0x310u}, {31u, 0x314u}});
+    return static_cast<u32>(format_stream_r2262(game.rt, game.ctx, frame, stream, format));
+}
+
+} // namespace gt::game

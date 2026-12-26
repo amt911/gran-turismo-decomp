@@ -1,0 +1,225 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089E.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C7.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
+    const u32 body = buffer - 0xCu;
+    if (body == 0x08D74FD0u) return;
+    const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) func_08B8542C(game, body);
+}
+
+// Under the lock 0x08CF575C: when 0 <= a1 < 0x089E6B00(a0), bit `bit` of the word at +0x20 of the record 0x089E5814(a0, a1) is set
+// to the low bit of a2; the lock is then released by a tail call.
+void set_record_flag(Game &game, u32 self, u32 index, u32 a2, unsigned bit) {
+    const u32 flag = a2 & 0xFFu;
+    {
+        Frame frame(game, 0x20u);
+        gt_libc_page_heap_heap_lock(game, 0x08CF575Cu);
+        if (static_cast<s32>(index) >= 0) {
+            const u32 count = func_089E6B00(game, self);
+            const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
+            if (inside) {
+                const u32 record = func_089E5814(game, self, index);
+                put(game, record + 0x20u, (word(game, record + 0x20u) & ~(1u << bit)) | ((flag & 1u) << bit));
+            }
+        }
+    }
+    gt_libc_page_heap_heap_unlock(game, 0x08CF575Cu);
+}
+
+// Like the string store of batch 197, with the value a flag: when the byte at +0x14 equals `skip_when_zero`'s sense the flag is
+// `skip_value`, else it is whether the virtual at +0x30 of the object at *a3 (0x08A5BB7C when null) answers non-zero; 0x08A97A6C
+// stores it into a scratch (frame +0), which is copied into a1 (0x08A5BAD8) unless it is a1 itself, then released.
+u32 store_flag_string(Game &game, u32 self, u32 destination, u32 list, bool skip_when_zero, u32 skip_value) {
+    Frame frame(game, 0x20u);
+    const u32 field = u8_at(game, self + 0x14u);
+    u32 flag;
+    if ((field == 0u) == skip_when_zero) {
+        flag = skip_value;
+    } else {
+        const u32 object = word(game, list);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 answer = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0;
+        flag = answer != 0u ? 1u : 0u;
+    }
+    adhoc_new_bool_object(game, frame.at(0u), flag);
+    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// a0 = destination slot, a1 = pointer to a counted buffer: a buffer with a negative count (not shareable) is copied by
+// 0x08C74458(body, frame, 0); otherwise one more reference is taken (0x08B6085C(buffer - 4, 1)) unless it is the shared empty body
+// 0x08D77498; the buffer pointer goes to the slot.
+u32 share_counted_buffer(Game &game, u32 destination, u32 a1) {
+    const u32 buffer = word(game, a1);
+    Frame frame(game, 0x20u);
+    const u32 body = buffer - 0xCu;
+    if (static_cast<s32>(word(game, body + 8u)) < 0) {
+        const u32 copy = func_08C74458(game, body, frame.at(0u), 0u);
+        put(game, destination, copy);
+        return copy;
+    }
+    if (body != 0x08D77498u) {
+        func_08B6085C(game, buffer - 4u, 1u);
+    }
+    put(game, destination, buffer);
+    return buffer;
+}
+
+} // namespace
+
+GT_FUNCTION(0x089E6B2Cu, func_089E6B2C, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+    set_record_flag(game, self, index, a2, 20u);
+}
+
+GT_FUNCTION(0x089E6D0Cu, func_089E6D0C, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+    set_record_flag(game, self, index, a2, 19u);
+}
+
+GT_FUNCTION(0x089E71ECu, func_089E71EC, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+    set_record_flag(game, self, index, a2, 18u);
+}
+
+GT_FUNCTION(0x089E73CCu, func_089E73CC, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+    set_record_flag(game, self, index, a2, 17u);
+}
+
+GT_FUNCTION(0x089E75ACu, func_089E75AC, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+    set_record_flag(game, self, index, a2, 16u);
+}
+
+GT_FUNCTION(0x08A5F2F0u, func_08A5F2F0, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A60B2Cu, func_08A60B2C, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A74394u, func_08A74394, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A84440u, func_08A84440, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A86B58u, func_08A86B58, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+// func_08A5F2F0 with other constants:
+GT_FUNCTION(0x08A88B80u, func_08A88B80, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+// func_08A5F2F0 with other constants:
+GT_FUNCTION(0x08A8BF00u, func_08A8BF00, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A97108u, func_08A97108, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08A97DC8u, func_08A97DC8, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+    return store_flag_string(game, self, destination, list, true, 0u);
+}
+
+GT_FUNCTION(0x08A97E4Cu, func_08A97E4C, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+    return store_flag_string(game, self, destination, list, false, 1u);
+}
+
+GT_FUNCTION(0x08A98194u, func_08A98194, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08AB1274u, func_08AB1274, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08AB2A20u, func_08AB2A20, Word, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 scratch = frame.at(4u);
+    call_pointer(game, word(game, word(game, source) + 0xCu), {scratch});
+    func_08A69654(game, self, scratch);
+    drop_buffer_reference(game, word(game, scratch), frame.at(0u));
+    return self;
+}
+
+GT_FUNCTION(0x08C745A8u, func_08C745A8, Word, (Game &game, u32 destination, u32 a1)) {
+    return share_counted_buffer(game, destination, a1);
+}
+
+GT_FUNCTION(0x08C7464Cu, func_08C7464C, Word, (Game &game, u32 destination, u32 a1)) {
+    return share_counted_buffer(game, destination, a1);
+}
+
+} // namespace gt::game

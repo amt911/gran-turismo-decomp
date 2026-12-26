@@ -1,0 +1,62 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089C.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// mode 1 only: takes a handle to an object, asks the holder's member for its string (vtable slot 0xC), applies both into a
+// result handle, moves that into `out` and releases the temporaries.
+u32 apply_member_string(Game &game, u32 out, u32 source, u32 mode, u32 holder, void (*fill_handle)(Game &, u32, u32),
+                        void (*apply)(Game &, u32, u32, u32)) {
+    Frame frame(game, 0x30u);
+    if (mode != 1u) return 1u;
+    const u32 object_slot = frame.at(0xCu);
+    const u32 string_slot = frame.at(4u);
+    const u32 target_slot = frame.at(8u);
+    fill_handle(game, object_slot, source);
+    const u32 object = word(game, object_slot);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 member = word(game, holder);
+    if (member == 0u) gt_core_null_object_check(game);
+    call_virtual(game, member, 0xCu, {string_slot, member});
+    apply(game, target_slot, object, string_slot);
+    const u32 produced = word(game, target_slot);
+    if (out != target_slot) gt_core_holder_reset(game, out, produced);
+    gt_core_holder_destroy(game, target_slot);
+    const u32 data = word(game, string_slot);
+    const u32 representation = data - 0xCu;
+    constexpr u32 empty_representation = 0x08D74FD0u;
+    if (representation != empty_representation) {
+        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) func_08B8542C(game, representation);
+    }
+    return gt_core_holder_destroy(game, object_slot);
+}
+
+} // namespace
+
+// createWidget: with mode 1, builds a widget from the holder's string into `out`.
+GT_FUNCTION(0x089C7314u, MManager_createWidget, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+    return apply_member_string(game, out, source, mode, holder, func_089C5850, func_089C7234);
+}
+
+// Array bsearch: with mode 1, searches for the holder's string and puts the result into `out`.
+GT_FUNCTION(0x08A9A09Cu, Array_bsearch, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+    return apply_member_string(game, out, source, mode, holder, func_08A98674, func_08A9A048);
+}
+
+// Array join: with mode 1, joins with the holder's string and puts the result into `out`.
+GT_FUNCTION(0x08A9A310u, Array_join, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+    return apply_member_string(game, out, source, mode, holder, func_08A98674, func_08A9A1A0);
+}
+
+} // namespace gt::game

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B618AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -92,83 +96,6 @@ static bool find_handler_646(Runtime &rt, AllegrexContext &ctx, u32 work, u32 co
 
 } // namespace
 
-// 64-bit result (sign-extended) of 0x08B7E88C on what 0x08B61664 gives for `object`, when the 64-bit value (a2 low, a3 high) is
-// 0..0x7FFFFFFF or 0xFFFFFFFF80000000..-1; otherwise -1. t0 goes on to 0x08B7E88C.
-void func_08B618AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 low = argument(ctx, 2);
-    const s32 high = signed_of(argument(ctx, 3));
-    const u32 extra = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x10u);
-    const bool in_range = (high == 0 && signed_of(low) >= 0) || (high == -1 && low >= 0x80000000u);
-    if (!in_range) {
-        give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 source = call(rt, ctx, 0x08B61664u, {object, argument(ctx, 1), 0xFFFFFFFFu, 0xFFFFFFFFu});
-    const u32 value = call(rt, ctx, 0x08B7E88Cu, {source, low, extra});
-    give_pair(ctx, value, static_cast<u32>(signed_of(value) >> 31));
-}
-
-// Destroys a list: 0x08B733F0 on the payload (+0x30) of every node from the head at list+0 (next at +0x10), then frees the list.
-void func_08B61FC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0);
-    if (list == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        u32 node = word(rt, list);
-        while (node != 0u) {
-            const u32 next = word(rt, node + 0x10u);
-            call(rt, ctx, 0x08B733F0u, {node + 0x30u});
-            node = next;
-        }
-    }
-    tail_call(ctx, guest::free, {list});
-}
-
-// If the state word at 0x08CE0E04 is set (a negative one is first handled by 0x08B62038), allocates 8 bytes and calls 0x08B6459C.
-// Returns 0x08D721A8.
-void func_08B62100(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    s32 state = s32_at(rt, 0x08CE0E04u);
-    if (state < 0) {
-        call(rt, ctx, 0x08B62038u);
-        state = s32_at(rt, 0x08CE0E04u);
-    }
-    if (state != 0) {
-        call(rt, ctx, guest::malloc, {8u});
-        call(rt, ctx, 0x08B6459Cu);
-    }
-    give(ctx, 0x08D721A8u);
-}
-
-// Returns 1 when the third and fifth arguments differ, else 6.
-void func_08B62778(Runtime &rt, AllegrexContext &ctx) {
-    give(ctx, argument(ctx, 4) != argument(ctx, 2) ? 1u : 6u);
-}
-
-// Returns 6 when the fifth argument equals the third and other+4 matches object+4; otherwise forwards to slot 0x20 of the
-// inner object at object+8, passing the object itself last.
-void func_08B62804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 kind = argument(ctx, 2);
-    const u32 other = argument(ctx, 3);
-    const u32 wanted = argument(ctx, 4);
-    if (wanted == kind) {
-        const u32 theirs = word(rt, other + 4u);
-        if (word(rt, object + 4u) == theirs) {
-            give(ctx, 6u);
-            return;
-        }
-    }
-    const u32 inner = word(rt, object + 8u);
-    const u32 method = word(rt, word(rt, inner) + 0x20u);
-    give(ctx, method);
-    tail_call(ctx, method, {inner, argument(ctx, 1), kind, other, wanted, object});
-}
-
 // The C++ exception personality routine: (version, actions, class low, class high, exception header, unwind context).
 // Returns 3 bad version, 6 handler found, 7 install context, 8 continue unwinding; a handler that may not run terminates.
 void func_08B63BEC(Runtime &rt, AllegrexContext &ctx) {
@@ -251,69 +178,127 @@ void func_08B63BEC(Runtime &rt, AllegrexContext &ctx) {
     gt::throw_call(frame, ctx, 0x08B75710u, 0x08B640F4u, {object});
 }
 
-// Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-void func_08B6466C(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 4), argument(ctx, 2));
-    put(rt, argument(ctx, 7), argument(ctx, 5));
-    give(ctx, 3u);
-}
-
-// Stores the third argument through the fifth; returns 3.
-void func_08B6467C(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 4), argument(ctx, 2));
-    give(ctx, 3u);
-}
-
-// Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-void func_08B64688(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, argument(ctx, 4), argument(ctx, 2));
-    put(rt, argument(ctx, 7), argument(ctx, 5));
-    give(ctx, 3u);
-}
-
-// Returns the smaller (unsigned) of a3 - a2 and the fifth argument.
-void func_08B646A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 span = argument(ctx, 3) - argument(ctx, 2);
-    const u32 limit = argument(ctx, 4);
-    give(ctx, span < limit ? span : limit);
-}
-
-// Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
-void func_08B650AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 buffer = argument(ctx, 2);
-    const u32 byte_flag = argument(ctx, 3) & 0xFFu;
-    const u32 enabled = argument(ctx, 4) != 0u ? 1u : 0u;
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    put(rt, object + 4u, enabled);
-    put(rt, object, 0x08CDC170u);
-    put8(rt, object + 0xCu, buffer != 0u && byte_flag != 0u ? 1u : 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x14u, 0u);
-    if (buffer != 0u) {
-        put(rt, object + 0x18u, buffer);
-    } else {
-        give(ctx, 0x08CDC170u);
-        put(rt, object + 0x18u, call(rt, ctx, 0x08B64CC0u, {object, argument(ctx, 1), 0u, byte_flag, enabled}));
-    }
-    call(rt, ctx, guest::memset, {object + 0x1Du, 0u, 0x100u});
-    put8(rt, object + 0x1Cu, 0u);
-    call(rt, ctx, guest::memset, {object + 0x11Du, 0u, 0x100u});
-    put8(rt, object + 0x21Du, 0u);
-}
-
 } // namespace st_08B618AC
 } // namespace gt::game
 
-GT_DECOMP(0x08B618ACu, gt::game::st_08B618AC::func_08B618AC, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B61FC8u, gt::game::st_08B618AC::func_08B61FC8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62100u, gt::game::st_08B618AC::func_08B62100, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62778u, gt::game::st_08B618AC::func_08B62778, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62804u, gt::game::st_08B618AC::func_08B62804, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B618AC;
+
+// 64-bit result (sign-extended) of 0x08B7E88C on what 0x08B61664 gives for `object`, when the 64-bit value (a2 low, a3 high) is
+// 0..0x7FFFFFFF or 0xFFFFFFFF80000000..-1; otherwise -1. t0 goes on to 0x08B7E88C.
+GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, u32 object, u32, u32 low, s32 high, u32 extra)) {
+    Frame frame(game, 0x10u);
+    const bool in_range = (high == 0 && signed_of(low) >= 0) || (high == -1 && low >= 0x80000000u);
+    if (!in_range) {
+        return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    }
+    const u32 source = func_08B61664(game, object);
+    const u32 value = func_08B7E88C(game, source, low, extra);
+    return pair(value, static_cast<u32>(signed_of(value) >> 31));
+}
+
+// Destroys a list: 0x08B733F0 on the payload (+0x30) of every node from the head at list+0 (next at +0x10), then frees the list.
+GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, u32 list)) {
+    if (list == 0u) return;
+    {
+        Frame frame(game, 0x10u);
+        Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
+        u32 node = word(game, list);
+        while (node != 0u) {
+            const u32 next = word(game, node + 0x10u);
+            func_08B733F0(game, node + 0x30u);
+            node = next;
+        }
+    }
+    gt_libc_free(game, list);
+}
+
+// If the state word at 0x08CE0E04 is set (a negative one is first handled by 0x08B62038), allocates 8 bytes and calls 0x08B6459C.
+// Returns 0x08D721A8.
+GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
+    Frame frame(game, 0x10u);
+    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    s32 state = s32_at(game, 0x08CE0E04u);
+    if (state < 0) {
+        func_08B62038(game);
+        state = s32_at(game, 0x08CE0E04u);
+    }
+    if (state != 0) {
+        gt_libc_malloc(game, 8u);
+        func_08B6459C(game);
+    }
+    return 0x08D721A8u;
+}
+
+// Returns 1 when the third and fifth arguments differ, else 6.
+GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, u32, u32, u32 a2, u32, u32 a4)) {
+    return a4 != a2 ? 1u : 6u;
+}
+
+// Returns 6 when the fifth argument equals the third and other+4 matches object+4; otherwise forwards to slot 0x20 of the
+// inner object at object+8, passing the object itself last.
+GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, u32 object, u32 a1, u32 kind, u32 other, u32 wanted)) {
+    if (wanted == kind) {
+        const u32 theirs = word(game, other + 4u);
+        if (word(game, object + 4u) == theirs) {
+            return 6u;
+        }
+    }
+    const u32 inner = word(game, object + 8u);
+    const u32 method = word(game, word(game, inner) + 0x20u);
+    return call_pointer(game, method, {inner, a1, kind, other, wanted, object}).v0;
+}
+
+// Stores the third argument through the fifth and the sixth through the eighth; returns 3.
+GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4, u32 a5, u32, u32 a7)) {
+    put(game, a4, a2);
+    put(game, a7, a5);
+    return 3u;
+}
+
+// Stores the third argument through the fifth; returns 3.
+GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4)) {
+    put(game, a4, a2);
+    return 3u;
+}
+
+// Stores the third argument through the fifth and the sixth through the eighth; returns 3.
+GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4, u32 a5, u32, u32 a7)) {
+    put(game, a4, a2);
+    put(game, a7, a5);
+    return 3u;
+}
+
+// Returns the smaller (unsigned) of a3 - a2 and the fifth argument.
+GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 a2, u32 a3, u32 limit)) {
+    const u32 span = a3 - a2;
+    return span < limit ? span : limit;
+}
+
+// Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
+GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, u32 object, u32, u32 buffer, u32 a3, u32 a4)) {
+    const u32 byte_flag = a3 & 0xFFu;
+    const u32 enabled = a4 != 0u ? 1u : 0u;
+    Frame frame(game, 0x10u);
+    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    put(game, object + 4u, enabled);
+    put(game, object, 0x08CDC170u);
+    put8(game, object + 0xCu, buffer != 0u && byte_flag != 0u ? 1u : 0u);
+    put(game, object + 0x10u, 0u);
+    put(game, object + 0x14u, 0u);
+    if (buffer != 0u) {
+        put(game, object + 0x18u, buffer);
+    } else {
+        put(game, object + 0x18u, func_08B64CC0(game));
+    }
+    gt_libc_memset(game, object + 0x1Du, 0u, 0x100u);
+    put8(game, object + 0x1Cu, 0u);
+    gt_libc_memset(game, object + 0x11Du, 0u, 0x100u);
+    put8(game, object + 0x21Du, 0u);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08B63BECu, gt::game::st_08B618AC::func_08B63BEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B6466Cu, gt::game::st_08B618AC::func_08B6466C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B6467Cu, gt::game::st_08B618AC::func_08B6467C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B64688u, gt::game::st_08B618AC::func_08B64688, gt::ReturnKind::Word);
-GT_DECOMP(0x08B646A8u, gt::game::st_08B618AC::func_08B646A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B650ACu, gt::game::st_08B618AC::func_08B650AC, gt::ReturnKind::Void);

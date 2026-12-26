@@ -1,0 +1,377 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base) {
+    const u32 text = word(game, slot);
+    const u32 rep = text - 0xCu;
+    if (rep == empty) return;
+    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    call_address(game, release, {rep, frame_base});
+}
+
+u32 checked(Game &game, u32 object, u32 message) {
+    if (object == 0u) gt_core_null_object_check(game);
+    return object;
+}
+
+u32 pool_release(Game &game, u32 bp) {
+    constexpr u32 state = 0x08D75F5Cu;
+    u32 at = word(game, state + 0x14u);
+    for (;;) {
+        const bool below = at < bp;
+        const u32 next = word(game, at);
+        if (below && bp < next) break;
+        if (at < next) {
+            at = next;
+            continue;
+        }
+        if (below || bp < next) break;
+        at = next;
+    }
+    put(game, state + 0x20u, word(game, state + 0x20u) - word(game, bp + 4u));
+    const u32 size = word(game, bp + 4u);
+    const u32 after = word(game, at);
+    u32 v0 = bp + (size << 3);
+    if (v0 != after) {
+        put(game, bp, after);
+    } else {
+        v0 = size + word(game, after + 4u);
+        put(game, bp + 4u, v0);
+        put(game, bp, word(game, after));
+    }
+    const u32 at_size = word(game, at + 4u);
+    v0 = (at_size << 3) + at;
+    if (bp != v0) {
+        put(game, at, bp);
+    } else {
+        v0 = at_size + word(game, bp + 4u);
+        put(game, at + 4u, v0);
+        put(game, at, word(game, bp));
+    }
+    put(game, state + 0x14u, at);
+    return v0;
+}
+
+void pool_setup(Game &game) {
+    constexpr u32 state = 0x08D75F5Cu;
+    constexpr u32 guard = 0x08D75F50u;
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return;
+    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    put(game, state + 0x18u, 0x1001u);
+    put(game, state, 0u);
+    put(game, state + 4u, 0u);
+    put(game, state + 8u, 0u);
+    put(game, state + 0x14u, 0x08D75F68u);
+    put(game, state + 0x1Cu, 0u);
+    put(game, state + 0x20u, 0u);
+    put(game, state + 0x24u, 0u);
+    put(game, state + 0xCu, 0x08D75F68u);
+    put(game, state + 0x10u, 0u);
+    func_08B64494(game, guard);
+    func_08B77B1C(game, 0x088B8234u);
+}
+
+u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
+    u32 result = 0u;
+    const u32 context = func_08BB1F48(game); result = context;
+    put(game, key_slot, key);
+    u32 record = word(game, context + 0x34u);
+    if (record == 0u || word(game, record + 0x10u) != key) {
+        const u32 found = func_08BB1D0C(game, word(game, context + 0x24u), word(game, context + 0x28u), key_slot, 0x08BB1B40u); result = found;
+        record = word(game, found);
+        put(game, context + 0x34u, record);
+    }
+    if (item != 0u) {
+        const u32 head = word(game, record + 0xCu);
+        put(game, record + 0x1Cu, word(game, record + 0x1Cu) - 1u);
+        put(game, item, head);
+        put(game, record + 0xCu, item);
+    }
+    return result;
+}
+
+} // namespace
+
+// func_08844924(a0, a1, count, record): nothing when count < 3. Otherwise func_088447E8(temp1) gives an object (checked
+// against 0x08C9C948) whose func_08844634 result is kept; record->+4's virtual slot 0x3C goes to a byte at frame +0x18 while
+// func_08A98674(temp1, record + 8) builds a value object; its +0x14 table gives three floats (virtual slot 0x54 of entries
+// 0..2, each checked) to frame +0xC / +0x10 / +0x14; func_08A98674(temp2, record + 0xC) and the same four slot-0x54 floats
+// of temp2's table go to frame +0x1C..+0x28; func_08893D4C(kept, record->+0's slot 0x3C, frame + 0xC) takes them. Both
+// value objects are destroyed.
+GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a1, u32 count, u32 record)) {
+    Frame frame(game, 0x60u);
+    if (signed_of(count) < 3) return;
+    const u32 first = frame.at(0u);
+    const u32 second = frame.at(4u);
+    const u32 third = frame.at(8u);
+    const u32 floats = frame.at(0xCu);
+    func_088447E8(game, first, a1);
+    const u32 answer = func_08844634(game, checked(game, word(game, first), 0x08C9C948u));
+    const u32 kept = answer;
+    gt_core_holder_destroy(game, first);
+    const u32 source = word(game, record + 4u);
+    for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(game, frame.at(offset), 0u);
+    const u32 source_object = checked(game, source, 0x08C9C908u);
+    const u32 answer_2 = call_virtual(game, source_object, 0x3Cu, {source_object}).v0;
+    put8(game, frame.at(0x18u), answer_2);
+    func_08A98674(game, second, record + 8u);
+    for (u32 index = 0u; index < 3u; ++index) {
+        const u32 entry = checked(game, word(game, word(game, word(game, second) + 0x14u) + index * 4u), 0x08C9C908u);
+        const float answer_3 = call_virtual(game, entry, 0x54u, {entry}).f0;
+        put_float(game, floats + index * 4u, answer_3);
+    }
+    func_08A98674(game, third, record + 0xCu);
+    for (u32 offset = 0u; offset < 16u; offset += 4u) {
+        const u32 entry = checked(game, word(game, word(game, word(game, third) + 0x14u) + offset), 0x08C9C908u);
+        const float answer_4 = call_virtual(game, entry, 0x54u, {entry}).f0;
+        put_float(game, floats + offset + 0x10u, answer_4);
+    }
+    const u32 selector = checked(game, word(game, record), 0x08C9C908u);
+    const u32 slot = call_virtual(game, selector, 0x3Cu, {selector}).v0;
+    func_08893D4C(game, kept, slot, floats);
+    gt_core_holder_destroy(game, third);
+    gt_core_holder_destroy(game, second);
+}
+
+// func_08845CB0(target, a, flag, b): the flag selects the shape. Zero: the object func_088458D0 yields (checked against
+// 0x08C9CA90) goes through func_08845798 and func_08894140; func_08A98C1C(temp, 2) gives a record r whose first word is
+// kept; func_08A85B1C builds a value object from r->+0 into the table entry (temp->+0x14)->+0x14 (assigned unless it is
+// the frame temporary); when r->+0 is 9 the same is done for a second record (func_08A98C1C(temp2, 1) with r->+4) and
+// the entry (temp->+0x14)->+0x14 + 4; the result of the first record's temporary is assigned to target and all are
+// destroyed. Non-zero: func_08A98674(temp2, b), func_088458D0 / func_08845798 / func_0889414C give a destination d; the
+// table of temp2 (+0x14, entry 0, checked against 0x08C9CA54) virtual slot 0x3C gives d->+0 and, when the
+// +0x14 table's word +4 is set and that value is 9, entry 0 of a second func_08A98674(temp, table + 4) gives d->+4.
+GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u32 flag, u32 b)) {
+    Frame frame(game, 0x40u);
+    const u32 temp14 = frame.at(0x14u);
+    const u32 temp10 = frame.at(0x10u);
+    if (flag == 0u) {
+        const u32 temp0C = frame.at(0xCu);
+        func_088458D0(game, temp0C, a);
+        const u32 checked_object = checked(game, word(game, temp0C), 0x08C9CA90u);
+        u32 current = func_08845798(game, checked_object);
+        gt_core_holder_destroy(game, temp0C);
+        const u32 record = func_08894140(game, current);
+        func_08A98C1C(game, temp14, 2u);
+        const u32 entry = word(game, word(game, temp14) + 0x14u);
+        const u32 temp08 = frame.at(8u);
+        adhoc_new_integer_object(game, temp08, word(game, record));
+        if (entry != temp08) gt_core_holder_reset(game, entry, word(game, temp08));
+        gt_core_holder_destroy(game, temp08);
+        if (word(game, record) == 9u) {
+            func_08A98C1C(game, temp10, 1u);
+            const u32 second = word(game, word(game, temp10) + 0x14u);
+            const u32 temp04 = frame.at(4u);
+            adhoc_new_integer_object(game, temp04, word(game, record + 4u));
+            if (second != temp04) gt_core_holder_reset(game, second, word(game, temp04));
+            gt_core_holder_destroy(game, temp04);
+            const u32 slot = word(game, word(game, temp14) + 0x14u) + 4u;
+            if (slot != temp10) gt_core_holder_reset(game, slot, word(game, temp10));
+            gt_core_holder_destroy(game, temp10);
+        }
+        {
+            if (target != temp14) gt_core_holder_reset(game, target, word(game, temp14));
+            return gt_core_holder_destroy(game, temp14);
+        }
+    }
+    func_08A98674(game, temp10, b);
+    const u32 temp00 = frame.at(0u);
+    func_088458D0(game, temp00, a);
+    const u32 checked_object = checked(game, word(game, temp00), 0x08C9CA90u);
+    const u32 found = func_08845798(game, checked_object);
+    gt_core_holder_destroy(game, temp00);
+    const u32 destination = func_0889414C(game, found);
+    const u32 head = checked(game, word(game, word(game, word(game, temp10) + 0x14u)), 0x08C9CA54u);
+    const u32 kind = call_virtual(game, head, 0x3Cu, {head}).v0;
+    put(game, destination, kind);
+    const u32 table = word(game, word(game, temp10) + 0x14u);
+    if (word(game, table + 4u) != 0u && kind == 9u) {
+        func_08A98674(game, temp14, table + 4u);
+        const u32 second = checked(game, word(game, word(game, word(game, temp14) + 0x14u)), 0x08C9CA54u);
+        const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;
+        put(game, destination + 4u, value);
+        gt_core_holder_destroy(game, temp14);
+    }
+    return gt_core_holder_destroy(game, temp10);
+}
+
+// func_08A993B4(self, list, a2, holder): holder->+0's virtual slot 0x78 decides (objects checked against 0x08CB2328).
+// Non-zero: n = self's slot 0x7C and m = holder->+0's slot 0x7C; func_08A98C1C(temp, n + m) sizes the list value (assigned to
+// `list`, temp destroyed); for each i < n the list->+0 object's slot 0x88(obj, i, temp') runs with temp' built by
+// self's slot 0x84(temp', self, i), temp' destroyed; then for each i < m (when m was non-zero) the same with the holder
+// object building (slot 0x84(temp', holder obj, i)) and the list object's slot 0x88(obj, n + i, temp'). Zero: n =
+// self's slot 0x7C, func_08A98C1C(temp, n + 1) sizes the list, the first loop runs over n, and the list object's slot
+// 0x88(obj, n, holder) ends it.
+GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, u32 list, u32, u32 holder)) {
+    u32 result = 0u;
+    constexpr u32 message = 0x08CB2328u;
+    Frame frame(game, 0x60u);
+    put(game, frame.at(0x20u), holder);
+    u32 object = checked(game, word(game, holder), message);
+    if (call_virtual(game, object, 0x78u, {object}).v0 != 0u) {
+        const u32 own_count = call_virtual(game, self, 0x7Cu, {self}).v0;
+        object = checked(game, word(game, word(game, frame.at(0x20u))), message);
+        const u32 other_count = call_virtual(game, object, 0x7Cu, {object}).v0;
+        const u32 temp = frame.at(0x10u);
+        func_08A98C1C(game, temp, own_count + other_count);
+        if (list != temp) gt_core_holder_reset(game, list, word(game, temp));
+        result = gt_core_holder_destroy(game, temp);
+        const u32 scratch = frame.at(0xCu);
+        if (own_count != 0u) {
+            u32 index = 0u;
+            do {
+                const u32 target = checked(game, word(game, list), message);
+                const u32 store = word(game, word(game, target) + 0x88u);
+                call_virtual(game, self, 0x84u, {scratch, self, index});
+                call_address(game, store, {target, index, scratch});
+                ++index;
+                result = gt_core_holder_destroy(game, scratch);
+            } while (own_count != index);
+        }
+        if (other_count != 0u) {
+            const u32 built = frame.at(8u);
+            u32 index = 0u;
+            do {
+                const u32 target = checked(game, word(game, list), message);
+                const u32 base = index + own_count;
+                const u32 source = word(game, word(game, frame.at(0x20u)));
+                const u32 store = word(game, word(game, target) + 0x88u);
+                const u32 source_object = checked(game, source, message);
+                call_virtual(game, source_object, 0x84u, {built, source_object, index});
+                ++index;
+                call_address(game, store, {target, base, built});
+                result = gt_core_holder_destroy(game, built);
+            } while (other_count != index);
+        }
+        return result;
+    }
+    const u32 own_count = call_virtual(game, self, 0x7Cu, {self}).v0;
+    const u32 temp = frame.at(4u);
+    func_08A98C1C(game, temp, own_count + 1u);
+    if (list != temp) gt_core_holder_reset(game, list, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    if (own_count != 0u) {
+        const u32 scratch = frame.at(0u);
+        u32 index = 0u;
+        do {
+            const u32 target = checked(game, word(game, list), message);
+            const u32 store = word(game, word(game, target) + 0x88u);
+            call_virtual(game, self, 0x84u, {scratch, self, index});
+            call_address(game, store, {target, index, scratch});
+            ++index;
+            gt_core_holder_destroy(game, scratch);
+        } while (own_count != index);
+    }
+    object = checked(game, word(game, list), message);
+    return call_virtual(game, object, 0x88u, {object, own_count, word(game, frame.at(0x20u))}).v0;
+}
+
+// func_08BB2CFC(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
+// recursion, then the payload node->+0x10 (use count at +0x10 lowered; on zero its chain word +0xC goes back to the size
+// class 4 pool, func_08BB1FF0(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
+// the node's own block (node - 8) is freed into the pool ring (set up on first use); the left subtree (node->+8) loops.
+GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, u32 tree, u32 node)) {
+    Frame frame(game, 0x40u);
+    if (node == 0u) return;
+    for (;;) {
+        func_08BB2CFC(game, tree, word(game, node + 0xCu));
+        const u32 payload = word(game, node + 0x10u);
+        const u32 left = word(game, node + 8u);
+        if (payload != 0u) {
+            const u32 count = word(game, payload + 0x10u) - 1u;
+            put(game, payload + 0x10u, count);
+            if (count == 0u) {
+                const u32 chain = word(game, payload + 0xCu);
+                return_to_class(game, 4u, chain, frame.at(0u));
+                put(game, payload + 0xCu, 0u);
+                func_08BB1FF0(game, payload);
+                return_to_class(game, 0x14u, payload, frame.at(0u));
+            }
+        }
+        pool_setup(game);
+        pool_release(game, node - 8u);
+        if (left == 0u) return;
+        node = left;
+    }
+}
+
+// func_08C23158(self, holder): value objects a = frame +0x10, b = +0x14 and c = +0x18 are built (func_08A76AA0, func_08A5D438,
+// func_08A7C0D8(c, 0x08CF6ED8)); the object o = func_08A61624(holder)'s virtual slot 0x10C runs with (o, b, self + 8). When
+// func_08A5D50C(b) is zero, a record is made: d = func_08A7C0D8(0x08CF6ED8); func_08A7DBB0(o, a, self + 0xC); and when
+// func_08A922DC(d, a) is non-zero, two value objects (+0x20 / +0x24) are built, a string from func_08B85EB8(self->+8->+4)
+// is assigned to the first, the string released, func_08A9219C() and func_08A77C54(that, c, 0x08CF6FE0, 2, first) run,
+// func_08A7CE50(o, c) and the two objects destroyed. Else (b set) o's virtual slot 0x1C(o, a, temp) runs (o checked
+// against 0x08CB028C) and func_08A922DC(c, a). Last func_08A62C54(holder, c->+0) and a, b, c destroyed.
+GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, u32 self, u32 holder)) {
+    u32 answer = 0u;
+    u32 kept_v1 = 0u;
+    Frame frame(game, 0x60u);
+    const u32 a = frame.at(0x10u);
+    const u32 b = frame.at(0x14u);
+    const u32 c = frame.at(0x18u);
+    func_08A76AA0(game, a);
+    func_08A5D438(game, b);
+    func_08A7C0D8(game, c, 0x08CF6ED8u);
+    const u32 object = func_08A61624(game, holder);
+    kept_v1 = word(game, object);
+    answer = word(game, kept_v1 + 0x10Cu);
+    call_pointer(game, answer, {object, b, self + 8u});
+    if (func_08A5D50C(game, b) != 0u) {
+        const u32 target = checked(game, word(game, b), 0x08CB028Cu);
+        const u32 temporary = frame.at(4u);
+        const u32 vtable = word(game, target);
+        const u32 method = word(game, vtable + 0x1Cu);  // read before the call (its delay slot)
+        func_08A76AA0(game, temporary);
+        call_address(game, method, {target, a, temporary});
+        gt_core_holder_destroy(game, temporary);
+        func_08A922DC(game, c, a);
+    } else {
+        const u32 record = frame.at(0x1Cu);
+        const u32 pair = frame.at(0x20u);
+        func_08A7C0D8(game, record, 0x08CF6ED8u);
+        func_08A7DBB0(game, object, a, self + 0xCu);
+        if (func_08A922DC(game, record, a) != 0u) {
+            func_08A76AA0(game, pair);
+            func_08A76AA0(game, pair + 4u);
+            const u32 text = frame.at(8u);
+            const u32 copy = frame.at(0xCu);
+            func_08B85EB8(game, text, word(game, word(game, self + 8u) + 4u), frame.at(1u));
+            func_08A6D2D4(game, copy, text);
+            const u32 assigned = word(game, copy);
+            if (pair != copy) gt_core_holder_reset(game, pair, assigned);
+            gt_core_holder_destroy(game, copy);
+            release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+            if (pair + 4u != record) gt_core_holder_reset(game, pair + 4u, word(game, record));
+            const u32 found = func_08A9219C(game);
+            func_08A77C54(game, found, c, 0x08CF6FE0u, 2u, pair);
+            func_08A7CE50(game, object, c);
+            gt_core_holder_destroy(game, pair + 4u);
+            gt_core_holder_destroy(game, pair);
+        }
+        gt_core_holder_destroy(game, record);
+    }
+    func_08A62C54(game, holder, word(game, c));
+    gt_core_holder_destroy(game, c);
+    gt_core_holder_destroy(game, b);
+    return gt_core_holder_destroy(game, a);
+}
+
+} // namespace gt::game

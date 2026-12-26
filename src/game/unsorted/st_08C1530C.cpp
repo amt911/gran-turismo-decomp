@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08C1530C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -9,33 +17,6 @@ namespace st_08C1530C {
 using namespace gt::game::structured;
 
 namespace {
-
-// Calls the getter at self+0x14 on the member of *slot, then tail calls the setter at self+0x24 on the same member with the
-// getter's result and 0x08B8C590(source). Offsets at self+0x18 / self+0x28: bit 0 = virtual, the rest is the this adjustment.
-static void getter_then_setter_r518(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), slot = argument(ctx, 1), source = argument(ctx, 2);
-    u32 object, setter;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const s32 delta = s32_at(rt, self + 0x18u);
-        const u32 base = word(rt, slot);
-        const u32 getter = word(rt, self + 0x14u);
-        const u32 target_object = base + static_cast<u32>(delta >> 1);
-        u32 target = getter;
-        if ((delta & 1) != 0) target = word(rt, word(rt, target_object) + getter);
-        const u32 got = call_pointer(rt, ctx, target, {target_object, base, getter, static_cast<u32>(delta)});
-        const s32 setter_delta = s32_at(rt, self + 0x28u);
-        object = got + static_cast<u32>(setter_delta >> 1);
-        if ((setter_delta & 1) != 0) {
-            const u32 offset = word(rt, self + 0x24u);
-            setter = word(rt, word(rt, object) + offset);
-        } else {
-            setter = word(rt, self + 0x24u);
-        }
-        const u32 value = call(rt, ctx, 0x08B8C590u, {source});
-        tail_call(ctx, setter, {object, value});
-    }
-}
 
 // Compares two values through the predicate at (*self)+0x2C: they are assigned into two temporary holders, the predicate's slot
 // 0xCC fills a third holder at `holders`, and that holder's slot 0x30 gives the answer. `holders` is 12 bytes of stack.
@@ -62,120 +43,148 @@ static u32 ask_predicate_r518(Runtime &rt, AllegrexContext &ctx, u32 self, u32 h
 
 } // namespace
 
-// Property copy: reads through the getter of self for the object in *a1, then passes it and 0x08B8C590(a2) to the setter.
-void func_08C1530C(Runtime &rt, AllegrexContext &ctx) {
-    getter_then_setter_r518(rt, ctx);
+} // namespace st_08C1530C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C1530C;
+
+// Calls the getter at self+0x14 on the member of *slot, then tail calls the setter at self+0x24 on the same member with the
+// getter's result and 0x08B8C590(source). Offsets at self+0x18 / self+0x28: bit 0 = virtual, the rest is the this adjustment.
+static u32 getter_then_setter_r518(Game &game, u32 a0, u32 a1, u32 a2) {
+    const u32 self = a0, slot = a1, source = a2;
+    u32 object, setter;
+    {
+        Frame frame(game, 0x10u);
+        const s32 delta = s32_at(game, self + 0x18u);
+        const u32 base = word(game, slot);
+        const u32 getter = word(game, self + 0x14u);
+        const u32 target_object = base + static_cast<u32>(delta >> 1);
+        u32 target = getter;
+        if ((delta & 1) != 0) target = word(game, word(game, target_object) + getter);
+        const u32 got = call_pointer(game, target, {target_object, base, getter, static_cast<u32>(delta)}).v0;
+        const s32 setter_delta = s32_at(game, self + 0x28u);
+        object = got + static_cast<u32>(setter_delta >> 1);
+        if ((setter_delta & 1) != 0) {
+            const u32 offset = word(game, self + 0x24u);
+            setter = word(game, word(game, object) + offset);
+        } else {
+            setter = word(game, self + 0x24u);
+        }
+        const u32 value = func_08B8C590(game, source);
+        frame.close();
+        return call_address(game, setter, {object, value}).v0;
+    }
 }
 
 // Property copy: reads through the getter of self for the object in *a1, then passes it and 0x08B8C590(a2) to the setter.
-void func_08C1D8C4(Runtime &rt, AllegrexContext &ctx) {
-    getter_then_setter_r518(rt, ctx);
+GT_FUNCTION(0x08C1530Cu, func_08C1530C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return getter_then_setter_r518(game, a0, a1, a2);
+}
+
+// Property copy: reads through the getter of self for the object in *a1, then passes it and 0x08B8C590(a2) to the setter.
+GT_FUNCTION(0x08C1D8C4u, func_08C1D8C4, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    return getter_then_setter_r518(game, a0, a1, a2);
 }
 
 // Asks the object behind handle (a1) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
 // self[2]) runs and a temporary holder is built, given to 0x08A61584(handle, &holder) and released.
-void func_08C21548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), handle = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, call(rt, ctx, 0x08A6158Cu, {handle}));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    if (call_virtual(rt, ctx, object, 0x30u, {object}) != 0u) return;
-    call(rt, ctx, 0x08A61DD4u, {handle, word(rt, self + 8u)});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), 0u});
-    call(rt, ctx, 0x08A61584u, {handle, frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, u32 a0, u32 a1)) {
+    u32 result = 0u;
+    const u32 self = a0, handle = a1;
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, func_08A6158C(game, handle));
+    if (object == 0u) gt_core_null_object_check(game);
+    if ((result = call_virtual(game, object, 0x30u, {object}).v0) != 0u) return result;
+    func_08A61DD4(game, handle, word(game, self + 8u));
+    adhoc_new_bool_object(game, frame.at(0u), 0u);
+    func_08A61584(game, handle, frame.at(0u));
+    return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // Calls 0x08AA2920(a4), then the getter at self+0x14 on the member of *a2, and tail calls the setter at self+0x1C on the
 // getter's result with the first value. Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
-void func_08C25A3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), slot = argument(ctx, 2);
+GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, u32 a0, u32, u32 a2, u32, u32 a4)) {
+    const u32 self = a0, slot = a2;
     u32 object, setter, value;
     {
-        GuestFrame frame(ctx, 0x10u);
-        value = call(rt, ctx, 0x08AA2920u, {argument(ctx, 4)});
-        const s32 delta = s32_at(rt, self + 0x18u);
-        const u32 base = word(rt, slot);
-        const u32 getter = word(rt, self + 0x14u);
+        Frame frame(game, 0x10u);
+        value = func_08AA2920(game, a4);
+        const s32 delta = s32_at(game, self + 0x18u);
+        const u32 base = word(game, slot);
+        const u32 getter = word(game, self + 0x14u);
         const u32 target_object = base + static_cast<u32>(delta >> 1);
         u32 target = getter;
         if ((delta & 1) != 0) {
-            const u32 entry = word(rt, target_object) + getter;
-            give(ctx, entry);
-            target = word(rt, entry);
+            const u32 entry = word(game, target_object) + getter;
+            target = word(game, entry);
         }
-        const u32 got = call(rt, ctx, target, {target_object, static_cast<u32>(delta), getter, target});
-        const s32 setter_delta = s32_at(rt, self + 0x20u);
+        const u32 got = call_address(game, target, {target_object, static_cast<u32>(delta), getter, target}).v0;
+        const s32 setter_delta = s32_at(game, self + 0x20u);
         object = got + static_cast<u32>(setter_delta >> 1);
         if ((setter_delta & 1) != 0) {
-            const u32 offset = word(rt, self + 0x1Cu);
-            const u32 entry = word(rt, object) + offset;
-            setter = word(rt, entry);
-            give(ctx, entry);
+            const u32 offset = word(game, self + 0x1Cu);
+            const u32 entry = word(game, object) + offset;
+            setter = word(game, entry);
+            low_word_before(game, entry);
         } else {
-            setter = word(rt, self + 0x1Cu);
-            give(ctx, 0u);
+            setter = word(game, self + 0x1Cu);
+            low_word_before(game, 0u);
         }
     }
-    tail_call(ctx, setter, {object, value});
+    return call_address(game, setter, {object, value}).v0;
 }
 
 // Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
-void func_08C29370(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, u32 a0, u32 a1)) {
+    const u32 self = a0, key = a1;
+    Frame frame(game, 0x50u);
     const u32 end = self + 4u;
     u32 best = end;
-    for (u32 node = word(rt, self + 8u); node != 0u;) {
-        if (ask_predicate_r518(rt, ctx, self, frame.at(0u), node + 0x10u, key) != 0u) {
-            node = word(rt, node + 0xCu);
+    for (u32 node = word(game, self + 8u); node != 0u;) {
+        if (ask_predicate_r518(game.rt, game.ctx, self, frame.at(0u), node + 0x10u, key) != 0u) {
+            node = word(game, node + 0xCu);
         } else {
             best = node;
-            node = word(rt, node + 8u);
+            node = word(game, node + 8u);
         }
     }
     u32 found = end;
-    if (best != end && ask_predicate_r518(rt, ctx, self, frame.at(0u), key, best + 0x10u) == 0u) found = best;
-    give(ctx, found);
+    if (best != end && ask_predicate_r518(game.rt, game.ctx, self, frame.at(0u), key, best + 0x10u) == 0u) found = best;
+    return found;
 }
 
 // Calls the getter at self+0x14 on the member of *a2, then tail calls the setter at self+0x1C on its result with a1, a3 and a4.
 // Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
-void func_08C2CBC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), first = argument(ctx, 1), slot = argument(ctx, 2);
-    const u32 second = argument(ctx, 3), third = argument(ctx, 4);
+GT_FUNCTION(0x08C2CBC4u, func_08C2CBC4, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const u32 self = a0, first = a1, slot = a2;
+    const u32 second = a3, third = a4;
     u32 object, setter;
     {
-        GuestFrame frame(ctx, 0x20u);
-        const s32 delta = s32_at(rt, self + 0x18u);
-        const u32 base = word(rt, slot);
-        const u32 getter = word(rt, self + 0x14u);
+        Frame frame(game, 0x20u);
+        const s32 delta = s32_at(game, self + 0x18u);
+        const u32 base = word(game, slot);
+        const u32 getter = word(game, self + 0x14u);
         const u32 target_object = base + static_cast<u32>(delta >> 1);
         u32 target = getter;
-        if ((delta & 1) != 0) target = word(rt, word(rt, target_object) + getter);
-        const u32 got = call_pointer(rt, ctx, target, {target_object, getter, base, second, third});
-        const s32 setter_delta = s32_at(rt, self + 0x20u);
+        if ((delta & 1) != 0) target = word(game, word(game, target_object) + getter);
+        const u32 got = call_pointer(game, target, {target_object, getter, base, second, third}).v0;
+        const s32 setter_delta = s32_at(game, self + 0x20u);
         object = got + static_cast<u32>(setter_delta >> 1);
         if ((setter_delta & 1) != 0) {
-            const u32 offset = word(rt, self + 0x1Cu);
-            const u32 entry = word(rt, object) + offset;
-            setter = word(rt, entry);
-            give(ctx, entry);
+            const u32 offset = word(game, self + 0x1Cu);
+            const u32 entry = word(game, object) + offset;
+            setter = word(game, entry);
+            low_word_before(game, entry);
         } else {
-            setter = word(rt, self + 0x1Cu);
-            give(ctx, 0u);
+            setter = word(game, self + 0x1Cu);
+            low_word_before(game, 0u);
         }
     }
-    tail_call(ctx, setter, {object, first, second, third});
+    return call_address(game, setter, {object, first, second, third}).v0;
 }
 
-} // namespace st_08C1530C
 } // namespace gt::game
-
-GT_DECOMP(0x08C1530Cu, gt::game::st_08C1530C::func_08C1530C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1D8C4u, gt::game::st_08C1530C::func_08C1D8C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C21548u, gt::game::st_08C1530C::func_08C21548, gt::ReturnKind::Word);
-GT_DECOMP(0x08C25A3Cu, gt::game::st_08C1530C::func_08C25A3C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C29370u, gt::game::st_08C1530C::func_08C29370, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2CBC4u, gt::game::st_08C1530C::func_08C2CBC4, gt::ReturnKind::Word);

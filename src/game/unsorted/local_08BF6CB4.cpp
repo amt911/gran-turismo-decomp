@@ -1,0 +1,54 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Shared body of func_08BEB8D8, func_08BFC2B4 and func_08BF6CB4: their asm is the same; only the addresses of
+// internal labels differ. A call through a pointer-to-member: bit 0 of the flags word selects a vtable slot.
+void adjusted_member_call(Game &game, u32 self, u32 a1, u32 out) {
+    Frame frame(game, 0x30u);
+    const u32 sp = frame.at(0u);
+    const u32 tmp = sp + 4u;
+
+    const u32 flags = word(game, self + 0x18u);
+    const u32 this_base = word(game, a1);
+    const u32 adjust = word(game, self + 0x14u);
+    const u32 this_adj = this_base + static_cast<u32>(static_cast<s32>(flags) >> 1);
+    const u32 fn = (flags & 1u) ? word(game, word(game, this_adj) + adjust) : adjust;
+    const u32 result = call_address(game, fn, {this_adj}).v0;
+
+    const u32 field28 = word(game, self + 0x28u);
+    const u32 field24 = word(game, self + 0x24u);
+    const u32 shifted28 = static_cast<u32>(static_cast<s32>(field28) >> 1);
+    const u32 s2 = (field28 & 1u) ? word(game, word(game, result + shifted28) + field24) : field24;
+
+    func_08BE9070(game, tmp, out);
+    call_address(game, s2, {result + shifted28, tmp});
+
+    const u32 v1 = word(game, tmp);
+    const u32 s0 = v1 - 0xCu;
+    if (s0 != 0x08D74FD0u) {
+        const u32 r = func_08B60804(game, v1 - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(r) <= 0) {
+            func_08B8542C(game, s0);
+        }
+    } else {
+        // beq taken: the asm's v0 still holds the compared constant (lui/addiu), and the function returns it.
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BF6CB4u, func_08BF6CB4, Void, (Game &game, u32 self, u32 a1, u32 out)) {
+    adjusted_member_call(game, self, a1, out);
+}
+
+} // namespace gt::game

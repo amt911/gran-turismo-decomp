@@ -1,0 +1,45 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
+    u32 answer_2 = 0u;
+    u32 answer = 0u;
+    answer = ((storage + 0x8000u) & 0xFFFF0000u);
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return answer;
+    if ((answer_2 = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+        put(game, storage, vtable);
+        answer_2 = static_cast<u32>(func_08B64494(game, guard));
+    }
+    return answer_2;
+}
+
+} // namespace
+
+// 0x088452D4 (a0 = object, a1 = argument): base init (func_08A76ACC), vtable 0x08CBD788, an 8-byte node from
+// func_08B62344 initialised by func_08893F7C and func_08893C40(node, argument) stored at +0x14, then the +0x18 slot gets
+// the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
+GT_FUNCTION(0x088452D4u, func_088452D4, Word, (Game &game, u32 self, u32 argument_value)) {
+    u32 result = 0u;
+    Frame frame(game, 0x10u);
+    func_08A76ACC(game, self);
+    put(game, self, 0x08CBD788u);
+    const u32 node = static_cast<u32>(func_08B62344(game, 8u));
+    func_08893F7C(game, node);
+    func_08893C40(game, node, argument_value);
+    put(game, self + 0x14u, node);
+    (void)(result = singleton_once(game, 0x08D751A0u, 0x08D751A8u, 0x08CBEC38u));
+    put(game, self + 0x14u + 4u, 0x08D751A8u);
+    return result;
+}
+
+} // namespace gt::game

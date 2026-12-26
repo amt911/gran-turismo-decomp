@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0896E0EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -107,41 +111,37 @@ static u32 dispatch_event_r508(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
 
 } // namespace
 
+} // namespace st_0896E0EC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0896E0EC;
+
 // Sends the event named at 0x08CA2B20 to the object (a0) with the values a1 and a2, when its two enable bits are set.
 // Returns the handler's result, or 1.
-void func_0896F5AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    if ((word(rt, object + 0x60u) & 4u) == 0u || (word(rt, object + 0xE0u) & 0x04000000u) == 0u) {
-        give(ctx, 1u);
-        return;
+GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, u32 object, u32 first, u32 second)) {
+    Frame frame(game, 0x50u);
+    if ((word(game, object + 0x60u) & 4u) == 0u || (word(game, object + 0xE0u) & 0x04000000u) == 0u) {
+        return 1u;
     }
-    give(ctx, dispatch_event_r508(rt, ctx, frame, object, first, second, 0x08CA2B20u, 0x04000000u, 1u));
+    return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, 0x08CA2B20u, 0x04000000u, 1u);
 }
 
 // Notifies the object (a0) about `sender` (a2) and `child` (a1), then sends it the event named at 0x08CA2B54 when its two
 // enable bits are set. Returns the handler's result, or 0.
-void func_0897006C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 child = argument(ctx, 1);
-    const u32 sender = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    if (call_virtual(rt, ctx, sender, 0x118u, {sender}) == object && child != 0u) {
-        const u32 found = call(rt, ctx, 0x089AAC8Cu, {child});
-        if (found != 0u) call(rt, ctx, 0x089A4CBCu, {found});
-        call(rt, ctx, 0x08968B9Cu, {child, object});
+GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, u32 object, u32 child, u32 sender)) {
+    Frame frame(game, 0x50u);
+    if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
+        const u32 found = func_089AAC8C(game, child);
+        if (found != 0u) func_089A4CBC(game, found);
+        func_08968B9C(game, child, object);
     }
-    if ((word(rt, object + 0x60u) & 4u) == 0u || (word(rt, object + 0xE0u) & 0x10000000u) == 0u) {
-        give(ctx, 0u);
-        return;
+    if ((word(game, object + 0x60u) & 4u) == 0u || (word(game, object + 0xE0u) & 0x10000000u) == 0u) {
+        return 0u;
     }
-    give(ctx, dispatch_event_r508(rt, ctx, frame, object, child, sender, 0x08CA2B54u, 0x10000000u, 0u));
+    return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, 0x08CA2B54u, 0x10000000u, 0u);
 }
 
-} // namespace st_0896E0EC
 } // namespace gt::game
-
-GT_DECOMP(0x0896F5ACu, gt::game::st_0896E0EC::func_0896F5AC, gt::ReturnKind::Word);
-GT_DECOMP(0x0897006Cu, gt::game::st_0896E0EC::func_0897006C, gt::ReturnKind::Word);

@@ -52,19 +52,6 @@ private:
 
 // --- one call on this, then this itself as the result of the next call ------------------------------------------------
 
-// 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: func_N(a0) runs under a 0x10 frame with s0 = a0, then
-// v0 = s0 (this body's own argument, still in s0 after the call).
-void call_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, target, {self});
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- the bodies -----------------------------------------------------------------------------------------------------------
 
 // 0x08805774: func_08AB7754(a0..a3) runs under a 0x10 frame, then the table word 0x08D6950C and the pointer word 0x08D69524
@@ -116,12 +103,8 @@ void call_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 // 0x08B322A0: func_08C7ADF0(a0) runs under a 0x10 frame, then the byte 0x08D6916C is cleared (`sb zero` in the return's delay).
 
-// 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: one call on this, v0 = this.
-void func_08C0C3C4(Runtime &rt, AllegrexContext &ctx) { call_then_self(rt, ctx, 0x089FA424u); }
-
 } // namespace
 } // namespace new_batch_main_919_p8
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p8::name, gt::ReturnKind::kind)
-NEW919(0x08C0C3C4u, func_08C0C3C4, Word);

@@ -1,0 +1,104 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// 0x088756F0 (a0 = a pointer to the owner, a1 = a name, a2 = a qualifier): a name whose first byte is zero counts as empty; an
+// empty or absent qualifier makes the caller pass 0 and takes the owner's default through 0x0886B2F4(owner). Then a present
+// name is matched with 0x0886A950(found, name); on a hit (or without a name) the tail call 0x0886B9A4(owner, name, qualifier)
+// does the work, and when nothing matched v0 is the found pointer.
+GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, u32 owner, u32 name_argument, u32 qualifier_argument)) {
+    Frame frame(game, 0x20u);
+    u32 name = name_argument;
+    u32 qualifier = qualifier_argument;
+    if (name != 0u && u8_at(game, name) == 0u) name = 0u;
+    u32 found;
+    if (qualifier == 0u || u8_at(game, qualifier) == 0u) {
+        if (qualifier != 0u) qualifier = 0u;
+        found = func_0886B2F4(game, word(game, owner));
+    } else {
+        found = 0u;
+    }
+    if (name != 0u) {
+        if (found == 0u) {
+            frame.close();
+            return func_0886B9A4(game, word(game, owner), name, qualifier);
+        }
+        if (func_0886A950(game, found, name) == 0u) {
+            frame.close();
+            return func_0886B9A4(game, word(game, owner), name, qualifier);
+        }
+    }
+    if (found != 0u) return found;
+    frame.close();
+    return func_0886B9A4(game, word(game, owner), name, qualifier);
+}
+
+// Destructor of this: sets its vtable, frees the block at +0xC, calls vtable slot 4 of the object at +8, destroys the array
+// at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
+GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    put(game, self, 0x08CC27E8u);
+    const u32 block = word(game, self + 0xCu);
+    if (block != 0u) func_08B61FC0(game, block);
+    const u32 object = word(game, self + 8u);
+    if (object != 0u) call_virtual(game, object, 4u, {object});
+    const u32 array = word(game, self + 4u);
+    if (array != 0u) {
+        const u32 count = word(game, array - 4u);
+        const u32 end = array + count * 0x7Cu;
+        u32 element = end;
+        if (array != end) {
+            for (u32 cursor = end - 0x7Cu; ; cursor -= 0x7Cu) {
+                element = cursor;
+                call_virtual(game, element, 0u, {element});
+                if (word(game, self + 4u) == element) break;
+            }
+        }
+        func_08B61FC0(game, element - 4u);
+    }
+    put(game, self, 0x08CC2990u);
+    frame.close();
+    func_08B64654(game, self);
+}
+
+// Initialises the object at `self`: sets its vtable and field pointers, constructs four entries and two holders, then clears +0x7C.
+GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    func_08A5B828(game, self);
+    put(game, self, 0x08CD48C0u);
+    put(game, self + 0x1Cu, self + 0x10u);
+    put(game, self + 0x20u, 0u);
+    put(game, self + 0x10u, 0u);
+    put(game, self + 0x14u, 0u);
+    put(game, self + 0x18u, self + 0x10u);
+    put(game, self + 0x28u, self + 0x24u);
+    put(game, self + 0x24u, self + 0x24u);
+    put(game, self + 0x2Cu, self + 0x2Cu);
+    put(game, self + 0x30u, self + 0x2Cu);
+    func_08A76AB4(game, self + 0x34u, 0x08CF6ED8u);
+    func_08A76AB4(game, self + 0x38u, 0x08CF6ED8u);
+    func_08A76AB4(game, self + 0x3Cu, 0x08CF6ED8u);
+    func_08A76AB4(game, self + 0x40u, 0x08CF6ED8u);
+    const u32 marker = 0x08D74FD0u + 0xCu;
+    put(game, self + 0x48u, marker);
+    put(game, self + 0x44u, marker);
+    func_08B28DCC(game, self + 0x4Cu);
+    func_08A98A70(game, self + 0x74u);
+    const u32 result = func_08A98A70(game, self + 0x78u);
+    put8(game, self + 0x7Cu, 0u);
+    return result;
+}
+
+} // namespace gt::game

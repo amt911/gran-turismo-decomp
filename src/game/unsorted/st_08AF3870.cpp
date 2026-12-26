@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF3870 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -38,32 +40,34 @@ static void look_at_r301(Runtime &rt, AllegrexContext &ctx, u32 view, u32 eye, u
 
 } // namespace
 
-// Fills the result (a0): 0x08AF56D8(sp, source + 0x40, offsets + 0xC, source[+0xC]) gives four floats copied to
-// +0..+0xC; the three floats at offsets go to +0x10..+0x18 and the byte at +0x1C is cleared.
-void func_08AF5CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 offsets = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AF56D8u, {frame.at(0u), source + 0x40u, offsets + 0xCu, u8_at(rt, source + 0xCu)});
-    const float w = float_at(rt, frame.at(0u));
-    const float x = float_at(rt, frame.at(4u));
-    const float y = float_at(rt, frame.at(8u));
-    const float z = float_at(rt, frame.at(0xCu));
-    put_float(rt, result, w);
-    put_float(rt, result + 4u, x);
-    put_float(rt, result + 8u, y);
-    put_float(rt, result + 0xCu, z);
-    const float first = float_at(rt, offsets);
-    put_float(rt, result + 0x10u, first);
-    const float second = float_at(rt, offsets + 4u);
-    put_float(rt, result + 0x14u, second);
-    const float third = float_at(rt, offsets + 8u);
-    put8(rt, result + 0x1Cu, 0u);
-    put_float(rt, result + 0x18u, third);
-}
-
 } // namespace st_08AF3870
 } // namespace gt::game
 
-GT_DECOMP(0x08AF5CE4u, gt::game::st_08AF3870::func_08AF5CE4, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AF3870;
+
+// Fills the result (a0): 0x08AF56D8(sp, source + 0x40, offsets + 0xC, source[+0xC]) gives four floats copied to
+// +0..+0xC; the three floats at offsets go to +0x10..+0x18 and the byte at +0x1C is cleared.
+GT_FUNCTION(0x08AF5CE4u, func_08AF5CE4, Void, (Game &game, u32 result, u32 source, u32 offsets)) {
+    Frame frame(game, 0x20u);
+    func_08AF56D8(game, frame.at(0u), source + 0x40u, offsets + 0xCu, u8_at(game, source + 0xCu));
+    const float w = float_at(game, frame.at(0u));
+    const float x = float_at(game, frame.at(4u));
+    const float y = float_at(game, frame.at(8u));
+    const float z = float_at(game, frame.at(0xCu));
+    put_float(game, result, w);
+    put_float(game, result + 4u, x);
+    put_float(game, result + 8u, y);
+    put_float(game, result + 0xCu, z);
+    const float first = float_at(game, offsets);
+    put_float(game, result + 0x10u, first);
+    const float second = float_at(game, offsets + 4u);
+    put_float(game, result + 0x14u, second);
+    const float third = float_at(game, offsets + 8u);
+    put8(game, result + 0x1Cu, 0u);
+    put_float(game, result + 0x18u, third);
+}
+
+} // namespace gt::game

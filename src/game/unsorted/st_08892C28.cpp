@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08892C28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,39 +36,6 @@ struct HeldRegisters_r2007 {
 };
 
 } // namespace
-
-// Writes the signed halfword a1 to the bit writer at a0+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
-// then the magnitude in `width` bits. Returns what the final call returns.
-void func_08894CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 writer = argument(ctx, 0) + 0x28u;
-    s32 magnitude = static_cast<s16>(argument(ctx, 1));
-    u32 unused_argument = argument(ctx, 1);  // what the first call receives in the register the value skips
-    u32 width = 1u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        u32 negative = 0u;
-        if (magnitude < 0) {
-            magnitude = static_cast<s16>(0u - static_cast<u32>(magnitude));
-            negative = 1u;
-        }
-        u32 size_class = 0u;
-        if (magnitude >= 2) {
-            s32 step = 2;
-            for (;;) {
-                magnitude = static_cast<s16>(static_cast<u32>(magnitude) - static_cast<u32>(step));
-                width += 2u;
-                step = static_cast<s32>(1u << width);
-                if (magnitude < step) break;
-            }
-            unused_argument = static_cast<u32>(step);
-            size_class = width >> 1;
-        }
-        call(rt, ctx, 0x08B1CA60u, {writer, unused_argument, size_class, 0u, 3u});
-        call(rt, ctx, 0x08B1CA60u, {writer, 0u, negative, 0u, 1u});
-    }
-    tail_call(ctx, 0x08B1CA60u, {writer, 0u, static_cast<u32>(magnitude),
-                                 static_cast<u32>(magnitude >> 31), width});
-}
 
 // Builds a frame from an origin and two points: first axis = normalize(first - origin), third = normalize(cross of it with
 // second - origin) through 088996D8, middle = cross(third, first); translation = origin, w = 1.
@@ -109,96 +81,66 @@ void func_0889B0B0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0x38u, origin_z);
 }
 
-// self, second, b (a2), c (a3), flag (t0): checks the virtual +0x20 on self, +0x60/+0x5C on c and +0x30 on b;
-// unless the direct path is taken, builds an identity transform and calls 0x0889DEE4(b, ...); ends with 0x0889A968.
-void func_0889E01C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 b = argument(ctx, 2);
-    const u32 c = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    HeldRegisters_r2007 held(ctx);
-    held.s(0u, c);
-    held.s(1u, b);
-    held.s(2u, flag);
-    held.s(6u, self);
-    held.s(7u, second);
-    if (call_virtual(rt, ctx, self, 0x20u, {self}) == 0u) return;
-    const u32 kind_code = call_virtual(rt, ctx, c, 0x60u, {c});
-    held.fp(kind_code);
-    const u32 flags = call_virtual(rt, ctx, c, 0x5Cu, {c});
-    held.s(4u, flags);
-    const u32 mode_word = call_virtual(rt, ctx, b, 0x30u, {b});
-    held.s(3u, mode_word);
-    if (mode_word != 0u && (flags & 0x800u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    u32 pass_flag = 1u;
-    if (flag != 0u) pass_flag = flags & 1u;
-    held.s(5u, pass_flag);
-    u32 flag_out = 0u;
-    if ((flags & 0x400u) != 0u && flag != 0u) {
-        give(ctx, 1u);
-        if (kind_code == 1u && call_virtual(rt, ctx, b, 0xFCu, {b}) != 0u) flag_out = 1u;
-    } else {
-        call_virtual(rt, ctx, c, 0x10u, {c, frame.at(0x18u)});
-        bool bright = false;
-        if (kind_code == 1u) bright = mode_word != 0u || call_virtual(rt, ctx, b, 0x34u, {b}) == 0u;
-        float near_value, mid_value, low_value;
-        if (bright) {
-            near_value = float_of(0x40200000u);
-            mid_value = float_of(0x3D4CCCCDu);
-            low_value = 1.0f;
-        } else {
-            near_value = mid_value = low_value = float_of(0x3E4CCCCDu);
+} // namespace st_08892C28
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08892C28;
+
+// Writes the signed halfword a1 to the bit writer at a0+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
+// then the magnitude in `width` bits. Returns what the final call returns.
+GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, u32 a0, u32 a1)) {
+    const u32 writer = a0 + 0x28u;
+    s32 magnitude = static_cast<s16>(a1);
+    u32 unused_argument = a1;  // what the first call receives in the register the value skips
+    u32 width = 1u;
+    {
+        Frame frame(game, 0x20u);
+        u32 negative = 0u;
+        if (magnitude < 0) {
+            magnitude = static_cast<s16>(0u - static_cast<u32>(magnitude));
+            negative = 1u;
         }
-        float floor_value = 0.0f;
-        if (flag == 0u) floor_value = float_of(0x3DCCCCCDu);
-        put(rt, frame.at(0xCu), word(rt, frame.at(0x18u)));
-        put(rt, frame.at(0x14u), word(rt, frame.at(0x20u)));
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x1Cu)));
-        const float x = low_value < floor_value ? floor_value : low_value;
-        const float y = mid_value < floor_value ? floor_value : mid_value;
-        if (!(near_value < floor_value)) floor_value = near_value;
-        put_float(rt, frame.at(0u), x);
-        put_float(rt, frame.at(4u), y);
-        put_float(rt, frame.at(8u), floor_value);
-        const u32 result = call(rt, ctx, 0x0889DEE4u, {b, frame.at(0xCu), frame.at(0u)});
-        pass_flag = (result ^ 1u) & pass_flag;
-        held.s(5u, pass_flag);
-        give(ctx, flag != 0u ? 1u : result ^ 1u);
-        if (flag != 0u && kind_code == 1u && call_virtual(rt, ctx, b, 0xFCu, {b}) != 0u) flag_out = 1u;
+        u32 size_class = 0u;
+        if (magnitude >= 2) {
+            s32 step = 2;
+            for (;;) {
+                magnitude = static_cast<s16>(static_cast<u32>(magnitude) - static_cast<u32>(step));
+                width += 2u;
+                step = static_cast<s32>(1u << width);
+                if (magnitude < step) break;
+            }
+            unused_argument = static_cast<u32>(step);
+            size_class = width >> 1;
+        }
+        func_08B1CA60(game, writer, unused_argument, size_class, 0u, 3u);
+        func_08B1CA60(game, writer, 0u, negative, 0u, 1u);
     }
-    call(rt, ctx, 0x0889A968u, {self + 0x28u, second, b, flag_out, flag, (flags >> 4u) & 1u, pass_flag});
+    func_08B1CA60(game, writer, 0u, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 31), width);
 }
 
 // Under the lock at this + 4, calls 0x088A1004 on each 0x7C-byte record of the table at *(this + 0x3C) (count at this + 0x38),
 // then unlocks; v0 is the unlock's answer.
-void func_088A117C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
+GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, u32 self)) {
     const u32 lock = self + 4u;
     {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, guest::heap_lock, {lock});
-        if (s32_at(rt, self + 0x38u) > 0) {
+        Frame frame(game, 0x20u);
+        gt_libc_page_heap_heap_lock(game, lock);
+        if (s32_at(game, self + 0x38u) > 0) {
             s32 index = 0;
             u32 offset = 0u;
             do {
-                call(rt, ctx, 0x088A1004u, {word(rt, self + 0x3Cu) + offset});
+                func_088A1004(game, word(game, self + 0x3Cu) + offset);
                 ++index;
                 offset += 0x7Cu;
-            } while (index < s32_at(rt, self + 0x38u));
+            } while (index < s32_at(game, self + 0x38u));
         }
     }
-    tail_call(ctx, guest::heap_unlock, {lock});
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
 
-} // namespace st_08892C28
 } // namespace gt::game
 
-GT_DECOMP(0x08894CC8u, gt::game::st_08892C28::func_08894CC8, gt::ReturnKind::Word);
 GT_DECOMP(0x0889B0B0u, gt::game::st_08892C28::func_0889B0B0, gt::ReturnKind::Word);
-GT_DECOMP(0x0889E01Cu, gt::game::st_08892C28::func_0889E01C, gt::ReturnKind::Word);
-GT_DECOMP(0x088A117Cu, gt::game::st_08892C28::func_088A117C, gt::ReturnKind::Word);

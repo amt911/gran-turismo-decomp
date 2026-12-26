@@ -1,0 +1,99 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0880.hpp"
+#include "gt/functions/0881.hpp"
+#include "gt/functions/0896.hpp"
+#include "gt/functions/089D.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/game/typed.hpp"
+
+#include <array>
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The four floats of one row of a table of 16-byte rows: rows = trunc(table[8]), the row is table + ((index - (rows - 1)) << 4) and the floats sit at row + base + 0 / 4 / 8 / 0xC.
+inline std::array<float, 4> table_row(Game &game, u32 table, u32 index, u32 base) {
+    const u32 rows = truncated_word(float_at(game, table + 8u));
+    const u32 row = table + ((index - (rows - 1u)) << 4u) + base;
+    return {float_at(game, row), float_at(game, row + 4u), float_at(game, row + 8u), float_at(game, row + 0xCu)};
+}
+// The static all-zero-or-default record a digit window uses for a leading zero (0x08CE29F0): its floats sit at +0 / 4 / 8 / 0xC.
+inline std::array<float, 4> record_floats(Game &game, u32 row) {
+    return {float_at(game, row), float_at(game, row + 4u), float_at(game, row + 8u), float_at(game, row + 0xCu)};
+}
+
+} // namespace
+
+// func_08811E30(self, n): the elapsed-time display of the milliseconds n (a window found through self[0x178]).
+// n >= self[0x290]: bit 14 of self[0x178][0xE0] is cleared. Otherwise s = n / 1000 (nothing more when s equals self[0x294]); self[0x294] = s;
+// sp[4] is built with func_08A69B3C(sp, 0x08C98878), func_08969160(sp + 4), func_08A7BFD0(self[0x178], sp + 4, sp), w = sp[4]
+// (nothing more than gt_core_holder_destroy(sp + 4) and func_08A69D68(sp) when it is 0). When func_089DDC94(w) is not 0xA:
+// w[0xE8] = 6, func_089DE054(w, 0xA), func_089DE1BC(w, 0xA) and glyph widths func_0880E024(self + 0x224, w, i, c) with f12 = running x,
+// f13 = 0.0f for (i, c) = (6, 0x30), (4, 0x30), (8, 0x3A), (2, 0x30), (0, 0x30), x += width. Then table = self[0x224], digits of s
+// as rows at +0x300: func_089DB078(w, 0; s % 10), index 2 (s / 10 % 6), index 4 (s / 60 % 10) and index 6 (s / 600 % 10, record
+// 0x08CE29F0 when 0); finally self[0x178][0xE0] |= 0x4000.
+GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, u32 self, u32 n)) {
+    Frame frame(game, 0x40u);
+    if (!(n < word(game, self + 0x290u))) {
+        const u32 overlay = word(game, self + 0x178u);
+        const u32 flags = word(game, overlay + 0xE0u) & ~0x4000u;
+        put(game, overlay + 0xE0u, flags);
+        return;
+    }
+    const u32 high = high_product(n, 0x10624DD3u);
+    const u32 seconds = high >> 6u;
+    if (seconds == word(game, self + 0x294u)) return;
+    const u32 overlay = word(game, self + 0x178u);
+    put(game, self + 0x294u, seconds);
+    const u32 record = frame.at(4u);
+    func_08A69B3C(game, frame.at(0u), 0x08C98878u);
+    func_08969160(game, record);
+    func_08A7BFD0(game, overlay, record, frame.at(0u));
+    const u32 window = word(game, record);
+    gt_core_holder_destroy(game, record);
+    func_08A69D68(game, frame.at(0u));
+    if (window == 0u) return;
+    const u32 list = self + 0x224u;
+    if (func_089DDC94(game, window) != 0xAu) {
+        put(game, window + 0xE8u, 6u);
+        func_089DE054(game, window, 0xAu);
+        func_089DE1BC(game, window, 0xAu);
+        const auto glyph = [&](float at, u32 slot, u32 code) {
+            return func_0880E024(game, list, window, slot, code, at, 0.0f);
+        };
+        float x = glyph(0.0f, 6u, 0x30u) + 0.0f;
+        x = x + glyph(x, 4u, 0x30u);
+        x = x + glyph(x, 8u, 0x3Au);
+        x = x + glyph(x, 2u, 0x30u);
+        (void)glyph(x, 0u, 0x30u);
+    }
+    const u32 tens = seconds / 10u;
+    {
+        const auto f = table_row(game, word(game, list), seconds - 10u * tens, 0x300u);
+        func_089DB078(game, window, 0u, f[0], f[1], f[2], f[3]);
+    }
+    const u32 hundreds = tens / 6u;
+    {
+        const auto f = table_row(game, word(game, list), tens - 6u * hundreds, 0x300u);
+        func_089DB078(game, window, 2u, f[0], f[1], f[2], f[3]);
+    }
+    const u32 thousands = hundreds / 10u;
+    {
+        const auto f = table_row(game, word(game, list), hundreds - 10u * thousands, 0x300u);
+        func_089DB078(game, window, 4u, f[0], f[1], f[2], f[3]);
+    }
+    const u32 last = thousands - 10u * (thousands / 10u);
+    std::array<float, 4> f;
+    if (last != 0u) f = table_row(game, word(game, list), last, 0x300u);
+    else f = record_floats(game, 0x08CE29F0u);
+    func_089DB078(game, window, 6u, f[0], f[1], f[2], f[3]);
+    const u32 flags = word(game, word(game, self + 0x178u) + 0xE0u) | 0x4000u;
+    put(game, word(game, self + 0x178u) + 0xE0u, flags);
+}
+
+} // namespace gt::game

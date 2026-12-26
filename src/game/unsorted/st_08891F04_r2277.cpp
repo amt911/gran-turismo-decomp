@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08891F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -108,142 +112,39 @@ void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// (self, mode): mode 0 empties the slot self[record.index] of every record in the table at 0x08CDF80C and drops the node
-// at +0x80. Any other mode creates a node per record, plus one for the string at 0x08CB3374 kept at +0x80, and files
-// each in the map at +0x68 (the end marker is self+0x6C).
-void func_08AACE40(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kRecordTable = 0x08CDF80Cu;
-    const u32 self = argument(ctx, 0);
-    const u32 mode = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0xB0u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x80u}, {17u, 0x84u}, {18u, 0x88u}, {19u, 0x8Cu}, {20u, 0x90u},
-                                       {21u, 0x94u}, {22u, 0x98u}, {23u, 0x9Cu}, {30u, 0xA0u}, {31u, 0xA4u}});
-    const auto restore = [&] {
-        restore_saved_r2277(rt, ctx, frame,
-                            {{16u, 0x80u}, {17u, 0x84u}, {18u, 0x88u}, {19u, 0x8Cu}, {20u, 0x90u},
-                             {21u, 0x94u}, {22u, 0x98u}, {23u, 0x9Cu}, {30u, 0xA0u}, {31u, 0xA4u}});
-    };
+} // namespace st_08891F04_r2277
+} // namespace gt::game
 
-    if (mode == 0u) {
-        if (word(rt, kRecordTable + 4u) != 0u) {
-            const u32 holder = frame.at(0x10u);
-            u32 record = kRecordTable;
-            for (;;) {
-                const u32 slot = self + word(rt, record) * 4u;
-                call(rt, ctx, 0x08A69798u, {holder, 0u});
-                call(rt, ctx, 0x08A6A23Cu, {slot, holder});
-                call(rt, ctx, 0x08A69D68u, {holder});
-                const u32 next_name = word(rt, record + 0x10u);
-                record += 0xCu;
-                if (next_name == 0u) break;
-            }
-        }
-        call(rt, ctx, 0x08A69D3Cu, {word(rt, self + 0x80u)});
-        restore();
-        return;
-    }
+namespace gt::game {
 
-    const u32 map = self + 0x68u;
-    const u32 map_end = self + 0x6Cu;
-    const u32 end_slot = frame.at(0x70u);
-    put(rt, end_slot, map_end);
-    u32 name = word(rt, kRecordTable + 4u);
-    if (name != 0u) {
-        const u32 holder = frame.at(0x24u);
-        const u32 key = frame.at(0x3Cu);
-        u32 record = kRecordTable;
-        do {
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x28u), name, frame.at(0xFu)});
-            const u32 created = call(rt, ctx, 0x08A69520u, {0xCu});
-            const u32 record_index = word(rt, record);
-            put(rt, created, 0u);
-            call(rt, ctx, 0x08B88F44u, {created + 4u, frame.at(0x28u)});
-            put(rt, created + 8u, record_index);
-            release_string_r2277(rt, ctx, word(rt, frame.at(0x28u)), frame.at(0xAu));
-            const u32 slot = self + word(rt, record) * 4u;
-            call(rt, ctx, 0x08A69798u, {holder, created});
-            call(rt, ctx, 0x08A6A23Cu, {slot, holder});
-            call(rt, ctx, 0x08A69D68u, {holder});
-
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x20u), word(rt, record + 4u), frame.at(0xEu)});
-            call(rt, ctx, 0x08B88F44u, {key, frame.at(0x20u)});
-            const u32 first_data = word(rt, frame.at(0x20u));
-            put(rt, frame.at(0x40u), call(rt, ctx, 0x08B29E88u, {0u, first_data, word(rt, first_data - 0xCu)}));
-            release_string_r2277(rt, ctx, word(rt, frame.at(0x20u)), frame.at(9u));
-            const u32 first_node = map_node_r2277(rt, ctx, map, end_slot, key, frame.at(0x40u), frame.at(0x5Cu),
-                                                  frame.at(0x2Cu), frame.at(0x30u), frame.at(8u));
-            put(rt, first_node + 0x18u, created);
-            release_string_r2277(rt, ctx, word(rt, key), frame.at(7u));
-
-            call(rt, ctx, 0x08B85EB8u, {frame.at(0x1Cu), word(rt, record + 8u), frame.at(0xDu)});
-            call(rt, ctx, 0x08B88F44u, {key, frame.at(0x1Cu)});
-            const u32 second_data = word(rt, frame.at(0x1Cu));
-            put(rt, frame.at(0x40u), call(rt, ctx, 0x08B29E88u, {0u, second_data, word(rt, second_data - 0xCu)}));
-            release_string_r2277(rt, ctx, word(rt, frame.at(0x1Cu)), frame.at(6u));
-            const u32 second_node = map_node_r2277(rt, ctx, map, end_slot, key, frame.at(0x40u), frame.at(0x50u),
-                                                   frame.at(0x30u), frame.at(0x2Cu), frame.at(5u));
-            put(rt, second_node + 0x18u, created);
-            release_string_r2277(rt, ctx, word(rt, key), frame.at(4u));
-
-            name = word(rt, record + 0x10u);
-            record += 0xCu;
-        } while (name != 0u);
-    }
-
-    call(rt, ctx, 0x08B85EB8u, {frame.at(0x18u), 0x08CB3374u, frame.at(0xCu)});
-    const u32 extra = call(rt, ctx, 0x08A69520u, {0xCu});
-    put(rt, extra, 0u);
-    call(rt, ctx, 0x08B88F44u, {extra + 4u, frame.at(0x18u)});
-    put(rt, extra + 8u, 0x1Au);
-    const u32 extra_name = word(rt, frame.at(0x18u));
-    put(rt, self + 0x80u, extra);
-    release_string_r2277(rt, ctx, extra_name, frame.at(3u));
-    call(rt, ctx, 0x08A69638u, {word(rt, self + 0x80u)});
-
-    const u32 extra_key = frame.at(0x34u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(0x14u), 0x08CB3374u, frame.at(0xBu)});
-    call(rt, ctx, 0x08B88F44u, {extra_key, frame.at(0x14u)});
-    const u32 extra_data = word(rt, frame.at(0x14u));
-    put(rt, frame.at(0x38u), call(rt, ctx, 0x08B29E88u, {0u, extra_data, word(rt, extra_data - 0xCu)}));
-    release_string_r2277(rt, ctx, word(rt, frame.at(0x14u)), frame.at(2u));
-    const u32 extra_node = map_node_r2277(rt, ctx, map, end_slot, extra_key, frame.at(0x38u), frame.at(0x44u),
-                                          frame.at(0x2Cu), frame.at(0x30u), frame.at(1u));
-    put(rt, extra_node + 0x18u, word(rt, self + 0x80u));
-    release_string_r2277(rt, ctx, word(rt, extra_key), frame.at(0u));
-    restore();
-}
+using namespace structured;
+using namespace st_08891F04_r2277;
 
 // Formats a number (a0, a1 = its two words; a3 = decimals) into the buffer (t0, size t1), then rewrites it with a '.'
 // before the decimals and, when a group size (a2) is given, a ',' between groups; the text is built backwards on the
 // stack and copied back.
-void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    const s32 group = signed_of(argument(ctx, 2));
-    const s32 decimals = signed_of(argument(ctx, 3));
-    const u32 buffer = argument(ctx, 4);
-    const u32 size = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
+GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s32 group, s32 decimals, u32 buffer, u32 size)) {
+    Frame frame(game, 0xA0u);
     // The caller's registers stay in the frame: a text buffer that reaches up here reads them.
-    const Saved saved(rt, ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
-    call(rt, ctx, 0x08B3767Cu, {buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high});
-    const s32 length = signed_of(call(rt, ctx, 0x08B35F60u, {buffer}));
-    put8(rt, frame.at(0x7Fu), 0u);
+    const Saved saved(game.rt, game.ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
+    gt_libc_snprintf(game, buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high);
+    const s32 length = signed_of(gt_libc_strlen(game, buffer));
+    put8(game, frame.at(0x7Fu), 0u);
     s32 position = 0x7E;
     if (length > 0) {
         u32 source = buffer + static_cast<u32>(length) - 1u;
         u32 index = 1u - static_cast<u32>(decimals);  // wraps like the original's
         s32 copied = 0;
         do {
-            put8(rt, frame.at(static_cast<u32>(position)), u8_at(rt, source));
+            put8(game, frame.at(static_cast<u32>(position)), u8_at(game, source));
             ++copied;
             s32 next = position - 1;
-            if (copied < length && s8_at(rt, source - 1u) != '-') {
+            if (copied < length && s8_at(game, source - 1u) != '-') {
                 if (decimals != 0 && decimals == copied) {
-                    put8(rt, frame.at(static_cast<u32>(next)), '.');
+                    put8(game, frame.at(static_cast<u32>(next)), '.');
                     next = position - 2;
                 } else if (group != 0 && remainder(signed_of(index), group) == 0) {
-                    put8(rt, frame.at(static_cast<u32>(next)), ',');
+                    put8(game, frame.at(static_cast<u32>(next)), ',');
                     next = position - 2;
                 }
             }
@@ -258,21 +159,18 @@ void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
         const u32 zeros = static_cast<u32>(decimals) - static_cast<u32>(length);
         if (signed_of(zeros) > 0) {
             for (u32 index = 0u; index != zeros; ++index) {
-                put8(rt, frame.at(static_cast<u32>(position)), '0');
+                put8(game, frame.at(static_cast<u32>(position)), '0');
                 --position;
             }
         }
-        put8(rt, frame.at(static_cast<u32>(position - 1)), '0');
-        put8(rt, frame.at(static_cast<u32>(position)), '.');
+        put8(game, frame.at(static_cast<u32>(position - 1)), '0');
+        put8(game, frame.at(static_cast<u32>(position)), '.');
         position -= 2;
     }
-    call(rt, ctx, 0x08B7C830u, {buffer, frame.at(static_cast<u32>(position + 1)), size});
+    func_08B7C830(game, buffer, frame.at(static_cast<u32>(position + 1)), size);
     // v0 stays as the last call left it.
 }
 
-} // namespace st_08891F04_r2277
 } // namespace gt::game
 
 GT_DECOMP(0x08891F04u, gt::game::st_08891F04_r2277::func_08891F04, gt::ReturnKind::Word);
-GT_DECOMP(0x08AACE40u, gt::game::st_08891F04_r2277::func_08AACE40, gt::ReturnKind::Void);
-GT_DECOMP(0x08ABE3A4u, gt::game::st_08891F04_r2277::func_08ABE3A4, gt::ReturnKind::Word);

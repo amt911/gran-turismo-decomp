@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088D5028 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -35,32 +38,31 @@ static void copy_words_r380(Runtime &rt, u32 destination, u32 source, u32 size) 
 
 } // namespace
 
-// (self) -> float: 0 unless self->+0x14 is set and the byte at self+0x1E is non-zero; then 0x088FE518(inner), and when
-// that is non-zero its result is tail-called into 0x088FB028 (otherwise 0 in f0 and v0).
-void func_088DA460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 inner = word(rt, self + 0x14u);
-    give(ctx, self);
-    give_float(ctx, 0.0f);
-    if (inner == 0u) return;
-    if (u8_at(rt, self + 0x1Eu) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x088FE518u, {inner});
-    }
-    if (object == 0u) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    give(ctx, object);
-    tail_call(ctx, 0x088FB028u, {object});
-}
-
 } // namespace st_088D5028
 } // namespace gt::game
 
-GT_DECOMP(0x088DA460u, gt::game::st_088D5028::func_088DA460, gt::ReturnKind::Float);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_088D5028;
+
+// (self) -> float: 0 unless self->+0x14 is set and the byte at self+0x1E is non-zero; then 0x088FE518(inner), and when
+// that is non-zero its result is tail-called into 0x088FB028 (otherwise 0 in f0 and v0).
+GT_FUNCTION(0x088DA460u, func_088DA460, Float, (Game &game, u32 self)) {
+    const u32 inner = word(game, self + 0x14u);
+    if (inner == 0u) return 0.0f;
+    if (u8_at(game, self + 0x1Eu) == 0u) {
+        return 0.0f;
+    }
+    u32 object;
+    {
+        Frame frame(game, 0x10u);
+        object = func_088FE518(game, inner);
+    }
+    if (object == 0u) {
+        return 0.0f;
+    }
+    return func_088FB028(game, object);
+}
+
+} // namespace gt::game

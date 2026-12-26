@@ -5,6 +5,7 @@
 
 #include "probes.hpp"
 
+#include "direct_call.hpp"
 #include "psprecomp/common.hpp"
 
 #include <cstdlib>
@@ -65,6 +66,7 @@ void add_probe(psprecomp::Runtime &runtime, std::uint32_t address, std::string n
     }
     g_probes[address] = Probe{original, std::move(name)};
     runtime.register_function(address, &probe_trampoline, "probe:" + g_probes[address].name);
+    gt::hold_direct_calls(address, true);  // the probe counts the calls of decompiled callers too
 }
 
 } // namespace

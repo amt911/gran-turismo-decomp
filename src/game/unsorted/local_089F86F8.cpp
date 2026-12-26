@@ -1,0 +1,97 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/089D.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08AA.hpp"
+#include "gt/functions/08AE.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Packs four colour channels into one word: red in the low byte, then green, blue and alpha.
+void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u32 alpha) {
+    put(game, address, (red & 0xFFu) | ((green & 0xFFu) << 8) | ((blue & 0xFFu) << 16) | (alpha << 24));
+}
+
+} // namespace
+
+// Constructor of the object: writes the vtable 0x08CC7C38 and the slot +0x38 = 0x08CC7E24, runs 0x08BE5B74 on the array at
+// +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
+GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CC7C38u);
+    put(game, object + 0x38u, 0x08CC7E24u);
+    const u32 end = word(game, object + 0xACu);
+    func_08BE5B74(game, word(game, object + 0xA8u), end, frame.at(0u));
+    const u32 data = word(game, object + 0xA8u);
+    word(game, object + 0xB0u);
+    if (data != 0u) func_08A5BC54(game, data);
+    return func_089D8D30(game, object);
+}
+
+// Stores the four channels as the colour word at +0x44 of the object.
+GT_FUNCTION(0x08A4CE88u, func_08A4CE88, Void, (Game &game, u32 object, u32 red, u32 green, u32 blue, u32 alpha)) {
+    put_packed_colour(game, object + 0x44u, red, green, blue, alpha);
+}
+
+// Stores the four channels as the colour word at +0x3C of the object.
+GT_FUNCTION(0x08A4D6C8u, func_08A4D6C8, Void, (Game &game, u32 object, u32 red, u32 green, u32 blue, u32 alpha)) {
+    put_packed_colour(game, object + 0x3Cu, red, green, blue, alpha);
+}
+
+// Stores the four channels as the colour word at +0x40 of the object.
+GT_FUNCTION(0x08A4D6F4u, func_08A4D6F4, Void, (Game &game, u32 object, u32 red, u32 green, u32 blue, u32 alpha)) {
+    put_packed_colour(game, object + 0x40u, red, green, blue, alpha);
+}
+
+// Reads 4 bytes through the stream's virtual slot 0x110 and stores them in *out as a big-endian word (zero first).
+GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, u32 out)) {
+    Frame frame(game, 0x20u);
+    call_virtual(game, stream, 0x110u, {stream, frame.at(0u), 4u});
+    put(game, out, 0u);
+    u32 value = 0u;
+    for (u32 i = 0u; i < 4u; ++i) value = (value << 8) | u8_at(game, frame.at(i));
+    put(game, out, value);
+}
+
+// Walks the chain from object+0x1C; every node whose (s32)word(+8) >> shift equals the key goes to 0x08AE740C.
+// Gives what the last step left: that call's result, or the end-of-chain test.
+GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, u32 object, u32 key, u32 shift)) {
+    Frame frame(game, 0x10u);
+    const u32 link = word(game, object + 0x1Cu);
+    u32 result = s32_at(game, link + 8u) < 0 ? 1u : 0u;
+    u32 node = result == 0u ? link : 0u;
+    while (node != 0u) {
+        const u32 next = word(game, node + 4u);
+        const u32 value = static_cast<u32>(s32_at(game, node + 8u) >> (shift & 31u));
+        result = s32_at(game, next + 8u) < 0 ? 1u : 0u;
+        const u32 following = result == 0u ? next : 0u;
+        if (value == key) result = func_08AE740C(game, node);
+        node = following;
+    }
+    return result;
+}
+
+// Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs 0x08C7B160 first,
+// 1 closes only the second. Clears the state.
+GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
+    constexpr u32 state_address = 0x08D68CFCu;
+    Frame frame(game, 0x10u);
+    const u32 state = word(game, state_address);
+    if (state == 1u || state == 2u || state == 3u) {
+        if (state == 3u) call_address(game, 0x08C7B160u, {});
+        if (state != 1u) call_address(game, 0x08C7B158u, {0x08CB5400u, 0u, 0u});
+        call_address(game, 0x08C7B158u, {0x08CB541Cu, 0u, 0u});
+    }
+    put(game, state_address, 0u);
+}
+
+} // namespace gt::game

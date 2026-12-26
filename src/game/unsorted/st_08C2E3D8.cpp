@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08C2E3D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/functions/08C3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,107 +33,97 @@ static u32 checked_container_203(Runtime &rt, AllegrexContext &ctx, u32 holder) 
 
 } // namespace
 
+} // namespace st_08C2E3D8
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08C2E3D8;
+
 // Insertion sort of the 4-byte holders in [first, last); the owner's virtual +8 says whether an element goes before the
 // first one. Arguments: first, last, owner.
-void func_08C2E7C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    const u32 owner = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, u32 first, u32 last, u32 owner)) {
+    Frame frame(game, 0x40u);
     if (last == first) return;
     const u32 held = frame.at(4u);
     for (u32 current = first + 4u; current != last; current += 4u) {
-        call(rt, ctx, 0x08A76ABCu, {held, current});
-        const u32 goes_first = call_virtual(rt, ctx, owner, 8u, {owner, held, first});
-        give(ctx, current - first);
+        func_08A76ABC(game, held, current);
+        const u32 goes_first = call_virtual(game, owner, 8u, {owner, held, first}).v0;
         if (goes_first != 0u) {
             const s32 count = signed_of(current - first) >> 2;
             u32 target = current;
             u32 source = current;
             for (s32 moved = 0; moved < count; ++moved) {
                 source -= 4u;
-                if (target != source) call(rt, ctx, guest::holder_reset, {target, word(rt, source)});
+                if (target != source) gt_core_holder_reset(game, target, word(game, source));
                 target -= 4u;
             }
-            if (first != held) call(rt, ctx, guest::holder_reset, {first, word(rt, held)});
+            if (first != held) gt_core_holder_reset(game, first, word(game, held));
         } else {
             const u32 copy = frame.at(0u);
-            call(rt, ctx, 0x08A76ABCu, {copy, held});
-            call(rt, ctx, 0x08C2E724u, {current, copy, owner});
-            call(rt, ctx, guest::holder_destroy, {copy});
+            func_08A76ABC(game, copy, held);
+            func_08C2E724(game, current, copy, owner);
+            gt_core_holder_destroy(game, copy);
         }
-        call(rt, ctx, guest::holder_destroy, {held});
+        gt_core_holder_destroy(game, held);
     }
 }
 
 // Insertion sort of [first, last): up to 16 holders in one call of 0x08C2E7C4, else the first 16 that way and each later
 // one placed with 0x08C2E724. Arguments: first, last, owner.
-void func_08C2E8F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    const u32 owner = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, u32 first, u32 last, u32 owner)) {
+    Frame frame(game, 0x30u);
     if ((signed_of(last - first) >> 2) < 17) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08C2E7C4u, {first, last, owner});
+        func_08C2E7C4(game, first, last, owner);
         return;
     }
     u32 current = first + 0x40u;
-    give(ctx, 0u);
-    call(rt, ctx, 0x08C2E7C4u, {first, current, owner});
+    func_08C2E7C4(game, first, current, owner);
     const u32 copy = frame.at(0u);
     while (current != last) {
-        call(rt, ctx, 0x08A76ABCu, {copy, current});
-        call(rt, ctx, 0x08C2E724u, {current, copy, owner});
+        func_08A76ABC(game, copy, current);
+        func_08C2E724(game, current, copy, owner);
         current += 4u;
-        call(rt, ctx, guest::holder_destroy, {copy});
+        gt_core_holder_destroy(game, copy);
     }
 }
 
 // Sifts `holder` up the heap of 4-byte holders at `array` from slot `size` while it is above `top`; the comparator's
 // virtual +8 decides. Arguments: array, size, top, holder, comparator.
-void func_08C2EA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = argument(ctx, 0);
-    const u32 size = argument(ctx, 1);
-    const s32 top = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    const u32 comparator = argument(ctx, 4);
+GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, u32 array, u32 size, s32 top, u32 holder, u32 comparator)) {
     u32 slot = array + size * 4u;
     {
-        GuestFrame frame(ctx, 0x20u);
+        Frame frame(game, 0x20u);
         u32 parent = static_cast<u32>(signed_of(size - 1u) / 2);
         u32 hole = size;
         u32 result = (size - 1u) + ((size - 1u) >> 31);
         if (top < signed_of(size)) {
             for (;;) {
                 slot = array + parent * 4u;
-                const u32 goes_down = call_virtual(rt, ctx, comparator, 8u, {comparator, slot, holder});
+                const u32 goes_down = call_virtual(game, comparator, 8u, {comparator, slot, holder}).v0;
                 const u32 hole_slot = array + hole * 4u;
                 if (goes_down == 0u) {
                     slot = hole_slot;
                     result = 0u;
                     break;
                 }
-                if (hole_slot != slot) call(rt, ctx, guest::holder_reset, {hole_slot, word(rt, slot)});
+                if (hole_slot != slot) gt_core_holder_reset(game, hole_slot, word(game, slot));
                 hole = parent;
                 result = static_cast<u32>(signed_of(parent - 1u) / 2);
                 if (top >= signed_of(hole)) break;
                 parent = result;
             }
         }
-        give(ctx, result);
     }
-    if (holder != slot) tail_call(ctx, guest::holder_reset, {slot, word(rt, holder)});
+    if (holder != slot) gt_core_holder_reset(game, slot, word(game, holder));
 }
 
 // Heap sort of the holders in [first, last): the top goes to the end and 0x08C2EB94 sifts the displaced one into the
 // smaller heap. Arguments: first, last, comparator. Returns 1.
-void func_08C2ECE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    u32 last = argument(ctx, 1);
-    const u32 comparator = argument(ctx, 2);
+GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, u32 first, u32 last, u32 comparator)) {
     const u32 bytes = last - first;
-    GuestFrame frame(ctx, 0x30u);
+    Frame frame(game, 0x30u);
     if ((signed_of(bytes) >> 2) >= 2) {
         const u32 value = frame.at(0u);
         const u32 held = frame.at(4u);
@@ -135,26 +132,21 @@ void func_08C2ECE8(Runtime &rt, AllegrexContext &ctx) {
         do {
             last -= 4u;
             count = signed_of(remaining) >> 2;
-            call(rt, ctx, 0x08A76ABCu, {held, last});
+            func_08A76ABC(game, held, last);
             remaining -= 4u;
-            if (last != first) call(rt, ctx, guest::holder_reset, {last, word(rt, first)});
-            call(rt, ctx, 0x08A76ABCu, {value, held});
-            call(rt, ctx, 0x08C2EB94u, {first, 0u, static_cast<u32>(count), value, comparator});
-            call(rt, ctx, guest::holder_destroy, {value});
-            call(rt, ctx, guest::holder_destroy, {held});
+            if (last != first) gt_core_holder_reset(game, last, word(game, first));
+            func_08A76ABC(game, value, held);
+            func_08C2EB94(game, first, 0u, static_cast<u32>(count), value, comparator);
+            gt_core_holder_destroy(game, value);
+            gt_core_holder_destroy(game, held);
         } while (count >= 2);
     }
-    give(ctx, 1u);
 }
 
 // Partial sort of holders: heaps [first, middle), lets every later element that compares before the top replace it, then
 // heap sorts the range. Arguments: first, middle, last, comparator (virtual +8).
-void func_08C2EDC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    const u32 comparator = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, u32 first, u32 middle, u32 last, u32 comparator)) {
+    Frame frame(game, 0x40u);
     const s32 count = signed_of(middle - first) >> 2;
     const u32 size = static_cast<u32>(count);
     if (count >= 2) {
@@ -162,9 +154,9 @@ void func_08C2EDC4(Runtime &rt, AllegrexContext &ctx) {
         const u32 value = frame.at(4u);
         u32 slot = first + parent * 4u;
         for (u32 done = 0u;; ++done) {
-            call(rt, ctx, 0x08A76ABCu, {value, slot});
-            call(rt, ctx, 0x08C2EB94u, {first, parent - done, size, value, comparator});
-            call(rt, ctx, guest::holder_destroy, {value});
+            func_08A76ABC(game, value, slot);
+            func_08C2EB94(game, first, parent - done, size, value, comparator);
+            gt_core_holder_destroy(game, value);
             if (parent == done) break;
             slot -= 4u;
         }
@@ -173,134 +165,114 @@ void func_08C2EDC4(Runtime &rt, AllegrexContext &ctx) {
         const u32 held = frame.at(8u);
         u32 current = middle;
         do {
-            if (call_virtual(rt, ctx, comparator, 8u, {comparator, current, first}) != 0u) {
+            if (call_virtual(game, comparator, 8u, {comparator, current, first}).v0 != 0u) {
                 const u32 value = frame.at(0u);
-                call(rt, ctx, 0x08A76ABCu, {held, current});
-                if (current != first) call(rt, ctx, guest::holder_reset, {current, word(rt, first)});
-                call(rt, ctx, 0x08A76ABCu, {value, held});
-                call(rt, ctx, 0x08C2EB94u, {first, 0u, size, value, comparator});
-                call(rt, ctx, guest::holder_destroy, {value});
-                call(rt, ctx, guest::holder_destroy, {held});
+                func_08A76ABC(game, held, current);
+                if (current != first) gt_core_holder_reset(game, current, word(game, first));
+                func_08A76ABC(game, value, held);
+                func_08C2EB94(game, first, 0u, size, value, comparator);
+                gt_core_holder_destroy(game, value);
+                gt_core_holder_destroy(game, held);
             }
             current += 4u;
         } while (current < last);
     }
-    call(rt, ctx, 0x08C2ECE8u, {first, middle, comparator});
+    func_08C2ECE8(game, first, middle, comparator);
 }
 
 // Builds a 0x24-byte object from a tag and two word pairs, wraps it in a holder and hands it to `self`.
 // Arguments: self, tag, first pair, second pair.
-void func_08C2F6A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 tag = argument(ctx, 1);
-    const u32 first_pair = argument(ctx, 2);
-    const u32 second_pair = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, u32 self, u32 tag, u32 first_pair, u32 second_pair)) {
+    Frame frame(game, 0x40u);
     const u32 name = frame.at(8u);
     const u32 shared = frame.at(4u);
-    const u32 first_low = word(rt, first_pair);
-    const u32 first_high = word(rt, first_pair + 4u);
-    const u32 second_low = word(rt, second_pair);
-    const u32 second_high = word(rt, second_pair + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {name, tag, first_pair, second_pair});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A80214u, {object, name});
-    put(rt, object, 0x08CD47B8u);
-    put(rt, object + 0x18u, first_high);
-    put(rt, object + 0x14u, first_low);
-    put(rt, object + 0x20u, second_high);
-    put(rt, object + 0x1Cu, second_low);
-    give(ctx, first_high);
-    call(rt, ctx, 0x08A69D68u, {name, first_low, 0x08B80000u});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {shared, frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {self, shared});
-    call(rt, ctx, guest::holder_destroy, {shared});
+    const u32 first_low = word(game, first_pair);
+    const u32 first_high = word(game, first_pair + 4u);
+    const u32 second_low = word(game, second_pair);
+    const u32 second_high = word(game, second_pair + 4u);
+    func_08A69B3C(game, name, tag);
+    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    func_08A80214(game, object, name);
+    put(game, object, 0x08CD47B8u);
+    put(game, object + 0x18u, first_high);
+    put(game, object + 0x14u, first_low);
+    put(game, object + 0x20u, second_high);
+    put(game, object + 0x1Cu, second_low);
+    func_08A69D68(game, name);
+    put(game, frame.at(0u), object);
+    func_08A5D414(game, shared, frame.at(0u));
+    func_08A7C5C8(game, self, shared);
+    gt_core_holder_destroy(game, shared);
 }
 
 // Releases the library strings held in the 4-byte entries [first, last).
-void func_08C309E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
+GT_FUNCTION(0x08C309E8u, func_08C309E8, Void, (Game &game, u32 first, u32 last)) {
+    Frame frame(game, 0x30u);
     for (u32 entry = first; entry != last; entry += 4u) {
-        const u32 text = word(rt, entry);
-        give(ctx, text);
-        release_text_203(rt, ctx, text, frame.at(0u));
+        const u32 text = word(game, entry);
+        release_text_203(game.rt, game.ctx, text, frame.at(0u));
     }
 }
 
 // Reads a count and that many key/value string pairs from `stream` into the container held at `holder`, creating it when
 // there is none; an existing one may refuse them (virtual +0x90). Arguments: unused, stream, holder. Returns 0.
-void func_08C32D1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
+GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, u32, u32 stream, u32 holder)) {
+    Frame frame(game, 0x40u);
     const u32 count_slot = frame.at(8u);
-    call(rt, ctx, 0x08C319D8u, {stream, count_slot});
-    const u32 existing = word(rt, holder);
+    func_08C319D8(game, stream, count_slot);
+    const u32 existing = word(game, holder);
     if (existing == 0u) {
         const u32 made = frame.at(4u);
-        call(rt, ctx, 0x08A813F4u, {made});
-        if (holder != made) call(rt, ctx, guest::holder_reset, {holder, word(rt, made)});
-        call(rt, ctx, guest::holder_destroy, {made});
+        func_08A813F4(game, made);
+        if (holder != made) gt_core_holder_reset(game, holder, word(game, made));
+        gt_core_holder_destroy(game, made);
         const u32 key = frame.at(0xCu);
         const u32 value = frame.at(0x10u);
-        for (u32 index = 0u; index < word(rt, count_slot); ++index) {
-            call(rt, ctx, 0x08A76AA0u, {key});
-            call(rt, ctx, 0x08A76AA0u, {value});
-            call(rt, ctx, 0x08C32AD4u, {stream, key});
-            call(rt, ctx, 0x08C32AD4u, {stream, value});
-            const u32 container = checked_container_203(rt, ctx, holder);
-            call_virtual(rt, ctx, container, 0xA0u, {container, key, value});
-            call(rt, ctx, guest::holder_destroy, {value});
-            call(rt, ctx, guest::holder_destroy, {key});
+        for (u32 index = 0u; index < word(game, count_slot); ++index) {
+            func_08A76AA0(game, key);
+            func_08A76AA0(game, value);
+            func_08C32AD4(game, stream, key);
+            func_08C32AD4(game, stream, value);
+            const u32 container = checked_container_203(game.rt, game.ctx, holder);
+            call_virtual(game, container, 0xA0u, {container, key, value});
+            gt_core_holder_destroy(game, value);
+            gt_core_holder_destroy(game, key);
         }
-    } else if (call_virtual(rt, ctx, existing, 0x90u, {existing}) == 0u) {
+    } else if (call_virtual(game, existing, 0x90u, {existing}).v0 == 0u) {
         const u32 key = frame.at(0xCu);
         const u32 value = frame.at(0x10u);
-        for (u32 index = 0u; index < word(rt, count_slot); ++index) {
-            call(rt, ctx, 0x08A76AA0u, {key});
-            call(rt, ctx, 0x08A76AA0u, {value});
-            call(rt, ctx, 0x08C32AD4u, {stream, key});
-            call(rt, ctx, 0x08C32AD4u, {stream, value});
-            call(rt, ctx, guest::holder_destroy, {value});
-            call(rt, ctx, guest::holder_destroy, {key});
+        for (u32 index = 0u; index < word(game, count_slot); ++index) {
+            func_08A76AA0(game, key);
+            func_08A76AA0(game, value);
+            func_08C32AD4(game, stream, key);
+            func_08C32AD4(game, stream, value);
+            gt_core_holder_destroy(game, value);
+            gt_core_holder_destroy(game, key);
         }
     } else {
         const u32 found = frame.at(0u);
         const u32 value = frame.at(0xCu);
         const u32 key = frame.at(0x10u);
-        for (u32 index = 0u; index < word(rt, count_slot); ++index) {
-            call(rt, ctx, 0x08A76AA0u, {key});
-            call(rt, ctx, 0x08A76AA0u, {value});
-            call(rt, ctx, 0x08C32AD4u, {stream, key});
-            const u32 container = checked_container_203(rt, ctx, holder);
-            call_virtual(rt, ctx, container, 0xA4u, {found, container, key});
-            call(rt, ctx, guest::holder_reset, {value, word(rt, found)});
-            call(rt, ctx, guest::holder_destroy, {found});
-            if (word(rt, value) != 0u) {
-                call(rt, ctx, 0x08C32AD4u, {stream, value});
+        for (u32 index = 0u; index < word(game, count_slot); ++index) {
+            func_08A76AA0(game, key);
+            func_08A76AA0(game, value);
+            func_08C32AD4(game, stream, key);
+            const u32 container = checked_container_203(game.rt, game.ctx, holder);
+            call_virtual(game, container, 0xA4u, {found, container, key});
+            gt_core_holder_reset(game, value, word(game, found));
+            gt_core_holder_destroy(game, found);
+            if (word(game, value) != 0u) {
+                func_08C32AD4(game, stream, value);
             } else {
-                call(rt, ctx, 0x08C32AD4u, {stream, value});
-                const u32 target = checked_container_203(rt, ctx, holder);
-                call_virtual(rt, ctx, target, 0xA0u, {target, key, value});
+                func_08C32AD4(game, stream, value);
+                const u32 target = checked_container_203(game.rt, game.ctx, holder);
+                call_virtual(game, target, 0xA0u, {target, key, value});
             }
-            call(rt, ctx, guest::holder_destroy, {value});
-            call(rt, ctx, guest::holder_destroy, {key});
+            gt_core_holder_destroy(game, value);
+            gt_core_holder_destroy(game, key);
         }
     }
-    give(ctx, 0u);
+    return 0u;
 }
 
-} // namespace st_08C2E3D8
 } // namespace gt::game
-
-GT_DECOMP(0x08C2E7C4u, gt::game::st_08C2E3D8::func_08C2E7C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2E8F4u, gt::game::st_08C2E3D8::func_08C2E8F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2EA68u, gt::game::st_08C2E3D8::func_08C2EA68, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2ECE8u, gt::game::st_08C2E3D8::func_08C2ECE8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2EDC4u, gt::game::st_08C2E3D8::func_08C2EDC4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2F6A4u, gt::game::st_08C2E3D8::func_08C2F6A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C309E8u, gt::game::st_08C2E3D8::func_08C309E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C32D1Cu, gt::game::st_08C2E3D8::func_08C32D1C, gt::ReturnKind::Word);

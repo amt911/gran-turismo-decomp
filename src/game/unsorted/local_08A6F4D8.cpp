@@ -1,0 +1,74 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C2.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Appends a copy of the string in `source_cell` to the vector at +0x14 of the container held by `self`.
+inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
+    const u32 container = word(game, self);
+    if (container == 0u) gt_core_null_object_check(game);
+    const u32 vector = container + 0x14u;
+    func_08A6D2D4(game, copy_cell, source_cell);
+    const u32 end = word(game, vector + 4u);
+    const u32 capacity = word(game, vector + 8u);
+    if (end == capacity) {
+        func_08B8A03C(game, vector, word(game, container + 0x18u), copy_cell);
+    } else {
+        if (end != 0u) func_08A76ABC(game, end, copy_cell);
+        put(game, vector + 4u, word(game, vector + 4u) + 4u);
+    }
+}
+
+// Drops a reference to the string whose characters start at `data` (header 0xC bytes before); the shared empty one is left alone.
+inline void release_cell(Game &game, u32 data) {
+    if (data - 0xCu == 0x08D74FD0u) return;
+    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
+}
+
+} // namespace
+
+// Splits the text of `source` at every occurrence of the string in `separator_slot` and appends each piece, and the rest
+// after the last separator, to the vector of strings of `self`.
+GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, u32 self, u32 source, u32 separator_slot)) {
+    Frame frame(game, 0x50u);
+    func_08A98A70(game, self);
+    const u32 separator = word(game, separator_slot);
+    const u32 text = func_08A6BFFC(game, source);
+    u32 start = text;
+    u32 found = func_08B7CA4C(game, text, separator);
+    if (found != 0u) {
+        const u32 separator_length = word(game, separator - 0xCu);
+        const u32 piece = frame.at(0x10u);
+        const u32 copy = frame.at(8u);
+        do {
+            func_08C2486C(game, piece, start, found, frame.at(3u));
+            append_copy(game, self, copy, piece);
+            start = found + separator_length;
+            gt_core_holder_destroy(game, copy);
+            found = func_08B7CA4C(game, start, separator);
+            release_cell(game, word(game, piece));
+        } while (found != 0u);
+    }
+    const u32 rest = frame.at(0xCu);
+    const u32 copy = frame.at(4u);
+    func_08B85EB8(game, rest, start, frame.at(2u));
+    append_copy(game, self, copy, rest);
+    gt_core_holder_destroy(game, copy);
+    release_cell(game, word(game, rest));
+}
+
+} // namespace gt::game

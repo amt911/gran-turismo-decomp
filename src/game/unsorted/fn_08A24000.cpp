@@ -1,0 +1,480 @@
+// Functions from 08A24000 on, in address order.
+#include "gt/functions/08A2.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+GT_FUNCTION(0x08A24008u, func_08A24008, Word, (Game &game, u32 a0, u32 a1)) {
+    Frame frame(game, 0x10u);
+    {
+        const u32 self = a0;
+        func_08B88F44(game, self, word(game, a1 + 0x14u) + 0x64u);
+        return self;
+    }
+}
+
+// Builds a string from the arguments and assigns it to the output (a1 <= 0: nothing).
+GT_FUNCTION(0x08A242F8u, MEngineSound_unloadPreset, Void, (Game &game, u32 output, s32 count, u32 values)) {
+    if (count <= 0) return;
+    Frame frame(game, 0x30u);
+    func_08A6C410(game, frame.at(0xCu), values);
+    const u32 formatter = func_08ABB9E8(game, 0u);
+    const u32 source = word(game, frame.at(0xCu));
+    if (source == 0u) gt_core_null_object_check(game);
+    const u32 table = word(game, source);
+    call_pointer(game, word(game, table + 0xCu), {frame.at(8u), source});
+    const u32 result = func_08ABBB20(game, formatter, word(game, frame.at(8u)));
+    const u32 text = word(game, frame.at(8u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, header);
+    }
+    adhoc_new_bool_object(game, frame.at(4u), result);
+    if (output != frame.at(4u)) gt_core_holder_reset(game, output, word(game, frame.at(4u)));
+    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(0xCu));
+}
+
+GT_FUNCTION(0x08A24A54u, MEngineSound_getMufflerToneInfo, Word, (Game &game, u32 out, u32 key)) {
+    // Builds a string for a1 through two temporaries and assigns it to the string at a0.
+    Frame frame(game, 0x20u);
+    func_08A98A70(game, frame.at(4u));
+    func_08A23C8C(game, frame.at(0u), key);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08A24A4C(game, object, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(0u));
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// func_08A24A54 with other constants:
+GT_FUNCTION(0x08A24B0Cu, MEngineSound_getEngineToneInfo, Word, (Game &game, u32 out, u32 key)) {
+    // Builds a string for a1 through two temporaries and assigns it to the string at a0.
+    Frame frame(game, 0x20u);
+    func_08A98A70(game, frame.at(4u));
+    func_08A23C8C(game, frame.at(0u), key);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08A24B04(game, object, frame.at(4u));
+    gt_core_holder_destroy(game, frame.at(0u));
+    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+GT_FUNCTION(0x08A24B9Cu, func_08A24B9C, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    func_08A237A8(game, self);
+    const auto release = [&](u32 address, u32 stack_slot) {
+        const u32 data = word(game, address);
+        const u32 representation = data - 0xCu;
+        if (representation == 0x08D74FD0u) return;
+        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, representation);
+    };
+    release(self + 0x68u, frame.at(1u));
+    release(self + 0x64u, frame.at(0u));
+    func_08AB9194(game, self + 0x34u);
+    func_08AB9194(game, self + 0x10u);
+    func_08AB9118(game);
+}
+
+GT_FUNCTION(0x08A25054u, func_08A25054, Void, (Game &game, u32 self)) {
+    func_08A24E54(game, word(game, self + 0x00000014u));
+}
+
+// func_08979A20 with other constants:
+GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 a1)) {
+    Frame frame(game, 0x20u);
+    func_08A23C8C(game, frame.at(0u), a1);
+    const u32 object = word(game, frame.at(0u));
+    if (object == 0u) gt_core_null_object_check(game);
+    func_08A25054(game, object);
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Constructor: vtable 0x08CD06F8u at +0; a member of 0x8Cu bytes from 0x08B62344, built by 0x08A24D04u, at +0x14u.
+// Its function-local static at 0x08D77140u (guard byte 0x08D77138u; first use: 0x08B6441C takes the guard, then vtable 0x08CD0DE8u and 0x08B64494 releases it)
+// is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
+GT_FUNCTION(0x08A25158u, func_08A25158, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x10u);
+    {
+        func_08A76ACC(game, self);
+    }
+    put(game, self, 0x08CD06F8u);
+    const u32 member = static_cast<u32>(func_08B62344(game, 0x8Cu));
+    func_08A24D04(game, member);
+    put(game, self + 0x14u, member);
+    const u32 handle = self + 0x14u;
+    const u32 guard = 0x08D77138u;
+    const u32 object = 0x08D77140u;
+    const u32 flag = static_cast<u32>(s8_at(game, guard));
+    if (flag == 0u) {
+        const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+        if (acquired != 0u) {
+            put(game, object, 0x08CD0DE8u);
+            func_08B64494(game, guard);
+        }
+    }
+    put(game, handle + 4u, object);
+}
+
+GT_FUNCTION(0x08A25208u, func_08A25208, Void, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 object = func_08A5BC20(game, 0x1Cu, 0x4u);
+    func_08A25158(game, object);
+    put(game, frame.at(0u), object);
+    func_08A76AB4(game, out, frame.at(0u));
+}
+
+GT_FUNCTION(0x08A25258u, func_08A25258, Word, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 made = frame.at(0u);
+    func_08A25208(game, made);
+    if (out != made) gt_core_holder_reset(game, out, word(game, made));
+    return gt_core_holder_destroy(game, made);
+}
+
+GT_FUNCTION(0x08A25A48u, MUnit_IsCalendarTypeDayFirst, Word, (Game &game, u32 out)) {
+    Frame frame(game, 0x20u);
+    const u32 slot = frame.at(0x0u);
+    const u32 mode = func_08B49688(game, word(game, 0x08D69524u));
+    adhoc_new_integer_object(game, slot, (mode ^ 1u) == 0u ? 1u : 0u);
+    {
+        if (out != slot) gt_core_holder_reset(game, out, word(game, slot));
+        return gt_core_holder_destroy(game, slot);
+    }
+}
+
+GT_FUNCTION(0x08A261E0u, MUnit_GetUnitOfTemperature, Void, (Game &game, u32 destination)) {
+    Frame frame(game, 0x20u);
+    const u32 temp = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 integer = UnitSystem_get_unit_of_temperature(game, 0x08D6950Cu);
+    func_08B85EB8(game, text, integer, frame.at(1u));
+    func_08A6D2D4(game, temp, text);
+    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    {
+        u32 data = word(game, text);
+        const u32 representation = data - 0xCu;
+        if (representation != 0x08D74FD0u) {
+            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) func_08B8542C(game, representation);
+        }
+    }
+}
+
+GT_FUNCTION(0x08A26290u, MUnit_GetUnitOfRpm, Void, (Game &game, u32 destination)) {
+    Frame frame(game, 0x20u);
+    const u32 temp = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 integer = UnitSystem_get_unit_of_rpm(game, 0x08D6950Cu);
+    func_08B85EB8(game, text, integer, frame.at(1u));
+    func_08A6D2D4(game, temp, text);
+    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    {
+        u32 data = word(game, text);
+        const u32 representation = data - 0xCu;
+        if (representation != 0x08D74FD0u) {
+            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) func_08B8542C(game, representation);
+        }
+    }
+}
+
+GT_FUNCTION(0x08A263E8u, MUnit_GetUnitOfTorque, Void, (Game &game, u32 destination)) {
+    Frame frame(game, 0x20u);
+    const u32 temp = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 integer = UnitSystem_get_unit_of_torque(game, 0x08D6950Cu);
+    func_08B85EB8(game, text, integer, frame.at(1u));
+    func_08A6D2D4(game, temp, text);
+    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    {
+        u32 data = word(game, text);
+        const u32 representation = data - 0xCu;
+        if (representation != 0x08D74FD0u) {
+            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) func_08B8542C(game, representation);
+        }
+    }
+}
+
+GT_FUNCTION(0x08A26498u, MUnit_GetUnitOfPower, Void, (Game &game, u32 destination)) {
+    Frame frame(game, 0x20u);
+    const u32 temp = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 integer = UnitSystem_get_unit_of_power(game, 0x08D6950Cu);
+    func_08B85EB8(game, text, integer, frame.at(1u));
+    func_08A6D2D4(game, temp, text);
+    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    {
+        u32 data = word(game, text);
+        const u32 representation = data - 0xCu;
+        if (representation != 0x08D74FD0u) {
+            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) func_08B8542C(game, representation);
+        }
+    }
+}
+
+GT_FUNCTION(0x08A26548u, MUnit_GetUnitOfVelocity, Void, (Game &game, u32 destination)) {
+    Frame frame(game, 0x20u);
+    const u32 temp = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 integer = UnitSystem_get_unit_of_velocity(game, 0x08D6950Cu);
+    func_08B85EB8(game, text, integer, frame.at(1u));
+    func_08A6D2D4(game, temp, text);
+    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
+    gt_core_holder_destroy(game, temp);
+    {
+        u32 data = word(game, text);
+        const u32 representation = data - 0xCu;
+        if (representation != 0x08D74FD0u) {
+            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) func_08B8542C(game, representation);
+        }
+    }
+}
+
+GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    (void)func_08A69B3C(game, frame.at(0u), 0x08CAB304u);
+    const u32 object = func_08A5BC20(game, 56u, 4u);
+    (void)func_08A7E914(game, object, frame.at(0u));
+    put(game, frame.at(4u), object);
+    (void)func_08A76AB4(game, self, frame.at(4u));
+    (void)func_08A69D68(game, frame.at(0u));
+    const u32 target = word(game, self);
+    if (target == 0u) (void)gt_core_null_object_check(game);
+    (void)func_08B86FB0(game, target, 0x08CAB314u, 0x08A26C38u);
+}
+
+// Calls 08B28DCC on self, then clears its fields: words at +0x28, +0x30, +0x34, bytes at +0x2C and +0x2D.
+GT_FUNCTION(0x08A26D68u, func_08A26D68, Word, (Game &game, u32 self)) {
+    u32 returned = 0u;
+    Frame frame(game, 0x10u);
+    {
+        const u32 result = func_08B28DCC(game, self);
+        returned = result;
+    }
+    put(game, self + 0x34u, 0u);
+    put(game, self + 0x28u, 0u);
+    put8(game, self + 0x2Cu, 0u);
+    put8(game, self + 0x2Du, 0u);
+    put(game, self + 0x30u, 0u);
+    return returned;
+}
+
+GT_FUNCTION(0x08A26DA0u, func_08A26DA0, Word, (Game &game, u32 a0)) {
+    return func_08B28DC4(game, a0);
+}
+
+GT_FUNCTION(0x08A26DA8u, func_08A26DA8, Word, (Game &game, u32 a0)) {
+    return func_08B28DC4(game, a0);
+}
+
+GT_FUNCTION(0x08A26DB0u, func_08A26DB0, Word, (Game &game, u32 self, u32 argument_value)) {
+    u32 result = 0u;
+    // Starts the object's worker: clears its state and creates it from a parameter block on the stack.
+    Frame frame(game, 0x20);
+    put(game, self + 0x30, argument_value);
+    put8(game, self + 0x2C, 0);
+    put8(game, self + 0x2D, 0);
+    put(game, self + 0x34, 0);
+    put(game, frame.at(0x4), 0x10000u);
+    put(game, frame.at(0xC), self);
+    put(game, frame.at(0x8), 0x08A270A4u);
+    put(game, frame.at(0x0), 0);
+    const u32 first = func_08B2E314(game, 1, 0);
+    const u32 second = func_08B2E134(game, first);
+    put(game, self + 0x28, (result = func_08B1B92C(game, frame.at(0x8), frame.at(0), second, 0)));
+    return result;
+}
+
+// Calls the helper with a constant object and function.
+GT_FUNCTION(0x08A26E28u, MSystemPatch_startInstall, Word, (Game &game)) {
+    static_cast<void>(game.rt);
+    return func_08A26DB0(game, 0x08CF64FCu, 0x08B0DAB8u);
+}
+
+GT_FUNCTION(0x08A26E98u, MSystemPatch_begin, Word, (Game &game)) {
+    return func_08B0D90C(game);
+}
+
+GT_FUNCTION(0x08A26EA0u, MSystemPatch_end, Word, (Game &game)) {
+    return func_08B0D8C0(game);
+}
+
+GT_FUNCTION(0x08A26EA8u, MSystemPatch_clear, Word, (Game &game)) {
+    return func_08B0D874(game);
+}
+
+// func_08A26E28 with other constants:
+GT_FUNCTION(0x08A26EB0u, MSystemPatch_startPrepare, Word, (Game &game)) {
+    static_cast<void>(game.rt);
+    return func_08A26DB0(game, 0x08CF64FCu, 0x08B0D9B0u);
+}
+
+GT_FUNCTION(0x08A26EC4u, MSystemPatch_startDownload, Word, (Game &game)) {
+    static_cast<void>(game.rt);
+    return func_08A26DB0(game, 0x08CF64FCu, 0x08B0DA08u);
+}
+
+// 0x08A26ED8 (a0 = an object): 0x08B344E0(object), the member at +0x28 is taken and cleared in 0x08B3457C's delay slot,
+// the frame is popped, and a non-null member is tail-called through 0x08B1B99C; otherwise v0 = 0x08B3457C's answer.
+GT_FUNCTION(0x08A26ED8u, func_08A26ED8, Word, (Game &game, u32 self)) {
+    u32 result = 0u;
+    u32 member = 0u;
+    {
+        Frame frame(game, 0x10u);
+        gt_libc_page_heap_heap_lock(game, self);
+        member = word(game, self + 0x28u);
+        put(game, self + 0x28u, 0u);
+        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
+    }
+    if (member == 0u) return result;
+    return func_08B1B99C(game, member);
+}
+
+GT_FUNCTION(0x08A26F30u, MSystemPatch_syncPrepare, Word, (Game &game)) {
+    return func_08A26ED8(game, 0x08CF64FCu);
+}
+
+GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, u32 self, u32 a1)) {
+    const Frame original_frame(game, 0x20u);
+    const bool keep = (a1 & 0xFFu) != 0u;
+
+    (void)gt_libc_page_heap_heap_lock(game, self);
+    const bool running = u8_at(game, self + 0x2Cu) != 0u;
+    s32 result = 0;
+    if (running) {
+        result = -static_cast<s32>(func_08B0D4B8(game));
+        if (result == 0) result = u8_at(game, self + 0x2Du) != 0u ? 0 : -2;
+    } else if (!keep) {
+        const float value = func_08B0D678(game);
+        const float scaled = value * 100.0f * 10000.0f;
+        const s32 stored = static_cast<s32>(truncated_word(scaled));
+        put(game, self + 0x34u, static_cast<u32>(stored < 0xF423F ? stored : 0xF423F));
+    }
+    (void)gt_libc_page_heap_heap_unlock(game, self);
+
+    if (word(game, self + 0x28u) != 0u) {
+        if (keep) {
+            (void)func_08B0D828(game);
+            (void)func_08A26ED8(game, self);
+        } else if (running) {
+            (void)func_08A26ED8(game, self);
+        }
+    }
+    return result != 0 ? static_cast<u32>(result) : word(game, self + 0x34u);
+}
+
+GT_FUNCTION(0x08A270A4u, func_08A270A4, Word, (Game &game, u32 a0)) {
+    return func_08A2703C(game, a0);
+}
+
+GT_FUNCTION(0x08A2741Cu, MSystemPatch_existPatch, Word, (Game &game, u32 a0)) {
+    Frame frame(game, 0x20u);
+    {
+        u32 out = a0;
+        u32 slot = frame.at(0x0u);
+        adhoc_new_bool_object(game, slot, 0u);
+        if (out != slot) gt_core_holder_reset(game, out, word(game, slot));
+        return gt_core_holder_destroy(game, slot);
+    }
+}
+
+GT_FUNCTION(0x08A27460u, MSystemPatch_installedPatch, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 value = func_08B0DA60(game);
+    adhoc_new_bool_object(game, frame.at(0u), value);
+    if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+GT_FUNCTION(0x08A274A8u, MSystemPatch_freeKBSize, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 value = func_08B0D790(game);
+    adhoc_new_integer_object(game, frame.at(0u), value);
+    if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+GT_FUNCTION(0x08A274F0u, MSystemPatch_needKBSize, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 value = func_08B0D510(game);
+    adhoc_new_integer_object(game, frame.at(0u), value);
+    if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+GT_FUNCTION(0x08A277C0u, MSystemPatch_postProcess, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 temporary = frame.at(0u);
+    const u32 value = func_08B0D958(game);
+    adhoc_new_bool_object(game, temporary, value);
+    if (self != temporary) gt_core_holder_reset(game, self, word(game, temporary));
+    return gt_core_holder_destroy(game, temporary);
+}
+
+// Makes the product information script class for `holder`: the name symbol, a 0x38-byte object built from it and handed to the
+// holder, then its 32 methods registered through func_08B86FB0 (an empty holder is reported first).
+GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, u32 holder)) {
+    static constexpr u32 methods[][2] = {
+        {0x08CAB594u, 0x08A29408u}, {0x08CAB5B0u, 0x08A29338u}, {0x08CAB5CCu, 0x08A29268u},
+        {0x08CAB5E8u, 0x08A29190u}, {0x08CAB604u, 0x08A290B8u}, {0x08CAB620u, 0x08A29010u},
+        {0x08CAB638u, 0x08A28F68u}, {0x08CAB654u, 0x08A28EC0u}, {0x08CAB66Cu, 0x08A28E18u},
+        {0x08CAB688u, 0x08A28D8Cu}, {0x08CAB6A4u, 0x08A28CE4u}, {0x08CAB6B8u, 0x08A28C3Cu},
+        {0x08CAB6C4u, 0x08A28B94u}, {0x08CAB6D8u, 0x08A28AECu}, {0x08CAB6F0u, 0x08A28A44u},
+        {0x08CAB700u, 0x08A2899Cu}, {0x08CAB710u, 0x08A28884u}, {0x08CAB720u, 0x08A27F20u},
+        {0x08CAB734u, 0x08A287DCu}, {0x08CAB744u, 0x08A28734u}, {0x08CAB75Cu, 0x08A2868Cu},
+        {0x08CAB770u, 0x08A285E4u}, {0x08CAB784u, 0x08A2853Cu}, {0x08CAB798u, 0x08A28494u},
+        {0x08CAB7B0u, 0x08A283ECu}, {0x08CAB7C0u, 0x08A28344u}, {0x08CAB7D0u, 0x08A2829Cu},
+        {0x08CAB7E0u, 0x08A27F68u}, {0x08CAB7F0u, 0x08A27FB0u}, {0x08CAB808u, 0x08A281F4u},
+        {0x08CAB824u, 0x08A280D4u}, {0x08CAB838u, 0x08A2811Cu},
+    };
+    Frame frame(game, 0x20u);
+    func_08A69B3C(game, frame.at(0u), 0x08CAB578u);
+    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, object, frame.at(0u));
+    put(game, frame.at(4u), object);
+    func_08A76AB4(game, holder, frame.at(4u));
+    func_08A69D68(game, frame.at(0u));
+    for (const auto &method : methods) {
+        const u32 target = word(game, holder);
+        if (target == 0u) gt_core_null_object_check(game);
+        func_08B86FB0(game, target, method[0], method[1]);
+    }
+}
+
+GT_FUNCTION(0x08A27F68u, MProductInformation_GetSVNRevision, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 temporary = frame.at(0u);
+    const u32 value = func_08ABD79C(game);
+    adhoc_new_integer_object(game, temporary, value);
+    if (self != temporary) gt_core_holder_reset(game, self, word(game, temporary));
+    return gt_core_holder_destroy(game, temporary);
+}
+
+} // namespace gt::game

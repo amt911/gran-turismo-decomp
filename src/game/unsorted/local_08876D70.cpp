@@ -1,0 +1,138 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0887.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+void release_string(Game &game, u32 string, u32 frame_slot) {
+    const u32 body = string - 0xCu;
+    if (body == 0x08D75298u) return;
+    const u32 references = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) func_08B93554(game, body);
+}
+
+// A vector of words at self + `offset` (begin / end pointers) resized to a1 elements: 0x08B85798 trims the tail when it is longer,
+// 0x08B85F30 appends the difference, filling with a temporary built at frame +0 (0x08A76AA0, released after).
+u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
+    Frame frame(game, 0x20u);
+    const u32 vector = self + offset;
+    func_08A76AA0(game, frame.at(0u));
+    const u32 begin = word(game, self + offset);
+    const u32 end = word(game, vector + 4u);
+    const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
+    if (count < size) {
+        func_08B85798(game, vector, begin + count * 4u, end);
+    } else {
+        func_08B85F30(game, vector, end, count - size, frame.at(0u));
+    }
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+u32 release_counted(Game &game, u32 counted) {
+    u32 answer = 0u;
+    if (counted == 0u) return 0u;
+    const u32 uses = word(game, counted + 4u);
+    put(game, counted + 4u, uses - 1u);
+    if (uses != 1u) return 0u;
+    call_pointer(game, word(game, word(game, counted) + 8u), {counted});
+    const u32 weak = word(game, counted + 8u);
+    put(game, counted + 8u, weak - 1u);
+    if (weak != 1u) return 0u;
+    answer = word(game, counted);
+    const u32 destroy = word(game, answer + 0xCu);
+    return destroy;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
+    const u32 text = frame.at(4u);
+    func_08AB85F0(game, text, a1);
+    const u32 name = func_08AB856C(game, text);
+    func_08B77BFC(game, name);
+    func_0886AFA8(game, word(game, self));
+    func_0887C968(game);
+    release_string(game, word(game, text), frame.at(0u));
+}
+
+GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
+    const u32 text = frame.at(4u);
+    func_08AB85F0(game, text, a1);
+    const u32 name = func_08AB856C(game, text);
+    const u32 found = func_088755B4(game, self, name);
+    func_0886B47C(game, word(game, self), 3u, (found ^ 1u) & 0xFFu);
+    release_string(game, word(game, text), frame.at(0u));
+}
+
+GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, u32 self, u32 a1)) {
+    Frame frame(game, 0x30u);
+    const u32 text = frame.at(4u);
+    func_08AB85F0(game, text, a1);
+    const u32 name = func_08AB856C(game, text);
+    const u32 found = func_088755B4(game, self, name);
+    func_0886B47C(game, word(game, self), 4u, (found ^ 1u) & 0xFFu);
+    release_string(game, word(game, text), frame.at(0u));
+}
+
+GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, u32 self)) {
+    u32 target = 0u;
+    u32 counted = 0u;
+    {
+        Frame frame(game, 0x10u);
+        counted = word(game, self + 0x14u);
+        put(game, self + 0x10u, 0u);
+        put(game, self + 0x14u, 0u);
+        target = release_counted(game, counted);
+    }
+    if (target != 0u) call_address(game, target, {counted});
+}
+
+GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, u32 facet, u32 first, u32 last)) {
+    Frame frame(game, 0x20u);
+    if (first < last) {
+        for (u32 at = first; at != last; ++at) {
+            const u32 character = sext(u8_at(game, at), 8);
+            const u32 converted = call_pointer(game, word(game, word(game, facet) + 0x8u), {facet, character}).v0;
+            put8(game, at, static_cast<u8>(converted));
+        }
+    }
+    return last;
+}
+
+GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, u32 facet, u32 first, u32 last)) {
+    Frame frame(game, 0x20u);
+    if (first < last) {
+        for (u32 at = first; at != last; ++at) {
+            const u32 character = sext(u8_at(game, at), 8);
+            const u32 converted = call_pointer(game, word(game, word(game, facet) + 0x10u), {facet, character}).v0;
+            put8(game, at, static_cast<u8>(converted));
+        }
+    }
+    return last;
+}
+
+GT_FUNCTION(0x08B861C0u, func_08B861C0, Word, (Game &game, u32 self, u32 count)) {
+    return resize_word_vector(game, self, count, 0x14u);
+}
+
+} // namespace gt::game

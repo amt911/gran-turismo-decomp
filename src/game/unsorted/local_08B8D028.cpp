@@ -1,0 +1,184 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+struct InsertAux {
+    u32 bytes, shift, limit, message, copy, destroy;
+};
+
+u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k) {
+    u32 result = 0u;
+    Frame frame(game, 0x30u);
+    // One element from `from` to `to`, in the order the asm copies it (2 bytes: low then high; 8 bytes: the high word first).
+    auto move_one = [&](u32 from, u32 to) {
+        if (k.bytes == 2u) {
+            put8(game, to + 0x0u, u8_at(game, from + 0x0u));
+            put8(game, to + 0x1u, u8_at(game, from + 0x1u));
+        } else {
+            const u32 hi = word(game, from + 0x4u), lo = word(game, from + 0x0u);
+            put(game, to + 0x4u, hi);
+            put(game, to + 0x0u, lo);
+        }
+    };
+    u32 finish = word(game, vec + 0x4u);
+    if (finish != word(game, vec + 0x8u)) {
+        if (finish != 0u) {
+            move_one(finish - k.bytes, finish);
+            finish = word(game, vec + 0x4u);
+        }
+        const u32 last = finish - k.bytes;
+        const u32 count = static_cast<u32>(static_cast<s32>((last - position)) >> (k.shift));
+        put(game, vec + 0x4u, finish + k.bytes);
+        u32 v0, v1;
+        if (k.bytes == 2u) {
+            v0 = u8_at(game, value + 0x0u);
+            v1 = u8_at(game, value + 0x1u);
+        } else {
+            v0 = word(game, value + 0x0u);
+            v1 = word(game, value + 0x4u);
+        }
+        u32 to = last, from = last;
+        result = last - position;  // v0 when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
+        for (u32 i = 0u; static_cast<s32>(count) > 0 && i < count; ++i) {
+            from -= k.bytes;
+            move_one(from, to);
+            result = k.bytes == 2u ? u8_at(game, from + 0x1u) : word(game, from + 0x0u);
+            to -= k.bytes;
+        }
+        if (k.bytes == 2u) {
+            put8(game, position + 0x0u, v0);
+            put8(game, position + 0x1u, v1);
+        } else {
+            put(game, position + 0x0u, v0);
+            put(game, position + 0x4u, v1);
+        }
+        return result;
+    }
+    const u32 size = static_cast<u32>(static_cast<s32>((finish - word(game, vec + 0x0u))) >> (k.shift));
+    if (size == k.limit) func_08B5ADDC(game, k.message);
+    u32 bytes = 0u, storage = 0u;
+    bool allocate = true;
+    if (size == 0u) {
+        bytes = 1u << k.shift;
+    } else {
+        const u32 doubled = size << 1;
+        if (doubled < size) {
+            bytes = 0u - k.bytes;
+        } else if (doubled == 0u) {
+            allocate = false;
+        } else {
+            bytes = doubled << k.shift;
+        }
+    }
+    if (allocate) {
+        storage = static_cast<u32>(gt_libc_malloc(game, bytes));
+    }
+    u32 slot = call_address(game, k.copy, {word(game, vec + 0x0u), position, storage, frame.at(0x2u)}).v0;
+    if (slot != 0u) move_one(value, slot);
+    const u32 end = call_address(game, k.copy, {position, word(game, vec + 0x4u), slot + k.bytes, frame.at(0x1u)}).v0;
+    call_address(game, k.destroy, {word(game, vec + 0x0u), word(game, vec + 0x4u), frame.at(0u)});
+    const u32 old = word(game, vec + 0x0u);
+    if (old != 0u) gt_libc_free(game, old);
+    result = storage + bytes;
+    put(game, vec + 0x8u, storage + bytes);
+    put(game, vec + 0x4u, end);
+    put(game, vec + 0x0u, storage);
+    return result;
+}
+
+void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k) {
+    Frame frame(game, 0x30u);
+    // One element from `from` to `to`, in the order the asm copies it (2 bytes: low then high; 8 bytes: the high word first).
+    auto move_one = [&](u32 from, u32 to) {
+        if (k.bytes == 2u) {
+            put8(game, to + 0x0u, u8_at(game, from + 0x0u));
+            put8(game, to + 0x1u, u8_at(game, from + 0x1u));
+        } else {
+            const u32 hi = word(game, from + 0x4u), lo = word(game, from + 0x0u);
+            put(game, to + 0x4u, hi);
+            put(game, to + 0x0u, lo);
+        }
+    };
+    u32 finish = word(game, vec + 0x4u);
+    if (finish != word(game, vec + 0x8u)) {
+        if (finish != 0u) {
+            move_one(finish - k.bytes, finish);
+            finish = word(game, vec + 0x4u);
+        }
+        const u32 last = finish - k.bytes;
+        const u32 count = static_cast<u32>(static_cast<s32>((last - position)) >> (k.shift));
+        put(game, vec + 0x4u, finish + k.bytes);
+        u32 v0, v1;
+        if (k.bytes == 2u) {
+            v0 = u8_at(game, value + 0x0u);
+            v1 = u8_at(game, value + 0x1u);
+        } else {
+            v0 = word(game, value + 0x0u);
+            v1 = word(game, value + 0x4u);
+        }
+        u32 to = last, from = last;
+          // v0 when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
+        for (u32 i = 0u; static_cast<s32>(count) > 0 && i < count; ++i) {
+            from -= k.bytes;
+            move_one(from, to);
+            to -= k.bytes;
+        }
+        if (k.bytes == 2u) {
+            put8(game, position + 0x0u, v0);
+            put8(game, position + 0x1u, v1);
+        } else {
+            put(game, position + 0x0u, v0);
+            put(game, position + 0x4u, v1);
+        }
+        return;
+    }
+    const u32 size = static_cast<u32>(static_cast<s32>((finish - word(game, vec + 0x0u))) >> (k.shift));
+    if (size == k.limit) func_08B5ADDC(game, k.message);
+    u32 bytes = 0u, storage = 0u;
+    bool allocate = true;
+    if (size == 0u) {
+        bytes = 1u << k.shift;
+    } else {
+        const u32 doubled = size << 1;
+        if (doubled < size) {
+            bytes = 0u - k.bytes;
+        } else if (doubled == 0u) {
+            allocate = false;
+        } else {
+            bytes = doubled << k.shift;
+        }
+    }
+    if (allocate) {
+        storage = static_cast<u32>(gt_libc_malloc(game, bytes));
+    }
+    u32 slot = call_address(game, k.copy, {word(game, vec + 0x0u), position, storage, frame.at(0x2u)}).v0;
+    if (slot != 0u) move_one(value, slot);
+    const u32 end = call_address(game, k.copy, {position, word(game, vec + 0x4u), slot + k.bytes, frame.at(0x1u)}).v0;
+    call_address(game, k.destroy, {word(game, vec + 0x0u), word(game, vec + 0x4u), frame.at(0u)});
+    const u32 old = word(game, vec + 0x0u);
+    if (old != 0u) gt_libc_free(game, old);
+    put(game, vec + 0x8u, storage + bytes);
+    put(game, vec + 0x4u, end);
+    put(game, vec + 0x0u, storage);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08B8D028u, func_08B8D028, Void, (Game &game, u32 vec, u32 position, u32 value)) {
+    insert_aux_void(game, vec, position, value, InsertAux{2u, 1u, 0x7FFFFFFFu, 0x08C9BA58u, 0x08B8CFF0u, 0x08B8CFE0u});
+}
+
+GT_FUNCTION(0x08C4F48Cu, func_08C4F48C, Word, (Game &game, u32 vec, u32 position, u32 value)) {
+    return insert_aux(game, vec, position, value, InsertAux{8u, 3u, 0x1FFFFFFFu, 0x08CB539Cu, 0x08C4F17Cu, 0x08C4F16Cu});
+}
+
+} // namespace gt::game

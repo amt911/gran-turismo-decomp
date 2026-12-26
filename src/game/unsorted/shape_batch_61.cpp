@@ -35,48 +35,6 @@ void func_08B17104(Runtime &rt, AllegrexContext &ctx) {
     gt::throw_call(frame, ctx, 0x08B7B34Cu, 0x08B17118u, {self + 0x2Cu, 1u});  // longjmp: never back, so no host frame of this call is left
 }
 
-// ---- 0x08B6459C ---- Runs 0x08B64564 on the global at 0x08CE0E54; it does not return.
-void func_08B6459C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B64564u, {word(rt, 0x08CE0E54u)});
-}
-
-// ---- 0x08B645B4 ---- Calls the handler in a0, then 0x08B6459C.
-void func_08B645B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handler = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, handler);
-    (void)call(rt, ctx, 0x08B6459Cu);
-}
-
-// ---- 0x08B645CC ---- Runs 0x08B645B4 with the handler held at 0x08CE0E08.
-void func_08B645CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B645B4u, {word(rt, 0x08CE0E08u)});
-}
-
-// ---- 0x08B77B04 ---- Calls 0x08B35530(6), then 0x08B77654(1), which does not return.
-void func_08B77B04(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B35530u, {6u});
-    (void)call(rt, ctx, 0x08B77654u, {1u});
-}
-
-// ---- 0x08B52A48 ---- Calls itself without any exit condition.
-void func_08B52A48(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B52A48u);
-}
-
-// ---- 0x08AD093C ---- Final shutdown: tears things down, then keeps calling 0x08C7A8B8 for ever.
-void func_08AD093C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B2E0B0u);
-    const u32 handle = call(rt, ctx, 0x08B35214u);
-    (void)call(rt, ctx, 0x08B344E0u, {handle});
-    for (;;) (void)call(rt, ctx, 0x08C7A8B8u);
-}
-
 // ---- 0x08B77D5C ---- exit(): runs the registered exit handlers, newest first, then calls 0x08B77654 with the status.
 // ---- 0x08804220 ---- The main thread: splits the argument block, sets up the C library's per-thread data and the
 // constructors, runs main and exits with its result.
@@ -169,10 +127,4 @@ void func_08804220(Runtime &rt, AllegrexContext &ctx) {
 #define SHAPE61(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_61::name, gt::ReturnKind::kind)
 
 SHAPE61(0x08B17104u, func_08B17104, Void);
-SHAPE61(0x08B6459Cu, func_08B6459C, Void);
-SHAPE61(0x08B645B4u, func_08B645B4, Void);
-SHAPE61(0x08B645CCu, func_08B645CC, Void);
-SHAPE61(0x08B77B04u, func_08B77B04, Void);
-SHAPE61(0x08B52A48u, func_08B52A48, Void);
-SHAPE61(0x08AD093Cu, func_08AD093C, Void);
 SHAPE61(0x08804220u, func_08804220, Word);

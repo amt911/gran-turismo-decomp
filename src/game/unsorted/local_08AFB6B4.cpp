@@ -1,0 +1,33 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08AF.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// 0x08AFB6B4 and 0x08AFB74C (identical bodies): the base constructor on a0, the vtable, two frame-local helpers
+// (0x08AFB4B4 and 0x08AFB0F8 with the frame), then the final call with a0 and the six argument registers.
+u32 build_pair(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1) {
+    Frame frame(game, 0x100u);
+    const u32 sp = frame.at(0);
+    func_08AFB4E8(game, self);
+    put(game, self, 0x08CD7848u);
+    func_08AFB4B4(game, sp);
+    func_08AFB0F8(game, sp);
+    return func_08AFAE68(game, self, a1, a2, a3, t0, t1);
+}
+
+} // namespace
+
+GT_FUNCTION(0x08AFB6B4u, func_08AFB6B4, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1)) {
+    return build_pair(game, self, a1, a2, a3, t0, t1);
+}
+
+GT_FUNCTION(0x08AFB74Cu, func_08AFB74C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1)) {
+    return build_pair(game, self, a1, a2, a3, t0, t1);
+}
+
+} // namespace gt::game

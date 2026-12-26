@@ -1,0 +1,245 @@
+// Functions from 08C40000 on, in address order.
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08C4.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+// 0x08C40088 (a0 = output, a1 = begin, a2 = end, a3 = a {table, size, kind} range): for every 0x20-byte element of
+// [begin, end) the entry at table + size/2 runs (a word from a table of tables when size is odd) with the kind byte;
+// the range header is copied to the output. v0 = a0.
+GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, u32 out, u32 begin, u32 end, u32 range)) {
+    Frame frame(game, 0x40u);
+    const u32 flag = u8_at(game, range + 8u);
+    put(game, frame.at(0u), flag);  // spilled before the other two header words are read
+    const u32 table = word(game, range);
+    const u32 size = word(game, range + 4u);
+    u32 source = begin;
+    if (begin != end) {
+        const u32 half = static_cast<u32>(static_cast<s32>(size) >> 1);
+        const bool indirect = (size & 1u) != 0u;
+        const u32 kind = flag & 0xFFu;
+        do {
+            const u32 element = source + half;
+            const u32 target = indirect ? word(game, word(game, element) + table) : table;
+            call_pointer(game, target, {element, kind});
+            source += 0x20u;
+        } while (end != source);
+    }
+    put(game, out, table);
+    put(game, out + 4u, size);
+    // The flag byte comes back from the stack slot (a callee may have changed it), and stays in v1.
+    const u32 kept_flag = word(game, frame.at(0u));
+    put8(game, out + 8u, kept_flag);
+    return out;
+}
+
+// func_XXXXXXXX (relocation loop): see relocation_loop (relocate, element, stride).
+GT_FUNCTION(0x08C403CCu, func_08C403CC, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF7460u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C40364(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF7460(game, base + offset, delta);
+            offset += 152u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C404C4u, func_08C404C4, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF7618u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C4022C(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF7618(game, base + offset, delta);
+            offset += 12u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C40724u, func_08C40724, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF76F8u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C4015C(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF76F8(game, base + offset, delta);
+            offset += 28u;
+        } while (count != index);
+    }
+}
+
+// Copies 0xC-byte records from a2 into [a0, a1); v0 = the source's first word (constant across the copy).
+GT_FUNCTION(0x08C40904u, func_08C40904, Void, (Game &game, u32 dst, u32 end, u32 src)) {
+    if (dst == end) return;
+    const u32 first = word(game, src);
+    for (;;) {
+        put(game, dst, first);
+        put(game, dst + 4u, word(game, src + 4u));
+        put(game, dst + 8u, word(game, src + 8u));
+        dst += 0xCu;
+        if (end == dst) break;
+    }
+}
+
+// 0x08C40938: the first pointer in [first, last) whose target has the halfword `wanted` at +4.
+GT_FUNCTION(0x08C40938u, func_08C40938, Word, (Game &game, u32 first, u32 last, u32 wanted)) {
+    const s32 blocks = static_cast<s32>(last - first) >> 4;
+    u32 cursor = first;
+    for (s32 block = 0; block < blocks; ++block) {
+        for (u32 lane = 0u; lane < 4u; ++lane) {
+            if (u16_at(game, word(game, cursor) + 4u) == wanted) return cursor;
+            cursor += 4u;
+        }
+    }
+    const s32 remaining = static_cast<s32>(last - cursor) >> 2;
+    for (s32 index = 0; index < remaining && index < 3; ++index) {
+        if (u16_at(game, word(game, cursor) + 4u) == wanted) return cursor;
+        cursor += 4u;
+    }
+    return last;
+}
+
+// func_08C40EBC(a0, array, count): func_08C40E54(a0) runs; with *array zero v0 = 0. Otherwise func_08C40DEC(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
+// after each call). v0 as the last call leaves it.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop func_08C40DEC(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).
+GT_FUNCTION(0x08C40EBCu, func_08C40EBC, Void, (Game &game, u32 first, u32 array, u32 count)) {
+    Frame frame(game, 0x20u);
+    func_08C40E54(game, first, array);
+    u32 base = word(game, array);
+    if (base == 0u || count == 0u) return;
+    for (u32 i = 0;;) {
+        func_08C40DEC(game, first, base + 4u * i);
+        ++i;
+        if (i == count) break;
+        base = word(game, array);  // the delay slot of the `bnel` reloads it only when the loop goes on
+    }
+}
+
+GT_FUNCTION(0x08C41144u, func_08C41144, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF8840u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C410DC(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF8840(game, base + offset, delta);
+            offset += 20u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C41514u, func_08C41514, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AFCE4Cu` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C414AC(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            ++index;
+            func_08AFCE4C(game);
+            offset += 24u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C416DCu, func_08C416DC, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AFCE84u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C41674(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            ++index;
+            func_08AFCE84(game);
+            offset += 40u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C418A4u, func_08C418A4, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF9744u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C4160C(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF9744(game, base + offset, delta);
+            offset += 48u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C41A6Cu, func_08C41A6C, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF9818u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C415A4(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF9818(game, base + offset, delta);
+            offset += 48u;
+        } while (count != index);
+    }
+}
+
+GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, u32 delta, u32 slot, u32 count)) {
+    // v0 goes through every call: some `0x08AF98E0u` routines are empty (0x08AFCE4C) and hand it back as it came.
+    func_08C41374(game, delta, slot);
+    const u32 first = word(game, slot);
+    if (first != 0u && count != 0u) {
+        u32 offset = 0u, index = 0u;
+        do {
+            const u32 base = index == 0u ? first : word(game, slot);
+            ++index;
+            func_08AF98E0(game, base + offset, delta);
+            offset += 72u;
+        } while (count != index);
+    }
+}
+
+// Binary search over the pointer table from a0 to a1 (4 bytes an entry, the halfword at +4 of each entry is the key): v0 is the
+// first entry whose key is not below word(a2) (signed compare). a3 is stored at byte 0 of the frame.
+GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const u32 next_a1 = a1 - (a0);
+    Frame frame(game, 0x10u);
+    u32 count = static_cast<u32>(static_cast<s32>((next_a1)) >> 2u);
+    u32 base = a0;
+    put8(game, frame.at(0u), a3);
+    if (static_cast<s32>(count) > 0) {
+        const s32 key = static_cast<s32>(word(game, a2));
+        u32 half = static_cast<u32>(static_cast<s32>(count) >> 1u);
+        do {
+            const u32 probe = base + (half << 2);
+            const u32 entry = word(game, probe);
+            count -= half;
+            const bool below = static_cast<s32>(u16_at(game, entry + 4u)) < key;
+            count -= 1u;
+            if (below) base = probe + 4u;
+            else count = half;
+            half = static_cast<u32>(static_cast<s32>(count) >> 1u);
+        } while (static_cast<s32>(count) > 0);
+    }
+    return base;
+}
+
+} // namespace gt::game

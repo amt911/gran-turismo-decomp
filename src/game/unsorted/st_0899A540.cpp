@@ -1,4 +1,15 @@
 // Structured rewrites of functions from 0899A540 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0899.hpp"
+#include "gt/functions/089A.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/089F.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -17,286 +28,247 @@ static void release_string_063(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// Constructor of the class with vtable 0x08CBCAB0: (self, -, object kept at +0x20, params, source of the member at +0x28).
-static void construct_063(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = argument(ctx, 2);
-    const u32 params = argument(ctx, 3);
-    const u32 source = argument(ctx, 4);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x089B9EA4u, {self, argument(ctx, 1), object, params});
-        put(rt, self, 0x08CBCAB0u);
-        put(rt, self + 0x20u, object);
-        give(ctx, 0x08CBCAB0u);
-        if (object != 0u) call(rt, ctx, guest::object_retain_weak, {object});
-        call(rt, ctx, 0x08A76AA0u, {self + 0x24u});
-        call(rt, ctx, 0x08A983E8u, {self + 0x28u, source});
-    }
-    tail_call(ctx, 0x0899C2CCu, {self, params});
-}
-
-// Reads a number from the temporary that 0x0899DD60 builds (or from the virtual +0x54 of *objects when count > 0) and
-// hands it to `setter`.
-static void apply_number_063(Runtime &rt, AllegrexContext &ctx, u32 setter) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 objects = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x0899DD60u, {frame.at(0u)});
-    u32 holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-    float value = call_float(rt, ctx, 0x0899D164u, {holder});
-    if (count > 0) {
-        const u32 object = word(rt, objects);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA485Cu});
-        const u32 method = word(rt, word(rt, object) + 0x54u);
-        give(ctx, method);
-        value = call_float(rt, ctx, method, {object});
-    }
-    holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-    call(rt, ctx, setter, {holder}, {value});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-// Property accessor (out, -, mode, objects): mode 0 boxes the float `getter` returns into *out, mode 1 passes the float
-// of the virtual +0x54 of *objects to `setter`.
-static void float_property_063(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
-    const u32 out = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 objects = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (mode == 0u) {
-        call(rt, ctx, 0x0899DD60u, {frame.at(4u)});
-        const u32 holder = word(rt, frame.at(4u));
-        if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-        const float value = call_float(rt, ctx, getter, {holder});
-        call(rt, ctx, guest::new_float_object, {frame.at(0u)}, {value});
-        const u32 boxed = word(rt, frame.at(0u));
-        if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, boxed});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-        call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-        return;
-    }
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x0899DD60u, {frame.at(4u)});
-    const u32 holder = word(rt, frame.at(4u));
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-    const u32 object = word(rt, objects);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA485Cu});
-    const u32 method = word(rt, word(rt, object) + 0x54u);
-    give(ctx, method);
-    const float value = call_float(rt, ctx, method, {object});
-    call(rt, ctx, setter, {holder}, {value});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 } // namespace
-
-// Registration step of the object `self`: runs its virtual +0x108 on a temporary string, stores a new weakly held object
-// at +0x38 and registers three tables.
-void func_0899A540(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA4598u, frame.at(1u)});
-    call(rt, ctx, method, {self, frame.at(4u)});
-    const u32 name = word(rt, frame.at(4u));
-    give(ctx, 0x08D74FD0u);
-    release_string_063(rt, ctx, name, frame.at(0u));
-    const u32 made = call(rt, ctx, 0x089FB8D4u);
-    if (made != 0u) call(rt, ctx, guest::object_retain_weak, {made});
-    const u32 old = word(rt, self + 0x38u);
-    give(ctx, old);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, made);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x0899A3B0u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CA45D0u, 0x08999FC0u});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA45E0u, 0x08999B74u, 0x08999B74u});
-}
-
-// Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
-void func_0899B7F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 item = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, item);
-    put(rt, frame.at(0xCu), 0x08D74FD0u + 0xCu);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), frame.at(4u));
-    put(rt, frame.at(8u), 0x08CCD978u);
-    call_pointer(rt, ctx, word(rt, table + 8u), {item, frame.at(8u), table});
-    const u32 name = word(rt, frame.at(0xCu));
-    put(rt, frame.at(8u), 0x08CCD990u);
-    release_string_063(rt, ctx, name, frame.at(0u));
-    const u32 result = static_cast<u32>(s16_at(rt, frame.at(4u)));
-    put16(rt, self + 0x126u, result);
-    give(ctx, result);
-}
-
-// (self, source): if the virtual +0x114 returns an object, builds a temporary from `source`, applies it to that object
-// with the member at self+0x24, and destroys the temporary.
-void func_0899C2CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 target = call_virtual(rt, ctx, self, 0x114u, {self, source});
-    if (target != 0u) {
-        call(rt, ctx, 0x08A69654u, {frame.at(0u), source});
-        call(rt, ctx, 0x08A7BFD0u, {target, self + 0x24u, frame.at(0u)});
-        call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    }
-}
-
-// Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
-void func_0899C558(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA482Cu, frame.at(1u)});
-    call(rt, ctx, method, {self, frame.at(4u)});
-    const u32 name = word(rt, frame.at(4u));
-    give(ctx, 0x08D74FD0u);
-    release_string_063(rt, ctx, name, frame.at(0u));
-    const u32 made = call(rt, ctx, 0x089B9E60u);
-    if (made != 0u) call(rt, ctx, guest::object_retain_weak, {made});
-    const u32 old = word(rt, self + 0x38u);
-    give(ctx, old);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, made);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x0899CD50u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x0899CE20u});
-}
-
-// Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
-void func_0899C65C(Runtime &rt, AllegrexContext &ctx) {
-    construct_063(rt, ctx);
-}
-
-// Constructor (self, a1, object, params, source); ends in 0x0899C2CC(self, params).
-void func_0899C6E0(Runtime &rt, AllegrexContext &ctx) {
-    construct_063(rt, ctx);
-}
-
-// Script method (-, -, argc, argv), needs 3 arguments: sets a unit's value (+0x1C), its weakly held object (+0x20) and the
-// setting built from argv[2]; a fourth argument is applied through 0x0899C2B0.
-void func_0899CE20(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 values = argument(ctx, 3);
-    if (count < 3) {
-        give(ctx, 1u);
-        return;
-    }
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x0899C4B4u, {frame.at(0xCu)});
-    call(rt, ctx, 0x089AB370u, {frame.at(0x10u), values});
-    u32 unit = word(rt, frame.at(0xCu));
-    u32 number = word(rt, frame.at(0x10u));
-    if (unit == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08CA482Cu});
-        number = word(rt, frame.at(0x10u));
-    }
-    put(rt, unit + 0x1Cu, number);
-    call(rt, ctx, 0x089BB3A8u, {frame.at(0x14u), values + 4u});
-    unit = word(rt, frame.at(0xCu));
-    u32 held = word(rt, frame.at(0x14u));
-    if (unit == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08CA482Cu});
-        held = word(rt, frame.at(0x14u));
-    }
-    give(ctx, held);
-    if (held != 0u) call(rt, ctx, guest::object_retain_weak, {held});
-    const u32 old = word(rt, unit + 0x20u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, unit + 0x20u, held);
-
-    const u32 target = word(rt, frame.at(0xCu));
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CA482Cu});
-    const u32 source = word(rt, values + 8u);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CA47D4u});
-    call_virtual(rt, ctx, source, 0xCu, {frame.at(8u), source});
-    call(rt, ctx, 0x0899C2CCu, {target, frame.at(8u)});
-    const u32 name = word(rt, frame.at(8u));
-    give(ctx, count < 4 ? 1u : 0u);
-    release_string_063(rt, ctx, name, frame.at(0u));
-    give(ctx, count < 4 ? 1u : 0u);
-
-    const u32 last = word(rt, frame.at(0xCu));
-    if (count >= 4) {
-        if (last == 0u) call(rt, ctx, guest::null_object_check, {0x08CA482Cu});
-        call(rt, ctx, 0x08A98674u, {frame.at(4u), values + 0xCu});
-        call(rt, ctx, 0x0899C2B0u, {last, frame.at(4u)});
-        call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-    }
-    call(rt, ctx, guest::holder_destroy, {frame.at(0x14u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0x10u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0xCu)});
-}
-
-// (-, -, count, objects): gets a number (argument when count > 0, current one otherwise) and sets it with 0x0899D214.
-void func_0899DDA0(Runtime &rt, AllegrexContext &ctx) {
-    apply_number_063(rt, ctx, 0x0899D214u);
-}
-
-// (-, -, count, objects): as 0x0899DDA0, with the setter 0x0899D174.
-void func_0899DE64(Runtime &rt, AllegrexContext &ctx) {
-    apply_number_063(rt, ctx, 0x0899D174u);
-}
-
-// Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
-// the virtual +0x3C of *objects to 0x0899D050.
-void func_0899E6A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 objects = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (mode == 0u) {
-        call(rt, ctx, 0x0899DD60u, {frame.at(4u)});
-        const u32 holder = word(rt, frame.at(4u));
-        if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-        const u32 number = call(rt, ctx, 0x0899D044u, {holder});
-        call(rt, ctx, guest::new_integer_object, {frame.at(0u), number});
-        const u32 boxed = word(rt, frame.at(0u));
-        if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, boxed});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-        call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-        return;
-    }
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x0899DD60u, {frame.at(4u)});
-    const u32 holder = word(rt, frame.at(4u));
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
-    const u32 object = word(rt, objects);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA485Cu});
-    const u32 answer = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x0899D050u, {holder, answer != 0u ? 1u : 0u});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
-// Float property accessor (out, -, mode, objects) with getter 0x0899D064 and setter 0x0899D06C.
-void func_0899E7A8(Runtime &rt, AllegrexContext &ctx) {
-    float_property_063(rt, ctx, 0x0899D064u, 0x0899D06Cu);
-}
-
-// Float property accessor (out, -, mode, objects) with getter 0x0899D0C8 and setter 0x0899D0D0.
-void func_0899E8A8(Runtime &rt, AllegrexContext &ctx) {
-    float_property_063(rt, ctx, 0x0899D0C8u, 0x0899D0D0u);
-}
 
 } // namespace st_0899A540
 } // namespace gt::game
 
-GT_DECOMP(0x0899A540u, gt::game::st_0899A540::func_0899A540, gt::ReturnKind::Word);
-GT_DECOMP(0x0899B7F8u, gt::game::st_0899A540::func_0899B7F8, gt::ReturnKind::Word);
-GT_DECOMP(0x0899C2CCu, gt::game::st_0899A540::func_0899C2CC, gt::ReturnKind::Word);
-GT_DECOMP(0x0899C558u, gt::game::st_0899A540::func_0899C558, gt::ReturnKind::Word);
-GT_DECOMP(0x0899C65Cu, gt::game::st_0899A540::func_0899C65C, gt::ReturnKind::Word);
-GT_DECOMP(0x0899C6E0u, gt::game::st_0899A540::func_0899C6E0, gt::ReturnKind::Word);
-GT_DECOMP(0x0899CE20u, gt::game::st_0899A540::func_0899CE20, gt::ReturnKind::Word);
-GT_DECOMP(0x0899DDA0u, gt::game::st_0899A540::func_0899DDA0, gt::ReturnKind::Word);
-GT_DECOMP(0x0899DE64u, gt::game::st_0899A540::func_0899DE64, gt::ReturnKind::Word);
-GT_DECOMP(0x0899E6A8u, gt::game::st_0899A540::func_0899E6A8, gt::ReturnKind::Word);
-GT_DECOMP(0x0899E7A8u, gt::game::st_0899A540::func_0899E7A8, gt::ReturnKind::Word);
-GT_DECOMP(0x0899E8A8u, gt::game::st_0899A540::func_0899E8A8, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_0899A540;
+
+// Constructor of the class with vtable 0x08CBCAB0: (self, -, object kept at +0x20, params, source of the member at +0x28).
+static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source) {
+    {
+        Frame frame(game, 0x20u);
+        func_089B9EA4(game, self, a1);
+        put(game, self, 0x08CBCAB0u);
+        put(game, self + 0x20u, object);
+        if (object != 0u) gt_core_object_retain_weak(game, object);
+        func_08A76AA0(game, self + 0x24u);
+        func_08A983E8(game, self + 0x28u, source);
+    }
+    func_0899C2CC(game, self, params);
+}
+
+// Reads a number from the temporary that 0x0899DD60 builds (or from the virtual +0x54 of *objects when count > 0) and
+// hands it to `setter`.
+static u32 apply_number_063(Game &game, u32 a1, s32 count, u32 objects, u32 setter) {
+    Frame frame(game, 0x30u);
+    func_0899DD60(game, frame.at(0u), a1);
+    u32 holder = word(game, frame.at(0u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    float value = func_0899D164(game, holder);
+    if (count > 0) {
+        const u32 object = word(game, objects);
+        if (object == 0u) gt_core_null_object_check(game);
+        const u32 method = word(game, word(game, object) + 0x54u);
+        low_word_before(game, method);
+        value = call_address(game, method, {object}).f0;
+    }
+    holder = word(game, frame.at(0u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    call_address(game, setter, {holder}, {value});
+    return gt_core_holder_destroy(game, frame.at(0u));
+}
+
+// Property accessor (out, -, mode, objects): mode 0 boxes the float `getter` returns into *out, mode 1 passes the float
+// of the virtual +0x54 of *objects to `setter`.
+static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects, u32 getter, u32 setter) {
+    Frame frame(game, 0x20u);
+    if (mode == 0u) {
+        func_0899DD60(game, frame.at(4u), a1);
+        const u32 holder = word(game, frame.at(4u));
+        if (holder == 0u) gt_core_null_object_check(game);
+        const float value = call_address(game, getter, {holder}).f0;
+        adhoc_new_float_object(game, frame.at(0u), value);
+        const u32 boxed = word(game, frame.at(0u));
+        if (out != frame.at(0u)) gt_core_holder_reset(game, out, boxed);
+        gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, frame.at(4u));
+    }
+    if (mode != 1u) return 1u;
+    func_0899DD60(game, frame.at(4u), a1);
+    const u32 holder = word(game, frame.at(4u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 object = word(game, objects);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 method = word(game, word(game, object) + 0x54u);
+    low_word_before(game, method);
+    const float value = call_address(game, method, {object}).f0;
+    call_address(game, setter, {holder}, {value});
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// Registration step of the object `self`: runs its virtual +0x108 on a temporary string, stores a new weakly held object
+// at +0x38 and registers three tables.
+GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA4598u, frame.at(1u));
+    call_address(game, method, {self, frame.at(4u)});
+    const u32 name = word(game, frame.at(4u));
+    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    const u32 made = func_089FB8D4(game);
+    if (made != 0u) gt_core_object_retain_weak(game, made);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, made);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x0899A3B0u);
+    func_08B87108(game, self, 0x08CA45D0u, 0x08999FC0u);
+    return func_08B878E8(game, self, 0x08CA45E0u, 0x08999B74u, 0x08999B74u);
+}
+
+// Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
+GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, u32 self, u32 item)) {
+    Frame frame(game, 0x30u);
+    const u32 table = word(game, item);
+    put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+    put(game, frame.at(0x10u), 0xFFFFFFFFu);
+    put(game, frame.at(0x14u), frame.at(4u));
+    put(game, frame.at(8u), 0x08CCD978u);
+    call_pointer(game, word(game, table + 8u), {item, frame.at(8u), table});
+    const u32 name = word(game, frame.at(0xCu));
+    put(game, frame.at(8u), 0x08CCD990u);
+    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    const u32 result = static_cast<u32>(s16_at(game, frame.at(4u)));
+    put16(game, self + 0x126u, result);
+    return result;
+}
+
+// (self, source): if the virtual +0x114 returns an object, builds a temporary from `source`, applies it to that object
+// with the member at self+0x24, and destroys the temporary.
+GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)) {
+    Frame frame(game, 0x20u);
+    const u32 target = call_virtual(game, self, 0x114u, {self, source}).v0;
+    if (target != 0u) {
+        func_08A69654(game, frame.at(0u), source);
+        func_08A7BFD0(game, target, self + 0x24u, frame.at(0u));
+        func_08A69D68(game, frame.at(0u));
+    }
+}
+
+// Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
+GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 method = word(game, word(game, self) + 0x108u);
+    func_08B85EB8(game, frame.at(4u), 0x08CA482Cu, frame.at(1u));
+    call_address(game, method, {self, frame.at(4u)});
+    const u32 name = word(game, frame.at(4u));
+    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    const u32 made = func_089B9E60(game);
+    if (made != 0u) gt_core_object_retain_weak(game, made);
+    const u32 old = word(game, self + 0x38u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, self + 0x38u, made);
+    func_08B8850C(game, self, 0x08CF6F14u, 0x0899CD50u);
+    return func_08B8A004(game, self, 0x08CF6F24u, 0x0899CE20u);
+}
+
+// Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
+GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source)) {
+    construct_063(game, self, a1, object, params, source);
+}
+
+// Constructor (self, a1, object, params, source); ends in 0x0899C2CC(self, params).
+GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source)) {
+    construct_063(game, self, a1, object, params, source);
+}
+
+// Script method (-, -, argc, argv), needs 3 arguments: sets a unit's value (+0x1C), its weakly held object (+0x20) and the
+// setting built from argv[2]; a fourth argument is applied through 0x0899C2B0.
+GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 count, u32 values)) {
+    if (count < 3) {
+        return 1u;
+    }
+    Frame frame(game, 0x50u);
+    func_0899C4B4(game, frame.at(0xCu), a1);
+    func_089AB370(game, frame.at(0x10u), values);
+    u32 unit = word(game, frame.at(0xCu));
+    u32 number = word(game, frame.at(0x10u));
+    if (unit == 0u) {
+        gt_core_null_object_check(game);
+        number = word(game, frame.at(0x10u));
+    }
+    put(game, unit + 0x1Cu, number);
+    func_089BB3A8(game, frame.at(0x14u), values + 4u);
+    unit = word(game, frame.at(0xCu));
+    u32 held = word(game, frame.at(0x14u));
+    if (unit == 0u) {
+        gt_core_null_object_check(game);
+        held = word(game, frame.at(0x14u));
+    }
+    if (held != 0u) gt_core_object_retain_weak(game, held);
+    const u32 old = word(game, unit + 0x20u);
+    if (old != 0u) gt_core_object_release_weak(game, old);
+    put(game, unit + 0x20u, held);
+
+    const u32 target = word(game, frame.at(0xCu));
+    if (target == 0u) gt_core_null_object_check(game);
+    const u32 source = word(game, values + 8u);
+    if (source == 0u) gt_core_null_object_check(game);
+    call_virtual(game, source, 0xCu, {frame.at(8u), source});
+    func_0899C2CC(game, target, frame.at(8u));
+    const u32 name = word(game, frame.at(8u));
+    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+
+    const u32 last = word(game, frame.at(0xCu));
+    if (count >= 4) {
+        if (last == 0u) gt_core_null_object_check(game);
+        func_08A98674(game, frame.at(4u), values + 0xCu);
+        func_0899C2B0(game, last, frame.at(4u));
+        gt_core_holder_destroy(game, frame.at(4u));
+    }
+    gt_core_holder_destroy(game, frame.at(0x14u));
+    gt_core_holder_destroy(game, frame.at(0x10u));
+    return gt_core_holder_destroy(game, frame.at(0xCu));
+}
+
+// (-, -, count, objects): gets a number (argument when count > 0, current one otherwise) and sets it with 0x0899D214.
+GT_FUNCTION(0x0899DDA0u, MScaleBar_decValue, Word, (Game &game, u32, u32 a1, s32 count, u32 objects)) {
+    return apply_number_063(game, a1, count, objects, 0x0899D214u);
+}
+
+// (-, -, count, objects): as 0x0899DDA0, with the setter 0x0899D174.
+GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 a1, s32 count, u32 objects)) {
+    return apply_number_063(game, a1, count, objects, 0x0899D174u);
+}
+
+// Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
+// the virtual +0x3C of *objects to 0x0899D050.
+GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+    Frame frame(game, 0x20u);
+    if (mode == 0u) {
+        func_0899DD60(game, frame.at(4u), a1);
+        const u32 holder = word(game, frame.at(4u));
+        if (holder == 0u) gt_core_null_object_check(game);
+        const u32 number = func_0899D044(game, holder);
+        adhoc_new_integer_object(game, frame.at(0u), number);
+        const u32 boxed = word(game, frame.at(0u));
+        if (out != frame.at(0u)) gt_core_holder_reset(game, out, boxed);
+        gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, frame.at(4u));
+    }
+    if (mode != 1u) return 1u;
+    func_0899DD60(game, frame.at(4u), a1);
+    const u32 holder = word(game, frame.at(4u));
+    if (holder == 0u) gt_core_null_object_check(game);
+    const u32 object = word(game, objects);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
+    func_0899D050(game, holder, answer != 0u ? 1u : 0u);
+    return gt_core_holder_destroy(game, frame.at(4u));
+}
+
+// Float property accessor (out, -, mode, objects) with getter 0x0899D064 and setter 0x0899D06C.
+GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+    return float_property_063(game, out, a1, mode, objects, 0x0899D064u, 0x0899D06Cu);
+}
+
+// Float property accessor (out, -, mode, objects) with getter 0x0899D0C8 and setter 0x0899D0D0.
+GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+    return float_property_063(game, out, a1, mode, objects, 0x0899D0C8u, 0x0899D0D0u);
+}
+
+} // namespace gt::game

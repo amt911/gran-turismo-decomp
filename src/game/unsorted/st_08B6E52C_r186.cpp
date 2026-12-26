@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B6E52C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -24,70 +27,6 @@ static u64 round_by_bias_r186(Runtime &rt, AllegrexContext &ctx, const GuestFram
 }
 
 } // namespace
-
-// Rounds the double in a0 (low) / a1 (high) to an integral value, halves going to even (rint), and returns it in v0 / v1.
-// An exponent of 0x400 (infinity or NaN) returns the value added to itself.
-void func_08B6E52C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sign = high >> 31;
-    const u32 field = bit_field(high, 20u, 11u);
-    const s32 exponent = signed_of(field) - 0x3FF;
-    if (exponent >= 0x14) {
-        if (exponent >= 0x34) {
-            if (exponent != 0x400) {
-                give_pair(ctx, low, high);
-                return;
-            }
-            const u64 doubled = call_wide(rt, ctx, 0x08B71328u, {low, high, low, high});
-            give_pair(ctx, low_word_r186(doubled), high_word_r186(doubled));
-            return;
-        }
-        // The fraction bits are all in the low word.
-        const u32 shift = field - 0x413u;
-        u32 mask = 0xFFFFFFFFu >> (shift & 31u);
-        if ((low & mask) == 0u) {
-            give_pair(ctx, low, high);
-            return;
-        }
-        mask >>= 1;
-        u32 kept_low = low;
-        if ((low & mask) != 0u) kept_low = (low & ~mask) | static_cast<u32>(0x40000000 >> (shift & 31u));
-        const u64 rounded = round_by_bias_r186(rt, ctx, frame, sign, kept_low, high);
-        give_pair(ctx, low_word_r186(rounded), high_word_r186(rounded));
-        return;
-    }
-    if (exponent < 0) {
-        if ((low | with_bit_field(high, 0u, 31u, 1u)) == 0u) {
-            give_pair(ctx, low, high);
-            return;
-        }
-        u32 fraction = low | with_bit_field(high, 0u, 20u, 12u);
-        fraction |= 0u - fraction;
-        const u32 marked_high = ((fraction >> 12) & 0x80000u) | with_bit_field(high, 0u, 0u, 17u);
-        const u64 rounded = round_by_bias_r186(rt, ctx, frame, sign, low, marked_high);
-        give_pair(ctx, low_word_r186(rounded), with_bit_field(high_word_r186(rounded), 0u, 31u, 1u) | (sign << 31));
-        return;
-    }
-    u32 mask = static_cast<u32>(0xFFFFF >> (exponent & 31));
-    if ((low | (mask & high)) == 0u) {
-        give_pair(ctx, low, high);
-        return;
-    }
-    mask >>= 1;
-    u32 kept_low = low;
-    u32 kept_high = high;
-    if ((low | (high & mask)) != 0u) {
-        if (exponent == 0x13) {
-            kept_low = 0x40000000u;
-        } else {
-            kept_high = (high & ~mask) | static_cast<u32>(0x20000 >> (exponent & 31));
-        }
-    }
-    const u64 rounded = round_by_bias_r186(rt, ctx, frame, sign, kept_low, kept_high);
-    give_pair(ctx, low_word_r186(rounded), high_word_r186(rounded));
-}
 
 // Stores `value` through the pointer in table[index] when index is below 0x133 and its kind byte at 0x08D72BB4 is 4;
 // anything else goes to 0x08B77B04 and then runs on into 0x08B72A14.
@@ -136,6 +75,67 @@ void func_08B7748C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B6E52C_r186
 } // namespace gt::game
 
-GT_DECOMP(0x08B6E52Cu, gt::game::st_08B6E52C_r186::func_08B6E52C, gt::ReturnKind::DoubleWord);
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08B6E52C_r186;
+
+// Rounds the double in a0 (low) / a1 (high) to an integral value, halves going to even (rint), and returns it in v0 / v1.
+// An exponent of 0x400 (infinity or NaN) returns the value added to itself.
+GT_FUNCTION(0x08B6E52Cu, func_08B6E52C, DoubleWord, (Game &game, u32 low, u32 high)) {
+    Frame frame(game, 0x20u);
+    const u32 sign = high >> 31;
+    const u32 field = bit_field(high, 20u, 11u);
+    const s32 exponent = signed_of(field) - 0x3FF;
+    if (exponent >= 0x14) {
+        if (exponent >= 0x34) {
+            if (exponent != 0x400) {
+                return pair(low, high);
+            }
+            const u64 doubled = func_08B71328(game, low, high, low, high);
+            return pair(low_word_r186(doubled), high_word_r186(doubled));
+        }
+        // The fraction bits are all in the low word.
+        const u32 shift = field - 0x413u;
+        u32 mask = 0xFFFFFFFFu >> (shift & 31u);
+        if ((low & mask) == 0u) {
+            return pair(low, high);
+        }
+        mask >>= 1;
+        u32 kept_low = low;
+        if ((low & mask) != 0u) kept_low = (low & ~mask) | static_cast<u32>(0x40000000 >> (shift & 31u));
+        const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, kept_low, high);
+        return pair(low_word_r186(rounded), high_word_r186(rounded));
+    }
+    if (exponent < 0) {
+        if ((low | with_bit_field(high, 0u, 31u, 1u)) == 0u) {
+            return pair(low, high);
+        }
+        u32 fraction = low | with_bit_field(high, 0u, 20u, 12u);
+        fraction |= 0u - fraction;
+        const u32 marked_high = ((fraction >> 12) & 0x80000u) | with_bit_field(high, 0u, 0u, 17u);
+        const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, low, marked_high);
+        return pair(low_word_r186(rounded), with_bit_field(high_word_r186(rounded), 0u, 31u, 1u) | (sign << 31));
+    }
+    u32 mask = static_cast<u32>(0xFFFFF >> (exponent & 31));
+    if ((low | (mask & high)) == 0u) {
+        return pair(low, high);
+    }
+    mask >>= 1;
+    u32 kept_low = low;
+    u32 kept_high = high;
+    if ((low | (high & mask)) != 0u) {
+        if (exponent == 0x13) {
+            kept_low = 0x40000000u;
+        } else {
+            kept_high = (high & ~mask) | static_cast<u32>(0x20000 >> (exponent & 31));
+        }
+    }
+    const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, kept_low, kept_high);
+    return pair(low_word_r186(rounded), high_word_r186(rounded));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08B729C4u, gt::game::st_08B6E52C_r186::func_08B729C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7748Cu, gt::game::st_08B6E52C_r186::func_08B7748C, gt::ReturnKind::Word);

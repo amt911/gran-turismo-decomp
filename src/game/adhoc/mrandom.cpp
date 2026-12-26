@@ -8,50 +8,64 @@
 // The result is a new Adhoc integer object. Fewer than two arguments: the result is left alone.
 // Integer -> float and float -> integer conversions are the FPU's (cvt.s.w, trunc.w.s).
 // Harness: 10/10 cases to the menu, all two-argument draws; the seeded path has no case yet.
+#include "gt/functions/08A3.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A8.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/game/natives.hpp"
 
-#include "decomp_registry.hpp"
-#include "value.hpp"
 
-namespace gt::adhoc::mrandom {
+namespace gt::game {
+
+using namespace structured;
+
 namespace {
 
-constexpr std::uint32_t kRandomFloat = 0x08B1ECFCu;          // (float span) -> [0, span)
-constexpr std::uint32_t kRandomFloatBetween = 0x08BB9130u;   // (float lo, float hi, int *state)
-constexpr std::uint32_t kToIntegerObject = 0x08A85940u;      // (holder *out, argument holder *)
-constexpr std::uint32_t kIntegerValue = 0x08A855E8u;         // (integer object *) -> value
-constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
+using namespace gt::game::natives;
 
-std::int32_t integer_argument(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder,
-                              std::uint32_t argument) {
-    (void)call_guest(rt, ctx, kToIntegerObject, {holder, argument});
-    const auto value = static_cast<std::int32_t>(call_guest(rt, ctx, kIntegerValue, {rt.memory().load32(holder)}));
-    (void)call_guest(rt, ctx, kHolderDestroy, {holder});
+// MRandom: the Adhoc module scripts draw random numbers from (name: GT's own script registration,
+// config/symbol_addrs.txt).
+//
+// MRandom::GetValue(result, argc, argv) with argc >= 2: argv[0], argv[1] are integers lo, hi.
+//   - two arguments: lo + random_float(hi - lo), truncated;
+//   - three or more: random_float_between(lo, hi, &state), truncated, where state is argv[2]'s
+//     integer value (a seed the script supplies; the callee may advance it, the copy is discarded).
+// The result is a new Adhoc integer object. Fewer than two arguments: the result is left alone.
+// Integer -> float and float -> integer conversions are the FPU's (cvt.s.w, trunc.w.s).
+// Harness: 10/10 cases to the menu, all two-argument draws; the seeded path has no case yet.
+
+// The value of the integer object behind an argument. `holder` is in the frame of the caller.
+u32 integer_argument(Game &game, u32 holder, u32 argument) {
+    func_08A85940(game, holder, argument);
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 value = func_08A855E8(game, object);
+    gt_core_holder_destroy(game, holder);
     return value;
 }
 
 } // namespace
 
-void GetValue(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    if (argc <= 1) return;
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t holder = frame.at(0x10u);
-    const std::uint32_t state = frame.at(0x20u);
-    const std::int32_t lo = integer_argument(rt, ctx, holder, argv);
-    const std::int32_t hi = integer_argument(rt, ctx, holder, argv + 4u);
-    float drawn;
-    if (argc == 2) {
-        const float span = static_cast<float>(hi - lo);
-        drawn = call_guest(rt, ctx, kRandomFloat, {}, {span}).f0 + static_cast<float>(lo);
-    } else {
-        rt.memory().store32(state, static_cast<std::uint32_t>(to_int(rt, ctx, rt.memory().load32(argv + 8u))));
-        drawn = call_guest(rt, ctx, kRandomFloatBetween, {state}, {static_cast<float>(lo), static_cast<float>(hi)}).f0;
+// MRandom::GetValue: see above.
+GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 argc, u32 argv)) {  // today: GetValue
+    if (signed_of(argc) <= 1) return;
+    Frame frame(game, 0x40u);
+    const u32 lo = integer_argument(game, frame.at(0x10u), argv);
+    const u32 hi = integer_argument(game, frame.at(0xCu), argv + 4u);
+    if (argc == 2u) {
+        const float span = static_cast<float>(signed_of(hi - lo));
+        const float drawn = func_08B1ECFC(game, span) + static_cast<float>(signed_of(lo));
+        return_integer(game, result, frame.at(0x8u), truncated_word(drawn));
+        return;
     }
-    return_integer(rt, ctx, result, holder, ctx.fpu_float_to_word(drawn, 1u));  // trunc.w.s
+    const u32 seed = word(game, argv + 8u);
+    if (seed == 0u) gt_core_null_object_check(game);
+    const u32 state = frame.at(0x4u);
+    put(game, state, to_int(game, seed));
+    const float drawn = func_08BB9130(game, state, static_cast<float>(signed_of(lo)), static_cast<float>(signed_of(hi)));
+    return_integer(game, result, frame.at(0x0u), truncated_word(drawn));
 }
 
-} // namespace gt::adhoc::mrandom
-
-GT_DECOMP(0x08A38170u, gt::adhoc::mrandom::GetValue, gt::ReturnKind::Void);
+} // namespace gt::game

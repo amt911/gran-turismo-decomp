@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF2AEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AF.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -54,83 +56,78 @@ static void keep_extreme_points_620(Runtime &rt, u32 projected, u32 extents) {
 
 } // namespace
 
+} // namespace st_08AF2AEC
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+using namespace st_08AF2AEC;
+
 // Pushes a 16-byte entry (a1, a2, a3, t0) on the stack of the object a0 points to (count at +0xA4, entries from +0x64).
 // Returns the entry's address minus 4.
-void func_08AF2AEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stack = word(rt, argument(ctx, 0));
-    const u32 count = word(rt, stack + 0xA4u);
+GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const u32 stack = word(game, a0);
+    const u32 count = word(game, stack + 0xA4u);
     const u32 slot = stack + count * 16u + 0x60u;
-    put(rt, stack + 0xA4u, count + 1u);
-    put(rt, slot + 4u, argument(ctx, 1));
-    put(rt, slot + 0x10u, argument(ctx, 4));
-    put(rt, slot + 8u, argument(ctx, 2));
-    put(rt, slot + 0xCu, argument(ctx, 3));
-    give(ctx, slot);
+    put(game, stack + 0xA4u, count + 1u);
+    put(game, slot + 4u, a1);
+    put(game, slot + 0x10u, a4);
+    put(game, slot + 8u, a2);
+    put(game, slot + 0xCu, a3);
+    return slot;
 }
 
 // Pops the top 16-byte entry of the stack a0 points to into the four words at a1, a2, a3 and t0.
-void func_08AF2B20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stack = word(rt, argument(ctx, 0));
-    const u32 count = word(rt, stack + 0xA4u) - 1u;
-    put(rt, stack + 0xA4u, count);
+GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const u32 stack = word(game, a0);
+    const u32 count = word(game, stack + 0xA4u) - 1u;
+    put(game, stack + 0xA4u, count);
     const u32 slot = stack + count * 16u + 0x60u;
-    put(rt, argument(ctx, 1), word(rt, slot + 4u));
-    put(rt, argument(ctx, 2), word(rt, slot + 8u));
-    put(rt, argument(ctx, 3), word(rt, slot + 0xCu));
-    const u32 last = word(rt, slot + 0x10u);
-    put(rt, argument(ctx, 4), last);
-    give(ctx, last);
+    put(game, a1, word(game, slot + 4u));
+    put(game, a2, word(game, slot + 8u));
+    put(game, a3, word(game, slot + 0xCu));
+    const u32 last = word(game, slot + 0x10u);
+    put(game, a4, last);
 }
 
 // Jumps to 0x08AF3300 when the low byte of the sixth argument (t1) is set, else to 0x08AF3870; same arguments.
-void func_08AF3E2C(Runtime &rt, AllegrexContext &ctx) {
-    static_cast<void>(rt);
-    if ((argument(ctx, 5) & 0xFFu) != 0u) {
-        tail_call(ctx, 0x08AF3300u, {});
+GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    static_cast<void>(game.rt);
+    if ((a5 & 0xFFu) != 0u) {
+        func_08AF3300(game, a0, a1, a2, a3, a4);
     } else {
-        tail_call(ctx, 0x08AF3870u, {});
+        func_08AF3870(game, a0, a1, a2, a3, a4);
     }
 }
 
 // Passes a1 to the virtual +0x30 of the object at a0+8; without an object, keeps a1 at a0+4.
-void func_08AF4060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 object = word(rt, self + 8u);
+GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, u32 self, u32 value)) {
+    const u32 object = word(game, self + 8u);
     if (object == 0u) {
-        put(rt, self + 4u, value);
-        give(ctx, 0u);
-        return;
+        put(game, self + 4u, value);
+        return 0u;
     }
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0x30u);
-    give(ctx, table);
-    tail_call(ctx, method, {object, value});
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + 0x30u);
+    low_word_before(game, table);
+    return call_address(game, method, {object, value}).v0;
 }
 
 // Calls the virtual +0x14 of a1's object (+4, else +8) with (a0, object); with neither, zeroes the three words at a0.
 // Returns a0.
-void func_08AF4130(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    u32 object = word(rt, owner + 4u);
-    if (object == 0u) object = word(rt, owner + 8u);
+GT_FUNCTION(0x08AF4130u, func_08AF4130, Word, (Game &game, u32 result, u32 owner)) {
+    Frame frame(game, 0x10u);
+    u32 object = word(game, owner + 4u);
+    if (object == 0u) object = word(game, owner + 8u);
     if (object == 0u) {
-        put(rt, result, 0u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
+        put(game, result, 0u);
+        put(game, result + 4u, 0u);
+        put(game, result + 8u, 0u);
     } else {
-        call_virtual(rt, ctx, object, 0x14u, {result, object});
+        call_virtual(game, object, 0x14u, {result, object});
     }
-    give(ctx, result);
+    return result;
 }
 
-} // namespace st_08AF2AEC
 } // namespace gt::game
-
-GT_DECOMP(0x08AF2AECu, gt::game::st_08AF2AEC::func_08AF2AEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF2B20u, gt::game::st_08AF2AEC::func_08AF2B20, gt::ReturnKind::Void);
-GT_DECOMP(0x08AF3E2Cu, gt::game::st_08AF2AEC::func_08AF3E2C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF4060u, gt::game::st_08AF2AEC::func_08AF4060, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF4130u, gt::game::st_08AF2AEC::func_08AF4130, gt::ReturnKind::Word);

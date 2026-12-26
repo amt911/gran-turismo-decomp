@@ -1,122 +1,102 @@
 // Structured rewrites of functions from 08BA5748 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08AF.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08BA.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08BA5748 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Reinitialises the object at a0: installs the 0x08CC1488 vtable, rebuilds the part at +0x50 through 08B9A574 (a2 = a stack
 // slot), frees a non-null +0x50 with guest::free, then sets the 0x08CC1238 vtable and finishes with 08B64654.
-void func_08BA5748(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, object, 0x08CC1488u);
-    call(rt, ctx, 0x08B9A574u, {word(rt, object + 0x50u), word(rt, object + 0x54u), frame.at(0u)});
-    const u32 inner = word(rt, object + 0x50u);
-    if (inner != 0u) call(rt, ctx, guest::free, {inner});
-    put(rt, object, 0x08CC1238u);
-    call(rt, ctx, 0x08B64654u, {object});
+GT_FUNCTION(0x08BA5748u, func_08BA5748, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x20u);
+    put(game, object, 0x08CC1488u);
+    func_08B9A574(game, word(game, object + 0x50u), word(game, object + 0x54u));
+    const u32 inner = word(game, object + 0x50u);
+    if (inner != 0u) gt_libc_free(game, inner);
+    put(game, object, 0x08CC1238u);
+    func_08B64654(game, object);
 }
 
 // When bit 0 of the halfword at object+0xE is clear, calls 0x08AF802C(object) and tail-calls a2(first, result); otherwise returns.
-void func_08BA5FA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 target = argument(ctx, 2);
-    const u32 flag = u16_at(rt, object + 0xEu) & 1u;
+GT_FUNCTION(0x08BA5FA0u, func_08BA5FA0, Void, (Game &game, u32 object, u32 first, u32 target)) {
+    const u32 flag = u16_at(game, object + 0xEu) & 1u;
     if (flag != 0u) {
-        give(ctx, flag);
         return;
     }
     u32 result;
     {
-        GuestFrame frame(ctx, 0x10u);
-        result = call(rt, ctx, 0x08AF802Cu, {object});
+        Frame frame(game, 0x10u);
+        result = func_08AF802C(game, object);
     }
-    tail_call(ctx, target, {first, result});
+    call_address(game, target, {first, result});
 }
 
 // When bit 0 of the halfword at object+0xE is set, returns the word at object+0x68; otherwise calls 0x08AF802C(object), then
 // callback(result), and tail-calls 0x08AF7FF8(object, callback result).
-void func_08BA6000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 callback = argument(ctx, 1);
-    if ((u16_at(rt, object + 0xEu) & 1u) != 0u) {
-        give(ctx, word(rt, object + 0x68u));
-        return;
+GT_FUNCTION(0x08BA6000u, func_08BA6000, Word, (Game &game, u32 object, u32 callback)) {
+    if ((u16_at(game, object + 0xEu) & 1u) != 0u) {
+        return word(game, object + 0x68u);
     }
     u32 result;
     {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 inner = call(rt, ctx, 0x08AF802Cu, {object});
-        result = call(rt, ctx, callback, {inner});
+        Frame frame(game, 0x10u);
+        const u32 inner = func_08AF802C(game, object);
+        result = call_address(game, callback, {inner}).v0;
     }
-    tail_call(ctx, 0x08AF7FF8u, {object, result});
+    return func_08AF7FF8(game, object, result);
 }
 
 // Destroys the object at a0: 0x08CC18E0 vtable, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8 if set,
 // sets the 0x08CBF518 vtable and calls 08B64654(object).
-void func_08BA8B74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 child = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (child != 0u) release_block(rt, ctx, child);
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 owned = word(rt, self + 8u);
-    if (owned != 0u) call(rt, ctx, guest::free, {owned});
-    put(rt, self, 0x08CBF518u);
-    call(rt, ctx, 0x08B64654u, {self});
+GT_FUNCTION(0x08BA8B74u, func_08BA8B74, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x20u);
+    const u32 child = word(game, self + 0x1Cu);
+    put(game, self, 0x08CC18E0u);
+    if (child != 0u) release_block(game, child);
+    func_08B8E5D8(game, word(game, self + 8u), word(game, self + 0xCu), frame.at(0u));
+    const u32 owned = word(game, self + 8u);
+    if (owned != 0u) gt_libc_free(game, owned);
+    put(game, self, 0x08CBF518u);
+    func_08B64654(game, self);
 }
 
 // Stores a, b, c and the two words pointed to by t0 into self[0..4]; returns self.
-void func_08BAA464(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 pair = argument(ctx, 4);
-    const u32 low = word(rt, pair);
-    const u32 high = word(rt, pair + 4u);
-    put(rt, self, argument(ctx, 1));
-    put(rt, self + 4u, argument(ctx, 2));
-    put(rt, self + 8u, argument(ctx, 3));
-    put(rt, self + 16u, high);
-    put(rt, self + 12u, low);
-    give(ctx, self);
+GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 pair)) {
+    const u32 low = word(game, pair);
+    const u32 high = word(game, pair + 4u);
+    put(game, self, a1);
+    put(game, self + 4u, a2);
+    put(game, self + 8u, a3);
+    put(game, self + 16u, high);
+    put(game, self + 12u, low);
 }
 
 // Stores a, b, c and the two words pointed to by t0 into self[0..4]; returns self.
-void func_08BAA488(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 pair = argument(ctx, 4);
-    const u32 low = word(rt, pair);
-    const u32 high = word(rt, pair + 4u);
-    put(rt, self, argument(ctx, 1));
-    put(rt, self + 4u, argument(ctx, 2));
-    put(rt, self + 8u, argument(ctx, 3));
-    put(rt, self + 16u, high);
-    put(rt, self + 12u, low);
-    give(ctx, self);
+GT_FUNCTION(0x08BAA488u, func_08BAA488, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 pair)) {
+    const u32 low = word(game, pair);
+    const u32 high = word(game, pair + 4u);
+    put(game, self, a1);
+    put(game, self + 4u, a2);
+    put(game, self + 8u, a3);
+    put(game, self + 16u, high);
+    put(game, self + 12u, low);
 }
 
 // Copies four floats through the pointers a1..t0 into destination[0..3]; v0 is left as the last loaded float (f0 bit 0x8).
-void func_08BAC0D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    put(rt, destination, word(rt, argument(ctx, 1)));
-    put(rt, destination + 4u, word(rt, argument(ctx, 2)));
-    put(rt, destination + 8u, word(rt, argument(ctx, 3)));
-    put(rt, destination + 0xCu, word(rt, argument(ctx, 4)));
-    give(ctx, 0x08u);
+GT_FUNCTION(0x08BAC0D0u, func_08BAC0D0, Void, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    put(game, destination, word(game, a1));
+    put(game, destination + 4u, word(game, a2));
+    put(game, destination + 8u, word(game, a3));
+    put(game, destination + 0xCu, word(game, a4));
 }
 
-} // namespace st_08BA5748
 } // namespace gt::game
-
-GT_DECOMP(0x08BA5748u, gt::game::st_08BA5748::func_08BA5748, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA5FA0u, gt::game::st_08BA5748::func_08BA5FA0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA6000u, gt::game::st_08BA5748::func_08BA6000, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA8B74u, gt::game::st_08BA5748::func_08BA8B74, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAA464u, gt::game::st_08BA5748::func_08BAA464, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAA488u, gt::game::st_08BA5748::func_08BAA488, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAC0D0u, gt::game::st_08BA5748::func_08BAC0D0, gt::ReturnKind::Void);

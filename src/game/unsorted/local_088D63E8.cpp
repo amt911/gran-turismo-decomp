@@ -1,0 +1,66 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+void copy_words(Runtime &rt, u32 source, u32 destination, u32 bytes) {
+    for (u32 at = 0u; at != bytes; at += 4u) put(rt, destination + at, word(rt, source + at));
+}
+
+void copy_halves(Runtime &rt, u32 source, u32 destination, u32 bytes) {
+    for (u32 at = 0u; at != bytes; at += 2u)
+        put16(rt, destination + at, u16_at(rt, source + at));
+}
+
+void copy_record(Runtime &rt, u32 holder, u32 source_slot) {
+    copy_words(rt, word(rt, source_slot), word(rt, holder), 0x60u);
+
+    u32 source = word(rt, source_slot) + 0x60u;
+    u32 destination = word(rt, holder) + 0x60u;
+    if (((source | destination) & 3u) == 0u) copy_words(rt, source, destination, 0x20u);
+    else copy_halves(rt, source, destination, 0x20u);
+    put16(rt, destination + 0x20u, u16_at(rt, source + 0x20u));
+
+    source = word(rt, source_slot) + 0x82u;
+    destination = word(rt, holder) + 0x82u;
+    if (((source | destination) & 3u) == 0u) {
+        copy_words(rt, source, destination, 0x90u);
+        put(rt, destination + 0x90u, word(rt, source + 0x90u));
+    } else {
+        copy_halves(rt, source, destination, 0x90u);
+        // The last four bytes: the halfword at +2 is read and written before the one at +0.
+        put16(rt, destination + 0x92u, u16_at(rt, source + 0x92u));
+        put16(rt, destination + 0x90u, u16_at(rt, source + 0x90u));
+    }
+}
+
+} // namespace
+
+GT_FUNCTION(0x088D63E8u, func_088D63E8, Void, (Game &game, u32 holder, u32 source_slot)) {
+    constexpr u32 kGuard = 0x08D75FD8u;
+    constexpr u32 kStatic = 0x08D75FE0u;
+    constexpr u32 kStaticVtable = 0x08CC36F8u;
+    Frame frame(game, 0x20u);
+
+    const u32 record = static_cast<u32>(func_08B62344(game, 0x118u));
+    func_088EF524(game, record + 0x82u);
+    put(game, holder, record);
+    // The function-local static: constructed on first use.
+    if (s8_at(game, kGuard) == 0) {
+        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+            put(game, kStatic, kStaticVtable);
+            func_08B64494(game, kGuard);
+        }
+    }
+    put(game, holder + 4u, kStatic);
+    copy_record(game, holder, source_slot);
+}
+
+} // namespace gt::game

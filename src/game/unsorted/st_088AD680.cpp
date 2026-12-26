@@ -1,48 +1,42 @@
 // Structured rewrites of functions from 088AD680 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_088AD680 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Scales the 2D vector `pair` into `out` by a collision-like impulse factor: -(1 + k) * along / (1/m + p*p/i), where m and i
 // are the object's +0x42C / +0x430. Arguments: object, out, vector, pair, other.
-void func_088AD680(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 vector = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    const u32 other = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    const float restitution = float_at(rt, 0x08CDD108u);
-    give(ctx, 0x08CE0000u);  // the upper half of that constant's address
-    const float lever = call_float(rt, ctx, 0x08B4ABECu, {other, pair});
+GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, u32 object, u32 out, u32 vector, u32 pair, u32 other)) {
+    Frame frame(game, 0x40u);
+    const float restitution = float_at(game, 0x08CDD108u);
+      // the upper half of that constant's address
+    const float lever = func_08B4ABEC(game, other, pair);
     const float lever_squared = psp_mul(lever, lever);
-    const float inverse_inertia = 1.0f / float_at(rt, object + 0x430u);
-    const float inverse_mass = 1.0f / float_at(rt, object + 0x42Cu);
+    const float inverse_inertia = 1.0f / float_at(game, object + 0x430u);
+    const float inverse_mass = 1.0f / float_at(game, object + 0x42Cu);
     const float angular = psp_mul(lever_squared, inverse_inertia);
     const float denominator = inverse_mass + angular;
     float factor = 0.0f;
     if (denominator != 0.0f) {
-        const float along = call_float(rt, ctx, 0x08B4ABCCu, {vector, pair}, {0.0f});
+        const float along = func_08B4ABCC(game, vector, pair);
         const float bounce = -(restitution + 1.0f);
         factor = psp_mul(bounce, along) / denominator;
     }
-    const float y = float_at(rt, pair + 4u);
-    const float x = float_at(rt, pair);
-    put_float(rt, frame.at(4u), y);
-    put_float(rt, frame.at(0u), x);
-    call(rt, ctx, 0x08B4A560u, {frame.at(0u)}, {factor});
-    const float result_y = float_at(rt, frame.at(4u));
-    const float result_x = float_at(rt, frame.at(0u));
-    put_float(rt, out + 4u, result_y);
-    put_float(rt, out, result_x);
+    const float y = float_at(game, pair + 4u);
+    const float x = float_at(game, pair);
+    put_float(game, frame.at(4u), y);
+    put_float(game, frame.at(0u), x);
+    func_08B4A560(game, frame.at(0u), factor);
+    const float result_y = float_at(game, frame.at(4u));
+    const float result_x = float_at(game, frame.at(0u));
+    put_float(game, out + 4u, result_y);
+    put_float(game, out, result_x);
 }
 
-} // namespace st_088AD680
 } // namespace gt::game
-
-GT_DECOMP(0x088AD680u, gt::game::st_088AD680::func_088AD680, gt::ReturnKind::Word);

@@ -1,0 +1,90 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0882.hpp"
+#include "gt/functions/0885.hpp"
+#include "gt/functions/088D.hpp"
+#include "gt/functions/088E.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08BB.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Takes the object held by `source` and, unless guard is positive, stores in `target` a new bool object telling whether its
+// handle (+0x14) has a spectator.
+GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 target, u32 source, u32 guard)) {
+    Frame frame(game, 0x30u);
+    const u32 temporary = frame.at(4u);
+    func_088248E4(game, temporary, source);
+    const u32 value = word(game, temporary);
+    if (value == 0u) gt_core_null_object_check(game);
+    const u32 handle = word(game, value + 0x14u);
+    const u32 destroyed = gt_core_holder_destroy(game, temporary);
+    if (static_cast<s32>(guard) > 0) return destroyed;
+    const u32 exists = RaceOperator_exist_spectator(game, handle);
+    const u32 made = frame.at(0u);
+    adhoc_new_bool_object(game, made, exists);
+    if (target != made) gt_core_holder_reset(game, target, word(game, made));
+    return gt_core_holder_destroy(game, made);
+}
+
+// Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the
+// request. If the id is then gone, records the answer of 0x088D9C24 in the holder, else finishes through 0x088E7F1C / 0x088E8688.
+GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, u32 request)) {
+    Frame frame(game, 0x20u);
+    const u32 object = word(game, request + 0x28u);
+    const u32 id = word(game, request + 0x20u);
+    const u32 holder = word(game, request + 0x1Cu);
+    const u32 lock = object + 0xC8u;
+    gt_libc_page_heap_heap_lock(game, lock);
+    if (func_088DC8C0(game, object, id) != 0u) {
+        gt_libc_page_heap_heap_unlock(game, lock);
+        call_pointer(game, word(game, request + 0x24u), {id, request});
+        gt_libc_page_heap_heap_lock(game, lock);
+        put(game, request + 0x20u, 0xFFFFFFFFu);
+        put(game, request + 0x30u, 0xFFFFFFFFu);
+        put(game, request + 0x34u, 0xFFFFFFFFu);
+        put8(game, request + 0x2Cu, 0u);
+        // Called by address: the a1 that the lookup leaves is passed on to 0x088D9C24.
+        const GuestResult lookup = call_address(game, 0x088DC8C0u, {object, id});
+        if (lookup.v0 != 0u) {
+            gt_libc_page_heap_heap_unlock(game, lock);
+            func_088E7F1C(game, holder);
+            frame.close();
+            return func_088E8688(game, holder);
+        }
+        put(game, holder + 0x2C8u, 3u);
+        const u64 answer = func_088D9C24(game, object, lookup.a1, word(game, object + 0x90u), word(game, object + 0x94u));
+        put(game, holder + 0x2D0u, static_cast<u32>(answer));
+        put(game, holder + 0x2D4u, static_cast<u32>(answer >> 32));
+        put8(game, holder + 0x2B4u, 0u);
+    }
+    frame.close();
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
+}
+
+// For each word of the array [begin, end), runs the pointer to member function {pair[0], pair[1]} on element + (adjust >> 1); bit 0 of the
+// adjust makes it virtual (pair[0] is then an offset into the vtable). Returns the two words of the pointer to member.
+GT_FUNCTION(0x08BB0C98u, func_08BB0C98, DoubleWord, (Game &game, u32 begin, u32 end, u32 member)) {
+    Frame frame(game, 0x40u);
+    const u32 function_word = word(game, member);
+    const u32 adjust = word(game, member + 4u);
+    if (begin != end) {
+        u32 cursor = begin;
+        do {
+            const u32 element = word(game, cursor);
+            cursor += 4u;
+            const u32 receiver = element + static_cast<u32>(static_cast<s32>(adjust) >> 1);
+            const u32 function = (adjust & 1u) != 0u ? word(game, word(game, receiver) + function_word) : function_word;
+            high_word_before(game, element);
+            call_pointer(game, function, {receiver});
+        } while (end != cursor);
+    }
+    return pair(function_word, adjust);
+}
+
+} // namespace gt::game

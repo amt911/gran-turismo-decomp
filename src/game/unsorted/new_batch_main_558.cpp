@@ -54,22 +54,6 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.f0;
 }
 
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
-// The value a `lui` puts in a register for the pair that resolves to `address` (the asm holds it across calls).
-constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
 class SavedRegisters {
@@ -141,62 +125,6 @@ private:
 // remaining needle characters from the position after it, restarting from there when one fails. v0 = the position found,
 // or last. (It dereferences no argument, but no synthetic input can bound a1 - a0 either, so its long-needle scan may hang.)
 
-// The body of 0x08ABF0D0 / 0x08ABF410 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and
-// 0x08B28DC4(this + 0x11C) run, and the 16 records ending at this + 0x110 (each 0x10 bytes down: a cleared word at +0x110,
-// a counted array of 0x20-byte elements at +0x114, a block at +0x118) are released: for a set +0x118 word, the array's
-// elements are destroyed from the last one down (its first virtual), the block at the last destroyed element - 4 is freed
-// (0x08B61FC0), as is the +0x118 block, and +0x114 / +0x118 are cleared. The vtable word 0x08CD63D8 is stored last;
-// v0 = that word, v1 = this.
-void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, self, 0x08CD6390u);
-    call(rt, ctx, 0x08ABF6C0u, {self + 0x144u});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x11Cu});
-    u32 flags = self + 0x118u;     // s4, s6 and fp
-    u32 elements = self + 0x114u;  // s5, s7 and s2
-    u32 cleared = self + 0x110u;   // s3
-    for (u32 remaining = 16u; remaining != 0u; --remaining) {
-        ctx.gpr[18] = elements;
-        ctx.gpr[19] = cleared;
-        ctx.gpr[20] = flags;
-        ctx.gpr[21] = elements;
-        ctx.gpr[22] = flags;
-        ctx.gpr[23] = elements;
-        ctx.gpr[30] = flags;
-        const u32 flag = word(rt, flags);
-        put(rt, cleared, 0u);  // the asm stores it in the branch's delay slot, so on both paths
-        if (flag != 0u) {
-            const u32 list = word(rt, elements);
-            if (list != 0u) {
-                const u32 end = list + (word(rt, list - 4u) << 5);
-                u32 last = end;          // s0
-                u32 next = end - 0x20u;  // s1
-                if (list != end) {
-                    for (;;) {
-                        last = next;
-                        const u32 vtable = word(rt, next);
-                        call_indirect(rt, ctx, word(rt, vtable), {next});
-                        next -= 0x20u;
-                        if (word(rt, elements) == last) break;
-                    }
-                }
-                call(rt, ctx, 0x08B61FC0u, {last - 4u});
-                const u32 block = word(rt, flags);
-                if (block != 0u) call(rt, ctx, 0x08B61FC0u, {block});
-                put(rt, elements, 0u);
-                put(rt, flags, 0u);
-            }
-        }
-        flags -= 0x10u;
-        elements -= 0x10u;
-        cleared -= 0x10u;
-    }
-    put(rt, self, 0x08CD63D8u);
-    ctx.gpr[2] = 0x08CD63D8u;
-    ctx.gpr[3] = self;
-}
 // 0x08ABF410: the same body, then 0x08B64654(this) frees the object itself (a tail call).
 
 // 0x08A9C1C0 (a0 = a destination object, a1 = a source object, a2 and a3 = pointers to two objects, t0, t1 and t2 =
