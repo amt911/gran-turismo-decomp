@@ -160,6 +160,7 @@ void func_08B1F0A0(Runtime &rt, AllegrexContext &ctx) {
         object = call(rt, ctx, 0x08B1F028u);
     }
     const u32 target = word(rt, word(rt, object) + 8u);
+    ctx.gpr[2] = object;  // still there, and what an empty method gives back
     tail_call(ctx, target, {object});
 }
 // func_08B1F0A0 with other constants:
@@ -170,6 +171,7 @@ void func_08B1F0C8(Runtime &rt, AllegrexContext &ctx) {
         object = call(rt, ctx, 0x08B1F028u);
     }
     const u32 target = word(rt, word(rt, object) + 12u);
+    ctx.gpr[2] = object;  // still there, and what an empty method gives back
     tail_call(ctx, target, {object});
 }
 void func_08B1F0F0(Runtime &rt, AllegrexContext &ctx) {
@@ -179,6 +181,7 @@ void func_08B1F0F0(Runtime &rt, AllegrexContext &ctx) {
         object = call(rt, ctx, 0x08B1F028u);
     }
     const u32 target = word(rt, word(rt, object) + 16u);
+    ctx.gpr[2] = object;  // still there, and what an empty method gives back
     tail_call(ctx, target, {object});
 }
 void func_08B20190(Runtime &rt, AllegrexContext &ctx) {
@@ -188,6 +191,7 @@ void func_08B20190(Runtime &rt, AllegrexContext &ctx) {
         object = call(rt, ctx, 0x08B200F0u);
     }
     const u32 target = word(rt, word(rt, object) + 12u);
+    ctx.gpr[2] = object;  // still there, and what an empty method gives back
     tail_call(ctx, target, {object});
 }
 void func_08B201B8(Runtime &rt, AllegrexContext &ctx) {
@@ -197,6 +201,7 @@ void func_08B201B8(Runtime &rt, AllegrexContext &ctx) {
         object = call(rt, ctx, 0x08B200F0u);
     }
     const u32 target = word(rt, word(rt, object) + 16u);
+    ctx.gpr[2] = object;  // still there, and what an empty method gives back
     tail_call(ctx, target, {object});
 }
 

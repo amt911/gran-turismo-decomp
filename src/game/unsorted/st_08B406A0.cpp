@@ -18,7 +18,7 @@ void func_08B406A0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, self + 0xB0u);
     if (object != 0u && s32_at(rt, self + 0xC0u) < 0) {
         put8(rt, self + 0xB8u, 0u);
-        const s32 state = signed_of(call_virtual(rt, ctx, object, 0x44u, {object}));
+        const s32 state = signed_of(call_virtual(rt, ctx, object, 0x44u, {object, argument(ctx, 1), 1u}));
         if (state < 0) {
             put8(rt, self + 0xB8u, 1u);
         } else {

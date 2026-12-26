@@ -203,8 +203,8 @@ void func_08BAAD9C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[18] = source;
     ctx.gpr[17] = self;
     ctx.gpr[16] = destination;
-    const u32 count = static_cast<u32>(static_cast<s32>(
-        (static_cast<s32>(word(rt, self + 4u)) - static_cast<s32>(source)) >> 2) * 0x2FA0BE83);
+    // the distance in elements of 172 bytes; the product wraps, so it is made of unsigned numbers
+    const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - source) >> 2) * 0x2FA0BE83u;
     const s32 records = static_cast<s32>(count);
     u32 to = destination;
     u32 from = source;

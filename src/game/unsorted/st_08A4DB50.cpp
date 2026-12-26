@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A4DB50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -25,45 +29,6 @@ void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object, 0x08CD1EF8u);
     put(rt, object + 0x20u, member);
     give(ctx, 0x08CD1EF8u);
-}
-
-// Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
-void func_08A4DEC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 member = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::sink_init, {object, member, flag});
-    put8(rt, object + 0x24u, flag);
-    put(rt, object, 0x08CD1EF8u);
-    put(rt, object + 0x20u, member);
-    give(ctx, 0x08CD1EF8u);
-}
-
-// Converts the 16-bit character code a0 through the sorted table of 6-byte ranges at 0x08CDF570. Returns (converted << 16 | code)
-// and a category: 0 when found in the table, 3 for some code ranges, 1 otherwise.
-void func_08A4F5C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 character = argument(ctx, 0);
-    const u32 signed_character = static_cast<u32>(static_cast<s16>(character));
-    const u32 code = character & 0xFFFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 key = frame.at(6u);
-    const u32 key_tail = u16_at(rt, 0x08CDF648u);
-    const u32 count = word(rt, 0x08CDF56Cu);
-    put16(rt, key + 4u, key_tail);
-    put16(rt, key + 2u, signed_character + 1u);
-    put16(rt, key, code);
-    const u32 found = call(rt, ctx, guest::bsearch, {key, 0x08CDF570u, count, 6u, 0x08A4F4A8u});
-    u32 converted = 0u;
-    u32 category = 1u;
-    if (found != 0u) {
-        converted = (signed_character - u16_at(rt, found) + u16_at(rt, found + 4u)) & 0xFFFFu;
-        category = 0u;
-    } else if (character - 0x3131u < 0x5Eu || character - 0x3200u < 0x1Du || character - 0x3260u < 0x1Cu ||
-               character == 0x327Fu || character - 0xAC00u < 0x2BA4u || character == 0xFFE6u) {
-        category = 3u;
-    }
-    give_pair(ctx, converted << 16 | code, category);
 }
 
 // Builds the index of the record a0: allocates its two arrays (+8, +0xC), clears the entries, then adds every index of every
@@ -303,10 +268,48 @@ void func_08A50EC0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A4DB50
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
+GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, u32 object, u32 member, u32 flag)) {
+    Frame frame(game, 0x10u);
+    gt_libc_sink_init(game, object);
+    put8(game, object + 0x24u, flag);
+    put(game, object, 0x08CD1EF8u);
+    put(game, object + 0x20u, member);
+}
+
+// Converts the 16-bit character code a0 through the sorted table of 6-byte ranges at 0x08CDF570. Returns (converted << 16 | code)
+// and a category: 0 when found in the table, 3 for some code ranges, 1 otherwise.
+GT_FUNCTION(0x08A4F5C0u, func_08A4F5C0, DoubleWord, (Game &game, u32 character)) {
+    const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s16>(character)));
+    const u32 code = character & 0xFFFFu;
+    Frame frame(game, 0x30u);
+    const u32 key = frame.at(6u);
+    const u32 key_tail = u16_at(game, 0x08CDF648u);
+    const u32 count = word(game, 0x08CDF56Cu);
+    put16(game, key + 4u, key_tail);
+    put16(game, key + 2u, signed_character + 1u);
+    put16(game, key, code);
+    const u32 found = gt_libc_bsearch(game, key, 0x08CDF570u, count, 6u, 0x08A4F4A8u);
+    u32 converted = 0u;
+    u32 category = 1u;
+    if (found != 0u) {
+        converted = (signed_character - u16_at(game, found) + u16_at(game, found + 4u)) & 0xFFFFu;
+        category = 0u;
+    } else if (character - 0x3131u < 0x5Eu || character - 0x3200u < 0x1Du || character - 0x3260u < 0x1Cu ||
+               character == 0x327Fu || character - 0xAC00u < 0x2BA4u || character == 0xFFE6u) {
+        category = 3u;
+    }
+    return pair(converted << 16 | code, category);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A4DB50u, gt::game::st_08A4DB50::func_08A4DB50, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4DE78u, gt::game::st_08A4DB50::func_08A4DE78, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4DEC8u, gt::game::st_08A4DB50::func_08A4DEC8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4F5C0u, gt::game::st_08A4DB50::func_08A4F5C0, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08A4FA18u, gt::game::st_08A4DB50::func_08A4FA18, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4FC60u, gt::game::st_08A4DB50::func_08A4FC60, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50038u, gt::game::st_08A4DB50::func_08A50038, gt::ReturnKind::Word);

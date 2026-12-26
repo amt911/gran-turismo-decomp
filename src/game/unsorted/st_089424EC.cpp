@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089424EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0894.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -20,44 +22,6 @@ void func_08944100(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08957478u, {second, 0x7Fu, kind, 0x08CA2298u});
     }
     tail_call(ctx, 0x089426C4u, {first, second, 0u, 0u, 0x7Fu, found, third});
-}
-
-// For channel a1 (1..6) of the table object a0: when 0x089445D8 answers > 0, adds rate * a2 to the channel's signed level and
-// stores the old limit if it is below that sum, else the larger of the sum and the channel's other limit.
-void func_0894499C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const s32 channel = signed_of(argument(ctx, 1));
-    const u32 weight = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 levels = word(rt, table + 8u);
-    if (channel <= 0) {
-        give(ctx, 1u);  // the `channel < 7` test
-        return;
-    }
-    if (channel >= 7) {
-        give(ctx, 0u);
-        return;
-    }
-    const s32 answer = signed_of(call(rt, ctx, 0x089445D8u, {table, static_cast<u32>(channel), weight}));
-    if (answer <= 0) return;
-    const u32 index = static_cast<u32>(channel) - 1u;
-    const u32 cell = levels + index;
-    const u32 level = static_cast<u32>(s8_at(rt, cell + 0x540u));
-    const u32 rate = static_cast<u32>(s8_at(rt, 0x08CF2AE0u + index));
-    const s32 sum = signed_of(level + rate * weight);
-    s32 limit, floor;
-    if (index == 1u) {
-        const u32 record = word(rt, table + 0xCu) + 0x270u;
-        limit = signed_of(u8_at(rt, record + 0x17u));
-        floor = signed_of(u8_at(rt, record + 0x16u));
-    } else {
-        limit = s8_at(rt, 0x08CF2AE8u + index);
-        floor = s8_at(rt, 0x08CF2AF0u + index);
-    }
-    const s32 larger = sum > floor ? sum : floor;
-    const bool below = limit < sum;
-    put8(rt, cell + 0x540u, static_cast<u32>(below ? limit : larger));
-    give(ctx, below ? 1u : 0u);
 }
 
 // For the four records of object a0: takes the length of the pair at +0x2C / +0x30, stores a 0..1 intensity at +0x70 and,
@@ -252,8 +216,38 @@ void func_0894D9D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089424EC
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// For channel a1 (1..6) of the table object a0: when 0x089445D8 answers > 0, adds rate * a2 to the channel's signed level and
+// stores the old limit if it is below that sum, else the larger of the sum and the channel's other limit.
+GT_FUNCTION(0x0894499Cu, func_0894499C, Void, (Game &game, u32 table, s32 channel, u32 weight)) {
+    Frame frame(game, 0x20u);
+    const u32 levels = word(game, table + 8u);
+    if (channel <= 0 || channel >= 7) return;
+    if (signed_of(func_089445D8(game, table, static_cast<u32>(channel))) <= 0) return;
+    const u32 index = static_cast<u32>(channel) - 1u;
+    const u32 cell = levels + index;
+    const u32 level = static_cast<u32>(s8_at(game, cell + 0x540u));
+    const u32 rate = static_cast<u32>(s8_at(game, 0x08CF2AE0u + index));
+    const s32 sum = signed_of(level + rate * weight);
+    s32 limit, floor;
+    if (index == 1u) {
+        const u32 record = word(game, table + 0xCu) + 0x270u;
+        limit = signed_of(u8_at(game, record + 0x17u));
+        floor = signed_of(u8_at(game, record + 0x16u));
+    } else {
+        limit = s8_at(game, 0x08CF2AE8u + index);
+        floor = s8_at(game, 0x08CF2AF0u + index);
+    }
+    const s32 larger = sum > floor ? sum : floor;
+    put8(game, cell + 0x540u, static_cast<u32>(limit < sum ? limit : larger));
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08944100u, gt::game::st_089424EC::func_08944100, gt::ReturnKind::Word);
-GT_DECOMP(0x0894499Cu, gt::game::st_089424EC::func_0894499C, gt::ReturnKind::Word);
 GT_DECOMP(0x08946C70u, gt::game::st_089424EC::func_08946C70, gt::ReturnKind::Word);
 GT_DECOMP(0x08947918u, gt::game::st_089424EC::func_08947918, gt::ReturnKind::Float);
 GT_DECOMP(0x08947B50u, gt::game::st_089424EC::func_08947B50, gt::ReturnKind::Word);

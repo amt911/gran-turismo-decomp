@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08893DD0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/functions/0894.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -57,23 +60,6 @@ void func_088972BC(Runtime &rt, AllegrexContext &ctx) {
     put_unaligned(rt, block + 0xB0u, word_B0);
     put_unaligned(rt, block + 0xB4u, word_B4);
     give(ctx, source + 0xC0u);
-}
-
-// Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
-// (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
-void func_088A40B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 values = frame.at(0u);
-    for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(rt, values + offset, 0xFFFFFFFFu);
-    const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
-    for (unsigned index = 0; index < 5u; ++index) {
-        if (call(rt, ctx, 0x089445D8u, {word(rt, self + 0x18u), keys[index]}) == 1u) {
-            const u32 value = call(rt, ctx, 0x089444F8u, {word(rt, self + 0x18u), keys[index], 0u, 0u});
-            put(rt, values + 4u * index, value);
-        }
-    }
-    call(rt, ctx, 0x088A6628u, {self + 8u, values});
 }
 
 // Whether the records at a0 and a1 agree: the word at +4, the bytes +8..+0xB, the three entries from +0x38 (0x08932494),
@@ -203,9 +189,30 @@ void func_088A8F08(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08893DD0_r375
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
+// (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
+GT_FUNCTION(0x088A40B0u, func_088A40B0, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x30u);
+    const u32 values = frame.at(0u);
+    for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, values + offset, 0xFFFFFFFFu);
+    const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
+    for (unsigned index = 0; index < 5u; ++index) {
+        if (func_089445D8(game, word(game, self + 0x18u), keys[index]) == 1u) {
+            const u32 value = func_089444F8(game, word(game, self + 0x18u), keys[index], 0u, 0u);
+            put(game, values + 4u * index, value);
+        }
+    }
+    func_088A6628(game, self + 8u, values);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08893DD0u, gt::game::st_08893DD0_r375::func_08893DD0, gt::ReturnKind::Word);
 GT_DECOMP(0x088972BCu, gt::game::st_08893DD0_r375::func_088972BC, gt::ReturnKind::Word);
-GT_DECOMP(0x088A40B0u, gt::game::st_08893DD0_r375::func_088A40B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A76F8u, gt::game::st_08893DD0_r375::func_088A76F8, gt::ReturnKind::Word);
 GT_DECOMP(0x088A7F1Cu, gt::game::st_08893DD0_r375::func_088A7F1C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A8F08u, gt::game::st_08893DD0_r375::func_088A8F08, gt::ReturnKind::Float);

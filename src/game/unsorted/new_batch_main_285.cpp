@@ -215,10 +215,10 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
     const u32 mode_arg = ctx.gpr[6];
     const float angle = ctx.fpr[12];
-    const u32 handle = word(rt, self + 4u);
+    const auto handle = [&] { return word(rt, self + 4u); };  // read again for each call
     SavedFloats saved(ctx);
     GuestFrame frame(ctx, 0x100u);
-    if (call(rt, ctx, 0x088D2C30u, {handle, 0x6u}) == 0u) {
+    if (call(rt, ctx, 0x088D2C30u, {handle(), 0x6u}) == 0u) {
         put8(rt, self + 8u, 0u);
         ctx.gpr[2] = 0u;
         return;
@@ -227,10 +227,10 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     u32 kind;
     u32 mode;
     if (masked != 0u) {
-        if (call(rt, ctx, 0x088D2C30u, {handle, 0x9u}) != 0u) {
+        if (call(rt, ctx, 0x088D2C30u, {handle(), 0x9u}) != 0u) {
             kind = 0x9u;
             mode = 0x8u;
-        } else if (call(rt, ctx, 0x088D2C30u, {handle, 0x2u}) != 0u) {
+        } else if (call(rt, ctx, 0x088D2C30u, {handle(), 0x2u}) != 0u) {
             kind = 0x2u;
             mode = 0x1u;
         } else {
@@ -238,10 +238,10 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
             mode = 0x5u;
         }
     } else {
-        if (call(rt, ctx, 0x088D2C30u, {handle, 0x8u}) != 0u) {
+        if (call(rt, ctx, 0x088D2C30u, {handle(), 0x8u}) != 0u) {
             kind = 0x8u;
             mode = 0x7u;
-        } else if (call(rt, ctx, 0x088D2C30u, {handle, 0x1u}) != 0u) {
+        } else if (call(rt, ctx, 0x088D2C30u, {handle(), 0x1u}) != 0u) {
             kind = 0x1u;
             mode = 0x0u;
         } else {
@@ -249,7 +249,7 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
             mode = 0x5u;
         }
     }
-    (void)call_setf(rt, ctx, 0x088D32E0u, {frame.at(0xCu), handle, kind}, {angle});
+    (void)call_setf(rt, ctx, 0x088D32E0u, {frame.at(0xCu), handle(), kind}, {angle});
     const float a0 = float_at(rt, frame.at(0xCu));
     const float a1 = float_at(rt, frame.at(0x10u));
     const float a2 = float_at(rt, frame.at(0x14u));
@@ -257,17 +257,18 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0x2Cu), a1);
     put_float(rt, frame.at(0x30u), a2);
     put_float(rt, frame.at(0x34u), 1.0f);
-    (void)call_setf(rt, ctx, 0x088D32E0u, {frame.at(0u), handle, kind}, {angle + 1.0f});
+    (void)call_setf(rt, ctx, 0x088D32E0u, {frame.at(0u), handle(), kind}, {angle + 1.0f});
     const float b0 = float_at(rt, frame.at(0u));
     const float b1 = float_at(rt, frame.at(4u));
     const float b2 = float_at(rt, frame.at(8u));
-    put_float(rt, frame.at(0x18u), a0);
-    put_float(rt, frame.at(0x1Cu), a1);
-    put_float(rt, frame.at(0x20u), a2);
+    put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x28u)));
+    put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x2Cu)));
+    put_float(rt, frame.at(0x20u), float_at(rt, frame.at(0x30u)));
     put_float(rt, frame.at(0x24u), 1.0f);
     put_float(rt, frame.at(0x38u), b0);
     put_float(rt, frame.at(0x3Cu), b1);
     put_float(rt, frame.at(0x40u), b2);
+    put_float(rt, frame.at(0x34u), 1.0f);
     put_float(rt, frame.at(0x44u), 1.0f);
     put_float(rt, frame.at(0xCu), b0);
     put_float(rt, frame.at(0x10u), b1);
@@ -280,6 +281,7 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     const float c0 = float_at(rt, frame.at(0x18u));
     const float c1 = float_at(rt, frame.at(0x1Cu));
     const float c2 = float_at(rt, frame.at(0x20u));
+    put_float(rt, frame.at(0x34u), 1.0f);
     put_float(rt, frame.at(0x48u), c0);
     put_float(rt, frame.at(0x4Cu), c1);
     put_float(rt, frame.at(0x50u), c2);
@@ -290,6 +292,8 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     const GuestResult second = callf(rt, ctx, 0x08B4A744u, {frame.at(0x58u)});
     (void)call_setf(rt, ctx, 0x08B4A6A0u, {frame.at(0x58u)}, {1.0f / std::sqrt(second.f0)});
     (void)call_setf(rt, ctx, 0x08B4A82Cu, {frame.at(0x78u), frame.at(0x58u), frame.at(0x48u)}, {});
+    for (u32 k = 0u; k < 3u; ++k) put_float(rt, frame.at(0x68u + 4u * k), float_at(rt, frame.at(0x78u + 4u * k)));
+    put_float(rt, frame.at(0x74u), 0.0f);  // the product as a direction (w = 0), then the matrix rows
     put_float(rt, frame.at(0x90u), float_at(rt, frame.at(0x78u)));
     put_float(rt, frame.at(0x94u), float_at(rt, frame.at(0x7Cu)));
     put_float(rt, frame.at(0x98u), float_at(rt, frame.at(0x80u)));

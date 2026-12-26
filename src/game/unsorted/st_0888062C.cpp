@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0888062C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -36,46 +39,6 @@ void func_0888062C(Runtime &rt, AllegrexContext &ctx) {
     call_virtual(rt, ctx, receiver, 0xCu, {receiver, result, owner + 0x20u, frame.at(0u)});
     put(rt, frame.at(0u), 0x08CBF428u);
     give(ctx, 0x08CBF428u);
-}
-
-// When the holder at self+0x4C accepts (virtual +0x20), submits the 0x30-byte `source` through 0x0889A968; with `flag` set,
-// submits a second, partly zeroed copy of it too. a0 = self, a1 = source, a2 = flag byte.
-void func_08881E10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 holder = word(rt, self + 0x4Cu);
-    if (holder == 0u) return;
-    const u32 accepted = call_virtual(rt, ctx, holder, 0x20u, {holder});
-    const u32 target = self + 0x54u;
-    if (accepted == 0u) return;
-    const u32 block = word(rt, self + 0x4Cu) + 0x28u;
-    const u32 first_mode = bit_field(word(rt, self + 0x16ECu), 1, 1);
-    call(rt, ctx, 0x0889A968u, {block, source, target, first_mode, 1u, 0u, 1u});
-    if (flag == 0u) return;
-    const u32 second_mode = bit_field(word(rt, self + 0x16ECu), 1, 1);
-    const u32 field_10 = word(rt, source + 0x10u);
-    const u32 field_00 = word(rt, source);
-    const u32 field_24 = word(rt, source + 0x24u);
-    const u32 field_18 = word(rt, source + 0x18u);
-    const u32 field_08 = word(rt, source + 8u);
-    const u32 field_0C = word(rt, source + 0xCu);
-    const u32 byte_28 = u8_at(rt, source + 0x28u);
-    put(rt, frame.at(0u), field_00);
-    put(rt, frame.at(4u), field_10);
-    put(rt, frame.at(8u), field_08);
-    put(rt, frame.at(0xCu), field_0C);
-    put(rt, frame.at(0x18u), field_18);
-    put(rt, frame.at(0x24u), field_24);
-    put8(rt, frame.at(0x28u), byte_28);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    give(ctx, field_10);
-    call(rt, ctx, 0x0889A968u, {block, frame.at(0u), target, second_mode, 1u, 0u, 1u});
 }
 
 // Adds to the position (three floats at a0) an offset of half the float at +0x1C0 of the 184-byte row `index` (negated when
@@ -382,8 +345,49 @@ void func_088881C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0888062C
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// When the holder at self+0x4C accepts (virtual +0x20), submits the 0x30-byte `source` through 0x0889A968; with `flag` set,
+// submits a second, partly zeroed copy of it too. a0 = self, a1 = source, a2 = flag byte.
+GT_FUNCTION(0x08881E10u, func_08881E10, Void, (Game &game, u32 self, u32 source, u32 flag)) {
+    Frame frame(game, 0x50u);
+    const u32 holder = word(game, self + 0x4Cu);
+    if (holder == 0u) return;
+    const u32 accepted = call_virtual(game, holder, 0x20u, {holder}).v0;
+    const u32 target = self + 0x54u;
+    if (accepted == 0u) return;
+    const u32 block = word(game, self + 0x4Cu) + 0x28u;
+    const u32 first_mode = bit_field(word(game, self + 0x16ECu), 1, 1);
+    func_0889A968(game, block, source, target, first_mode, 1u, 0u, 1u);
+    if ((flag & 0xFFu) == 0u) return;
+    const u32 second_mode = bit_field(word(game, self + 0x16ECu), 1, 1);
+    const u32 field_10 = word(game, source + 0x10u);
+    const u32 field_00 = word(game, source);
+    const u32 field_24 = word(game, source + 0x24u);
+    const u32 field_18 = word(game, source + 0x18u);
+    const u32 field_08 = word(game, source + 8u);
+    const u32 field_0C = word(game, source + 0xCu);
+    const u32 byte_28 = u8_at(game, source + 0x28u);
+    put(game, frame.at(0u), field_00);
+    put(game, frame.at(4u), field_10);
+    put(game, frame.at(8u), field_08);
+    put(game, frame.at(0xCu), field_0C);
+    put(game, frame.at(0x18u), field_18);
+    put(game, frame.at(0x24u), field_24);
+    put8(game, frame.at(0x28u), byte_28);
+    put(game, frame.at(0x10u), 0u);
+    put(game, frame.at(0x14u), 0u);
+    put(game, frame.at(0x1Cu), 0u);
+    put(game, frame.at(0x20u), 0u);
+    put(game, frame.at(0x2Cu), 0u);
+    func_0889A968(game, block, frame.at(0u), target, second_mode, 1u, 0u, 1u);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x0888062Cu, gt::game::st_0888062C::func_0888062C, gt::ReturnKind::Word);
-GT_DECOMP(0x08881E10u, gt::game::st_0888062C::func_08881E10, gt::ReturnKind::Word);
 GT_DECOMP(0x0888233Cu, gt::game::st_0888062C::func_0888233C, gt::ReturnKind::Word);
 GT_DECOMP(0x08882854u, gt::game::st_0888062C::func_08882854, gt::ReturnKind::Word);
 GT_DECOMP(0x088845A0u, gt::game::st_0888062C::func_088845A0, gt::ReturnKind::Word);

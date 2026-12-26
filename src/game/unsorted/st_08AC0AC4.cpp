@@ -290,7 +290,7 @@ void func_08AC338C(Runtime &rt, AllegrexContext &ctx) {
         const u32 made = call(rt, ctx, 0x08AB9EF0u, {0x08CB46F8u}, {first, second});
         put(rt, object, made);
         if (made != 0u) {
-            const u32 value = call_virtual(rt, ctx, made, 0x28u, {made, destination, flag, 0u});
+            const u32 value = call_virtual(rt, ctx, made, 0x28u, {made, destination, flag, 0u}, {first, second});
             put(rt, object + 4u, value);
             result = value != 0u ? 1u : 0u;
         }

@@ -83,12 +83,6 @@ void pair_call_e(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
     take(ctx, call_keep(rt, ctx, callee, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), ctx.gpr[6], first, second}, {}));
 }
 
-// Set a1 to a constant and tail call (3 instructions): tail_call(target)(a0, constant). v0 is untouched.
-// Branches: none, the function is straight-line.
-void const_tail(psprecomp::AllegrexContext &ctx, std::uint32_t constant, std::uint32_t target) {
-    tail_call(ctx, target, {ctx.gpr[4], constant});
-}
-
 // Fields to arguments, tail call (3 instructions): a1 = *(this + offset_a1), a0 = *(this + offset_a0) (loaded in the delay slot, after a1), then the jump.
 // Branches: none, the function is straight-line.
 void fields_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t offset_a1, std::uint32_t target, std::uint32_t offset_a0) {
@@ -1198,59 +1192,59 @@ void member_virtual_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
 // func_XXXXXXXX (pair_call_e): see pair_call_e (pair, callee).
 void func_08B87108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pair_call_e(rt, ctx, 0x08C87D04u, 0x08B8705Cu); }
 
-// func_XXXXXXXX (const_tail): see const_tail (constant, target).
-void func_08BF8B58(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08C95EF4u, 0x08B64604u); }
+// func_XXXXXXXX: a1 = a constant, then the jump.
+void func_08BF8B58(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B64604u, {ctx.gpr[4], 0x08C95EF4u}); }
 // func_08B785A4 with other constants:
-void func_08808608(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
+void func_08808608(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
 // func_08808608 with other constants:
-void func_08B785A4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08B7807Cu, 0x08B794F4u); }
-void func_08808614(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_0896916C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089BAC44u); }
-void func_08973DB8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08973DC4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08977AFC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08977B08(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08993C94(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0D868u); }
-void func_08993CA0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0D868u); }
-void func_0899539C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089948F4u); }
-void func_089953A8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089948F4u); }
-void func_0899A9D8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089948F4u); }
-void func_0899AE28(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089948F4u); }
-void func_089A6A70(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_089AB25C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_089AB268(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_089BAC20(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A7C0D8u); }
-void func_089C16B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5BAB8u); }
-void func_089C16BC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5BAB8u); }
-void func_089D8A80(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0FD20u); }
-void func_089E4C8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089FE2D8u); }
-void func_089FE978(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0D868u); }
-void func_089FE984(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0D868u); }
-void func_089FF644(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0FD20u); }
-void func_089FF650(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A0FD20u); }
-void func_08A0FDC0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089BAC44u); }
-void func_08A0FDCC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x089BAC44u); }
-void func_08A1208C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A12098(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A43F48(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A43F54(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A579E4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A579F0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A5D040(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A5D1B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A5D42C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5BAB8u); }
-void func_08A70F68(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A70F74(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A71EB0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A71EBC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08A76B3C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5BAB8u); }
-void func_08A80274(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5D40Cu); }
-void func_08A802D4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5D40Cu); }
-void func_08A86C3C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5D40Cu); }
-void func_08A86D18(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A5D40Cu); }
-void func_08A94CDC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08AB4E00(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
-void func_08AB4E0C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { const_tail(ctx, 0x08CF6ED8u, 0x08A76AB4u); }
+void func_08B785A4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B794F4u, {ctx.gpr[4], 0x08B7807Cu}); }
+void func_08808614(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_0896916C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089BAC44u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08973DB8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08973DC4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08977AFC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08977B08(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08993C94(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0D868u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08993CA0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0D868u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_0899539C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089948F4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089953A8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089948F4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_0899A9D8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089948F4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_0899AE28(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089948F4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089A6A70(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089AB25C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089AB268(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089BAC20(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A7C0D8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089C16B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5BAB8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089C16BC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5BAB8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089D8A80(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0FD20u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089E4C8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089FE2D8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089FE978(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0D868u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089FE984(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0D868u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089FF644(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0FD20u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_089FF650(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A0FD20u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A0FDC0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089BAC44u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A0FDCC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089BAC44u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A1208C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A12098(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A43F48(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A43F54(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A579E4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A579F0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A5D040(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A5D1B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A5D42C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5BAB8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A70F68(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A70F74(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A71EB0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A71EBC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A76B3C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5BAB8u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A80274(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5D40Cu, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A802D4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5D40Cu, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A86C3C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5D40Cu, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A86D18(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5D40Cu, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08A94CDC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08AB4E00(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
+void func_08AB4E0C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A76AB4u, {ctx.gpr[4], 0x08CF6ED8u}); }
 
 // func_XXXXXXXX (fields_tail): see fields_tail (offset of a1, target, offset of a0).
 void func_08BAED0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fields_tail(rt, ctx, 0x0000000Cu, 0x0896264Cu, 0x00000010u); }

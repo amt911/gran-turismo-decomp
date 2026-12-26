@@ -1312,7 +1312,7 @@ void func_08BD25E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t first = ctx.gpr[5];
     const std::uint32_t second = ctx.gpr[6];
     const std::uint32_t third = ctx.gpr[7];
-    const std::uint32_t owner = word(rt, ctx.gpr[8]);
+    const std::uint32_t owner_at = ctx.gpr[8];
     GuestFrame frame(ctx, 0x30u);
     const std::uint32_t pair = result + 4u;
     const std::uint32_t object = call_set(rt, ctx, 0x08B62344u, {0xA4u});
@@ -1326,6 +1326,7 @@ void func_08BD25E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     for (const std::uint32_t offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(rt, object + offset, 0u);
     call_set(rt, ctx, 0x08B7BB6Cu, {object + 0x3Cu, second});
     call_set(rt, ctx, 0x08B7BB6Cu, {object + 0x5Cu, third});
+    const std::uint32_t owner = word(rt, owner_at);
     lock_count_use(rt, ctx, owner);
     put(rt, result, object);
     call_set(rt, ctx, 0x08B34888u, {owner});
@@ -1763,7 +1764,7 @@ void func_08BC9A34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t owner_arg = ctx.gpr[5];
     const std::uint32_t a = ctx.gpr[6];
     const std::uint32_t b = ctx.gpr[7];
-    const std::uint32_t owner = word(rt, ctx.gpr[8]);
+    const std::uint32_t owner_at = ctx.gpr[8];
     GuestFrame frame(ctx, 0x30u);
     const std::uint32_t pair = result + 4u;
     const std::uint32_t object = call_set(rt, ctx, 0x08B62344u, {0xA4u});
@@ -1779,6 +1780,7 @@ void func_08BC9A34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B3767Cu, {object + 0x3Cu, 0x20u, 0x08CA0F38u, first});
     const std::uint32_t second = call_set(rt, ctx, 0x089312DCu, {a, b});
     call_set(rt, ctx, 0x08B3767Cu, {object + 0x5Cu, 0x20u, 0x08CA0F40u, second});
+    const std::uint32_t owner = word(rt, owner_at);
     lock_count_use(rt, ctx, owner);
     put(rt, result, object);
     call_set(rt, ctx, 0x08B34888u, {owner});

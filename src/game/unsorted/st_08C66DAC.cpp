@@ -177,7 +177,8 @@ void func_08C676F0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x10u), first);
     put8(rt, frame.at(0x14u), u8_at(rt, source + 4u));
     const u32 result = call(rt, ctx, 0x08C67404u, {value_slot, frame.at(0x10u), format, fill, value});
-    put(rt, frame.at(0x24u), first);
+    const u32 at_end = given_high(ctx);
+    put(rt, frame.at(0x24u), at_end);
     put8(rt, frame.at(4u), u8_at(rt, frame.at(0x24u)));
     put(rt, format + 0xCu, old);
     give_pair(ctx, result, word(rt, frame.at(4u)) & 0xFFu);

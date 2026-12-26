@@ -85,8 +85,9 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
     const u32 head = frame.at(0x00u);
     const u32 tail = frame.at(0x20u);
     const u32 middle = frame.at(0x40u);
-    put_byte(rt, head, 0u);
+    put_byte(rt, middle, 0u);
     put_byte(rt, tail, 0u);
+    put_byte(rt, head, 0u);
     u32 middle_len = 0u;
     u32 after_colon = 0u;
     u32 length = 0u;
@@ -138,10 +139,15 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 slot_index = word(rt, state);
     const u32 entry = state + slot_index * 8u;
+    const u32 first_target = word(rt, entry + 4u);  // the entry is read again after each call
+    put(rt, first_target + 0x24u, word(rt, first_target + 0x24u) | 0x10000u);
+    const u32 owner = word(rt, self);
+    const u32 second_target = word(rt, entry + 4u);
+    put(rt, second_target + 0x08u, call(rt, ctx, 0x0886B0A4u, {owner}));
+    const u32 owner_again = word(rt, self);
+    const u32 third_target = word(rt, entry + 4u);
+    put(rt, third_target + 0x04u, call(rt, ctx, 0x0886B0C8u, {owner_again, 0u}));
     const u32 target = word(rt, entry + 4u);
-    put(rt, target + 0x24u, word(rt, target + 0x24u) | 0x10000u);
-    put(rt, target + 0x08u, call(rt, ctx, 0x0886B0A4u, {word(rt, self)}));
-    put(rt, target + 0x04u, call(rt, ctx, 0x0886B0C8u, {word(rt, self), 0u}));
     if (second != 0u) {
         put_byte(rt, target + 0x24u, 2u);
         const u32 second_len = call(rt, ctx, 0x08B35F60u, {second});
@@ -153,12 +159,11 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
         const u32 label_len = call(rt, ctx, 0x08B35F60u, {label});
         call(rt, ctx, 0x08B945C4u, {target + 0x0Cu, label, label_len});
     }
-    const u32 current = word(rt, entry + 4u);
-    put(rt, current + 0x34u, word(rt, self + 4u));
+    put(rt, word(rt, entry + 4u) + 0x34u, word(rt, self + 4u));
     const u32 text_len = call(rt, ctx, 0x08B35F60u, {label});
-    call(rt, ctx, 0x08B945C4u, {current + 0x30u, label, text_len});
-    const u32 slash = call(rt, ctx, 0x08B99550u, {current + 0x30u, 0x2Fu, 0xFFFFFFFFu});
-    if (slash != 0xFFFFFFFFu) call(rt, ctx, 0x08B99E48u, {current + 0x30u, slash + 1u, 0u});
+    call(rt, ctx, 0x08B945C4u, {word(rt, entry + 4u) + 0x30u, label, text_len});
+    const u32 slash = call(rt, ctx, 0x08B99550u, {word(rt, entry + 4u) + 0x30u, 0x2Fu, 0xFFFFFFFFu});
+    if (slash != 0xFFFFFFFFu) call(rt, ctx, 0x08B99E48u, {word(rt, entry + 4u) + 0x30u, slash + 1u, 0u});
     call(rt, ctx, 0x08B9A258u, {entry + 4u});
     call(rt, ctx, 0x0886BC38u, {word(rt, self)});
     call(rt, ctx, 0x0886BC14u, {word(rt, self)});

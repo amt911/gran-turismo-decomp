@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0889E01C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -155,37 +157,32 @@ void func_088A657C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0892F0A8u, {word(rt, current + 0x4C4u), record});
 }
 
+} // namespace st_0889E01C
+} // namespace gt::game
+
+namespace gt::game {
+
+using namespace structured;
+
 // `object` (a0) and `record` (a1): calls 0x088A6608(object, record) for the target and copies the non-negative words of
 // record (+0, +4, +8, +0x10 as bytes at +0x161/+0x162/+0x163/+0x126) and the count at +0xC as a byte at +0x14E.
-void func_088A6628(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    HeldRegisters_zr442 held(ctx);
-    held.s(0u, record);
-    const u32 target = call(rt, ctx, 0x088A6608u, {object, record});
-    const s32 w0 = s32_at(rt, record);
-    if (w0 >= 0) put8(rt, target + 0x161u, static_cast<u32>(w0));
-    const s32 w1 = s32_at(rt, record + 4u);
-    if (w1 >= 0) put8(rt, target + 0x162u, static_cast<u32>(w1));
-    const s32 w2 = s32_at(rt, record + 8u);
-    if (w2 >= 0) put8(rt, target + 0x163u, static_cast<u32>(w2));
-    const s32 count = s32_at(rt, record + 0xCu);
-    if (count >= 0) {
-        const u32 mapped = count == 0 ? 0u : (0xBu - static_cast<u32>(count)) & 0xFFu;
-        put8(rt, target + 0x14Eu, mapped);
-        give(ctx, mapped);
-    } else {
-        give(ctx, static_cast<u32>(w2));
-    }
-    const s32 extra = s32_at(rt, record + 0x10u);
-    if (extra >= 0) put8(rt, target + 0x126u, static_cast<u32>(extra));
+GT_FUNCTION(0x088A6628u, func_088A6628, Void, (Game &game, u32 object, u32 record)) {
+    Frame frame(game, 0x10u);
+    const u32 target = CarParameter_selected_block_address(game, object);
+    const s32 w0 = s32_at(game, record);
+    if (w0 >= 0) put8(game, target + 0x161u, static_cast<u32>(w0));
+    const s32 w1 = s32_at(game, record + 4u);
+    if (w1 >= 0) put8(game, target + 0x162u, static_cast<u32>(w1));
+    const s32 w2 = s32_at(game, record + 8u);
+    if (w2 >= 0) put8(game, target + 0x163u, static_cast<u32>(w2));
+    const s32 count = s32_at(game, record + 0xCu);
+    if (count >= 0) put8(game, target + 0x14Eu, count == 0 ? 0u : (0xBu - static_cast<u32>(count)) & 0xFFu);
+    const s32 extra = s32_at(game, record + 0x10u);
+    if (extra >= 0) put8(game, target + 0x126u, static_cast<u32>(extra));
 }
 
-} // namespace st_0889E01C
 } // namespace gt::game
 
 GT_DECOMP(0x088A26E0u, gt::game::st_0889E01C::func_088A26E0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A61A4u, gt::game::st_0889E01C::func_088A61A4, gt::ReturnKind::Word);
 GT_DECOMP(0x088A657Cu, gt::game::st_0889E01C::func_088A657C, gt::ReturnKind::Void);
-GT_DECOMP(0x088A6628u, gt::game::st_0889E01C::func_088A6628, gt::ReturnKind::Word);

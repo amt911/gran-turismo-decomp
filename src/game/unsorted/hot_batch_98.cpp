@@ -1471,12 +1471,12 @@ void func_08AFD0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float ac = psp_mul(a, c);
     const float bd = psp_mul(b, d);
     const bool identity = x == 0.0f && y == 0.0f && a == 1.0f && b == 1.0f && c == 1.0f && d == 1.0f;
-    const std::uint32_t flag = identity ? 0u : 1u;
-    put8(rt, self, flag);
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 4u, flag != 0u ? a1 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x20u, flag != 0u ? a2 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x3Cu, flag != 0u ? a3 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x58u, flag != 0u ? t0 : 0u});
+    put8(rt, self, identity ? 0u : 1u);
+    const auto transforms = [&] { return rt.memory().load8(self) != 0u; };  // read again after each call
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 4u, identity ? 0u : a1});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x20u, transforms() ? a2 : 0u});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x3Cu, transforms() ? a3 : 0u});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x58u, transforms() ? t0 : 0u});
     (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 4u}, {x, y, a, b});
     (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 0x20u}, {x, y, a, b});
     (void)call_setf(rt, ctx, 0x08AFCF50u, {self + 0x3Cu}, {ac, bd});

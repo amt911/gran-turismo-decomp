@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C1B4D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -109,19 +112,6 @@ void func_08C1CF0C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, node, size);
 }
 
-// Destroys a subtree of the tree `tree`: recurses into each node's +0xC child, frees the node (0x18 bytes) and goes on along +8.
-void func_08C1EC60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    u32 node = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    while (node != 0u) {
-        call(rt, ctx, 0x08C1EC60u, {tree, word(rt, node + 0xCu)});
-        const u32 next = word(rt, node + 8u);
-        call(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
-        node = next;
-    }
-}
-
 // Inserts a new 0x18-byte node holding the two words at `source` into the tree of `tree` next to `parent`; it goes left when
 // forced, at the header, or when its signed key is lower. Returns the node (and the new size in v1).
 void func_08C1ED4C(Runtime &rt, AllegrexContext &ctx) {
@@ -230,12 +220,28 @@ void func_08C213F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C1B4D8
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Destroys a subtree of the tree `tree`: recurses into each node's +0xC child, frees the node (0x18 bytes) and goes on along +8.
+GT_FUNCTION(0x08C1EC60u, func_08C1EC60, Void, (Game &game, u32 tree, u32 node)) {
+    Frame frame(game, 0x10u);
+    while (node != 0u) {
+        func_08C1EC60(game, tree, word(game, node + 0xCu));
+        const u32 next = word(game, node + 8u);
+        func_08A5BC54(game, node);
+        node = next;
+    }
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08C1B4D8u, gt::game::st_08C1B4D8::func_08C1B4D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1C42Cu, gt::game::st_08C1B4D8::func_08C1C42C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1C5E0u, gt::game::st_08C1B4D8::func_08C1C5E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1C89Cu, gt::game::st_08C1B4D8::func_08C1C89C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1CF0Cu, gt::game::st_08C1B4D8::func_08C1CF0C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1EC60u, gt::game::st_08C1B4D8::func_08C1EC60, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1ED4Cu, gt::game::st_08C1B4D8::func_08C1ED4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1F510u, gt::game::st_08C1B4D8::func_08C1F510, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1F830u, gt::game::st_08C1B4D8::func_08C1F830, gt::ReturnKind::Word);

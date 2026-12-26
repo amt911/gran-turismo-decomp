@@ -11,6 +11,7 @@
 // frame), and the synthetic harness cannot compare those.
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
+#include "gt/game/structured.hpp"
 #include "guest_call.hpp"
 
 #include <cstdint>
@@ -119,10 +120,11 @@ void func_08B40514(Runtime &rt, AllegrexContext &ctx) {
         u32 source_address = block + 0x25u;
         for (u32 destination_address = self + 0x9B8u; source_address != block + 0x225u;
              source_address += 0x10u, destination_address += 0x10u) {
-            put(rt, destination_address, word(rt, source_address));
-            put(rt, destination_address + 4u, word(rt, source_address + 4u));
-            put(rt, destination_address + 8u, word(rt, source_address + 8u));
-            put(rt, destination_address + 0xCu, word(rt, source_address + 0xCu));
+            // the source is at an odd offset of the block: the original copies it with lwl / lwr
+            put(rt, destination_address, structured::unaligned_word(rt, source_address));
+            put(rt, destination_address + 4u, structured::unaligned_word(rt, source_address + 4u));
+            put(rt, destination_address + 8u, structured::unaligned_word(rt, source_address + 8u));
+            put(rt, destination_address + 0xCu, structured::unaligned_word(rt, source_address + 0xCu));
         }
         const u32 halfword = rt.memory().load16(block + 0x22Cu);
         rt.memory().store16(self + 0xBD0u, 1u);

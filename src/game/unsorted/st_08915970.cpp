@@ -66,6 +66,7 @@ void func_08917F78(Runtime &rt, AllegrexContext &ctx) {
 
 // Tests the entry (word at a0 + a1 * 4 + 8): 1 when 0x089277BC(entry, entry address) is 0 and the object 0x08918040(a0, 0)
 // has a null word at +0x9C, or when 0x089277BC(entry, 0) is 0 and 0x0891FF94(entry) is non-zero; otherwise 0.
+// The second argument of 0x089277BC reaches the method behind it: a callee of the original sees this function's registers.
 void func_08918068(Runtime &rt, AllegrexContext &ctx) {
     const u32 array = argument(ctx, 0);
     const u32 index = argument(ctx, 1);

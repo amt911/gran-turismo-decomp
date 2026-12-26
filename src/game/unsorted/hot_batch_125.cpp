@@ -112,9 +112,9 @@ void copy_order_state(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, s
     put8(rt, to + 0x11u, byte_u(rt, from + 0x11u));
     for (std::uint32_t k = 0x14u; k != 0x3Cu; k += 4u) put(rt, to + k, word(rt, from + k));
     for (std::uint32_t k = 0x3Cu; k != 0x48u; k += 4u) put(rt, to + k, 0u);
-    const std::uint32_t first = word(rt, from + 0x3Cu), last = word(rt, from + 0x40u);
-    const std::uint32_t bytes = (last - first) & ~0xFu;
+    const std::uint32_t bytes = (word(rt, from + 0x40u) - word(rt, from + 0x3Cu)) & ~0xFu;
     const std::uint32_t memory = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+    const std::uint32_t first = word(rt, from + 0x3Cu), last = word(rt, from + 0x40u);  // read again after the call
     put(rt, to + 0x44u, memory + bytes);
     put(rt, to + 0x3Cu, memory);
     put(rt, to + 0x40u, memory);

@@ -242,6 +242,7 @@ void func_08BF6664(Runtime &rt, AllegrexContext &ctx) {
         }
         converted = call(rt, ctx, 0x08B8C590u, {value});
     }
+    give(ctx, converted);
     tail_call(ctx, target, {self, converted});
 }
 

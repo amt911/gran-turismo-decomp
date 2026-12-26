@@ -1703,7 +1703,7 @@ void func_08C73B40(Runtime &rt, AllegrexContext &ctx) {
 // func_0886A858(a0), and the work ends in a tail call of func_08B64654(a0).
 
 // 0x0888B748 (a0 = a registry with its key table at +4 and its reporter at +0x18, a1 = a key): func_088DA588(key
-// table, key) names the entry and func_088DA788's +0x54 is its kind. When the entry's byte +8 is clear,
+// table, key) names the entry and func_088DA788's +0x54 is its kind. When the entry's byte +8 is set,
 // func_088DC858(key table, key) finds nothing, func_088DB2C8(key table) is non-null and the kind is 5, a kind
 // 0x23 descriptor carrying the key at +8 goes to func_088936A4 at the reporter. Then the entry is looked up again
 // and its virtual +0x1C is called with (entry, 0).
@@ -1713,7 +1713,7 @@ void func_0888B748(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0xB0u);
     const u32 entry = call(rt, ctx, 0x088DA588u, {word(rt, self + 4u), key});
     const u32 kind = word(rt, call(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key}) + 0x54u);
-    if (rt.memory().load8(entry + 8u) == 0u) {
+    if (rt.memory().load8(entry + 8u) != 0u) {
         if (call(rt, ctx, 0x088DC858u, {word(rt, self + 4u), key}) == 0u &&
             call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key}) != 0u && kind == 5u) {
             put(rt, frame.at(0u), 0x23u);

@@ -261,6 +261,7 @@ void func_0888B360(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x10), flags);
     call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0)});
     const u32 handler = word(rt, self + 0x28u);
+    ctx.gpr[2] = handler;  // the result without a handler: 0
     if (handler == 0u) return;
     call_indirect(rt, ctx, handler, {first, second, flags, word(rt, self + 0x30u)});
 }

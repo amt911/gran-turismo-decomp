@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A46DCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A4.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -145,33 +147,6 @@ void func_08A4C88C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// Sets the object's +0x34 to the pending float at +0x30 (when it is above zero: +0x30 is cleared, else +0x28 is cleared
-// and 0x08A4CFCC is called with a flag 1 and the float is re-read), computes +0x28 from the kind in +0x58 & 3; when t0's
-// low byte is clear calls 0x08A4CFCC again with flag 0, then tail-calls 0x08A4CF24(object) with f12 = the incoming float.
-void func_08A4CFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3) & 0xFFu;
-    const u32 choose = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    float held = float_at(rt, self + 0x30u);
-    put_float(rt, self + 0x28u, 0.0f);
-    if (held <= 0.0f) {
-        call(rt, ctx, 0x08A4CFCCu, {self, first, second, third, 1u});
-        held = float_at(rt, self + 0x28u);
-    } else {
-        put_float(rt, self + 0x30u, 0.0f);
-    }
-    const u32 kind = u8_at(rt, self + 0x58u) & 3u;
-    const float span = float_at(rt, self + 0x50u) - float_at(rt, self + 0x48u);
-    put_float(rt, self + 0x34u, held);
-    if (kind == 1u) put_float(rt, self + 0x28u, (span - held) * 0.5f);
-    else if (kind == 2u) put_float(rt, self + 0x28u, span - held);
-    if (choose == 0u) call(rt, ctx, 0x08A4CFCCu, {self, first, second, third, 0u});
-    tail_call(ctx, 0x08A4CF24u, {self});
-}
-
 // Variadic wrapper: spills a2..t3 to the stack argument block and calls 0x08A4D79C(a0, a1, block, 1, 0, t1, t2, t3).
 void func_08A4DB60(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x40u);
@@ -225,12 +200,40 @@ void func_08A50104(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A46DCC
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Sets the object's +0x34 to the pending float at +0x30 (when it is above zero: +0x30 is cleared, else +0x28 is cleared
+// and 0x08A4CFCC is called with a flag 1 and the float is re-read), computes +0x28 from the kind in +0x58 & 3; when t0's
+// low byte is clear calls 0x08A4CFCC again with flag 0, then tail-calls 0x08A4CF24(object) with f12 = the incoming float.
+GT_FUNCTION(0x08A4CFECu, func_08A4CFEC, Void, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 choose, float advance)) {
+    Frame frame(game, 0x30u);
+    float held = float_at(game, self + 0x30u);
+    put_float(game, self + 0x28u, 0.0f);
+    if (held <= 0.0f) {
+        func_08A4CFCC(game, self, first, second, third & 0xFFu, 1u);
+        held = float_at(game, self + 0x28u);
+    } else {
+        put_float(game, self + 0x30u, 0.0f);
+    }
+    const u32 kind = u8_at(game, self + 0x58u) & 3u;
+    const float span = float_at(game, self + 0x50u) - float_at(game, self + 0x48u);
+    put_float(game, self + 0x34u, held);
+    if (kind == 1u) put_float(game, self + 0x28u, (span - held) * 0.5f);
+    else if (kind == 2u) put_float(game, self + 0x28u, span - held);
+    if ((choose & 0xFFu) == 0u) func_08A4CFCC(game, self, first, second, third & 0xFFu, 0u);
+    frame.close();
+    func_08A4CF24(game, self, advance);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A46DCCu, gt::game::st_08A46DCC::func_08A46DCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A470A8u, gt::game::st_08A46DCC::func_08A470A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A471A0u, gt::game::st_08A46DCC::func_08A471A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A47294u, gt::game::st_08A46DCC::func_08A47294, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4C88Cu, gt::game::st_08A46DCC::func_08A4C88C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4CFECu, gt::game::st_08A46DCC::func_08A4CFEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4DB60u, gt::game::st_08A46DCC::func_08A4DB60, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4FD54u, gt::game::st_08A46DCC::func_08A4FD54, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50104u, gt::game::st_08A46DCC::func_08A50104, gt::ReturnKind::Word);

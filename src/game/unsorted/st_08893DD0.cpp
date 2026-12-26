@@ -256,9 +256,9 @@ void func_0889868C(Runtime &rt, AllegrexContext &ctx) {
         first = call(rt, ctx, 0x0894D934u, {word(rt, self + 0x34u)});
         object = word(rt, self + 0x40u);
         function = word(rt, word(rt, object) + 0x34u);
-        last = call(rt, ctx, 0x0894CF58u, {word(rt, self + 0x34u), second}, {value});
+        last = call(rt, ctx, 0x0894CF58u, {word(rt, self + 0x34u), second});
     }
-    tail_call(ctx, function, {object, first, last});
+    tail_call(ctx, function, {object, first, last}, {value});
 }
 
 } // namespace st_08893DD0

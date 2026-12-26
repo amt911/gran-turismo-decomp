@@ -47,7 +47,7 @@ void func_08BFC0C4(Runtime &rt, AllegrexContext &ctx) {
         if ((second_adjust & 1u) != 0u) target = word(rt, word(rt, second) + second_function);
         give(ctx, target);
     }
-    tail_call(ctx, target, {second, object, bits_of(first_value), bits_of(second_value)});
+    tail_call(ctx, target, {second, object}, {first_value, second_value});
 }
 
 } // namespace st_08BE9428

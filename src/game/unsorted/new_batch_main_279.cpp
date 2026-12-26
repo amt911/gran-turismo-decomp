@@ -1252,9 +1252,10 @@ void func_089B06B0(Runtime &rt, AllegrexContext &ctx) {
     if (first != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {first});
     const u32 second = call_set(rt, ctx, 0x089AA5FCu, {self});
     if (second != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {second});
-    const u32 valid_first = (first != 0u && word(rt, first + 4u) != 0u) ? first : 0u;
-    const u32 valid_second = (second != 0u && word(rt, second + 4u) != 0u) ? second : 0u;
-    if (valid_first != valid_second) {
+    // An object whose count at +4 is zero is gone: read again each time, since the calls in between can release it.
+    const auto alive = [&](u32 object) { return object != 0u && word(rt, object + 4u) != 0u ? object : 0u; };
+    const u32 valid_first = alive(first);
+    if (valid_first != alive(second)) {
         if (valid_first != 0u) {
             const u32 notify = word(rt, self + 0x14u);
             const u32 created = call_set(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
@@ -1266,7 +1267,8 @@ void func_089B06B0(Runtime &rt, AllegrexContext &ctx) {
             (void)call_set(rt, ctx, 0x0897783Cu, {notify, frame.at(0xCu)});
             (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
         }
-        (void)call_set(rt, ctx, 0x089B05F8u, {self, valid_second});
+        (void)call_set(rt, ctx, 0x089B05F8u, {self, alive(second)});
+        const u32 valid_second = alive(second);
         if (valid_second != 0u) {
             const u32 notify = word(rt, self + 0x14u);
             const u32 created = call_set(rt, ctx, 0x08A5BC20u, {0x24u, 4u});

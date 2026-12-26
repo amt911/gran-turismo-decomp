@@ -6,6 +6,7 @@
 // on, so the call helpers start it the way the original's `jal`/`jalr` has it). No names: none has evidence.
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
+#include "gt/game/structured.hpp"
 #include "gt/vfpu.hpp"
 #include "guest_call.hpp"
 
@@ -230,9 +231,11 @@ void func_088ED0D4(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = ctx.gpr[5];
     const u32 source = ctx.gpr[6];
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x00), word(rt, source));
-    put(rt, frame.at(0x04), word(rt, source + 4u));
+    const u32 first = structured::unaligned_word(rt, source);  // the eight bytes may start anywhere
+    const u32 second = structured::unaligned_word(rt, source + 4u);
     put_byte(rt, frame.at(0x08), value);
+    put(rt, frame.at(0x04), second);
+    put(rt, frame.at(0x00), first);
     const u32 object = word(rt, self + 0x538u);
     call_virtual(rt, ctx, object, 0xF4u, {object, 0u, 0xFFFFFFFFu, 0x0Bu, frame.at(0), 0x0Cu});
 }

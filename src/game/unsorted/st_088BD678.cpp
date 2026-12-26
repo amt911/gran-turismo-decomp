@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088BD678 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088B.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -7,21 +9,6 @@ namespace gt::game {
 namespace st_088BD678 {
 
 using namespace gt::game::structured;
-
-// Float-returning leaf: when 088BBC40(x) holds it tail-calls 088BD574(x), otherwise returns 0.0.
-void func_088BD678(Runtime &rt, AllegrexContext &ctx) {
-    const u32 x = argument(ctx, 1);
-    u32 held;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        held = call(rt, ctx, 0x088BBC40u, {x});
-    }
-    if (held != 0u) {
-        tail_call(ctx, 0x088BD574u, {x});
-        return;
-    }
-    give_float(ctx, 0.0f);
-}
 
 // Tail-calls 088C35F0(1, 0xFFFF).
 void func_088C36D8(Runtime &rt, AllegrexContext &ctx) {
@@ -96,7 +83,20 @@ void func_088C98D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088BD678
 } // namespace gt::game
 
-GT_DECOMP(0x088BD678u, gt::game::st_088BD678::func_088BD678, gt::ReturnKind::Float);
+namespace gt::game {
+
+using namespace structured;
+
+// Float-returning leaf: when 088BBC40(x) holds it tail-calls 088BD574(x), otherwise returns 0.0.
+GT_FUNCTION(0x088BD678u, func_088BD678, Float, (Game &game, u32, u32 x)) {
+    Frame frame(game, 0x10u);
+    const u32 held = func_088BBC40(game, x);
+    frame.close();
+    return held != 0u ? func_088BD574(game, x) : 0.0f;
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088C36D8u, gt::game::st_088BD678::func_088C36D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088C49E4u, gt::game::st_088BD678::func_088C49E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088C4D28u, gt::game::st_088BD678::func_088C4D28, gt::ReturnKind::Word);

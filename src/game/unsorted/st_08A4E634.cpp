@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A4E634 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A4.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,30 +29,6 @@ static u32 string_position_094(Runtime &rt, AllegrexContext &ctx, u32 cell, u32 
 }
 
 } // namespace
-
-// Formats argument 1 into the object (a0) through a 0x50-byte temporary: with bit 0x1000 of +0x58 set by 0x08B36358, else as a
-// string with its length. Argument 2 goes to 0x08B36358; argument 3 is a byte flag. Returns what the writer returned.
-void func_08A4E634(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    const u32 flag = argument(ctx, 3) & 0xFFu;
-    const u32 inverted = flag ^ 1u;
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08A4DEC8u, {frame.at(0u), object, inverted, flag});
-    const u32 flags = word(rt, object + 0x58u);
-    put(rt, object + 0x70u, 0xFFFFFFFFu);
-    u32 result;
-    if ((flags & 0x1000u) != 0u) {
-        result = call(rt, ctx, 0x08B36358u, {frame.at(0u), text, value});
-    } else {
-        const u32 length = call(rt, ctx, guest::strlen, {text});
-        result = call(rt, ctx, 0x08A4E084u, {frame.at(0u), text, length});
-    }
-    call(rt, ctx, 0x08A4E6F4u, {object, 0u, inverted});
-    call(rt, ctx, 0x08A4DF28u, {frame.at(0u)});
-    give(ctx, result);
-}
 
 // a0 = object, a1 = handle, a2 = option. A non-zero option makes one call; else a parameter block is filled from the first table
 // entry whose key 0x08C1CDCC accepts (returns 0) and passed on. Returns the last call's result, or 0 when the status is set.
@@ -303,7 +282,27 @@ void func_08A54958(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A4E634
 } // namespace gt::game
 
-GT_DECOMP(0x08A4E634u, gt::game::st_08A4E634::func_08A4E634, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+
+// Formats argument 1 into the object (a0) through a 0x50-byte temporary: with bit 0x1000 of +0x58 set by 0x08B36358, else as a
+// string with its length. Argument 2 goes to 0x08B36358; argument 3 is a byte flag. Returns what the writer returned.
+GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, u32 object, u32 text, u32 value, u32 flag)) {
+    const u32 inverted = (flag & 0xFFu) ^ 1u;
+    Frame frame(game, 0x50u);
+    const u32 sink = frame.at(0u);
+    func_08A4DEC8(game, sink, object, inverted);
+    const u32 flags = word(game, object + 0x58u);
+    put(game, object + 0x70u, 0xFFFFFFFFu);
+    if ((flags & 0x1000u) != 0u) func_08B36358(game, sink, text, value);
+    else func_08A4E084(game, sink, text, gt_libc_strlen(game, text));
+    func_08A4E6F4(game, object, 0u, inverted);
+    func_08A4DF28(game, sink);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x08A4F8B4u, gt::game::st_08A4E634::func_08A4F8B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5058Cu, gt::game::st_08A4E634::func_08A5058C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50B8Cu, gt::game::st_08A4E634::func_08A50B8C, gt::ReturnKind::Word);

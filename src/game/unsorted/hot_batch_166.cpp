@@ -14,12 +14,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-// `j target` with register `reg` set to `value` in the delay slot; every other register as it came.
-void tail_with(psprecomp::AllegrexContext &ctx, std::uint32_t target, unsigned reg, std::uint32_t value) {
-    ctx.gpr[reg] = value;
-    ctx.pc = target;
-}
-
 std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
@@ -28,57 +22,57 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
 } // namespace
 
 // Tail calls with a constant argument.
-void func_0885DDC8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x0892A07Cu, 4u, 0u); }
-void func_088B40F8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x088B4080u, 5u, 0u); }
-void func_08930908(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08930888u, 4u, 1u); }
-void func_08930910(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08930888u, 4u, 0u); }
-void func_08931098(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08931044u, 4u, 0x22u); }
-void func_0898930C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x089892ECu, 5u, 1u); }
+void func_0885DDC8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x0892A07Cu, {0u}); }
+void func_088B40F8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x088B4080u, {ctx.gpr[4], 0u}); }
+void func_08930908(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08930888u, {1u}); }
+void func_08930910(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08930888u, {0u}); }
+void func_08931098(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08931044u, {0x22u}); }
+void func_0898930C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089892ECu, {ctx.gpr[4], 1u}); }
 // func_0898930C with other constants:
-void func_08AD56A4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08AD5658u, 5u, 1u); }
-void func_08B1C0FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B1C03Cu, 5u, 4294967295u); }
-void func_08B1C31C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B1C264u, 5u, 4294967295u); }
-void func_08A69528(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A5BC54u, 6u, 4u); }
-void func_08A8DB8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A8DAB4u, 6u, 5u); }
-void func_08AC2C8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08AC1060u, 8u, 0u); }
-void func_08B0F824(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B0F780u, 7u, 2u); }
+void func_08AD56A4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08AD5658u, {ctx.gpr[4], 1u}); }
+void func_08B1C0FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B1C03Cu, {ctx.gpr[4], 4294967295u}); }
+void func_08B1C31C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B1C264u, {ctx.gpr[4], 4294967295u}); }
+void func_08A69528(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A5BC54u, {ctx.gpr[4], ctx.gpr[5], 4u}); }
+void func_08A8DB8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A8DAB4u, {ctx.gpr[4], ctx.gpr[5], 5u}); }
+void func_08AC2C8C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], 0u}); }
+void func_08B0F824(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B0F780u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 2u}); }
 // func_08B0F824 with other constants:
-void func_08A203FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A202F0u, 7u, 4u); }
-void func_08A20404(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A202F0u, 7u, 3u); }
-void func_08A2040C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A202F0u, 7u, 2u); }
-void func_08A2041C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08A202F0u, 7u, 1u); }
-void func_08B0F838(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B0F780u, 7u, 3u); }
-void func_08B19354(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B1928Cu, 6u, 1u); }
-void func_08B33948(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C7B128u, 4u, 0x20u); }  // an import stub
-void func_08C723C0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C72194u, 5u, 0u); }
-void func_08C75AF0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C75A68u, 6u, 0u); }
+void func_08A203FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A202F0u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 4u}); }
+void func_08A20404(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A202F0u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 3u}); }
+void func_08A2040C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A202F0u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 2u}); }
+void func_08A2041C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08A202F0u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 1u}); }
+void func_08B0F838(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B0F780u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 3u}); }
+void func_08B19354(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B1928Cu, {ctx.gpr[4], ctx.gpr[5], 1u}); }
+void func_08B33948(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C7B128u, {0x20u}); }  // an import stub
+void func_08C723C0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C72194u, {ctx.gpr[4], 0u}); }
+void func_08C75AF0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C75A68u, {ctx.gpr[4], ctx.gpr[5], 0u}); }
 // func_08876B7C with other constants:
-void func_08B52550(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B5240Cu, 6u, 0u); }
+void func_08B52550(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B5240Cu, {ctx.gpr[4], ctx.gpr[5], 0u}); }
 // func_08B52550 with other constants:
-void func_08876B7C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x088762F8u, 6u, 0u); }
+void func_08876B7C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x088762F8u, {ctx.gpr[4], ctx.gpr[5], 0u}); }
 
 // Tail calls with an argument derived from another.
-void func_089B8BAC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x089B8A6Cu, 6u, ctx.gpr[5]); }
+void func_089B8BAC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089B8A6Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[5]}); }
 void func_08AA1E6C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {  // `mfc1 a1, f12`: the float's bits
-    tail_with(ctx, 0x08AA1BE4u, 5u, std::bit_cast<std::uint32_t>(ctx.fpr[12]));
+    tail_call(ctx, 0x08AA1BE4u, {ctx.gpr[4], std::bit_cast<std::uint32_t>(ctx.fpr[12])});
 }
 // func_08AA1E6C with other constants:
 void func_08AB5548(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {  // `mfc1 a1, f12`: the float's bits
-    tail_with(ctx, 0x08C37CC0u, 5u, std::bit_cast<std::uint32_t>(ctx.fpr[12]));
+    tail_call(ctx, 0x08C37CC0u, {ctx.gpr[4], std::bit_cast<std::uint32_t>(ctx.fpr[12])});
 }
-void func_08C3132C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08AA1A8Cu, 5u, ctx.gpr[5] & 0xFFFFu); }
+void func_08C3132C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08AA1A8Cu, {ctx.gpr[4], ctx.gpr[5] & 0xFFFFu}); }
 // func_08C3132C with other constants:
-void func_08AB5530(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C37C64u, 5u, ctx.gpr[5] & 0xFFFFu); }
+void func_08AB5530(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C37C64u, {ctx.gpr[4], ctx.gpr[5] & 0xFFFFu}); }
 // func_08AB5530 with other constants:
-void func_08B3FA4C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08B3FA3Cu, 5u, ctx.gpr[5] & 0xFFFFu); }
-void func_08C70FE0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C70D64u, 5u, ctx.gpr[5] & 0xFFFFu); }
-void func_08C728BC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C72614u, 5u, sext(ctx.gpr[5], 8u)); }
+void func_08B3FA4C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B3FA3Cu, {ctx.gpr[4], ctx.gpr[5] & 0xFFFFu}); }
+void func_08C70FE0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C70D64u, {ctx.gpr[4], ctx.gpr[5] & 0xFFFFu}); }
+void func_08C728BC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C72614u, {ctx.gpr[4], sext(ctx.gpr[5], 8u)}); }
 // func_08C728BC with other constants:
-void func_08AB5508(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C37AD4u, 5u, sext(ctx.gpr[5], 8u)); }
+void func_08AB5508(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C37AD4u, {ctx.gpr[4], sext(ctx.gpr[5], 8u)}); }
 // func_08AB5508 with other constants:
-void func_08C73828(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C737D0u, 5u, sext(ctx.gpr[5], 8u)); }
-void func_08C73A90(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C73A28u, 5u, sext(ctx.gpr[5], 8u)); }
-void func_08C728C4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_with(ctx, 0x08C72614u, 5u, sext(ctx.gpr[5], 8u)); }
+void func_08C73828(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C737D0u, {ctx.gpr[4], sext(ctx.gpr[5], 8u)}); }
+void func_08C73A90(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C73A28u, {ctx.gpr[4], sext(ctx.gpr[5], 8u)}); }
+void func_08C728C4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08C72614u, {ctx.gpr[4], sext(ctx.gpr[5], 8u)}); }
 
 // Tail calls that store first.
 void func_089D9B88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

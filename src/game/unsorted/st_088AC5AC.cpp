@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088AC5AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088B.hpp"
+#include "gt/functions/088C.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -346,43 +349,6 @@ void func_088B6AC8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0xFFFFFFFFu);
 }
 
-// Float of the object a0: 0.0 unless its settings block (+0x24) is enabled (+0x13) and the float at +0x6C4 of the object
-// at +8 is above the block's limit (+0x1C); then the result of 0x088BD288 passed through 0x088BD23C.
-void func_088BD574(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 links = self + 4u;
-    const u32 block = word(rt, self + 0x24u);
-    const u32 enabled = u8_at(rt, block + 0x13u);
-    const float limit = float_at(rt, block + 0x1Cu);
-    if (enabled == 0u) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    if (float_at(rt, word(rt, links + 4u) + 0x6C4u) <= limit) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    const u32 flag = u8_at(rt, block + 0x10u);
-    const u32 field_1C = word(rt, self + 0x1Cu);
-    const u32 field_18 = word(rt, self + 0x18u);
-    call(rt, ctx, 0x088C50B8u, {frame.at(0u), field_1C, flag});
-    const u32 state = call(rt, ctx, 0x088BBDB8u, {self});
-    const u32 head = word(rt, self);
-    const u32 linked = word(rt, links + 4u);
-    const u32 field_14 = word(rt, self + 0x14u);
-    const float current = float_at(rt, linked + 0x6C4u);
-    const u32 answer = call(rt, ctx, 0x088B1A0Cu, {head});
-    u32 mode = 0u;
-    if (answer == 2u) {
-        mode = 1u;
-    } else if (answer == 3u) {
-        mode = 2u;
-    }
-    const float computed = call_float(rt, ctx, 0x088BD288u, {state, links, field_18, field_14, mode}, {current, limit});
-    call(rt, ctx, 0x088BD23Cu, {state}, {computed});
-}
-
 // Probes (once if the radius f12 is zero, else up to ten times with a radius of at least 5, growing by 1) the object at
 // self + 0x1C for a position at least 5 away from the reference point (a3). Writes the x/y offset to t0, returns the radius.
 void func_088BF1FC(Runtime &rt, AllegrexContext &ctx) {
@@ -442,6 +408,37 @@ void func_088BF1FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088AC5AC
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Float of the object a0: 0.0 unless its settings block (+0x24) is enabled (+0x13) and the float at +0x6C4 of the object
+// at +8 is above the block's limit (+0x1C); then the result of 0x088BD288 passed through 0x088BD23C.
+GT_FUNCTION(0x088BD574u, func_088BD574, Float, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    const u32 links = self + 4u;
+    const u32 block = word(game, self + 0x24u);
+    const u32 enabled = u8_at(game, block + 0x13u);
+    const float limit = float_at(game, block + 0x1Cu);
+    if (enabled == 0u) return 0.0f;
+    if (float_at(game, word(game, links + 4u) + 0x6C4u) <= limit) return 0.0f;
+    const u32 flag = u8_at(game, block + 0x10u);
+    const u32 field_1C = word(game, self + 0x1Cu);
+    const u32 field_18 = word(game, self + 0x18u);
+    func_088C50B8(game, frame.at(0u), field_1C, flag);
+    const u32 state = func_088BBDB8(game, self);
+    const u32 head = word(game, self);
+    const u32 linked = word(game, links + 4u);
+    const u32 field_14 = word(game, self + 0x14u);
+    const float current = float_at(game, linked + 0x6C4u);
+    const u32 answer = func_088B1A0C(game, head);
+    const u32 mode = answer == 2u ? 1u : answer == 3u ? 2u : 0u;
+    const float computed = func_088BD288(game, state, links, field_18, field_14, mode, current, limit);
+    return func_088BD23C(game, state, computed);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x088B04F4u, gt::game::st_088AC5AC::func_088B04F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088B16E0u, gt::game::st_088AC5AC::func_088B16E0, gt::ReturnKind::Word);
 GT_DECOMP(0x088B3FC4u, gt::game::st_088AC5AC::func_088B3FC4, gt::ReturnKind::Word);
@@ -451,5 +448,4 @@ GT_DECOMP(0x088B5414u, gt::game::st_088AC5AC::func_088B5414, gt::ReturnKind::Wor
 GT_DECOMP(0x088B6908u, gt::game::st_088AC5AC::func_088B6908, gt::ReturnKind::Word);
 GT_DECOMP(0x088B69ACu, gt::game::st_088AC5AC::func_088B69AC, gt::ReturnKind::Word);
 GT_DECOMP(0x088B6AC8u, gt::game::st_088AC5AC::func_088B6AC8, gt::ReturnKind::Word);
-GT_DECOMP(0x088BD574u, gt::game::st_088AC5AC::func_088BD574, gt::ReturnKind::Float);
 GT_DECOMP(0x088BF1FCu, gt::game::st_088AC5AC::func_088BF1FC, gt::ReturnKind::Float);

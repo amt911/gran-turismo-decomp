@@ -89,9 +89,9 @@ void func_089275B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 fourth = call(rt, ctx, 0x089273D8u, {self});
     const u32 forward = call_virtual(rt, ctx, fourth, 0x28u, {fourth, 2u}).v0;
     if (forward != 0u) step = 1;
-    position += step;
-    if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list})) - 1;
-    if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list})) - 1 < position) position = 0;
+    position = static_cast<s32>(static_cast<u32>(position) + static_cast<u32>(step));
+    if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u);
+    if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u) < position) position = 0;
     const u32 now = call(rt, ctx, 0x089275A8u, {self});
     if (static_cast<s32>(call(rt, ctx, 0x088DA1C8u, {list, now})) == position) {
         ctx.gpr[2] = 0u;
@@ -100,9 +100,9 @@ void func_089275B0(Runtime &rt, AllegrexContext &ctx) {
     for (;;) {
         const u32 entry = call(rt, ctx, 0x088DA170u, {list, static_cast<u32>(position)});
         if (call(rt, ctx, 0x088E1ADCu, {list, entry}) == 0u) break;
-        position += step;
-        if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list})) - 1;
-        if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list})) - 1 < position) position = 0;
+        position = static_cast<s32>(static_cast<u32>(position) + static_cast<u32>(step));
+        if (position < 0) position = static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u);
+        if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {list}) - 1u) < position) position = 0;
     }
     const u32 again = call(rt, ctx, 0x089275A8u, {self});
     if (static_cast<s32>(call(rt, ctx, 0x088DA1C8u, {list, again})) == position) {

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089401AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0894.hpp"
+#include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -61,62 +63,6 @@ void func_0894161C(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, first);
     }
     tail_call(ctx, 0x08946734u, {argument(ctx, 0), count, first_output, second_output, 0u, 0u});
-}
-
-// Whether the object (a0) allows the action kind (a1, 1-6) given the flags of its record at +8: 0 or 1, 6 for a kind of 0 or
-// less and -1 for a kind of 7 or more. The answer is returned in both v0 and v1.
-void func_089445D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (signed_of(kind) <= 0) {
-        give_pair(ctx, 6u, 6u);
-        return;
-    }
-    if (signed_of(kind) >= 7) {
-        give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 record = word(rt, self + 8u);
-    u32 answer = 0u;
-    if (s8_at(rt, record + 3u) != 2 && u8_at(rt, record + 0xEu) == 0u) {
-        u32 mask = 0u;
-        switch (kind) {
-        case 1u: mask = 1u; break;
-        case 2u: mask = 2u; break;
-        case 3u: mask = 4u; break;
-        case 4u: mask = 8u; break;
-        default: mask = 0x10u; break;
-        }
-        if ((u8_at(rt, record + 0xBu) & mask) == 0u) {
-            if (kind == 3u) {
-                answer = call(rt, ctx, 0x08944588u, {self, kind, self, record}) != 0u ? 1u : 0u;
-            } else if (kind == 2u) {
-                answer = s8_at(rt, record + 0x541u) != 0 ? 1u : 0u;
-            } else {
-                answer = 1u;
-            }
-        }
-    }
-    give_pair(ctx, answer, answer);
-}
-
-// Returns the value (f12), replaced by an entry of the table at 0x08CF2AB0 when the object (a0) has a record kind other than
-// 2, flag +0xE clear and action 2 allowed: the entry is picked by the level from 0x089444F8, in steps of 5.
-void func_089448D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    float result = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = word(rt, self + 8u);
-    if (s8_at(rt, record + 3u) != 2 && u8_at(rt, record + 0xEu) == 0u) {
-        if (signed_of(call(rt, ctx, 0x089445D8u, {self, 2u})) > 0) {
-            const s32 level = signed_of(call(rt, ctx, 0x089444F8u, {self, 2u, 0u, 0u}));
-            s32 above = 0;
-            if (level >= 5) above = level < 51 ? level - 5 : 45;
-            result = float_at(rt, 0x08CF2AB0u + static_cast<u32>(above / 5) * 4u);
-        }
-    }
-    give_float(ctx, result);
 }
 
 // Adds an amount (f12) to the object's (a0) current value, capped at the float at 0x08CF2EC4, and stores the sum. Returns the
@@ -229,11 +175,50 @@ void func_0894C178(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089401AC
 } // namespace gt::game
 
+namespace gt::game {
+
+using namespace structured;
+
+// Whether the object (a0) allows the action kind (a1, 1-6) given the flags of its record at +8: 0 or 1, 6 for a kind of 0 or
+// less and -1 for a kind of 7 or more. The answer is returned in both v0 and v1.
+GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, u32 self, u32 kind)) {
+    Frame frame(game, 0x10u);
+    if (signed_of(kind) <= 0) return 6u;
+    if (signed_of(kind) >= 7) return 0xFFFFFFFFu;
+    const u32 record = word(game, self + 8u);
+    if (s8_at(game, record + 3u) == 2 || u8_at(game, record + 0xEu) != 0u) return 0u;
+    u32 mask = 0u;
+    switch (kind) {
+    case 1u: mask = 1u; break;
+    case 2u: mask = 2u; break;
+    case 3u: mask = 4u; break;
+    case 4u: mask = 8u; break;
+    default: mask = 0x10u; break;
+    }
+    if ((u8_at(game, record + 0xBu) & mask) != 0u) return 0u;
+    if (kind == 3u) return func_08944588(game, self) != 0u ? 1u : 0u;
+    if (kind == 2u) return s8_at(game, record + 0x541u) != 0 ? 1u : 0u;
+    return 1u;
+}
+
+// Returns the value (f12), replaced by an entry of the table at 0x08CF2AB0 when the object (a0) has a record kind other than
+// 2, flag +0xE clear and action 2 allowed: the entry is picked by the level from 0x089444F8, in steps of 5.
+GT_FUNCTION(0x089448D4u, func_089448D4, Float, (Game &game, u32 self, float otherwise)) {
+    Frame frame(game, 0x20u);
+    const u32 record = word(game, self + 8u);
+    if (s8_at(game, record + 3u) == 2 || u8_at(game, record + 0xEu) != 0u) return otherwise;
+    if (signed_of(func_089445D8(game, self, 2u)) <= 0) return otherwise;
+    const s32 level = signed_of(func_089444F8(game, self, 2u, 0u, 0u));
+    s32 above = 0;
+    if (level >= 5) above = level < 51 ? level - 5 : 45;
+    return float_at(game, 0x08CF2AB0u + static_cast<u32>(above / 5) * 4u);
+}
+
+} // namespace gt::game
+
 GT_DECOMP(0x089401ACu, gt::game::st_089401AC::func_089401AC, gt::ReturnKind::Float);
 GT_DECOMP(0x08940218u, gt::game::st_089401AC::func_08940218, gt::ReturnKind::Word);
 GT_DECOMP(0x0894161Cu, gt::game::st_089401AC::func_0894161C, gt::ReturnKind::Word);
-GT_DECOMP(0x089445D8u, gt::game::st_089401AC::func_089445D8, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x089448D4u, gt::game::st_089401AC::func_089448D4, gt::ReturnKind::Float);
 GT_DECOMP(0x08947C74u, gt::game::st_089401AC::func_08947C74, gt::ReturnKind::Float);
 GT_DECOMP(0x089498F4u, gt::game::st_089401AC::func_089498F4, gt::ReturnKind::Word);
 GT_DECOMP(0x0894AA7Cu, gt::game::st_089401AC::func_0894AA7C, gt::ReturnKind::Word);

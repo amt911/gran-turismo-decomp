@@ -12352,7 +12352,7 @@ void func_088B4640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = word(rt, self + 0x38u);
     {
         GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = call_guest(rt, ctx, word(rt, word(rt, object) + 0x14u), {object, self + 0x4u, self});
+        ctx.gpr[2] = call_guest(rt, ctx, word(rt, word(rt, object) + 0x14u), {object, self + 0x4u});
     }
     rt.memory().store8(counter + 0x97u, 0u);
 }
@@ -14026,6 +14026,7 @@ void func_088A9F10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0890640C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t x = ctx.gpr[5];
+    float second = 0.0f;
     {
         GuestFrame frame(ctx, 0x20u);
         if (call_guest(rt, ctx, 0x08906398u, {self}) == 0u) {
@@ -14033,9 +14034,10 @@ void func_0890640C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             return;
         }
         const float first = float_at(rt, word(rt, self) + 0x154u);
+        second = float_at(rt, x + 0x1Cu);  // read before the first call
         if (0.0f < first) (void)call_guest(rt, ctx, 0x08906038u, {word(rt, word(rt, word(rt, self) + 0x14u) + 0x48u)}, {first});
     }
-    ctx.fpr[12] = float_at(rt, x + 0x1Cu);
+    ctx.fpr[12] = second;
     tail_call(ctx, 0x089061F4u, {word(rt, word(rt, word(rt, self) + 0x14u) + 0x48u)});
 }
 
@@ -24020,8 +24022,9 @@ void attach_component(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, s
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t source = ctx.gpr[5];
     GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t kind = word(rt, source + 40u);
     const std::uint32_t component = call_guest(rt, ctx, kAllocateAligned4, {52u, 4u});
-    (void)call_guest(rt, ctx, 0x08A90FE4u, {component, word(rt, source + 40u)});
+    (void)call_guest(rt, ctx, 0x08A90FE4u, {component, kind});
     rt.memory().store32(frame.at(0u), component);
     (void)call_guest(rt, ctx, 0x08A76AB4u, {frame.at(4u), frame.at(0u)});
     if (self + member != frame.at(4u)) (void)call_guest(rt, ctx, kAssignSmart, {self + member, word(rt, frame.at(4u))});
@@ -37499,7 +37502,7 @@ void func_08A93704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // func_08A93DD4(this): the virtual +0x11C(this), a holder made by func_08A951B8(&local, 0) assigned to this + 0x20, then to this +
-// 0x1C from this + 0x20; the local released; +0x18 = 2, +0x14 = 0.
+// 0x1C from this + 0x20; the local released; +0x18 = 2, +0x14 = 0. Returns 1.
 void func_08A93DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
@@ -37510,6 +37513,7 @@ void func_08A93DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     rt.memory().store32(self + 24u, 2u);
     rt.memory().store32(self + 20u, 0u);
+    ctx.gpr[2] = 1u;
 }
 
 // func_08A35774(_, a, n, b): with n > 0: func_08A3A9D0(&local, b), a holder made by func_08A354EC(&holder, a) (func_08A5BB7C(message)
@@ -37855,7 +37859,7 @@ GT_DECOMP(0x08820C98u, gt::game::func_08820C98, gt::ReturnKind::Void);
 GT_DECOMP(0x0891E220u, gt::game::func_0891E220, gt::ReturnKind::Void);
 GT_DECOMP(0x089187BCu, gt::game::func_089187BC, gt::ReturnKind::Void);
 GT_DECOMP(0x08A93704u, gt::game::func_08A93704, gt::ReturnKind::Void);
-GT_DECOMP(0x08A93DD4u, gt::game::func_08A93DD4, gt::ReturnKind::Void);
+GT_DECOMP(0x08A93DD4u, gt::game::func_08A93DD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A35774u, gt::game::func_08A35774, gt::ReturnKind::Void);
 GT_DECOMP(0x08835C58u, gt::game::func_08835C58, gt::ReturnKind::Void);
 GT_DECOMP(0x08835F04u, gt::game::func_08835F04, gt::ReturnKind::Void);
