@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source
     if (first == 0u) gt_core_null_object_check(game);
     const u32 float_method = word(game, word(game, first) + 0x54u);
     low_word_before(game, float_method);
-    const float amount = call_address(game, float_method, {first}).f0;
+    const float amount = call_pointer(game, float_method, {first}).f0;
     call_address(game, method, {target, number}, {amount});
     gt_core_holder_destroy(game, holder);
 }

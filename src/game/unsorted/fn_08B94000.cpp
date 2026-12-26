@@ -1086,6 +1086,7 @@ GT_FUNCTION(0x08B9774Cu, func_08B9774C, Word, (Game &game, u32 a0)) {
     if (object == 0u) return object;
     low_word_before(game, word(game, object)); answer = word(game, object);
     kept_r25 = word(game, answer + 0x4u);
+    low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
 
@@ -1096,6 +1097,7 @@ GT_FUNCTION(0x08B97770u, func_08B97770, Word, (Game &game, u32 a0)) {
     if (object == 0u) return object;
     low_word_before(game, word(game, object)); answer = word(game, object);
     kept_r25 = word(game, answer + 0x4u);
+    low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
 
@@ -1106,6 +1108,7 @@ GT_FUNCTION(0x08B97794u, func_08B97794, Word, (Game &game, u32 a0)) {
     if (object == 0u) return object;
     low_word_before(game, word(game, object)); answer = word(game, object);
     kept_r25 = word(game, answer + 0x4u);
+    low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
 

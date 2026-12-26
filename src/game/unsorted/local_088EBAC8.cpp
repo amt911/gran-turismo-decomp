@@ -43,7 +43,6 @@ void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 rig
 // is set the owner's slot 0x10, three device resets, slot 0xF8, the four reset words, then a tail call to
 // the device's slot 0xD8.
 GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, u32 self)) {
-    u32 target = 0u;
     u32 argument_value = 0u;
     {
         Frame frame(game, 0x10u);
@@ -61,9 +60,8 @@ GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, u32 self)) {
             put8(game, self + 0x588u, 0u);
         }
         argument_value = word(game, self + 0x538u);
-        target = word(game, word(game, argument_value) + 0xD8u);
     }
-    return call_address(game, target, {argument_value}).v0;
+    return call_slot(game, argument_value, 0xD8u, {argument_value}).v0;
 }
 
 // 0x08C2B76C: uninitialised copy of 0xC-byte elements into a2: 0x08A6972C(dest, src), the word at +4, then

@@ -176,7 +176,7 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, u32 a0, u32 a1, u32 a
     }
     if (collected <= 0) return 2u;
     put8(game, word(game, word(game, object + 4u) + 0x618u), 0u);
-    return call_virtual(game, object, 0x70u, {object, word(game, object + 4u) + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u}).v0;
+    return call_slot(game, object, 0x70u, {object, word(game, object + 4u) + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u}).v0;
 }
 
 // Teardown, only when the byte at +0x1D4 is set: destroys and frees the 4 objects at +0x1A0 and the 4 x 2 objects at

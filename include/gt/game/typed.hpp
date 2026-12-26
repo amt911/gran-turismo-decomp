@@ -53,6 +53,17 @@ inline GuestResult call_virtual(Game &game, u32 object, u32 slot, std::initializ
     return call_pointer(game, word(game, table + slot), arguments, floats);
 }
 
+// The same call as many methods are reached, with the table in v0 and the function in v1: an empty method gives back the table.
+inline GuestResult call_table(Game &game, u32 table, u32 slot, std::initializer_list<u32> arguments, std::initializer_list<float> floats = {}) {
+    const u32 method = word(game, table + slot);
+    low_word_before(game, table);
+    high_word_before(game, method);
+    return call_address(game, method, arguments, floats);
+}
+inline GuestResult call_slot(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments, std::initializer_list<float> floats = {}) {
+    return call_table(game, word(game, object), slot, arguments, floats);
+}
+
 // ---- Counters changed with `ll` / `sc`.
 inline void count_up(Game &game, u32 counter) { put(game, counter, word(game, counter) + 1u); }
 // True when this was the last use (the count was 1).

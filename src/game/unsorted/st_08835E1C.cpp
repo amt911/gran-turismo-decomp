@@ -154,7 +154,7 @@ GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, u32 ar
 
     object = word(game, args + 8u);
     if (object == 0u) gt_core_null_object_check(game);
-    const float amount = call_address(game, word(game, word(game, object) + 0x54u), {object}).f0;
+    const float amount = call_slot(game, object, 0x54u, {object}).f0;
     func_089107A0(game, first, second, amount);
     func_089106A4(game);
 

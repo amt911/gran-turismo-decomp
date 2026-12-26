@@ -420,10 +420,10 @@ GT_FUNCTION(0x08A0D090u, func_08A0D090, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -794,10 +794,10 @@ GT_FUNCTION(0x08A0F080u, func_08A0F080, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -807,7 +807,7 @@ GT_FUNCTION(0x08A0F0CCu, func_08A0F0CC, Word, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         (void)call_address(game, word(game, word(game, self) + 0x1B8u), {self});
-        call_address(game, word(game, word(game, self) + 0x19Cu), {self});
+        call_pointer(game, word(game, word(game, self) + 0x19Cu), {self});
     }
     kept_v1 = word(game, self);
     return call_address(game, word(game, kept_v1 + 0x1B0u), {self}).v0;
@@ -819,7 +819,7 @@ GT_FUNCTION(0x08A0F114u, func_08A0F114, Word, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         (void)call_address(game, word(game, word(game, self) + 0x1B8u), {self});
-        call_address(game, word(game, word(game, self) + 0x19Cu), {self});
+        call_pointer(game, word(game, word(game, self) + 0x19Cu), {self});
     }
     kept_v1 = word(game, self);
     return call_address(game, word(game, kept_v1 + 0x1B4u), {self}).v0;

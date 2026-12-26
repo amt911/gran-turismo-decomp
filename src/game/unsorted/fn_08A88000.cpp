@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A881E0u, func_08A881E0, Void, (Game &game, u32 self, u32 out, u3
     object = word(game, holder);
     const float mine = float_at(game, self + 0x14u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const float other = call_address(game, word(game, word(game, object) + 0x54u), {object}).f0;
+    const float other = call_pointer(game, word(game, word(game, object) + 0x54u), {object}).f0;
     (void)adhoc_new_float_object(game, frame.at(0u), mine / other);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));

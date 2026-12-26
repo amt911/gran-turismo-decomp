@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     if (count <= 0) return;
     const u32 object = word(game, handle_slot);
     if (object == 0u) gt_core_null_object_check(game);
-    float value = call_address(game, word(game, word(game, object) + 0x54u), {object}).f0;
+    float value = call_slot(game, object, 0x54u, {object}).f0;
     constexpr u32 kUnit = 0x08D6950Cu;
     const u32 unit = word(game, kUnit);
     if (unit != 0u) value = UnitSystem_get_velocity_for_display(game, kUnit, value * float_of(0x3E8E38E4u));

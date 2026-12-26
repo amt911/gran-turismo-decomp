@@ -206,7 +206,7 @@ GT_FUNCTION(0x08AD4344u, func_08AD4344, Word, (Game &game, u32 self, u32 pair_va
         const u32 method = word(game, table + 0x68u);
         call_pointer(game, method, {self, word(game, pair_value + 0x0u), method});
         const u32 vtable = word(game, self);
-        low_word_before(game, vtable); low_word_before(game, vtable);
+        low_word_before(game, vtable);
         last = word(game, vtable + 0x58u);
     }
     return call_address(game, last, {self}).v0;

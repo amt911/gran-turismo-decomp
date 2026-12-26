@@ -55,7 +55,7 @@ GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, u32 self, u32 index, 
     const u32 reversed = u8_at(game, self + 0x8Cu);
     const u32 entry_at = word(game, vtable + 0x1D4u);
     if (reversed != 0u) {
-        const u32 count = call_address(game, word(game, vtable + 0x1C8u), {self, index}).v0;
+        const u32 count = call_pointer(game, word(game, vtable + 0x1C8u), {self, index}).v0;
         index = count - index - 1u;
     }
     const u32 entry = call_address(game, entry_at, {self, index}).v0;

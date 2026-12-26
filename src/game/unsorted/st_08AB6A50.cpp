@@ -349,6 +349,7 @@ GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, u32 self, u32 a1, u32
         return func_08B0E560(game, self, request);
     }
     const u32 callback = word(game, block + 8u);
+    low_word_before(game, block + 8u);
     if (callback != 0u) return call_address(game, callback, {word(game, block + 0xCu), 0u, 0xF8u}).v0;
     return block + 8u;
 }

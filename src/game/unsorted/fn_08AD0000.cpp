@@ -746,7 +746,7 @@ GT_FUNCTION(0x08AD1DB0u, func_08AD1DB0, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
     const u32 active = u8_at(game, self + 0x5Cu);
     result = active;
-    if (active == 0u) result = call_pointer(game, word(game, word(game, self) + 0x54u), {self}).v0;
+    if (active == 0u) result = call_slot(game, self, 0x54u, {self}).v0;
     put(game, self + 0x44u, 0u);
     return result;
 }
@@ -1122,7 +1122,7 @@ GT_FUNCTION(0x08AD272Cu, func_08AD272C, Word, (Game &game, u32 self)) {
         // `lw v0, 0(s0); lw v1, 0(v0); jalr v1`: v0 holds the vptr and v1 the target, so a callee that never writes
         // v0 (an empty virtual) leaves the vptr in v0.
         const u32 vptr = word(game, object);
-        low_word_before(game, vptr); result = call_address(game, word(game, vptr), {object}).v0;
+        low_word_before(game, vptr); result = call_table(game, vptr, 0u, {object}).v0;
         object -= kNodeSize;
     }
     const u32 listener = word(game, sync + 4u);
@@ -1268,7 +1268,7 @@ GT_FUNCTION(0x08AD2B50u, func_08AD2B50, Void, (Game &game, u32 self, float dt)) 
         const u32 q = func_08C3DCC4(game, word(game, self + 0x29Cu) + 8u, static_cast<u32>(s1));
         func_08AD28A8(game, self, q);
         if (u8_at(game, q + 0x21u) == 0u) {
-            const float r = call_address(game, word(game, word(game, q) + 0x10u), {q}).f0;
+            const float r = call_slot(game, q, 0x10u, {q}).f0;
             sum = sum + hot::psp_mul(r, r);
         }
         s1 = signed_of(func_08B2A868(game, set, static_cast<u32>(s1) + 1u));
@@ -1341,7 +1341,7 @@ GT_FUNCTION(0x08AD2E04u, func_08AD2E04, Word, (Game &game, u32 self)) {
         // `lw v0, 0(s0); lw v1, 0(v0); jalr v1`: v0 holds the vptr and v1 the target, so a callee that never writes
         // v0 (an empty virtual) leaves the vptr in v0.
         const u32 vptr = word(game, object);
-        low_word_before(game, vptr); result = call_address(game, word(game, vptr), {object}).v0;
+        low_word_before(game, vptr); result = call_table(game, vptr, 0u, {object}).v0;
         object -= kNodeSize;
     }
     const u32 listener = word(game, sync + 4u);

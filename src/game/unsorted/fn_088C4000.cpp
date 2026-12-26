@@ -754,7 +754,7 @@ GT_FUNCTION(0x088C6EB4u, func_088C6EB4, Word, (Game &game, u32, u32 provider, u3
     else if (length <= position) position = position - length;
     func_088C50B8(game, iterator, provider, word(game, request + 8u));
     const u32 finder = (word(game, request) & 0x40u) != 0u ? kFindBracketLoop : kFindBracket;
-    const u32 bracket = call_address(game, finder, {iterator, word(game, request + 0xCu), frame.at(0u), frame.at(4u)}, {position}).v0;
+    const u32 bracket = call_pointer(game, finder, {iterator, word(game, request + 0xCu), frame.at(0u), frame.at(4u)}, {position}).v0;
     const u32 first = func_088C50C4(game, iterator, word(game, frame.at(4u)));
     const u32 second = func_088C50C4(game, iterator, word(game, frame.at(0u)));
     u32 flags = word(game, request);
@@ -953,7 +953,7 @@ GT_FUNCTION(0x088C7474u, func_088C7474, Word, (Game &game, u32 self, u32 source,
         else if (kind == 2u) handler = 0x088C686Cu;
         else if (kind == 0u) handler = 0x088C6EB4u;
         else return 0u;
-        answer = static_cast<s32>(call_address(game, handler, {self, source, request}).v0);
+        answer = static_cast<s32>(call_pointer(game, handler, {self, source, request}).v0);
         flags = word(game, request);
     }
     if ((flags & 16u) == 0u) return 1u;

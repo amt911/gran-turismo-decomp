@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BC1240u, func_08BC1240, Word, (Game &game, u32, u32 out, u32 sou
     put(game, out, value);
     if (previous != 0u) {
         frame.close();
-        return call_virtual(game, previous, 4u, {previous}).v0;
+        return call_slot(game, previous, 4u, {previous}).v0;
     }
     return previous;
 }

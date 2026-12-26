@@ -213,7 +213,7 @@ GT_FUNCTION(0x08BF8BFCu, func_08BF8BFC, Word, (Game &game, u32 ptmf, u32 self, u
         function = word(game, ptmf + 4u);
     }
     Frame frame(game, 0x10u);
-    return call_address(game, function, {target_this, argument}).v0;
+    return call_pointer(game, function, {target_this, argument}).v0;
 }
 
 GT_FUNCTION(0x08BF8C48u, func_08BF8C48, Word, (Game &game, u32 ptmf, u32 self, u32 argument)) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08BF8C48u, func_08BF8C48, Word, (Game &game, u32 ptmf, u32 self, u
         function = word(game, ptmf + 4u);
     }
     Frame frame(game, 0x10u);
-    return call_address(game, function, {target_this, argument}).v0;
+    return call_pointer(game, function, {target_this, argument}).v0;
 }
 
 GT_FUNCTION(0x08BF8C94u, func_08BF8C94, Word, (Game &)) {

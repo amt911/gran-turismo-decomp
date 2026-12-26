@@ -18,7 +18,8 @@ GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, u32 self, u32 a1)) {
     if (method == 0u) {
         return 0u;
     }
-    return call_pointer(game, method, {word(game, self + 0x34u), a1}).v0;
+    low_word_before(game, 0u);
+    return call_address(game, method, {word(game, self + 0x34u), a1}).v0;
 }
 
 // Returns word(rt, self) + (signed byte at word(rt, self)) * 0x26D0 + 0xFD8.

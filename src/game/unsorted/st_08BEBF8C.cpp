@@ -42,13 +42,13 @@ GT_FUNCTION(0x08BEBF8Cu, func_08BEBF8C, Word, (Game &game, u32 self, u32 holder,
     const u32 first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
     u32 first_target = first_base;
     if ((first_tag & 1u) != 0u) first_target = word(game, word(game, first_argument) + first_base);
-    const u32 first = call_address(game, first_target, {first_argument, first_base}).v0;
+    const u32 first = call_pointer(game, first_target, {first_argument, first_base}).v0;
     const u32 second_tag = word(game, holder + 0x20u);
     const u32 second_base = word(game, holder + 0x1Cu);
     const u32 second_argument = first + static_cast<u32>(signed_of(second_tag) >> 1);
     u32 second_target = second_base;
     if ((second_tag & 1u) != 0u) second_target = word(game, word(game, second_argument) + second_base);
-    const u32 second = call_address(game, second_target, {second_argument, first}).v0;
+    const u32 second = call_pointer(game, second_target, {second_argument, first}).v0;
     const u32 second_first_word = word(game, second);
     put(game, self, second_first_word);
     put(game, self + 4u, word(game, second + 4u));
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, u32 self, u32 destina
     u32 second_target = second_base;
     if ((second_tag & 1u) != 0u) second_target = word(game, word(game, second_argument) + second_base);
     low_word_before(game, second_target);
-    const float picked = call_address(game, second_target, {second_argument, converted}).f0;
+    const float picked = call_pointer(game, second_target, {second_argument, converted}).f0;
     const u32 text = frame.at(0u);
     func_08B8C5AC(game, text, picked);
     if (destination != text) gt_core_holder_reset(game, destination, word(game, text));

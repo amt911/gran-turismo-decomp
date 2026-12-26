@@ -601,11 +601,11 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, u32 self, u32 view)) 
                 if (camera != 0u && u8_at(game, r + 0x11u) != 0u) {
                     const u32 small = frame.at(0x40u), big = frame.at(0xC0u);
                     func_08B56A00(game, 1u);
-                    call_address(game, word(game, word(game, camera) + 8u), {small, camera});
+                    call_pointer(game, word(game, word(game, camera) + 8u), {small, camera});
                     func_08B4E734(game, big, small);
                     func_08B568DC(game, big);
                     func_08B56A00(game, 0u);
-                    call_address(game, word(game, word(game, camera) + 0xCu), {frame.at(0u), camera});
+                    call_pointer(game, word(game, word(game, camera) + 0xCu), {frame.at(0u), camera});
                     func_08B4E734(game, big, frame.at(0u));
                     func_08B568DC(game, big);
                 }
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, u32 self, u32 view)) 
                 const u32 overlay = word(game, word(game, self + 4u) + 0x2B4u);
                 if (overlay != 0u && u8_at(game, r + 0x10u) != 0u) (void)call_address(game, word(game, word(game, overlay) + 8u), {overlay, view});
                 const u32 object = word(game, r);
-                call_address(game, word(game, word(game, object) + 8u), {object, view});
+                call_pointer(game, word(game, word(game, object) + 8u), {object, view});
                 func_08B5380C(game);
             }
             a0 = word(game, self + 4u);

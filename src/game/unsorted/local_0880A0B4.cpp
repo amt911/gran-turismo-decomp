@@ -5109,12 +5109,12 @@ GT_FUNCTION(0x08A99B64u, func_08A99B64, Void, (Game &game, u32 self, u32 holder,
     };
     if (word(game, x) != 0u) {
         const u32 key_source = held();
-        const u32 key = call_address(game, word(game, word(game, key_source) + 76u), {key_source}).v0;
+        const u32 key = call_pointer(game, word(game, word(game, key_source) + 76u), {key_source}).v0;
         const auto count = static_cast<u32>(static_cast<s32>(word(game, self + 24u) - word(game, self + 20u)) >> 2);
         if (key < count) {
             (void)call_address(game, word(game, word(game, self) + 132u), {frame.at(0u), self, key});
             const u32 item = word(game, frame.at(0u));
-            if (item != 0u && call_address(game, word(game, word(game, item) + 40u), {item}).v0 != 0u) {
+            if (item != 0u && call_pointer(game, word(game, word(game, item) + 40u), {item}).v0 != 0u) {
                 u32 target = word(game, frame.at(0u));
                 if (target == 0u) (void)gt_core_null_object_check(game);
                 (void)call_address(game, word(game, word(game, target) + 100u), {target, x});
@@ -5141,7 +5141,7 @@ GT_FUNCTION(0x08AA2898u, func_08AA2898, Float, (Game &game, u32 a0)) {
 // func_08AA2920(holder): the held object's virtual +0x4C.
 GT_FUNCTION(0x08AA2920u, func_08AA2920, Word, (Game &game, u32 a0)) {
     const u32 object = checked_target(game, a0);
-    return call_address(game, word(game, word(game, object) + 0x4Cu), {object}).v0;
+    return call_pointer(game, word(game, word(game, object) + 0x4Cu), {object}).v0;
 }
 
 // func_08AA2A30(p) -> the virtual +0x3C of *p (as func_08AA2898).

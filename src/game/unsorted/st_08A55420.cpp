@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, u32 self, u32 arg1, u
     const u32 object = word(game, self + 0x14u);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 vtable = word(game, object);
-    return call_address(game, word(game, vtable + 0x134u), {object, self, arg1, arg2}).v0;
+    return call_table(game, vtable, 0x134u, {object, self, arg1, arg2}).v0;
 }
 
 // (object, slot): when the handler at object+0x14 answers non-zero at vtable+0x164, fills a stack record from the object in

@@ -67,12 +67,13 @@ GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, u32 object, u32 reco
     put(game, frame.at(0x14u), extra_high);
     put_float(game, frame.at(0x1Cu), last);
     const u32 node_method = word(game, word(game, node) + 0xCu);
+    low_word_before(game, word(game, node));
     const float heading = call_address(game, node_method, {node, frame.at(0x18u), frame.at(0x0u), 0u, extra_low, extra_high}, {angle}).f0;
     const u32 table = word(game, object);
     const u32 step_method = word(game, table + 0x14u);
     float difference = angle - heading;
     low_word_before(game, step_method);
-    const float step = call_address(game, step_method, {object, table}).f0;
+    const float step = call_pointer(game, step_method, {object, table}).f0;
     if (psp_mul(step, 0.5f) < difference) {
         difference = difference - step;
     } else if (difference < psp_mul(step, -0.5f)) {

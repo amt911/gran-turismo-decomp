@@ -28,7 +28,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, u32 self, u32 first, u32 second, u32 holder, float f0_given)) {
     float phase = f0_given;  // the delay slot of the first jalr
     Frame frame(game, 0x40u);
-    const float answer = call_virtual(game, self, 0x14u, {self}).f0;
+    const float answer = call_slot(game, self, 0x14u, {self}).f0;
     const float period = answer;
     if (period <= 0.0f) {  // c.le.s $f0, 0 with bc1t
         return 0.0f;  // mov.s $f21, $f1 (the delay slot)

@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
             const u32 table = word(game, source);
             const u32 method = word(game, table + 0x54u);
             low_word_before(game, method);
-            value = call_address(game, method, {source}).f0;
+            value = call_pointer(game, method, {source}).f0;
         }
         if (tag == 3u || tag == 4u) {
             const u32 source = word(game, payload + 8u);

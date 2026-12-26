@@ -47,12 +47,13 @@ GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, u32 a0)) {
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = word(game, word(game, object) + 0x120u);
     frame.close();
-    return call_address(game, method, {object}).v0;
+    return call_pointer(game, method, {object}).v0;
 }
 
 // Tail call of the vtable method at +0xA0 of the object a0.
 GT_FUNCTION(0x08B87544u, func_08B87544, Word, (Game &game, u32 object)) {
     const u32 method = word(game, word(game, object) + 0xA0u);
+    low_word_before(game, word(game, object));
     return call_address(game, method, {object}).v0;
 }
 

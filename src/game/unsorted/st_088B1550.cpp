@@ -104,7 +104,7 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, u32 object, u32 other
         put(game, position, 0u);
         put(game, position + 4u, 0u);
         put(game, position + 0xCu, word(game, point + 4u));
-        const float height = call_address(game, word(game, word(game, owner) + 8u), {owner, position}).f0;
+        const float height = call_slot(game, owner, 8u, {owner, position}).f0;
 
         const float negated_z = -float_at(game, point + 8u);
         const u32 table = word(game, object);

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AD430Cu, func_08AD430C, Word, (Game &game, u32 object)) {
         Frame frame(game, 0x10u);
         call_virtual(game, object, 0x64u, {object});
     }
-    return call_address(game, word(game, word(game, object) + 0x1Cu), {object}).v0;
+    return call_slot(game, object, 0x1Cu, {object}).v0;
 }
 
 // Calls the virtual function at slot 0x24 of the object (a0), then tail-calls the one at slot 0x6C with the same object.
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AD4388u, func_08AD4388, Word, (Game &game, u32 object)) {
         Frame frame(game, 0x10u);
         call_virtual(game, object, 0x24u, {object});
     }
-    return call_address(game, word(game, word(game, object) + 0x6Cu), {object}).v0;
+    return call_slot(game, object, 0x6Cu, {object}).v0;
 }
 
 // Builds the table at the object (a0): this[0] = 1.0f, the halfwords +4 = count (a1) and +6 = half (a2), 0x08AD6854(this + 8, 0x38,

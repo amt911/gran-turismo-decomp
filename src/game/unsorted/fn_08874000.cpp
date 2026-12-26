@@ -360,7 +360,7 @@ GT_FUNCTION(0x088756C8u, func_088756C8, Word, (Game &game, u32 a0)) {
     low_word_before(game, word(game, kept_v1 + 0x20u)); answer = word(game, kept_v1 + 0x20u);
     {
                                                                                           u32 target = answer;
-                                                                                          const GuestResult result = call_address(game, target, {a0});
+                                                                                          const GuestResult result = call_pointer(game, target, {a0});
                                                                                           answer_2 = result.v0;
                                                                                       }
     return answer_2 + (1u);

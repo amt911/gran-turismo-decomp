@@ -580,7 +580,7 @@ GT_FUNCTION(0x08A22090u, func_08A22090, Word, (Game &game, u32, u32 arg1, u32 co
     }
     const u32 first = word(game, objects);
     if (first == 0u) gt_core_null_object_check(game);
-    const float scale = call_pointer(game, word(game, word(game, first) + 0x54u), {first}).f0;
+    const float scale = call_slot(game, first, 0x54u, {first}).f0;
     const u32 second = word(game, objects + 4u);
     if (second == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, word(game, word(game, second) + 0x30u), {second}).v0;

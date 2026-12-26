@@ -175,7 +175,7 @@ GT_FUNCTION(0x089E0B3Cu, func_089E0B3C, Void, (Game &game, u32 self, u32 value, 
         detail(0u, self);
         return;
     }
-    func_089E02C4(game, self, value, mode, (flags >> 6) & 3u);
+    func_089E02C4(game, self, value, mode, (word(game, self + 0x1A0u) >> 6) & 3u);
 }
 
 // func_089E0E68(this, a1): three optional children at this[0x210], this[0x220] and this[0x218]: the first one must answer its virtual slot 0x28 (else the function ends with

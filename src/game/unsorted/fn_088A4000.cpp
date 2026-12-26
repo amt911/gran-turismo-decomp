@@ -446,7 +446,7 @@ GT_FUNCTION(0x088A4F94u, func_088A4F94, Word, (Game &game, u32 self)) {
     const u32 owned = word(game, self + 0x274u);
     if (owned != 0u) {
         const u32 target = word(game, word(game, owned));
-        call_address(game, target, {owned, word(game, self + 0x270u)});
+        call_pointer(game, target, {owned, word(game, self + 0x270u)});
         put(game, self + 0x274u, 0u);
         put(game, self + 0x270u, 0u);
     }

@@ -131,7 +131,7 @@ GT_FUNCTION(0x089DC564u, func_089DC564, Void, (Game &game, u32 destination, u32 
             call_virtual(game, current, 0x84u, {frame.at(0u), current, index});
             current = word(game, frame.at(0u));
             if (current == 0u) (void)gt_core_null_object_check(game);
-            const float value = call_address(game, word(game, word(game, current) + 0x54u), {current}).f0;
+            const float value = call_pointer(game, word(game, word(game, current) + 0x54u), {current}).f0;
             put_float(game, buffer + index * 4u, value);
             gt_core_holder_destroy(game, frame.at(0u));
         }
@@ -302,7 +302,7 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, u32 self, u32 holder)
                 call_virtual(game, owner, 0x84u, {slot, owner, 1u});
                 const u32 child = word(game, slot);
                 if (child == 0u) gt_core_null_object_check(game);
-                const float value = call_virtual(game, child, 0x54u, {child}).f0;
+                const float value = call_slot(game, child, 0x54u, {child}).f0;
                 put_float(game, frame.at(0x64u), value);
                 gt_core_holder_destroy(game, slot);
             }
@@ -589,7 +589,7 @@ GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, u32 self, u32 holder)
         call_virtual(game, current, 0x84u, {frame.at(8u), current, 0u});
         const u32 first_value = word(game, frame.at(8u));
         if (first_value == 0u) gt_core_null_object_check(game);
-        put_float(game, first_entry, call_virtual(game, first_value, 0x54u, {first_value}).f0);
+        put_float(game, first_entry, call_slot(game, first_value, 0x54u, {first_value}).f0);
         gt_core_holder_destroy(game, frame.at(8u));
         const u32 second_entry = word(game, vector) + index * 8u;
         const u32 writer = word(game, frame.at(0xCu));
@@ -727,10 +727,10 @@ GT_FUNCTION(0x089DFA40u, func_089DFA40, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

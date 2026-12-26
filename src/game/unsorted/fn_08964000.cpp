@@ -62,7 +62,7 @@ GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, u
     } else if (mode == 1u) {
         const u32 object = word(game, a2);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        put(game, 0x08CDE764u, std::bit_cast<u32>(call_address(game, word(game, word(game, object) + 84u), {object}).f0));
+        put(game, 0x08CDE764u, std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0));
     }
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089643BCu, func_089643BC, Void, (Game &game, u32 self, u32 mode, u
     } else if (mode == 1u) {
         const u32 object = word(game, a2);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        put(game, 0x08CDE760u, std::bit_cast<u32>(call_address(game, word(game, word(game, object) + 84u), {object}).f0));
+        put(game, 0x08CDE760u, std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0));
     }
 }
 
@@ -381,10 +381,10 @@ GT_FUNCTION(0x08965DA0u, func_08965DA0, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

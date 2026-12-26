@@ -259,7 +259,7 @@ GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, u32 self, u32 index, 
     }
     if (index < 2u) {
         const u32 target_table = word(game, self + 0xCu);  // read before the call (the jalr delay slot adds the offset)
-        const u32 made = call_address(game, word(game, word(game, obj) + 0x18u), {obj}).v0;
+        const u32 made = call_pointer(game, word(game, word(game, obj) + 0x18u), {obj}).v0;
         put(game, target_table + offset + 0x40u, made);
     }
     table = word(game, self + 0xCu);
@@ -271,16 +271,16 @@ GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, u32 self, u32 index, 
         const u32 made = func_0887BD94(game, 6u);
         call_address(game, handler, {e, made});
         const u32 second = word(game, word(game, self + 0xCu) + 0x40u);
-        call_address(game, word(game, word(game, second) + 0xCu), {second, 0x08CA052Cu, 0x8000FF00u});
+        call_pointer(game, word(game, word(game, second) + 0xCu), {second, 0x08CA052Cu, 0x8000FF00u});
         const u32 third = word(game, word(game, self + 0xCu) + 0x40u);
-        call_address(game, word(game, word(game, third) + 0x18u), {third, 0x08BA5190u});
+        call_pointer(game, word(game, word(game, third) + 0x18u), {third, 0x08BA5190u});
     } else if (index == 1u) {
         const u32 e = word(game, table + 0x44u);
         const u32 handler = word(game, word(game, e) + 8u);
         const u32 made = func_0887BD94(game, 0xFu);
         call_address(game, handler, {e, made});
         const u32 second = word(game, word(game, self + 0xCu) + 0x44u);
-        call_address(game, word(game, word(game, second) + 0x18u), {second, 0x08BA5198u});
+        call_pointer(game, word(game, word(game, second) + 0x18u), {second, 0x08BA5198u});
     }
     const u32 current = word(game, word(game, self + 0xCu) + offset + 0x40u);
     call_address(game, word(game, word(game, current) + 0x14u), {current, self});
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08881CA4u, func_08881CA4, Word, (Game &game, u32 self)) {
         target = word(game, word(game, obj) + 0x34u);
         argument_value = word(game, word(game, self + 0xCu) + 0x16F0u);
     }
-    return call_address(game, target, {obj, argument_value}).v0;
+    return call_pointer(game, target, {obj, argument_value}).v0;
 }
 
 GT_FUNCTION(0x08881D04u, func_08881D04, Void, (Game &game, u32 self, float value)) {

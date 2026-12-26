@@ -60,7 +60,7 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, u32 self, u32 out, u3
     const u32 second_offset = word(game, self + 0x1Cu);
     const u32 second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, word(game, second_target) + second_offset) : second_offset;
-    const u32 pair = call_address(game, second_function, {second_target, prepared}).v0;
+    const u32 pair = call_pointer(game, second_function, {second_target, prepared}).v0;
     put_float(game, frame.at(4u), float_at(game, pair));
     put_float(game, frame.at(8u), float_at(game, pair + 4u));
     func_08BE90D8(game, frame.at(0u), frame.at(4u));

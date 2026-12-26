@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, u32 object)) {
     u32 index = word(game, object + 0x2Cu);
     const u32 entry = word(game, word(game, object + 0x28u) + index * 4u);
     if (entry != 0u && signed_of(index) < s32_at(game, object + 0x24u)) {
-        result = call_virtual(game, entry, 0x54u, {entry, index}).f0;
+        result = call_slot(game, entry, 0x54u, {entry, index}).f0;
         index = word(game, object + 0x2Cu);
     }
     put(game, object + 0x2Cu, index + 1u);

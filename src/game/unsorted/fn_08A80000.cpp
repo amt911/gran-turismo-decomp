@@ -593,9 +593,9 @@ GT_FUNCTION(0x08A819B4u, func_08A819B4, Word, (Game &game, u32 scope, u32 iterab
         u32 holder = word(game, iterator);
         if (holder == 0u) (void)gt_core_null_object_check(game);
         u32 inner = word(game, holder + 0x14u);
-        if (call_address(game, word(game, word(game, inner) + 0x8u), {inner}).v0 == 0u) break;
+        if (call_pointer(game, word(game, word(game, inner) + 0x8u), {inner}).v0 == 0u) break;
         inner = word(game, holder + 0x14u);
-        call_address(game, word(game, word(game, inner) + 0xCu), {inner});
+        call_pointer(game, word(game, word(game, inner) + 0xCu), {inner});
 
         holder = word(game, iterator);
         if (holder == 0u) (void)gt_core_null_object_check(game);
@@ -610,8 +610,8 @@ GT_FUNCTION(0x08A819B4u, func_08A819B4, Word, (Game &game, u32 scope, u32 iterab
             object = word(game, current);
             const u32 setter = word(game, word(game, scope) + 0xA0u);
             if (object == 0u) (void)gt_core_null_object_check(game);
-            call_address(game, word(game, word(game, object) + 0x84u), {value, object, 1u});
-            call_address(game, setter, {scope, found, value});
+            call_pointer(game, word(game, word(game, object) + 0x84u), {value, object, 1u});
+            call_pointer(game, setter, {scope, found, value});
             gt_core_holder_destroy(game, value);
         }
         gt_core_holder_destroy(game, found);
@@ -679,7 +679,7 @@ GT_FUNCTION(0x08A81C60u, func_08A81C60, Word, (Game &game, u32 self, u32 holder)
             const u32 setter = word(game, word(game, self) + 0xA0u);  // the delay slot loads it even when key is null
             if (key == 0u) gt_core_null_object_check(game);
             call_virtual(game, key, 0x84u, {value_ref, key, 1u});
-            call_address(game, setter, {self, found_ref, value_ref});
+            call_pointer(game, setter, {self, found_ref, value_ref});
             gt_core_holder_destroy(game, value_ref);
         }
         gt_core_holder_destroy(game, found_ref);
@@ -848,7 +848,7 @@ GT_FUNCTION(0x08A82864u, func_08A82864, Word, (Game &game, u32 self, u32 key, u3
             call_address(game, word(game, word(game, object) + 0xCCu), {object, results, 2u, pair});
             object = word(game, frame.at(8u));
             if (object == 0u) (void)gt_core_null_object_check(game);
-            const u32 answer = call_address(game, word(game, word(game, object) + 0x30u), {object}).v0;
+            const u32 answer = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0;
             u32 cell = frame.at(0x1Cu);
             do {
                 cell -= 4u;

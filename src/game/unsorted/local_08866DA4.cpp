@@ -186,7 +186,7 @@ GT_FUNCTION(0x088F9190u, func_088F9190, Word, (Game &game, u32 self, u32, u32, u
         for (u32 k = 0u; k < 2u; ++k) {
             const u32 object = word(game, self + 8u * i + 4u + 4u * k);
             left = object;
-            if (object != 0u) left = call_virtual(game, object, 0x44u, {object, i, k, first, second}).v0;
+            if (object != 0u) left = call_slot(game, object, 0x44u, {object, i, k, first, second}).v0;
         }
     }
     return left;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x088F927Cu, func_088F927C, Word, (Game &game, u32 self, u32 value))
         for (u32 k = 0u; k < 2u; ++k) {
             const u32 object = word(game, self + 8u * i + 4u + 4u * k);
             left = object;
-            if (object != 0u) left = call_virtual(game, object, 0x48u, {object, value}).v0;
+            if (object != 0u) left = call_slot(game, object, 0x48u, {object, value}).v0;
         }
     }
     return left;

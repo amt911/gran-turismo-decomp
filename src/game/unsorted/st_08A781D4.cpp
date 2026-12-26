@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A818A0u, func_08A818A0, Void, (Game &game, u32 self, u32 source,
     }
     const u32 table = word(game, object);
     const u32 method = word(game, table + 0x24u);
-    const u32 answer = call_address(game, method, {object}).v0;
+    const u32 answer = call_pointer(game, method, {object}).v0;
     if (gt_game_isInstanceOf(game, text, answer) != 0u) {
         func_08A76ABC(game, self, holder);
         return;

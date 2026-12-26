@@ -515,7 +515,7 @@ GT_FUNCTION(0x08C024C0u, func_08C024C0, Word, (Game &game, u32 self, u32 object,
     } else {
         callee = word(game, self + 4u);
     }
-    return call_address(game, callee, {receiver, extra, extra, self}).v0;
+    return call_pointer(game, callee, {receiver, extra, extra, self}).v0;
 }
 
 GT_FUNCTION(0x08C0250Cu, func_08C0250C, Word, (Game &)) {

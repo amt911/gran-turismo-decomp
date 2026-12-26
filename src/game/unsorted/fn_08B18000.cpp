@@ -133,6 +133,7 @@ GT_FUNCTION(0x08B18A98u, func_08B18A98, Word, (Game &game, u32 self)) {
     if (answer != 0u) {
         const u32 object = word(game, self);
         Frame frame(game, 0x10u);
+        low_word_before(game, object);
         result = call_address(game, word(game, word(game, object) + 0x1Cu), {object, word(game, self + 0x4u)}).v0;
     }
     put8(game, self + 0x8u, 0u);

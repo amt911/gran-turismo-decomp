@@ -99,7 +99,7 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, u32 self, u32 value))
         }
         if (visible == 0u && (word(game, self + 224u) & 0x80000u) == 0u) return 0u;
     }
-    return call_virtual(game, self, 548u, {self, value}).v0;
+    return call_slot(game, self, 548u, {self, value}).v0;
 }
 
 // Writes a 12-byte output record through a0 (filled by 0x08AA27A4) and returns the result of an indirect call

@@ -150,7 +150,7 @@ GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, u32 self, u32 holder)
         table = word(game, field);
         method = word(game, table + 0x54u);
         low_word_before(game, method);
-        put_float(game, again + 4u, call_address(game, method, {field}).f0);
+        put_float(game, again + 4u, call_pointer(game, method, {field}).f0);
         gt_core_holder_destroy(game, number_slot);
         gt_core_holder_destroy(game, element_slot);
     } while (count != index);

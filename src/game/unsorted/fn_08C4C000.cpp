@@ -662,7 +662,7 @@ GT_FUNCTION(0x08C4D0D0u, func_08C4D0D0, Word, (Game &game, u32, u32 slot, u32 so
         const u32 table = word(game, previous);
         low_word_before(game, table);
         frame.close();
-        return call_address(game, word(game, table + 0x4), {previous}).v0;
+        return call_table(game, table, 0x4, {previous}).v0;
     }
     return object;
 }

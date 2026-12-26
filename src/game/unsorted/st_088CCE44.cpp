@@ -20,7 +20,7 @@ GT_FUNCTION(0x088CE770u, func_088CE770, Word, (Game &game, u32 holder, u32 a1)) 
         object = (result = func_088DA5F4(game, word(game, holder + 4u), a1));
     }
     if (object == 0u) return result;
-    return call_address(game, word(game, word(game, object) + 8u), {object, 0u}).v0;
+    return call_pointer(game, word(game, word(game, object) + 8u), {object, 0u}).v0;
 }
 
 // Looks up the object at word[a0 + 4] with 0x088DA5F4 and tail-calls its virtual +8 method with (object, 1).
@@ -32,7 +32,7 @@ GT_FUNCTION(0x088CE7B0u, func_088CE7B0, Word, (Game &game, u32 holder, u32 a1)) 
         object = (result = func_088DA5F4(game, word(game, holder + 4u), a1));
     }
     if (object == 0u) return result;
-    return call_address(game, word(game, word(game, object) + 8u), {object, 1u}).v0;
+    return call_pointer(game, word(game, word(game, object) + 8u), {object, 1u}).v0;
 }
 
 // Initialises the object: zeroes the header and members, builds the sub-objects through 0x088CEA34, 0x088CEA60 and

@@ -44,7 +44,7 @@ u32 call_member_scaled_then_tail(Game &game, u32 self, u32 base, float scale) {
             target = word(game, answer);
         } else {
             target = word(game, self + 0x24u);
-            low_word_before(game, 0u); low_word_before(game, 0u);
+            low_word_before(game, 0u);
         }
     }
     return call_address(game, target, {second_this, result}, {scale}).v0;

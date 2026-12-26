@@ -125,7 +125,7 @@ GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, u32 self, u32 key, u3
         return result;
     put16(game, frame.at(0u), key);
     put8(game, word(game, word(game, self + 4u) + 0x618u), 0u);
-    return call_virtual(game, self, 0x70u, {self, word(game, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
+    return call_slot(game, self, 0x70u, {self, word(game, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 
 // Forwards (a1, a2, 1) to 0x088D08E0; then, in state +0x1C == 1 with the flag a3 set and `value` (a2) below the limit of
@@ -197,12 +197,12 @@ GT_FUNCTION(0x0888E62Cu, func_0888E62C, Word, (Game &game, u32 self, u32 key, fl
     const u32 object = func_088DCD28(game, word(game, self + 4u), key);
     const u32 method = word(game, word(game, object) + 0x10u);
     low_word_before(game, method);
-    const float duration = call_address(game, method, {object}).f0;
+    const float duration = call_pointer(game, method, {object}).f0;
     const u32 timed = word(game, flags) & 4u;
     if (timed != 0u && !(5.0f <= time / duration)) return timed;
     put16(game, frame.at(0u), key);
     put8(game, word(game, word(game, self + 4u) + 0x618u), 0u);
-    return call_virtual(game, self, 0x70u, {self, word(game, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
+    return call_slot(game, self, 0x70u, {self, word(game, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 
 // Returns the word at [row a1][column a2] of the two-column table at +0x1B0 of the block self (a0) points to.

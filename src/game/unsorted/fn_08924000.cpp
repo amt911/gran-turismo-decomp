@@ -552,7 +552,7 @@ GT_FUNCTION(0x08925F98u, func_08925F98, Word, (Game &game, u32 self)) {
     put(game, self, 0x08CC6110u);
     result = 0x08CC6110u;
     if (object != 0u) {
-        result = call_pointer(game, word(game, word(game, object) + 4u), {object}).v0;
+        result = call_slot(game, object, 4u, {object}).v0;
         put(game, self + 4u, 0u);
     }
     return result;
@@ -648,7 +648,7 @@ GT_FUNCTION(0x08926250u, func_08926250, Word, (Game &game, u32 self)) {
     put(game, self, 0x08CC6110u);
     result = 0x08CC6110u;
     if (object != 0u) {
-        result = call_pointer(game, word(game, word(game, object) + 4u), {object}).v0;
+        result = call_slot(game, object, 4u, {object}).v0;
         put(game, self + 4u, 0u);
     }
     return result;

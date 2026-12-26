@@ -237,7 +237,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         put(game, to + 8u, block + bytes);
         put(game, to, block);
         put(game, to + 4u, block);
-        put(game, to + 4u, call_address(game, copier, {from_begin, from_end, block, tag}).v0);
+        put(game, to + 4u, call_pointer(game, copier, {from_begin, from_end, block, tag}).v0);
     };
     const u32 list_ref = at(0x14u);
     func_08A98674(game, list_ref, args);

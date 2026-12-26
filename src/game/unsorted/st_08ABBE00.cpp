@@ -26,7 +26,7 @@ GT_FUNCTION(0x08ABBE00u, func_08ABBE00, Word, (Game &game, u32 holder, u32 x)) {
     if (object == 0u) {
         return 0u;
     }
-    return call_address(game, word(game, word(game, object) + 0x3Cu), {object, holder, x}).v0;
+    return call_slot(game, object, 0x3Cu, {object, holder, x}).v0;
 }
 
 // Walks the list headed at 0x08D7718C (next at +0, object at +4); for each object calls its virtual slot 0x24 with

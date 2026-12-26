@@ -499,7 +499,7 @@ GT_FUNCTION(0x08BC3538u, func_08BC3538, Word, (Game &game, u32, u32 slot, u32 so
         const u32 table = word(game, previous);
         low_word_before(game, table);
         frame.close();
-        return call_address(game, word(game, table + 0x4), {previous}).v0;
+        return call_table(game, table, 0x4, {previous}).v0;
     }
     return object;
 }
@@ -530,7 +530,7 @@ GT_FUNCTION(0x08BC35D4u, func_08BC35D4, Word, (Game &game, u32, u32 slot, u32 so
         const u32 table = word(game, previous);
         low_word_before(game, table);
         frame.close();
-        return call_address(game, word(game, table + 0x4), {previous}).v0;
+        return call_table(game, table, 0x4, {previous}).v0;
     }
     return object;
 }
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08BC3704u, func_08BC3704, Word, (Game &game, u32, u32 slot, u32 so
         const u32 table = word(game, previous);
         low_word_before(game, table);
         frame.close();
-        return call_address(game, word(game, table + 0x4), {previous}).v0;
+        return call_table(game, table, 0x4, {previous}).v0;
     }
     return object;
 }
@@ -614,7 +614,7 @@ GT_FUNCTION(0x08BC3798u, func_08BC3798, Word, (Game &game, u32, u32 slot, u32 so
         const u32 table = word(game, previous);
         low_word_before(game, table);
         frame.close();
-        return call_address(game, word(game, table + 0x4), {previous}).v0;
+        return call_table(game, table, 0x4, {previous}).v0;
     }
     return object;
 }

@@ -297,7 +297,7 @@ GT_FUNCTION(0x0888D3D0u, func_0888D3D0, Word, (Game &game, u32 object, u32 argum
                 if (found != 0u) {
                     result = func_0888D088(game, object, word(game, frame.at(0x14u)), id, flags, 1u);
                 } else {
-                    result = call_pointer(game, word(game, word(game, object) + 0x6Cu), {object, word(game, frame.at(0x14u)), frame.at(0u), 1u, 0u, 1u}).v0;
+                    result = call_address(game, word(game, word(game, object) + 0x6Cu), {object, word(game, frame.at(0x14u)), frame.at(0u), 1u, 0u, 1u}).v0;
                 }
             }
         }

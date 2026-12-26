@@ -142,7 +142,7 @@ GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, u32 self)) {
         underflow = word(game, word(game, self) + 0x24u);
         low_word_before(game, underflow);
     }
-    return call_address(game, underflow, {self}).v0;
+    return call_pointer(game, underflow, {self}).v0;
 }
 
 } // namespace gt::game

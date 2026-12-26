@@ -81,7 +81,7 @@ GT_FUNCTION(0x088A84B0u, func_088A84B0, Void, (Game &game, u32 self, u32 object)
     func_088CDCFC(game, self, object);
     call_address(game, word(game, word(game, object) + 0x40u), {object, self + 0x9Cu});
     call_address(game, word(game, word(game, object) + 0x44u), {object, self + 0x54u});
-    const u32 pointer = call_address(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
+    const u32 pointer = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     if (pointer != 0u) {
         func_088FA224(game, self + 0xACu, pointer);
     } else {

@@ -146,10 +146,10 @@ GT_FUNCTION(0x089FC908u, func_089FC908, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -738,10 +738,10 @@ GT_FUNCTION(0x089FE4F8u, func_089FE4F8, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -1001,10 +1001,10 @@ GT_FUNCTION(0x089FF214u, func_089FF214, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

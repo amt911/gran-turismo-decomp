@@ -29,7 +29,7 @@ GT_FUNCTION(0x08C20060u, func_08C20060, Word, (Game &game, u32, u32 key)) {
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 vtable = word(game, object);
         function = word(game, vtable + 0xC4u);
-        low_word_before(game, vtable); low_word_before(game, vtable);
+        low_word_before(game, vtable);
     }
     return call_address(game, function, {object, argument}).v0;
 }
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08C21D48u, func_08C21D48, Word, (Game &game, u32 record, u32 vm)) 
             }
             const u32 last = word(game, arguments + 4u * static_cast<u32>(count) - 4u);
             if (last == 0u) gt_core_null_object_check(game);
-            call_address(game, word(game, word(game, last) + kSetSlot), {last, wrap_ref});
+            call_pointer(game, word(game, word(game, last) + kSetSlot), {last, wrap_ref});
             gt_core_holder_destroy(game, wrap_ref);
         }
     }

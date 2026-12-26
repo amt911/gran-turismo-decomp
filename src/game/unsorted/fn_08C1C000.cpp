@@ -1503,7 +1503,7 @@ GT_FUNCTION(0x08C1FF70u, func_08C1FF70, Word, (Game &game, u32, u32 key)) {
         object = word(game, func_08A61594(game, key));
         if (object == 0u) (void)gt_core_null_object_check(game);
     }
-    return call_address(game, word(game, word(game, object) + 160u), {object, holder, holder + 4u}).v0;
+    return call_slot(game, object, 160u, {object, holder, holder + 4u}).v0;
 }
 
 GT_FUNCTION(0x08C1FFDCu, func_08C1FFDC, Word, (Game &game, u32, u32 handle)) {

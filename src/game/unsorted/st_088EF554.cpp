@@ -179,18 +179,13 @@ GT_FUNCTION(0x088F0AD8u, func_088F0AD8, Word, (Game &game, u32 object)) {
 // no child gives 0.
 GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, u32 source, u32 key, u32 extra)) {
     u32 child = 0u;
-    u32 method = 0u;
     {
         Frame frame(game, 0x10u);
         const u32 holder = word(game, source + 8u);
         child = call_virtual(game, holder, 0x20u, {holder, key}).v0;
-        if (child != 0u) {
-            const u32 table = word(game, child);
-            method = word(game, table + 0x20u);
-        }
     }
     if (child != 0u) {
-        return call_address(game, method, {child, extra}).f0;
+        return call_slot(game, child, 0x20u, {child, extra}).f0;
     }
     return 0.0f;
 }

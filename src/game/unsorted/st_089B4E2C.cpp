@@ -164,7 +164,7 @@ GT_FUNCTION(0x089B6408u, func_089B6408, Word, (Game &game, u32 self, u32 input, 
         if (key == 0xFF0Du || key == 0xFF1Bu) {
             const u32 build = key == 0xFF0Du ? 0x08A11BF0u : 0x08A0BE48u;
             const u32 value = func_089A3130(game, target);
-            call_address(game, build, {frame.at(0u), input, value});
+            call_pointer(game, build, {frame.at(0u), input, value});
             const u32 object = word(game, frame.at(0u));
             if (object == 0u) gt_core_null_object_check(game);
             call_virtual(game, object, 0x108u, {object});

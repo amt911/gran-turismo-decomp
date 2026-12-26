@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, u32 self)) {
             method = word(game, word(game, holder) + 0x124u);
         }
         if (method != 0x08B86CA8u) {
-            return call_address(game, method, {holder}).v0;
+            return call_pointer(game, method, {holder}).v0;
         }
         self = holder;
     }

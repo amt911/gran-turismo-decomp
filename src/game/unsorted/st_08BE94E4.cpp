@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BECB24u, func_08BECB24, Word, (Game &game, u32 self, u32, u32 po
     const u32 second_offset = word(game, self + 0x1Cu);
     const u32 second_target = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, word(game, second_target) + second_offset) : second_offset;
-    return call_address(game, second_function, {second_target, prepared, frame.at(0u)}).v0;
+    return call_pointer(game, second_function, {second_target, prepared, frame.at(0u)}).v0;
 }
 
 } // namespace gt::game

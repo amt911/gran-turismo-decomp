@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C054C4u, func_08C054C4, Word, (Game &game, u32 a0, u32 a1, u32 a
         next_function = word(game, entry + 0x1Cu);
     }
     low_word_before(game, next_function);
-    const float value = call_address(game, next_function, {next_object, converted}).f0;
+    const float value = call_pointer(game, next_function, {next_object, converted}).f0;
 
     const u32 text = frame.at(0u);
     func_08B8C5AC(game, text, value);

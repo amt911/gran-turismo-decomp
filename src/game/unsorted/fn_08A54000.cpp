@@ -22,14 +22,14 @@ GT_FUNCTION(0x08A543C8u, func_08A543C8, Word, (Game &game, u32 container, u32 pa
     const u32 object = checked(word(game, holder));
     if (call_virtual(game, object, 0x90u, {object}).v0 == 0u) {
         u32 current = checked(word(game, holder));
-        if (call_virtual(game, current, 0xD4u, {current}).v0 == 0u) return 0u;
+        if (call_slot(game, current, 0xD4u, {current}).v0 == 0u) return 0u;
         const u32 method = word(game, word(game, parameter) + 0xE0u);
         current = checked(word(game, holder));
         const u32 middle = call_virtual(game, current, 0xDCu, {current, 0u}).v0;
         current = checked(word(game, holder));
         const u32 last = call_virtual(game, current, 0xD8u, {current}).v0;
         low_word_before(game, last);
-        return call_address(game, method, {parameter, 0u, middle, last}).v0;
+        return call_pointer(game, method, {parameter, 0u, middle, last}).v0;
     }
     // This call is compiled with the table left in v0 and the target in v1.
     const u32 walked = word(game, holder);

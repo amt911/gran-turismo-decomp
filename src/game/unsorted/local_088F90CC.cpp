@@ -38,7 +38,7 @@ GT_FUNCTION(0x088F90CCu, func_088F90CC, Word, (Game &game, u32 self)) {
         for (u32 part = 0u; part < 2u; ++part) {
             const u32 object = word(game, self + slot * 8u + 4u + part * 4u);
             result = object;
-            if (object != 0u) result = call_virtual(game, object, 0x40u, {object}).v0;
+            if (object != 0u) result = call_slot(game, object, 0x40u, {object}).v0;
         }
     }
     return result;

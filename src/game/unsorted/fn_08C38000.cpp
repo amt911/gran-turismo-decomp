@@ -463,13 +463,13 @@ GT_FUNCTION(0x08C3A1A4u, func_08C3A1A4, Word, (Game &game, u32 self, u32 out, u3
     const u32 at1 = base + static_cast<u32>(static_cast<s32>(size1) >> 1);
     high_word_before(game, size1 & 1u);
     const u32 target1 = (size1 & 1u) != 0u ? word(game, word(game, at1) + value1) : value1;
-    const u32 first = call_address(game, target1, {at1, value1}).v0;
+    const u32 first = call_pointer(game, target1, {at1, value1}).v0;
     const u32 size2 = word(game, self + 0x20u);
     const u32 inner2 = word(game, self + 0x1Cu);
     const u32 at2 = first + static_cast<u32>(static_cast<s32>(size2) >> 1);
     high_word_before(game, (size2 & 1u) != 0u ? inner2 : static_cast<u32>(static_cast<s32>(size2) >> 1));
     const u32 target2 = (size2 & 1u) != 0u ? word(game, word(game, at2) + inner2) : inner2;
-    const GuestResult second = call_address(game, target2, {at2, first});
+    const GuestResult second = call_pointer(game, target2, {at2, first});
     func_08C3141C(game, frame.at(0u), first, second.v0, second.v1);
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));

@@ -50,7 +50,7 @@ GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, u32 destination,
     put(game, destination, value);
     if (previous == 0u) return 0u;
     frame.close();
-    return call_virtual(game, previous, 4u, {previous}).v0;
+    return call_slot(game, previous, 4u, {previous}).v0;
 }
 
 // Destroys a counted object (a0 = this): installs the vtable 0x08CC55E0, releases the shared pointer at +0x14,

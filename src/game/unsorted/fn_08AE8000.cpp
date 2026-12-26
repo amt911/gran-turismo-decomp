@@ -671,6 +671,7 @@ GT_FUNCTION(0x08AEB808u, func_08AEB808, Void, (Game &game)) {
 GT_FUNCTION(0x08AEB82Cu, func_08AEB82C, Word, (Game &game)) {
     constexpr u32 kLeaveHook = 0x08D41B08u;
     Frame frame(game, 0x10u);
+    low_word_before(game, 0x08D40000u);
     return call_address(game, word(game, kLeaveHook), {}).v0;
 }
 

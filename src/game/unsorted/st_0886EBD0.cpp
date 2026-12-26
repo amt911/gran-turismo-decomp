@@ -194,10 +194,10 @@ GT_FUNCTION(0x08872AC8u, func_08872AC8, Void, (Game &game, u32 object, u32 out, 
     call_virtual(game, source, 0xA0u, {source, eye, source});
     call_virtual(game, source, 0xA4u, {source, target, word(game, source)});
     call_virtual(game, source, 0xA8u, {source, up});
-    float angle = call_address(game, word(game, word(game, source) + 0xACu), {source}).f0;
+    float angle = call_pointer(game, word(game, word(game, source) + 0xACu), {source}).f0;
     const u32 get_depth = word(game, word(game, source) + 0xB0u);
     low_word_before(game, get_depth);
-    float depth = call_address(game, get_depth, {source}).f0;
+    float depth = call_pointer(game, get_depth, {source}).f0;
     if (angle < 1.0f) return;
     const float time = float_at(game, object + 0x24u) + float_at(game, object + 0x3Cu);
     if (time < 1.0f) {

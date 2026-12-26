@@ -26,6 +26,7 @@ GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, u32 self)) {
     const u32 destroy = word(game, table + 0xCu);
     low_word_before(game, table);
     frame.close();
+    low_word_before(game, table);
     return call_address(game, destroy, {block}).v0;
 }
 

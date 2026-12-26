@@ -888,9 +888,9 @@ GT_FUNCTION(0x08A939F4u, func_08A939F4, Word, (Game &game, u32 self, u32 argumen
         if (object == 0u) gt_core_null_object_check(game);
         const u32 table = word(game, object);
         target = word(game, table + 0xDCu);
-        low_word_before(game, target); low_word_before(game, target);
+        low_word_before(game, target);
     }
-    return call_address(game, target, {object, argument_value}).v0;
+    return call_pointer(game, target, {object, argument_value}).v0;
 }
 
 // Reads up to `count` bytes from the stream object at +0x1C into a buffer; returns how many.

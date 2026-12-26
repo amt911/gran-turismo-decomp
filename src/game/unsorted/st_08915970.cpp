@@ -34,7 +34,8 @@ GT_FUNCTION(0x089167B4u, func_089167B4, Void, (Game &game, u32 self)) {
 GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, u32 a0)) {
     const u32 object = word(game, a0 + 4u);
     if (object == 0u) return 0.0f;
-    return call_address(game, word(game, word(game, object) + 0x48u), {object}).f0;
+    float_before(game, 0.0f);
+    return call_slot(game, object, 0x48u, {object}).f0;
 }
 
 // Fills the three floats at a0 from the holder's object (word at a1 + 4) through its virtual at vtable + 0x58, which

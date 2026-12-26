@@ -64,12 +64,12 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     if (argc == 3u) {
         const u32 arg2 = word(game, argv + 8u);
         if (arg2 == 0u) gt_core_null_object_check(game);
-        value = call_address(game, word(game, word(game, arg2) + 0x54u), {arg2}).f0;
+        value = call_pointer(game, word(game, word(game, arg2) + 0x54u), {arg2}).f0;
     }
     if (argc == 2u || argc == 3u) {
         const u32 arg1 = word(game, argv + 4u);
         if (arg1 == 0u) gt_core_null_object_check(game);
-        flag = call_address(game, word(game, word(game, arg1) + 0x30u), {arg1}).v0 & 0xFFu;
+        flag = call_pointer(game, word(game, word(game, arg1) + 0x30u), {arg1}).v0 & 0xFFu;
     }
     if (argc == 1u || argc == 2u || argc == 3u) {
         const u32 text = word(game, argv);

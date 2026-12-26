@@ -52,10 +52,10 @@ GT_FUNCTION(0x089D83B8u, func_089D83B8, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -385,7 +385,7 @@ GT_FUNCTION(0x089D9F04u, func_089D9F04, Word, (Game &game, u32 self, u32 index, 
         const u32 table = word(game, self);
         const u32 method = word(game, table + 0x1D4u);
         if (u8_at(game, self + 0x8Cu) != 0u) {
-            const u32 count = call_address(game, word(game, table + 0x1C8u), {self}).v0;
+            const u32 count = call_pointer(game, word(game, table + 0x1C8u), {self}).v0;
             index = count - index - 1u;
         }
         result = call_address(game, method, {self, index}).v0;
@@ -447,6 +447,7 @@ GT_FUNCTION(0x089DA100u, func_089DA100, Word, (Game &game, u32 self, u32 index, 
         low_word_before(game, word(game, self)); answer = word(game, self); low_word_before(game, answer);
         method = word(game, answer + 0x198u);
     }
+    low_word_before(game, answer);
     return call_address(game, method, {self}).v0;
 }
 
@@ -465,7 +466,7 @@ GT_FUNCTION(0x089DA190u, func_089DA190, Word, (Game &game, u32 self, u32 index, 
     const u32 current = word(game, self);
     low_word_before(game, current);
     frame.close();
-    return call_address(game, word(game, current + 0x198), {self}).v0;
+    return call_table(game, current, 0x198, {self}).v0;
 }
 
 // A virtual call on this (slot +0x1C8) when the flag byte at +0x8C is set: the count becomes result - count - 1.
@@ -476,7 +477,7 @@ GT_FUNCTION(0x089DA284u, func_089DA284, Word, (Game &game, u32 self, u32 count))
     const u32 final_fn = word(game, table + 0x1D0u);
     if (u8_at(game, self + 0x8Cu) != 0u) {
         const u32 pre = word(game, table + 0x1C8u);
-        const u32 n = call_address(game, pre, {self}).v0;
+        const u32 n = call_pointer(game, pre, {self}).v0;
         count = n - count - 1u;
     }
     const u32 result = call_address(game, final_fn, {self, count}).v0;
@@ -489,7 +490,7 @@ GT_FUNCTION(0x089DA2ECu, func_089DA2EC, Word, (Game &game, u32 self, u32 other, 
     const u32 vtable = word(game, other);
     const u32 slot = word(game, vtable + 0x1D0u);
     if (u8_at(game, other + 0x8Cu) != 0u) {
-        const u32 r = call_address(game, word(game, vtable + 0x1C8u), {other, other}).v0;
+        const u32 r = call_pointer(game, word(game, vtable + 0x1C8u), {other, other}).v0;
         count = r - count - 1u;
     }
     const u32 result = call_address(game, slot, {other, count}).v0;
@@ -503,7 +504,7 @@ GT_FUNCTION(0x089DA3E4u, func_089DA3E4, Word, (Game &game, u32 self, u32 other, 
     const u32 vtable = word(game, other);
     const u32 slot = word(game, vtable + 0x1D0u);
     if (u8_at(game, other + 0x8Cu) != 0u) {
-        const u32 r = call_address(game, word(game, vtable + 0x1C8u), {other, other}).v0;
+        const u32 r = call_pointer(game, word(game, vtable + 0x1C8u), {other, other}).v0;
         count = r - count - 1u;
     }
     const u32 result = call_address(game, slot, {other, count}).v0;
@@ -631,10 +632,10 @@ GT_FUNCTION(0x089DA950u, func_089DA950, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

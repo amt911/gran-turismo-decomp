@@ -65,6 +65,7 @@ GT_FUNCTION(0x0887BB3Cu, func_0887BB3C, Word, (Game &game, u32 self)) {
         target = word(game, table + 0x14u);
         low_word_before(game, table);
     }
+    low_word_before(game, table);
     return call_address(game, target, {last, 0u, 0u, 0u}).v0;
 }
 

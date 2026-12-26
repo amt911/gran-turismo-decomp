@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
     const u32 source = script_object_088(game.rt, game.ctx, arguments);
     call_virtual(game, source, 0xCu, {text, source});
     const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
-    const float amount = call_address(game, word(game, word(game, number) + 0x54u), {number}).f0;
+    const float amount = call_slot(game, number, 0x54u, {number}).f0;
 
     const u32 record = frame.at(0xCu);
     func_08C1A1E4(game, record, word(game, text));
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     float amount = 0.0f;
     if (count >= 2) {
         const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
-        amount = call_address(game, word(game, word(game, number) + 0x54u), {number}).f0;
+        amount = call_pointer(game, word(game, word(game, number) + 0x54u), {number}).f0;
     }
 
     const u32 record = frame.at(0xCu);

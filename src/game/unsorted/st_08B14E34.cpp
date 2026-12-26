@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 a0, u32 a1)) {
     const u32 size = (a0 + 63u) & ~63u;
     const u32 allocator = (a1 & 0xFFu) != 0u ? 0x08B2B4D8u : 0x08B35840u;
-    return call_address(game, allocator, {64u, size}).v0;
+    return call_pointer(game, allocator, {64u, size}).v0;
 }
 
 // Runs 0x08B0CE58 and 0x08B15C84 on the frame temporary at sp, then 0x08B0EA48(frame, source). If a record comes back, it fills

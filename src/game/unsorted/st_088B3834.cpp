@@ -182,7 +182,7 @@ GT_FUNCTION(0x088B51ACu, func_088B51AC, Float, (Game &game, u32 self)) {
     }
     const u32 handler = word(game, self + 0x38u);
     const u32 vtable = word(game, handler);
-    return call_address(game, word(game, vtable + 0x24u), {handler, self + 4u}).f0;
+    return call_pointer(game, word(game, vtable + 0x24u), {handler, self + 4u}).f0;
 }
 
 // If all required member pointers of self (+4..+0x30) are set, tail-calls the handler's virtual +0x2C(handler, self + 4, a1);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088B52DCu, func_088B52DC, Float, (Game &game, u32 self, u32 argume
     }
     const u32 handler = word(game, self + 0x38u);
     const u32 vtable = word(game, handler);
-    return call_address(game, word(game, vtable + 0x2Cu), {handler, self + 4u, argument1}).f0;
+    return call_pointer(game, word(game, vtable + 0x2Cu), {handler, self + 4u, argument1}).f0;
 }
 
 // Sets up self's rotation/translation matrices from the source: 0x08B498AC(frame, frame + 4) with f12 = source +0x10 gives the

@@ -92,7 +92,7 @@ GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, u32 self, u32 key, u3
     }
     func_088936A4(game, word(game, self + 0x18u), frame.at(0u));
     const u32 object = func_088DA588(game, word(game, self + 4u), key);
-    if (object != 0u) return call_virtual(game, object, 0x10u, {object, 0u}).v0;
+    if (object != 0u) return call_slot(game, object, 0x10u, {object, 0u}).v0;
     return object;
 }
 

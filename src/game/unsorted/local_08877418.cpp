@@ -212,7 +212,7 @@ u32 shared_callback(Game &game, u32 self) {
         (void)call_address(game, word(game, word(game, block) + 8u), {block});
         const u32 before_weak = word(game, block + 8u);
         put(game, block + 8u, before_weak - 1u);
-        low_word_before(game, 1u); low_word_before(game, 1u);
+        low_word_before(game, 1u);
         if (before_weak != 1u) return 1u;
     }
     const u32 target = word(game, word(game, block) + 0xCu);
@@ -317,10 +317,10 @@ GT_FUNCTION(0x08B8CA4Cu, func_08B8CA4C, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -368,10 +368,10 @@ GT_FUNCTION(0x08BF22DCu, func_08BF22DC, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BE9040(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -383,10 +383,10 @@ GT_FUNCTION(0x08BF29ACu, func_08BF29AC, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -398,10 +398,10 @@ GT_FUNCTION(0x08BF3C94u, func_08BF3C94, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BF3BD0(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -413,10 +413,10 @@ GT_FUNCTION(0x08BF4578u, func_08BF4578, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08BF8574u, func_08BF8574, Word, (Game &game, u32 self, u32 slot, u
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, object, pointer, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, object, pointer, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x28u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
     const u32 function = ptmf_function(game, receiver2, word(game, self + 0x24u), adjust2);
@@ -444,10 +444,10 @@ GT_FUNCTION(0x08BFAE80u, func_08BFAE80, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BF3BD0(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -459,10 +459,10 @@ GT_FUNCTION(0x08BFBE18u, func_08BFBE18, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -474,10 +474,10 @@ GT_FUNCTION(0x08BFD9C0u, func_08BFD9C0, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -489,10 +489,10 @@ GT_FUNCTION(0x08BFE104u, func_08BFE104, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -504,10 +504,10 @@ GT_FUNCTION(0x08BFF174u, func_08BFF174, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -523,7 +523,7 @@ GT_FUNCTION(0x08C155C4u, func_08C155C4, Word, (Game &game, u32 self, u32 slot, u
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, object, pointer, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, object, pointer, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x28u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
     const u32 function = ptmf_function(game, receiver2, word(game, self + 0x24u), adjust2);
@@ -538,10 +538,10 @@ GT_FUNCTION(0x08C1D7F8u, func_08C1D7F8, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -553,10 +553,10 @@ GT_FUNCTION(0x08C1E150u, func_08C1E150, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BF3BD0(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -587,10 +587,10 @@ GT_FUNCTION(0x08C2671Cu, func_08C2671C, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08B8C564(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -606,10 +606,10 @@ GT_FUNCTION(0x08C3A410u, func_08C3A410, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BF3BD0(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -621,10 +621,10 @@ GT_FUNCTION(0x08C3A4DCu, func_08C3A4DC, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08C31490(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -636,10 +636,10 @@ GT_FUNCTION(0x08C3A744u, func_08C3A744, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08BE9040(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -651,10 +651,10 @@ GT_FUNCTION(0x08C3A810u, func_08C3A810, Word, (Game &game, u32 self, u32 out, u3
     const u32 object = word(game, slot);
     const u32 pointer = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer, object, adjust}).v0;
     const u32 adjust2 = word(game, self + 0x20u);
     const u32 receiver2 = first + static_cast<u32>(static_cast<s32>(adjust2) >> 1);
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, self + 0x1Cu), adjust2), {receiver2, first}).v0;  // a2/a3: what the first callee left (the asm doesn't set them)
     (void)func_08C31550(game, frame.at(0u), second);
     if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));

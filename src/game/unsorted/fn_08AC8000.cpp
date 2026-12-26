@@ -675,7 +675,7 @@ GT_FUNCTION(0x08AC9538u, func_08AC9538, Void, (Game &)) {
 // done (+0x35); a marked item then goes to this's virtual +0x40(request).
 GT_FUNCTION(0x08AC9540u, func_08AC9540, Void, (Game &game, u32 self, u32 request)) {
     const u32 item = word(game, request + 4u);
-    const bool marked = s8_at(game, item + 52u) > 0;
+    const bool marked = u8_at(game, item + 52u) != 0u;
     {
         Frame frame(game, 0x20u);
         (void)func_08AB9CB0(game);

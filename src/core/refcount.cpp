@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A5B970u, gt_core_object_release, Word, (Game &game, u32 object))
 GT_FUNCTION(0x08A5B930u, gt_core_object_release_weak, Word, (Game &game, u32 object)) {
     const u32 before = bump(game, object, kWeak, ~0u);
     if (before != 1u || object == 0u) return 1u;
-    return call_pointer(game, virtual_function(game, object, kDeleteSlot), {object}).v0;
+    return call_slot(game, object, kDeleteSlot * 4u, {object}).v0;
 }
 
 // holder_copy(holder *to, const holder *from): *to = *from, retaining the object.

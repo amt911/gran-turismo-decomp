@@ -270,9 +270,9 @@ GT_FUNCTION(0x089A8EB0u, func_089A8EB0, Word, (Game &game, u32 self)) {
     put(game, self + 0x5Cu, count);
     const u32 vtable = word(game, self);
     if (static_cast<s32>(count) >= 0) {
-        return call_address(game, word(game, vtable + 0x144u), {self, word(game, self + 0x58u) + (count << 4)}).v0;
+        return call_table(game, vtable, 0x144u, {self, word(game, self + 0x58u) + (count << 4)}).v0;
     } else {
-        return call_address(game, word(game, vtable + 0x140u), {self}).v0;
+        return call_table(game, vtable, 0x140u, {self}).v0;
     }
 }
 

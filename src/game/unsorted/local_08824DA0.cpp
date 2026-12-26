@@ -77,6 +77,7 @@ GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, u32 self)) {
     frame.close();
     low_word_before(game, table);
     high_word_before(game, block + 8u);
+    low_word_before(game, table);
     return call_address(game, destroy, {block}).v0;
 }
 

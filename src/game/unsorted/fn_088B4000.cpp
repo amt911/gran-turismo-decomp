@@ -458,7 +458,7 @@ GT_FUNCTION(0x088B5244u, func_088B5244, Float, (Game &game, u32 self)) {
     const u32 child = word(game, self + 0x38u);
     const u32 method = word(game, word(game, child) + 0x28u);
     low_word_before(game, method);
-    return call_address(game, method, {child, self + 0x4u}).f0;
+    return call_pointer(game, method, {child, self + 0x4u}).f0;
 }
 
 // Forwards to the child's method at +0x30 once every resource is loaded; else 0.0.
@@ -472,7 +472,7 @@ GT_FUNCTION(0x088B5378u, func_088B5378, Float, (Game &game, u32 self, u32 argume
     const u32 child = word(game, self + 0x38u);
     const u32 method = word(game, word(game, child) + 0x30u);
     low_word_before(game, method);
-    return call_address(game, method, {child, self + 0x4u, argument_value}).f0;
+    return call_pointer(game, method, {child, self + 0x4u, argument_value}).f0;
 }
 
 // Batch 164 rows (tools.family_rows).

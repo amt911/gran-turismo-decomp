@@ -33,9 +33,9 @@ u32 ptmf_chain(Game &game, u32 self, u32 a1, u32 a2, u32 first, u32 second) {
     const u32 receiver = result + adjustment;
     const u32 next = ((second_tagged & 1u) != 0u ? word(game, word(game, receiver) + second_function) : second_function);
     if ((second_tagged & 1u) != 0u) {
-        low_word_before(game, word(game, receiver) + second_function); low_word_before(game, word(game, receiver) + second_function);
+        low_word_before(game, word(game, receiver) + second_function);
     } else {
-        low_word_before(game, 0u); low_word_before(game, 0u);
+        low_word_before(game, 0u);
     }
     frame.close();
     return call_address(game, next, {receiver, flag}).v0;

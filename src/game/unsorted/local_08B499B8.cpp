@@ -80,10 +80,10 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, u32 out, u32 descript
     const u32 adjust = word(game, descriptor + 0x18u);
     const u32 receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
     const u32 pointer = word(game, descriptor + 0x14u);
-    const u32 first = call_address(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer}).v0;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer}).v0;
     const u32 adjust2 = word(game, descriptor + 0x20u);
     const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
-    const u32 second = call_address(game, ptmf_function(game, receiver2, word(game, descriptor + 0x1Cu), adjust2), {receiver2, first}).v0;
+    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, descriptor + 0x1Cu), adjust2), {receiver2, first}).v0;
     func_089FA280(game, out, second);
     return out;
 }

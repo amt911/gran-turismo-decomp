@@ -488,13 +488,13 @@ GT_FUNCTION(0x08991EC4u, func_08991EC4, Word, (Game &game, u32 self, u32 x)) {
     const auto method = [&](u32 object, u32 offset) { return word(game, word(game, object) + offset); };
     if (u32 child = word(game, self + 156u); child != 0u) {
         if ((word(game, child + 96u) & 0x40000u) == 0u) {
-            (void)call_address(game, method(child, (flags & 0x80000u) != 0u ? 436u : 432u), {child});
+            (void)call_pointer(game, method(child, (flags & 0x80000u) != 0u ? 436u : 432u), {child});
             child = word(game, self + 156u);
         }
-        if (call_address(game, method(child, 428u), {child, x}).v0 != 0u) {
+        if (call_pointer(game, method(child, 428u), {child, x}).v0 != 0u) {
             child = word(game, self + 156u);
-            (void)call_address(game, method(child, 440u), {child});
-            const u32 forward = call_address(game, method(self, 420u), {self}).v0;
+            (void)call_pointer(game, method(child, 440u), {child});
+            const u32 forward = call_pointer(game, method(self, 420u), {self}).v0;
             child = word(game, self + 156u);
             put(game, self + 156u, word(game, child + (forward != 0u ? 80u : 84u)));
         }
@@ -994,10 +994,10 @@ GT_FUNCTION(0x08993278u, func_08993278, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

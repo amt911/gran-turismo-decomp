@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AC0448u, func_08AC0448, Word, (Game &game, u32 self, u32 a1, u32
     low_word_before(game, u8_at(game, self + 12u)); answer = u8_at(game, self + 12u); result = answer;
     if (answer != 0u) return result;
     const u32 request = word(game, self + 8u);
-    return call_address(game, word(game, word(game, request) + 0x8u), {request}).v0;
+    return call_slot(game, request, 0x8u, {request}).v0;
 }
 
 // func_08AC05F4(this): clears the four words at +0x6C..+0x78 of the object at +0x8 when it is set.
@@ -1037,7 +1037,7 @@ GT_FUNCTION(0x08AC2C50u, func_08AC2C50, Word, (Game &game)) {
     const u32 object = word(game, 0x08CFFCA0u);
     low_word_before(game, object);
     if (object == 0u) return object;
-    return call_address(game, word(game, word(game, object) + 96u), {object}).v0;
+    return call_slot(game, object, 96u, {object}).v0;
 }
 
 // func_08AC2B64 with other constants:

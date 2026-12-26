@@ -81,9 +81,7 @@ GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
         const u32 object = word(game, slot);
         result = object;
         if (object != 0u) {
-            result = word(game, object);
-            const GuestResult call = call_virtual(game, object, 4u, {object});
-            result = call.v0;
+            result = call_slot(game, object, 4u, {object}).v0;
             put(game, slot, 0u);
         }
     }

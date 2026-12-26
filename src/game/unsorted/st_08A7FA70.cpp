@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A882A0u, func_08A882A0, Word, (Game &game, u32 descriptor, u32 d
     table = word(game, object);
     method = word(game, table + 0x54u);
     low_word_before(game, method);
-    const float asked = call_address(game, method, {object}).f0;
+    const float asked = call_pointer(game, method, {object}).f0;
     const float combined = func_08B6728C(game, base, asked);
 
     adhoc_new_float_object(game, result, combined);

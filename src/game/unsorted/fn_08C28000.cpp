@@ -177,7 +177,7 @@ GT_FUNCTION(0x08C295D0u, func_08C295D0, Word, (Game &game, u32 object, u32 out))
         const u32 produced = word(game, slot0);
         if (produced == 0u) gt_core_null_object_check(game);
         const u32 produced_class = word(game, produced);
-        const u32 result = call_address(game, word(game, produced_class + 0x30u), {produced}).v0;
+        const u32 result = call_pointer(game, word(game, produced_class + 0x30u), {produced}).v0;
         u32 p = slot8;
         gt_core_holder_destroy(game, p);
         while (p != slot4) {

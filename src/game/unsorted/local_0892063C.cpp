@@ -52,7 +52,7 @@ GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, u32 self)) {
     if (call_virtual(game, object, 8u, {object, 8u}).v0 != 0u) turn = float_at(game, kAngle);
     if (call_virtual(game, object, 8u, {object, 0x10u}).v0 != 0u) turn = -float_at(game, kAngle);
     const float angle = float_at(game, kAngle);
-    const float first = call_virtual(game, object, 0x10u, {object}).f0;
+    const float first = call_slot(game, object, 0x10u, {object}).f0;
     const float last = call_virtual(game, object, 0x14u, {object}).f0;
     frame.close();
     return func_089202A0(game, first, -angle, turn, last);

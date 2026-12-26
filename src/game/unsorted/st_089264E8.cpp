@@ -117,7 +117,7 @@ GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, u32 self)) {
             low_word_before(game, next_function);
         }
     }
-    return call_address(game, next_function, {receiver}).v0;
+    return call_pointer(game, next_function, {receiver}).v0;
 }
 
 // Forwards `value` to 0x08926AB8 on the object 0x089277B4 answers for `self`.

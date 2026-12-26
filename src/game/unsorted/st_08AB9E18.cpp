@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ABB550u, func_08ABB550, Word, (Game &game, u32 holder)) {
         return 0u;
     }
     const u32 vtable = word(game, object);
-    return call_address(game, word(game, vtable + 0x34u), {object}).v0;
+    return call_table(game, vtable, 0x34u, {object}).v0;
 }
 
 // Tail-calls 0x08ABB5AC with (1, 0xFFFF).

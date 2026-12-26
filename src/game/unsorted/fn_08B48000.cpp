@@ -45,8 +45,8 @@ GT_FUNCTION(0x08B480C0u, func_08B480C0, Word, (Game &game, u32 self, u32 name, u
         if (static_cast<s32>(word(game, entry)) < 0) continue;
         if (name == 0u && other == 0u) continue;
         const u32 compare = mode != 0u ? kCompareMode1 : kCompareMode0;
-        if (name != 0u && call_address(game, compare, {name, entry + 4u}).v0 == 0u) continue;
-        if (other != 0u && call_address(game, compare, {other, entry + 0x1Au}).v0 == 0u) continue;
+        if (name != 0u && call_pointer(game, compare, {name, entry + 4u}).v0 == 0u) continue;
+        if (other != 0u && call_pointer(game, compare, {other, entry + 0x1Au}).v0 == 0u) continue;
         found = word(game, entry);
         break;
     }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B484CCu, func_08B484CC, Word, (Game &game, u32 self, u32 key)) {
         if (key != 0xFFFFFFFFu) break;
     }
     frame.close();
-    return call_address(game, word(game, word(game, self) + 0x18u), {self}).v0;
+    return call_slot(game, self, 0x18u, {self}).v0;
 }
 
 GT_FUNCTION(0x08B485C8u, func_08B485C8, Void, (Game &game, u32 self)) {

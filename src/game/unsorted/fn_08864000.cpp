@@ -395,7 +395,7 @@ GT_FUNCTION(0x08866AB0u, func_08866AB0, Word, (Game &game, u32 self, u32 a1, u32
     if (first == 0u) {
         low_word_before(game, 0u); return 0u;
     }
-    const u32 second = call_address(game, word(game, word(game, first) + 0x1Cu), {first, a2}).v0;
+    const u32 second = call_pointer(game, word(game, word(game, first) + 0x1Cu), {first, a2}).v0;
     if (second == 0u) {
         low_word_before(game, 0u); return 0u;
     }

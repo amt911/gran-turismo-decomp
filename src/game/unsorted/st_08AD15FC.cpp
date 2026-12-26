@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AD5AC4u, func_08AD5AC4, Word, (Game &game, u32 self, u32 index, 
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         put(game, record + 4u, func_08ADF258(game, handle, 0u, 1u));
     }
-    return call_address(game, word(game, word(game, self) + 0x20u), {self, index}).v0;
+    return call_slot(game, self, 0x20u, {self, index}).v0;
 }
 
 } // namespace gt::game

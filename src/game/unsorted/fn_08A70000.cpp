@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A705F8u, adhoc_init_26C820_write, Word, (Game &game, u32 destina
         const u32 handler = word(game, word(game, object) + 0x10Cu);
         holder = checked(word(game, frame.at(0x8u)), 0x08CB08E4u);
         const u32 piece = call_pointer(game, word(game, word(game, holder) + 0xDCu), {holder, first_length}).v0;
-        result = call_pointer(game, handler, {object, piece, second_length}).v0;
+        result = call_address(game, handler, {object, piece, second_length}).v0;
         gt_core_holder_destroy(game, built);
     }
     adhoc_new_integer_object(game, frame.at(0x0u), result);

@@ -292,7 +292,7 @@ GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, u32 self, u32 context
     }
     const u32 found = func_089A3130(game, self);
     const u32 target = found != 0u ? found : self;
-    call_address(game, kind == 1u ? 0x08A11BF0u : 0x08A0BE48u, {frame.at(0u), context, target});
+    call_pointer(game, kind == 1u ? 0x08A11BF0u : 0x08A0BE48u, {frame.at(0u), context, target});
     const u32 action = word(game, frame.at(0u));
     if (action == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, action, 0x108u, {action}).v0 != 0u ? 2u : 0u;

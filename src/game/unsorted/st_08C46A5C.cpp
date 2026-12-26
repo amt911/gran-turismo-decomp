@@ -111,6 +111,7 @@ GT_FUNCTION(0x08C50CCCu, func_08C50CCC, Word, (Game &game, u32 self)) {
     put(game, owner + 4u, count);
     if (count != 0u) return count;
     const u32 destructor = word(game, word(game, owner) + 4u);
+    low_word_before(game, word(game, owner));
     return call_address(game, destructor, {owner}).v0;
 }
 
@@ -124,6 +125,7 @@ GT_FUNCTION(0x08C50D0Cu, func_08C50D0C, Word, (Game &game, u32 self)) {
     put(game, owner + 4u, count);
     if (count != 0u) return count;
     const u32 destructor = word(game, word(game, owner) + 4u);
+    low_word_before(game, word(game, owner));
     return call_address(game, destructor, {owner}).v0;
 }
 

@@ -708,6 +708,7 @@ GT_FUNCTION(0x0885E764u, func_0885E764, Word, (Game &game, u32 a0)) {
     const u32 object = word(game, a0);
     low_word_before(game, word(game, object)); answer = word(game, object);
     kept_r25 = word(game, answer + 0x24u);
+    low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
 

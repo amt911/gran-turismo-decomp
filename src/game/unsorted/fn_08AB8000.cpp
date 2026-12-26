@@ -1180,7 +1180,7 @@ GT_FUNCTION(0x08ABA600u, func_08ABA600, Word, (Game &game, u32 a0, u32 a1, u32 a
     low_word_before(game, vtable);
     const float next_f0 = 0.0f;
     const u32 next_a3 = a3 & (0xFFu);
-    return call_address(game, word(game, vtable + 0x34u), {a0, a1, a2, next_a3}, {next_f0, next_f1}).v0;
+    return call_table(game, vtable, 0x34u, {a0, a1, a2, next_a3}, {next_f0, next_f1}).v0;
 }
 
 // Virtual call through slot +0x38 with a zero float argument.
@@ -1189,6 +1189,7 @@ GT_FUNCTION(0x08ABA630u, func_08ABA630, Word, (Game &game, u32 a0)) {
     const u32 method = word(game, vtable + 0x38u);
     low_word_before(game, vtable);
     const float next_f0 = 0.0f;
+    low_word_before(game, vtable);
     return call_address(game, method, {a0}, {next_f0}).v0;
 }
 
@@ -1559,7 +1560,7 @@ GT_FUNCTION(0x08ABB404u, func_08ABB404, Word, (Game &game, u32 self, u32 name)) 
             low_word_before(game, 0u); return 0u;
         }
     }
-    return call_address(game, word(game, word(game, self) + 0x28u), {self}).v0;
+    return call_slot(game, self, 0x28u, {self}).v0;
 }
 
 GT_FUNCTION(0x08ABB470u, func_08ABB470, Void, (Game &)) {

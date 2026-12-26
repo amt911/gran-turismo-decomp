@@ -69,6 +69,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, u32 self, float value
         if (enabled == 0u) return enabled;
         const u32 table = word(game, target);
         method = word(game, table + 0x16Cu);
+        low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
 }
@@ -115,6 +116,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, u32 self, float value
         if (enabled == 0u) return enabled;
         const u32 table = word(game, target);
         method = word(game, table + 0x168u);
+        low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
 }

@@ -27,7 +27,7 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, u32 self, u32 event))
         const u32 child = word(game, self + 0x1F0u);
         if (child != 0u) {
             const u32 vtable = word(game, child);
-            low_word_before(game, vtable); low_word_before(game, vtable);
+            low_word_before(game, vtable);
             next = word(game, vtable + 8u);
             receiver = child;
         } else {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, u32 self, u32 event))
                 if ((flags & 2u) != 0u && ((result = func_08977270(game, pad, 1u)) & 0x400u) != 0u) {
                     return 0x400u;
                 }
-                low_word_before(game, 0u); low_word_before(game, 0u);
+                low_word_before(game, 0u);
                 if (held) return result;
             }
         }
@@ -170,10 +170,10 @@ GT_FUNCTION(0x08983468u, func_08983468, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }

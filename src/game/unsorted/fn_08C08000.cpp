@@ -425,7 +425,7 @@ GT_FUNCTION(0x08C09730u, func_08C09730, Word, (Game &game, u32 ptmf, u32 self, u
         function = word(game, ptmf + 4u);
     }
     Frame frame(game, 0x10u);
-    return call_address(game, function, {target_this, argument}).v0;
+    return call_pointer(game, function, {target_this, argument}).v0;
 }
 
 GT_FUNCTION(0x08C0977Cu, func_08C0977C, Word, (Game &)) {
@@ -1128,10 +1128,10 @@ GT_FUNCTION(0x08C0BABCu, func_08C0BABC, Word, (Game &game, u32 self, u32 object,
         if ((second_flags & 1u) != 0u) {
             const u32 slot = word(game, receiver) + word(game, self + 0x1Cu);
             method = word(game, slot);
-            low_word_before(game, slot); low_word_before(game, slot);
+            low_word_before(game, slot);
         } else {
             method = word(game, self + 0x1Cu);
-            low_word_before(game, 0u); low_word_before(game, 0u);
+            low_word_before(game, 0u);
         }
     }
     return call_address(game, method, {receiver, value}, {amount}).v0;

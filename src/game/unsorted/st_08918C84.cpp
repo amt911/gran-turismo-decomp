@@ -232,7 +232,7 @@ GT_FUNCTION(0x0892052Cu, func_0892052C, Float, (Game &game, u32 self)) {
         negative_limit = -loaded;
         const u32 getter = word(game, word(game, pad) + 0x14u);
         low_word_before(game, getter);
-        second_axis = call_address(game, getter, {pad}).f0;
+        second_axis = call_pointer(game, getter, {pad}).f0;
     }
     return func_089202A0(game, first_axis, negative_limit, turn, second_axis);
 }

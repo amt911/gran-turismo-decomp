@@ -111,7 +111,7 @@ GT_FUNCTION(0x08AD8094u, func_08AD8094, Word, (Game &game, u32 self)) {
                 // v0 holds the table, not the method, during this call.
                 const u32 table = word(game, self);
                 low_word_before(game, table);
-                call_address(game, word(game, table + 0x28u), {self, i, static_cast<u32>(level), 1u});
+                call_pointer(game, word(game, table + 0x28u), {self, i, static_cast<u32>(level), 1u});
                 func_08AD800C(game, self, i, static_cast<u32>(level), 0u);
                 call_virtual(game, self, 0x1Cu, {self, entry, static_cast<u32>(next)});
                 left = call_virtual(game, self, 0x24u, {self, i}).v0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AD8094u, func_08AD8094, Word, (Game &game, u32 self)) {
         } else if (old >= 0) {
             const u32 table = word(game, self);
             low_word_before(game, table);
-            left = call_address(game, word(game, table + 0x28u), {self, i, static_cast<u32>(next)}).v0;
+            left = call_pointer(game, word(game, table + 0x28u), {self, i, static_cast<u32>(next)}).v0;
         }
     }
     return left;

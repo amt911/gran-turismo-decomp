@@ -222,13 +222,13 @@ GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, u32 obj, u32 a1, u32 
 
     const u32 pad = obj + 0x30u;
     call_address(game, word(game, word(game, obj + 0x40u) + 8u), {obj + 0x40u, 0x08CDDCC0u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0x6Cu) + 8u), {obj + 0x6Cu, 0x08CDDCC0u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0x98u) + 8u), {obj + 0x98u, 0x08CDDCC0u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0xC4u) + 8u), {obj + 0xC4u, 0x08CDDCA8u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0xF0u) + 8u), {obj + 0xF0u, 0x08CDDCA8u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0x11Cu) + 8u), {obj + 0x11Cu, 0x08CDDCA8u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0x148u) + 8u), {obj + 0x148u, 0x08CDDC90u, 1u, pad});
-    call_address(game, word(game, word(game, obj + 0x174u) + 8u), {obj + 0x174u, 0x08CDDC90u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0x6Cu) + 8u), {obj + 0x6Cu, 0x08CDDCC0u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0x98u) + 8u), {obj + 0x98u, 0x08CDDCC0u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0xC4u) + 8u), {obj + 0xC4u, 0x08CDDCA8u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0xF0u) + 8u), {obj + 0xF0u, 0x08CDDCA8u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0x11Cu) + 8u), {obj + 0x11Cu, 0x08CDDCA8u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0x148u) + 8u), {obj + 0x148u, 0x08CDDC90u, 1u, pad});
+    call_pointer(game, word(game, word(game, obj + 0x174u) + 8u), {obj + 0x174u, 0x08CDDC90u, 1u, pad});
     const u32 last = word(game, word(game, obj + 0x1A0u) + 8u);
     call_address(game, last, {obj + 0x1A0u, 0x08CDDC78u, 1u, last});
 
@@ -880,7 +880,7 @@ GT_FUNCTION(0x0892331Cu, func_0892331C, Void, (Game &game, u32 self, u32 matrix)
     const u32 turn = self + 0xCu;
     put(game, at(0xD0u), self + 0x48u);
     call_virtual(game, owner, 0x24u, {at(0x30u), owner});
-    const float answer = call_virtual(game, owner, 0x14u, {owner}).f0;
+    const float answer = call_slot(game, owner, 0x14u, {owner}).f0;
     const float speed = answer;
     const u32 tuning = 0x08CF3668u;
     const u32 table = 0x08CDDD38u;

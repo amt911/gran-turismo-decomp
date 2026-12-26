@@ -125,7 +125,6 @@ GT_FUNCTION(0x08B9EC60u, func_08B9EC60, Word, (Game &game, u32 source)) {
 GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, u32 slot, u32 source)) {
     u32 result = 0u;
     u32 old = 0u;
-    u32 target = 0u;
     {
         Frame frame(game, 0x10u);
         const u32 object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
@@ -139,11 +138,8 @@ GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, u32 slot, u32 so
         put8(game, object + 0x10u, u8_at(game, source + 0xCu));
         old = word(game, slot);
         put(game, slot, object);
-        if (old != 0u) {
-            target = word(game, word(game, old) + 4u);
-        }
     }
-    if (old != 0u) return call_address(game, target, {old}).v0;
+    if (old != 0u) return call_slot(game, old, 4u, {old}).v0;
     return result;
 }
 
@@ -152,7 +148,6 @@ GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, u32 slot, u32 so
 GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, u32 slot, u32 source)) {
     u32 result = 0u;
     u32 old = 0u;
-    u32 target = 0u;
     {
         Frame frame(game, 0x10u);
         const u32 object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
@@ -167,11 +162,8 @@ GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, u32 slot, u32 so
         put(game, object + 0x10u, fourth);
         old = word(game, slot);
         put(game, slot, object);
-        if (old != 0u) {
-            target = word(game, word(game, old) + 4u);
-        }
     }
-    if (old != 0u) return call_address(game, target, {old}).v0;
+    if (old != 0u) return call_slot(game, old, 4u, {old}).v0;
     return result;
 }
 

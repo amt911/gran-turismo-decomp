@@ -539,7 +539,7 @@ GT_FUNCTION(0x08BBC804u, func_08BBC804, Word, (Game &game, u32, u32 holder_addre
         low_word_before(game, word(game, end + 8u)); return word(game, end + 8u);
     }
     frame.close();
-    return call_address(game, word(game, word(game, previous) + 4u), {previous}).v0;
+    return call_slot(game, previous, 4u, {previous}).v0;
 }
 
 GT_FUNCTION(0x08BBC8BCu, func_08BBC8BC, Word, (Game &)) {
@@ -881,11 +881,11 @@ GT_FUNCTION(0x08BBD154u, func_08BBD154, Word, (Game &game, u32 self)) {
     if ((packed & 0x1u) != 0u) {
         const u32 offset = word(game, self + 0xCu);
         const u32 entry = word(game, object) + offset;
-        low_word_before(game, entry); low_word_before(game, entry);
+        low_word_before(game, entry);
         target = word(game, entry);
     } else {
         target = word(game, self + 0xCu);
-        low_word_before(game, half); low_word_before(game, half);
+        low_word_before(game, half);
     }
     return call_address(game, target, {object, object}).v0;
 }
@@ -911,11 +911,11 @@ GT_FUNCTION(0x08BBD210u, func_08BBD210, Word, (Game &game, u32 self)) {
     if ((packed & 0x1u) != 0u) {
         const u32 offset = word(game, self + 0xCu);
         const u32 entry = word(game, object) + offset;
-        low_word_before(game, entry); low_word_before(game, entry);
+        low_word_before(game, entry);
         target = word(game, entry);
     } else {
         target = word(game, self + 0xCu);
-        low_word_before(game, half); low_word_before(game, half);
+        low_word_before(game, half);
     }
     return call_address(game, target, {object, object}).v0;
 }
@@ -1003,6 +1003,7 @@ GT_FUNCTION(0x08BBD564u, func_08BBD564, Word, (Game &game, u32 a0)) {
     if (object == 0u) return object;
     low_word_before(game, word(game, object)); answer = word(game, object);
     kept_r25 = word(game, answer + 0x4u);
+    low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
 

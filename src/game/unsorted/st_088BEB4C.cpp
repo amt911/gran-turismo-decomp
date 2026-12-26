@@ -119,7 +119,7 @@ GT_FUNCTION(0x088C4AE0u, func_088C4AE0, Float, (Game &game, u32 self)) {
 // Calls the virtual function at slot 0x50 of the object in a1, with (object, a2, a0, 8): a0 goes to the third
 // argument, a2 to the first.
 GT_FUNCTION(0x088C5088u, func_088C5088, Word, (Game &game, u32 first, u32 object, u32 second)) {
-    return call_address(game, word(game, word(game, object) + 0x50u), {object, second, first, 8u}).v0;
+    return call_slot(game, object, 0x50u, {object, second, first, 8u}).v0;
 }
 
 } // namespace gt::game

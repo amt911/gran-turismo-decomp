@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B0C71Cu, func_08B0C71C, Word, (Game &game, u32 self)) {
         }
         target = word(game, word(game, member) + 0x78u);
     }
-    return call_address(game, target, {member, self}).v0;
+    return call_pointer(game, target, {member, self}).v0;
 }
 
 // func_08B0C778(this) -> func_08B0C71C(this) (-1 when +0x8 is clear), then func_08B0C358(this).

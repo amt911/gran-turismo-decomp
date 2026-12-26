@@ -123,7 +123,7 @@ GT_FUNCTION(0x088C5BF0u, func_088C5BF0, Word, (Game &game, u32 owner, u32 source
             put_float(game, frame.at(0x3Cu), spacing);
             put(game, frame.at(0x30u), stored_a);
             put(game, frame.at(0x34u), stored_b);
-            put_float(game, entry + 0x14u, call_pointer(game, word(game, word(game, lane_object) + 8u), {lane_object, frame.at(0x30u)}).f0);
+            put_float(game, entry + 0x14u, call_slot(game, lane_object, 8u, {lane_object, frame.at(0x30u)}).f0);
             put(game, entry + 0xCu, 0u);
             put(game, entry + 0x1Cu, 0u);
             put(game, entry + 0x20u, 0u);

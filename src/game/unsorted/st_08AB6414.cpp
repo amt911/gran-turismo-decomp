@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B8CE80u, func_08B8CE80, Word, (Game &game, u32 self, u32 base)) 
         }
         low_word_before(game, target);
     }
-    return call_address(game, target, {object, result}).v0;
+    return call_pointer(game, target, {object, result}).v0;
 }
 
 // (self, node, wanted, offset): searches the tree under `node` (children at +4, their offsets at +8) for `wanted`. Returns the

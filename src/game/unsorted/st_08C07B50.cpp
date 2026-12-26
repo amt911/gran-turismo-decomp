@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C10B60u, func_08C10B60, Word, (Game &game, u32 self, u32 a1_in, 
     const u32 inner2 = word(game, self + 0x1Cu);
     const u32 at2 = first + static_cast<u32>(signed_of(size2) >> 1);
     const u32 target2 = (size2 & 1u) != 0u ? word(game, word(game, at2) + inner2) : inner2;
-    return call_address(game, target2, {at2, made, frame.at(0u), target1}).v0;
+    return call_pointer(game, target2, {at2, made, frame.at(0u), target1}).v0;
 }
 
 // The list at a0 keeps its end pointer at +4. When that end is not a1 + 4, 0x08B79BAC(a1, a1 + 4, end - (a1 + 4))

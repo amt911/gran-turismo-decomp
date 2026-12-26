@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AC0764u, func_08AC0764, Word, (Game &game, u32 self, u32 a1, u32
         call_virtual(game, self, 0xCu, {self, d});
     }
     const u32 stream = word(game, self + 8u);
-    return call_address(game, word(game, word(game, stream) + 8u), {stream}).v0;
+    return call_slot(game, stream, 8u, {stream}).v0;
 }
 
 // Builds a 16-byte block at sp from the pair at a3 (at +8/+0xC, zeros at +0/+4) and calls 08AC0A14(a0, a1, a2, block, t0).

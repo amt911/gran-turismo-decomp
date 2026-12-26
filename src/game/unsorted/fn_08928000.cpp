@@ -953,7 +953,7 @@ GT_FUNCTION(0x08929E4Cu, func_08929E4C, Word, (Game &game, u32 self)) {
     if (result != 0u) {
         low_word_before(game, result); return result;
     }
-    return call_address(game, word(game, word(game, self) + 0x18u), {self}).v0;
+    return call_pointer(game, word(game, word(game, self) + 0x18u), {self}).v0;
 }
 
 // Same as above with slots 0x14 / 0x1C.
@@ -966,7 +966,7 @@ GT_FUNCTION(0x08929E9Cu, func_08929E9C, Word, (Game &game, u32 self)) {
     if (result != 0u) {
         low_word_before(game, result); return result;
     }
-    return call_address(game, word(game, word(game, self) + 0x1Cu), {self}).v0;
+    return call_pointer(game, word(game, word(game, self) + 0x1Cu), {self}).v0;
 }
 
 GT_FUNCTION(0x08929EECu, func_08929EEC, Void, (Game &game, u32 self, u32 second, u32 first)) {

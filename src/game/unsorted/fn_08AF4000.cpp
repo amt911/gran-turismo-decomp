@@ -28,7 +28,7 @@ GT_FUNCTION(0x08AF4010u, func_08AF4010, Float, (Game &game, u32 self)) {
     const u32 table = word(game, child);
     const u32 method = word(game, table + 0x28u);
     low_word_before(game, method);
-    return call_address(game, method, {child}).f0;
+    return call_pointer(game, method, {child}).f0;
 }
 
 // func_08AF4054(this, x): +0x8 = x, +0x4 = 0. func_08AF26C0(this, x): +0x50 of *this = x.
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AF40F0u, func_08AF40F0, Float, (Game &game, u32 self)) {
     const u32 table = word(game, child);
     const u32 method = word(game, table + 0x10u);
     low_word_before(game, method);
-    return call_address(game, method, {child}).f0;
+    return call_pointer(game, method, {child}).f0;
 }
 
 // Forwards a virtual size query to the first child present; 8.0 by default.
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AF418Cu, func_08AF418C, Float, (Game &game, u32 self)) {
     const u32 vtable = word(game, child);
     const u32 target = word(game, vtable + 0x18u);
     low_word_before(game, target);
-    return call_address(game, target, {child}).f0;
+    return call_pointer(game, target, {child}).f0;
 }
 
 // func_08AF4010 with other constants:
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AF41CCu, func_08AF41CC, Float, (Game &game, u32 self)) {
     const u32 table = word(game, child);
     const u32 method = word(game, table + 0x1Cu);
     low_word_before(game, method);
-    return call_address(game, method, {child}).f0;
+    return call_pointer(game, method, {child}).f0;
 }
 
 GT_FUNCTION(0x08AF4210u, func_08AF4210, Float, (Game &game, u32 self)) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AF4210u, func_08AF4210, Float, (Game &game, u32 self)) {
     const u32 table = word(game, child);
     const u32 method = word(game, table + 0x20u);
     low_word_before(game, method);
-    return call_address(game, method, {child}).f0;
+    return call_pointer(game, method, {child}).f0;
 }
 
 // func_08AF40F0 with other constants:
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AF4254u, func_08AF4254, Float, (Game &game, u32 self)) {
     const u32 table = word(game, child);
     const u32 method = word(game, table + 0x24u);
     low_word_before(game, method);
-    return call_address(game, method, {child}).f0;
+    return call_pointer(game, method, {child}).f0;
 }
 
 GT_FUNCTION(0x08AF42FCu, func_08AF42FC, Void, (Game &game, u32 a0, float f0, float f1, float f2)) {

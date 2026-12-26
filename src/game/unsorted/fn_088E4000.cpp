@@ -394,7 +394,7 @@ GT_FUNCTION(0x088E4EF8u, func_088E4EF8, Word, (Game &game, u32 pair_value, u32 v
     const u32 first_slot = word(game, word(game, first) + 0x24u);
     const u32 first_state = func_08B08A94(game, world);
     const u32 first_size = func_088D4808(game);
-    if (call_pointer(game, first_slot, {first, first_state, first_size}).v0 == 0u) {
+    if (call_address(game, first_slot, {first, first_state, first_size}).v0 == 0u) {
         return 0u;
     }
     const u32 second = word(game, pair_value + 4u);
@@ -402,7 +402,7 @@ GT_FUNCTION(0x088E4EF8u, func_088E4EF8, Word, (Game &game, u32 pair_value, u32 v
         const u32 second_slot = word(game, word(game, second) + 0x24u);
         const u32 second_state = func_08B08A94(game, world);
         const u32 second_size = func_088D4808(game);
-        if (call_pointer(game, second_slot, {second, second_state, second_size}).v0 == 0u) {
+        if (call_address(game, second_slot, {second, second_state, second_size}).v0 == 0u) {
             return 0u;
         }
     }
@@ -539,6 +539,7 @@ GT_FUNCTION(0x088E5AE8u, func_088E5AE8, Word, (Game &game, u32 self)) {
         }
     }
     if (tail) {
+        low_word_before(game, word(game, obj));
         return call_address(game, target, {obj}).v0;
     }
     return 0u;

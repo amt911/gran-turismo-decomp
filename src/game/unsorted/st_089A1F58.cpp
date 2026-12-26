@@ -45,10 +45,10 @@ GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, u32 source, s32 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = word(game, pair);
     if (first == 0u) gt_core_null_object_check(game);
-    const float first_value = call_address(game, word(game, word(game, first) + 0x54u), {first}).f0;
+    const float first_value = call_slot(game, first, 0x54u, {first}).f0;
     const u32 second = word(game, pair + 4u);
     if (second == 0u) gt_core_null_object_check(game);
-    const float second_value = call_address(game, word(game, word(game, second) + 0x54u), {second}).f0;
+    const float second_value = call_pointer(game, word(game, word(game, second) + 0x54u), {second}).f0;
     put_float(game, frame.at(8u), first_value);
     put_float(game, frame.at(4u), second_value);
     put(game, frame.at(0x10u), 0u);
@@ -128,9 +128,9 @@ GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, u32 self)) {
     const u32 table = word(game, self);
     if (has_element) {
         current = word(game, self + 0x58u) + word(game, self + 0x5Cu) * 16u;
-        return call_address(game, word(game, table + 0x144u), {self, current}).v0;
+        return call_table(game, table, 0x144u, {self, current}).v0;
     } else {
-        return call_address(game, word(game, table + 0x140u), {self}).v0;
+        return call_table(game, table, 0x140u, {self}).v0;
     }
 }
 

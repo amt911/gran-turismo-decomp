@@ -25,7 +25,7 @@ u32 lookup_forward_tail(Game &game, u32 a0, u32 a1, u32 a2, u32 lookup, u32 gett
         const GuestResult pair = call_address(game, getter, {object});
         object = pair.v0;
         high = pair.v1;
-        low_word_before(game, object); low_word_before(game, object);
+        low_word_before(game, object);
         high_word_before(game, high);
     }
     return call_address(game, tail, {object, high, a1, a2}).v0;

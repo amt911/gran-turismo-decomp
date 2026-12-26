@@ -88,7 +88,7 @@ GT_FUNCTION(0x089279E0u, func_089279E0, Word, (Game &game, u32 a0)) {
     const u32 object = answer;
     const u32 table = word(game, object);
     frame.close();
-    return call_address(game, word(game, table + 0x2Cu), {object}).v0;
+    return call_pointer(game, word(game, table + 0x2Cu), {object}).v0;
 }
 
 } // namespace gt::game

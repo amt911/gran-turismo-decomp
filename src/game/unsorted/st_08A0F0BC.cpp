@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, u32 self)) {
         const u32 table = word(game, self);
         const u32 method = word(game, table + 0x1A4u);
         tail = word(game, table + 0x1A8u);
-        const u32 answer = call_address(game, method, {self}).v0 ^ 1u;
+        const u32 answer = call_pointer(game, method, {self}).v0 ^ 1u;
         low_word_before(game, answer);
         tail_argument = answer & 0xFFu;
     }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
         for (;;) {
             const u32 table = word(game, node);
             const u32 method = word(game, table + 0x174u);
-            if (call_address(game, method, {node}).v0 == 0u) {
+            if (call_pointer(game, method, {node}).v0 == 0u) {
                 target = word(game, word(game, node) + 0x168u);
                 break;
             }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
     if (node == 0u) {
         return 0u;
     }
-    return call_address(game, target, {node}).v0;
+    return call_pointer(game, target, {node}).v0;
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).

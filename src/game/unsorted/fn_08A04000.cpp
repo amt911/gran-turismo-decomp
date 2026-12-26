@@ -171,10 +171,10 @@ GT_FUNCTION(0x08A04C3Cu, func_08A04C3C, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -188,10 +188,10 @@ GT_FUNCTION(0x08A04C78u, func_08A04C78, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -368,7 +368,7 @@ GT_FUNCTION(0x08A05214u, func_08A05214, Word, (Game &game, u32 self)) {
         put_float(game, frame.at(0x78u), float_at(game, frame.at(0x58u)) + float_at(game, frame.at(0x98u)));
         put_float(game, frame.at(0x7Cu), float_at(game, frame.at(0x5Cu)) + float_at(game, frame.at(0x9Cu)));
         put(game, frame.at(0x80u), 0xFFFFFFFFu);
-        return call_pointer(game, last_target, {second_object, first_answer, frame.at(0x70u)}).v0;
+        return call_address(game, last_target, {second_object, first_answer, frame.at(0x70u)}).v0;
     }
     if (mode == 2u) {
         const u32 object = word(game, self + 0xB4u);
@@ -383,13 +383,13 @@ GT_FUNCTION(0x08A05214u, func_08A05214, Word, (Game &game, u32 self)) {
         put_float(game, frame.at(0x38u), hot::psp_mul(float_at(game, frame.at(0x18u)), float_at(game, frame.at(0x98u))));
         put_float(game, frame.at(0x3Cu), hot::psp_mul(float_at(game, frame.at(0x1Cu)), float_at(game, frame.at(0x9Cu))));
         put(game, frame.at(0x40u), 0xFFFFFFFFu);
-        return call_pointer(game, last_target, {second_object, first_answer, frame.at(0x30u)}).v0;
+        return call_address(game, last_target, {second_object, first_answer, frame.at(0x30u)}).v0;
     }
     if (mode == 0u) {
         const u32 object = word(game, self + 0xB4u);
         const u32 target = word(game, word(game, object) + 0x3Cu);
         const u32 answer = func_08A0F8C8(game, self);
-        return call_pointer(game, target, {object, answer, frame.at(0x90u)}).v0;
+        return call_address(game, target, {object, answer, frame.at(0x90u)}).v0;
     }
     return 2u;
 }
@@ -662,10 +662,10 @@ GT_FUNCTION(0x08A06E58u, func_08A06E58, Word, (Game &game, u32 self, u32 pointer
         const u32 offset = word(game, pointer + 0x4u);
         const u32 slot = word(game, object) + offset;
         method = word(game, slot);
-        low_word_before(game, slot); low_word_before(game, slot);
+        low_word_before(game, slot);
     } else {
         method = word(game, pointer + 0x4u);
-        low_word_before(game, adjustment); low_word_before(game, adjustment);
+        low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
@@ -787,13 +787,13 @@ GT_FUNCTION(0x08A07E28u, func_08A07E28, Word, (Game &game, u32 self, u32 obj)) {
     func_089A8C24(game, obj);
     const u32 slot110 = word(game, word(game, obj) + 0x110u);
     const u32 mode = word(game, self + 0x1A0u);
-    call_address(game, slot110, {obj, (mode >> 6u) & 3u});
+    call_pointer(game, slot110, {obj, (mode >> 6u) & 3u});
     const float x = func_089A8B68(game, obj);
     const float y = func_089A8B80(game, obj);
     u32 flags = word(game, self + 0x1A0u);
     const float one = 1.0f;
     if ((flags & 4u) != 0u) {
-        if (!(func_089A8BF4(game, obj) < one)) (void)call_address(game, word(game, word(game, obj) + 0x150u), {obj});
+        if (!(func_089A8BF4(game, obj) < one)) (void)call_pointer(game, word(game, word(game, obj) + 0x150u), {obj});
         flags = word(game, self + 0x1A0u);
     }
     u32 after;
@@ -831,9 +831,9 @@ GT_FUNCTION(0x08A07E28u, func_08A07E28, Word, (Game &game, u32 self, u32 obj)) {
         after = word(game, self + 0x1A0u);
     }
     if ((after & 4u) != 0u) {
-        if (!(func_089A8BF4(game, obj) < one)) (void)call_address(game, word(game, word(game, obj) + 0x154u), {obj});
+        if (!(func_089A8BF4(game, obj) < one)) (void)call_pointer(game, word(game, word(game, obj) + 0x154u), {obj});
     }
-    call_address(game, word(game, word(game, obj) + 0x114u), {obj});
+    call_pointer(game, word(game, word(game, obj) + 0x114u), {obj});
     return func_08A07CE0(game, self, obj);
 }
 

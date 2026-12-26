@@ -23,7 +23,7 @@ GT_FUNCTION(0x088E8078u, func_088E8078, Word, (Game &game, u32 self, u32 a1)) {
     put8(game, self + 23u, static_cast<u8>(static_cast<u8>(on)));
     if (display != 0u && word(game, self + 28u) == 0u) put8(game, display + 53u, static_cast<u8>(static_cast<u8>(on)));
     const u32 object = word(game, self + 12u);
-    return call_address(game, word(game, word(game, object) + (u8_at(game, self + 23u) != 0u ? 92u : 96u)), {object}).v0;
+    return call_slot(game, object, u8_at(game, self + 23u) != 0u ? 92u : 96u, {object}).v0;
 }
 
 // func_088E80C0(this, on): sets the flag +0x16 (and the attached display's +0x34 when there is no
@@ -34,7 +34,7 @@ GT_FUNCTION(0x088E80C0u, func_088E80C0, Word, (Game &game, u32 self, u32 a1)) {
     put8(game, self + 22u, static_cast<u8>(static_cast<u8>(on)));
     if (display != 0u && word(game, self + 28u) == 0u) put8(game, display + 52u, static_cast<u8>(static_cast<u8>(on)));
     const u32 object = word(game, self + 12u);
-    return call_address(game, word(game, word(game, object) + (u8_at(game, self + 22u) != 0u ? 104u : 108u)), {object}).v0;
+    return call_slot(game, object, u8_at(game, self + 22u) != 0u ? 104u : 108u, {object}).v0;
 }
 
 // func_088E8108(this) -> whether it switched to busy: only when func_08B1A844 says no, with an object
@@ -1039,13 +1039,13 @@ GT_FUNCTION(0x088EB7C4u, func_088EB7C4, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
     func_088EB530(game, self);
     const u32 object1 = word(game, self + 0x538u);
-    put(game, self + 0x548u, call_address(game, word(game, word(game, object1) + 0x94u), {object1}).v0);
+    put(game, self + 0x548u, call_pointer(game, word(game, word(game, object1) + 0x94u), {object1}).v0);
     const u32 object2 = word(game, self + 0x538u);
-    put(game, self + 0x54Cu, call_address(game, word(game, word(game, object2) + 0x90u), {object2}).v0);
+    put(game, self + 0x54Cu, call_pointer(game, word(game, word(game, object2) + 0x90u), {object2}).v0);
     const u32 object3 = word(game, self + 0x538u);
-    put(game, self + 0x550u, call_address(game, word(game, word(game, object3) + 0x98u), {object3}).v0);
+    put(game, self + 0x550u, call_pointer(game, word(game, word(game, object3) + 0x98u), {object3}).v0);
     const u32 object4 = word(game, self + 0x538u);
-    const u32 report = call_address(game, word(game, word(game, object4) + 0xBCu), {object4}).v0;
+    const u32 report = call_pointer(game, word(game, word(game, object4) + 0xBCu), {object4}).v0;
     if (report != 0u) { low_word_before(game, 6u); return 6u;  }
     const u32 table = word(game, self);
     call_address(game, word(game, table + 0x10u), {self});

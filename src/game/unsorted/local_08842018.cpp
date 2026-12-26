@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, u32 self, u32, u32 so
             const u32 receiver = word(game, slot);
             if (receiver == 0u) gt_core_null_object_check(game);
             frame.close();
-            return call_virtual(game, receiver, 0x64u, {receiver, source}).v0;
+            return call_slot(game, receiver, 0x64u, {receiver, source}).v0;
         }
         if (source == slot) return result;
     } else if (source == slot) {

@@ -66,6 +66,7 @@ GT_FUNCTION(0x08C1B60Cu, func_08C1B60C, Void, (Game &game, u32 record, u32 sourc
 GT_FUNCTION(0x08C1F5E8u, func_08C1F5E8, Word, (Game &game, u32 object)) {
     const u32 table = word(game, object);
     const u32 method = word(game, table + 0xCu);
+    low_word_before(game, table);
     return call_address(game, method, {object}).v0;
 }
 
@@ -82,6 +83,7 @@ GT_FUNCTION(0x08C2016Cu, func_08C2016C, Word, (Game &game, u32, u32 value)) {
         return holder;
     }
     const u32 method = word(game, word(game, object) + 0xC0u);
+    low_word_before(game, word(game, object));
     return call_address(game, method, {object, holder}).v0;
 }
 
@@ -128,7 +130,7 @@ GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, u32 self, u32, u32 ob
     const u32 target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);
     const u32 pointer2 = word(game, self + 0x1Cu);
     const u32 function2 = (adjust2 & 1u) != 0u ? word(game, word(game, target2) + pointer2) : pointer2;
-    call_address(game, function2, {target2, frame.at(0u)});
+    call_pointer(game, function2, {target2, frame.at(0u)});
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 

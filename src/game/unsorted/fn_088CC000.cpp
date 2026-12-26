@@ -206,10 +206,10 @@ GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, u32 self, u32 source,
         Frame frame(game, 0x20u);
         const auto method = [&](u32 object, u32 offset) { return word(game, word(game, object) + offset); };
         for (u32 i = 0u; i < 4u; ++i) {
-            u32 on = (call_address(game, method(a, 68u), {a}).v0 ^ 1u) & 0xFFu;
-            if ((call_address(game, method(b, 92u), {b}).v0 & 1024u) == 0u) on = 0u;
-            if ((call_address(game, method(b, 92u), {b}).v0 & 4096u) != 0u) on = 0u;
-            const u32 id = call_address(game, method(b, 100u), {b}).v0;
+            u32 on = (call_pointer(game, method(a, 68u), {a}).v0 ^ 1u) & 0xFFu;
+            if ((call_pointer(game, method(b, 92u), {b}).v0 & 1024u) == 0u) on = 0u;
+            if ((call_pointer(game, method(b, 92u), {b}).v0 & 4096u) != 0u) on = 0u;
+            const u32 id = call_pointer(game, method(b, 100u), {b}).v0;
             const u32 light = func_088CB360(game, i);
             if ((id ^ word(game, light + 44u)) != 0u) on = 0u;
             put8(game, light + 40u, static_cast<u8>(static_cast<u8>(on)));
@@ -457,7 +457,7 @@ GT_FUNCTION(0x088CDD7Cu, func_088CDD7C, Void, (Game &game, u32 self, u32 object)
     put_float(game, self + 0x10u, result.f0);
     call_address(game, word(game, word(game, object) + 0x18u), {object, self + 0x14u});
     const u32 vtable = word(game, object);
-    const u32 value = call_address(game, word(game, vtable + 0x20u), {object, vtable}).v0;
+    const u32 value = call_pointer(game, word(game, vtable + 0x20u), {object, vtable}).v0;
     put8(game, self + 0x20u, static_cast<u8>(value));
 }
 
@@ -1498,7 +1498,7 @@ GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, u32 self, u32 source)
         if (node != 0u) {
             const u32 next = call_pointer(game, word(game, word(game, node) + 0x1Cu), {node, word(game, self + 0x10u)}).v0;
             if (next != 0u) {
-                const float answer = call_pointer(game, word(game, word(game, next) + 0x1Cu), {next}).f0;
+                const float answer = call_slot(game, next, 0x1Cu, {next}).f0;
                 put_float(game, self + 0x150u, answer);
             }
         }

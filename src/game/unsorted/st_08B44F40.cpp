@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, u32 self, u32 object)
                 const u32 context = word(game, object + 0xCu);
                 const u32 found = func_08B47B28(game, record, 0u);
                 // t1 is not set: it is passed on as it stands
-                call_address(game, handler, {self, object, context, found, u16_at(game, record)});
+                call_pointer(game, handler, {self, object, context, found, u16_at(game, record)});
             } else if (lookup_only) {
                 func_08B47B28(game, record, 0u);
             }

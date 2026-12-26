@@ -67,8 +67,8 @@ GT_FUNCTION(0x0887BC90u, func_0887BC90, Word, (Game &game, u32 self, u32 value))
 GT_FUNCTION(0x0887D310u, func_0887D310, Float, (Game &game, u32 a0)) {
     const u32 object = word(game, a0 + 0x50u);
     if (object == 0u) return 0.0f;
-    const u32 target = word(game, word(game, object) + 0x3Cu);
-    return call_pointer(game, target, {object}).f0;
+    float_before(game, 0.0f);
+    return call_slot(game, object, 0x3Cu, {object}).f0;
 }
 
 // Object method (a0 = object): the virtual +0x20 of object->+0x50 (tail call); nothing when it is null.

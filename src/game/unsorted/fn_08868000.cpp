@@ -967,7 +967,7 @@ GT_FUNCTION(0x0886BD50u, func_0886BD50, Void, (Game &game, u32 self, u32 clock))
     }
     put8(game, state + 0x68u, 0u);
     u32 table = word(game, clock);
-    const float answer = call_pointer(game, word(game, table + 0x1Cu), {clock}).f0;
+    const float answer = call_table(game, table, 0x1Cu, {clock}).f0;
     const float elapsed = answer;
     const float factor = func_0886B0F8(game, self);
     state = word(game, self + 0x4u);

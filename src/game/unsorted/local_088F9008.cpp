@@ -43,6 +43,7 @@ GT_FUNCTION(0x088F9008u, func_088F9008, Word, (Game &game, u32 self)) {
             const u32 method = word(game, table + 0x3Cu);
             low_word_before(game, table);
             high_word_before(game, method);
+            low_word_before(game, table);
             result = call_address(game, method, {object}).v0;
         }
     }

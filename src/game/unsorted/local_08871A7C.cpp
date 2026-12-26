@@ -124,7 +124,7 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, u32 self, u32 clock))
             call_virtual(game, scene, 0xB8u, {scene, word(game, 0x08C8918Cu + i * 4u), scratch});
             func_0887C914(game);
         }
-        const float answer_5 = call_virtual(game, scene, 0xBCu, {scene}).f0;
+        const float answer_5 = call_slot(game, scene, 0xBCu, {scene}).f0;
         const float lens = answer_5;
         if (0.0f <= lens) put_float(game, word(game, rig_slot) + 4u, lens);
     }
@@ -156,17 +156,17 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
-    const float scale = float_at(game, 0x08CDDD68u);
+    constexpr u32 kScale = 0x08CDDD68u;
     const u32 owner = word(game, word(game, self + 0xCu) + 0x244u);
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
     func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), self + 0x10u);
     copy(at(0x4Cu), at(0x3Cu));
-    func_08B4A6D4(game, at(0x4Cu), scale);
+    func_08B4A6D4(game, at(0x4Cu), float_at(game, kScale));
     copy(at(0x1Cu), at(0x4Cu));
     copy(at(0x5Cu), at(0x4Cu));
     func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), self + 0x20u);
     copy(at(0x2Cu), at(0x1Cu));
-    func_08B4A6D4(game, at(0x2Cu), scale);
+    func_08B4A6D4(game, at(0x2Cu), float_at(game, kScale));
     copy(at(0xCu), at(0x2Cu));
     u32 third[4];
     for (u32 i = 0u; i < 4u; ++i) third[i] = word(game, at(0x2Cu + i * 4u));

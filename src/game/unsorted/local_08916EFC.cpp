@@ -103,7 +103,7 @@ GT_FUNCTION(0x089699D8u, func_089699D8, Word, (Game &game, u32 self, u32 item)) 
     if (mode == 2u) return call_virtual(game, item, 0x120u, {item}).v0;
     if (mode != 1u) return 2u;  // v0 still holds the 2 it was compared with
     if ((word(game, self + 0xE0u) & 0x8000u) == 0u) return 0u;
-    return call_virtual(game, self, 0x210u, {self, item}).v0;
+    return call_slot(game, self, 0x210u, {self, item}).v0;
 }
 
 // The 64-bit answer of the object func_08B0C43C finds (virtual +0x88 with first, second and the 64-bit low:high);

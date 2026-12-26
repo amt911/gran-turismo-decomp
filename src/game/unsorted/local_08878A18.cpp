@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BAF064u, func_08BAF064, Word, (Game &game, u32 self)) {
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return 1u;
         frame.close();
-        return call_virtual(game, block, 0xCu, {block}).v0;
+        return call_slot(game, block, 0xCu, {block}).v0;
     }
     return result;
 }

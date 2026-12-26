@@ -772,9 +772,9 @@ GT_FUNCTION(0x088CB7F0u, func_088CB7F0, Void, (Game &game, u32 self, u32 a, u32 
     Frame frame(game, 0x40u);
     const u32 point = frame.at(4u);
     // the first getter is called with the frame in a1 (the original sets it before the call)
-    put_float(game, self + 1548u, call_address(game, word(game, word(game, source) + 16u), {source, frame.at(0u)}).f0);
-    put_float(game, self + 1552u, call_address(game, word(game, word(game, source) + 20u), {source, frame.at(0u)}).f0);
-    const float third = call_address(game, word(game, word(game, source) + 24u), {source, frame.at(0u)}).f0;
+    put_float(game, self + 1548u, call_slot(game, source, 16u, {source, frame.at(0u)}).f0);
+    put_float(game, self + 1552u, call_slot(game, source, 20u, {source, frame.at(0u)}).f0);
+    const float third = call_slot(game, source, 24u, {source, frame.at(0u)}).f0;
     const float at = float_at(game, self + 1552u);
     put_float(game, self + 1556u, at - third);
     for (const auto [distance, target] : {std::pair{1552u, 1564u}, std::pair{1556u, 1576u}}) {
