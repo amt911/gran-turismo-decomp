@@ -197,12 +197,13 @@ GT_FUNCTION(0x08958D50u, func_08958D50, Void, (Game &game, u32 self, u32 value))
     Frame frame(game, 0x50u);
     const u32 record = func_0894CFF8(game, self, value);
     const u32 kind = static_cast<u32>(static_cast<s32>(static_cast<s8>((u8_at(game, word(game, record + 8u) + 3u)))));
-    const u32 object = word(game, self + 0x1Cu);
-    if (kind != 4u && object != 0u) {
-        put(game, frame.at(0u), 0xFFFFFFFFu);
-        for (u32 offset = 4u; offset <= 0x30u; offset += 4u) put(game, frame.at(offset), 0u);
-        const u32 vtable = word(game, object);
-        call_address(game, word(game, vtable + 8u), {object, value, frame.at(0u)});
+    if (kind != 4u) {
+        const u32 object = word(game, self + 0x1Cu);
+        if (object != 0u) {
+            put(game, frame.at(0u), 0xFFFFFFFFu);
+            for (u32 offset = 4u; offset <= 0x30u; offset += 4u) put(game, frame.at(offset), 0u);
+            call_table(game, word(game, object), 8u, {object, value, frame.at(0u)});
+        }
     }
     func_089593DC(game, self, value);
 }

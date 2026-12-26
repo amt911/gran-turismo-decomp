@@ -391,22 +391,23 @@ GT_FUNCTION(0x0886F51Cu, func_0886F51C, Void,
     const u32 made = gt_libc_strlen(game, text);
     func_08B945C4(game, word(game, self + 0x70u) + 0x130u, text, made);
     const u32 tag = tag_in != 0u ? tag_in : 0x08C89158u;
+    const u32 member = word(game, self + 0x70u) + 0x134u;
     const u32 made2 = gt_libc_strlen(game, tag);
     frame.close();
-    func_08B945C4(game, word(game, self + 0x70u) + 0x134u, tag, made2);
+    func_08B945C4(game, member, tag, made2);
 }
 
 // 0x0886F710 (a0 = this): 0x0886AD04(this), vtable 0x08CBF7D8 at *this, 0x08B62344(0x1D0) initialised by 0x0887347C
 // and 0x0886FC04(+0x64): vtable 0x08CD71E8 at +0x90, 1.0f at +0x84, 0x08D752A4 at +0x130 / +0x134, zero at +0x78,
 // byte +0x7C, +0x80, byte +0x138, +0x13C, byte +0x140; the object goes to +0x70 and the lazily-initialised static
-// 0x08D752F8 (guard 0x08D752F0, vtable 0x08CBF810) to +0x74. 0x0886AAA4(this, object) is the tail call.
+// 0x08D752F8 (guard 0x08D752F0, vtable 0x08CBF810) to +0x74. 0x0886AAA4(this, this[0x70]) is the tail call.
 GT_FUNCTION(0x0886F710u, func_0886F710, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
-    u32 object = 0u;
+    u32 item = 0u;
     {
         Frame frame(game, 0x20u);
         func_0886AD04(game, self, a1, a2);
         put(game, self, 0x08CBF7D8u);
-        object = static_cast<u32>(func_08B62344(game, 0x1D0u));
+        const u32 object = static_cast<u32>(func_08B62344(game, 0x1D0u));
         func_0887347C(game, object);
         func_0886FC04(game, object + 0x64u);
         put(game, object + 0x90u, 0x08CD71E8u);
@@ -424,9 +425,10 @@ GT_FUNCTION(0x0886F710u, func_0886F710, Void, (Game &game, u32 self, u32 a1, u32
             put(game, 0x08D752F8u, 0x08CBF810u);
             func_08B64494(game, 0x08D752F0u);
         }
+        item = word(game, self + 0x70u);  // read again after the calls, before the store that follows
         put(game, self + 0x74u, 0x08D752F8u);
     }
-    func_0886AAA4(game, self, object);
+    func_0886AAA4(game, self, item);
 }
 
 GT_FUNCTION(0x0886F824u, func_0886F824, Void, (Game &)) {

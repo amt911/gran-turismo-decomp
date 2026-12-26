@@ -164,8 +164,9 @@ GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 r
     const u32 self = frame.at(8u);    // `self` cast
 
     func_088297A8(game, self, self_ref);
-    if (word(game, self) == 0u) (void)gt_core_null_object_check(game);
-    const u32 viewer = func_088294D0(game, word(game, self));
+    const u32 organizer = word(game, self);  // read before the check, as the original keeps it
+    if (organizer == 0u) (void)gt_core_null_object_check(game);
+    const u32 viewer = func_088294D0(game, organizer);
     gt_core_holder_destroy(game, self);
 
     u32 count = 0u;
@@ -178,8 +179,9 @@ GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 r
     u32 answer;
     if (argc > 0 && word(game, argv) != 0u) {
         func_08847008(game, holder, argv);
-        if (word(game, holder) == 0u) (void)gt_core_null_object_check(game);
-        const u32 value = func_08846E50(game, word(game, holder));
+        const u32 first = word(game, holder);
+        if (first == 0u) (void)gt_core_null_object_check(game);
+        const u32 value = func_08846E50(game, first);
         answer = func_08860500(game, viewer, value, 0u, count != 0u ? 1u : 0u);
         gt_core_holder_destroy(game, holder);
     } else {

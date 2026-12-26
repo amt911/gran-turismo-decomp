@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B1C3F8u, func_08B1C3F8, Void, (Game &game)) {
 // func_08B1C468 / func_08B1C3F8 / func_08B1C374(-, item): posts the item to one of three global
 // queues (func_08B1C820(queue, item, -1, -1)).
 GT_FUNCTION(0x08B1C468u, func_08B1C468, Void, (Game &game)) {
-    func_08B1C820(game, 0x08D68A70u, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
+    func_08B1C820(game, 0x08D68A70u, later_argument(game, 1u), 0xFFFFFFFFu, 0xFFFFFFFFu);
 }
 
 // 0x08B1C47C: 0x08B1C590(0x08D68A70, a1, -5, -1) — only the first argument is built here.

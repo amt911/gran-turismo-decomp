@@ -651,11 +651,13 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
-// 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder; v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
-// with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50; 0x08930204(that, the answer's v1) gives an
-// index (negative: nothing, 90 or more: v0 = 0). Otherwise the key is wrapped by 0x08A57854, the wrapped object's virtual +0x9C is called with a new 0x18-byte object
-// (vtable 0x08CB6B88, a string at +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the destination
-// (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
+// 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder;
+// v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
+// with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50;
+// 0x08930204(that, the answer's v1) gives an index (negative: nothing, 90 or more: v0 = 0). Otherwise the key is wrapped by
+// 0x08A57854, the wrapped object's virtual +0x9C is called with a new 0x18-byte object (vtable 0x08CB6B88, a string at
+// +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the
+// destination (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
 GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 destination, u32 key, u32 a2, u32 a3)) {
     Frame frame(game, 0x50u);
     if (static_cast<s32>(a2) <= 0) return;
@@ -664,7 +666,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     };
     const u32 holder = word(game, a3);
     checked(holder, 0x08C97DA8u);
-    const GuestResult both = call_pointer(game, word(game, word(game, holder) + 0x50u), {holder});
+    const GuestResult both = call_virtual(game, holder, 0x50u, {holder});
     const u32 index = func_08930204(game, both.v0, both.v1);
     if (static_cast<s32>(index) < 0) return;
     const bool in_range = static_cast<s32>(index) < 90;

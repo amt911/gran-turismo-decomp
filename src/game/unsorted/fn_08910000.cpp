@@ -793,15 +793,15 @@ GT_FUNCTION(0x08912C0Cu, func_08912C0C, Void, (Game &game, u32 self)) {
     put(game, self + 0x34u, 0u);
     put(game, self + 0x38u, 0u);
     put(game, self + 0x3Cu, 0u);
-    func_08AB9284(game, self + 0x44u);
     put(game, self + 0x40u, 0u);
+    func_08AB9284(game, self + 0x44u);
     func_08AB9284(game, self + 0x68u);
     func_08AB9284(game, self + 0x8Cu);
     func_08AB9284(game, self + 0xB0u);
     for (u32 offset = 0xD4u; offset <= 0x110u; offset += 4u) put(game, self + offset, 0u);
     put_float(game, self + 0x114u, 1.0f);
-    func_0891156C(game, self + 0x120u, 0.0f);
     put_float(game, self + 0x118u, 1.0f);
+    func_0891156C(game, self + 0x120u, 0.0f);
     func_0891156C(game, self + 0x138u, 0.0f);
     func_0891156C(game, self + 0x150u, 0.0f);
     func_0891156C(game, self + 0x168u, 0.0f);

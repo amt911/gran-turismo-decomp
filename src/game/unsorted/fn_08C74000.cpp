@@ -758,8 +758,9 @@ GT_FUNCTION(0x08C77D1Cu, func_08C77D1C, Word, (Game &game, u32 self, u32 out, s3
             // The asm's assert: it never returns to this function.
             return static_cast<u32>(func_08B5A9FC(game));
         }
-        if (call_pointer(game, word(game, word(game, filter) + 0x18u), {filter}).v0 != 0u)
-            through_reader = (word(game, self + 0x2Cu) & 8u) != 0u && u8_at(game, self + 0x82u) == 0u;
+        const u32 flags_before = word(game, self + 0x2Cu);
+        if (call_virtual(game, filter, 0x18u, {filter}).v0 != 0u)
+            through_reader = (flags_before & 8u) != 0u && u8_at(game, self + 0x82u) == 0u;
     }
     if (!through_reader) {
         return total + func_08C7327C(game, self, out, static_cast<u32>(length));

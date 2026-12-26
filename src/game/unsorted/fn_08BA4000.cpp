@@ -978,13 +978,14 @@ GT_FUNCTION(0x08BA62CCu, func_08BA62CC, Word, (Game &game, u32 a0)) {
 // 0x08BA6470 (a0 = object, a1 / a2 = arguments): 0x08B569A0, then for each index below the count the node at +8 reports
 // (its +0x48 counter's virtual at +0x48, else the half at +0x10 of its +0x40 table) a hit through 0x08884D6C sends
 // +0x10 / +0x14 too; the tail 0x08B56940 unlocks and ignores the a0 it is handed.
+// The node is read again for 0x08884D6C, after the count.
 GT_FUNCTION(0x08BA6470u, func_08BA6470, Word, (Game &game, u32 self, u32, u32 arg2)) {
     Frame frame(game, 0x20u);
     func_08B569A0(game);
     func_08B566BC(game, word(game, self + 8u));
     u32 index = 0u;
+    u32 node = word(game, self + 8u);
     for (;;) {
-        u32 node = word(game, self + 8u);
         const u32 counter = word(game, node + 0x48u);
         u32 limit;
         if (counter != 0u) {
@@ -995,6 +996,7 @@ GT_FUNCTION(0x08BA6470u, func_08BA6470, Word, (Game &game, u32 self, u32, u32 ar
             limit = u16_at(game, table + 0x10u);
         }
         if (index >= limit) break;
+        node = word(game, self + 8u);
         if (func_08884D6C(game, node, index) != 0u) {
             func_08AFA208(game, word(game, self + 0x10u), arg2, 0u, index, word(game, self + 0x14u));
             node = word(game, self + 8u);

@@ -81,16 +81,20 @@ GT_FUNCTION(0x08AE05B8u, func_08AE05B8, Word, (Game &game, u32 self, s32 request
     return func_08AD8CB0(game, n + 0x3Cu, 7u, answer);
 }
 
+// (a0 = index, f12 = x): clamps x between the floats at 0x08CB60A0 and 0x08CB609C, scales it by 0x08CB60A4 and stores it in the record
+// that 0x08ADDCD4 finds. The three floats are read after that call.
 GT_FUNCTION(0x08AE0620u, func_08AE0620, Void, (Game &game, u32 a0, float x)) {
-    float low = float_at(game, 0x08CB60A0u);
     Frame frame(game, 0x20u);
     const u32 record = func_08ADDCD4(game, a0, 0x08C9116Cu);
     if (record == 0u) return;
     const float hi = float_at(game, 0x08CB609Cu);
     float value;
-    if (!(x < hi)) value = hi;
-    else if (x < low) value = low;
-    else value = x;
+    if (!(x < hi)) {
+        value = hi;
+    } else {
+        const float low = float_at(game, 0x08CB60A0u);
+        value = x < low ? low : x;
+    }
     const float scaled = hot::psp_mul(value, float_at(game, 0x08CB60A4u));
     func_08AD8CB0(game, record + 0x3Cu, 7u, static_cast<u32>(gt::trunc_word(scaled)));
 }

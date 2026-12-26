@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, u32 self, u32 holder,
     }
     u32 needle = word(game, frame.at(0xCu));
     const s32 position = static_cast<s32>(func_08B8D750(game, text, needle, 0u, word(game, needle - 0xCu)));
-    release(game, needle, frame.at(1u));
+    release(game, word(game, frame.at(0xCu)), frame.at(1u));  // read again after the search
     bool erased = false;
     if (position != -1) {
         object = word(game, argument_value);

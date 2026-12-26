@@ -225,7 +225,6 @@ GT_FUNCTION(0x08A90D6Cu, func_08A90D6C, Void, (Game &game, u32 self, u32 source)
     put(game, self, 0x08CB6C98u);
     put(game, self + 20u, 0u);
     {
-        u32 scratch = frame.at(1u);
         const u32 to = self + 24u, from = source + 24u;
         const u32 bytes = (word(game, from + 4u) - word(game, from)) & ~3u;
         put(game, to + 4u, 0u);
@@ -238,7 +237,6 @@ GT_FUNCTION(0x08A90D6Cu, func_08A90D6C, Void, (Game &game, u32 self, u32 source)
         put(game, to + 4u, func_08C2AED8(game, word(game, from), word(game, from + 4u), storage));
     }
     {
-        u32 scratch = frame.at(0u);
         const u32 to = self + 36u, from = source + 36u;
         const u32 bytes = (word(game, from + 4u) - word(game, from)) & ~3u;
         put(game, to + 4u, 0u);

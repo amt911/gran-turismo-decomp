@@ -120,14 +120,14 @@ GT_FUNCTION(0x08973B94u, func_08973B94, Void, (Game &game, u32 self)) {
 // func_08973C2C(this) -> 1 (and the stamp +0x20 = now) once more than the period +0x18 (in 60 Hz frames of
 // 16666 us) has passed since the stamp; 1 when there is no period; else 0.
 GT_FUNCTION(0x08973C2Cu, func_08973C2C, Word, (Game &game, u32 self)) {
-    const auto period = static_cast<s32>(word(game, self + 0x18u));
-    if (period <= 0) return 1u;
+    const u32 period = word(game, self + 0x18u);
+    if (static_cast<s32>(period) <= 0) return 1u;
     GuestResult now;
     {
         Frame frame(game, 0x10u);
         now = call_address(game, 0x08B2E05Cu, {});
     }
-    const auto limit = static_cast<s64>(static_cast<s32>(static_cast<u32>(period) * 16666u));
+    const auto limit = static_cast<s64>(static_cast<s32>(word(game, self + 0x18u) * 16666u));
     const u64 then = (static_cast<u64>(word(game, self + 0x24u)) << 32) | word(game, self + 0x20u);
     const auto elapsed = static_cast<s64>(((static_cast<u64>(now.v1) << 32) | now.v0) - then);
     const auto limit_high = static_cast<s32>(static_cast<u64>(limit) >> 32);

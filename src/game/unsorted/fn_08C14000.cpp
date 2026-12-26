@@ -311,6 +311,7 @@ GT_FUNCTION(0x08C151A8u, func_08C151A8, Word, (Game &game, u32 self, u32 object,
     u32 method = 0u;
     u32 receiver = 0u;
     u32 value = 0u;
+    u32 slot = 0u;  // left in v0 at the second call: the table entry of a virtual method, else 0
     {
         const Frame frame(game, 0x10u);
         const u32 flags = word(game, self + 0x18u);
@@ -323,11 +324,13 @@ GT_FUNCTION(0x08C151A8u, func_08C151A8, Word, (Game &game, u32 self, u32 object,
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {
             const u32 offset = word(game, self + 0x1Cu);
-            method = word(game, word(game, receiver) + offset);
+            slot = word(game, receiver) + offset;
+            method = word(game, slot);
         } else {
             method = word(game, self + 0x1Cu);
         }
     }
+    low_word_before(game, slot);
     return call_address(game, method, {receiver, byte}).v0;
 }
 

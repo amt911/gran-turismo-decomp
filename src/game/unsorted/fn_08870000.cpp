@@ -39,16 +39,17 @@ GT_FUNCTION(0x088703C8u, func_088703C8, Word, (Game &game, u32 self, float value
 }
 
 // 0x088703D4 (a0 = this): when |*(body+0x84)| exceeds 0.000... (asm constant 0x3A83126F), 0x08B4F174 gets the scaled value
-// and 0x08B4DBC4 the stack word; the body's +0x84 word is then zeroed.
+// and 0x08B4DBC4 the stack word; the body's +0x84 word is then zeroed (the body read again after the calls, and returned).
 GT_FUNCTION(0x088703D4u, func_088703D4, Word, (Game &game, u32 self)) {
     const float epsilon = std::bit_cast<float>(0x3A83126Fu);
     const float scale = std::bit_cast<float>(0x3C8EFA35u);
     Frame frame(game, 0x50u);
-    const u32 body = word(game, self + 0xCu);
+    u32 body = word(game, self + 0xCu);
     const float value = float_at(game, body + 0x84u);
     if (epsilon < std::fabs(value)) {
         call_pointer(game, 0x08B4F174u, {frame.at(0)}, {hot::psp_mul(value, scale)});
         func_08B4DBC4(game, word(game, self + 0xCu), frame.at(0));
+        body = word(game, self + 0xCu);
     }
     put(game, body + 0x84u, 0u);
     return body;

@@ -868,8 +868,6 @@ GT_FUNCTION(0x0888AF70u, func_0888AF70, Void, (Game &game, u32 self, u32 record)
     if (u8_at(game, record + 0x12u) == 0u) {
         return;
     }
-    const u32 key_low = word(game, record + 0x20u);
-    const u32 key_high = word(game, record + 0x24u);
     const u32 count = word(game, self + 0xD70u);
     const u32 list = self + 0xD20u;
     u32 position = 0u;
@@ -888,6 +886,9 @@ GT_FUNCTION(0x0888AF70u, func_0888AF70, Void, (Game &game, u32 self, u32 record)
     }
     // Whether the entry's key orders after the record's key the way the order byte wants (false: return 0).
     const auto accepts = [&](u32 index) {
+        // The record's key is read after the calls: they can change it.
+        const u32 key_low = word(game, record + 0x20u);
+        const u32 key_high = word(game, record + 0x24u);
         const u32 low = word(game, self + index * 168u + 0x20u);
         const u32 high = word(game, self + index * 168u + 0x24u);
         const u32 order = u8_at(game, self + 0x1C35u);
@@ -921,6 +922,8 @@ GT_FUNCTION(0x0888AF70u, func_0888AF70, Void, (Game &game, u32 self, u32 record)
     for (u32 step = 1u;; ++step) {
         const u32 previous = word(game, slot);
         const u32 entry = self + previous * 168u;
+        const u32 key_high = word(game, record + 0x24u);
+        const u32 key_low = word(game, record + 0x20u);
         const u32 high = word(game, entry + 0x24u);
         const u32 low = word(game, entry + 0x20u);
         if (low == key_low && high == key_high) {

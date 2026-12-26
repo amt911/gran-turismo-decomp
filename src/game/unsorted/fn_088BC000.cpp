@@ -212,8 +212,6 @@ GT_FUNCTION(0x088BCC9Cu, func_088BCC9C, Void, (Game &game, u32 object)) {
     if (static_cast<s32>(0u - inside) < 0x259) {
         const u32 first = word(game, object + 4u);
         const u32 other = word(game, object + 8u);
-          // what the original leaves in v0 on this path
-        const float weight = float_at(game, other + 0x4F4u);
         const float span = static_cast<float>(s16_at(game, other + 0x58Eu) - static_cast<s32>(u16_at(game, first + 0x2A6u)));
         const float total = static_cast<float>(u16_at(game, first + 0x23Cu));
         const float value = (hot::psp_mul(step, -0.002f) + 0.625f) + hot::psp_mul(span / total, -2.0f);
@@ -276,7 +274,9 @@ GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, u32 follower, float 
     if (!(room <= 0.0f)) {
         const float doubled = room + room;
         const float speed_squared = speed * speed;
-        const float limit = std::bit_cast<float>(word(game, (target + 0x6C4u)));
+        // The original loads the target again after the two float calls.
+        const u32 current = word(game, follower + 8u);
+        const float limit = std::bit_cast<float>(word(game, (current + 0x6C4u)));
         const u32 vehicle = word(game, follower + 4u);
         float gain = std::bit_cast<float>(word(game, (vehicle + 0x13ACu)));
         float decel = (speed_squared - limit * limit) / doubled;
@@ -284,8 +284,8 @@ GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, u32 follower, float 
         float first = gain * -decel;
         if (1.0f < first) first = 1.0f;
         else if (first < 0.0f) first = 0.0f;
-        float shifted = std::bit_cast<float>(word(game, (target + 0x6B4u))) - decel;
-        const float base = std::bit_cast<float>(word(game, (target + 0x538u)));
+        float shifted = std::bit_cast<float>(word(game, (current + 0x6B4u))) - decel;
+        const float base = std::bit_cast<float>(word(game, (current + 0x538u)));
         shifted = gain * shifted;
         shifted = shifted + 0.05f;
         shifted = shifted * 0.4f;

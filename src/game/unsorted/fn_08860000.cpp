@@ -435,9 +435,11 @@ GT_FUNCTION(0x088616A8u, func_088616A8, Void, (Game &game, u32 self)) {
         u32 k = 0u;
         do {
             const u32 value = func_088DA170(game, word(game, self + 0x5ACu), k);
+            const s32 count = s16_at(game, record + 0x1C32u);  // read before the store, which reaches this halfword at k = 4
             put16(game, record + 0x1C2Au + 2u * k, value);
             ++k;
-        } while (signed_of(k) < s16_at(game, record + 0x1C32u));
+            if (signed_of(k) >= count) break;
+        } while (true);
     }
     put16(game, record + 0x1C28u, 0u);
     const s32 slots = signed_of(func_088D9F80(game, word(game, self + 0x5ACu)));

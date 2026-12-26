@@ -27,9 +27,9 @@ u32 checked(Game &game, u32 pointer, u32 message) {
 // (func_08A5BC20, page 0x08A696E4), filled by func_08C251D0 and defaulted to 0x08CF6FDC, its elements 1..n-1
 // built from source 0..n-2 by func_08A759E0 / func_08A6A23C; func_08A76744(sp + 0x28) and func_08A76AA0(sp + 0x14)
 // wrap it, func_08A7DBB0 writes `result`, func_08A76AB4(sp + 0x18, 0x08CF6ED8) and func_08A7C28C decide whether the
-// last value (func_08A759E0(sp + 0xC)) equals the global at 0x08CF6FA0 (func_08A7D24C) or must be built again from
-// source and assigned to it (func_08A7DE18), then every temporary and the vector are released and v0 is the last
-// call's result (the vector's word count when its begin pointer is null).
+// last value (func_08A759E0(sp + 0xC)) equals the global at 0x08CF6FA0 (func_08A7D24C on the value at sp + 0x18) or must
+// be built again from source and assigned to the value at sp + 0x18 (func_08A7DE18), then every temporary and
+// the vector are released and v0 is the last call's result (the vector's word count when its begin pointer is null).
 GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, u32 result, u32 source)) {
     Frame frame(game, 0x70u);
 
@@ -86,10 +86,11 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, u32 result, u32 sourc
     func_08A696E4(game, scratch);
     func_08C251D0(game, block, size, scratch);
     func_08A69D68(game, scratch);
-    func_08A6A23C(game, block, 0x08CF6FDCu);
-    put(game, frame.at(0x20u), block + bytes);
+    const u32 begin_built = word(game, frame.at(0x1Cu));
+    put(game, frame.at(0x20u), begin_built + bytes);
+    func_08A6A23C(game, begin_built, 0x08CF6FDCu);
 
-    for (u32 index = 0u; index + 1u < size; ++index) {
+    for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(size - 1u); ++index) {
         const u32 element = word(game, frame.at(0x1Cu)) + (index + 1u) * 4u;
         func_08A759E0(game, frame.at(0x10u), source, index);
         func_08A6A23C(game, element, frame.at(0x10u));
@@ -107,9 +108,9 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, u32 result, u32 sourc
         const u32 built = word(game, frame.at(0xCu));
         func_08A69D68(game, frame.at(0xCu));
         if (built != shared) {
-            if (shared == 0u) gt_core_null_object_check(game);
+            const u32 target = checked(game, word(game, other), 0x08CB1360u);
             func_08A759E0(game, frame.at(8u), source, size - 1u);
-            func_08A7DE18(game, shared, frame.at(8u));
+            func_08A7DE18(game, target, frame.at(8u));
             func_08A69D68(game, frame.at(8u));
         } else {
             func_08A7D24C(game, checked(game, word(game, frame.at(0x18u)), 0x08CB1360u));

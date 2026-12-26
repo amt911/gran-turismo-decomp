@@ -731,13 +731,14 @@ GT_FUNCTION(0x08931F04u, func_08931F04, Word, (Game &game, u32 self, u32 argumen
 }
 
 GT_FUNCTION(0x0893205Cu, func_0893205C, Word, (Game &game, u32 self)) {
+    const u32 a1 = later_argument(game, 1);
     Frame frame(game, 0x10u);
     const u32 cached = word(game, self + 0x18u);
     if (cached != 0u) {
         return word(game, cached);
     }
     u32 result = 0xFFFFFFFFu;
-    if (func_08931FF0(game, self, 0u, word(game, self + 8u), word(game, self + 0xCu)) != 0u)
+    if (func_08931FF0(game, self, a1, word(game, self + 8u), word(game, self + 0xCu)) != 0u)
         result = word(game, word(game, self + 0x18u));
     return result;
 }
@@ -980,10 +981,9 @@ GT_FUNCTION(0x08932AB0u, func_08932AB0, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08932AECu, func_08932AEC, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x30u);
     {
-        u32 key_a = word(game, self + 40u);
-        u32 key_b = word(game, self + 44u);
         const u32 registry = func_089363FC(game);
-        (void)func_08936584(game, registry, 0u, key_a, key_b, frame.at(0u));
+        const u32 a1 = later_argument(game, 1);
+        (void)func_08936584(game, registry, a1, word(game, self + 40u), word(game, self + 44u), frame.at(0u));
     }
     return u16_at(game, frame.at(12u));
 }
