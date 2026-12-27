@@ -2,6 +2,7 @@
 
     .venv/bin/python -m tools.types_header          # after tools.types
     .venv/bin/python -m tools.types_header --check
+    .venv/bin/python -m tools.types_header --places x.cpp   # a source that compiles only when every field is in its place (the unit tests build it)
 
 `declared.hpp` has only their names, for the headers of the functions; `car_physics.hpp` has the fields. Where a name comes from is written in
 config/types_by_hand.tsv.
@@ -13,7 +14,7 @@ import argparse
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
-from tools.types import ROOT, TABLE
+from tools.types import ROOT, TABLE, WIDTH
 
 OUT = Path("include/gt/types")
 TOP = "// Written by tools/types_header.py from config/types.tsv; do not edit it. Where the names come from: config/types_by_hand.tsv.\n#pragma once\n\n"
@@ -92,10 +93,31 @@ def pages(table: str) -> Mapping[str, str]:
     return {"declared.hpp": declared(classes), **{page: structs(classes, names, "declared.hpp" if page == SHARED else SHARED) for page, names in sorted(of.items())}}
 
 
+def _bytes(kind: str, classes: Classes) -> int:
+    element, _, count = kind.partition("[")
+    one = 4 if element.startswith("*") else WIDTH[element] if element in WIDTH else int(classes[element][0], 0)
+    return one * (int(count.rstrip("]")) if count else 1)
+
+
+def places(table: str) -> str:
+    """A source in the plain form that says where each field is and how long. The checked form cannot be wrong there: its fields are their places."""
+    classes = read_classes(table)
+    headers = "".join(f'#include "gt/types/{page}"\n' for page in pages(table))
+    text = [f"#define GT_PLAIN_MEMORY\n{headers}\n#include <cstddef>\n\n#define PLACE(type, field, at, bytes) static_assert(offsetof(type, field) == at && sizeof(type::field) == bytes)\n\nnamespace gt::game {{\n\n"]
+    for name, (size, fields) in classes.items():
+        text.append(f"static_assert(sizeof({name}) == {size});\n")
+        text += [f"PLACE({name}, {field}, {offset}, {_bytes(kind, classes)});\n" for offset, kind, field in fields]
+    return "".join([*text, "\n}  // namespace gt::game\n"])
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--places", type=Path, metavar="SOURCE")
     options = parser.parse_args(argv)
+    if options.places is not None:
+        options.places.write_text(places((ROOT / TABLE).read_text()))
+        return 0
     out = ROOT / OUT
     text = pages((ROOT / TABLE).read_text())
     changed = [name for name, new in text.items() if not (out / name).exists() or (out / name).read_text() != new]
