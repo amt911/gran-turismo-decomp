@@ -347,6 +347,24 @@ def test_each_life_of_a_variable_is_judged_alone():
     assert kinds(t, element) == {8: "float", 0xC: "u32", 0x10: "u32"} and t.lives[A, "axle"] == {0: element, 1: None}
 
 
+def test_a_function_written_inside_a_return():
+    t = types(function(A, ["self"], "return kept(game, self, [&](u32 made) { put(game, made + 4u, 1u); });", "Word"), function(B, ["self"], "put(game, self + 8u, 1u);"))
+    assert kinds(t, t.parameter(B, 0)) == {8: "u32"}
+
+
+def test_objects_that_contain_each_other():
+    t = types(function(A, ["self"], "const u32 a = self + 4u;\nput(game, self + 8u, a);\nfunc_08940100(game, a + 4u);"), function(B, ["self"], "const u32 b = self + 4u;\nput(game, b, 1u);\nfunc_08940200(game, b + 4u);"),
+              function(C, ["self"], "const u32 c = self + 4u;\nput(game, c, 1u);\nfunc_08940100(game, c + 4u);"))
+    assert t.parameter(B, 0) is not None
+
+
+def test_a_function_inside_another_that_takes_any_object():
+    names = [f"a{i}" for i in range(12)]
+    body = "const auto clear = [&](u32 at) { put(game, at + 4u, 0u); };\n" + "".join(f"put(game, {name} + {0x20 + 4 * i}u, 1u);\nclear({name});\n" for i, name in enumerate(names))
+    t = types(function(A, names, body))
+    assert len({t.parameter(A, i) for i in range(12)}) == 12 and not t.generic
+
+
 def test_arrays_that_start_inside_another():
     loop = "for (u32 i = 0u; i < 5u; ++i) put_float(game, self + 0x58u + i * 4u, 1.0f);\n"
     t = types(function(A, ["self", "n"], loop + "put_float(game, self + n * 4u + 0x5Cu, 1.0f);\nput_float(game, self + n * 4u + 0x60u, 1.0f);\nput_float(game, self + 0x5Cu, 1.0f);\nput(game, self + 0x80u, 1u);"))

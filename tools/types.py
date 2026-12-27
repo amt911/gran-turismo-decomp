@@ -473,7 +473,8 @@ class Solver:
             self.same(node, place)
         if f.kind not in ("Void", "Float"):
             for m in re.finditer(r"\breturn ([^;]+);", f.body):
-                self.same(("r", f.key), self.place(f, m[1], m.start()))
+                if m[1].count("(") == m[1].count(")"):  # else it is cut inside a function written there
+                    self.same(("r", f.key), self.place(f, m[1], m.start()))
         for of, start, _, parameters in f.inner:
             for number, (kind, name) in enumerate(parameters):
                 if kind == "u32" and (node := f.variable(name, start)) is not None:
@@ -639,16 +640,17 @@ class Solver:
                     elif name in WIDTH and place.stride >= WIDTH[name]:
                         self._array(root, (place.offset, place.stride), Counter([name]), place.count)
 
-    def plain(self, root: Node) -> str | None:
+    def plain(self, root: Node, around: frozenset[Node] = frozenset()) -> str | None:
         """The name of a pointer to numbers, or to a vector: it needs no struct of its own."""
         root = self.find(root)
+        around |= {root}
         if self.links.get(root):
             return None
         fields: dict[int, Counter[str]] = {offset: Counter(kinds) for offset, kinds in self.accesses.get(root, {}).items()}
         arrays = dict(self.arrays.get(root, {}))
         for (offset, stride), (node, _) in self.parts.get(root, {}).items():
             inner = self.find(node)
-            name = self.plain(inner) if inner != root else None
+            name = self.plain(inner, around) if inner not in around else None
             if name is None or stride and stride != WIDTH.get(name):
                 return None
             if stride:
@@ -1033,7 +1035,7 @@ def analyse(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | No
     generic = solver.solve(tables or {}, split)
     solver.join_seen(seen or {}, generic)
     builder = Builder(solver, hand)
-    builder.build().generic = {(address, number) for key, number in generic if (address := solver.by_key[key].address) is not None}
+    builder.build().generic = {(address, number) for key, number in generic if key in solver.by_key and (address := solver.by_key[key].address) is not None}
     return builder
 
 
