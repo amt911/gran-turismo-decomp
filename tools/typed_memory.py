@@ -15,16 +15,18 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tools.direct_calls import arguments, closing, masked
+from tools import types_header
+from tools.direct_calls import arguments, closing
 from tools.equiv.tables import Rodata
-from tools.types import (BY_HAND, ELF, GAME_MEMORY, READS, ROOT, WIDTH, WRITES, Builder, Function, Hand, Place, _CALL, _FUNCTION, _NUMBER, _inner, _split, _terms, analyse,
-                         expand_accessors, method_tables, of_the_repository, one_declaration_each)
+from tools.types import (BY_HAND, ELF, GAME_MEMORY, READS, ROOT, WIDTH, WRITES, Builder, Function, Hand, Place, _CALL, _CHARACTER, _FUNCTION, _NUMBER, _inner,
+                         _split, _terms, analyse, expand_accessors, method_tables, of_the_repository, one_declaration_each, masked, with_characters, write_table)
 
-HEADER = '#include "gt/types/%s.hpp"\n'
+HEADER = '#include "gt/types/%s"\n'
 _DECLARED = re.compile(r"(?<![\w.>])(const )?u32 (\w+) = ")
 _LITERAL_AFTER = re.compile(r" ?(?:==|!=|<=|>=|<|>|&|\||\^|\+|-|\*|/|%) (?:0x[0-9A-Fa-f]+|\d+)u\b(?! \*)")
 
 _TYPE = r"(?:(?:std::)?u?int\d+(?:_t)?|[us](?:8|16|32|64)|float|double|bool|auto|Single|Ptr<\w+>)"
+_LITERAL = re.compile(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])'")
 _OPERAND = re.compile(rf"(?:static_cast|std::bit_cast)<({_TYPE.replace('auto|', '')}|std::uint32_t|std::int32_t)>(?=\()|(?<![\w.])(\d[\w.]*)|(?<![\w.>:])((?:\w+::)*[A-Za-z_]\w*)(\()?")
 _FLOATS = {"psp_mul", "float_of", "sqrt", "sqrtf", "__builtin_sqrtf"}  # they give a float whatever they get
 
@@ -35,6 +37,7 @@ class Result:
     functions: list[int] = field(default_factory=list)
     fields: int = 0
     left: list[tuple[int, str, str]] = field(default_factory=list)  # function, why, the address
+    used: set[str] = field(default_factory=set)  # the structs whose fields it reaches
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,7 @@ class Rewriter:
         self.f = function
         self.text = text  # the body with its comments; the same length as function.body
         self.fields = 0
+        self.used: set[str] = set()
         self.left: list[tuple[str, str]] = []
         self.rows: set[str] = set()  # variables, and functions that gave them, written out
         self.given = ""
@@ -110,6 +114,8 @@ class Rewriter:
                 continue
             cast, number, name, called = m.groups()
             kind = cast
+            if name and _CHARACTER.fullmatch(name):
+                kind, name = "s32", None
             if number:
                 kind = "float" if re.search(r"\.|[^xXa-fA-F\d]*f$", number) and not number.startswith(("0x", "0X")) else "u32" if number.lower().endswith("u") else "s32"
             elif called:
@@ -273,6 +279,7 @@ class Rewriter:
 
     def member(self, name: str, offset: int, index: str, stride: int, wanted: str | None) -> tuple[str, str] | None:
         """The path from an object to what is at an offset of it: a number or a pointer, or the first object of class `wanted`."""
+        self.used.add(name)
         for one in self.types.classes[name].fields.values():
             if not one.offset <= offset < one.offset + self.types.bytes_of(one.kind):
                 continue
@@ -513,6 +520,7 @@ class Rewriter:
         for m in re.finditer(r"(?<![\w.>])(?<!u32 )(\w+) (\+?=) (\w+)?", body):
             known = self._class_of(m[1], m.start())
             if known and m[2] == "+=":
+                self.used.add(known)
                 edits.append((m.start(), m.end(), f"++{m[1]}"))
             elif known and (new := self.object(body[m.start(3):self._end(m.start(3))], m.start(3), known)) is not None:
                 edits.append((m.start(3), self._end(m.start(3)), new))
@@ -527,7 +535,7 @@ class Rewriter:
             at = end
         text = self.text
         for start, end, new in sorted(edits, reverse=True):
-            text = text[:start] + new + text[end:]
+            text = text[:start] + with_characters(new) + text[end:]
         for name in sorted(self.rows, key=self.f.lambdas.__contains__):  # the functions last: the variables use them
             gone = rf"\n[ \t]*const auto {name} = \[[^\]]*\]\([^()]*\) \{{ [^{{}}]*\}};(?=[ \t]*\n)" if name in self.f.lambdas else rf"\n[ \t]*const u32 {name} = [^;,]*;(?=[ \t]*\n)"
             for m in reversed(list(re.finditer(gone, clean := masked(text)))):
@@ -549,8 +557,8 @@ def structs() -> tuple[dict[str, str], Builder]:
     return of_the_repository(ROOT / BY_HAND, Rodata.from_elf((ROOT / ELF).read_bytes()))
 
 
-def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Collection[int] = ()) -> Result:
-    """The file with its functions of the block rewritten; those in `keep` stay as they are."""
+def rewrite(source: str, file: str, builder: Builder, page_of: Mapping[str, str] | None = None, keep: Collection[int] = ()) -> Result:
+    """The file with its functions of the block rewritten; those in `keep` stay as they are. `page_of`: the header of each struct."""
     text = expand_accessors(one_declaration_each(source))
     clean = masked(text)
     result = Result("")
@@ -564,6 +572,7 @@ def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Co
         assert function.body == clean[start:end], f"{m[1]}: the structs were computed from another version of {file}"
         one = Rewriter(builder, function, text[start:end])
         new = one.body()
+        assert sorted(_LITERAL.findall(new)) == sorted(_LITERAL.findall(text[start:end])), f"{m[1]}: a text or a character of {file} was lost"
         parts = m[4].split(",")  # the first is what follows `Game &game`: nothing
         for n, kind in one.parameters.items():
             parts[n + 1] = re.sub(r"\bu32\b", f"Ptr<{kind}>", parts[n + 1])
@@ -571,13 +580,15 @@ def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Co
         pieces += [text[at:m.start(4)], listed, text[m.end(4):start], new]
         at = end
         result.fields += one.fields
+        result.used |= one.used
         result.left += [(address, why, what) for why, what in one.left]
         if new != text[start:end] or listed != m[4]:
             result.functions.append(address)
     result.text = "".join([*pieces, text[at:]]) if result.functions else source
-    if header and result.functions and header not in result.text:
+    if page_of and result.functions:
         first = result.text.index("#include")
-        result.text = result.text[:first] + header + result.text[first:]
+        wanted = [HEADER % page for page in sorted({page_of[x] for x in result.used if x in page_of} or {"shared.hpp"})]
+        result.text = result.text[:first] + "".join(x for x in wanted if x not in result.text) + result.text[first:]
     return result
 
 
@@ -588,13 +599,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     options = parser.parse_args(argv)
     sources, builder = structs()
     keep = {int(x, 16) for x in options.keep}
+    page_of = types_header.page_of(write_table(builder.types))
     why: Counter[str] = Counter()
     total = 0
     for file in sorted({key.partition("@")[0] for key in sources}):
         if options.files and file not in options.files:
             continue
         path = Path(ROOT / file)
-        result = rewrite(path.read_text(), file, builder, HEADER % "car_physics", keep)
+        result = rewrite(path.read_text(), file, builder, page_of, keep)
         path.write_text(result.text)
         total += result.fields
         for address, reason, what in result.left:

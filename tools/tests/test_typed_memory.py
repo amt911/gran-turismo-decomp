@@ -250,3 +250,18 @@ def test_comments_and_other_functions_stay_as_they_are():
 @pytest.mark.skipif(not (ROOT / ELF).exists(), reason="needs the user's EBOOT")
 def test_the_structs_are_the_ones_of_the_table():
     assert write_table(structs()[1].types) == (ROOT / TABLE).read_text()
+
+
+def test_a_source_includes_the_headers_of_the_structs_it_uses():
+    source = '#include "gt/game/typed.hpp"\n' + function(A, ["self"], "put(game, self + 4u, 1u); put_float(game, word(game, self + 8u) + 0x10u, 1.0f);")
+    builder = analyse_sources({"src/a.cpp": source})
+    page_of = {name: f"{n:04X}.hpp" for n, name in enumerate(sorted(builder.types.classes))}
+    assert len(page_of) == 2
+    assert rewrite(source, "src/a.cpp", builder, page_of).text.startswith('#include "gt/types/0000.hpp"\n#include "gt/types/0001.hpp"\n#include "gt/game/typed.hpp"\n')
+
+
+def test_a_character_stays_a_character():
+    source = function(A, ["self"], "put8(game, self + 4u, '0'); u32 digit = u8_at(game, self + 5u) - '0', other = 1u; put8(game, self + 6u, ';'); put8(game, self + 7u, '\\n'); // '1' and \"2\"")
+    result = rewrite(source, "src/a.cpp", analyse_sources({"src/a.cpp": source}))
+    for part in ("self->f4 = '0';", "u32(self->f5) - '0', other", "self->f6 = ';';", "self->f7 = '\\n';", "// '1' and \"2\""):
+        assert part in result.text

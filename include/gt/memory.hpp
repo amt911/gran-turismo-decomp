@@ -244,10 +244,7 @@ detail::Field<u32, Offset> bits(const detail::Field<float, Offset> &field) {
     return detail::Field<u32, Offset>{field.object};
 }
 
-#define GT_STRUCT_DECLARE(Name)  \
-    template <::gt::u32 GtOffset> \
-    union Name##_at;             \
-    struct Name
+#define GT_STRUCT_DECLARE(Name) struct Name
 #define GT_STRUCT(Name, bytes)                          \
     template <::gt::u32 GtOffset>                       \
     union Name##_at;                                    \
@@ -400,8 +397,9 @@ Ptr<Ptr<T>> address_of(const detail::Link<T> &field) {
 
 // The same address seen as a pointer to another struct.
 template <typename To, typename From>
-Ptr<To> pointer_cast(Ptr<From> pointer) {
-    return pointer.address;
+    requires(!std::integral<From>)  // a pointer, or a field that is one
+Ptr<To> pointer_cast(const From &pointer) {
+    return static_cast<u32>(pointer);
 }
 
 }  // namespace gt

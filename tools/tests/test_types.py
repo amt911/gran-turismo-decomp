@@ -629,3 +629,41 @@ def test_a_whole_game_of_functions_fits_in_memory():
     tracemalloc.stop()
     assert len(functions) == 3000 and functions[0].calls["f2999"] == "0880FB70"
     assert most < 60e6
+
+
+def test_a_field_that_is_not_aligned_is_left_out():
+    t = types(function(A, ["self"], "put(game, self, 1u); put(game, self + 6u, 1u); put(game, self + 0xCu, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0: "u32", 0xC: "u32"}
+    assert t.report == ["Object_08940000 +0x6 is left out: u32 not aligned"]
+
+
+def test_a_name_does_not_end_as_those_of_the_header():
+    t = types(function(A, [], "const u32 at = word(game, 0x08D00000u); put(game, at + 4u, 1u);"))
+    assert list(t.classes) == ["Object_08940000_at_"]
+
+
+def test_a_function_that_knows_what_a_field_points_to_does_not_take_any_object():
+    getter = function(C, ["a0"], "put(game, word(game, a0 + 8u) + 0x70u, 1u);")
+    car = function(A, ["self"], f"put(game, self + 0x10u, 1u); func_{C:08X}(game, self);")
+    hud = function(B, ["self"], f"put(game, self + 0x14u, 1u); func_{C:08X}(game, self);")
+    t = types(getter, car, hud)
+    assert t.report == []
+    assert t.parameter(A, 0) == t.parameter(B, 0) == t.parameter(C, 0)
+    near = types(getter.replace("0x70u", "0x10u"), car, hud)
+    assert near.report == [f"{C:08X}.0 takes any object: it gets 2 different ones"]
+
+
+def test_what_a_function_returns_when_it_has_nothing_is_not_what_it_returns():
+    vector = function(C, ["a0"], "const u32 v = word(game, a0 + 0x20u); put_float(game, v + 4u, 1.0f); return v;", "Word")
+    passes = function(B, ["a0", "a1"], f"const u32 owner = word(game, a0 + 0xCu); if (owner != 0u) return func_{C:08X}(game, owner); return owner;", "Word")
+    t = types(vector, passes)
+    assert kinds(t, t.parameter(C, 0)) == {0x20: "*Object_08940200_result"}
+    assert kinds(t, "Object_08940200_result") == {4: "float"}
+
+
+def test_an_element_that_is_bigger_than_a_vector_does_not_change_the_vectors():
+    body = "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 row = self + 0x40u + i * 0x24u;\nput_float(game, row, 0.0f); put_float(game, row + 4u, 0.0f); put_float(game, row + 8u, 0.0f);\n}"
+    t = types(function(A, ["self"], body), function(B, ["v"], "put_float(game, v, 0.0f); put_float(game, v + 4u, 0.0f); put_float(game, v + 8u, 0.0f);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x40: "Object_08940000_40[4]"}
+    assert t.classes["Object_08940000_40"].bytes == 0x24
+    assert types_tool.VECTORS["Vector3"].bytes == 12

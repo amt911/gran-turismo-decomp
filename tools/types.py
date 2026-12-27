@@ -28,11 +28,12 @@ import subprocess
 import sys
 import tarfile
 from collections import ChainMap, Counter, defaultdict
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tools.direct_calls import arguments, closing, masked
+from tools.direct_calls import arguments, closing
+from tools.direct_calls import masked as without_text
 from tools.equiv.tables import Rodata
 from tools.progress import LOAD_BASE
 
@@ -50,6 +51,8 @@ GAME_MEMORY = 0x08000000  # an offset from here on is an address
 # The evidence to join objects through a call. Measured with the whole game and what the running game showed: more joining mixes no classes, less leaves more pieces.
 ENOUGH = 3  # two objects that have so many fields in common are of one class
 MANY_FIELDS, FAR = 3, 0x10  # a function that knows so many fields, or one so far, does not take any object
+INSIDE_MANY, INSIDE_FAR = 6, 0x40  # nor one that knows so much of what a field of it points to:
+DEEPER = 1 << 24  # that counts as a field that is far
 COMPARED = 40  # objects of a parameter compared with each other
 DEEP = 12  # calls followed to see what is known of an object
 COMMANDS = {"block": 3, "join": 2, "split": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
@@ -79,6 +82,7 @@ class Class:
     name: str
     bytes: int
     fields: dict[int, Field] = field(default_factory=dict)
+    home: int = 0  # the function that names it: its header is the one of that address
 
 
 @dataclass
@@ -184,6 +188,23 @@ class Place:
     count: int = 0
 
 
+_TEXT = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(\\?)([^\n])'", re.DOTALL)
+_CHARACTER = re.compile(r"\bQ(Q?)([0-9A-F]{2})\b")
+
+
+def masked(text: str) -> str:
+    """The code at the same offsets, without comments and strings. A character is written as a name: `'0'` is `Q30`, `'\\n'` is `QQ6E`."""
+    out = without_text(text)
+    for m in _TEXT.finditer(text):
+        if m[2] and ord(m[2]) < 0x100:
+            out = out[:m.start()] + f"{'QQ' if m[1] else 'Q'}{ord(m[2]):02X}" + out[m.end():]
+    return out
+
+
+def with_characters(text: str) -> str:
+    return _CHARACTER.sub(lambda m: "'" + ("\\" if m[1] else "") + chr(int(m[2], 16)) + "'", text)
+
+
 _SHORT_NAME = re.compile(r"[ \t]*const auto (\w+) = \[&\]\((?:u32|std::uint32_t) (\w+)\) \{ return (\w+)\(game, \2\); \};\n?")
 
 
@@ -249,7 +270,7 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
             names[m[2]] = m[1]
             here.append((m[1], int(m[1], 16), m[4], m[3], m.end() - 1))
         for key, address, parameters, kind, start in here:
-            body = expand_accessors(one_declaration_each(clean[start:closing(clean, start) + 1]))
+            body = masked(expand_accessors(one_declaration_each(text[start:closing(clean, start) + 1])))
             found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)},
                                   [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)]))
     for function in found:
@@ -310,12 +331,17 @@ def _terms(expression: str) -> list[str]:
     return [_inner(parts[0])] if len(parts) == 1 else [x for part in parts for x in _terms(part)]
 
 
+def _enough(knows: Collection[int], many: int = MANY_FIELDS, far: int = FAR) -> bool:
+    return len(knows) >= many or max(knows, default=0) >= far
+
+
 class Solver:
     def __init__(self, functions: Sequence[Function]) -> None:
         self.functions = functions
         self.by_key = {f.key: f for f in functions}
         self.parent: dict[Node, Node] = {}
         self.accesses: dict[Node, dict[int, Counter[str]]] = {}
+        self.returned: dict[str, list[Place]] = {}  # of the functions that return different things
         self.arrays: dict[Node, dict[tuple[int, int], tuple[Counter[str], int]]] = {}
         self.links: dict[Node, dict[int, Node]] = {}
         self.parts: dict[Node, dict[tuple[int, int], tuple[Node, int]]] = {}
@@ -540,9 +566,13 @@ class Solver:
                     continue
             self.same(node, place)
         if f.kind not in ("Void", "Float"):
-            for m in re.finditer(r"\breturn ([^;]+);", f.body):
-                if m[1].count("(") == m[1].count(")"):  # else it is cut inside a function written there
-                    self.same(("r", f.key), self.place(f, m[1], m.start()))
+            returned = [self.place(f, m[1], m.start()) for m in re.finditer(r"\breturn ([^;]+);", f.body)
+                        if m[1].count("(") == m[1].count(")")]  # else it is cut inside a function written there
+            places = list(dict.fromkeys(x for x in returned if x is not None))
+            if len(places) == 1:
+                self.same(("r", f.key), places[0])
+            else:  # one of them can be what the register had
+                self.returned[f.key] = places
         for of, start, _, parameters in f.inner:
             for number, (kind, name) in enumerate(parameters):
                 if kind == "u32" and (node := f.variable(name, start)) is not None:
@@ -652,6 +682,10 @@ class Solver:
         handed = [(self.find(("p", *one)), self.find(x.node), x.offset) for one, places in self.pending.items() for x in places if not x.stride]
         for _ in range(DEEP):
             changed = False
+            for root, links in self.links.items():
+                if DEEPER not in known.get(self.find(root), ()) and any(_enough(known.get(self.find(x), ()), INSIDE_MANY, INSIDE_FAR) for x in links.values() if self.find(x) != self.find(root)):
+                    known[self.find(root)].add(DEEPER)
+                    changed = True
             for inner, outer, offset in handed:
                 more = {x + offset for x in known.get(inner, ())} - known[outer] if inner != outer else set()
                 if more:
@@ -667,7 +701,8 @@ class Solver:
         Allocators, copies and list helpers get and give any object: joining those would make one class of half the game."""
         known = self._knowledge()
         items: dict[Node, list[Place]] = {("p", *one): places for one, places in self.pending.items()}
-        items |= {("r", key): [Place(x) for x in given] for key, given in self.results.items()}
+        for key in sorted(self.results.keys() | self.returned.keys()):
+            items["r", key] = [*self.returned.get(key, ()), *map(Place, self.results.get(key, ()))]
         knows = {one: known.get(self.find(one), set()) for one in items}
         self.anything: dict[Node, str] = {}
         for sure in (True, False, True, False):
@@ -711,7 +746,7 @@ class Solver:
             self.anything[one] = f"objects of {len(tables)} tables"
             return True, False
         joined = False
-        enough = len(knows) >= MANY_FIELDS or max(knows, default=0) >= FAR
+        enough = _enough(knows)
         if own in self.table:
             for other in others:
                 if self.table.get(other, self.table[own]) != self.table[own]:
@@ -902,6 +937,7 @@ class Builder:
         self.names: dict[Node, str] = {}
         self.building: set[Node] = set()
         self.taken: Counter[str] = Counter()
+        self.homes: dict[Node, int] = {}
         self.made: dict[str, Node] = {}  # struct → its object
         self.kinds: dict[tuple[Node, int], str] = {}
 
@@ -951,8 +987,37 @@ class Builder:
             if int(size, 0) < one.bytes:
                 raise ValueError(f"size {of} {size}: its fields already take {one.bytes:#x}")
             one.bytes = int(size, 0)
+        self._fit()
         self._pointers()
         return self.types
+
+    def _fit(self) -> None:
+        """What was built inside a struct can have grown since: every field in its place again, and out what is not aligned or is inside another."""
+        t = self.types
+
+        def align(kind: str) -> int:  # as include/gt/memory.hpp has it
+            element = kind.partition("[")[0]
+            size = t.classes[element].bytes if element in t.classes else WIDTH.get(element, 4)
+            return 4 if size % 4 == 0 else 2 if size % 2 == 0 else 1
+
+        changed = True
+        while changed:
+            changed = False
+            for one in t.classes.values():
+                end = 0
+                for offset, inner in sorted(one.fields.items()):
+                    why = "not aligned" if offset % align(inner.kind) else "inside the one before" if offset < end else ""
+                    if not why and one.bytes % align(inner.kind):
+                        why = f"in a struct of {one.bytes:#x} bytes"
+                    if why:
+                        self.solver.report.append(f"{one.name} +{offset:#x} is left out: {inner.kind} {why}")
+                        del one.fields[offset]
+                        changed = True
+                        continue
+                    end = offset + t.bytes_of(inner.kind)
+                if end > one.bytes:
+                    one.bytes = end + -end % 4 if any(align(x.kind) == 4 for x in one.fields.values()) else end
+                    changed = True
 
     def _class_of(self, text: str) -> str:
         root = self.reference(text)
@@ -965,17 +1030,18 @@ class Builder:
         s = self.solver
         best: dict[Node, tuple[int, str, str]] = {}
         for node in list(s.parent):
-            key = str(node[1]) if node[0] in "prv" else ""
+            key = str(node[1]) if node[0] in "prvc" else ""
             address = s.by_key[key].address if key in s.by_key else None
             if address is None:
                 continue
-            last = {"p": "" if node[-1] == 0 else f"_{node[-1]}", "r": "_result", "v": f"_{node[2] if len(node) > 2 else ''}"}[str(node[0])]
-            rank = ("prv".index(str(node[0])), f"{address:08X}", last)
+            last = {"p": "" if node[-1] == 0 else f"_{node[-1]}", "r": "_result", "v": f"_{node[2] if len(node) > 2 else ''}", "c": "_given"}[str(node[0])]
+            rank = ("prvc".index(str(node[0])), f"{address:08X}", last)
             root = s.find(node)
             if root not in best or rank < best[root]:
                 best[root] = rank
         for root, (_, address, last) in sorted(best.items(), key=lambda x: (x[1], str(x[0]))):
             self.names[root] = self._unique(f"Object_{address}{last}".replace("@", "_"))
+            self.homes[root] = int(address, 16)
         for root in {s.find(x) for x in list(s.parent)}:
             if (plain := s.plain(root)) is not None:
                 self.names[root] = plain
@@ -985,12 +1051,14 @@ class Builder:
                 for offset, node in s.links.get(root, {}).items():
                     if (to := s.find(node)) not in self.names and to not in more:
                         more[to] = self._unique(f"{self.names[root]}_{offset:X}")
+                        self.homes[to] = self.homes[root]
             if not more:
                 break
             self.names |= more
 
     def _unique(self, name: str) -> str:
         """A variable can hold one object and then another: the second is `..._v2`."""
+        name += "_" * name.endswith("_at")  # include/gt/memory.hpp has `Name_at` for the fields of `Name`
         self.taken[name] += 1
         return name + (f"_v{self.taken[name]}" if self.taken[name] > 1 else "")
 
@@ -1026,6 +1094,7 @@ class Builder:
             if place is None:
                 element: Node = ("e", root, offset, stride)
                 self.names[s.find(element)] = self._unique(f"{name}_{offset:X}")
+                self.homes[s.find(element)] = self.homes.get(root, 0)
                 start = offset
                 inside.append((start, stride, count, element))
             else:
@@ -1080,6 +1149,8 @@ class Builder:
                 if built.bytes > stride:
                     s.report.append(f"{name} +{offset:#x}: elements of {stride:#x} bytes, but {built.name} has {built.bytes:#x}")
                     continue
+                if built.bytes != stride and built.name in VECTORS:  # the elements have more than the vector
+                    built = self.types.classes.setdefault(f"{name}_{offset:X}", Class(f"{name}_{offset:X}", stride, dict(built.fields)))
                 built.bytes = stride
             fields[offset] = Field(offset, built.name + (f"[{max(count, 1)}]" if stride else ""), f"f{offset:X}")
         for offset, stride in sorted(arrays):  # nobody counts one thing: what follows it is its second element
@@ -1128,7 +1199,7 @@ class Builder:
             fields[offset] = Field(offset, kind, fields[offset].name)
             for inner_offset in [x for x in fields if offset < x < offset + self.types.bytes_of(kind)]:
                 del fields[inner_offset]
-        made = Class(name, 0)
+        made = Class(name, 0, home=self.homes.get(root, 0))
         end = 0
         for offset, one in sorted(fields.items()):
             if offset < end:
@@ -1248,7 +1319,7 @@ _HEADING = "# tools/types.py writes this file from the code; do not edit it (nam
 def write_table(types: Types) -> str:
     out = [_HEADING]
     for name, one in sorted(types.classes.items()):
-        out.append(f"class\t{name}\t{one.bytes:#x}\n")
+        out.append(f"class\t{name}\t{one.bytes:#x}\t{one.home:08X}\n")
         out += [f"field\t{name}\t{f.offset:#x}\t{f.kind}\t{f.name}\n" for _, f in sorted(one.fields.items())]
     out += [f"parameter\t{address:08X}\t{number}\t{name}\n" for (address, number), name in sorted(types.parameters.items())]
     out += [f"any\t{address:08X}\t{number}\n" for address, number in sorted(types.generic)]
@@ -1263,7 +1334,7 @@ def load_types(path: Path = ROOT / TABLE) -> Types:
             continue
         what, *rest = line.split("\t")
         if what == "class":
-            types.classes[rest[0]] = Class(rest[0], int(rest[1], 0))
+            types.classes[rest[0]] = Class(rest[0], int(rest[1], 0), home=int(rest[2], 16))
         elif what == "field":
             types.classes[rest[0]].fields[int(rest[1], 0)] = Field(int(rest[1], 0), rest[2], rest[3])
         elif what == "parameter":
