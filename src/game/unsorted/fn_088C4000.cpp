@@ -244,15 +244,19 @@ GT_FUNCTION(0x088C50C4u, func_088C50C4, Word, (Game &game, u32 a0, u32 a1)) {
     return word(game, a0 + 0x4u) + (a1 << 6);
 }
 
-// func_088C50D4(table, start = a1; f12 = x, f13 = w): a search in the table whose count is table[0] and whose rows (64 bytes each, base table[4], read by the leaf func_088C50C4(table, i) = base + 64 i, inlined here) hold a float at +0x14; half = w * 0.5f. The answer is an index (the leaf's calls change no memory).
-// start > 0 and start < count - 1: x >= row(start) gives start + 1; x < row(start - 1) gives start - 1; else start. start >= count - 1: x >= row(count - 1) or x < half gives 0; x < row(count - 2) gives start - 1; else start.
-// start < 0: the first row i (from 0, up to the count) with x < row(i), else 0 (0 for an empty table). start == 0: half <= x: x <= half gives 0, else row(count - 1) <= x gives 0 and otherwise count - 1; half > x: x < row(0) gives 0 else 1.
+// func_088C50D4(table, start = a1; f12 = x, f13 = w): a search in the table whose count is table[0] and whose rows (64 bytes each, base
+// table[4], read by the leaf func_088C50C4(table, i) = base + 64 i) hold a float at +0x14; half = w * 0.5f. The answer is an index (the leaf's
+// calls change no memory).
+// start > 0 and start < count - 1: x >= row(start) gives start + 1; x < row(start - 1) gives start - 1; else start. start >= count - 1: x >=
+// row(count - 1) or x < half gives 0; x < row(count - 2) gives start - 1; else start.
+// start < 0: the first row i (from 0, up to the count) with x < row(i), else 0 (0 for an empty table). start == 0: half <= x: x <= half gives
+// 0, else row(count - 1) <= x gives 0 and otherwise count - 1; half > x: x < row(0) gives 0 else 1.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x088C50D4u, func_088C50D4, Word, (Game &game, u32 table, u32 start, float x, float f1)) {
     const Frame original_frame(game, 0x20u);
     const float half = hot::psp_mul(f1, std::bit_cast<float>(0x3F000000u));
     const u32 count = word(game, table);
-    const auto row = [&](u32 index) { return float_at(game, word(game, table + 4u) + (index << 6u) + 0x14u); };
+    const auto row = [&](u32 index) { return float_at(game, func_088C50C4(game, table, index) + 0x14u); };
     u32 result;
     if (signed_of(start) > 0) {
         const u32 last = count - 1u;

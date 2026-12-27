@@ -60,7 +60,7 @@ void insert_shared_values(Game &game, u32 vector, u32 position, u32 count, u32 v
             bytes = total << 3;
             if (total != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        const u32 front = call_address(game, callees.build_front, {begin, position, block, frame.at(3u)}).v0;
+        const u32 front = call_address(game, callees.build_front, {word(game, vector), position, block, frame.at(3u)}).v0;
         call_address(game, callees.build_fill, {front, count, value, frame.at(2u)});
         const u32 back = call_address(game, callees.build_front, {position, word(game, vector + 4u), front + (count << 3), frame.at(1u)}).v0;
         call_address(game, callees.destroy, {word(game, vector), word(game, vector + 4u), frame.at(0u)});

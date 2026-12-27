@@ -24,15 +24,11 @@ u32 release_held_members(Game &game, u32 object, u32 first_vtable) {
     };
     const u32 first_held = word(game, object + 0x2Cu);
     put(game, object, first_vtable);
-    // the second held object is read where the asm's branch delays read it: after the first one's virtual +8 call
-    u32 second_held;
-    if (first_held == 0u || !release(first_held + 0x4u)) {
-        second_held = word(game, object + 0x24u);
-    } else {
+    if (first_held != 0u && release(first_held + 0x4u)) {
         call_pointer(game, word(game, word(game, first_held) + 0x8u), {first_held});
-        second_held = word(game, object + 0x24u);
         if (release(first_held + 0x8u)) call_pointer(game, word(game, word(game, first_held) + 0xCu), {first_held});
     }
+    const u32 second_held = word(game, object + 0x24u);
     if (second_held != 0u && release(second_held + 0x8u)) call_pointer(game, word(game, word(game, second_held) + 0xCu), {second_held});
     put(game, object, 0x08CC3000u);
     return 0x08CC3000u;
