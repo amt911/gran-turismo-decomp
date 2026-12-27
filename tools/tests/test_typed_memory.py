@@ -33,6 +33,7 @@ def one(line, before="", hand=NAMES, parameters=("self",)):
 @pytest.mark.parametrize("line, expected", [
     ("put_float(game, self + 0x14u, 2.0f);", "self->f14 = 2.0f;"),
     ("put(game, self + 0x18u, 5u);", "self->f18 = 5u;"),
+    ("const float x = -(a * 2.0f);", "const float x = -(a * 2.0f);"),
     ("put8(game, self + 0x1Cu, value);", "self->f1C = value;"),
     ("put16(game, self + 0x1Eu, value & 7u);", "self->f1E = value & 7u;"),
     ("const float x = float_at(game, self + 0x14u) * 2.0f;", "const float x = self->f14 * 2.0f;"),

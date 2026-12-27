@@ -62,7 +62,7 @@ class Rewriter:
                 self.typed[m[2]] = known
 
         self.lambdas: dict[str, dict[int, str]] = {of: {} for of, *_ in function.inner}  # which parameters are pointers now, and to what
-        self.any_call = re.compile(_CALL.pattern.replace(r"\w+", rf"\w+(?=\(game[,)])|(?:{'|'.join(self.lambdas) or '-'})").removesuffix(r"game(?=[,)])"))
+        self.any_call = re.compile(_CALL.pattern.replace(r"\w+", rf"\w+(?=\(game[,)])|(?:{'|'.join(self.lambdas) or '(?!)'})").removesuffix(r"game(?=[,)])"))
         for of, start, _, parameters in function.inner:
             for m in re.finditer(r"\bu32 (\w+)", function.body[start:function.body.index(")", start)]):
                 known = self.types.local(function.address or 0, f"{m[1]}@{of}")

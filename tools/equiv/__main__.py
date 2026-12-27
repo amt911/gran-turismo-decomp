@@ -152,7 +152,8 @@ def _only_called(text: str, include: Path) -> str:
     used = set(re.findall(r"\w+", re.sub(r"//[^\n]*", "", text)))
     lines = [line for page in pages for line in page.read_text().splitlines()
              if (found := re.match(r"GT_DECLARE(?:_GUEST|_VARIADIC)?\(0x[0-9A-F]{8}u, (\w+),", line)) and found[1] in used]
-    declared = '#include "direct_call.hpp"\nnamespace gt::game {\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n' + "\n".join(lines) + "\n}\n"
+    types = '#include "gt/types/declared.hpp"\n' if any("Ptr<" in line for line in lines) else ""
+    declared = f'#include "direct_call.hpp"\n{types}' 'namespace gt::game {\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n' + "\n".join(lines) + "\n}\n"
     at = PAGE.search(text).start()
     return text[:at] + declared + PAGE.sub("", text[at:])
 

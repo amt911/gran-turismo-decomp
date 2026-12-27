@@ -447,6 +447,26 @@ def test_reduce_keeps_one_function_and_the_declarations_it_uses(typed):
     assert "gt/functions" not in text and '#include "direct_call.hpp"' in text
 
 
+def test_a_function_that_gets_a_pointer_to_a_struct(typed):
+    """The declarations bring the names of the structs; the parameter comes from its register and its fields from the memory of the run."""
+    page = typed / "include/gt/functions/0B00.hpp"
+    page.write_text(page.read_text().replace("(Game &game, u32 a0, float f12)", "(Game &game, Ptr<Thing> a0, float f12)"))
+    source = TYPED.replace("u32 a0, float f12)) {", "Ptr<Thing> a0, float f12)) {").replace("    return a0;", "    return a0->count;")
+    source = '#include "gt/types/things.hpp"\n' + source.replace('#include "gt/game/typed.hpp"\n', "")
+    (typed / "include/gt/types").mkdir()
+    (typed / "include/gt/types/declared.hpp").write_text('#pragma once\n#include "gt/memory.hpp"\nnamespace gt::game { GT_STRUCT_DECLARE(Thing); }\n')
+    (typed / "include/gt/types/things.hpp").write_text('#pragma once\n#include "gt/types/declared.hpp"\nnamespace gt::game {\nGT_STRUCT(Thing, 0x8) {\n'
+                                                       "    GT_STRUCT_BEGIN(Thing, 0x8)\n    GT_MEMBER(u32, count, 0x4);\n};\n}\n")
+    caller = reduce_source(source, "func_0B00A000_entry", typed / "include")
+    assert '#include "gt/types/declared.hpp"\nnamespace gt::game {\nusing u32' in caller
+    program = typed / "program.cpp"
+    program.write_text(reduce_source(source, "func_0B00B000_entry", typed / "include"))
+    done = subprocess.run(["clang++", "-std=c++20", "-fsyntax-only", *(f"-I{x}" for x in (equiv.INCLUDE_DIR, typed / "include", equiv.REPO / "include", equiv.RECOMP_INCLUDE_DIR)),
+                           str(program)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[:2000]
+    assert "gt::detail::memory = &rt.memory();" in (equiv.INCLUDE_DIR / "direct_call.hpp").read_text()
+
+
 def test_reduce_without_the_headers_keeps_the_includes(tmp_path):
     assert '#include "gt/functions/0B00.hpp"' in reduce_source(TYPED, "func_0B00A000_entry", tmp_path)
 
