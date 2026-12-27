@@ -764,6 +764,9 @@ allocation. The function was dropped from batch 53 and added to the candidate sk
 **Why it isn't obvious.** The decompiled function's own logic is correct. The divergence comes from
 uninitialised stack two calls down. "Dead stack is ignored" holds for comparison only: a callee can
 still read it and turn it into live memory.
+**Seen again (2026-12-27).** It is compared only where its caller is not installed (`GT_DECOMP_ONLY` with the car physics: every
+case differs in that one byte, `FC` against `3F` or `D0`: the high halves of a stack pointer and of other pointers). It was the
+same before the car physics read its objects by field, so it says nothing about that change.
 
 Found: 2026-10-12 · src/game/unsorted/hot_leaves.cpp
 
