@@ -24,6 +24,10 @@ HEADER = '#include "gt/types/%s.hpp"\n'
 _DECLARED = re.compile(r"(?<![\w.>])(const )?u32 (\w+) = ")
 _LITERAL_AFTER = re.compile(r" ?(?:==|!=|<=|>=|<|>|&|\||\^|\+|-|\*|/|%) (?:0x[0-9A-Fa-f]+|\d+)u\b(?! \*)")
 
+_TYPE = r"(?:(?:std::)?u?int\d+(?:_t)?|[us](?:8|16|32|64)|float|double|bool|auto|Single|Ptr<\w+>)"
+_OPERAND = re.compile(rf"(?:static_cast|std::bit_cast)<({_TYPE.replace('auto|', '')}|std::uint32_t|std::int32_t)>(?=\()|(?<![\w.])(\d[\w.]*)|(?<![\w.>:])((?:\w+::)*[A-Za-z_]\w*)(\()?")
+_FLOATS = {"psp_mul", "float_of", "sqrt", "sqrtf", "__builtin_sqrtf"}  # they give a float whatever they get
+
 
 @dataclass
 class Result:
@@ -66,6 +70,7 @@ class Rewriter:
                 self._type(m[2], m.start(), until, known)
 
         self.lambdas: dict[str, dict[int, str]] = {of: {} for of, *_ in function.inner}  # which parameters are pointers now, and to what
+        self.changing = self._changing_lambdas(function.body)
         self.any_call = re.compile(_CALL.pattern.replace(r"\w+", rf"\w+(?=\(game[,)])|(?:{'|'.join(self.lambdas) or '(?!)'})").removesuffix(r"game(?=[,)])"))
         for of, start, _, parameters in function.inner:
             for m in re.finditer(r"\bu32 (\w+)", function.body[start:function.body.index(")", start)]):
@@ -74,6 +79,59 @@ class Rewriter:
                     self.lambda_parameters.append((start + m.start(), known))
                     self.typed[f"{m[1]}@{of}", 0] = known
                     self.lambdas[of][parameters.index(("u32", m[1]))] = known
+
+    @staticmethod
+    def _changing_lambdas(body: str) -> set[str]:
+        """The lambdas of a body that write to memory or to a variable outside, or call what may."""
+        inside = {}
+        for m in re.finditer(r"\bconst auto (\w+) = \[[&=]*\]", body):
+            start = body.index("{", m.end())
+            inside[m[1]] = body[start:closing(body, start)]
+        writes = re.compile(rf"\b(?!(?:{'|'.join(READS)})\()\w+\((?:game|rt|ctx)\b")
+        out = set()
+        for name, text in inside.items():
+            changed = set(re.findall(r"(?<![\w.>])(\w+) (?:[-+*/%&|^]|<<|>>)?= |(?<![\w.>])(?:\+\+|--)(\w+)", text))
+            own = set(re.findall(rf"\b{_TYPE} (\w+) = ", text))
+            if writes.search(text) or {x or y for x, y in changed} - own:
+                out.add(name)
+        while more := {name for name, text in inside.items() if name not in out and re.search(rf"\b(?:{'|'.join(out) or '(?!)'})\(", text)}:
+            out |= more
+        return out
+
+    def _may_change(self, text: str) -> bool:
+        """It calls something that could write to memory."""
+        return re.search(rf"\b(?!(?:{'|'.join(READS)})\()\w+\((?:game|rt|ctx)\b|\b(?:{'|'.join(self.changing) or '(?!)'})\(", text) is not None
+
+    def _kinds(self, text: str, at: int) -> set[str]:
+        """What the numbers of an expression are: `unsigned`, `signed`, `float` or `?`. What a call gets does not count, what it gives does."""
+        out, after = set(), 0
+        for m in _OPERAND.finditer(text):
+            if m.start() < after:
+                continue
+            cast, number, name, called = m.groups()
+            kind = cast
+            if number:
+                kind = "float" if re.search(r"\.|[^xXa-fA-F\d]*f$", number) and not number.startswith(("0x", "0X")) else "u32" if number.lower().endswith("u") else "s32"
+            elif called:
+                short = name.rpartition("::")[2]
+                kind = READS.get(short) or ("float" if short in _FLOATS else short if re.fullmatch(_TYPE, short) else "?")
+                if kind == "auto":
+                    kind = "?"
+            elif name:
+                kind = self._declared(name, at)
+            if cast or called:
+                after = closing(text, text.index("(", m.end() - (1 if called else 0))) + 1
+            out.add("float" if kind in ("float", "double", "Single") else "unsigned" if kind == "bool" or re.match(r"u|std::uint|uint|Ptr", kind) else "signed" if re.match(r"s\d|int|std::int", kind) else "?")
+        return out
+
+    def _is_float(self, text: str, at: int) -> bool:
+        kinds = self._kinds(text, at)
+        return kinds == {"float"} or ("float" in kinds and not re.search(r"[<>=?]", text))  # one float makes the whole sum a float
+
+    def _declared(self, name: str, at: int) -> str:
+        """The type a variable was declared with."""
+        found = re.findall(rf"\b({_TYPE})(?: const)? &?(?:\w+ = [^;]*?, )*{name}\b", self.f.body[:max(at, 0)])
+        return found[-1] if found else next((kind for kind, one in self.f.parameters if one == name), "?")
 
     @staticmethod
     def _first(function: Function, name: str) -> tuple[int, int]:
@@ -302,11 +360,12 @@ class Rewriter:
             self._leave(given[1], at)
         elif name in WRITES:
             value = self.value(given[1], at)
-            shown = self._write(name, value, given[2], at) if value is not None and after.startswith(";") else None
+            first = value is not None and self._may_change(given[2]) and (value.text.count("->") > 1 or re.search(r"\[(?!\d+u\])", value.text) is not None)
+            shown = self._write(name, value, given[2], at) if value is not None and not first and after.startswith(";") else None
             if shown is not None:
                 self.fields += 1
                 return shown
-            self._leave(given[1], at)
+            self._leave(given[1], at, "read before a call that could change it" if first else "")
         return f"{name}({', '.join(['game', *self._passed(given[1:], self._wanted(name), at)])})"
 
     def _passed(self, given: Sequence[str], wanted: Mapping[int, str], at: int) -> list[str]:
@@ -335,6 +394,8 @@ class Rewriter:
                 text = f"signed_of({text})"
             else:
                 text = f"{asked}({text})"
+                if asked in ("u8", "u16") and self._needs_a_value(asked, before, after, at):
+                    text = f"u32({text})"
             return text
         return f"{'u32' if asked in ('u8', 'u16') else 's32' if asked in ('s8', 's16') else asked}({text})" if self._needs_a_value(asked, before, after, at) else text
 
@@ -351,13 +412,34 @@ class Rewriter:
         if kind not in ("u8", "u16"):
             return False
         rest = following[:self._length(following)]
-        if re.search(r"[(,=]$|return$", whole) and not re.search(r" - |/|%|<|>", rest):  # these come out the same from an `int`
+        others = self._kinds(rest, at)
+        if re.search(r"[(,=]$|return$", whole) and not re.search(r" - |/|%|<|>", rest) and not others & {"signed", "?"}:  # these come out the same from an `int`
             return False
         if re.search(r" [-+*&|^] $", before):  # the other side has the type of the sum
-            return False
+            return bool(self._kinds(self._operand_before(before.rstrip()[:-1].rstrip()), at) & {"signed", "?"})
         if _LITERAL_AFTER.match(following) and re.search(r"[(,=]$|return$|&&$|\|\|$", whole):
             return False
         return not (re.search(r"[(,=]$|return$", whole) and re.match(r"[),;]", following))
+
+    @staticmethod
+    def _operand_before(text: str) -> str:
+        """The last operand of an expression."""
+        at = len(text)
+        while at and (text[at - 1] == ")" or re.match(r"[\w.:>\]]", text[at - 1])):
+            if text[at - 1] in ")]":
+                depth = 0
+                while at:
+                    at -= 1
+                    depth += {")": 1, "]": 1, "(": -1, "[": -1}.get(text[at], 0)
+                    if not depth:
+                        break
+            elif text[at - 1] == ">" and (m := re.search(r"<[\w:]+>$", text[:at])):
+                at = m.start()
+            elif text[at - 1] == ">":
+                at -= 2
+            else:
+                at -= 1
+        return text[at:]
 
     @staticmethod
     def _length(text: str) -> int:
@@ -387,7 +469,7 @@ class Rewriter:
             whole = re.match(r"std::bit_cast<(?:u32|std::uint32_t)>\(", given)
             if re.fullmatch(r"0(?:x0+)?u?", given):
                 new = "0.0f"
-            elif whole and closing(given, whole.end() - 1) == len(given) - 1:
+            elif whole and closing(given, whole.end() - 1) == len(given) - 1 and self._is_float(given[whole.end():-1], at):
                 new = self.translate(given[whole.end():-1], at)
             elif re.fullmatch(r"0x[0-9A-Fa-f]{8}u", given):
                 new = f"float_of({given})"
@@ -397,13 +479,14 @@ class Rewriter:
             return f"{target} = std::bit_cast<u32>({new})"
         for sign, looser in ((" + ", (" - ",)), (" - ", (" + ",)), (" * ", (" + ", " - ", " / ", " % ")), (" & ", (" | ", " ^ ")), (" | ", ())):
             own, _, more = new.partition(sign)
-            called = re.search(r"\b(?!(?:%s)\()\w+\(game\b" % "|".join(READS), more)
-            if own in (target, f"u32({target})") and more and not called and all(len(_split(more, x)) == 1 for x in (sign, *looser)):
+            if own in (target, f"u32({target})") and more and not self._may_change(more) and all(len(_split(more, x)) == 1 for x in (sign, *looser)):
                 return f"{target} {sign.strip()}= {more}"
         return f"{target} = {new}"
 
-    def _leave(self, expression: str, at: int) -> None:
-        if re.search(r"frame\w*\.at\(|\bsp\b", expression):
+    def _leave(self, expression: str, at: int, why: str = "") -> None:
+        if why:
+            pass
+        elif re.search(r"frame\w*\.at\(|\bsp\b", expression):
             why = "the stack"
         elif any(int(x.rstrip("u"), 0) >= GAME_MEMORY if _NUMBER.match(x) else self.f.constants.get(x, 0) >= GAME_MEMORY for x in _terms(expression)):
             why = "a global"

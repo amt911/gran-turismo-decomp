@@ -681,7 +681,7 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
         const u32 slot = u8_at(game, state + axle * 24u + wheel->fE9 + 0x1318u);
         contact->f20 = slot % 3u;
         const Ptr<Object_0894268C_result> tyre = address_of(state->f4A8[slot]);
-        contact->f21 = (u32(tyre->f251) << 1) | tyre->f250;
+        contact->f21 = (u32(tyre->f251) << 1) | u32(tyre->f250);
         float force = wheel->load;
         const float shaped = func_08946C58(game, state, index, force);
         force = hot::psp_mul(force, func_089467AC(game, address_of(tyre->f224), shaped));

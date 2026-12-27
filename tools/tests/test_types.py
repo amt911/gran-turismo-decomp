@@ -481,6 +481,15 @@ def test_the_running_game_joins_functions_that_get_the_same_objects():
     assert t.report == [f"{C:08X}.0 gets objects of 2 tables: it is of a base class"]
 
 
+def test_two_objects_joined_only_by_one_helper_are_reported():
+    helper = function(C, ["self"], "put(game, self + 4u, 0u);")
+    car = function(A, ["self"], f"put(game, self + 8u, 1u);\nfunc_{C:08X}(game, self);")
+    hud = function(B, ["self"], f"put_float(game, self + 0xCu, 1.0f);\nfunc_{C:08X}(game, self);")
+    assert types(helper, car, hud).report == [f"{C:08X}.0 joins 2 objects that share no other field: {A:08X}.0 and {B:08X}.0"]
+    same = hud.replace("put_float(game, self + 0xCu, 1.0f)", "put(game, self + 8u, 1u); put_float(game, self + 0xCu, 1.0f)")
+    assert types(helper, car, same).report == []
+
+
 def test_the_running_game_does_not_agree_with_a_struct():
     code = [function(A, ["self"], f"put(game, self, 0x{TABLE:08X}u); put(game, self + 4u, 1u);"), function(B, ["self"], f"put(game, self, 0x{TABLE + 0x40:08X}u); put(game, self + 8u, 1u);")]
     t = types(*code, tables={TABLE: [C], TABLE + 0x40: [D]}, seen={(B, 0): {TABLE: 2}})

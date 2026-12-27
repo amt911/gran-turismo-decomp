@@ -540,7 +540,7 @@ GT_FUNCTION(0x08955540u, func_08955540, Word, (Game &game, Ptr<Object_08955540> 
     if (state != 1u) return result;
     const Ptr<Object_0893EB08> record = address_of(self->fC->f270);
     Frame frame(game, 0x10u);
-    if (record->f10 != state && func_0895BBA4(game, record) == 0u &&
+    if (u32(record->f10) != state && func_0895BBA4(game, record) == 0u &&
         func_0893EB40(game, record) == 0u) {
         return state;
     }

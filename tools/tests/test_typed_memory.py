@@ -181,6 +181,41 @@ def test_a_field_changed_in_place(line, expected):
     assert one(line, "put_float(game, self + 0x14u, 1.0f);\nput(game, self + 0x18u, 1u);\nput8(game, self + 0x1Cu, 1u);\nput8(game, self + 0x1Du, 1u);\n")[0] == [expected]
 
 
+BUMP = "const auto bump = [&] { put(game, self + 8u, 0u); return 1.0f; };\nconst auto twice = [&](float x) { return x * 2.0f; };\ns32 i = -1;\nput(game, self + 0x18u, 1u);\nput8(game, self + 0x1Cu, 1u);\nput16(game, self + 0x20u, 1u);\n"
+
+
+@pytest.mark.parametrize("line, expected", [  # a call on the right would run before the pointer on the left is read
+    ("put_float(game, word(game, self + 8u) + 0x10u, next(game, self));", "put_float(game, self->state + 0x10u, next(game, self));"),
+    ("put_float(game, word(game, self + 8u) + 0x10u, bump());", "put_float(game, self->state + 0x10u, bump());"),
+    ("put_float(game, word(game, self + 8u) + 0x10u, twice(x));", "self->state->f10 = twice(x);"),
+    ("put_float(game, self + 0x14u, next(game, self));", "self->f14 = next(game, self);"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) + bump());", "self->f14 = self->f14 + bump();"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) + twice(x));", "self->f14 += twice(x);"),
+])
+def test_what_a_call_could_change_is_read_before_it(line, expected):
+    assert one(line, "put_float(game, self + 0x14u, 1.0f);\n" + BUMP)[0] == [expected]
+
+
+@pytest.mark.parametrize("line, expected", [  # a byte is an `int` beside a signed number, and `u8_at` gave a `u32`
+    ("const float x = i - u8_at(game, self + 0x1Cu);", "const float x = i - u32(self->f1C);"),
+    ("const float x = static_cast<float>(u8_at(game, self + 0x1Cu) + i);", "const float x = static_cast<float>(u32(self->f1C) + i);"),
+    ("const u32 x = 5u - u8_at(game, self + 0x1Cu);", "const u32 x = 5u - self->f1C;"),
+    ("const u32 x = u8_at(game, self + 0x1Cu) + 5u;", "const u32 x = self->f1C + 5u;"),
+    ("const float x = u16_at(game, self + 0x22u) - 1;", "const float x = u32(u16(self->f22)) - 1;"),
+    ("const u32 x = u16_at(game, self + 0x22u);", "const u32 x = u16(self->f22);"),
+])
+def test_a_narrow_number_keeps_its_sign(line, expected):
+    assert one(line, BUMP + "const s32 y = s16_at(game, self + 0x22u), z = s16_at(game, self + 0x22u);\n")[0][-1:] == [expected]
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("put(game, self + 0x14u, std::bit_cast<u32>(i));", "bits(self->f14) = std::bit_cast<u32>(i);"),
+    ("put(game, self + 0x14u, std::bit_cast<u32>(y));", "self->f14 = y;"),
+])
+def test_the_bits_of_a_whole_number_are_not_the_number(line, expected):
+    assert one(line, "put_float(game, self + 0x14u, 1.0f);\nconst float y = 2.0f;\n" + BUMP)[0] == [expected]
+
+
 def test_what_a_lambda_gets():
     lines, _ = one("const auto load_of = [&](u32 wheel, float x) { return float_at(game, wheel + 0x14u) * x; };\nconst auto fix = [&](u32 wheel) { put_float(game, wheel + 0x14u, 0.0f); };\n"
                    "put_float(game, self + 0x14u, load_of(word(game, self + 8u) + 0x90u, float_at(game, self + 0x14u)));\nfix(word(game, self + 8u) + 0x70u);")

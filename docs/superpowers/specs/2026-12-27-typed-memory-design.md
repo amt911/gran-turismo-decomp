@@ -75,7 +75,9 @@ The recommended one is the only one where every step can be compared with the or
 - Two forms of the same generated header, one source:
   - *checked*, for the gate and for comparing instructions: each access goes through `GuestMemory`, as `word(game, ...)` does today;
   - *plain*, for the game: an ordinary C++ struct laid over the memory. It does no bounds check per access, so it should also be faster; the pilot measures it.
-- `static_assert` on every offset and size, so that a wrong struct does not compile.
+- A field that does not fit in its struct, or is not aligned, does not compile; in the plain form, neither does code that
+  follows a pointer to a struct of another size. Two fields may overlap:
+  the game has such objects.
 
 ### Where the structs come from
 
@@ -89,7 +91,8 @@ As with the signatures of 4a: a computed table, and one by hand for what the com
 ### Evidence from a running game
 
 Which class an object is can be read from its first word, the address of its method table. A new option of `gt_native`, off by default, notes for each
-function and pointer parameter which tables it saw during the existing routes and synthetic scenes. The result is a table of addresses. It joins the pieces of a class and
+function and pointer parameter which tables it saw during the existing routes. (Synthetic cases do not count: the generator chooses their pointers, so what
+they pass says nothing about the class.) The result is a table of addresses. It joins the pieces of a class and
 splits the mixed one, and it is an independent check: a parameter that the code says is an `Engine` and that was seen as a `Wheel` is an error in the struct.
 
 ### The rewrite

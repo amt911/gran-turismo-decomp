@@ -81,6 +81,16 @@ def test_a_function_that_uses_a_changed_helper_is_different(tmp_path):
     assert verdict(tmp_path, old % "1", old % "2", ["f", "g"]) == {"f": "different", "g": "same"}
 
 
+def test_a_function_whose_name_ends_like_another_is_not_that_other(tmp_path):
+    old = "namespace gt { void engine_tick_body(int n) { out(n); } void tick_body(int n) { out(n + %s); } }"
+    assert verdict(tmp_path, old % "1", old % "2", ["tick"]) == {"tick": "different"}
+
+
+def test_a_changed_helper_that_is_called_through_a_table_is_different(tmp_path):
+    old = "namespace { void one(int n) { out(n + %s); } void two(int n) { out(n); in(); } void (*table[])(int) = {one, two}; } void swap() { table[0] = two; } void f(int i) { table[i](i); } void g() { out(1); }"
+    assert verdict(tmp_path, old % "1", old % "2", ["f", "g"]) == {"f": "different", "g": "same"}
+
+
 def test_a_function_that_is_only_in_one_side_is_missing(tmp_path):
     assert verdict(tmp_path, "void f() { out(1); } void g() { out(2); }", "void f() { out(1); }", ["f", "g"]) == {"f": "same", "g": "missing"}
 
@@ -153,6 +163,15 @@ def test_a_missing_function_and_a_source_that_does_not_compile_fail(repo, capsys
     path.write_text(old + "nonsense\n")
     assert main(["--base", "HEAD"]) == 1
     assert "does not compile" in capsys.readouterr().err
+
+
+def test_a_changed_header_is_said(repo, capsys):
+    path = repo / "host/f.hpp"
+    path.write_text(path.read_text() + "// more\n")
+    assert main(["--base", "HEAD"]) == 2
+    assert "1 header changed" in capsys.readouterr().err
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 0
+    assert "header" not in capsys.readouterr().err
 
 
 def test_nothing_to_compare_is_an_error(repo, capsys):

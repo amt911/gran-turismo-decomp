@@ -557,6 +557,9 @@ class Solver:
                 break
             # One that only hands its pointer on or stores it comes last: by then the others may have shown that it is a list of numbers.
             for one in [x for x in ready if self._known(("p", *x))] or ready:
+                others = self._others(one, self.pending[one])
+                if len(others) > 1:
+                    self.report.append(f"{one[0]}.{one[1]} joins {len(others)} objects that share no other field: {' and '.join(sorted(map(_said, others)))}")
                 self._give(("p", *one), self.pending.pop(one))
         for one, places in sorted(self.pending.items()):
             self.report.append(f"{one[0]}.{one[1]} takes any object: it gets {len(self._others(one, places))} different ones")
@@ -717,6 +720,11 @@ class Solver:
         a, b = self.accesses.get(one, {}), self.accesses.get(other, {})
         common = [x for x in a if x in b and x not in besides]
         return bool(common) and all({WIDTH[k] for k in a[x]} == {WIDTH[k] for k in b[x]} for x in common)
+
+
+def _said(node: Node) -> str:
+    """`08940000.0` for a parameter, `08940000.car` for a variable."""
+    return ".".join(str(x) for x in node[1:3]) if node[0] in ("p", "v") else " ".join(map(str, node))
 
 
 # --- from joined pointers to structs --------------------------------------------------------------------------------------

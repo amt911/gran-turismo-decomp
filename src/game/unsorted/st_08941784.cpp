@@ -102,7 +102,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
             const float f1 = func_0894F514(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
             if (f1 < record->f534) {
                 const bool flag_a = record->f510 == 0;
-                const bool flag_b = record->f5F8 == 0;
+                const bool flag_b = u32(record->f5F8) == 0;
                 if (flag_a != flag_b) record->f534 = f1;
             }
         }

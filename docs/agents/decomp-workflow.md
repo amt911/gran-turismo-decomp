@@ -432,6 +432,8 @@ GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> self)) {
   other comparison (user, 2026-12-27); every other one goes through random inputs (`tools.equiv`).
 - `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form: structs laid over the memory, with one check for each pointer followed. It is not for
   the comparisons, because its stores do not reach their write watch.
+  Its `address_of` gives the plain address of an object: one reached through the uncached mirror (`0x4...`) loses that bit.
+- `tools.types --report` lists what to look at by hand, among it each parameter that joins two objects with no other field in common.
 
 ## Naming a subsystem — the recipe (done: RaceParameter, CarParameter)
 

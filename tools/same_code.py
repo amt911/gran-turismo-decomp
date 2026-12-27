@@ -36,7 +36,7 @@ _ACCESSOR = re.compile(r"(\bmemory\(\) (?:const )?noexcept \{ return )memory_;")
 _LABEL = re.compile(r"^([\w.$]+):")
 _LOCAL = re.compile(r"\.L[\w.$]+")
 _BLOCK = re.compile(r"\.LBB\d+_\d+")
-_SYMBOL = re.compile(r"\b_Z\w+|(?<![\w.%$])[A-Za-z_]\w*")
+_SYMBOL = re.compile(r"(?<![\w.%$])[A-Za-z_][\w.]*")
 _CONDITION = re.compile(r"j(?!mp)(\w+)\s+(\.LBB\w+)$")
 _NOT = {"ne": "e", "ge": "l", "g": "le", "ae": "b", "a": "be", "ns": "s", "np": "p", "no": "o"}  # the condition kept → its opposite
 RANK = {"same": 0, "moved": 1, "different": 2, "missing": 3}
@@ -130,7 +130,8 @@ def _demangled(text: str) -> str:
         parameters = whole.replace(name, "", 1)
         while (typed := re.sub(r"\bgt::Ptr<[^<>]*>", "unsigned int", parameters)) != parameters:
             parameters = typed
-        return "__of__".join(re.sub(r"\W+", "_", x.replace("(anonymous namespace)", "anon")).strip("_") for x in (name, parameters))
+        inside = name.replace("(anonymous namespace)", "anon").replace("::", ".")  # `gt.tick` ends in the name `tick`, `gt.engine_tick` does not
+        return re.sub(r"[^\w.]+", "_", inside).strip("_") + "__of__" + re.sub(r"\W+", "_", parameters.replace("(anonymous namespace)", "anon")).strip("_")
 
     table = {m: readable(p, f) for m, p, f in zip(names, plain, full, strict=True)}
     return re.sub(r"\b_Z\w+", lambda m: table[m[0]], text)
@@ -182,10 +183,9 @@ def parse(assembly: str) -> dict[str, Code]:
             if _is_block(line):
                 lines.append(line)
                 continue
-            for symbol in _SYMBOL.findall(line):
-                if symbol in functions:
-                    code.calls.add(symbol)
-            lines.append(_written_out(line, data))
+            line = _written_out(line, data)
+            code.calls |= {symbol for symbol in _SYMBOL.findall(line) if symbol in functions}  # in a table of functions too
+            lines.append(line)
         code.lines = lines
         code.handlers = [x.replace(tables[name], "table") for x in data.get(tables[name], [])] if name in tables else []
     return functions
@@ -206,8 +206,9 @@ def _written_out(line: str, data: Mapping[str, list[str]], within: tuple[str, ..
 
 def _find(functions: Mapping[str, Code], name: str) -> str | None:
     """The symbol of a registered function: the macro calls its body NAME_body."""
-    wanted = re.compile(rf"(?:\w+_)?{name}(?:_body)?(?:__of__\w*)?$")
-    return next((x for x in functions if wanted.match(x)), None)
+    wanted = re.compile(rf"(?:[\w.]*\.)?{name}(_body)?(?:__of__\w*)?$")
+    found = [(m[1] is None, x) for x in functions if (m := wanted.match(x))]
+    return min(found, key=lambda one: one[0])[1] if found else None
 
 
 def compare(old: Mapping[str, Code], new: Mapping[str, Code], names: Iterable[str]) -> dict[str, str]:
@@ -297,6 +298,10 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
     parser.add_argument("files", nargs="*")
     options = parser.parse_args(argv)
     files = options.files or [x for x in _git("diff", "--name-only", options.base, "--", "src").decode().split() if x.endswith(".cpp") and (ROOT / x).exists()]
+    if not options.files:
+        headers = [x for x in _git("diff", "--name-only", options.base, "--", "include", "host").decode().split() if x.endswith(".hpp")]
+        if headers:
+            print(f"{len(headers)} header{'s' if len(headers) > 1 else ''} changed too: a source that only includes them is compared when it is named", file=sys.stderr)
     if not files:
         print("nothing to compare: no source differs from the commit", file=sys.stderr)
         return 2
