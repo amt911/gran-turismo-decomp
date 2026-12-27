@@ -20,9 +20,9 @@ using namespace structured;
 // Constructor: sets the vtable at self to 0x08CD76F8, runs 0x08AFAC58(self), then sets the vtable to 0x08CBF428.
 GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD76F8u);
+    self->f0 = 0x08CD76F8u;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

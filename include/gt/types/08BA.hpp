@@ -1327,15 +1327,14 @@ GT_STRUCT(Object_08BAD6DC_table_v2, 0x4) {
     GT_MEMBER(u32, f0, 0x0);
 };
 
-GT_STRUCT(Object_08BAD7F0_entry_v2, 0x34) {
-    GT_STRUCT_BEGIN(Object_08BAD7F0_entry_v2, 0x34)
+GT_STRUCT(Object_08BAD7F0_entry, 0x4) {
+    GT_STRUCT_BEGIN(Object_08BAD7F0_entry, 0x4)
     GT_MEMBER(Ptr<u32>, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(u32, f8, 0x8);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f10, 0x10);
-    GT_MEMBER(u32, f14, 0x14);
-    GT_MEMBER(Object_088845A0_second_array, f18, 0x18);
+};
+
+GT_STRUCT(Object_08BAD7F0_entry_v2, 0x4) {
+    GT_STRUCT_BEGIN(Object_08BAD7F0_entry_v2, 0x4)
+    GT_MEMBER(Ptr<u32>, f0, 0x0);
 };
 
 GT_STRUCT(Object_08BAD950, 0x4) {

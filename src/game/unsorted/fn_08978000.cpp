@@ -181,7 +181,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<Object_08977674> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CBB740u);
+        self->f0 = 0x08CBB740u;
         u32 member = self + 0x1ACu;
         member -= 4u;
         for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) gt_core_holder_destroy(game, member);

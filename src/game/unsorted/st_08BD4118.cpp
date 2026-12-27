@@ -1,7 +1,6 @@
 // Structured rewrites of functions from 08BD4118 on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/types/0892.hpp"
 #include "gt/types/08BD.hpp"
-#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BD.hpp"
@@ -72,17 +71,17 @@ GT_FUNCTION(0x08BDB598u, func_08BDB598, Void, (Game &game, Ptr<Object_08BDB598> 
 // entries at this + 0x1A0, +0x11C and +0x98 (downward), then tail-calls 0x08925F98(this).
 GT_FUNCTION(0x08BDD028u, func_08BDD028, Word, (Game &game, Ptr<Object_08920C68> self)) {
     Frame frame(game, 0x20u);
-    self->f0[0u].f0 = 0x08CC5EE0u;
+    self->f0 = 0x08CC5EE0u;
     for (u32 index = 0u; index < 3u; ++index) {
-        const Ptr<Object_08BDD028_entry> entry = address_of(self->f0[0x1A0u - index]);
+        const u32 entry = self + 0x1A0u - index * 0x2Cu;
         call_virtual(game, entry, 0u, {entry});
     }
     for (u32 index = 0u; index < 3u; ++index) {
-        const Ptr<Object_08BDD028_entry> entry = address_of(self->f0[0x11Cu - index]);
+        const u32 entry = self + 0x11Cu - index * 0x2Cu;
         call_virtual(game, entry, 0u, {entry});
     }
     for (u32 index = 0u; index < 3u; ++index) {
-        const Ptr<Object_08BDD028_entry> entry = address_of(self->f0[0x98u - index]);
+        const u32 entry = self + 0x98u - index * 0x2Cu;
         call_virtual(game, entry, 0u, {entry});
     }
     frame.close();

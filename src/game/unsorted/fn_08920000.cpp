@@ -205,21 +205,21 @@ GT_FUNCTION(0x08920BA8u, func_08920BA8, Void, (Game &game, Ptr<Object_08920BA8> 
 GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, Ptr<Object_08920C68> obj, u32 a1, Ptr<Object_0891FC34_3> a2, u32 a3)) {
     Frame frame(game, 0x30u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(obj), a1);
-    obj->f0[0u].f0 = 0x08CC5EE0u;
+    obj->f0 = 0x08CC5EE0u;
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i]));
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i + 3u]));
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i + 6u]));
 
-    obj->f0[0u].f8 = a3;
-    obj->f0[0u].fC = a2;
-    obj->f0[0u].f10 = 0.0f;
-    obj->f0[0u].f18 = 0u;
-    obj->f0[0u].f1C = 0u;
-    obj->f0[0u].f14 = 0u;
-    obj->f0[0u].f20 = 0.0f;
+    obj->f8 = a3;
+    obj->fC = a2;
+    obj->f10 = 0.0f;
+    obj->f18 = 0u;
+    obj->f1C = 0u;
+    obj->f14 = 0u;
+    obj->f20 = 0.0f;
     obj->f2C = 0u;
-    obj->f0[0u].f24 = 0u;
-    obj->f0[0u].f28 = 0u;
+    obj->f24 = 0u;
+    obj->f28 = 0u;
     obj->f30[0u] = 0u;
     obj->f30[3u] = 0u;
     obj->f30[1u] = 0u;
@@ -246,18 +246,18 @@ GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, Ptr<Object_08920C68> 
 GT_FUNCTION(0x08920E78u, func_08920E78, Void, (Game &game, Ptr<Object_08920C68> self, Ptr<Object_08920E78_1> a1, Ptr<Object_0891FC34_3> third, u32 fourth)) {
     Frame frame(game, 0x30u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
-    self->f0[0u].f0 = 0x08CC5EE0u;
+    self->f0 = 0x08CC5EE0u;
     for (const u32 offset : {0x40u, 0x6Cu, 0x98u, 0xC4u, 0xF0u, 0x11Cu, 0x148u, 0x174u, 0x1A0u}) (void)func_08926398(game, self + offset);
-    self->f0[0u].f8 = fourth;
-    self->f0[0u].fC = third;
-    self->f0[0u].f10 = 0.0f;
-    self->f0[0u].f18 = 0u;
-    self->f0[0u].f1C = 0u;
-    self->f0[0u].f14 = 0u;
-    self->f0[0u].f20 = 0.0f;
+    self->f8 = fourth;
+    self->fC = third;
+    self->f10 = 0.0f;
+    self->f18 = 0u;
+    self->f1C = 0u;
+    self->f14 = 0u;
+    self->f20 = 0.0f;
     self->f2C = 0u;
-    self->f0[0u].f24 = 0u;
-    self->f0[0u].f28 = 0u;
+    self->f24 = 0u;
+    self->f28 = 0u;
     self->f30[0u] = 0u;
     self->f30[3u] = 0u;
     self->f30[1u] = 0u;
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08920E78u, func_08920E78, Void, (Game &game, Ptr<Object_08920C68> 
 // resets the nine filters (three rows of three, 44 bytes apart, from +0x40 / +0xC4 / +0x148; virtual +0x10
 // with 0) and sets +0x1D0 = 1, +0x1CC = 5.
 GT_FUNCTION(0x08921088u, func_08921088, Void, (Game &game, Ptr<Object_08920C68> self)) {
-    if (word(game, self->f0[0u].fC + 580u) == 0u) {
+    if (self->fC->f244 == 0u) {
         for (u32 at = 16u; at <= 60u; at += 4u) put(game, self + at, 0u);
     }
     {

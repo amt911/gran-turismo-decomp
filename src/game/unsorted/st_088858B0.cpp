@@ -81,15 +81,15 @@ GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1
 // +0xC, stores vtable 0x08CBF428 (also left in v0).
 GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC16E8u);
+    self->f0 = 0x08CC16E8u;
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
-    const Ptr<Object_088737EC> held = word(game, self + 0xCu);
+    const Ptr<Object_088737EC> held = self->fC;
     if (held != 0u) {
         func_08885CEC(game, held);
         func_08B64654(game, held);
     }
-    put(game, self + 0xCu, 0u);
-    put(game, self, 0x08CBF428u);
+    self->fC = 0u;
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

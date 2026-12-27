@@ -245,7 +245,7 @@ GT_FUNCTION(0x0889DD74u, func_0889DD74, Word, (Game &game, Ptr<Object_0889DB2C> 
 // The member at a0+0x3698, or null when its word at +8 is zero.
 GT_FUNCTION(0x0889DD7Cu, func_0889DD7C, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
     const Ptr<Object_0886FA90> member = address_of(a0->f3698);
-    const Ptr<Object_0886AF24> content = word(game, member + 0x8u);
+    const Ptr<Object_0886AF24> content = member->f8;
     return content != 0u ? member.address : 0u;
 }
 
@@ -253,16 +253,16 @@ GT_FUNCTION(0x0889DD8Cu, func_0889DD8C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x0889DD94u, func_0889DD94, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DB3C_1> a1, Ptr<Object_08899D84> a2)) {
-    func_0889DB3C(game, a0 + 0x4u, a1, a2);
+    func_0889DB3C(game, address_of(a0->f4), a1, a2);
 }
 
 GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> a0, u32 a1, Ptr<Object_0889DBAC_2> a2)) {
-    func_0889DBAC(game, a0 + 0x4u, a1, a2);
+    func_0889DBAC(game, address_of(a0->f4), a1, a2);
 }
 
 // func_08BAE05C with other constants:
 GT_FUNCTION(0x0889DDB4u, func_0889DDB4, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
-    const Ptr<Object_0889DB2C> next_a0 = a0 + (4u);
+    const Ptr<Object_0889DB2C> next_a0 = address_of(a0->f4);
     {
                   Frame frame(game, 0x10u);
                   {
@@ -273,7 +273,7 @@ GT_FUNCTION(0x0889DDB4u, func_0889DDB4, Word, (Game &game, Ptr<Object_0889DD7C> 
 }
 
 GT_FUNCTION(0x0889DDD0u, func_0889DDD0, Word, (Game &game, Ptr<Object_0889DD7C> a0, u32 a1)) {
-    return func_0889DD54(game, a0 + 0x4u, a1);
+    return func_0889DD54(game, address_of(a0->f4), a1);
 }
 
 GT_FUNCTION(0x0889DDD8u, func_0889DDD8, Word, (Game &game, Ptr<Object_0889DD7C>)) {
@@ -282,7 +282,7 @@ GT_FUNCTION(0x0889DDD8u, func_0889DDD8, Word, (Game &game, Ptr<Object_0889DD7C>)
 
 // func_0888EB6C with other constants:
 GT_FUNCTION(0x0889DDE0u, func_0889DDE0, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
-    return func_0889DD74(game, a0 + 0x4u);
+    return func_0889DD74(game, address_of(a0->f4));
 }
 
 // func_08926AB8 with other constants:
@@ -299,7 +299,7 @@ GT_FUNCTION(0x0889DDE8u, func_0889DDE8, Void, (Game &game, Ptr<Object_0889DB2C> 
 }
 
 GT_FUNCTION(0x0889DE10u, func_0889DE10, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DDE8_1> a1)) {
-    func_0889DDE8(game, a0 + 0x4u, a1);
+    func_0889DDE8(game, address_of(a0->f4), a1);
 }
 
 // func_0889DE18(this): func_0889B5E8(+0x28), then func_08911780(+0x30).

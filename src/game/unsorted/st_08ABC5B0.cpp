@@ -77,9 +77,9 @@ GT_FUNCTION(0x08ABDFFCu, func_08ABDFFC, Void, (Game &game)) {
 // self+0x1C, calls 0x08B28DCC, 0x08ABF694 and the heap lock on self+0x11C, fills each row's first word with value, then unlocks.
 GT_FUNCTION(0x08ABF30Cu, func_08ABF30C, Void, (Game &game, Ptr<Object_08869CCC_1> self, u32 value)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CD6390u);
-    put_float(game, self + 8u, 1.0f);
-    put(game, self + 4u, 0u);
+    self->f0 = 0x08CD6390u;
+    self->f8 = 1.0f;
+    self->f4 = 0u;
     const Ptr<Object_08ABEAEC_slot_base> table = address_of(self->f1C);
     for (u32 row = 0u; row < 0x10u; ++row) {
         for (u32 column = 0u; column < 4u; ++column) put(game, table + 0x10u * row + 4u * column, 0u);

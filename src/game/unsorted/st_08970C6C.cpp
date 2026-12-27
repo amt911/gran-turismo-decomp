@@ -265,22 +265,22 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
         bits->f4 = 0u;
         bits->f0 = fresh;
     }
-    const u32 method = word(game, word(game, self) + 0x110u);
+    const u32 method = self->f0->f110;
     const u32 first_constant = word(game, 0x08CDE764u);
     const u32 second_constant = word(game, 0x08CDE760u);
     // The address high half of the second constant is still in the second argument register at this call.
     const Ptr<Object_089A94B8> handle = call_pointer(game, method, {self, 0x08CE0000u}).v0;
-    put(game, self + 0x180u, handle);
+    self->f180 = handle;
     gt_core_object_retain(game, handle);
-    const Ptr<Object_089A94B8> current = word(game, self + 0x180u);
+    const Ptr<Object_089A94B8> current = self->f180;
     put(game, frame.at(8u), first_constant);
     put(game, frame.at(0xCu), second_constant);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     func_089A94B8(game, current, frame.at(0u));
-    const Ptr<Object_089A94B8> object = word(game, self + 0x180u);
+    const Ptr<Object_089A94B8> object = self->f180;
     result = call_virtual(game, object, 0x18Cu, {object}).v0;
-    self->f1B4 = 0u;
+    put8(game, self + 0x1B4u, 0u);
     return result;
 }
 

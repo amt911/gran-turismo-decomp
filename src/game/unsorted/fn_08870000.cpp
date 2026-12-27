@@ -528,17 +528,17 @@ GT_FUNCTION(0x08873260u, func_08873260, Void, (Game &game, Ptr<Object_08872150> 
 // runs 0x08AF484C(+0xC), then leaves 0x08CBF428 in both +0 and v0.
 GT_FUNCTION(0x0887336Cu, func_0887336C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self + 0xCu, 0x08CBFA2Cu);
-    put(game, self, 0x08CBFA00u);
-    const u32 member = self->f60;  // s1 + 4: s1 is the object's +0x5C
+    self->fC = 0x08CBFA2Cu;
+    self->f0 = 0x08CBFA00u;
+    const u32 member = self->f18[2u].f10;  // s1 + 4: s1 is the object's +0x5C
     if (member != 0u) {
-        call_virtual(game, member, 0u, {member, self->f5C});
-        self->f60 = 0u;
-        self->f5C = 0u;
+        call_virtual(game, member, 0u, {member, self->f18[2u].fC});
+        self->f18[2u].f10 = 0u;
+        self->f18[2u].fC = 0u;
     }
-    put(game, self + 0xCu, 0x08CD7310u);
+    self->fC = 0x08CD7310u;
     func_08AF484C(game, self + 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

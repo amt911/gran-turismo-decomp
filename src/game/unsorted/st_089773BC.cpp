@@ -3,6 +3,7 @@
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -66,7 +67,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<Object_08977674> 
     u32 method;
     {
         Frame frame(game, 0x20u);
-        const u32 busy = self->f1B4;
+        const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
         const u32 enabled = Ptr<Object_0897767C_target>(target)->f6E;
@@ -113,7 +114,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
     u32 method;
     {
         Frame frame(game, 0x20u);
-        const u32 busy = self->f1B4;
+        const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
         const u32 enabled = Ptr<Object_089777E0_target>(target)->f6E;

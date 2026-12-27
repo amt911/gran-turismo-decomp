@@ -30,7 +30,7 @@ static u32 build_blend_726(Game &game, u32 self, u32 first, u32 second, float we
 
 // Passes the question to the object at +0x18 of a0, or answers 0.0 without one.
 GT_FUNCTION(0x088A3F70u, func_088A3F70, Float, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> object = a0->f0[0u].f18;
+    const Ptr<Car> object = a0->f18;
     if (object != 0u) return func_0893BE10(game, object);
     return 0.0f;
 }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088A3F98u, func_088A3F98, Void, (Game &game, Ptr<Object_088A3654> 
 // Runs 0x088A5F60 on the member at +8 of a0 and, when that is not 0, 0x088A3FF0 on a0. Returns the first result.
 GT_FUNCTION(0x088A4068u, func_088A4068, Void, (Game &game, Ptr<Object_088A3654> self, Ptr<Object_088A4068_1> a1)) {
     Frame frame(game, 0x10u);
-    const u32 result = func_088A5F60(game, self + 8u, a1);
+    const u32 result = func_088A5F60(game, address_of(self->f8), a1);
     if (result != 0u) func_088A3FF0(game, self);
 }
 

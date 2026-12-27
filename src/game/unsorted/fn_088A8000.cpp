@@ -283,14 +283,14 @@ GT_FUNCTION(0x088A8D4Cu, func_088A8D4C, Void, (Game &game, Ptr<Object_08899D84> 
 GT_FUNCTION(0x088A8DE0u, func_088A8DE0, Word, (Game &game, Ptr<Object_08899D84> a0)) {
     const Ptr<Object_088A3654> object = a0->f8;
     Frame frame(game, 0x10u);
-    return call_pointer(game, word(game, object->f0[0u].f0 + 0x84u), {object}).v0;
+    return call_pointer(game, word(game, object->f0[0u] + 0x84u), {object}).v0;
 }
 
 // func_088A8E08(o): the virtual +0x64 of the object at o + 8.
 GT_FUNCTION(0x088A8E08u, func_088A8E08, Word, (Game &game, Ptr<Object_08899D84> a0)) {
     const Ptr<Object_088A3654> inner = a0->f8;
     Frame frame(game, 0x10u);
-    return call_pointer(game, word(game, inner->f0[0u].f0 + 100u), {inner}).v0;
+    return call_pointer(game, word(game, inner->f0[0u] + 100u), {inner}).v0;
 }
 
 // func_088A8E30(this) -> the float at +0x30 (halved when func_08956530(the object at +0xC) holds), 0.0
@@ -480,7 +480,7 @@ GT_FUNCTION(0x088A9524u, func_088A9524, Word, (Game &game, Ptr<Object_08899D84> 
 GT_FUNCTION(0x088A9570u, func_088A9570, Word, (Game &game, Ptr<Object_08899D84> a0, Ptr<u8> out)) {
     const Ptr<Object_088A3654> object = a0->f8;
     Frame frame(game, 0x10u);
-    const u32 value = call_pointer(game, word(game, object->f0[0u].f0 + 0xBCu), {object}).v0;
+    const u32 value = call_pointer(game, word(game, object->f0[0u] + 0xBCu), {object}).v0;
     *out = static_cast<u8>(value);
     return value;
 }

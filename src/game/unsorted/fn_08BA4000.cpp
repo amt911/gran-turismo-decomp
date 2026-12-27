@@ -480,12 +480,12 @@ GT_FUNCTION(0x08BA4E0Cu, func_08BA4E0C, Void, (Game &game, Ptr<Object_08BA4BE4> 
 }
 
 GT_FUNCTION(0x08BA4E1Cu, func_08BA4E1C, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    put(game, a0, 0x08CBF428u);
+    a0->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08BA4E2Cu, func_08BA4E2C, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     func_08B64654(game, self);
 }
 
@@ -500,12 +500,12 @@ GT_FUNCTION(0x08BA4E4Cu, func_08BA4E4C, Void, (Game &game, Ptr<Object_08BA4DC8> 
 }
 
 GT_FUNCTION(0x08BA4E5Cu, func_08BA4E5C, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    put(game, a0, 0x08CBF428u);
+    a0->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08BA4E6Cu, func_08BA4E6C, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     func_08B64654(game, self);
 }
 
@@ -693,8 +693,8 @@ GT_FUNCTION(0x08BA57D0u, func_08BA57D0, Void, (Game &game, u32 a0)) {
 
 // Thunk for the base at -4: sets its two vtables and goes on with func_08B64654.
 GT_FUNCTION(0x08BA57D8u, func_08BA57D8, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
-    put(game, self + 0x4u, 0x08CC16A0u);
+    self->f0 = 0x08CBF428u;
+    self->f4 = 0x08CC16A0u;
     func_08B64654(game, self);
 }
 
@@ -732,8 +732,8 @@ GT_FUNCTION(0x08BA5910u, func_08BA5910, Void, (Game &game, u32 a0)) {
 
 // func_08BA57D0 with other constants:
 GT_FUNCTION(0x08BA5918u, func_08BA5918, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
-    put(game, self + 0x4u, 0x08CC16A0u);
+    self->f0 = 0x08CBF428u;
+    self->f4 = 0x08CC16A0u;
     func_08B64654(game, self);
 }
 

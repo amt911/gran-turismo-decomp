@@ -1,5 +1,6 @@
 // Functions that share the helpers of this file.
 #include "gt/types/0887.hpp"
+#include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
@@ -161,14 +162,14 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
     constexpr u32 kScale = 0x08CDDD68u;
-    const Ptr<Object_08920064_result> owner = word(game, self->f0[0u].fC + 0x244u);
+    const Ptr<Object_08920064_result> owner = self->fC->f244;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
-    func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), address_of(self->f0[0u].f10));
+    func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
     copy(at(0x4Cu), at(0x3Cu));
     func_08B4A6D4(game, at(0x4Cu), float_at(game, kScale));
     copy(at(0x1Cu), at(0x4Cu));
     copy(at(0x5Cu), at(0x4Cu));
-    func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), address_of(self->f0[0u].f20));
+    func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), address_of(self->f20));
     copy(at(0x2Cu), at(0x1Cu));
     func_08B4A6D4(game, at(0x2Cu), float_at(game, kScale));
     copy(at(0xCu), at(0x2Cu));
@@ -226,10 +227,10 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
         for (u32 i = 0u; i < 12u; i += 4u) put(game, at(i), 0u);
         self->f1D0 = 0u;
     }
-    const u32 view = func_089260EC(game, self->f0[0u].fC);
+    const u32 view = func_089260EC(game, pointer_cast<Object_089260EC>(self->fC));
     if (call_virtual(game, view, 8u, {view, 2u}).v0 != 0u) return;
     if (call_virtual(game, view, 8u, {view, 4u}).v0 != 0u) return;
-    if (self->f0[0u].f8 != 1u) {
+    if (self->f8 != 1u) {
         const float lateral = float_at(game, at(8u));
         const float pitch_in = hot::psp_mul(lateral, std::bit_cast<float>(0xC0060A92u));
         float yaw_in = 0.0f;

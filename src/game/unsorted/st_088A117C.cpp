@@ -50,7 +50,7 @@ GT_FUNCTION(0x088A37B0u, func_088A37B0, Word, (Game &game, Ptr<Object_088A3654> 
     func_088AB024(game, body);
     func_088AAC74(game, body, second, third);
     func_088AAAE8(game, body, fourth);
-    func_088AAE08(game, body, first, self + 8u);
+    func_088AAE08(game, body, first, address_of(self->f8));
     return 1u;
 }
 

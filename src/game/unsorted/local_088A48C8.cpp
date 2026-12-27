@@ -30,7 +30,7 @@ u32 call_with_v0(Game &game, u32 target, u32 v0, std::initializer_list<u32> argu
 GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> self)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_088A7C14> field = self + 0x318u;
-    self->f0[0u].f0 = 0x08CC29A8u;
+    self->f0[0u] = 0x08CC29A8u;
     func_088A3750(game, self);
     field->f0 = 0x08CC2C30u;
     field->f4[0u].f0 = 0x08CC2C4Cu;
@@ -54,17 +54,17 @@ GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> 
     self->f20.f4 = 0x08CC2DDCu;
     for (u32 index = 0u; index != 4u; index += 1u) {
         const Ptr<Object_088A48C8_object> object = self + 0x158u - index * 0xCu;
-        call_with_v0(game, word(game, object->f0[0u]), object, {object});
+        call_with_v0(game, object->f0->f0, object, {object});
     }
     for (u32 index = 0u; index != 4u; index += 1u) {
-        const Ptr<Object_088A48C8_object_v2> object = address_of(self->f0[0x118u - index]);
+        const Ptr<Object_088A48C8_object_v2> object = self + 0x118u - index * 0x1Cu;
         call_with_v0(game, object->f0->f0, object, {object});
     }
     self->f20.f0 = 0x08CBF428u;
     self->f20.f4 = 0x08CC16A0u;
-    self->f0[0u].f10 = 0x08CC2AD8u;  // the delay slot of the next call
-    func_088A7548(game, self + 8u);
-    self->f0[0u].f0 = 0x08CC2AE8u;
+    self->f10 = 0x08CC2AD8u;  // the delay slot of the next call
+    func_088A7548(game, address_of(self->f8));
+    self->f0[0u] = 0x08CC2AE8u;
     func_08B64654(game, self);
 }
 

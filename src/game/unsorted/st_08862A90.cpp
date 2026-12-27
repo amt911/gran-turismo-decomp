@@ -251,7 +251,7 @@ GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> 
         const Ptr<Object_08869CCC_1> again = owner->f1BC;
         call_virtual(game, again, 0x30u, {again, 0u});
         last = owner->f1C0;
-        const Ptr<Object_08869254_table> table = word(game, last);
+        const Ptr<Object_08869254_table> table = last->f0;
         target = table->f30;
     }
     call_address(game, target, {last, 0u});

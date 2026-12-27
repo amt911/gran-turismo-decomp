@@ -741,16 +741,16 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     func_08866908(game);
     Ptr<Object_08869CCC_1> resource = func_08ABF3CC(game, 0x08C9F5ACu, 8u);
     self->f90 = resource;
-    u32 method = word(game, word(game, resource) + 0xCu);
+    u32 method = resource->f0->fC;
     put(game, frame.at(0x20u), self + 0x3F80u);
     call_pointer(game, method, {resource});
     resource = func_08ABF3CC(game, 0x08C9F5C8u, 8u);
     self->f94 = resource;
-    call_pointer(game, word(game, word(game, resource) + 0xCu), {resource});
+    call_pointer(game, resource->f0->fC, {resource});
     resource = self->f94;
-    call_pointer(game, word(game, word(game, resource) + 0x30u), {resource, 0u});
+    call_pointer(game, resource->f0->f30, {resource, 0u});
     resource = self->f90;
-    call_pointer(game, word(game, word(game, resource) + 0x30u), {resource, 0u});
+    call_pointer(game, resource->f0->f30, {resource, 0u});
 
     u32 created = static_cast<u32>(func_08B62344(game, 0x110u));
     func_0890BD30(game, created);

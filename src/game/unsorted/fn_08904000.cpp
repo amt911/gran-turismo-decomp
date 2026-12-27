@@ -77,13 +77,13 @@ GT_FUNCTION(0x08904E08u, func_08904E08, Float, (Game &game, Ptr<Object_08903350>
         const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, cursor + self->f64)))));
         const Ptr<Object_08905000_3> a = base + index * 40u;
         const u32 next = index + 1u;
-        const Ptr<Object_08905000_3> b = (next == limit ? 0u : next * 40u) + base;
+        const Ptr<Object_08904E08_b> b = (next == limit ? 0u : next * 40u) + base;
         const Ptr<Object_08905594_2> a_c = address_of(a->fC);
-        const Ptr<Object_08905594_2> b_c = address_of(b->fC);
+        const Ptr<Object_08904E08_b_c> b_c = address_of(b->fC);
         float f0;
         if (func_08905594(game, frame.at(0u), pointer_cast<Object_08905000_2>(p), address_of(a->f0), address_of(b->f0), pointer_cast<Vector3>(a_c), pointer_cast<Vector3>(b_c)) == 0u) {
             f0 = float_at(game, frame.at(8u));
-            if (func_08905594(game, frame.at(0u), pointer_cast<Object_08905000_2>(p), a_c, b_c, address_of(a->f18), address_of(b->f18)) == 0u) continue;
+            if (func_08905594(game, frame.at(0u), pointer_cast<Object_08905000_2>(p), a_c, address_of(b_c->f0), address_of(a->f18), address_of(b->f18)) == 0u) continue;
             f0 = float_at(game, frame.at(8u));
         } else {
             f0 = float_at(game, frame.at(8u));

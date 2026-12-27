@@ -743,12 +743,12 @@ GT_FUNCTION(0x08B8E360u, func_08B8E360, Void, (Game &game, Ptr<Object_08B8E360> 
 }
 
 GT_FUNCTION(0x08B8E3A8u, func_08B8E3A8, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    put(game, a0, 0x08CBF428u);
+    a0->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08B8E3B8u, func_08B8E3B8, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     func_08B64654(game, self);
 }
 
@@ -1027,12 +1027,12 @@ GT_FUNCTION(0x08B8EC54u, func_08B8EC54, Void, (Game &game, Ptr<Object_08B8E338> 
 }
 
 GT_FUNCTION(0x08B8EC64u, func_08B8EC64, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    put(game, a0, 0x08CBF428u);
+    a0->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08B8EC74u, func_08B8EC74, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     func_08B64654(game, self);
 }
 

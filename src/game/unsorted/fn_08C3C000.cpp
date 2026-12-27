@@ -248,35 +248,35 @@ GT_FUNCTION(0x08C3C56Cu, func_08C3C56C, Void, (Game &game, Ptr<Object_08C3C55C> 
 }
 
 GT_FUNCTION(0x08C3C57Cu, func_08C3C57C, Void, (Game &game, Ptr<Object_08869CCC_1> a0, float f0)) {
-    put(game, a0 + 0x00000008u, std::bit_cast<u32>(f0));
+    a0->f8 = f0;
 }
 
 // Stores a2 into slot `index` (below 4) of the word array at +0xC.
 GT_FUNCTION(0x08C3C584u, func_08C3C584, Word, (Game &game, Ptr<Object_08869CCC_1> a0, u32 index, u32 a2)) {
     const u32 entry = index * 4u + a0;
-    if (index < 4u) put(game, entry + 0xCu, a2);
+    if (index < 4u) a0->fC[index] = a2;
     return entry;
 }
 
 GT_FUNCTION(0x08C3C5A0u, func_08C3C5A0, Float, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    return float_at(game, self + 8u);
+    return self->f8;
 }
 
 // func_0886A9A0 with other constants:
 GT_FUNCTION(0x08C3C5A8u, func_08C3C5A8, Word, (Game &game, Ptr<Object_08869CCC_1> a0, u32 a1)) {
-    return a1 < 4u ? word(game, a0 + a1 * 4u + 12u) : 0u;
+    return a1 < 4u ? u32(a0->fC[a1]) : 0u;
 }
 
 GT_FUNCTION(0x08C3C5C8u, func_08C3C5C8, Void, (Game &game, Ptr<Object_08869CCC_1> self, u32 value)) {
-    put(game, self + 4u, value);
+    self->f4 = value;
 }
 
 GT_FUNCTION(0x08C3C5D0u, func_08C3C5D0, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    return word(game, self + 4u);
+    return self->f4;
 }
 
 GT_FUNCTION(0x08C3C5D8u, func_08C3C5D8, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    return word(game, self + 4u);
+    return self->f4;
 }
 
 GT_FUNCTION(0x08C3C5E0u, func_08C3C5E0, Word, (Game &game, Ptr<u32> self)) {
@@ -1354,8 +1354,8 @@ GT_FUNCTION(0x08C3E380u, func_08C3E380, Void, (Game &game, Ptr<Object_08AD6A00> 
         destination->f4 = value;
     }
     if (size == first_child) {
-        const u32 key = base[size - 8u].f0;
-        const u32 value = base[size - 4u].f0;
+        const u32 key = word(game, base + 8u * size - 8u);
+        const u32 value = word(game, base + 8u * size - 4u);
         const Ptr<Object_08AD6A00> destination = base + 8u * previous;
         destination->f0 = key;
         chosen = size - 1u;

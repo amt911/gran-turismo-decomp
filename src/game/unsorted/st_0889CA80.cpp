@@ -1,6 +1,5 @@
 // Structured rewrites of functions from 0889CA80 on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/types/0889.hpp"
-#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0891.hpp"
@@ -79,12 +78,12 @@ GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> 
 
 // Forwards to 0x0889DC3C on the member at a0 + 4, with the byte arguments masked.
 GT_FUNCTION(0x0889DDA4u, func_0889DDA4, Word, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DC3C_1> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)) {
-    return func_0889DC3C(game, a0 + 4u, a1, a2, a3 & 0xFFu, a4 & 0xFFu, a5, a6);
+    return func_0889DC3C(game, address_of(a0->f4), a1, a2, a3 & 0xFFu, a4 & 0xFFu, a5, a6);
 }
 
 // Forwards to 0x0889E01C on the member at a0 + 4, with the fifth argument cut to a byte.
 GT_FUNCTION(0x0889E24Cu, func_0889E24C, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_08881E10_1> a1, u32 a2, u32 a3, u32 a4)) {
-    func_0889E01C(game, a0 + 4u, a1, a2, a3, a4 & 0xFFu);
+    func_0889E01C(game, address_of(a0->f4), a1, a2, a3, a4 & 0xFFu);
 }
 
 // index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the

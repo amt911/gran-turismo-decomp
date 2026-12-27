@@ -75,7 +75,7 @@ GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
 GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
     Frame frame(game, 0x10u);
-    const Ptr<Car> member = a0->f0[0u].f18;
+    const Ptr<Car> member = a0->f18;
     if (member == 0u) return -1.0f;
     const float value = func_08945EF8(game, member, a1);
     return value / 1000.0f;

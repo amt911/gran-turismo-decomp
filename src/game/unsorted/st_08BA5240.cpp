@@ -82,15 +82,15 @@ GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Sets the object's two vtable pointers (thunk for the base at -4).
 GT_FUNCTION(0x08BA57B4u, func_08BA57B4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    put(game, object, 0x08CBF428u);
-    put(game, object + 4u, 0x08CC16A0u);
+    object->f0 = 0x08CBF428u;
+    object->f4 = 0x08CC16A0u;
     return 0x08CBF428u;
 }
 
 // Sets the object's two vtable pointers.
 GT_FUNCTION(0x08BA58F4u, func_08BA58F4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    put(game, object, 0x08CBF428u);
-    put(game, object + 4u, 0x08CC16A0u);
+    object->f0 = 0x08CBF428u;
+    object->f4 = 0x08CC16A0u;
     return 0x08CBF428u;
 }
 

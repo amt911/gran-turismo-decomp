@@ -1448,7 +1448,7 @@ GT_FUNCTION(0x0889B6B0u, func_0889B6B0, Void, (Game &game, Ptr<Object_0889B6B0> 
 // The element of this->ptr18 at index i (a1): 0 / 0.0 without ptr18.
 // func_088A3EB8 -> whether its byte at +0x10C is set; func_088A3F40 / func_088A3F10 -> its float at +0x3C / +0x24.
 GT_FUNCTION(0x088A3EB8u, func_088A3EB8, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     u32 result = 0u;
     if (owner != 0u) {
         Frame frame(game, 0x10u);
@@ -1458,7 +1458,7 @@ GT_FUNCTION(0x088A3EB8u, func_088A3EB8, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 GT_FUNCTION(0x088A3F10u, func_088A3F10, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     float result = 0.0f;
     if (owner != 0u) {
         Frame frame(game, 0x10u);
@@ -1468,7 +1468,7 @@ GT_FUNCTION(0x088A3F10u, func_088A3F10, Float, (Game &game, Ptr<Object_088A3654>
 }
 
 GT_FUNCTION(0x088A3F40u, func_088A3F40, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     float result = 0.0f;
     if (owner != 0u) {
         Frame frame(game, 0x10u);

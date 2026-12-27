@@ -135,11 +135,11 @@ GT_FUNCTION(0x088A386Cu, func_088A386C, Void, (Game &game, Ptr<Object_088A3654> 
     if (flag == 0u) return;
     const Ptr<Object_088AA698> part = object + 0x270u;
     const Ptr<Object_088A7C14> other_part = object + 0x318u;
-    func_08955290(game, object->f0[0u].f18, frame.at(0u));
-    const float x = func_08955260(game, object->f0[0u].f18);
-    const float y = func_08955284(game, object->f0[0u].f18);
-    const float z = func_0895526C(game, object->f0[0u].f18);
-    const float w = func_08955284(game, object->f0[0u].f18);
+    func_08955290(game, object->f18, frame.at(0u));
+    const float x = func_08955260(game, object->f18);
+    const float y = func_08955284(game, object->f18);
+    const float z = func_0895526C(game, object->f18);
+    const float w = func_08955284(game, object->f18);
     func_088AAAE0(game, part, frame.at(0u), x, y, z, w);
     func_088A8420(game, pointer_cast<Object_088A8420>(other_part));
     const u32 state = func_088AA758(game, part);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
 // of four members and leaves the base vtables behind.
 GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> self)) {
     Frame frame(game, 0x30u);
-    self->f0[0u].f0 = 0x08CC29A8u;
+    self->f0[0u] = 0x08CC29A8u;
     func_088A3750(game, self);
     self->f20.f190.f0.fC8[40u] = float_of(0x08CC2C30u);
     self->f20.f190.f0.fC8[41u] = float_of(0x08CC2C4Cu);
@@ -228,9 +228,9 @@ GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> 
     }
     self->f20.f0 = 0x08CBF428u;
     self->f20.f4 = 0x08CC16A0u;
-    self->f0[0u].f10 = 0x08CC2AD8u;
-    func_088A7548(game, self + 8u);
-    self->f0[0u].f0 = 0x08CC2AE8u;
+    self->f10 = 0x08CC2AD8u;
+    func_088A7548(game, address_of(self->f8));
+    self->f0[0u] = 0x08CC2AE8u;
     return 0x08CC2AE8u;
 }
 

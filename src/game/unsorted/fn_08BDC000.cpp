@@ -598,24 +598,24 @@ GT_FUNCTION(0x08BDCFF4u, func_08BDCFF4, Void, (Game &game, Ptr<Object_0891FC94> 
 GT_FUNCTION(0x08BDD140u, func_08BDD140, Void, (Game &game, Ptr<Object_08920C68> self)) {
     {
         Frame frame(game, 0x20u);
-        self->f0[0u].f0 = 0x08CC5EE0u;
+        self->f0 = 0x08CC5EE0u;
         if (self + 0x148u != 0u && self + 0x1CCu != self + 0x148u) {
             for (u32 index = 0u; index < 3u; ++index) {
-                const Ptr<Object_08BDD028_entry> slot = address_of(self->f0[0x1A0u - index]);
+                const Ptr<Object_08BDD140_slot> slot = self + 0x1A0u - index * 0x2Cu;
                 call_pointer(game, *slot->f0, {slot});
             }
         }
         const Ptr<Object_08926398> second_end = address_of(self->f40[3u]);
         if (second_end != 0u && second_end != self + 0x148u) {
             for (u32 index = 0u; index < 3u; ++index) {
-                const Ptr<Object_08BDD028_entry> slot = address_of(self->f0[0x11Cu - index]);
+                const Ptr<Object_08BDD140_slot_v2> slot = self + 0x11Cu - index * 0x2Cu;
                 call_pointer(game, *slot->f0, {slot});
             }
         }
         const Ptr<Object_08926398> third_end = address_of(self->f40[0u]);
         if (third_end != 0u && third_end != second_end) {
             for (u32 index = 0u; index < 3u; ++index) {
-                const Ptr<Object_08BDD028_entry> slot = address_of(self->f0[0x98u - index]);
+                const Ptr<Object_08BDD140_slot_v3> slot = self + 0x98u - index * 0x2Cu;
                 call_pointer(game, *slot->f0, {slot});
             }
         }

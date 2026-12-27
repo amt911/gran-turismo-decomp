@@ -65,7 +65,7 @@ using namespace st_08B35DDC;
 // Stores the color of the object at self + 8 in self + 0x2FC, fills the 0x80-byte buffer at self + 0x1E8 and points self + 0x30 at that object.
 GT_FUNCTION(0x088A3FF0u, func_088A3FF0, Void, (Game &game, Ptr<Object_088A3654> self)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_0881AFA0_1> inner = self + 8u;
+    const Ptr<Object_0881AFA0_1> inner = address_of(self->f8);
     const u32 color = CarParameter_color(game, inner);
     bits(self->f20.f190.f0.fC8[33u]) = color;
     func_088A60E8(game, inner, self + 0x1E8u, 0x80u);

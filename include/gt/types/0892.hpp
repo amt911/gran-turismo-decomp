@@ -127,7 +127,16 @@ GT_STRUCT(Object_08920BA8, 0xf8) {
 
 GT_STRUCT(Object_08920C68, 0x1d4) {
     GT_STRUCT_BEGIN(Object_08920C68, 0x1d4)
-    GT_MEMBER(Object_08BDD028_entry[1], f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, f8, 0x8);
+    GT_MEMBER(Ptr<Object_0891FC34_3>, fC, 0xc);
+    GT_MEMBER(float, f10, 0x10);
+    GT_MEMBER(u32, f14, 0x14);
+    GT_MEMBER(u32, f18, 0x18);
+    GT_MEMBER(u32, f1C, 0x1c);
+    GT_MEMBER(float, f20, 0x20);
+    GT_MEMBER(u32, f24, 0x24);
+    GT_MEMBER(u32, f28, 0x28);
     GT_MEMBER(u32, f2C, 0x2c);
     GT_MEMBER(u32[4], f30, 0x30);
     GT_MEMBER(Object_08926398[9], f40, 0x40);

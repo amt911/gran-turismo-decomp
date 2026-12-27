@@ -34,23 +34,23 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
         }
         const Ptr<Object_0886FA90> member = address_of(self->f54);
         const u32 first_array = self + 0xDCu;
-        put(game, self + 0x54u, 0x08CC2590u);
-        put(game, member + 4u, 0x08CC26B4u);
+        self->f54.f0 = 0x08CC2590u;
+        member->f4 = 0x08CC26B4u;
         if (first_array != 0u) {
             for (u32 element = self + 0x12Cu; element != first_array;) {
                 element -= 0x14u;
                 call_virtual(game, element, 0u, {element});
             }
         }
-        const Ptr<Object_088845A0_second_array> second_array = member + 0x18u;
+        const Ptr<Object_088845A0_second_array> second_array = address_of(member->f18[0u]);
         if (second_array != 0u) {
             for (u32 element = member + 0x88u; element != second_array;) {
                 element -= 0x1Cu;
                 call_virtual(game, element, 0u, {element});
             }
         }
-        put(game, member, 0x08CBF428u);
-        put(game, member + 4u, 0x08CC16A0u);
+        member->f0 = 0x08CBF428u;
+        member->f4 = 0x08CC16A0u;
         block = self->f50;
         if (block == 0u) return 0x08CBF428u;
         if (!count_down(game, block + 4u)) return 1u;

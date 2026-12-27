@@ -56,13 +56,13 @@ GT_FUNCTION(0x088A3750u, func_088A3750, Word, (Game &game, Ptr<Object_088A3654> 
     const Ptr<Object_088AA698> part = self + 0x270u;
     func_088AB024(game, part);
     func_088AA698(game, part);
-    self->f0[0u].f18 = 0u;
+    self->f18 = 0u;
     return 1u;
 }
 
 // Returns the float from the object at this+0x18 via 0x08945F2C, or -1.0f when there is none.
 GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> object = a0->f0[0u].f18;
+    const Ptr<Car> object = a0->f18;
     if (object != 0u) return func_08945F2C(game, object, a1);
     return -1.0f;
 }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> 
 // Returns the sign bit of the signed byte at +0x2F of 0x0893C780(object at this+0x18), or 0 when there is no object.
 GT_FUNCTION(0x088A3E80u, func_088A3E80, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
     Frame frame(game, 0x10u);
-    const Ptr<Car> member = a0->f0[0u].f18;
+    const Ptr<Car> member = a0->f18;
     u32 result = 0u;
     if (member != 0u) {
         const Ptr<Object_088A3E80_object> object = func_0893C780(game, member, a1);

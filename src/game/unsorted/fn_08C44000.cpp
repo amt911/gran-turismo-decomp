@@ -129,12 +129,12 @@ GT_FUNCTION(0x08C446B0u, func_08C446B0, Void, (Game &game, Ptr<Object_08AFA88C> 
 }
 
 GT_FUNCTION(0x08C446F0u, func_08C446F0, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    put(game, a0, 0x08CBF428u);
+    a0->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     func_08B64654(game, self);
 }
 

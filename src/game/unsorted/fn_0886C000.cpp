@@ -57,7 +57,7 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> 
     }
     Ptr<Object_0886C12C_head> head = 0u;  // s0 when the listener loop starts
     const auto bind = [&](u32 field, u32 kind, u32 constant) {
-        const u32 made = call_pointer(game, word(game, word(game, object) + 0x18u), {object}).v0;
+        const u32 made = call_pointer(game, object->f0->f18, {object}).v0;
         put(game, holder + field, made);
         const Ptr<Object_0886B344_object> current = self->f4;
         const Ptr<Object_0886C12C_child> child = word(game, current + field);

@@ -615,7 +615,7 @@ GT_FUNCTION(0x08C21D48u, func_08C21D48, Word, (Game &game, Ptr<Object_08A616AC> 
                 if (slot != frame.at(0u)) gt_core_holder_reset(game, slot, word(game, frame.at(0u)));
                 gt_core_holder_destroy(game, frame.at(0u));
             }
-            const Ptr<Object_08C21D48_last> last = arguments[static_cast<u32>(count) - 4u];
+            const Ptr<Object_08C21D48_last> last = word(game, arguments + 4u * static_cast<u32>(count) - 4u);
             if (last == 0u) gt_core_null_object_check(game);
             call_pointer(game, last->f0->fC4, {last, wrap_ref});
             gt_core_holder_destroy(game, wrap_ref);

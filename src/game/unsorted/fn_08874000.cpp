@@ -23,16 +23,16 @@ using namespace structured;
 // gets its slot 0 called with (obj, word(a0+0xC)), and a0+0xC and a0+0x10 are cleared; *a0 = 0x08CBF428; v0 = 0x08CBF428.
 GT_FUNCTION(0x08874258u, func_08874258, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBFA98u);
-    func_088740A8(game, word(game, self + 0xCu));
-    const Ptr<Object_08870FBC_second_obj> inner = word(game, self + 0x10u);
+    self->f0 = 0x08CBFA98u;
+    func_088740A8(game, self->fC);
+    const Ptr<Object_08870FBC_second_obj> inner = self->f10;
     if (inner != 0u) {
         const Ptr<u32> vtable = inner->f0;
-        call_pointer(game, *vtable, {inner, word(game, self + 0xCu)});
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0x10u, 0u);
+        call_pointer(game, *vtable, {inner, self->fC});
+        self->fC = 0u;
+        self->f10 = 0u;
     }
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

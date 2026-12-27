@@ -567,15 +567,15 @@ GT_FUNCTION(0x08882B20u, func_08882B20, Void, (Game &game, Ptr<Object_08875418_1
 // word(word(member))(member, word(this + 0xC)), then word(this + 0xC) = 0 and word(this + 0x10) = 0. Then this->vtable = 0x08CBF428.
 GT_FUNCTION(0x08882D4Cu, func_08882D4C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC1460u);
-    func_08882854(game, word(game, self + 0xCu), word(game, self + 8u));
-    const Ptr<Object_08870FBC_second_obj> member = word(game, self + 0x10u);
+    self->f0 = 0x08CC1460u;
+    func_08882854(game, self->fC, self->f8);
+    const Ptr<Object_08870FBC_second_obj> member = self->f10;
     if (member != 0u) {
-        call_pointer(game, *member->f0, {member, word(game, self + 0xCu)});
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0x10u, 0u);
+        call_pointer(game, *member->f0, {member, self->fC});
+        self->fC = 0u;
+        self->f10 = 0u;
     }
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     // The asm reloads v0 with the new vtable (lui/addiu) before the epilogue on both paths.
     return 0x08CBF428u;
 }

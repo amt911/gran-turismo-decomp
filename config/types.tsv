@@ -5617,6 +5617,10 @@ field	Object_08869C6C	0x8	*u32	f8
 class	Object_08869CCC	0x8	08869CCC
 field	Object_08869CCC	0x4	*Object_08869CCC_object	f4
 class	Object_08869CCC_1	0x234	08869CCC
+field	Object_08869CCC_1	0x0	*Object_08869254_table	f0
+field	Object_08869CCC_1	0x4	u32	f4
+field	Object_08869CCC_1	0x8	float	f8
+field	Object_08869CCC_1	0xc	u32[4]	fC
 field	Object_08869CCC_1	0x1c	Object_08ABEAEC_slot_base	f1C
 class	Object_08869CCC_object	0x4240	08869CCC
 field	Object_08869CCC_object	0x0	*Object_08869CCC_1	f0
@@ -6394,8 +6398,13 @@ field	Object_0886F85C	0x0	u32	f0
 field	Object_0886F85C	0xc	u32	fC
 field	Object_0886F85C	0x10	u32	f10
 class	Object_0886FA90	0xd8	0886FA90
-field	Object_0886FA90	0x5c	u32	f5C
-field	Object_0886FA90	0x60	u32	f60
+field	Object_0886FA90	0x0	u32	f0
+field	Object_0886FA90	0x4	u32	f4
+field	Object_0886FA90	0x8	*Object_0886AF24	f8
+field	Object_0886FA90	0xc	*Object_088737EC	fC
+field	Object_0886FA90	0x10	*Object_08870FBC_second_obj	f10
+field	Object_0886FA90	0x14	u32	f14
+field	Object_0886FA90	0x18	Object_088845A0_second_array[4]	f18
 field	Object_0886FA90	0x88	Object_088845A0_element_v2[4]	f88
 class	Object_0886FDB0	0x14	0886FDB0
 field	Object_0886FDB0	0x0	u32	f0
@@ -10877,7 +10886,8 @@ field	Object_0889DD64	0x24	*Object_0889E258_owner	f24
 field	Object_0889DD64	0x28	Object_08899D60	f28
 field	Object_0889DD64	0x30	Object_08911780	f30
 class	Object_0889DD7C	0x3770	0889DD7C
-field	Object_0889DD7C	0x0	Object_08BAD7F0_entry[3]	f0
+field	Object_0889DD7C	0x0	u32	f0
+field	Object_0889DD7C	0x4	Object_0889DB2C	f4
 field	Object_0889DD7C	0x4c	Object_08B1BE30	f4C
 field	Object_0889DD7C	0x60	Object_0888233C_1[5]	f60
 field	Object_0889DD7C	0x3698	Object_0886FA90	f3698
@@ -11246,7 +11256,11 @@ class	Object_088A35C8_member_slot	0x8	088A35C8
 field	Object_088A35C8_member_slot	0x0	u32	f0
 field	Object_088A35C8_member_slot	0x4	*Object_088A35C8_member	f4
 class	Object_088A3654	0xc88	088A3654
-field	Object_088A3654	0x0	Object_088A48C8_object_v2[1]	f0
+field	Object_088A3654	0x0	u32[2]	f0
+field	Object_088A3654	0x8	Object_0881AFA0_1	f8
+field	Object_088A3654	0x10	u32	f10
+field	Object_088A3654	0x14	float	f14
+field	Object_088A3654	0x18	*Car	f18
 field	Object_088A3654	0x1c	u32	f1C
 field	Object_088A3654	0x20	Object_08899D84	f20
 class	Object_088A36C0	0x1e8	088A36C0
@@ -11381,16 +11395,12 @@ field	Object_088A4710_member	0x44	*Object_088A4710_entry	f44
 class	Object_088A4830_path	0x48	088A4830
 field	Object_088A4830_path	0x40	u32	f40
 field	Object_088A4830_path	0x44	*Vector3	f44
-class	Object_088A48C8_object	0x10	088A48C8
-field	Object_088A48C8_object	0x0	u32[4]	f0
+class	Object_088A48C8_object	0x4	088A48C8
+field	Object_088A48C8_object	0x0	*Object_088A48C8_object_0	f0
 class	Object_088A48C8_object_0	0x4	088A48C8
 field	Object_088A48C8_object_0	0x0	u32	f0
-class	Object_088A48C8_object_v2	0x1c	088A48C8
+class	Object_088A48C8_object_v2	0x4	088A48C8
 field	Object_088A48C8_object_v2	0x0	*Object_088A48C8_object_v2_0	f0
-field	Object_088A48C8_object_v2	0xc	u32	fC
-field	Object_088A48C8_object_v2	0x10	u32	f10
-field	Object_088A48C8_object_v2	0x14	float	f14
-field	Object_088A48C8_object_v2	0x18	u32	f18
 class	Object_088A48C8_object_v2_0	0x4	088A48C8
 field	Object_088A48C8_object_v2_0	0x0	u32	f0
 class	Object_088A48C8_owned	0x4	088A48C8
@@ -19404,6 +19414,13 @@ field	Object_08904A8C_following	0x24	float	f24
 class	Object_08904E08_2	0x8	08904E08
 field	Object_08904E08_2	0x0	u32	f0
 field	Object_08904E08_2	0x4	u32	f4
+class	Object_08904E08_b	0x28	08904E08
+field	Object_08904E08_b	0x0	Object_08905594_2	f0
+field	Object_08904E08_b	0xc	Object_08904E08_b_c	fC
+field	Object_08904E08_b	0x18	Vector3	f18
+field	Object_08904E08_b	0x24	float	f24
+class	Object_08904E08_b_c	0xc	08904E08
+field	Object_08904E08_b_c	0x0	Object_08905594_2	f0
 class	Object_08904E08_index	0x0	08904E08
 class	Object_08905000	0x8	08905000
 field	Object_08905000	0x0	float	f0
@@ -21665,7 +21682,16 @@ field	Object_08920BA8	0x8	*Object_0891FC34_3	f8
 field	Object_08920BA8	0xc	Object_0892331C_turn	fC
 field	Object_08920BA8	0x1c	Object_08926398[5]	f1C
 class	Object_08920C68	0x1d4	08920C68
-field	Object_08920C68	0x0	Object_08BDD028_entry[1]	f0
+field	Object_08920C68	0x0	u32	f0
+field	Object_08920C68	0x8	u32	f8
+field	Object_08920C68	0xc	*Object_0891FC34_3	fC
+field	Object_08920C68	0x10	float	f10
+field	Object_08920C68	0x14	u32	f14
+field	Object_08920C68	0x18	u32	f18
+field	Object_08920C68	0x1c	u32	f1C
+field	Object_08920C68	0x20	float	f20
+field	Object_08920C68	0x24	u32	f24
+field	Object_08920C68	0x28	u32	f28
 field	Object_08920C68	0x2c	u32	f2C
 field	Object_08920C68	0x30	u32[4]	f30
 field	Object_08920C68	0x40	Object_08926398[9]	f40
@@ -26887,22 +26913,23 @@ field	Object_08977610	0x1b0	u32	f1B0
 class	Object_08977650	0x184	08977650
 field	Object_08977650	0x180	u32	f180
 class	Object_08977674	0x208	08977674
+field	Object_08977674	0x0	*Object_08977674_0	f0
+field	Object_08977674	0xc	u32	fC
+field	Object_08977674	0x14	u32	f14
 field	Object_08977674	0x18	Object_08BEDD64	f18
 field	Object_08977674	0x20	Object_08ACD7F4_1	f20
 field	Object_08977674	0x13c	Object_0897B108_t2	f13C
+field	Object_08977674	0x170	float	f170
+field	Object_08977674	0x174	u16	f174
+field	Object_08977674	0x176	u16	f176
+field	Object_08977674	0x178	u32	f178
+field	Object_08977674	0x17c	u32	f17C
+field	Object_08977674	0x180	*Object_089A94B8	f180
 field	Object_08977674	0x184	Object_08BEDDC4	f184
 field	Object_08977674	0x18c	Object_08BEDDC4	f18C
-field	Object_08977674	0x1b0	u32	f1B0
-field	Object_08977674	0x1b4	u8	f1B4
-field	Object_08977674	0x1b5	u8	f1B5
-field	Object_08977674	0x1b8	u32	f1B8
-field	Object_08977674	0x1bc	float	f1BC
-field	Object_08977674	0x1c0	u32	f1C0
-field	Object_08977674	0x1c4	float	f1C4
-field	Object_08977674	0x1c8	u32	f1C8
-field	Object_08977674	0x1cc	u32	f1CC
-field	Object_08977674	0x1d0	float	f1D0
-field	Object_08977674	0x1d4	float	f1D4
+field	Object_08977674	0x194	u32	f194
+field	Object_08977674	0x198	u8	f198
+field	Object_08977674	0x1ac	Object_08808608	f1AC
 field	Object_08977674	0x1e0	Object_0897B108_v1_1e0	f1E0
 field	Object_08977674	0x200	u8	f200
 field	Object_08977674	0x201	u8	f201
@@ -41816,21 +41843,22 @@ class	Object_08ABEAEC_storage	0x24	08ABEAEC
 field	Object_08ABEAEC_storage	0x0	u32	f0
 field	Object_08ABEAEC_storage	0x4	Object_08ABEAEC_buffer	f4
 class	Object_08ABF0D0	0x148	08ABF0D0
-field	Object_08ABF0D0	0x0	Object_08ABF0D0_array_slot[20]	f0
+field	Object_08ABF0D0	0x0	u32	f0
 field	Object_08ABF0D0	0x144	u32	f144
-class	Object_08ABF0D0_array_slot	0x10	08ABF0D0
-field	Object_08ABF0D0_array_slot	0x0	*Object_08ABF0D0_block	f0
-class	Object_08ABF0D0_block	0x20	08ABF0D0
-field	Object_08ABF0D0_block	0x0	u32	f0
+class	Object_08ABF0D0_array_slot	0x4	08ABF0D0
+field	Object_08ABF0D0_array_slot	0x0	*Object_08ABF0D0_element	f0
+class	Object_08ABF0D0_block_slot	0x4	08ABF0D0
+field	Object_08ABF0D0_block_slot	0x0	u32	f0
+class	Object_08ABF0D0_element	0x20	08ABF0D0
+field	Object_08ABF0D0_element	0x0	u32	f0
 class	Object_08ABF0D0_table	0x4	08ABF0D0
 field	Object_08ABF0D0_table	0x0	u32	f0
 class	Object_08ABF410_element	0x20	08ABF410
 field	Object_08ABF410_element	0x0	u32	f0
-class	Object_08ABF410_first	0x1c	08ABF410
+class	Object_08ABF410_first	0x4	08ABF410
 field	Object_08ABF410_first	0x0	u32	f0
-field	Object_08ABF410_first	0x4	u32	f4
-field	Object_08ABF410_first	0x8	float	f8
-field	Object_08ABF410_first	0xc	u32[4]	fC
+class	Object_08ABF410_second	0x4	08ABF410
+field	Object_08ABF410_second	0x0	u32	f0
 class	Object_08ABF6E0	0x10	08ABF6E0
 field	Object_08ABF6E0	0x4	u32	f4
 field	Object_08ABF6E0	0x8	u32	f8
@@ -58445,16 +58473,10 @@ class	Object_08BAD6DC_table	0x4	08BAD6DC
 field	Object_08BAD6DC_table	0x0	u32	f0
 class	Object_08BAD6DC_table_v2	0x4	08BAD6DC
 field	Object_08BAD6DC_table_v2	0x0	u32	f0
-class	Object_08BAD7F0_entry	0x14	08BAD7F0
+class	Object_08BAD7F0_entry	0x4	08BAD7F0
 field	Object_08BAD7F0_entry	0x0	*u32	f0
-class	Object_08BAD7F0_entry_v2	0x34	08BAD7F0
+class	Object_08BAD7F0_entry_v2	0x4	08BAD7F0
 field	Object_08BAD7F0_entry_v2	0x0	*u32	f0
-field	Object_08BAD7F0_entry_v2	0x4	u32	f4
-field	Object_08BAD7F0_entry_v2	0x8	u32	f8
-field	Object_08BAD7F0_entry_v2	0xc	u32	fC
-field	Object_08BAD7F0_entry_v2	0x10	u32	f10
-field	Object_08BAD7F0_entry_v2	0x14	u32	f14
-field	Object_08BAD7F0_entry_v2	0x18	Object_088845A0_second_array	f18
 class	Object_08BAD950	0x4	08BAD950
 field	Object_08BAD950	0x0	*Object_08BAD950_dest2	f0
 class	Object_08BAD950_dest2	0xc	08BAD950
@@ -60843,17 +60865,12 @@ field	Object_08BDCDC4_result	0x0	u32	f0
 field	Object_08BDCDC4_result	0x4	u32	f4
 field	Object_08BDCDC4_result	0x8	u32	f8
 field	Object_08BDCDC4_result	0xc	u32	fC
-class	Object_08BDD028_entry	0x2c	08BDD028
-field	Object_08BDD028_entry	0x0	*u32	f0
-field	Object_08BDD028_entry	0x8	u32	f8
-field	Object_08BDD028_entry	0xc	u32	fC
-field	Object_08BDD028_entry	0x10	float	f10
-field	Object_08BDD028_entry	0x14	u32	f14
-field	Object_08BDD028_entry	0x18	u32	f18
-field	Object_08BDD028_entry	0x1c	u32	f1C
-field	Object_08BDD028_entry	0x20	float	f20
-field	Object_08BDD028_entry	0x24	u32	f24
-field	Object_08BDD028_entry	0x28	u32	f28
+class	Object_08BDD140_slot	0x4	08BDD140
+field	Object_08BDD140_slot	0x0	*u32	f0
+class	Object_08BDD140_slot_v2	0x4	08BDD140
+field	Object_08BDD140_slot_v2	0x0	*u32	f0
+class	Object_08BDD140_slot_v3	0x4	08BDD140
+field	Object_08BDD140_slot_v3	0x0	*u32	f0
 class	Object_08BDD7D8	0x20	08BDD7D8
 field	Object_08BDD7D8	0x4	Object_08BDD7D8_slot	f4
 class	Object_08BDD7D8_slot	0x1c	08BDD7D8

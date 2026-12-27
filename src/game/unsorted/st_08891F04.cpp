@@ -37,7 +37,7 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     const Ptr<Object_088A3654> found = func_088DCD28(game, word(game, table_slot), context);
     func_088A6DE4(game, parameter, __builtin_bswap32(entry->f4));
     if (mode != 0u) {
-        CarParameter_deep_copy(game, found + 8u, parameter);
+        CarParameter_deep_copy(game, address_of(found->f8), parameter);
         func_088A1A3C(game, word(game, word(game, object_slot) + 0x90u), context, parameter, 0u);
     } else {
         func_088A4068(game, found, parameter);

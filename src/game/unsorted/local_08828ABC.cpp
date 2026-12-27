@@ -57,14 +57,14 @@ GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, Ptr<Object_0889DD7C> 
     const Ptr<Object_0886AF24> field_8 = word(game, blended + 8u);
     const Ptr<Object_08870FBC_second_obj> field_10 = word(game, blended + 0x10u);
     const u32 field_14 = word(game, blended + 0x14u);
-    put(game, block + 8u, field_8);
-    put(game, block + 0xCu, word(game, blended + 0xCu));
-    put(game, block + 0x10u, field_10);
-    put(game, block + 0x14u, field_14);
+    block->f8 = field_8;
+    block->fC = word(game, blended + 0xCu);
+    block->f10 = field_10;
+    block->f14 = field_14;
 
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0889E534_from> from = blended + 0x18u + i * 0x1Cu;
-        const Ptr<Object_088845A0_second_array> to = block + 0x18u + i * 0x1Cu;
+        const Ptr<Object_088845A0_second_array> to = address_of(block->f18[i]);
         const u32 value_18 = from->f18;
         const u32 value_4 = from->f4;
         const u32 value_8 = from->f8;

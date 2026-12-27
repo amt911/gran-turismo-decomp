@@ -671,11 +671,11 @@ GT_FUNCTION(0x088A1AF4u, func_088A1AF4, Void, (Game &game, Ptr<Object_08891080_2
     if (slot == -1) return;
     Frame frame(game, 0x10u);
     const Ptr<Object_088A3654> record = self->f8 + static_cast<u32>(slot) * 1072u;
-    if (call_pointer(game, word(game, record->f0[0u].f0 + 124u), {record}).v0 != 0u) (void)call_slot(game, self, 40u, {self, index});
+    if (call_pointer(game, word(game, record->f0[0u] + 124u), {record}).v0 != 0u) (void)call_slot(game, self, 40u, {self, index});
     (void)func_0894D1EC(game, self->f54, index);
     (void)func_0894D24C(game, self->f54, index);
     const u32 value = func_0894CFF8(game, self->f54, index);
-    (void)call_pointer(game, word(game, record->f0[0u].f0 + 224u), {record, value});
+    (void)call_pointer(game, word(game, record->f0[0u] + 224u), {record, value});
     bits(record->f20.f190.f0.fB8[1u]) = self->f48;
 }
 
@@ -989,7 +989,7 @@ GT_FUNCTION(0x088A3718u, func_088A3718, Word, (Game &game, Ptr<Object_088A3654> 
     u32 result;
     {
         Frame frame(game, 0x10u);
-        result = call_pointer(game, word(game, self->f0[0u].f0 + 0x30u), {self, 0u}).v0;
+        result = call_pointer(game, word(game, self->f0[0u] + 0x30u), {self, 0u}).v0;
     }
     self->f20.f39 = 1u;
     return result;
@@ -1008,7 +1008,7 @@ GT_FUNCTION(0x088A3794u, func_088A3794, Word, (Game &game, Ptr<Object_088A3654> 
 
 // func_088A3844(this) -> 1 when this->ptr18 exists and the byte at +2 of its ptr8 is set.
 GT_FUNCTION(0x088A3844u, func_088A3844, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     return (owner != 0u && owner->state->f2 != 0u) ? 1u : 0u;
 }
 
@@ -1031,7 +1031,7 @@ GT_FUNCTION(0x088A3988u, func_088A3988, Word, (Game &game, Ptr<Object_088A3654> 
     if (func_088A3844(game, self) == 0u) {
         func_088A81A0(game, self + 0x318u, sub);
     }
-    const Ptr<Object_088A3988_vtable> vtable = pointer_cast<Object_088A3988_vtable>(self->f0[0u].f0);
+    const Ptr<Object_088A3988_vtable> vtable = self->f0[0u];
     call_pointer(game, vtable->f30, {self, 0u});
     const Ptr<Object_088AF28C_result> target = self->f20.f190.f0.f34.f0;
     if (target != 0u) {
@@ -1042,7 +1042,7 @@ GT_FUNCTION(0x088A3988u, func_088A3988, Word, (Game &game, Ptr<Object_088A3654> 
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088A3988_handler> handler = bits(self->f20.f190.f0.fC8[index + 34u]);
         if (handler == 0u) continue;
-        call_pointer(game, handler->f0->f8, {handler, self->f0[0u].f18, self, sub, self + 0x270u});
+        call_pointer(game, handler->f0->f8, {handler, self->f18, self, sub, self + 0x270u});
         count = static_cast<s32>(bits(self->f20.f190.f0.fC8[38u]));  // a handler may add or remove some
     }
     return 0u;  // the loop's last comparison
@@ -1051,7 +1051,7 @@ GT_FUNCTION(0x088A3988u, func_088A3988, Word, (Game &game, Ptr<Object_088A3654> 
 // func_088A3A8C(this) -> 3.6 * the length of the vector func_08955358(the object at +0x18) gives, 0.0
 // without the object (a speed in km/h).
 GT_FUNCTION(0x088A3A8Cu, func_088A3A8C, Float, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> object = a0->f0[0u].f18;
+    const Ptr<Car> object = a0->f18;
     if (object == 0u) return 0.0f;
     Frame frame(game, 0x20u);
     func_08955358(game, object, frame.at(0u));
@@ -1062,7 +1062,7 @@ GT_FUNCTION(0x088A3A8Cu, func_088A3A8C, Float, (Game &game, Ptr<Object_088A3654>
 
 // func_088A3AF0(this) -> func_08955380(this->ptr18), or 1 without ptr18.
 GT_FUNCTION(0x088A3AF0u, func_088A3AF0, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     u32 result = 1u;
     if (owner != 0u) {
         Frame frame(game, 0x10u);
@@ -1084,13 +1084,13 @@ GT_FUNCTION(0x088A3B8Cu, func_088A3B8C, Word, (Game &game, Ptr<Object_088A3B8C> 
 }
 
 GT_FUNCTION(0x088A3D68u, func_088A3D68, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> member = a0->f0[0u].f18;
+    const Ptr<Car> member = a0->f18;
     if (member == 0u) return 0u;
     return func_0893AD74(game, member);
 }
 
 GT_FUNCTION(0x088A3DB8u, func_088A3DB8, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> object = a0->f0[0u].f18;
+    const Ptr<Car> object = a0->f18;
     return object == 0u ? 0u : u32(object->record);
 }
 
@@ -1103,13 +1103,13 @@ GT_FUNCTION(0x088A3DD0u, func_088A3DD0, Float, (Game &game, Ptr<Object_088A3654>
 
 // 4 when the word at a0+0x18 is set, else 0.
 GT_FUNCTION(0x088A3DFCu, func_088A3DFC, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> value = a0->f0[0u].f18;
+    const Ptr<Car> value = a0->f18;
     return value != 0u ? 4u : 0u;
 }
 
 // func_088A3E0C(this, i) -> whether that entry's kind (func_08954670) is non-zero; 0 without ptr18.
 GT_FUNCTION(0x088A3E0Cu, func_088A3E0C, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     u32 result = 0u;
     if (owner != 0u) {
         Frame frame(game, 0x10u);
@@ -1121,7 +1121,7 @@ GT_FUNCTION(0x088A3E0Cu, func_088A3E0C, Word, (Game &game, Ptr<Object_088A3654> 
 
 // func_088A3E48(this, i) -> bit 0 of the byte at +0x2F of this->ptr18's entry i; 0 without ptr18.
 GT_FUNCTION(0x088A3E48u, func_088A3E48, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> owner = a0->f0[0u].f18;
+    const Ptr<Car> owner = a0->f18;
     u32 result = 0u;
     if (owner != 0u) {
         Frame frame(game, 0x10u);
@@ -1156,7 +1156,7 @@ GT_FUNCTION(0x088A3FE0u, func_088A3FE0, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 GT_FUNCTION(0x088A3FE8u, func_088A3FE8, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    return CarParameter_set_race_class_id(game, a0 + 0x8u, a1);
+    return CarParameter_set_race_class_id(game, address_of(a0->f8), a1);
 }
 
 } // namespace gt::game

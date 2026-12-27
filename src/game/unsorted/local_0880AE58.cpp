@@ -56,49 +56,49 @@ GT_FUNCTION(0x0880F55Cu, func_0880F55C, Word, (Game &game, Ptr<Object_0880F55C> 
 
 GT_FUNCTION(0x0886FA90u, func_0886FA90, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF840u);
+    self->f0 = 0x08CBF840u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x0886FC3Cu, func_0886FC3C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF868u);
+    self->f0 = 0x08CBF868u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x0886FDE8u, func_0886FDE8, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF890u);
+    self->f0 = 0x08CBF890u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x0886FF94u, func_0886FF94, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF8B8u);
+    self->f0 = 0x08CBF8B8u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x08870140u, func_08870140, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF8E0u);
+    self->f0 = 0x08CBF8E0u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 GT_FUNCTION(0x088716C4u, func_088716C4, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF9A0u);
+    self->f0 = 0x08CBF9A0u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
@@ -121,9 +121,9 @@ GT_FUNCTION(0x0887C5DCu, func_0887C5DC, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08880918u, func_08880918, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC12A0u);
+    self->f0 = 0x08CC12A0u;
     release_held(game, self, 0xCu);
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

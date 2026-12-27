@@ -1232,7 +1232,7 @@ GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second
 GT_FUNCTION(0x08ABEA10u, func_08ABEA10, Void, (Game &game, Ptr<Object_08869CCC_1> object)) {
     if (object == 0u) return;
     {
-        const Ptr<Object_08869254_table> table = word(game, object);
+        const Ptr<Object_08869254_table> table = object->f0;
         const u32 method = table->f8;
         call_address(game, method, {object});
     }
@@ -1324,7 +1324,7 @@ GT_FUNCTION(0x08ABECA0u, func_08ABECA0, Word, (Game &game, Ptr<Object_08869CCC_1
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08ABF6E0(game, self + 0x144u, 0u);
-    for (u32 index = 0u; index < 4u; ++index) put(game, self + 0xCu + 4u * index, 0u);
+    for (u32 index = 0u; index < 4u; ++index) self->fC[index] = 0u;
     return 4u;
 }
 
@@ -1344,36 +1344,36 @@ GT_FUNCTION(0x08ABF0D0u, func_08ABF0D0, Word, (Game &game, Ptr<Object_08ABF0D0> 
     constexpr u32 kVtableDestroying = 0x08CD6390u;
     constexpr u32 kVtableBase = 0x08CD63D8u;
     Frame frame(game, 0x40u);
-    self->f0[0u].f0 = kVtableDestroying;
+    self->f0 = kVtableDestroying;
     func_08ABF6C0(game, address_of(self->f144));
     func_08B28DC4(game, self + 0x11Cu);
     for (u32 index = 0u; index != 16u; ++index) {
-        const Ptr<Object_08ABF0D0_array_slot> word_slot = address_of(self->f0[0x110u - index]);
-        const Ptr<Object_08ABF0D0_array_slot> array_slot = address_of(self->f0[0x114u - index]);
-        const Ptr<Object_08ABF0D0_array_slot> block_slot = address_of(self->f0[0x118u - index]);
-        word_slot->f0 = 0u;
+        const Ptr<u32> word_slot = self + 0x110u - index * 0x10u;
+        const Ptr<Object_08ABF0D0_array_slot> array_slot = self + 0x114u - index * 0x10u;
+        const Ptr<Object_08ABF0D0_block_slot> block_slot = self + 0x118u - index * 0x10u;
+        *word_slot = 0u;
         if (block_slot->f0 == 0u) continue;
-        const Ptr<Object_08ABF0D0_block> elements = array_slot->f0;
+        const Ptr<Object_08ABF0D0_element> elements = array_slot->f0;
         if (elements == 0u) continue;
-        const Ptr<Object_08ABF0D0_block> end = elements + (word(game, elements - 4u) << 5);
-        Ptr<Object_08ABF0D0_block> last = end;
+        const Ptr<Object_08ABF0D0_element> end = elements + (word(game, elements - 4u) << 5);
+        Ptr<Object_08ABF0D0_element> last = end;
         if (elements != end) {
             u32 element = end - 0x20u;
             do {
                 last = element;
-                const Ptr<Object_08ABF0D0_table> table = Ptr<Object_08ABF0D0_block>(element)->f0;
+                const Ptr<Object_08ABF0D0_table> table = Ptr<Object_08ABF0D0_element>(element)->f0;
                 const u32 target = table->f0;
                 call_pointer(game, target, {element});
                 element -= 0x20u;
             } while (array_slot->f0 != last);
         }
         func_08B61FC0(game, last - 4u);
-        const Ptr<Object_08ABF0D0_block> block = block_slot->f0;
+        const u32 block = block_slot->f0;
         if (block != 0u) func_08B61FC0(game, block);
         array_slot->f0 = 0u;
         block_slot->f0 = 0u;
     }
-    self->f0[0u].f0 = kVtableBase;
+    self->f0 = kVtableBase;
     return kVtableBase;
 }
 
@@ -1385,9 +1385,9 @@ GT_FUNCTION(0x08ABF24Cu, func_08ABF24C, Word, (Game &game, Ptr<Object_08869CCC_1
     const Ptr<Object_08ACD7F4_1> pair_value = address_of(self->f1C.f100);
     {
         Frame frame(game, 0x20u);
-        put(game, self, 0x08CD6390u);
-        put(game, self + 8u, 0x3F800000u);  // 1.0f
-        put(game, self + 4u, 0u);
+        self->f0 = 0x08CD6390u;
+        self->f8 = float_of(0x3F800000u);  // 1.0f
+        self->f4 = 0u;
         for (u32 row = 0u; row < 16u; ++row) {
             for (u32 word_index = 0u; word_index < 4u; ++word_index) put(game, rows + row * 0x10u + word_index * 4u, 0u);
         }
@@ -1416,15 +1416,15 @@ GT_FUNCTION(0x08ABF3CCu, func_08ABF3CC, Word, (Game &game, u32, u32 x)) {
 // itself (a tail call).
 GT_FUNCTION(0x08ABF410u, func_08ABF410, Void, (Game &game, Ptr<Object_08869CCC_1> self)) {
     Frame frame(game, 0x40u);
-    put(game, self, 0x08CD6390u);
+    self->f0 = 0x08CD6390u;
     func_08ABF6C0(game, self + 0x144u);
     func_08B28DC4(game, self + 0x11Cu);
     if (self + 0x1Cu != 0u && self + 0x1Cu != self + 0x11Cu) {
         for (u32 index = 0u; index != 16u; ++index) {
-            const Ptr<Object_08ABF410_first> third = self + 0x110u - index * 0x10u;
-            const Ptr<Object_08ABF410_first> second = self + 0x114u - index * 0x10u;
+            const Ptr<u32> third = self + 0x110u - index * 0x10u;
+            const Ptr<Object_08ABF410_second> second = self + 0x114u - index * 0x10u;
             const Ptr<Object_08ABF410_first> first = self + 0x118u - index * 0x10u;
-            third->f0 = 0u;  // the branch's delay slot: cleared whether the slot is used or not
+            *third = 0u;  // the branch's delay slot: cleared whether the slot is used or not
             if (first->f0 == 0u) continue;
             const u32 elements = second->f0;
             if (elements != 0u) {
@@ -1444,7 +1444,7 @@ GT_FUNCTION(0x08ABF410u, func_08ABF410, Void, (Game &game, Ptr<Object_08869CCC_1
             }
         }
     }
-    put(game, self, 0x08CD63D8u);
+    self->f0 = 0x08CD63D8u;
     frame.close();
     func_08B64654(game, self);
 }

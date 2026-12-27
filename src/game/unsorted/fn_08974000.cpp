@@ -1346,10 +1346,10 @@ GT_FUNCTION(0x08977E7Cu, func_08977E7C, Word, (Game &game, Ptr<Object_08977674> 
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f20);
     {
         Frame frame(game, 0x10u);
-        const Ptr<Object_089A94B8> member = word(game, self + 0x180u);
+        const Ptr<Object_089A94B8> member = self->f180;
         const Ptr<Object_08BEDD64> head = address_of(self->f18);
         call_pointer(game, member->f0->f190, {member});
-        gt_core_object_release(game, word(game, self + 0x180u));
+        gt_core_object_release(game, pointer_cast<Object_08A5B970>(self->f180));
         gt_libc_page_heap_heap_lock(game, lock);
         func_08BEDD64(game, head);
         self->f18.f0 = pointer_cast<Object_08BEDD64_next>(head);

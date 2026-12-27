@@ -1231,6 +1231,10 @@ GT_STRUCT(Object_08869C60_4, 0x4240) {
 
 GT_STRUCT(Object_08869CCC_1, 0x234) {
     GT_STRUCT_BEGIN(Object_08869CCC_1, 0x234)
+    GT_MEMBER(Ptr<Object_08869254_table>, f0, 0x0);
+    GT_MEMBER(u32, f4, 0x4);
+    GT_MEMBER(float, f8, 0x8);
+    GT_MEMBER(u32[4], fC, 0xc);
     GT_MEMBER(Object_08ABEAEC_slot_base, f1C, 0x1c);
 };
 

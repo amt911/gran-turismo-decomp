@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B88270u, func_08B88270, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B88278u, func_08B88278, Word, (Game &game, Ptr<Object_08977674> a0)) {
-    const u32 value = word(game, a0 + 0xCu);
+    const u32 value = a0->fC;
     if (value == 0u) return func_0897721C(game);
     return value;
 }
