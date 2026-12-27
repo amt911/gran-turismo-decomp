@@ -10,7 +10,7 @@ rewrites the accesses. Both versions are compiled and compared by their instruct
 
 **Tech stack:** Python 3 (tools, pytest), C++20 (host, decompiled code), clang, the existing differential gate and `tools.equiv`.
 
-**Spec:** `docs/superpowers/specs/2026-12-27-typed-memory-design.md` (waiting for approval; **no task starts before it**)
+**Spec:** `docs/superpowers/specs/2026-12-27-typed-memory-design.md` (approved 2026-12-27)
 
 ## Global constraints
 

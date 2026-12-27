@@ -1,8 +1,8 @@
 # Typed memory: structs instead of addresses
 
-Status: **waiting for the user's approval** (asked for on 2026-12-27: "prepáralo"). Stage 3 of [no emulation](2026-10-19-no-emulation-design.md),
+Status: **approved by the user on 2026-12-27**, with a yes to the three questions below. Stage 3 of [no emulation](2026-10-19-no-emulation-design.md),
 called 4b in the status reports. That spec, already approved, asks for a plan per stage; the pilot's plan is
-[here](../plans/2026-12-27-typed-memory-pilot.md). No code is written before the approval.
+[here](../plans/2026-12-27-typed-memory-pilot.md). 
 
 ## Intent and why
 
