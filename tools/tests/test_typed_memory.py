@@ -1,7 +1,7 @@
 import pytest
 
-from tools.typed_memory import analyse_sources, expand_accessors, rewrite
-from tools.types import parse_hand
+from tools.typed_memory import analyse_sources, expand_accessors, rewrite, structs
+from tools.types import ELF, ROOT, TABLE, parse_hand, write_table
 
 A, B, C, D = 0x08940000, 0x08940100, 0x08940200, 0x08940300
 WHEEL = "for (u32 n = 0u; n < 4u; ++n) {\nconst u32 w = word(game, self + 8u) + n * 0x20u + 0x70u;\nput_float(game, w + 0x14u, 1.0f);\n}\n"
@@ -245,3 +245,8 @@ def test_comments_and_other_functions_stay_as_they_are():
     result = rewrite(source, "src/a.cpp", analyse_sources({"src/a.cpp": source.replace(outside, "")}))
     assert result.text.startswith("// word(game, self + 8u) of a car\n") and result.text.endswith(outside)
     assert "self->f4 = 1u;  // word(game, self + 4u)" in result.text
+
+
+@pytest.mark.skipif(not (ROOT / ELF).exists(), reason="needs the user's EBOOT")
+def test_the_structs_are_the_ones_of_the_table():
+    assert write_table(structs()[1].types) == (ROOT / TABLE).read_text()

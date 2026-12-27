@@ -30,7 +30,7 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 } // namespace
 
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
-GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089384F8> self)) {
+GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> self)) {
     Frame frame(game, 0x10u);
     self->f0 = 0x08CC67E8u;
     func_08939FA4(game, address_of(self->f28));

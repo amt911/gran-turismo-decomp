@@ -53,7 +53,7 @@ GT_FUNCTION(0x088DF1F4u, func_088DF1F4, Word, (Game &game, u32 first, u32 second
 }
 
 // Passes the result of func_0894CF78(first, second) on to func_0894F1C8 with `source` and 1.
-GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, u32 first, u32 second, Ptr<u8> source)) {
+GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, Ptr<World> first, u32 second, Ptr<u8> source)) {
     const Ptr<Object_0894F1C8> record = first_result(game, func_0894CF78, first, second);
     func_0894F1C8(game, record, source, 1u);
 }

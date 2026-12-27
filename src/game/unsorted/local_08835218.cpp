@@ -37,10 +37,10 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, u32 effect)) {
 
 // Binary search for the string `key` in the table at word(object + 4) (8-byte elements, values at +0x14, count at +4),
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
-GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08938088> object, u32 key)) {
+GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08938018> object, u32 key)) {
     Frame frame(game, 0x30u);
     const u32 length = gt_libc_strlen(game, key);
-    const Ptr<Object_08938088_table> table = object->f4;
+    const Ptr<Object_08938018_table> table = object->f4;
     const u32 count = table->f4;
     if (static_cast<s32>(count) <= 0) return 0xFFFFFFFFu;
     u32 high = count;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08938088> 
         const u32 answer = func_08938088(game, object, key, middle, length);
         if (answer == 0u) {
             if (static_cast<s32>(middle) < 0 || static_cast<s32>(middle) >= static_cast<s32>(count)) break;
-            return table->f14[middle].f0;
+            return table->f10[middle].f4;
         }
         if (static_cast<s32>(answer) <= 0) {
             high = middle;

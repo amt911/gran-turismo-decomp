@@ -84,16 +84,16 @@ GT_FUNCTION(0x0894BEFCu, func_0894BEFC, Word, (Game &game, Ptr<u8> self)) {
 // Clears a0+8; with an array at a0+4 (its count at array-4, elements of 0x2100 bytes whose first word is a vtable),
 // calls the virtual destructor (slot 0) of each element from the last to the first until a0+4 equals the element just
 // destroyed, then frees the block with 0x08B61FC0(last - 8) and clears a0+4.
-GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CCC4> self)) {
+GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<World> self)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const Ptr<Object_0894CE2C_array> array = self->f4;
+    const Ptr<Object_0894CF40_result> array = self->f4;
     self->f8 = 0u;
     if (array == 0u) return;
     const u32 count = word(game, array - 4u);
-    const Ptr<Object_0894CE2C_array> end = array + count * 0x2100u;
-    Ptr<Object_0894CE2C_array> element = end - 0x2100u;
-    Ptr<Object_0894CE2C_array> last = end;
+    const Ptr<Object_0894CF40_result> end = array + count * 0x2100u;
+    Ptr<Object_0894CF40_result> element = end - 0x2100u;
+    Ptr<Object_0894CF40_result> last = end;
     if (array != end) {
         for (;;) {
             const Ptr<u32> vtable = element->f0;
@@ -108,15 +108,15 @@ GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CCC4> 
 }
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
-GT_FUNCTION(0x0894CEF8u, func_0894CEF8, Void, (Game &game, Ptr<Object_0894CCC4> self)) {
-    const Ptr<Object_0894CE2C_array> member = self->f4;
+GT_FUNCTION(0x0894CEF8u, func_0894CEF8, Void, (Game &game, Ptr<World> self)) {
+    const Ptr<Object_0894CF40_result> member = self->f4;
     self->f0 = 0x08CC6818u;
     if (member != 0u) func_0894CE2C(game, self);
 }
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
-GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<Object_0894CCC4> self)) {
-    const Ptr<Object_0894CE2C_array> member = self->f4;
+GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<World> self)) {
+    const Ptr<Object_0894CF40_result> member = self->f4;
     self->f0 = 0x08CC6818u;
     if (member != 0u) func_0894CE2C(game, self);
 }

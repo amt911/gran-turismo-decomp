@@ -433,6 +433,9 @@ GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> self)) {
 - `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form: structs laid over the memory, with one check for each pointer followed. It is not for
   the comparisons, because its stores do not reach their write watch.
   Its `address_of` gives the plain address of an object: one reached through the uncached mirror (`0x4...`) loses that bit.
+- **What the running game says of the classes** (`config/types_seen.txt`): a run with `GT_TYPE_NOTES=FILE --decomp diff` notes which method
+  table the objects passed to each function have, and `tools.types --seen FILE...` adds the runs up. Functions that get objects of one table
+  take the same class, and two classes that share a C++ helper stay apart.
 - `tools.types --report` lists what to look at by hand, among it each parameter that joins two objects with no other field in common.
 
 ## Naming a subsystem — the recipe (done: RaceParameter, CarParameter)

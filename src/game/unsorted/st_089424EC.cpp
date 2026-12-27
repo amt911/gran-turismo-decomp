@@ -153,17 +153,17 @@ GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, Ptr<Car> object)) {
 
 // Builds the array of a1 elements (0x2100 bytes each, count stored before the first) for the container a0: constructs each
 // element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
-GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<Object_0894CD28> container, u32 count)) {
+GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container, Ptr<Car> count)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_0894CD28_block> block = static_cast<u32>(func_08B6461C(game, count * 0x2100u + 8u));
-    const Ptr<Object_0894CD28_element> elements = address_of(block->f8);
+    const Ptr<Object_0894CF40_result> elements = address_of(block->f8);
     block->f4 = count;
     if (count != 0u) {
         for (u32 index = 0u; index != count; ++index) {
-            const Ptr<Object_0894CD28_element> element = elements + index * 0x2100u;
+            const Ptr<Object_0894CF40_result> element = elements + index * 0x2100u;
             element->f0 = 0x08CC6828u;
             element->f8 = 0u;
-            func_08958324(game, address_of(element->f19B0));
+            func_08958324(game, address_of(element->f14E0.f4D0));
             for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, address_of(element->f1E70[part]));
             func_08949AEC(game, address_of(element->f2000));
         }

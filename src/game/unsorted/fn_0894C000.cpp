@@ -223,13 +223,13 @@ GT_FUNCTION(0x0894CCB8u, func_0894CCB8, Word, (Game &game)) {
 
 // func_0894CCC4(this): vtable 0x08CC6818, members cleared, func_0895E63C(this + 0x64), func_08946698(this + 0xE0), byte
 // +0xC = 1, +0xDC = +0x8 = +0x20 = 0.
-GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<Object_0894CCC4> self)) {
+GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<World> self)) {
     self->f0 = 0x08CC6818u;
     for (const u32 offset : {4u, 16u, 20u, 24u, 28u}) put(game, self + offset, 0u);
     {
         Frame frame(game, 0x10u);
         (void)func_0895E63C(game, address_of(self->f64));
-        (void)func_08946698(game, address_of(self->fE0));
+        (void)func_08946698(game, address_of(self->fE0.f0));
     }
     self->fC = 1u;
     self->fDC = 0u;
@@ -239,8 +239,8 @@ GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<Object_0894CCC4> 
 
 // func_0894CEB8(this): this[0] = 0x08CC6818 (also when this[1] is null); a set this[1] calls func_0894CE2C(this); then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): this[1] set (the routes see only null: the call func_0894CE2C(this) is checked against the asm only; the store of this[0] sits in the delay slot of the beqz so it happens either way).
-GT_FUNCTION(0x0894CEB8u, func_0894CEB8, Void, (Game &game, Ptr<Object_0894CCC4> self)) {
-    const Ptr<Object_0894CE2C_array> member = self->f4;
+GT_FUNCTION(0x0894CEB8u, func_0894CEB8, Void, (Game &game, Ptr<World> self)) {
+    const Ptr<Object_0894CF40_result> member = self->f4;
     self->f0 = 0x08CC6818u;
     if (member != 0u) {
         Frame frame(game, 0x10u);
@@ -299,7 +299,7 @@ GT_FUNCTION(0x0894D038u, func_0894D038, Void, (Game &game, Ptr<World> self, u32 
 
 // Readers: func_0894D040 (the byte at +0xC), func_0892B968 (the object at +0x260, plus 0x90),
 // func_08AF2B64 (the float at +0x50 of *this), func_08ACF14C (the constant 0x3FE1E1E2, 1.7647...).
-GT_FUNCTION(0x0894D040u, func_0894D040, Word, (Game &game, Ptr<Object_0894D040> a0)) {
+GT_FUNCTION(0x0894D040u, func_0894D040, Word, (Game &game, Ptr<World> a0)) {
     return a0->fC;
 }
 
@@ -643,7 +643,7 @@ GT_FUNCTION(0x0894DD9Cu, func_0894DD9C, Word, (Game &game, Ptr<World> world)) {
 // 0x0894E614 (a0 = this): the constructor: vtable 0x08CC6818, words +4 / +0x10 / +0x14 / +0x18 / +0x1C zero, the member at
 // +0x64 built (0x0895E63C) and the one at +0xE0 (0x08946698), then byte +0xC = 1 and words +0xDC / +8 / +0x20 zero.
 // v0 = 1.
-GT_FUNCTION(0x0894E614u, func_0894E614, Word, (Game &game, Ptr<Object_0894CCC4> self)) {
+GT_FUNCTION(0x0894E614u, func_0894E614, Word, (Game &game, Ptr<World> self)) {
     Frame frame(game, 0x10u);
     self->f0 = 0x08CC6818u;
     self->f4 = 0u;
@@ -652,7 +652,7 @@ GT_FUNCTION(0x0894E614u, func_0894E614, Word, (Game &game, Ptr<Object_0894CCC4> 
     self->f18 = 0u;
     self->f1C = 0u;
     func_0895E63C(game, address_of(self->f64));
-    func_08946698(game, address_of(self->fE0));
+    func_08946698(game, address_of(self->fE0.f0));
     self->fC = 1u;
     self->fDC = 0u;
     self->f8 = 0u;

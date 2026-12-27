@@ -121,7 +121,7 @@ GT_FUNCTION(0x089382B0u, func_089382B0, Word, (Game &game, Ptr<Object_089382B0> 
 }
 
 // Counts the entries of table a0 equal to a1, from the one 0x089386DC finds on; -1 when it finds none.
-GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, Ptr<Object_08938428> self, u32 wanted)) {
+GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, Ptr<Object_089382B0> self, u32 wanted)) {
     Frame frame(game, 0x10u);
     u32 index = func_089386DC(game, self, wanted);
     if (index == 0xFFFFFFFFu) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, Ptr<Object_08938428> 
         const u32 next = index + 1u;
         u32 value = 0xFFFFFFFFu;
         if (signed_of(next) >= 0) {
-            const Ptr<Object_08938684_table> table = self->f4;
+            const Ptr<Object_08938AA4_1> table = self->f4;
             if (signed_of(next) < signed_of(table->f8)) value = table->f10[next].f0;
         }
         if (value != wanted) break;

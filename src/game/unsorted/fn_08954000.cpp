@@ -24,21 +24,21 @@ GT_FUNCTION(0x08954560u, func_08954560, Word, (Game &game, Ptr<Object_08954560> 
     self->f24 = 0u;
     self->f28 = 0u;
     self->f2A = 0u;
-    for (u32 offset = 0x2Cu; offset < 0x2Fu; ++offset) self->f0[offset] = 0u;
+    for (u32 offset = 0x2Cu; offset < 0x2Fu; ++offset) put8(game, self + offset, 0u);
     return 0xFFFFFFFFu;
 }
 
 // func_089545BC(this): resets the record (handles -1, scale 1.0, everything else cleared).
-GT_FUNCTION(0x089545BCu, func_089545BC, Void, (Game &game, Ptr<Object_089545BC> self)) {
+GT_FUNCTION(0x089545BCu, func_089545BC, Void, (Game &game, Ptr<WheelContact> self)) {
     self->f30 = 0xFFFFFFFFu;
     self->f34 = 0xFFFFFFFFu;
-    self->f20 = std::bit_cast<u32>(1.0f);
+    self->f20 = 1.0f;
     self->f2F = 0u;
     for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     self->f24 = 0u;
     self->f28 = 0u;
     self->f2A = 0u;
-    for (u32 offset = 0x2Cu; offset < 0x2Fu; ++offset) self->f0[offset] = 0u;
+    for (u32 offset = 0x2Cu; offset < 0x2Fu; ++offset) put8(game, self + offset, 0u);
 }
 
 // func_08954618(this) -> the byte at +0x2D; with bit 1 of +0x2F set, values 0 and 7 become 0x14,
@@ -559,7 +559,7 @@ GT_FUNCTION(0x089555B4u, func_089555B4, Void, (Game &game, Ptr<Car> self, Ptr<Wo
     self->body = state;
     (void)gt_libc_memset(game, state, 0u, 2448u);
     self->state = self->body;
-    self->contacts = address_of(Ptr<Object_0894CF40_result>(func_0894CF40(game, world, i))->f1E70);
+    self->contacts = address_of(Ptr<Object_0894CF40_result>(func_0894CF40(game, world, i))->f1E70[0u]);
     const Ptr<Object_0894CFD8_result> telemetry = func_0894CFD8(game, world, i);
     self->f14 = telemetry;
     for (const u32 at : {0u, 4u, 20u, 24u, 28u}) put(game, telemetry + at, 0u);

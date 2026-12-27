@@ -86,7 +86,7 @@ GT_FUNCTION(0x08936894u, func_08936894, Word, (Game &game, u32 owner, u32 a1, u3
 
 // Loads the 15-word header of a1 into `object`: block at +4, its word +0x10 at +8. For a 'BDTG' block it also sets up the object
 // and returns object+8, otherwise -1.
-GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_08938AA4> object, u32 a1)) {
+GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_089382B0> object, u32 a1)) {
     Frame frame(game, 0x90u);
     func_08938DC8(game, frame.at(0x40u), a1);
     copy_words_755(game, frame.at(0x40u), frame.at(0u), 15u);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08938DC8u, func_08938DC8, Void, (Game &game, u32 output, u32 a1)) 
 
 // Reads a 15-word record of the list owner (a1) with 0x08B0EC60; when its word +0x14 is 0 and `limit` (a3) is not below
 // its word +0x10, calls 0x08B10170 for `output` (a2) and returns `output`, else 0.
-GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, Ptr<Object_08939044>, u32 owner, Ptr<Object_08939044_2> output, u32 limit)) {
+GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, Ptr<Object_08938E50>, u32 owner, Ptr<Object_08939044_2> output, u32 limit)) {
     Frame frame(game, 0x120u);
     func_08B0EC60(game, frame.at(0x80u), owner);
     copy_words_755(game, frame.at(0x80u), frame.at(0u), 15u);
@@ -141,17 +141,17 @@ GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, Ptr<Object_089395C0> 
 }
 
 // Address of element `index` (a1): the base at object+0x18, plus 8, plus index times the element size at (object+4)+0x18.
-GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_08938428> object, u32 index)) {
-    const Ptr<Object_08938684_table> info = object->f4;
+GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_08938E50> object, u32 index)) {
+    const Ptr<Object_08939044_2> info = object->f4;
     const u32 base = object->f18;
     return info->f18 * index + 8u + base;
 }
 
 // Sets the section pointers of a view (a0) from the data at view+4: entries (8 bytes each when data+8 is 1, else 16, count at
 // data+0x14), then the areas after them; returns the last one.
-GT_FUNCTION(0x08939AE8u, func_08939AE8, Void, (Game &game, Ptr<Object_08939044> view)) {
+GT_FUNCTION(0x08939AE8u, func_08939AE8, Void, (Game &game, Ptr<Object_08938E50> view)) {
     const Ptr<Object_08939044_2> data = view->f4;
-    const u32 entries = data + 0x20u;
+    const Ptr<Object_08938EF0_answer> entries = address_of(data->f20);
     view->f8 = entries;
     // Read again for every pointer: the stores to the view come in between.
     const auto entries_end = [&] {

@@ -18,7 +18,7 @@ from pathlib import Path
 from tools.direct_calls import arguments, closing, masked
 from tools.equiv.tables import Rodata
 from tools.types import (BY_HAND, ELF, GAME_MEMORY, READS, ROOT, WIDTH, WRITES, Builder, Function, Hand, Place, _CALL, _FUNCTION, _NUMBER, _inner, _split, _terms, analyse,
-                         expand_accessors, method_tables, one_declaration_each, parse_hand, sources_of)
+                         expand_accessors, method_tables, of_the_repository, one_declaration_each)
 
 HEADER = '#include "gt/types/%s.hpp"\n'
 _DECLARED = re.compile(r"(?<![\w.>])(const )?u32 (\w+) = ")
@@ -545,6 +545,10 @@ def analyse_sources(sources: Mapping[str, str], rodata: Rodata | None = None, ha
     return analyse(sources, method_tables(sources, rodata) if rodata else {}, hand)
 
 
+def structs() -> tuple[dict[str, str], Builder]:
+    return of_the_repository(ROOT / BY_HAND, Rodata.from_elf((ROOT / ELF).read_bytes()))
+
+
 def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Collection[int] = ()) -> Result:
     """The file with its functions of the block rewritten; those in `keep` stay as they are."""
     text = expand_accessors(one_declaration_each(source))
@@ -582,9 +586,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("files", nargs="*")
     parser.add_argument("--keep", nargs="*", default=[], help="functions to leave as they are")
     options = parser.parse_args(argv)
-    hand = parse_hand((ROOT / BY_HAND).read_text())
-    sources = {key: text for key, text in sources_of(hand).items()}
-    builder = analyse_sources(sources, Rodata.from_elf((ROOT / ELF).read_bytes()), hand)
+    sources, builder = structs()
     keep = {int(x, 16) for x in options.keep}
     why: Counter[str] = Counter()
     total = 0

@@ -843,16 +843,16 @@ GT_FUNCTION(0x0895E63Cu, func_0895E63C, Void, (Game &game, Ptr<Object_0895E63C> 
 }
 
 // func_0895EA38(this) -> whether the byte at +0x68 is set.
-GT_FUNCTION(0x0895EA38u, func_0895EA38, Word, (Game &game, Ptr<Object_0895EA38> a0)) {
+GT_FUNCTION(0x0895EA38u, func_0895EA38, Word, (Game &game, Ptr<Object_0895E63C> a0)) {
     return a0->f68 != 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x0895EA44u, func_0895EA44, Word, (Game &game, Ptr<Object_0895EA38> a0)) {
+GT_FUNCTION(0x0895EA44u, func_0895EA44, Word, (Game &game, Ptr<Object_0895E63C> a0)) {
     return a0->f69 != 0u ? 1u : 0u;
 }
 
 // ---- 0x0895EA50: v0 = 0x0895EA38(this) != 0 || 0x0895EA44(this) != 0 (the second call only when the first is 0). ----
-GT_FUNCTION(0x0895EA50u, func_0895EA50, Word, (Game &game, Ptr<Object_0895EA38> self)) {
+GT_FUNCTION(0x0895EA50u, func_0895EA50, Word, (Game &game, Ptr<Object_0895E63C> self)) {
     Frame frame(game, 0x10u);
     u32 result = 1u;
     if (func_0895EA38(game, self) == 0u && func_0895EA44(game, self) == 0u) result = 0u;

@@ -3,6 +3,7 @@
     .venv/bin/python -m tools.types             # writes config/types.tsv
     .venv/bin/python -m tools.types --check     # fails when the table is not what the sources and the lines by hand give
     .venv/bin/python -m tools.types --report    # what a person should look at: two widths, overlaps, parameters that take any object
+    .venv/bin/python -m tools.types --seen NOTES...    # config/types_seen.txt from runs with GT_TYPE_NOTES: which classes the running game showed
 
 An object is known by what is done with it: `put_float(game, self + 0x14u, x)` says that the object `self` points to has a float at 0x14.
 Pointers that must be the same object are joined: an argument and the parameter it goes to, a variable and what is assigned to it, what a
@@ -44,6 +45,7 @@ ELF = Path("extracted/EBOOT.elf")
 WIDTH = {"u8": 1, "s8": 1, "byte": 1, "u16": 2, "s16": 2, "half": 2, "be16": 2, "u32": 4, "s32": 4, "float": 4, "be32": 4}
 READS = {"word": "u32", "float_at": "float", "single_at": "float", "u8_at": "u8", "s8_at": "s8", "u16_at": "u16", "s16_at": "s16", "s32_at": "s32"}
 WRITES = {"put": "u32", "put_float": "float", "put_single": "float", "put8": "byte", "store8": "byte", "put16": "half", "store16": "half"}
+CODE_END = LOAD_BASE + 0x4767DC  # .text (docs/FACTS.md)
 GAME_MEMORY = 0x08000000  # an offset from here on is an address
 MANY_CLASSES = 3  # a parameter that gets so many different objects takes any
 COMMANDS = {"block": 3, "join": 2, "split": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
@@ -317,6 +319,7 @@ class Solver:
         self.stores: list[tuple[str, Node, int]] = []  # function, object, the table it gets
         self.report: list[str] = []
         self.disagree: list[tuple[tuple[str, int], int]] = []
+        self.seen: list[int] = []  # the method tables of the running game that a class has
 
     # objects and their joins
 
@@ -529,7 +532,7 @@ class Solver:
 
     # all together
 
-    def solve(self, tables: Mapping[int, Sequence[int]], split: Iterable[tuple[str, int]]) -> set[tuple[str, int]]:
+    def solve(self, tables: Mapping[int, Sequence[int]], split: Iterable[tuple[str, int]], seen: Seen | None = None) -> set[tuple[str, int]]:
         for f in self.functions:
             self.read(f)
         for function, node, table in self.stores:
@@ -550,6 +553,7 @@ class Solver:
         for one in generic:
             if not self.pending.pop(one, None):
                 raise ValueError(f"split {one[0]}.{one[1]}: nothing is passed to it")
+        self.join_seen(seen or {}, generic)  # first: what the running game keeps apart is not joined below
         while self.pending:
             self._plain_first()
             ready = [one for one, places in self.pending.items() if len(self._others(one, places)) < MANY_CLASSES]
@@ -560,11 +564,28 @@ class Solver:
                 others = self._others(one, self.pending[one])
                 if len(others) > 1:
                     self.report.append(f"{one[0]}.{one[1]} joins {len(others)} objects that share no other field: {' and '.join(sorted(map(_said, others)))}")
-                self._give(("p", *one), self.pending.pop(one))
+                if places := self._of_one_table(one, self.pending.pop(one), generic):
+                    self._give(("p", *one), places)
         for one, places in sorted(self.pending.items()):
             self.report.append(f"{one[0]}.{one[1]} takes any object: it gets {len(self._others(one, places))} different ones")
             generic.add(one)
         return generic
+
+    def _of_one_table(self, one: tuple[str, int], places: Sequence[Place], generic: set[tuple[str, int]]) -> list[Place]:
+        """What a parameter gets, without the objects that the running game says are of another class."""
+        known = {self.find(("t", table)): table for table in self.seen}
+        own = self.find(("p", *one))
+        given = dict.fromkeys(root for x in places if not x.offset and not x.stride and (root := self.find(x.node)) in known and root != own)
+        if own in known:
+            for root in given:
+                node = next(x.node for x in places if self.find(x.node) == root)
+                self.report.append(f"{one[0]}.{one[1]} gets objects of table {known[own]:08X}, but {_said(node)} of another is passed to it")
+            return [x for x in places if self.find(x.node) not in given]
+        if len(given) > 1:
+            self.report.append(f"{one[0]}.{one[1]} takes any object: it gets objects of {len(given)} tables")
+            generic.add(one)
+            return []
+        return list(places)
 
     def _give(self, node: Node, places: Sequence[Place]) -> None:
         """A parameter gets these: each is its object, or has it inside."""
@@ -699,11 +720,15 @@ class Solver:
             if len(found) > 1:
                 self.report.append(f"{one[0]}.{number} gets objects of {len(found)} tables: it is of a base class")
                 continue
-            here, there = self.find(("p", *one)), self.find(("t", next(iter(found))))
-            if here != there and here in ours and there in ours:
-                self.disagree.append((one, next(iter(found))))
-            else:
-                self.union(there, here)
+            table = next(iter(found))
+            here, there = self.find(("p", *one)), self.find(("t", table))
+            if here != there and here in ours and (there in ours or table not in self.seen):
+                self.disagree.append((one, table))
+                continue
+            self.union(there, here)
+            ours[self.find(there)] = table
+            if table not in self.seen:
+                self.seen.append(table)
 
     def _others(self, one: tuple[str, int], places: Iterable[Place]) -> list[Node]:
         """The different objects a parameter gets that have more fields than the function knows of. Two that agree on another field are one."""
@@ -787,7 +812,7 @@ class Builder:
         self.kinds = {(self.reference(of), int(offset, 0)): kind for of, offset, kind in self.hand.of("kind")}
         for (key, number), table in s.disagree:
             here, there = self.names.get(s.find(("p", key, number))), self.names.get(s.find(("t", table)))
-            s.report.append(f"{key}.{number} is {here}, but it gets objects of table {table:08X}, which is {there}")
+            s.report.append(f"{key}.{number} is {here}, but it gets objects of table {table:08X}" + (f", which is {there}" if there else ""))
         given = {self.reference(o): name for o, name in self.hand.of("name")}
         self.names |= given
         for root in sorted(self.names, key=lambda r: self.names[r]):
@@ -880,6 +905,9 @@ class Builder:
                 inside[place] = (start, stride, max(many, count), element)
             s.accesses.setdefault(s.find(element), {}).setdefault(offset - start, Counter()).update(kinds)
         arrays = {key: value for key, value in arrays.items() if key[1] <= max(WIDTH[k] for k in value[0])}
+        for (offset, stride), (_, count) in list(arrays.items()):  # clearing or copying byte by byte says nothing of the fields it goes over
+            if any(offset <= at < offset + stride * max(count, 1) and WIDTH[_usual(kinds)[0]] > stride for at, kinds in own.items()):
+                arrays.pop((offset, stride))
         stops = sorted({*own, *(x for x, _ in arrays), *(x[0] for x in inside)})
         for offset, stride, count, node in sorted(inside, key=lambda x: x[:2]):
             inner = s.find(node)
@@ -1049,14 +1077,32 @@ def read_seen(text: str) -> dict[tuple[int, int], dict[int, int]]:
     return out
 
 
+def added_up(runs: Iterable[Seen]) -> str:
+    """The notes of several runs as the text of config/types_seen.txt."""
+    total: Counter[tuple[int, int, int]] = Counter()
+    for run in runs:
+        for (function, parameter), found in run.items():
+            total.update({(function, parameter, table): n for table, n in found.items()})
+    return ("# What the first word of the objects passed to each function pointed to in the race routes (tools.types --seen): function parameter table count.\n" +
+            "".join(f"{function:08X} {parameter} {table:08X} {n}\n" for (function, parameter, table), n in sorted(total.items())))
+
+
+def with_methods(seen: Seen, rodata: Rodata) -> dict[tuple[int, int], dict[int, int]]:
+    """Without what is no method table: the first word of an object can also point to a text or to a list."""
+    def of_methods(table: int) -> bool:  # in a class with a base the first word can be an offset
+        return any((to := rodata.code_pointer(table + at - LOAD_BASE)) is not None and LOAD_BASE <= to < CODE_END for at in (0, 4))
+
+    kept = {one: {table: n for table, n in found.items() if of_methods(table)} for one, found in seen.items()}
+    return {one: found for one, found in kept.items() if found}
+
+
 def analyse(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Builder:
     solver = Solver(read_functions(sources))
     split = []
     for (one,) in hand.of("split"):
         address, _, number = one.partition(".")
         split.append((address, int(number)))
-    generic = solver.solve(tables or {}, split)
-    solver.join_seen(seen or {}, generic)
+    generic = solver.solve(tables or {}, split, seen)
     builder = Builder(solver, hand)
     builder.build().generic = {(address, number) for key, number in generic if key in solver.by_key and (address := solver.by_key[key].address) is not None}
     return builder
@@ -1144,18 +1190,27 @@ def sources_of(hand: Hand) -> dict[str, str]:
     return out
 
 
-def compute(by_hand: Path, rodata: Rodata) -> Types:
+def of_the_repository(by_hand: Path, rodata: Rodata) -> tuple[dict[str, str], Builder]:
+    """The sources of the blocks and their structs: from the code, the lines by hand and what the running game showed."""
     hand = parse_hand(by_hand.read_text())
-    sources = sources_of(hand)
+    sources = dict(sources_of(hand))
     seen = ROOT / SEEN
-    return solve(sources, method_tables(sources, rodata), hand, read_seen(seen.read_text()) if seen.exists() else {})
+    return sources, analyse(sources, method_tables(sources, rodata), hand, with_methods(read_seen(seen.read_text()), rodata) if seen.exists() else {})
+
+
+def compute(by_hand: Path, rodata: Rodata) -> Types:
+    return of_the_repository(by_hand, rodata)[1].types
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--seen", nargs="+", type=Path, metavar="NOTES", help="write config/types_seen.txt from the notes of some runs (GT_TYPE_NOTES)")
     options = parser.parse_args(argv)
+    if options.seen:
+        (ROOT / SEEN).write_text(added_up(read_seen(notes.read_text()) for notes in options.seen))
+        return 0
     elf, table = ROOT / ELF, ROOT / TABLE
     types = compute(ROOT / BY_HAND, Rodata.from_elf(elf.read_bytes()) if elf.exists() else Rodata([], {}, [], b""))
     text = write_table(types)

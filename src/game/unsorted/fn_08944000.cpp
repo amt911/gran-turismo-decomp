@@ -570,7 +570,7 @@ GT_FUNCTION(0x08946D80u, func_08946D80, Void, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
     Frame frame(game, 0x60u);
     const auto trunc = [&](float value) { return truncated_word(value); };
-    const Ptr<Object_0895EA38> settings = address_of(car->world->f64);
+    const Ptr<Object_0895E63C> settings = address_of(car->world->f64);
     const Ptr<CarState> constants = car->state;
     const Ptr<CarRecord> state = car->record;
     const auto slip_mode = [&] { return func_0895EA38(game, settings) != 0u; };

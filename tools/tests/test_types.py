@@ -6,7 +6,7 @@ import pytest
 import tools.types as types_tool
 from tools.equiv.tables import Rodata
 from tools.progress import LOAD_BASE
-from tools.types import Hand, load_types, method_tables, one_declaration_each, parse_hand, solve, write_table
+from tools.types import Hand, load_types, method_tables, one_declaration_each, parse_hand, solve, write_table, with_methods
 
 
 def function(address, parameters, body, kind="Void", name=None):
@@ -479,6 +479,47 @@ def test_the_running_game_joins_functions_that_get_the_same_objects():
     t = types(*code, seen={(A, 0): {TABLE: 3}, (B, 0): {TABLE: 9}, (C, 0): {TABLE: 1, TABLE + 0x40: 1}})
     assert t.parameter(A, 0) == t.parameter(B, 0) != t.parameter(C, 0) and kinds(t, t.parameter(A, 0)) == {4: "u32", 8: "u32"}
     assert t.report == [f"{C:08X}.0 gets objects of 2 tables: it is of a base class"]
+
+
+def test_the_running_game_keeps_apart_what_a_shared_helper_would_join():
+    helper = "void clear(Game &game, u32 self) {\n    put(game, self + 4u, 0u);\n}\n"
+    code = [function(A, ["self"], "put(game, self + 8u, 1u);\nclear(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u); put_float(game, self + 0xCu, 1.0f);\nclear(game, self);")]
+    assert (t := types(helper, *code)).parameter(A, 0) == t.parameter(B, 0)
+    t = types(helper, *code, seen={(A, 0): {TABLE: 3}, (B, 0): {TABLE + 0x40: 2}})
+    assert t.parameter(A, 0) != t.parameter(B, 0) and kinds(t, t.parameter(A, 0)) == {8: "u32"}
+    assert t.report == ["src/a.cpp:clear.0 takes any object: it gets objects of 2 tables"]
+
+
+def test_a_function_seen_with_one_table_is_not_joined_with_another():
+    code = [function(C, ["self"], "put(game, self + 4u, 0u);"), function(A, ["self"], f"put(game, self + 8u, 1u);\nfunc_{C:08X}(game, self);")]
+    t = types(*code, seen={(C, 0): {TABLE: 3}, (A, 0): {TABLE + 0x40: 2}})
+    assert t.parameter(A, 0) != t.parameter(C, 0)
+    assert t.report == [f"{C:08X}.0 gets objects of table {TABLE:08X}, but {A:08X}.self of another is passed to it"]
+
+
+def test_clearing_byte_by_byte_says_nothing_of_the_fields():
+    clear = function(B, ["self"], "for (u32 i = 0u; i < 0xCu; ++i) put8(game, self + i, 0u);")
+    use = function(A, ["self"], f"func_{B:08X}(game, self);\nput_float(game, self, 1.0f); put_float(game, self + 4u, 1.0f); put(game, self + 8u, 1u);")
+    t = types(clear, use)
+    assert kinds(t, t.parameter(A, 0)) == {0: "float", 4: "float", 8: "u32"}
+    assert types(clear).parameter(B, 0) == "u8"
+
+
+def test_the_notes_of_several_runs_are_added_up(tmp_path, monkeypatch):
+    monkeypatch.setattr(types_tool, "ROOT", tmp_path)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "one").write_text("08940100 0 08CC0000 2\n08940000 1 08CC0040 1\n")
+    (tmp_path / "two").write_text("08940100 0 08CC0000 3\n")
+    assert types_tool.main(["--seen", str(tmp_path / "one"), str(tmp_path / "two")]) == 0
+    lines = (tmp_path / types_tool.SEEN).read_text().splitlines()
+    assert lines[0].startswith("#") and lines[1:] == ["08940000 1 08CC0040 1", "08940100 0 08CC0000 5"]
+
+
+def test_only_a_table_of_code_is_a_method_table():
+    methods, second, names = TABLE, TABLE + 0x100, TABLE + 0x200  # the table of `second` starts with a word that is no pointer
+    rodata = pointer_section(TABLE, *([A, B] + [0] * 62 + [0, C] + [0] * 62 + [0x08CB5000, 0x08CB5010]))
+    seen = {(A, 0): {methods: 3, names: 1}, (B, 0): {second: 2}, (C, 1): {names: 5}, (D, 0): {TABLE + 0x4000: 1}}
+    assert with_methods(seen, rodata) == {(A, 0): {methods: 3}, (B, 0): {second: 2}}
 
 
 def test_two_objects_joined_only_by_one_helper_are_reported():

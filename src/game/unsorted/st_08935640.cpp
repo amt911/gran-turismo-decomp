@@ -36,9 +36,9 @@ using namespace st_08935640;
 // Writes the text a2 into entry a1 of the table at owner (a0): the entry's word +0x10 (or -1 when out of range) is tried
 // under the owner's lock (0x08B344E0) with 0x0893A61C; a zero answer copies the text and commits with 0x0893A4AC.
 // Returns the table's writer handle at +0xC, or 0 when the index is past the count.
-GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_08938428> owner, u32 index, Ptr<u8> text)) {
+GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<u8> text)) {
     Frame frame(game, 0x20u);
-    const Ptr<Object_08938684_table> table = owner->f4;
+    const Ptr<Object_08938AA4_1> table = owner->f4;
     const u32 count = table->f8;
     if (index >= count) {
         return;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_08938428> 
     const Ptr<Object_08939F4C> slot = address_of(owner->f28);
     gt_libc_page_heap_heap_lock(game, lock);
     if (func_0893A61C(game, slot, record, index, text) == 0u) {
-        const Ptr<Object_08938684_table> table_now = owner->f4;
+        const Ptr<Object_08938AA4_1> table_now = owner->f4;
         const Ptr<Object_08938428_1> target = owner->f24 + table_now->f10[index].f4;
         if ((table_now->f4 & 1u) != 0u) {
             func_08938940(game, owner, target, text);

@@ -104,7 +104,7 @@ GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 
     record->fAC = 0.0f;
     record->fB0 = 0.0f;
     const Ptr<World> block = object->world;
-    const Ptr<Object_0895EA38> source = address_of(block->f64);
+    const Ptr<Object_0895E63C> source = address_of(block->f64);
     if (func_0895EA38(game, source) != 0u) {
         record->fB4 = block->f64.f0;
         if (func_0895EA44(game, source) == 0u) {

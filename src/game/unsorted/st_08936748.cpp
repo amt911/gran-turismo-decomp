@@ -71,7 +71,7 @@ GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, u32 self)) {
 
 // Sets the vtable 0x08CC67E8 at self, initialises the member at self+0x28, clears the fields at +4 and +0xC..+0x24 and
 // sets +8 to -1; returns -1.
-GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089384F8> self)) {
+GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089382B0> self)) {
     Frame frame(game, 0x10u);
     self->f0 = 0x08CC67E8u;
     func_08939FA4(game, address_of(self->f28));
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089384F8> 
 }
 
 // Sets the vtable 0x08CC67E8 at self, destroys the object at self+4 when present, then tail-calls 0x0893A068(self+0x28).
-GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089384F8> self)) {
+GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089382B0> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 member = self->f4;
+        const Ptr<Object_08938AA4_1> member = self->f4;
         self->f0 = 0x08CC67E8u;
         if (member != 0u) func_08938E48(game, member);
     }
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, Ptr<Object_08938E50> 
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the second word of entry index in the
 // table at self+8; otherwise returns the word at +4 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_08938428> self, u32 index)) {
+GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_08938684_table> info = self->f4;
+    const Ptr<Object_08939044_2> info = self->f4;
     const u32 kind = info->f8;
     if (kind != 1u) {
         const Ptr<Object_08938EF0_result> entry = func_08938EF0(game, self, index);
@@ -154,9 +154,9 @@ GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_08938428> 
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the first word of entry index in the
 // table at self+8; otherwise returns the word at +0 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938428> self, u32 index)) {
+GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_08938684_table> info = self->f4;
+    const Ptr<Object_08939044_2> info = self->f4;
     const u32 kind = info->f8;
     if (kind != 1u) {
         const Ptr<Object_08938EF0_result> entry = func_08938EF0(game, self, index);
