@@ -16,6 +16,9 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 argument_value = a1;  // fp
     const u32 request = a2;   // s0
     Frame frame(game, 0x100u);
+    // The saved registers' slots: a count of more than 22 in the block runs into them, here and in func_0888AD94, which copies them to the table.
+    const SavedAndReloaded saved(game, frame, {{16u, 0xD0u}, {17u, 0xD4u}, {18u, 0xD8u}, {19u, 0xDCu}, {20u, 0xE0u},
+                                               {21u, 0xE4u}, {22u, 0xE8u}, {23u, 0xECu}, {30u, 0xF0u}, {31u, 0xF4u}});
     // 0x0888DD40: every path ends here; a set byte at +5 of the request gives the last call's result, a clear one gives 0.
     const auto finish = [&]() -> u32 {
         const u32 flag = static_cast<u32>(static_cast<s8>(static_cast<u8>(u8_at(game, request + 5u))));
