@@ -181,6 +181,21 @@ class Place:
 _SHORT_NAME = re.compile(r"[ \t]*const auto (\w+) = \[&\]\((?:u32|std::uint32_t) (\w+)\) \{ return (\w+)\(game, \2\); \};\n?")
 
 
+def one_declaration_each(text: str) -> str:
+    """`const u32 a = x, b = y;` as two declarations: each variable has a type of its own."""
+    clean = masked(text)
+    for m in reversed(list(re.finditer(r"^([ \t]*(?:constexpr |const )?u32 )\w+(?: =|,)", clean, re.M))):
+        parts, start, end = [], m.end(1), m.end(1)
+        while end < len(clean) and clean[end] not in ";)":
+            end = _statement_end(clean, start)
+            parts.append(text[start:end].strip())
+            start = end + 1
+        if clean[end:end + 1] != ";":  # parameters
+            continue
+        text = text[:m.start()] + ";\n".join(m[1] + part for part in parts) + text[end:]
+    return text
+
+
 def expand_accessors(text: str) -> str:
     """Some functions give a read a short name (`f(self + 8u)`); here it is written out. One that is also passed on stays."""
     at = 0
@@ -228,7 +243,7 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
             names[m[2]] = m[1]
             here.append((m[1], int(m[1], 16), m[4], m[3], m.end() - 1))
         for key, address, parameters, kind, start in here:
-            body = expand_accessors(clean[start:closing(clean, start) + 1])
+            body = expand_accessors(one_declaration_each(clean[start:closing(clean, start) + 1]))
             found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)},
                                   [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)]))
     for function in found:

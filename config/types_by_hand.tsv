@@ -28,7 +28,6 @@ field	0893A6BC.0->0xC	0x18	wheel_base	docs/FACTS.md: 2.442 m on the logged car
 field	0893A6BC.0->0xC	0x1C	track	docs/FACTS.md: 1.434 m on the logged car
 field	08955300.result	0x54	load	docs/FACTS.md: the four wheel loads
 kind	0893A6BC.0->0x8	0x10	float[3]	x, y and z (host/game_state.cpp kPosition)
-kind	0893A6BC.0->0x8	0x28	Vector3	a row of the basis, as the first one
 kind	0893A6BC.0->0x8	0x34	Vector3	a row of the basis, as the first one
 kind	0893A6BC.0->0x8	0x6FC	float[3]	three angles (host/game_state.cpp); some code copies them as words
 kind	0893A6BC.0->0xC	0x4A8	[6]	func_08942548 goes through six of them

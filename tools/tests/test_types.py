@@ -6,7 +6,7 @@ import pytest
 import tools.types as types_tool
 from tools.equiv.tables import Rodata
 from tools.progress import LOAD_BASE
-from tools.types import Hand, load_types, method_tables, parse_hand, solve, write_table
+from tools.types import Hand, load_types, method_tables, one_declaration_each, parse_hand, solve, write_table
 
 
 def function(address, parameters, body, kind="Void", name=None):
@@ -363,6 +363,20 @@ def test_a_function_inside_another_that_takes_any_object():
     body = "const auto clear = [&](u32 at) { put(game, at + 4u, 0u); };\n" + "".join(f"put(game, {name} + {0x20 + 4 * i}u, 1u);\nclear({name});\n" for i, name in enumerate(names))
     t = types(function(A, names, body))
     assert len({t.parameter(A, i) for i in range(12)}) == 12 and not t.generic
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("    const u32 a = word(game, self + 4u), b = next(game, 1u, 2u);", "    const u32 a = word(game, self + 4u);\n    const u32 b = next(game, 1u, 2u);"),
+    ("    constexpr u32 a = 1u, b = 2u, c = 3u;  // why", "    constexpr u32 a = 1u;\n    constexpr u32 b = 2u;\n    constexpr u32 c = 3u;  // why"),
+    ("    u32 a = 1u, b;", "    u32 a = 1u;\n    u32 b;"),
+    ("    for (u32 i = 0u, j = 1u; i < j; ++i) {", None),
+    ("    float a = 1.0f, b = 2.0f;", None),
+    ("void f(Game &game,\n       u32 a, u32 b) {\n    next(a);\n}", None),
+    ("void f(Game &game,\n       u32 a, u32 b)", None),
+    ("    if (x) u32 a = 1u, b = 2u;", None),
+])
+def test_one_declaration_for_each_variable(line, expected):
+    assert one_declaration_each(line) == (line if expected is None else expected)
 
 
 def test_arrays_that_start_inside_another():

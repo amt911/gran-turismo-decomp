@@ -18,7 +18,7 @@ from pathlib import Path
 from tools.direct_calls import arguments, closing, masked
 from tools.equiv.tables import Rodata
 from tools.types import (BY_HAND, ELF, GAME_MEMORY, READS, ROOT, WIDTH, WRITES, Builder, Function, Hand, Place, _CALL, _FUNCTION, _NUMBER, _inner, _split, _terms, analyse,
-                         expand_accessors, method_tables, parse_hand, sources_of)
+                         expand_accessors, method_tables, one_declaration_each, parse_hand, sources_of)
 
 HEADER = '#include "gt/types/%s.hpp"\n'
 _DECLARED = re.compile(r"(?<![\w.>])(const )?u32 (\w+) = ")
@@ -464,7 +464,7 @@ def analyse_sources(sources: Mapping[str, str], rodata: Rodata | None = None, ha
 
 def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Collection[int] = ()) -> Result:
     """The file with its functions of the block rewritten; those in `keep` stay as they are."""
-    text = expand_accessors(source)
+    text = expand_accessors(one_declaration_each(source))
     clean = masked(text)
     result = Result("")
     pieces, at = [], 0

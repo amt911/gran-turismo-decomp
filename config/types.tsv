@@ -146,8 +146,8 @@ field	CarState	0x40	float	f40
 field	CarState	0x44	float	f44
 field	CarState	0x48	float	f48
 field	CarState	0x4c	Vector3	f4C
-field	CarState	0x58	float[3]	f58
-field	CarState	0x64	float[3]	f64
+field	CarState	0x58	Vector3	f58
+field	CarState	0x64	Object_0893C3E4_2	f64
 field	CarState	0x70	Wheel[4]	wheels
 field	CarState	0x4d0	Object_089582F8	f4D0
 field	CarState	0x4f0	float	f4F0
@@ -783,6 +783,8 @@ class	Object_0893C320_record	0x1410
 field	Object_0893C320_record	0x1360	float	f1360
 field	Object_0893C320_record	0x140c	u8	f140C
 field	Object_0893C320_record	0x140d	u8	f140D
+class	Object_0893C3E4_2	0xc
+field	Object_0893C3E4_2	0x0	float[3]	f0
 class	Object_0893C80C_slot	0x38
 field	Object_0893C80C_slot	0x10	float	f10
 field	Object_0893C80C_slot	0x34	float	f34
@@ -971,6 +973,9 @@ field	Object_0894268C_result	0x251	u8	f251
 field	Object_0894268C_result	0x25c	float	f25C
 field	Object_0894268C_result	0x260	float	f260
 field	Object_0894268C_result	0x264	float	f264
+class	Object_089426C4_5	0x2b0
+field	Object_089426C4_5	0x0	u8	f0
+field	Object_089426C4_5	0x29c	Object_089571E0	f29C
 class	Object_089426C4_gear_entry	0x84
 field	Object_089426C4_gear_entry	0x80	float[1]	f80
 class	Object_089426C4_gearbox	0x4a
@@ -1015,10 +1020,7 @@ field	Object_08945EF8	0x8	u32	f8
 class	Object_08945EF8_object	0x72c
 field	Object_08945EF8_object	0x724	float	f724
 field	Object_08945EF8_object	0x728	float	f728
-class	Object_089466A0	0x2b0
-field	Object_089466A0	0x0	u8	f0
-field	Object_089466A0	0x29c	Object_089571E0	f29C
-class	Object_089468C0_i	0x0
+class	Object_089468C0_high	0x0
 class	Object_08946A28	0xc
 field	Object_08946A28	0x0	s16	f0
 field	Object_08946A28	0x4	*float	f4
@@ -1191,6 +1193,8 @@ class	Object_0894D040	0xd
 field	Object_0894D040	0xc	u8	fC
 class	Object_0894D084	0xe0
 field	Object_0894D084	0xdc	u32	fDC
+class	Object_0894D2E0_6	0x2
+field	Object_0894D2E0_6	0x1	u8	f1
 class	Object_0894D484_3	0x8
 field	Object_0894D484_3	0x4	float	f4
 class	Object_0894D6D0_entry	0x30
@@ -1258,6 +1262,11 @@ field	Object_0894F438_table	0x1b8	u8	f1B8
 field	Object_0894F438_table	0x1bb	u8	f1BB
 field	Object_0894F438_table	0x1be	u8	f1BE
 field	Object_0894F438_table	0x1c1	u8	f1C1
+class	Object_0894F438_target	0x28
+field	Object_0894F438_target	0x0	u32	f0
+field	Object_0894F438_target	0xc	u32	fC
+field	Object_0894F438_target	0x18	u32	f18
+field	Object_0894F438_target	0x24	u32	f24
 class	Object_089506D8	0x16a
 field	Object_089506D8	0x168	u8[2]	f168
 class	Object_08950714_1	0x2
@@ -1445,6 +1454,26 @@ class	Object_08954898_in	0x8
 field	Object_08954898_in	0x0	u8[2]	f0
 field	Object_08954898_in	0x2	u8	f2
 field	Object_08954898_in	0x3	u8	f3
+class	Object_08954898_o	0x1c
+field	Object_08954898_o	0x0	float	f0
+field	Object_08954898_o	0x4	float	f4
+field	Object_08954898_o	0x8	float	f8
+field	Object_08954898_o	0xc	float	fC
+field	Object_08954898_o	0x10	float	f10
+field	Object_08954898_o	0x14	float	f14
+field	Object_08954898_o	0x18	float	f18
+class	Object_08954898_out	0xdc
+field	Object_08954898_out	0x0	Object_08954898_o[6]	f0
+field	Object_08954898_out	0xa8	float	fA8
+field	Object_08954898_out	0xac	float	fAC
+field	Object_08954898_out	0xb0	float	fB0
+field	Object_08954898_out	0xb4	float	fB4
+field	Object_08954898_out	0xb8	float	fB8
+field	Object_08954898_out	0xbc	u32	fBC
+field	Object_08954898_out	0xc0	u32	fC0
+field	Object_08954898_out	0xc4	u32	fC4
+field	Object_08954898_out	0xc8	u32	fC8
+field	Object_08954898_out	0xd8	float	fD8
 class	Object_08954AEC_row	0x1c
 field	Object_08954AEC_row	0x8	u32	f8
 field	Object_08954AEC_row	0xc	u32	fC
@@ -1762,6 +1791,13 @@ field	Object_08958354_source	0x2	u8	f2
 field	Object_08958354_source	0x3	u8	f3
 field	Object_08958354_source	0x4	u8	f4
 field	Object_08958354_source	0x5	u8	f5
+class	Object_08958354_target	0x18
+field	Object_08958354_target	0x0	u8	f0
+field	Object_08958354_target	0x4	float	f4
+field	Object_08958354_target	0x8	float	f8
+field	Object_08958354_target	0xc	float	fC
+field	Object_08958354_target	0x10	float	f10
+field	Object_08958354_target	0x14	float	f14
 class	Object_08958410_record	0x18
 field	Object_08958410_record	0x0	u8	f0
 field	Object_08958410_record	0xc	float	fC
@@ -1858,6 +1894,26 @@ field	Object_08959C9C_1	0x0	u32	f0
 class	Object_0895A2F8_base	0x1408
 field	Object_0895A2F8_base	0x13d8	float	f13D8
 field	Object_0895A2F8_base	0x1404	float	f1404
+class	Object_0895B454_target	0x4c
+field	Object_0895B454_target	0x0	u32	f0
+field	Object_0895B454_target	0x4	u32	f4
+field	Object_0895B454_target	0x8	float	f8
+field	Object_0895B454_target	0xc	float	fC
+field	Object_0895B454_target	0x10	float	f10
+field	Object_0895B454_target	0x14	u32	f14
+field	Object_0895B454_target	0x18	float	f18
+field	Object_0895B454_target	0x1c	float	f1C
+field	Object_0895B454_target	0x20	float	f20
+field	Object_0895B454_target	0x24	u32	f24
+field	Object_0895B454_target	0x28	u32	f28
+field	Object_0895B454_target	0x2c	u32	f2C
+field	Object_0895B454_target	0x30	u32	f30
+field	Object_0895B454_target	0x34	float	f34
+field	Object_0895B454_target	0x38	float	f38
+field	Object_0895B454_target	0x3c	u32	f3C
+field	Object_0895B454_target	0x40	u32	f40
+field	Object_0895B454_target	0x44	float	f44
+field	Object_0895B454_target	0x48	float	f48
 class	Object_0895B8C4_table	0x4c
 field	Object_0895B8C4_table	0x2c	u32	f2C
 field	Object_0895B8C4_table	0x30	u32	f30
@@ -1981,6 +2037,11 @@ class	Vector3	0xc
 field	Vector3	0x0	float	x
 field	Vector3	0x4	float	y
 field	Vector3	0x8	float	z
+class	Vector4	0x10
+field	Vector4	0x0	float	x
+field	Vector4	0x4	float	y
+field	Vector4	0x8	float	z
+field	Vector4	0xc	float	w
 class	Wheel	0x118
 field	Wheel	0x0	float	f0
 field	Wheel	0x4	float	f4
@@ -2087,8 +2148,7 @@ field	World	0x2c	u32[12]	f2C
 field	World	0x5c	u32	f5C
 field	World	0x64	Object_0895EA38	f64
 field	World	0xdc	u32	fDC
-field	World	0xe4	Object_0893D188_surfaces	fE4
-field	World	0x37c	Object_089572C4_params	f37C
+field	World	0xe0	Object_089426C4_5	fE0
 field	World	0x3a8	float	f3A8
 field	World	0x3ac	float	f3AC
 field	World	0x3b0	float	f3B0
@@ -2251,12 +2311,19 @@ parameter	0893C320	2	u32
 parameter	0893C320	3	u32
 parameter	0893C320	4	Object_0893C320_4
 parameter	0893C3E4	0	Vector3
+parameter	0893C3E4	1	Vector3
+parameter	0893C3E4	2	Object_0893C3E4_2
 parameter	0893C3E4	3	float
+parameter	0893C3E4	4	float
+parameter	0893C3E4	5	float
 parameter	0893C4F0	0	float
 parameter	0893C54C	0	float
 parameter	0893C60C	0	float
 parameter	0893C60C	1	float
 parameter	0893C6A8	0	float
+parameter	0893C6A8	1	float
+parameter	0893C6A8	2	float
+parameter	0893C6A8	3	float
 parameter	0893C780	0	Car
 parameter	0893C798	1	u32
 parameter	0893C80C	0	Car
@@ -2297,6 +2364,8 @@ parameter	08940328	2	Object_0893C2C0
 parameter	0894052C	0	Car
 parameter	0894052C	1	Object_08940218_1
 parameter	089405AC	0	Car
+parameter	089405AC	1	Object_08940218_1
+parameter	089405AC	2	Object_0893C2C0
 parameter	08940610	0	Car
 parameter	089408D0	0	Car
 parameter	089408D0	1	Object_0893C2C0
@@ -2334,8 +2403,11 @@ parameter	08942548	0	CarRecord
 parameter	0894268C	0	CarRecord
 parameter	089426C4	0	CarRecord
 parameter	089426C4	1	Object_0893C2C0
+parameter	089426C4	5	Object_089426C4_5
 parameter	089426C4	6	u32
 parameter	08944100	0	CarRecord
+parameter	08944100	1	Object_0893C2C0
+parameter	08944100	2	u32
 parameter	08944378	0	Object_0893C2C0
 parameter	08944418	0	Object_0893C2C0
 parameter	08944484	0	Car
@@ -2367,7 +2439,7 @@ parameter	08946130	0	Car
 parameter	08946598	0	Car
 parameter	08946690	0	u8
 parameter	08946698	0	u8
-parameter	089466A0	0	Object_089466A0
+parameter	089466A0	0	Object_089426C4_5
 parameter	08946710	0	u16
 parameter	0894671C	0	Object_0894161C
 parameter	0894671C	1	float
@@ -2486,9 +2558,12 @@ parameter	0894D074	0	World
 parameter	0894D084	0	Object_0894D084
 parameter	0894D094	0	World
 parameter	0894D114	0	World
+parameter	0894D114	1	Object_089426C4_5
 parameter	0894D1EC	0	World
 parameter	0894D24C	0	World
 parameter	0894D2E0	0	World
+parameter	0894D2E0	5	u8
+parameter	0894D2E0	6	Object_0894D2E0_6
 parameter	0894D484	0	World
 parameter	0894D484	2	Vector3
 parameter	0894D484	3	Object_0894D484_3
@@ -2499,6 +2574,8 @@ parameter	0894D6D0	0	World
 parameter	0894D934	0	World
 parameter	0894D9A0	2	u8
 parameter	0894D9D0	0	World
+parameter	0894D9D0	3	Object_08940218_1
+parameter	0894D9D0	4	Object_0893C2C0
 parameter	0894DAD0	0	World
 parameter	0894DB6C	0	World
 parameter	0894DCF8	0	World
@@ -2839,7 +2916,7 @@ result	0893A3DC	Object_0893A104_result
 result	0893BCDC	Object_0893BCDC_result
 result	0893C780	WheelContact
 result	0894268C	Object_0894268C_result
-result	08944A70	Object_089466A0
+result	08944A70	Object_089426C4_5
 result	08945ECC	Object_089582F8
 result	08946C58	Object_0894161C
 result	08949AF4	Object_08949AC4

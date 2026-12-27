@@ -123,8 +123,8 @@ def test_a_variable_that_gets_another_object():
 
 
 def test_a_number_that_the_text_could_take_for_a_declaration():
-    lines, _ = one("const u32 a = list, b = 1u;\nfor (u32 k = 0u; k < 4u; ++k) {\nput_float(game, a + k * 4u, 1.0f);\n}\nput(game, self + 0x18u, std::bit_cast<u32>(1.0f));", parameters=("self", "list"))
-    assert lines[2:] == ["Ptr<float>{a}[k] = 1.0f;", "}", "self->f18 = std::bit_cast<u32>(1.0f);"]
+    lines, _ = one("u32 a = list;\na -= 4u;\nfor (u32 k = 0u; k < 4u; ++k) {\nput_float(game, a + k * 4u, 1.0f);\n}\nput(game, self + 0x18u, std::bit_cast<u32>(1.0f));", parameters=("self", "list"))
+    assert lines[3:] == ["Ptr<float>{a}[k] = 1.0f;", "}", "self->f18 = std::bit_cast<u32>(1.0f);"]
 
 
 def test_a_parameter_without_a_name_and_one_of_a_lambda():
@@ -198,10 +198,10 @@ def test_the_single_type_of_the_drive_train():
     assert lines == ["const Single x = Single(self->f14) + y;", "self->f14 = self->f14;", "self->f14 = float(x * y);"]
 
 
-def test_a_variable_that_moves_or_shares_its_line_keeps_its_type():
+def test_a_variable_that_moves_keeps_its_type_and_one_that_shares_its_line_does_not():
     lines, _ = one("u32 at = word(game, self + 8u);\nat += 4u;\nput_float(game, at + 0x10u, 1.0f);\nconst u32 a = word(game, self + 8u), b = 1u;\nput_float(game, a + 0x20u, 1.0f);")
-    assert lines[0] == "u32 at = self->state;" and lines[3] == "const u32 a = self->state, b = 1u;"
-    assert lines[2] == "put_float(game, at + 0x10u, 1.0f);" and lines[4] == "Ptr<State>(a)->f20 = 1.0f;"
+    assert lines[0] == "u32 at = self->state;" and lines[3:5] == ["const Ptr<State> a = self->state;", "const u32 b = 1u;"]
+    assert lines[2] == "put_float(game, at + 0x10u, 1.0f);" and lines[5] == "a->f20 = 1.0f;"
 
 
 def test_comments_and_other_functions_stay_as_they_are():
