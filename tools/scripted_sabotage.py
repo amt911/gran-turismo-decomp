@@ -22,9 +22,9 @@ from pathlib import Path
 from tools import decomp_gate as gate
 from tools.equiv.__main__ import locate
 
-WAIT_A = "    call_address(game, wait_semaphore, {word(game, queue + 0x4F4u), 1u, 0u});\n"
-WAIT_B = "    call_address(game, wait_semaphore, {word(game, queue + 0x4F8u), 1u, 0u});\n"
-SIGNAL_B = "    call_address(game, signal_semaphore, {word(game, queue + 0x4F0u), 1u});\n"
+WAIT_A = "    call_address(game, wait_semaphore, {queue->f4F4, 1u, 0u});\n"
+WAIT_B = "    call_address(game, wait_semaphore, {queue->f4F8, 1u, 0u});\n"
+SIGNAL_B = "    call_address(game, signal_semaphore, {queue->f4F0, 1u});\n"
 TAIL = "        func_08B2E064(game);\n"
 
 
