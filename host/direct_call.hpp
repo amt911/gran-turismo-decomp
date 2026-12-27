@@ -21,6 +21,7 @@
 #include <span>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 
 namespace gt {
 
@@ -173,6 +174,16 @@ void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, 
         leave_result(game, result);
     }
 }
+
+// A function with plain addresses where it takes pointers to objects, for the tables and helpers that hold functions of several classes.
+template <auto Function>
+struct WithWords;
+template <typename Returned, typename... Parameters, Returned (*Function)(Game &, Parameters...)>
+struct WithWords<Function> {
+    static Returned call(Game &game, decltype(in_register(std::declval<Parameters>()))... arguments) { return Function(game, arguments...); }
+};
+template <auto Function>
+inline constexpr auto with_words = &WithWords<Function>::call;
 
 } // namespace gt
 

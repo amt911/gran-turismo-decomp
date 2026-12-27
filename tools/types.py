@@ -61,7 +61,8 @@ _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*
 _HELPER = re.compile(r"^(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game([^()]*)\) \{", re.MULTILINE)
 _NUMBER = re.compile(r"(?:0x[0-9A-Fa-f]+|\d+)u?$")
 _CONSTANT = re.compile(r"\b(k\w+) = (0x[0-9A-Fa-f]+|\d+)u?;")
-_ASSIGNED = re.compile(r"(?<![\w.>])(?:const )?(u32 )?(\w+) = (?!=)")
+_BLANK, _ELSE = re.compile(r"\s*"), re.compile(r"\s*else\b(\s*if (?=\())?")
+_ASSIGNED = re.compile(r"(?<![\w.>])(?:const )?(u32 |(?:[su](?:8|16|32|64)|float|double|bool|auto|char|Single|std::\w+) )?(\w+)(?: = (?!=)|;)")
 _CALL = re.compile(r"(?<![\w.:>])(\w+)\(game(?=[,)])")
 _INNER = re.compile(r"\bauto (\w+) = \[[^\]]*\]\(([^()]*)\)(?: -> \w+)? \{")
 _LAMBDA = re.compile(r"\bauto (\w+) = \[[^\]]*\]\([^()]*\)(?: -> \w+)? \{\s*return ([^;{}]+);\s*\}")
@@ -167,6 +168,8 @@ class Function:
     inner: list[tuple[str, int, int, list[tuple[str, str]]]] = field(default_factory=list)  # every lambda: its name, where its parameters and body are, and them
     moves: dict[str, int] = field(default_factory=dict)  # `wheel += 0x118u`: how far (1: not known)
     versions: dict[str, list[tuple[int, int]]] = field(default_factory=dict)  # variable → where each of its lives starts
+    scopes: dict[tuple[str, int], tuple[int, int]] = field(default_factory=dict)  # a life → that of its declaration, and where the block of that ends
+    others: set[tuple[str, int]] = field(default_factory=set)  # lives of a number or a float of the same name as an address
 
     def variable(self, name: str, at: int) -> Node | None:
         for of, start, end, parameters in self.inner:
@@ -175,7 +178,28 @@ class Function:
         lives = self.versions.get(name)
         if not lives:
             return None
-        return ("v", self.key, name, max(n for start, n in lives if start <= at) if lives[0][0] <= at else lives[0][1])
+        here = max((n for start, n in lives if start <= at < self.scopes[name, n][1]), default=lives[0][1])
+        return ("v", self.key, name, here) if (name, here) not in self.others else None
+
+    def block_end(self, at: int) -> int:
+        """Where what is declared at `at` is known no more: the end of the block, or of the loop."""
+        depth = 0
+        for m in re.compile(r"[][(){}]").finditer(self.body, at):
+            depth += 1 if m[0] in "([{" else -1
+            if depth < 0:
+                if m[0] == "}":
+                    return m.end()
+                if m[0] == ")":  # `for (u32 i = 0u; …) …`
+                    at = m.end()
+                    while True:  # and `else …`
+                        at = _BLANK.match(self.body, at).end()  # type: ignore[union-attr]
+                        at = closing(self.body, at) + 1 if self.body[at:at + 1] == "{" else _statement_end(self.body, at) + 1
+                        other = _ELSE.match(self.body, at)
+                        if other is None:
+                            return at
+                        at = closing(self.body, other.end()) + 1 if other[1] else other.end()
+                depth = 0
+        return len(self.body)
 
 
 @dataclass(frozen=True)
@@ -326,6 +350,30 @@ def _split(expression: str, sign: str) -> list[str]:
     return [*out, expression[start:]]
 
 
+def _ternary(expression: str) -> tuple[str, str, str] | None:
+    """`a ? b : c`, where c can be another one."""
+    parts = _split(expression, " ? ")
+    if len(parts) < 2:
+        return None
+    condition, rest = parts[0], expression[len(parts[0]) + 3:]
+    depth = level = 0
+    for at, letter in enumerate(rest):
+        depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(letter, 0)
+        if not depth and rest.startswith(" ? ", at):
+            level += 1
+        elif not depth and rest.startswith(" : ", at):
+            if not level:
+                return condition, rest[:at], rest[at + 3:]
+            level -= 1
+    return None
+
+
+def _choices(expression: str) -> list[str]:
+    """What an expression can be: both sides of `a ? b : c`."""
+    choice = _ternary(_inner(expression))
+    return [expression] if choice is None else [x for side in choice[1:] for x in _choices(side)]
+
+
 def _terms(expression: str) -> list[str]:
     parts = _split(_inner(expression), " + ")
     return [_inner(parts[0])] if len(parts) == 1 else [x for part in parts for x in _terms(part)]
@@ -458,25 +506,43 @@ class Solver:
     def lives(self, f: Function) -> list[tuple[Node, str, int]]:
         """Splits each variable where a new value starts, and gives what is assigned to each."""
         f.versions = {name: [(0, 0)] for kind, name in f.parameters if kind == "u32"}
+        f.scopes = {(name, 0): (0, len(f.body)) for name in f.versions}
         counts = Counter(dict.fromkeys(f.versions, 1))
+        addresses = {*f.versions, *re.findall(r"\bu32 (\w+)(?: =|;)", f.body)}
         assigned = []
         for m in _ASSIGNED.finditer(f.body):
             declared, name = m[1], m[2]
-            if not declared and name not in f.versions:
+            if (name not in f.versions if not declared else name not in addresses) or (m[0].endswith(";") and not declared):
                 continue
-            end = _statement_end(f.body, m.end())
+            end = _statement_end(f.body, m.end()) if m[0].endswith("= ") else m.end()
+            if declared:
+                life = counts[name]
+                counts[name] += 1
+                f.versions.setdefault(name, []).append((end, life))
+                f.scopes[name, life] = life, f.block_end(m.start())
+                if declared != "u32 ":
+                    f.others.add((name, life))
+                elif m[0].endswith("= "):
+                    assigned.append((("v", f.key, name, life), f.body[m.end():end], m.end()))
+                continue
+            current = f.variable(name, m.start())
+            if current is None:
+                continue
             before = f.body[:m.start()]
             straight = before.count("{") - before.count("}") == 1 and before.count("(") == before.count(")") and before.rstrip()[-1:] in "{};"
-            if declared or straight:
-                f.versions.setdefault(name, []).append((end, counts[name]))
+            life = int(str(current[3]))
+            if straight and str(current[2]) == name:
+                f.scopes[name, counts[name]] = f.scopes[name, life]
+                life = counts[name]
+                f.versions[name].append((end, life))
                 counts[name] += 1
-            assigned.append((("v", f.key, name, max(n for _, n in f.versions[name]) if declared or straight else -1), f.body[m.end():end], m.end()))
-        for name in f.versions:
-            steps = {x if x.isalpha() else str(int(x.rstrip("u"), 0)) for x in re.findall(rf"(?<![\w.>]){name} [+-]= ((?:0x[0-9A-Fa-f]+|\d+)u?(?=[;,)])|\w)", f.body)}
+            assigned.append((("v", f.key, current[2], life), f.body[m.end():end], m.end()))
+        for name in dict.fromkeys([*f.versions, *(x for *_, parameters in f.inner for _, x in parameters if x.isidentifier())]):
+            steps = {str(int(x.rstrip("u"), 0)) if x[-1:].isdigit() or x[:-1].isalnum() else "?" for x in re.findall(rf"(?<![\w.>]){name} [+-]= ((?:0x[0-9A-Fa-f]+|\d+)u?(?=[;,)]))?", f.body)}
             steps |= {"1"} if re.search(rf"(?:\+\+|--){name}\b|(?<![\w.>]){name}(?:\+\+|--)", f.body) else set()
             if steps:
                 f.moves[name] = int(next(iter(steps))) if len(steps) == 1 and next(iter(steps)).isdigit() else 1
-        return [((*node[:3], f.variable(str(node[2]), at)[3]) if node[3] == -1 else node, text, at) for node, text, at in assigned]  # type: ignore[index]
+        return [(node, one, at) for node, text, at in assigned for one in _choices(text)]
 
     def place(self, f: Function, expression: str, at: int) -> Place | None:
         base: Place | None = None
@@ -824,7 +890,7 @@ class Solver:
 
     def _steps(self) -> None:
         """A pointer from which one steps from element to element, and that has nothing beyond the first, points to an element."""
-        todo = [x for x in {*self.parts, *self.arrays} if self.find(x) == x]
+        todo = [x for x in dict.fromkeys([*self.parts, *self.arrays]) if self.find(x) == x]
         for root in todo:
             if self.find(root) != root:
                 continue
@@ -1042,7 +1108,7 @@ class Builder:
         for root, (_, address, last) in sorted(best.items(), key=lambda x: (x[1], str(x[0]))):
             self.names[root] = self._unique(f"Object_{address}{last}".replace("@", "_"))
             self.homes[root] = int(address, 16)
-        for root in {s.find(x) for x in list(s.parent)}:
+        for root in dict.fromkeys(s.find(x) for x in list(s.parent)):
             if (plain := s.plain(root)) is not None:
                 self.names[root] = plain
         while True:

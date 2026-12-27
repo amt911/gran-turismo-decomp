@@ -667,3 +667,25 @@ def test_an_element_that_is_bigger_than_a_vector_does_not_change_the_vectors():
     assert kinds(t, t.parameter(A, 0)) == {0x40: "Object_08940000_40[4]"}
     assert t.classes["Object_08940000_40"].bytes == 0x24
     assert types_tool.VECTORS["Vector3"].bytes == 12
+
+
+def test_two_variables_of_one_name_in_their_blocks():
+    body = "const u32 at = word(game, self + 4u);\nif (n != 0u) {\nconst u32 at = word(game, self + 8u);\nput(game, at + 0x10u, 1u);\n}\nput(game, at + 0x20u, 1u);\n{\nconst s32 at = 5;\ncount(game, at);\n}"
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[A_AT] for A_AT in (kinds(t, t.parameter(A, 0))[4][1:], kinds(t, t.parameter(A, 0))[8][1:]))
+    assert (list(first.fields), list(second.fields)) == ([0x20], [0x10])
+
+
+def test_a_variable_declared_before_it_has_a_value():
+    body = "u32 one;\nif (n != 0u) {\none = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\n}\n{\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}"
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[kinds(t, t.parameter(A, 0))[at][1:]] for at in (4, 8))
+    assert (list(first.fields), list(second.fields)) == ([0x10], [0x20])
+
+
+def test_a_variable_of_an_if_is_known_in_its_else_too():
+    body = ("{\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}\n"
+            "if (const u32 one = word(game, self + 4u); n != 0u) {\nput(game, one + 0x10u, 1u);\n} else if (n == 2u) {\nput(game, one + 0x14u, 1u);\n} else {\nput(game, one + 0x18u, 1u);\n}")
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[kinds(t, t.parameter(A, 0))[at][1:]] for at in (4, 8))
+    assert (list(first.fields), list(second.fields)) == ([0x10, 0x14, 0x18], [0x20])

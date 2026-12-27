@@ -46,7 +46,7 @@ struct Ptr;
 namespace detail {
 
 template <typename V>
-constexpr V swapped(V value) {
+constexpr V other_endian(V value) {
     return static_cast<V>(sizeof(V) == 2u ? __builtin_bswap16(static_cast<u16>(value)) : __builtin_bswap32(value));
 }
 
@@ -54,9 +54,9 @@ constexpr V swapped(V value) {
 template <typename V>
 struct BigEndian {
     V stored;
-    operator V() const { return swapped(stored); }
+    operator V() const { return other_endian(stored); }
     BigEndian &operator=(V value) {
-        stored = swapped(value);
+        stored = other_endian(value);
         return *this;
     }
 };
@@ -157,9 +157,9 @@ struct Field<BigEndian<V>, Offset> : Access<Field<BigEndian<V>, Offset>, V> {
     u32 object;
     explicit constexpr Field(u32 at) : object(at) {}
     Field(const Field &) = delete;
-    V get() const { return swapped(load<V>(object + Offset)); }
+    V get() const { return other_endian(load<V>(object + Offset)); }
     const Field &set(V value) const {
-        store<V>(object + Offset, swapped(value));
+        store<V>(object + Offset, other_endian(value));
         return *this;
     }
     const Field &operator=(V value) const { return set(value); }
@@ -212,6 +212,7 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     template <u32 Offset>
     Ptr(const detail::Field<u32, Offset> &at) : address(at) {}
+    constexpr Ptr(std::nullptr_t) : address(0u) {}
     constexpr operator u32() const { return address; }
 
     auto operator->() const {
@@ -225,6 +226,23 @@ struct Ptr {
     auto operator[](u32 index) const { return typename detail::Member<T, 0u>::type{address + index * bytes_of<T>}; }
     Ptr &operator++() {  // the next object
         address += bytes_of<T>;
+        return *this;
+    }
+    Ptr &operator--() {
+        address -= bytes_of<T>;
+        return *this;
+    }
+    Ptr operator++(int) {
+        const Ptr before = *this;
+        ++*this;
+        return before;
+    }
+    Ptr &operator+=(u32 bytes) requires(bytes_of<T> == 1u) {  // for others it could be read as a number of objects
+        address += bytes;
+        return *this;
+    }
+    Ptr &operator-=(u32 bytes) requires(bytes_of<T> == 1u) {
+        address -= bytes;
         return *this;
     }
 };
@@ -323,6 +341,7 @@ struct Ptr {
     Ptr() = default;
     template <std::integral V>
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
+    constexpr Ptr(std::nullptr_t) : address(0u) {}
     constexpr operator u32() const { return address; }
 
     T *operator->() const { return detail::host<T>(address); }
@@ -330,6 +349,23 @@ struct Ptr {
     T &operator[](u32 index) const { return *detail::host<T>(address + index * bytes_of<T>); }
     Ptr &operator++() {  // the next object
         address += bytes_of<T>;
+        return *this;
+    }
+    Ptr &operator--() {
+        address -= bytes_of<T>;
+        return *this;
+    }
+    Ptr operator++(int) {
+        const Ptr before = *this;
+        ++*this;
+        return before;
+    }
+    Ptr &operator+=(u32 bytes) requires(bytes_of<T> == 1u) {  // for others it could be read as a number of objects
+        address += bytes;
+        return *this;
+    }
+    Ptr &operator-=(u32 bytes) requires(bytes_of<T> == 1u) {
+        address -= bytes;
         return *this;
     }
 };
