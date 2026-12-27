@@ -451,6 +451,37 @@ def test_reduce_without_the_headers_keeps_the_includes(tmp_path):
     assert '#include "gt/functions/0B00.hpp"' in reduce_source(TYPED, "func_0B00A000_entry", tmp_path)
 
 
+def test_reduce_does_not_declare_again_what_another_header_brings(typed):
+    (typed / "include/gt/game").mkdir(parents=True)
+    (typed / "include/gt/game/outer.hpp").write_text('#include "gt/game/inner.hpp"\n')
+    (typed / "include/gt/game/inner.hpp").write_text('#include "gt/game/outer.hpp"\n#include "gt/functions/0B00.hpp"\n')
+    source = TYPED.replace("typed.hpp", "outer.hpp")
+    text = reduce_source(source, "func_0B00A000_entry", typed / "include")
+    assert "GT_DECLARE" not in text and '#include "gt/game/outer.hpp"' in text
+
+
+def test_reduce_still_declares_the_pages_no_other_header_brings(typed):
+    (typed / "include/gt/functions/0C00.hpp").write_text("GT_DECLARE(0x0C00A000u, func_0C00A000, Void, (Game &game), (game))\n")
+    (typed / "include/gt/game").mkdir(parents=True)
+    (typed / "include/gt/game/typed.hpp").write_text('#include "gt/functions/0C00.hpp"\n')
+    source = '#include "gt/functions/0C00.hpp"\n' + TYPED.replace("func_0B00C000(game);", "func_0C00A000(game);")
+    text = reduce_source(source, "func_0B00B000_entry", typed / "include")
+    assert text.count("GT_DECLARE") == 1 and "func_0B00B000, Word" in text
+
+
+@pytest.mark.skipif(shutil.which("clang++") is None or not equiv.RECOMP_INCLUDE_DIR.is_dir(), reason="clang++ or lcs-recomp missing")
+def test_a_file_that_includes_the_natives_header_compiles_with_the_prover(typed):
+    root = Path(__file__).parents[2]
+    source = typed / "reduced.cpp"
+    text = '#include "gt/functions/08A5.hpp"\n#include "gt/game/typed.hpp"\n#include "gt/game/natives.hpp"\n#include "gt/guest.hpp"\n'
+    text += "namespace gt::game {\nGT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, u32 holder)) {\n"
+    text += "    return structured::word(game, holder);\n}\n}\n"
+    source.write_text(reduce_source(text, "gt_core_holder_destroy_entry", root / "include"))
+    result = subprocess.run(["clang++", "-std=c++20", "-fsyntax-only", f"-I{equiv.INCLUDE_DIR}", f"-I{root / 'include'}",
+                             f"-I{equiv.RECOMP_INCLUDE_DIR}", str(source)], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+
+
 @pytest.mark.skipif(shutil.which("clang++") is None or not equiv.RECOMP_INCLUDE_DIR.is_dir(), reason="clang++ or lcs-recomp missing")
 def test_the_calls_of_the_real_headers_compile_with_those_of_the_prover(typed):
     root = Path(__file__).parents[2]
