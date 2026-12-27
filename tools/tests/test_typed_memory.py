@@ -163,6 +163,24 @@ def test_a_row_function_goes_away_with_its_last_use():
     assert lines[0].startswith("for (") and "row" not in "".join(lines)
 
 
+@pytest.mark.parametrize("line, expected", [
+    ("put8(game, self + 0x1Cu, u8_at(game, self + 0x1Du));", "self->f1C = self->f1D;"),
+    ("put8(game, self + 0x1Cu, u8_at(game, self + 0x1Cu) + u8_at(game, self + 0x1Du));", "self->f1C += self->f1D;"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) + x * y);", "self->f14 += x * y;"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) + x - y);", "self->f14 = self->f14 + x - y;"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) - x * y);", "self->f14 -= x * y;"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) - x + y);", "self->f14 = self->f14 - x + y;"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) * (x + y));", "self->f14 *= (x + y);"),
+    ("put_float(game, self + 0x14u, float_at(game, self + 0x14u) * x * y);", "self->f14 = self->f14 * x * y;"),
+    ("put(game, self + 0x18u, word(game, self + 0x18u) & 0xFFu);", "self->f18 &= 0xFFu;"),
+    ("put(game, self + 0x18u, word(game, self + 0x18u) | 1u << n);", "self->f18 |= 1u << n;"),
+    ("put(game, self + 0x18u, word(game, self + 0x18u) + next(game));", "self->f18 = self->f18 + next(game);"),
+    ("put(game, self + 0x18u, u8_at(game, self + 0x1Cu) - u8_at(game, self + 0x1Du));", "self->f18 = u32(self->f1C) - self->f1D;"),
+])
+def test_a_field_changed_in_place(line, expected):
+    assert one(line, "put_float(game, self + 0x14u, 1.0f);\nput(game, self + 0x18u, 1u);\nput8(game, self + 0x1Cu, 1u);\nput8(game, self + 0x1Du, 1u);\n")[0] == [expected]
+
+
 def test_what_a_lambda_gets():
     lines, _ = one("const auto load_of = [&](u32 wheel, float x) { return float_at(game, wheel + 0x14u) * x; };\nconst auto fix = [&](u32 wheel) { put_float(game, wheel + 0x14u, 0.0f); };\n"
                    "put_float(game, self + 0x14u, load_of(word(game, self + 8u) + 0x90u, float_at(game, self + 0x14u)));\nfix(word(game, self + 8u) + 0x70u);")

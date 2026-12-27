@@ -340,11 +340,9 @@ class Rewriter:
 
     def _needs_a_value(self, kind: str, before: str, after: str, at: int) -> bool:
         """A field is a reference to memory: some places need the number itself, and a byte would count as an `int` in some sums."""
-        body, end = self.f.body, before.rstrip()
-        whole = body[:at].rstrip() if not end else end
-        following = after or body[self._after(at):self._after(at) + 40]
+        whole, following = before.rstrip() or "(", after or ")"  # nothing before or after: it is a whole argument
         alone = re.match(r" :|[,;)]", following) is not None  # nothing is computed with it
-        if alone and (whole.endswith("?") or (whole.endswith(":") and not whole.endswith("::") and "?" in body[max(0, at - 400):at].rsplit(";", 1)[-1])):
+        if alone and (whole.endswith("?") or (whole.endswith(":") and not whole.endswith("::") and "?" in whole[-400:].rsplit(";", 1)[-1])):
             return True
         if alone and (re.search(r"\bauto \w+ =$", whole) or (whole.endswith("return") and re.search(r"\[[&=]?\](?:\([^()]*\))? \{[^{}]*return$", whole))):
             return True
@@ -352,12 +350,24 @@ class Rewriter:
             return True
         if kind not in ("u8", "u16"):
             return False
+        rest = following[:self._length(following)]
+        if re.search(r"[(,=]$|return$", whole) and not re.search(r" - |/|%|<|>", rest):  # these come out the same from an `int`
+            return False
+        if re.search(r" [-+*&|^] $", before):  # the other side has the type of the sum
+            return False
         if _LITERAL_AFTER.match(following) and re.search(r"[(,=]$|return$|&&$|\|\|$", whole):
             return False
         return not (re.search(r"[(,=]$|return$", whole) and re.match(r"[),;]", following))
 
-    def _after(self, at: int) -> int:
-        return closing(self.f.body, self.f.body.index("(", at)) + 1
+    @staticmethod
+    def _length(text: str) -> int:
+        """Up to where the expression around goes on."""
+        depth = 0
+        for n, letter in enumerate(text):
+            depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(letter, 0)
+            if depth < 0 or (depth == 0 and letter in ",;?"):
+                return n
+        return len(text)
 
     def _write(self, name: str, value: Value, given: str, at: int) -> str | None:
         kind, target = value.kind, value.text
@@ -385,9 +395,11 @@ class Rewriter:
                 return f"bits({target}) = {new}"
         elif asked == "float" and kind != "float":
             return f"{target} = std::bit_cast<u32>({new})"
-        parts = _split(new, " + ")
-        if len(parts) == 2 and parts[0] == target and re.fullmatch(r"\w+", parts[1]):
-            return f"{target} += {parts[1]}"
+        for sign, looser in ((" + ", (" - ",)), (" - ", (" + ",)), (" * ", (" + ", " - ", " / ", " % ")), (" & ", (" | ", " ^ ")), (" | ", ())):
+            own, _, more = new.partition(sign)
+            called = re.search(r"\b(?!(?:%s)\()\w+\(game\b" % "|".join(READS), more)
+            if own in (target, f"u32({target})") and more and not called and all(len(_split(more, x)) == 1 for x in (sign, *looser)):
+                return f"{target} {sign.strip()}= {more}"
         return f"{target} = {new}"
 
     def _leave(self, expression: str, at: int) -> None:
