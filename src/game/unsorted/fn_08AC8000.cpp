@@ -971,6 +971,7 @@ GT_FUNCTION(0x08ACB048u, func_08ACB048, Word, (Game &game, u32 out)) {
             if (found == 0u) {
                 result = 0u;
             } else {
+                put(game, kSlot, 0x08CD6940u);
                 result = static_cast<u32>(func_08B64494(game, kName));
             }
         }

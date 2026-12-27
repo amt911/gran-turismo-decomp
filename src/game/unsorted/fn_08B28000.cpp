@@ -1001,7 +1001,8 @@ GT_FUNCTION(0x08B2ACDCu, func_08B2ACDC, Void, (Game &game, u32 a, u32 b)) {
 
 // 0x08B2AD5C (a0 = a counted table, a1 = the count): 0x3FFFFFFF < ((a1 + 0x1F) >> 5) reports through 0x08B5A9C8; else the
 // count and three zeroed words go in, 0x08B62344 allocates (count + 0x1F) >> 5 words, the end goes at +0xC and the base at
-// +4 / +8, 0x08C503D4 fills the range with the frame words at sp + 4 / sp, the end moves to +8 and 0x08B2A8E0(a0) runs.
+// +4 / +8, 0x08C503D4 fills the range with the frame words at sp + 4 / sp, the end (bytes +
+// the base read again from +4) moves to +8 and 0x08B2A8E0(a0) runs.
 GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, u32 self, u32 count)) {
     Frame frame(game, 0x30u);
     const u32 groups = (count + 0x1Fu) >> 5;
@@ -1018,7 +1019,7 @@ GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, u32 self, u32 count))
     put(game, self + 8u, base);
     put(game, frame.at(4u), 0u);
     func_08C503D4(game, base, groups, frame.at(4u));
-    put(game, self + 8u, base + bytes);
+    put(game, self + 8u, bytes + word(game, self + 4u));
     return func_08B2A8E0(game, self);
 }
 

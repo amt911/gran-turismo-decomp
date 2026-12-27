@@ -177,9 +177,11 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, u32 self, u32 argumen
         return func_08AF213C(game, self, argument_value);
     }
     const u32 formatter = func_08BD2E04(game, frame.at(4u), argument_value, 0u);
-    const u32 key = func_08BD2DDC(game, argument_value, static_cast<u32>(s8_at(game, self + 0x14u)));
+    const u32 key_byte = static_cast<u32>(s8_at(game, self + 0x14u));
+    const u32 holder = word(game, self + 4u);
+    const u32 key = func_08BD2DDC(game, argument_value, key_byte);
     const u32 index = word(game, self + 0xCu);
-    const u32 object = word(game, word(game, self + 4u));
+    const u32 object = word(game, holder);
     if (static_cast<s32>(index) >= 0) {
         if ((result = func_089063A8(game, object, key, index)) == 0u) return result;
         const u32 record = word(game, object + 0x30u) + index * 48u;

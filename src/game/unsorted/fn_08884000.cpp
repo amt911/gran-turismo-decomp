@@ -279,7 +279,7 @@ GT_FUNCTION(0x08885558u, func_08885558, Word, (Game &game, u32 self)) {
 // 0x088855A0 (self = a0): when self +0x40 is set, clears the half at +0x9A and bit 0 of the word at +0x28 of the object at
 // +0x44; with the count at +0x7A positive it accumulates an AABB from 0x088854DC's output (upper bounds at +0..+8, lower ones
 // at +0xC..+0x14) and fills the eight 3-float blocks from self +0x9C, counting them at +0x9A. v0 = 8 (or the +0x44 word when
-// the count is not positive).
+// the count is not positive). The count is read again after each call to 0x088854DC.
 GT_FUNCTION(0x088855A0u, func_088855A0, Void, (Game &game, u32 self)) {
     Frame frame(game, 0x50u);
     const u32 guard = word(game, self + 0x40u);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x088855A0u, func_088855A0, Void, (Game &game, u32 self)) {
     put_float(game, frame.at(4u), minus_max);
     put_float(game, frame.at(0xCu), plus_max);
     put_float(game, frame.at(0x10u), plus_max);
-    for (u32 index = 0u; static_cast<s32>(index) < count; ++index) {
+    for (u32 index = 0u; static_cast<s32>(index) < s16_at(game, self + 0x7Au); ++index) {
         const u32 accepted = func_088854DC(game, self, frame.at(0x18u), index);
         if (accepted == 0u) continue;
         for (u32 i = 0u; i < 3u; ++i) {

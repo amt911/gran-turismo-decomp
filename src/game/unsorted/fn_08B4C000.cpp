@@ -620,13 +620,13 @@ GT_FUNCTION(0x08B4DDD4u, func_08B4DDD4, Void, (Game &game, u32 matrix, u32 other
     put_float(game, matrix + 0x38u, row[2]);
 }
 
-// Sum of the four floats at +0, +0x14, +0x28, +0x3C.
+// Sum of the four floats at +0, +0x14, +0x28, +0x3C, added in that order.
 GT_FUNCTION(0x08B4DE94u, func_08B4DE94, Float, (Game &game, u32 self)) {
     const float a = float_at(game, self);
     const float b = float_at(game, self + 0x14u);
     const float c = float_at(game, self + 0x28u);
     const float d = float_at(game, self + 0x3Cu);
-    return (a + b) + (c + d);
+    return ((a + b) + c) + d;
 }
 
 // The sum of the sixteen elements of a 4x4 matrix, column by column.

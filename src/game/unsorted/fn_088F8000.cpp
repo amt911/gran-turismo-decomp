@@ -555,7 +555,8 @@ GT_FUNCTION(0x088F9658u, func_088F9658, Word, (Game &game, u32 owner, u32 reques
 
 // 0x088F9888 (a0 = self, a1 = value): vtable 0x08CC3F08, +4 = 0, an 0x18-byte block from 0x08B62344 with vtable
 // 0x08CC3FD8 at +0 / 0x08CC4004 at +4 / zero +8..+0x10 / byte +0x14 = 0 stored at +8; the guarded 0x08D76140 global
-// (vtable 0x08CC4090) initialized once; then self+0xC = the guard vtable pointer and block+0x10 = the value.
+// (vtable 0x08CC4090) initialized once; then the block is read again from self+8, self+0xC = 0x08D7614C and
+// block+0x10 = the value. Returns the block.
 GT_FUNCTION(0x088F9888u, func_088F9888, Word, (Game &game, u32 self, u32 value)) {
     Frame frame(game, 0x20u);
     put(game, self, 0x08CC3F08u);
@@ -572,9 +573,10 @@ GT_FUNCTION(0x088F9888u, func_088F9888, Word, (Game &game, u32 self, u32 value))
         put(game, 0x08D7614Cu, 0x08CC4090u);
         func_08B64494(game, 0x08D76140u);
     }
+    const u32 kept = word(game, self + 8u);
     put(game, self + 0xCu, 0x08D7614Cu);
-    put(game, block + 0x10u, value);
-    return block;
+    put(game, kept + 0x10u, value);
+    return kept;
 }
 
 // 0x088F9A58 (a0 = this, a1 = tag): constructor. this+4 = 0; a new 0x4C-byte object (vtable 0x08CC3F68, zeroed fields and a

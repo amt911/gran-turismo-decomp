@@ -686,7 +686,8 @@ GT_FUNCTION(0x089AA038u, func_089AA038, Word, (Game &game, u32 self, u32 out)) {
             put_float(game, out + 8u, width);
             put_float(game, out + 0xCu, height);
         }
-        if (float_at(game, out + 8u) > 0.0f) result = (float_at(game, out + 0xCu) > 0.0f) ? 1u : 0u;
+        // `c.le.s` of the asm is false for a NaN, which therefore counts as an area.
+        if (!(float_at(game, out + 8u) <= 0.0f)) result = !(float_at(game, out + 0xCu) <= 0.0f) ? 1u : 0u;
     } else {
         const u32 source = func_089A8B98(game, self);
         result = 1u;

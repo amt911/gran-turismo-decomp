@@ -65,10 +65,10 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         if (!(index < static_cast<u32>(static_cast<s32>(end - begin) >> 2))) break;
         list = word(game, frame.at(0x14u));
         if (list == 0u) gt_core_null_object_check(game);
-        own_call_virtual(game, list, 0x84u, {frame.at(0xCu), list, index});
+        call_virtual(game, list, 0x84u, {frame.at(0xCu), list, index});
         u32 entry = word(game, frame.at(0xCu));
         if (entry == 0u) gt_core_null_object_check(game);
-        const GuestResult size = own_call_virtual(game, entry, 0x50u, {entry});
+        const GuestResult size = call_virtual(game, entry, 0x50u, {entry});
         const u32 size_low = size.v0;
         const u32 size_high = size.v1;
         gt_core_holder_destroy(game, frame.at(0xCu));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     if (mode != 1) {
         const u32 queried = word(game, word(game, frame.at(0x30u)) + 4u);
         if (queried == 0u) gt_core_null_object_check(game);
-        flag = own_call_virtual(game, queried, 0x3Cu, {queried}).v0 != 0u ? 1u : 0u;
+        flag = call_virtual(game, queried, 0x3Cu, {queried}).v0 != 0u ? 1u : 0u;
     }
     func_08821558(game, view, 0x088212F8u, flag);
     gt_core_holder_destroy(game, view);
