@@ -134,6 +134,35 @@ def test_a_parameter_without_a_name_and_one_of_a_lambda():
     assert body(result.text, C).splitlines()[:3] == ["const Ptr<State> base = self->state;", "const auto low = [&](Ptr<Car> base) { return base->f4 + 1u; };", "base->f20 = low(self);"]
 
 
+ROW = "for (u32 i = 0u; i < 4u; ++i) {\n%s\nput_float(game, row + 0x13A0u, float_at(game, row + 0x100u) + float_at(game, row + 0x104u));\n}"
+
+
+@pytest.mark.parametrize("line, index", [
+    ("const u32 row = self + i * 4u;", "i"), ("const u32 row = self + (i >> 1u) * 4u;", "i >> 1u"), ("const u32 row = row_of(i >> 1);", "i >> 1"),
+])
+def test_a_row_of_several_arrays_goes_away(line, index):
+    lines, _ = one("const auto row_of = [&](u32 n) { return self + n * 4u; };\n" + ROW % line)
+    term = index if index == "i" else f"({index})"
+    assert lines[-3:] == ["for (u32 i = 0u; i < 4u; ++i) {", f"self->f13A0[{index}] = self->f100[{index}] + self->f100[{term} + 1u];", "}"]
+
+
+@pytest.mark.parametrize("line", ["const u32 row = self + i * 4u; i += step(game);", "u32 row = self + i * 4u;", "const u32 row = word(game, self + 8u) + i * 4u;"])
+def test_a_row_that_could_be_another_later_stays(line):
+    lines, _ = one(ROW % line)
+    assert any("row = " in x for x in lines) and any("row + 0x13A0u" in x for x in lines)
+
+
+def test_a_name_declared_twice():
+    loop = "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 wheel = wheel_of(i);\nput_float(game, wheel + 0x14u, 1.0f);\n}\n"
+    lines, _ = one("const auto wheel_of = [&](u32 i) { return word(game, self + 8u) + 0x70u + i * 0x20u; };\n" + loop + loop)
+    assert lines[2:4] == ["const Ptr<Wheel> wheel = wheel_of(i);", "wheel->f14 = 1.0f;"] and lines[2:4] == lines[6:8]
+
+
+def test_a_row_function_goes_away_with_its_last_use():
+    lines, _ = one("const auto row_of = [&](u32 n) { return self + n * 4u; };\n" + ROW % "const u32 row = row_of(i);")
+    assert lines[0].startswith("for (") and "row" not in "".join(lines)
+
+
 def test_what_a_lambda_gets():
     lines, _ = one("const auto load_of = [&](u32 wheel, float x) { return float_at(game, wheel + 0x14u) * x; };\nconst auto fix = [&](u32 wheel) { put_float(game, wheel + 0x14u, 0.0f); };\n"
                    "put_float(game, self + 0x14u, load_of(word(game, self + 8u) + 0x90u, float_at(game, self + 0x14u)));\nfix(word(game, self + 8u) + 0x70u);")

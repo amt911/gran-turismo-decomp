@@ -334,6 +334,19 @@ def test_a_pointer_that_walks_over_an_array_of_the_object():
     assert t.local(A, "wheel") == t.local(A, "w") and kinds(t, t.local(A, "w")) == {0x10: "float", 0x14: "float"}
 
 
+def test_an_array_has_at_least_two():
+    t = types(function(A, ["self", "i"], "put_float(game, self + i * 4u + 0x10u, 1.0f);\nput_float(game, self + 0x14u, 2.0f);\nput_float(game, self + 0x18u, 2.0f);\n"
+                                         "put_float(game, self + i * 4u + 0x20u, 1.0f);\nput_float(game, self + i * 4u + 0x24u, 1.0f);\nput(game, self + 0x30u, 1u);\nput_float(game, self + i * 4u + 0x34u, 1.0f);\nput(game, self + 0x38u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: "float[2]", 0x18: "float", 0x20: "float[4]", 0x30: "u32", 0x34: "float[1]", 0x38: "u32"}
+
+
+def test_each_life_of_a_variable_is_judged_alone():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 2u; ++i) {\nconst u32 axle = self + 0x60u + i * 0x20u;\nput_float(game, axle + 8u, 1.0f);\nput(game, axle + 0xCu, 1u);\n}\n"
+                                    "for (u32 i = 0u; i < 2u; ++i) {\nconst u32 axle = self + i * 0x20u;\nput(game, axle + 0x70u, 1u);\n}"))
+    element = t.classes[t.parameter(A, 0)].fields[0x60].kind.removesuffix("[2]")
+    assert kinds(t, element) == {8: "float", 0xC: "u32", 0x10: "u32"} and t.lives[A, "axle"] == {0: element, 1: None}
+
+
 def test_elements_that_no_pointer_names_get_a_struct():
     t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nput(game, self + i * 8u + 0x10u, 0u);\nput_float(game, self + i * 8u + 0x14u, 1.0f);\n}\nput(game, self + 0x30u, 1u);"))
     name = t.parameter(A, 0)

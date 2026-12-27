@@ -82,6 +82,7 @@ class Types:
     results: dict[int, str] = field(default_factory=dict)
     generic: set[tuple[int, int]] = field(default_factory=set)
     locals: dict[tuple[int, str], str | None] = field(default_factory=dict)
+    lives: dict[tuple[int, str], dict[int, str | None]] = field(default_factory=lambda: defaultdict(dict))  # the same for each of its lives (Function.versions)
     report: list[str] = field(default_factory=list)
 
     def parameter(self, address: int, number: int) -> str | None:
@@ -464,7 +465,8 @@ class Solver:
                 self.union(node, place.node)
                 continue
             if place is not None and place.stride > 1:
-                used = [int(x.rstrip("u"), 0) for x in re.findall(rf"\b{node[2]} \+ ((?:0x[0-9A-Fa-f]+|\d+)u?)(?! \*)", f.body)]
+                later = min((start for start, _ in f.versions.get(str(node[2]), []) if start > at + len(text)), default=len(f.body))
+                used = [int(x.rstrip("u"), 0) for x in re.findall(rf"\b{node[2]} \+ ((?:0x[0-9A-Fa-f]+|\d+)u?)(?! \*)", f.body[at:later])]
                 if max(used, default=0) >= place.stride:
                     self.aliases[node] = place
                     continue
@@ -895,6 +897,17 @@ class Builder:
                     continue
                 built.bytes = stride
             fields[offset] = Field(offset, built.name + (f"[{max(count, 1)}]" if stride else ""), f"f{offset:X}")
+        for offset, stride in sorted(arrays):  # nobody counts one thing: what follows it is its second element
+            kinds, count = arrays.get((offset, stride), (Counter(), 0))
+            kind, _ = _usual(kinds) if kinds else ("", False)
+            if not kinds or stride != WIDTH[kind] or offset + stride in fields:
+                continue
+            after = arrays.get((offset + stride, stride))
+            if after is not None and _usual(after[0])[0] == kind:
+                more, many = arrays.pop((offset + stride, stride))
+                arrays[offset, stride] = (kinds + more, max(count, many + 1) if count and many else 0)
+            elif (alone := own.get(offset + stride)) is not None and _usual(alone)[0] == kind and (offset + stride, stride) not in arrays:
+                arrays[offset, stride] = (kinds + own.pop(offset + stride), max(count, 2))
         for (offset, stride), (kinds, count) in sorted(arrays.items()):
             kind, _ = _usual(kinds)
             if stride != WIDTH[kind]:
@@ -975,10 +988,14 @@ class Builder:
             known = name if name in t.classes or name in WIDTH and self._used(s.find(node)) else None
             if node[0] == "v":
                 lives[address, str(node[2])].add(known)
+                t.lives[address, str(node[2])][int(str(node[3]))] = known
             elif known and node[0] == "p":
                 t.parameters[address, int(str(node[2]))] = known
             elif known:
                 t.results[address] = known
+        for node in s.aliases:
+            if (address := s.by_key[str(node[1])].address) is not None:
+                t.lives[address, str(node[2])][int(str(node[3]))] = None
         t.locals = {one: next(iter(names)) if len(names) == 1 else None for one, names in lives.items()}
 
 

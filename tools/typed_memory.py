@@ -48,28 +48,50 @@ class Rewriter:
         self.text = text  # the body with its comments; the same length as function.body
         self.fields = 0
         self.left: list[tuple[str, str]] = []
-        self.typed: dict[str, str] = {}  # variable → class
+        self.rows: set[str] = set()  # variables, and functions that gave them, written out
+        self.given = ""
+        self.typed: dict[tuple[str, int], str] = {}  # a life of a variable → its class
         self.lambda_parameters: list[tuple[int, str]] = []  # where `u32` is, the class
         self.parameters = self.pointers(function)
-        self.typed |= {function.parameters[n][1]: kind for n, kind in self.parameters.items() if function.parameters[n][1]}
+        for n, kind in self.parameters.items():
+            self._type(function.parameters[n][1], *self._first(function, function.parameters[n][1]), kind)
         self.declared: dict[int, tuple[int, str]] = {}  # where `u32` is in a declaration → its end, the class
         for m in _DECLARED.finditer(function.body):
-            end = self._end(m.end())
-            known = self.types.local(function.address or 0, m[2])
-            if known and function.body[end] == ";" and self._keeps_its_class(function, m[2], known) and len(re.findall(rf"(?<![\w.>])u32 {m[2]} = ", function.body)) == 1:
+            again = re.search(rf"(?<![\w.>])u32 {m[2]} = ", function.body[m.end():])
+            until = m.end() + again.start() if again else len(function.body)
+            known = self._one_class(function, m[2], m.start(), until)
+            if known and function.body[self._end(m.end())] == ";" and self._keeps_its_class(function, m[2], known):
                 at = m.start() + len(m[1] or "")
                 self.declared[at] = (at + 3, known)
-                self.typed[m[2]] = known
+                self._type(m[2], m.start(), until, known)
 
         self.lambdas: dict[str, dict[int, str]] = {of: {} for of, *_ in function.inner}  # which parameters are pointers now, and to what
         self.any_call = re.compile(_CALL.pattern.replace(r"\w+", rf"\w+(?=\(game[,)])|(?:{'|'.join(self.lambdas) or '(?!)'})").removesuffix(r"game(?=[,)])"))
         for of, start, _, parameters in function.inner:
             for m in re.finditer(r"\bu32 (\w+)", function.body[start:function.body.index(")", start)]):
-                known = self.types.local(function.address or 0, f"{m[1]}@{of}")
+                known = self.types.lives[function.address or 0, f"{m[1]}@{of}"].get(0)
                 if known and ("u32", m[1]) in parameters and self._keeps_its_class(function, m[1], known):
                     self.lambda_parameters.append((start + m.start(), known))
-                    self.typed[f"{m[1]}@{of}"] = known
+                    self.typed[f"{m[1]}@{of}", 0] = known
                     self.lambdas[of][parameters.index(("u32", m[1]))] = known
+
+    @staticmethod
+    def _first(function: Function, name: str) -> tuple[int, int]:
+        """Where a parameter is that parameter: until a variable of its name is declared."""
+        again = re.search(rf"(?<![\w.>])u32 {name} = ", function.body) if name else None
+        return 0, again.start() if again else len(function.body)
+
+    def _one_class(self, function: Function, name: str, start: int, end: int) -> str | None:
+        known = self.types.lives[function.address or 0, name]
+        found = {known[n] for at, n in function.versions.get(name, []) if start <= at < end and n in known}
+        return found.pop() if len(found) == 1 else None
+
+    def _type(self, name: str, start: int, end: int, kind: str) -> None:
+        self.typed |= {(name, n): kind for at, n in self.f.versions.get(name, []) if start <= at < end}
+
+    def _class_of(self, name: str, at: int) -> str | None:
+        node = self.f.variable(name, at)
+        return self.typed.get((str(node[2]), int(str(node[3])))) if node else None
 
     def _end(self, at: int) -> int:
         depth = 0
@@ -88,7 +110,7 @@ class Rewriter:
         out, number = {}, 0
         for n, (kind, name) in enumerate(function.parameters):
             known = self.types.parameter(function.address, number) if function.address is not None and kind == "u32" else None
-            if known and (not name or self._keeps_its_class(function, name, known)):
+            if known and (not name or self._keeps_its_class(function, name, known) and self._one_class(function, name, *self._first(function, name)) == known):
                 out[n] = known
             number += kind in ("u32", "s32")
         return out
@@ -103,9 +125,9 @@ class Rewriter:
         """A pointer to an object, as text that `->` can follow, and the class of the object."""
         term = _inner(expression)
         if re.fullmatch(r"\w+", term):
+            if (kind := self._class_of(term, at)) is not None:
+                return term, kind
             node = self.f.variable(term, at)
-            if (label := str(node[2]) if node else term) in self.typed:
-                return term, self.typed[label]
             known = self.class_at(Place(node)) if node is not None and node not in self.solver.aliases else None
             step = self.f.moves.get(term)
             if known is None or (step is not None and step != self.types.bytes_of(known)):
@@ -127,7 +149,10 @@ class Rewriter:
         """An address as base pointer, its class, a constant offset, an index and the size of what it counts."""
         base = index = None
         offset = stride = 0
-        for term in _terms(expression):
+        terms = self._written_out(_terms(expression), at)
+        if terms is None:
+            return None
+        for term in terms:
             if _NUMBER.match(term):
                 offset += int(term.rstrip("u"), 0)
             elif term in self.f.constants:
@@ -140,13 +165,53 @@ class Rewriter:
                 index, stride = sides[1] if sign == " * " and _NUMBER.match(sides[0]) else sides[0], scaled[0]
             elif base is None and (found := self.pointer(term, at)) is not None:
                 base = found
-            elif index is None and re.fullmatch(r"\w+", term) and term not in self.typed:
+            elif index is None and re.fullmatch(r"\w+", term) and self._class_of(term, at) is None:
                 index, stride = term, 1
             else:
                 return None
         if base is None:
             return None
         return base[0], base[1], offset, self.translate(index, at) if index is not None else "", stride
+
+    def _written_out(self, terms: Sequence[str], at: int) -> list[str] | None:
+        """A variable that points to a row of several arrays (`row = self + i * 4u`, then `row + 0x100u`, `row + 0x13A0u`), as what it stands for."""
+        out: list[str] = []
+        for term in terms:
+            node = self.f.variable(term, at) if re.fullmatch(r"\w+", term) else None
+            if node is None or node not in self.solver.aliases:
+                out.append(term)
+                continue
+            meaning = self._definition(term, at)
+            if meaning is None:
+                return None
+            out += _terms(meaning)
+            self.rows |= {term, *re.findall(r"^(\w+)\(", self.given)}
+        return out
+
+    def _definition(self, name: str, at: int) -> str | None:
+        """What a constant was given, if that expression still means the same at `at`."""
+        body = self.f.body
+        for m in reversed(list(re.finditer(rf"\bconst u32 {name} = ", body[:at]))):
+            depth, scope = 0, m.end()
+            while depth >= 0:  # to the end of the block it is declared in
+                scope += 1
+                depth += {"{": 1, "}": -1}.get(body[scope], 0)
+            if scope < at:
+                continue
+            end = self._end(m.end())
+            meaning = body[m.end():end]
+            self.given = meaning
+            call = re.fullmatch(r"(\w+)\((.*)\)", meaning)
+            if call and call[1] in self.f.lambdas:
+                names = next(x for of, _, _, x in self.f.inner if of == call[1])
+                meaning = self.f.lambdas[call[1]]
+                for (_, parameter), given in zip(names, arguments(call[2]), strict=True):
+                    meaning = re.sub(rf"\b{parameter}\b", given if re.fullmatch(r"\w+", given) else f"({given})", meaning)
+            changed = "|".join(re.findall(r"[A-Za-z_]\w*", meaning))
+            if "(game" in meaning or re.search(rf"(?<![\w.>])(?:{changed}) (?:[-+*/%&|^]|<<|>>)?= |(?:\+\+|--)(?:{changed})\b|\b(?:{changed})(?:\+\+|--)", body[end:scope]):
+                return None
+            return meaning
+        return None
 
     def member(self, name: str, offset: int, index: str, stride: int, wanted: str | None) -> tuple[str, str] | None:
         """The path from an object to what is at an offset of it: a number or a pointer, or the first object of class `wanted`."""
@@ -159,7 +224,9 @@ class Rewriter:
                 each = self.types.bytes_of(element)
                 step, inside = divmod(inside, each)
                 if stride and stride % each == 0:
-                    scaled = index if stride == each else f"{index} * {stride // each}u"
+                    operand = index if re.fullmatch(r"\w+|[^()]*\([^()]*\)", index) else f"({index})"
+                    scaled = operand if stride != each or step else index
+                    scaled += f" * {stride // each}u" if stride != each else ""
                     path += f"[{scaled} + {step}u]" if step else f"[{scaled}]"
                     index, stride = "", 0
                 else:
@@ -182,6 +249,7 @@ class Rewriter:
             if offset % size or (stride and stride != size) or offset < 0:
                 return None
             base = re.sub(r"^(Ptr<\w+>)\((.*)\)$", r"\1{\2}", base)  # with (), a statement that starts so declares an array
+            index = index if offset < size or re.fullmatch(r"\w+|[^()]*\([^()]*\)", index) else f"({index})"
             step = " + ".join([*([index] if stride else []), *([f"{offset // size}u"] if offset else [])])
             return Value(f"{base}[{step}]" if step else f"*{base}", name)
         path = self.member(name, offset, index, stride, wanted)
@@ -347,11 +415,12 @@ class Rewriter:
             if new is not None:
                 edits.append((value_at, value_end, new))
         edits += [(start, start + 3, f"Ptr<{known}>") for start, known in self.lambda_parameters]
-        for name, known in self.typed.items():
-            edits += [(m.start(), m.end(), f"++{name}") for m in re.finditer(rf"(?<![\w.>]){name} \+= \w+", body)]
-            for m in re.finditer(rf"(?<![\w.>\[*&] )(?<![\w.>*&]){name} = ", body):
-                if m.start() - 4 not in self.declared and (new := self.object(body[m.end():self._end(m.end())], m.end(), known)) is not None:
-                    edits.append((m.end(), self._end(m.end()), new))
+        for m in re.finditer(r"(?<![\w.>])(?<!u32 )(\w+) (\+?=) (\w+)?", body):
+            known = self._class_of(m[1], m.start())
+            if known and m[2] == "+=":
+                edits.append((m.start(), m.end(), f"++{m[1]}"))
+            elif known and (new := self.object(body[m.start(3):self._end(m.start(3))], m.start(3), known)) is not None:
+                edits.append((m.start(3), self._end(m.start(3)), new))
         done = [(a, b) for a, b, _ in edits]
         for m in self.any_call.finditer(body):
             if m.start() < at or any(a <= m.start() < b for a, b in done):
@@ -364,6 +433,15 @@ class Rewriter:
         text = self.text
         for start, end, new in sorted(edits, reverse=True):
             text = text[:start] + new + text[end:]
+        for name in sorted(self.rows, key=self.f.lambdas.__contains__):  # the functions last: the variables use them
+            gone = rf"\n[ \t]*const auto {name} = \[[^\]]*\]\([^()]*\) \{{ [^{{}}]*\}};(?=[ \t]*\n)" if name in self.f.lambdas else rf"\n[ \t]*const u32 {name} = [^;,]*;(?=[ \t]*\n)"
+            for m in reversed(list(re.finditer(gone, clean := masked(text)))):
+                depth, scope = 0, m.end()
+                while depth >= 0:
+                    scope += 1
+                    depth += {"{": 1, "}": -1}.get(clean[scope], 0)
+                if not re.search(rf"\b{name}\b", clean[m.end():scope]):
+                    text = text[:m.start()] + text[m.end():]
         text = re.sub(r"std::bit_cast<(?:u32|std::uint32_t)>\(([A-Za-z_]\w*(?:->|\.)[\w>.\[\]-]+)\)", r"bits(\1)", text)
         return re.sub(r"(?<![\w.>:])bits\((?=[\w<>(){}]*(?:->|\.|\[|\)))", "gt::bits(", text) if "bits" in self.f.versions or re.search(r"\b[us]32 bits\b", body) else text
 
