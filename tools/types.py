@@ -380,6 +380,10 @@ def _choices(expression: str) -> list[str]:
     return [expression] if choice is None else [x for side in choice[1:] for x in _choices(side)]
 
 
+# What ends an operand of `*` or `<<` when it is not in parentheses: `a - n * 8` is not (a - n) * 8.
+_LOOSER = {" * ": (" + ", " - ", " << ", " >> ", " & ", " | ", " ^ ", " ? "), " << ": (" & ", " | ", " ^ ", " ? ")}
+
+
 def _terms(expression: str) -> list[str]:
     parts = _split(_inner(expression), " + ")
     return [_inner(parts[0])] if len(parts) == 1 else [x for part in parts for x in _terms(part)]
@@ -576,9 +580,10 @@ class Solver:
 
     def _scaled(self, f: Function, term: str, at: int) -> tuple[int, int] | None:
         for sign in (" * ", " << "):
-            sides = [_inner(x) for x in _split(term, sign)]
-            if len(sides) != 2:
+            raw = _split(term, sign)
+            if len(raw) != 2 or any(len(_split(x, looser)) != 1 for x in raw for looser in _LOOSER[sign]):
                 continue
+            sides = [_inner(x) for x in raw]
             if sign == " * " and _NUMBER.match(sides[0]):
                 sides.reverse()
             if _NUMBER.match(sides[1]):

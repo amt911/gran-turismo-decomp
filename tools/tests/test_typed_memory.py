@@ -392,3 +392,15 @@ def test_a_place_in_what_a_lambda_gives():
     callee = function(B, ["self"], "put(game, self, 1u);\nput(game, self + 4u, 1u);\nput(game, self + 8u, 1u);").replace(f"{B:08X}", "08944000")
     out = body(rewritten(callee + function(A, ["self"], lines)).text, A).splitlines()
     assert "pointer_cast" not in out[-1]
+
+
+@pytest.mark.parametrize("place", ["self + 0x1A0u - n * 0x2Cu", "self + (n - 0x10u * 4u)", "self + (n & 3u * 0x2Cu)", "self + (0x2Cu * n - 4u)"])
+def test_an_index_ends_where_a_looser_operator_starts(place):
+    """`a - n * 0x2C` takes n elements from a: it is not element a - n."""
+    text = rewritten(function(A, ["self", "n"], f"put_float(game, self + 0x14u, 1.0f);\nput(game, {place}, 1u);")).text
+    assert body(text, A).splitlines()[-1] == f"put(game, {place}, 1u);"
+
+
+def test_an_index_in_parentheses_is_one():
+    text = rewritten(function(A, ["self", "n"], "put_float(game, self + 0x14u + (1u - n) * 0x2Cu, 1.0f);")).text
+    assert body(text, A) == "self[1u - n].f14 = 1.0f;"
