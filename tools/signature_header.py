@@ -20,10 +20,11 @@ from tools.signatures import TABLE, Signature, read_table
 
 OUT = Path("include/gt/functions")
 SYMBOLS = Path("config/symbol_addrs.txt")
+TYPES = '#include "gt/types/declared.hpp"\n'
 KINDS = {"void": "Void", "u32": "Word", "float": "Float", "pair": "DoubleWord"}  # gt::ReturnKind
 _DEFINITION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-Fa-f]{8})u?,\s*(\w+),\s*(\w+),\s*(\([^()]*\))\)", re.MULTILINE)
 _SYMBOL = re.compile(r"^([A-Za-z_][\w:]*) = 0x([0-9A-Fa-f]{8});", re.MULTILINE)
-_PARAMETER = re.compile(r"(u32|s32|float)(?: (\w+))?")
+_PARAMETER = re.compile(r"(u32|s32|float|Ptr<\w+>)(?: (\w+))?")  # a Ptr: an address of a struct of include/gt/types
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,7 @@ def parameters(text: str) -> tuple[tuple[str, str], ...]:
     for one in rest:
         match = _PARAMETER.fullmatch(one)
         if match is None:
-            raise ValueError(f"{text}: {one} is no u32, s32 or float")
+            raise ValueError(f"{text}: {one} is no u32, s32, float or Ptr of a struct")
         number = sum((kind == "float") == (match[1] == "float") for kind, _ in out)
         out.append((match[1], match[2] or f"{'f' if match[1] == 'float' else 'a'}{number}"))
     return tuple(out)
@@ -99,7 +100,7 @@ def pages(table: Mapping[int, Signature], names: Mapping[int, str], defined: Map
         lines.setdefault(f"{address >> 16:04X}.hpp", []).append(
             f"{macro}(0x{address:08X}u, {names[address]}, {KINDS[signature.result]}, ({typed}), ({passed}){named})\n")
     return {name: f"// Written by tools/signature_header.py; do not edit it.\n// The functions from {name[:4]}0000 on.\n#pragma once\n\n"
-                  f'#include "direct_call.hpp"\n\nnamespace gt::game {{\n\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n\n'
+                  f'#include "direct_call.hpp"\n{TYPES if "Ptr<" in "".join(body) else ""}\nnamespace gt::game {{\n\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n\n'
                   f"{''.join(body)}\n}} // namespace gt::game\n" for name, body in lines.items()}
 
 

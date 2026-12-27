@@ -24,6 +24,9 @@
 
 namespace gt {
 
+template <typename T>
+struct Ptr;  // gt/memory.hpp
+
 // What a decompiled function with real parameters gets of the console: the runtime (guest memory) and the registers of the running
 // thread, of which it uses the stack pointer, the vector unit and, to pass on what it does not name, the argument registers.
 struct Game {
@@ -51,6 +54,8 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 
 template <typename T>
 inline constexpr bool kInteger = std::is_same_v<T, std::uint32_t> || std::is_same_v<T, std::int32_t>;
+template <typename T>
+inline constexpr bool kInteger<Ptr<T>> = true;  // an address of an object (gt/memory.hpp)
 
 template <ReturnKind Kind>
 using Result = std::conditional_t<Kind == ReturnKind::Void, void,
@@ -115,7 +120,7 @@ struct Through {
             if constexpr (std::is_same_v<decltype(value), float>) {
                 floats[float_count++] = value;
             } else {
-                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32 or a float");
+                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32, a Ptr or a float");
                 integers[integer_count++] = static_cast<std::uint32_t>(value);
             }
         };
@@ -134,7 +139,7 @@ template <typename Returned, typename... Parameters>
 void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     [[maybe_unused]] unsigned integer = 4u, floating = 12u;
     [[maybe_unused]] const auto read = [&]<typename T>(std::type_identity<T>) -> T {
-        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32 or a float");
+        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32, a Ptr or a float");
         if constexpr (std::is_same_v<T, float>) return ctx.fpr[floating++];
         else return static_cast<T>(ctx.gpr[integer++]);
     };
