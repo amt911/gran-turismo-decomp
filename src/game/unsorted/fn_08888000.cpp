@@ -836,23 +836,22 @@ GT_FUNCTION(0x0888AD94u, func_0888AD94, Void, (Game &game, u32 self, u32 index, 
             }
         }
     }
-    u32 low = 0;
-    u32 high = 0;
     put(game, record + 0x20u, 0u);
     put(game, record + 0x24u, 0u);
     for (u32 i = 0; i < 16u; ++i) {
         const u32 value = word(game, record + 0x28u + 4u * i);
         if (func_0888A998(game, self, value) == 0u) break;
+        // the total is read again after the call
+        const u32 low = word(game, record + 0x20u);
+        const u32 high = word(game, record + 0x24u);
         const u32 next = low + value;
-        high = high + (next < low ? 1u : 0u);
-        low = next;
-        put(game, record + 0x20u, low);
-        put(game, record + 0x24u, high);
+        put(game, record + 0x20u, next);
+        put(game, record + 0x24u, high + (next < low ? 1u : 0u));
     }
     for (u32 i = 0; i < 16u; ++i) put8(game, record + i, u8_at(game, object + i));
     put8(game, record + 0x11u, 1u);
     put8(game, record + 0x12u, 1u);
-    put8(game, record + 0x13u, slot);
+    put8(game, record + 0x13u, u8_at(game, frame.at(0)));  // from the frame, after the calls
     put8(game, record + 0x10u, u8_at(game, object + 0x10u));
     put16(game, record + 0x14u, 0u);
 }

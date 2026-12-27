@@ -219,8 +219,8 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, u32 A, u32 B, u32 C))
     count = u8_at(game, B + 0x10u);
     put16(game, B + 0x34u, u8_at(game, A + 0x160u) * 10u);
     put16(game, B + 0x36u, u8_at(game, A + 0xBEu) * 100u);
+    const float divisor = float_at(game, B + 0xA8u + 4u * u8_at(game, B + 2u));
     for (u32 k = 0; k <= count; ++k) {
-        const float divisor = float_at(game, B + 0xA8u + 4u * u8_at(game, B + 2u));
         put_float(game, B + 0x80u + 4u * k, float_at(game, B + 0x58u + 4u * k) / divisor);
     }
     if (func_08950770(game, B) != 0u) {

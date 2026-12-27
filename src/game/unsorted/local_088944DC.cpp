@@ -65,7 +65,7 @@ GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, u32 self)) {
         put(game, obj, 0x08CC3A20u);
         put(game, obj + 0x38u, self);
         put(game, self, obj);
-        const u32 arr = allocate(game, 0x240u);
+        const u32 arr = static_cast<u32>(func_08B6461C(game, 0x240u));
         u32 slot = arr;
         for (u32 i = 0; i < 4u; ++i) {
             put(game, slot, 0u);

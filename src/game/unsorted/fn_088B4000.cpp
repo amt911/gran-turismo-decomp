@@ -62,7 +62,7 @@ GT_FUNCTION(0x088B4108u, func_088B4108, Void, (Game &game, u32 set, u32 i, u32 a
 
 // 0x088B42C8 (a0 = object, a1 = a count): the words at +0, +4, +8 and +0xC are cleared with the halfword at +0x10 and the
 // bytes at +0x12 / +0x13; a non-zero count sets it at +4 and +0xC and allocates the two tables (a1 bytes and
-// ((a1 + 0x1F) >> 5) words) through 0x08B6461C. v0 is the last allocation's answer, 0 when the count is zero.
+// ((a1 + 0x1F) >> 5) words) through 0x08B6461C. A word found at +8 after the first allocation is freed with 0x08B61FC0.
 GT_FUNCTION(0x088B42C8u, func_088B42C8, Void, (Game &game, u32 self, u32 count)) {
     Frame frame(game, 0x10u);
     put(game, self, 0u);
@@ -72,14 +72,19 @@ GT_FUNCTION(0x088B42C8u, func_088B42C8, Void, (Game &game, u32 self, u32 count))
     put16(game, self + 0x10u, 0u);
     put8(game, self + 0x12u, 0u);
     put8(game, self + 0x13u, 0u);
-    if (count == 0u) {
-          // the asm's `lw v0, 8(s0)` after the words above were zeroed
-        return;
+    if (count != 0u) {
+        put(game, self + 4u, count);
+        put(game, self, static_cast<u32>(func_08B6461C(game, count)));
     }
-    put(game, self + 4u, count);
-    put(game, self, static_cast<u32>(func_08B6461C(game, count)));
-    put(game, self + 0xCu, count);
-    put(game, self + 8u, static_cast<u32>(func_08B6461C(game, ((count + 0x1Fu) >> 5) << 2)));
+    // Read after the first allocation, as the original does.
+    const u32 old_table = word(game, self + 8u);
+    if (old_table != 0u) func_08B61FC0(game, old_table);
+    put(game, self + 0xCu, 0u);
+    put(game, self + 8u, 0u);
+    if (count != 0u) {
+        put(game, self + 0xCu, count);
+        put(game, self + 8u, static_cast<u32>(func_08B6461C(game, ((count + 0x1Fu) >> 5) << 2)));
+    }
 }
 
 // Batch 165 rows (tools.family_rows).

@@ -82,9 +82,7 @@ u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
     put8(game, to + 0x10u, u8_at(game, from + 0x10u));
     put8(game, to + 0x11u, u8_at(game, from + 0x11u));
     for (u32 offset = 0x14u; offset <= 0x38u; offset += 4u) put(game, to + offset, word(game, from + offset));
-    const u32 begin = word(game, from + 0x3Cu);
-    const u32 end = word(game, from + 0x40u);
-    const u32 bytes = (end - begin) & 0xFFFFFFF0u;  // `ins game.rt, zero, 0, 4`
+    const u32 bytes = (word(game, from + 0x40u) - word(game, from + 0x3Cu)) & 0xFFFFFFF0u;  // `ins game.rt, zero, 0, 4`
     put(game, to + 0x3Cu, 0u);
     put(game, to + 0x40u, 0u);
     put(game, to + 0x44u, 0u);
@@ -92,7 +90,8 @@ u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
     put(game, to + 0x44u, storage + bytes);
     put(game, to + 0x3Cu, storage);
     put(game, to + 0x40u, storage);
-    put(game, to + 0x40u, (result = func_08C15F9C(game, begin, end, storage)));
+    result = func_08C15F9C(game, word(game, from + 0x3Cu), word(game, from + 0x40u), storage);
+    put(game, to + 0x40u, result);
     put(game, to + 0x48u, word(game, from + 0x48u));
     return result;
 }

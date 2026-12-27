@@ -326,12 +326,11 @@ GT_FUNCTION(0x0887CC50u, func_0887CC50, Word, (Game &game, u32 holder, u32, u32,
 }
 
 // 0x0887CFC0 (a0 = holder): 0x0887CDA4 fills a 0x3FC-byte stack record and it is copied to the pointer at holder+8, sixteen
-// bytes per pass plus the final three words.
+// bytes per pass plus the final three words. v0 = the third of those (the record's word at +0x3F8).
 GT_FUNCTION(0x0887CFC0u, func_0887CFC0, Word, (Game &game, u32 a0)) {
-    u32 result = 0u;
     Frame frame(game, 0x410u);
     u32 out = word(game, a0 + 8u);
-    result = func_0887CDA4(game, frame.at(0u));
+    func_0887CDA4(game, frame.at(0u));
     u32 in = frame.at(0u);
     const u32 end = frame.at(0x3F0u);
     do {
@@ -346,10 +345,13 @@ GT_FUNCTION(0x0887CFC0u, func_0887CFC0, Word, (Game &game, u32 a0)) {
         put(game, out + 0xCu, w3);
         out += 0x10u;
     } while (in != end);
-    put(game, out + 8u, word(game, in + 8u));
-    put(game, out, word(game, in));
-    put(game, out + 4u, word(game, in + 4u));
-    return result;
+    const u32 tail2 = word(game, in + 8u);
+    const u32 tail0 = word(game, in);
+    const u32 tail1 = word(game, in + 4u);
+    put(game, out + 8u, tail2);
+    put(game, out, tail0);
+    put(game, out + 4u, tail1);
+    return tail2;
 }
 
 GT_FUNCTION(0x0887D034u, func_0887D034, Word, (Game &game, u32 self)) {

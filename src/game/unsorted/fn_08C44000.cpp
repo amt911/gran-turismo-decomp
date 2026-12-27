@@ -381,10 +381,8 @@ GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
                         func_08B64494(game, 0x08D74F98u);
                     }
                 } else {
-                    // The asm's skip branch lands on the next guard's load, so a0 still holds the pair's %hi half.
                     {
-                        u32 guard_argument = ((0x08D74FA0u + 0x8000u) & 0xFFFF0000u);
-                        if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, guard_argument)) != 0u) {
+                        if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
                             put(game, 0x08D772B4u, 0x08CD7988u);
                             put(game, 0x08D772B0u, 0x08D772B8u);
                             put(game, 0x08D772ACu, 0u);
@@ -414,8 +412,7 @@ GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
     }
         } else {
             {
-                u32 guard_argument = ((0x08D74F90u + 0x8000u) & 0xFFFF0000u);
-                if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, guard_argument)) != 0u) {
+                if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
                     put(game, 0x08D772E0u, 0x08CD7994u);
                     put(game, 0x08D772DCu, 0x08D772E4u);
                     put(game, 0x08D772D8u, 0u);
@@ -435,10 +432,9 @@ GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
             return 0x08D77300u;
         }
     }
-    // The guard was already set (or refused): straight to the last object, with the %hi half left in a0.
+    // The guard was already set (or refused): straight to the last object.
     {
-        u32 guard_argument = ((0x08D74F78u + 0x8000u) & 0xFFFF0000u);
-        if (u8_at(game, 0x08D74F70u) == 0u && static_cast<u32>(func_08B6441C(game, guard_argument)) != 0u) {
+        if (u8_at(game, 0x08D74F70u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F70u)) != 0u) {
             put(game, 0x08D77308u, 0x08CD799Cu);
             put(game, 0x08D77304u, 0x08D7730Cu);
             put(game, 0x08D77300u, 0u);

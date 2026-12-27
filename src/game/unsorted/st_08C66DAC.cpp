@@ -23,22 +23,24 @@ using namespace structured;
 using namespace st_08C66DAC;
 
 // Formats the value in t0 with the format word's bits 0x5A/0x405A forced to 0x208 (base 8 and its flags) through
-// 0x08C67404 on the pair {word a1, byte a1+4}, then restores the format word. Returns 0x08C67404's result and the byte.
+// 0x08C67404 on the pair {word a1, byte a1+4}, then restores the format word. Returns 0x08C67404's result and the
+// word at frame+4, whose low byte is the byte.
 GT_FUNCTION(0x08C676F0u, func_08C676F0, DoubleWord, (Game &game, u32 value_slot, u32 source, u32 format, u32 a3, u32 value)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a3));
     Frame frame(game, 0x50u);
     const u32 old = word(game, format + 0xCu);
     const u32 first = word(game, source);
+    const u32 extra = u8_at(game, source + 4u);
     put(game, format + 0xCu, (old & 0xFFFFBFA5u) | 0x208u);
     put(game, frame.at(0x10u), first);
-    put8(game, frame.at(0x14u), u8_at(game, source + 4u));
+    put8(game, frame.at(0x14u), extra);
     const u64 both = func_08C67404(game, value_slot, frame.at(0x10u), format, fill, value);
     const u32 result = static_cast<u32>(both);
     const u32 at_end = static_cast<u32>(both >> 32);
     put(game, frame.at(0x24u), at_end);
     put8(game, frame.at(4u), u8_at(game, frame.at(0x24u)));
     put(game, format + 0xCu, old);
-    return pair(result, word(game, frame.at(4u)) & 0xFFu);
+    return pair(result, word(game, frame.at(4u)));
 }
 
 } // namespace gt::game

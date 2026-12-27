@@ -903,9 +903,11 @@ GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, u32 out, u32 source, 
             put(game, kStatic, 0x08CC2C00u);
             (void)func_08B64494(game, kGuard);
         }
-        put(game, out + 4u, kStatic);
     }
-    func_088A5450(game, word(game, out), word(game, source));
+    const u32 object = word(game, out);
+    const u32 shared = word(game, source);  // both read before out[4] is written
+    put(game, out + 4u, kStatic);
+    func_088A5450(game, object, shared);
 }
 
 GT_FUNCTION(0x088A7C14u, func_088A7C14, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {

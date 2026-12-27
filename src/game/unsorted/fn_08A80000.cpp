@@ -529,13 +529,13 @@ GT_FUNCTION(0x08A8163Cu, func_08A8163C, Void, (Game &game, u32 a0, u32 a1, u32 a
     {
         const u32 out = a0;
         Frame frame(game, 0x20u);
-        (void)func_08A810F4(game, frame.at(0u), a1);
-        const u32 object = word(game, frame.at(0u));
+        (void)func_08A810F4(game, frame.at(4u), a1);
+        const u32 object = word(game, frame.at(4u));
         if (object == 0u) (void)gt_core_null_object_check(game);
-        (void)adhoc_new_integer_object(game, frame.at(4u), word(game, object + 40u));
-        if (out != frame.at(4u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(4u)));
-        (void)gt_core_holder_destroy(game, frame.at(4u));
-        gt_core_holder_destroy(game, frame.at(0u));
+        (void)adhoc_new_integer_object(game, frame.at(0u), word(game, object + 40u));
+        if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
+        (void)gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, frame.at(4u));
     }
 }
 

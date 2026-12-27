@@ -513,7 +513,7 @@ const u32 last_lo = word(game, end);
 const u32 last_hi = word(game, end + 4u);
 put(game, to + 4u, last_hi);
 put(game, to, last_lo);
-put8(game, header + 0x19u, 1u);
+put8(game, word(game, object) + 0x19u, 1u);  // word(a0) again: the copy can have written over it
     return 1u;
 }
 

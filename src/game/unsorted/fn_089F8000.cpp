@@ -420,8 +420,10 @@ GT_FUNCTION(0x089FA30Cu, func_089FA30C, Word, (Game &game, u32 self, u32 range))
     const u32 limit = storage + bytes;
     put(game, self + 0x0u, storage);
     put(game, self + 0x4u, storage);
+    const u32 first = word(game, range);
+    const u32 last = word(game, range + 4u);
     put(game, self + 0x8u, limit);
-    const u32 copied = func_08C0D7F8(game, begin, end, storage);
+    const u32 copied = func_08C0D7F8(game, first, last, storage);
     put(game, self + 0x4u, copied);
     const u32 extra = word(game, range + 0xCu);
     put(game, self + 0xCu, extra);

@@ -920,8 +920,7 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, u32 self, u32 positio
         const u32 owning = word(game, self + 0x2Cu);
         func_088B8F38(game, tracked, owning);
         if (func_088B5DA4(game, tracked) != 0u) {
-            const u32 blocker = word(game, tracked + 0x198u);
-            if (blocker != 0u) {
+            if (word(game, tracked + 0x198u) != 0u) {
                 func_088B5E68(game, frame.at(4u), tracked);
                 const float near_y = float_at(game, frame.at(8u));
                 const float near_x = float_at(game, frame.at(4u));
@@ -932,7 +931,9 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, u32 self, u32 positio
                 const float distance2 = hot::psp_mul(rel_x, rel_x) + hot::psp_mul(rel_y, rel_y);
                 const float turn = func_08B4A430(game, -rel_x, rel_y);
                 put_float(game, frame.at(0u), turn);
-                const float bearing = func_0893C60C(game, frame.at(0u), owning + 0x10u);
+                const u32 context = word(game, self + 0x2Cu);  // 0x088C01F4: reloaded after 0x08B4A430
+                const float bearing = func_0893C60C(game, frame.at(0u), context + 0x10u);
+                const u32 blocker = word(game, tracked + 0x198u);  // 0x088C024C / 0x088C0264: reloaded after the calls
                 if (distance2 <= 16.0f || 0.17453292f <= std::fabs(bearing)) {
                     moved = 0u;
                 } else if (!(distance2 <= hot::psp_mul(reach, reach)) && !(reach <= 0.0f)) {
@@ -979,13 +980,15 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, u32 self, u32 positio
     const u32 level = u8_at(game, inner + 0xA3u);
     float steer = 0.0f;
     if (level >= 0x78u) steer = static_cast<float>(static_cast<s32>(level - 0x78u)) / 60.0f;
-    if ((axis_half & 1u) != 0u && !(0.4f <= steer)) steer = 0.4f;
+    const u32 steer_half = u16_at(game, inner + 2u);  // 0x088C0314 / 0x088C0334 / 0x088C033C: reloaded after the obstacle calls
+    if ((steer_half & 1u) != 0u && !(0.4f <= steer)) steer = 0.4f;
 
     // 0x088C03B8: the path-lock at +0x90 is cleared first (the store sits in the delay slot of the moved test,
     // so it happens on the not-moving path too); only a moving object with steer > 0 and +0x51 == -1 skips it.
     // The clear sits in the delay slots of branch-likely instructions (0x088C03BC, 0x088C03C4, 0x088C05D4, 0x088C03E4), so it only
     // runs when the call at 0x088C03F0 is skipped.
-    if (s8_at(game, holder + 3u) != 0 && moved == 0u && !(steer <= 0.0f) &&
+    const u32 gate_holder = word(game, self + 8u);  // 0x088C0314 / 0x088C0324 / 0x088C0338: reloaded after the obstacle calls
+    if (s8_at(game, gate_holder + 3u) != 0 && moved == 0u && !(steer <= 0.0f) &&
         s8_at(game, inner + 0x51u) == -1) {
         func_088BC574(game, self, point, position, steer);  // f12 = steer (the callee keeps it in f24)
     } else {
@@ -1003,7 +1006,7 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, u32 self, u32 positio
         if (rate < 0.0f) {
             put_float(game, inner + 0x7Cu, rate + 1.0f);
         } else if (0.0f < rate) {
-            const float stepped = rate - float_at(game, holder + 0x4F4u);
+            const float stepped = rate - float_at(game, word(game, self + 8u) + 0x4F4u);  // 0x088C047C: holder reloaded
             put_float(game, inner + 0x7Cu, stepped <= 0.0f ? 0.01f : stepped);
         } else {
             put_float(game, inner + 0x7Cu, 1.0f);
@@ -1021,17 +1024,17 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, u32 self, u32 positio
         const float rate = float_at(game, inner + 0x7Cu);
         if (0.0f < rate) {
             put_float(game, inner + 0x7Cu, -(1.0f - rate));  // 0x088C050C: sub.s then neg.s (a rate of 1.0 stores -0.0)
+            const u32 object = word(game, self + 0x1Cu);  // 0x088C0524: loaded in the jal delay slot, before 0x088DF13C
             const u32 answer_at = func_088DF13C(game, word(game, self + 0xCu), word(game, self + 0x10u));
             const u32 source = word(game, self + 8u);
             const float f12 = float_at(game, answer_at);
             const float f13 = float_at(game, source + 0x10u);
             const float f14 = float_at(game, source + 0x14u);
-            const u32 answer =
-                func_088BBED4(game, word(game, self + 0x1Cu), 0u, f12, f13, f14);
+            const u32 answer = func_088BBED4(game, object, 0u, f12, f13, f14);
             if (answer != u8_at(game, inner + 0x10u)) func_088BF978(game, answer, 0u, self);
         } else if (rate < 0.0f) {
             // 0x088C0564: a negative rate rises toward zero and pushes the position away from the offsets.
-            const float stepped = rate + float_at(game, holder + 0x4F4u);
+            const float stepped = rate + float_at(game, word(game, self + 8u) + 0x4F4u);  // 0x088C0574: holder reloaded
             // 0x088C0594: the stepped value is stored first, and 0x088C0598 overwrites it with 0 only when it went above 0.
             put_float(game, inner + 0x7Cu, 0.0f < stepped ? 0.0f : stepped);
             const float saved_x = float_at(game, inner + 0x80u);

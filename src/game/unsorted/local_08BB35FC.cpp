@@ -29,8 +29,8 @@ void pool_init(Game &game, u32 once) {
     put(game, kPool + 0x1Cu, 0u);
     put(game, kPool + 0x20u, 0u);
     put(game, kPool + 0x24u, 0u);
-    func_08B64494(game, once);
     put(game, kPool, 0u);
+    func_08B64494(game, once);
     func_08B77B1C(game, kAtexit);
 }
 
@@ -127,7 +127,8 @@ u32 allocate_blocks(Game &game, u32 want, u32 spare) {
         const u32 chunk = func_08B2B4D8(game, 0x10u, blocks << 3);
         if (chunk == 0u) return 0u;
         put(game, spare, chunk);
-        put(game, kPool + 0x18u, limit + (limit >> 1));
+        const u32 grown = word(game, kPool + 0x18u);  // read again after the allocation
+        put(game, kPool + 0x18u, grown + (grown >> 1));
         const u32 end_slot = word(game, kPool + 0x04u);
         const u32 storage_end = word(game, kPool + 0x08u);
         if (end_slot == storage_end) {

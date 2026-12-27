@@ -116,13 +116,14 @@ GT_FUNCTION(0x0885C704u, func_0885C704, Word, (Game &game, u32 self)) {
     const u32 block = static_cast<u32>(func_08B62344(game, 0x138u));
     put(game, self, block);
     gt_libc_memset(game, block, 0u, 0x138u);
+    const u32 owner = word(game, self);  // read after the memset and before the allocation
     const u32 table = static_cast<u32>(func_08B6461C(game, 0x628u));
     put(game, table + 4u, 4u);
     const u32 slots = table + 8u;
     for (u32 i = 0u; i != 4u; ++i) {
         func_0885D720(game, slots + i * 0x188u);
     }
-    put(game, block, slots);
+    put(game, owner, slots);
     put(game, word(game, self) + 0x78u, 0u);
     const u32 s0a = word(game, self);
     const u32 r97 = func_08B0979C(game);

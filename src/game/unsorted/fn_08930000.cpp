@@ -851,9 +851,9 @@ GT_FUNCTION(0x08932598u, func_08932598, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x089325E0u, func_089325E0, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x40u);
     {
-        u32 key_a = word(game, self + 64u);
-        u32 key_b = word(game, self + 68u);
         const u32 registry = func_089363FC(game);
+        const u32 key_a = word(game, self + 64u);
+        const u32 key_b = word(game, self + 68u);
         (void)func_08936584(game, registry, 0u, key_a, key_b, frame.at(0u));
     }
     const u32 kind = u8_at(game, frame.at(35u));

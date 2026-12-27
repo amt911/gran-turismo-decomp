@@ -538,7 +538,8 @@ GT_FUNCTION(0x089193B8u, func_089193B8, Word, (Game &game, u32 self, u32 car, u3
 }
 
 // 0x08919E50 (a0 = object, 0x40-byte frame): constructor. Base 0x08926D60(this); the two vtable words at +0x20C /
-// +0x268 and the derived ones at +0x238 / +0x294 / +0x3CC are stored right after their 0x089263EC call; the six
+// +0x268 and the derived ones at +0x238 / +0x294 / +0x3CC are stored right after their 0x089263EC call (+0x294 before the first
+// 0x08926398, in its delay slot); the six
 // 0x08926398 members are +0x2C4, +0x2F0, the two frame slots sp+4 / sp+0 (re-read from the stack for the calls, as the
 // asm does) which hold +0x31C / +0x348, then +0x374 and +0x3A0. Six 0x08926488 / two 0x08926514 string setters follow
 // (the byte global 0x08CF212C = 0 sits in the first one's delay slot), then 0x08B62344(0xF0), 0x0891C35C(that result) —
@@ -566,8 +567,8 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, u32 self)) {
     func_089263EC(game, member_268);
     put(game, self + 0x268u, 0x08CC6198u);
     func_089263EC(game, self + 0x294u);
-    func_08926398(game, member_2C4);
     put(game, self + 0x294u, 0x08CC6150u);
+    func_08926398(game, member_2C4);
     func_08926398(game, member_2F0);
     func_08926398(game, word(game, frame.at(4u)));
     func_08926398(game, word(game, frame.at(0u)));

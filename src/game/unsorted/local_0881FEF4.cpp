@@ -196,7 +196,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, u32 ou
 }
 
 // 0x08A076B4 (a0 = this, a1 = the drawn object, a2 / a3 = two 16-byte blocks, f12 = a length): lays the
-// tube around a path out as quads. this->0x11C gives the radius, raised to half of the smaller position
+// tube around a path out as quads. this->0x11C gives the radius, cut down to half of the smaller position
 // axis; the length is added to it for the far ring. The sin/cos table at 0x08CF5F7C (initialized on first
 // use under the guard at 0x08CF5F68, as the pointer 0x08CF5F78) rotates eight samples per arc around the
 // four per-arc centres, whose floats are the 0x08CDEB50 table paired with this->0x11C and the position;
@@ -216,13 +216,13 @@ GT_FUNCTION(0x08A076B4u, func_08A076B4, Void, (Game &game, u32 self, u32 x, u32 
     call_virtual(game, x, 0x108u, {x, block_a});
     func_089A9654(game, x, 0u, 0u, pos_x, pos_y, float_at(game, self + 0x11Cu));
 
-    // f24 = max(this->0x11C, min(pos_x, pos_y) * 0.5), then f25 = f24 + the length; not above zero means
+    // f24 = min(this->0x11C, min(pos_x, pos_y) * 0.5), then f25 = f24 + the length; not above zero means
     // nothing to draw, with f0 = f25 - f24 (the subtract sits in the branch's delay slot).
     float limit = float_at(game, self + 0x11Cu);
     float smallest = fmul(pos_x, 0.5f);
     const float half_y = fmul(pos_y, 0.5f);
     if (!(smallest < half_y)) smallest = half_y;
-    if (limit < smallest) limit = smallest;
+    if (!(limit < smallest)) limit = smallest;
     const float span = fadd(limit, length);
     if (!(0.0f < span)) {
         (void)(fsub(span, limit));

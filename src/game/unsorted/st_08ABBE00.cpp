@@ -88,7 +88,7 @@ GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second,
     return call_virtual(game, self, 0x10u, {self, second, args}).v0;
 }
 
-// Formats the 64-bit seconds (a0:a1) into buffer (a2) of size (a3) bytes: zero copies the text at 0x08C906BC
+// Formats the 64-bit seconds (a0:a1) into buffer (a2) of size (a3) bytes: zero copies `size` bytes of the text at 0x08C906BC
 // (0x08B7C830); else the date/time from 0x08B1B740 (date: year low half, month/day high bytes; time: hour/minute low
 // bytes) goes to 0x08B3767C with format 0x08CB468C (year, month, day, hour, minute) or, when 0x08B49688(word at
 // 0x08D69524) is nonzero, 0x08CB46A8 (day, month, year, hour, minute).
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, u3
     Frame frame(game, 0x40u);
     if ((low | high) == 0u) {
         frame.close();
-        func_08B7C830(game, buffer, 0x08C906BCu, buffer);
+        func_08B7C830(game, buffer, 0x08C906BCu, size);
         return;
     }
     const u64 both = func_08B1B740(game, low, high);

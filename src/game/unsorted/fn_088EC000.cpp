@@ -354,7 +354,7 @@ GT_FUNCTION(0x088EE14Cu, func_088EE14C, Word, (Game &game, u32 a0)) {
     return func_088EE010(game, a0);
 }
 
-// ----------------------------------------------------------------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x088EE1EC (a0 = self): the queue step of the record at self+0x11C. A null record returns -1. When the id word at self+0x548 is
 // not -1 and equals the one at self+0x54C, and the record's read index byte +0x18 differs from its write one +0x19, the virtual
 // word self+0xB0 (a0 = word(self+0xBC)) answers an index that is stored into the record (halfword at record + 2*index takes the
@@ -400,11 +400,13 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, u32 a0)) {
             const u32 source = word(game, base + 4u);  // s1
             if (source != 0u) {
                 const u32 owner = word(game, self + 0x538u);
-                stored = call_pointer(game, word(game, word(game, owner) + 0x70u), {owner, word(game, source + 8u)}).v0;
+                stored = call_virtual(game, owner, 0x70u, {owner, word(game, source + 8u)}).v0;
                 put(game, frame.at(0x30u), stored);
-                first = call_pointer(game, word(game, word(game, owner) + 0x70u), {owner, word(game, source + 0xCu)}).v0;
+                const u32 owner2 = word(game, self + 0x538u);  // reloaded after the first virtual call
+                first = call_virtual(game, owner2, 0x70u, {owner2, word(game, source + 0xCu)}).v0;
             }
             gt_libc_page_heap_heap_unlock(game, 0x08D473E8u);
+            const u32 stored_now = word(game, frame.at(0x30u));  // read after the calls, like 088EE3F8
             const u32 second = word(game, entry + 4u);            // s2
             const u32 next = static_cast<u32>(static_cast<s32>(word(game, self + 0x4ECu) + 1u) % 4);  // s7
             u32 found = 0u;  // a0
@@ -412,14 +414,14 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, u32 a0)) {
                 const u32 wanted = word(game, self + 0x54Cu);
                 const u32 flags = word(game, self + 0x11Cu);
                 for (u32 i = 0; i < 4u; ++i) {
-                    if (u16_at(game, flags + 2u * i) == wanted && s8_at(game, self + 0x4B8u + i) == 0) {
+                    if (static_cast<u32>(s16_at(game, flags + 2u * i)) == wanted && s8_at(game, self + 0x4B8u + i) == 0) {
                         if (source != 0u) put8(game, source, i);
                         put8(game, self + 0x4B8u + i, 1u);
                         found = 1u;
                         break;
                     }
                 }
-            } else if (source != 0u && first != 0u && stored != 0u) {
+            } else if (source != 0u && first != 0u && stored_now != 0u) {
                 found = s8_at(game, source) != -1 ? 2u : 0u;
             }
             if (source == 0u) {

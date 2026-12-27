@@ -28,7 +28,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
     }
     const u32 key = call_address(game, key_function, {map, 0u}).v0;
     if (gt_game_isInstanceOf(game, tree, key) != 0u) {
-        gt_core_holder_reset(game, map, tree);
+        gt_core_holder_reset(game, map, word(game, holder));
         return inserted;
     }
     inserted = 0u;  // the call's delay slot

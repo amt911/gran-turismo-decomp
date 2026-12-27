@@ -12,10 +12,10 @@ namespace {
 u32 reset_state(Game &game, u32 self) {
     Frame frame(game, 0x10u);
     gt_libc_memset(game, self + 0x4u, 0u, 0xA0u);
-    func_088EF408(game);
     put(game, self + 0x548u, 0xFFFFFFFFu);
     put(game, self + 0x54Cu, 0xFFFFFFFFu);
     put(game, self + 0x530u, 0u);
+    func_088EF408(game);
     put8(game, self + 0x525u, 1u);
     put(game, self + 0x53Cu, 0u);
     put(game, self + 0x540u, 0u);

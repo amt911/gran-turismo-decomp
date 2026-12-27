@@ -195,7 +195,7 @@ GT_FUNCTION(0x08C01C34u, func_08C01C34, Void, (Game &game, u32 context, u32 node
     Frame frame(game, 0x30u);
     if (node != 0u) {
         do {
-            func_08B87AB0(game, context, word(game, node + 0xCu));
+            func_08C01C34(game, context, word(game, node + 0xCu));
             const u32 next = word(game, node + 8u);
             gt_core_holder_destroy(game, node + 0x14u);
             {

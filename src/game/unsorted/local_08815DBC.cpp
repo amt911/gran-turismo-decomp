@@ -49,10 +49,13 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, u32 s, u32 p)) {
     put(game, s + 0x270u, static_cast<u32>(mode));
 
     // The throttle.
-    for (u32 offset = 0xD0u; offset <= 0xD8u; offset += 4u) func_08810010(game, s, word(game, s + offset), word(game, p + 0x8Cu));
+    for (u32 offset = 0xD0u; offset <= 0xD8u; offset += 4u) {
+        func_08810010(game, s, word(game, s + offset), word(game, p + 0x8Cu));
+    }
     const s32 throttle = static_cast<s32>(word(game, p + 0x8Cu));
     const s32 difference = static_cast<s32>(word(game, s + 0x26Cu) - static_cast<u32>(throttle));
-    const s32 moved = difference > static_cast<s32>(0u - static_cast<u32>(difference)) ? difference : static_cast<s32>(0u - static_cast<u32>(difference));
+    const s32 negated = static_cast<s32>(0u - static_cast<u32>(difference));
+    const s32 moved = difference > negated ? difference : negated;
     if (moved > 0 && throttle == 0) put(game, s + 0x278u, 0u);
     const s32 countdown = static_cast<s32>(word(game, s + 0x278u));
     if (countdown > 0) {
@@ -64,9 +67,8 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, u32 s, u32 p)) {
         put(game, s + 0x278u, static_cast<u32>(rearmed));
         if (rearmed < 2) put(game, s + 0x278u, 2u);
         for (u32 index = 0u; index < 3u; ++index) {
-            u32 sound = word(game, s + 0x180u + 4u * index);
-            const u32 table = word(game, sound);
-            call_address(game, word(game, table + 0x1A8u), {sound, 1u});
+            const u32 sound = word(game, s + 0x180u + 4u * index);
+            call_virtual(game, sound, 0x1A8u, {sound, 1u});
             func_08A0F0CC(game, word(game, s + 0x180u + 4u * index));
         }
         put(game, s + 0x26Cu, word(game, p + 0x8Cu));
@@ -79,7 +81,8 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, u32 s, u32 p)) {
     // The step counter.
     const s32 target = trunc_w_s(std::bit_cast<float>(word(game, p + 0xB0u)) * 10.0f);
     const s32 current = static_cast<s32>(word(game, s + 0x274u));
-    if (target > current) {
+    const s32 next = static_cast<s32>(static_cast<u32>(current) + 1u);
+    if (!(target < next)) {
         if (target <= 0) {
             put(game, s + 0x274u, static_cast<u32>(target));
         } else {
@@ -117,11 +120,11 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, u32 s, u32 p)) {
     }
 
     const u32 flag_byte = u8_at(game, p + 0x108u);
-    if (mode_flag != 0) {
+    if (flag_byte != 0u) {
         const s32 stored_level = s8_at(game, s + 0x0Cu);
         const s32 stored_flag = s8_at(game, s + 0x0Du);
         const s32 new_level = static_cast<s32>(word(game, p + 0x110u));
-        if (stored_level == new_level && stored_flag == mode_flag) {
+        if (stored_level == new_level && stored_flag == static_cast<s8>(flag_byte)) {
             put8(game, s + 0x0Du, static_cast<u8>(flag_byte));
             return;
         }
@@ -156,9 +159,10 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, u32 s, u32 p)) {
         const s32 stored_level = s8_at(game, s + 0x0Cu);
         const s32 new_level = static_cast<s32>(word(game, p + 0x110u));
         if (stored_level == new_level) {
+            const u32 current_flag = u8_at(game, p + 0x108u);
             const s32 stored_flag = s8_at(game, s + 0x0Du);
-            if (stored_flag == static_cast<s8>(flag_byte)) {
-                put8(game, s + 0x0Du, static_cast<u8>(flag_byte));
+            if (stored_flag == static_cast<s8>(current_flag)) {
+                put8(game, s + 0x0Du, static_cast<u8>(current_flag));
                 return;
             }
         }

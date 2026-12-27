@@ -872,16 +872,14 @@ GT_FUNCTION(0x088E72E0u, func_088E72E0, Word, (Game &game, u32 self, u32 index))
 }
 
 GT_FUNCTION(0x088E732Cu, func_088E732C, Word, (Game &game, u32 self, u32 argument_value)) {
-    u32 result = 0u;
+    const u32 group = word(game, self + 8u);
+    if (group == 0u) return 0u;
     u32 found = 0u;
-    result = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 group = word(game, self + 8u);
-        if (group != 0u) found = (result = func_088DF13C(game, group, word(game, self + 4u)));
+        found = func_088DF13C(game, group, word(game, self + 4u));
     }
-    if (word(game, self + 8u) != 0u) return func_088D09A8(game, found, argument_value);
-    return result;
+    return func_088D09A8(game, found, argument_value);
 }
 
 // func_088E73F8(link) -> func_088E1B90(link->owner (+8), link->index (+4)), 0 without an owner

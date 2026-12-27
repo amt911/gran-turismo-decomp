@@ -738,7 +738,6 @@ GT_FUNCTION(0x08B27874u, func_08B27874, Void, (Game &game, u32 self, u32 request
 // 0x08B27874 opens the object at timestamp 0, then the object's byte +0x58, the constant 0, 0x08B2797C, the word +0x64 and
 // its complement (both halves of each) and finally every byte behind +0x5C up to that word are checked through 0x08B278A0.
 GT_FUNCTION(0x08B279BCu, func_08B279BC, Word, (Game &game, u32 object)) {
-    u32 result = 0u;
     Frame frame(game, 0x10u);
     func_08B27874(game, object, 0u);
     if (func_08B278A0(game, object, u8_at(game, object + 0x58u), 1u) == 0u) {
@@ -758,14 +757,13 @@ GT_FUNCTION(0x08B279BCu, func_08B279BC, Word, (Game &game, u32 object)) {
         || func_08B278A0(game, object, complement >> 8, 8u) == 0u) {
         return 0u;
     }
-    result = 1u;
     for (u32 index = 0u; index != length; ++index) {
         const u32 byte = u8_at(game, word(game, object + 0x5Cu) + index);
-        if ((result = func_08B278A0(game, object, byte, 8u)) == 0u) {
+        if (func_08B278A0(game, object, byte, 8u) == 0u) {
             return 0u;
         }
     }
-    return result;
+    return 1u;
 }
 
 // Writes the 2-byte header of the object at a0 into a1: byte 0 = 0x78, byte 1 = the row code from

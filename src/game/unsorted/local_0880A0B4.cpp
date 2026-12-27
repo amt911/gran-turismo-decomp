@@ -3569,10 +3569,10 @@ GT_FUNCTION(0x089CBEA8u, func_089CBEA8, Void, (Game &game, u32 self, u32 visitor
 // (func_08B85EB8 + func_08B855E0), or empty (func_08BEEF60) when s is.
 GT_FUNCTION(0x089CC2C4u, func_089CC2C4, Void, (Game &game, u32 self, u32 a1)) {
     constexpr u32 kEmptyString = 0x08D74FDCu;
-    const u32 text = word(game, a1);
     const u32 member = self + 20u;
     Frame frame(game, 0x30u);
     (void)gt_libc_page_heap_heap_lock(game, 0x08CF4F40u);
+    const u32 text = word(game, a1);
     if (word(game, text - 12u) != 0u) {
         (void)func_08B85EB8(game, frame.at(4u), text, frame.at(2u));
         (void)func_08B855E0(game, member, frame.at(4u));

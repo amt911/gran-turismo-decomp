@@ -62,8 +62,8 @@ GT_FUNCTION(0x0889D984u, func_0889D984, Word, (Game &game, u32 out, u32 count)) 
     func_08B28DCC(game, object);
     put(game, object + 0x2Cu, count);
     put(game, object + 0x28u, 0u);
+    put(game, object + 0x30u, 0u);  // the lock call's delay slot: before the lock
     gt_libc_page_heap_heap_lock(game, object);
-    put(game, object + 0x30u, 0u);
     const u32 entries = word(game, object + 0x2Cu);
     if (entries != 0u) {
         const u32 allocated = static_cast<u32>(func_08B6461C(game, entries << 3u));

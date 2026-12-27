@@ -419,7 +419,7 @@ GT_FUNCTION(0x08A05884u, func_08A05884, Word, (Game &game, u32 self)) {
 
 // 0x08A05908 (a0 = the object, a destructor): vtable 0x08CC71A0 at +0 and 0x08CC738C at +0x38; the 0x20-byte-element
 // range at +0xA8 (end +0xAC, limit +0xB0) destroyed through func_08BE5C58(begin, end, sp) and its storage released by
-// func_08A5BC54(begin, (limit - begin) rounded down to 0x20, 4) when begin is non-null; func_089D8D30(self) ends it.
+// func_08A5BC54(begin read again, (limit - begin) rounded down to 0x20, 4) when that begin is non-null; func_089D8D30(self) ends it.
 GT_FUNCTION(0x08A05908u, func_08A05908, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     put(game, self, 0x08CC71A0u);
@@ -428,8 +428,9 @@ GT_FUNCTION(0x08A05908u, func_08A05908, Word, (Game &game, u32 self)) {
     const u32 begin = word(game, range);
     const u32 end = word(game, range + 4u);
     func_08BE5C58(game, begin, end, frame.at(0u));
-    if (begin != 0u) {
-        func_08A5BC54(game, begin);
+    const u32 released = word(game, range);  // read again: the destructors run in between
+    if (released != 0u) {
+        func_08A5BC54(game, released);
     }
     return func_089D8D30(game, self);
 }
