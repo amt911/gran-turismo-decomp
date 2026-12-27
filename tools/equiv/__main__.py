@@ -121,11 +121,34 @@ TYPED_DEFINITION = re.compile(r"^GT_FUNCTION\(0x[0-9A-Fa-f]{8}u?, (\w+), \w+,\s*
 PAGE = re.compile(r'^#include "(gt/functions/\w+\.hpp)"\n', re.MULTILINE)
 
 
+HEADER = re.compile(r'^#include "(gt/[\w/]+\.hpp)"', re.MULTILINE)
+
+
+def _pages_of_its_headers(text: str, include: Path) -> set[str]:
+    """The headers of include/gt/functions that the file's other headers bring whole: declaring their functions again would not compile."""
+    pages: set[str] = set()
+    seen: set[str] = set()
+    todo = [name for name in HEADER.findall(text) if not name.startswith("gt/functions/")]
+    while todo:
+        name = todo.pop()
+        if name in seen or not (include / name).is_file():
+            continue
+        seen.add(name)
+        for inner in HEADER.findall((include / name).read_text()):
+            if inner.startswith("gt/functions/"):
+                pages.add(inner)
+            else:
+                todo.append(inner)
+    return pages
+
+
 def _only_called(text: str, include: Path) -> str:
     """The file with the declarations it uses in place of the headers of include/gt/functions, which declare every function of the game."""
-    pages = [include / name for name in PAGE.findall(text)]
-    if not pages or not all(page.is_file() for page in pages):
+    whole = _pages_of_its_headers(text, include)
+    names = PAGE.findall(text)
+    if not names or not all((include / name).is_file() for name in names):
         return text
+    pages = [include / name for name in names if name not in whole]
     used = set(re.findall(r"\w+", re.sub(r"//[^\n]*", "", text)))
     lines = [line for page in pages for line in page.read_text().splitlines()
              if (found := re.match(r"GT_DECLARE(?:_GUEST|_VARIADIC)?\(0x[0-9A-F]{8}u, (\w+),", line)) and found[1] in used]
