@@ -1,0 +1,140 @@
+# Typed memory: structs instead of addresses
+
+Status: **waiting for the user's approval** (asked for on 2026-12-27: "prepáralo"). Stage 3 of [no emulation](2026-10-19-no-emulation-design.md),
+called 4b in the status reports. That spec, already approved, asks for a plan per stage; the pilot's plan is
+[here](../plans/2026-12-27-typed-memory-pilot.md). No code is written before the approval.
+
+## Intent and why
+
+A decompiled function still reaches the game's objects by address:
+
+```cpp
+const float speed = float_at(game, self + 0x144u);
+put_float(game, self + 0x118u, scaled);
+```
+
+After this stage it reaches them by field:
+
+```cpp
+const float speed = engine->f144;      // engine->speed once there is evidence for the name
+engine->f118 = scaled;
+```
+
+- A person can read and change it. A mod gets `car->speed`, not `0x144`.
+- The compiler knows what every pointer points to, so names and types (phase 5) are written once per field, not once per use.
+- It is what has to happen before the emulated memory can go: while the code computes addresses, objects cannot live anywhere else.
+
+## What was measured (2026-12-27, throwaway scripts, nothing kept)
+
+**How the code uses memory:** 135,451 accesses in the 32,171 functions that the script could read.
+
+| Kind of access | Share |
+| --- | --- |
+| a pointer plus a fixed offset: a field | 74.6 % |
+| the function's own stack | 16.8 % |
+| a field reached through another field | 2.1 % |
+| an array element or a computed offset | 3.4 % |
+| a global at a fixed address | 1.4 % |
+| anything else | 1.7 % |
+
+**The structs can be computed.** A script followed every pointer from function to function (4a gave the functions real parameters, so this is possible
+now) and joined what must be the same object. The whole game takes about 4 seconds:
+
+- 53,237 fields; 98 % of them are always used with one width and kind.
+- 1,145 method tables, so at least that many classes with virtual functions; 3,091 of their 3,255 methods are in one table only, which says whose they are.
+- 495 parameters take any object (freeing memory, counting references, script values). They join unrelated classes, so they are left out. Even so one
+  mixed class keeps 16 % of the accesses, mostly around the script (Adhoc) helpers. It has to be split with more evidence.
+- Many classes come out in pieces, because nothing in the code joins two methods that are only reached through a table. The game itself can say it: see
+  "Evidence from a running game".
+
+**The rewrite can be checked by the compiler.** 60 files taken at random, their simple accesses rewritten by script and both versions compiled: of 578
+functions that changed, 400 (69 %) gave exactly the same instructions, 111 (19 %) the same instructions with some blocks in another place, and 67 (12 %)
+something else. A function with the same instructions cannot behave differently, so it needs no other check.
+
+## Approaches
+
+1. **Type everything where it is, then move the memory (recommended).** The structs describe the objects at their PSP layout, in the memory they
+   already use. Everything we verify with keeps working until the last function is typed. Then `Ptr<T>` becomes a plain pointer and the objects leave.
+   Cost: the emulated memory is still there at the end of the first half.
+2. **Move one subsystem at a time to native memory.** The emulated memory shrinks from the first day, but the comparison with the original stops working
+   for each subsystem that moves (its objects are no longer at the same place), and every border between moved and unmoved code needs conversions both ways.
+   An error would show up in a race, not in a test.
+3. **Only names for the offsets** (`self + kSpeed`). Cheap and readable, but the compiler checks nothing and the memory can never go.
+
+The recommended one is the only one where every step can be compared with the original game.
+
+## Design
+
+### Pointers and structs
+
+- `Ptr<T>` is a pointer to a game object: four bytes, as on the PSP. `p->f144` reads or writes the field; it converts to `u32`, so typed and untyped
+  code live together and a function can be converted in part.
+- One struct per class, with only the fields the code uses. A field without evidence is called by its offset (`f144`); one with
+  evidence gets its name, and the evidence goes next to it, as today.
+- Fields can be numbers, `Ptr<Other>`, other structs, arrays, and big-endian numbers (`be16`, `be32`, which the race settings use).
+- Two forms of the same generated header, one source:
+  - *checked*, for the gate and for comparing instructions: each access goes through `GuestMemory`, as `word(game, ...)` does today;
+  - *plain*, for the game: an ordinary C++ struct laid over the memory. It does no bounds check per access, so it should also be faster; the pilot measures it.
+- `static_assert` on every offset and size, so that a wrong struct does not compile.
+
+### Where the structs come from
+
+As with the signatures of 4a: a computed table, and one by hand for what the computer cannot know.
+
+- `config/types.tsv`, generated: class, field, offset, kind, and which class each parameter and pointer field is.
+- `config/types_by_hand.tsv`: names, joins and splits, each with its reason. A line that says what is computed anyway is an error.
+- `include/gt/types/*.hpp`, generated from both.
+- They hold offsets and addresses, no game code or data.
+
+### Evidence from a running game
+
+Which class an object is can be read from its first word, the address of its method table. A new option of `gt_native`, off by default, notes for each
+function and pointer parameter which tables it saw during the existing routes and synthetic scenes. The result is a table of addresses. It joins the pieces of a class and
+splits the mixed one, and it is an independent check: a parameter that the code says is an `Engine` and that was seen as a `Wheel` is an error in the struct.
+
+### The rewrite
+
+A script changes the simple accesses and leaves the rest as they are. It never changes the order of reads and writes. What it leaves is listed with its
+reason (arrays with computed offsets, the function's own stack, pointers that change class), and is done by family or by hand afterwards.
+
+### How each function is checked
+
+1. Both versions are compiled in the checked form and their instructions compared. The same: done.
+2. Otherwise, random inputs on the old and the new version, and the differential gate against the original as always.
+3. The PR's verdict, as always.
+
+### What this stage does not do
+
+- The function's own stack (16.8 % of the accesses) stays as it is, except where its address goes nowhere and it can be a plain C++ variable.
+- Real names beyond those with evidence today (phase 5).
+- **The emulated memory stays.** It goes in a second half with a plan of its own, once everything is typed: `Ptr<T>` becomes `T *`, the game's allocator
+  becomes the host's, and files and saves are read through explicit loaders. That half can no longer be compared address by address, so it is checked with
+  the import trace, the saves, the frames and the cars' positions, as the approved design says.
+
+## The pilot: the car's physics
+
+`0x08938000`–`0x0895F000`: 595 functions in 97 files, 6,372 accesses, 79 % of them simple fields. It names only 25 functions outside in its calls, so it is nearly
+closed. It is also what mods use most (rollover, damage, telemetry), and several fields already have researched names (`host/game_state.cpp`).
+
+It is a success if:
+
+- at least 75 % of the block's accesses are fields of a struct, all of them checked;
+- the fields that `host/game_state.cpp` knows (position, orientation, speed, velocity, throttle, brake) have their names in the struct;
+- no difference in the routes and scenes;
+- it leaves the numbers to decide the rest: hours of machine, work by hand per 1,000 functions, share of identical instructions, and speed of the plain form.
+
+If work by hand is more than a quarter of the functions, the approach is reviewed before going on.
+
+## Risks
+
+- **A wrong struct that still works.** Two classes joined by mistake read the right addresses with the wrong names. The game behaves the same, but the code
+  lies. The running-game evidence and the two-width check look for exactly this.
+- **Inheritance.** A method of a base class serves several tables. The base class gets a struct of its own, and the derived ones start with it.
+- **A field copied by size** (`memcpy` of 0x30 bytes) hides which fields it touches. Harmless now; it must be found before the second half. The pilot counts them.
+- **`auto x = p->f144`** in the checked form keeps a reference, not the value. The script writes the type, and a test looks for `auto` with a field.
+
+## Questions for the user
+
+1. Type everything where it is first, and move the memory afterwards? Recommended: yes.
+2. May a function whose compiled instructions do not change skip the comparison with the original? It is what makes 36,000 functions affordable. Recommended: yes.
+3. Is the car's physics the right pilot? Recommended: yes.
