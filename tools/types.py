@@ -27,7 +27,7 @@ import re
 import subprocess
 import sys
 import tarfile
-from collections import Counter, defaultdict
+from collections import ChainMap, Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,7 +47,11 @@ READS = {"word": "u32", "float_at": "float", "single_at": "float", "u8_at": "u8"
 WRITES = {"put": "u32", "put_float": "float", "put_single": "float", "put8": "byte", "store8": "byte", "put16": "half", "store16": "half"}
 CODE_END = LOAD_BASE + 0x4767DC  # .text (docs/FACTS.md)
 GAME_MEMORY = 0x08000000  # an offset from here on is an address
-MANY_CLASSES = 3  # a parameter that gets so many different objects takes any
+# The evidence to join objects through a call. Measured with the whole game and what the running game showed: more joining mixes no classes, less leaves more pieces.
+ENOUGH = 3  # two objects that have so many fields in common are of one class
+MANY_FIELDS, FAR = 3, 0x10  # a function that knows so many fields, or one so far, does not take any object
+COMPARED = 40  # objects of a parameter compared with each other
+DEEP = 12  # calls followed to see what is known of an object
 COMMANDS = {"block": 3, "join": 2, "split": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
 
 _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*\(Game &(?:game)?([^()]*)\)\) \{", re.MULTILINE)
@@ -153,7 +157,7 @@ class Function:
     parameters: list[tuple[str, str]]
     body: str
     kind: str
-    calls: dict[str, str]  # what a name called in this file stands for
+    calls: Mapping[str, str]  # what a name called in this file stands for
     constants: dict[str, int]
     lambdas: dict[str, str] = field(default_factory=dict)  # `const auto wheel_of = [&](u32 i) { return ...; };`
     inner: list[tuple[str, int, int, list[tuple[str, str]]]] = field(default_factory=list)  # every lambda: its name, where its parameters and body are, and them
@@ -249,12 +253,15 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
             found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)},
                                   [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)]))
     for function in found:
-        function.calls = names | function.calls
+        function.calls = ChainMap(function.calls, names)
     by_key = {f.key: f for f in found}
-    reached = [f.key for f in found if f.address is not None]
-    for key in reached:  # it grows: the helpers that these call, and those that those call
+    pending = [f.key for f in found if f.address is not None]
+    reached = set(pending)
+    for key in pending:  # it grows: the helpers that these call, and those that those call
         called = {by_key[key].calls.get(m[1], "") for m in _CALL.finditer(by_key[key].body)}
-        reached += sorted(x for x in called if x in by_key and x not in reached)
+        more = sorted(x for x in called if x in by_key and x not in reached)
+        pending += more
+        reached.update(more)
     return [f for f in found if f.key in reached]
 
 
@@ -318,8 +325,9 @@ class Solver:
         self.pending: dict[tuple[str, int], list[Place]] = defaultdict(list)
         self.stores: list[tuple[str, Node, int]] = []  # function, object, the table it gets
         self.report: list[str] = []
-        self.disagree: list[tuple[tuple[str, int], int]] = []
-        self.seen: list[int] = []  # the method tables of the running game that a class has
+        self.table: dict[Node, int] = {}  # the method table of an object: a class has one
+        self.results: dict[str, list[Node]] = defaultdict(list)  # a function → what each call of it gave
+        self.any_result: set[str] = set()  # functions that give any object
 
     # objects and their joins
 
@@ -331,24 +339,61 @@ class Solver:
             self.parent[node], node = root, self.parent[node]
         return root
 
-    def union(self, one: Node, other: Node) -> None:
-        todo = [(one, other)]
+    def union(self, one: Node, other: Node) -> bool:
+        """Two pointers to the same object. Not if their method tables differ; what both point to is joined too, unless it cannot be the same."""
+        todo = [(one, other, False)]
         while todo:
-            a, b = (self.find(x) for x in todo.pop())
+            x, y, inside = todo.pop()
+            a, b = self.find(x), self.find(y)
             if a == b:
                 continue
+            if self.table.get(a, 0) != self.table.get(b, 0) and a in self.table and b in self.table or inside and self.clash(a, b):
+                if not inside:
+                    return False
+                continue
             self.parent[b] = a
-            for known in (self.limits, self.sizes):
-                if (size := known.pop(b, None)) is not None:
-                    known[a] = min(size, known.get(a, size))
+            for owned in (self.table, self.limits, self.sizes):
+                if (known := owned.pop(b, None)) is not None:
+                    owned[a] = min(known, owned.get(a, known))
             for offset, kinds in self.accesses.pop(b, {}).items():
                 self.accesses.setdefault(a, {}).setdefault(offset, Counter()).update(kinds)
             for key, (kinds, count) in self.arrays.pop(b, {}).items():
                 self._array(a, key, kinds, count)
             for offset, node in self.links.pop(b, {}).items():
-                todo.append((self.links.setdefault(a, {}).setdefault(offset, node), node))
+                todo.append((self.links.setdefault(a, {}).setdefault(offset, node), node, True))
             for key, (node, count) in self.parts.pop(b, {}).items():
-                todo.append((self._part(a, key, node, count), node))
+                todo.append((self._part(a, key, node, count), node, True))
+        return True
+
+    # evidence
+
+    def compared(self, one: Node, other: Node) -> tuple[int, int]:
+        """How many fields two objects have in common, beyond the first two words that any object has, and how many cannot be of one object."""
+        if len(self.accesses.get(one, {})) > len(self.accesses.get(other, {})):
+            one, other = other, one
+        mine, others = self.accesses.get(one, {}), self.accesses.get(other, {})
+        pointers = self.links.get(one, {}), self.links.get(other, {})
+        same = different = 0
+        for offset, kinds in mine.items():
+            widths = {WIDTH[k] for k in kinds}
+            if offset in others:
+                if not widths & {WIDTH[k] for k in others[offset]} or offset in pointers[0] and set(others[offset]) == {"float"} or offset in pointers[1] and set(kinds) == {"float"}:
+                    different += 1
+                elif offset >= 8:
+                    same += 1
+            elif 4 in widths and any(offset + x in others for x in (1, 2, 3)) or widths == {1} and {WIDTH[k] for k in others.get(offset & ~3, {})} == {4}:
+                different += 1
+        return same, different
+
+    def clash(self, one: Node, other: Node) -> bool:
+        """They cannot be the same object."""
+        a, b = self.find(one), self.find(other)
+        if a in self.table and b in self.table and self.table[a] != self.table[b]:
+            return True
+        same, different = self.compared(a, b)
+        if different and same < 4 * different:
+            return True
+        return any(x in self.limits and self.extent(y) > self.limits[x] for x, y in ((a, b), (b, a)))
 
     def _array(self, node: Node, key: tuple[int, int], kinds: Counter[str], count: int) -> None:
         before, known = self.arrays.setdefault(node, {}).get(key, (Counter(), 0))
@@ -464,7 +509,12 @@ class Solver:
             inner = self.place(f, arguments(term[m.end(1) + 1:-1])[1], at)
             node = self.link(inner) if inner else None
             return Place(node) if node else None
-        return Place(("r", f.calls[m[1]])) if m[1] in f.calls else None
+        if m[1] not in f.calls:
+            return None
+        given: Node = ("c", f.key, at, term)
+        if given not in self.parent:
+            self.results[f.calls[m[1]]].append(self.find(given))
+        return Place(given)
 
     def read(self, f: Function) -> None:
         stack = set(re.findall(r"\bu32 (\w+) = \w*frame\w*\.at\(", f.body)) | set(re.findall(r"\bu32 (\w+) = \w+\.at\(", f.body))
@@ -533,59 +583,161 @@ class Solver:
     # all together
 
     def solve(self, tables: Mapping[int, Sequence[int]], split: Iterable[tuple[str, int]], seen: Seen | None = None) -> set[tuple[str, int]]:
+        self._methods(tables)
+        self._seen(seen or {})
         for f in self.functions:
             self.read(f)
-        for function, node, table in self.stores:
-            others = {t for g, n, t in self.stores if g == function and self.find(n) == self.find(node)}
-            if table in tables and len(others) == 1:
-                self.union(("t", table), node)
-        of: dict[int, list[int]] = defaultdict(list)
-        for table, methods in tables.items():
-            for method in dict.fromkeys(methods):
-                of[method].append(table)
-        for method, owners in of.items():
-            if (key := f"{method:08X}") in self.by_key:
-                if len(owners) == 1:
-                    self.union(("t", owners[0]), ("p", key, 0))
-                else:
-                    self.report.append(f"{key}: a method of {len(owners)} tables, so its object is of a base class")
+        self._stored_tables(tables)
         generic = set(split)
         for one in generic:
             if not self.pending.pop(one, None):
                 raise ValueError(f"split {one[0]}.{one[1]}: nothing is passed to it")
-        self.join_seen(seen or {}, generic)  # first: what the running game keeps apart is not joined below
-        while self.pending:
-            self._plain_first()
-            ready = [one for one, places in self.pending.items() if len(self._others(one, places)) < MANY_CLASSES]
-            if not ready:
-                break
-            # One that only hands its pointer on or stores it comes last: by then the others may have shown that it is a list of numbers.
-            for one in [x for x in ready if self._known(("p", *x))] or ready:
-                others = self._others(one, self.pending[one])
-                if len(others) > 1:
-                    self.report.append(f"{one[0]}.{one[1]} joins {len(others)} objects that share no other field: {' and '.join(sorted(map(_said, others)))}")
-                if places := self._of_one_table(one, self.pending.pop(one), generic):
-                    self._give(("p", *one), places)
-        for one, places in sorted(self.pending.items()):
-            self.report.append(f"{one[0]}.{one[1]} takes any object: it gets {len(self._others(one, places))} different ones")
-            generic.add(one)
-        return generic
+        self._plain_first()
+        return generic | self._through_calls()
 
-    def _of_one_table(self, one: tuple[str, int], places: Sequence[Place], generic: set[tuple[str, int]]) -> list[Place]:
-        """What a parameter gets, without the objects that the running game says are of another class."""
-        known = {self.find(("t", table)): table for table in self.seen}
-        own = self.find(("p", *one))
-        given = dict.fromkeys(root for x in places if not x.offset and not x.stride and (root := self.find(x.node)) in known and root != own)
-        if own in known:
-            for root in given:
-                node = next(x.node for x in places if self.find(x.node) == root)
-                self.report.append(f"{one[0]}.{one[1]} gets objects of table {known[own]:08X}, but {_said(node)} of another is passed to it")
-            return [x for x in places if self.find(x.node) not in given]
-        if len(given) > 1:
-            self.report.append(f"{one[0]}.{one[1]} takes any object: it gets objects of {len(given)} tables")
-            generic.add(one)
-            return []
-        return list(places)
+    def _methods(self, tables: Mapping[int, Sequence[int]]) -> None:
+        """The first parameter of a method is an object of its table."""
+        owners: dict[int, list[int]] = defaultdict(list)
+        for table, methods in tables.items():
+            self.table[self.find(("t", table))] = table
+            for method in dict.fromkeys(methods):
+                owners[method].append(table)
+        for method, of in owners.items():
+            if (key := f"{method:08X}") in self.by_key:
+                if len(of) == 1:
+                    self.union(("t", of[0]), ("p", key, 0))
+                else:
+                    self.report.append(f"{key}: a method of {len(of)} tables, so its object is of a base class")
+
+    def _seen(self, seen: Seen) -> None:
+        """What the running game says: a function that got objects of one table takes that class."""
+        for (address, number), found in sorted(seen.items()):
+            key = f"{address:08X}"
+            if key not in self.by_key or number >= sum(kind in ("u32", "s32") for kind, _ in self.by_key[key].parameters):
+                continue
+            if len(found) > 1:
+                self.report.append(f"{key}.{number} gets objects of {len(found)} tables: it is of a base class")
+                continue
+            table = next(iter(found))
+            name = [name for kind, name in self.by_key[key].parameters if kind in ("u32", "s32")][number]
+            put = re.search(rf"\bput\(game, {re.escape(name)}, (0x08C[0-9A-F]{{5}})u\)", self.by_key[key].body)
+            if put and int(put[1], 16) != table:  # it makes or destroys the part of the object that is of a base class
+                self.report.append(f"{key}.{number} puts the table {put[1][2:]} in its object, but it gets objects of table {table:08X}: one derives from the other")
+                continue
+            root = self.find(("t", table))
+            self.table.setdefault(root, table)
+            if not self.union(root, ("p", key, number)):
+                self.report.append(f"{key}.{number} is a method of table {self.table[self.find(('p', key, number))]:08X}, but it gets objects of table {table:08X}: one derives from the other")
+
+    def _stored_tables(self, tables: Mapping[int, Sequence[int]]) -> None:
+        """An object is of the table that a function puts in it: the last of a constructor, which starts with those of its bases, or its own in a destructor."""
+        stored: dict[tuple[str, Node], list[int]] = defaultdict(list)
+        for key, node, table in self.stores:
+            if table in tables:
+                stored[key, self.find(node)].append(table)
+        for (key, node), those in stored.items():
+            address = self.by_key[key].address
+            own = [x for x in those if address in tables[x]]
+            self.union(("t", (own or those[-1:])[0]), node)
+
+    def _knowledge(self) -> dict[Node, set[int]]:
+        """The offsets that a function, and those it hands the object to, know of it."""
+        known: dict[Node, set[int]] = defaultdict(set)
+        for root, fields in self.accesses.items():
+            known[self.find(root)] |= set(fields)
+        for root, arrays in self.arrays.items():
+            known[self.find(root)] |= {offset + stride for offset, stride in arrays}
+        for root, parts in self.parts.items():
+            known[self.find(root)] |= {offset for offset, _ in parts}
+        handed = [(self.find(("p", *one)), self.find(x.node), x.offset) for one, places in self.pending.items() for x in places if not x.stride]
+        for _ in range(DEEP):
+            changed = False
+            for inner, outer, offset in handed:
+                more = {x + offset for x in known.get(inner, ())} - known[outer] if inner != outer else set()
+                if more:
+                    known[outer] |= more
+                    changed = True
+            if not changed:
+                break
+        return known
+
+    def _through_calls(self) -> set[tuple[str, int]]:
+        """Joins what a function gets with its parameter, and what it gives with what its callers do with it, where there is evidence for it.
+
+        Allocators, copies and list helpers get and give any object: joining those would make one class of half the game."""
+        known = self._knowledge()
+        items: dict[Node, list[Place]] = {("p", *one): places for one, places in self.pending.items()}
+        items |= {("r", key): [Place(x) for x in given] for key, given in self.results.items()}
+        knows = {one: known.get(self.find(one), set()) for one in items}
+        self.anything: dict[Node, str] = {}
+        for sure in (True, False, True, False):
+            for unknown in (False, True):  # what only hands its pointer on or stores it comes last: by then the others may have shown that it is a list of numbers
+                while self._round(items, knows, sure, unknown):
+                    pass
+                self._plain_first()
+                for one in [x for x in items if x[0] == "p" and x[1:] not in self.pending]:
+                    del items[one]
+        for one, places in items.items():
+            self.anything[one] = f"{len({self.find(x.node) for x in places})} different ones"
+        for one, what in sorted(self.anything.items(), key=lambda x: str(x[0])):
+            if one[0] == "p":
+                self.report.append(f"{one[1]}.{one[2]} takes any object: it gets {what}")
+            else:
+                self.any_result.add(str(one[1]))
+        self.pending.clear()
+        return {(str(one[1]), int(str(one[2]))) for one in self.anything if one[0] == "p"}
+
+    def _round(self, items: dict[Node, list[Place]], knows: Mapping[Node, set[int]], sure: bool, unknown: bool) -> bool:
+        """Goes once over the parameters and results that are open; the settled ones leave the list. Whether anything was joined."""
+        moved = False
+        for one in list(items):
+            if not unknown and not self._known(one) and not self.links.get(self.find(one)) or one[0] == "p" and self.plain(one):  # _plain_first takes the numbers
+                continue
+            settled, joined = self._settle(one, items[one], knows[one], sure)
+            moved |= joined
+            if settled:
+                del items[one]
+                if one[0] == "p":
+                    self.pending.pop((str(one[1]), int(str(one[2]))), None)
+        return moved
+
+    def _settle(self, one: Node, places: Sequence[Place], knows: set[int], sure: bool) -> tuple[bool, bool]:
+        """Whether it is decided what an item is, and whether something was joined."""
+        own = self.find(one)
+        inside = [x for x in places if x.offset or x.stride]
+        others = [x for x in dict.fromkeys(self.find(x.node) for x in places if not x.offset and not x.stride) if x != own]
+        tables = {self.table[x] for x in [own, *others] if x in self.table}
+        if own not in self.table and len(tables) > 1:
+            self.anything[one] = f"objects of {len(tables)} tables"
+            return True, False
+        joined = False
+        enough = len(knows) >= MANY_FIELDS or max(knows, default=0) >= FAR
+        if own in self.table:
+            for other in others:
+                if self.table.get(other, self.table[own]) != self.table[own]:
+                    if sure:
+                        return False, False
+                    self.report.append(f"{_said(one)} gets objects of table {self.table[own]:08X}, but {_said(next(x.node for x in places if self.find(x.node) == other))} of another is passed to it")
+            others = [x for x in others if self.table.get(x, self.table[own]) == self.table[own]]
+        if inside and knows and len(others) > 1 and (sure or not enough):  # it is a part of other objects: what is bigger only starts with one
+            self._give(one, inside)
+            if self.find(one) in self.limits:
+                self._give(one, [x for x in places if x not in inside and (self.find(x.node) in self.table) == (self.find(one) in self.table)])
+            return True, True
+        elif len(others) > 1 and (sure or not enough):
+            for n, a in enumerate(others[:COMPARED]):
+                for b in others[n + 1:COMPARED]:
+                    if self.find(a) != self.find(b) and self.compared(self.find(a), self.find(b))[0] >= ENOUGH and not self.clash(a, b):
+                        joined |= self.union(a, b)
+            if len({self.find(x) for x in others}) > 1:
+                return False, joined
+        for other in others:
+            if self.find(other) != self.find(own) and not self.clash(own, other):
+                joined |= self.union(own, other)
+        if inside and (knows or len(inside) == 1):
+            self._give(one, inside)
+            joined = True
+        return True, joined
 
     def _give(self, node: Node, places: Sequence[Place]) -> None:
         """A parameter gets these: each is its object, or has it inside."""
@@ -602,16 +754,19 @@ class Solver:
             limit = self.limits.get(self.find(node))
             if limit and not place.offset and not place.stride and self.extent(place.node) > limit and self.extent(node) <= limit:
                 self.union(self._part(self.find(place.node), (0, 0), node, 0), node)
-            else:
+            elif place.offset or place.stride or not self.clash(node, place.node):
                 self.same(node, place)
 
-    def extent(self, node: Node, seen: frozenset[Node] = frozenset()) -> int:
+    def extent(self, node: Node, seen: set[Node] | None = None) -> int:
         """How far the fields known so far of an object reach."""
+        seen = set() if seen is None else seen
         root = self.find(node)
+        seen.add(root)
         ends = [offset + max(WIDTH[k] for k in kinds) for offset, kinds in self.accesses.get(root, {}).items()]
         ends += [offset + stride * max(count, 1) for (offset, stride), (_, count) in self.arrays.get(root, {}).items()]
-        ends += [offset + (stride * max(count, 1) or self.extent(node, seen | {root}))
-                 for (offset, stride), (node, count) in self.parts.get(root, {}).items() if self.find(node) not in seen | {root}]
+        for (offset, stride), (inner, count) in self.parts.get(root, {}).items():
+            if self.find(inner) not in seen:
+                ends.append(offset + (stride * max(count, 1) or self.extent(inner, seen)))
         return (max(ends, default=0) + 3) & ~3
 
     def first_elements(self) -> None:
@@ -710,42 +865,6 @@ class Solver:
             return "Vector4" if 0xC in fields else "Vector3"
         return None
 
-    def join_seen(self, seen: Seen, generic: set[tuple[str, int]]) -> None:
-        """What the running game says: functions that got objects of the same table take the same class."""
-        ours = {self.find(("t", table)): table for _, _, table in self.stores}
-        for (address, number), found in sorted(seen.items()):
-            one = (f"{address:08X}", number)
-            if one[0] not in self.by_key or one in generic or number >= sum(kind in ("u32", "s32") for kind, _ in self.by_key[one[0]].parameters):
-                continue
-            if len(found) > 1:
-                self.report.append(f"{one[0]}.{number} gets objects of {len(found)} tables: it is of a base class")
-                continue
-            table = next(iter(found))
-            here, there = self.find(("p", *one)), self.find(("t", table))
-            if here != there and here in ours and (there in ours or table not in self.seen):
-                self.disagree.append((one, table))
-                continue
-            self.union(there, here)
-            ours[self.find(there)] = table
-            if table not in self.seen:
-                self.seen.append(table)
-
-    def _others(self, one: tuple[str, int], places: Iterable[Place]) -> list[Node]:
-        """The different objects a parameter gets that have more fields than the function knows of. Two that agree on another field are one."""
-        own = self.find(("p", *one))
-        here = self.accesses.get(own, {})
-        out: list[Node] = []
-        for root in dict.fromkeys(self.find(x.node) for x in places if not x.offset and not x.stride):
-            fields = self.accesses.get(root, {})
-            if root != own and max(fields, default=0) > max(here, default=0) and not any(self._agree(root, other, here) for other in out):
-                out.append(root)
-        return out
-
-    def _agree(self, one: Node, other: Node, besides: Mapping[int, Counter[str]]) -> bool:
-        a, b = self.accesses.get(one, {}), self.accesses.get(other, {})
-        common = [x for x in a if x in b and x not in besides]
-        return bool(common) and all({WIDTH[k] for k in a[x]} == {WIDTH[k] for k in b[x]} for x in common)
-
 
 def _said(node: Node) -> str:
     """`08940000.0` for a parameter, `08940000.car` for a variable."""
@@ -782,6 +901,8 @@ class Builder:
         self.types = Types(report=solver.report)
         self.names: dict[Node, str] = {}
         self.building: set[Node] = set()
+        self.taken: Counter[str] = Counter()
+        self.made: dict[str, Node] = {}  # struct → its object
         self.kinds: dict[tuple[Node, int], str] = {}
 
     def reference(self, text: str) -> Node:
@@ -810,9 +931,6 @@ class Builder:
         s.first_elements()
         self._name()
         self.kinds = {(self.reference(of), int(offset, 0)): kind for of, offset, kind in self.hand.of("kind")}
-        for (key, number), table in s.disagree:
-            here, there = self.names.get(s.find(("p", key, number))), self.names.get(s.find(("t", table)))
-            s.report.append(f"{key}.{number} is {here}, but it gets objects of table {table:08X}" + (f", which is {there}" if there else ""))
         given = {self.reference(o): name for o, name in self.hand.of("name")}
         self.names |= given
         for root in sorted(self.names, key=lambda r: self.names[r]):
@@ -856,17 +974,25 @@ class Builder:
             root = s.find(node)
             if root not in best or rank < best[root]:
                 best[root] = rank
-        for root, (_, address, last) in best.items():
-            self.names[root] = f"Object_{address}{last}".replace("@", "_")
+        for root, (_, address, last) in sorted(best.items(), key=lambda x: (x[1], str(x[0]))):
+            self.names[root] = self._unique(f"Object_{address}{last}".replace("@", "_"))
         for root in {s.find(x) for x in list(s.parent)}:
             if (plain := s.plain(root)) is not None:
                 self.names[root] = plain
         while True:
-            more = {s.find(node): f"{self.names[root]}_{offset:X}" for root in list(self.names) if s.find(root) == root and not self._number(root)
-                    for offset, node in s.links.get(root, {}).items() if s.find(node) not in self.names}
+            more: dict[Node, str] = {}
+            for root in [x for x in self.names if s.find(x) == x and not self._number(x)]:
+                for offset, node in s.links.get(root, {}).items():
+                    if (to := s.find(node)) not in self.names and to not in more:
+                        more[to] = self._unique(f"{self.names[root]}_{offset:X}")
             if not more:
                 break
             self.names |= more
+
+    def _unique(self, name: str) -> str:
+        """A variable can hold one object and then another: the second is `..._v2`."""
+        self.taken[name] += 1
+        return name + (f"_v{self.taken[name]}" if self.taken[name] > 1 else "")
 
     def _number(self, root: Node) -> str | None:
         return name if (name := self.names.get(root)) in WIDTH else None
@@ -879,10 +1005,12 @@ class Builder:
         s, name = self.solver, self.names.get(root)
         if name is None or not self._used(root):
             return None
-        if name in self.types.classes:
-            return self.types.classes[name]
         if name in VECTORS:
             return self.types.classes.setdefault(name, VECTORS[name])
+        if s.find(self.made.setdefault(name, root)) != root:
+            raise ValueError(f"{name} is the name of two structs")
+        if name in self.types.classes:
+            return self.types.classes[name]
         if root in self.building:
             return None
         self.building.add(root)
@@ -897,7 +1025,7 @@ class Builder:
             place = next((n for n, x in enumerate(inside) if x[1] == stride and x[0] <= offset < x[0] + stride), None)
             if place is None:
                 element: Node = ("e", root, offset, stride)
-                self.names[s.find(element)] = f"{name}_{offset:X}"
+                self.names[s.find(element)] = self._unique(f"{name}_{offset:X}")
                 start = offset
                 inside.append((start, stride, count, element))
             else:
