@@ -107,10 +107,10 @@ GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, u32 object, u32 mode)
     } else if (mode != 0u) {
         end = 6;
     }
-    u32 slot = object + static_cast<u32>(first) * 0x268u + 0x4A0u;
+    u32 tyre = object + static_cast<u32>(first) * 0x268u + 0x4A8u;
     u32 index = static_cast<u32>(first);
-    for (s32 count = first; count != end; ++count, ++index, slot += 0x268u) {
-        const float stored = float_at(game, slot + 8u);
+    for (s32 count = first; count != end; ++count, ++index, tyre += 0x268u) {
+        const float stored = float_at(game, tyre);
         if (stored == 0.0f) {
             continue;
         }
@@ -118,9 +118,9 @@ GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, u32 object, u32 mode)
         const float half = float_at(game, object + 0x13D0u + pair * 4u) * 0.5f;
         const float input = half + float_at(game, object + 0x3A4u + pair * 116u);
         const float mixed = func_08946C58(game, object, pair * 2u, input);
-        const float before = float_at(game, slot + 8u);
-        const float factor = func_089467AC(game, slot + 0x22Cu, mixed);
-        put_float(game, slot + 8u, before * factor);
+        const float before = float_at(game, tyre);
+        const float factor = func_089467AC(game, tyre + 0x224u, mixed);
+        put_float(game, tyre, before * factor);
     }
     const float left = float_at(game, object + 0x4B0u);
     const float right = float_at(game, object + 0xBE8u);

@@ -679,12 +679,11 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, u32 car)) {
         const u32 contact = func_089554A8(game, car, index);
         const u32 slot = u8_at(game, state + axle * 24u + u8_at(game, wheel + 0xE9u) + 0x1318u);
         put8(game, contact + 0x20u, slot % 3u);
-        const u32 tyre = state + slot * 0x268u + 0x4A0u;
-        const u32 grip = tyre + 8u;
-        put8(game, contact + 0x21u, (u8_at(game, grip + 0x251u) << 1) | u8_at(game, grip + 0x250u));
+        const u32 tyre = state + slot * 0x268u + 0x4A8u;
+        put8(game, contact + 0x21u, (u8_at(game, tyre + 0x251u) << 1) | u8_at(game, tyre + 0x250u));
         float force = f(wheel + 0x54u);
         const float shaped = func_08946C58(game, state, index, force);
-        force = hot::psp_mul(force, func_089467AC(game, tyre + 0x22Cu, shaped));
+        force = hot::psp_mul(force, func_089467AC(game, tyre + 0x224u, shaped));
         const u32 geometry = func_0893C780(game, car, index);
         if ((u8_at(game, geometry + 0x2Fu) & 0x40u) != 0u) force = hot::psp_mul(force, f(word(game, car) + 0x228u));
         if (grip_scaled) force = hot::psp_mul(force, f(wheel + 0x5Cu));
@@ -705,7 +704,7 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, u32 car)) {
         const float shift = hot::psp_mul(camber, hot::psp_mul(f(state + axle * 4u + 0x328u), 0.5f));
         put_float(game, contact + 0x14u, even ? f(contact + 0x14u) - shift : shift + f(contact + 0x14u));
         const float curve = func_089467AC(game, state + axle * 12u + 0x448u, steer);
-        put_float(game, wheel + 0x58u, hot::psp_mul(curve, hot::psp_mul(force, f(grip + u8_at(game, wheel + 0xE9u) * 4u + 8u))));
+        put_float(game, wheel + 0x58u, hot::psp_mul(curve, hot::psp_mul(force, f(tyre + u8_at(game, wheel + 0xE9u) * 4u + 8u))));
     }
 }
 
