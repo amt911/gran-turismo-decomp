@@ -542,7 +542,8 @@ GT_FUNCTION(0x08B7B3C0u, func_08B7B3C0, Void, (Game &game, u32 record, u32 buffe
         if (block == 0u) {
             block = static_cast<u32>(gt_libc_malloc(game, 0x400u));
             if (block == 0u) {
-                put16(game, record + 0xCu, flags | 2u);
+                // Read again: the two allocations may have changed the flags.
+                put16(game, record + 0xCu, u16_at(game, record + 0xCu) | 2u);
                 put(game, record + 0x14u, 1u);
                 put(game, record + 0x10u, record + 0x43u);
                 put(game, record + 8u, 0u);

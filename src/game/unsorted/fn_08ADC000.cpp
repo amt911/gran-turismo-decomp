@@ -301,10 +301,10 @@ GT_FUNCTION(0x08ADCDE8u, func_08ADCDE8, Word, (Game &game, u32 a0, s32 row, s32 
     u32 answer = 0u;
     if (found != 0u) {
         const u32 table = word(game, found + 0x28u);
-        if (table != 0u && row >= 0 && !((static_cast<s32>(word(game, found + 0x30u)) - 1) < row)) {
+        if (table != 0u && row >= 0 && !(static_cast<s32>(word(game, found + 0x30u) - 1u) < row)) {
             if (column >= 0) {
                 const u32 row_entry = table + static_cast<u32>(row) * 8u;
-                if (!((static_cast<s32>(word(game, row_entry + 8u)) - 1) < column)) {
+                if (!(static_cast<s32>(word(game, row_entry + 8u) - 1u) < column)) {
                     const u32 base = word(game, found + 0x14u);
                     const u32 cell = base + word(game, row_entry + 0xCu) + static_cast<u32>(column) * 12u;
                     if (out != 0u) {
