@@ -4760,3 +4760,9 @@ call through a table, also found wrong bodies that main had carried for weeks, i
 against the asm: about one in ten is an error, the others are states the game cannot reach (overlapping objects, a getter that returns nothing, stack words nobody wrote).
 
 Found: 2026-12-26 · include/gt/game/typed.hpp
+
+## The random-input tool compiled without `-fwrapv`: a right function read outside memory (2026-12-27)
+
+**Symptom.** `08907874` (a table search) failed its first input with "decompiled access outside RAM", so random inputs had never tested it, although its C is the asm line by line.
+**Cause.** The game is built with `-fwrapv`; `tools/equiv/fuzz.py` was not. A signed sum that overflows (a table of 2^31 entries) then means whatever clang likes.
+**Fix.** The tool compiles with `-fwrapv` too, with a test. **Rule:** a function whose first input fails has not been tested: read it, do not file it as noise. `0895C394` (the drivetrain) was filed so for days, and it had two reads in the wrong place.

@@ -81,6 +81,15 @@ def test_original_long_loop_is_rejected(tmp_path):
     assert not crashed, output[-2000:]
 
 
+def test_a_signed_sum_wraps_as_in_the_games_build(tmp_path):
+    """The game is built with -fwrapv; without it clang takes `n < n + 1` as true and a right function differs."""
+    original = extract_function((FIXTURES / "unit_wrap.cpp").read_text(), 0x0B060000, 0x0B060010)
+    program = (f'#include "{FIXTURES / "decomp_wrap.cpp"}"\n' + original.code +
+               make_harness(original, "func_0B060000", "gt::game::fixture_wrap", "Word", 0x0B060000, 0x0B060010))
+    crashed, output = fuzz_for(tmp_path, program, 10)
+    assert not crashed, output[-2000:]
+
+
 def test_a_branch_only_rejected_inputs_take_is_not_covered(tmp_path):
     """Coverage counts only inputs that ran both sides to the end: a seed rejected after a branch (here the original
     loads from address 0 when a0 is 5) must leave that branch side uncovered."""
