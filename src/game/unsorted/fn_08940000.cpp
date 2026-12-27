@@ -68,7 +68,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f4F0 = 1.0f;
     main->f5F4 = 0.0f;
     main->f6F8 = 0.0f;
-    main->pitch_rate = 0.0f;
+    main->f6F0 = 0.0f;
     main->roll_rate = 0.0f;
     main->f6E4 = 0.0f;
     main->f6E8 = 0.0f;

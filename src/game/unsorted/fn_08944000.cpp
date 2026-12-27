@@ -328,7 +328,7 @@ GT_FUNCTION(0x08946598u, func_08946598, Void, (Game &game, Ptr<Car> a0)) {
     if (c0 < std::bit_cast<float>(0x3A83126Fu) && std::bit_cast<float>(0xBA83126Fu) < c0) return;
     (void)func_08B498AC(game, frame.at(12u), frame.at(8u), state->euler[1u]);
     const float inverse = 1.0f / float_at(game, frame.at(0u));
-    const float a = state->pitch_rate, b = state->f6F8, offset = state->roll_rate;
+    const float a = state->f6F0, b = state->f6F8, offset = state->roll_rate;
     const float c1 = float_at(game, frame.at(8u)), s1 = float_at(game, frame.at(12u));
     state->f6EC = std::bit_cast<u32>(hot::psp_mul(inverse, hot::psp_mul(b, c1) - hot::psp_mul(a, s1)));
     state->f6E4 = hot::psp_mul(a, c1) + hot::psp_mul(b, s1);

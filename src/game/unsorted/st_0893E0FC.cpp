@@ -98,7 +98,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
             store(sum, add_second_r3212(damper, *sum));
         }
         const float moment = sub_r3212(mul_first_r3212(float_at(game, vector), state->f150), mul_first_r3212(float_at(game, vector + 4u), state->f154));
-        float pitch = add_second_r3212(constants->pitch_rate, mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
+        float pitch = add_second_r3212(constants->f6F0, mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
         if (constants->f3 == 4) pitch = func_08959AC0(game, car, pitch);
         const float pitch_limit = float_of(0x3FC90FDBu);
         if (pitch_limit < pitch) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
         } else if (pitch < -pitch_limit) {
             pitch = -pitch_limit;
         }
-        store(address_of(constants->pitch_rate), pitch);
+        store(address_of(constants->f6F0), pitch);
 
         // Roll rate: left and right differences, with the anti-roll term.
         put(game, vector + 4u, 0u);

@@ -537,7 +537,7 @@ GT_FUNCTION(0x0894DD9Cu, func_0894DD9C, Word, (Game &game, Ptr<World> world)) {
             record->f18 = constants->euler[0u];
             record->f2C = constants->f6F8;
             record->f28 = constants->roll_rate;
-            record->f24 = constants->pitch_rate;
+            record->f24 = constants->f6F0;
             record->f30 = constants->f690;
             record->f34 = constants->f694;
             record->f38 = func_0895549C(game, car);

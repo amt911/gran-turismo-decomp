@@ -120,12 +120,12 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f4 = add_zr926(x1, shift);
 
         // Height, half tracks (less the offsets) and the centre of mass height.
-        self->f8 = mul_zr926(static_cast<float>(rec->f16), milli);
+        self->width = mul_zr926(static_cast<float>(rec->f16), milli);
         const s32 front_track = rec->f1C - 2 * rec->f96;
         self->f28[0u] = mul_zr926(mul_zr926(static_cast<float>(front_track), milli), 0.5f);
         const s32 rear_track = rec->f1E - 2 * rec->f97;
         self->f28[1u] = mul_zr926(mul_zr926(static_cast<float>(rear_track), milli), 0.5f);
-        self->fC = mul_zr926(static_cast<float>(rec->f18), milli);
+        self->height = mul_zr926(static_cast<float>(rec->f18), milli);
     }
 
     // Driver weight.
@@ -243,7 +243,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         drag = mul_zr926(static_cast<float>(rec->f40) / float_of(0x461C4000u),  // 10000
                        mul_zr926(float_at(game, word(game, frame.at(0x160u)) + 0x29Cu), 0.5f));
     } else {
-        drag = mul_zr926(mul_zr926(mul_zr926(self->f8, self->fC),
+        drag = mul_zr926(mul_zr926(mul_zr926(self->width, self->height),
                                float_at(game, word(game, frame.at(0x160u)) + 0x29Cu)),
                        0.5f);
     }

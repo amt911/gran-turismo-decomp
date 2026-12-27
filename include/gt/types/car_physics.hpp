@@ -152,8 +152,8 @@ GT_STRUCT(CarRecord, 0x14a0) {
     GT_STRUCT_BEGIN(CarRecord, 0x14a0)
     GT_MEMBER(float, f0, 0x0);
     GT_MEMBER(float, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
-    GT_MEMBER(float, fC, 0xc);
+    GT_MEMBER(float, width, 0x8);
+    GT_MEMBER(float, height, 0xc);
     GT_MEMBER(float[2], f10, 0x10);
     GT_MEMBER(float, wheel_base, 0x18);
     GT_MEMBER(float, track, 0x1c);
@@ -538,7 +538,7 @@ GT_STRUCT(CarState, 0x990) {
     GT_MEMBER(float, f6E4, 0x6e4);
     GT_MEMBER(float, f6E8, 0x6e8);
     GT_MEMBER(u32, f6EC, 0x6ec);
-    GT_MEMBER(float, pitch_rate, 0x6f0);
+    GT_MEMBER(float, f6F0, 0x6f0);
     GT_MEMBER(float, roll_rate, 0x6f4);
     GT_MEMBER(float, f6F8, 0x6f8);
     GT_MEMBER(float[3], euler, 0x6fc);

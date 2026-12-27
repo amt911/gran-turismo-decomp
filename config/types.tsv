@@ -9,8 +9,8 @@ field	Car	0x14	*Object_0894CFD8_result	f14
 class	CarRecord	0x14a0
 field	CarRecord	0x0	float	f0
 field	CarRecord	0x4	float	f4
-field	CarRecord	0x8	float	f8
-field	CarRecord	0xc	float	fC
+field	CarRecord	0x8	float	width
+field	CarRecord	0xc	float	height
 field	CarRecord	0x10	float[2]	f10
 field	CarRecord	0x18	float	wheel_base
 field	CarRecord	0x1c	float	track
@@ -264,7 +264,7 @@ field	CarState	0x6e0	float	f6E0
 field	CarState	0x6e4	float	f6E4
 field	CarState	0x6e8	float	f6E8
 field	CarState	0x6ec	u32	f6EC
-field	CarState	0x6f0	float	pitch_rate
+field	CarState	0x6f0	float	f6F0
 field	CarState	0x6f4	float	roll_rate
 field	CarState	0x6f8	float	f6F8
 field	CarState	0x6fc	float[3]	euler

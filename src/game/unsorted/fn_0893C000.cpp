@@ -507,7 +507,7 @@ GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Wheel> wheel = wheel_of(i);
         float lateral = hot::psp_mul(state->f28[i >> 1], constants->roll_rate);
-        const float longitudinal = hot::psp_mul(state->f10[i >> 1], constants->pitch_rate);
+        const float longitudinal = hot::psp_mul(state->f10[i >> 1], constants->f6F0);
         lateral = (i & 1u) != 0u ? 0.0f - lateral : lateral + 0.0f;
         const float shift = i < 2u ? lateral + longitudinal : lateral - longitudinal;
         const Ptr<WheelContact> geometry = func_0893C780(game, car, i);

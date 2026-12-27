@@ -21,9 +21,10 @@ field	0893A6BC.0->0x8	0x538	brake	host/game_state.cpp kBrake, measured
 field	0893A6BC.0->0x8	0x5DC	mass	docs/FACTS.md: v += dt * F/m, mass K+0x5DC
 field	0893A6BC.0->0x8	0x6C4	speed	host/game_state.cpp kSpeed, measured
 field	0893A6BC.0->0x8	0x6CC	velocity	host/game_state.cpp kVelocity, measured
-field	0893A6BC.0->0x8	0x6F0	pitch_rate	docs/FACTS.md "Rollovers"
 field	0893A6BC.0->0x8	0x6F4	roll_rate	docs/FACTS.md "Rollovers": the body rate about the forward axis
 field	0893A6BC.0->0x8	0x6FC	euler	host/game_state.cpp kEuler, measured: pitch, roll, yaw
+field	0893A6BC.0->0xC	0x8	width	docs/FACTS.md "Car record": from the millimetres of the car's data (+0x16); 1.783 m on the logged car; width * height is the area in the drag
+field	0893A6BC.0->0xC	0xC	height	docs/FACTS.md "Car record": from the millimetres of the car's data (+0x18), the other side of that area
 field	0893A6BC.0->0xC	0x18	wheel_base	docs/FACTS.md: 2.442 m on the logged car
 field	0893A6BC.0->0xC	0x1C	track	docs/FACTS.md: 1.434 m on the logged car
 field	08955300.result	0x54	load	docs/FACTS.md: the four wheel loads

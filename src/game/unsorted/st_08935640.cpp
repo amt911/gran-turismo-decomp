@@ -71,7 +71,7 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
     const Ptr<CarState> state = self->state;
     if (!(scale < requested)) scale = requested;
     state->f6F8 = 0.0f;
-    state->pitch_rate = 0.0f;
+    state->f6F0 = 0.0f;
     state->roll_rate = 0.0f;
     state->f6E4 = 0.0f;
     state->f6E8 = 0.0f;
