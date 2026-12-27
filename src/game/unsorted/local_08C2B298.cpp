@@ -41,7 +41,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
             bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;
         }
         const u32 buffer = func_08A5BC20(game, bytes, 4u);
-        const u32 head = call_address(game, copy_range, {begin, position, buffer, frame.at(2u)}).v0;
+        const u32 head = call_address(game, copy_range, {word(game, self), position, buffer, frame.at(2u)}).v0;
         if (head != 0u) call_address(game, move_element, {head, source});
         const u32 tail = call_address(game, copy_range, {position, word(game, self + 4u), head + 4u, frame.at(1u)}).v0;
         call_address(game, destroy_range, {word(game, self), word(game, self + 4u), frame.at(0u)});

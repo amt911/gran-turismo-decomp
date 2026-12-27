@@ -131,8 +131,12 @@ GT_FUNCTION(0x08AD41A0u, func_08AD41A0, Word, (Game &game, u32 self)) {
     return 0xFFFFFFFFu;
 }
 
-// func_08AD41B4(self; f12 = dt): a timed state. s = self[0x64] (a record {halfword type, halfword percent, halfword next}): s == 0 or func_08B1A844(self) != 0 ends with the tail call of the virtual slot 0 of self's vtable (self). Otherwise t = self[0x70] + dt is stored back; length = (float)s[2] / 100.0f and the fraction f = length == 0 ? 0 : t / length, clamped to 1.0f (a2 = 1 when f >= 1.0f, else 0).
-// By the type s[0] (0 .. 5; the jump table at 0x08C907E0): 1: self[0x68] = s[2] and the reset below; 2: self[0x6C] = f; 3: self[0x6C] = 1.0f; 4: self[0x6C] = 1.0f - f; 5: self[0x6C] = 0; 0 and other: nothing. The reset (types 1 and any with a2 = 1): self[0x70] = 0 and self[0x64] = (s[4] == 0 ? 0 : s + 4), the next record.
+// func_08AD41B4(self; f12 = dt): a timed state. s = self[0x64] (a record {halfword type, halfword percent, halfword next}): s == 0 or
+// func_08B1A844(self) != 0 ends with the tail call of the virtual slot 0 of self's vtable (self). Otherwise t = self[0x70] + dt is stored back;
+// length = (float)s[2] / 100.0f and the fraction f = length == 0 ? 0 : t / length, clamped to 1.0f (a2 = 1 when f >= 1.0f, else 0).
+// By the type s[0] (0 .. 5; the jump table at 0x08C907E0): 1: self[0x68] = s[2] and the reset below; 2: self[0x6C] = f; 3: self[0x6C] = 1.0f; 4:
+// self[0x6C] = 1.0f - f; 5: self[0x6C] = 0; 0 and other: nothing. The reset (types 1 and any with a2 = 1): self[0x70] = 0 and self[0x64] = (s[4] == 0
+// ? 0 : s + 4), the next record.
 // v0 is what the asm leaves: the table slot address (0x08C907E0 + 4 * type) for types 0 .. 5, type * 4 above, the new self[0x64] after a reset.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08AD41B4u, func_08AD41B4, Word, (Game &game, u32 self, u32, u32, float dt)) {
@@ -140,7 +144,7 @@ GT_FUNCTION(0x08AD41B4u, func_08AD41B4, Word, (Game &game, u32 self, u32, u32, f
     const Frame original_frame(game, 0x20u);
     const u32 record = word(game, self + 0x64u);
     if (record == 0u || func_08B1A844(game) != 0u) {
-        return call_address(game, word(game, word(game, self) + 0u), {self}).v0;
+        return call_slot(game, self, 0u, {self}).v0;
     }
     const float elapsed = float_at(game, self + 0x70u) + dt;
     put_float(game, self + 0x70u, elapsed);

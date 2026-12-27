@@ -686,7 +686,8 @@ GT_FUNCTION(0x089AA038u, func_089AA038, Word, (Game &game, u32 self, u32 out)) {
             put_float(game, out + 8u, width);
             put_float(game, out + 0xCu, height);
         }
-        if (float_at(game, out + 8u) > 0.0f) result = (float_at(game, out + 0xCu) > 0.0f) ? 1u : 0u;
+        // `c.le.s` of the asm is false for a NaN, which therefore counts as an area.
+        if (!(float_at(game, out + 8u) <= 0.0f)) result = !(float_at(game, out + 0xCu) <= 0.0f) ? 1u : 0u;
     } else {
         const u32 source = func_089A8B98(game, self);
         result = 1u;
@@ -1154,8 +1155,19 @@ GT_FUNCTION(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, u32 self, u32 name)) 
     return style;
 }
 
-// func_089ABBB0(self): marks the children c of the list self[0x12C .. 0x130) that lie inside the rectangle (x, y, w, h) = (r4, r1, r2, r3) with r1 = func_089A8B50(self), r2 = func_089A8B68(self), r3 = func_089A8B80(self), r4 = func_089A8B38(self) (stored as sp[0] = r4, sp[4] = r1, sp[8] = r2, sp[0xC] = r3). Each child (when not null) gives a box (x0, y0, w0, h0) = func_08969B98(c, sp + 0x10, sp + 0x14, sp + 0x18, sp + 0x1C); it is outside when x0 + w0 < r4, r4 + r2 < x0, y0 + h0 < r1 or r3 + r1 < y0 (bit 8 of c[0xE4] cleared) and inside otherwise (bit 8 set, remembered). When one child was inside: the virtual slot 0x118 of self (self, sp, 0); then every child whose bit 8 is set has its box read again and slot 0x118 (self, sp + 0x10, 1) runs.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (cursor == word(rt, list + 4u)) return;`; `if (cursor == end) return;`; `if (child != 0u) {`; `const bool outside = (x0 + float_at(rt, frame.at(0x18u)) < r4) || (right < x0) || (y0 + float_at(rt, frame.at(0x1Cu)) < r1) || ...`; `if (outside) {`; `while (cursor != end);`; `if (!any) return;`; `if (cursor == last) return;`; `if (child != 0u && (word(rt, child + 0xE4u) & 0x100u) != 0u) {`; `while (cursor != last);`. The v0 of the four early exits (list empty, range empty, nothing inside, a child that is null or has bit 8 clear in the second walk) was fixed after an independent review (it is the value the asm leaves, not the last callee's).
+// func_089ABBB0(self): marks the children c of the list self[0x12C .. 0x130) that lie inside the rectangle (x, y, w, h) = (r4, r1, r2, r3)
+// with r1 = func_089A8B50(self), r2 = func_089A8B68(self), r3 = func_089A8B80(self), r4 = func_089A8B38(self) (stored as sp[0] = r4, sp[4] =
+// r1, sp[8] = r2, sp[0xC] = r3). Each child (when not null) gives a box (x0, y0, w0, h0) = func_08969B98(c, sp + 0x10, sp + 0x14, sp + 0x18,
+// sp + 0x1C); it is outside when x0 + w0 < r4, r4 + r2 < x0, y0 + h0 < r1 or r3 + r1 < y0 (bit 8 of c[0xE4] cleared) and inside otherwise (bit
+// 8 set, remembered). When one child was inside: the virtual slot 0x118 of self (self, sp, 0); then every child whose bit 8 is set has its box
+// read again and slot 0x118 (self, sp + 0x10, 1) runs.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an
+// independent read-only review, branch targets and delay slots included): `if (cursor == word(rt, list + 4u)) return;`; `if (cursor == end)
+// return;`; `if (child != 0u) {`; `const bool outside = (x0 + float_at(rt, frame.at(0x18u)) < r4) || (right < x0) || (y0 + float_at(rt,
+// frame.at(0x1Cu)) < r1) || ...`; `if (outside) {`; `while (cursor != end);`; `if (!any) return;`; `if (cursor == last) return;`; `if (child
+// != 0u && (word(rt, child + 0xE4u) & 0x100u) != 0u) {`; `while (cursor != last);`. The v0 of the four early exits (list empty, range empty,
+// nothing inside, a child that is null or has bit 8 clear in the second walk) was fixed after an independent review (it is the value the asm
+// leaves, not the last callee's).
 GT_FUNCTION(0x089ABBB0u, func_089ABBB0, Word, (Game &game, u32 self)) {
     u32 result = 0u;
     u32 answer = 0u;
@@ -1190,13 +1202,15 @@ GT_FUNCTION(0x089ABBB0u, func_089ABBB0, Word, (Game &game, u32 self)) {
             func_08969B98(game, child, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
             const float x0 = float_at(game, frame.at(0x10u));
             const float y0 = float_at(game, frame.at(0x14u));
-            const bool outside = (x0 + float_at(game, frame.at(0x18u)) < r4) || (right < x0) || (y0 + float_at(game, frame.at(0x1Cu)) < r1) || (bottom < y0);
-            const u32 flags = word(game, child + 0xE4u);
+            const bool outside = (x0 + float_at(game, frame.at(0x18u)) < r4) || (right < x0) ||
+                                 (y0 + float_at(game, frame.at(0x1Cu)) < r1) || (bottom < y0);
+            const u32 again = word(game, cursor);  // lw v1, 0(s0): the element is read again after the call
+            const u32 flags = word(game, again + 0xE4u);
             if (outside) {
-                put(game, child + 0xE4u, flags & ~0x100u);
+                put(game, again + 0xE4u, flags & ~0x100u);
             } else {
                 any = true;
-                put(game, child + 0xE4u, flags | 0x100u);
+                put(game, again + 0xE4u, flags | 0x100u);
             }
         }
         cursor += 4u;

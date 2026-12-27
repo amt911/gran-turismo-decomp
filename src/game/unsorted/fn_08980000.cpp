@@ -66,7 +66,7 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, u32 self)) {
     const u32 header = block_start - 0xCu;
     if (header != sentinel) {
         const u32 counted = func_08B60804(game, block_start - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(counted) <= 0u) func_08B8542C(game, header);
+        if (static_cast<s32>(counted) <= 0) func_08B8542C(game, header);
     }
     put(game, self + 0x1ECu, 1u);
     put(game, self + 0x1F0u, 0u);

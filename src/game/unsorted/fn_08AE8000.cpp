@@ -215,35 +215,35 @@ GT_FUNCTION(0x08AE87C4u, func_08AE87C4, Word, (Game &game, u32 a0)) {
 }
 
 // 0x08AE8874(self = a0, records = a1 (four 12-byte records), values = a2 (four floats)): for each of the four records
-// whose signed halfword +0x20 is not zero, the value at values[i] times the scale 0x08CB6148 is truncated and added to
+// whose signed halfword +0x20 is not zero, the value at values[i] times the scale 0x08CB6148 (read again for each record) is truncated and added to
 // the signed halfword +0x1E; the entry of the 129-column table 0x08CE02A0 at row +0x1C, column (that sum) >> 5 is
 // interpolated by (sum & 0x1F) / 32 and the result scaled by the halfword +0x20 (>> 12); that is 0x08AE69A0(self, +0x1A)
 // times a per-kind factor: kind 2/3/4/6/7/16/22/28/34 take ((amount + 0x1000) >> 1 - weight + 0x1000) >> 12, kinds 5/8/11
 // add 0x08AE69A0's answer, kinds 9/10/17/23/29/35 run 0x08AD986C((amount * 3 << 10) >> 12) first. The result goes to
 // 0x08AE6920(self, +0x1A, result); the other kinds call nothing. v0 = 0.
 GT_FUNCTION(0x08AE8874u, func_08AE8874, Void, (Game &game, u32 self, u32 records, u32 values)) {
-    const float scale = float_at(game, 0x08CB6148u);
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 record = records + index * 12u;
         const u32 fields = record + 0x1Au;  // the record's four signed halfwords: key, row, sum, weight
         const s32 weight = s16_at(game, fields + 6u);
         if (weight == 0) continue;
-        const float scaled = hot::psp_mul(float_at(game, values + index * 4u), scale);
+        const float scaled = hot::psp_mul(float_at(game, values + index * 4u), float_at(game, 0x08CB6148u));
         const s32 key = s16_at(game, fields);
-        const s32 sum = signed_of((static_cast<u32>(s16_at(game, fields + 4u)) + static_cast<u32>((static_cast<s32>(truncated_word(scaled))))));
+        const s32 sum = signed_of(static_cast<u32>(s16_at(game, fields + 4u)) + truncated_word(scaled));
         const s32 row = s16_at(game, fields + 2u);
         const u32 entry = 0x08CE02A0u + static_cast<u32>((row * 129 + (sum >> 5)) * 2);
         const s32 low = s16_at(game, entry);
         const s32 high = s16_at(game, entry + 2u);
         const s32 fraction = sum & 0x1F;
-        s32 amount = (static_cast<u32>(low) + static_cast<u32>((signed_of(static_cast<u32>(static_cast<s64>(signed_of(static_cast<u32>(high) - static_cast<u32>(low))) * static_cast<s64>(fraction))) >> 5)));
+        const s32 slope = signed_of(static_cast<u32>(high - low) * static_cast<u32>(fraction)) >> 5;
+        s32 amount = low + slope;
         amount = signed_of(static_cast<u32>(static_cast<s64>(amount) * static_cast<s64>(weight))) >> 12;
         const u32 product = func_08AE69A0(game, self, static_cast<u32>(key));
         u32 argument_value;
         switch (key) {
         case 2: case 3: case 4: case 6: case 7: case 16: case 22: case 28: case 34:
             // ((amount + 0x1000) >> 1) - weight + 0x1000, then the product with 0x08AE69A0's answer
-            amount = (static_cast<u32>((signed_of(static_cast<u32>((signed_of((static_cast<u32>(amount) + static_cast<u32>(0x1000))) >> 1)) - static_cast<u32>(weight)))) + static_cast<u32>(0x1000));
+            amount = ((amount + 0x1000) >> 1) - weight + 0x1000;
             argument_value = static_cast<u32>(signed_of(static_cast<u32>(static_cast<s64>(signed_of(product)) * static_cast<s64>(amount))) >> 12);
             break;
         case 5: case 8: case 11:
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08AE8874u, func_08AE8874, Void, (Game &game, u32 self, u32 records
         case 9: case 10: case 17: case 23: case 29: case 35: {
             const s32 step = signed_of(static_cast<u32>(amount) * 3u << 10u) >> 12;
             const u32 factor = func_08AD986C(game, static_cast<u32>(step));
-            argument_value = static_cast<u32>(signed_of(static_cast<u32>(static_cast<s64>(signed_of(product)) * static_cast<s64>(signed_of(factor)))) >> 12);
+            argument_value = static_cast<u32>(signed_of(product * factor) >> 12);
             break;
         }
         default:

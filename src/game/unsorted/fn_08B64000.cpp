@@ -667,13 +667,25 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
     };
     // The record's tail: the exception word goes to errno when it is set, then the pair at +0x18 / +0x1C is the answer.
     const auto take_record = [&]() {
-        if (word(game, frame.at(0x20u)) != 0u) raise(word(game, frame.at(0x20u)));
+        if (word(game, frame.at(0x20u)) == 0u) {
+            low = word(game, frame.at(0x18u));
+            high = word(game, frame.at(0x1Cu));
+            return;
+        }
+        // The exception word and the pair are read after 0x08B77D40, and all three before the store to errno.
+        const u32 where = func_08B77D40(game);
+        const u32 error = word(game, frame.at(0x20u));
         low = word(game, frame.at(0x18u));
         high = word(game, frame.at(0x1Cu));
+        put(game, where, error);
     };
     // 0x08B6E524 says whether the record already carries the answer; otherwise the exception is EDOM / EINVAL.
     const auto finish_with_edom = [&]() {
         if (func_08B6E524(game) == 0u) raise(0x21u);
+        take_record();
+    };
+    const auto raise_edom = [&]() {  // a mode of 2 in the records five and six: EDOM without asking 0x08B6E524
+        raise(0x21u);
         take_record();
     };
     const auto finish_with_einval = [&]() {
@@ -728,7 +740,8 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
                 return;
             }
             const u64 probe = func_08B6E52C(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-            if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+            if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe),
+                              static_cast<u32>(probe >> 32)) == 0u) {
                 finish_with_check();
                 return;
             }
@@ -749,7 +762,8 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
             return;
         }
         const u64 probe = func_08B6E52C(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-        if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+        if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe),
+                              static_cast<u32>(probe >> 32)) == 0u) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
             return;
@@ -761,8 +775,8 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
     };
     // The 1-selector record used when the operands are ordered: a zero mode copies the first operand, mode 2 the seed.
     const auto record_one_ordered = [&]() {
-        build_record(1u);
         if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) return;
+        build_record(1u);
         put(game, frame.at(0x18u), first_low);
         put(game, frame.at(0x1Cu), first_high);
         if (mode == 2u) finish_with_constant();
@@ -799,7 +813,7 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
                 put(game, frame.at(0x18u), static_cast<u32>(seed));
                 put(game, frame.at(0x1Cu), static_cast<u32>(seed >> 32));
                 if (mode != 2u) finish_with_edom();
-                else finish_with_einval();
+                else raise_edom();
                 return;
             }
             record_three();
@@ -817,7 +831,7 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
             put(game, frame.at(0x18u), word(game, 0x08C96690u));
             put(game, frame.at(0x1Cu), word(game, 0x08C96694u) ^ 0x80000000u);
             if (mode != 2u) finish_with_edom();
-            else finish_with_einval();
+            else raise_edom();
             return;
         }
         build_record(1u);  // record two: both operands zero, the seed pair stays zero

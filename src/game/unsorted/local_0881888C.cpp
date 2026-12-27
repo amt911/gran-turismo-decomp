@@ -63,10 +63,10 @@ GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, u32 factory, u32 a1))
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
     const u32 first_key = func_08AB856C(game, slot);
-    func_088755B4(game, factory, first_key);
+    const u32 created = func_088755B4(game, factory, first_key);
     const u32 second_key = func_08AB856C(game, slot);
     const u32 found = func_088757B0(game, factory, 0x08CA0074u);
-    if (found != 0u) func_088730B0(game, found, first_key, second_key);
+    if (found != 0u) func_088730B0(game, found, created, second_key);
     release_cell(game, word(game, slot), frame.at(0u), 0x08D75298u, 0x08B93554u);
 }
 

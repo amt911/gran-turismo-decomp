@@ -44,7 +44,6 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, u32 self)) {
     func_08B4D0C8(game, frame.at(0x5Cu));
     const u32 index = word(game, self + 0x3E8u);
     const u32 record_40 = self + (index << 5) + (index << 3);  // index * 40
-    const u32 record_68 = self + (index << 6) + (index << 2);  // index * 68
     func_088AB868(game, frame.at(0x30u), frame.at(0x4Cu), record_40 + 0x284u);
     put_slot(game, frame, 0x10u, float_at(game, frame.at(0x30u)));
     put_slot(game, frame, 0x14u, float_at(game, frame.at(0x34u)));
@@ -60,6 +59,8 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, u32 self)) {
     put_slot(game, frame, 0x24u, float_at(game, frame.at(0x24u)) + float_at(game, frame.at(0x44u)));
     put_slot(game, frame, 0x20u, float_at(game, frame.at(0x20u)) + float_at(game, frame.at(0x40u)));
     func_088AD340(game, self);
+    const u32 index_after = word(game, self + 0x3E8u);
+    const u32 record_68 = self + (index_after << 6) + (index_after << 2);  // index * 68
     put(game, record_68 + 0x84u, word(game, record_68 + 0x84u) | 1u);
     if (word(game, record_68 + 0x98u) == 0u) {
         put(game, record_68 + 0x98u, word(game, self + 0x3ECu));
@@ -119,11 +120,16 @@ GT_FUNCTION(0x088AE77Cu, func_088AE77C, Float, (Game &game, u32 self)) {
     const float measured = func_08B4A7EC(game, frame.at(0x9Cu), frame.at(0xACu));
     const float speed = float_at(game, self + 0x44u);
     if (0.0f < speed && measured < 0.0f) put_float(game, self + 0x44u, speed + hot::psp_mul(measured, speed));
-    const float advance = func_08B4ABEC(game, record_40 + 0x284u, frame.at(0x38u));
-    put_float(game, self + 0x48u, float_at(game, self + 0x48u) + hot::psp_mul(advance, 1.0f / float_at(game, self + 0x430u)));
+    const u32 index_advance = word(game, self + 0x3E8u);
+    const u32 record_advance = self + (index_advance << 5) + (index_advance << 3);  // index * 40
+    const float advance_base = float_at(game, self + 0x48u);
+    const float advance = func_08B4ABEC(game, record_advance + 0x284u, frame.at(0x38u));
+    put_float(game, self + 0x48u, advance_base + hot::psp_mul(advance, 1.0f / float_at(game, self + 0x430u)));
     if (word(game, self + 0x3FCu) != 0u) {
-        const float entry_0 = float_at(game, record_68 + 0x68u);
-        const float entry_1 = float_at(game, record_68 + 0x64u);
+        const u32 index_entry = word(game, self + 0x3E8u);
+        const u32 record_entry = self + (index_entry << 6) + (index_entry << 2);  // index * 68
+        const float entry_0 = float_at(game, record_entry + 0x68u);
+        const float entry_1 = float_at(game, record_entry + 0x64u);
         put_slot(game, frame, 0x70u, 0.0f);
         put_slot(game, frame, 0x6Cu, entry_1);
         put_slot(game, frame, 0x74u, -entry_0);

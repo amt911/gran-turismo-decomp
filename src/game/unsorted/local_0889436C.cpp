@@ -25,18 +25,29 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 } // namespace
 
 // 0x0889436C (a0 = out object, a1 = pointer to the source pointer): allocates a 0x24-byte node into *a0, builds the
-// function-local singleton, then copies the source's first 0x24 bytes into the node; v0 is the last word copied.
+// function-local singleton, then copies the source's first 0x24 bytes into the node at *a0 (read again after the calls), four words
+// at a time; v0 is the last word copied.
 GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, u32 self, u32 a1in)) {
     Frame frame(game, 0x20u);
     const u32 node = static_cast<u32>(func_08B62344(game, 0x24u));
     put(game, node + 0x1Cu, 0u);
     put(game, self, node);
     singleton_once(game, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u);
-    put(game, self + 4u, 0x08D75ED0u);
     const u32 src = word(game, a1in);
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, node + i, word(game, src + i));
+    const u32 copy = word(game, self);
+    put(game, self + 4u, 0x08D75ED0u);
+    for (u32 block = 0u; block < 0x20u; block += 0x10u) {
+        const u32 first = word(game, src + block);
+        const u32 second = word(game, src + block + 4u);
+        const u32 third = word(game, src + block + 8u);
+        const u32 fourth = word(game, src + block + 0xCu);
+        put(game, copy + block, first);
+        put(game, copy + block + 4u, second);
+        put(game, copy + block + 8u, third);
+        put(game, copy + block + 0xCu, fourth);
+    }
     const u32 last = word(game, src + 0x20u);
-    put(game, node + 0x20u, last);
+    put(game, copy + 0x20u, last);
     return last;
 }
 

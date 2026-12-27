@@ -288,7 +288,9 @@ GT_FUNCTION(0x08A6E5B0u, adhoc_init_26B010_endWith, Void, (Game &game, u32 out, 
             if (n2 == 0u) {
                 flag = 0u;
             } else if (static_cast<s32>(n2) < static_cast<s32>(n1)) {
-                flag = (static_cast<s32>(n1) <= 0) ? 1u : 0u;
+                flag = 0u;
+            } else if (static_cast<s32>(n1) <= 0) {
+                flag = 1u;
             } else {
                 u32 i = 0u;
                 s32 off2 = static_cast<s32>(n2) - 1;

@@ -859,14 +859,15 @@ GT_FUNCTION(0x08996F50u, func_08996F50, Void, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08997034u, func_08997034, Void, (Game &game, u32 self, u32 holder, u32 a2)) {
     const u32 descending = a2 & 0xFFu;
     Frame frame(game, 0xB0u);
-    put(game, frame.at(0x74u), self);
+    put(game, frame.at(0x74u), self);  // self lives here: the original reads it back after the calls
 
     // The release path (no container, or a container that answers 0 items): the stage vector at self + 0x150 + 12 * bit moves out of
     // the object into the frame (sp + 0x28 .. 0x30), is destroyed through 0x08BF0F4C (third argument: sp itself, the allocator slot
     // at the bottom of the frame) and freed through 0x08A5BC54; the float at self + 4 * bit + 0x170 is cleared.
     const auto release_stages = [&]() {
-        const u32 bit = ((word(game, self + 0x12Cu) ^ 4u) >> 2) & 1u;
-        const u32 base = self + 0x150u + 12u * bit;
+        const u32 object = word(game, frame.at(0x74u));
+        const u32 bit = ((word(game, object + 0x12Cu) ^ 4u) >> 2) & 1u;
+        const u32 base = object + 0x150u + 12u * bit;
         put(game, frame.at(0x2Cu), 0u);
         put(game, frame.at(0x28u), 0u);
         put(game, frame.at(0x30u), 0u);
@@ -879,8 +880,8 @@ GT_FUNCTION(0x08997034u, func_08997034, Void, (Game &game, u32 self, u32 holder,
         func_08BF0F4C(game, word(game, frame.at(0x28u)), word(game, frame.at(0x2Cu)));
         const u32 moved = word(game, frame.at(0x28u));
         if (moved != 0u) (void)func_08A5BC54(game, moved);
-        put_float(game, self + 4u * bit + 0x170u, 0.0f);
-        func_08996200(game, self, 0u);
+        put_float(game, word(game, frame.at(0x74u)) + 4u * bit + 0x170u, 0.0f);
+        func_08996200(game, word(game, frame.at(0x74u)), 0u);
     };
     if (word(game, holder) == 0u) {
         release_stages();
@@ -921,21 +922,24 @@ GT_FUNCTION(0x08997034u, func_08997034, Void, (Game &game, u32 self, u32 holder,
         u32 item = word(game, holder);
         if (item == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, item) + 0x84u), {frame.at(outer_out), item, index});
+        // The original takes the vector's begin before the calls that answer the float, not at the store.
+        const u32 low_at = word(game, frame.at(0x34u)) + 8u * slot;
         const u32 first = word(game, frame.at(outer_out));
         if (first == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, first) + 0x84u), {frame.at(inner_out), first, 0u});
         const u32 part = word(game, frame.at(inner_out));
         if (part == 0u) (void)gt_core_null_object_check(game);
         const float low = call_pointer(game, word(game, word(game, part) + 0x54u), {part}).f0;
-        put_float(game, word(game, frame.at(0x34u)) + 8u * slot, low);
+        put_float(game, low_at, low);
         gt_core_holder_destroy(game, frame.at(inner_out));
+        const u32 high_at = word(game, frame.at(0x34u)) + 8u * slot + 4u;
         const u32 again = word(game, frame.at(outer_out));
         if (again == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, again) + 0x84u), {frame.at(other_out), again, 1u});
         const u32 part2 = word(game, frame.at(other_out));
         if (part2 == 0u) (void)gt_core_null_object_check(game);
         const float high = call_pointer(game, word(game, word(game, part2) + 0x54u), {part2}).f0;
-        put_float(game, word(game, frame.at(0x34u)) + 8u * slot + 4u, high);
+        put_float(game, high_at, high);
         gt_core_holder_destroy(game, frame.at(other_out));
         gt_core_holder_destroy(game, frame.at(outer_out));
     };
@@ -983,32 +987,35 @@ GT_FUNCTION(0x08997034u, func_08997034, Void, (Game &game, u32 self, u32 holder,
     }
 
     // The stage array at self + 0x150 + 12 * bit: its vector at + 8 grows to span / 3 elements of 0x24 bytes.
-    const u32 bit = ((word(game, self + 0x12Cu) ^ 4u) >> 2) & 1u;
-    const u32 base = self + 0x150u + 12u * bit;
+    const u32 object = word(game, frame.at(0x74u));
+    const u32 bit = ((word(game, object + 0x12Cu) ^ 4u) >> 2) & 1u;
+    const u32 base = object + 0x150u + 12u * bit;
     const u32 groups = (span - 1u) / 3u;
     put(game, frame.at(0x70u), base + 8u);
     func_089961CC(game, frame.at(0x40u));
+    const u32 vector = word(game, frame.at(0x70u));  // read back after the call, as the original does
     const u32 begin2 = word(game, base + 8u);
-    const u32 end2 = word(game, base + 0xCu);
+    const u32 end2 = word(game, vector + 4u);
     const u32 room = (end2 - begin2) / 36u;
     if (groups < room) {
-        func_08BF0CD0(game, base + 8u, begin2 + 36u * groups, end2);  // a2 = end2 (lw a2,4(v1) at 0x089974B8)
+        func_08BF0CD0(game, vector, begin2 + 36u * groups, end2);  // a2 = end2 (lw a2,4(v1) at 0x089974B8)
     } else {
-        func_08BF1298(game, base + 8u, end2, groups - room, frame.at(0x40u));
+        func_08BF1298(game, vector, end2, groups - room, frame.at(0x40u));
     }
-    put_float(game, self + 4u * bit + 0x170u, 0.0f);
+    const u32 reach_at = word(game, frame.at(0x74u)) + 4u * bit + 0x170u;
+    put_float(game, reach_at, 0.0f);
     for (u32 group = 0u; group != groups; ++group) {
         const u32 element = word(game, word(game, frame.at(0x70u))) + 0x24u * group;
         for (u32 k = 0u; k != 4u; ++k) {
             func_089961E4(game, element, k, word(game, frame.at(0x34u)) + 0x18u * group + 8u * k);
         }
         func_08996CBC(game, element);
-        const float reach = float_at(game, self + 4u * bit + 0x170u) + func_08995CB0(game, element);
-        put_float(game, self + 4u * bit + 0x170u, reach);
+        const float added = func_08995CB0(game, element);
+        put_float(game, reach_at, float_at(game, reach_at) + added);
     }
     func_08BF0BF0(game, word(game, frame.at(0x34u)), word(game, frame.at(0x38u)));
     if (word(game, frame.at(0x34u)) != 0u) (void)gt_libc_free(game, word(game, frame.at(0x34u)));
-    func_08996200(game, self, 0u);
+    func_08996200(game, word(game, frame.at(0x74u)), 0u);
 }
 
 // Forwards a message of kind 1 or 2 to the handler of its target.

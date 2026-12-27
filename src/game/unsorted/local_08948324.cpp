@@ -104,12 +104,12 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, u32 object)) {
 
     const float drag = std::bit_cast<float>(0x3A832920u);
     const float dead_zone = std::bit_cast<float>(0x3E8E38E4u);
-    u32 flagged[2] = {0u, 0u};
+    bool inside[2] = {false, false};
     for (u32 i = 0u; i < 2u; ++i) {
         const u32 side_state = func_08955300(game, object, i);
         float sideways = float_at(game, side_state + 0x34u);
         if (sideways < 0.0f) sideways = -sideways;
-        flagged[i] = sideways < dead_zone ? 0u : 1u;
+        inside[i] = sideways < dead_zone;  // a NaN is not inside
         const u32 same = func_08955300(game, object, i);
         const float limit = float_at(game, 0x08CF2EECu);
         float slip = float_at(game, same + 0x98u);
@@ -135,31 +135,28 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, u32 object)) {
         if (0.0f < position) {
             position = position - band_width;
             if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::AboveZeroNear);
-        } else if (!(position < 0.0f)) {
+        } else if (position < 0.0f) {
             position = position + band_width;
             if (!(0.0f < position)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::AboveZeroFar);
         }
         // 0x089486C8: the lower clamp is -bound, the upper one bound (`f23` = bound).
         for (u32 i = 0u; i < 2u; ++i) {
-            if (flagged[i] == 0u) {
+            if (!inside[i]) {
                 const u32 side_state = func_08955300(game, object, i);
                 const float ratio = float_at(game, side_state + 0x34u);
                 const float factor = hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio;
                 float scaled = hot::psp_mul(sides.value[i], factor);
-                sides.value[i] = scaled;
-                if (ratio < 0.0f) {
-                    scaled = -scaled;
-                    sides.value[i] = scaled;
-                }
+                if (ratio < 0.0f) scaled = -scaled;
                 if (bound < scaled) {
                     scaled = bound;
                 } else if (scaled < -bound) {
                     scaled = -bound;
                 }
+                sides.value[i] = scaled;  // the clamped value is the one kept
                 float sum = hot::psp_mul(ratio, scaled) / distance;
                 if (ratio < 0.0f) sum = -sum;
                 sides.sum[i] = sum;
-            } else if (!(float_at(game, state + 0x538u) == 0.0f)) {  // bc1fl: the stores run when it is NOT zero
+            } else if (float_at(game, state + 0x538u) == 0.0f) {  // bc1fl skips the two stores when it is not zero
                 sides.sum[i] = 0.0f;
                 sides.value[i] = bound;
             }
@@ -180,8 +177,8 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, u32 object)) {
         }
         const u32 first = func_08955300(game, object, 0u);
         const float first_sum = float_at(game, first + 0x9Cu) + sides.value[0];
+        put_float(game, first + 0x9Cu, first_sum);  // before the second call
         const u32 second = func_08955300(game, object, 1u);
-        put_float(game, first + 0x9Cu, first_sum);
         put_float(game, second + 0x9Cu, float_at(game, second + 0x9Cu) + sides.value[1]);
         return;  // v0 = `second`
     }
@@ -196,14 +193,14 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, u32 object)) {
     if (0.0f < position) {
         position = position - band_width;
         if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::BelowZeroNear);
-    } else if (!(position < 0.0f)) {
+    } else if (position < 0.0f) {
         position = position + band_width;
         if (!(0.0f < position)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::BelowZeroFar);
     }
     // 0x089489FC: the same shape with -bound / bound as the clamp and the per-side value added at +0x9C.
     for (u32 i = 0u; i < 2u; ++i) {
         float value = sides.value[i];
-        if (flagged[i] == 0u) {
+        if (!inside[i]) {
             const u32 side_state = func_08955300(game, object, i);
             const float ratio = float_at(game, side_state + 0x34u);
             float scaled = hot::psp_mul(value, hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio);

@@ -31,8 +31,8 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, u32 out, u32 text, u3
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
     Frame frame(game, 0x20u);
 
+    u32 vtable = word(game, text);  // a3, read before the store to `out`
     put8(game, out, 0u);
-    u32 vtable = word(game, text);  // a3
     u32 bits = 0u;                // a1: eofbit (2) when the white-space run ended at end of file
     bool skip = false;
     if (word(game, text + word(game, vtable - 0xCu) + 0x14u) == 0u) {

@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, u32 self, u32, u32, u
 // With t0 (mode) == 0xC, searches the table at object+0x454 for the record's halfword +8 (clearing the frame flag byte +0xA
 // when the found entry's +0x16 halfword is nonzero), then calls 0x08B3F098(object+0x8DC, a1, t2, t3) and, when it answers
 // nonzero, passes that to 0x08B40950(object, answer, 0x2715, frame, 0xC, 1). Returns 0xC for any other mode and the
-// 0x08B3F098 result (v0 = 0) when it is zero.
+// 0x08B3F098 result (v0 = 0) when it is zero. After a scan, a1 of that call is the index where the scan stopped, not the caller's a1.
 GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
             (Game &game, u32 object, u32 arg_a1, u32, u32 record, u32 mode, u32, u32 selector, u32 replacement)) {
     Frame frame(game, 0x20u);
@@ -93,8 +93,10 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put16(game, frame.at(8u), key);
+    u32 passed = arg_a1;
     if (count != 0u) {
-        for (u32 index = 0u; index != count; ++index) {
+        u32 index = 0u;
+        for (; index != count; ++index) {
             if (u8_at(game, table + 0x400u + index) == 0u) continue;
             if (word(game, table + 0x200u + index * 4u) != key) continue;
             const u32 slot = word(game, table + index * 4u);
@@ -104,8 +106,9 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
             if (s16_at(game, entry + 0x16u) != 0) put8(game, frame.at(0xAu), 0u);
             break;
         }
+        passed = index;
     }
-    const u32 found = func_08B3F098(game, object + 0x8DCu, arg_a1, selector, replacement);
+    const u32 found = func_08B3F098(game, object + 0x8DCu, passed, selector, replacement);
     if (found == 0u) {
         return;
     }

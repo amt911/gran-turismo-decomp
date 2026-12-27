@@ -628,10 +628,11 @@ GT_FUNCTION(0x088738E8u, func_088738E8, Word, (Game &game, u32 self, u32 a1, u32
     return func_088737EC(game, word(game, self + 0x0000000Cu), a1, a2);
 }
 
+// Leaf: stores `value` at +4 of the object at +0xC of `self` and returns that object (read before the store).
 GT_FUNCTION(0x088738F0u, func_088738F0, Word, (Game &game, u32 self, u32 value)) {
     const u32 inner = word(game, self + 12u);
     put(game, inner + 4u, value);
-    return word(game, self + 12u);
+    return inner;
 }
 
 GT_FUNCTION(0x08873E94u, func_08873E94, Word, (Game &game, u32 a0, float f0)) {

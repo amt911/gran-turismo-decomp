@@ -72,7 +72,7 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
     gt_core_holder_destroy(game, frame.at(0));
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const GuestResult value = own_call_virtual(game, object, 0x3Cu, {object});
+    const GuestResult value = call_virtual(game, object, 0x3Cu, {object});
     CarDriverParameter_set_rta_unadjustable(game, inner, value.v0);
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, u32 self, u32 destina
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
     if (object == 0u) gt_core_null_object_check(game);
-    const GuestResult method = own_call_virtual(game, object, 0x40u, {object});
+    const GuestResult method = call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
     adhoc_new_bool_object(game, frame.at(0), (true ? match : !match) ? 1u : 0u);
     {

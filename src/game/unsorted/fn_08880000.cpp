@@ -68,7 +68,7 @@ GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, u32 self, u32 argumen
 }
 
 // 08880330: object setup: vtable stores, a 0x78-byte sub-object at +0x70 and +0x74, one-time init of 0x08D75E10, then
-// four 0886AAA4 registrations and a tail call into 0886AAA4 for the last one.
+// four 0886AAA4 registrations and a tail call into 0886AAA4 for the last one. The sub-object is read back from +0x74 before each.
 GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
     u32 sub;
     {
@@ -93,11 +93,12 @@ GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, u32 self, u32 a1, u32
                 func_08B64494(game, flag);
             }
         }
+        const u32 first = word(game, self + 0x74u);
         put(game, self + 0x78u, slot);
-        func_0886AAA4(game, self, block + 0x4u);
-        func_0886AAA4(game, self, block + 0x14u);
-        func_0886AAA4(game, self, block + 0x28u);
-        sub = block + 0x3Cu;
+        func_0886AAA4(game, self, first + 0x4u);
+        func_0886AAA4(game, self, word(game, self + 0x74u) + 0x14u);
+        func_0886AAA4(game, self, word(game, self + 0x74u) + 0x28u);
+        sub = word(game, self + 0x74u) + 0x3Cu;
     }
     func_0886AAA4(game, self, sub);
 }

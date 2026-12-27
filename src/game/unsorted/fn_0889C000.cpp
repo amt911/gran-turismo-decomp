@@ -101,33 +101,43 @@ GT_FUNCTION(0x0889D338u, func_0889D338, Void, (Game &game, u32 object, u32 delta
     const u32 table = word(game, object + 0x9Cu);
     if (table != 0u && !(table < threshold)) {
         put(game, object + 0x9Cu, delta + table);
-        const s32 count = signed_of(word(game, object + 0x98u));
-        for (s32 i = 0; i < count; ++i) {
-            const u32 slot = word(game, object + 0x9Cu) + static_cast<u32>(i) * 4u;
+        // The count is read again after every entry: a relocated word can be the count itself.
+        bool more = signed_of(word(game, object + 0x98u)) > 0;
+        for (u32 i = 0u; more; ++i) {
+            const u32 slot = word(game, object + 0x9Cu) + i * 4u;
             const u32 value = word(game, slot);
             if (!(value < threshold)) put(game, slot, delta + value);
-            const u32 entry = word(game, word(game, object + 0x9Cu) + static_cast<u32>(i) * 4u);
+            const u32 entry = word(game, word(game, object + 0x9Cu) + i * 4u);
             const u32 field = word(game, entry + 4u);
             if (!(field < threshold)) put(game, entry + 4u, delta + field);
+            more = static_cast<s32>(i + 1u) < signed_of(word(game, object + 0x98u));
         }
     }
 
     const u32 list = word(game, object + 0xA0u);
-    if (list != 0u && !(list < threshold)) {
-        put(game, object + 0xA0u, delta + list);
+    if (list != 0u) {
+        // Unlike +0x9C, a list below the threshold is not moved but is still walked.
+        if (!(list < threshold)) put(game, object + 0xA0u, delta + list);
         u32 cursor = word(game, object + 0xA0u);
         const u32 head = word(game, cursor + 4u);
         if (!(head < threshold)) {
             put(game, cursor + 4u, delta + head);
-            const s32 count = signed_of(word(game, cursor));
-            for (s32 i = 0; i < count; ++i) {
-                const u32 slot = word(game, cursor + 4u) + static_cast<u32>(i) * 4u;
+            cursor = word(game, object + 0xA0u);
+            bool more = signed_of(word(game, cursor)) > 0;
+            for (u32 i = 0u; more; ++i) {
+                const u32 slot = word(game, cursor + 4u) + i * 4u;
                 const u32 value = word(game, slot);
-                if (!(value < threshold)) put(game, slot, delta + value);
-                const u32 entry = word(game, word(game, cursor + 4u) + static_cast<u32>(i) * 4u);
+                if (!(value < threshold)) {
+                    put(game, slot, delta + value);
+                    cursor = word(game, object + 0xA0u);
+                }
+                const u32 entry = word(game, word(game, cursor + 4u) + i * 4u);
                 const u32 field = word(game, entry + 4u);
-                if (!(field < threshold)) put(game, entry + 4u, delta + field);
-                cursor = word(game, object + 0xA0u);
+                if (!(field < threshold)) {
+                    put(game, entry + 4u, delta + field);
+                    cursor = word(game, object + 0xA0u);
+                }
+                more = static_cast<s32>(i + 1u) < signed_of(word(game, cursor));
             }
         }
     }

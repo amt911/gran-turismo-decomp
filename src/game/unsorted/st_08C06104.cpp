@@ -22,13 +22,12 @@ static u32 member_function_r423(Runtime &rt, u32 receiver, u32 adjust, u32 funct
     if ((adjust & 1u) == 0u) return function;
     return word(rt, word(rt, receiver) + function);
 }
-// Releases the temporary string word at `block`: unless block == 0x08D74FD0, calls 0x08B60804(block - 4, -1) and, when that
-// returns nothing positive, 0x08B8542C(block - 0xC, base).
-static void release_string_r423(Runtime &rt, AllegrexContext &ctx, u32 block, u32 base) {
-    if (block == 0x08D74FD0u) return;
-    const u32 owner = block - 0xCu;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {owner, base});
+// Releases the string whose text is at `text`: its header lies 0xC before it, and the shared empty string is never released.
+static void release_string_r423(Game &game, u32 text) {
+    const u32 header = text - 0xCu;
+    if (header == 0x08D74FD0u) return;
+    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    func_08B8542C(game, header);
 }
 
 } // namespace
@@ -50,16 +49,16 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, u32 self, u32 output,
     const u32 adjust = word(game, self + 0x18u);
     const u32 function = word(game, self + 0x14u);
     const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 answer = call_pointer(game, member_function_r423(game, receiver, adjust, function), {receiver, function}).v0;
+    const u32 answer = call_pointer(game, member_function_r423(game, receiver, adjust, function), {receiver, function, object}).v0;
     const u32 second_adjust = word(game, self + 0x20u);
     const u32 second_function = word(game, self + 0x1Cu);
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    const u32 result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust}).v0;
+    const u32 result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
     func_08B88F44(game, frame.at(4u), result);
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
     if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
     gt_core_holder_destroy(game, frame.at(8u));
-    release_string_r423(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_r423(game, word(game, frame.at(4u)));
 }
 
 // Calls the member at self+0x14/+0x18 on object + (adjust >> 1) with (receiver, object, function), then tail-calls the

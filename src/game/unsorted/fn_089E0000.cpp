@@ -120,14 +120,12 @@ GT_FUNCTION(0x089E0570u, func_089E0570, Void, (Game &game, u32 out, u32 source))
     (void)gt_libc_page_heap_heap_unlock(game, kCopyLock);
 }
 
-// --- func_089E0B3C ---
 // 0x089E0B3C (a0 = an object, a1 = a value object, a2 = a mode): with a zero mode nothing happens. The object's state
 // (func_08A06EC8) picks the shape. State 1: the value's slot 0x108 is called with func_08A06E94(a0, 0)'s answer, then
 // with flag 0x20 set, flag 0x40 clear, or |a0->+0x11C| at least 1.1920929e-07 the detail call func_089E0768 runs with
 // no matrix (a3 = 0) and mode = (a0->+0x1A0 >> 6) & 3; otherwise func_089A8B20(a1, a1) gives a vector whose |+4| and
 // |+0xC| are compared the same way, the last case being func_089E02C4(a0, a1, a2, mode). State 4: a frame 4x4 identity
-// (func_089641C4 from func_08A06E94(a0, 0..3)) is passed to func_089E0768 as a3, with mode as t0. (On the one path
-// where the asm jumps into the detail call past `a0 = a0`, a0 is the virtual callee's leftover — modelled as ctx.gpr[4].)
+// (func_089641C4 from func_08A06E94(a0, 0..3)) is passed to func_089E0768 as a3, with mode as t0.
 GT_FUNCTION(0x089E0B3Cu, func_089E0B3C, Void, (Game &game, u32 self, u32 value, u32 mode)) {
     Frame frame(game, 0x70u);
     if (mode == 0u) return;
@@ -163,7 +161,7 @@ GT_FUNCTION(0x089E0B3Cu, func_089E0B3C, Void, (Game &game, u32 self, u32 value, 
         return;
     }
     if (kEpsilon <= std::fabs(float_at(game, self + 0x11Cu))) {
-        detail(0u, value);  // the asm reuses a0 as the virtual callee left it
+        detail(0u, self);
         return;
     }
     const u32 result = func_089A8B20(game, value);
