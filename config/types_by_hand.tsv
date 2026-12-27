@@ -1,0 +1,25 @@
+# Names, joins and corrections for config/types.tsv (tools/types.py says how). The last column is the reason.
+block	08938000	0895F000	2a6a6166ba590fa5b43839a02c4981ec9bac7084	the car physics, the pilot of the typed memory
+name	0893A6BC.0	Car	docs/FACTS.md "Car body state": every function of the physics step takes it as its car
+name	0893A6BC.0->0x0	World	docs/FACTS.md "The world and driver layout": the cars' slots at +4, their number at +8, the driver list behind +0x10
+name	0893A6BC.0->0x8	CarState	docs/FACTS.md "Car body state": position, orientation, speeds and forces of the body
+name	0893A6BC.0->0xC	CarRecord	docs/FACTS.md calls it the car record: radius, wheel base, tracks and axle positions
+name	0893A6BC.0->0x10	WheelContact	docs/FACTS.md "Road query and the wheel contact records": four of 0x38 bytes
+name	08955300.result	Wheel	four of 0x118 bytes in the state, one per wheel (docs/FACTS.md, wheel loads and heights)
+field	0893A6BC.0	0x0	world	the World above
+field	0893A6BC.0	0x4	body	the same object as state in every car seen (docs/FACTS.md "Car body state")
+field	0893A6BC.0	0x8	state	the CarState above
+field	0893A6BC.0	0xC	record	the CarRecord above
+field	0893A6BC.0	0x10	contacts	the four WheelContact above
+field	0893A6BC.0->0x8	0x10	position	host/game_state.cpp kPosition, measured
+field	0893A6BC.0->0x8	0x70	wheels	what func_08955300 returns
+field	0893A6BC.0->0x8	0x530	throttle	host/game_state.cpp kThrottle, measured
+field	0893A6BC.0->0x8	0x538	brake	host/game_state.cpp kBrake, measured
+field	0893A6BC.0->0x8	0x5DC	mass	docs/FACTS.md: v += dt * F/m, mass K+0x5DC
+field	0893A6BC.0->0x8	0x6C4	speed	host/game_state.cpp kSpeed, measured
+field	0893A6BC.0->0x8	0x6CC	velocity	host/game_state.cpp kVelocity, measured
+field	0893A6BC.0->0xC	0x18	wheel_base	docs/FACTS.md: 2.442 m on the logged car
+field	0893A6BC.0->0xC	0x1C	track	docs/FACTS.md: 1.434 m on the logged car
+field	08955300.result	0x54	load	docs/FACTS.md: the four wheel loads
+kind	0893A6BC.0->0x8	0x10	float[3]	x, y and z (host/game_state.cpp kPosition)
+kind	0893A6BC.0->0xC	0x4A8	[6]	func_08942548 goes through six of them

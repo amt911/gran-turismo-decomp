@@ -1,0 +1,403 @@
+import struct
+import subprocess
+
+import pytest
+
+import tools.types as types_tool
+from tools.equiv.tables import Rodata
+from tools.progress import LOAD_BASE
+from tools.types import Hand, load_types, method_tables, parse_hand, solve, write_table
+
+
+def function(address, parameters, body, kind="Void", name=None):
+    listed = "".join(f", {p}" if " " in p else f", u32 {p}" for p in parameters)
+    return f"GT_FUNCTION(0x{address:08X}u, {name or f'func_{address:08X}'}, {kind}, (Game &game{listed})) {{\n{body}\n}}\n\n"
+
+
+def types(*functions, tables=(), hand=""):
+    return solve({"src/a.cpp": "".join(functions)}, dict(tables), parse_hand(hand))
+
+
+def kinds(result, name):
+    return {offset: field.kind for offset, field in result.classes[name].fields.items()}
+
+
+A, B, C, D = 0x08940000, 0x08940100, 0x08940200, 0x08940300
+
+
+def test_a_field_through_a_parameter():
+    t = types(function(A, ["self"], "put_float(game, self + 0x14u, 1.0f); put8(game, self + 0xAu, 1u); const u32 x = word(game, self);"))
+    name = t.parameter(A, 0)
+    assert kinds(t, name) == {0: "u32", 0xA: "u8", 0x14: "float"}
+    assert t.classes[name].bytes == 0x18
+    assert name == "Object_08940000"
+    assert t.classes[name].fields[0x14].name == "f14"
+
+
+def test_a_number_is_no_pointer():
+    t = types(function(A, ["self", "index"], "put(game, self + 4u, index);"))
+    assert t.parameter(A, 1) is None
+
+
+def test_the_same_object_in_the_caller_and_the_function_it_calls():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self);"), function(B, ["a0"], "put_float(game, a0 + 8u, 1.0f);"))
+    assert t.parameter(A, 0) == t.parameter(B, 0)
+    assert kinds(t, t.parameter(B, 0)) == {4: "u32", 8: "float"}
+
+
+def test_an_object_that_another_function_returns():
+    t = types(function(A, ["self"], "const u32 wheel = func_08940100(game, self);\nput_float(game, wheel + 8u, 1.0f);"),
+              function(B, ["self"], "return word(game, self + 4u);", "Word"))
+    assert kinds(t, t.returned(B)) == {8: "float"}
+    assert t.local(A, "wheel") == t.returned(B)
+    assert kinds(t, t.parameter(B, 0)) == {4: "*" + t.returned(B)}
+
+
+def test_a_pointer_field_and_one_read_in_place():
+    t = types(function(A, ["self"], "const u32 state = word(game, self + 8u);\nput(game, state + 4u, 1u);\nput_float(game, word(game, self + 8u) + 0x10u, 1.0f);"))
+    state = t.local(A, "state")
+    assert kinds(t, t.parameter(A, 0)) == {8: f"*{state}"}
+    assert kinds(t, state) == {4: "u32", 0x10: "float"}
+
+
+def test_a_list_points_to_its_own_class():
+    t = types(function(A, ["node"], "for (u32 at = node; at != 0u; at = word(game, at + 4u)) put(game, at + 8u, 1u);"))
+    name = t.parameter(A, 0)
+    assert kinds(t, name) == {4: f"*{name}", 8: "u32"}
+
+
+def test_a_parameter_used_for_something_else_afterwards_is_two_pointers():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u);\nself = word(game, self + 8u);\nput_float(game, self + 0x20u, 1.0f);"))
+    name = t.parameter(A, 0)
+    assert set(kinds(t, name)) == {4, 8}
+    assert t.local(A, "self") is None  # two classes: the rewrite leaves it alone
+
+
+def test_a_struct_inside_another():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self + 0x20u);"), function(B, ["part"], "put_float(game, part + 8u, 1.0f);"))
+    part = t.parameter(B, 0)
+    assert part != t.parameter(A, 0)
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32", 0x20: part}
+    assert t.classes[t.parameter(A, 0)].bytes == 0x2C
+
+
+def test_an_access_inside_the_part_belongs_to_the_part():
+    t = types(function(A, ["self"], "put_float(game, self + 0x28u, 1.0f); put(game, self + 0x24u, 1u); func_08940100(game, self + 0x20u);"),
+              function(B, ["part"], "put_float(game, part + 8u, 1.0f);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x20: t.parameter(B, 0)}
+    assert kinds(t, t.parameter(B, 0)) == {4: "u32", 8: "float"}
+    assert t.path(t.parameter(A, 0), 0x28) == ("f20.f8", "float")
+    assert t.path(t.parameter(A, 0), 0x20) is None
+
+
+def test_an_array_with_a_variable_index():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 3u; ++i) put8(game, self + 0x10u + i, 1u);\nput_float(game, self + 0x20u + 4u * i, 1.0f);\nput(game, self + 0x28u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: "u8[3]", 0x20: "float[2]", 0x28: "u32"}
+    assert t.path(t.parameter(A, 0), 0x12) == ("f10[2]", "u8")
+
+
+def test_an_object_that_a_lambda_finds():
+    t = types(function(A, ["self"], "const auto wheel_of = [&](u32 index) { return word(game, self + 8u) + index * 0x30u; };\nfor (u32 i = 0u; i < 4u; ++i) {\n"
+                                    "const u32 wheel = wheel_of(i);\nput_float(game, wheel + 4u, 1.0f);\nput(game, wheel_of(0u) + 8u, 0u);\n}"))
+    assert kinds(t, t.local(A, "wheel")) == {4: "float", 8: "u32"}
+
+
+def test_an_array_of_objects():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 lane = self + 0x40u + i * 0x30u;\nput_float(game, lane + 8u, 1.0f);\n}"))
+    lane = t.local(A, "lane")
+    assert kinds(t, t.parameter(A, 0)) == {0x40: f"{lane}[4]"}
+    assert t.classes[lane].bytes == 0x30
+
+
+CALLS = "".join(function(0x08941000 + 16 * i, ["self"], f"put(game, self + {0x20 + 4 * i}u, 1u); func_08940100(game, self);") for i in range(12))
+
+
+def test_a_parameter_that_takes_any_object_does_not_join_them():
+    t = types(CALLS, function(B, ["out"], "put(game, out + 4u, 0u);"))
+    assert len({t.parameter(0x08941000 + 16 * i, 0) for i in range(12)}) == 12
+    assert t.any(B, 0) and not t.any(0x08941000, 0)
+
+
+def test_objects_that_share_fields_are_one_although_they_only_meet_in_a_small_function():
+    callers = "".join(function(0x08941000 + 16 * i, ["self"], f"put_float(game, self + 0x20u, 1.0f); put(game, self + {0x24 + 4 * i}u, 1u); func_08940100(game, self);") for i in range(4))
+    t = types(callers, function(B, ["out"], "put(game, out + 4u, 0u);"))
+    assert not t.generic and len({t.parameter(0x08941000 + 16 * i, 0) for i in range(4)}) == 1
+
+
+def test_three_floats_are_a_vector_and_so_is_the_part_that_goes_to_it():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self + 0x20u); put(game, self + 0x24u, 0u);"),
+              function(B, ["out"], "put_float(game, out, 1.0f); put_float(game, out + 4u, 1.0f); put_float(game, out + 8u, 1.0f);"),
+              function(C, ["out"], "put(game, out, 0u); put_float(game, out + 4u, 1.0f); put_float(game, out + 8u, 1.0f); put_float(game, out + 0xCu, 1.0f);"))
+    assert t.parameter(B, 0) == "Vector3" and t.parameter(C, 0) == "Vector4"
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32", 0x20: "Vector3"}
+    assert t.path(t.parameter(A, 0), 0x24) == ("f20.y", "float")
+
+
+def test_a_pointer_to_one_number_or_to_a_list_of_them_needs_no_struct():
+    t = types(function(A, ["self", "speed", "text"], "put_float(game, speed, 1.0f); put(game, self + 4u, 1u); func_08940100(game, self + 0x20u);\n"
+                                                    "for (u32 i = 0u; i != 9u; ++i) put8(game, text + i, 0u);\nput(game, self + 0x30u, text);"),
+              function(B, ["out"], "put_float(game, out, 1.0f);"))
+    assert t.parameter(A, 1) == "float" and t.parameter(A, 2) == "u8" and t.parameter(B, 0) == "float"
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32", 0x20: "float", 0x30: "*u8"}
+    assert set(t.classes) == {t.parameter(A, 0)}
+
+
+def test_the_element_of_an_array_whatever_the_order_of_the_terms():
+    for text in ("state + i * 0x30u + 0x40u", "(state + 0x40u) + 48u * i", "state + (0x40u + i * 0x30u)", "state + 0x40u + static_cast<u32>(i) * 0x30u"):
+        t = types(function(A, ["self"], f"const u32 state = word(game, self + 4u);\nconst u32 lane = {text};\nput_float(game, lane + 8u, 1.0f);"))
+        assert kinds(t, t.local(A, "state")) == {0x40: t.local(A, "lane") + "[1]"}, text
+
+
+def test_the_methods_of_a_table_share_the_object():
+    first, second, both = function(A, ["self"], "put(game, self + 4u, 1u);"), function(B, ["self"], "put(game, self + 8u, 1u);"), function(C, ["self"], "put(game, self + 0xCu, 1u);")
+    other = function(D, ["self"], "put(game, self + 0x10u, 1u);")
+    t = types(first, second, both, other, tables={0x08C90000: [A, B, C], 0x08C90040: [C, D]})
+    assert t.parameter(A, 0) == t.parameter(B, 0) != t.parameter(C, 0) != t.parameter(D, 0)
+    assert "a method of 2 tables" in "\n".join(t.report)
+
+
+def test_a_constructor_makes_an_object_of_its_table():
+    t = types(function(A, ["self"], "put(game, self, 0x08C90000u);"), function(B, ["self"], "put(game, self + 8u, 1u);"), tables={0x08C90000: [B]})
+    assert t.parameter(A, 0) == t.parameter(B, 0)
+
+
+def test_two_widths_at_one_offset_take_the_usual_one_and_are_reported():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u); put(game, self + 4u, 2u); const u32 x = u8_at(game, self + 4u);"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32"}
+    assert any("Object_08940000 +0x4: two widths" in line for line in t.report)
+
+
+def test_a_float_also_moved_as_a_word_is_a_float():
+    t = types(function(A, ["self"], "put(game, self + 4u, 0u); const u32 x = word(game, self + 4u); put_float(game, self + 4u, 1.0f);"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "float"} and not t.report
+
+
+def test_a_field_that_overlaps_another_is_reported():
+    t = types(function(A, ["self"], "put(game, self + 4u, 1u); put(game, self + 4u, 1u); put16(game, self + 6u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32"}
+    assert any("+0x6 is inside +0x4" in line for line in t.report)
+
+
+def test_a_pointer_that_walks_several_arrays_at_once_is_no_object():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 row = self + i * 4u;\nput_float(game, row + 0x10u, 1.0f);\nput(game, row + 0x20u, 1u);\n}"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: "float[4]", 0x20: "u32[4]"}
+    assert t.local(A, "row") is None
+
+
+VECTOR = function(B, ["v"], "put_float(game, v, 1.0f); put_float(game, v + 4u, 1.0f); put_float(game, v + 8u, 1.0f);")
+FLOAT = function(C, ["out"], "put_float(game, out, 1.0f);")
+
+
+def test_objects_are_not_joined_by_a_vector_they_have_inside():
+    t = types(function(A, ["self"], "put(game, self + 0x10u, 1u); func_08940100(game, self);"), function(D, ["other"], "put_float(game, other + 0x10u, 1.0f); func_08940100(game, other); func_08940100(game, other + 0x20u);"), VECTOR)
+    assert t.parameter(A, 0) != t.parameter(D, 0) and t.parameter(B, 0) == "Vector3"
+    assert kinds(t, t.parameter(A, 0)) == {0: "Vector3", 0x10: "u32"} and kinds(t, t.parameter(D, 0)) == {0: "Vector3", 0x10: "float", 0x20: "Vector3"}
+
+
+def test_a_list_of_numbers_that_is_kept_as_a_pointer_is_not_the_object_it_starts():
+    t = types(function(A, ["self"], "put_float(game, self + 0x10u, 1.0f); put(game, self + 0x14u, 1u); func_08940100(game, self + 0x20u, self);"),
+              function(B, ["curve", "list"], "put(game, curve + 4u, list);"),
+              function(C, ["curve"], "for (u32 i = 0u; i < u8_at(game, curve); ++i) put_float(game, word(game, curve + 4u) + i * 4u, 1.0f);"),
+              function(D, ["owner"], "func_08940200(game, owner + 0x40u); func_08940100(game, owner + 0x40u, owner + 0x80u);"))
+    curve = t.parameter(B, 0)
+    assert kinds(t, curve) == {0: "u8", 4: "*float"} and t.parameter(B, 1) == "float"
+    assert kinds(t, t.parameter(A, 0)) == {0: "float", 0x10: "float", 0x14: "u32", 0x20: curve}
+
+
+def test_an_object_that_starts_with_a_small_one_is_not_the_small_one():
+    small = function(B, ["curve"], "put8(game, curve, 1u); put(game, curve + 8u, 0u);")
+    t = types(small, function(A, ["self"], "func_08940100(game, self + 0x20u); func_08940100(game, self + 0x2Cu);"),
+              function(C, ["engine"], "func_08940100(game, engine); put_float(game, engine + 0x40u, 1.0f);"),
+              function(D, ["curve"], "func_08940100(game, curve);"))
+    curve = t.parameter(B, 0)
+    assert curve == t.parameter(D, 0) and kinds(t, curve) == {0: "u8", 8: "u32"}
+    assert kinds(t, t.parameter(C, 0)) == {0: curve, 0x40: "float"}
+    assert kinds(t, t.parameter(A, 0)) == {0x20: curve, 0x2C: curve} and not t.report
+
+
+def test_a_pointer_that_moves_along_stays_a_pointer_to_the_same():
+    t = types(function(A, ["text"], "u32 at = text;\nwhile (u8_at(game, at) != 0u) {\nat = at + 1u;\n}\nat = at + 1u;\nput8(game, at, 1u);"))
+    assert t.parameter(A, 0) == t.local(A, "at") == "u8" and not t.report
+
+
+def test_a_struct_of_bytes_is_as_big_as_its_bytes():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 entry = word(game, self + 4u) + (i << 1);\nput8(game, entry, 0u);\nput(game, self + 8u, s8_at(game, entry + 1u));\n}"))
+    assert t.classes[t.local(A, "entry")].bytes == 2 and not t.report
+
+
+def test_a_number_is_no_object():
+    t = types(function(A, ["self"], "const u32 count = word(game, self + 4u);\nu32 next = count + 1u;\nput(game, self + 4u, next);"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32"} and len(t.classes) == 1 and not t.report
+
+
+def test_a_named_element_belongs_to_the_array():
+    use = function(B, ["axle"], "put_float(game, axle + 4u, 1.0f);")
+    loop = "for (u32 i = 0u; i < 2u; ++i) {\nput_float(game, self + 0x60u + i * 0x18u + 8u, 1.0f);\n}\n"
+    t = types(function(A, ["self"], loop + "func_08940100(game, self + 0x60u); func_08940100(game, self + 0x78u);"), use)
+    assert kinds(t, t.parameter(A, 0)) == {0x60: t.parameter(B, 0) + "[2]"} and kinds(t, t.parameter(B, 0)) == {4: "float", 8: "float"}
+    walk = "for (u32 i = 0u; i < 2u; ++i) func_08940100(game, self + 0x60u + i * 0x18u);\n"
+    t = types(function(A, ["self"], walk + "func_08940100(game, self + 0x90u); put_float(game, self + 0x7Cu, 0.0f);"), use)
+    assert kinds(t, t.parameter(A, 0)) == {0x60: t.parameter(B, 0) + "[3]"} and not t.report
+
+
+def test_a_kind_by_hand_makes_room_for_what_follows():
+    source = function(A, ["self", "n"], "for (u32 i = 0u; i < 10u; ++i) put_float(game, self + 8u + i * 4u, 1.0f);\nput(game, self + 0x40u, 1u);")
+    t = types(source, hand="kind\t08940000.0\t0x8\tfloat[2]\tthe loop has a break after two\n")
+    assert kinds(t, t.parameter(A, 0)) == {8: "float[2]", 0x40: "u32"}
+
+
+def test_a_pointer_to_the_first_element_is_a_pointer_to_an_element():
+    t = types(function(A, ["self"], "const u32 all = word(game, self + 4u);\nfor (u32 i = 0u; i < 4u; ++i) {\nconst u32 one = all + i * 0x38u;\nput_float(game, one + 8u, 1.0f);\nfunc_08940100(game, all);\n}"),
+              function(B, ["all"], "for (u32 i = 0u; i < 4u; ++i) put(game, all + i * 0x38u + 0x10u, 0u);"))
+    one = t.local(A, "one")
+    assert t.local(A, "all") == t.parameter(B, 0) == one and kinds(t, one) == {8: "float", 0x10: "u32"}
+    assert kinds(t, t.parameter(A, 0)) == {4: "*" + one} and t.classes[one].bytes == 0x38
+
+
+def test_an_unnamed_element_takes_the_fields_that_are_used_by_name():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 2u; ++i) put(game, self + i * 0x20u + 0x10u, 0u);\nput_float(game, self + 0x14u, 1.0f);\nput_float(game, self + 0x34u, 1.0f);"))
+    name = t.parameter(A, 0)
+    assert kinds(t, name) == {0x10: name + "_10[2]"} and kinds(t, name + "_10") == {0: "u32", 4: "float"}
+
+
+def test_an_array_is_as_long_as_the_loop_around_it():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 10u; ++i) put(game, self + 0x40u + i * 4u, 0u);\nfor (u32 i = 0u; i < 2u; ++i) put_float(game, self + 0x10u + i * 4u, 1.0f);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: "float[2]", 0x40: "u32[10]"}
+
+
+def test_an_array_of_unknown_length_reaches_the_next_field():
+    t = types(function(A, ["self", "i"], "const u32 wheel = self + 0x10u + i * 0x20u;\nput_float(game, wheel + 4u, 1.0f);\nput(game, self + 0x90u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: t.local(A, "wheel") + "[4]", 0x90: "u32"}
+
+
+def test_a_length_by_hand_takes_the_fields_inside():
+    source = function(A, ["self", "i"], "const u32 wheel = self + 0x10u + i * 0x20u;\nput_float(game, wheel + 4u, 1.0f);\nput(game, self + 0x58u, 1u);\n"
+                                        "put_float(game, self + 0xA0u, 1.0f);\nput_float(game, self + 0xA4u, 1.0f);")
+    t = types(source, hand="kind\t08940000.0\t0x10\t[4]\tfour wheels\nkind\t08940000.0\t0xA0\tfloat[3]\ta position\n")
+    assert kinds(t, t.parameter(A, 0)) == {0x10: t.local(A, "wheel") + "[4]", 0xA0: "float[3]"}
+    assert kinds(t, t.local(A, "wheel")) == {4: "float", 8: "u32"} and t.path(t.parameter(A, 0), 0xA4) == ("fA0[1]", "float")
+
+
+def test_elements_that_no_pointer_names_get_a_struct():
+    t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nput(game, self + i * 8u + 0x10u, 0u);\nput_float(game, self + i * 8u + 0x14u, 1.0f);\n}\nput(game, self + 0x30u, 1u);"))
+    name = t.parameter(A, 0)
+    assert kinds(t, name) == {0x10: name + "_10[4]", 0x30: "u32"} and kinds(t, name + "_10") == {0: "u32", 4: "float"}
+    assert t.path(name, 0x1C) == ("f10[1].f4", "float") and not t.report
+
+
+def test_each_number_of_a_vector_goes_to_a_function_that_writes_one():
+    t = types(function(A, ["self", "v"], "func_08940200(game, v); func_08940200(game, v + 4u); func_08940100(game, v); func_08940100(game, word(game, self + 4u));"), VECTOR, FLOAT)
+    assert t.parameter(C, 0) == "float" and t.parameter(A, 1) == "Vector3"
+    assert kinds(t, t.parameter(A, 0)) == {4: "*Vector3"}
+
+
+def test_a_helper_of_the_file_passes_the_object_on():
+    helper = "namespace {\nfloat half(Game &game, u32 object) {\n    return float_at(game, object + 8u) * 0.5f;\n}\n}  // namespace\n"
+    t = types(helper, function(A, ["self"], "put_float(game, self + 4u, half(game, self));"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "float", 8: "float"}
+
+
+def test_a_helper_nobody_here_calls_says_nothing():
+    helper = "namespace {\nvoid other(Game &game, u32 object) {\n    func_08940000(game, object);\n    put(game, object + 8u, 1u);\n}\n}  // namespace\n"
+    t = types(helper, function(A, ["self"], "put(game, self + 4u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {4: "u32"}
+
+
+def test_the_stack_is_no_object():
+    t = types(function(A, ["self"], "Frame frame(game, 0x10u);\nconst u32 at = frame.at(4u);\nput(game, at, 1u); put(game, frame.at(8u), word(game, self + 4u));"))
+    assert t.local(A, "at") is None and kinds(t, t.parameter(A, 0)) == {4: "u32"}
+
+
+HAND = """# comment
+name\t08940000.0\tCar\tits string says so
+field\t08940000.0\t0x14\tspeed\tthe HUD shows it
+kind\t08940000.0\t0x18\tbe16\tswapped on read
+size\t08940000.0\t0x40\tthe allocation asks for it
+"""
+
+
+def test_names_and_sizes_by_hand():
+    t = types(function(A, ["self"], "put_float(game, self + 0x14u, 1.0f); put16(game, self + 0x18u, 1u);"), hand=HAND)
+    assert t.parameter(A, 0) == "Car" and t.classes["Car"].bytes == 0x40
+    assert t.classes["Car"].fields[0x14].name == "speed" and t.classes["Car"].fields[0x18].kind == "be16"
+
+
+def test_a_join_and_a_split_by_hand():
+    source = [function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u);"), function(C, ["self"], "put(game, self + 0xCu, 1u);")]
+    t = types(*source, hand="split\t08940100.0\tother\njoin\t08940000.0\t08940200.0\tsame\n")
+    assert t.parameter(A, 0) == t.parameter(C, 0) != t.parameter(B, 0)
+
+
+@pytest.mark.parametrize(("line", "error"), [
+    ("name\t08940000.0\tCar", "reason"),
+    ("paint\t08940000.0\tCar\tred", "paint"),
+    ("join\t08940000.0\t08940100.0\tsame", "already"),
+    ("split\t08940000.0\tcalled by nobody", "nothing"),
+    ("name\t08940500.0\tCar\tits string", "08940500"),
+    ("field\t08940000.0\t0x40\tspeed\tthe HUD", "0x40"),
+    ("size\t08940000.0\t0x4\ttoo small", "0x4"),
+])
+def test_a_wrong_line_by_hand_is_an_error(line, error):
+    with pytest.raises(ValueError, match=error):
+        types(function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u);"), hand=line + "\n")
+
+
+def test_the_table_goes_to_a_file_and_back(tmp_path):
+    t = types(function(A, ["self"], "const u32 state = word(game, self + 8u);\nput(game, state + 4u, 1u); func_08940100(game, self + 0x20u);"), function(B, ["part"], "put_float(game, part + 8u, 1.0f);", "Word"))
+    path = tmp_path / "types.tsv"
+    path.write_text(write_table(t))
+    again = load_types(path)
+    assert again.classes == t.classes and again.parameter(A, 0) == t.parameter(A, 0) and again.returned(A) is None
+    assert write_table(again) == write_table(t)
+
+
+def test_nothing_by_hand():
+    assert parse_hand("") == Hand()
+
+
+def pointer_section(at: int, *words: int) -> Rodata:
+    """A read-only section of runtime code addresses (0 = no pointer) at a runtime address."""
+    start = at - LOAD_BASE
+    image = b"".join(struct.pack("<I", word - LOAD_BASE if word else 0) for word in words)
+    return Rodata([(start, len(image), 0)], {start + 4 * i: 2 for i, word in enumerate(words) if word}, [0], image)
+
+
+def test_the_method_tables_that_the_sources_store():
+    rodata = pointer_section(0x08CC0000, 0, A, B, 0, C, A)
+    source = function(D, ["self"], "put(game, self, 0x08CC0000u);\nput(game, self + 4u, 0x08CC0010u);")
+    assert method_tables({"a.cpp": source}, rodata) == {0x08CC0000: [A, B], 0x08CC0010: [C, A]}
+    assert method_tables({"a.cpp": function(D, ["self"], "put(game, self, 0x08CC0000u);\nput(game, self, 0x08CC0008u);")}, rodata) == {0x08CC0000: [A], 0x08CC0008: [B]}
+
+
+@pytest.fixture
+def repository(tmp_path, monkeypatch):
+    def git(*arguments):
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *arguments], check=True, capture_output=True, text=True).stdout.strip()
+
+    (tmp_path / "src/game").mkdir(parents=True)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "src/game/a.cpp").write_text(function(A, ["self"], "put(game, self + 4u, 1u);") + function(D, ["other"], "put(game, other, 1u);"))
+    (tmp_path / "src/game/b.cpp").write_text(function(0x08990000, ["self"], "put(game, self + 8u, 1u);"))
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "sources")
+    (tmp_path / "config/types_by_hand.tsv").write_text(f"block\t{A:08X}\t{D:08X}\t{git('rev-parse', 'HEAD')}\tthe pilot\nname\t{A:08X}.0\tThing\tits string\n")
+    monkeypatch.setattr(types_tool, "ROOT", tmp_path)
+    return tmp_path
+
+
+def test_the_table_of_a_block_at_its_commit(repository, capsys):
+    table = repository / "config/types.tsv"
+    assert types_tool.main(["--check"]) == 1 and "out of date" in capsys.readouterr().err
+    (repository / "src/game/a.cpp").write_text("// rewritten since\n")
+    assert types_tool.main([]) == 0 and types_tool.main(["--check"]) == 0
+    assert set(load_types(table).classes) == {"Thing"} and "1 structs, 1 fields" in capsys.readouterr().out
+    assert types_tool.main(["--report"]) == 0
+    table.write_text(table.read_text().replace("u32", "s32"))
+    assert types_tool.main(["--check"]) == 1
+
+
+def test_the_table_of_this_repository_is_up_to_date():
+    if not (types_tool.ROOT / "extracted/EBOOT.elf").exists():
+        pytest.skip("needs extracted/EBOOT.elf (tools.extract)")
+    assert types_tool.main(["--check"]) == 0
