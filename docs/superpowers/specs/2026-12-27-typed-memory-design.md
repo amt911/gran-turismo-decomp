@@ -128,6 +128,32 @@ It is a success if:
 
 If work by hand is more than a quarter of the functions, the approach is reviewed before going on.
 
+### Results (2026-12-27)
+
+| Criterion | Asked | Got |
+| --- | --- | --- |
+| Accesses that are fields, all checked | 75 % | 79.0 % (5,525 of 6,991) |
+| Known fields by name | position, orientation, speed, velocity, throttle, brake | those, and roll rate, mass, wheel base, track, width, height |
+| Differences in routes and scenes | none | none new: eleven scenes and nine routes against the original |
+| Functions needing work by hand | under a quarter | under 2 %: 3 of 595 prepared by hand, 5 lines that correct a type (28 more only give names) |
+
+- **What is left plain** (1,466 accesses): the function's own stack 609, globals 494, an address computed in another way 142, an offset computed at run
+  time 122, no field there 99. No access was converted by hand.
+- **Identical instructions**: of the 1,377 functions in the files that changed, 1,115 (59 % of those in the block) compile to the same instructions, 83 to
+  the same ones in another order and 179 to others. The last two groups were compared with the original by random inputs; the ones that differ do so in
+  the old form too, or were corrected apart (#1631).
+- **What the running game showed**: seven race routes gave the class of 78 parameters of the block. It joined pieces of one class (331 structs
+  became 316) and kept apart two twin classes that a shared C++ helper had joined.
+- **The plain form** gives the same memory, frames and saves as the checked one in three routes (514 files). That comparison found a fault that nothing else
+  could see (`bits(a) = bits(b)` stored nothing, FINDINGS). It saves 0.7 % of the CPU time of a race: only the physics is typed, and its checks were cheap.
+
+**The rest of the game**, from a trial conversion of everything: 153,552 accesses, 70.6 % of them become fields without help, and 670 places to look at by
+hand. Machine time: the comparison of instructions 45 minutes, random inputs for the functions that change 5 to 9 hours, and a full verdict (about 5 hours) for each
+PR, because the structs are headers. Few large PRs, then: four to six.
+
+Before the rest, two checks of the pilot go into the tools: the place of every field in the plain form (2,070 assertions, made by a script here) and
+the comparison of memory between both forms on three routes.
+
 ## Risks
 
 - **A wrong struct that still works.** Two classes joined by mistake read the right addresses with the wrong names. The game behaves the same, but the code
