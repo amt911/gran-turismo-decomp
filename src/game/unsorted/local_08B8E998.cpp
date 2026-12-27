@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08B8E998u, func_08B8E998, Void, (Game &game, u32 vector, u32 count
 }
 
 // Reserves room for `count` 8-byte elements in the vector.
-GT_FUNCTION(0x08BA8600u, func_08BA8600, Word, (Game &game, u32 vector, u32 count)) {
+GT_FUNCTION(0x08BA8600u, func_08BA8600, Word, (Game &game, Ptr<Object_08BA7D2C> vector, u32 count)) {
     return vector_reserve(
         game, vector, count, 0x08CA0708u,
         [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA7FD4(g, first, last, out); },

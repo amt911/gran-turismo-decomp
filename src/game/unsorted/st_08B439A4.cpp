@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B439A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -52,24 +54,24 @@ using namespace structured;
 using namespace st_08B439A4;
 
 // Finds the id with the largest key in the list of the object's +0x8DC block; when virtual +0x90 returns that id, goes on to 0x08B437C0.
-GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, Ptr<Object_08B08450> object)) {
     {
         Frame frame(game, 0x10u);
         u32 best_id = 0u;
         u32 answer = 0u;
-        u32 node = func_08B3F3C8(game, object + 0x8DCu);
+        Ptr<Object_08B439A4_node> node = func_08B3F3C8(game, address_of(object->f8DC));
         if (node == 0u) {
             answer = call_virtual(game, object, 0x90u, {object}).v0;
         } else {
             u32 best_key = 0u;
             u32 candidate = 0u;
-            u32 item = 0u;
+            Ptr<Object_08B439A4_item> item = 0u;
             do {
-                item = word(game, node);
-                const u32 key = u16_at(game, item + 2u);
-                node = word(game, node + 8u);
+                item = node->f0;
+                const u32 key = item->f2;
+                node = node->f8;
                 if (best_key < key) {
-                    candidate = u16_at(game, item);
+                    candidate = item->f0;
                     best_key = key;
                 }
             } while (node != 0u);
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, u32 object)) {
 }
 
 // Builds a request on the stack from a1-a3 and hands it, with a local address, to the virtual +0xB0 of the object a0.
-GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, u32 object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, Ptr<Object_08B48258> object, u32 first, Ptr<u8> second, u32 third)) {
     Frame frame(game, 0x570u);
     const u32 address = frame.at(0u);
     const u32 request = frame.at(0x18u);
@@ -91,8 +93,8 @@ GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, u32 object, u32 first
     put(game, frame.at(0x2Cu), first);
     func_08B47AE8(game, request, second, third);
     func_08B3FA98(game, address);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0xB0u);
+    const Ptr<Object_08B48258_table> table = object->f0;
+    const u32 method = table->fB0;
     const u32 data = func_08B47BC0(game, request, 0u);
     const u32 size = func_08B47BB4(game, request);
     // v0 is still the size when the virtual starts, which an empty one gives back.

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B5.hpp"
+#include "gt/types/08C2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B5.hpp"
@@ -30,24 +33,24 @@ u32 compare(Game &game, u32 owner, u32 result, u32 argv, u32 first, u32 second) 
 
 } // namespace
 
-GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, u32 map, u32 key)) {
+GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, Ptr<Object_08C28918> map, Ptr<Object_08C28918_3> key)) {
     Frame frame(game, 0x60u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
-    const u32 result_ref = sp(0x0u);
-    const u32 argv = sp(0xCu);
-    const u32 flag_slot = sp(0x8u);
+    const Ptr<Object_08808608> result_ref = sp(0x0u);
+    const Ptr<Object_08C28AC0_argv> argv = sp(0xCu);
+    const Ptr<Object_08C28AC0_flag_slot> flag_slot = sp(0x8u);
 
     put(game, sp(0x20u), 0u);
     put(game, sp(0x24u), 0u);
-    u32 parent = map + 4u;
-    u32 node = word(game, map + 8u);
+    Ptr<Object_08B5F174> parent = address_of(map->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
     u32 inserted = 1u;
     bool descend_done = false;
     if (node != 0u) {
         u32 answer;
         for (;;) {
-            answer = compare(game, word(game, map), result_ref, argv, key, node + 0x10u) & 0xFFu;
-            const u32 next = word(game, node + (answer == 0u ? 0xCu : 0x8u));
+            answer = compare(game, map->f0, result_ref, argv, key, node + 0x10u) & 0xFFu;
+            const Ptr<Object_08B5F174> next = word(game, node + (answer == 0u ? 0xCu : 0x8u));
             if (next == 0u) break;
             node = next;
         }
@@ -59,8 +62,8 @@ GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, u32 map, u32 ke
     bool need_compare = descend_done;
     if (!descend_done) {
         // Empty map, or a true result on the last step: insert at once when the parent is the leftmost node.
-        if (parent == word(game, map + 0xCu)) {
-            node = func_08C28918(game, map, 0u, parent, key);
+        if (parent == map->f4.f8.f0) {
+            node = func_08C28918(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         } else {
             node = func_08B5F174(game, parent);
@@ -68,16 +71,16 @@ GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, u32 map, u32 ke
         }
     }
     if (need_compare) {
-        const u32 answer = compare(game, word(game, map), result_ref, argv, node + 0x10u, key);
+        const u32 answer = compare(game, map->f0, result_ref, argv, node + 0x10u, key);
         if (answer == 0u) {
             inserted = 0u;
         } else {
-            node = func_08C28918(game, map, 0u, parent, key);
+            node = func_08C28918(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         }
     }
     put8(game, flag_slot, static_cast<u8>(inserted));
-    const u32 flag_word = word(game, flag_slot);
+    const u32 flag_word = flag_slot->f0;
     put(game, sp(0x20u), node);
     put(game, sp(0x24u), flag_word);
     return pair(word(game, sp(0x20u)), word(game, sp(0x24u)));

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B1A9E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -29,10 +32,10 @@ GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
     if (walked != 0u) {
         return;
     }
-    for (u32 node = word(game, kShutdownList); node != 0u; node = word(game, node)) {
-        const u32 entry = word(game, node + 4u);
-        const u32 callback = word(game, entry + 8u);
-        if (callback != 0u) call_pointer(game, callback, {word(game, entry + 0xCu)});
+    for (Ptr<Object_08B1A9E4_node> node = word(game, kShutdownList); node != 0u; node = node->f0) {
+        const Ptr<Object_08B1A9E4_entry> entry = node->f4;
+        const u32 callback = entry->f8;
+        if (callback != 0u) call_pointer(game, callback, {entry->fC});
     }
     const u32 finalizer = word(game, kFinalizer);
     if (finalizer != 0u) {
@@ -43,25 +46,25 @@ GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
 }
 
 // Initialises the 16-byte node at `node`: the rank at +4 is set to `rank`, the links/fields to -1 or 0.
-GT_FUNCTION(0x08B26C84u, func_08B26C84, Void, (Game &game, u32 node, u32 rank)) {
-    put16(game, node + 4u, rank);
-    put16(game, node + 0xAu, 0xFFFFu);
-    put16(game, node + 0xEu, 0u);
-    put(game, node, 0u);
-    put16(game, node + 6u, 0xFFFFu);
-    put16(game, node + 8u, 0xFFFFu);
-    put16(game, node + 0xCu, 0u);
+GT_FUNCTION(0x08B26C84u, func_08B26C84, Void, (Game &game, Ptr<Object_08B26C84> node, u32 rank)) {
+    node->f4 = rank;
+    node->fA = 0xFFFFu;
+    node->fE = 0u;
+    node->f0 = 0u;
+    node->f6 = 0xFFFFu;
+    node->f8 = 0xFFFFu;
+    node->fC = 0u;
 }
 
 // Clears the object: words +0x4, +0x8, +0xC and the 16 words from +0x10 to +0x4C, then +0x54 = -1 and +0x50 = 0.
 // Returns -1.
-GT_FUNCTION(0x08B2C2E0u, func_08B2C2E0, Word, (Game &game, u32 self)) {
-    put(game, self + 0x4u, 0u);
-    put(game, self + 0x8u, 0u);
-    put(game, self + 0xCu, 0u);
-    for (u32 i = 0u; i < 16u; ++i) put(game, self + 0x10u + 4u * i, 0u);
-    put(game, self + 0x54u, 0xFFFFFFFFu);
-    put(game, self + 0x50u, 0u);
+GT_FUNCTION(0x08B2C2E0u, func_08B2C2E0, Word, (Game &game, Ptr<Object_08B2C2E0> self)) {
+    self->f4 = 0u;
+    self->f8 = 0u;
+    self->fC = 0u;
+    for (u32 i = 0u; i < 16u; ++i) self->f10[i] = 0u;
+    self->f54 = 0xFFFFFFFFu;
+    self->f50 = 0u;
     return 0xFFFFFFFFu;
 }
 

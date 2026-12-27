@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
@@ -42,31 +44,31 @@ void assign_holder(Game &game, u32 slot, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     Frame frame(game, 0x50u);
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
     if (self + 0x44A0u != temporary) {
-        const u32 first = word(game, self + 0x44A0u);
-        const u32 second = word(game, self + 0x44A4u);
-        const u32 third = word(game, self + 0x44A8u);
-        put(game, self + 0x44A0u, 0u);
-        put(game, self + 0x44A4u, 0u);
-        put(game, self + 0x44A8u, 0u);
+        const Ptr<Object_088E884C_1> first = self->f44A0.f0;
+        const u32 second = self->f44A0.f4;
+        const u32 third = self->f44A0.f8;
+        self->f44A0.f0 = 0u;
+        self->f44A0.f4 = 0u;
+        self->f44A0.f8 = 0u;
         put(game, frame.at(0x0Cu), third);
         put(game, frame.at(0x04u), first);
         put(game, frame.at(0x08u), second);
         func_08B8FE44(game, first, second, frame.at(0x01u));
         const u32 begin = word(game, frame.at(0x04u));
         if (begin != 0u) gt_libc_free(game, begin);
-        func_08B90024(game, self + 0x44A0u, temporary);
+        func_08B90024(game, address_of(self->f44A0), temporary);
         answer = word(game, frame.at(0x1Cu));
-        put(game, self + 0x44ACu, answer);
+        self->f44A0.fC = answer;
         assign_holder(game, self + 0x44B0u, word(game, frame.at(0x20u)));
         answer_2 = word(game, frame.at(0x24u));
-        put(game, self + 0x44B4u, answer_2);
+        self->f44A0.f14 = answer_2;
         assign_holder(game, self + 0x44B8u, word(game, frame.at(0x28u)));
     }
     release_holder(game, word(game, frame.at(0x28u)));
@@ -74,7 +76,7 @@ GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, u32 self)) {
     func_08B8FE44(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0x00u));
     const u32 begin = word(game, frame.at(0x10u));
     if (begin != 0u) gt_libc_free(game, begin);
-    func_0896275C(game, self + 0x4490u);
+    func_0896275C(game, address_of(self->f4490));
 }
 
 } // namespace gt::game

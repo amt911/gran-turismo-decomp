@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0881.hpp"
+#include "gt/types/0882.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
@@ -34,9 +36,9 @@ GT_FUNCTION(0x088185F4u, MCalendar_getEventSize, Word, (Game &game, u32 a0, u32)
     {
         const u32 out = a0;
         const u32 object = produce(game, 0x08817FCCu, frame.at(4u), 0x08C98D6Cu);
-        const u32 record = func_08817A54(game, object);
+        const Ptr<Object_088185F4_record> record = func_08817A54(game, object);
         gt_core_holder_destroy(game, frame.at(4u));
-        adhoc_new_integer_object(game, frame.at(0u), word(game, record + 0x10u));
+        adhoc_new_integer_object(game, frame.at(0u), record->f10);
         {
             u32 temporary = frame.at(0u);
             if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
@@ -50,10 +52,10 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
-        const u32 record = func_0881B068(game, object);
+        const Ptr<Object_0881B068> object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
+        const Ptr<Object_0881D87C_record> record = func_0881B068(game, object);
         gt_core_holder_destroy(game, frame.at(4u));
-        adhoc_new_integer_object(game, frame.at(0u), word(game, record + 4u));
+        adhoc_new_integer_object(game, frame.at(0u), record->f4);
         {
             u32 temporary = frame.at(0u);
             if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
@@ -69,8 +71,8 @@ GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 a0, u32)
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
-        const u32 member = word(game, object + 0x14u);
+        const Ptr<Object_088258D4_object> object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
+        const Ptr<Object_0885BDA8> member = object->f14;
         gt_core_holder_destroy(game, frame.at(4u));
         const u32 value = func_0885BDA8(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
@@ -87,8 +89,8 @@ GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 a0, u32))
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
-        const u32 member = word(game, object + 0x14u);
+        const Ptr<Object_08825AE8_object> object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
+        const Ptr<Object_0885BF5C> member = object->f14;
         gt_core_holder_destroy(game, frame.at(4u));
         const u32 value = func_0885D010(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
@@ -105,8 +107,8 @@ GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 a0,
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
-        const u32 member = word(game, object + 0x14u);
+        const Ptr<Object_0882629C_object> object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
+        const Ptr<Object_0885BCC0> member = object->f14;
         gt_core_holder_destroy(game, frame.at(4u));
         const u32 value = func_0885BCC0(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
@@ -123,8 +125,8 @@ GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
-        const u32 member = word(game, object + 0x14u);
+        const Ptr<Object_08826328_object> object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
+        const Ptr<Object_0885BD24> member = object->f14;
         gt_core_holder_destroy(game, frame.at(4u));
         const u32 value = RaceOperator_get_current_series_race_number(game, member);
         adhoc_new_integer_object(game, frame.at(0u), value);
@@ -141,8 +143,8 @@ GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
-        const u32 member = word(game, object + 0x14u);
+        const Ptr<Object_088263B4_object> object = produce(game, 0x088248E4u, frame.at(4u), 0x08C99B4Cu);
+        const Ptr<Object_0885BD30> member = object->f14;
         gt_core_holder_destroy(game, frame.at(4u));
         const u32 value = RaceOperator_get_max_series_race(game, member);
         adhoc_new_integer_object(game, frame.at(0u), value);
@@ -159,7 +161,7 @@ GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 a0, u32)) {
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
+        const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
         put(game, frame.at(4u), func_08968A38(game, object));
         func_08A76AAC(game, frame.at(8u), frame.at(4u));
         {
@@ -181,7 +183,7 @@ GT_FUNCTION(0x0896DA20u, func_0896DA20, Word, (Game &game, u32 a0, u32)) {
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
+        const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
         put(game, frame.at(4u), func_08965BCC(game, object));
         func_08A76AAC(game, frame.at(8u), frame.at(4u));
         {
@@ -201,7 +203,7 @@ GT_FUNCTION(0x0896DAACu, func_0896DAAC, Word, (Game &game, u32 a0, u32)) {
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
+        const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
         put(game, frame.at(4u), func_08968A98(game, object));
         func_08A76AAC(game, frame.at(8u), frame.at(4u));
         {
@@ -221,7 +223,7 @@ GT_FUNCTION(0x089C0008u, MMovieFace_getCurrentPts, Word, (Game &game, u32 a0, u3
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);
+        const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);
         const u64 value = func_089BF2A0(game, object);
         func_08A83160(game, frame.at(4u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
         {

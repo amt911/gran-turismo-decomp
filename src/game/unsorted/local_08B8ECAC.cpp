@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
@@ -35,7 +36,7 @@ GT_FUNCTION(0x08B8ECACu, func_08B8ECAC, Void, (Game &game, u32 begin, u32 end, u
     release_reference_range(game, begin, end, a2);
 }
 
-GT_FUNCTION(0x08BA8FB0u, func_08BA8FB0, Void, (Game &game, u32 begin, u32 end, u32 a2)) {
+GT_FUNCTION(0x08BA8FB0u, func_08BA8FB0, Void, (Game &game, Ptr<Object_08BA8FB0> begin, Ptr<Object_08BA8D90_1> end, u32 a2)) {
     release_reference_range(game, begin, end, a2);
 }
 

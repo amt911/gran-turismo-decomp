@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -202,7 +205,7 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     Single suspension_sum = 0.0f;
     s32 suspension_count = 0;
     for (s32 index = 0; index < 2; ++index) {
-        suspension_sum = Single(Ptr<Wheel>(func_08955300(game, car, static_cast<u32>(index)))->f28) + suspension_sum;
+        suspension_sum = Single(Ptr<Object_08952B68_given>(func_08955300(game, car, static_cast<u32>(index)))->f28) + suspension_sum;
         ++suspension_count;
     }
     // 0x08952F1C: the speed word is read before the two calls below (f20).
@@ -244,8 +247,8 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
             Single angle = 0.0f;
             if (variant == 1u) {
                 const Single radius = Single(constants->f6DC);
-                const Single dx = pd(Single(constants->velocity[1u]), radius);
-                const Single dy = pd(Single(constants->velocity[0u]), radius);
+                const Single dx = pd(Single(constants->velocity.f0[1u]), radius);
+                const Single dy = pd(Single(constants->velocity.f0[0u]), radius);
                 const Single distance = pa(pm(x, x), pm(y, y));
                 const Single numerator = pm(pm(radius, kNegativeTwo), ps(pm(x, dx), pm(y, dy)));
                 const Single arm = ps(Single(constants->f6C8),
@@ -541,9 +544,9 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
                     }
                 }
             }
-            const Ptr<Object_08952B68_row> row = params + (selected != 0u ? 4u : 0u);
-            Single above = single_at(game, row + 0x88u);
-            Single below = single_at(game, row + 0x70u);
+            const Ptr<Object_08952B68_row_v2> row = params + (selected != 0u ? 4u : 0u);
+            Single above = Single(row->f88);
+            Single below = Single(row->f70);
             const Single decay = pm(steer, saved_524);
             put(game, frame.at(0x30u), params->fA0);
             const s32 code = static_cast<s32>(params->fA0);
@@ -605,13 +608,13 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
                 }
             }
             if (action == 1) {
-                above = single_at(game, row + 0x98u);
-                below = single_at(game, row + 0x80u);
+                above = Single(row->f98);
+                below = Single(row->f80);
                 force = pm(helper_scale, chosen) + force;  // clang swapped the original's addss operands
                 chosen = pm(force, rate);
             } else if (action == 2) {
-                above = single_at(game, row + 0x90u);
-                below = single_at(game, row + 0x78u);
+                above = Single(row->f90);
+                below = Single(row->f78);
                 force = force - chosen;
                 chosen = pm(force, rate);
             }

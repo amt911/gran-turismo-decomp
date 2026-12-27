@@ -13,6 +13,7 @@
 // wants, say, every race endless or without collisions can force the value in the setter (or in the
 // getter, for races the scripts don't configure). Keep the original behaviour for the differential gate
 // and make such changes opt-in.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/race_parameter.hpp"
@@ -57,7 +58,7 @@ void set_boost_param(Game &game, u32 handle, u32 side, u32 value, u32 number) {
 } // namespace
 
 // Script attribute race_type: stores the low bits of value.
-GT_FUNCTION(0x088D5A24u, RaceParameter_set_race_type, Void, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x088D5A24u, RaceParameter_set_race_type, Void, (Game &game, Ptr<Object_08861CB0_1> handle, u32 value)) {
     data(game, handle).race_type() = static_cast<u16>(value);
 }
 
@@ -67,7 +68,7 @@ GT_FUNCTION(0x088D62FCu, RaceParameter_race_type, Word, (Game &game, u32 handle)
 }
 
 // Script attribute start_type: stores the low bits of value.
-GT_FUNCTION(0x088D5A14u, RaceParameter_set_start_type, Void, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x088D5A14u, RaceParameter_set_start_type, Void, (Game &game, Ptr<Object_08861CB0_1> handle, u32 value)) {
     data(game, handle).start_type() = static_cast<u16>(value);
 }
 
@@ -77,7 +78,7 @@ GT_FUNCTION(0x088D6358u, RaceParameter_start_type, Word, (Game &game, u32 handle
 }
 
 // Script attribute complete_type: stores the low bits of value.
-GT_FUNCTION(0x088D5A04u, RaceParameter_set_complete_type, Void, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x088D5A04u, RaceParameter_set_complete_type, Void, (Game &game, Ptr<Object_08861CB0_1> handle, u32 value)) {
     data(game, handle).complete_type() = static_cast<u16>(value);
 }
 
@@ -92,7 +93,7 @@ GT_FUNCTION(0x088D59F4u, RaceParameter_set_finish_type, Void, (Game &game, u32 h
 }
 
 // Script attribute race_limit_laps: stores the low bits of value.
-GT_FUNCTION(0x088D5AB8u, RaceParameter_set_race_limit_laps, Void, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x088D5AB8u, RaceParameter_set_race_limit_laps, Void, (Game &game, Ptr<Object_08861CB0_1> handle, u32 value)) {
     data(game, handle).race_limit_laps() = static_cast<u16>(value);
 }
 
@@ -144,27 +145,27 @@ GT_FUNCTION(0x088D5DF8u, RaceParameter_over_entry_max, Word, (Game &game, u32 ha
 }
 
 // Script attribute course_layout_no.
-GT_FUNCTION(0x088D4C6Cu, RaceParameter_course_layout_no, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4C6Cu, RaceParameter_course_layout_no, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return data(game, handle).course_layout_no();
 }
 
 // Script attribute lucky_slot_id, read back signed.
-GT_FUNCTION(0x088D4C84u, RaceParameter_lucky_slot_id, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4C84u, RaceParameter_lucky_slot_id, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return sign_extended(data(game, handle).lucky_slot_id());
 }
 
 // Script attribute penalty_level: stores the low bits of value.
-GT_FUNCTION(0x088D4CC4u, RaceParameter_set_penalty_level, Void, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x088D4CC4u, RaceParameter_set_penalty_level, Void, (Game &game, Ptr<Object_08861CB0_1> handle, u32 value)) {
     data(game, handle).penalty_level() = static_cast<s8>(value);
 }
 
 // Script attribute penalty_level, read back signed.
-GT_FUNCTION(0x088D4CB8u, RaceParameter_penalty_level, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4CB8u, RaceParameter_penalty_level, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return sign_extended(data(game, handle).penalty_level());
 }
 
 // Script attribute grid_sort_type, read back signed.
-GT_FUNCTION(0x088D4CDCu, RaceParameter_grid_sort_type, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4CDCu, RaceParameter_grid_sort_type, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return sign_extended(data(game, handle).grid_sort_type());
 }
 
@@ -199,7 +200,7 @@ GT_FUNCTION(0x088D4D14u, RaceParameter_delay_start_second, Word, (Game &game, u3
 }
 
 // Script flag auto_start_with_session: 1 when the byte is set.
-GT_FUNCTION(0x088D4BFCu, RaceParameter_auto_start_with_session, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4BFCu, RaceParameter_auto_start_with_session, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return nonzero(data(game, handle).auto_start_with_session());
 }
 
@@ -209,7 +210,7 @@ GT_FUNCTION(0x088D4C9Cu, RaceParameter_online_on, Word, (Game &game, u32 handle)
 }
 
 // Script flag endless: 1 when the byte is set.
-GT_FUNCTION(0x088D4C50u, RaceParameter_endless, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4C50u, RaceParameter_endless, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return nonzero(data(game, handle).endless());
 }
 
@@ -219,7 +220,7 @@ GT_FUNCTION(0x088D4D9Cu, RaceParameter_with_ghost, Word, (Game &game, u32 handle
 }
 
 // Script flag disable_collision: 1 when the byte is set.
-GT_FUNCTION(0x088D4DD4u, RaceParameter_disable_collision, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088D4DD4u, RaceParameter_disable_collision, Word, (Game &game, Ptr<Object_08861CB0_1> handle)) {
     return nonzero(data(game, handle).disable_collision());
 }
 

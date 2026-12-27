@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -32,25 +34,25 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // 0x088E59A0(self): each of the members at +4 (only when it exists) and +0 has its virtual slot 0x10 called and its
 // +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
 // 0x38 answered non-zero).
-GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
     Frame frame(game, 0x10u);
-    const u32 second = word(game, self + 4u);
+    const Ptr<Object_088E43D0_helper> second = self->f4;
     if (second != 0u) {
         call_vtable_in_v0(game, second, 0x10u, {second});
-        put(game, word(game, self + 4u) + 0x530u, 0u);
+        self->f4->f530 = 0u;
     }
-    call_virtual(game, word(game, self), 0x10u, {word(game, self)});
-    put(game, word(game, self) + 0x530u, 0u);
-    func_08B08D54(game, word(game, word(game, self) + 0xA8u));
-    func_08B08D84(game, word(game, word(game, self) + 0xA8u), 0u);
-    (void)(0u < call_virtual(game, word(game, self), 0x38u, {word(game, self)}).v0 ? 1u : 0u);
+    call_virtual(game, self->f0, 0x10u, {self->f0});
+    self->f0->f530 = 0u;
+    func_08B08D54(game, self->f0->f28[3u].f8);
+    func_08B08D84(game, self->f0->f28[3u].f8, 0u);
+    (void)(0u < call_virtual(game, self->f0, 0x38u, {self->f0}).v0 ? 1u : 0u);
 }
 
 GT_FUNCTION(0x08A3B2A8u, MMusic_isPausing, Word, (Game &game, u32 a0, u32)) {
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
+        const Ptr<Object_08A3A328> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
         const u32 value = func_08A3A328(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {

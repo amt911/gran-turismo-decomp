@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BB.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -218,31 +219,31 @@ u32 make_record(Game &game, u32 pool, u32 found, const Frame &frame) {
 // record carved from the pool, and that one is cached too). With an empty free chain the record's chunk is refilled by
 // the chunk allocator first, then its chain head becomes the new block. The key is copied in (half at +2, then the two
 // bytes), the block goes on `out` (func_08BB4C74 when the vector is full) and v0 = out.
-GT_FUNCTION(0x08BB5D50u, func_08BB5D50, Void, (Game &game, u32 out, u32 key)) {
+GT_FUNCTION(0x08BB5D50u, func_08BB5D50, Void, (Game &game, Ptr<Object_08BB4C74> out, Ptr<Object_08BB5D50_1> key)) {
     constexpr u32 kRecordClass = 0x10u;
     constexpr u32 kRecordFree = 0x0Cu;
     Frame frame(game, 0x60u);
-    const u32 pool = func_08BB1F48(game);  // no arguments read: a0/a1 stay as the caller's
+    const Ptr<Object_08BB3B64> pool = func_08BB1F48(game);  // no arguments read: a0/a1 stay as the caller's
     put(game, frame.at(4u), 4u);
-    u32 record = word(game, pool + 0x30u);
-    const bool cached = record != 0u && word(game, record + kRecordClass) == 4u;
+    Ptr<Object_08BB3B64> record = pool->f30;
+    const bool cached = record != 0u && record->f10 == 4u;
     if (!cached) {
-        const u32 found = func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u), frame.at(4u), 0x08BB1B40u);
+        const Ptr<Object_08BB5D50_found> found = func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(4u), 0x08BB1B40u);
         record = 0u;
-        if (word(game, pool + 0x28u) != found) {  // a record of that class is already in the array
-            record = word(game, found);
-            if (word(game, record + kRecordClass) != 4u) record = 0u;
+        if (pool->f24.f4 != found) {  // a record of that class is already in the array
+            record = found->f0;
+            if (record->f10 != 4u) record = 0u;
         }
         if (record != 0u) {
-            put(game, pool + 0x30u, record);
+            pool->f30 = record;
         } else {
             record = make_record(game, pool, found, frame);
         }
     }
-    u32 block = 0u;
+    Ptr<Object_08BB5D50_block> block = 0u;
     if (record != 0u) {
         // The original has one copy of the refill per path, each with its own two frame slots.
-        if (word(game, record + kRecordFree) == 0u) {
+        if (record->fC == 0u) {
             if (cached)
                 refill(game, record, frame.at(0x08u), frame.at(0x10u));
             else
@@ -250,16 +251,16 @@ GT_FUNCTION(0x08BB5D50u, func_08BB5D50, Void, (Game &game, u32 out, u32 key)) {
         }
         block = take_block(game, record);
     }
-    put16(game, block + 2u, u16_at(game, key + 2u));
-    put8(game, block, u8_at(game, key));
-    put8(game, block + 1u, u8_at(game, key + 1u));
-    const u32 end = word(game, out + 0x04u);
-    if (end == word(game, out + 0x08u)) {
+    block->f2 = key->f2;
+    block->f0 = key->f0;
+    block->f1 = key->f1;
+    const Ptr<Object_08BB4C74_1> end = out->f4;
+    if (end == out->f8) {
         put(game, frame.at(0u), block);
         func_08BB4C74(game, out, end, frame.at(0u));
     } else {
-        if (end != 0u) put(game, end, block);
-        put(game, out + 0x04u, end + 4u);
+        if (end != 0u) end->f0 = block;
+        out->f4 = end + 4u;
     }
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
@@ -36,8 +38,8 @@ void assign_object(Game &game, u32 slot, u32 object) {
 // 0x088638B0 (a0 = self): resets a set of members — the shared_ptr at +0x44E0 is released, the one at +0x44DC is cleared,
 // six more at +0x44E4..+0x44F8 are assigned the null temporaries the compiler zeroes on the stack, the vector at +0x44FC
 // is cleared through 0x08B90024 with an empty {0, 0} range, and 0x0896275C finishes on self + 0x44CC.
-GT_FUNCTION(0x088638B0u, func_088638B0, Void, (Game &game, u32 self)) {
-    const u32 base = self + 0x44DCu;
+GT_FUNCTION(0x088638B0u, func_088638B0, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
+    const Ptr<Object_088D8CA8_1> base = address_of(self->f44DC);
     Frame frame(game, 0x50u);
     // The stack temporaries the original zeroes in its prologue; the values the body reads are those zeroes.
     put(game, frame.at(4u), 0u);
@@ -51,16 +53,16 @@ GT_FUNCTION(0x088638B0u, func_088638B0, Void, (Game &game, u32 self)) {
     put(game, frame.at(0x2Cu), 0u);
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0x18u), 0u);
-    put(game, base, 0u);
-    release_object(game, word(game, self + 0x44E0u));
-    put(game, self + 0x44E0u, 0u);
-    put(game, base + 8u, word(game, frame.at(0xCu)));
+    base->f0 = 0u;
+    release_object(game, self->f44DC.f4);
+    self->f44DC.f4 = 0u;
+    base->f8 = word(game, frame.at(0xCu));
     assign_object(game, base + 0xCu, word(game, frame.at(0x10u)));
-    put(game, base + 0x10u, word(game, frame.at(0x14u)));
+    base->f10 = word(game, frame.at(0x14u));
     assign_object(game, base + 0x14u, word(game, frame.at(0x18u)));
-    put(game, base + 0x18u, word(game, frame.at(0x1Cu)));
+    base->f18 = word(game, frame.at(0x1Cu));
     assign_object(game, base + 0x1Cu, word(game, frame.at(0x20u)));
-    func_08B90024(game, base + 0x20u, frame.at(0x24u));
+    func_08B90024(game, address_of(base->f20), frame.at(0x24u));
     func_08B8FE44(game, word(game, frame.at(0x24u)), word(game, frame.at(0x28u)), frame.at(0u));
     const u32 buffer = word(game, frame.at(0x24u));
     if (buffer != 0u) gt_libc_free(game, buffer);
@@ -68,7 +70,7 @@ GT_FUNCTION(0x088638B0u, func_088638B0, Void, (Game &game, u32 self)) {
     release_object(game, word(game, frame.at(0x18u)));
     release_object(game, word(game, frame.at(0x10u)));
     release_object(game, word(game, frame.at(8u)));
-    func_0896275C(game, self + 0x44CCu);
+    func_0896275C(game, address_of(self->f44CC));
 }
 
 } // namespace gt::game

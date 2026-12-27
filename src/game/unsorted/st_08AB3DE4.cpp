@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB3DE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
@@ -33,7 +35,7 @@ GT_FUNCTION(0x08AB4FE0u, func_08AB4FE0, Word, (Game &game)) {
 }
 
 // Tail-calls 0x08C37B00(a0, (s16)a1).
-GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> a0, u32 a1)) {
     return func_08C37B00(game, a0, static_cast<u32>(static_cast<s32>(static_cast<s16>(a1))));
 }
 
@@ -59,8 +61,8 @@ GT_FUNCTION(0x08AB6958u, func_08AB6958, Word, (Game &game)) {
 
 // String scanner (leaf): the cursor at *(self+4) is advanced past blanks; returns 0x3B at NUL, 0x20 at ';', 9 at ' ',
 // 0xA at '\t', 0xD at '\n' (cursor not advanced), 0xD at '\r' (advanced). A null cursor returns with v0 unchanged.
-GT_FUNCTION(0x08AB83CCu, func_08AB83CC, Void, (Game &game, u32 self)) {
-    u32 cursor = word(game, self + 4u);
+GT_FUNCTION(0x08AB83CCu, func_08AB83CC, Void, (Game &game, Ptr<Object_088755E4_2> self)) {
+    u32 cursor = self->f4;
     if (cursor == 0u) return;
     s32 ch = s8_at(game, cursor);
     for (;;) {
@@ -71,24 +73,24 @@ GT_FUNCTION(0x08AB83CCu, func_08AB83CC, Void, (Game &game, u32 self)) {
         if (ch == 0xA) {  return; }
         if (ch == 0xD) return;
         cursor += 1u;
-        put(game, self + 4u, cursor);
+        self->f4 = cursor;
         ch = s8_at(game, cursor);
     }
 }
 
 // Calls 0x08B93CD8(self, a1, sp), clears *(self+8), sets *(self+4) to *self (refreshing *self through 0x08BAFF30 when
 // *(v1-4) >= 0), then calls 0x08AB836C(self).
-GT_FUNCTION(0x08AB859Cu, func_08AB859C, Void, (Game &game, u32 self, u32 arg1)) {
+GT_FUNCTION(0x08AB859Cu, func_08AB859C, Void, (Game &game, Ptr<Object_08AB859C> self, Ptr<u8> arg1)) {
     Frame frame(game, 0x20u);
-    func_08B93CD8(game, self, arg1, frame.at(0u));
-    put(game, self + 8u, 0u);
-    u32 object = word(game, self);
+    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), arg1, frame.at(0u));
+    self->f8 = 0u;
+    u32 object = self->f0;
     if (s32_at(game, object - 4u) >= 0) {
-        func_08BAFF30(game, self);
-        object = word(game, self);
+        func_08BAFF30(game, pointer_cast<Object_08BAFF30>(self));
+        object = self->f0;
     }
-    put(game, self + 4u, object);
-    func_08AB836C(game, self);
+    self->f4 = object;
+    func_08AB836C(game, pointer_cast<Object_08AB836C>(self));
 }
 
 } // namespace gt::game

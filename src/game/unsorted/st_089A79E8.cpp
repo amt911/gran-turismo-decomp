@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089A79E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089B.hpp"
+#include "gt/types/089C.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
@@ -15,24 +17,24 @@ using namespace structured;
 
 // Calls 0x08BFF624(self); when the object it returns has no word at +0x14, tail-calls 0x0897D66C with self + 0x38.
 // v0 stays the object the first call answered on both paths.
-GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, Ptr<Object_0896BA38> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08BFF624(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;  // v0 stays the object the call answered
+        const Ptr<Object_089BCC58_answer> answer = func_08BFF624(game);
+        if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }
     return func_0897D66C(game);
 }
 
 // Calls 0x08BFFCE4(self); when the object it returns has no word at +0x14, tail-calls 0x089E2EE4(self).
 // v0 stays the object the first call answered on both paths.
-GT_FUNCTION(0x089C063Cu, func_089C063C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C063Cu, func_089C063C, Word, (Game &game, Ptr<Object_089BE884> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08BFFCE4(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;  // v0 stays the object the call answered
+        const Ptr<Object_089C063C_answer> answer = func_08BFFCE4(game);
+        if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }
-    return func_089E2EE4(game, self);
+    return func_089E2EE4(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 } // namespace gt::game

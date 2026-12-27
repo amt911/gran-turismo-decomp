@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A1F174 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -59,41 +60,43 @@ using namespace st_08A1F174;
 
 // (out, a1, level, ref): with level > 0, stores the float that virtual +0x54 of the object at *ref returns into +0x1C of
 // the object of 0x08A20CC8's holder and destroys it; otherwise copies that object's +0x1C float into `out` as a float object.
-GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 level, u32 reference)) {
+GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<u32> reference)) {
     Frame frame(game, 0x20u);
     if (level > 0) {
         const u32 holder = frame.at(8u);
         func_08A20CC8(game, holder, a1);
-        const u32 object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
-        const u32 source = checked_object_086(game.rt, game.ctx, word(game, reference), 0x08CAA7ECu);
-        const u32 table = word(game, source);
-        const u32 method = word(game, table + 0x54u);
+        const Ptr<Object_08A20EC0_object> object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
+        const Ptr<Object_08A20EC0_source> source = checked_object_086(game.rt, game.ctx, *reference, 0x08CAA7ECu);
+        const Ptr<Object_08A20EC0_table> table = source->f0;
+        const u32 method = table->f54;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {source}).f0;
-        put_float(game, object + 0x1Cu, value);
+        object->f1C = value;
         return gt_core_holder_destroy(game, holder);
     }
     const u32 holder = frame.at(0u);
     func_08A20CC8(game, holder, a1);
-    const u32 object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
+    const Ptr<Object_08A20EC0_object_v2> object = checked_object_086(game.rt, game.ctx, word(game, holder), 0x08CAA7F4u);
     const u32 result = frame.at(4u);
-    adhoc_new_float_object(game, result, float_at(game, object + 0x1Cu));
+    adhoc_new_float_object(game, result, object->f1C);
     move_holder_086(game.rt, game.ctx, out, result);
     return gt_core_holder_destroy(game, holder);
 }
 
 // (out, a1, argc, args): with argc > 0, reads a string (virtual +0xC) from args[0], looks the string up in the object of
 // 0x08A20CC8(a1), stores the boolean answer as an object in `out` and releases the string.
-GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key, s32 argc, u32 args)) {
+GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key, s32 argc, Ptr<u32> args)) {
     Frame frame(game, 0x30u);
     if (argc <= 0) return;
-    const u32 text_holder = frame.at(0xCu), lookup_holder = frame.at(4u), result_holder = frame.at(8u);
-    const u32 argument = checked_object_086(game.rt, game.ctx, word(game, args), 0x08CAA7ECu);
-    const u32 table = word(game, argument);
-    const u32 method = word(game, table + 0xCu);
+    const u32 text_holder = frame.at(0xCu);
+    const u32 lookup_holder = frame.at(4u);
+    const u32 result_holder = frame.at(8u);
+    const Ptr<Object_08A213C0_argument> argument = checked_object_086(game.rt, game.ctx, *args, 0x08CAA7ECu);
+    const Ptr<Object_08A213C0_table> table = argument->f0;
+    const u32 method = table->fC;
     call_pointer(game, method, {text_holder, argument});
     func_08A20CC8(game, lookup_holder, key);
-    const u32 lookup = checked_object_086(game.rt, game.ctx, word(game, lookup_holder), 0x08CAA7F4u);
+    const Ptr<Object_08A20858> lookup = checked_object_086(game.rt, game.ctx, word(game, lookup_holder), 0x08CAA7F4u);
     const u32 answer = func_08A20AA4(game, lookup, word(game, text_holder));
     adhoc_new_bool_object(game, result_holder, answer);
     move_holder_086(game.rt, game.ctx, out, result_holder);
@@ -103,21 +106,22 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
 
 // (out, a1, count, source): builds a temporary holder at 0x08A21818; with count > 0 stores virtual +0x54 of the object at
 // *source into its object's +0x1C, otherwise makes a float object from +0x1C and assigns it to `out`; destroys both.
-GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 a1, s32 count, u32 source)) {
+GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<u32> source)) {
     Frame frame(game, 0x30u);
-    const u32 result = frame.at(0u), holder = frame.at(4u);
+    const u32 result = frame.at(0u);
+    const u32 holder = frame.at(4u);
     func_08A21818(game, holder, a1);
-    const u32 temporary = word(game, holder);
+    const Ptr<Object_08A21928_temporary> temporary = word(game, holder);
     if (count > 0) {
-        const u32 object = checked_object_086(game.rt, game.ctx, word(game, source), 0x08CAA8B4u);
-        const u32 table = word(game, object);
-        const u32 method = word(game, table + 0x54u);
+        const Ptr<Object_08A21928_object> object = checked_object_086(game.rt, game.ctx, *source, 0x08CAA8B4u);
+        const Ptr<Object_08A21928_table> table = object->f0;
+        const u32 method = table->f54;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {object}).f0;
-        put_float(game, temporary + 0x1Cu, value);
+        temporary->f1C = value;
     } else {
         if (temporary == 0u) gt_core_null_object_check(game);
-        adhoc_new_float_object(game, result, float_at(game, temporary + 0x1Cu));
+        adhoc_new_float_object(game, result, temporary->f1C);
         move_holder_086(game.rt, game.ctx, out, result);
     }
     return gt_core_holder_destroy(game, holder);

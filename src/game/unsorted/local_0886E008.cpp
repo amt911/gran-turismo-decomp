@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0893.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088A.hpp"
@@ -48,16 +50,16 @@ void store_record_half(Game &game, u32 self, u32 value, u32 offset) {
 } // namespace
 
 // Turns state 6 of `self` on (`enable` != 0) or off if needed, then forwards `enable` to 0x088738DC for the member at self[0x70]+0x28.
-GT_FUNCTION(0x0886E008u, func_0886E008, Void, (Game &game, u32 self, u32 enable)) {
+GT_FUNCTION(0x0886E008u, func_0886E008, Void, (Game &game, Ptr<Object_0886E008> self, u32 enable)) {
     Frame frame(game, 0x10u);
     if (enable != 0u) {
-        if (func_0886A9A0(game, self, 6u) == 0u) {
-            func_0886AAA4(game, self, word(game, self + 0x70u) + 0x28u);
+        if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u) {
+            func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
         }
     } else {
-        if (func_0886A9A0(game, self, 6u) != 0u) func_0886AA0C(game, self, 6u);
+        if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) != 0u) func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 6u);
     }
-    const u32 target = word(game, self + 0x70u) + 0x28u;
+    const Ptr<Object_0886AAA4_1> target = address_of(self->f70->f28);
     frame.close();
     return func_088738DC(game, target, enable);
 }
@@ -77,12 +79,12 @@ GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
     Frame frame(game, 0x10u);
     u32 result = 0u;
     for (const u32 base : {0x08CF297Cu, 0x08CF296Cu}) {
-        const u32 slot = base + index * 4u;
-        const u32 object = word(game, slot);
+        const Ptr<Object_08930888_slot> slot = base + index * 4u;
+        const u32 object = slot->f0;
         result = object;
         if (object != 0u) {
             result = call_slot(game, object, 4u, {object}).v0;
-            put(game, slot, 0u);
+            slot->f0 = 0u;
         }
     }
     return result;
@@ -90,16 +92,16 @@ GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
 
 // Looks up the id at a0 + 0x10/+0x14 through 0x089363FC/0x08936578, fills the stack record with 0x08936544
 // and returns 0x08937D90(...) when it succeeds, else 0.
-GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, Ptr<Object_08932248> self)) {
     Frame frame(game, 0x30u);
     const u32 first = func_089363FC(game);
-    const u32 second = func_08936578(game, first, 0u, word(game, self + 0x10u), word(game, self + 0x14u));
-    const u32 third = func_089363FC(game);
+    const u32 second = func_08936578(game, first, 0u, self->f10, self->f14);
+    const Ptr<Object_089364AC> third = func_089363FC(game);
     const u32 sp = frame.at(0u);
     const u32 found = static_cast<u32>(func_08936544(game, third, second, 0x22u, sp));
     if (found == 0u) return 0u;
-    const u32 again = func_089363FC(game);
-    return func_08937D90(game, word(game, again + 0x1ECu), word(game, sp + 4u));
+    const Ptr<Object_08932248_again> again = func_089363FC(game);
+    return func_08937D90(game, again->f1EC, word(game, sp + 4u));
 }
 
 // Packs the widths of two counts (a1, a2) for the object a0 and appends the word to the table cursor.

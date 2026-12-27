@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/game/typed.hpp"
 
@@ -23,31 +25,31 @@ inline void assign_counted(Game &game, u32 slot, u32 replacement, u32 previous) 
 } // namespace
 
 // Copies four words from source into the block based at holder[0], assigning two counted pointers at base+0x14 and base+0x1C.
-GT_FUNCTION(0x088AAAE8u, func_088AAAE8, Void, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x088AAAE8u, func_088AAAE8, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_4> source)) {
     Frame frame(game, 0x20u);
-    const u32 base = word(game, holder);
-    const u32 previous = word(game, base + 0x14u);
-    put(game, base + 0x10u, word(game, source));
-    assign_counted(game, base + 0x14u, word(game, source + 4u), previous);
-    const u32 middle = word(game, source + 8u);
-    const u32 previous_last = word(game, base + 0x1Cu);
-    put(game, base + 0x18u, middle);
-    assign_counted(game, base + 0x1Cu, word(game, source + 0xCu), previous_last);
+    const Ptr<Object_0889C2C0_2> base = holder->f0;
+    const u32 previous = base->f14;
+    base->f10 = source->f0;
+    assign_counted(game, base + 0x14u, source->f4, previous);
+    const u32 middle = source->f8;
+    const u32 previous_last = base->f1C;
+    base->f18 = middle;
+    assign_counted(game, base + 0x1Cu, source->fC, previous_last);
 }
 
 // Stores value at base+0x48, then copies four words from source into base, assigning counted pointers at base+4 and base+0xC.
-GT_FUNCTION(0x088AAC74u, func_088AAC74, Void, (Game &game, u32 holder, u32 source, u32 value)) {
+GT_FUNCTION(0x088AAC74u, func_088AAC74, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_2> source, u32 value)) {
     Frame frame(game, 0x20u);
-    put(game, word(game, holder) + 0x48u, value);
-    const u32 base = word(game, holder);
-    const u32 first = word(game, source);
-    const u32 previous = word(game, base + 4u);
-    put(game, base, first);
-    assign_counted(game, base + 4u, word(game, source + 4u), previous);
-    const u32 middle = word(game, source + 8u);
-    const u32 previous_last = word(game, base + 0xCu);
-    put(game, base + 8u, middle);
-    assign_counted(game, base + 0xCu, word(game, source + 0xCu), previous_last);
+    holder->f0->f48 = value;
+    const Ptr<Object_0889C2C0_2> base = holder->f0;
+    const Ptr<Object_088737EC_result> first = source->f0;
+    const Ptr<Object_08873ADC_node> previous = base->f4;
+    base->f0 = first;
+    assign_counted(game, base + 4u, source->f4, previous);
+    const u32 middle = source->f8;
+    const Ptr<Object_08873ADC_node> previous_last = base->fC;
+    base->f8 = middle;
+    assign_counted(game, base + 0xCu, source->fC, previous_last);
 }
 
 } // namespace gt::game

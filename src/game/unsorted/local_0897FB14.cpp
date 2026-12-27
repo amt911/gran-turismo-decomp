@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -54,7 +55,7 @@ void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
 
 } // namespace
 
-GT_FUNCTION(0x0897FB14u, func_0897FB14, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0897FB14u, func_0897FB14, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x0896BF44u, 0x08BEEA3Cu);
 }
 

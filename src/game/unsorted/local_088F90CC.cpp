@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088F.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B0.hpp"
@@ -28,15 +29,15 @@ u32 for_each_node(Game &game, u32 head, u32 high, u32 slot) {
 
 // func_088F90CC(self): for each of 4 slots whose bit in the mask word at self + 0x2C is clear, the two objects at
 // self + 8 x slot + 4 and + 8 (when set) get their virtual slot 0x40.
-GT_FUNCTION(0x088F90CCu, func_088F90CC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088F90CCu, func_088F90CC, Word, (Game &game, Ptr<Object_088F90CC> self)) {
     Frame frame(game, 0x20u);
-    u32 result = 0u;
+    Ptr<u32> result = 0u;
     for (u32 slot = 0u; slot < 4u; ++slot) {
-        const u32 mask_address = self + 0x2Cu + ((slot >> 5) << 2);
+        const Ptr<u32> mask_address = address_of(self->f2C[slot >> 5]);
         result = mask_address;
-        if (((word(game, mask_address) >> (slot & 31u)) & 1u) != 0u) continue;
+        if (((*mask_address >> (slot & 31u)) & 1u) != 0u) continue;
         for (u32 part = 0u; part < 2u; ++part) {
-            const u32 object = word(game, self + slot * 8u + 4u + part * 4u);
+            const Ptr<u32> object = word(game, self + slot * 8u + 4u + part * 4u);
             result = object;
             if (object != 0u) result = call_slot(game, object, 0x40u, {object}).v0;
         }

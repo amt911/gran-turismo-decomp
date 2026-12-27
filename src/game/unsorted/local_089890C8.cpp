@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/0899.hpp"
@@ -175,17 +176,17 @@ GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 a0, u32 a1)) {
     return static_init(game, a0, a1, init);
 }
 
-GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B94A58_2> a2)) {
     const HintInsert & callees = {0x08B948FCu, 0x08B947FCu};
     Frame frame(game, 0x60u);
     return insert_with_hint(game, a0, a1, a2, callees);
 }
 
-GT_FUNCTION(0x08C47208u, func_08C47208, Word, (Game &game, u32 first, u32 last, u32 value_address)) {
+GT_FUNCTION(0x08C47208u, func_08C47208, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
     return find_unrolled(game, first, last, value_address);
 }
 
-GT_FUNCTION(0x08C47338u, func_08C47338, Word, (Game &game, u32 first, u32 last, u32 value_address)) {
+GT_FUNCTION(0x08C47338u, func_08C47338, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
     return find_unrolled(game, first, last, value_address);
 }
 

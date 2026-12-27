@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -17,7 +18,9 @@ u32 sign_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<
 // The byte at the read position of a stream (not consumed); past the buffer the stream's virtual 0x24 answers.
 // What the original happens to hold in its second to fourth argument registers at the virtual calls of the streams.
 struct Left {
-    u32 second, third, fourth;
+    u32 second;
+    u32 third;
+    u32 fourth;
 };
 
 u32 peek_byte(Game &game, u32 stream, const Left &left) {
@@ -247,13 +250,13 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
 } // namespace
 
 // Matches a name of the input (context, input pair, end pair) against the object's entry: 7 names, index to output[6].
-GT_FUNCTION(0x08C5E4B0u, func_08C5E4B0, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, u32 object, u32 flags, u32 output)) {
+GT_FUNCTION(0x08C5E4B0u, func_08C5E4B0, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
     constexpr NativeShape shape{0xA0u, 0x48u, 0x2Cu, 7u, 6u};
     return script_native(game, shape, context, input, limit, object, flags, output);
 }
 
 // The same with 12 names, index to output[4].
-GT_FUNCTION(0x08C5EB14u, func_08C5EB14, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, u32 object, u32 flags, u32 output)) {
+GT_FUNCTION(0x08C5EB14u, func_08C5EB14, DoubleWord, (Game &game, u32 context, u32 input, u32 limit, Ptr<Object_08C5C4B4_6> object, u32 flags, u32 output)) {
     constexpr NativeShape shape{0xB0u, 0x94u, 0x64u, 0xCu, 4u};
     return script_native(game, shape, context, input, limit, object, flags, output);
 }

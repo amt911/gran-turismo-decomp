@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -29,49 +31,49 @@ void release_counted(Game &game, u32 pointer, u32 marker) {
 // 0x08B34584(0x08CF4C2C) releases the lock, 0x08A7DE18(this's word +4, 0x08A7BCC0(holder)) registers, 0x08A5B970(holder)
 // and 0x08A7BDB0(node) run, a local description (0x08B85EB8(&local, 0x08A7BDB0(node), &marker)) is handed to
 // word(0x08A7BDB0(node) + 0x108), the local's block is released and this's word +4 gets virtual +0x188(node).
-GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, u32 self, u32 node, u32 holder)) {
+GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> self, Ptr<Object_08808D54> node, Ptr<Object_08808D54> holder)) {
     Frame frame(game, 0x30u);
     gt_core_object_retain(game, node);
-    if (word(game, node + 0x48u) != 0u) func_089B8BAC(game, word(game, node + 0x48u), node);
-    const u32 manager = word(game, self + 4u);
-    call_pointer(game, word(game, word(game, manager) + 0x18Cu), {manager, holder});
+    if (node->f48 != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->f48), node);
+    const Ptr<Object_08808D54> manager = self->f4;
+    call_pointer(game, manager->f0->f18C, {manager, holder});
     func_08B344EC(game, 0x08CF4C2Cu);
-    const u32 next = word(game, holder + 0x50u);
-    const u32 previous = word(game, holder + 0x54u);  // the asm tests this before the stores below
+    const Ptr<Object_08808D54> next = holder->f50;
+    const Ptr<Object_08808D54> previous = holder->f54;  // the asm tests this before the stores below
     if (next != 0u) {
-        put(game, next + 0x54u, node);
+        next->f54 = node;
     } else {
-        put(game, self + 0xCu, node);
+        self->fC = node;
     }
     if (previous != 0u) {
-        put(game, previous + 0x50u, node);
+        previous->f50 = node;
     } else {
-        put(game, self + 0x10u, node);
+        self->f10 = node;
     }
     // The asm reloads both holder words after those stores, then stores them into node before the call.
-    const u32 holder_previous = word(game, holder + 0x54u);
-    const u32 holder_next = word(game, holder + 0x50u);
-    put(game, node + 0x54u, holder_previous);
-    put(game, node + 0x50u, holder_next);
+    const Ptr<Object_08808D54> holder_previous = holder->f54;
+    const Ptr<Object_08808D54> holder_next = holder->f50;
+    node->f54 = holder_previous;
+    node->f50 = holder_next;
     func_089BA6CC(game, node, self);
-    put(game, holder + 0x50u, 0u);
-    put(game, holder + 0x54u, 0u);
+    holder->f50 = 0u;
+    holder->f54 = 0u;
     func_089BA6CC(game, holder, 0u);
     func_08B34584(game, 0x08CF4C2Cu);
-    const u32 object = word(game, self + 4u);
+    const Ptr<Object_08808D54> object = self->f4;
     const u32 described = func_08A7BCC0(game, holder);
     func_08A7DE18(game, object, described);
-    gt_core_object_release(game, holder);
+    gt_core_object_release(game, pointer_cast<Object_08A5B970>(holder));
     // The asm loads the function from node's vtable before 0x08A7BDB0 runs (its delay slot), not from the answer.
-    const u32 function = word(game, word(game, node) + 0x108u);
-    const u32 registry = func_08A7BDB0(game, node);
+    const u32 function = node->f0->f108;
+    const Ptr<u8> registry = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
     func_08B85EB8(game, frame.at(4u), registry, frame.at(1u));
     // `jalr $s0` (9040) does not load v0: the callee starts with v0 = 0x08B85EB8's answer, so this is a plain `call`,
     // not `call_indirect` (which would put the target in v0).
     call_address(game, function, {node, frame.at(4u)});
     release_counted(game, word(game, frame.at(4u)), frame.at(0u));
-    const u32 other = word(game, self + 4u);
-    call_pointer(game, word(game, word(game, other) + 0x188u), {other, node});
+    const Ptr<Object_08808D54> other = self->f4;
+    call_pointer(game, other->f0->f188, {other, node});
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -42,7 +43,7 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
     Frame frame(game, 0x30u);
     u32 filled = 0u;
     bool taken = false;
-    u32 found = 0u;
+    Ptr<Object_08ADA094_candidate> found = 0u;
 
     const auto unwind = [&]() -> u32 {
         if (taken && handle >= 0) func_08ADA528(game, owner);
@@ -62,8 +63,8 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
         return unwind();
     }
     func_08AEB808(game);
-    const u32 candidate = word(game, 0x08D40614u);
-    if (s32_at(game, candidate + 8u) >= 0) found = candidate;
+    const Ptr<Object_08ADA094_candidate> candidate = word(game, 0x08D40614u);
+    if (signed_of(candidate->f8) >= 0) found = candidate;
     if (found != 0u) unlink_node_r25(game, found);
     func_08AEB82C(game);
     if (found == 0u) {
@@ -85,17 +86,17 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
                 func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90B68u, 0xDFu, 0x08C90BC0u, bytes);
             return unwind();
         }
-        const u32 source = func_08AD9E74(game, owner, 0u);
-        const u32 available = word(game, source + 0x20u);
-        const u32 length = word(game, source + 0x2Cu);
-        const u32 base = word(game, source + 0x28u);
-        const u32 hook = word(game, source + 0x30u);
+        const Ptr<Object_08ADA094_source> source = func_08AD9E74(game, owner, 0u);
+        const u32 available = source->f20;
+        const u32 length = source->f2C;
+        const u32 base = source->f28;
+        const u32 hook = source->f30;
         const u32 remaining = length - bytes;
-        put(game, source + 0x20u, available - bytes);
+        source->f20 = available - bytes;
         spare = base + remaining;
-        put(game, source + 0x2Cu, remaining);
-        if (hook != 0u || word(game, source + 0x34u) != 0u)
-            func_08ADA644(game, owner, word(game, found + 0x30u), word(game, found + 0x34u));
+        source->f2C = remaining;
+        if (hook != 0u || source->f34 != 0u)
+            func_08ADA644(game, owner, found->f30, found->f34);
     } else if (spare == 0u) {
         filled = func_08AD84B4(game, bytes, 0u);
         spare = filled;
@@ -105,34 +106,34 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
             return unwind();
         }
     }
-    put16(game, found + 0x10u, 1u);
-    put16(game, found + 0x12u, owner);
-    put(game, found + 0x18u, filled);
-    put(game, found + 0x28u, spare);
-    put(game, found + 0x2Cu, bytes);
-    put(game, found + 0x44u, tag);
-    put(game, found + 0x54u, 0xFFFFFFFFu);
-    put(game, found + 0x0Cu, 1u);
-    put8(game, found + 0x14u, 0u);
-    put8(game, found + 0x15u, 0u);
-    put8(game, found + 0x16u, 0u);
-    put8(game, found + 0x17u, 0u);
-    put(game, found + 0x1Cu, spare);
-    put(game, found + 0x20u, bytes);
-    put(game, found + 0x24u, bytes);
-    put(game, found + 0x30u, 0u);
-    put(game, found + 0x34u, 0u);
-    put(game, found + 0x38u, 0u);
-    put(game, found + 0x3Cu, 0u);
-    put(game, found + 0x40u, 0u);
-    put(game, found + 0x48u, 0u);
-    put(game, found + 0x4Cu, 0u);
-    put(game, found + 0x50u, 0xFFFFFFFFu);
+    found->f10 = 1u;
+    found->f12 = owner;
+    found->f18 = filled;
+    found->f28 = spare;
+    found->f2C = bytes;
+    found->f44 = tag;
+    found->f54 = 0xFFFFFFFFu;
+    found->fC = 1u;
+    found->f14 = 0u;
+    found->f15 = 0u;
+    found->f16 = 0u;
+    found->f17 = 0u;
+    found->f1C = spare;
+    found->f20 = bytes;
+    found->f24 = bytes;
+    found->f30 = 0u;
+    found->f34 = 0u;
+    found->f38 = 0u;
+    found->f3C = 0u;
+    found->f40 = 0u;
+    found->f48 = 0u;
+    found->f4C = 0u;
+    found->f50 = 0xFFFFFFFFu;
     func_08AEB808(game);
     unlink_node_r25(game, found);
     link_node_r25(game, found, 0x08D40600u);
     func_08AEB82C(game);
-    return word(game, found + 8u);
+    return found->f8;
 }
 
 } // namespace gt::game

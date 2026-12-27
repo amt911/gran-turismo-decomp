@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B931BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08B6.hpp"
@@ -20,7 +21,7 @@ static void drop_reference_875(Game &game, u32 object, u32 offset) {
 }
 
 // Runs 0x0886A804 on the object (second argument) and hands it to 0x08B64654; does nothing for a null object.
-GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, Ptr<u32>, Ptr<Object_0886A804> object)) {
     if (object == 0u) return;
     {
         Frame frame(game, 0x10u);
@@ -30,21 +31,21 @@ GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, u32, u32 object)) {
 }
 
 // Copies the words (floats) of [first, last) to `to`, skipping the store while `to` is null. Returns the end of the destination.
-GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, u32 a0, u32 last, u32 to)) {
-    for (u32 from = a0; from != last; from += 4u) {
-        if (to != 0u) put(game, to, word(game, from));
-        to += 4u;
+GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> a0, u32 last, Ptr<u32> to)) {
+    for (Ptr<u32> from = a0; from != last; ++from) {
+        if (to != 0u) *to = *from;
+        ++to;
     }
     return to;
 }
 
 // Destructor: sets the class table, destroys the member at +4 through 0x0887C8E8, sets the base table and passes itself to 0x08B64654.
-GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, Ptr<Object_0887CA00> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CBFF08u);
-        func_0887C8E8(game, object + 4u);
-        put(game, object, 0x08CD7118u);
+        object->f0 = 0x08CBFF08u;
+        func_0887C8E8(game, address_of(object->f4));
+        object->f0 = 0x08CD7118u;
     }
     func_08B64654(game, object);
 }

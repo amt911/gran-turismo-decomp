@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -39,7 +40,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
 
 } // namespace
 
-GT_FUNCTION(0x08937574u, func_08937574, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x08937574u, func_08937574, Word, (Game &game, Ptr<Object_08936944> self, u32 index)) {
     return register_indexed_object(game, self, index, 0xCu, 0x08937E04u, 0x8Cu, 0x08CA21D0u, 0x08937F60u, 0x08937EBCu);
 }
 

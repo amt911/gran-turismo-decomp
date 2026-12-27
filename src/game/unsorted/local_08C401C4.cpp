@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 
@@ -34,15 +35,15 @@ void select_base_plus_request(Game &game, u32 block, u32 request_ref) {
 
 } // namespace
 
-GT_FUNCTION(0x08C401C4u, func_08C401C4, Void, (Game &game, u32 block, u32 request_ref)) {
+GT_FUNCTION(0x08C401C4u, func_08C401C4, Void, (Game &game, Ptr<Object_08C401C4> block, u32 request_ref)) {
     select_base_plus_request(game, block, request_ref);
 }
 
-GT_FUNCTION(0x08C40FA4u, func_08C40FA4, Void, (Game &game, u32 block, u32 request_ref)) {
+GT_FUNCTION(0x08C40FA4u, func_08C40FA4, Void, (Game &game, Ptr<Object_08C401C4> block, u32 request_ref)) {
     select_base_plus_request(game, block, request_ref);
 }
 
-GT_FUNCTION(0x08C413DCu, func_08C413DC, Void, (Game &game, u32 block, u32 request_ref)) {
+GT_FUNCTION(0x08C413DCu, func_08C413DC, Void, (Game &game, Ptr<Object_08C401C4> block, u32 request_ref)) {
     select_base_plus_request(game, block, request_ref);
 }
 

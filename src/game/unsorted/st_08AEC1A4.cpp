@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEC1A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -11,14 +12,14 @@ namespace gt::game {
 using namespace structured;
 
 // Returns 1 when memcmp(a0, 0x08C924B4, 6) is 0 (equal), else 0 (sltiu v0, v0, 1 of the memcmp result).
-GT_FUNCTION(0x08AEE5A0u, func_08AEE5A0, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AEE5A0u, func_08AEE5A0, Word, (Game &game, Ptr<Object_08838DA8_1> a0)) {
     Frame frame(game, 0x10u);
     const u32 compared = gt_libc_memcmp(game, a0, 0x08C924B4u, 6u);
     return compared < 1u ? 1u : 0u;
 }
 
 // Returns 1 when memcmp(a0, 0x08C924BC, 4) is 0 (equal), else 0 (sltiu v0, v0, 1 of the memcmp result).
-GT_FUNCTION(0x08AEE5C8u, func_08AEE5C8, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AEE5C8u, func_08AEE5C8, Word, (Game &game, Ptr<Object_08838DA8_1> a0)) {
     Frame frame(game, 0x10u);
     const u32 compared = gt_libc_memcmp(game, a0, 0x08C924BCu, 4u);
     return compared < 1u ? 1u : 0u;

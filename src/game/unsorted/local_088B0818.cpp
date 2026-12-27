@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -34,39 +36,39 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, u32 self, u32 key, u32 pair_value)) {
+GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> self, Ptr<u8> key, Ptr<Object_088B0818_2> pair_value)) {
     Frame frame(game, 0x50u);
-    const u32 lock = self + 0x20u;
+    const Ptr<Object_08ACD404_1> lock = self + 0x20u;
     func_08B34888(game, lock);
-    if (word(game, pair_value) != 0u) {
+    if (pair_value->f0 != 0u) {
         func_08B93CD8(game, frame.at(4u), key, frame.at(2u));
-        const u32 found = func_08BAEE1C(game, self + 8u, frame.at(4u));
+        const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), frame.at(4u));
         bool insert = found == self + 0xCu;
-        u32 node = found;
+        Ptr<Object_08B5F174> node = found;
         if (!insert) {
             const u32 key_length = word(game, word(game, frame.at(4u)) - 0xCu);
-            const u32 node_length = word(game, word(game, found + 0x10u) - 0xCu);
+            const u32 node_length = word(game, found->f10.f0 - 0xCu);
             put(game, frame.at(8u), key_length);
             put(game, frame.at(0xCu), node_length);
             const u32 shorter = node_length < key_length ? node_length : key_length;
-            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, word(game, frame.at(4u)), word(game, found + 0x10u), shorter));
+            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, word(game, frame.at(4u)), found->f10.f0, shorter));
             insert = (compared != 0 ? compared : static_cast<s32>(key_length - node_length)) < 0;
         }
         if (insert) {
             func_08B9432C(game, frame.at(0x10u), frame.at(4u));
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            node = func_08BAFA9C(game, self + 8u, found, frame.at(0x10u));
+            node = func_08BAFA9C(game, address_of(self->f8), found, frame.at(0x10u));
             release_counted(game, word(game, frame.at(0x18u)));
             release_string(game, word(game, frame.at(0x10u)), frame.at(1u));
         }
-        const u32 control = word(game, pair_value + 4u);
-        const u32 object = word(game, pair_value);
+        const Ptr<Object_088AFB3C_next> control = pair_value->f4;
+        const Ptr<Object_08A5D460> object = pair_value->f0;
         if (control != 0u) own_count_up(game, control + 8u);
-        put(game, node + 0x14u, object);
+        node->f10.f4 = object;
         if (control != 0u) own_count_up(game, control + 8u);
-        release_counted(game, word(game, node + 0x18u));
-        put(game, node + 0x18u, control);
+        release_counted(game, node->f10.f8);
+        node->f10.f8 = control;
         release_counted(game, control);
         release_string(game, word(game, frame.at(4u)), frame.at(0u));
     }

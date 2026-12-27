@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
@@ -32,7 +33,7 @@ u32 substring_t1(Game &game, u32 destination, u32 a1, u32 position, u32 count, u
 
 } // namespace
 
-GT_FUNCTION(0x08C76978u, func_08C76978, Word, (Game &game, u32 destination, u32 a1, u32 position, u32 count, u32)) {
+GT_FUNCTION(0x08C76978u, func_08C76978, Word, (Game &game, Ptr<u32> destination, Ptr<Object_08C76978_1> a1, u32 position, u32 count, u32)) {
     return substring_t1(game, destination, a1, position, count, 0x08CB594Cu);
 }
 

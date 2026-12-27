@@ -1,5 +1,6 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -60,12 +61,12 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
     // Per side: a mark, an entry looked up, a kind, a divisor, a base, a product and a sample.
     for (u32 side = 0u; side < 2u; ++side) {
         put(game, frame.at(0x08u + 4u * side), side * 2u);
-        const Ptr<Object_0894268C_result> entry = func_0894268C(game, object, side * 2u, 0u);
+        const Ptr<Object_08944AAC_entry> entry = func_0894268C(game, object, side * 2u, 0u);
         put_float(game, frame.at(0x28u + 4u * side), object->f13D0[side]);
         put(game, frame.at(0x10u + 4u * side), entry);
         put(game, frame.at(0x18u + 4u * side), 2u);
         put_float(game, frame.at(0x20u + 4u * side), 2.0f);
-        const float product = multiply_r3218(entry->f8[0u], object->f1350[side]);
+        const float product = multiply_r3218(entry->f8, object->f1350[side]);
         const float input = object->f1398[side];
         put_float(game, frame.at(0x30u + 4u * side), product);
         const float sample = func_08B499B8(game, input);
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
     put_float(game, frame.at(0x94u), add_r3218(object->f5C, object->f13F8));
     *out_first = clamp_unit_r3218(rating_first);
 
-    const u32 record = context + 4u;
+    const Ptr<Object_0895FA54> record = address_of(context->f4);
     const Ptr<Object_0893EB08> state = address_of(object->f270);
     const Ptr<Object_0894BFA0> entries = address_of(object->f170);  // signed halfword count, then one word per entry
     put(game, frame.at(0x84u), record);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -25,62 +27,62 @@ void release_refcounted(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CC4310u);
-    u32 inner = word(game, self + 4u);
-    func_08B34888(game, inner);
-    if (word(game, inner + 0x2Cu) != 0u && u8_at(game, inner + 0x30u) == 0u) {
+    self->f0 = 0x08CC4310u;
+    Ptr<Object_08BCCDE4_owner> inner = self->f4;
+    func_08B34888(game, address_of(inner->f0));
+    if (inner->f0.f2C.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
-        func_08B34B2C(game, inner);
+        func_08B34B2C(game, address_of(inner->f0));
         put8(game, inner + 0x30u, 0u);
     }
-    func_08B34B24(game, inner);
-    func_08BBC0A0(game, self + 0x540u);
-    release_refcounted(game, word(game, self + 0x53Cu));
-    const u32 owned = word(game, self + 0x52Cu);
+    func_08B34B24(game, address_of(inner->f0));
+    func_08BBC0A0(game, address_of(self->f540));
+    release_refcounted(game, self->f53C);
+    const u32 owned = self->f52C;
     if (owned != 0u) {
-        call_virtual(game, owned, 0u, {owned, word(game, self + 0x528u)});
-        put(game, self + 0x52Cu, 0u);
-        put(game, self + 0x528u, 0u);
+        call_virtual(game, owned, 0u, {owned, self->f528});
+        self->f52C = 0u;
+        self->f528 = 0u;
     }
-    put(game, self + 0x74u, 0x08CC4320u);
-    put(game, self + 0x70u, 0x08CD7118u);
-    put(game, self + 0x6Cu, 0x08CC4338u);
-    put(game, self + 0x3Cu, 0x08CC4358u);
-    release_refcounted(game, word(game, self + 0x38u));
-    release_refcounted(game, word(game, self + 0x2Cu));
-    release_refcounted(game, word(game, self + 0x1Cu));
-    release_refcounted(game, word(game, self + 0x14u));
-    release_refcounted(game, word(game, self + 0x0Cu));
+    self->f74 = 0x08CC4320u;
+    self->f70 = 0x08CD7118u;
+    self->f6C = 0x08CC4338u;
+    self->f3C = 0x08CC4358u;
+    release_refcounted(game, self->f38);
+    release_refcounted(game, self->f2C);
+    release_refcounted(game, self->f1C);
+    release_refcounted(game, self->f14);
+    release_refcounted(game, self->fC);
     // (the object at +4 is only loaded again below, not released)
-    inner = word(game, self + 4u);
-    func_08B34888(game, inner);
-    if (word(game, inner + 0x2Cu) == 0u) {
-        func_08B34B24(game, inner);
-        const u32 owner = word(game, inner + 0x38u);
+    inner = self->f4;
+    func_08B34888(game, address_of(inner->f0));
+    if (inner->f0.f2C.f0 == 0u) {
+        func_08B34B24(game, address_of(inner->f0));
+        const Ptr<Object_08BCCDE4_block> owner = inner->f0.f2C.f8.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, word(game, inner + 0x34u)});
-            put(game, inner + 0x38u, 0u);
-            put(game, inner + 0x34u, 0u);
+            call_virtual(game, owner, 0u, {owner, inner->f0.f2C.f8.f0});
+            inner->f0.f2C.f8.f4 = 0u;
+            inner->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         func_08B64654(game, inner);
     } else {
-        put(game, inner + 0x2Cu, word(game, inner + 0x2Cu) - 1u);
+        inner->f0.f2C.f0 -= 1u;
         u32 first = 0u;
-        u32 second = 0u;
-        if (word(game, inner + 0x2Cu) == 0u) {
-            const u32 pair_value = word(game, inner + 0x34u);
+        Ptr<Object_08BCCDE4_block> second = 0u;
+        if (inner->f0.f2C.f0 == 0u) {
+            const u32 pair_value = inner->f0.f2C.f8.f0;
             if (pair_value != 0u) {
-                second = word(game, inner + 0x38u);
+                second = inner->f0.f2C.f8.f4;
                 first = pair_value;
-                put(game, inner + 0x34u, 0u);
-                put(game, inner + 0x38u, 0u);
+                inner->f0.f2C.f8.f0 = 0u;
+                inner->f0.f2C.f8.f4 = 0u;
             }
-            if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, inner);
+            if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, address_of(inner->f0));
         }
-        func_08B34B24(game, inner);
+        func_08B34B24(game, address_of(inner->f0));
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }

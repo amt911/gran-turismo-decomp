@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B9.hpp"
@@ -73,7 +74,7 @@ u64 tree_lookup(Game &game, u32 self, u32 holder, u32 link) {
 
 } // namespace
 
-GT_FUNCTION(0x08B948FCu, func_08B948FC, DoubleWord, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08B948FCu, func_08B948FC, DoubleWord, (Game &game, Ptr<Object_08B948FC> self, Ptr<Object_08B948FC_1> holder)) {
     return tree_lookup(game, self, holder, 0x08B947FCu);
 }
 

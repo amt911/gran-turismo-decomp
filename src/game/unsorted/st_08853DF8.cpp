@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08853DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -60,10 +61,10 @@ using namespace st_08853DF8;
 
 // (output, key, count, object_pointer): with count > 0 looks the object up in the key's entry, by number or by text
 // according to its class, and gives `output` a bool object with the answer (false for a null object).
-GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output, u32 key, s32 count, u32 object_pointer)) {
+GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key, s32 count, Ptr<Object_08855990_3> object_pointer)) {
     Frame frame(game, 0x40u);
     if (count <= 0) return;
-    const u32 object = word(game, object_pointer);
+    const u32 object = object_pointer->f0;
     if (object == 0u) {
         adhoc_new_bool_object(game, frame.at(0x10u), 0u);
         hand_over_018(game.rt, game.ctx, output, frame.at(0x10u));
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
     u32 answer;
     if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, 0x08C9E188u);
-        const u32 number = word(game, object_pointer);
+        const u32 number = object_pointer->f0;
         if (number == 0u) gt_core_null_object_check(game);
         const GuestResult both = call_virtual(game, number, 0x50u, {number});
         const u32 low = both.v0;
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         answer = func_088A58A4(game, entry, 0u, low, high);
     } else {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
-        const u32 source = word(game, object_pointer);
+        const u32 source = object_pointer->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         call_virtual(game, source, 0xCu, {text, source});
@@ -118,16 +119,16 @@ GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32
 }
 
 // (output, key): gives `output` a string object with the weight of the key's entry, formatted into a text.
-GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 output, u32 key)) {
+GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key)) {
     Frame frame(game, 0xB0u);
     const u32 buffer = frame.at(0x10u);
     const u32 holder = frame.at(0xCu);
     const u32 text = frame.at(4u);
     const u32 result = frame.at(8u);
     func_088547C4(game, holder, key);
-    const u32 found = word(game, holder);
+    const Ptr<Object_0881B068> found = word(game, holder);
     if (found == 0u) gt_core_null_object_check(game);
-    const u32 entry = func_08854678(game, found);
+    const Ptr<Object_088A5A90> entry = func_08854678(game, found);
     const u32 weight = CarParameter_weight(game, entry);
     gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu);
     gt_core_holder_destroy(game, holder);

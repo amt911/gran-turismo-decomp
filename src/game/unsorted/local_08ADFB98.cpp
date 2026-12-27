@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/08C3.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08C3.hpp"
@@ -25,7 +28,7 @@ GT_FUNCTION(0x08ADFB98u, func_08ADFB98, Void, (Game &game, u32 value, float amou
     const SavedFloats floats(game, frame, 0x20u, 1u);
     func_08AEB808(game);
     VariableFrame list(game, 0u);
-    const u32 entries = alloc_entry_list(game, list);
+    const Ptr<u32> entries = alloc_entry_list(game, list);
     const u32 count = func_08ADE2B4(game, entries, 1u);
     func_08AEB82C(game);
     func_08ADF794(game, entries, count, value, amount);
@@ -39,7 +42,7 @@ GT_FUNCTION(0x08AE10E8u, func_08AE10E8, Void, (Game &game, u32 key, u32 requeste
     const SavedFloats floats(game, frame, 0x30u, 1u);
     func_08AEB808(game);
     VariableFrame list(game, 0u);
-    const u32 entries = alloc_entry_list(game, list);
+    const Ptr<u32> entries = alloc_entry_list(game, list);
     const u32 count = func_08ADE328(game, entries, key, 0u);
     func_08AEB82C(game);
     if (level < -0x80) {
@@ -64,30 +67,29 @@ GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 fir
     }
     first = first < -0x1000 ? -0x1000 : (first < 0x1000 ? first : 0x1000);
     second = second < -0x1000 ? -0x1000 : (second < 0x1000 ? second : 0x1000);
-    const u32 settings = 0x08D40674u;
-    const u32 entry = settings + category * 8u;
-    if (word(game, entry + 0x34u) == static_cast<u32>(first) && word(game, entry + 0x38u) == static_cast<u32>(second)) return;
-    put(game, entry + 0x38u, static_cast<u32>(second));
-    put(game, entry + 0x34u, static_cast<u32>(first));
+    const Ptr<Object_08AE22E8_settings> settings = 0x08D40674u;
+    if (settings->f34[category].f0 == static_cast<u32>(first) && settings->f34[category].f4 == static_cast<u32>(second)) return;
+    settings->f34[category].f4 = static_cast<u32>(second);
+    settings->f34[category].f0 = static_cast<u32>(first);
     func_08AEB808(game);
     VariableFrame list(game, 0u);
-    const u32 objects = list.alloca_bytes(word(game, settings + 0x28u) * 4u, 0xFu, 4u);
+    const Ptr<u32> objects = list.alloca_bytes(settings->f28 * 4u, 0xFu, 4u);
     const s32 count = signed_of(func_08ADE268(game, objects));
     func_08AEB82C(game);
     if (count <= 0) return;
-    u32 slot = objects;
+    Ptr<u32> slot = objects;
     s32 remaining = count;
     do {
-        const u32 object = word(game, slot);
+        const Ptr<Object_08ADDF88> object = *slot;
         --remaining;
-        slot += 4u;
-        if (static_cast<u32>(s16_at(game, object + 0x20u)) == category) func_08ADDF88(game, object, 1u);
+        ++slot;
+        if (static_cast<u32>(object->f20) == category) func_08ADDF88(game, object, 1u);
     } while (remaining != 0);
 }
 
 // Partial sort of the 8-byte pairs: heaps [first, middle), swaps into it every later pair up to last that orders before the top,
 // then sorts the heap with 0x08C3E450. 0x08C3E380 sifts one pair down; the first sift gets the incoming fourth register.
-GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, u32 first, u32 middle, u32 last)) {
+GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, Ptr<Object_08AD6A00> first, Ptr<Object_08AD6A00_1> middle, Ptr<Object_08AD6A00> last)) {
     const u32 spare = later_argument(game, 3);
     {
         Frame frame(game, 0x30u);
@@ -96,24 +98,24 @@ GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, u32 first, u32 middle
         const u32 count = static_cast<u32>(bytes >> 3);
         if (bytes >= 16) {
             const s32 last_parent = static_cast<s32>(count - 2u) / 2;
-            u32 cursor = first + static_cast<u32>(last_parent) * 8u;
+            Ptr<Object_08C3E4E8_cursor> cursor = first + static_cast<u32>(last_parent) * 8u;
             for (s32 index = last_parent; index >= 0; --index) {
-                const u32 low = word(game, cursor);
-                const u32 high = word(game, cursor + 4u);
+                const u32 low = cursor->f0;
+                const u32 high = cursor->f4;
                 func_08C3E380(game, first, static_cast<u32>(index), count, spare, low, high);
-                cursor -= 8u;
+                --cursor;
             }
         }
-        for (u32 cursor = middle; cursor < last; cursor += 8u) {
-            const s32 high = s32_at(game, cursor + 4u);
-            const s32 top_high = s32_at(game, first + 4u);
-            if (top_high < high || (high == top_high && word(game, first) < word(game, cursor))) {
-                const u32 top_low = word(game, first);
-                const u32 top_word = word(game, first + 4u);
-                const u32 low = word(game, cursor);
-                const u32 value_high = word(game, cursor + 4u);
-                put(game, cursor, top_low);
-                put(game, cursor + 4u, top_word);
+        for (Ptr<Object_08AD6A00_1> cursor = middle; cursor < last; ++cursor) {
+            const s32 high = signed_of(cursor->f4);
+            const s32 top_high = signed_of(first->f4);
+            if (top_high < high || (high == top_high && first->f0 < cursor->f0)) {
+                const u32 top_low = first->f0;
+                const u32 top_word = first->f4;
+                const u32 low = cursor->f0;
+                const u32 value_high = cursor->f4;
+                cursor->f0 = top_low;
+                cursor->f4 = top_word;
                 func_08C3E380(game, first, 0u, count, static_cast<u32>(high), low, value_high);
             }
         }

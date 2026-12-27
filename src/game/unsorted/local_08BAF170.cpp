@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -35,22 +36,22 @@ u32 retain_call_release(Game &game, u32 self, u32 value) {
 } // namespace
 
 // Runs self's stored member function with value in self+0x18 (see retain_call_release).
-GT_FUNCTION(0x08BAF170u, func_08BAF170, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BAF170u, func_08BAF170, Word, (Game &game, Ptr<Object_08BAF170> self, u32 value)) {
     return retain_call_release(game, self, value);
 }
 
 // Runs self's stored member function with value in self+0x18 (see retain_call_release).
-GT_FUNCTION(0x08BD3824u, func_08BD3824, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BD3824u, func_08BD3824, Word, (Game &game, Ptr<Object_08BAF170> self, u32 value)) {
     return retain_call_release(game, self, value);
 }
 
 // Runs self's stored member function with value in self+0x18 (see retain_call_release).
-GT_FUNCTION(0x08BD696Cu, func_08BD696C, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BD696Cu, func_08BD696C, Word, (Game &game, Ptr<Object_08BAF170> self, u32 value)) {
     return retain_call_release(game, self, value);
 }
 
 // Runs self's stored member function with value in self+0x18 (see retain_call_release).
-GT_FUNCTION(0x08BD6F70u, func_08BD6F70, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BD6F70u, func_08BD6F70, Word, (Game &game, Ptr<Object_08BAF170> self, u32 value)) {
     return retain_call_release(game, self, value);
 }
 

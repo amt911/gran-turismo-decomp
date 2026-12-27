@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B7.hpp"
@@ -21,13 +22,13 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 
 } // namespace
 
-GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, u32, u32 name, u32 second)) {
+GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_08936944>, Ptr<u8> name, Ptr<u8> second)) {
     Frame frame(game, 0x1F0u);
     const u32 scratch = frame.at(0x80u);
     u32 best = 0u;
-    for (u32 entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; entry += 4u) {
+    for (Ptr<u32> entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; ++entry) {
         func_08B7BB6C(game, scratch, name);
-        func_08B7B9AC(game, scratch, word(game, entry));
+        func_08B7B9AC(game, scratch, *entry);
         func_08B7B9AC(game, scratch, second);
         func_08B0CE58(game, frame.at(0x40u));
         func_08B0EC60(game, frame.at(0x180u), scratch);

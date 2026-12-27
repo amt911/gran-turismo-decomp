@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C1.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
@@ -39,9 +40,9 @@ u32 first_dispatch(Game &game, u32 invoker, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08C13170u, func_08C13170, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08C13170u, func_08C13170, Word, (Game &game, Ptr<Object_08C13170> invoker, Ptr<Object_08C13170_1> a1, u32 value_argument)) {
     Frame frame(game, 0x30u);
-    const u32 result = first_dispatch(game, invoker, word(game, a1));
+    const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     func_08BEFE08(game, frame.at(0u), value_argument);
     return call_address(game, target.function, {target.pointer, frame.at(0u)}).v0;

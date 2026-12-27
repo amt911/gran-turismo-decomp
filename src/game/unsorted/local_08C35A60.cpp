@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B3.hpp"
@@ -19,7 +20,7 @@ u32 object_of(Game &game, u32 slot) {
 
 } // namespace
 
-GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, u32 first, u32 end)) {
+GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, Ptr<Object_08C35A60> first, Ptr<Object_08C356C8_1> end)) {
     Frame frame(game, 0x60u);
     const u32 temporary = frame.at(0x0u);
     const u32 temporary_slot = frame.at(0x4u);
@@ -30,18 +31,18 @@ GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, u32 first, u32 end)) 
     u32 element = first + 0xCu;
     if (element == end) return;
     for (;;) {
-        const u32 key = word(game, element);
+        const Ptr<u8> key = word(game, element);
         put(game, key_slot, key);
         func_08AAE214(game, copy, element + 4u);
         put8(game, copy_byte, u8_at(game, element + 8u));
-        u32 rank = static_cast<u32>(word(game, object_of(game, copy) + 0x14u));
-        u32 head = object_of(game, first + 4u);
-        bool to_front = static_cast<s32>(rank) < static_cast<s32>(word(game, head + 0x14u));
+        u32 rank = static_cast<u32>(Ptr<Object_08C35A60_given_v2>(object_of(game, copy))->f14);
+        Ptr<Object_08C356C8_1> head = object_of(game, first + 4u);
+        bool to_front = static_cast<s32>(rank) < static_cast<s32>(head->f14);
         if (!to_front) {
-            rank = word(game, object_of(game, copy) + 0x14u);
+            rank = Ptr<Object_08C35A60_given_v3>(object_of(game, copy))->f14;
             head = object_of(game, first + 4u);
-            if (!(static_cast<s32>(word(game, head + 0x14u)) < static_cast<s32>(rank))) {
-                to_front = static_cast<s32>(gt_libc_strcmp(game, key, word(game, first))) < 0;
+            if (!(static_cast<s32>(head->f14) < static_cast<s32>(rank))) {
+                to_front = static_cast<s32>(gt_libc_strcmp(game, key, first->f0)) < 0;
             }
         }
         if (to_front) {
@@ -49,15 +50,15 @@ GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, u32 first, u32 end)) 
             u32 destination = element;
             u32 source = element - 12u;
             for (s32 done = 0; done < before; ++done) {
-                put(game, destination, word(game, source));
-                gt_core_holder_reset(game, destination + 4u, word(game, source + 4u));
-                put8(game, destination + 8u, u8_at(game, source + 8u));
+                put(game, destination, Ptr<Object_08C35A60_source>(source)->f0);
+                gt_core_holder_reset(game, destination + 4u, Ptr<Object_08C35A60_source>(source)->f4);
+                put8(game, destination + 8u, Ptr<Object_08C35A60_source>(source)->f8);
                 source -= 12u;
                 destination -= 12u;
             }
-            put(game, first, word(game, key_slot));
+            first->f0 = word(game, key_slot);
             gt_core_holder_reset(game, first + 4u, word(game, copy));
-            put8(game, first + 8u, u8_at(game, copy_byte));
+            first->f8 = u8_at(game, copy_byte);
         } else {
             put(game, temporary, key);
             func_08AAE214(game, temporary_slot, copy);

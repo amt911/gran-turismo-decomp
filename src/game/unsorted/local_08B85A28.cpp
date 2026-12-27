@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C0.hpp"
@@ -96,7 +97,7 @@ GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 a0, u32 a1, u32 a
     construct_copies(game, a0, a1, a2, 0x08A6972Cu, 4u);
 }
 
-GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08808608> a2)) {
     Frame frame(game, 0x20u);
     construct_copies(game, a0, a1, a2, 0x08B88F44u, 4u);
 }
@@ -107,7 +108,7 @@ GT_FUNCTION(0x08C3FE50u, func_08C3FE50, Word, (Game &game, u32 base, u32 a1, u32
 }
 
 // 0x08C40D84: find_keyed_entry over 0x08C40CF8.
-GT_FUNCTION(0x08C40D84u, func_08C40D84, Word, (Game &game, u32 base, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08C40D84u, func_08C40D84, Word, (Game &game, u32 base, u32 a1, u32 a2, Ptr<Object_08AF9544_3> a3)) {
     return find_keyed_entry(game, base, a1, a2, a3, 0x08C40CF8u);
 }
 

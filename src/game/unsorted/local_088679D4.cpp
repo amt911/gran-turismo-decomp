@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08AF.hpp"
@@ -23,15 +25,15 @@ void put_signed_byte(Runtime &rt, u32 address, s32 value) {
 // self's two matrices at +0x4390 / +0x4290, sets the graphics state block (0x08CF68E8) up for a text run and walks the
 // text, one byte per glyph, until the accumulated width passes 10.7; the four bytes -0x1E/-0x80/-0xA6/0 go where the run
 // overflowed and the run is handed to 0x08A4DB50(self's state, the transformed point, f12 = the width).
-GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, u32 self, u32 point, u32 text, float arg12, float arg13, float arg14)) {
+GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Vector3> point, Ptr<s8> text, float arg12, float arg13, float arg14)) {
     Frame frame(game, 0x90u);
     constexpr float kZero = 0.0f;
     const auto trunc_w_s = [&](float value) { return static_cast<s32>(truncated_word(value)); };  // trunc.w.s
     if (arg13 <= kZero) return;  // c.le.s f13, f23 (unordered counts); bc1t: v0 stays the caller's
-    const float point_y = float_at(game, point + 4u) + float_of(0x3FC00000u) /* 1.5 */;
-    put_float(game, frame.at(0u), float_at(game, point + 0u));
+    const float point_y = point->y + float_of(0x3FC00000u) /* 1.5 */;
+    put_float(game, frame.at(0u), point->x);
     put_float(game, frame.at(4u), point_y);
-    put_float(game, frame.at(8u), float_at(game, point + 8u));
+    put_float(game, frame.at(8u), point->z);
     put_float(game, frame.at(0xCu), float_of(0x3F800000u) /* 1.0 */);
     func_08B4A774(game, frame.at(0x10u), self + 0x4390u, frame.at(0u));
     func_08B4A774(game, frame.at(0u), self + 0x4290u, frame.at(0x10u));
@@ -48,16 +50,16 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, u32 self, u32 point, 
     func_08B58874(game, 0x8002u);
     func_08B584B4(game, 0x400u);
     func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    const u32 first_state = word(game, 0x08CF68E8u);
-    put_float(game, first_state + 4u, kZero);
+    const Ptr<Object_088679D4_first_state> first_state = word(game, 0x08CF68E8u);
+    first_state->f4 = kZero;
     y = y / w;
-    put_float(game, first_state + 0u, kZero);
-    const u32 second_state = word(game, 0x08CF68E8u);
-    put_float(game, second_state + 0xCu, float_of(0x43880000u) /* 272.0 */);
-    put_float(game, second_state + 8u, float_of(0x43F00000u) /* 480.0 */);
-    const u32 third_state = word(game, 0x08CF68E8u);
-    put_float(game, third_state + 0x20u, arg14);
-    put_float(game, third_state + 0x24u, arg14);
+    first_state->f0 = kZero;
+    const Ptr<Object_088679D4_second_state> second_state = word(game, 0x08CF68E8u);
+    second_state->fC = float_of(0x43880000u) /* 272.0 */;
+    second_state->f8 = float_of(0x43F00000u) /* 480.0 */;
+    const Ptr<Object_088679D4_third_state> third_state = word(game, 0x08CF68E8u);
+    third_state->f20 = arg14;
+    third_state->f24 = arg14;
     func_08A4CE38(game, word(game, 0x08CF68E8u), float_of(0x3F4CCCCDu), float_of(0x3F53D3D4u), float_of(0x3F6FEFF0u), arg13);
     func_08A4CE60(game, word(game, 0x08CF68E8u), kZero, kZero, kZero, kZero);
     put_float(game, word(game, 0x08CF68E8u) + 0x5Cu, kZero);
@@ -66,24 +68,24 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, u32 self, u32 point, 
     const float half = float_of(0x3F000000u) /* 0.5 */;
     y = hot::psp_mul(y, half);
     const s32 base = trunc_w_s(arg12);
-    const u32 state_60 = word(game, 0x08CF68E8u);
-    put_float(game, state_60 + 0x60u, float_of(0x3F800000u) /* 1.0 */);
+    const Ptr<Object_088679D4_state_60> state_60 = word(game, 0x08CF68E8u);
+    state_60->f60 = float_of(0x3F800000u) /* 1.0 */;
     y = half - y;
     y = hot::psp_mul(y, float_of(0x43880000u) /* 272.0 */);
-    const u32 state = word(game, 0x08CF68E8u);
+    const Ptr<Object_088679D4_state> state = word(game, 0x08CF68E8u);
     const s32 column = trunc_w_s(y) - base;
     const float left = static_cast<float>(column);
-    put_float(game, state + 0x4Cu, left);
-    put_float(game, state + 0x54u, left + float_of(0x42480000u) /* 50.0 */);
+    state->f4C = left;
+    state->f54 = left + float_of(0x42480000u) /* 50.0 */;
     float row = hot::psp_mul(across, half);
     row = row + half;
     row = hot::psp_mul(row, float_of(0x43F00000u) /* 480.0 */);
     const float cell = static_cast<float>(trunc_w_s(row)) - float_of(0x43480000u) /* 200.0 */;
-    put_float(game, state + 0x48u, cell);
-    put_float(game, state + 0x50u, cell + float_of(0x43C80000u) /* 400.0 */);
-    const u32 byte_state = word(game, 0x08CF68E8u);
+    state->f48 = cell;
+    state->f50 = cell + float_of(0x43C80000u) /* 400.0 */;
+    const Ptr<Object_088679D4_byte_state> byte_state = word(game, 0x08CF68E8u);
     put8(game, byte_state + 0x58u, 9u);
-    put(game, byte_state + 0x58u, word(game, byte_state + 0x58u) | 0x100u);
+    byte_state->f58 |= 0x100u;
     float width = kZero;
     const float limit = float_of(0x412B3333u) /* 10.7 */;
     const float advance = float_of(0x3F333333u) /* 0.7 */;
@@ -91,7 +93,7 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, u32 self, u32 point, 
     u32 cursor = text;
     u32 output = frame.at(0x10u);  // a3 = s1: the asm overwrites the out argument with the frame temporary (08867BC4)
     for (;;) {
-        const s32 glyph = s8_at(game, cursor);
+        const s32 glyph = *Ptr<s8>{cursor};
         ++cursor;
         const u32 kind = static_cast<u32>(glyph) & 0xC0u;
         if (kind == 0x40u || kind == 0x00u) {

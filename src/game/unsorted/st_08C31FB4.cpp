@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08C31FB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/08C1.hpp"
+#include "gt/types/08C3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B1.hpp"
@@ -40,37 +46,40 @@ using namespace st_08C31FB4;
 
 // Reads two values from the source holder (virtual +0xD8, +0xDC), hands the first to 0x08C31A00(target, value) and
 // tail-calls virtual +0x10C of the target's member at +4 with (second, first). a1 = target, a2 = source holder.
-GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, u32, u32 target, u32 source)) {
-    u32 destination, method, first, second;
+GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, Ptr<Object_08C31FB4>, Ptr<Object_08AA8F38> target, Ptr<Object_08C31FB4_2> source)) {
+    u32 destination;
+    u32 method;
+    u32 first;
+    u32 second;
     {
         Frame frame(game, 0x20u);
-        u32 object = word(game, source);
+        u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         first = call_virtual(game, object, 0xD8u, {object}).v0;
         func_08C31A00(game, target, first);
-        object = word(game, source);
+        object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        destination = word(game, target + 4u);
+        destination = target->f4;
         if (destination == 0u) gt_core_null_object_check(game);
-        method = word(game, word(game, destination) + 0x10Cu);
+        method = Ptr<Object_08A71B00>(destination)->f0->f10C;
     }
     return call_pointer(game, method, {destination, second, first}).v0;
 }
 
 // Calls the member function at this+0x14 on *a2, then the one at this+0x1C on its result to get a string, converts it
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
-GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, u32 self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, Ptr<Object_08C37320> self, u32 output, Ptr<Object_08C37320_2> holder)) {
     Frame frame(game, 0x20u);
-    const u32 adjust = word(game, self + 0x18u);
-    const u32 base = word(game, holder);
-    const u32 entry = word(game, self + 0x14u);
+    const u32 adjust = self->f18;
+    const u32 base = holder->f0;
+    const u32 entry = self->f14;
     const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
     const u32 answer = call_pointer(game, getter, {object, entry, base}).v0;
-    const u32 next_adjust = word(game, self + 0x20u);
+    const u32 next_adjust = self->f20;
     const u32 next_object = answer + static_cast<u32>(signed_of(next_adjust) >> 1);
-    const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+    const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
     low_word_before(game, (next_adjust & 1u) != 0u ? next_object : 0u);
     call_address(game, next, {frame.at(4u), next_object, answer});
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
@@ -87,63 +96,69 @@ GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, u32 self, u32 output,
 
 // Gets a pair from 0x08AA2854(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-GT_FUNCTION(0x08C38048u, func_08C38048, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
+GT_FUNCTION(0x08C38048u, func_08C38048, Word, (Game &game, Ptr<Object_08C38048> self, u32, Ptr<Object_08C38048_2> holder, u32, Ptr<Object_08AA2854> key)) {
     u64 pair;
-    u32 result, next_object, next;
+    u32 result;
+    u32 next_object;
+    u32 next;
     {
         Frame frame(game, 0x20u);
         pair = func_08AA2854(game, key);
-        const u32 adjust = word(game, self + 0x18u);
-        const u32 base = word(game, holder);
-        const u32 entry = word(game, self + 0x14u);
+        const u32 adjust = self->f18;
+        const u32 base = holder->f0;
+        const u32 entry = self->f14;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = word(game, self + 0x20u);
+        const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
     }
     return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
 
 // Gets a float from 0x08AA2898(t0), calls the member function at this+0x14 on *a2 and ends in the one at this+0x1C on
 // its result with (result) and the float. a0 = this.
-GT_FUNCTION(0x08C38110u, func_08C38110, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
+GT_FUNCTION(0x08C38110u, func_08C38110, Word, (Game &game, Ptr<Object_08C37DC4> self, u32, Ptr<Object_08C38110_2> holder, u32, u32 key)) {
     float value;
-    u32 result, next_object, next;
+    u32 result;
+    u32 next_object;
+    u32 next;
     {
         Frame frame(game, 0x20u);
         value = func_08AA2898(game, key);
-        const u32 adjust = word(game, self + 0x18u);
-        const u32 base = word(game, holder);
-        const u32 entry = word(game, self + 0x14u);
+        const u32 adjust = self->f18;
+        const u32 base = holder->f0;
+        const u32 entry = self->f14;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = word(game, self + 0x20u);
+        const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
     }
     return call_address(game, next, {next_object, result}, {value}).v0;
 }
 
 // Gets a pair from 0x08AA28DC(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
+GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, Ptr<Object_08C381C8> self, u32, Ptr<Object_08C381C8_2> holder, u32, Ptr<Object_08AA28DC> key)) {
     u64 pair;
-    u32 result, next_object, next;
+    u32 result;
+    u32 next_object;
+    u32 next;
     {
         Frame frame(game, 0x20u);
         pair = func_08AA28DC(game, key);
-        const u32 adjust = word(game, self + 0x18u);
-        const u32 base = word(game, holder);
-        const u32 entry = word(game, self + 0x14u);
+        const u32 adjust = self->f18;
+        const u32 base = holder->f0;
+        const u32 entry = self->f14;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = word(game, self + 0x20u);
+        const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
         // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
         if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
@@ -152,21 +167,23 @@ GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, u32 self, u32, u32 ho
 
 // Gets a pair from 0x08AA29EC(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
 // on its result with (result, pair). a0 = this.
-GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, u32 self, u32, u32 holder, u32, u32 key)) {
+GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, Ptr<Object_08C384B8> self, u32, Ptr<Object_08C384B8_2> holder, u32, Ptr<Object_08AA29EC> key)) {
     u64 pair;
-    u32 result, next_object, next;
+    u32 result;
+    u32 next_object;
+    u32 next;
     {
         Frame frame(game, 0x20u);
         pair = func_08AA29EC(game, key);
-        const u32 adjust = word(game, self + 0x18u);
-        const u32 base = word(game, holder);
-        const u32 entry = word(game, self + 0x14u);
+        const u32 adjust = self->f18;
+        const u32 base = holder->f0;
+        const u32 entry = self->f14;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = word(game, self + 0x20u);
+        const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
         // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
         if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
@@ -174,45 +191,45 @@ GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, u32 self, u32, u32 ho
 }
 
 // Destructor: sets vtable 0x08CD5E30, destroys the holder at +0xC and the base, then tail-calls 0x08A5BC54(this, 0x14, 4).
-GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD5E30u);
-        gt_core_holder_destroy(game, self + 0xCu);
-        func_08A5BB5C(game, self);
+        self->f0 = 0x08CD5E30u;
+        gt_core_holder_destroy(game, address_of(self->fC));
+        func_08A5BB5C(game, address_of(self->f0));
     }
     func_08A5BC54(game, self);
 }
 
 // Constructor: base 0x08B1E334(this, a1, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).
-GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 a1, u32 a2)) {
     {
         Frame frame(game, 0x10u);
-        func_08B1E334(game, self, a1, a2 & 0xFFu);
-        put(game, self, 0x08CD1DB8u);
-        put(game, self + 0x14u, 0u);
+        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), a1, a2 & 0xFFu);
+        self->f0 = 0x08CD1DB8u;
+        self->f14 = 0u;
     }
     func_08B1E1C0(game, self);
 }
 
 // Tail-calls virtual +8 of the object at this+0x14; returns 0 when there is none. a0 = this.
-GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, u32 a0)) {
-    const u32 child = word(game, a0 + 0x14u);
+GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, Ptr<Object_08C3CEDC> a0)) {
+    const Ptr<Object_08C3CEDC_child> child = a0->f14;
     if (child == 0u) {
         return 0u;
     }
-    const u32 table = word(game, child);
+    const Ptr<Object_08C3CEDC_table> table = child->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 8u), {child}).v0;
+    return call_address(game, table->f8, {child}).v0;
 }
 
 // Erases [first, end_of_range) from the buffer: moves the tail down and shrinks the length at +4 by the span in
 // whole words. a0 = object, a1 = first, a2 = end of the erased range. Returns first.
-GT_FUNCTION(0x08C3D0C8u, func_08C3D0C8, Void, (Game &game, u32 object, u32 first, u32 second)) {
+GT_FUNCTION(0x08C3D0C8u, func_08C3D0C8, Void, (Game &game, Ptr<Object_08C3D0C8> object, Ptr<u8> first, Ptr<u8> second)) {
     Frame frame(game, 0x10u);
-    gt_libc_memmove(game, first, second, word(game, object + 4u) - second);
+    gt_libc_memmove(game, first, second, object->f4 - second);
     const u32 span = (second - first) & ~3u;
-    put(game, object + 4u, word(game, object + 4u) - span);
+    object->f4 = object->f4 - span;
 }
 
 } // namespace gt::game

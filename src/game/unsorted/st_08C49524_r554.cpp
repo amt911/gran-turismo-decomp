@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C49524 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C4.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -20,34 +21,34 @@ using namespace st_08C49524_r554;
 
 // Partial sort of halfword indices, smallest key first: makes a heap of [first, middle), lets each smaller element of [middle, last)
 // replace its top, then sorts it with 0x08C49480. The fourth argument is the comparer {column, table}.
-GT_FUNCTION(0x08C49524u, func_08C49524, Void, (Game &game, u32 first, u32 middle, u32 last, u32 comparer)) {
+GT_FUNCTION(0x08C49524u, func_08C49524, Void, (Game &game, Ptr<u16> first, Ptr<s16> middle, Ptr<u16> last, Ptr<Object_08C49524_3> comparer)) {
     Frame frame(game, 0x60u);
     const s32 count = signed_of(middle - first) >> 1;
-    const u32 column = word(game, comparer);
-    const u32 table = word(game, comparer + 4u);
+    const u32 column = comparer->f0;
+    const Ptr<Object_08C49524_table> table = comparer->f4;
     put(game, frame.at(0x20u), last);
     put(game, frame.at(0xCu), table);
     put(game, frame.at(0x8u), column);
     if (count >= 2) {
         const s32 parent = (count - 2) / 2;
-        u32 cursor = first + static_cast<u32>(parent) * 2u;
-        for (s32 hole = parent; hole >= 0; --hole, cursor -= 2u) {
-            const u32 value = static_cast<u32>(s16_at(game, cursor));
+        Ptr<u16> cursor = address_of(first[parent]);
+        for (s32 hole = parent; hole >= 0; --hole, --cursor) {
+            const u32 value = static_cast<u32>(s16(*cursor));
             func_08C4935C(game, first, static_cast<u32>(hole), static_cast<u32>(count), value, frame.at(0x8u));
         }
     }
     // The end of the range lives in the frame and is read again on every step.
-    for (u32 cursor = middle; cursor < word(game, frame.at(0x20u)); cursor += 2u) {
-        const s32 index = s16_at(game, cursor);
-        const s32 head = s16_at(game, first);
-        const u32 rows = word(game, table);
+    for (Ptr<s16> cursor = middle; cursor < word(game, frame.at(0x20u)); ++cursor) {
+        const s32 index = *cursor;
+        const s32 head = s16(*first);
+        const u32 rows = table->f0;
         const float key = float_at(game, rows + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
         const float head_key = float_at(game, rows + static_cast<u32>(head) * 240u + column * 4u + 0x98u);
         if (key < head_key) {
-            const u32 value = static_cast<u32>(s16_at(game, cursor));
+            const u32 value = static_cast<u32>(*cursor);
             put(game, frame.at(4u), table);
             put(game, frame.at(0u), column);
-            put16(game, cursor, static_cast<u32>(head));
+            *cursor = static_cast<u32>(head);
             func_08C4935C(game, first, 0u, static_cast<u32>(count), value, frame.at(0u));
         }
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -26,16 +27,16 @@ u64 round_low_byte(u64 value) {
 
 // Packs the unpacked number at `record` (+0 class, +4 sign, +8 exponent, +0x10 64-bit significand) into an IEEE double
 // (low word first): classes 0-1 NaN, 2 zero, 4 infinity, else rounded, with denormals.
-GT_FUNCTION(0x08B72030u, func_08B72030, DoubleWord, (Game &game, u32 record)) {
-    const u32 kind = word(game, record);
-    const u32 low = word(game, record + 0x10u);
-    const u32 high = word(game, record + 0x14u);
-    const u32 sign = word(game, record + 4u);
+GT_FUNCTION(0x08B72030u, func_08B72030, DoubleWord, (Game &game, Ptr<Object_08B70F70> record)) {
+    const u32 kind = record->f0;
+    const u32 low = record->f10;
+    const u32 high = record->f14;
+    const u32 sign = record->f4;
     if (kind < 2u) return double_from_parts(sign, 0x7FFu, high | 0x7FFFFu, 0xFFFFFFFFu);
     if (kind == 4u) return double_from_parts(sign, 0x7FFu, 0u, 0u);
     if (kind == 2u || (low | high) == 0u) return double_from_parts(sign, 0u, 0u, 0u);
 
-    const s32 exponent = s32_at(game, record + 8u);
+    const s32 exponent = signed_of(record->f8);
     u64 significand = pair(low, high);
     if (exponent >= -0x3FE) {
         if (exponent >= 0x400) return double_from_parts(sign, 0x7FFu, 0u, 0u);

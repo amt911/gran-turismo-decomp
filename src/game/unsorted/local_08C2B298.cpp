@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C2.hpp"
@@ -147,15 +148,15 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, u32 self, u32 position, u32 source)) {
+GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, Ptr<Object_08A8D308_2> source)) {
     insert_one_element(game, self, position, source, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, 0x08CB1CA0u);
 }
 
-GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, u32 self, u32 position, u32 source)) {
+GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, u32 source)) {
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
 }
 
-GT_FUNCTION(0x08C55FDCu, func_08C55FDC, Word, (Game &game, u32 out, u32 text, u32 a2)) {
+GT_FUNCTION(0x08C55FDCu, func_08C55FDC, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55FDC_1> text, u32 a2)) {
     return locale_digit_step(game, out, text, a2);
 }
 

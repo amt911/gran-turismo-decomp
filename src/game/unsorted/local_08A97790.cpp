@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AB.hpp"
@@ -63,12 +64,12 @@ u32 store_virtual_at_14(Game &game, u32 self, u32 holder, u32 name, u32 offset, 
 } // namespace
 
 // func_08AB18FC with other constants:
-GT_FUNCTION(0x08A97790u, func_08A97790, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08A97790u, func_08A97790, Word, (Game &game, Ptr<Object_08A9737C> self, u32 holder)) {
     return store_virtual_at_14(game, self, holder, 0x08CB2298u, 0u, 0x30u, Store::Byte);
 }
 
 // func_08AB18FC with other constants:
-GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, Ptr<Object_08AB133C> self, u32 holder)) {
     return store_virtual_at_14(game, self, holder, 0x08CB3AF0u, 0u, 0x44u, Store::Byte);
 }
 
@@ -105,15 +106,15 @@ GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 ma
             vfpu::store_quad_right(game.rt, game.ctx, 0x02u, vertex);
         }
     }
-    const u32 list = word(game, kDisplayList_r185);
+    const Ptr<Object_08B53898_list> list = word(game, kDisplayList_r185);
     const u32 base = 0x10000000u | (vertices >> 24) << 16;
     const u32 address = 0x01000000u | (vertices & 0x00FFFFFFu);
     const u32 vertex_type = 0x12000000u | 0x19Cu;
     const u32 prim = 0x04000000u | (primitive & 7u) << 16 | (count & 0xFFFFu);
-    put(game, list, base);
-    put(game, list + 4u, address);
-    put(game, list + 8u, vertex_type);
-    put(game, list + 0xCu, prim);
+    list->f0 = base;
+    list->f4 = address;
+    list->f8 = vertex_type;
+    list->fC = prim;
     put(game, kDisplayList_r185, list + 0x10u);
 }
 

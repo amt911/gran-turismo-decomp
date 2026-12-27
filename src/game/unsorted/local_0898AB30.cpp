@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -55,7 +56,7 @@ GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 
     const u32 work = frame.at(0x10u);
     if (mode == 0u) {
         func_089896CC(game, work, script);
-        const u32 object = word(game, work);
+        const Ptr<Object_089893DC> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_089893DC(game, object);
         const u32 made = frame.at(0xCu);
@@ -65,7 +66,7 @@ GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 
         return gt_core_holder_destroy(game, work);
     }
     if (mode != 1u) return 1u;
-    pass_text(game, frame, script, holder, func_0898949C);
+    pass_text(game, frame, script, holder, with_words<func_0898949C>);
     return gt_core_holder_destroy(game, work);
 }
 
@@ -76,9 +77,9 @@ GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 scrip
     const u32 work = frame.at(0x10u);
     if (count == 0u) {
         func_089896CC(game, work, script);
-        const u32 object = word(game, work);
+        const Ptr<Object_08989414> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = func_08989414(game, object);
+        const Ptr<Object_08808608> value = func_08989414(game, object);
         const u32 made = frame.at(0xCu);
         func_08A6D2D4(game, made, value);
         if (result != made) gt_core_holder_reset(game, result, word(game, made));
@@ -87,7 +88,7 @@ GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 scrip
         return;
     }
     if (signed_of(count) < 0) return;
-    pass_text(game, frame, script, arguments, func_0898A220);
+    pass_text(game, frame, script, arguments, with_words<func_0898A220>);
     gt_core_holder_destroy(game, work);
 }
 

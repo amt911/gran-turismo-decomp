@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/08B7.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -16,19 +20,19 @@ namespace gt::game {
 using namespace structured;
 
 // Counts up past the halfword at object+0x1E: high word count + 1, low word 0. When the count is 0, high word 0 and v0 is left alone.
-GT_FUNCTION(0x08AF9298u, func_08AF9298, DoubleWord, (Game &game, u32 object)) {
-    const u32 count = u16_at(game, object + 0x1Eu);
+GT_FUNCTION(0x08AF9298u, func_08AF9298, DoubleWord, (Game &game, Ptr<Object_08AF9298> object)) {
+    const u32 count = object->f1E;
     if (count == 0u) return pair(low_word_left(game), 0u);
     return pair(0u, count + 1u);
 }
 
 // Teardown with vtable 0x08CD9340: 08B1C68C(object, second, -1, -1), 08B34DA0, then 08B64654 on the object. `second` is the caller's a1.
-GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, Ptr<Object_08B1C500> object)) {
     const u32 second = later_argument(game, 1u);
     {
         Frame frame(game, 0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        put(game, object, 0x08CD9340u);
+        object->f0 = 0x08CD9340u;
         func_08B1C68C(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
         func_08B34DA0(game);
     }
@@ -36,12 +40,12 @@ GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, u32 object)) {
 }
 
 // Stores vtable 0x08CD9340, runs 08B1C68C(object, second, -1, -1), then 08B34DA0. `second` is the caller's a1, passed on.
-GT_FUNCTION(0x08B1C7E4u, func_08B1C7E4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B1C7E4u, func_08B1C7E4, Void, (Game &game, Ptr<Object_08B1C500> object)) {
     const u32 second = later_argument(game, 1u);
     {
         Frame frame(game, 0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        put(game, object, 0x08CD9340u);
+        object->f0 = 0x08CD9340u;
         func_08B1C68C(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     func_08B34DA0(game);
@@ -99,9 +103,9 @@ GT_FUNCTION(0x08B61F9Cu, func_08B61F9C, Word, (Game &game)) {
 
 // The current thread record: the word at +4 of the thread block (k0), else (no block or no record) the global at 0x08CE0E60.
 GT_FUNCTION(0x08B796C4u, func_08B796C4, Word, (Game &game)) {
-    const u32 block = thread_block(game);
+    const Ptr<Object_08B796C4_block> block = thread_block(game);
     u32 thread = 0u;
-    if (block != 0u) thread = word(game, block + 4u);
+    if (block != 0u) thread = block->f4;
     return thread != 0u ? thread : word(game, 0x08CE0E60u);
 }
 
@@ -112,7 +116,7 @@ GT_FUNCTION(0x08B8E380u, func_08B8E380, Void, (Game &game, u32)) {
 }
 
 // Forwards to 08C46DA4 with the second argument sign-extended from 16 bits; the arguments from the fourth on are stored in the frame.
-GT_FUNCTION(0x08C46DACu, func_08C46DAC, Void, (Game &game, u32 first, u32 second, u32)) {
+GT_FUNCTION(0x08C46DACu, func_08C46DAC, Void, (Game &game, Ptr<Object_08C46DA4> first, u32 second, u32)) {
     Frame frame(game, 0x30u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     for (u32 n = 3u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
@@ -121,8 +125,8 @@ GT_FUNCTION(0x08C46DACu, func_08C46DAC, Void, (Game &game, u32 first, u32 second
 
 // text = string object (data pointer at +0): returns 0 when 0x3FFFFFFC - (length - position) is not below count, else calls the
 // length-error helper 08B5ADDC(context) and runs on into 08C73F3C with the frame still open.
-GT_FUNCTION(0x08C73EFCu, func_08C73EFC, Word, (Game &game, u32 text, u32 position, u32 count, u32 context)) {
-    const u32 data = word(game, text);
+GT_FUNCTION(0x08C73EFCu, func_08C73EFC, Word, (Game &game, Ptr<Object_08C73EFC> text, u32 position, u32 count, u32 context)) {
+    const u32 data = text->f0;
     const u32 remaining = word(game, data - 0xCu) - position;
     Frame frame(game, 0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
@@ -133,8 +137,8 @@ GT_FUNCTION(0x08C73EFCu, func_08C73EFC, Word, (Game &game, u32 text, u32 positio
 
 // String member: tail-calls 08C752BC(text, position, data + count, min(limit, size - count)). A count past the size is reported,
 // then the code runs on into 08C75504 with the frame still open.
-GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 position, u32 source, u32 count, u32 limit)) {
-    const u32 data = word(game, source);
+GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 position, Ptr<Object_08C754BC_2> source, u32 count, u32 limit)) {
+    const Ptr<u8> data = source->f0;
     u32 taken = limit;
     {
         Frame frame(game, 0x10u);
@@ -147,7 +151,7 @@ GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 positio
         const u32 rest = size - count;
         if (!(limit < rest)) taken = rest;
     }
-    return func_08C752BC(game, text, position, data + count, taken);
+    return func_08C752BC(game, text, position, address_of(data[count]), taken);
 }
 
 } // namespace gt::game

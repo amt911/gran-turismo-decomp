@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/game/typed.hpp"
@@ -23,20 +25,19 @@ void set_up_cell(Game &game, u32 window, u32 owner, u32 index, const std::array<
 
 // Positions the five cells of the window at owner+0x24 (nothing when null), preparing it first unless func_089DDC94 gives 0xA.
 // x, a and b are fractions that set the cell sizes.
-GT_FUNCTION(0x0880E6ECu, func_0880E6EC, Void, (Game &game, u32 owner, float x, float a, float b)) {
+GT_FUNCTION(0x0880E6ECu, func_0880E6EC, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float a, float b)) {
     Frame frame(game, 0x30u);
-    const u32 window = word(game, owner + 0x24u);
+    const Ptr<Object_0880E024_1> window = owner->f24;
     if (window == 0u) return;
     if (func_089DDC94(game, window) != 0xAu) {
-        put(game, window + 0xE8u, 6u);
+        window->fE8 = 6u;
         func_089DCCD0(game, window, 0xAu);
         func_089DE054(game, window, 0xAu);
         func_089DE1BC(game, window, 0xAu);
-        for (u32 index = 0u; index != 10u; index += 2u) {
+        for (Ptr<Object_0880E6EC_index> index = 0u; index != 10u; ++index) {
             const bool narrow = index == 0u || index == 4u;
             const u32 offset = index < 4u ? 0xA0u : (index < 8u ? 0x40u : 0x80u);
-            set_up_cell(game, window, owner, index, {narrow ? 2.0f : 17.0f, 0.0f, narrow ? 21.0f : 22.0f, 25.0f},
-                        {0.0f, 0.0f, 1.0f, 1.0f}, offset);
+            set_up_cell(game, window, owner, index, {narrow ? 2.0f : 17.0f, 0.0f, narrow ? 21.0f : 22.0f, 25.0f}, {0.0f, 0.0f, 1.0f, 1.0f}, offset);
         }
     }
     const float rest_x = 1.0f - x;
@@ -60,14 +61,14 @@ GT_FUNCTION(0x0880E6ECu, func_0880E6EC, Void, (Game &game, u32 owner, float x, f
 
 // Positions the five cells of the window at owner+0x38 (nothing when null), preparing it first unless func_089DDC94 gives 0xA.
 // x / d and y / d set the cell sizes.
-GT_FUNCTION(0x0880EB34u, func_0880EB34, Void, (Game &game, u32 owner, float x, float y, float d)) {
+GT_FUNCTION(0x0880EB34u, func_0880EB34, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float y, float d)) {
     Frame frame(game, 0x30u);
-    const u32 window = word(game, owner + 0x38u);
+    const Ptr<Object_0880E024_1> window = owner->f38;
     if (window == 0u) return;
     const float ratio_y = y / d;
     const float ratio_x = x / d;
     if (func_089DDC94(game, window) != 0xAu) {
-        put(game, window + 0xE8u, 6u);
+        window->fE8 = 6u;
         func_089DE054(game, window, 0xAu);
         func_089DE1BC(game, window, 0xAu);
         func_089DCCD0(game, window, 0xAu);

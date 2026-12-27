@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
@@ -52,12 +53,12 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
 } // namespace
 
 // Destroys the object at `self` and calls the base destructor.
-GT_FUNCTION(0x08B99974u, func_08B99974, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B99974u, func_08B99974, Void, (Game &game, Ptr<Object_088756C8> self)) {
     destroy_handles(game, self, true);
 }
 
 // Destroys the object at `self` without calling the base destructor; returns the last vtable written.
-GT_FUNCTION(0x08B9A0C0u, func_08B9A0C0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B9A0C0u, func_08B9A0C0, Word, (Game &game, Ptr<Object_088756C8> self)) {
     return destroy_handles(game, self, false);
 }
 

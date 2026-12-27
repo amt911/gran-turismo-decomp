@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C699FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -84,21 +86,29 @@ using namespace st_08C699FC;
 
 // num_get<char>::_M_extract_int<long>: a1/a2 point to the begin/end input iterators, a3 is the ios_base, t0 the iostate, t1 the
 // value to store. Parses sign, base prefix, digits and thousands grouping; returns the advanced begin iterator in v0/v1.
-GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first, u32 last, u32 io, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C699FC_1> first, Ptr<Object_08C699FC_2> last, Ptr<Object_08C699FC_3> io, u32 a4, u32 a5)) {
     Frame frame(game, 0x90u);
     // Most of the locals live in the frame: the original reads them again after its calls.
     const u32 grouping = frame.at(4u);  // the string of group lengths that were found
-    const u32 end_slot = frame.at(0x10u), digits_slot = frame.at(0x14u), result_slot = frame.at(0x18u);
-    const u32 limit_slot = frame.at(0x1Cu), overflow_slot = frame.at(0x20u), count_slot = frame.at(0x24u);
-    const u32 zero_slot = frame.at(0x28u), negative_slot = frame.at(0x2Cu), base_slot = frame.at(0x30u);
-    const u32 atoms_slot = frame.at(0x34u), state_slot = frame.at(0x3Cu), output_slot = frame.at(0x40u);
+    const u32 end_slot = frame.at(0x10u);
+    const u32 digits_slot = frame.at(0x14u);
+    const u32 result_slot = frame.at(0x18u);
+    const u32 limit_slot = frame.at(0x1Cu);
+    const u32 overflow_slot = frame.at(0x20u);
+    const u32 count_slot = frame.at(0x24u);
+    const u32 zero_slot = frame.at(0x28u);
+    const u32 negative_slot = frame.at(0x2Cu);
+    const u32 base_slot = frame.at(0x30u);
+    const u32 atoms_slot = frame.at(0x34u);
+    const u32 state_slot = frame.at(0x3Cu);
+    const u32 output_slot = frame.at(0x40u);
     put(game, state_slot, a4);
     put(game, output_slot, a5);
-    Iterator_zr916 end{word(game, last), s32_at(game, last + 4u)};
-    Iterator_zr916 beg{word(game, first), s32_at(game, first + 4u)};
+    Iterator_zr916 end{last->f0, last->f4};
+    Iterator_zr916 beg{first->f0, first->f4};
     const auto add_state = [&](u32 bit) {
-        const u32 state = word(game, state_slot);
-        put(game, state, word(game, state) | bit);
+        const Ptr<u32> state = word(game, state_slot);
+        *state |= bit;
     };
     const auto atom = [&](u32 index) { return s8_at(game, word(game, atoms_slot) + index); };  // "-+xX0123..."
 
@@ -107,29 +117,29 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     put(game, frame.at(0x38u), io + 0x6Cu);
-    const u32 cache_slot = word(game, word(game, io + 0x6Cu) + 0xCu) + index * 4u;
-    u32 cache = word(game, cache_slot);
+    const Ptr<Object_08C699FC_cache_slot> cache_slot = io->f6C->fC + index * 4u;
+    Ptr<Object_08C699FC_cache> cache = cache_slot->f0;
     if (cache == 0u) {
-        const u32 created = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
         const u32 locale = word(game, frame.at(0x38u));
-        put(game, created, 0x08CDBAD8u);
-        put(game, created + 4u, 0u);
-        put(game, created + 8u, 0u);
-        put(game, created + 0xCu, 0u);
-        put8(game, created + 0x10u, 0u);
-        put(game, created + 0x14u, 0u);
-        put(game, created + 0x18u, 0u);
-        put(game, created + 0x1Cu, 0u);
-        put(game, created + 0x20u, 0u);
-        put8(game, created + 0x24u, 0u);
-        put8(game, created + 0x25u, 0u);
-        put8(game, created + 0x64u, 0u);
+        created->f0 = 0x08CDBAD8u;
+        created->f4 = 0u;
+        created->f8 = 0u;
+        created->fC = 0u;
+        created->f10 = 0u;
+        created->f14 = 0u;
+        created->f18 = 0u;
+        created->f1C = 0u;
+        created->f20 = 0u;
+        created->f24 = 0u;
+        created->f25 = 0u;
+        created->f64 = 0u;
         func_08C661C4(game, created, locale);
-        func_08B5C2F8(game, word(game, word(game, frame.at(0x38u))), created, index);
-        cache = word(game, cache_slot);
+        func_08B5C2F8(game, word(game, word(game, frame.at(0x38u))), pointer_cast<Object_08B5C2F8_1>(created), index);
+        cache = cache_slot->f0;
     }
 
-    const u32 basefield = word(game, io + 0xCu) & 0x4Au;
+    const u32 basefield = io->fC & 0x4Au;
     put(game, atoms_slot, cache + 0x4Au);
     put(game, base_slot, basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u);
 
@@ -151,7 +161,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
             is_sign = c == atom(1u);
             if (!is_sign) put(game, negative_slot, 0u);
         }
-        if (is_sign && !(u8_at(game, cache + 0x10u) != 0u && c == s8_at(game, cache + 0x25u)) && c != s8_at(game, cache + 0x24u)) {
+        if (is_sign && !(cache->f10 != 0u && c == cache->f25) && c != cache->f24) {
             at_end = advance_zr916(game.rt, game.ctx, beg, end, end_slot, c);
         }
     } else {
@@ -161,7 +171,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     // Leading zeros and the 0x / 0X prefix.
     put(game, zero_slot, 0u);
     while (!at_end) {
-        if ((u8_at(game, cache + 0x10u) != 0u && c == s8_at(game, cache + 0x25u)) || c == s8_at(game, cache + 0x24u)) break;
+        if ((cache->f10 != 0u && c == cache->f25) || c == cache->f24) break;
         if (c == atom(4u) && (word(game, zero_slot) == 0u || word(game, base_slot) == 10u)) {
             put(game, zero_slot, 1u);
         } else if (word(game, zero_slot) == 0u) {
@@ -184,7 +194,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = word(game, base_slot) == 16u ? 0x16u : word(game, base_slot);
     put(game, grouping, 0x08D77498u + 0xCu);  // the shared empty string
-    if (u8_at(game, cache + 0x10u) != 0u) func_08C75840(game, grouping, 0x20u);
+    if (cache->f10 != 0u) func_08C75840(game, grouping, 0x20u);
     put(game, limit_slot, word(game, negative_slot) != 0u ? 0x80000000u : 0x7FFFFFFFu);
     const u32 base = word(game, base_slot);
     put(game, digits_slot, word(game, atoms_slot) + 4u);
@@ -194,14 +204,14 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     put(game, count_slot, 0u);
     put(game, overflow_slot, 0u);
     while (!at_end) {
-        if (u8_at(game, cache + 0x10u) != 0u && c == s8_at(game, cache + 0x25u)) {
+        if (cache->f10 != 0u && c == cache->f25) {
             if (word(game, count_slot) == 0u) {
                 add_state(4u);
                 break;
             }
             push_back_zr916(game.rt, game.ctx, grouping, word(game, count_slot), frame.at(0x48u));
             put(game, count_slot, 0u);
-        } else if (c == s8_at(game, cache + 0x24u)) {
+        } else if (c == cache->f24) {
             break;
         } else {
             const u32 found = func_08B79998(game, word(game, digits_slot), static_cast<u32>(c), length);
@@ -225,7 +235,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
         push_back_zr916(game.rt, game.ctx, grouping, word(game, count_slot), 0x08CDBE28u);
-        if (func_08B60568(game, word(game, cache + 8u), word(game, cache + 0xCu), grouping) == 0u) add_state(4u);
+        if (func_08B60568(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
     }
 
     if ((word(game, word(game, state_slot)) & 4u) != 0u || word(game, overflow_slot) != 0u ||
@@ -244,7 +254,8 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, u32, u32 first,
     if (data - 12u != 0x08D77498u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, data - 12u);
     }
-    const u32 buffer = word(game, frame.at(8u)), cached = word(game, frame.at(0xCu));
+    const u32 buffer = word(game, frame.at(8u));
+    const u32 cached = word(game, frame.at(0xCu));
     put(game, frame.at(0x50u), buffer);
     put(game, frame.at(0x54u), cached);
     return pair(buffer, cached);

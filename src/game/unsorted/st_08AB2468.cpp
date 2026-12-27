@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB2468 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -44,11 +46,11 @@ using namespace st_08AB2468;
 
 // Counts one more use of the object at `self` (byte at +0x14), then stores an integer object holding the old count into the
 // holder at `target` through a local slot; v0 is the destructor's result.
-GT_FUNCTION(0x08AB2468u, func_08AB2468, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08AB2468u, func_08AB2468, Word, (Game &game, Ptr<Object_08AB2468> self, u32 target)) {
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(0u);
-    const u32 old = u8_at(game, self + 0x14u);
-    put8(game, self + 0x14u, old + 1u);
+    const u32 old = self->f14;
+    self->f14 = old + 1u;
     adhoc_new_integer_object(game, slot, old);
     if (target != slot) gt_core_holder_reset(game, target, word(game, slot));
     return gt_core_holder_destroy(game, slot);
@@ -56,11 +58,11 @@ GT_FUNCTION(0x08AB2468u, func_08AB2468, Word, (Game &game, u32 self, u32 target)
 
 // Drops one use of the object at `self` (byte at +0x14), then stores an integer object holding the old count into the holder
 // at `target` through a local slot; v0 is the destructor's result.
-GT_FUNCTION(0x08AB24BCu, func_08AB24BC, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08AB24BCu, func_08AB24BC, Word, (Game &game, Ptr<Object_08AB24BC> self, u32 target)) {
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(0u);
-    const u32 old = u8_at(game, self + 0x14u);
-    put8(game, self + 0x14u, old - 1u);
+    const u32 old = self->f14;
+    self->f14 = old - 1u;
     adhoc_new_integer_object(game, slot, old);
     if (target != slot) gt_core_holder_reset(game, target, word(game, slot));
     return gt_core_holder_destroy(game, slot);
@@ -75,7 +77,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     const u32 record = frame.at(4u);
     const u32 text_slot = frame.at(8u);
     func_08AB2D80(game, handle_slot, a1);
-    const u32 handle = word(game, handle_slot);
+    const Ptr<Object_08A70D40> handle = word(game, handle_slot);
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB2BCC(game, handle);
     put8(game, frame.at(2u), value);
@@ -89,14 +91,14 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
 
 // Sets the vtable 0x08CD5768 on the object at `object` after 0x08A9E820, and stores the three arguments at +0x20, +0x24,
 // +0x28 and zero at +0x2C; v0 is 0x08CD5768.
-GT_FUNCTION(0x08AB3560u, func_08AB3560, Void, (Game &game, u32 object, u32 arg1, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08AB3560u, func_08AB3560, Void, (Game &game, Ptr<Object_08AB34FC> object, u32 arg1, u32 arg2, Ptr<u32> arg3)) {
     Frame frame(game, 0x20u);
-    func_08A9E820(game, object);
-    put(game, object, 0x08CD5768u);
-    put(game, object + 0x20u, arg1);
-    put(game, object + 0x24u, arg2);
-    put(game, object + 0x28u, arg3);
-    put(game, object + 0x2Cu, 0u);
+    func_08A9E820(game, pointer_cast<Object_08A9E820>(object));
+    object->f0 = 0x08CD5768u;
+    object->f20 = arg1;
+    object->f24 = arg2;
+    object->f28 = arg3;
+    object->f2C = 0u;
 }
 
 // Callback (owner = a0, -, flag = a2): with a non-zero flag it does nothing. Otherwise it reads a handle through
@@ -107,7 +109,7 @@ GT_FUNCTION(0x08AB4000u, func_08AB4000, Void, (Game &game, u32 owner, u32 a1, u3
     const u32 handle_slot = frame.at(4u);
     if (flag != 0u) return;
     func_08AB3FC0(game, handle_slot, a1);
-    const u32 handle = word(game, handle_slot);
+    const Ptr<Object_08AB3DF0> handle = word(game, handle_slot);
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB3DF0(game, handle);
     adhoc_new_integer_object(game, frame.at(0u), value);
@@ -119,15 +121,15 @@ GT_FUNCTION(0x08AB4000u, func_08AB4000, Void, (Game &game, u32 owner, u32 a1, u3
 // Callback (a1, a2 = mode, a3 = holder whose word is the source): v0 is 1. Only mode 1 acts: reads a handle through
 // 0x08AB3FC0, calls the source's virtual +0xC into a text slot, runs 0x08AB3DF8(handle, slot), releases the text and the
 // handle; v0 is the text release's result (0x08D74FD0 or 0x08B8542C's).
-GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08AB45B4_3> holder)) {
     Frame frame(game, 0x30u);
     if (mode != 1u) return 1u;
     const u32 handle_slot = frame.at(8u);
     const u32 text_slot = frame.at(4u);
     func_08AB3FC0(game, handle_slot, second);
-    const u32 handle = word(game, handle_slot);
+    const Ptr<Object_08AB3DF8> handle = word(game, handle_slot);
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 source = word(game, holder);
+    const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {text_slot, source});
     func_08AB3DF8(game, handle, text_slot);
@@ -137,22 +139,22 @@ GT_FUNCTION(0x08AB45B4u, func_08AB45B4, Word, (Game &game, u32, u32 second, u32 
 
 // Destructor for the object at `self`: sets the vtable 0x08CD4A58, drops the reference of the record at (+0x24) - 0xC,
 // then runs 0x08B1E9F0 on +0x14, 0x08A780B0 on the object and 0x08A5BC54(self, 0x28, 4); v0 is the last call's result.
-GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<Object_08AB3D8C> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CD4A58u);
-    release_string_385(game.rt, game.ctx, word(game, self + 0x24u), frame.at(0u));
-    func_08B1E9F0(game, self + 0x14u);
-    func_08A780B0(game, self);
+    self->f0 = 0x08CD4A58u;
+    release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));
+    func_08B1E9F0(game, address_of(self->f14));
+    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     func_08A5BC54(game, self);
 }
 
 // Builds a 0x28-byte node from the text 0x08C902BC (0x08AB481C fills it), attaches it to `self` with 0x08A76AB4, then
 // releases the temporary text; v0 is 0x08D74FD0 or the text release's last call.
-GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<Object_08808608> self)) {
     Frame frame(game, 0x20u);
     const u32 name_slot = frame.at(4u);
     func_08B85EB8(game, name_slot, 0x08C902BCu, frame.at(1u));
-    const u32 node = func_08A5BC20(game, 0x28u, 4u);
+    const Ptr<Object_08AB3D8C> node = func_08A5BC20(game, 0x28u, 4u);
     func_08AB481C(game, node);
     put(game, frame.at(8u), node);
     func_08A76AB4(game, self, frame.at(8u));
@@ -161,17 +163,17 @@ GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, u32 self)) {
 
 // Destructor for the object at `self`: sets the vtable 0x08CD5798, releases the two reference-counted strings at +0x2C and
 // +0x28, then clears the vector at +0x1C and frees its storage before 0x08A5BB5C(self).
-GT_FUNCTION(0x08AB5174u, func_08AB5174, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AB5174u, func_08AB5174, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     Frame frame(game, 0x30u);
-    const u32 vector = self + 0x1Cu;
-    put(game, self, 0x08CD5798u);
-    release_string_385(game.rt, game.ctx, word(game, self + 0x2Cu), frame.at(2u));
-    release_string_385(game.rt, game.ctx, word(game, self + 0x28u), frame.at(1u));
-    func_08C2BF24(game, word(game, self + 0x1Cu), word(game, vector + 4u));
-    const u32 begin = word(game, self + 0x1Cu);
+    const Ptr<Object_08C37A54> vector = address_of(self->f1C);
+    self->f0 = 0x08CD5798u;
+    release_string_385(game.rt, game.ctx, self->f2C, frame.at(2u));
+    release_string_385(game.rt, game.ctx, self->f28, frame.at(1u));
+    func_08C2BF24(game, self->f1C.f0, vector->f4);
+    const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
     if (begin != 0u) func_08A5BC54(game, begin);
     // else: the asm still leaves a1 = bytes and a2 = 4 for the callee below (it reads a1)
-    return func_08A5BB5C(game, self);
+    return func_08A5BB5C(game, address_of(self->f0));
 }
 
 } // namespace gt::game

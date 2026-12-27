@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A5EC30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -22,15 +25,15 @@ using namespace st_08A5EC30;
 
 // Increments the 64-bit counter at self+0x18/+0x1C, passes the old counter (lo, hi) and the carry to 0x08A5DEE8 into the
 // holder slot on the frame, resets the holder `target` to the new value when it is not the frame slot, and destroys the frame slot.
-GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
     Frame frame(game, 0x20u);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     const u32 new_low = low + 1u;
     const u32 carry = new_low < low ? 1u : 0u;
     const u32 new_high = carry + high;
-    put(game, self + 0x18u, new_low);
-    put(game, self + 0x1Cu, new_high);
+    self->f18 = new_low;
+    self->f1C = new_high;
     adhoc_new_long_object(game, frame.at(0u), carry, low, high);
     if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -38,11 +41,12 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, u32 self, u32 target)
 
 // Converts the word at self+0x14 through 0x08B71CE0 and, when that word is negative, passes the 64-bit result and the
 // double 2^31 (0x41F00000:0) to 0x08B71328. Returns the last call's result.
-GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5F3B8> a0)) {
     Frame frame(game, 0x10u);
-    const u32 value = word(game, a0 + 0x14u);
+    const Ptr<u8> value = a0->f14;
     const u64 both = func_08B71CE0(game, value);
-    const u32 low = static_cast<u32>(both), high = static_cast<u32>(both >> 32);
+    const u32 low = static_cast<u32>(both);
+    const u32 high = static_cast<u32>(both >> 32);
     if (signed_of(value) >= 0) return both;
     return func_08B71328(game, low, high, 0u, 0x41F00000u);
 }
@@ -55,7 +59,7 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
     const u32 scratch = frame.at(4u);
     func_08A61C18(game, scratch, value);
     func_08A60D90(game, frame.at(0u), destination);
-    const u32 object = word(game, frame.at(0u));
+    const Ptr<Object_08A61444> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
     func_08A61444(game, object, scratch);
     gt_core_holder_destroy(game, frame.at(0u));
@@ -66,42 +70,42 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
 // this in the slot; then while limit < (this[0x28] - this[0x24]) / 4 calls 0x08A63C5C(this, limit) into this[0x50]
 // (answer 2 ends the loop and is returned). Otherwise returns this[0x50]. Finally restores the slot and releases and
 // clears this[0x1C].
-GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, u32 self, u32 limit)) {
+GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
     Frame frame(game, 0x20u);
-    const u32 slot = word(game, self + 0x20u);
-    const u32 previous = word(game, slot);
+    const Ptr<Object_08A63F1C_slot> slot = self->f20;
+    const Ptr<Object_08A61584> previous = slot->f0;
     if (previous != 0u) gt_core_object_retain_weak(game, previous);
-    const u32 old = word(game, self + 0x1Cu);
+    const Ptr<Object_08A61584> old = self->f1C;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    put(game, self + 0x1Cu, previous);
-    put(game, slot, self);
-    u32 current = self;
+    self->f1C = previous;
+    slot->f0 = self;
+    Ptr<Object_08A61584> current = self;
     for (;;) {
-        const u32 count = static_cast<u32>(signed_of(word(game, self + 0x28u) - word(game, current + 0x24u)) >> 2);
+        const u32 count = static_cast<u32>(signed_of(self->f24.f4 - current->f24.f0) >> 2);
         if (!(limit < count)) {
-            current = word(game, current + 0x50u);
+            current = current->f50;
             break;
         }
-        const u32 answer = func_08A63C5C(game, current, limit);
-        put(game, current + 0x50u, answer);
+        const Ptr<Object_08A61584> answer = func_08A63C5C(game, current, limit);
+        current->f50 = answer;
         if (answer == 2u) {
             current = 2u;
             break;
         }
     }
-    put(game, slot, previous);
-    const u32 leftover = word(game, self + 0x1Cu);
+    slot->f0 = previous;
+    const Ptr<Object_08A61584> leftover = self->f1C;
     if (leftover != 0u) gt_core_object_release_weak(game, leftover);
-    put(game, self + 0x1Cu, 0u);
+    self->f1C = 0u;
     return current;
 }
 
 // Constructor of self: calls 0x08A644FC(self, 0x1C, other) and sets the vtable to 0x08CD2CF0.
-GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, Ptr<Object_08A64594> self, u32 other)) {
     {
         Frame frame(game, 0x10u);
-        func_08A644FC(game, self, 0x1Cu, other);
-        put(game, self, 0x08CD2CF0u);
+        func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
+        self->f0 = 0x08CD2CF0u;
     }
 }
 

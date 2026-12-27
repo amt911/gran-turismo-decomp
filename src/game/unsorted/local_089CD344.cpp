@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A0.hpp"
@@ -61,14 +62,14 @@ GT_FUNCTION(0x08A07468u, func_08A07468, Void, (Game &game, u32 self, u32 source)
 }
 
 // func_08C66DAC on a copy of the pair at `source`, with `fill` sign-extended from a byte.
-GT_FUNCTION(0x08C670F8u, func_08C670F8, DoubleWord, (Game &game, u32 self, u32 source, u32 ios, u32 fill, u32 value)) {
+GT_FUNCTION(0x08C670F8u, func_08C670F8, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 source, Ptr<Object_08B659B4> ios, u32 fill, u32 value)) {
     return call_through_pair(game, source, [&](u32 local) {
         return func_08C66DAC(game, self, local, ios, static_cast<u32>(static_cast<s8>(fill)), value);
     });
 }
 
 // func_08C67BD8 on a copy of the pair at `source`, with `fill` sign-extended from a byte.
-GT_FUNCTION(0x08C67EE0u, func_08C67EE0, DoubleWord, (Game &game, u32 self, u32 source, u32 ios, u32 fill, u32 low, u32 high)) {
+GT_FUNCTION(0x08C67EE0u, func_08C67EE0, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 source, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
     return call_through_pair(game, source, [&](u32 local) {
         return func_08C67BD8(game, self, local, ios, static_cast<u32>(static_cast<s8>(fill)), low, high);
     });

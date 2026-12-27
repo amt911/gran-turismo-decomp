@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B2.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088A.hpp"
@@ -97,7 +101,7 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
-GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, Ptr<u8> a1)) {
     Frame frame(game, 0x30u);
     const u32 pair_value = frame.at(0x10u);
     const u32 slot = frame.at(4u);
@@ -105,36 +109,36 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, u32 owner, u32 a1)) {
     func_088755E4(game, owner, slot, pair_value, 3u);
     const u32 count = word(game, frame.at(0x18u));
     if (static_cast<s32>(count) >= 3) {
-        const u32 head = func_0886AFA8(game, word(game, owner));
-        func_0887CB18(game, head + 4u, slot);
+        const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->f0);
+        func_0887CB18(game, address_of(head->f4), slot);
     }
     release_tail(game, pair_value, frame.at(0u));
 }
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
-GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, Ptr<u8> a1)) {
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
-    const u32 first = func_08AB856C(game, slot);
+    const Ptr<s8> first = func_08AB856C(game, slot);
     const u32 second = func_08B77BFC(game, first);
-    const u32 third = func_08AB856C(game, slot);
+    const Ptr<s8> third = func_08AB856C(game, slot);
     const u32 fourth = func_08B77BFC(game, third);
     if (static_cast<s32>(word(game, frame.at(0xCu))) > 0) {
-        func_0886CB54(game, word(game, owner), fourth, second);
+        func_0886CB54(game, owner->f0, fourth, second);
     }
     release_tail(game, slot, frame.at(0u));
 }
 
 // Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with a1 = 4) that is nonzero goes to
 // 0x0887051C with three zero floats. The pair is then released (release_tail).
-GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> a1)) {
     {
         Frame frame(game, 0x30u);
         const u32 slot = frame.at(4u);
         func_08AB85F0(game, slot, a1);
-        const u32 found = func_08AB856C(game, slot);
+        const Ptr<u8> found = func_08AB856C(game, slot);
         const u32 handle = func_088756F0(game, owner, 0u, found);
         if (handle != 0u) {
             const u32 result = func_0886A9A0(game, handle, 4u);
@@ -146,19 +150,19 @@ GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, u32 owner, u32 a1)) {
 
 // Moves the pending record: a nonzero word at +0xC becomes +8 (and +0xC clears). The record at +8 is copied to +0x10 (copy_record), and when
 // the byte at +0x78 is set, the record at +0x44 is copied to the one at +8 and the byte clears. v0 = the last word read.
-GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, u32 record)) {
-    u32 last = word(game, record + 0xCu);
+GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, Ptr<Object_088A1004> record)) {
+    u32 last = record->fC;
     if (last != 0u) {
-        put(game, record + 8u, last);
-        put(game, record + 0xCu, 0u);
+        record->f8 = last;
+        record->fC = 0u;
     }
-    const u32 source = word(game, record + 8u);
+    const u32 source = record->f8;
     last = source;
     if (source != 0u) {
         last = copy_record(game, source, record + 0x10u);
-        if (u8_at(game, record + 0x78u) != 0u) {
-            const u32 target = word(game, record + 8u);
-            put8(game, record + 0x78u, 0u);
+        if (record->f78 != 0u) {
+            const u32 target = record->f8;
+            record->f78 = 0u;
             last = copy_record(game, record + 0x44u, target);
         }
     }
@@ -167,12 +171,12 @@ GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, u32 record)) {
 // 0x08A6FC50 (a0 = the destination, a1 = a table whose word +0x14 is a base, a2 = an index): the table's signed byte at base + index goes to
 // 0x08C24838 with a frame text (frame + 4) and a scratch byte (frame + 1); the text is copied into frame + 8 (0x08A6D2D4), assigned to the
 // destination (0x08A76ABC), and both temporaries are released (0x08A5B9EC, then release_string_data). v0 is the destination.
-GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, u32 destination, u32 table, u32 index)) {
+GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> destination, Ptr<Object_08A6FC50_1> table, u32 index)) {
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
     const u32 temp = frame.at(8u);
-    const u32 byte_address = word(game, table + 0x14u) + index;
-    func_08C24838(game, text, 1u, sext(u8_at(game, byte_address), 8u), frame.at(1u));
+    const Ptr<u8> byte_address = table->f14 + index;
+    func_08C24838(game, text, 1u, sext(*byte_address, 8u), frame.at(1u));
     func_08A6D2D4(game, temp, text);
     func_08A76ABC(game, destination, temp);
     gt_core_holder_destroy(game, temp);
@@ -191,38 +195,38 @@ GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, u32 destination, u32 
 // index entry (a half pair at table + 4 * slot, table = word +0x18) and the value-to-slot half (at values + 2 * value, values = word +0x14)
 // are rewired: a counted free list (+0x1E) is used first; else an old slot that the value's table points to is cleared. The slot's byte
 // (at word +0x10 + slot) takes the value. Always returns -1.
-GT_FUNCTION(0x08B272D4u, func_08B272D4, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08B272D4u, func_08B272D4, Void, (Game &game, Ptr<Object_08B272A0> object, u32 a1)) {
     const u32 value = a1 & 0xFFu;
-    const u32 table = word(game, object + 0x18u);
-    const u32 values = word(game, object + 0x14u);
-    const u32 slot = (u16_at(game, object + 0x1Cu) + 1u) & 0x7FFFu;
-    const u32 bytes = word(game, object + 0x10u) + slot;
-    const u32 entry = table + (slot << 2);
-    const u32 value_half = values + (value << 1);
-    const u32 free_count = u16_at(game, object + 0x1Eu);
-    put16(game, object + 0x1Cu, slot);
+    const Ptr<Object_08B28090_1> table = object->f18;
+    const Ptr<Object_08B27F4C_1> values = object->f14;
+    const u32 slot = (object->f1C + 1u) & 0x7FFFu;
+    const Ptr<u8> bytes = address_of(object->f10[slot]);
+    const Ptr<Object_08B28090_1> entry = table + (slot << 2);
+    const Ptr<u16> value_half = address_of(values->f0[value]);
+    const u32 free_count = object->f1E;
+    object->f1C = slot;
     if (free_count != 0u) {
-        put16(game, object + 0x1Eu, free_count - 1u);
+        object->f1E = free_count - 1u;
     } else {
-        const u32 linked = sext(u16_at(game, entry + 2u), 16);
+        const u32 linked = sext(entry->f2, 16);
         if (static_cast<s32>(linked) >= 0) {
-            put16(game, table + (linked << 2), 0xFFFFu);
+            table[linked].f0 = 0xFFFFu;
         } else {
-            put16(game, values + (u8_at(game, bytes) << 1), 0xFFFFu);
+            values->f0[*bytes] = 0xFFFFu;
         }
     }
-    const u32 moved = sext(u16_at(game, value_half), 16);
+    const u32 moved = sext(*value_half, 16);
     const u32 slot_short = sext(slot & 0xFFFFu, 16);
     if (static_cast<s32>(moved) >= 0) {
-        put16(game, table + (moved << 2) + 2u, slot_short);
+        table[moved].f2 = slot_short;
     }
-    put16(game, entry + 2u, 0xFFFFu);
-    put16(game, entry, moved);
-    put8(game, bytes, value);
-    put16(game, value_half, slot_short);
+    entry->f2 = 0xFFFFu;
+    entry->f0 = moved;
+    *bytes = value;
+    *value_half = slot_short;
 }
 
-GT_FUNCTION(0x08B8E6C0u, func_08B8E6C0, Word, (Game &game, u32 self, u32 node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08B8E6C0u, func_08B8E6C0, Word, (Game &game, Ptr<Object_08B8E6C0> self, u32 node, u32 wanted, u32 extra)) {
     return find_in_tree(game, self, node, wanted, extra, 0x08B8E6C0u);
 }
 

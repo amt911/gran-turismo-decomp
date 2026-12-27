@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B2F8A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -26,9 +29,9 @@ using namespace st_08B2F8A4;
 
 // Copies a piece found by 0x08B2F854 from the object's vector: locks the vector at object+0x8FC, copies the piece's
 // 0x1A0 bytes to dest plus the trailing pair, unlocks. v0 = 1 when the piece existed, 0 otherwise.
-GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, u32 object, u32 a1, u32 dest)) {
+GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 a1, Ptr<Object_08B2F8A4_2> dest)) {
     Frame frame(game, 0x10u);
-    const u32 piece = func_08B2F854(game, object, a1);
+    const Ptr<Object_08B2F8A4_piece> piece = func_08B2F854(game, object, a1);
     if (piece == 0u) {
         return 0u;
     }
@@ -44,10 +47,10 @@ GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, u32 object, u32 a1, u
         put(game, dest + offset + 8u, w2);
         put(game, dest + offset + 0xCu, w3);
     }
-    const u32 tail_low = word(game, piece + 0x1A0u);
-    const u32 tail_high = word(game, piece + 0x1A4u);
-    put(game, dest + 0x1A0u, tail_low);
-    put(game, dest + 0x1A4u, tail_high);
+    const u32 tail_low = piece->f1A0;
+    const u32 tail_high = piece->f1A4;
+    dest->f1A0 = tail_low;
+    dest->f1A4 = tail_high;
     gt_libc_page_heap_heap_unlock(game, vector);
     return 1u;
 }
@@ -56,28 +59,28 @@ GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, u32 object, u32 a1, u
 // argument t1 is below 0x401: locks the vector, zeroes the slot's 0x400 bytes with memset, stores the caller's values
 // (a2, a3 at +8/+0xC; t0, t1, t2 at the claim record's +0x408..+0x410), copies t1 bytes from t0 through memcpy, unlocks.
 // Returns 1 when a slot was claimed, else 0.
-GT_FUNCTION(0x08B30538u, func_08B30538, Word, (Game &game, u32 self, u32, u32 value_lo, u32 value_hi, u32 data, u32 size, u32 extra)) {
+GT_FUNCTION(0x08B30538u, func_08B30538, Word, (Game &game, Ptr<Object_08B2F44C> self, u32, u32 value_lo, u32 value_hi, Ptr<u8> data, u32 size, u32 extra)) {
     Frame frame(game, 0x30u);
     u32 claimed = 0u;
     if (signed_of(size) < 0x401) {
         const u32 vector = self + 0x8FCu;
         gt_libc_page_heap_heap_lock(game, vector);
         for (u32 index = 0u; index < 0x20u; ++index) {
-            const u32 slot = self + 0x12B0u + index * 0x418u;
+            const Ptr<Object_08B30538_slot> slot = self + 0x12B0u + index * 0x418u;
             if (word(game, self + 0x16C0u + index * 0x418u) != 0u) continue;
-            put(game, slot + 8u, 0u);
-            put(game, slot + 0xCu, 0u);
-            gt_libc_memset(game, slot + 0x10u, 0u, 0x400u);
-            put(game, slot + 8u, value_lo);
-            put(game, slot + 0xCu, value_hi);
+            slot->f8.f0 = 0u;
+            slot->f8.f4 = 0u;
+            gt_libc_memset(game, address_of(slot->f8.f8), 0u, 0x400u);
+            slot->f8.f0 = value_lo;
+            slot->f8.f4 = value_hi;
             claimed = 1u;
-            const u32 claim = slot + 8u;
-            put(game, claim + 0x408u, 0u);
-            put(game, claim + 0x40Cu, 0u);
-            put(game, claim + 0x410u, 0u);
+            const Ptr<Object_08B30538_claim> claim = address_of(slot->f8);
+            claim->f408 = 0u;
+            claim->f40C = 0u;
+            claim->f410 = 0u;
             gt_libc_memcpy(game, slot + 0x10u, data, size);
-            put(game, claim + 0x40Cu, extra);
-            put(game, claim + 0x408u, size);
+            claim->f40C = extra;
+            claim->f408 = size;
             break;
         }
         gt_libc_page_heap_heap_unlock(game, vector);
@@ -88,21 +91,21 @@ GT_FUNCTION(0x08B30538u, func_08B30538, Word, (Game &game, u32 self, u32, u32 va
 // Copies the 0x14-byte record at a1 (word to +4, 8 bytes to +8 through 0x08B7C830, the six bytes at +0xC to +0x10) into
 // a stack buffer, clears destination+8 and hands the buffer to 0x08C7AEE0 (a1 = byte 4, a2 = byte 5 of the record).
 // Returns 1 when that call's result is non-negative, else 0.
-GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, u32 destination, u32 record)) {
+GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> destination, Ptr<Object_08B3209C_1> record)) {
     Frame frame(game, 0x30u);
     put(game, frame.at(8u), 0u);
-    put(game, frame.at(4u), word(game, record));
+    put(game, frame.at(4u), record->f0);
     put(game, frame.at(0xCu), 0u);
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0u), 0u);
-    func_08B7C830(game, frame.at(8u), record + 4u, 8u);
-    const u32 tail = record + 0xCu;
-    const u32 value = word(game, tail);
-    const u32 byte4 = u8_at(game, tail + 4u);
-    const u32 byte5 = u8_at(game, tail + 5u);
-    put(game, destination + 8u, 0u);
+    func_08B7C830(game, frame.at(8u), address_of(record->f4), 8u);
+    const Ptr<Object_08B3209C_tail> tail = address_of(record->fC);
+    const u32 value = tail->f0;
+    const u32 byte4 = tail->f4;
+    const u32 byte5 = tail->f5;
+    destination->f8 = 0u;
     put(game, frame.at(0x10u), value);
     put8(game, frame.at(0x14u), byte4);
     put8(game, frame.at(0x15u), byte5);
@@ -114,18 +117,18 @@ GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, u32 destination, u32 
 // Virtual calls on the object: slot 0x60, and when that returns 0, slot 0x58. If either is non-zero and the flag at +4
 // is clear, sets the flag and runs 0x08C7AEC8; a negative result clears it again. Returns 1 only when that call's result
 // is non-negative and the flag was clear, else 0.
-GT_FUNCTION(0x08B325E0u, func_08B325E0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B325E0u, func_08B325E0, Word, (Game &game, Ptr<Object_08B325E0> object)) {
     Frame frame(game, 0x10u);
     u32 result = 0u;
     bool go = call_virtual(game, object, 0x60u, {object}).v0 != 0u;
     if (!go) go = call_virtual(game, object, 0x58u, {object, 2u}).v0 != 0u;
-    if (go && word(game, object + 4u) != 1u) {
-        put(game, object + 4u, 1u);
+    if (go && object->f4 != 1u) {
+        object->f4 = 1u;
         const s32 status = signed_of(call_address(game, 0x08C7AEC8u, {object}).v0);
         if (status >= 0) {
             result = 1u;
         } else {
-            put(game, object + 4u, 0u);
+            object->f4 = 0u;
         }
     }
     return result;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08BE.hpp"
@@ -66,17 +67,17 @@ u32 call_member_and_release(Game &game, u32 self, u32 other) {
 } // namespace
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BD3924u, func_08BD3924, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BD3924u, func_08BD3924, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BE0AC0u, func_08BE0AC0, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BE0AC0u, func_08BE0AC0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 
 // Runs the pending member call of `self` for `other` and releases what it held.
-GT_FUNCTION(0x08BE10C4u, func_08BE10C4, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BE10C4u, func_08BE10C4, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BD3924_1> other)) {
     return call_member_and_release(game, self, other);
 }
 

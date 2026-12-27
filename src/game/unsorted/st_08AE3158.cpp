@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AE3158 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
@@ -47,11 +48,11 @@ using namespace st_08AE3158;
 
 // Takes the free node at the head of the list at 0x08D4095C, allocates a slot for it (mode 0 or 1), fills it from the owner,
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
-GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, u32 owner, u32 user, u32 column, u32 mode, u32 count)) {
+GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
     Frame frame(game, 0x40u);
-    const u32 free_list = 0x08D4095Cu;
-    const u32 head = word(game, free_list + 4u);
-    const u32 node = s32_at(game, head + 8u) >= 0 ? head : 0u;
+    const Ptr<Object_08AE3158_free_list> free_list = 0x08D4095Cu;
+    const Ptr<Object_08AE3158_result> head = free_list->f4;
+    const Ptr<Object_08AE3158_result> node = signed_of(head->f8) >= 0 ? head : nullptr;
     if (node == 0u) {
         if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C9145Cu, 0x1B2u, 0x08C914E8u, count);
@@ -68,7 +69,7 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, u32 owner, u32 user, 
     }
     const float total = mode == 0u ? float_at(game, 0x08CB6120u) : 500000.0f;
     const float scale = total / static_cast<float>(signed_of(count));
-    const u32 slot = func_08AE69F4(game, mode, word(game, owner + 0x10u));
+    const u32 slot = func_08AE69F4(game, mode, owner->f10);
     if (signed_of(slot) < 0) {
         if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C9145Cu, 0x1C9u, 0x08C914D8u);
@@ -77,80 +78,80 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, u32 owner, u32 user, 
         link_before_616(game, free_list, node);
         return 0u;
     }
-    const u32 mode_entry = 0x08CDFC70u + (column * 2u + mode) * 4u;
-    put16(game, node + 0x1Au, slot);
-    put(game, node + 8u, user);
-    put16(game, node + 0x3Eu, count);
-    put(game, node + 0x10u, owner);
-    put(game, node + 0x14u, 0u);
-    put16(game, node + 0x18u, 0xFFFFFFFFu);
-    put16(game, node + 0x1Cu, 0xFFFFFFFFu);
-    put16(game, node + 0x1Eu, 0xFFFFFFFFu);
-    put16(game, node + 0x20u, 0xFFFFFFFFu);
-    put8(game, node + 0x3Du, mode);
-    put8(game, node + 0x3Cu, column);
-    put(game, node + 0x24u, word(game, owner + 0x10u) + 0xA8u);
-    put(game, node + 0x28u, word(game, mode_entry));
-    put(game, node + 0x2Cu, word(game, 0x08CDFC80u + column * 4u));
-    put(game, node + 0x30u, word(game, 0x08CDFC88u + column * 4u));
-    put(game, node + 0x34u, word(game, 0x08CDFC90u + column * 4u));
+    const Ptr<Object_08AE3158_mode_entry> mode_entry = 0x08CDFC70u + (column * 2u + mode) * 4u;
+    node->f1A = slot;
+    node->f8 = user;
+    node->f3E = count;
+    node->f10 = owner;
+    node->f14 = 0u;
+    node->f18 = 0xFFFFFFFFu;
+    node->f1C = 0xFFFFFFFFu;
+    node->f1E = 0xFFFFFFFFu;
+    node->f20 = 0xFFFFFFFFu;
+    node->f3D = mode;
+    node->f3C = column;
+    node->f24 = owner->f10 + 0xA8u;
+    node->f28 = mode_entry->f0;
+    node->f2C = word(game, 0x08CDFC80u + column * 4u);
+    node->f30 = word(game, 0x08CDFC88u + column * 4u);
+    node->f34 = word(game, 0x08CDFC90u + column * 4u);
     const u32 field_38 = word(game, 0x08CDFC98u + column * 4u);
-    put_float(game, node + 0x50u, scale);
-    put(game, node + 0x38u, field_38);
-    put(game, node + 0x40u, 0u);
-    put(game, node + 0x44u, 0u);
-    put(game, node + 0x48u, 0u);
-    put(game, node + 0x4Cu, 0u);
-    put8(game, node + 0x54u, 0u);
-    put8(game, node + 0x55u, 0u);
-    put16(game, node + 0x56u, 0u);
-    put16(game, node + 0x58u, 0u);
-    put8(game, node + 0x5Au, 0u);
-    put(game, node + 0x5Cu, 0u);
-    const u32 previous = word(game, node);
-    put(game, node + 0x6Cu, 0xFFFFFFFFu);
-    put8(game, node + 0x89u, 0xFFFFFFFFu);
-    put(game, node + 0x60u, 0u);
-    put(game, node + 0x64u, 0u);
-    put(game, node + 0x68u, 0u);
-    put8(game, node + 0x84u, 0u);
-    put8(game, node + 0x85u, 0u);
-    put8(game, node + 0x86u, 0u);
-    put8(game, node + 0x87u, 0u);
-    put8(game, node + 0x88u, 0xFFFFFFFFu);
+    node->f50 = scale;
+    node->f38 = field_38;
+    node->f40 = 0u;
+    node->f44 = 0u;
+    node->f48 = 0u;
+    node->f4C = 0u;
+    node->f54 = 0u;
+    node->f55 = 0u;
+    node->f56 = 0u;
+    node->f58 = 0u;
+    node->f5A = 0u;
+    node->f5C = 0u;
+    const Ptr<Object_08AE3158_result> previous = node->f0;
+    node->f6C = 0xFFFFFFFFu;
+    node->f89 = 0xFFFFFFFFu;
+    node->f60 = 0u;
+    node->f64 = 0u;
+    node->f68 = 0u;
+    node->f84 = 0u;
+    node->f85 = 0u;
+    node->f86 = 0u;
+    node->f87 = 0u;
+    node->f88 = 0xFFFFFFFFu;
     if (previous != node) {
-        put(game, previous + 4u, word(game, node + 4u));
-        const u32 next = word(game, node + 4u);
-        put(game, node + 4u, node);
-        put(game, next, previous);
-        put(game, node, node);
+        previous->f4 = node->f4;
+        const Ptr<Object_08AE3158_result> next = node->f4;
+        node->f4 = node;
+        next->f0 = previous;
+        node->f0 = node;
     }
-    const u32 owner_list = owner + 0x14u;
-    const u32 first = word(game, owner_list);
-    put(game, node + 4u, owner_list);
-    put(game, first + 4u, node);
-    const u32 flags = word(game, owner + 0xCu);
-    const u32 next = word(game, node + 4u);
-    put(game, node, first);
-    put(game, owner + 0xCu, flags | 2u);
-    put(game, next, node);
+    const Ptr<Object_08AE3158_result> owner_list = address_of(owner->f14);
+    const Ptr<Object_08AE3158_result> first = owner_list->f0;
+    node->f4 = owner_list;
+    first->f4 = node;
+    const u32 flags = owner->fC;
+    const Ptr<Object_08AE3158_result> next = node->f4;
+    node->f0 = first;
+    owner->fC = flags | 2u;
+    next->f0 = node;
     return node;
 }
 
 // Starts a node (mode 1) for the message's key, value and frame count and stamps it with the owner's halfword +0x22; if none
 // can be made and that tag is not negative, the tag is given to 0x08ADA528.
-GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, u32 self, u32 message, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3914_1> message, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x20u);
-    const u32 owner = word(game, self + 0x10u);
-    const u32 key = word(game, message + 4u);
-    const u32 frames = word(game, message + 0xCu);
-    const s32 tag = s16_at(game, owner + 0x22u);
-    const u32 value = word(game, message + 8u);
+    const Ptr<Object_08AE3914_owner> owner = self->f10;
+    const u32 key = message->f4;
+    const u32 frames = message->fC;
+    const s32 tag = owner->f22;
+    const u32 value = message->f8;
     func_08AE3604(game, self, key);
     if (func_08ADA4D8(game, static_cast<u32>(tag)) == 0u) return;
-    const u32 node = func_08AE3158(game, self, key, 1u, value, frames);
+    const Ptr<Object_08AE3158_result> node = func_08AE3158(game, self, key, 1u, value, frames);
     if (node != 0u) {
-        put16(game, node + 0x1Cu, static_cast<u32>(tag));
+        node->f1C = static_cast<u32>(tag);
     } else if (tag >= 0) {
         func_08ADA528(game, static_cast<u32>(tag));
     }
@@ -158,38 +159,38 @@ GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, u32 self, u32 message
 
 // Sets bit 2 of the object's flags (+0xC) from whether source +4 is non-zero and, if that changed them, sends message 0x15
 // with that value to 0x08AE85E8 for each live node of the list at +0x18.
-GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, u32 object, u32 source, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> object, Ptr<Object_08AE3B24_1> source, u32, u32, u32, u32, u32, u32)) {
     u32 result = 0u;
     Frame frame(game, 0x50u);
-    const u32 value = word(game, source + 4u);
-    const u32 old_flags = word(game, object + 0xCu);
+    const u32 value = source->f4;
+    const u32 old_flags = object->fC;
     const u32 new_flags = value != 0u ? (old_flags | 4u) : (old_flags & ~4u);
     if (old_flags == new_flags) return old_flags;
-    u32 next = word(game, object + 0x18u);
-    put(game, object + 0xCu, new_flags);
-    bool at_end = s32_at(game, next + 8u) < 0;
+    Ptr<Object_08AE3B24_next> next = object->f18;
+    object->fC = new_flags;
+    bool at_end = next->f8 < 0;
     result = at_end ? 1u : 0u;
-    u32 node = at_end ? 0u : next;
+    Ptr<Object_08AE3B24_next> node = at_end ? nullptr : next;
     while (node != 0u) {
         put(game, frame.at(0u), 0x15u);
         put(game, frame.at(4u), value);
-        func_08AE85E8(game, static_cast<u32>(s16_at(game, node + 0x1Au)), frame.at(0u));
-        next = word(game, node + 4u);
-        at_end = s32_at(game, next + 8u) < 0;
+        func_08AE85E8(game, static_cast<u32>(node->f1A), frame.at(0u));
+        next = node->f4;
+        at_end = next->f8 < 0;
         result = at_end ? 1u : 0u;
-        node = at_end ? 0u : next;
+        node = at_end ? nullptr : next;
     }
     return result;
 }
 
 // Sends the node's slot (+0x1A) a six-word message built on the stack: {0, a1, the halfword at *(+0x24), a2, a3, t0}.
-GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(4u), a1);
     put(game, frame.at(0u), 0u);
-    const u32 half_pointer = word(game, object + 0x24u);
-    const s32 slot = s16_at(game, object + 0x1Au);
-    const s32 half = s16_at(game, half_pointer);
+    const Ptr<s16> half_pointer = object->f24;
+    const s32 slot = object->f1A;
+    const s32 half = *half_pointer;
     put(game, frame.at(0xCu), a2);
     put(game, frame.at(8u), static_cast<u32>(half));
     put(game, frame.at(0x10u), a3);
@@ -198,7 +199,7 @@ GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, u32 object, u32 a1, u
 }
 
 // Sends message 0xF {0xF, a1, a2, a3}: to the object through 0x08AE4568 when t0 is non-zero, else to its slot (+0x1A).
-GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(0u), 0xFu);
     put(game, frame.at(4u), a1);
@@ -207,15 +208,15 @@ GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, u32 object, u32 a1, u
     if (a4 != 0u) {
         func_08AE4568(game, object, frame.at(0u));
     } else {
-        func_08AE85E8(game, static_cast<u32>(s16_at(game, object + 0x1Au)), frame.at(0u));
+        func_08AE85E8(game, static_cast<u32>(object->f1A), frame.at(0u));
     }
 }
 
 // Passes 0x08AE3828 a five-word message {0, 0x08AE4A7C's answer, the halfword at a1 +0x18, a3, t0} for the object in a0.
-GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, u32 self, u32 source, u32 a2, u32 field_0c, u32 field_10)) {
+GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> source, u32 a2, u32 field_0c, u32 field_10)) {
     Frame frame(game, 0x40u);
     const u32 answer = func_08AE4A7C(game, self, source, a2);
-    const s32 half = s16_at(game, source + 0x18u);
+    const s32 half = source->f18;
     put(game, frame.at(0xCu), field_0c);
     put(game, frame.at(0x10u), field_10);
     put(game, frame.at(4u), answer);
@@ -225,7 +226,7 @@ GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, u32 self, u32 source,
 }
 
 // Returns 3 when 0x08AE35BC accepts what 0x08AE4A7C gives for the object, else 0.
-GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> a1, u32 a2)) {
     Frame frame(game, 0x10u);
     const u32 item = func_08AE4A7C(game, self, a1, a2);
     const u32 found = func_08AE35BC(game, self, item);
@@ -235,17 +236,17 @@ GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, u32 self, u32 a1, u32
 // If the block at 0x08D40978 is in use, releases its three handles (+0x24, +0x3C, +0x54) and clears its 0xC0 bytes.
 GT_FUNCTION(0x08AE687Cu, func_08AE687C, Void, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 table = 0x08D40978u;
-    if (word(game, table) == 0u) return;
-    func_08AD85C8(game, word(game, table + 0x24u));
-    func_08AD85C8(game, word(game, table + 0x3Cu));
-    func_08AD85C8(game, word(game, table + 0x54u));
-    gt_libc_memset(game, table, 0u, 0xC0u);
+    const Ptr<Object_08AE687C_table> table = 0x08D40978u;
+    if (table->f0 == 0u) return;
+    func_08AD85C8(game, table->f24);
+    func_08AD85C8(game, table->f3C);
+    func_08AD85C8(game, table->f54);
+    gt_libc_memset(game, pointer_cast<u8>(table), 0u, 0xC0u);
 }
 
 // Moves a parameter (kind) of object a1 to a target (a3, added to the current value when t1 is set), clamped to the kind's
 // range: at once when the frame count t0 is not positive, else by a fade node linked into list a0. Returns the node or 0.
-GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, u32 list, u32 object, u32 kind, u32 amount, u32 frames, u32 relative)) {
+GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> list, Ptr<u16> object, u32 kind, u32 amount, u32 frames, u32 relative)) {
     Frame frame(game, 0x20u);
     func_08AE6E94(game, list, kind);
     const u32 current = func_08AE69A0(game, object, kind);
@@ -285,11 +286,11 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, u32 list, u32 object,
         return;
     }
     if (signed_of(frames) <= 0) {
-        func_08AE6920(game, object, kind, limit);
+        func_08AE6920(game, pointer_cast<s16>(object), kind, limit);
         return;
     }
-    const u32 head = word(game, 0x08D409C0u);
-    const u32 node = s32_at(game, head + 8u) < 0 ? 0u : head;
+    const Ptr<Object_08AE6BCC_head> head = word(game, 0x08D409C0u);
+    const Ptr<Object_08AE6BCC_head> node = head->f8 < 0 ? nullptr : head;
     if (node == 0u) {
         if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x2EAu, 0x08C91994u);
@@ -297,26 +298,26 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, u32 list, u32 object,
         return;
     }
     const float duration = static_cast<float>(signed_of(frames)) * float_at(game, 0x08CB6138u);
-    put(game, node + 0x10u, object);
+    node->f10 = object;
     const float rate = float_at(game, 0x08CB613Cu) / duration;
-    put16(game, node + 0x14u, kind);
-    put16(game, node + 0x16u, limit);
-    put16(game, node + 0x18u, current);
-    put(game, node + 0x1Cu, 0u);
-    put_float(game, node + 0x20u, duration);
-    put_float(game, node + 0x24u, rate);
+    node->f14 = kind;
+    node->f16 = limit;
+    node->f18 = current;
+    node->f1C = 0u;
+    node->f20 = duration;
+    node->f24 = rate;
     unlink_node_616(game, node);
     link_before_616(game, list, node);
 }
 
 // Releases a fade node: when it has an object (+0x10) first applies its kind (+0x14) and target (+0x16) through
 // 0x08AE6920, then moves the node to the free list at 0x08D409BC.
-GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, u32 node)) {
+GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> node)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, node + 0x10u);
+    const Ptr<s16> object = node->f10;
     if (object != 0u) {
-        const s32 kind = s16_at(game, node + 0x14u);
-        const s32 target = s16_at(game, node + 0x16u);
+        const s32 kind = node->f14;
+        const s32 target = node->f16;
         func_08AE6920(game, object, static_cast<u32>(kind), static_cast<u32>(target));
     }
     unlink_node_616(game, node);
@@ -325,28 +326,28 @@ GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, u32 node)) {
 
 // Picks a record of the {first, last} index range a0 in group a2 and returns its word +0: kind (a3) 0 / 1 the highest
 // level (ties: rank) with level >= / > key a1, kind 2 a random one with level >= key. Under t0 records in the group, 0x08AE9798.
-GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, u32 range, s32 key, u32 group, s32 kind, s32 requested, u32, u32, u32)) {
+GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> range, s32 key, u32 group, s32 kind, s32 requested, u32, u32, u32)) {
     const s32 wanted = requested < 1 ? 1 : requested;
     Frame frame(game, 0x20u);
-    const s32 first = s32_at(game, range);
-    const s32 last = s32_at(game, range + 4u);
+    const s32 first = signed_of(range->f0);
+    const s32 last = signed_of(range->f4);
     if (kind == 0 || kind == 1) {
         u32 best = 0xFFFFFFFFu;
         s32 best_level = -1;
         s32 best_rank = -1;
         s32 total = 0;
         if (last >= first) {
-            u32 record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
-            for (s32 index = first; index <= last; ++index, record += 0x38u) {
-                if ((u8_at(game, record + 4u) & 1u) == 0u || word(game, record + 8u) != group) continue;
+            Ptr<Object_08AE991C_record> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            for (s32 index = first; index <= last; ++index, ++record) {
+                if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
-                const s32 level = s16_at(game, record + 6u);
+                const s32 level = record->f6;
                 if (kind == 0 ? level < key : level <= key) continue;
                 if (signed_of(best) >= 0 && best_level >= level) {
-                    if (best_level != level || s32_at(game, record + 0xCu) < best_rank) continue;
+                    if (best_level != level || record->fC < best_rank) continue;
                 }
-                const s32 rank = s32_at(game, record + 0xCu);
-                best = word(game, record);
+                const s32 rank = record->fC;
+                best = record->f0;
                 best_level = level;
                 best_rank = rank;
             }
@@ -360,11 +361,11 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, u32 range, s32 key, u
         s32 total = 0;
         s32 eligible = 0;
         if (last >= first) {
-            u32 record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
-            for (s32 index = first; index <= last; ++index, record += 0x38u) {
-                if ((u8_at(game, record + 4u) & 1u) == 0u || word(game, record + 8u) != group) continue;
+            Ptr<Object_08AE991C_record_v2> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            for (s32 index = first; index <= last; ++index, ++record) {
+                if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
-                if (s16_at(game, record + 6u) >= key) ++eligible;
+                if (record->f6 >= key) ++eligible;
             }
         }
         if (total < wanted) {
@@ -376,12 +377,12 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, u32 range, s32 key, u
         const s32 chosen = remainder(signed_of(func_08AD9E2C(game)), eligible);
         s32 seen = 0;
         if (last >= first) {
-            u32 record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
-            for (s32 index = first; index <= last; ++index, record += 0x38u) {
-                if ((u8_at(game, record + 4u) & 1u) == 0u || word(game, record + 8u) != group) continue;
-                if (s16_at(game, record + 6u) < key) continue;
+            Ptr<Object_08AE991C_record_v3> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            for (s32 index = first; index <= last; ++index, ++record) {
+                if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
+                if (record->f6 < key) continue;
                 if (chosen == seen++) {
-                    return word(game, record);
+                    return record->f0;
                 }
             }
         }

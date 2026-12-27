@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A237A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -52,33 +54,33 @@ using namespace structured;
 using namespace st_08A237A8;
 
 // If the object (argument 0) has a buffer at +0x6C: calls 0x08AB9144 on the object, frees the buffer and clears the pointer.
-GT_FUNCTION(0x08A237A8u, func_08A237A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A237A8u, func_08A237A8, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     Frame frame(game, 0x10u);
-    const u32 buffer = word(game, self + 0x6Cu);
+    const u32 buffer = self->f6C;
     if (buffer != 0u) {
         func_08AB9144(game, self, 0u, 0u);
-        gt_libc_free(game, word(game, self + 0x6Cu));
-        put(game, self + 0x6Cu, 0u);
+        gt_libc_free(game, self->f6C);
+        self->f6C = 0u;
     }
 }
 
 // Replaces the object's +0x6C buffer by a new one aligned to 0x80 with the size in argument 1, then tail-calls 0x08AB9144
 // with the object, the buffer and the size.
-GT_FUNCTION(0x08A237ECu, func_08A237EC, Void, (Game &game, u32 self, u32 size)) {
+GT_FUNCTION(0x08A237ECu, func_08A237EC, Void, (Game &game, Ptr<Object_08A237A8> self, u32 size)) {
     u32 buffer;
     {
         Frame frame(game, 0x10u);
         func_08A237A8(game, self);
         buffer = static_cast<u32>(gt_libc_memalign(game, 0x80u, size));
-        put(game, self + 0x6Cu, buffer);
+        self->f6C = buffer;
     }
     func_08AB9144(game, self, buffer, size);
 }
 
 // When the object's +0x58 pointer is set, deletes what its +0x5C and +0x60 pointers hold.
-GT_FUNCTION(0x08A23838u, func_08A23838, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A23838u, func_08A23838, Void, (Game &game, Ptr<Object_08A23838> object)) {
     Frame frame(game, 0x10u);
-    const u32 field_58 = word(game, object + 0x58u);
+    const Ptr<Object_08ABBB60> field_58 = object->f58;
     if (field_58 == 0u) return;
     delete_pointee_360(game.rt, game.ctx, object + 0x5Cu);
     delete_pointee_360(game.rt, game.ctx, object + 0x60u);
@@ -86,13 +88,13 @@ GT_FUNCTION(0x08A23838u, func_08A23838, Void, (Game &game, u32 object)) {
 
 // When argument 2 is positive: 0x08A23C8C builds a holder on the stack, the object at *argument 3 has its virtual +0x3C
 // called, and 0x08A23A1C gets the held pointer with that result.
-GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 a1, u32 count, u32 object_slot)) {
+GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A23E10_3> object_slot)) {
     Frame frame(game, 0x20u);
     if (signed_of(count) <= 0) return;
     func_08A23C8C(game, frame.at(0u), a1);
-    const u32 held = word(game, frame.at(0u));
+    const Ptr<Object_08A23A1C> held = word(game, frame.at(0u));
     if (held == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, object_slot);
+    const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     func_08A23A1C(game, held, value);
@@ -101,41 +103,41 @@ GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 a1, 
 
 // Constructor of the object in argument 0: its two list links (+0x10, +0x34), vtables, default fields and the resource
 // 0x08ABB9E8 returns at +0x58; both links then point back to the object.
-GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> self)) {
     Frame frame(game, 0x10u);
-    const u32 first_link = self + 0x10u;
+    const Ptr<Object_08911ED8_2> first_link = address_of(self->f10);
     func_08AB9270(game, self);
-    const u32 second_link = self + 0x34u;
+    const Ptr<Object_08911ED8_2> second_link = address_of(self->f34);
     func_08AB9284(game, first_link);
     func_08AB9284(game, second_link);
     const u32 vtable = 0x08D74FDCu;
-    put(game, self + 0x68u, vtable);
-    put_float(game, self + 0x88u, 1.0f);
-    put(game, self + 0x58u, 0u);
-    put(game, self + 0x5Cu, 0u);
-    put(game, self + 0x60u, 0u);
-    put(game, self + 0x64u, vtable);
-    put(game, self + 0x6Cu, 0u);
-    put(game, self + 0x70u, 0u);
-    put_float(game, self + 0x74u, 1.0f);
-    put(game, self + 0x78u, 0u);
-    put_float(game, self + 0x7Cu, 1.0f);
-    put_float(game, self + 0x80u, 1.0f);
-    put(game, self + 0x84u, 0u);
-    put(game, self + 0x58u, func_08ABB9E8(game, 0u));
-    put(game, first_link + 0x10u, self);
-    put(game, second_link + 0x10u, self);
+    self->f68 = vtable;
+    self->f88 = 1.0f;
+    self->f58 = 0u;
+    self->f5C = 0u;
+    self->f60 = 0u;
+    self->f64 = vtable;
+    self->f6C = 0u;
+    self->f70 = 0u;
+    self->f74 = 1.0f;
+    self->f78 = 0u;
+    self->f7C = 1.0f;
+    self->f80 = 1.0f;
+    self->f84 = 0u;
+    self->f58 = func_08ABB9E8(game, 0u);
+    first_link->f10 = self;
+    second_link->f10 = self;
 }
 
 // When argument 1 is positive: gets an owner for argument 2, looks up its language index and sets the unit system at
 // 0x08D6950C from it.
-GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, u32 count, u32 source)) {
+GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, u32 count, Ptr<Object_08808608> source)) {
     Frame frame(game, 0x20u);
     if (signed_of(count) <= 0) return;
     func_08A6C410(game, frame.at(0u), source);
-    const u32 owner = word(game, frame.at(0u));
+    const Ptr<Object_08A6BFFC> owner = word(game, frame.at(0u));
     if (owner == 0u) gt_core_null_object_check(game);
-    const u32 name = func_08A6BFFC(game, owner);
+    const Ptr<u8> name = func_08A6BFFC(game, owner);
     const u32 language = UnitSystem_get_language_index(game, name);
     gt_core_holder_destroy(game, frame.at(0u));
     UnitSystem_set_unit_system_by_language(game, 0x08D6950Cu, language);
@@ -168,10 +170,10 @@ GT_FUNCTION(0x08A26E3Cu, func_08A26E3C, Word, (Game &game, u32 phase, u32 priori
 
 // When argument 1 is positive: the object at *argument 2 writes a string (virtual +0xC), 0x08ABDCBC consumes it and the
 // string is released.
-GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (Game &game, u32, u32 count, u32 object_slot)) {
+GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (Game &game, u32, u32 count, Ptr<Object_08A28D8C_2> object_slot)) {
     Frame frame(game, 0x20u);
     if (signed_of(count) <= 0) return;
-    const u32 object = word(game, object_slot);
+    const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(4u), object});
     func_08ABDCBC(game, word(game, frame.at(4u)));

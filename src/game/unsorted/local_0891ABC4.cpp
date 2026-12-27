@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
@@ -21,13 +25,13 @@ float add_to(float total, float term) { return std::isnan(total) ? float_of(bits
 
 // The steering update of `self`, driving `other`: moves the three values of the float holder at self+0x1F8. Kinds 1, 3 and 4 at
 // self+0x1FC follow the controller of `self`; kind 2 leaves the values; any other kind relaxes toward the value at self+0x200.
-GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> self, Ptr<Object_08865F04_2> other)) {
     Frame frame(game, 0x70u);
-    u32 holder = word(game, self + 0x1F8u);
+    Ptr<Object_0891A698> holder = self->f1F8;
     float first = func_0891A698(game, holder);
     float second = func_0891A874(game, holder);
     float third = func_0891A864(game, holder);
-    const u32 kind = word(game, self + 0x1FCu);
+    const u32 kind = self->f1FC;
     if (kind == 1u || kind == 3u || kind == 4u) {
         const u32 controller = func_089260F4(game, self);
         const float scale0 = call_virtual(game, controller, 0x30u, {controller, 0u}).f0;
@@ -40,8 +44,8 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, u32 self, u32 other))
         const u32 sub_second = call_virtual(game, controller, 0x28u, {controller, 3u}).v0;
         const u32 add_second = call_virtual(game, controller, 0x28u, {controller, 4u}).v0;
         const u32 flip = call_virtual(game, controller, 0x28u, {controller, 8u}).v0;
-        holder = word(game, self + 0x1F8u);
-        const u32 marker = u8_at(game, holder + 0x29u);
+        holder = self->f1F8;
+        const u32 marker = holder->f29;
         if (marker == 0u) {
             first = add_to(first, psp_mul(scale1, float_of(0xC0000000u)));  // -2.0
             second = add_to(second, psp_mul(scale0, float_of(0x3F333333u))); // 0.7
@@ -62,18 +66,18 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, u32 self, u32 other))
         if (word(game, frame.at(0x14u)) != 0u) first = func_08B66684(game, first);
         if (word(game, frame.at(0x10u)) != 0u) second = func_08B66684(game, second);
         if (flip != 0u) {
-            put8(game, holder + 0x29u, marker ^ 1u);
-            holder = word(game, self + 0x1F8u);
+            holder->f29 = marker ^ 1u;
+            holder = self->f1F8;
         }
         third = add_to(third, psp_mul(scale2, float_of(0x3C8EFA35u)));  // degrees to radians
-        put_float(game, self + 0x200u, first);
+        self->f200 = first;
     } else if (kind != 2u) {
-        const float converted = func_088D2BC8(game, word(game, other + 0x61Cu), float_at(game, self + 0x200u));
-        put_float(game, self + 0x200u, converted);
+        const float converted = func_088D2BC8(game, pointer_cast<Object_088C9544_1>(other->f5E8.f28.fC), self->f200);
+        self->f200 = converted;
         const float range = func_088DA460(game, other);
         const float distance = std::fabs(converted - first);
         if (psp_mul(range, 0.5f) < distance) {
-            const float stored = float_at(game, self + 0x200u);
+            const float stored = self->f200;
             const bool low = stored < psp_mul(func_088DA460(game, other), 0.5f);
             // The range is asked for a third time and that answer is the one applied.
             const float turn = func_088DA460(game, other);
@@ -83,23 +87,23 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, u32 self, u32 other))
                 first = add_to(first, turn);
             }
         }
-        const float base = float_at(game, self + 0x200u);
-        const float pull = psp_mul(base - first, float_at(game, self + 0x204u));
+        const float base = self->f200;
+        const float pull = psp_mul(base - first, self->f204);
         first = add_to(pull, first);
-        holder = word(game, self + 0x1F8u);
+        holder = self->f1F8;
     }
     func_0891A6A0(game, holder, first, second);
-    func_0891A87C(game, word(game, self + 0x1F8u), third);
-    const u32 final_kind = word(game, self + 0x1FCu);
+    func_0891A87C(game, self->f1F8, third);
+    const u32 final_kind = self->f1FC;
     if (final_kind == 3u) {
-        func_0891A884(game, word(game, self + 0x1F8u), 0.0f, float_of(0x3DE147AEu), 0.0f);
+        func_0891A884(game, self->f1F8, 0.0f, float_of(0x3DE147AEu), 0.0f);
     } else if (final_kind == 4u) {
-        func_0891A884(game, word(game, self + 0x1F8u), float_of(0xBA095D0Bu), float_of(0x3E570A3Du), float_of(0x39302928u));
+        func_0891A884(game, self->f1F8, float_of(0xBA095D0Bu), float_of(0x3E570A3Du), float_of(0x39302928u));
     } else {
-        func_0891A884(game, word(game, self + 0x1F8u), 0.0f, 0.0f, 0.0f);
+        func_0891A884(game, self->f1F8, 0.0f, 0.0f, 0.0f);
     }
-    put(game, word(game, self + 0x1F8u) + 8u, other);
-    func_0892632C(game, word(game, self + 0x1F8u), self + 0x10u);
+    self->f1F8->f8 = other;
+    func_0892632C(game, pointer_cast<Object_0892632C>(self->f1F8), self + 0x10u);
     put_float(game, frame.at(0xCu), 1.0f);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

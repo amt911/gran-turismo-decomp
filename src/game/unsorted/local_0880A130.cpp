@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089E.hpp"
@@ -199,7 +200,7 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
 
 } // namespace
 
-GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {0x08C98254u, 0x08A003B4u, 0x0880A464u, 0x08B87108u, 0x08C98264u, 0x08809E90u, 0x08C9826Cu, 0x08809DFCu});
 }
 
@@ -219,7 +220,7 @@ GT_FUNCTION(0x089E2F88u, func_089E2F88, Void, (Game &game, u32 self, u32 text)) 
     set_string_field_void(game, self, text, 0x1A8u, 0x214u);
 }
 
-GT_FUNCTION(0x089E3200u, func_089E3200, Word, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x089E3200u, func_089E3200, Word, (Game &game, Ptr<Object_089E3200> self, Ptr<Object_08808608> text)) {
     return set_string_field(game, self, text, 0x1A4u, 0x20Cu);
 }
 
@@ -228,11 +229,11 @@ GT_FUNCTION(0x089E3478u, func_089E3478, Void, (Game &game, u32 self, u32 text)) 
 }
 
 // func_08A94338 with other constants:
-GT_FUNCTION(0x08A6B044u, func_08A6B044, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A6B044u, func_08A6B044, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {0x08CB056Cu, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, 0x08CF6F24u, 0x08A6B2BCu, 0x08CB057Cu, 0x08A6B160u});
 }
 
-GT_FUNCTION(0x08A94338u, func_08A94338, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A94338u, func_08A94338, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {0x08CB2108u, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, 0x08CF6F24u, 0x08A93F44u, 0x08CB2114u, 0x08A93E5Cu});
 }
 

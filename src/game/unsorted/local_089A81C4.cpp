@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -54,12 +55,12 @@ void finish_member(Game &game, u32 self, u32 member) {
 
 } // namespace
 
-GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, u32 self, u32 arg)) {
+GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> arg)) {
     constexpr u32 kMutex = 0x08CF4994u;
     constexpr u32 kEmptyRefGlobal = 0x08CF6ED8u;
     Frame frame(game, 0xA0u);
 
-    const u32 target = func_089A717C(game, self);
+    const Ptr<Object_089A81C4_target> target = func_089A717C(game, self);
     if (target == 0u) return;  // v0 = 0
     const u32 state = func_089A6EA4(game, self);
     const u32 flag = func_089A6F38(game, self);
@@ -67,13 +68,13 @@ GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, u32 self, u32 arg)) {
     func_089A6F84(game, self, 2u);
 
     if (state == 0u) {
-        if (word(game, self + 0x2Cu) != 0u) notify(game, frame, self, arg, 0x2Cu);
-        if (word(game, self + 0x30u) != 0u) notify(game, frame, self, arg, 0x30u);
+        if (self->f2C != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (self->f30 != 0u) notify(game, frame, self, arg, 0x30u);
     } else if (state == 1u) {
-        if (flag == 0u && word(game, self + 0x2Cu) != 0u) notify(game, frame, self, arg, 0x2Cu);
-        if (word(game, self + 0x30u) != 0u) notify(game, frame, self, arg, 0x30u);
+        if (flag == 0u && self->f2C != 0u) notify(game, frame, self, arg, 0x2Cu);
+        if (self->f30 != 0u) notify(game, frame, self, arg, 0x30u);
     }
-    if (word(game, self + 0x34u) != 0u) notify(game, frame, self, arg, 0x34u);
+    if (self->f34 != 0u) notify(game, frame, self, arg, 0x34u);
 
     gt_libc_page_heap_heap_lock(game, kMutex);
     finish_member(game, self, 0x20u);
@@ -114,11 +115,11 @@ GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, u32 self, u32 arg)) {
         gt_core_holder_reset(game, self + 0x34u, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }
-    put(game, self + 0x38u, 3u);
+    self->f38 = 3u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
 
-    const u32 vptr = word(game, target);
-    const u32 slot_target = word(game, vptr + 0x164u);
+    const Ptr<Object_089A81C4_vptr> vptr = target->f0;
+    const u32 slot_target = vptr->f164;
     ;  // `lw v1, 0(s4); lw v0, 0x164(v1); jalr v0`
     call_address(game, slot_target, {target, arg});
 }

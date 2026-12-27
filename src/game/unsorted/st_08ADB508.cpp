@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ADB508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -23,9 +24,9 @@ using namespace st_08ADB508;
 // seven bits index the signed-byte pair at 0x08CDFB84 (destination, bit count) and the value after the byte is base-128
 // digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
 // Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
-GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, u32 table, u32 cursor)) {
+GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, Ptr<u32> table, u32 cursor)) {
     constexpr u32 kRecords = 0x08CDFB84u;
-    u32 key = u8_at(game, cursor);
+    u32 key = *Ptr<u8>{cursor};
     if (key < 0x81u) {  return; }  // the sltiu test's 1
     for (;;) {
         const u32 index = key & 0x7Fu;
@@ -33,25 +34,25 @@ GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, u32 table, u32 cursor
         u32 value = 0u;
         if (index == 4u) {
             value = cursor;
-            while (s8_at(game, cursor) >= 0) ++cursor;
+            while (s8(*Ptr<u8>{cursor}) >= 0) ++cursor;
         } else {
-            u32 digit = u8_at(game, cursor);
-            while (s8_at(game, cursor) >= 0) {
+            u32 digit = *Ptr<u8>{cursor};
+            while (s8(*Ptr<u8>{cursor}) >= 0) {
                 ++cursor;
-                const u32 next = u8_at(game, cursor);
+                const u32 next = *Ptr<u8>{cursor};
                 value = (value << 7) | digit;
                 digit = next;
             }
         }
-        const u32 record = kRecords + index * 2u;
-        const s32 destination = s8_at(game, record);
-        const s32 count = s8_at(game, record + 1u);
+        const Ptr<Object_08ADDBE8_record> record = kRecords + index * 2u;
+        const s32 destination = record->f0;
+        const s32 count = record->f1;
         if (destination >= 0) {
-            const u32 slot = table + static_cast<u32>(destination) * 4u;
+            const Ptr<u32> slot = address_of(table[destination]);
             put(game, slot - 4u, word(game, slot - 4u) | (1u << (count & 31)));
-            put(game, table + static_cast<u32>(destination + count) * 4u, value);
+            table[destination + count] = value;
         }
-        key = u8_at(game, cursor);
+        key = *Ptr<u8>{cursor};
         if (key < 0x81u) {  return; }
     }
 }
@@ -60,35 +61,35 @@ GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, u32 table, u32 cursor
 // not, 0x08AEB954() and 0x08AD9798() must differ, else a negative halfword +0x22 ends through 0x08ADE0E4(self, flag) and
 // a non-negative one marks. Marking sets bit 0x10 (when flag is set) and bit 2 of the two bytes at +0x8A under
 // 0x08AEB808 / 0x08AEB82C.
-GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, u32 self, u32 flag, float value)) {
+GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag, float value)) {
     Frame frame(game, 0x10u);
     if (0.0f < value) {
         return func_08AE0EB0(game, self, 0u, 1u, value);
     }
-    const s32 field = s16_at(game, self + 0x22u);
+    const s32 field = self->f22;
     if (field >= 0) func_08ADAFAC(game, static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
     bool marks = func_08AD97CC(game) != 0u;
     if (!marks) {
         const u32 first = func_08AEB954(game);
         const u32 second = func_08AD9798(game);
         if (first != second) marks = true;
-        else if (s16_at(game, self + 0x22u) >= 0) marks = true;
+        else if (self->f22 >= 0) marks = true;
         else {
             return func_08ADE0E4(game, self, flag);
               // v0 = the halfword the test left
         }
     }
-    const u32 bits = self + 0x8Au;
-    if (flag != 0u && (u8_at(game, bits + 1u) & 0x10u) == 0u) {
+    const Ptr<Object_08ADF670_bits> bits = self + 0x8Au;
+    if (flag != 0u && (bits->f1 & 0x10u) == 0u) {
         func_08AEB808(game);
-        put8(game, self + 0x8Au, u8_at(game, self + 0x8Au) | 0x10u);
-        put8(game, bits + 1u, u8_at(game, bits + 1u) | 0x10u);
+        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 0x10u;
+        bits->f1 |= 0x10u;
         func_08AEB82C(game);
     }
-    if ((u8_at(game, bits + 1u) & 2u) == 0u) {
+    if ((bits->f1 & 2u) == 0u) {
         func_08AEB808(game);
-        put8(game, self + 0x8Au, u8_at(game, self + 0x8Au) | 2u);
-        put8(game, bits + 1u, u8_at(game, bits + 1u) | 2u);
+        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 2u;
+        bits->f1 |= 2u;
         return func_08AEB82C(game);
     } else {
         return 2u;  // the tested bit, left in v0

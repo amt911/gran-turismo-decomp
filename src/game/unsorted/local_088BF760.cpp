@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/089C.hpp"
@@ -12,17 +15,17 @@ using namespace structured;
 
 // Answers a request for `self`: when the flag byte of the request's owner (+4, byte 0x69E) is set and virtual slot 0x18 (self, 3) is
 // non-zero the answer is 3; otherwise the point of 0x088DF13C(+8, +0xC) and the request's floats go to 088BBED4 (flag set) or 088BDC24.
-GT_FUNCTION(0x088BF760u, func_088BF760, Word, (Game &game, u32 self, u32 request)) {
+GT_FUNCTION(0x088BF760u, func_088BF760, Word, (Game &game, Ptr<Object_088BBED4> self, Ptr<Object_088BC9A8> request)) {
     Frame frame(game, 0x10u);
-    const bool flagged = u8_at(game, word(game, request + 4u) + 0x69Eu) != 0u;
+    const bool flagged = request->f4->f69E != 0u;
     if (flagged && call_virtual(game, self, 0x18u, {self, 3u}).v0 != 0u) return 3u;
-    const u32 point = func_088DF13C(game, word(game, request + 8u), word(game, request + 0xCu));
-    const u32 first = flagged ? 0u : word(game, request);
-    const u32 owner = word(game, request + 4u);
-    const float x = float_at(game, point);
-    const float limit = flagged ? 0.0f : float_at(game, first + 8u);
-    const float z = float_at(game, owner + 0x14u);
-    const float y = float_at(game, owner + 0x10u);
+    const Ptr<float> point = func_088DF13C(game, request->f8, request->fC);
+    const Ptr<CarRecord> first = flagged ? nullptr : Ptr<CarRecord>(request->f0);
+    const Ptr<Object_088BC31C_scale_object> owner = request->f4;
+    const float x = *point;
+    const float limit = flagged ? 0.0f : float(first->width);
+    const float z = owner->f14;
+    const float y = owner->f10;
     frame.close();
     if (flagged) return func_088BBED4(game, self, 0u, x, y, z);
     return func_088BDC24(game, self, 0u, x, y, z, limit);
@@ -30,18 +33,18 @@ GT_FUNCTION(0x088BF760u, func_088BF760, Word, (Game &game, u32 self, u32 request
 
 // Blends the four floats of `first` and `second` with the per-element factors and one strength, through 089C1FDC on each pair;
 // nothing is done when the two vectors are already equal.
-GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, u32 first, u32 second, u32 factors, float strength)) {
+GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, Ptr<Vector4> first, Ptr<Vector4> second, Ptr<Object_089C2024_2> factors, float strength)) {
     Frame frame(game, 0x20u);
-    if (float_at(game, first) == float_at(game, second) && float_at(game, first + 4u) == float_at(game, second + 4u)
-        && float_at(game, first + 8u) == float_at(game, second + 8u) && float_at(game, first + 0xCu) == float_at(game, second + 0xCu)) {
+    if (first->x == second->x && first->y == second->y
+        && first->z == second->z && first->w == second->w) {
         return;
     }
     for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
         func_089C1FDC(game, first + offset, second + offset, float_at(game, factors + offset), strength);
     }
-    const float factor = float_at(game, factors + 0xCu);
+    const float factor = factors->fC;
     frame.close();
-    func_089C1FDC(game, first + 0xCu, second + 0xCu, factor, strength);
+    func_089C1FDC(game, address_of(first->w), address_of(second->w), factor, strength);
 }
 
 // sceSasSetEffectType(core, type) behind the guard of the sound library: nothing is called without its state, or when the

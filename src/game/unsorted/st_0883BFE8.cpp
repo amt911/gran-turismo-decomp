@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0883BFE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
@@ -72,14 +73,14 @@ using namespace st_0883BFE8;
 
 // For mode >= 2: sets up a context from `source`, draws it with the object at source+4 (virtual +0x3C) in its own colour made
 // opaque, over a record of four 1.0f and -1, and gives the result to `out`. Arguments: out holder, mode, source.
-GT_FUNCTION(0x0883C4B4u, MSpecDB_getCarColorRGB, Void, (Game &game, u32 out, s32 mode, u32 source)) {
+GT_FUNCTION(0x0883C4B4u, MSpecDB_getCarColorRGB, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883C4B4_2> source)) {
     Frame frame(game, 0x1D0u);
     if (mode < 2) return;
     const u32 holder = frame.at(0u);
     const u32 record = frame.at(0x10u);
     const u32 context = frame.at(0x30u);
     open_context_012(game.rt, game.ctx, context, source);
-    const u32 object = word(game, source + 4u);
+    const u32 object = source->f4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
     func_08932748(game, context, answer);
@@ -97,7 +98,7 @@ GT_FUNCTION(0x0883C4B4u, MSpecDB_getCarColorRGB, Void, (Game &game, u32 out, s32
 
 // For argc > 0: writes a text for the value in args[0] and gives it to `out`: with the unit of power when argc is 1 or the
 // virtual +0x3C of args[1] answers non-zero, without it otherwise. Arguments: out holder, argc, args.
-GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s32 argc, u32 args)) {
+GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s32 argc, Ptr<Object_0883C7EC_2> args)) {
     Frame frame(game, 0x230u);
     if (argc <= 0) return;
     const u32 context = frame.at(0x90u);
@@ -112,7 +113,7 @@ GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s3
     } else {
         bool with_unit = true;
         if (argc != 1) {
-            const u32 object = word(game, args + 4u);
+            const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
             with_unit = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u;
         }
@@ -128,7 +129,7 @@ GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s3
 
 // For argc > 0: writes a text for the value in args[0] and gives it to `out`, appending the unit of torque when argc is not 1
 // and the virtual +0x3C of args[1] answers 1. Arguments: out holder, argc, args.
-GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s32 argc, u32 args)) {
+GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s32 argc, Ptr<Object_0883CB34_2> args)) {
     Frame frame(game, 0x230u);
     if (argc <= 0) return;
     const u32 context = frame.at(0x90u);
@@ -140,7 +141,7 @@ GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s3
     } else {
         func_08ABE514(game, value, 0u, 2u, buffer, 0x80u);
         if (argc != 1) {
-            const u32 object = word(game, args + 4u);
+            const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x3Cu, {object}).v0 == 1u) {
                 const u32 unit = UnitSystem_get_unit_of_torque(game, 0x08D6950Cu);
@@ -153,22 +154,22 @@ GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s3
 
 // For argc > 0: gives `out` the text of the value in args[0]; when the virtual +0x3C of args[1] answers zero, the text is cut
 // before the separator at 0x08C9C48C. Arguments: out holder, argc, args.
-GT_FUNCTION(0x0883D494u, MSpecDB_getCarCatalogDisplacement, Void, (Game &game, u32 out, s32 argc, u32 args)) {
+GT_FUNCTION(0x0883D494u, MSpecDB_getCarCatalogDisplacement, Void, (Game &game, u32 out, s32 argc, Ptr<Object_0883D494_2> args)) {
     Frame frame(game, 0x230u);
     if (argc <= 0) return;
     const u32 context = frame.at(0x90u);
     const u32 buffer = frame.at(0xCu);
     open_context_012(game.rt, game.ctx, context, args);
-    const u32 text = func_08936324(game, context);
+    const Ptr<u8> text = func_08936324(game, context);
     if (gt_libc_strcmp(game, text, 0x08C9C460u) == 0u) {
         put_unaligned(game, buffer, unaligned_word(game, 0x08C9C45Cu));
     } else {
         bool cut = false;
         if (argc != 1) {
-            const u32 object = word(game, args + 4u);
+            const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x3Cu, {object}).v0 == 0u) {
-                const u32 separator = func_08B7CA4C(game, text, 0x08C9C48Cu);
+                const u32 separator = func_08B7CA4C(game, pointer_cast<s8>(text), 0x08C9C48Cu);
                 if (separator != 0u) {
                     const u32 length = separator - text;
                     func_08B7C830(game, buffer, text, length);
@@ -191,7 +192,7 @@ GT_FUNCTION(0x0883D800u, MSpecDB_getCarCountry, Void, (Game &game, u32 out, s32 
     const u32 holder = frame.at(8u);
     const u64 car = func_0883B848(game, source);
     const u32 country = SpecDB_get_car_country(game, static_cast<u32>(car), static_cast<u32>(car >> 32));
-    const u32 name = func_0892C964(game, country);
+    const Ptr<u8> name = func_0892C964(game, country);
     func_08B85EB8(game, string, name, frame.at(1u));
     func_08A6D2D4(game, holder, string);
     move_holder_012(game.rt, game.ctx, out, holder);
@@ -201,14 +202,14 @@ GT_FUNCTION(0x0883D800u, MSpecDB_getCarCountry, Void, (Game &game, u32 out, s32 
 
 // For count > 0: asks the object in `slot` (virtual +0x50) for a 64-bit value, formats it in a 0x100-byte buffer and gives
 // `out` an integer object made from what 0x089301B8 reads in it. Arguments: out holder, count, object slot.
-GT_FUNCTION(0x0883DB94u, MSpecDB_getIndexByCarCode, Void, (Game &game, u32 out, s32 count, u32 slot)) {
+GT_FUNCTION(0x0883DB94u, MSpecDB_getIndexByCarCode, Void, (Game &game, u32 out, s32 count, Ptr<Object_0883DB94_2> slot)) {
     Frame frame(game, 0x120u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     const u32 buffer = frame.at(4u);
     put8(game, buffer, u8_at(game, 0x08C88340u));
     gt_libc_memset(game, frame.at(5u), 0u, 0xFFu);
-    const u32 object = word(game, slot);
+    const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
@@ -221,16 +222,16 @@ GT_FUNCTION(0x0883DB94u, MSpecDB_getIndexByCarCode, Void, (Game &game, u32 out, 
 
 // For count > 0: gives `out` the string of the object in `slot` (virtual +0xC) without the leading literal at 0x08C9C4A8, if it
 // starts with it. Arguments: out holder, count, object slot.
-GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s32 count, u32 slot)) {
+GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s32 count, Ptr<Object_0883E058_2> slot)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
     const u32 prefix = frame.at(0x10u);
     const u32 string = frame.at(0x14u);
     func_08B85EB8(game, prefix, 0x08C9C4A8u, frame.at(3u));
-    const u32 object = word(game, slot);
+    const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {string, object});
-    const u32 chars = word(game, prefix);
+    const Ptr<u8> chars = word(game, prefix);
     const u32 length = gt_libc_strlen(game, chars);
     if (func_08B8D750(game, string, chars, 0u, length) != 0u) {
         const u32 holder = frame.at(4u);
@@ -255,16 +256,16 @@ GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s
 
 // For count > 0: gives `out` the string of args[0] (virtual +0xC) with the literal at 0x08C9C4A8 put in front, unless it already
 // starts with it. Arguments: out holder, count, args.
-GT_FUNCTION(0x0883E228u, MSpecDB_TunerLabelToCode, Void, (Game &game, u32 out, s32 count, u32 args)) {
+GT_FUNCTION(0x0883E228u, MSpecDB_TunerLabelToCode, Void, (Game &game, u32 out, s32 count, Ptr<Object_0883E228_2> args)) {
     Frame frame(game, 0x40u);
     if (count <= 0) return;
     const u32 prefix = frame.at(0x10u);
     const u32 string = frame.at(0x14u);
     func_08B85EB8(game, prefix, 0x08C9C4A8u, frame.at(3u));
-    const u32 object = word(game, args);
+    const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {string, object});
-    const u32 chars = word(game, prefix);
+    const Ptr<u8> chars = word(game, prefix);
     const u32 length = gt_libc_strlen(game, chars);
     if (func_08B8D750(game, string, chars, 0u, length) == 0u) {
         const u32 holder = frame.at(4u);

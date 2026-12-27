@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B62884 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -20,39 +22,39 @@ using namespace structured;
 using namespace st_08B62884;
 
 // Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3, and returns 1.
-GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, u32 first, u32 second, u32 base, u32 out)) {
-    if (word(game, first + 4u) != word(game, second + 4u)) {
+GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, Ptr<Object_08B6259C> first, Ptr<Object_08B62884_1> second, u32 base, Ptr<Object_08B62884_3> out)) {
+    if (first->f4 != second->f4) {
         return 0u;
     }
-    put(game, out + 4u, 6u);
-    put(game, out + 0xCu, 8u);
-    put(game, out, base);
+    out->f4 = 6u;
+    out->fC = 8u;
+    out->f0 = base;
     return 1u;
 }
 
 // object = a0. The item [0x08B5C2B0(0x08D721D4) * 4 + object[0][1]] of the array (object[0] is a descriptor whose word 1 points
 // to the table). v0 = that item.
-GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     Frame frame(game, 0x10u);
     const u32 index = func_08B5C2B0(game, 0x08D721D4u);
-    const u32 descriptor = word(game, object);
-    const u32 table = word(game, descriptor + 4u);
-    return word(game, table + index * 4u);
+    const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
+    const Ptr<u32> table = descriptor->f4;
+    return table[index];
 }
 
 // object = a0. Installs the vtable at 0x08CDC170, initialises the member at object + 8 through 0x08B61BC8, releases the pointer
 // at object + 0x18 through 0x08B61FC0 when the byte at object + 0xC is set and the pointer is there, calls 0x08B5C280 on the
 // object and tail-calls 0x08B64654 with a0 = the object.
-GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CDC170u);
-        func_08B61BC8(game, object + 8u);
-        if (u8_at(game, object + 0xCu) != 0u) {
-            const u32 pointer = word(game, object + 0x18u);
+        object->f0 = 0x08CDC170u;
+        func_08B61BC8(game, address_of(object->f8));
+        if (object->fC != 0u) {
+            const u32 pointer = object->f18;
             if (pointer != 0u) func_08B61FC0(game, pointer);
         }
-        func_08B5C280(game, object);
+        func_08B5C280(game, address_of(object->f0));
     }
     func_08B64654(game, object);
 }

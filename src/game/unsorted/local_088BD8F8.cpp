@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
@@ -346,31 +347,31 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
 
 } // namespace
 
-GT_FUNCTION(0x088BD8F8u, func_088BD8F8, Float, (Game &game, u32 record, u32 source, u32 table_address, u32 scene, float ceiling)) {
+GT_FUNCTION(0x088BD8F8u, func_088BD8F8, Float, (Game &game, Ptr<Object_088BB664> record, Ptr<Object_088BB664_1> source, Ptr<Object_088BC9A8> table_address, Ptr<Object_088BB4B8_1> scene, float ceiling)) {
     return clamp_weighted_value(game, record, source, table_address, scene, ceiling);
 }
 
-GT_FUNCTION(0x088D7DFCu, func_088D7DFC, Word, (Game &game, u32 self, u32 source, u32 a2, u32 table)) {
+GT_FUNCTION(0x088D7DFCu, func_088D7DFC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 source, u32 a2, Ptr<s16> table)) {
     return apply_slot_table(game, self, source, a2, table);
 }
 
-GT_FUNCTION(0x088D876Cu, func_088D876C, Void, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x088D876Cu, func_088D876C, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 argument_value)) {
     release_binding(game, self, argument_value);
 }
 
-GT_FUNCTION(0x088EDD5Cu, func_088EDD5C, Void, (Game &game, u32 self, u32 first, u32 payload)) {
+GT_FUNCTION(0x088EDD5Cu, func_088EDD5C, Void, (Game &game, Ptr<Object_088EC56C_2> self, u32 first, Ptr<Object_088EDD5C_2> payload)) {
     queue_ring_request(game, self, first, payload);
 }
 
-GT_FUNCTION(0x08ADD2C4u, func_08ADD2C4, Word, (Game &game, u32 out, u32 list, u32 key)) {
+GT_FUNCTION(0x08ADD2C4u, func_08ADD2C4, Word, (Game &game, Ptr<Object_08ADD2AC> out, Ptr<Object_08ADD2C4_1> list, Ptr<u8> key)) {
     return find_entries_by_name(game, out, list, key);
 }
 
-GT_FUNCTION(0x08B804B0u, func_08B804B0, Word, (Game &game, u32 stream)) {
+GT_FUNCTION(0x08B804B0u, func_08B804B0, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     return prepare_stream_for_writing(game, stream);
 }
 
-GT_FUNCTION(0x08BD3FC4u, func_08BD3FC4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD3FC4u, func_08BD3FC4, Word, (Game &game, Ptr<Object_08BD3FC4> self)) {
     return destroy_with_holders(game, self);
 }
 

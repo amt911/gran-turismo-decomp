@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0882B744 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0882.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -57,7 +58,9 @@ using namespace st_0882B744;
 
 // The shared body of 0x0882FF98 and 0x08830100, which differ only in the `lookup` that finds the C string.
 static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u32 a3, u32 lookup) {
-    const u32 out = a0, context = a1, args = a3;
+    const u32 out = a0;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x40u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
@@ -90,53 +93,58 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
 // Script native (out, context, argc, args): with two arguments or more, calls 0x0885EC80 on the context's object
 // with the values of args[0] and args[1].
 GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1, args = a3;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x30u);
     if (argc < 2) return;
     const u32 holder = frame.at(4u);
-    const u32 target = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
     const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 second_holder = frame.at(0u);
-    const u32 second = source_value_009(game.rt, game.ctx, second_holder, args + 4u);
+    const Ptr<Object_0881AFA0_1> second = source_value_009(game.rt, game.ctx, second_holder, args + 4u);
     gt_core_holder_destroy(game, second_holder);
     func_0885EC80(game, target, first, second);
 }
 
 // Script native (out, context, argc, args): as 0x0882B744, but the pair of values goes to 0x0885EC8C.
 GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1, args = a3;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x30u);
     if (argc < 2) return;
     const u32 holder = frame.at(4u);
-    const u32 target = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
     const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 second_holder = frame.at(0u);
-    const u32 second = source_value_009(game.rt, game.ctx, second_holder, args + 4u);
+    const Ptr<Object_0881AFA0_1> second = source_value_009(game.rt, game.ctx, second_holder, args + 4u);
     gt_core_holder_destroy(game, second_holder);
     func_0885EC8C(game, target, first, second);
 }
 
 // Script native (out, context, argc, args): copies bit 0 of args[0]'s value into bit 1 of the flags at +0x638 of the context's object.
 GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1, args = a3;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x20u);
     if (argc <= 0) return;
     const u32 holder = frame.at(0u);
-    const u32 owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, holder, context));
+    const Ptr<Object_0882BD10_owner> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, holder, context));
     gt_core_holder_destroy(game, holder);
     const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
-    put(game, owner + 0x638u, with_bit_field(word(game, owner + 0x638u), value, 1u, 1u));
+    owner->f638 = with_bit_field(owner->f638, value, 1u, 1u);
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x0885E65C(context's object, value of args[0]).
 GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0, context = a1, args = a3;
+    const u32 out = a0;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x30u);
     if (argc <= 0) return;
     const u32 holder = frame.at(4u);
-    const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_0885E65C> owner = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
     const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 answer = func_0885E65C(game, owner, value);
@@ -148,13 +156,15 @@ GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32
 
 // Script native (out, context, argc, args): out = bool object of 0x08860FD8(context's object, value of args[0], value of args[1] or 0).
 GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0, context = a1, args = a3;
+    const u32 out = a0;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x30u);
     if (argc <= 0) return;
     const u32 holder = frame.at(8u);
-    const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_08860FD8> owner = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
-    u32 second = 0u;
+    Ptr<Object_0881AFA0_1> second = 0u;
     if (argc >= 2) {
         const u32 second_holder = frame.at(4u);
         second = source_value_009(game.rt, game.ctx, second_holder, args + 4u);
@@ -170,19 +180,21 @@ GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 a0, u32 a1
 
 // Script property (out, context, argc, args) of the context's object: with an argument sets the member from it, otherwise returns it in out.
 GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0, context = a1, args = a3;
+    const u32 out = a0;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x20u);
     if (argc > 0) {
         const u32 holder = frame.at(8u);
         const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
         gt_core_holder_destroy(game, holder);
-        const u32 member = func_0885EE58(game, owner);
+        const Ptr<Object_0889367C> member = func_0885EE58(game, owner);
         const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
         func_0889367C(game, member, value);
         return;
     }
     const u32 holder = frame.at(4u);
-    const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_0885EE4C> owner = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
     const u32 member = func_0885EE4C(game, owner);
     const u32 value = func_08893674(game, member);
@@ -194,20 +206,21 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
 
 // Script getter (out, context): out = array of three float objects made from the three floats of the context's object.
 GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 out = a0, context = a1;
+    const u32 out = a0;
+    const u32 context = a1;
     Frame frame(game, 0x40u);
     const u32 holder = frame.at(4u);
-    const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
+    const Ptr<Object_0885E710> owner = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
-    const u32 source = func_0885E710(game, owner);
+    const Ptr<Object_08917F78_1> source = func_0885E710(game, owner);
     const u32 values = frame.at(0xCu);
     func_08917F78(game, values, source, 0u);
     const u32 array = frame.at(8u);
     func_08A98C1C(game, array, 3u);
     const u32 item = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 body = word(game, array);
-        const u32 element = word(game, body + 0x14u) + i * 4u;
+        const Ptr<Object_0882EE14_body> body = word(game, array);
+        const u32 element = body->f14 + i * 4u;
         adhoc_new_float_object(game, item, float_at(game, values + i * 4u));
         if (element != item) gt_core_holder_reset(game, element, word(game, item));
         gt_core_holder_destroy(game, item);
@@ -229,12 +242,14 @@ GT_FUNCTION(0x08830100u, MOrganizer_getEntryCountry, Void, (Game &game, u32 a0, 
 
 // Script native (out, context, argc, args): out = integer object of 0x088D6D58(context's object, value of args[0]).
 GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0, context = a1, args = a3;
+    const u32 out = a0;
+    const u32 context = a1;
+    const u32 args = a3;
     Frame frame(game, 0x30u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 holder = frame.at(4u);
-    const u32 owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, holder, context));
+    const Ptr<Object_08865F04_2> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, holder, context));
     gt_core_holder_destroy(game, holder);
     const u32 answer = func_088D6D58(game, owner, key);
     const u32 result = frame.at(0u);

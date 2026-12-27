@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -14,7 +15,10 @@ namespace {
 
 // Shared helper for the two flag-dispatch functions: handles one flag-selected item when its bit is set.
 inline bool flag_object_call(Game &game, Frame &frame, u32 self, u32 item, u32 value, u32 literal, u32 empty_result, u32 &result) {
-    const u32 first = frame.at(0x14u), second = frame.at(0x18u), array = frame.at(0x1Cu), array_end = frame.at(0x24u);
+    const u32 first = frame.at(0x14u);
+    const u32 second = frame.at(0x18u);
+    const u32 array = frame.at(0x1Cu);
+    const u32 array_end = frame.at(0x24u);
     (void)func_08A76AA0(game, first);
     (void)func_08A69B3C(game, frame.at(0x10u), literal);
     (void)func_08A7BFD0(game, self, first, frame.at(0x10u));
@@ -73,12 +77,12 @@ inline u32 flag_dispatch_a(Game &game, u32 self, u32 item, u32 value, u32 mask, 
 } // namespace
 
 // Flag dispatch for mask 0x40000000 and literal 0x08CA2AE4 on self with item and value; returns result or zero.
-GT_FUNCTION(0x0896ED94u, func_0896ED94, Word, (Game &game, u32 self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896ED94u, func_0896ED94, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
     return flag_dispatch_a(game, self, item, value, 0x40000000u, 0x08CA2AE4u);
 }
 
 // Flag dispatch for mask 0x80000000 and literal 0x08CA2AF0 on self with item and value; returns result or zero.
-GT_FUNCTION(0x0896EFACu, func_0896EFAC, Word, (Game &game, u32 self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896EFACu, func_0896EFAC, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
     return flag_dispatch_a(game, self, item, value, 0x80000000u, 0x08CA2AF0u);
 }
 

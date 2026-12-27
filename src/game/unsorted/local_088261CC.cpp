@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
@@ -149,55 +151,55 @@ GT_FUNCTION(0x08826700u, MRaceOperator_getAccountPersonalID, Void, (Game &game, 
 }
 
 // Compares two objects (a0, a1 point to pointers to them): 1 when they match (see objects_match), else 0.
-GT_FUNCTION(0x088977E4u, func_088977E4, Word, (Game &game, u32 a0, u32 a1, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x088977E4u, func_088977E4, Word, (Game &game, Ptr<Object_088977E4> a0, Ptr<Object_088977E4_1> a1, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x20u);
-    return objects_match(game, word(game, a0), word(game, a1)) ? 1u : 0u;
+    return objects_match(game, a0->f0, a1->f0) ? 1u : 0u;
 }
 
 // Same comparison as 0x088977E4 (a copy).
-GT_FUNCTION(0x08898110u, func_08898110, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08898110u, func_08898110, Void, (Game &game, Ptr<Object_088661B8_5> a0, Ptr<Object_08898110_1> a1)) {
     Frame frame(game, 0x20u);
-    (void)(objects_match(game, word(game, a0), word(game, a1)) ? 1u : 0u);
+    (void)(objects_match(game, a0->f0, a1->f0) ? 1u : 0u);
 }
 
-GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, u32 a0, u32 record)) {
-    const u32 object = word(game, a0);
-    const u32 tag = word(game, record);
-    const u32 scale = sext(u8_at(game, object + 8u), 8u);
-    const u32 slot = object + ((scale << 9) - (scale << 7)) + 0x38u;
-    if (__builtin_bswap32(word(game, object + 4u)) != tag) return 0u;
+GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, Ptr<Object_088A7628> a0, Ptr<Object_088A7628_1> record)) {
+    const Ptr<Object_088A7628_object> object = a0->f0;
+    const u32 tag = record->f0;
+    const u32 scale = sext(object->f8, 8u);
+    const Ptr<Object_088A7628_dst> slot = object + ((scale << 9) - (scale << 7)) + 0x38u;
+    if (__builtin_bswap32(object->f4) != tag) return 0u;
 
-    const u32 begin = record + 4u;
+    const Ptr<Object_088A7628_address_read> begin = address_of(record->f4);
     const u32 end = record + 0x184u;
     const bool aligned = ((begin | slot) & 3u) == 0u;
-    const auto read = [&game, aligned](u32 address) -> u32 {
-        if (aligned) return word(game, address);
+    const auto read = [&game, aligned](Ptr<Object_088A7628_address_read> address) -> u32 {
+        if (aligned) return address->f0;
         return u8_at(game, address) | (u8_at(game, address + 1u) << 8) | (u8_at(game, address + 2u) << 16) | (u8_at(game, address + 3u) << 24);
     };
-    u32 src = begin;
-    u32 dst = slot;
+    Ptr<Object_088A7628_address_read> src = begin;
+    Ptr<Object_088A7628_dst> dst = slot;
     do {
         const u32 w0 = read(src);
         const u32 w1 = read(src + 4u);
         const u32 w2 = read(src + 8u);
         const u32 w3 = read(src + 0xCu);
-        put(game, dst, w0);
-        put(game, dst + 4u, w1);
-        put(game, dst + 8u, w2);
-        put(game, dst + 0xCu, w3);
-        src += 0x10u;
-        dst += 0x10u;
+        dst->f0 = w0;
+        dst->f4 = w1;
+        dst->f8 = w2;
+        dst->fC = w3;
+        ++src;
+        ++dst;
     } while (src != end);
     return 1u;
 }
 
 // Reads the bit fields of a table into out with 0x089383E4 (see read_bit_fields); returns the count.
-GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> a0, Ptr<Object_08938428_1> a1, Ptr<u8> a2)) {
+GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> a0, u32 a1, u32 a2)) {
     (void)(read_bit_fields(game, a0, a1, a2, 0x089383E4u));
 }
 
 // Same as 0x08938428 with callee 0x08939370.
-GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> a0, Ptr<Object_08938428_1> a1, Ptr<u8> a2)) {
+GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> a0, Ptr<u8> a1, Ptr<u8> a2)) {
     (void)(read_bit_fields(game, a0, a1, a2, 0x08939370u));
 }
 
@@ -211,20 +213,20 @@ GT_FUNCTION(0x08A29338u, MProductInformation_GetProductInformationInt32, Void, (
     destroy_bound_result(game, dest, count, holder, 0x08B1D860u);
 }
 
-GT_FUNCTION(0x08C5406Cu, func_08C5406C, Word, (Game &game, u32 self, u32 source, u32 size, u32 limit)) {
+GT_FUNCTION(0x08C5406Cu, func_08C5406C, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
     return construct_with_member(game, self, source, size, limit, 0x08B61540u);
 }
 
-GT_FUNCTION(0x08C541B0u, func_08C541B0, Word, (Game &game, u32 self, u32 source, u32 size, u32 limit)) {
+GT_FUNCTION(0x08C541B0u, func_08C541B0, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
     return construct_with_member(game, self, source, size, limit, 0x08B61540u);
 }
 
-GT_FUNCTION(0x08C542F4u, func_08C542F4, Word, (Game &game, u32 self, u32 source, u32 size, u32 limit)) {
+GT_FUNCTION(0x08C542F4u, func_08C542F4, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
     return construct_with_member(game, self, source, size, limit, 0x08B6197Cu);
 }
 
 // 0x08C54438: a copy of construct_with_member (0x08C5406C) whose fill is 0x08B6197C.
-GT_FUNCTION(0x08C54438u, func_08C54438, Word, (Game &game, u32 self, u32 source, u32 size, u32 limit)) {
+GT_FUNCTION(0x08C54438u, func_08C54438, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
     return construct_with_member(game, self, source, size, limit, 0x08B6197Cu);
 }
 

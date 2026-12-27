@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B011F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -36,19 +40,19 @@ using namespace st_08B011F0;
 
 // First node of the container a1's 84-byte table (index halfword at a0 + 4) whose byte +0x50 equals a2 and bytes +0x4C,
 // +0x4D, +0x4E, +0x4F equal a3, t0, t1, t2 (a3 and t1 signed); walks the signed next halfword at node + 0x52. 0 when none.
-GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, u32 holder, u32 container, u32 key0, u32 key1, u32 key2, u32 key3, u32 key4)) {
+GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, Ptr<Object_08B011F0> holder, Ptr<Object_08AFD994_1> container, u32 key0, u32 key1, u32 key2, u32 key3, u32 key4)) {
     Frame frame(game, 0x30u);
-    const u32 table = container + 0x60u;
-    s32 index = s16_at(game, holder + 4u);
-    u32 node = 0u;
+    const Ptr<Object_089AFA10_2> table = address_of(container->f60);
+    s32 index = s16(holder->f4);
+    Ptr<Object_08B011F0_result> node = 0u;
     while (index >= 0) {
-        node = word(game, table) + static_cast<u32>(index) * 84u;
+        node = table->f0 + static_cast<u32>(index) * 84u;
         if (node == 0u) break;
-        if (u8_at(game, node + 0x50u) == key0 && u8_at(game, node + 0x4Cu) == key1 && u8_at(game, node + 0x4Du) == key2 &&
-            u8_at(game, node + 0x4Eu) == key3 && u8_at(game, node + 0x4Fu) == key4) {
+        if (node->f50 == key0 && u32(node->f4C) == key1 && u32(node->f4D) == key2 &&
+            u32(node->f4E) == key3 && u32(node->f4F) == key4) {
             break;
         }
-        index = s16_at(game, node + 0x52u);
+        index = node->f52;
         node = 0u;
     }
     return node;
@@ -56,13 +60,13 @@ GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, u32 holder, u32 conta
 
 // a0 = object, a1 = value: stores the value in a local, asks 0x08C47338 for a replacement of the word pair at a0 + 0x38
 // (word +0x38, word +0x3C, &local) and, when the answer differs from word +0x3C, calls 0x08C471AC(a0 + 0x38, answer).
-GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, Ptr<Object_08B015D4> self, u32 value)) {
     Frame frame(game, 0x20u);
     const u32 local = frame.at(0u);
-    const u32 member = self + 0x38u;
+    const Ptr<Object_08C471AC> member = address_of(self->f38);
     put(game, local, value);
-    const u32 answer = func_08C47338(game, word(game, self + 0x38u), word(game, self + 0x3Cu), local);
-    if (word(game, self + 0x3Cu) != answer) return func_08C471AC(game, member, answer);
+    const Ptr<Object_08C471AC_1> answer = func_08C47338(game, self->f38.f0, self->f38.f4, local);
+    if (self->f38.f4 != answer) return func_08C471AC(game, member, answer);
     return answer;
 }
 
@@ -70,10 +74,10 @@ GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, u32 self, u32 value))
 // t0, t1 = the element fields: builds the 0x54-byte template at sp + 0x50 and, with selector -1, appends it to the
 // vector (growing through 0x08C47924 when end == capacity); otherwise 0x08C46CB0 picks the destination for the table
 // at +0x74 and the template is copied there. v0 = the element's address.
-GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, u32 self, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
+GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
     Frame frame(game, 0xD0u);
-    const u32 vector = self + 0x60u;
-    const u32 table_member = self + 0x6Cu;
+    const Ptr<Object_089AFA10_2> vector = address_of(self->f60);
+    const Ptr<Object_08C46CB0_1> table_member = self + 0x6Cu;
     const u32 element = frame.at(0x50u);
     const s32 selector = s16_at(game, self + 0x6Cu);
 
@@ -92,19 +96,19 @@ GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, u32 self, u32 field_a
 
     u32 result;
     if (selector == -1) {
-        u32 end = word(game, vector + 4u);
-        if (end == word(game, vector + 8u)) {
+        Ptr<Object_08C46F94_1> end = vector->f4;
+        if (end == vector->f8) {
             func_08C47924(game, vector, end, element);
-            result = word(game, vector + 4u) - 0x54u;
+            result = vector->f4 - 0x54u;
         } else {
             if (end != 0u) copy_words_624(game, end, element);
-            end = word(game, vector + 4u) + 0x54u;
-            put(game, vector + 4u, end);
+            end = vector->f4 + 0x54u;
+            vector->f4 = end;
             result = end - 0x54u;
         }
     } else {
         const u32 slot = element_at_624(game, word(game, self + 0x74u), selector);
-        const u32 table = word(game, table_member + 8u);
+        const Ptr<Object_08B01B2C_table> table = table_member->f8;
         put(game, frame.at(0x4Cu), 0u);
         put(game, frame.at(0x00u), word(game, frame.at(0x40u)));
         put(game, frame.at(0x48u), slot);
@@ -135,13 +139,13 @@ GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, u32 self, u32 field_a
 // made, copies the record's halfword +4 into it at +0x52 and stores its index (word +0x60 of the container to the
 // element over 84, signed shift by 2, times 0x3CF3CF3D) back in the record at +4. v0 = the element.
 GT_FUNCTION(0x08B02018u, func_08B02018, Word,
-            (Game &game, u32 self, u32 record, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
+            (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08B02018_1> record, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
     Frame frame(game, 0x10u);
-    const u32 element = func_08B01B2C(game, self, field_a, field_b, field_c, field_d, field_e);
+    const Ptr<Object_08B02018_result> element = func_08B01B2C(game, self, field_a, field_b, field_c, field_d, field_e);
     if (element != 0u) {
-        put16(game, element + 0x52u, u16_at(game, record + 4u));
-        const s32 delta = signed_of(element - word(game, self + 0x60u)) >> 2;
-        put16(game, record + 4u, static_cast<u32>(delta) * 0x3CF3CF3Du);
+        element->f52 = record->f4;
+        const s32 delta = signed_of(element - self->f60.f0) >> 2;
+        record->f4 = static_cast<u32>(delta) * 0x3CF3CF3Du;
     }
     return element;
 }
@@ -151,26 +155,26 @@ GT_FUNCTION(0x08B02018u, func_08B02018, Word,
 // otherwise walks the record at object[0x60] + 84 * index: when its byte +0x50 is below 3, runs the virtual slot +8
 // of t0's table with (t0, object[0] + 240 * a1, a2, record + 0x18, record + 0xC, record) and f12/f13/f14 = the floats
 // at record + 0x34 / +0x24 / +0x2C; then follows the signed halfword at record + 0x52, a negative one returning 12 * it.
-GT_FUNCTION(0x08B03CE4u, func_08B03CE4, Word, (Game &game, u32 object, u32 table_index, u32 argument_2, u32 record, u32 source)) {
+GT_FUNCTION(0x08B03CE4u, func_08B03CE4, Word, (Game &game, Ptr<Object_08B03CE4> object, u32 table_index, Ptr<Object_08B03CE4_2> argument_2, Ptr<Object_08B03CE4_3> record, u32 source)) {
     Frame frame(game, 0x60u);
-    s32 index = s16_at(game, record + 4u);
+    s32 index = record->f4;
     if (index < 0) {
         return static_cast<u32>(index);
     }
-    const u32 secondary = word(game, object) + table_index * 240u;
-    u32 current = word(game, object + 0x60u) + static_cast<u32>(index) * 84u;
+    const u32 secondary = object->f0 + table_index * 240u;
+    Ptr<Object_08B046C0_result> current = object->f60 + static_cast<u32>(index) * 84u;
     if (current == 0u) {
         return static_cast<u32>(index) * 84u;
     }
     for (;;) {
-        if (u8_at(game, current + 0x50u) < 3u) {
-            call_virtual(game, source, 8u, {source, secondary, argument_2, current + 0x18u, current + 0xCu, current}, {float_at(game, current + 0x34u), float_at(game, current + 0x24u), float_at(game, current + 0x2Cu)});
+        if (current->f50 < 3u) {
+            call_virtual(game, source, 8u, {source, secondary, argument_2, current + 0x18u, current + 0xCu, current}, {current->f34, current->f24, current->f2C});
         }
-        const s32 next = s16_at(game, current + 0x52u);
+        const s32 next = current->f52;
         if (next < 0) {
             return static_cast<u32>(next) * 12u;
         }
-        current = word(game, object + 0x60u) + static_cast<u32>(next) * 84u;
+        current = object->f60 + static_cast<u32>(next) * 84u;
         if (current == 0u) {
             return static_cast<u32>(next) * 12u;
         }

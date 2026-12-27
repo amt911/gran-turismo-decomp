@@ -1,4 +1,7 @@
 // Functions from 08BB4000 on, in address order.
+#include "gt/types/08B5.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -13,50 +16,50 @@ using namespace structured;
 // 0x08BB404C: allocator + tree insert. s6 = "the key sorts before the node" flag (the node's word at +0x10 points at a
 // record whose float at +8 is the sort key); the global 0x08D75F5C is the allocator's state, created on first use.
 // a1 non-zero (or a2 == a0 + 4) sorts before unconditionally.
-GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, u32 self, u32 flag, u32 node, u32 key)) {
+GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
     Frame frame(game, 0x30u);
-    const u32 end = self + 4u;
+    const Ptr<Object_08B5F174> end = address_of(self->f4);
     u32 insert_left;
     if (flag != 0u) {
         insert_left = 1u;
     } else if (node == end) {
         insert_left = 1u;
     } else {
-        const float key_at = float_at(game, word(game, key) + 8u);
-        const float node_at = float_at(game, word(game, node + 0x10u) + 8u);
+        const float key_at = key->f0->f8;
+        const float node_at = float_at(game, node->f10.f0 + 8u);
         insert_left = key_at < node_at ? 1u : 0u;
     }
 
-    const u32 list = 0x08D75F5Cu;
+    const Ptr<Object_08BB13D4> list = 0x08D75F5Cu;
     if (u8_at(game, 0x08D75F50u) == 0u) {
         if (static_cast<u32>(func_08B6441C(game, 0x08D75F50u)) != 0u) {
-            put(game, list + 0x18u, 0x1001u);
-            put(game, list + 0x0Cu, 0x08D75F68u);
-            put(game, list + 0x10u, 0u);
-            put(game, list + 0x04u, 0u);
-            put(game, list + 0x08u, 0u);
-            put(game, list + 0x14u, 0x08D75F68u);
-            put(game, list + 0x1Cu, 0u);
-            put(game, list + 0x20u, 0u);
-            put(game, list + 0x24u, 0u);
-            put(game, list, 0u);
+            list->f18 = 0x1001u;
+            list->fC = 0x08D75F68u;
+            list->f10 = 0u;
+            list->f4 = 0u;
+            list->f8 = 0u;
+            list->f14 = 0x08D75F68u;
+            list->f1C = 0u;
+            list->f20 = 0u;
+            list->f24 = 0u;
+            list->f0 = 0u;
             func_08B64494(game, 0x08D75F50u);
             func_08B77B1C(game, 0x088B8234u);
         }
     }
     u32 tail = 0u;
-    u32 position = word(game, list + 0x14u);
+    Ptr<Object_08BB1544_name> position = list->f14;
     bool attach_key = true;
     bool final = false;
     for (;;) {
-        const u32 holder = word(game, position);
-        const u32 size = word(game, holder + 4u);
+        const Ptr<Object_08BB1544_name> holder = position->f0;
+        const u32 size = holder->f4[0u].f0;
         if (size < 4u) {
-            if (holder != word(game, list + 0x14u)) {
+            if (holder != list->f14) {
                 position = holder;
                 continue;
             }
-            u32 count = word(game, list + 0x18u);
+            u32 count = list->f18;
             u32 bytes;
             if (count < 5u) {
                 count = 4u;
@@ -72,71 +75,71 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, u32 self, u32 flag, u
                 break;
             }
             put(game, frame.at(0u), block);
-            const u32 slot = word(game, list + 0x18u);
-            const u32 begin = word(game, list + 0x04u);
-            const u32 capacity_end = word(game, list + 0x08u);
-            put(game, list + 0x18u, slot + (slot >> 1));
+            const u32 slot = list->f18;
+            const Ptr<Object_08BB1314_1> begin = list->f4;
+            const u32 capacity_end = list->f8;
+            list->f18 = slot + (slot >> 1);
             if (begin == capacity_end) {
-                func_08BB13D4(game, list, begin, frame.at(0u));
+                func_08BB13D4(game, list, pointer_cast<Object_08BB13D4_1>(begin), frame.at(0u));
             } else {
-                if (begin != 0u) put(game, begin, block);
-                const u32 next_begin = (begin != 0u ? word(game, list + 0x04u) : begin) + 4u;
-                put(game, list + 0x04u, next_begin);
+                if (begin != 0u) begin->f0 = block;
+                const Ptr<Object_08BB1314_1> next_begin = (begin != 0u ? u32(list->f4) : begin.address) + 4u;
+                list->f4 = next_begin;
             }
-            put(game, list + 0x1Cu, count + word(game, list + 0x1Cu));
-            const u32 allocated = word(game, frame.at(0u));
-            put(game, allocated + 4u, count);
-            const u32 total = count + word(game, list + 0x20u);
-            put(game, list + 0x20u, total);
-            u32 where = 0u;
+            list->f1C = count + list->f1C;
+            const Ptr<Object_08BB1544_name> allocated = word(game, frame.at(0u));
+            allocated->f4[0u].f0 = count;
+            const u32 total = count + list->f20;
+            list->f20 = total;
+            Ptr<Object_08BB1544_name> where = 0u;
             if (allocated + 8u != 0u) {
-                where = word(game, list + 0x14u);
+                where = list->f14;
                 u32 below_value = 0u;
                 for (;;) {
-                    const u32 node_key = word(game, where);
+                    const Ptr<Object_08BB1544_name> node_key = where->f0;
                     if (!(where < allocated)) {
                         if (where < node_key) {
                             where = node_key;
                             continue;
                         }
                         if (allocated < node_key) {
-                            below_value = word(game, allocated + 4u);
+                            below_value = allocated->f4[0u].f0;
                             break;
                         }
                         where = node_key;
                         continue;
                     }
                     if (allocated < node_key) {
-                        below_value = word(game, allocated + 4u);
+                        below_value = allocated->f4[0u].f0;
                         break;
                     }
                     if (where < node_key) {
                         where = node_key;
                         continue;
                     }
-                    below_value = word(game, allocated + 4u);
+                    below_value = allocated->f4[0u].f0;
                     break;
                 }
-                put(game, list + 0x20u, total - below_value);
-                const u32 first_link = word(game, allocated + 4u);
-                const u32 first_value = word(game, where);
+                list->f20 = total - below_value;
+                const u32 first_link = allocated->f4[0u].f0;
+                const Ptr<Object_08BB1544_name> first_value = where->f0;
                 if (allocated + (first_link << 3) != first_value) {
-                    put(game, allocated, first_value);
+                    allocated->f0 = first_value;
                 } else {
-                    put(game, allocated + 4u, first_link + word(game, first_value + 4u));
-                    put(game, allocated, word(game, first_value));
+                    allocated->f4[0u].f0 = first_link + first_value->f4[0u].f0;
+                    allocated->f0 = first_value->f0;
                 }
-                const u32 second_link = word(game, where + 4u);
+                const u32 second_link = where->f4[0u].f0;
                 if (allocated != where + (second_link << 3)) {
-                    put(game, where, allocated);
+                    where->f0 = allocated;
                 } else {
-                    put(game, where + 4u, second_link + word(game, allocated + 4u));
-                    put(game, where, word(game, allocated));
+                    where->f4[0u].f0 = second_link + allocated->f4[0u].f0;
+                    where->f0 = allocated->f0;
                 }
-                put(game, list + 0x14u, where);
+                list->f14 = where;
             }
             // allocated + 8 == 0 or the search finished: continue from the list head, or finish at position 0.
-            position = word(game, list + 0x14u);
+            position = list->f14;
             if (position != 0u) continue;
             tail = 0u;
             attach_key = true;
@@ -146,16 +149,16 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, u32 self, u32 flag, u
         u32 tail_node = holder;
         if (size != 4u) {
             const u32 reduced = size - 4u;
-            put(game, holder + 4u, reduced);
+            holder->f4[0u].f0 = reduced;
             tail_node = holder + (reduced << 3);
             put(game, tail_node + 4u, 4u);
         } else {
-            put(game, position, word(game, holder));
+            position->f0 = holder->f0;
         }
-        put(game, list + 0x14u, position);
-        const u32 next = word(game, list + 0x20u) + 4u;
-        put(game, list + 0x20u, next);
-        if (word(game, list + 0x24u) < next) put(game, list + 0x24u, next);
+        list->f14 = position;
+        const u32 next = list->f20 + 4u;
+        list->f20 = next;
+        if (list->f24 < next) list->f24 = next;
         tail = tail_node + 8u;
         attach_key = tail_node + 0x18u != 0u;
         final = true;
@@ -163,26 +166,26 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, u32 self, u32 flag, u
     }
     (void)final;
     if (attach_key) {
-        const u32 key_value = word(game, key);
+        const Ptr<Object_08BB404C_key_value> key_value = key->f0;
         put(game, tail + 0x10u, key_value);
-        if (key_value != 0u) put(game, key_value + 0x10u, word(game, key_value + 0x10u) + 1u);
+        if (key_value != 0u) key_value->f10 += 1u;
     }
-    func_08B5F2B8(game, insert_left, tail, node, end);
-    put(game, self + 0x14u, word(game, self + 0x14u) + 1u);
+    func_08B5F2B8(game, insert_left, tail, pointer_cast<Object_08B5F2B8_1>(node), end);
+    self->f4.f10.f0 += 1u;
 }
 
 // func_08BB4368(tree, key): finds where the key (a pointer to an object whose float at +8 orders the nodes) belongs in the tree {.., left +8,
 // right +12, object +16, root tree[2]}: descends left when key < node (else right) to the last node visited (tree + 4 for an empty tree), then
 // func_08BB404C(tree, 0, that node, key).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty tree: the descent was compared with the asm by hand (bc1fl: on !(key < node) the likely delay slot loads node[3], on key < node the fall-through loads node[2]; beqzl: a zero child ends with the node as parent (delay slot move r6, r3 runs only then), otherwise j with `move r3, r2`; NaN keys compare false and go right in both).
-GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, u32 tree, u32 key)) {
-    u32 parent = tree + 4u;
-    u32 node = word(game, tree + 8u);
+GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> tree, Ptr<Object_08BB404C_3> key)) {
+    Ptr<Object_08B5F174> parent = address_of(tree->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     if (node != 0u) {
-        const float key_value = float_at(game, word(game, key) + 8u);
+        const float key_value = key->f0->f8;
         for (;;) {
-            const float node_value = float_at(game, word(game, node + 16u) + 8u);
-            const u32 next = key_value < node_value ? word(game, node + 8u) : word(game, node + 12u);
+            const float node_value = float_at(game, node->f10.f0 + 8u);
+            const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
             if (next == 0u) {
                 parent = node;
                 break;
@@ -203,82 +206,82 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, u32 tree, u32 key)) {
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
 GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
     Frame frame(game, 0x30u);
-    constexpr u32 state = 0x08D75F5Cu;
-    constexpr u32 guard = 0x08D75F50u;
-    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            put(game, state + 0x18u, 0x1001u);
-            put(game, state + 0xCu, 0x08D75F68u);
-            put(game, state + 0x10u, 0u);
-            put(game, state + 4u, 0u);
-            put(game, state + 8u, 0u);
-            put(game, state + 0x14u, 0x08D75F68u);
-            put(game, state + 0x1Cu, 0u);
-            put(game, state + 0x20u, 0u);
-            put(game, state + 0x24u, 0u);
-            put(game, state, 0u);
-            func_08B64494(game, guard);
+    constexpr Ptr<Object_08BB13D4> state = 0x08D75F5Cu;
+    constexpr Ptr<u8> guard = 0x08D75F50u;
+    if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
+        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+            state->f18 = 0x1001u;
+            state->fC = 0x08D75F68u;
+            state->f10 = 0u;
+            state->f4 = 0u;
+            state->f8 = 0u;
+            state->f14 = 0x08D75F68u;
+            state->f1C = 0u;
+            state->f20 = 0u;
+            state->f24 = 0u;
+            state->f0 = 0u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
             func_08B77B1C(game, 0x088B8234u);
         }
     }
     const u32 need = ((request + 7u) >> 3) + 1u;
-    u32 previous = word(game, state + 0x14u);
-    u32 block = word(game, previous);
-    u32 size = word(game, block + 4u);
+    Ptr<Object_08BB1544_name> previous = state->f14;
+    Ptr<Object_08BB1544_name> block = previous->f0;
+    u32 size = block->f4[0u].f0;
     for (;;) {
         if (!(size < need)) {
             u32 chosen = block;
             if (need == size) {
-                put(game, previous, word(game, block));
+                previous->f0 = block->f0;
             } else {
                 const u32 rest = size - need;
-                put(game, block + 4u, rest);
+                block->f4[0u].f0 = rest;
                 chosen = block + (rest << 3);
                 put(game, chosen + 4u, need);
             }
-            const u32 used = need + word(game, state + 0x20u);
-            const u32 peak = word(game, state + 0x24u);
-            put(game, state + 0x14u, previous);
-            put(game, state + 0x20u, used);
-            if (peak < used) put(game, state + 0x24u, used);
+            const u32 used = need + state->f20;
+            const u32 peak = state->f24;
+            state->f14 = previous;
+            state->f20 = used;
+            if (peak < used) state->f24 = used;
             return chosen + 8u;
         }
-        if (word(game, state + 0x14u) != block) {
+        if (state->f14 != block) {
             previous = block;
-            block = word(game, previous);
-            size = word(game, block + 4u);
+            block = previous->f0;
+            size = block->f4[0u].f0;
             continue;
         }
-        u32 units = word(game, state + 0x18u);
+        u32 units = state->f18;
         if (!(need < units)) units = need;
         const u32 memory = func_08B2B4D8(game, 0x10u, units << 3);
         put(game, frame.at(0u), memory);
         if (memory == 0u) {
             return 0u;
         }
-        const u32 growth = word(game, state + 0x18u);
-        u32 vector_end = word(game, state + 4u);
-        const u32 vector_capacity = word(game, state + 8u);
-        put(game, state + 0x18u, growth + (growth >> 1));
+        const u32 growth = state->f18;
+        Ptr<Object_08BB1314_1> vector_end = state->f4;
+        const u32 vector_capacity = state->f8;
+        state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
-            func_08BB13D4(game, state, vector_end, frame.at(0u));
+            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), frame.at(0u));
         } else {
             if (vector_end != 0u) {
-                put(game, vector_end, memory);
-                vector_end = word(game, state + 4u);
+                vector_end->f0 = memory;
+                vector_end = state->f4;
             }
-            put(game, state + 4u, vector_end + 4u);
+            state->f4 = vector_end + 4u;
         }
-        const u32 fresh = word(game, frame.at(0u));
-        put(game, state + 0x1Cu, units + word(game, state + 0x1Cu));
-        put(game, fresh + 4u, units);
-        const u32 total = units + word(game, state + 0x20u);
-        put(game, state + 0x20u, total);
+        const Ptr<Object_08BB1544_name> fresh = word(game, frame.at(0u));
+        state->f1C = units + state->f1C;
+        fresh->f4[0u].f0 = units;
+        const u32 total = units + state->f20;
+        state->f20 = total;
         if (fresh + 8u != 0u) {
-            u32 at = word(game, state + 0x14u);
+            Ptr<Object_08BB1544_name> at = state->f14;
             for (;;) {
                 const bool below = at < fresh;
-                const u32 next = word(game, at);
+                const Ptr<Object_08BB1544_name> next = at->f0;
                 if (below && fresh < next) break;
                 const bool ascending = at < next;
                 if (ascending) {
@@ -288,34 +291,34 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
                 if (below || fresh < next) break;
                 at = next;
             }
-            put(game, state + 0x20u, total - word(game, fresh + 4u));
-            const u32 fresh_size = word(game, fresh + 4u);
-            const u32 after = word(game, at);
+            state->f20 = total - fresh->f4[0u].f0;
+            const u32 fresh_size = fresh->f4[0u].f0;
+            const Ptr<Object_08BB1544_name> after = at->f0;
             if (fresh + (fresh_size << 3) != after) {
-                put(game, fresh, after);
+                fresh->f0 = after;
             } else {
-                const u32 after_size = word(game, after + 4u);
-                const u32 after_next = word(game, after);
-                put(game, fresh + 4u, fresh_size + after_size);
-                put(game, fresh, after_next);
+                const u32 after_size = after->f4[0u].f0;
+                const Ptr<Object_08BB1544_name> after_next = after->f0;
+                fresh->f4[0u].f0 = fresh_size + after_size;
+                fresh->f0 = after_next;
             }
-            const u32 at_size = word(game, at + 4u);
+            const u32 at_size = at->f4[0u].f0;
             if (fresh != at + (at_size << 3)) {
-                put(game, at, fresh);
+                at->f0 = fresh;
             } else {
-                const u32 merged = word(game, fresh + 4u);
-                const u32 merged_next = word(game, fresh);
-                put(game, at + 4u, at_size + merged);
-                put(game, at, merged_next);
+                const u32 merged = fresh->f4[0u].f0;
+                const Ptr<Object_08BB1544_name> merged_next = fresh->f0;
+                at->f4[0u].f0 = at_size + merged;
+                at->f0 = merged_next;
             }
-            put(game, state + 0x14u, at);
+            state->f14 = at;
         }
-        previous = word(game, state + 0x14u);
+        previous = state->f14;
         if (previous == 0u) {
             return 0u;
         }
-        block = word(game, previous);
-        size = word(game, block + 4u);
+        block = previous->f0;
+        size = block->f4[0u].f0;
     }
 }
 

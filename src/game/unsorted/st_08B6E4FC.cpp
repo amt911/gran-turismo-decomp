@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6E4FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -51,12 +52,12 @@ GT_FUNCTION(0x08B6F4D0u, func_08B6F4D0, DoubleWord, (Game &game, float value)) {
 
 // Soft-float double add over 0x18-byte records {class +0, sign +4, exponent +8, +0xC, mantissa low +0x10, high +0x14}: a0 lhs,
 // a1 rhs, a2 out. Returns the NaN/infinity/zero operand record or 0x08C966B0 (inf - inf), else `out` with the normalized sum.
-GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32 out)) {
-    const u32 lhs_class = word(game, lhs);
+GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> lhs, Ptr<Object_08B70F70> rhs, Ptr<Object_08B70F70> out)) {
+    const u32 lhs_class = lhs->f0;
     if (lhs_class < 2u) {
         return lhs;
     }
-    const u32 rhs_class = word(game, rhs);
+    const u32 rhs_class = rhs->f0;
     if (rhs_class < 2u) {
         return rhs;
     }
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
         if (rhs_class != 4u) {
             return lhs;
         }
-        return word(game, lhs + 4u) == word(game, rhs + 4u) ? lhs : 0x08C966B0u;
+        return lhs->f4 == rhs->f4 ? lhs.address : 0x08C966B0u;
     }
     if (rhs_class == 4u) {
         return rhs;
@@ -74,23 +75,23 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
             return lhs;
         }
         // Both zero: copy lhs, class 2, and the sign both share.
-        put(game, out + 0x0u, 2u);
-        put(game, out + 0x4u, word(game, lhs + 4u) & word(game, rhs + 4u));
-        put(game, out + 0x8u, word(game, lhs + 8u));
-        put(game, out + 0xCu, word(game, lhs + 0xCu));
-        put(game, out + 0x10u, word(game, lhs + 0x10u));
-        put(game, out + 0x14u, word(game, lhs + 0x14u));
+        out->f0 = 2u;
+        out->f4 = lhs->f4 & rhs->f4;
+        out->f8 = lhs->f8;
+        out->fC = lhs->fC;
+        out->f10 = lhs->f10;
+        out->f14 = lhs->f14;
         return out;
     }
     if (lhs_class == 2u) {
         return rhs;
     }
-    u32 exponent = word(game, lhs + 8u);
-    u32 rhs_exponent = word(game, rhs + 8u);
-    u32 lhs_low = word(game, lhs + 0x10u);
-    u32 lhs_high = word(game, lhs + 0x14u);
-    u32 rhs_low = word(game, rhs + 0x10u);
-    u32 rhs_high = word(game, rhs + 0x14u);
+    u32 exponent = lhs->f8;
+    u32 rhs_exponent = rhs->f8;
+    u32 lhs_low = lhs->f10;
+    u32 lhs_high = lhs->f14;
+    u32 rhs_low = rhs->f10;
+    u32 rhs_high = rhs->f14;
     const u32 distance = exponent - rhs_exponent;
     const s32 signed_distance = signed_of(distance);
     const s32 magnitude = signed_distance > -signed_distance ? signed_distance : -signed_distance;
@@ -122,8 +123,8 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
         rhs_low = 0u;
         rhs_high = 0u;
     }
-    const u32 lhs_sign = word(game, lhs + 4u);
-    const u32 rhs_sign = word(game, rhs + 4u);
+    const u32 lhs_sign = lhs->f4;
+    const u32 rhs_sign = rhs->f4;
     u32 low = 0u;
     u32 high = 0u;
     u32 sign = 0u;
@@ -146,10 +147,10 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
             high = (0u - high) - borrow;
             sign = 1u;
         }
-        put(game, out + 8u, exponent);
-        put(game, out + 0x10u, low);
-        put(game, out + 0x14u, high);
-        put(game, out + 4u, sign);
+        out->f8 = exponent;
+        out->f10 = low;
+        out->f14 = high;
+        out->f4 = sign;
         // Left normalization: the loop runs while high-1 plus the low-word borrow is below 0x0FFFFFFF (and at the limit only
         // while the low word is non-zero); each pass stores the shifted mantissa and the decremented exponent.
         constexpr u32 kLimit = 0x0FFFFFFFu;
@@ -162,9 +163,9 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
             high = (high << 1u) | (low >> 31u);
             low = next_low;
             --exponent;
-            put(game, out + 0x10u, low);
-            put(game, out + 0x14u, high);
-            put(game, out + 8u, exponent);
+            out->f10 = low;
+            out->f14 = high;
+            out->f8 = exponent;
             if (kLimit < (high - 1u) + borrow) break;
             if ((high - 1u) + borrow == kLimit && low == 0u) break;
         }
@@ -174,28 +175,28 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, u32 lhs, u32 rhs, u32
             high >>= 1u;
             low = keep | shifted_low;
             ++exponent;
-            put(game, out + 0x10u, low);
-            put(game, out + 0x14u, high);
-            put(game, out + 8u, exponent);
+            out->f10 = low;
+            out->f14 = high;
+            out->f8 = exponent;
         }
-        put(game, out + 0x0u, 3u);
+        out->f0 = 3u;
         return out;
     }
-    put(game, out + 4u, sign);
-    put(game, out + 8u, exponent);
-    put(game, out + 0x10u, low);
-    put(game, out + 0x14u, high);
+    out->f4 = sign;
+    out->f8 = exponent;
+    out->f10 = low;
+    out->f14 = high;
     if (0x1FFFFFFFu < high) {
         const u32 keep = low & 1u;
         const u32 shifted_low = (high << 31u) | (low >> 1u);
         high >>= 1u;
         low = keep | shifted_low;
         ++exponent;
-        put(game, out + 0x10u, low);
-        put(game, out + 0x14u, high);
-        put(game, out + 8u, exponent);
+        out->f10 = low;
+        out->f14 = high;
+        out->f8 = exponent;
     }
-    put(game, out + 0x0u, 3u);
+    out->f0 = 3u;
     return out;
 }
 
@@ -210,25 +211,25 @@ GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 a0, u32 a1, u32 
 }
 
 // Tail call 0x08B767D0(a0, a1, 0, 0).
-GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08B767D0(game, a0, a1, 0u, 0u);
+GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08B5F174> a1)) {
+    func_08B767D0(game, pointer_cast<Object_08B5F174>(a0), a1, 0u, 0u);
 }
 
 // Fills the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), stores 0x08C7A888(a0) at 0x08D72CEC, pushes the record on
 // the list head 0x08D72CF8 (old head at +0x14) and tail-calls 0x08C7A8A8(value).
-GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, u32 record, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, Ptr<Object_08B768A4_1> record, u32 arg2, u32 arg3)) {
     u32 answer_2 = 0u;
     {
         Frame frame(game, 0x10u);
-        put(game, record + 0xCu, arg);
-        put(game, record, 0xFFFFFFFFu);
-        put(game, record + 4u, arg2);
-        put(game, record + 8u, arg3);
-        put(game, record + 0x10u, 0x7FAu);
+        record->fC = arg;
+        record->f0 = 0xFFFFFFFFu;
+        record->f4 = arg2;
+        record->f8 = arg3;
+        record->f10 = 0x7FAu;
         const u32 answer = call_address(game, 0x08C7A888u, {arg}).v0;
         const u32 value = answer;
         const u32 old_head = word(game, 0x08D72CF8u);
-        put(game, record + 0x14u, old_head);
+        record->f14 = old_head;
         put(game, 0x08D72CF8u, record);
         put(game, 0x08D72CECu, value);
         answer_2 = value;
@@ -237,12 +238,12 @@ GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, u32 record, 
 }
 
 // Tail call 0x08B7DC1C(a0, 0).
-GT_FUNCTION(0x08B77BF4u, func_08B77BF4, DoubleWord, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B77BF4u, func_08B77BF4, DoubleWord, (Game &game, Ptr<u8> a0)) {
     return func_08B7DC1C(game, a0, 0u);
 }
 
 // Tail call 0x08B7DD9C with a2 = 0, a3 = 10 (a0, a1 unchanged).
-GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> a0, Ptr<s8> a1)) {
     return func_08B7DD9C(game, a0, a1, 0u, 0xAu);
 }
 

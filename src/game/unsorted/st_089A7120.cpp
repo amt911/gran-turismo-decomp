@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089A7120 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
@@ -31,8 +34,8 @@ GT_FUNCTION(0x089A7120u, func_089A7120, Word, (Game &game, u32 object)) {
 
 // Tail-calls virtual slot 0xC of the object's vtable (vtable at +0, vtable slot at +0xC) found at a0+0x64, with (that object,
 // a0, a1); v0 is a0, and v0 is left as a0 when the pointer is null.
-GT_FUNCTION(0x089A8D3Cu, func_089A8D3C, Void, (Game &game, u32 object, u32 aux)) {
-    const u32 target = word(game, object + 0x64u);
+GT_FUNCTION(0x089A8D3Cu, func_089A8D3C, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> aux)) {
+    const Ptr<Object_089A8990_1> target = bits(object->f18.f4C);
     if (target == 0u) {
         return;
     }
@@ -46,9 +49,9 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
     Frame frame(game, 0x20u);
     if (mode != 0u) return;
     func_089AB370(game, frame.at(0u), source);
-    const u32 handle = word(game, frame.at(0u));
+    const Ptr<Object_089AB5D8_handle> handle = word(game, frame.at(0u));
     if (handle == 0u) gt_core_null_object_check(game);
-    func_0897BB68(game, word(game, handle + 0x14u));
+    func_0897BB68(game, handle->f14);
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
@@ -74,14 +77,15 @@ GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float f0,
 // Writes a text into `object` (a0) through 0x08B85EB8 from `source` (a1): when source+0xC0 is set and source+0xFC is non-zero,
 // 0x089DFAAC fills two stack words and the text 0x08CA510C/114/11C/128 (chosen ext_y source+0xF0/+0xF4) is written with the
 // matching word at sp+4/3/2/1; otherwise the plain text 0x08C8C74C with sp+0. v0 = object.
-GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Object_08809BB0_1> source)) {
     Frame frame(game, 0x20u);
-    const u32 pending = word(game, source + 0xC0u);
-    if (pending != 0u && u8_at(game, source + 0xFCu) != 0u) {
+    const Ptr<Object_08808D54> pending = source->fC0;
+    if (pending != 0u && source->fFC != 0u) {
         func_089DFAAC(game, pending, frame.at(8u), frame.at(0xCu));
-        const bool first_set = word(game, source + 0xF0u) != 0u;
-        const bool second_set = word(game, source + 0xF4u) != 0u;
-        u32 text, off;
+        const bool first_set = source->fF0 != 0u;
+        const bool second_set = source->fF4 != 0u;
+        u32 text;
+        u32 off;
         if (!first_set) {
             if (second_set) { text = 0x08CA5114u; off = 3u; }
             else { text = 0x08CA510Cu; off = 4u; }
@@ -98,12 +102,12 @@ GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, u32 sourc
 
 // When `mode` (ratio_x) is 1: 0x089A354C fills the handle at sp+4 from a3, 0x089AB370 fills sp+0 from a1, a null handle reports
 // via 0x08A5BB7C(0x08CA50C4), 0x089AFC78 takes both handles and both are released with 0x08A5B9EC. v0 = 1.
-GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 source, u32 mode, u32 extra)) {
+GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> extra)) {
     Frame frame(game, 0x20u);
     if (mode != 1u) return 1u;
     func_089A354C(game, frame.at(4u), extra);
     func_089AB370(game, frame.at(0u), source);
-    const u32 handle = word(game, frame.at(0u));
+    const Ptr<Object_08809BB0_1> handle = word(game, frame.at(0u));
     if (handle == 0u) gt_core_null_object_check(game);
     func_089AFC78(game, handle, word(game, frame.at(4u)));
     gt_core_holder_destroy(game, frame.at(0u));
@@ -112,14 +116,14 @@ GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 s
 
 // Replaces `object`'s (a0) pointer at +0x40 with `value` (a1) under the lock 0x08CF4ACC: retains value (0x08A5BA08), releases
 // the old one (0x08A5B930), stores it, announces it (0x089AFE84) and tail-calls the unlock 0x08B3457C.
-GT_FUNCTION(0x089B0044u, func_089B0044, Void, (Game &game, u32 object, u32 value)) {
+GT_FUNCTION(0x089B0044u, func_089B0044, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> value)) {
     constexpr u32 kLock = 0x08CF4ACCu;
     Frame frame(game, 0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (value != 0u) gt_core_object_retain_weak(game, value);
-    const u32 old = word(game, object + 0x40u);
+    const Ptr<Object_08808D54> old = object->f18.f28;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    put(game, object + 0x40u, value);
+    object->f18.f28 = value;
     func_089AFE84(game, object, value);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, kLock);

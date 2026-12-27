@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -17,13 +18,13 @@ void copy_tail(Runtime &rt, u32 dst, u32 rec) {
 
 } // namespace
 
-GT_FUNCTION(0x08AB7988u, func_08AB7988, Void, (Game &game, u32 self, u32 src)) {
+GT_FUNCTION(0x08AB7988u, func_08AB7988, Void, (Game &game, Ptr<Object_08AB7988> self, Ptr<Object_08AB7988_1> src)) {
     Frame frame(game, 0x40u);
-    if (static_cast<s32>(word(game, src + 0x1480u)) <= 0) return;
+    if (static_cast<s32>(src->f1480) <= 0) return;
     u32 i = 0u;
     do {
-        const u32 rec = src + i * 0xA4u;
-        const u32 n = word(game, self + 0x1480u);
+        const Ptr<u8> rec = src + i * 0xA4u;
+        const u32 n = self->f1480;
         if (static_cast<s32>(n) < 0x20) {
             u32 j = 0u;
             while (static_cast<s32>(j) < static_cast<s32>(n) &&
@@ -33,14 +34,14 @@ GT_FUNCTION(0x08AB7988u, func_08AB7988, Void, (Game &game, u32 self, u32 src)) {
             if (static_cast<s32>(j) < static_cast<s32>(n)) {
                 copy_tail(game, self + j * 0xA4u, rec);
             } else {
-                const u32 dst = self + n * 0xA4u;
+                const Ptr<u8> dst = self + n * 0xA4u;
                 func_08B7C830(game, dst, rec, 0x80u);
                 copy_tail(game, dst, rec);
-                put(game, self + 0x1480u, n + 1u);
+                self->f1480 = n + 1u;
             }
         }
         ++i;
-    } while (static_cast<s32>(i) < static_cast<s32>(word(game, src + 0x1480u)));
+    } while (static_cast<s32>(i) < static_cast<s32>(src->f1480));
 }
 
 } // namespace gt::game

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089AC618 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
@@ -21,18 +26,18 @@ using namespace structured;
 // Binds the style texture when present, emits a quad per non-empty segment through virtual slot 0x10C, builds the start
 // and end caps when style+8 / style+4 are set and draws them, then finishes with 0x089A8C24 and virtual slot 0x154.
 GT_FUNCTION(0x089AC618u, func_089AC618, Void,
-            (Game &game, u32 drawer, u32 points, u32 transform, u32 style, float count, float width, float end_length, float end_ratio, float start_length, float start_ratio)) {
+            (Game &game, Ptr<Object_08809BB0_1> drawer, Ptr<Object_089A90B4_1> points, u32 transform, Ptr<Object_089AC618_3> style, float count, float width, float end_length, float end_ratio, float start_length, float start_ratio)) {
     Frame frame(game, 0x110u);
     const u32 binding = frame.at(0x18u);
     const u32 quad = frame.at(0x78u);
     put(game, frame.at(0xA8u), points);
     call_virtual(game, drawer, 0x150u, {drawer});
     put(game, frame.at(0xA4u), 0u);
-    if (word(game, style) != 0u) {
-        func_089E4BC4(game, word(game, style), binding, 0u);
-        put8(game, drawer + 0x118u, 1u);
+    if (style->f0 != 0u) {
+        func_089E4BC4(game, style->f0, binding, 0u);
+        drawer->f118 = 1u;
         put(game, frame.at(0xA4u), binding);
-        put(game, drawer + 0x11Cu, word(game, style));
+        drawer->f11C = pointer_cast<Object_089E02C4_2>(style->f0);
     }
     if (count == 0.0f) {
         return;
@@ -90,7 +95,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 put_float(game, quad + 0x1Cu, d);
             }
             draw(quad, word(game, frame.at(0xA4u)));
-            if (word(game, frame.at(0xA0u)) != 0u && word(game, style + 8u) != 0u) {
+            if (word(game, frame.at(0xA0u)) != 0u && style->f8 != 0u) {
                 const float from_x = float_at(game, frame.at(0u)), from_y = float_at(game, frame.at(4u));
                 if (start_length == 0.0f) start_length = half;
                 const float a = psp_mul(start_length, -(step_x / length));
@@ -108,7 +113,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 put_float(game, frame.at(0x70u), ext_x - ratio_y);
                 put_float(game, frame.at(0x74u), ratio_x + ext_y);
             }
-            if (i == segments - 1 && word(game, style + 4u) != 0u) {
+            if (i == segments - 1 && style->f4 != 0u) {
                 const float to_x = float_at(game, frame.at(8u)), to_y = float_at(game, frame.at(0xCu));
                 if (end_length == 0.0f) end_length = half;
                 const float b = psp_mul(end_length, step_y / length);
@@ -135,11 +140,11 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
     }
     for (const auto &[texture_offset, cap] : {std::pair{8u, 0x58u}, std::pair{4u, 0x38u}}) {
         if (word(game, style + texture_offset) == 0u) continue;
-        put8(game, drawer + 0x118u, 1u);
-        const u32 texture = word(game, style + texture_offset);
+        drawer->f118 = 1u;
+        const Ptr<Object_089E4BC4> texture = word(game, style + texture_offset);
         if (texture == 0u) gt_core_null_object_check(game);
         func_089E4BC4(game, texture, binding, 0u);
-        put(game, drawer + 0x11Cu, word(game, style + texture_offset));
+        drawer->f11C = word(game, style + texture_offset);
         draw(frame.at(cap), binding);
     }
     func_089A8C24(game, drawer);
@@ -149,10 +154,10 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
 // Draws the object `self` when `count` (a1) is not negative: a rich path when `flags` (t0) is set, `self[0x118]` is non-zero
 // and `self[0x152]` is 1, a table-driven path when the scale at +0x170/+0x174 is positive, else the plain draw with the
 // second argument (t1) passed along. a2/a3 are forwarded to the draw helpers. v0 is the last call's.
-GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, u32 self, u32 count, u32 arg2, u32 arg3, u32 flags, u32 extra)) {
+GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 count, u32 arg2, Ptr<Object_089C5148_3> arg3, Ptr<Object_089C5148_4> flags, u32 extra)) {
     Frame frame(game, 0x100u);
     if (signed_of(count) < 0) return;
-    if (flags == 0u || u8_at(game, self + 0x118u) == 0u) {
+    if (flags == 0u || self->f118 == 0u) {
         func_08B54FB8(game, 2u);
         func_08B59838(game);
         const u32 state = func_089A8B20(game, self);
@@ -160,12 +165,12 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, u32 self, u32 count, 
         func_08B53978(game, count, state, arg2, arg3, flags, extra, value);
         return;
     }
-    if (s8_at(game, self + 0x152u) == 1) {
-        const u32 record = 0x08C8CC54u;
-        put(game, frame.at(0xCu), word(game, record + 0xCu));
-        put(game, frame.at(8u), word(game, record + 8u));
-        put(game, frame.at(4u), word(game, record + 4u));
-        put(game, frame.at(0u), word(game, record));
+    if (self->f152 == 1) {
+        const Ptr<Object_089C5FE0_record> record = 0x08C8CC54u;
+        put(game, frame.at(0xCu), record->fC);
+        put(game, frame.at(8u), record->f8);
+        put(game, frame.at(4u), record->f4);
+        put(game, frame.at(0u), record->f0);
         const float value = func_089A8BF4(game, self);
         const u32 handle = func_08964254(game, self + 0x160u, value);
         func_08B58874(game, 0x64u);
@@ -190,21 +195,21 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, u32 self, u32 count, 
     }
     func_08B58874(game, 2u);
     func_089A8C40(game, self, 0u);
-    if (0.0f < float_at(game, self + 0x170u) || 0.0f < float_at(game, self + 0x174u)) {
+    if (0.0f < self->f170 || 0.0f < self->f174) {
         const u32 sink = func_08AFAA04(game);
         func_08AFB4B4(game, frame.at(0u));
         func_08AFAD8C(game, frame.at(0u), 0x40u, 1u, 2u, 0u, 0u);
         func_08AFA5C0(game, frame.at(0u));
-        const u32 entry = func_08AFAA78(game, frame.at(0u));
-        put_float(game, entry + 0xCu, 1.0f);
-        put_float(game, entry + 8u, 1.0f);
-        func_08B52578(game, entry);
-        const u32 table = call_virtual(game, frame.at(0u), 0x48u, {frame.at(0u), 0u, 0u, 0u, 0u}).v0;
-        for (u32 i = 0u; i != 0x40u; ++i) put16(game, table + 2u * i, 0xFFFFFFFFu);
+        const Ptr<Object_089C5FE0_entry> entry = func_08AFAA78(game, frame.at(0u));
+        entry->fC = 1.0f;
+        entry->f8 = 1.0f;
+        func_08B52578(game, pointer_cast<Object_08AF6CE0>(entry));
+        const Ptr<u16> table = call_virtual(game, frame.at(0u), 0x48u, {frame.at(0u), 0u, 0u, 0u, 0u}).v0;
+        for (u32 i = 0u; i != 0x40u; ++i) table[i] = 0xFFFFFFFFu;
         func_08B55B90(game);
         call_virtual(game, sink, 0x18u, {sink});
         func_08B57DE8(game, 0xFFFFFFFFu);
-        func_089C4810(game, self, word(game, self + 0x184u));
+        func_089C4810(game, self, self->f178.f8.f0[1u]);
         func_08B55AAC(game, 2u, 0x8000u);
         func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
         func_08AFB0F8(game, frame.at(0u));

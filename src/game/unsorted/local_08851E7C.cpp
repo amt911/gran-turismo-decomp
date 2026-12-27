@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -47,7 +48,7 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u3
 
 } // namespace
 
-GT_FUNCTION(0x08851E7Cu, func_08851E7C, Word, (Game &game, u32 text, u32 a1, u32 a2, u32 holder)) {
+GT_FUNCTION(0x08851E7Cu, func_08851E7C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08851E7C_3> holder)) {
     return attribute_accessor_byte(game, text, a1, a2, holder, 0x13Fu);
 }
 

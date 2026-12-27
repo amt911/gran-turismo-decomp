@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -54,52 +57,52 @@ void lock_drop_use(Game &game, u32 owner) {
 // func_08B34B24, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), func_08B34C1C if byte +0x30 is set. Returns result.
-GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, u32 result, u32 first, u32 second, u32 third, u32 owner_at)) {
+GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, Ptr<u8> second, Ptr<u8> third, Ptr<Object_08BD25E4_4> owner_at)) {
     Frame frame(game, 0x30u);
-    const u32 pair = result + 4u;
-    const u32 object = static_cast<u32>(func_08B62344(game, 0xA4u));
-    func_08AC0640(game, object);
-    const u32 inner = object + 0x20u;
-    put(game, object + 0x20u, 0u);
-    put(game, inner + 4u, 0u);
-    put(game, object, 0x08CC53A0u);
-    put(game, object + 0x30u, 0x08BD0C84u);
-    put(game, object + 0x38u, first);
+    const Ptr<Object_08BCF958> pair = address_of(result->f4);
+    const Ptr<Object_08BCF958_2> object = static_cast<u32>(func_08B62344(game, 0xA4u));
+    func_08AC0640(game, pointer_cast<Object_08AC0640>(object));
+    const Ptr<Object_08BCF958_1> inner = address_of(object->f20);
+    object->f20.f0 = 0u;
+    inner->f4.f0 = 0u;
+    object->f0 = 0x08CC53A0u;
+    object->f30 = 0x08BD0C84u;
+    object->f38 = first;
     for (const u32 offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(game, object + offset, 0u);
-    func_08B7BB6C(game, object + 0x3Cu, second);
-    func_08B7BB6C(game, object + 0x5Cu, third);
-    const u32 owner = word(game, owner_at);
+    func_08B7BB6C(game, address_of(object->f3C), second);
+    func_08B7BB6C(game, address_of(object->f5C), third);
+    const Ptr<Object_08BD25E4_owner> owner = owner_at->f0;
     {
-        func_08B34888(game, owner);
-        put(game, owner + 0x2Cu, word(game, owner + 0x2Cu) + 1u);
-        func_08B34B24(game, owner);
+        func_08B34888(game, address_of(owner->f0));
+        owner->f0.f2C.f0 += 1u;
+        func_08B34B24(game, address_of(owner->f0));
     }
-    put(game, result, object);
-    func_08B34888(game, owner);
-    put(game, owner + 0x2Cu, word(game, owner + 0x2Cu) + 1u);
-    func_08B34B24(game, owner);
+    result->f0 = object;
+    func_08B34888(game, address_of(owner->f0));
+    owner->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(owner->f0));
     {
-        func_08B34888(game, owner);
-        put(game, owner + 0x2Cu, word(game, owner + 0x2Cu) + 1u);
-        func_08B34B24(game, owner);
+        func_08B34888(game, address_of(owner->f0));
+        owner->f0.f2C.f0 += 1u;
+        func_08B34B24(game, address_of(owner->f0));
     }
-    const u32 control = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, control + 4u, 1u);
-    put(game, control + 8u, 1u);
-    put(game, control, 0x08CC53E0u);
-    put(game, control + 0xCu, object);
-    put(game, control + 0x10u, owner);
-    func_08B34888(game, owner);
-    put(game, owner + 0x2Cu, word(game, owner + 0x2Cu) + 1u);
-    func_08B34B24(game, owner);
-    put(game, pair, control);
-    func_08B34888(game, owner);
+    const Ptr<Object_08BCF828> control = static_cast<u32>(func_08B62344(game, 0x14u));
+    control->f4 = 1u;
+    control->f8 = 1u;
+    control->f0 = 0x08CC53E0u;
+    control->fC = object;
+    control->f10 = owner;
+    func_08B34888(game, address_of(owner->f0));
+    owner->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(owner->f0));
+    pair->f0 = control;
+    func_08B34888(game, address_of(owner->f0));
     lock_drop_use(game, owner);
-    if (word(game, pair) == 0u) call_virtual(game, object, 4u, {object});
-    func_08B34888(game, owner);
+    if (pair->f0 == 0u) call_virtual(game, object, 4u, {object});
+    func_08B34888(game, address_of(owner->f0));
     lock_drop_use(game, owner);
     func_08BCF958(game, pair, inner, object);
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     lock_drop_use(game, owner);
 }
 

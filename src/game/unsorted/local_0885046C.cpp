@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0885.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/08C2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0896.hpp"
@@ -43,26 +48,26 @@ u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32
 
 // If the byte at +0x300 of the looked-up data is set, registers a copy of the six words there and gives its handle to *a0.
 // Returns the new count, or 0 when nothing is registered.
-GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game, u32 output, u32 source)) {
+GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
     Frame frame(game, 0x20u);
-    const u32 converted = resolve_016(game, frame.at(4u), source);
-    const u32 data = func_088A5D0C(game, converted);
+    const Ptr<Object_088A5D0C> converted = resolve_016(game, frame.at(4u), source);
+    const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
-    const u32 block = func_08B2B5E0(game, 0x18u);
-    const u32 address = data + 0x300u;
+    const Ptr<Object_0885046C_block> block = func_08B2B5E0(game, 0x18u);
+    const Ptr<Object_0885046C_address> address = address_of(data->f300);
     // All six words are read before the first store.
-    const u32 word_0 = word(game, address);
-    const u32 word_8 = word(game, address + 8u);
-    const u32 word_c = word(game, address + 0xCu);
-    const u32 word_14 = word(game, address + 0x14u);
-    const u32 word_4 = word(game, address + 4u);
-    const u32 word_10 = word(game, address + 0x10u);
-    put(game, block, word_0);
-    put(game, block + 0xCu, word_c);
-    put(game, block + 4u, word_4);
-    put(game, block + 8u, word_8);
-    put(game, block + 0x10u, word_10);
-    put(game, block + 0x14u, word_14);
+    const u32 word_0 = address->f0;
+    const u32 word_8 = address->f8;
+    const u32 word_c = address->fC;
+    const u32 word_14 = address->f14;
+    const u32 word_4 = address->f4;
+    const u32 word_10 = address->f10;
+    block->f0 = word_0;
+    block->fC = word_c;
+    block->f4 = word_4;
+    block->f8 = word_8;
+    block->f10 = word_10;
+    block->f14 = word_14;
     return register_block_016(game, output, frame.at(0u), 0x08CE2CF0u, block);
 }
 
@@ -70,34 +75,34 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
 // says so, clears bit 15 of +0xE0 and bits 6-7 of +0xE4; with x, a visible (func_08968C38) or flagged
 // (bit 19) node updates its children (+0x84 list, func_08A0F514 under func_089B8980 / func_089B87B8) and
 // its attachment +0xD0 (func_0896D72C); a visible or flagged node then gets its virtual +0x224(x).
-GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
     u32 visible;
     {
         Frame frame(game, 0x20u);
-        u32 flags = word(game, self + 224u);
+        u32 flags = self->fE0;
         if ((flags & 0x1000u) != 0u) {
-            const u32 owner = func_08965CE0(game, self);
-            flags = (flags & ~0xFu) | (word(game, owner + 224u) & 0xFu);
-            put(game, self + 224u, flags);
+            const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);
+            flags = (flags & ~0xFu) | (owner->fE0 & 0xFu);
+            self->fE0 = flags;
         }
-        const u32 more = word(game, self + 228u);
+        const Ptr<Object_0896B0E4_result> more = self->fE4;
         flags &= ~0x8000u;
-        put(game, self + 224u, flags);
-        put(game, self + 228u, more & ~0xC0u);
-        visible = func_08968C38(game, self);
+        self->fE0 = flags;
+        self->fE4 = more & ~0xC0u;
+        visible = func_08968C38(game, pointer_cast<Object_08968C38>(self));
         if (value != 0u) {
-            const u32 children = self + 132u;
-            if ((visible != 0u || (flags & 0x80000u) != 0u) && word(game, children + 8u) != 0u) {
+            const Ptr<Object_0896D850_children> children = address_of(self->f84);
+            if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {
                 func_089B8980(game);
-                for (u32 child = word(game, children + 12u); child != 0u; child = word(game, child + 84u)) {
+                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->f54) {
                     func_08A0F514(game, child, value);
                 }
                 func_089B87B8(game);
             }
-            const u32 attachment = word(game, self + 208u);
+            const Ptr<Object_08965B24> attachment = self->fCC.f0[1u];
             if (attachment != 0u) func_0896D72C(game, attachment, value, self);
         }
-        if (visible == 0u && (word(game, self + 224u) & 0x80000u) == 0u) return 0u;
+        if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;
     }
     return call_slot(game, self, 548u, {self, value}).v0;
 }
@@ -105,7 +110,7 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, u32 self, u32 value))
 // Writes a 12-byte output record through a0 (filled by 0x08AA27A4) and returns the result of an indirect call
 // (a1[0x18] selects a slot in the object at *a2, a1[0x14] is the adjustment), then resets the smart pointer at a1.
 // a2 is the object; a3/t0 are passed on to 0x08AA27A4.
-GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, u32 holder, u32 output, u32 object, u32, u32 extra)) {
+GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, Ptr<Object_08C2C8EC> holder, u32 output, Ptr<Object_08C2CC88_2> object, u32, u32 extra)) {
     auto &[runtime, context] = game;
     VisibleRegisters registers(context);
     Frame frame(game, 0x30u);
@@ -116,23 +121,23 @@ GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, u32 holder, u32 outpu
     registers.set(1u, holder);
     registers.set(0u, object);
     func_08AA27A4(game, output_pointer, extra);
-    const u32 block = word(game, object);
-    const u32 first_step = word(game, holder + 0x18u);
-    const u32 first_adjust = word(game, holder + 0x14u);
-    const u32 first_index = block + static_cast<u32>(static_cast<s32>(first_step) >> 1);
+    const u32 block = object->f0;
+    const u32 first_step = holder->f18;
+    const u32 first_adjust = holder->f14;
+    const Ptr<Object_08C2CC88_first_index> first_index = block + static_cast<u32>(static_cast<s32>(first_step) >> 1);
     u32 first_target;
     if ((first_step & 1u) != 0u) {
-        first_target = word(game, word(game, first_index) + first_adjust);
+        first_target = word(game, first_index->f0 + first_adjust);
     } else {
         first_target = first_adjust;
     }
     const u32 answer = call_pointer(game, first_target, {first_index, first_adjust}).v0;
-    const u32 second_step = word(game, holder + 0x20u);
-    const u32 second_adjust = word(game, holder + 0x1Cu);
-    const u32 second_index = answer + static_cast<u32>(static_cast<s32>(second_step) >> 1);
+    const u32 second_step = holder->f20;
+    const u32 second_adjust = holder->f1C;
+    const Ptr<Object_08C2CC88_second_index> second_index = answer + static_cast<u32>(static_cast<s32>(second_step) >> 1);
     u32 second_target;
     if ((second_step & 1u) != 0u) {
-        second_target = word(game, word(game, second_index) + second_adjust);
+        second_target = word(game, second_index->f0 + second_adjust);
     } else {
         second_target = second_adjust;
     }

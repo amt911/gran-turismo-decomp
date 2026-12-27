@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BA8C48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BB.hpp"
@@ -41,30 +44,30 @@ using namespace st_08BA8C48;
 
 // Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
 // block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
-GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, u32 result, u32 holder, u32 key)) {
+GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> result, Ptr<Object_08BBCFA0> holder, Ptr<Object_088B0AA0> key)) {
     Frame frame(game, 0x80u);
-    const u32 owner = word(game, holder);
+    const Ptr<Object_08BBD3B4> owner = holder->f0;
     if (owner == 0u) {
-        put8(game, result, 1u);
-        put(game, result + 4u, 0u);
-        put(game, result + 8u, 0u);
+        result->f0 = 1u;
+        result->f4 = 0u;
+        result->f8 = 0u;
         return;
     }
-    func_08B34888(game, owner + 0x6Cu);
-    const u32 table = word(game, holder);
-    const u32 sentinel = table + 0x98u;
-    u32 node = word(game, table + 0x98u);
+    func_08B34888(game, address_of(owner->f6C));
+    const Ptr<Object_08BBD3B4> table = holder->f0;
+    const Ptr<Object_089613A8> sentinel = table + 0x98u;
+    Ptr<Object_08BBEA18> node = table->f6C.f2C.f0;
     if (node != sentinel) {
-        const u32 key_text = word(game, key);
+        const Ptr<Object_08838DA8_1> key_text = key->f0;
         do {
-            const u32 node_length = word(game, word(game, node + 8u) - 0xCu);
+            const u32 node_length = word(game, node->f8 - 0xCu);
             const u32 key_length = word(game, key_text - 0xCu);
             put(game, frame.at(4u), node_length);
             put(game, frame.at(8u), key_length);
             const u32 shorter = key_length < node_length ? key_length : node_length;
-            const u32 order = gt_libc_memcmp(game, word(game, node + 8u), key_text, shorter);
+            const u32 order = gt_libc_memcmp(game, node->f8, key_text, shorter);
             if (order == 0u && node_length == key_length) break;
-            node = word(game, node);
+            node = node->f0;
         } while (node != sentinel);
     }
 
@@ -79,15 +82,15 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, u32 result, u32 holde
         put(game, value + 0x10u, 0u);
         put(game, value + 0x14u, 0u);
         put(game, value + 0x18u, 0u);
-        const u32 inserted = func_08BBE958(game, sentinel, sentinel, value);
+        const Ptr<Object_08BBE958_result> inserted = func_08BBE958(game, sentinel, sentinel, value);
 
         // The temporary's list is popped node by node, each destroyed through its virtual slot 4.
         const u32 list = frame.at(0x2Cu);
         const u32 pair = frame.at(0xCu);
-        u32 entry = word(game, list);
-        u32 previous = 0u;
+        Ptr<Object_08BC17C8_entry> entry = word(game, list);
+        Ptr<Object_08BC17C8_entry> previous = 0u;
         while (entry != 0u) {
-            const u32 next = word(game, entry + 4u);
+            const Ptr<Object_08BC17C8_entry> next = entry->f4;
             put(game, pair, entry);
             put(game, pair + 4u, previous);
             func_08BBD1B8(game, list, pair);
@@ -99,28 +102,28 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, u32 result, u32 holde
         if (control != 0u && count_down(game, control + 8u)) call_virtual(game, control, 0xCu, {control});
         release_string_r419(game.rt, game.ctx, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
 
-        const u32 name = inserted + 8u;
-        func_08B957D8(game, name, key);
+        const Ptr<Object_08BBE958_slot> name = address_of(inserted->f8);
+        func_08B957D8(game, address_of(name->f0), key);
         put8(game, name + 0xCu, 1u);
-        put8(game, result, 1u);
-        put(game, result + 4u, 0u);
-        put(game, result + 8u, 0u);
-    } else if (u8_at(game, node + 0x14u) != 0u) {
-        put8(game, result, 0u);
-        put(game, result + 4u, 0u);
-        put(game, result + 8u, 0u);
+        result->f0 = 1u;
+        result->f4 = 0u;
+        result->f8 = 0u;
+    } else if (node->f14 != 0u) {
+        result->f0 = 0u;
+        result->f4 = 0u;
+        result->f8 = 0u;
     } else {
-        const u32 control = word(game, node + 0x10u);
-        u32 shared = 0u;
+        const Ptr<Object_08BBEA18_owner> control = node->f10.f0;
+        Ptr<Object_08BBEA18_owner> shared = 0u;
         u32 object = 0u;
-        if (control != 0u && word(game, control + 4u) != 0u) {
+        if (control != 0u && control->f4 != 0u) {
             shared = control;
             retain_block(game, shared);
-            object = word(game, node + 0xCu);
+            object = node->fC;
         }
-        put(game, result + 4u, object);
-        put8(game, result, 0u);
-        put(game, result + 8u, shared);
+        result->f4 = object;
+        result->f0 = 0u;
+        result->f8 = shared;
         // A second copy of the pointer is made and dies at once.
         retain_block(game, shared);
         release_block(game, shared);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881C3E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -15,10 +16,11 @@ using namespace structured;
 
 // Sets up a script object (argument 0): runs its virtual +0x108 on the string at 0x08C98F48, keeps a weak reference in
 // +0x38 to what 0x08A76A94 returns, then registers its names and callbacks.
-GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, u32 script)) {
+GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> script)) {
     u32 result = 0u;
     struct Entry {
-        u32 name, callback;
+        u32 name;
+        u32 callback;
     };
     static constexpr Entry methods[] = {
         {0x08C98F94u, 0x0881CDC4u},
@@ -65,7 +67,7 @@ GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, u32 script)) {
     };
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
-    const u32 build = word(game, word(game, script) + 0x108u);
+    const u32 build = script->f0->f108;
     func_08B85EB8(game, text, 0x08C98F48u, frame.at(1u));
     call_address(game, build, {script, text});
     const u32 characters = word(game, text);
@@ -74,9 +76,9 @@ GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, u32 script)) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
-    const u32 object = func_08A76A94(game);
+    const Ptr<Object_08808D54> object = func_08A76A94(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
-    const u32 previous = word(game, script + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, script + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, script + 0x38u, object);
     func_08B8850C(game, script, 0x08CF6F14u, 0x0881CD84u);

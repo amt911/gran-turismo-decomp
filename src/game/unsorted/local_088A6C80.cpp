@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/game/typed.hpp"
 
@@ -21,7 +23,7 @@ void store_any(Runtime &rt, u32 address, u32 value) {
 } // namespace
 
 // Reads a serialised object (two blocks and an 8-byte tail) and returns the source advanced past it.
-GT_FUNCTION(0x088A6C80u, func_088A6C80, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x088A6C80u, func_088A6C80, Word, (Game &game, Ptr<Object_088A5450> out, Ptr<Object_088A6C80_1> source)) {
     Frame frame(game, 0x10u);
     u32 to = out + 0x4u;
     u32 from = source;
@@ -63,7 +65,7 @@ GT_FUNCTION(0x088A6C80u, func_088A6C80, Word, (Game &game, u32 out, u32 source))
 }
 
 // Reads a serialised object whose 0x180-byte block is stored three times, and returns the source advanced past it.
-GT_FUNCTION(0x088A71A4u, func_088A71A4, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x088A71A4u, func_088A71A4, Word, (Game &game, Ptr<Object_088A5450> self, u32 source)) {
     Frame frame(game, 0x10u);
     func_088A70CC(game, self);
     u32 to = self + 0x4u;
@@ -81,7 +83,7 @@ GT_FUNCTION(0x088A71A4u, func_088A71A4, Word, (Game &game, u32 self, u32 source)
         from += 0x10u;
         to += 0x10u;
     } while (from != block);
-    u32 copy = self + 0x38u;
+    Ptr<Object_0892C9F0> copy = self + 0x38u;
     const u32 end = block + 0x180u;
     for (u32 i = 0; i != 3u; ++i) {
         from = block;
@@ -98,7 +100,7 @@ GT_FUNCTION(0x088A71A4u, func_088A71A4, Word, (Game &game, u32 self, u32 source)
             from += 0x10u;
             to += 0x10u;
         } while (from != end);
-        copy += 0x180u;
+        ++copy;
     }
     const u32 size = func_088A5740(game);
     return source + size;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AED688 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -21,17 +22,17 @@ using namespace st_08AED688;
 
 // Reads `length` bytes at `offset` of the file in *handle_slot into `buffer`, retrying (and reopening the file `path` when the drive
 // allows it) until all of it arrives or *stop turns non-zero.
-GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, u32 path, u32 handle_slot, u32 offset, u32 buffer, u32 length, u32 stop)) {
+GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<Object_08AEE934_1> handle_slot, Ptr<u32> offset, u32 buffer, u32 length, Ptr<Object_08AEE6E0> stop)) {
     Frame frame(game, 0x40u);
     const bool has_data = signed_of(length) > 0;
-    if (word(game, stop) != 0u) return;
+    if (stop->f0 != 0u) return;
     put(game, frame.at(4u), has_data ? 1u : 0u);
     for (;;) {
         if (func_08AEE5A0(game, path) != 0u) {
             const u32 answer = func_08AEE608(game);
             if (answer == 0u) return;
         }
-        const u32 handle = word(game, handle_slot);
+        const u32 handle = handle_slot->f0;
         const GuestResult both = call_address(game, 0x08C7A880u, {handle, 0u, offset, static_cast<u32>(signed_of(offset) >> 31), 0u});
         u32 moved = both.v0;
         if (signed_of(both.v1) >= 0) {
@@ -60,19 +61,19 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, u32 path, u32 handle_
         bool reopened = false;
         if (signed_of(moved) < 0) {
             if (func_08AEE5C8(game, path) != 0u) {
-                func_08AEE8C0(game, path, word(game, handle_slot));
+                func_08AEE8C0(game, path, handle_slot->f0);
                 call_address(game, 0x08C7A988u, {10000u});
-                const u32 old_handle = word(game, handle_slot);
-                put(game, handle_slot, 0xFFFFFFFFu);
-                func_08AEE744(game, path, handle_slot, frame.at(0u), stop);
+                const u32 old_handle = handle_slot->f0;
+                handle_slot->f0 = 0xFFFFFFFFu;
+                func_08AEE744(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
                 if ((word(game, 0x08CDFB3Cu) & 4u) != 0u) {
-                    func_08AD8464(game, 0x08C92510u, old_handle, word(game, handle_slot));
+                    func_08AD8464(game, 0x08C92510u, old_handle, u32(handle_slot->f0));
                 }
                 reopened = true;
             }
         }
         if (!reopened) func_08AEE6E0(game, stop);
-        const u32 stop_now = word(game, stop);
+        const u32 stop_now = stop->f0;
         if (stop_now != 0u) return;
     }
 }
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, u32 path, u32 handle_
 // allocates the block kept at 0x08D42010, the two list heads at 0x08D42018/0x08D42028 are initialised and filled by
 // 0x08AD8C18, and the handles from 0x08C7A998 / 0x08C7AA30 go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
-GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     constexpr u32 kCount = 0x08D42014u;
     constexpr u32 kBlock = 0x08D42010u;
     constexpr u32 kFirstHandle = 0x08D42008u;

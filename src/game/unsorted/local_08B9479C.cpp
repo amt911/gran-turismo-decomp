@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BD.hpp"
+#include "gt/types/08C0.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
@@ -37,12 +39,12 @@ u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 coun
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    substring_of(game, destination, source, position, count, 0x08C9F6F4u, func_08B946E4, true);
+    substring_of(game, destination, source, position, count, 0x08C9F6F4u, with_words<func_08B946E4>, true);
 }
 
 // Sorts 8-byte records [begin, middle) and [middle, end): sifts the left part into a heap, inserts each smaller
 // right record (keys compared as strings), then sorts the heap of [begin, middle). `flag` is a byte kept in the frame.
-GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, u32 begin, u32 middle, u32 end, u32 flag)) {
+GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> begin, Ptr<Object_08BDA4F0> middle, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA4F0> flag)) {
     Frame frame(game, 0x50u);
     const u32 span = middle - begin;
     const s32 count = signed_of(span) >> 3;
@@ -63,10 +65,10 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, u32 begin, u32 middle
     if (middle < end) {
         u32 cursor = middle;
         do {
-            const u32 probe = word(game, cursor);
-            const u32 head = word(game, begin);
+            const Ptr<u8> probe = word(game, cursor);
+            const Ptr<u8> head = begin->f0;
             if (signed_of(gt_libc_strcmp(game, probe, head)) < 0) {
-                const u32 head_high = word(game, begin + 4u);
+                const u32 head_high = begin->f4;
                 const u32 probe_high = word(game, cursor + 4u);
                 put(game, cursor, head);
                 put(game, cursor + 4u, head_high);
@@ -82,29 +84,29 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, u32 begin, u32 middle
 
 // Runs the invoker's first method on the object picked by *index_slot, converts `value` to a float,
 // and ends in the second method with the adjusted result and that float.
-GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, u32 invoker, u32 index_slot, u32 value)) {
+GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, Ptr<Object_08C00610> invoker, Ptr<Object_08C00610_1> index_slot, u32 value)) {
     Frame frame(game, 0x10u);
-    const u32 tag = word(game, invoker + 0x18u);
-    const u32 index = word(game, index_slot);
-    const u32 base = word(game, invoker + 0x14u);
-    const u32 adjusted = index + static_cast<u32>(signed_of(tag) >> 1);
+    const u32 tag = invoker->f18;
+    const u32 index = index_slot->f0;
+    const u32 base = invoker->f14;
+    const Ptr<Object_08C00610_adjusted> adjusted = index + static_cast<u32>(signed_of(tag) >> 1);
     u32 method = base;
-    if ((tag & 1u) != 0u) method = word(game, word(game, adjusted) + base);
+    if ((tag & 1u) != 0u) method = word(game, adjusted->f0 + base);
     high_word_before(game, tag & 1u);
     const u32 result = call_pointer(game, method, {adjusted, index, base, tag}).v0;
 
-    const u32 next_tag = word(game, invoker + 0x28u);
+    const u32 next_tag = invoker->f28;
     const u32 half = static_cast<u32>(signed_of(next_tag) >> 1);
-    const u32 object = result + half;
+    const Ptr<Object_08C00610_object> object = result + half;
     u32 next_method;
     if ((next_tag & 1u) == 0u) {
-        next_method = word(game, invoker + 0x24u);
+        next_method = invoker->f24;
         low_word_before(game, 0u);
         high_word_before(game, half);
     } else {
-        const u32 next_base = word(game, invoker + 0x24u);
-        const u32 entry = word(game, object) + next_base;
-        next_method = word(game, entry);
+        const u32 next_base = invoker->f24;
+        const Ptr<Object_08C00610_entry> entry = object->f0 + next_base;
+        next_method = entry->f0;
         low_word_before(game, entry);
         high_word_before(game, next_base);
     }
@@ -115,12 +117,12 @@ GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, u32 invoker, u32 inde
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C76860u, func_08C76860, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, 0x08CB594Cu, func_08C76750, false);
+    return substring_of(game, destination, source, position, count, 0x08CB594Cu, with_words<func_08C76750>, false);
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C768C8u, func_08C768C8, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, 0x08CB594Cu, func_08C76750, false);
+    return substring_of(game, destination, source, position, count, 0x08CB594Cu, with_words<func_08C76750>, false);
 }
 
 } // namespace gt::game

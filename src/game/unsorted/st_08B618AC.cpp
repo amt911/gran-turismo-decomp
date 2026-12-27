@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B618AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -27,7 +29,10 @@ struct Handler_646 {
 static bool find_handler_646(Runtime &rt, AllegrexContext &ctx, u32 work, u32 context, u32 lsda, u32 exception, u32 actions,
                              bool native, Handler_646 &found) {
     const u32 header = work + 0x14u;
-    const u32 call_start = work + 4u, call_action = work + 8u, call_landing = work + 0xCu, call_length = work + 0x10u;
+    const u32 call_start = work + 4u;
+    const u32 call_action = work + 8u;
+    const u32 call_landing = work + 0xCu;
+    const u32 call_length = work + 0x10u;
     u32 position = call(rt, ctx, 0x08B637DCu, {context, lsda, header});
     put(rt, work + 0x1Cu, call(rt, ctx, 0x08B63574u, {u8_at(rt, work + 0x28u), context}));
     const u32 ip = call(rt, ctx, 0x08B72A14u, {context}) - 1u;
@@ -188,27 +193,27 @@ using namespace st_08B618AC;
 
 // 64-bit result (sign-extended) of 0x08B7E88C on what 0x08B61664 gives for `object`, when the 64-bit value (a2 low, a3 high) is
 // 0..0x7FFFFFFF or 0xFFFFFFFF80000000..-1; otherwise -1. t0 goes on to 0x08B7E88C.
-GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, u32 object, u32, u32 low, s32 high, u32 extra)) {
+GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B61674> object, u32, u32 low, s32 high, u32 extra)) {
     Frame frame(game, 0x10u);
     const bool in_range = (high == 0 && signed_of(low) >= 0) || (high == -1 && low >= 0x80000000u);
     if (!in_range) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    const u32 source = func_08B61664(game, object);
+    const u32 source = func_08B61664(game, pointer_cast<Object_08B61664>(object));
     const u32 value = func_08B7E88C(game, source, low, extra);
     return pair(value, static_cast<u32>(signed_of(value) >> 31));
 }
 
 // Destroys a list: 0x08B733F0 on the payload (+0x30) of every node from the head at list+0 (next at +0x10), then frees the list.
-GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, u32 list)) {
+GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> list)) {
     if (list == 0u) return;
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        u32 node = word(game, list);
+        Ptr<Object_08B61FC8_next> node = list->f0;
         while (node != 0u) {
-            const u32 next = word(game, node + 0x10u);
-            func_08B733F0(game, node + 0x30u);
+            const Ptr<Object_08B61FC8_next> next = node->f10;
+            func_08B733F0(game, address_of(node->f30));
             node = next;
         }
     }
@@ -233,41 +238,41 @@ GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
 }
 
 // Returns 1 when the third and fifth arguments differ, else 6.
-GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, u32, u32, u32 a2, u32, u32 a4)) {
+GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, Ptr<Object_08B6259C>, Ptr<Object_08B6259C>, u32 a2, Ptr<Object_08B6259C>, u32 a4)) {
     return a4 != a2 ? 1u : 6u;
 }
 
 // Returns 6 when the fifth argument equals the third and other+4 matches object+4; otherwise forwards to slot 0x20 of the
 // inner object at object+8, passing the object itself last.
-GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, u32 object, u32 a1, u32 kind, u32 other, u32 wanted)) {
+GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, Ptr<Object_08B626D0> object, u32 a1, u32 kind, Ptr<Object_08B62804_3> other, u32 wanted)) {
     if (wanted == kind) {
-        const u32 theirs = word(game, other + 4u);
-        if (word(game, object + 4u) == theirs) {
+        const u32 theirs = other->f4;
+        if (object->f4 == theirs) {
             return 6u;
         }
     }
-    const u32 inner = word(game, object + 8u);
-    const u32 method = word(game, word(game, inner) + 0x20u);
+    const Ptr<Object_08B62804_inner> inner = object->f8;
+    const u32 method = inner->f0->f20;
     return call_pointer(game, method, {inner, a1, kind, other, wanted, object}).v0;
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4, u32 a5, u32, u32 a7)) {
-    put(game, a4, a2);
-    put(game, a7, a5);
+GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6466C_4> a4, u32 a5, u32, Ptr<Object_08B6466C_7> a7)) {
+    a4->f0 = a2;
+    a7->f0 = a5;
     return 3u;
 }
 
 // Stores the third argument through the fifth; returns 3.
-GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4)) {
-    put(game, a4, a2);
+GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6467C_4> a4)) {
+    a4->f0 = a2;
     return 3u;
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 a2, u32, u32 a4, u32 a5, u32, u32 a7)) {
-    put(game, a4, a2);
-    put(game, a7, a5);
+GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B64688_4> a4, u32 a5, u32, Ptr<Object_08B64688_7> a7)) {
+    a4->f0 = a2;
+    a7->f0 = a5;
     return 3u;
 }
 
@@ -278,25 +283,25 @@ GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 a2, u32 a3,
 }
 
 // Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
-GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, u32 object, u32, u32 buffer, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 a3, u32 a4)) {
     const u32 byte_flag = a3 & 0xFFu;
     const u32 enabled = a4 != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    put(game, object + 4u, enabled);
-    put(game, object, 0x08CDC170u);
-    put8(game, object + 0xCu, buffer != 0u && byte_flag != 0u ? 1u : 0u);
-    put(game, object + 0x10u, 0u);
-    put(game, object + 0x14u, 0u);
+    object->f4 = enabled;
+    object->f0 = 0x08CDC170u;
+    object->fC = buffer != 0u && byte_flag != 0u ? 1u : 0u;
+    object->f10 = 0u;
+    object->f14 = 0u;
     if (buffer != 0u) {
-        put(game, object + 0x18u, buffer);
+        object->f18 = buffer;
     } else {
-        put(game, object + 0x18u, func_08B64CC0(game));
+        object->f18 = func_08B64CC0(game);
     }
-    gt_libc_memset(game, object + 0x1Du, 0u, 0x100u);
-    put8(game, object + 0x1Cu, 0u);
-    gt_libc_memset(game, object + 0x11Du, 0u, 0x100u);
-    put8(game, object + 0x21Du, 0u);
+    gt_libc_memset(game, address_of(object->f1D), 0u, 0x100u);
+    object->f1C = 0u;
+    gt_libc_memset(game, address_of(object->f11D), 0u, 0x100u);
+    object->f21D = 0u;
 }
 
 } // namespace gt::game

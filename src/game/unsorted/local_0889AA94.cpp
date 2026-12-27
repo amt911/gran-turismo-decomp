@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AF.hpp"
@@ -19,76 +24,76 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, u32 self, u32 mode, float seconds)) {
+GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> mode, float seconds)) {
     // Adds the duration (f12 seconds, in milliseconds) to the clock and tells the attached listeners.
     const float millis = hot::psp_mul(seconds, 1000.0f);
-    const u32 clock = word(game, self + 0xB00u);
-    const u32 owner = word(game, self + 0x20u);
-    put(game, self + 0xB04u, mode);
-    put_float(game, self + 0xAFCu, seconds);
+    const u32 clock = self->fB00;
+    const Ptr<Object_0889A5BC_nested> owner = self->f20;
+    self->fB04 = mode;
+    self->fAFC = seconds;
     const u32 total = clock + static_cast<u32>(trunc_w_s(millis));
-    put(game, self + 0xB00u, total);
+    self->fB00 = total;
     {
         Frame frame(game, 0x10u);
         if (owner != 0u) {
-            const u32 listener = word(game, owner + 8u);
+            const Ptr<Object_0889A5BC_inner> listener = owner->f8;
             if (listener != 0u) {
-                const u32 target = word(game, listener + 0x68u);
-                func_08AF8214(game, word(game, target), target, self);
+                const Ptr<Object_08AF7FF8_1> target = listener->f68;
+                func_08AF8214(game, target->f0, target, self);
             }
         }
     }
-    const u32 extra = word(game, self + 0x68u);
+    const Ptr<Object_08AF8590> extra = self->f60.f8[0u];
     if (extra == 0u) return;
-    const u32 target = word(game, extra + 0x68u);
-    func_08AF8214(game, word(game, target), target, self);
+    const Ptr<Object_08AF7FF8_1> target = extra->f68;
+    func_08AF8214(game, target->f0, target, self);
 }
 
-GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> self, float f0)) {
     // Adds f12 (as 16-bit fixed point) to the accumulator and passes the step to every entry.
     const float scaled = hot::psp_mul(f0, 65535.0f);
     Frame frame(game, 0x20u);
     const u32 step = static_cast<u32>(trunc_w_s(scaled));
-    const u32 sum = step + word(game, self + 0x40u);
-    const u32 count = u16_at(game, self + 0x3Cu);
-    put(game, self + 0x40u, sum);
+    const u32 sum = step + self->f40;
+    const u32 count = self->f3C;
+    self->f40 = sum;
     if (count == 0u) return sum;
     u32 index = 0u;
     u32 offset = 0u;
     do {
-        const u32 entries = word(game, self + 0x38u);
+        const Ptr<Object_08AC2204> entries = self->f38;
         ++index;
         func_08AC2324(game, offset + entries, step);
         offset += 0x2Cu;
-    } while (index < u16_at(game, self + 0x3Cu));
+    } while (index < u32(self->f3C));
     return 0u;
 }
 
-GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<Object_08B595C8> self)) {
     // Writes the two scissor/offset commands for the clamped, scaled view origin to the display list.
-    const float e = float_at(game, self + 0x160u);
-    const float d = float_at(game, self + 0x150u);
-    const float c = float_at(game, self + 0x14Cu);
-    const float f = float_at(game, self + 0x15Cu);
+    const float e = self->f160;
+    const float d = self->f150;
+    const float c = self->f14C;
+    const float f = self->f15C;
     const float x_delta = hot::psp_mul(d, e);
-    float x = float_at(game, self + 0x158u);
+    float x = self->f158;
     const float y_delta = hot::psp_mul(c, f);
-    float y = float_at(game, self + 0x154u);
+    float y = self->f154;
     x = x + x_delta;
     y = y + y_delta;
     const float scale = float_at(game, 0x08CB6208u);
-    const u32 base_y = u16_at(game, self + 0xAEu);
+    const u32 base_y = self->fAE;
     x = hot::psp_mul(x, scale);
     y = hot::psp_mul(y, scale);
-    const u32 base_x = u16_at(game, self + 0xACu);
-    const u32 list = word(game, self + 0x5Cu);
+    const u32 base_x = self->fAC;
+    const Ptr<Object_08B595C8_result> list = self->f5C;
     const s32 ix = trunc_w_s(x);
     const s32 iy = trunc_w_s(y);
     const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
     const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    put(game, list, 0x4C000000u | (first & 0xFFFFu));
-    put(game, list + 4u, 0x4D000000u | (second & 0xFFFFu));
-    put(game, self + 0x5Cu, list + 8u);
+    list->f0 = 0x4C000000u | (first & 0xFFFFu);
+    list->f4 = 0x4D000000u | (second & 0xFFFFu);
+    self->f5C = list + 8u;
     return list + 8u;
 }
 

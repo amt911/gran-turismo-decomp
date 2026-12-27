@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
 
@@ -32,7 +33,7 @@ u32 dispatch_pair_framed(Game &game, u32 result_holder, u32 pairs, u32 base, u32
 
 } // namespace
 
-GT_FUNCTION(0x08BFDE18u, func_08BFDE18, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08BFDE18u, func_08BFDE18, Word, (Game &game, u32 result_holder, Ptr<Object_08BFDE18_1> pairs, u32 base)) {
     return dispatch_pair_framed(game, result_holder, pairs, base, 0x08A76ABCu);
 }
 

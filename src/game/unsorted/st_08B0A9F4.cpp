@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0A9F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -12,16 +13,16 @@ using namespace structured;
 
 // Under the lock at +0x48, walks the 16-entry ring of words at +8 from the index at +4 up to the one at +0 and returns the
 // last word read (0 when both indices are equal). The indices are not changed.
-GT_FUNCTION(0x08B0A9F4u, func_08B0A9F4, Word, (Game &game, u32 ring)) {
+GT_FUNCTION(0x08B0A9F4u, func_08B0A9F4, Word, (Game &game, Ptr<Object_08B0A9F4> ring)) {
     const u32 lock = ring + 0x48u;
     u32 last = 0u;
     Frame frame(game, 0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
-    u32 index = word(game, ring + 4u);
-    const u32 end = word(game, ring);
+    u32 index = ring->f4;
+    const u32 end = ring->f0;
     if (index != end) {
         do {
-            last = word(game, ring + index * 4u + 8u);
+            last = ring->f8[index];
             index = (index + 1u) & 0xFu;
         } while (index != end);
     }

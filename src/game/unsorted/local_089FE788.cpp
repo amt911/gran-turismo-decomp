@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A1.hpp"
@@ -75,11 +76,11 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
 } // namespace
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x089FE788u, func_089FE788, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089FE788u, func_089FE788, Word, (Game &game, u32 destination, Ptr<Object_089FE788_1> source)) {
     return assign_from_holder(game, destination, source, 0x089FE420u);
 }
 
-GT_FUNCTION(0x08A13F1Cu, func_08A13F1C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A13F1Cu, func_08A13F1C, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     return construct_with_shared_registry(game, self);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08AD.hpp"
@@ -182,11 +183,11 @@ void construct(Game &game, u32 self, u32 owner) {
 } // namespace
 
 // func_088E29DC with other constants:
-GT_FUNCTION(0x088E2438u, func_088E2438, Void, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x088E2438u, func_088E2438, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 owner)) {
     construct(game, self, owner);
 }
 
-GT_FUNCTION(0x088E29DCu, func_088E29DC, Void, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x088E29DCu, func_088E29DC, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08869CCC_1> owner)) {
     construct(game, self, owner);
 }
 

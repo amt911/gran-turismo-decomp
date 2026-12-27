@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
@@ -32,50 +37,50 @@ void guarded_static(Game &game, u32 guard, u32 object, u32 vtable) {
 } // namespace
 
 // The singleton with a zeroed word at +0x1C and no init call, then a tail call with this.
-GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 obj = allocate(game, 0x24u);
-        put(game, obj + 0x1Cu, 0u);
-        put(game, self, obj);
+        const Ptr<Object_088944DC_obj> obj = allocate(game, 0x24u);
+        obj->f1C = 0u;
+        self->f0 = obj;
         guarded_static(game, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u);
-        put(game, self + 4u, 0x08D75ED0u);
+        self->f4 = 0x08D75ED0u;
     }
-    return func_0889406C(game, self);
+    return func_0889406C(game, pointer_cast<Object_0889406C>(self));
 }
 
 // Like the singletons, but the init gets this object + 0x82 and the result goes to a tail call with this.
-GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 obj = allocate(game, 0x118u);
-        func_088EF524(game, obj + 0x82u);
-        put(game, self, obj);
+        const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
+        func_088EF524(game, address_of(obj->f82));
+        self->f0 = obj;
         guarded_static(game, 0x08D75FD8u, 0x08D75FE0u, 0x08CC36F8u);
-        put(game, self + 4u, 0x08D75FE0u);
+        self->f4 = 0x08D75FE0u;
     }
     return func_088D5AFC(game, self);
 }
 
-GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> self)) {
     {
         Frame frame(game, 0x20u);
-        const u32 obj = allocate(game, 0x3Cu);
-        func_08B083E4(game, obj);
-        put(game, obj, 0x08CC3A20u);
-        put(game, obj + 0x38u, self);
-        put(game, self, obj);
-        const u32 arr = static_cast<u32>(func_08B6461C(game, 0x240u));
-        u32 slot = arr;
+        const Ptr<Object_08BB86E4> obj = allocate(game, 0x3Cu);
+        func_08B083E4(game, pointer_cast<Object_088A10B4>(obj));
+        obj->f0 = 0x08CC3A20u;
+        obj->f38 = self;
+        self->f0 = obj;
+        const Ptr<Object_088EEF20_block> arr = static_cast<u32>(func_08B6461C(game, 0x240u));
+        Ptr<Object_088EEF20_block> slot = arr;
         for (u32 i = 0; i < 4u; ++i) {
-            put(game, slot, 0u);
-            put8(game, slot + 0x88u, 0u);
-            gt_libc_memset(game, slot + 0x48u, 0u, 0x40u);
-            slot += 0x90u;
+            slot->f0 = 0u;
+            slot->f88 = 0u;
+            gt_libc_memset(game, address_of(slot->f48), 0u, 0x40u);
+            ++slot;
         }
-        put(game, self + 4u, arr);
+        self->f4 = arr;
     }
-    return func_08B28DCC(game, self + 8u);
+    return func_08B28DCC(game, address_of(self->f8));
 }
 
 } // namespace gt::game

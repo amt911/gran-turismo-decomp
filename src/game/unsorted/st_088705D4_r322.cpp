@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088705D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -15,29 +20,28 @@ using namespace structured;
 
 // Per-frame update of the record at self+0xC with the owner at self+8: applies its three pending values and its pending block,
 // then advances the angle at record+0x90 by (object's virtual +0x1C) * 0x0886B0F8(owner) * record[0x94] and rotates by it.
-GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, u32 self, u32 object)) {
+GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
     u32 result = 0u;
     Frame frame(game, 0xD0u);
-    const u32 record = word(game, self + 0xCu);
-    const u32 owner = word(game, self + 8u);
+    const Ptr<Object_0886CBE8_1> record = self->fC;
+    const Ptr<Object_0886AF24> owner = self->f8;
     put(game, frame.at(0x80u), self + 0xCu);
     const u32 values = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 entry = record + 0xCu * i;
-        const u32 pending = u8_at(game, entry + 0x98u);
+        const u32 pending = record->f98[i].f0;
         if (pending == 0u) continue;
-        const u32 name = word(game, entry + 0xA0u);
-        float value = float_at(game, entry + 0x9Cu);
+        const Ptr<u8> name = record->f98[i].f8;
+        float value = record->f98[i].f4;
         if (func_0886CBE8(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
-        put_float(game, record + 0x30u + 4u * i, value);
-        put8(game, entry + 0x98u, 0u);
+        record->f30.f0[i] = value;
+        record->f98[i].f0 = 0u;
     }
-    const u32 text = word(game, record + 0x88u);
+    const Ptr<u8> text = record->f88;
     const u32 length = word(game, text - 0xCu);
     if (length != 0u) {
         const u32 block = frame.at(0x40u);
         if (func_0886CBE8(game, owner, block, text) != 0u) {
-            const u32 whole = u8_at(game, record + 0x8Cu);
+            const u32 whole = record->f8C;
             if (whole != 0u) {
                 const u32 x = word(game, block + 0x30u);
                 const u32 y = word(game, block + 0x34u);
@@ -47,84 +51,84 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, u32 self, u32 object)
                 put(game, frame.at(8u), z);
                 put(game, frame.at(0xCu), w);
                 put(game, frame.at(0u), x);
-                put(game, record + 0x30u, x);
-                put(game, record + 0x34u, word(game, frame.at(4u)));
-                put(game, record + 0x38u, word(game, frame.at(8u)));
-                put(game, record + 0x3Cu, word(game, frame.at(0xCu)));
+                bits(record->f30.f0[0u]) = x;
+                bits(record->f30.f0[1u]) = word(game, frame.at(4u));
+                bits(record->f30.f0[2u]) = word(game, frame.at(8u));
+                bits(record->f3C) = word(game, frame.at(0xCu));
                 func_08B4E9D4(game, record, record + 0x40u);
             } else {
                 func_08B4E9CC(game, record, block, record + 0x40u);
             }
         }
     }
-    const u32 method = word(game, word(game, object) + 0x1Cu);
+    const u32 method = object->f0->f1C;
     low_word_before(game, method);
     const float step = call_pointer(game, method, {object}).f0;
-    const float factor = func_0886B0F8(game, word(game, self + 8u));
+    const float factor = func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8));
     const float amount = psp_mul(step, factor);
-    const u32 holder = word(game, frame.at(0x80u));
-    const u32 current = word(game, holder);
-    const float rate = float_at(game, current + 0x94u);
-    float angle = float_at(game, current + 0x90u);
+    const Ptr<Object_088705D4_holder> holder = word(game, frame.at(0x80u));
+    const Ptr<Object_0886CBE8_1> current = holder->f0;
+    const float rate = current->f94;
+    float angle = current->f90;
     if (!(rate == 0.0f)) {
         angle = angle + psp_mul(amount, rate);
-        put_float(game, current + 0x90u, angle);
+        current->f90 = angle;
         if (angle <= -180.0f) {
             do {
                 angle = angle + 360.0f;
             } while (angle <= -180.0f);
-            put_float(game, current + 0x90u, angle);
+            current->f90 = angle;
         }
         if (180.0f < angle) {
             do {
                 angle = angle - 360.0f;
             } while (180.0f < angle);
-            put_float(game, current + 0x90u, angle);
+            current->f90 = angle;
         }
     }
     if (angle == 0.0f) return holder;
-    const u32 x = word(game, current + 0x30u);
-    const u32 y = word(game, current + 0x34u);
-    const u32 z = word(game, current + 0x38u);
-    const u32 w = word(game, current + 0x3Cu);
+    const u32 x = bits(current->f30.f0[0u]);
+    const u32 y = bits(current->f30.f0[1u]);
+    const u32 z = bits(current->f30.f0[2u]);
+    const u32 w = bits(current->f3C);
     put(game, frame.at(0u), x);
     put(game, frame.at(4u), y);
     put(game, frame.at(8u), z);
     put(game, frame.at(0xCu), w);
-    result = func_08B4F174(game, current, float_at(game, current + 0x90u) * float_of(0x3C8EFA35u));
-    put(game, current + 0x30u, word(game, frame.at(0u)));
-    put(game, current + 0x34u, word(game, frame.at(4u)));
-    put(game, current + 0x38u, word(game, frame.at(8u)));
-    put(game, current + 0x3Cu, word(game, frame.at(0xCu)));
+    result = func_08B4F174(game, current, current->f90 * float_of(0x3C8EFA35u));
+    bits(current->f30.f0[0u]) = word(game, frame.at(0u));
+    bits(current->f30.f0[1u]) = word(game, frame.at(4u));
+    bits(current->f30.f0[2u]) = word(game, frame.at(8u));
+    bits(current->f3C) = word(game, frame.at(0xCu));
     return result;
 }
 
 // Stores a float into the object at self+0x44 (+0x1C): the float at self+0x164, or what the +0x50 virtual of the owner at
 // self+0x48 leaves in f0 when that owner's +0x14 virtual answers non-zero (arg goes to +0x50); when bit 14 of self+0x78 is
 // set, 0x08B6728C runs first with the value and 1.0 and its f0 is stored.
-GT_FUNCTION(0x08884BD8u, func_08884BD8, Void, (Game &game, u32 self, u32 arg)) {
+GT_FUNCTION(0x08884BD8u, func_08884BD8, Void, (Game &game, Ptr<Object_088737EC> self, u32 arg)) {
     Frame frame(game, 0x10u);
-    u32 target = word(game, self + 0x44u);
+    Ptr<Object_08AF7FF8_1> target = bits(self->f38.fC);
     if (target == 0u) return;
     bool loaded = true;
     float value = 0.0f;
-    const u32 owner = word(game, self + 0x48u);
+    const Ptr<Object_08884B98_object> owner = bits(self->f48.f0);
     if (owner != 0u) {
         if (call_virtual(game, owner, 0x14u, {owner}).v0 != 0u) {
-            const u32 owner_again = word(game, self + 0x48u);
-            const u32 method = word(game, word(game, owner_again) + 0x50u);
+            const Ptr<Object_08884B98_object> owner_again = bits(self->f48.f0);
+            const u32 method = owner_again->f0->f50;
             low_word_before(game, method);
             value = call_pointer(game, method, {owner_again, arg}).f0;
             loaded = false;
         }
-        target = word(game, self + 0x44u);
+        target = bits(self->f38.fC);
     }
     if (loaded) {
         value = float_at(game, self + 0x164u);
     }
     const u32 limited = bit_field(word(game, self + 0x78u), 14u, 1u);
     if (limited != 0u) value = func_08B6728C(game, value, 1.0f);
-    put_float(game, target + 0x1Cu, value);
+    target->f1C = value;
 }
 
 } // namespace gt::game

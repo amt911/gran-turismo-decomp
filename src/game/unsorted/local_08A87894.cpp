@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A8.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -17,8 +18,8 @@ s32 truncate(float value) {
 } // namespace
 
 // Float field truncated to an integer (the integer bits stay in f0).
-GT_FUNCTION(0x08A87894u, func_08A87894, Word, (Game &game, u32 a0)) {
-    const s32 value = truncate(float_at(game, a0 + 0x14u));
+GT_FUNCTION(0x08A87894u, func_08A87894, Word, (Game &game, Ptr<Object_08A876C8> a0)) {
+    const s32 value = truncate(a0->f14);
     return static_cast<u32>(value);
 }
 

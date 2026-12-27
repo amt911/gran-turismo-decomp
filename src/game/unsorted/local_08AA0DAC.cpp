@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -36,7 +37,7 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 // Sets up one named entry: a string built from a literal (a1 of the builder), then the owner's lookup with it.
 // 0x08AA0DAC (a0 = result object, which is returned): fills a table of 38 callee results at 0x08CFF710 once (a guard byte at 0x08CFF708),
 // registers each with the owner of a0, then makes a series of string-keyed registrations on the owner of a0.
-GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<Object_08808608> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     Frame frame(game, 0x70u);
@@ -44,14 +45,14 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
     const u32 text_b = frame.at(0x40u);
 
     func_08A9DD14(game, text_a);
-    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, 0x08CF6F38u);
     put(game, frame.at(8u), object);
     func_08A76AB4(game, self, frame.at(8u));
 
     // first name: 0x08A9BB40(out, text_a's data) -> 0x08C3055C(owner, 0x08CF7054, out)
     {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 data = word(game, text_a);
         if (data == 0u) gt_core_null_object_check(game);
         const u32 out = frame.at(0x38u);
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
         gt_core_holder_destroy(game, out);
     }
     {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 data = word(game, text_a);
         if (data == 0u) gt_core_null_object_check(game);
         const u32 out = frame.at(0x34u);
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
     }
     // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered
     {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 built = frame.at(0x2Cu);
         const u32 out = frame.at(0x30u);
         func_08B85EB8(game, built, 0x08CB294Cu, frame.at(5u));
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
         release_string(game, built, frame.at(3u));
     }
     {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 built = frame.at(0x24u);
         const u32 out = frame.at(0x28u);
         func_08B85EB8(game, built, 0x08CB295Cu, frame.at(4u));
@@ -94,7 +95,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
         func_08B85EB8(game, built, 0x08CB2970u, frame.at(1u));
         func_08A6D2D4(game, text_b, built);
         release_string(game, built, frame.at(0u));
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 out = frame.at(0x1Cu);
         func_08A6C358(game, out, text_b);
         func_08C3062C(game, owner, 0x08CB2974u, out);
@@ -125,30 +126,30 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
     }
     answer = word(game, kTable);
     if (answer != 0u) {
-        u32 entry = kTable;
-        u32 owner = word(game, self);
+        Ptr<u32> entry = kTable;
+        Ptr<Object_08A8220C> owner = self->f0[0u];
         while (true) {
             if (owner == 0u) gt_core_null_object_check(game);
             const u32 current = entry;
-            entry += 4u;
-            func_08A7CC30(game, owner, word(game, current));
+            ++entry;
+            func_08A7CC30(game, pointer_cast<Object_08808D54>(owner), word(game, current));
             answer_2 = word(game, current + 4u);
             if (answer_2 == 0u) break;
-            owner = word(game, self);
+            owner = self->f0[0u];
         }
     }
     {
-        u32 owner = word(game, self);
+        Ptr<Object_08A8220C> owner = self->f0[0u];
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 value = func_08A94454(game);
-        func_08A7CAD4(game, owner, 0x08CB297Cu, value);
+        func_08A7CAD4(game, pointer_cast<Object_08808D54>(owner), 0x08CB297Cu, value);
     }
     // four objects built in place and handed to the owner
     static const u32 kBuilders[][2] = {
         {0x08AB69B0u, 0x18u}, {0x08AA30ECu, 0x14u}, {0x08AA5944u, 0x10u}, {0x08AA6D68u, 0x0Cu},
     };
     for (const auto &builder : kBuilders) {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 out = frame.at(builder[1]);
         call_address(game, builder[0], {out});
         func_08A7CE50(game, owner, out);
@@ -159,7 +160,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
         {0x08CB2988u, 0x08AA0C74u}, {0x08CB299Cu, 0x08AA0C7Cu}, {0x08CB29B0u, 0x08AA0C84u},
     };
     for (const auto &entry : kWithZero) {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         func_08BE6154(game, owner, entry[0], 0u, entry[1]);
     }
     static const u32 kPlain[][2] = {
@@ -167,7 +168,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self)) {
         {0x08CB2A20u, 0x08AA0CACu}, {0x08CB2A28u, 0x08AA0D0Cu}, {0x08CB2A30u, 0x08AA0D94u}, {0x08CB2A38u, 0x08AA15C0u},
     };
     for (const auto &entry : kPlain) {
-        const u32 owner = owner_of(game, self);
+        const Ptr<Object_08808D54> owner = owner_of(game, self);
         func_08B86FB0(game, owner, entry[0], entry[1]);
     }
     gt_core_holder_destroy(game, text_b);

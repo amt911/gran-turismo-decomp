@@ -5,6 +5,7 @@
 //
 // The original reads whole aligned words (bytes before an unaligned start are forced non-zero) and
 // tests each byte; it writes nothing, so a byte loop gives the same result.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
@@ -20,9 +21,9 @@ using namespace structured;
 //
 // The original reads whole aligned words (bytes before an unaligned start are forced non-zero) and
 // tests each byte; it writes nothing, so a byte loop gives the same result.
-GT_FUNCTION(0x08B35F60u, gt_libc_strlen, Word, (Game &game, u32 string)) {
+GT_FUNCTION(0x08B35F60u, gt_libc_strlen, Word, (Game &game, Ptr<u8> string)) {
     u32 length = 0;
-    while (u8_at(game, string + length) != 0u) ++length;
+    while (string[length] != 0u) ++length;
     return length;
 }
 

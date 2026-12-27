@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/game/typed.hpp"
 
@@ -17,13 +18,13 @@ u32 own_unaligned_word(Runtime &rt, u32 address) {
 } // namespace
 
 // Sets the swapped flag and copies an unaligned pair into the object behind a0.
-GT_FUNCTION(0x08897584u, func_08897584, Void, (Game &game, u32 self, u32 source)) {
-    put(game, word(game, self) + 0x9Cu, __builtin_bswap32(1u));
+GT_FUNCTION(0x08897584u, func_08897584, Void, (Game &game, Ptr<Object_08897584> self, u32 source)) {
+    self->f0->f9C = __builtin_bswap32(1u);
     const u32 first = own_unaligned_word(game, source);
     const u32 second = own_unaligned_word(game, source + 0x4u);
-    const u32 object = word(game, self);
-    put(game, object + 0xA8u, first);
-    put(game, object + 0xACu, second);
+    const Ptr<Object_08897584_object> object = self->f0;
+    object->fA8 = first;
+    object->fAC = second;
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/game/typed.hpp"
 
@@ -21,7 +22,7 @@ void release_member(Game &game, u32 self) {
 } // namespace
 
 // ---- 0x08AC3784: byte-identical body to 0x08AC32C4. ----
-GT_FUNCTION(0x08AC3784u, func_08AC3784, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AC3784u, func_08AC3784, Void, (Game &game, Ptr<Object_08AC3784> a0)) {
     Frame frame(game, 0x10u);
     release_member(game, a0);
 }

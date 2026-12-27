@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
@@ -16,7 +18,9 @@ namespace {
 // Writes a point, its near and far boxes and the joined point into the 0x70-byte record.
 static void write_record_geometry_625(Game &game, u32 record, u32 point, u32 near_side, u32 far_side, u32 pair,
                                       u32 spare) {
-    const u32 x = word(game, point), y = word(game, point + 4u), z = word(game, point + 8u);
+    const u32 x = word(game, point);
+    const u32 y = word(game, point + 4u);
+    const u32 z = word(game, point + 8u);
     put(game, record, x);
     put(game, record + 8u, z);
     put(game, record + 4u, y);
@@ -47,23 +51,24 @@ static void finish_record_625(Game &game, u32 record, u32 first_other, u32 secon
 
 // Appends up to three 0x70-byte records to the table, shaped by shape; returns the old count plus 3, or plus 2 when
 // the reach at shape+0x30 is zero. value, the other pair, the packed fields and scale/bound shape each record.
-GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, u32 table, u32 value, u32 shape, u32 first_other,
-                                               u32 second_other, u32 field_low, u32 field_high, float scale,
+GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> table, Ptr<Object_08AFEC54_1> value, Ptr<Object_08B014BC_1> shape, Ptr<Object_08AFD524> first_other,
+                                               Ptr<Object_08AFD524> second_other, u32 field_low, u32 field_high, float scale,
                                                float bound)) {
     const float lowest = float_of(0xFF7FFFFFu);
     Frame frame(game, 0x160u);
-    const u32 start_point = frame.at(0x7Cu), end_point = frame.at(0x88u);
-    const u32 near_side = frame.at(0x94u), far_side = frame.at(0xA0u);
-    const u32 direction = frame.at(0xACu), spare = frame.at(0xDCu);
+    const u32 start_point = frame.at(0x7Cu);
+    const u32 end_point = frame.at(0x88u);
+    const u32 near_side = frame.at(0x94u);
+    const u32 far_side = frame.at(0xA0u);
+    const u32 direction = frame.at(0xACu);
+    const u32 spare = frame.at(0xDCu);
 
     const u32 carried = func_08C4AC68(game, shape + 0x24u);
-    const u32 count = func_08B06C10(game, table, value, shape, first_other, second_other, field_low, field_high, scale,
-                                    bound);
+    const u32 count = func_08B06C10(game, table, value, shape, first_other, second_other, field_low, field_high, scale, bound);
     const u32 appended = table + count * 0x70u;
-    func_08B0562C(game, shape, start_point, end_point);
+    func_08B0562C(game, pointer_cast<Object_08B0562C>(shape), start_point, end_point);
 
     const u64 near_edge = func_08BDCCB8(game, shape + 0xCu, shape);
-    const u32 indexed = shape + count * 4u;
     func_08BAE2FC(game, near_side, static_cast<u32>(near_edge), static_cast<u32>(near_edge >> 32));
     const u64 far_edge = func_08BDCCB8(game, shape + 0x18u, carried);
     func_08BAE2FC(game, far_side, static_cast<u32>(far_edge), static_cast<u32>(far_edge >> 32));
@@ -75,51 +80,53 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, u32 table, u32 value,
     put(game, frame.at(0x5Cu), static_cast<u32>(second_delta));
     put(game, frame.at(0x60u), static_cast<u32>(second_delta >> 32));
     const u64 boxed = func_08C4ACAC(game, frame.at(0x5Cu), near_side);
-    const u32 boxed_low = static_cast<u32>(boxed);
-    const u32 behind = word(game, boxed_low);
-    func_08BAE2FC(game, spare, word(game, behind), word(game, behind + 4u));
-    func_08BAC428(game, frame.at(0xD0u), spare, word(game, boxed_low + 4u));
+    const Ptr<Object_08B07048_boxed_low> boxed_low = static_cast<u32>(boxed);
+    const Ptr<Object_08B07048_behind> behind = boxed_low->f0;
+    func_08BAE2FC(game, spare, behind->f0, behind->f4);
+    func_08BAC428(game, frame.at(0xD0u), spare, boxed_low->f4);
     func_08BAC428(game, direction, frame.at(0xD0u), static_cast<u32>(boxed >> 32));
 
     write_record_geometry_625(game, appended, start_point, near_side, far_side, frame.at(0x44u), spare);
-    float colour = float_at(game, indexed + 0x34u);
-    put_float(game, appended + 0x68u, lowest);
-    put_float(game, appended + 0x60u, colour);
+    float colour = shape->f0[0u].f34[count];
+    table->f0[count].f68 = lowest;
+    table->f0[count].f60 = colour;
     float offset = func_08BBBEC4(game, direction, start_point);
     finish_record_625(game, appended, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
-    const u32 second = appended + 0x70u;
+    const Ptr<Object_08B057F0_1> second = address_of(table->f0[count + 1u]);
     write_record_geometry_625(game, second, end_point, near_side, far_side, frame.at(0x34u), spare);
-    colour = float_at(game, indexed + 0x38u);
-    put_float(game, second + 0x68u, lowest);
-    put_float(game, second + 0x60u, colour);
+    colour = shape->f0[0u].f34[count + 1u];
+    second->f68 = lowest;
+    second->f60 = colour;
     offset = func_08BBBEC4(game, direction, end_point);
     finish_record_625(game, second, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
-    float reach = float_at(game, shape + 0x30u);
+    float reach = shape->f0[0u].f30;
     if (reach == 0.0f) {
-        put_float(game, shape + (count + 2u) * 4u + 0x34u, 0.0f);
+        shape->f0[0u].f34[count + 2u] = 0.0f;
         return count + 2u;
     }
-    const u32 side = frame.at(0xB8u), third_point = frame.at(0xC4u);
+    const u32 side = frame.at(0xB8u);
+    const u32 third_point = frame.at(0xC4u);
     const u64 edge = func_08BDCCB8(game, shape + 0x18u, end_point);
     func_08BAE2FC(game, side, static_cast<u32>(edge), static_cast<u32>(edge >> 32));
     if (reach < 0.0f) {
-        const u32 mirrored = func_08C46D64(game, start_point);
+        const Ptr<float> mirrored = func_08C46D64(game, start_point);
         reach = -reach;
         func_08BAE364(game, third_point, mirrored);
     } else {
-        const u32 x = word(game, start_point), z = word(game, start_point + 8u);
+        const u32 x = word(game, start_point);
+        const u32 z = word(game, start_point + 8u);
         put(game, third_point, x);
         const u32 y = word(game, start_point + 4u);
         put(game, third_point + 8u, z);
         put(game, third_point + 4u, y);
     }
-    const u32 third = appended + 0xE0u;
+    const Ptr<Object_08B057F0_1> third = address_of(table->f0[count + 2u]);
     write_record_geometry_625(game, third, third_point, side, side, frame.at(0x1Cu), spare);
-    colour = float_at(game, indexed + 0x3Cu);
-    put_float(game, third + 0x60u, colour);
-    put(game, third + 0x68u, 0u);
+    colour = shape->f0[0u].f34[count + 2u];
+    third->f60 = colour;
+    third->f68 = 0.0f;
     finish_record_625(game, third, first_other, second_other, value, field_low, field_high, scale, bound, reach);
     return count + 3u;
 }

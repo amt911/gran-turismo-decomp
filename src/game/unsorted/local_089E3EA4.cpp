@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AF.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -82,21 +83,21 @@ GT_FUNCTION(0x089E3F70u, func_089E3F70, Word, (Game &game, u32 self, u32 stream)
     return apply_stream_vector(game, self, stream, 0x089E0270u);
 }
 
-GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, u32 self, u32 a1)) {
-    if (u8_at(game, self + 0x17u) == 0u) {
+GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> a1)) {
+    if (self->f17 == 0u) {
         return;
     }
-    const u32 entry = word(game, self + 8u) + (static_cast<u32>(u16_at(game, self + 0xCu)) << 3);
-    const float ratio = float_at(game, self + 0x10u) / std::fabs(float_at(game, entry));
+    const Ptr<Object_08AF6FE0_source> entry = self->f8 + (static_cast<u32>(self->fC) << 3);
+    const float ratio = self->f10 / std::fabs(float(entry->f0));
     const s32 weight = trunc_w_s(hot::psp_mul(ratio, 256.0f));
-    const s32 count = static_cast<s32>(u16_at(game, self + 2u));
-    const u32 source = word(game, entry + 4u);
-    const u32 destination = word(game, a1 + 4u);
+    const s32 count = static_cast<s32>(self->f2);
+    const u32 source = entry->f4;
+    const u32 destination = a1->f4;
     for (s32 k = 0; k < count; ++k) {
         const u32 offset = static_cast<u32>(k) * 4u;
         put(game, destination + offset, blend_pair(word(game, source + offset), weight));
     }
-    put8(game, self + 0x17u, 0u);
+    self->f17 = 0u;
 }
 
 } // namespace gt::game

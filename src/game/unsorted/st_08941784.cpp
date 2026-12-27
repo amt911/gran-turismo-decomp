@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -56,19 +59,19 @@ GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> a0, Ptr<Ob
 
 // (world, i, a, b, source, tint, colour) -> whether car i was loaded: checks i < world->count and the slot from
 // 0x0894CF40, binds it (0x089555B4), copies the setup, completes it (0x08957478) and builds it (0x089408D0) with the tint.
-GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1, u32 a2, u32 a3, u32 a4, Ptr<u8> a5, Ptr<Object_0894D2E0_6> a6)) {
+GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1, u32 a2, u32 a3, Ptr<Object_088A6068_1> a4, Ptr<u8> a5, Ptr<Object_0894D2E0_6> a6)) {
     const Ptr<World> world = a0;
     const u32 i = a1;
     const u32 a = a2;
     const u32 b = a3;
-    const u32 source = a4;
+    const Ptr<Object_088A6068_1> source = a4;
     const Ptr<u8> tint = a5;
     const Ptr<Object_0894D2E0_6> colour = a6;
     Frame frame(game, 0x6D0u);
     if (!(signed_of(i) < signed_of(world->f8))) {
         return;
     }
-    const Ptr<Object_0894CF40_result> slot = func_0894CF40(game, world, i);
+    const Ptr<Object_08BDFFB0> slot = func_0894CF40(game, world, i);
     if (slot->f4 == 0u) {
         return;
     }
@@ -95,7 +98,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x20u);
     const Ptr<World> base = object->world;
     const Ptr<CarState> record = object->state;
-    const Ptr<Object_0894DD9C_active> manager = base->f10;
+    const Ptr<Object_08898FF8> manager = base->f10;
     if (manager != 0u) {
         const u32 count = call_virtual(game, manager, 0x20u, {manager, record->f0[0u]}).v0;
         if (signed_of(count) > 0) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
 
@@ -29,7 +30,7 @@ u32 dispatch_pair_with_a1(Game &game, u32 result_holder, u32 pairs, u32 base, u3
 
 } // namespace
 
-GT_FUNCTION(0x08C07D78u, func_08C07D78, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08C07D78u, func_08C07D78, Word, (Game &game, u32 result_holder, Ptr<Object_08C07D78_1> pairs, u32 base)) {
     return dispatch_pair_with_a1(game, result_holder, pairs, base, 0x08B88F44u);
 }
 

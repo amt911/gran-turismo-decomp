@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A174CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A4.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A4.hpp"
@@ -76,12 +79,12 @@ GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 valu
 
 // (object, a1, a2, a3): tail-calls 0x0896A35C with a1, 0, 0 and then a2, a3, a3 when the flag behind the object's word is
 // clear, else a3, a2, a3; t2 also carries a1. v0 holds a2 on the way in.
-GT_FUNCTION(0x08A18088u, func_08A18088, Void, (Game &game, u32 object, u32 first, u32 second, u32 third)) {
-    const u32 flag = word(game, word(game, object));
+GT_FUNCTION(0x08A18088u, func_08A18088, Void, (Game &game, Ptr<Object_08A17C80> object, Ptr<Object_08966DA4> first, Ptr<float> second, Ptr<float> third)) {
+    const u32 flag = object->f0->f0;
     if (flag == 0u) {
-        func_0896A35C(game, first, 0u, 0u, second, third);
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, second, third);
     } else {
-        func_0896A35C(game, first, 0u, 0u, third, second);
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, third, second);
     }
 }
 
@@ -93,14 +96,14 @@ GT_FUNCTION(0x08A4F4D8u, func_08A4F4D8, Void, (Game &game)) {
           // the upper half of the table's address, loaded in the branch's delay slot
         return;
     }
-    u32 entry = 0x08CDF574u;
+    Ptr<Object_08A4F4D8_entry> entry = 0x08CDF574u;
     u32 sum = 0u;
     for (u32 done = 0u; done != count; ++done) {
         const u32 next = u16_at(game, entry - 2u);
         const u32 previous = u16_at(game, entry - 4u);
-        put16(game, entry, sum);
+        entry->f0 = sum;
         sum += next - previous;
-        entry += 6u;
+        ++entry;
     }
 }
 

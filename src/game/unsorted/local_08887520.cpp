@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/game/typed.hpp"
 
@@ -25,7 +26,7 @@ void release_holder(Game &game, u32 holder) {
 
 } // namespace
 
-GT_FUNCTION(0x08887520u, func_08887520, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08887520u, func_08887520, Void, (Game &game, Ptr<Object_08887520> a0)) {
     Frame frame(game, 0x10u);
     release_holder(game, a0);
 }

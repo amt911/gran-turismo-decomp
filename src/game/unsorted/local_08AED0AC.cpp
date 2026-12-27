@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
@@ -215,16 +216,16 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
 
 } // namespace
 
-GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, u32 holder)) {
+GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
     constexpr u32 kPollMicroseconds = 0x2710u;
     constexpr u32 kDebugFlags = 0x08CDFB3Cu;
     Frame frame(game, 0x2090u);
     const u32 buffer = frame.at(0x3Fu) & ~63u;
-    const u32 player = word(game, holder);
-    while (word(game, player + 0x10u) != 0u) {
-        call_address(game, 0x08C7AA20u, {word(game, player + 0x18u), 1u, 0u});
-        call_address(game, 0x08C7AA08u, {word(game, player + 0x18u), 1u});
-        if (word(game, player + 0x10u) == 0u) break;
+    const Ptr<Object_08AEC6F8> player = holder->f0;
+    while (player->f10 != 0u) {
+        call_address(game, 0x08C7AA20u, {player->f18, 1u, 0u});
+        call_address(game, 0x08C7AA08u, {player->f18, 1u});
+        if (player->f10 == 0u) break;
         if (stream_step(game, player, frame.at(0x2040u), buffer)) {
             call_address(game, 0x08C7A988u, {kPollMicroseconds});
         }

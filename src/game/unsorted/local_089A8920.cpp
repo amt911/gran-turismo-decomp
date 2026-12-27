@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/08B5.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
@@ -42,53 +46,53 @@ u32 assign_built(Game &game, u32 self, Build build) {
 } // namespace
 
 // Adds the 64-bit result of func_08B6F37C(seconds * 60) to the 64-bit counter at self+0x108 (low) / +0x10C (high).
-GT_FUNCTION(0x089A8920u, func_089A8920, Void, (Game &game, u32 self, float seconds)) {
+GT_FUNCTION(0x089A8920u, func_089A8920, Void, (Game &game, Ptr<Object_089A8920> self, float seconds)) {
     const float scaled = psp_mul(seconds, 60.0f);
     u64 amount = 0u;
     {
         Frame frame(game, 0x10u);
         amount = func_08B6F37C(game, scaled);
     }
-    const u32 low = word(game, self + 0x108u);
-    const u32 high = word(game, self + 0x10Cu);
+    const u32 low = self->f108;
+    const u32 high = self->f10C;
     const u32 sum = low + static_cast<u32>(amount);
     const u32 carry = sum < low ? 1u : 0u;
-    put(game, self + 0x108u, sum);
-    put(game, self + 0x10Cu, high + static_cast<u32>(amount >> 32) + carry);
+    self->f108 = sum;
+    self->f10C = high + static_cast<u32>(amount >> 32) + carry;
 }
 
 // Constructor with a float pair (x at +0x24, y at +0x28) and vtable 0x08CCA250; returns the vtable address (left in v0).
-GT_FUNCTION(0x089C3634u, func_089C3634, Word, (Game &game, u32 self, u32 arg, u32 value, float x, float y)) {
+GT_FUNCTION(0x089C3634u, func_089C3634, Word, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value, float x, float y)) {
     return construct_float_pair(game, self, arg, value, x, y);
 }
 
 // Constructor with a float pair (x at +0x24, y at +0x28) and vtable 0x08CCA250.
-GT_FUNCTION(0x089C3684u, func_089C3684, Void, (Game &game, u32 self, u32 arg, u32 value, float x, float y)) {
+GT_FUNCTION(0x089C3684u, func_089C3684, Void, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value, float x, float y)) {
     construct_float_pair(game, self, arg, value, x, y);
 }
 
 // Assigns to self a long object built from src and its words at +0x18 / +0x1C. Returns self.
-GT_FUNCTION(0x08A5DFD0u, func_08A5DFD0, Word, (Game &game, u32 self, u32 src)) {
-    const u32 low = word(game, src + 0x18u);
-    const u32 high = word(game, src + 0x1Cu);
+GT_FUNCTION(0x08A5DFD0u, func_08A5DFD0, Word, (Game &game, Ptr<Object_08A5D750> self, Ptr<Object_08A5DFD0_1> src)) {
+    const u32 low = src->f18;
+    const u32 high = src->f1C;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_long_object(game, temporary, src, low, high); });
 }
 
 // Assigns to self an integer object built from the word at src+0x14. Returns self.
-GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, u32 self, u32 src)) {
-    const u32 value = word(game, src + 0x14u);
+GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<Object_08A8548C> self, Ptr<Object_08A85BF0_1> src)) {
+    const u32 value = src->f14;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_integer_object(game, temporary, value); });
 }
 
 // The graphics library's enable / disable table: a state number maps to a bit of the state block, which func_08B54F54 sets.
 // 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C) themselves; other states touch nothing.
 GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
-    constexpr u32 gu_state = 0x08D6CE00u;
+    constexpr Ptr<Object_08B54F54> gu_state = 0x08D6CE00u;
     const auto set_bit = [&](u32 bit) { return func_08B54F54(game, gu_state, 1u << (bit & 31u)); };
     const auto set_state_flag = [&](u32 byte_offset, u32 flag) {
-        const u32 flags = word(game, gu_state + 0x6Cu) | flag;
-        put8(game, gu_state + byte_offset, 0u);
-        put(game, gu_state + 0x6Cu, flags);
+        const u32 flags = gu_state->f6C | flag;
+        gu_state->f0[byte_offset] = 0u;
+        gu_state->f6C = flags;
         return flags;
     };
     const u32 index = state - 0x64u;

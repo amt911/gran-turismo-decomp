@@ -16,6 +16,7 @@
 //   - 128 bytes or more (after the head) to an address with bit 26 set (VRAM): once 64-byte aligned, the branch
 //     around the block loop still runs `count &= 63` in its delay slot, so the whole 64-byte blocks are never
 //     written and the rest goes right after the aligned head.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
@@ -42,17 +43,19 @@ using namespace structured;
 //   - 128 bytes or more (after the head) to an address with bit 26 set (VRAM): once 64-byte aligned, the branch
 //     around the block loop still runs `count &= 63` in its delay slot, so the whole 64-byte blocks are never
 //     written and the rest goes right after the aligned head.
-GT_FUNCTION(0x08B36018u, gt_libc_memset, Word, (Game &game, u32 dest, u32 value, u32 count)) {
+GT_FUNCTION(0x08B36018u, gt_libc_memset, Word, (Game &game, Ptr<u8> dest, u32 value, u32 count)) {
     const u32 fill = value & 0xFFu;
     u32 remaining = count;
     if (remaining >= 9u) {
-        const u32 head = (0u - dest) & 3u, rest = remaining - head;
-        const u32 aligned = dest + head, lead = (0u - aligned) & 63u;
+        const u32 head = (0u - dest) & 3u;
+        const u32 rest = remaining - head;
+        const u32 aligned = dest + head;
+        const u32 lead = (0u - aligned) & 63u;
         if (rest >= 128u && (((aligned + lead) >> 26u) & 1u) != 0u) remaining -= (rest - lead) & ~63u;
     }
-    for (u32 index = 0u; index < remaining; ++index) put8(game, dest + index, fill);
+    for (u32 index = 0u; index < remaining; ++index) dest[index] = fill;
     // Quirk of the original tail store (see above): one extra byte at dest + count.
-    if (count >= 9u && ((dest + remaining) & 3u) != 0u) put8(game, dest + remaining, fill);
+    if (count >= 9u && ((dest + remaining) & 3u) != 0u) dest[remaining] = fill;
     return dest;
 }
 

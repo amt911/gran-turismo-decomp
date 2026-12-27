@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
 
@@ -24,11 +25,11 @@ u32 draft_08AFB_group(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 
 
 } // namespace
 
-GT_FUNCTION(0x08AFBB50u, func_08AFBB50, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2)) {
+GT_FUNCTION(0x08AFBB50u, func_08AFBB50, Word, (Game &game, Ptr<Object_08AFA88C> self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2)) {
     return draft_08AFB_group(game, self, a1, a2, a3, t0, t1, t2);
 }
 
-GT_FUNCTION(0x08AFBC0Cu, func_08AFBC0C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2)) {
+GT_FUNCTION(0x08AFBC0Cu, func_08AFBC0C, Word, (Game &game, Ptr<Object_08AFA88C> self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2)) {
     return draft_08AFB_group(game, self, a1, a2, a3, t0, t1, t2);
 }
 

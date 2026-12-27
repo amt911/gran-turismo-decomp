@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A85810 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08B0.hpp"
@@ -70,23 +72,23 @@ GT_FUNCTION(0x08A88B74u, func_08A88B74, Word, (Game &game)) {
 }
 
 // Calls self's virtual slot 0x120, then returns the result of 0x08B0C56C(self+0x20) minus (field_13C - field_140).
-GT_FUNCTION(0x08A88D0Cu, func_08A88D0C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A88D0Cu, func_08A88D0C, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     Frame frame(game, 0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    const u32 total = static_cast<u32>(func_08B0C56C(game, self + 0x20u));
-    const u32 used = word(game, self + 0x13Cu) - word(game, self + 0x140u);
+    const u32 total = static_cast<u32>(func_08B0C56C(game, address_of(self->f20)));
+    const u32 used = self->f20.f20.fF8.f4 - word(game, self + 0x140u);
     return total - used;
 }
 
 // Calls self's virtual slot 0x120 and 0x08B0C778(self+0x20), then sets field_14 to 2 and clears field_13C and field_140.
-GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    result = func_08B0C778(game, self + 0x20u);
-    put(game, self + 0x14u, 2u);
+    result = func_08B0C778(game, address_of(self->f20));
+    self->f14 = 2u;
     put(game, self + 0x140u, 0u);
-    put(game, self + 0x13Cu, 0u);
+    self->f20.f20.fF8.f4 = 0u;
     return result;
 }
 
@@ -97,22 +99,22 @@ GT_FUNCTION(0x08A88E40u, func_08A88E40, Word, (Game &game)) {
 
 // Destructor of self: stops it (0x08A88DA4), frees the object at +0x138 when the byte at +0x144 says so, destroys the
 // member at +0x20, releases the reference-counted block behind +0x1C and ends with 0x08A72308.
-GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CCF110u);
+    self->f0 = 0x08CCF110u;
     func_08A88DA4(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {
-        const u32 owned = word(game, self + 0x138u);
+        const Ptr<u8> owned = self->f20.f20.fF8.f0;
         if (owned != 0u) func_08B61FC0(game, owned);
     }
-    func_08B0C808(game, self + 0x20u);
-    const u32 data = word(game, self + 0x1Cu);
+    func_08B0C808(game, address_of(self->f20));
+    const u32 data = self->f1C;
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {  // not the shared empty one
         const s32 count = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) func_08B8542C(game, header);
     }
-    return func_08A72308(game, self);
+    return func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
 }
 
 } // namespace gt::game

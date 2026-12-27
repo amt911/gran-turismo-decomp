@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C3.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
@@ -32,14 +33,14 @@ u32 search_unrolled(u32 first, u32 last, u32 shift, Match matches) {
 } // namespace
 
 // The first word in [first, last) equal to the word at value_address, else last.
-GT_FUNCTION(0x08BB1180u, func_08BB1180, Word, (Game &game, u32 first, u32 last, u32 value_address)) {
-    return search_unrolled(first, last, 2u, [&](u32 element) { return word(game, element) == word(game, value_address); });
+GT_FUNCTION(0x08BB1180u, func_08BB1180, Word, (Game &game, u32 first, u32 last, Ptr<u32> value_address)) {
+    return search_unrolled(first, last, 2u, [&](u32 element) { return word(game, element) == u32(*value_address); });
 }
 
 // The first element of 8 bytes in [first, last) whose word at the offset (word +4 of key) equals the first word of key, else last.
-GT_FUNCTION(0x08C3FC14u, func_08C3FC14, Word, (Game &game, u32 first, u32 last, u32 key)) {
-    const u32 wanted = word(game, key);
-    const u32 offset = word(game, key + 4u);
+GT_FUNCTION(0x08C3FC14u, func_08C3FC14, Word, (Game &game, u32 first, u32 last, Ptr<Object_08C3FC14_2> key)) {
+    const u32 wanted = key->f0;
+    const u32 offset = key->f4;
     return search_unrolled(first, last, 3u, [&](u32 element) { return word(game, element + offset) == wanted; });
 }
 

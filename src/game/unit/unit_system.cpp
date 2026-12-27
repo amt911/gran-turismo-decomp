@@ -11,6 +11,7 @@
 // Modding: this is where a mod adds a unit (a new text and factor) or changes which units a language gets
 // (the table behind set_unit_system_by_language). Keep the original behaviour for the differential gate and
 // make such changes opt-in.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -87,14 +88,14 @@ u32 set_argument(Game &game, u32 argc, u32 argv) {
 } // namespace
 
 // MUnit::GetUnitOfPower (0x08A26498): the text of the power unit of `units`.
-GT_FUNCTION(0x08B48C30u, UnitSystem_get_unit_of_power, Word, (Game &game, u32 units)) {
+GT_FUNCTION(0x08B48C30u, UnitSystem_get_unit_of_power, Word, (Game &game, Ptr<Object_08B48C30> units)) {
     const u32 unit = View<UnitSystem>(game.rt.memory(), units).power();
     return unit < 7u ? kPowerTexts[unit] : kTextPowerFallback;
 }
 
 // MUnit::GetPowerForDisplay (0x08A25B9C): PS to HP/BHP (units 1, 2) or kW (unit 4); the others are metric
 // horsepower and stay as they are.
-GT_FUNCTION(0x08B48F04u, UnitSystem_get_power_for_display, Float, (Game &game, u32 units, float power)) {
+GT_FUNCTION(0x08B48F04u, UnitSystem_get_power_for_display, Float, (Game &game, Ptr<Object_08B48C30> units, float power)) {
     const s32 unit = signed_of(View<UnitSystem>(game.rt.memory(), units).power());
     if (unit > 0 && unit < 3) return psp_mul(power, kHorsepowerPerPs);
     if (unit == 4) return psp_mul(power, kKilowattPerPs);
@@ -178,7 +179,7 @@ GT_FUNCTION(0x08B49414u, UnitSystem_set_unit_system_by_language, Void, (Game &ga
 }
 
 // The index of the language whose name is `name` (strcmp against the 14 names), or -1.
-GT_FUNCTION(0x08B497A0u, UnitSystem_get_language_index, Word, (Game &game, u32 name)) {
+GT_FUNCTION(0x08B497A0u, UnitSystem_get_language_index, Word, (Game &game, Ptr<u8> name)) {
     Frame frame(game, 0x20u);
     for (u32 i = 0u; i < kLanguageCount; ++i) {
         if (static_cast<u32>(gt_libc_strcmp(game, word(game, kLanguageNames + 8u * i), name)) == 0u) return i;

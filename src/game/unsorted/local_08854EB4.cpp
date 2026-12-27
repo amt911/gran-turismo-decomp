@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,22 +27,22 @@ void release_string_018(Game &game, u32 text) {
 
 // Script binding setup of the class object: names it, keeps a weak reference to the class at +0x38 and registers
 // its attributes and methods.
-GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = word(game, word(game, object) + 0x108u);
+    const u32 set_name = object->f0->f108;
     func_08B85EB8(game, name, 0x08C9E188u, frame.at(1u));
     call_pointer(game, set_name, {object, name});
     release_string_018(game, name);
 
-    const u32 parent = func_08A76A94(game);
+    const Ptr<Object_08808D54> parent = func_08A76A94(game);
     if (parent != 0u) gt_core_object_retain_weak(game, parent);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, parent);
 
-    const auto method = [&](u32 label, u32 handler) { func_08B87108(game, object, label, handler); };
-    const auto accessor = [&](u32 label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
+    const auto method = [&](Ptr<u8> label, u32 handler) { func_08B87108(game, object, label, handler); };
+    const auto accessor = [&](Ptr<u8> label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
 
     func_08B8850C(game, object, 0x08CF6F14u, 0x08855698u);
     func_08B8A004(game, object, 0x08CF6F24u, 0x08858090u);

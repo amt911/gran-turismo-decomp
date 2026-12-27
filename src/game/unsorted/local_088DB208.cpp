@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,15 +21,15 @@ using namespace structured;
 
 // Compares the 64-bit value in the block at self+0x130 (low +0x38, high +0x3C) with 1000 times the signed byte
 // at self+offset+0x78, via func_088D9C70; returns a nonzero difference only when the value is below the sum.
-GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, u32 self, u32 offset)) {
+GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 offset)) {
     Frame frame(game, 0x20u);
-    const u32 block = word(game, self + 0x130u);
-    const u32 storedLow = word(game, block + 0x38u);
-    const u32 storedHigh = word(game, block + 0x3Cu);
-    const u32 entry = offset + self;
+    const Ptr<Object_088DC180> block = word(game, self + 0x130u);
+    const u32 storedLow = block->f38;
+    const u32 storedHigh = block->f3C;
+    const Ptr<Object_088DB208_entry> entry = offset + self;
     u32 difference = 0u;
     if ((storedLow | storedHigh) != 0u) {
-        const u32 factor = static_cast<u32>(s8_at(game, entry + 0x78u));
+        const u32 factor = static_cast<u32>(entry->f78);
         if (factor != 0xFFFFFFFFu) {
             low_word_before(game, 0xFFFFFFFFu);
             high_word_before(game, factor);
@@ -48,7 +52,7 @@ GT_FUNCTION(0x088DB208u, func_088DB208, Word, (Game &game, u32 self, u32 offset)
 
 // Gets a 64-bit base from func_08B2E05C, adds the index trunc(red*1000)*1000 to it, stores the pair at
 // object+0x280/+0x284, and stores trunc(green*255) and trunc(blue*255) at +0x288/+0x28C; returns blue.
-GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, u32 object, float red, float green, float blue)) {
+GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> object, float red, float green, float blue)) {
     Frame frame(game, 0x20u);
     const u64 base = func_08B2E05C(game);
     const u32 baseLow = static_cast<u32>(base);
@@ -63,10 +67,10 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, u32 object, float red
     const u32 low = baseLow + offset;
     const u32 carry = low < baseLow ? 1u : 0u;
     const u32 high = baseHigh + (static_cast<s32>(offset) < 0 ? 0xFFFFFFFFu : 0u) + carry;
-    put(game, object + 0x28Cu, static_cast<u32>(blueByte) & 0xFFu);
-    put(game, object + 0x280u, low);
-    put(game, object + 0x284u, high);
-    put(game, object + 0x288u, static_cast<u32>(greenByte) & 0xFFu);
+    object->f28C = static_cast<u32>(blueByte) & 0xFFu;
+    object->f280 = low;
+    object->f284 = high;
+    object->f288 = static_cast<u32>(greenByte) & 0xFFu;
     return static_cast<u32>(blueByte) & 0xFFu;
 }
 
@@ -76,7 +80,7 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, u32 object, float red
 GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
     Frame frame(game, 0x30u);
     func_08AB2D80(game, frame.at(8u), source);
-    const u32 object = word(game, frame.at(8u));
+    const Ptr<Object_08A70D40> object = word(game, frame.at(8u));
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB3330(game, frame.at(0xCu), object);
     gt_core_holder_destroy(game, frame.at(8u));
@@ -94,32 +98,32 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
 // strcasecmp: folds bytes through the ctype table at 0x08C96BD9 while equal and nonzero, then returns
 // fold(first) - fold(second) in v0 and the last second byte + 0x20 in v1.
 GT_FUNCTION(0x08B7B8C4u, func_08B7B8C4, DoubleWord, (Game &game, u32 first, u32 second)) {
-    constexpr u32 table = 0x08C96BD9u;
-    u32 c1 = u8_at(game, first);
+    constexpr Ptr<u8> table = 0x08C96BD9u;
+    u32 c1 = *Ptr<u8>{first};
     u32 c2;
     const auto fold_signed = [&](u32 byte) {
         const u32 extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte)));
-        return (u8_at(game, table + extended) & 1u) != 0u ? extended + 0x20u : extended;
+        return (table[extended] & 1u) != 0u ? extended + 0x20u : extended;
     };
     if (static_cast<s8>(c1) == 0) {
-        c2 = u8_at(game, second);
+        c2 = *Ptr<u8>{second};
     } else {
         for (;;) {
-            c2 = u8_at(game, second);
+            c2 = *Ptr<u8>{second};
             const u32 folded1 = fold_signed(c1);
             const u32 folded2 = fold_signed(c2);
             ++first;
             ++second;
             if (folded1 != folded2) break;
-            c1 = u8_at(game, first);
+            c1 = *Ptr<u8>{first};
             if (static_cast<s8>(c1) == 0) {
-                c2 = u8_at(game, second);
+                c2 = *Ptr<u8>{second};
                 break;
             }
         }
     }
     const auto fold = [&](u32 byte) {
-        return (u8_at(game, table + byte) & 1u) != 0u ? byte + 0x20u : byte;
+        return (table[byte] & 1u) != 0u ? byte + 0x20u : byte;
     };
     return pair(fold(c1) - fold(c2), c2 + 0x20u);
 }

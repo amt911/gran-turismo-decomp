@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -19,37 +22,37 @@ u32 current_object(Game &game, u32 list) {
 
 } // namespace
 
-GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, u32 list)) {
+GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Object_08A61018_1> list)) {
     Frame frame(game, 0x30u);
-    const u32 sentinel = list + 0x18u;
+    const Ptr<Object_089613A8> sentinel = address_of(list->f18);
     const u32 slot = list + 0x14u;
     func_08A76AA0(game, result);
-    u32 node = word(game, sentinel);
+    Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->f0);
     while (node != sentinel) {
         if (slot != node + 8u) {
-            gt_core_holder_reset(game, slot, word(game, node + 8u));
-            node = word(game, sentinel);
+            gt_core_holder_reset(game, slot, node->f8.f0[0u]);
+            node = pointer_cast<Object_08A61018_node>(sentinel->f0);
         }
-        func_08B5C094(game, node);
-        gt_core_holder_destroy(game, node + 8u);
+        func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
+        gt_core_holder_destroy(game, address_of(node->f8));
         func_08A5BC54(game, node);
-        const u32 state = func_08A63F1C(game, current_object(game, list), 0u);
+        const Ptr<Object_08A61584> state = func_08A63F1C(game, current_object(game, list), 0u);
         if (state == 1u) {
-            const u32 text = func_08A6158C(game, current_object(game, list));
-            if (result != text) gt_core_holder_reset(game, result, word(game, text));
+            const Ptr<Object_08A61018_text> text = func_08A6158C(game, current_object(game, list));
+            if (result != text) gt_core_holder_reset(game, result, text->f0);
         } else if (state == 0u) {
-            const u32 text = func_08A615C4(game, current_object(game, list));
-            if (result != text) gt_core_holder_reset(game, result, word(game, text));
+            const Ptr<Object_08A615C4_result> text = func_08A615C4(game, current_object(game, list));
+            if (result != text) gt_core_holder_reset(game, result, text->f0);
         } else if (state == 2u) {
             const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
             if (fresh + 8u != 0u) func_08A61BD0(game, fresh + 8u, slot);
-            func_08B5C078(game, fresh, sentinel);
-            const u32 object = current_object(game, list);
+            func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08A61018_fresh>(fresh)), sentinel);
+            const Ptr<Object_08A61584> object = current_object(game, list);
             func_08A76AA0(game, frame.at(0));
             func_08A61E3C(game, object, frame.at(0));
             gt_core_holder_destroy(game, frame.at(0));
         }
-        node = word(game, sentinel);
+        node = pointer_cast<Object_08A61018_node>(sentinel->f0);
     }
 }
 

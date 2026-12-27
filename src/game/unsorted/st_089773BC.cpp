@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089773BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/089D.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -45,30 +49,30 @@ using namespace structured;
 using namespace st_089773BC;
 
 // Stores a byte in the two-wide byte grid at +0x154 of the object: (object, row, column, value).
-GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, u32 grid, u32 row, u32 column, u32 a3)) {
+GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, u32 a3)) {
     put8(game, row * 2u + grid + column + 0x154u, a3);
 }
 
 // Returns the unsigned word at +0x1B0 of the object as a float divided by 60.
-GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, u32 a0)) {
-    const u32 ticks = word(game, a0 + 0x1B0u);
+GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, Ptr<Object_089775D8> a0)) {
+    const u32 ticks = a0->f1B0;
     return static_cast<float>(ticks) / 60.0f;
 }
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, runs its
 // virtual +0x16C with the float argument.
-GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<Object_08977674> self, float value)) {
     u32 target;
     u32 method;
     {
         Frame frame(game, 0x20u);
-        const u32 busy = u8_at(game, self + 0x1B4u);
+        const u32 busy = self->f1B4;
         if (busy != 0u) return busy;
-        target = func_08977260(game, self);
-        const u32 enabled = u8_at(game, target + 0x6Eu);
+        target = func_08977260(game, pointer_cast<Object_08977260>(self));
+        const u32 enabled = Ptr<Object_0897767C_target>(target)->f6E;
         if (enabled == 0u) return enabled;
-        const u32 table = word(game, target);
-        method = word(game, table + 0x16Cu);
+        const Ptr<Object_0897767C_table> table = Ptr<Object_0897767C_target>(target)->f0;
+        method = table->f16C;
         low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
@@ -80,42 +84,42 @@ GT_FUNCTION(0x08977754u, func_08977754, Void, (Game &game)) {
 }
 
 // Counts the nonzero words among the four at +0x19C of the object.
-GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, u32 a0)) {
-    const u32 slots = a0 + 0x19Cu;
+GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> a0)) {
+    const Ptr<u32> slots = address_of(a0->f19C);
     u32 used = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
-        if (word(game, slots + index * 4u) != 0u) ++used;
+        if (slots[index] != 0u) ++used;
     }
     return used;
 }
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, passes it
 // and the float argument to 0x089AA708.
-GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> self, float value)) {
     u32 target;
     {
         Frame frame(game, 0x20u);
-        const u32 busy = u8_at(game, self + 0x1B4u);
+        const u32 busy = self->f1B4;
         if (busy != 0u) return;
-        target = func_08977260(game, self);
-        if (u8_at(game, target + 0x6Eu) == 0u) return;
+        target = func_08977260(game, pointer_cast<Object_08977260>(self));
+        if (Ptr<Object_089A8920>(target)->f6E == 0u) return;
     }
     func_089AA708(game, target, value);
 }
 
 // As 0x08977790, but through the target's virtual +0x168.
-GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> self, float value)) {
     u32 target;
     u32 method;
     {
         Frame frame(game, 0x20u);
-        const u32 busy = u8_at(game, self + 0x1B4u);
+        const u32 busy = self->f1B4;
         if (busy != 0u) return busy;
-        target = func_08977260(game, self);
-        const u32 enabled = u8_at(game, target + 0x6Eu);
+        target = func_08977260(game, pointer_cast<Object_08977260>(self));
+        const u32 enabled = Ptr<Object_089777E0_target>(target)->f6E;
         if (enabled == 0u) return enabled;
-        const u32 table = word(game, target);
-        method = word(game, table + 0x168u);
+        const Ptr<Object_089777E0_table> table = Ptr<Object_089777E0_target>(target)->f0;
+        method = table->f168;
         low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
@@ -129,16 +133,16 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
     const u32 result_slot = frame.at(0u);
     const u32 list_slot = frame.at(0x28u);
     func_08978000(game, source_slot, a1);
-    const u32 source = word(game, source_slot);
+    const Ptr<Object_089772F4> source = word(game, source_slot);
     if (source == 0u) gt_core_null_object_check(game);
     func_089772F4(game, source, frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u));
     func_08A98C1C(game, list_slot, 4u);
 
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 list = word(game, list_slot);
+        const Ptr<Object_089795AC_list> list = word(game, list_slot);
         const float number = float_at(game, frame.at(0x18u + index * 4u));
         const u32 number_slot = frame.at(0x10u - index * 4u);
-        const u32 element = word(game, list + 0x14u) + index * 4u;
+        const u32 element = list->f14 + index * 4u;
         adhoc_new_float_object(game, number_slot, number);
         if (element != number_slot) gt_core_holder_reset(game, element, word(game, number_slot));
         gt_core_holder_destroy(game, number_slot);
@@ -153,7 +157,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
 
 // When the third argument is positive, takes the source of the second argument, reads a value from it with 0x089797C0 (fourth
 // argument) and stores it as an integer object in the holder `out` (first argument).
-GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 a1, s32 count, u32 key)) {
+GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_089797C0_1> key)) {
     Frame frame(game, 0x30u);
     const u32 source_slot = frame.at(0u);
     const u32 number_slot = frame.at(4u);
@@ -175,46 +179,46 @@ GT_FUNCTION(0x0897A238u, func_0897A238, Word, (Game &game)) {
 
 // Spawns the effects of one cell of the grid: (grid, row, column, effect source). The cell's current kind (0x08977904) and its
 // next one (0x089773A8) pick the table words; returns 1 when an effect was added, else 0.
-GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, u32 grid, u32 row, u32 column, u32 effect)) {
+GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, Ptr<Object_08809BB0_1> effect)) {
     Frame frame(game, 0x60u);
-    if (u8_at(game, grid + 0x203u) != 0u && u8_at(game, grid + 0x202u) != 0u && column == 1u) {
+    if (grid->f203 != 0u && grid->f202 != 0u && column == 1u) {
         return 0u;
     }
     func_089AA95C(game, effect, frame.at(0x18u), frame.at(0x1Cu));
-    const u32 state = func_089AAC8C(game, effect);
+    const Ptr<Object_08968668> state = func_089AAC8C(game, effect);
     if (state == 0u) {
         return 0u;
     }
     const u32 width = (word(game, state + 0x138u) & 0x20u) != 0u ? 8u : 4u;
     const s32 current = signed_of(func_08977904(game, grid, row, column, width));
     const s32 next = signed_of(func_089773A8(game, grid, row, column));
-    const u32 cell = row * 2u + grid + column + 0x14Au;
+    const Ptr<u8> cell = row * 2u + grid + column + 0x14Au;
 
     if (current < 0) {
-        if (u8_at(game, cell) != 0u || next < 0) {
+        if (*cell != 0u || next < 0) {
             return 0u;
         }
-        const u32 object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
-        put(game, object, 0x08CC9888u);
+        const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+        object->f0 = 0x08CC9888u;
         put(game, frame.at(0u), object);
         append_effect_765(game.rt, game.ctx, grid, frame.at(0xCu), frame.at(0u));
     } else {
         u32 added = 0u;
         if (next >= 0 && current != next) {
-            const u32 object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
-            put(game, object, 0x08CC9888u);
+            const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+            object->f0 = 0x08CC9888u;
             put(game, frame.at(8u), object);
             append_effect_765(game.rt, game.ctx, grid, frame.at(0x14u), frame.at(8u));
-            put8(game, cell, 1u);
+            *cell = 1u;
             added = 1u;
         }
-        const u32 mark = u8_at(game, cell);
+        const u32 mark = *cell;
         if (mark == 0u) {
             return added;
         }
-        const u32 object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
-        put(game, object, 0x08CC9758u);
-        put8(game, object + 0x3Cu, mark < 2u ? 0u : 1u);
+        const Ptr<Object_089D549C> object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
+        object->f0 = 0x08CC9758u;
+        object->f3C = mark < 2u ? 0u : 1u;
         put(game, frame.at(4u), object);
         append_effect_765(game.rt, game.ctx, grid, frame.at(0x10u), frame.at(4u));
     }

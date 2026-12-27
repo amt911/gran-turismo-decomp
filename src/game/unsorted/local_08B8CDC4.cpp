@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
@@ -76,11 +77,11 @@ void invoke_member_void(Game &game, u32 invoker, u32 a1, u32 value_argument, u32
 
 } // namespace
 
-GT_FUNCTION(0x08B8CDC4u, func_08B8CDC4, Void, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08B8CDC4u, func_08B8CDC4, Void, (Game &game, Ptr<Object_08B8CDC4> invoker, Ptr<Object_08B8CDC4_1> a1, u32 value_argument)) {
     invoke_member_void(game, invoker, a1, value_argument, 0x08B8C5D4u, true);
 }
 
-GT_FUNCTION(0x08BF2A78u, func_08BF2A78, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08BF2A78u, func_08BF2A78, Word, (Game &game, Ptr<Object_08BF2A78> invoker, Ptr<Object_08BF2A78_1> a1, u32 value_argument)) {
     return invoke_member(game, invoker, a1, value_argument, 0x08B8C590u, false);
 }
 

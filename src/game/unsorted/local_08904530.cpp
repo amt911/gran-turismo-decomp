@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0890.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/game/typed.hpp"
 
@@ -20,7 +21,7 @@ u32 call_keeping_results(Game &game, u32 target, std::initializer_list<u32> argu
 // Walks a tree of axis splits along a segment (origin + t * direction, t in [tmin, tmax]) with an explicit stack of
 // 0x2C-byte entries at sp+0x38: tmin, tmax, node, leaf index, level, 6-float box (3 lows, 3 highs). v0 = 1 as soon as
 // a leaf's callee answers non-zero, else 0.
-GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u32 box, u32 ray)) {
+GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, Ptr<Object_08904530> self, u32 user, Ptr<Object_08904530_2> box, Ptr<Object_08904530_3> ray)) {
     Frame frame(game, 0x600u);
     const u32 sp = frame.at(0u);
 
@@ -28,14 +29,14 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
         return 0u;
     }
     float start = float_at(game, sp);
-    const u32 levels = static_cast<u32>(u16_at(game, self + 0x4Cu)) - 1u;
+    const u32 levels = static_cast<u32>(self->f4C) - 1u;
     if (start < 0.0f) start = 0.0f;
-    const u32 bound5 = word(game, box + 0x14u);
-    const u32 bound1 = word(game, box + 0x4u);
-    const u32 bound2 = word(game, box + 0x8u);
-    const u32 bound3 = word(game, box + 0xCu);
-    const u32 bound4 = word(game, box + 0x10u);
-    const u32 bound0 = word(game, box);
+    const u32 bound5 = box->f14;
+    const u32 bound1 = box->f4;
+    const u32 bound2 = box->f8;
+    const u32 bound3 = box->fC;
+    const u32 bound4 = box->f10;
+    const u32 bound0 = box->f0;
     put_float(game, sp + 0x38u, start);
     const u32 end = word(game, sp + 4u);
     put(game, sp + 0x48u, levels);
@@ -53,20 +54,20 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
     do {
         --depth;
         u32 top = static_cast<u32>(depth) * 0x2Cu;
-        const u32 popped = sp + top;
-        const float tmin = float_at(game, popped + 0x38u);
+        const Ptr<Object_08904530_popped> popped = sp + top;
+        const float tmin = popped->f38;
         put_float(game, sp, tmin);
-        float tmax = float_at(game, popped + 0x3Cu);
+        float tmax = popped->f3C;
         put_float(game, sp + 4u, tmax);
-        u32 node = word(game, popped + 0x40u);
-        s32 level = static_cast<s32>(word(game, popped + 0x48u));
-        u32 leaf = word(game, popped + 0x44u);
-        const u32 high2 = word(game, popped + 0x60u);
-        const u32 low0 = word(game, popped + 0x4Cu);
-        const u32 low1 = word(game, popped + 0x50u);
-        const u32 low2 = word(game, popped + 0x54u);
-        const u32 high0 = word(game, popped + 0x58u);
-        const u32 high1 = word(game, popped + 0x5Cu);
+        u32 node = popped->f40;
+        s32 level = static_cast<s32>(popped->f48);
+        u32 leaf = popped->f44;
+        const u32 high2 = popped->f60;
+        const u32 low0 = popped->f4C;
+        const u32 low1 = popped->f50;
+        const u32 low2 = popped->f54;
+        const u32 high0 = popped->f58;
+        const u32 high1 = popped->f5C;
         put(game, sp + 0x20u, low0);
         put(game, sp + 0x24u, low1);
         put(game, sp + 0x28u, low2);
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
         put(game, sp + 0x34u, high2);
 
         while (level >= 0) {
-            const u32 packed = u8_at(game, word(game, self + 0x80u) + node);
+            const u32 packed = self->f80[node];
             const float steps = static_cast<float>(static_cast<s32>(packed & 0x3Fu));
             const u32 axis = (packed >> 6) << 2;
             const float high = float_at(game, sp + axis + 0x2Cu);
@@ -93,7 +94,10 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
             const u32 span = 1u << (static_cast<u32>(level) & 31u);
             const u32 next_level = static_cast<u32>(level) - 1u;
             const u32 twice = leaf << 1;
-            u32 near_node, far_node, near_leaf, far_leaf;
+            u32 near_node;
+            u32 far_node;
+            u32 near_leaf;
+            u32 far_leaf;
             bool descending;
             if (0.0f < distance) {
                 near_node = node + 1u;
@@ -128,25 +132,25 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
                 leaf = far_leaf;
             } else {
                 // Both: push the far side, continue with the near one.
-                const u32 entry = sp + top;
-                const u32 saved_box = sp + top + 0x4Cu;
-                put_float(game, entry + 0x3Cu, tmax);
-                put_float(game, entry + 0x38u, t);
-                put(game, entry + 0x40u, far_node);
-                put(game, entry + 0x44u, far_leaf);
-                put(game, entry + 0x48u, next_level);
+                const Ptr<Object_08904530_entry> entry = sp + top;
+                const Ptr<Object_08904530_saved_box> saved_box = sp + top + 0x4Cu;
+                entry->f3C = tmax;
+                entry->f38 = t;
+                entry->f40 = far_node;
+                entry->f44 = far_leaf;
+                entry->f48 = next_level;
                 const u32 first = word(game, sp + 0x20u);
                 const u32 fourth = word(game, sp + 0x2Cu);
-                put(game, saved_box, first);
-                put(game, saved_box + 0xCu, fourth);
+                saved_box->f0 = first;
+                saved_box->fC = fourth;
                 const u32 second = word(game, sp + 0x24u);
                 const u32 fifth = word(game, sp + 0x30u);
-                put(game, saved_box + 0x4u, second);
-                put(game, saved_box + 0x10u, fifth);
+                saved_box->f4 = second;
+                saved_box->f10 = fifth;
                 const u32 third = word(game, sp + 0x28u);
                 const u32 sixth = word(game, sp + 0x34u);
-                put(game, saved_box + 0x8u, third);
-                put(game, saved_box + 0x14u, sixth);
+                saved_box->f8 = third;
+                saved_box->f14 = sixth;
                 if (descending) {
                     put_float(game, sp + axis + 0x20u, split);
                     put_float(game, axis + saved_box + 0xCu, split);
@@ -164,18 +168,18 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, u32 self, u32 user, u
             level = static_cast<s32>(next_level);
         }
 
-        const float dx = float_at(game, ray + 0xCu);
-        const float dy = float_at(game, ray + 0x10u);
-        const float dz = float_at(game, ray + 0x14u);
+        const float dx = ray->fC;
+        const float dy = ray->f10;
+        const float dz = ray->f14;
         float exit_x = hot::psp_mul(dx, tmax);
         float exit_y = hot::psp_mul(tmax, dy);
         float entry_x = hot::psp_mul(tmin, dx);
         float exit_z = hot::psp_mul(tmax, dz);
         float entry_y = hot::psp_mul(tmin, dy);
         float entry_z = hot::psp_mul(tmin, dz);
-        const float ox = float_at(game, ray);
-        const float oy = float_at(game, ray + 4u);
-        const float oz = float_at(game, ray + 8u);
+        const float ox = ray->f0;
+        const float oy = ray->f4;
+        const float oz = ray->f8;
         exit_x = ox + exit_x;
         exit_y = oy + exit_y;
         exit_z = oz + exit_z;

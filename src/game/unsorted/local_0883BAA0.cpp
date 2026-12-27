@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
@@ -181,9 +182,9 @@ GT_FUNCTION(0x08A3119Cu, MNetworkInterface_getConfig, Void, (Game &game, u32 des
 
 // Quantises the float at a0+0x40, truncated to an int n (result in v0): n >= 601 to a multiple of 60, 61..600 to a
 // multiple of 10, 31..60 to a multiple of 5, below 31 unchanged. Each divide is the asm's mult/mfhi/sra with the sign fix.
-GT_FUNCTION(0x08A38B2Cu, func_08A38B2C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A38B2Cu, func_08A38B2C, Word, (Game &game, Ptr<Object_08A38B2C> a0)) {
     float kept_f0 = 0.0f;
-    kept_f0 = float_at(game, a0 + 0x40u);
+    kept_f0 = a0->f40;
     const s32 n = trunc_w_s(kept_f0);
     const u32 sign = static_cast<u32>(n >> 31);
     const auto mulhi = [](s32 a, u32 magic) -> u32 {
@@ -213,36 +214,36 @@ GT_FUNCTION(0x08A89E08u, func_08A89E08, Void, (Game &game, u32 destination)) {
     assign_string_from(game, destination, 0x08C8F614u, 0x08A89DA8u);
 }
 
-GT_FUNCTION(0x08BAD614u, func_08BAD614, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAD614u, func_08BAD614, Word, (Game &game, Ptr<Object_08BAD540> self)) {
     return release_shared_member(game, self, 0xCu, 0x08CC2530u, 0x08CC2548u);
 }
 
 // Destructor body: vtable -> 0x08CC2FA8; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
-GT_FUNCTION(0x08BB0360u, func_08BB0360, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB0360u, func_08BB0360, Word, (Game &game, Ptr<Object_08BAED0C> self)) {
     return release_shared_member(game, self, 0x14u, 0x08CC2FA8u, 0x08CBF488u);
 }
 
 // Destructor body: vtable -> 0x08CC2F90; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
-GT_FUNCTION(0x08BB04B4u, func_08BB04B4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB04B4u, func_08BB04B4, Word, (Game &game, Ptr<Object_08BAEEBC> self)) {
     return release_shared_member(game, self, 0x14u, 0x08CC2F90u, 0x08CBF488u);
 }
 
 // Destructor body: vtable -> 0x08CC51D0; releases the shared object at +0x8 (virtual +8, then virtual +0x8 at zero counts); vtable -> 0x08CC2548.
-GT_FUNCTION(0x08BC0554u, func_08BC0554, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC0554u, func_08BC0554, Word, (Game &game, Ptr<Object_08BBD154> self)) {
     return release_shared_member(game, self, 0x8u, 0x08CC51D0u, 0x08CC2548u);
 }
 
 // Destructor body: vtable -> 0x08CC4388; releases the shared object at +0x8 (virtual +8, then virtual +0x8 at zero counts); vtable -> 0x08CC2548.
-GT_FUNCTION(0x08BC06A8u, func_08BC06A8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC06A8u, func_08BC06A8, Word, (Game &game, Ptr<Object_08BBD210> self)) {
     return release_shared_member(game, self, 0x8u, 0x08CC4388u, 0x08CC2548u);
 }
 
 // Destructor body: vtable -> 0x08CC52B8; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
-GT_FUNCTION(0x08BC7138u, func_08BC7138, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC7138u, func_08BC7138, Word, (Game &game, Ptr<Object_08BC1FE8> self)) {
     return release_shared_member(game, self, 0x14u, 0x08CC52B8u, 0x08CBF488u);
 }
 
-GT_FUNCTION(0x08BC77F4u, func_08BC77F4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC77F4u, func_08BC77F4, Word, (Game &game, Ptr<Object_08BC207C> self)) {
     return release_shared_member(game, self, 0x14u, 0x08CC5258u, 0x08CBF488u);
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0898.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
@@ -24,29 +26,29 @@ static void release_string_059(Game &game, u32 slot, u32 scratch) {
 
 // Script-binding setup of the class object `self`: names it, stores a new weak reference at +0x38, then registers its
 // members (name in rodata, handler in the code).
-GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x40u);
     const u32 name_slot = frame.at(4u);
-    const u32 name_method = word(game, word(game, self) + 0x108u);
+    const u32 name_method = self->f0->f108;
     func_08B85EB8(game, name_slot, 0x08CA39F0u, frame.at(1u));
     call_pointer(game, name_method, {self, name_slot});
     release_string_059(game, name_slot, frame.at(0x0u));
 
-    const u32 object = func_08965B18(game);
+    const Ptr<Object_08808D54> object = func_08965B18(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
 
-    const auto bind = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
-    const auto bind_pair = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto bind = [&](Ptr<u8> name, u32 handler) { func_08B87108(game, self, name, handler); };
+    const auto bind_pair = [&](Ptr<u8> name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
     // Two 8-byte constants are copied to the frame and registered by address.
-    const auto bind_values = [&](u32 function, u32 name, u32 first_source, u32 first_offset, u32 second_source,
+    const auto bind_values = [&](u32 function, u32 name, Ptr<Object_08989B34_first_source_bind_values> first_source, u32 first_offset, Ptr<Object_08989B34_second_source_bind_values> second_source,
                                  u32 second_offset) {
-        const u32 first_high = word(game, first_source + 4u);
-        const u32 second_high = word(game, second_source + 4u);
-        const u32 first_low = word(game, first_source);
-        const u32 second_low = word(game, second_source);
+        const u32 first_high = first_source->f4;
+        const u32 second_high = second_source->f4;
+        const u32 first_low = first_source->f0;
+        const u32 second_low = second_source->f0;
         const u32 first = frame.at(first_offset);
         const u32 second = frame.at(second_offset);
         put(game, first, first_low);

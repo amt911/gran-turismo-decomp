@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B859C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -23,31 +24,33 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
     if (value != 0xFFFFu) {
         return 0xFFFFu;
     }
-    const u32 low = word(game, 0x08D75F48u), high = word(game, 0x08D75F4Cu);
+    const u32 low = word(game, 0x08D75F48u);
+    const u32 high = word(game, 0x08D75F4Cu);
     const u32 next_low = low + 1u;
     const u32 next_high = (next_low < low ? 1u : 0u) + high;
     put(game, 0x08D75F48u, next_low);
     put(game, 0x08D75F4Cu, next_high);
     if (next_low == 1u && next_high == 0u) {
-        const u32 guard = 0x08D75F50u;
-        if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            const u32 block = 0x08D75F5Cu;
+        const Ptr<s8> guard = 0x08D75F50u;
+        if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            const Ptr<Object_088BA30C_block> block = 0x08D75F5Cu;
             const u32 table = 0x08D75F68u;
-            put(game, block + 0x18u, 0x1001u);
-            put(game, block + 0xCu, table);
-            put(game, block + 0x10u, 0u);
-            put(game, block + 0x4u, 0u);
-            put(game, block + 0x8u, 0u);
-            put(game, block + 0x14u, table);
-            put(game, block + 0x1Cu, 0u);
-            put(game, block + 0x20u, 0u);
-            put(game, block + 0x24u, 0u);
-            put(game, block, 0u);
-            func_08B64494(game, guard);
+            block->f18 = 0x1001u;
+            block->fC = table;
+            block->f10 = 0u;
+            block->f4 = 0u;
+            block->f8 = 0u;
+            block->f14 = table;
+            block->f1C = 0u;
+            block->f20 = 0u;
+            block->f24 = 0u;
+            block->f0 = 0u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
             func_08B77B1C(game, 0x088B8234u);
         }
     }
-    const u32 low_again = word(game, 0x08D75F88u), high_again = word(game, 0x08D75F8Cu);
+    const u32 low_again = word(game, 0x08D75F88u);
+    const u32 high_again = word(game, 0x08D75F8Cu);
     const u32 next_low_again = low_again + 1u;
     const u32 next_high_again = (next_low_again < low_again ? 1u : 0u) + high_again;
     put(game, 0x08D75F88u, next_low_again);

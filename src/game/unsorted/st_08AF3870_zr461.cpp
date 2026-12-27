@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF3870 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -34,14 +35,18 @@ static void look_at_zr461(Runtime &rt, AllegrexContext &ctx, u32 view, u32 eye, 
 // Copies the 0x3C-byte record a callee built to result: three blocks of four words, then the last three.
 static void copy_record_zr461(Runtime &rt, u32 result, u32 record) {
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-        const u32 first = word(rt, record + offset), second = word(rt, record + offset + 4u);
-        const u32 third = word(rt, record + offset + 8u), fourth = word(rt, record + offset + 12u);
+        const u32 first = word(rt, record + offset);
+        const u32 second = word(rt, record + offset + 4u);
+        const u32 third = word(rt, record + offset + 8u);
+        const u32 fourth = word(rt, record + offset + 12u);
         put(rt, result + offset, first);
         put(rt, result + offset + 4u, second);
         put(rt, result + offset + 8u, third);
         put(rt, result + offset + 12u, fourth);
     }
-    const u32 last = word(rt, record + 0x38u), head = word(rt, record + 0x30u), middle = word(rt, record + 0x34u);
+    const u32 last = word(rt, record + 0x38u);
+    const u32 head = word(rt, record + 0x30u);
+    const u32 middle = word(rt, record + 0x34u);
     put(rt, result + 0x38u, last);
     put(rt, result + 0x30u, head);
     put(rt, result + 0x34u, middle);
@@ -59,14 +64,14 @@ using namespace st_08AF3870_zr461;
 
 // Calls 0x08B0F570(record, value1, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a2, then copies the
 // 0x3C-byte record (built at frame+0x10) to result and returns result.
-GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value1, u32 pair, u32 a3)) {
+GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value1, Ptr<Object_08B0FC00_2> pair, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), word(game, pair));
-    put(game, frame.at(0xCu), word(game, pair + 4u));
+    put(game, frame.at(8u), pair->f0);
+    put(game, frame.at(0xCu), pair->f4);
     func_08B0F570(game, frame.at(0x10u), value1, frame.at(0u), flag);
     copy_record_zr461(game, result, frame.at(0x10u));
     return result;
@@ -74,14 +79,14 @@ GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value
 
 // Calls 0x08B0F4E0(record, value1, value2, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a3, then
 // copies the 0x3C-byte record (built at frame+0x10) to result and returns result.
-GT_FUNCTION(0x08B0FCA4u, func_08B0FCA4, Word, (Game &game, u32 result, u32 value1, u32 value2, u32 pair, u32 a4)) {
+GT_FUNCTION(0x08B0FCA4u, func_08B0FCA4, Word, (Game &game, u32 result, u32 value1, u32 value2, Ptr<Object_08B0FCA4_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), word(game, pair));
-    put(game, frame.at(0xCu), word(game, pair + 4u));
+    put(game, frame.at(8u), pair->f0);
+    put(game, frame.at(0xCu), pair->f4);
     func_08B0F4E0(game, frame.at(0x10u), value1, value2, frame.at(0u), flag);
     copy_record_zr461(game, result, frame.at(0x10u));
     return result;

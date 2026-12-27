@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD6CC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -47,20 +48,20 @@ GT_FUNCTION(0x08AD6D28u, func_08AD6D28, Void, (Game &game, u32 a0)) {
 }
 
 // Sets the five words of the block in argument 0: 1.0 first, then four zeroes.
-GT_FUNCTION(0x08AD7314u, func_08AD7314, Void, (Game &game, u32 block)) {
-    put_float(game, block, 1.0f);
-    put(game, block + 0x10u, 0u);
-    put(game, block + 4u, 0u);
-    put(game, block + 8u, 0u);
-    put(game, block + 0xCu, 0u);
+GT_FUNCTION(0x08AD7314u, func_08AD7314, Void, (Game &game, Ptr<Object_08AD7314> block)) {
+    block->f0 = 1.0f;
+    block->f10 = 0u;
+    block->f4 = 0u;
+    block->f8 = 0u;
+    block->fC = 0u;
 }
 
 // Resets the object in argument 0: bytes +4 and +5 to -1, 1.0 at +8, zero at +0xC. Returns -1.
-GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, u32 object)) {
-    put8(game, object + 5u, 0xFFu);
-    put_float(game, object + 8u, 1.0f);
-    put(game, object + 0xCu, 0u);
-    put8(game, object + 4u, 0xFFu);
+GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, Ptr<Object_08AD7CA0> object)) {
+    object->f5 = 0xFFu;
+    object->f8 = 1.0f;
+    object->fC = 0u;
+    object->f4 = 0xFFu;
     return 0xFFFFFFFFu;
 }
 
@@ -73,11 +74,11 @@ GT_FUNCTION(0x08AD9E2Cu, func_08AD9E2C, Word, (Game &game)) {
 // Looks up key 0x08C90C84 for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x38, or 0 without an entry.
 GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
     Frame frame(game, 0x10u);
-    const u32 entry = func_08AD9E74(game, a0, 0x08C90C84u);
-    u32 result = 0u;
+    const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, a0, 0x08C90C84u);
+    Ptr<Object_0880D054_2> result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(game, entry + 0x38u);
-        result = word(game, entry + 0x28u) + offset;
+        const u32 offset = entry->f38;
+        result = entry->f28 + offset;
     }
     return result;
 }
@@ -85,11 +86,11 @@ GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
 // Looks up key 0x08C90C8C for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x3C, or 0 without an entry.
 GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
     Frame frame(game, 0x10u);
-    const u32 entry = func_08AD9E74(game, a0, 0x08C90C8Cu);
+    const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, a0, 0x08C90C8Cu);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(game, entry + 0x3Cu);
-        result = word(game, entry + 0x28u) + offset;
+        const u32 offset = entry->f3C;
+        result = entry->f28 + offset;
     }
     return result;
 }
@@ -97,11 +98,11 @@ GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
 // Looks up key 0x08C90CAC for argument 0 (0x08AD9E74): returns the entry's +0x2C minus its +0x40, or 0 without an entry.
 GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
     Frame frame(game, 0x10u);
-    const u32 entry = func_08AD9E74(game, a0, 0x08C90CACu);
+    const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, a0, 0x08C90CACu);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = word(game, entry + 0x40u);
-        result = word(game, entry + 0x2Cu) - offset;
+        const u32 offset = entry->f40;
+        result = entry->f2C - offset;
     }
     return result;
 }
@@ -110,13 +111,13 @@ GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
 // without an entry.
 GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
     Frame frame(game, 0x10u);
-    const u32 entry = func_08AD9E74(game, a0, 0x08C90CCCu);
+    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, 0x08C90CCCu);
     if (entry == 0u) {
         return 0u;
     }
-    const u32 start = word(game, entry + 0x3Cu);
-    const s32 length = signed_of(word(game, entry + 0x2Cu) - start);
-    const s32 limit = s32_at(game, entry + 0x40u);
+    const u32 start = entry->f3C;
+    const s32 length = signed_of(entry->f2C - start);
+    const s32 limit = signed_of(entry->f40);
     return static_cast<u32>(length < limit ? length : limit);
 }
 
@@ -124,10 +125,10 @@ GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
 // else 0.
 GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
     Frame frame(game, 0x10u);
-    const u32 entry = func_08AD9E74(game, object, 0x08C90CF8u);
+    const Ptr<Object_08ADAEEC_entry> entry = func_08AD9E74(game, object, 0x08C90CF8u);
     u32 result = 0u;
     if (entry != 0u) {
-        const s32 enabled = s8_at(game, entry + 0x14u);
+        const s32 enabled = entry->f14;
         if (enabled != 0) {
             result = signed_of(func_08ADAB0C(game, object)) > 0 ? 0u : 1u;
         }
@@ -137,29 +138,29 @@ GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
 
 // Runs the callback at +0x48 of argument 0 with (+0x50, +0x4C) once +0x54 has reached +0x40, unless the signed depth byte
 // at +0x16 shows it is already running. The byte is changed between 0x08AEB808 and 0x08AEB82C.
-GT_FUNCTION(0x08ADB03Cu, func_08ADB03C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ADB03Cu, func_08ADB03C, Word, (Game &game, Ptr<Object_08ADB03C> self)) {
     Frame frame(game, 0x10u);
-    const s32 depth = s8_at(game, self + 0x16u);
+    const s32 depth = s8(self->f16);
     if (depth > 0) {
         return static_cast<u32>(depth);
     }
-    if (word(game, self + 0x48u) == 0u) {
+    if (self->f48 == 0u) {
         return 0u;
     }
-    const s32 target = s32_at(game, self + 0x40u);
-    if (s32_at(game, self + 0x54u) < target) {
+    const s32 target = signed_of(self->f40);
+    if (signed_of(self->f54) < target) {
         return 1u;
     }
     func_08AEB808(game);
-    const u32 entered = u8_at(game, self + 0x16u) + 1u;
-    put8(game, self + 0x16u, entered);
+    const u32 entered = self->f16 + 1u;
+    self->f16 = entered;
     func_08AEB82C(game);
-    const u32 callback = word(game, self + 0x48u);
-    const u32 context = word(game, self + 0x50u);
-    call_pointer(game, callback, {context, word(game, self + 0x4Cu)});
+    const u32 callback = self->f48;
+    const u32 context = self->f50;
+    call_pointer(game, callback, {context, self->f4C});
     func_08AEB808(game);
-    const u32 left = u8_at(game, self + 0x16u) - 1u;
-    put8(game, self + 0x16u, left);
+    const u32 left = self->f16 - 1u;
+    self->f16 = left;
     return func_08AEB82C(game);
 }
 

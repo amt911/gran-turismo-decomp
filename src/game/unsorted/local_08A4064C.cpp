@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B6.hpp"
@@ -24,11 +25,11 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
 // 0x08A4064C(target, formatter, argument): the formatter's function at +0x14 runs with (its halfword +0x1A, argument,
 // 4), func_08B85EB8 makes a string at frame +4 from its answer, func_08A6D2D4 gives it to target, and the string is
 // released. v0 = target.
-GT_FUNCTION(0x08A4064Cu, func_08A4064C, Void, (Game &game, u32 target, u32 formatter, u32 argument_value, u32 a3)) {
+GT_FUNCTION(0x08A4064Cu, func_08A4064C, Void, (Game &game, u32 target, Ptr<Object_08A4064C_1> formatter, u32 argument_value, u32 a3)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     Frame frame(game, 0x20u);
-    const u32 text = call_pointer(game, word(game, formatter + 0x14u), {u16_at(game, formatter + 0x1Au), argument_value, 4u, a3}).v0;
+    const Ptr<u8> text = call_pointer(game, formatter->f14, {u32(formatter->f1A), argument_value, 4u, a3}).v0;
     func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
     func_08A6D2D4(game, target, frame.at(4u));
     release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);

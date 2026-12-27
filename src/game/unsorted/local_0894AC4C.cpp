@@ -1,5 +1,9 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/089E.hpp"
@@ -58,8 +62,8 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Weighted slip over the four wheels.
     float slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Wheel> first = func_08955300(game, self, wheel);
-        const Ptr<Object_089554A8_result> second = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AC4C_first> first = func_08955300(game, self, wheel);
+        const Ptr<Object_0894AC4C_second> second = func_089554A8(game, self, wheel);
         const float product = hot::psp_mul(second->f4, first->f88);
         const float sum = slip + product;
         slip = sum - first->f48;
@@ -71,7 +75,7 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Per-wheel weight of the four wheels.
     float weight = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Wheel> record = func_08955300(game, self, wheel);
+        const Ptr<Object_0894AC4C_record> record = func_08955300(game, self, wheel);
         if (record->f53 == 0u) {
             weight = weight + table->f270.fE8[wheel >> 1];
         }
@@ -88,8 +92,8 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     // Drive slip over the four wheels.
     float drive_slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Wheel> first = func_08955300(game, self, wheel);
-        const Ptr<Object_089554A8_result> second = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AC4C_first_v2> first = func_08955300(game, self, wheel);
+        const Ptr<Object_0894AC4C_second_v2> second = func_089554A8(game, self, wheel);
         const float with_grip = hot::psp_mul(second->f4, first->f8C);
         const float against_grip = hot::psp_mul(second->f0, first->f74);
         const float sum = drive_slip + with_grip;
@@ -110,7 +114,7 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     target->speed = next;
 }
 
-GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     return destroy_object_with_members(game, self);
 }
 
@@ -120,9 +124,9 @@ GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, u32 self)) {
 // 08B5420C's answer, the global float at 0x08CE0A1C and the ratio at 0x08D4726C (a ratio above 0.99 short-circuits
 // the band to 1), the band is clamped to [0, 1], and the answer is floor(band * (count - 1)) plus a half-step carried
 // through the global at 0x08CE0A18 and clamped to [0, 1]. Answers in $f0; v0 is never written.
-GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
     Frame frame(game, 0x50u);
-    s32 count = static_cast<s32>(u8_at(game, self + 0x12u));
+    s32 count = static_cast<s32>(self->f12);
     const s32 limit = static_cast<s32>(word(game, 0x08CE0A04u));
     if (limit >= 0) {
         // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
@@ -133,7 +137,7 @@ GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, u32 self)) {
         return 0.0f;
     }
     const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, word(game, 0x08CE0A08u)});
-    const float value = hot::psp_mul(hot::psp_mul(scaled, float_at(game, self)), float_at(game, 0x08CE0A1Cu));
+    const float value = hot::psp_mul(hot::psp_mul(scaled, self->f0), float_at(game, 0x08CE0A1Cu));
     float band = 0.0f < value ? value : 0.0f;
     if (!(band < 1.0f)) band = 1.0f;
     const float ratio = float_at(game, 0x08D4726Cu);
@@ -165,16 +169,16 @@ GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, u32 self)) {
 // +0x6C and a second one in the top ten bits), clamps what is left of the span to the element's limit at +0x68 (or
 // to the symmetric limit of the neighbour the low twelve bits name), stores it at +0x60 and hands the remaining span
 // to 08B057F0 for the element and, unless the top index is 0x3FF, its +0x18 sub-object. v0 is never written.
-GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
     Frame frame(game, 0x30u);
-    const u32 base = word(game, self);
-    const u32 count = word(game, self + 0x3Cu);
+    const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(self->f0);
+    const u32 count = self->f3C;
     const u32 end = base + ((count << 7) - (count << 4));  // 0x70 bytes each
-    for (u32 element = base; element != end; element += 0x70u) {
-        const u32 flags = word(game, element + 0x6Cu);
-        const u32 table = word(game, self + 0x0Cu);
+    for (Ptr<Object_08B00E90_base> element = base; element != end; ++element) {
+        const u32 flags = element->f0[0u].f6C;
+        const Ptr<Object_08AFEC54_1> table = self->fC;
         const u32 index = ((flags >> 12) & ((1u << 10) - 1u));  // `ext`: bits 12..21
-        const u32 entry = table + ((index << 5) - (index << 3));
+        const Ptr<Object_08AFEC54_1> entry = table + ((index << 5) - (index << 3));
         const u32 flags_address = element + 0x6Cu;  // the asm reads the element's fields off this word
         const float first = float_at(game, flags_address - 0xCu);
         float span = first - float_at(game, flags_address - 8u);
@@ -194,14 +198,14 @@ GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, u32 self)) {
             const float limit = float_at(game, flags_address - 4u);
             value = span < limit ? limit : span;
         } else {
-            const u32 neighbour = base + 0x70u * (flags & 0xFFFu);
-            const float limit = hot::psp_mul(float_at(game, neighbour + 0x60u), float_at(game, flags_address - 4u));
+            const Ptr<Object_08B05B1C_neighbour> neighbour = address_of(base->f0[flags & 0xFFFu]);
+            const float limit = hot::psp_mul(neighbour->f60, float_at(game, flags_address - 4u));
             value = span < -limit ? -limit : span;
             if (!(value < limit)) value = limit;
         }
-        put_float(game, element + 0x60u, value);
+        element->f0[0u].f60 = value;
         const float remaining = value - first;
-        func_08B057F0(game, entry, element, remaining);
+        func_08B057F0(game, entry, pointer_cast<Object_08B057F0_1>(element), remaining);
         if (has_second) {
             const u32 second = flags >> 22;
             func_08B057F0(game, table + ((second << 5) - (second << 3)), element + 0x18u, remaining);

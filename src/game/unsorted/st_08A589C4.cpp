@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A589C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/game/typed.hpp"
@@ -26,10 +27,10 @@ GT_FUNCTION(0x08A589C4u, func_08A589C4, Word, (Game &game)) {
 
 // Builds a string local through 0x08A76AA0/0x08A77C54 from *(self + 4), retains the body pointer it yields (reporting
 // 0x08CAF878 if null through 0x08A5BB7C), destroys the string and returns the body pointer.
-GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> self)) {
     Frame frame(game, 0x20u);
     func_08A76AA0(game, frame.at(0u));
-    func_08A77C54(game, word(game, self + 4u), frame.at(0u), 0x08CF6FE0u, 0u, 0u);
+    func_08A77C54(game, self->f4, frame.at(0u), 0x08CF6FE0u, 0u, 0u);
     const u32 body = word(game, frame.at(0u));
     if (body == 0u) {
         gt_core_null_object_check(game);
@@ -62,18 +63,18 @@ GT_FUNCTION(0x08A596C4u, func_08A596C4, Word, (Game &game)) {
 
 // target = a1's slot at +0x1C, or +0xC of the object at a1+0x18 (reported as 0x08CAF9AC if null through 0x08A5BB7C);
 // if *a2 is non-null, stores virtual slot 0x3C of it into *target.
-GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, u32, u32 owner, u32 source_holder)) {
+GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, Ptr<Object_08A59888>, Ptr<Object_08A598FC_1> owner, Ptr<Object_08A598FC_2> source_holder)) {
     Frame frame(game, 0x10u);
-    u32 target = word(game, owner + 0x1Cu);
+    Ptr<Object_08A598FC_target> target = owner->f1C;
     if (target == 0u) {
-        const u32 object = word(game, owner + 0x18u);
+        const Ptr<Object_08A598FC_object> object = owner->f18;
         if (object == 0u) gt_core_null_object_check(game);
-        target = word(game, object + 0xCu);
+        target = object->fC;
     }
-    const u32 source = word(game, source_holder);
+    const u32 source = source_holder->f0;
     if (source != 0u) {
         const u32 result = call_virtual(game, source, 0x3Cu, {source}).v0;
-        put(game, target, result);
+        target->f0 = result;
     }
 }
 

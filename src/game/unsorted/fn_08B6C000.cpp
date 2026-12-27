@@ -1,4 +1,6 @@
 // Functions from 08B6C000 on, in address order.
+#include "gt/types/08B6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -66,7 +68,7 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
 
 // Payne-Hanek range reduction of x by a multiple of pi/2 into y, returning the quadrant (n & 7).
 // Arguments: x, y double addresses; exponent, count, precision and the 2/pi table pointer.
-GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_address, u32 exp, u32 cnt, u32 prec_arg, u32 table)) {
+GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Object_08B6975C_2> y_address, u32 exp, u32 cnt, u32 prec_arg, u32 table)) {
     const s32 exponent = static_cast<s32>(exp);
     const s32 count = static_cast<s32>(cnt);
     const s32 precision = static_cast<s32>(prec_arg);
@@ -86,10 +88,10 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
 
     const auto low = [](u64 value) { return static_cast<u32>(value); };
     const auto high = [](u64 value) { return static_cast<u32>(value >> 32); };
-    const auto load = [&](u32 address) { return pair(word(game, address), word(game, address + 4u)); };
-    const auto store = [&](u32 address, u64 value) {
-        put(game, address, low(value));
-        put(game, address + 4u, high(value));
+    const auto load = [&](Ptr<Object_08B6C518_address_load> address) { return pair(address->f0, address->f4); };
+    const auto store = [&](Ptr<Object_08B6C518_address_load> address, u64 value) {
+        address->f0 = low(value);
+        address->f4 = high(value);
     };
     const auto mul = [&](u64 a, u64 b) {
         return func_08B71394(game, low(a), high(a), low(b), high(b));
@@ -142,16 +144,16 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         const s32 last = jk + jx;
         s32 index = jv - jx;
         if (last >= 0) {
-            u32 source = table + 4u * static_cast<u32>(index);
+            Ptr<u32> source = table + 4u * static_cast<u32>(index);
             s32 i = 0;
             s32 counter = 0;
             do {
                 ++counter;
                 u64 value = 0u;
-                if (index >= 0) value = i2d(word(game, source));
+                if (index >= 0) value = i2d(*source);
                 store(f_at(i), value);
                 ++index;
-                source += 4u;
+                ++source;
                 ++i;
             } while (!(last < counter));
         }
@@ -162,28 +164,28 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
     if (!(slot_s(0x24Cu) < 0)) {
         s32 i = 0;
         s32 limit;
-        u32 qp = q_at(0);
+        Ptr<Object_08B6C518_address_load> qp = q_at(0);
         do {
             u64 sum = 0u;
             const s32 jx_s = slot_s(0x254u);
             if (!(jx_s < 0)) {
-                u32 xp = word(game, slot(0x25Cu));
-                u32 fp = f_at(jx_s + i);
+                Ptr<Object_08B6C518_address_load> xp = word(game, slot(0x25Cu));
+                Ptr<Object_08B6C518_address_load> fp = f_at(jx_s + i);
                 s32 j = 0;
                 do {
                     const u64 xv = load(xp);
                     const u64 fv = load(fp);
                     ++j;
-                    xp += 8u;
+                    ++xp;
                     const u64 product = mul(xv, fv);
                     sum = add(sum, product);
-                    fp -= 8u;
+                    --fp;
                 } while (!(slot_s(0x254u) < j));
             }
             limit = slot_s(0x24Cu);  // read before the store: q[] overruns the slots when jk is wild (0x08B6C6A8)
             store(qp, sum);
             ++i;
-            qp += 8u;
+            ++qp;
         } while (!(limit < i));
     }
     spill(0x258u, word(game, slot(0x24Cu)));  // jz = jk, read back from its slot (0x08B6C6C4)
@@ -197,7 +199,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         s32 jz = slot_s(0x258u);
         z = load(q_at(jz));
         if (jz > 0) {
-            u32 qp = q_at(jz - 1);
+            Ptr<Object_08B6C518_address_load> qp = q_at(jz - 1);
             s32 i = 0;
             do {
                 const u64 scaled_down = mul(z, load(0x08CB6868u));
@@ -209,7 +211,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
                 iq_put(i, low_digit);
                 z = add(fw, load(qp));
                 ++i;
-                qp -= 8u;
+                --qp;
             } while (i != slot_s(0x258u));
         }
 
@@ -319,7 +321,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
                 u32 p = iq_at(jk_s - 2);
                 u32 v;
                 do {
-                    v = word(game, p);
+                    v = *Ptr<u32>{p};
                     ++needed;
                     p -= 4u;
                 } while (v == 0u);
@@ -329,26 +331,26 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
             spill(0x258u, static_cast<u32>(old_jz + needed));
             const s32 jx_s = slot_s(0x254u);
             const s32 jv_s = slot_s(0x250u);
-            const u32 ipio_s = word(game, slot(0x268u));
+            const Ptr<u32> ipio_s = word(game, slot(0x268u));
             const s32 f_index = jx_s + next;
-            u32 qp = q_at(next);
-            u32 ip = ipio_s + 4u * static_cast<u32>(jv_s + next);
-            u32 fp = f_at(f_index);
+            Ptr<Object_08B6C518_address_load> qp = q_at(next);
+            Ptr<u32> ip = address_of(ipio_s[jv_s + next]);
+            Ptr<Object_08B6C518_address_load> fp = f_at(f_index);
             spill(0x234u, static_cast<u32>(f_index));
             s32 index = next;
             for (;;) {
                 u64 sum = 0u;
-                const u64 value = i2d(word(game, ip));
+                const u64 value = i2d(*ip);
                 store(fp, value);
                 if (!(slot_s(0x254u) < 0)) {
                     u32 fq = f_at(slot_s(0x234u));
-                    u32 xp = word(game, slot(0x25Cu));
+                    Ptr<Object_08B6C518_address_load> xp = word(game, slot(0x25Cu));
                     s32 j = 0;
                     do {
                         const u64 xv = load(xp);
                         const u64 fv = load(fq);
                         ++j;
-                        xp += 8u;
+                        ++xp;
                         const u64 product = mul(xv, fv);
                         sum = add(sum, product);
                         fq -= 8u;
@@ -358,9 +360,9 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
                 const s32 limit = slot_s(0x258u);
                 ++index;
                 store(qp, sum);
-                ip += 4u;
-                fp += 8u;
-                qp += 8u;
+                ++ip;
+                ++fp;
+                ++qp;
                 spill(0x234u, static_cast<u32>(current_index + 1));
                 if (limit < index) break;
             }
@@ -379,8 +381,8 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
             spill(0x258u, static_cast<u32>(slot_s(0x258u) + 1));  // read after the add (0x08B6D194), stored in the d2i call's delay slot
             const s32 low_digit = d2i(remainder);
             put(game, iq_at(jz_low), static_cast<u32>(low_digit));
-            const u32 high_address = iq_at(slot_s(0x258u));
-            put(game, high_address, static_cast<u32>(d2i(fw)));
+            const Ptr<Object_08B6C518_high_address> high_address = iq_at(slot_s(0x258u));
+            high_address->f0 = static_cast<u32>(d2i(fw));
         } else {
             const s32 jz_now = slot_s(0x258u);
             const s32 digit = d2i(zz);
@@ -393,18 +395,18 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         u64 scale = scalbn(load(0x08CB6890u), slot_s(0x244u));
         const s32 jz = slot_s(0x258u);
         if (!(jz < 0)) {
-            u32 ip = iq_at(jz);
-            u32 qp = q_at(jz);
+            Ptr<u32> ip = iq_at(jz);
+            Ptr<Object_08B6C518_address_load> qp = q_at(jz);
             const s32 total = jz + 1;
             s32 done = 0;
             do {
-                const u64 digit = i2d(word(game, ip));
+                const u64 digit = i2d(*ip);
                 ++done;
-                ip -= 4u;
+                --ip;
                 const u64 scaled_digit = mul(scale, digit);
                 store(qp, scaled_digit);
                 scale = mul(scale, load(0x08CB6868u));
-                qp -= 8u;
+                --qp;
             } while (done != total);
             s32 position = 0;
             do {
@@ -412,17 +414,17 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
                 const s32 jz_i = slot_s(0x258u);
                 const s32 jk_i = slot_s(0x24Cu);
                 if (!(jk_i < 0)) {
-                    u32 table = 0x08C965D0u;
-                    u32 qq = q_at(jz_i - position);
+                    Ptr<Object_08B6C518_address_load> table = 0x08C965D0u;
+                    Ptr<Object_08B6C518_address_load> qq = q_at(jz_i - position);
                     s32 k = 0;
                     for (;;) {
                         const u64 a_val = load(table);
                         const u64 b_val = load(qq);
                         ++k;
-                        table += 8u;
+                        ++table;
                         const u64 product = mul(a_val, b_val);
                         sum = add(sum, product);
-                        qq += 8u;
+                        ++qq;
                         if (slot_s(0x24Cu) < k) break;
                         if (position < k) break;
                     }
@@ -441,31 +443,31 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         const s32 jz_a = slot_s(0x258u);
         u64 sum = 0u;
         if (!(jz_a < 0)) {
-            u32 fp = fq_at(jz_a);
+            Ptr<Object_08B6C518_address_load> fp = fq_at(jz_a);
             s32 done = 0;
             do {
                 sum = add(sum, load(fp));
                 ++done;
-                fp -= 8u;
+                --fp;
             } while (done != jz_a + 1);
         }
         const bool negate = slot_s(0x240u) != 0;
-        const u32 y0 = word(game, slot(0x260u));
+        const Ptr<Object_08B6C518_address_load> y0 = word(game, slot(0x260u));
         store(y0, pair(low(sum), negate ? high(sum) ^ 0x80000000u : high(sum)));
         if (prec == 0) return finish();
         u64 rest = sub(load(fq_at(0)), sum);
         if (slot_s(0x258u) > 0) {
-            u32 fp = fq_at(1);
+            Ptr<Object_08B6C518_address_load> fp = fq_at(1);
             s32 i = 1;
             do {
                 rest = add(rest, load(fp));
                 ++i;
-                fp += 8u;
+                ++fp;
             } while (!(slot_s(0x258u) < i));
         }
         const bool negate2 = slot_s(0x240u) != 0;
-        const u32 y1 = word(game, slot(0x260u));
-        store(y1 + 8u, pair(low(rest), negate2 ? high(rest) ^ 0x80000000u : high(rest)));
+        const Ptr<Object_08B6C518_y1> y1 = word(game, slot(0x260u));
+        store(address_of(y1->f8), pair(low(rest), negate2 ? high(rest) ^ 0x80000000u : high(rest)));
         return finish();
     }
     if (prec != 3) return finish();
@@ -476,11 +478,11 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         const s32 span = jz_p * 8;
         spill(0x270u, static_cast<u32>((jz_p - 1) * 8));
         spill(0x238u, 0u);
-        u32 fp = fq_at(jz_p - 1);
+        Ptr<Object_08B6C518_address_load> fp = fq_at(jz_p - 1);
         do {
             const u32 base = word(game, slot(0x270u));
             const u64 a_val = load(fp);
-            const u32 other = fp + static_cast<u32>(span) - base;
+            const Ptr<Object_08B6C518_address_load> other = fp + static_cast<u32>(span) - base;
             const u64 b_val = load(other);
             const u32 counter = word(game, slot(0x238u));
             const u64 total_pair = add(a_val, b_val);
@@ -489,7 +491,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
             const u64 corrected = add(b_val, rest_pair);
             store(other, corrected);
             store(fp, total_pair);
-            fp -= 8u;
+            --fp;
         } while (slot_s(0x238u) != slot_s(0x258u));
     }
     const s32 jz_q = slot_s(0x258u);
@@ -503,7 +505,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
         do {
             const u32 step = word(game, slot(0x26Cu));
             const u64 a_val = load(start);
-            const u32 other = step + start;
+            const Ptr<Object_08B6C518_address_load> other = step + start;
             const u64 b_val = load(other);
             const u64 total_pair = add(a_val, b_val);
             const u64 rest_pair = sub(a_val, total_pair);
@@ -528,10 +530,10 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, u32 y_
     const u64 f0_val = load(fq_at(0));
     const u64 f1_val = load(fq_at(1));
     const bool negate3 = slot_s(0x240u) != 0;
-    const u32 y = word(game, slot(0x260u));
-    store(y, pair(low(f0_val), negate3 ? high(f0_val) ^ 0x80000000u : high(f0_val)));
-    store(y + 8u, pair(low(f1_val), negate3 ? high(f1_val) ^ 0x80000000u : high(f1_val)));
-    store(y + 0x10u, pair(low(tail), negate3 ? high(tail) ^ 0x80000000u : high(tail)));
+    const Ptr<Object_08B6C518_y> y = word(game, slot(0x260u));
+    store(address_of(y->f0), pair(low(f0_val), negate3 ? high(f0_val) ^ 0x80000000u : high(f0_val)));
+    store(address_of(y->f8), pair(low(f1_val), negate3 ? high(f1_val) ^ 0x80000000u : high(f1_val)));
+    store(address_of(y->f10), pair(low(tail), negate3 ? high(tail) ^ 0x80000000u : high(tail)));
     return finish();
 }
 
@@ -598,7 +600,7 @@ GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)
 // row down in base 256, scales by 2^bit, splits off the wheel position and the fraction, carries the fraction back,
 // scales by 2^exponent and applies the coefficient series at 0x08C96620; the table index picks the out floats written.
 // v0 = wheel position & 7.
-GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out, u32 bit_value, u32 count_value, u32 table_index, u32 values)) {
+GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, Ptr<Object_08B6BAFC> out, u32 bit_value, u32 count_value, u32 table_index, Ptr<s32> values)) {
     const s32 bit = signed_of(bit_value);
     const s32 count = signed_of(count_value);
     Frame frame(game, 0x190u);
@@ -628,7 +630,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
     if (columns >= 0) {
         s32 source = index - terms;
         for (s32 column = 0; column <= columns; ++column, ++source) {
-            const float value = source >= 0 ? static_cast<float>(s32_at(game, values + static_cast<u32>(source) * 4u)) : 0.0f;
+            const float value = source >= 0 ? static_cast<float>(values[source]) : 0.0f;
             put_float(game, frame.at(0x50u) + static_cast<u32>(column) * 4u, value);
         }
     }
@@ -636,7 +638,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
     for (s32 row = 0; row <= rows; ++row) {
         float sum = 0.0f;
         for (s32 k = 0; k <= terms; ++k) {
-            sum = sum + psp_mul(float_at(game, weights + static_cast<u32>(k) * 4u),
+            sum = sum + psp_mul(weights[k],
                                 float_at(game, frame.at(0x50u) + static_cast<u32>(row + terms - k) * 4u));
         }
         put_float(game, frame.at(0xF0u) + static_cast<u32>(row) * 4u, sum);
@@ -694,10 +696,10 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
             }
             const float head = float_at(game, frame.at(0xA0u));
             const float second = float_at(game, frame.at(0xA0u) + 4u);
-            const u32 target = word(game, frame.at(0x144u));
-            put_float(game, target + 8u, sign == 0 ? sum : -sum);
-            put_float(game, target, sign == 0 ? head : -head);
-            put_float(game, target + 4u, sign == 0 ? second : -second);
+            const Ptr<Vector3> target = word(game, frame.at(0x144u));
+            target->z = sign == 0 ? sum : -sum;
+            target->x = sign == 0 ? head : -head;
+            target->y = sign == 0 ? second : -second;
             return static_cast<u32>(wheel) & 7u;
         }
         if (kind <= 0) {
@@ -727,8 +729,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
             for (s32 k = 0; k < elements; ++k) {
                 const float quotient = static_cast<float>(gt::trunc_word(psp_mul(carry, float_at(game, 0x08CB64E8u))));
                 const float below = float_at(game, frame.at(0xF0u) + static_cast<u32>(elements - 1 - k) * 4u);
-                put(game, frame.at(0u) + static_cast<u32>(k) * 4u,
-                    static_cast<u32>(gt::trunc_word(carry + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
+                put(game, frame.at(0u) + static_cast<u32>(k) * 4u, static_cast<u32>(gt::trunc_word(carry + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
                 carry = quotient + below;
             }
         }
@@ -792,8 +793,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
             s32 exponent = scale_bits;
             if (float_at(game, 0x08CB6500u) <= scaled) {
                 const float quotient = static_cast<float>(gt::trunc_word(psp_mul(scaled, float_at(game, 0x08CB64E8u))));
-                put(game, frame.at(0u) + static_cast<u32>(elements) * 4u,
-                    static_cast<u32>(gt::trunc_word(scaled + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
+                put(game, frame.at(0u) + static_cast<u32>(elements) * 4u, static_cast<u32>(gt::trunc_word(scaled + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
                 elements += 1;
                 put(game, frame.at(0u) + static_cast<u32>(elements) * 4u, static_cast<u32>(gt::trunc_word(quotient)));
                 exponent = offset;
@@ -836,13 +836,13 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, u32 weights, u32 out,
         s32 column = terms + first_new_row;
         // Index and values are read back from the frame.
         const u32 first_index = word(game, frame.at(0x140u));
-        const u32 source_values = word(game, frame.at(0x14Cu));
+        const Ptr<s32> source_values = word(game, frame.at(0x14Cu));
         for (s32 row = first_new_row; row <= elements; ++row, ++column) {
-            const u32 value_slot = source_values + (first_index + static_cast<u32>(row)) * 4u;
-            put_float(game, frame.at(0x50u) + static_cast<u32>(column) * 4u, static_cast<float>(s32_at(game, value_slot)));
+            const Ptr<s32> value_slot = address_of(source_values[first_index + static_cast<u32>(row)]);
+            put_float(game, frame.at(0x50u) + static_cast<u32>(column) * 4u, static_cast<float>(*value_slot));
             float sum = 0.0f;
             for (s32 k = 0; k <= terms; ++k) {
-                sum = sum + psp_mul(float_at(game, weights + static_cast<u32>(k) * 4u),
+                sum = sum + psp_mul(weights[k],
                                     float_at(game, frame.at(0x50u) + static_cast<u32>(column - k) * 4u));
             }
             put_float(game, frame.at(0xF0u) + static_cast<u32>(row) * 4u, sum);

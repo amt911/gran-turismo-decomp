@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0888.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/game/typed.hpp"
 
@@ -22,74 +24,74 @@ u32 ins(u32 base, u32 value, unsigned pos, unsigned size) {
 // and 0x20 the per-step scalars with the 100000.0 fallback for a zero byte, 0x80..0x1000 single values, 0x2000 a 4-bit
 // field, 0x4000 the four floats at 0xCD0). The 0x1B8 value is scaled by 0x16E8 on every call and the 0x590 slots by
 // 0x16E4 * pi/180 when that is not zero; v0 = the 0x4000 bit at the end.
-GT_FUNCTION(0x08882558u, func_08882558, Void, (Game &game, u32 object)) {
-    const u32 flags_address = object + 0x16E0u;
-    const u32 flags = word(game, flags_address);
+GT_FUNCTION(0x08882558u, func_08882558, Void, (Game &game, Ptr<Object_088819D0> object)) {
+    const Ptr<Object_08882558_flags_address> flags_address = address_of(object->f16E0);
+    const u32 flags = flags_address->f0;
 
     if ((flags & 1u) != 0u) {
-        for (u32 i = 0u; i < 3u; ++i) put(game, object + 0x140u + i * 4u, word(game, object + 0xC18u + i * 4u));
-        for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x164u + i * 4u, word(game, object + 0xC3Cu + i * 4u));
+        for (u32 i = 0u; i < 3u; ++i) put(game, object + 0x140u + i * 4u, object->fC18[i]);
+        for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x164u + i * 4u, object->fC3C[i]);
     }
-    if ((flags & 0x40u) != 0u) put(game, object + 0x1B8u, word(game, object + 0xC90u));
-    put_float(game, object + 0x1B8u, hot::psp_mul(float_at(game, object + 0x1B8u), float_at(game, object + 0x16E8u)));
+    if ((flags & 0x40u) != 0u) put(game, object + 0x1B8u, object->fC90);
+    put_float(game, object + 0x1B8u, hot::psp_mul(float_at(game, object + 0x1B8u), object->f16E8));
     if ((flags & 2u) != 0u) {
-        for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x130u + i * 4u, word(game, object + 0xC08u + i * 4u));
+        for (u32 i = 0u; i < 4u; ++i) put(game, object + 0x130u + i * 4u, object->fC08[i]);
     }
     if ((flags & 4u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            const u32 source = object + 0x1060u + i * 0x24u;
-            const u32 dest = source - 0xAC4u;
-            put(game, dest + 0x0u, word(game, source + 0x14u));
-            put(game, dest + 0x4u, word(game, source + 0x18u));
-            put(game, dest + 0x8u, word(game, source + 0x1Cu));
+            const Ptr<Object_08882558_source> source = object + 0x1060u + i * 0x24u;
+            const Ptr<Object_08882558_dest> dest = source - 0xAC4u;
+            dest->f0 = source->f14;
+            dest->f4 = source->f18;
+            dest->f8 = source->f1C;
         }
     }
     if ((flags & 8u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            put(game, object + 0x588u + i * 0x24u, word(game, object + 0x1060u + i * 0x24u));
-            put(game, object + 0x590u + i * 0x24u, word(game, object + 0x1068u + i * 0x24u));
-            put(game, object + 0x58Cu + i * 0x24u, word(game, object + 0x1064u + i * 0x24u));
+            bits(object->f130.f458[i].f0) = word(game, object + 0x1060u + i * 0x24u);
+            bits(object->f130.f458[i].f8) = word(game, object + 0x1068u + i * 0x24u);
+            bits(object->f130.f458[i].f4) = word(game, object + 0x1064u + i * 0x24u);
         }
     }
-    const float degrees = float_at(game, object + 0x16E4u);
+    const float degrees = object->f16E4;
     if (degrees != 0.0f) {
         const float radians = hot::psp_mul(degrees, std::bit_cast<float>(0x3C8EFA35u));
-        for (u32 i = 0u; i < 2u; ++i) put_float(game, object + 0x590u + i * 0x24u, radians);
+        for (u32 i = 0u; i < 2u; ++i) object->f130.f458[i].f8 = radians;
     }
     if ((flags & 0x10u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            put(game, object + 0x594u + i * 0x24u, word(game, object + 0x106Cu + i * 0x24u));
-            put(game, object + 0x2D0u + i * 0xB8u, word(game, object + 0x2D0u + i * 0xB8u + 0xAD8u));
+            bits(object->f130.f458[i].fC) = word(game, object + 0x106Cu + i * 0x24u);
+            put(game, object + 0x2D0u + i * 0xB8u, object->fDA8[i].f0);
         }
     }
     if ((flags & 0x20u) != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
-            const u32 byte = u8_at(game, object + 0xDC4u + i * 0xB8u);
-            put8(game, object + 0x2ECu + i * 0xB8u, byte);
-            if (byte == 0u) put_float(game, object + 0x594u + i * 0x24u, std::bit_cast<float>(0x47C35000u));
+            const u32 byte = object->fDA8[i].f1C;
+            object->f130.f178[i].f44 = byte;
+            if (byte == 0u) object->f130.f458[i].fC = std::bit_cast<float>(0x47C35000u);
         }
     }
     if ((flags & 0x80u) != 0u) {
-        put(game, object + 0x194u, word(game, object + 0xC6Cu));
-        put(game, object + 0x198u, word(game, object + 0xC70u));
+        put(game, object + 0x194u, object->fC6C);
+        put(game, object + 0x198u, object->fC70);
     }
-    if ((flags & 0x100u) != 0u) put(game, object + 0x1A4u, word(game, object + 0xC7Cu));
-    if ((flags & 0x200u) != 0u) put(game, object + 0x1A8u, word(game, object + 0xC80u));
-    if ((flags & 0x400u) != 0u) put(game, object + 0x1B0u, word(game, object + 0xC88u));
-    if ((flags & 0x800u) != 0u) put(game, object + 0x1B4u, word(game, object + 0xC8Cu));
+    if ((flags & 0x100u) != 0u) put(game, object + 0x1A4u, object->fC7C);
+    if ((flags & 0x200u) != 0u) put(game, object + 0x1A8u, object->fC80);
+    if ((flags & 0x400u) != 0u) put(game, object + 0x1B0u, object->fC88);
+    if ((flags & 0x800u) != 0u) put(game, object + 0x1B4u, object->fC8C);
     if ((flags & 0x1000u) != 0u) {
-        const u32 field = word(game, object + 0x16C0u) >> 10;
-        put(game, object + 0xBE8u, ins(word(game, object + 0xBE8u), field, 10u, 4u));
+        const u32 field = object->f16C0 >> 10;
+        object->f130.fAB8 = ins(object->f130.fAB8, field, 10u, 4u);
     }
     if ((flags & 0x2000u) != 0u) {
-        put(game, object + 0x188u, word(game, object + 0xC60u));
-        put(game, object + 0x190u, word(game, object + 0xC68u));
+        put(game, object + 0x188u, object->fC60);
+        put(game, object + 0x190u, object->fC68);
     }
     if ((flags & 0x4000u) != 0u) {
-        put(game, object + 0x1F8u, word(game, object + 0xCD0u));
-        put(game, object + 0x1FCu, word(game, object + 0xCD4u));
-        put(game, object + 0x200u, word(game, object + 0xCD8u));
-        put(game, object + 0x204u, word(game, object + 0xCDCu));
+        bits(object->f130.fC8[0u]) = object->fCD0;
+        bits(object->f130.fC8[1u]) = object->fCD4;
+        bits(object->f130.fC8[2u]) = object->fCD8;
+        bits(object->f130.fC8[3u]) = object->fCDC;
     }
 }
 

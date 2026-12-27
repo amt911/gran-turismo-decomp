@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -90,28 +91,28 @@ void copy_half_elements_void(Game &game, u32 source, u32 end, u32 dest) {
 } // namespace
 
 // 0x08C3EB40: copies the 8-byte elements of [a0, a1) to a2 (null skips the stores); answers the destination's end.
-GT_FUNCTION(0x08C3EB40u, func_08C3EB40, Word, (Game &game, u32 source, u32 end, u32 dest)) {
+GT_FUNCTION(0x08C3EB40u, func_08C3EB40, Word, (Game &game, Ptr<Object_08BD319C> source, Ptr<Object_08C3EB40_1> end, Ptr<Object_08BD319C> dest)) {
     return copy_word_elements(game, source, end, dest);
 }
 
 // 0x08C4B040: copies the 4-byte elements of [a0, a1) to a2, each as its two halves (second first); null skips the
 // stores, and the answer is the destination's end.
-GT_FUNCTION(0x08C4B040u, func_08C4B040, Void, (Game &game, u32 source, u32 end, u32 dest)) {
+GT_FUNCTION(0x08C4B040u, func_08C4B040, Void, (Game &game, Ptr<Object_08C4B040> source, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B040> dest)) {
     copy_half_elements_void(game, source, end, dest);
 }
 
 // 0x08C4B23C: the same 4-byte copy as 0x08C4B040 (only the loop's equality test is spelled the other way round).
-GT_FUNCTION(0x08C4B23Cu, func_08C4B23C, Word, (Game &game, u32 source, u32 end, u32 dest)) {
+GT_FUNCTION(0x08C4B23Cu, func_08C4B23C, Word, (Game &game, Ptr<Object_08C4B23C> source, u32 end, Ptr<Object_08C4B23C> dest)) {
     return copy_half_elements(game, source, end, dest);
 }
 
 // 0x08C4F134: copies the 8-byte elements of [a0, a1) to a2; answers the destination's end.
-GT_FUNCTION(0x08C4F134u, func_08C4F134, Void, (Game &game, u32 source, u32 end, u32 dest)) {
+GT_FUNCTION(0x08C4F134u, func_08C4F134, Void, (Game &game, Ptr<Object_08C4F134> source, u32 end, Ptr<Object_08C4F134> dest)) {
     copy_word_elements_void(game, source, end, dest);
 }
 
 // 0x08C4F17C: the same 8-byte copy as 0x08C4F134.
-GT_FUNCTION(0x08C4F17Cu, func_08C4F17C, Word, (Game &game, u32 source, u32 end, u32 dest)) {
+GT_FUNCTION(0x08C4F17Cu, func_08C4F17C, Word, (Game &game, Ptr<Object_08BD319C> source, u32 end, Ptr<Object_08BD319C> dest)) {
     return copy_word_elements(game, source, end, dest);
 }
 

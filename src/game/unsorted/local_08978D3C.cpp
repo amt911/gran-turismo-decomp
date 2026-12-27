@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -31,7 +32,7 @@ FlagBit last_flag(Runtime &rt, u32 manager) {
 
 } // namespace
 
-GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, u32 manager, u32 cls)) {
+GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, Ptr<Object_08978D3C> manager, u32 cls)) {
     constexpr u32 kRunSlot = 0x108u;
     Frame frame(game, 0x30u);
     const u32 mutex = manager + 0x20u;
@@ -40,19 +41,19 @@ GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, u32 manager, u32 cls)
     put(game, list + 4u, list);
 
     gt_libc_page_heap_heap_lock(game, mutex);
-    func_08BEDF34(game, manager + 0x18u, cls, list);
+    func_08BEDF34(game, address_of(manager->f18), cls, list);
     gt_libc_page_heap_heap_unlock(game, mutex);
 
-    for (u32 node = word(game, list); node != list; node = word(game, node)) {
-        const bool same_start = word(game, manager + 0x74u) == word(game, manager + 0x7Cu);
-        const bool same_offset = word(game, manager + 0x78u) == word(game, manager + 0x80u);
+    for (Ptr<Object_08978D3C_node> node = word(game, list); node != list; node = node->f0) {
+        const bool same_start = manager->f74 == manager->f7C;
+        const bool same_offset = manager->f78 == manager->f80;
         if (same_start && same_offset) continue;
         const FlagBit flag = last_flag(game, manager);
         if (((1u << (flag.bit & 31u)) & word(game, flag.word_address)) == 0u) continue;
-        const u32 object = word(game, node + 8u);
+        const Ptr<Object_08978D3C_object> object = node->f8;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 table = word(game, object);
-        call_pointer(game, word(game, table + kRunSlot), {object});
+        const Ptr<Object_08978D3C_table> table = object->f0;
+        call_pointer(game, table->f108, {object});
     }
     func_08BEDD64(game, list);
 }

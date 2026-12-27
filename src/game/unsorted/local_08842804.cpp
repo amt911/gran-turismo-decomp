@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
+#include "gt/types/0885.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,25 +21,25 @@ u32 byte_swap_word(u32 value) {
 
 // 0x08842804: the same reader over a halfword table at +0x70, indexed by two bytes per entry. The loaded halfword (`lhu`,
 // zero-extended) is byte-reversed as a word (`wsbw`), then shifted right 16 (arithmetic, in the call's delay slot), as the asm does.
-GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 a1, u32 count, u32 holder)) {
+GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 a1, u32 count, Ptr<Object_08842804_3> holder)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
     const u32 handle = frame.at(0u) + 4u;
     func_088418B4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
-    const u32 object = func_0884177C(game, owner);
+    const Ptr<Object_0885CCDC_2> object = func_0884177C(game, owner);
     gt_core_holder_destroy(game, handle);
-    const u32 table = func_0888EB9C(game, object);
+    const Ptr<Object_08842804_table> table = func_0888EB9C(game, pointer_cast<Object_0888EB9C>(object));
     u32 index = func_0888EB74(game, object);
     if (static_cast<s32>(count) > 0) {
-        const u32 subject = word(game, holder);
+        const Ptr<Object_08842804_subject> subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = word(game, subject);
+        kept_v1 = subject->f0;
         index = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;
-    const u32 entry = byte_swap_word(u16_at(game, table + index * 2u + 0x70u));
+    const u32 entry = byte_swap_word(table->f70[index]);
     const u32 value = static_cast<u32>(static_cast<s32>(entry) >> 16);
     adhoc_new_integer_object(game, frame.at(0u), value);
     const u32 line = word(game, frame.at(0u));

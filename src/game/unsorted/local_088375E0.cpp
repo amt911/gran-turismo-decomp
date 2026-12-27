@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0899.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0899.hpp"
@@ -60,11 +61,11 @@ GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 c
 }
 
 // Walks the list of names that starts at func_08BF3334(0) and looks each one up in the tree of `self`.
-GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     Frame frame(game, 0x50u);
     func_08A0DF1C(game, self);
-    for (u32 node = func_08BF3334(game, 0u); node != 0u; node = word(game, node + 0xCu)) {
-        func_08B85EB8(game, frame.at(4u), word(game, node), frame.at(2u));
+    for (Ptr<Object_0899A660_node> node = func_08BF3334(game, 0u); node != 0u; node = node->fC) {
+        func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));
         func_08B88F44(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 named = func_08BE9D90(game, self, frame.at(0x10u));

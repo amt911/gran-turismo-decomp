@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
@@ -122,11 +123,9 @@ void holder_vector_insert(Game &game, u32 vector, u32 position, u32 count, u32 v
 
 } // namespace
 
-GT_FUNCTION(0x08BA996Cu, func_08BA996C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    holder_vector_insert(game, a0, a1, a2, a3,
-                         HolderVectorHelpers{0x08BA9338u, 0x08BA9388u, 0x0888879Cu, 0x08BA91F8u, 0x08BA9248u,
-                                             0x08BA92E8u, 0x08BA9298u, 0x08B8E594u},
-                         0x08CA0740u);
+GT_FUNCTION(0x08BA996Cu, func_08BA996C, Void, (Game &game, Ptr<Object_08B8EA8C> a0, Ptr<Object_08BA7AC8_1> a1, u32 a2, Ptr<Object_08BA996C_3> a3)) {
+    holder_vector_insert(game, a0, a1, a2, a3, HolderVectorHelpers{0x08BA9338u, 0x08BA9388u, 0x0888879Cu, 0x08BA91F8u, 0x08BA9248u,
+                                             0x08BA92E8u, 0x08BA9298u, 0x08B8E594u}, 0x08CA0740u);
 }
 
 } // namespace gt::game

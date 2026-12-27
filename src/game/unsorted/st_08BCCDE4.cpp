@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BCCDE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BD.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -121,46 +123,46 @@ static void forward_pair_436(Game &game, u32 self, u32 first, u32 second, u32 va
 }
 
 // The same destructor as 0x08BCCDE4, a second copy of the same code: a0 is the composite object (see destroy_composite_436).
-GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> a0)) {
     destroy_composite_436(game, a0);
 }
 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.
-GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> a1)) {
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(0u);
     func_08BBD250(game, slot, a1);
-    func_08BCE37C(game, word(game, self), slot);
+    func_08BCE37C(game, self->f0, slot);
     func_08B18A98(game, slot);
 }
 
 // a0 = self. Retains the holder at +0x2C, calls the method at +0x30 (through the table when bit 0 of the flags at +0x34 is set) on
 // this = base + (flags >> 1), with base = the word at +0x28, then releases the holder and returns the word at +0x1C.
-GT_FUNCTION(0x08BD0364u, func_08BD0364, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD0364u, func_08BD0364, Word, (Game &game, Ptr<Object_08BD0364> self)) {
     Frame frame(game, 0x10u);
-    const u32 holder = word(game, self + 0x2Cu);
+    const u32 holder = self->f2C;
     retain_block(game, holder);
-    const u32 flags = word(game, self + 0x34u);
-    put8(game, self + 0xEu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    const u32 base = word(game, self + 0x28u);
-    const u32 entry = word(game, self + 0x30u);
-    const u32 this_ptr = base + static_cast<u32>(signed_of(flags) >> 1);
-    const u32 target = (flags & 1u) != 0u ? word(game, word(game, this_ptr) + entry) : entry;
+    const u32 flags = self->f34;
+    self->fE = 0u;
+    self->f1C = 0u;
+    const u32 base = self->f28;
+    const u32 entry = self->f30;
+    const Ptr<Object_08BD0364_this_ptr> this_ptr = base + static_cast<u32>(signed_of(flags) >> 1);
+    const u32 target = (flags & 1u) != 0u ? word(game, this_ptr->f0 + entry) : entry;
     call_address(game, target, {this_ptr, flags, base});
-    const u32 result = word(game, self + 0x1Cu);
+    const u32 result = self->f1C;
     release_block(game, holder);
     return result;
 }
 
 // a0 = self, a1 / a2 = two values. 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(a1, the signed byte at self+0x24), and the
 // result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, a2, table, answer).
-GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
     forward_pair_436(game, a0, a1, a2, 0x24u);
 }
 
 // The same as 0x08BD3008 with the signed byte at self+0x14 instead of self+0x24.
-GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
     forward_pair_436(game, a0, a1, a2, 0x14u);
 }
 

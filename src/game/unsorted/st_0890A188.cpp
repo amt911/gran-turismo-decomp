@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0890A188 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08AB.hpp"
@@ -43,7 +48,8 @@ static void drop_user_046(Runtime &rt, AllegrexContext &ctx, u32 user) {
         call(rt, ctx, 0x08B64654u, {user});
         return;
     }
-    u32 held = 0u, owner = 0u;
+    u32 held = 0u;
+    u32 owner = 0u;
     put(rt, user + 0x2Cu, word(rt, user + 0x2Cu) - 1u);
     const u32 remaining = word(rt, user + 0x2Cu);
     give(ctx, remaining);
@@ -78,54 +84,54 @@ using namespace st_0890A188;
 // Builds a 0x16C-byte task from (a0 value, a1 four words with two shared blocks, a2 text, a3 value, t0 flag, t1 user holder,
 // t2 shared pointer {object, block}), wraps it in a control block while holding the user, and hands it on.
 GT_FUNCTION(0x0890A188u, func_0890A188, Void,
-            (Game &game, u32 field_40, u32 source, u32 text, u32 field_58, u32 a4, u32 user_holder, u32 shared)) {
+            (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, Ptr<u8> text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x40u);
-    const u32 block = word(game, shared + 4u);
-    const u32 object = word(game, shared);
+    const Ptr<Object_08873ADC_node> block = shared->f4;
+    const u32 object = shared->f0;
     retain_block(game, block);
 
-    const u32 task = static_cast<u32>(func_08B62344(game, 0x16Cu));
-    func_08AC0640(game, task);
-    put(game, task + 0x30u, 0x08BD8780u);
-    put(game, task, 0x08CC5588u);
-    put(game, task + 0x38u, object);
+    const Ptr<Object_08BD0B30> task = static_cast<u32>(func_08B62344(game, 0x16Cu));
+    func_08AC0640(game, pointer_cast<Object_08AC0640>(task));
+    task->f30 = 0x08BD8780u;
+    task->f0 = 0x08CC5588u;
+    task->f38 = object;
     for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put(game, task + offset, 0u);
-    put(game, task + 0x34u, 0u);
-    put(game, task + 0x3Cu, block);
+    task->f34 = 0u;
+    task->f3C = block;
     retain_block(game, block);
-    put(game, task + 0x40u, field_40);
-    put(game, task + 0x44u, word(game, source));
-    const u32 first_block = word(game, source + 4u);
-    put(game, task + 0x48u, first_block);
+    task->f40 = field_40;
+    task->f44 = source->f0;
+    const Ptr<Object_08873ADC_node> first_block = source->f4;
+    task->f48 = first_block;
     retain_block(game, first_block);
-    put(game, task + 0x4Cu, word(game, source + 8u));
-    const u32 second_block = word(game, source + 0xCu);
-    put(game, task + 0x50u, second_block);
+    task->f4C = source->f8;
+    const Ptr<Object_08873ADC_node> second_block = source->fC;
+    task->f50 = second_block;
     retain_block(game, second_block);
-    func_08B93CD8(game, task + 0x54u, text, frame.at(0u));
-    put(game, task + 0x58u, field_58);
-    put(game, task + 0x68u, 0u);
-    put(game, task + 0x6Cu, 0u);
+    func_08B93CD8(game, address_of(task->f54), text, frame.at(0u));
+    task->f58 = field_58;
+    task->f68 = 0u;
+    task->f6C.f0 = 0u;
     for (u32 offset = 0x140u; offset <= 0x154u; offset += 4u) put(game, task + offset, 0u);
     for (u32 offset = 0x15Cu; offset <= 0x168u; offset += 4u) put(game, task + offset, 0u);
     if (flag != 0u) {
-        const u32 found = func_0890AD68(game, task + 0x5Cu, task + 0x6Cu, word(game, task + 0x54u));
-        put(game, task + 0x68u, found);
+        const Ptr<Object_0890AD68> found = func_0890AD68(game, address_of(task->f5C), address_of(task->f6C), task->f54.f0);
+        task->f68 = found;
     }
 
-    const u32 user = word(game, user_holder);
+    const Ptr<Object_0890A188_user> user = user_holder->f0;
     hold_user_046(game.rt, game.ctx, user);
     put(game, frame.at(4u), task);
     hold_user_046(game.rt, game.ctx, user);
     hold_user_046(game.rt, game.ctx, user);
 
-    const u32 control = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, control + 4u, 1u);
-    put(game, control + 8u, 1u);
-    put(game, control, 0x08CC55C8u);
-    put(game, control + 0xCu, task);
-    put(game, control + 0x10u, user);
+    const Ptr<Object_08BD5EFC> control = static_cast<u32>(func_08B62344(game, 0x14u));
+    control->f4 = 1u;
+    control->f8 = 1u;
+    control->f0 = 0x08CC55C8u;
+    control->fC = task;
+    control->f10 = user;
     hold_user_046(game.rt, game.ctx, user);
     put(game, frame.at(8u), control);
 
@@ -140,23 +146,23 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
 }
 
 // Runs 0x0890EFC0 on the object (a0), then releases the shared block at +4; the final destroy is a tail call.
-GT_FUNCTION(0x0890F10Cu, func_0890F10C, Void, (Game &game, u32 self)) {
-    u32 block = 0u;
+GT_FUNCTION(0x0890F10Cu, func_0890F10C, Void, (Game &game, Ptr<Object_0890F10C> self)) {
+    Ptr<Object_0890F10C_block> block = 0u;
     {
         Frame frame(game, 0x10u);
-        func_0890EFC0(game, self);
-        block = word(game, self + 4u);
+        func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
+        block = self->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const u32 table = word(game, block);
-    call_address(game, word(game, table + 0xCu), {block});
+    const Ptr<Object_0890F10C_table> table = block->f0;
+    call_address(game, table->fC, {block});
 }
 
 // Refreshes the entries of a list (a1) from a holder (a2), up to the smaller of both counts; a0 + 0x80 keeps the last value
 // of each entry, and an unchanged value takes a different update than a changed one.
-GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, u32 self, u32 list, u32 holder)) {
+GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, Ptr<Object_0890F664> self, Ptr<Object_0890F664_1> list, u32 holder)) {
     Frame frame(game, 0x60u);
     const u32 holder_total = call_virtual(game, holder, 8u, {holder}).v0;
     put(game, frame.at(4u), holder_total);
@@ -172,8 +178,8 @@ GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, u32 self, u32 list, u
             object = call_virtual(game, selected, 0xCu, {selected, 0u}).v0;
         }
         const u32 value = call_virtual(game, object, 0x24u, {object}).v0;
-        const u32 previous = word(game, self + 0x80u + index * 4u);
-        put(game, self + 0x80u + index * 4u, value);
+        const u32 previous = self->f80[index];
+        self->f80[index] = value;
         call_virtual(game, object, 0x10u, {object, frame.at(8u)});
         func_08AB8A28(game, list, index, frame.at(8u));
         call_virtual(game, object, 0x14u, {object, frame.at(0x14u)});
@@ -189,69 +195,69 @@ GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, u32 self, u32 list, u
 }
 
 // Once only (byte at a0): sets up the object a1 with a2, then records it at a0 + 8 with -1 at a0 + 4.
-GT_FUNCTION(0x08910B8Cu, func_08910B8C, Void, (Game &game, u32 state, u32 object, u32 context)) {
+GT_FUNCTION(0x08910B8Cu, func_08910B8C, Void, (Game &game, Ptr<Object_08910B8C> state, Ptr<Object_08910B8C_1> object, Ptr<Object_08898918_1> context)) {
     Frame frame(game, 0x10u);
     if (object == 0u || context == 0u) return;
-    const u32 done = u8_at(game, state);
+    const u32 done = state->f0;
     if (done != 0u) {
         return;
     }
     func_08915DEC(game, object);
     func_08916098(game, object, context);
-    put8(game, state, 1u);
-    put(game, state + 8u, object);
-    put(game, state + 4u, 0xFFFFFFFFu);
+    state->f0 = 1u;
+    state->f8 = object;
+    state->f4 = 0xFFFFFFFFu;
 }
 
 // Relocates an object (a0) that was moved: +4 holds its old address, and each pointer of the range that 0x08915D8C and
 // 0x08915D9C give, from +0x14 on, is shifted by the distance and passed to 0x08915DB4.
-GT_FUNCTION(0x08915DECu, func_08915DEC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08915DECu, func_08915DEC, Void, (Game &game, Ptr<Object_08910B8C_1> self)) {
     Frame frame(game, 0x20u);
     const s32 first = signed_of(func_08915D8C(game, self));
     const s32 end = signed_of(func_08915D9C(game, self));
-    const u32 previous = word(game, self + 4u);
-    put(game, self + 4u, self);
+    const Ptr<Object_08910B8C_1> previous = self->f4;
+    self->f4 = self;
     const u32 delta = self - previous;
     if (first >= end) return;
     for (s32 index = first; index != end; ++index) {
-        const u32 slot = self + 0x14u + static_cast<u32>(index) * 4u;
-        const u32 moved = word(game, slot) + delta;
-        put(game, slot, moved);
-        func_08915DB4(game, word(game, slot), delta);
+        const Ptr<Object_08915DEC_slot> slot = address_of(self->f14[index]);
+        const Ptr<u32> moved = slot->f0 + delta;
+        slot->f0 = moved;
+        func_08915DB4(game, slot->f0, delta);
     }
 }
 
 // Calls 0x08915E94(entry, a1, a2 & 0xFF) for each entry of the counted list at a0.
-GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, u32 list, u32 context, u32 a2)) {
+GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Object_08898918_1> context, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x20u);
-    const s32 count = s32_at(game, list);
+    const s32 count = signed_of(*list);
     if (count <= 0) {
         return;
     }
     s32 index = 0;
     do {
-        func_08915E94(game, word(game, list + 4u + static_cast<u32>(index) * 4u), context, flag);
+        func_08915E94(game, list[index + 1u], context, flag);
         ++index;
-    } while (index < s32_at(game, list));
+    } while (index < signed_of(*list));
 }
 
 // Request handler (a0 = what, a1 = 0xFFFF to act): 1 resets the record at 0x08CF205C and returns it, 0 tail calls
 // 0x08B28DC4 on the record's part at 0x08CF2094; every other case returns 0xFFFF.
 GT_FUNCTION(0x089161F0u, func_089161F0, Word, (Game &game, u32 request, u32 selector)) {
-    constexpr u32 record = 0x08CF205Cu;
+    constexpr Ptr<Object_089161F0_record> record = 0x08CF205Cu;
     if (request == 1u && selector == 0xFFFFu) {
         Frame frame(game, 0x10u);
-        put(game, record + 0xCu, 0xFFFFFFFFu);
-        put(game, record + 0x18u, 0u);
-        put(game, record + 4u, 0u);
-        put(game, record + 0x10u, 0u);
-        put(game, record + 0x14u, 0u);
-        put(game, record, 0u);
+        record->fC = 0xFFFFFFFFu;
+        record->f18 = 0u;
+        record->f4 = 0u;
+        record->f10 = 0u;
+        record->f14 = 0u;
+        record->f0 = 0u;
         func_08B28DCC(game, 0x08CF2094u);
-        put_float(game, record + 0x34u, 1.0f);
+        record->f34 = 1.0f;
         for (u32 offset = 0x1Cu; offset <= 0x30u; offset += 4u) put(game, record + offset, 0u);
-        for (u32 address = 0x08CF2064u; address != 0x08CF2068u; ++address) put8(game, address, 0u);
+        for (u32 address = 0x08CF2064u; address != 0x08CF2068u; ++address) *Ptr<u8>{address} = 0u;
         return record;
     }
     if (request == 0u && selector == 0xFFFFu) return func_08B28DC4(game, 0x08CF2094u);

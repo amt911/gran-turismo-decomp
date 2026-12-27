@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -33,29 +34,29 @@ void release_object(Game &game, u32 object, u32 &a1) {
 // pending pointer at +0xC becomes current at +4, the +0x10 pointer is published over the +0x8 one (a reference for the
 // new, a release for the old), the dirty byte clears and the object's vtable slot +8 runs; when that answers 0 the
 // pending pointers are dropped, and the mutex is released as a tail call.
-GT_FUNCTION(0x089614D8u, func_089614D8, Word, (Game &game, u32 self)) {
-    if (u8_at(game, self + 0x14u) == 0u) {
+GT_FUNCTION(0x089614D8u, func_089614D8, Word, (Game &game, Ptr<Object_089614D8> self)) {
+    if (self->f14 == 0u) {
         return 0u;
     }
     Frame frame(game, 0x20u);
     const u32 mutex = self + 0x18u;
     gt_libc_page_heap_heap_lock(game, mutex);
     u32 a1 = 1u;  // func_08B344E0 sets $a1 = 1 / $a2 = 0 itself before the jump to the lock import
-    const u32 current = word(game, self + 0xCu);
-    const u32 next = word(game, self + 0x10u);
-    const u32 published = word(game, self + 8u);
-    put(game, self + 4u, current);
+    const u32 current = self->fC;
+    const Ptr<Object_089614D8_dropped> next = self->f10;
+    const Ptr<Object_089614D8_dropped> published = self->f8;
+    self->f4 = current;
     if (next != published) {
-        if (next != 0u) put(game, next + 4u, word(game, next + 4u) + 1u);
+        if (next != 0u) next->f4 += 1u;
         release_object(game, published, a1);
-        put(game, self + 8u, next);
+        self->f8 = next;
     }
-    const u32 target = word(game, word(game, self) + 8u);
-    put8(game, self + 0x14u, 0u);
+    const u32 target = self->f0->f8;
+    self->f14 = 0u;
     if (own_call_virtual(game, target, self, a1) == 0u) {
-        const u32 dropped = word(game, self + 0x10u);
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0x10u, 0u);
+        const Ptr<Object_089614D8_dropped> dropped = self->f10;
+        self->fC = 0u;
+        self->f10 = 0u;
         release_object(game, dropped, a1);
     }
     frame.close();

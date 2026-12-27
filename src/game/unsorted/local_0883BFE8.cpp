@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0897.hpp"
@@ -31,7 +37,7 @@ static u32 move_holder(Game &game, u32 out, u32 temporary) {
 
 // For count > 0: asks the object in `slot` (virtual +0x4C) for a text built over a default in a 0x100-byte buffer, and gives
 // `out` a 64-bit integer object made from what 0x08930170 reads in it. Arguments: out holder, count, object slot.
-GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, u32 count, u32 slot)) {
+GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, u32 count, Ptr<Object_0883BFE8_2> slot)) {
     Frame frame(game, 0x120u);
     if (static_cast<s32>(count) <= 0) return 0x08C90000u;
     const u32 holder = frame.at(0u);
@@ -43,7 +49,7 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
     put(game, buffer + 4u, second);
     put(game, buffer + 8u, third);
     gt_libc_memset(game, frame.at(0x10u), 0u, 0xF4u);
-    const u32 object = word(game, slot);
+    const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = call_virtual(game, object, 0x4Cu, {object}).v0;
     func_0893119C(game, source, buffer, 0x100u);
@@ -55,25 +61,25 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
 // 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run the object through 0x08977260, 0x089B17B8, 0x089FD934,
 // 0x0897BB18 and 0x0897851C, then clear the bitmap range [object->+0x74:bit at +0x78, object->+0x7C:bit at +0x80),
 // rewriting each word per bit; return 1 << the final bit index.
-GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> self)) {
     Frame frame(game, 0x10u);
     put8(game, self + 0x88u, 1u);
-    const u32 first = func_08977260(game, self);
+    const Ptr<Object_08809BB0_1> first = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089B17B8(game, first);
     const u32 out = func_089FD934(game);
     func_0897BB18(game, self, out);
     func_0897851C(game, self);
-    u32 pointer = word(game, self + 0x74u);
-    u32 bit = word(game, self + 0x78u);
-    const u32 end = word(game, self + 0x7Cu);
-    const u32 end_bit = word(game, self + 0x80u);
+    Ptr<Object_0897876C_end_word> pointer = self->f48.f2C.f0;
+    u32 bit = self->f48.f2C.f4;
+    const Ptr<Object_0897876C_end_word> end = self->f48.f2C.f8.f0;
+    const u32 end_bit = self->f48.f2C.f8.f4;
     for (;;) {
         const u32 mask = 1u << (bit & 31u);
         if (pointer == end && bit == end_bit) return mask;
-        put(game, pointer, word(game, pointer) & ~mask);
+        pointer->f0[0u] &= ~mask;
         ++bit;
         if (bit == 0x20u) {
-            pointer += 4u;
+            ++pointer;
             bit = 0u;
         }
     }
@@ -81,10 +87,10 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, u32 self)) {
 
 // 0x089EFA48 (a0 = object): stores the two vtables, destroys the members at +0x244 and +0x240, releases the strings at
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
-GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CBF080u);
-    put(game, self + 0x38u, 0x08CBF2BCu);
+    self->f0 = 0x08CBF080u;
+    self->f38 = 0x08CBF2BCu;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
     const u32 strings[2] = {0x23Cu, 0x238u};
@@ -95,36 +101,36 @@ GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, u32 self)) {
         const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) func_08B8542C(game, storage);
     }
-    return func_089E2430(game, self);
+    return func_089E2430(game, pointer_cast<Object_08966878>(self));
 }
 
 // 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): walks the list at a0+0x58 while the key at a1+0xF0/+0xF4 sorts
 // after a node's signed range, then resets a1+4, sets its +0xA4 word to 2, inserts it, reads it back and tail-calls 0x08B28C74(a0+0x64).
-GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, u32 self, u32 keyed)) {
+GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> keyed)) {
     Frame frame(game, 0x20u);
-    const u32 list = self + 0x58u;
+    const Ptr<Object_08B10A7C_list> list = self + 0x58u;
     const u32 key_low = word(game, keyed + 0xF0u);
     const u32 key_high = word(game, keyed + 0xF4u);
-    u32 node = word(game, list + 4u);
+    Ptr<Object_08B10A7C_node> node = list->f4;
     if (node != 0u) {
-        u32 range = word(game, node);
+        Ptr<Object_08B10A7C_range> range = node->f0;
         for (;;) {
-            const u32 low = word(game, range + 0xF0u);
+            const u32 low = range->fF0;
             const bool below = static_cast<s32>(key_low) < static_cast<s32>(low);
-            const u32 high = word(game, range + 0xF4u);
+            const u32 high = range->fF4;
             if (below) break;
             const bool above_low = static_cast<s32>(low) < static_cast<s32>(key_low);
             const bool above_high = static_cast<s32>(key_high) < static_cast<s32>(high);
             if (!above_low && above_high) break;
-            node = word(game, node + 8u);
+            node = node->f8;
             if (node == 0u) break;
-            range = word(game, node);
+            range = node->f0;
         }
     }
-    const u32 slot = keyed + 4u;
+    const Ptr<Object_08ACD404_1> slot = address_of(keyed->f4);
     func_08B34888(game, slot);
     put(game, keyed + 0xA4u, 2u);
-    func_08B1FC10(game, list, node, keyed + 0x3Cu);
+    func_08B1FC10(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), keyed + 0x3Cu);
     func_08B34B24(game, slot);
     frame.close();
     func_08B28C74(game, self + 0x64u);

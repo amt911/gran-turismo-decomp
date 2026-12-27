@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B5.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B5.hpp"
@@ -71,19 +72,19 @@ GT_FUNCTION(0x0896DE90u, func_0896DE90, Word, (Game &game, u32 destination, u32 
 // c = [+0xC8] * [+0xCC], the words +0x178 = b - a, +0x118 = (b - a) * k (k = the constant 0x08CB61F0), +0x128 = c + (a + b) * k and +0x188 = a + c. The limits [+0x138] and
 // [+0x13C], clamped to [0, the constant 0x08CB61F4] and scaled by [+0xC8], are turned into fixed-point words (the constant 0x08CB61F8 or more is cut by it and sets bit 31
 // of the word); the smaller goes to the halfword +0xD6 and the larger to +0xD8. The flag word +0x6C gets bit 0x20.
-GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, u32 self)) {
-    const float scale = float_at(game, self + 0xC8u);
-    const float lower = float_at(game, self + 0x138u);
-    const float upper = float_at(game, self + 0x13Cu);
+GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<Object_08B58B5C> self)) {
+    const float scale = self->fC8;
+    const float lower = self->f138;
+    const float upper = self->f13C;
     const float k = float_at(game, 0x08CB61F0u);
     const float a = hot::psp_mul(scale, lower);
     const float b = hot::psp_mul(scale, upper);
-    const float c = hot::psp_mul(scale, float_at(game, self + 0xCCu));
+    const float c = hot::psp_mul(scale, self->fCC);
     const float difference = b - a;
-    put_float(game, self + 0x178u, difference);
-    put_float(game, self + 0x118u, hot::psp_mul(difference, k));
-    put_float(game, self + 0x128u, c + hot::psp_mul(a + b, k));
-    put_float(game, self + 0x188u, a + c);
+    self->f178 = difference;
+    self->f118 = hot::psp_mul(difference, k);
+    self->f128 = c + hot::psp_mul(a + b, k);
+    self->f188 = a + c;
     const float limit = float_at(game, 0x08CB61F4u);
     const float wrap = float_at(game, 0x08CB61F8u);
     const auto fixed_point = [&](float value) {
@@ -99,14 +100,14 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, u32 self)) {
     if (!(upper < 0.0f)) high = (limit < upper) ? limit : upper;
     const u32 second = fixed_point(high);
     if (first < second) {
-        put16(game, self + 0xD6u, static_cast<u16>(first));
-        put16(game, self + 0xD8u, static_cast<u16>(second));
+        self->fD6 = static_cast<u16>(first);
+        self->fD8 = static_cast<u16>(second);
     } else {
-        put16(game, self + 0xD6u, static_cast<u16>(second));
-        put16(game, self + 0xD8u, static_cast<u16>(first));
+        self->fD6 = static_cast<u16>(second);
+        self->fD8 = static_cast<u16>(first);
     }
-    const u32 flags = word(game, self + 0x6Cu) | 0x20u;
-    put(game, self + 0x6Cu, flags);
+    const u32 flags = self->f6C | 0x20u;
+    self->f6C = flags;
 }
 
 } // namespace gt::game

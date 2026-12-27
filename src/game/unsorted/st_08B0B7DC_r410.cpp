@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0B7DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -34,7 +35,7 @@ using namespace st_08B0B7DC_r410;
 
 // (record, a1, a2, a3 = mode byte): calls 0x08B0F840 with a2 as its third argument, a zero 2-word value as the
 // fourth, `a3 & 0xFF` as t0 and no ranges.
-GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0F840_3> a2, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});

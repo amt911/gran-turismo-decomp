@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089E.hpp"
@@ -49,19 +50,19 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
 
 } // namespace
 
-GT_FUNCTION(0x08974F64u, func_08974F64, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08974F64u, func_08974F64, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D8F3Cu, 0x08BEC8A8u);
 }
 
-GT_FUNCTION(0x089C2FACu, func_089C2FAC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C2FACu, func_089C2FAC, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A10020u, 0x08BFFDC0u);
 }
 
-GT_FUNCTION(0x089CAF8Cu, func_089CAF8C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089CAF8Cu, func_089CAF8C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A0DF1Cu, 0x08C01D9Cu);
 }
 
-GT_FUNCTION(0x089E6624u, func_089E6624, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089E6624u, func_089E6624, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0899B04Cu, 0x08C09670u);
 }
 

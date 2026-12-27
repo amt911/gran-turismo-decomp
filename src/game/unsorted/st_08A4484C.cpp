@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4484C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -98,41 +99,44 @@ using namespace st_08A4484C;
 
 // Refreshes the object's cached copy (+0x14, key at +0x18) from the owner in *owner_slot (virtual +0xD8 gives the key),
 // then copies the owner's data (virtual +0xDC) into it.
-GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, u32 object, u32 owner_slot)) {
+GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> object, Ptr<Object_08A4484C_1> owner_slot)) {
     u32 result = 0u;
-    u32 key = 0u, data = 0u;
+    u32 key = 0u;
+    Ptr<u8> data = 0u;
     {
         Frame frame(game, 0x20u);
-        u32 owner = word(game, owner_slot);
+        u32 owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, owner, 0xD8u, {owner}).v0;
-        if (key != word(game, object + 0x18u)) {
-            if (u8_at(game, object + 0x1Cu) != 0u && word(game, object + 0x14u) != 0u) {
-                gt_libc_free(game, word(game, object + 0x14u));
+        if (key != object->f18) {
+            if (object->f1C != 0u && object->f14 != 0u) {
+                gt_libc_free(game, object->f14);
             }
-            put(game, object + 0x14u, 0u);
+            object->f14 = 0u;
             if (key != 0u) {
-                put(game, object + 0x14u, func_08B2B5E0(game, key));
-                put8(game, object + 0x1Cu, 1u);
+                object->f14 = func_08B2B5E0(game, key);
+                object->f1C = 1u;
             }
-            put(game, object + 0x18u, key);
+            object->f18 = key;
         }
-        owner = word(game, owner_slot);
+        owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         data = (result = call_virtual(game, owner, 0xDCu, {owner, 0u}).v0);
     }
-    if (data != 0u && key != 0u) return gt_libc_memcpy(game, word(game, object + 0x14u), data, key);
+    if (data != 0u && key != 0u) return gt_libc_memcpy(game, object->f14, data, key);
     return result;
 }
 
 // (output holder, argument count, arguments): parses the first argument's string into a 0x3C-byte record and stores a
 // table of six of its values (five from the record and a zero).
-GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4ABE4_2> arguments)) {
     Frame frame(game, 0xD0u);
     if (count <= 0) return;
-    const u32 source = word(game, arguments);
+    const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(0x20u), parsed = frame.at(0x70u), record = frame.at(0x28u);
+    const u32 text = frame.at(0x20u);
+    const u32 parsed = frame.at(0x70u);
+    const u32 record = frame.at(0x28u);
     call_virtual(game, source, 0xCu, {text, source});
     func_08B0EC60(game, parsed, word(game, text));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, parsed + offset));
@@ -164,12 +168,15 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
 
 // (output holder, argument count, arguments): reads the descriptor of the path given by the first argument and stores a
 // table of its fields (four integers, a string and a zero).
-GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4AFB4_2> arguments)) {
     Frame frame(game, 0x110u);
     if (count <= 0) return;
-    const u32 source = word(game, arguments);
+    const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 path = frame.at(0x1Cu), descriptor = frame.at(0x70u), copy = frame.at(0x30u), filled = frame.at(0xB0u);
+    const u32 path = frame.at(0x1Cu);
+    const u32 descriptor = frame.at(0x70u);
+    const u32 copy = frame.at(0x30u);
+    const u32 filled = frame.at(0xB0u);
     call_virtual(game, source, 0xCu, {path, source});
     const u32 characters = word(game, path);
     func_08B0CE58(game, descriptor);

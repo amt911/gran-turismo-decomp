@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
@@ -34,7 +35,7 @@ u32 emit_primitive(Game &game, u32 prim, u32 count, u32 vertices, u32 vertex_typ
 // type 0x19F; without, 16 bytes, type 0x19C. With `colors` (four floats a vertex) each vertex's colour is the colour
 // clamped to [0, 1] times (255, 255, 255, alpha x 255), packed to bytes (vsat0, vmul, vf2in 23, vi2uc) into the lane
 // before (u, v, z); without, the lane holds the float at the state block's +0x2C4 as func_08B53898. count 0 does nothing.
-GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matrix, u32 count, u32 uvs, u32 words, u32 colors, float f0)) {
+GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matrix, u32 count, Ptr<Object_089C5148_3> uvs, Ptr<Object_089C5148_4> words, u32 colors, float f0)) {
     if (count == 0u) return;
     const bool wide = words != 0u;
     const u32 stride = wide ? 24u : 16u;
@@ -66,14 +67,14 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
                 vfpu::load_scalar(game.rt, game.ctx, 0x00u, uvs);
                 vfpu::unary(game.ctx, 4u, 0x01u, 0x01u, 4u);      // vsat0.q C010, C010
                 vfpu::load_scalar(game.rt, game.ctx, 0x20u, uvs + 4u);
-                put(game, at - 8u, word(game, words));
+                put(game, at - 8u, bits(words->f0));
                 vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x01u, 0x01u, 0x04u, 4u);  // vmul.q C010, C010, C100
-                put(game, at - 4u, word(game, words + 4u));
+                put(game, at - 4u, bits(words->f4));
                 colors += 0x10u;
-                uvs += 8u;
+                ++uvs;
                 vfpu::float_to_int(game.ctx, 16u, 0x01u, 0x01u, 23u, 4u);  // vf2in.q C010, C010, 23
                 vfpu::pack_ints(game.ctx, 0u, 0x03u, 0x01u, 4u);  // vi2uc.q S030, C010
-                words += 8u;
+                ++words;
                 vfpu::dot(game.ctx, 0x23u, 0x05u, 0x00u, 3u);     // vdot.t S031, C110, C000
                 vfpu::dot(game.ctx, 0x43u, 0x02u, 0x00u, 3u);     // vdot.t S032, C020, C000
                 vfpu::store_quad_left(game.rt, game.ctx, 0x03u, at + 0xCu);
@@ -105,7 +106,7 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
                 vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x00u, 0x00u, 0x04u, 4u);  // vmul.q C000, C000, C100
                 vfpu::unary(game.ctx, 0u, 0x05u, 0x01u, 4u);      // vmov.q C110, C010
                 colors += 0x10u;
-                uvs += 8u;
+                ++uvs;
                 vfpu::float_to_int(game.ctx, 16u, 0x00u, 0x00u, 23u, 4u);  // vf2in.q C000, C000, 23
                 vfpu::pack_ints(game.ctx, 0u, 0x03u, 0x00u, 4u);  // vi2uc.q S030, C000
                 vfpu::dot(game.ctx, 0x23u, 0x06u, 0x05u, 3u);     // vdot.t S031, C120, C110
@@ -139,11 +140,11 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
             vfpu::load_scalar(game.rt, game.ctx, 0x00u, uvs);
             vfpu::load_scalar(game.rt, game.ctx, 0x20u, uvs + 4u);
             if (wide) {
-                put(game, at - 8u, word(game, words));
-                put(game, at - 4u, word(game, words + 4u));
-                words += 8u;
+                put(game, at - 8u, bits(words->f0));
+                put(game, at - 4u, bits(words->f4));
+                ++words;
             }
-            uvs += 8u;
+            ++uvs;
             vfpu::unary(game.ctx, 0u, 0x03u, 0x00u, 4u);          // vmov.q C030, C000
             vfpu::dot(game.ctx, 0x22u, 0x04u, 0x03u, 3u);         // vdot.t S021, C100, C030
             vfpu::dot(game.ctx, 0x42u, 0x01u, 0x03u, 3u);         // vdot.t S022, C010, C030

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
@@ -102,14 +103,14 @@ void insert_byte_pairs(Game &game, const InsertBytesCalls &calls, u32 vector, u3
 } // namespace
 
 // Inserts `count` copies of the byte pair at `value` before `position` in the vector of byte pairs.
-GT_FUNCTION(0x08BDDD68u, func_08BDDD68, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
-    const InsertBytesCalls calls{func_08BDD978, func_08BDDA10, func_08BDD948, func_08BDDA3C, func_08BDDB70, func_08B8CFA8, func_08BDD7B8};
+GT_FUNCTION(0x08BDDD68u, func_08BDDD68, Void, (Game &game, Ptr<Object_0892A2C0> vector, u32 position, u32 count, u32 value)) {
+    const InsertBytesCalls calls{with_words<func_08BDD978>, with_words<func_08BDDA10>, func_08BDD948, with_words<func_08BDDA3C>, func_08BDDB70, with_words<func_08B8CFA8>, func_08BDD7B8};
     insert_byte_pairs(game, calls, vector, position, count, value);
 }
 
 // Inserts `count` copies of the byte pair at `value` before `position` in the vector of byte pairs.
-GT_FUNCTION(0x08BDE864u, func_08BDE864, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
-    const InsertBytesCalls calls{func_08BDD9DC, func_08BDDA74, func_08BDD9AC, func_08BDDAA0, func_08BDDC38, func_08B8CFF0, func_08BDD7C8};
+GT_FUNCTION(0x08BDE864u, func_08BDE864, Void, (Game &game, Ptr<Object_0892A2C0> vector, Ptr<Object_08BDDBA0_2> position, u32 count, u32 value)) {
+    const InsertBytesCalls calls{with_words<func_08BDD9DC>, with_words<func_08BDDA74>, func_08BDD9AC, with_words<func_08BDDAA0>, func_08BDDC38, with_words<func_08B8CFF0>, func_08BDD7C8};
     insert_byte_pairs(game, calls, vector, position, count, value);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC2910 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -12,23 +13,23 @@ using namespace structured;
 
 // Stores the byte value at *out, calls 0x08AC287C(owner, out); when that returns 0, calls 0x08AC2894(owner) and stores its
 // byte at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC2910u, func_08AC2910, Void, (Game &game, u32 owner, u32 out, u32 value)) {
+GT_FUNCTION(0x08AC2910u, func_08AC2910, Void, (Game &game, u32 owner, Ptr<u8> out, u32 value)) {
     Frame frame(game, 0x10u);
-    put8(game, out, value);
+    *out = value;
     if (func_08AC287C(game, owner) == 0u) {
         const u32 answer = func_08AC2894(game, owner);
-        put8(game, out, answer);
+        *out = answer;
     }
 }
 
 // Stores the halfword value at *out, calls 0x08AC287C(owner, out); when that returns 1, calls 0x08AC28B8(owner, 0) and
 // stores the halfword at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, u32 out, u32 value)) {
+GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, Ptr<u16> out, u32 value)) {
     Frame frame(game, 0x10u);
-    put16(game, out, value);
+    *out = value;
     if (func_08AC287C(game, owner) == 1u) {
         const u32 answer = func_08AC28B8(game, owner);
-        put16(game, out, answer);
+        *out = answer;
         return 1u;
     } else {
         return 0u;
@@ -37,11 +38,11 @@ GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, u32 out, u
 
 // Stores the float f12 at *out, calls 0x08AC287C(owner, out); when that returns 3, calls 0x08AC28E8(owner, 0) and stores
 // its float result at *out. Returns 1 when the second call ran, else 0.
-GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, u32 out, float value)) {
+GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, Ptr<float> out, float value)) {
     Frame frame(game, 0x10u);
-    put_float(game, out, value);
+    *out = value;
     if (func_08AC287C(game, owner) == 3u) {
-        put_float(game, out, func_08AC28E8(game, owner));
+        *out = func_08AC28E8(game, owner);
         return 1u;
     } else {
         return 0u;
@@ -50,85 +51,85 @@ GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, u32 out, f
 
 // Calls slot 0x5C of the singleton object's vtable with (singleton, argument). Returns 0 when the singleton word is null.
 GT_FUNCTION(0x08AC2BACu, func_08AC2BAC, Void, (Game &game, u32 value)) {
-    const u32 instance = word(game, 0x08CFFCA0u);
+    const Ptr<Object_08AC2BAC_instance> instance = word(game, 0x08CFFCA0u);
     if (instance == 0u) return;
-    const u32 table = word(game, instance);
-    call_address(game, word(game, table + 0x5Cu), {instance, value});
+    const Ptr<Object_08AC2BAC_table> table = instance->f0;
+    call_address(game, table->f5C, {instance, value});
 }
 
 // Initialises the 12-byte header at object (words -1, -1, 0) and tail-calls guest::memset(object + 12, 0, 0x180).
-GT_FUNCTION(0x08AC2C94u, func_08AC2C94, Word, (Game &game, u32 object)) {
-    put(game, object, 0xFFFFFFFFu);
-    put(game, object + 4u, 0xFFFFFFFFu);
-    put(game, object + 8u, 0u);
-    return gt_libc_memset(game, object + 0xCu, 0u, 0x180u);
+GT_FUNCTION(0x08AC2C94u, func_08AC2C94, Word, (Game &game, Ptr<Object_08AC2C94> object)) {
+    object->f0 = 0xFFFFFFFFu;
+    object->f4 = 0xFFFFFFFFu;
+    object->f8 = 0u;
+    return gt_libc_memset(game, address_of(object->fC), 0u, 0x180u);
 }
 
 // Initialises the 12-byte header at object (words -1, -1, 0) and tail-calls guest::memset(object + 12, 0, 0x180).
-GT_FUNCTION(0x08AC2CB8u, func_08AC2CB8, Void, (Game &game, u32 object)) {
-    put(game, object, 0xFFFFFFFFu);
-    put(game, object + 4u, 0xFFFFFFFFu);
-    put(game, object + 8u, 0u);
-    gt_libc_memset(game, object + 0xCu, 0u, 0x180u);
+GT_FUNCTION(0x08AC2CB8u, func_08AC2CB8, Void, (Game &game, Ptr<Object_08AC2CB8> object)) {
+    object->f0 = 0xFFFFFFFFu;
+    object->f4 = 0xFFFFFFFFu;
+    object->f8 = 0u;
+    gt_libc_memset(game, address_of(object->fC), 0u, 0x180u);
 }
 
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and
 // 0x08C7A860(handle) is tail-called.
-GT_FUNCTION(0x08AC2CDCu, func_08AC2CDC, Word, (Game &game, u32 holder)) {
-    const u32 handle = word(game, holder);
-    if (s32_at(game, holder) < 0) return handle;
-    put(game, holder, 0xFFFFFFFFu);
+GT_FUNCTION(0x08AC2CDCu, func_08AC2CDC, Word, (Game &game, Ptr<Object_08AC2CDC> holder)) {
+    const u32 handle = holder->f0;
+    if (signed_of(holder->f0) < 0) return handle;
+    holder->f0 = 0xFFFFFFFFu;
     return call_address(game, 0x08C7A860u, {handle}).v0;
 }
 
 // When holder+4 is null returns it; otherwise tail-calls slot 0x34 of holder[0]'s vtable with (holder[0], holder[4]).
-GT_FUNCTION(0x08AC2F90u, func_08AC2F90, Void, (Game &game, u32 holder, float f0)) {
-    const u32 child = word(game, holder + 4u);
+GT_FUNCTION(0x08AC2F90u, func_08AC2F90, Void, (Game &game, Ptr<Object_08AC2F90> holder, float f0)) {
+    const u32 child = holder->f4;
     if (child == 0u) return;
-    const u32 object = word(game, holder);
-    const u32 table = word(game, object);
-    call_address(game, word(game, table + 0x34u), {object, child}, {f0});
+    const Ptr<Object_08AC2F90_object> object = holder->f0;
+    const Ptr<Object_08AC2F90_table> table = object->f0;
+    call_address(game, table->f34, {object, child}, {f0});
 }
 
 // Copies the 0x120-byte block at base + 0xC94 to destination when length >= 0x118, word-wise when both are aligned, else
 // byte-wise. Returns 1 when copied, else 0.
-GT_FUNCTION(0x08AC3490u, func_08AC3490, Word, (Game &game, u32 base, u32 destination, u32 a2)) {
+GT_FUNCTION(0x08AC3490u, func_08AC3490, Word, (Game &game, Ptr<Object_08AC3490> base, Ptr<Object_08AC3490_1> destination, u32 a2)) {
     if (signed_of(a2) < 0x118) {
         return 0u;
     }
-    const u32 end = base + 0xDA4u;
-    u32 in = base + 0xC94u;
-    u32 out = destination;
+    const Ptr<Object_08AC3490_end> end = address_of(base->fDA4);
+    Ptr<Object_08AC3490_in> in = address_of(base->fC94);
+    Ptr<Object_08AC3490_1> out = destination;
     if (((in | out) & 3u) == 0u) {
         do {
-            const u32 w0 = word(game, in);
-            const u32 w1 = word(game, in + 4u);
-            const u32 w2 = word(game, in + 8u);
-            const u32 w3 = word(game, in + 0xCu);
-            put(game, out, w0);
-            put(game, out + 4u, w1);
-            put(game, out + 8u, w2);
-            put(game, out + 0xCu, w3);
-            in += 0x10u;
-            out += 0x10u;
+            const u32 w0 = in->f0;
+            const u32 w1 = in->f4;
+            const u32 w2 = in->f8;
+            const u32 w3 = in->fC;
+            out->f0 = w0;
+            out->f4 = w1;
+            out->f8 = w2;
+            out->fC = w3;
+            ++in;
+            ++out;
         } while (in != end);
-        put(game, out, word(game, end));
-        put(game, out + 4u, word(game, end + 4u));
+        out->f0 = end->f0;
+        out->f4 = end->f4;
     } else {
         do {
-            const u32 w0 = word(game, in);
-            const u32 w1 = word(game, in + 4u);
-            const u32 w2 = word(game, in + 8u);
-            const u32 w3 = word(game, in + 0xCu);
+            const u32 w0 = in->f0;
+            const u32 w1 = in->f4;
+            const u32 w2 = in->f8;
+            const u32 w3 = in->fC;
             put_unaligned(game, out, w0);
             put_unaligned(game, out + 4u, w1);
             put_unaligned(game, out + 8u, w2);
             put_unaligned(game, out + 0xCu, w3);
-            in += 0x10u;
-            out += 0x10u;
+            ++in;
+            ++out;
         } while (in != end);
-        put_unaligned(game, out, word(game, end));
-        put_unaligned(game, out + 4u, word(game, end + 4u));
+        put_unaligned(game, out, end->f0);
+        put_unaligned(game, out + 4u, end->f4);
     }
     return 1u;
 }

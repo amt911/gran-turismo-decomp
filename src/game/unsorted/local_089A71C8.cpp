@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -30,22 +31,22 @@ void log_field(Game &game, u32 writer, u32 field, u32 name, u32 text) {
 } // namespace
 
 // Gets the writer of `object` and, under the heap lock, logs its fields +0x20..+0x34, releasing the members at +0x20.
-GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, u32 object, u32 context)) {
+GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, Ptr<Object_089A6C20> object, Ptr<Object_08809BB0_1> context)) {
     Frame frame(game, 0x50u);
-    const u32 writer = func_089A717C(game, object);
+    const Ptr<Object_089A71C8_writer> writer = func_089A717C(game, object);
     if (writer == 0u) return;
-    const u32 table = word(game, writer);
+    const Ptr<Object_089A71C8_table> table = writer->f0;
     low_word_before(game, table);
-    call_address(game, word(game, table + 0x160u), {writer, context});
+    call_address(game, table->f160, {writer, context});
     gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
 
     log_field(game, writer, object + 0x20u, 0x08CA4F9Cu, frame.at(0x14u));
-    const u32 first = word(game, object + 0x20u);
+    const Ptr<Object_089A71C8_first> first = object->f20;
     if (first != 0u) release_member(game, first);
 
     log_field(game, writer, object + 0x24u, 0x08CA4FACu, frame.at(0x10u));
-    if (word(game, object + 0x24u) != 0u) {
-        const u32 second = word(game, object + 0x20u);
+    if (object->f24 != 0u) {
+        const Ptr<Object_089A71C8_first> second = object->f20;
         if (second == 0u) gt_core_null_object_check(game);
         release_member(game, second);
     }

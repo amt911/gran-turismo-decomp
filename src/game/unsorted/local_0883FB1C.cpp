@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -47,20 +50,20 @@ void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_functio
 // object's virtual +0x84 builds a value at sp+0xC, 0x0883B7F8 and 0x08B85EB8 make a string at sp+0x10 and 0x08B36170 compares it
 // with the list's: when it answers 0 and the lengths agree, the entry of the object at sp+8 is assigned (0x08B8A03C) or appended
 // (0x08A76ABC). Then the object at a0 is assigned from sp+8 (0x08A5BAD8) and the list released.
-GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, u32 a2)) {
+GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> a2)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    const u32 pair_value = a2;  // s5
+    const Ptr<Object_0883FB1C_2> pair_value = a2;  // s5
     Frame frame(game, 0x60u);
     if (mode < 2) return;
     put(game, frame.at(0x20u), out);
-    u32 object = word(game, pair_value);  // s0
+    Ptr<Object_0883FB1C_object> object = pair_value->f0;  // s0
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = virtual_call(game, object, 0x7Cu);  // s6
-    object = word(game, pair_value + 4u);
+    object = pair_value->f4;
     if (object == 0u) gt_core_null_object_check(game);
     {
-        const u32 vtable = word(game, object);
-        const u32 function = word(game, vtable + 0xCu);
+        const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
+        const u32 function = vtable->fC;
         call_pointer(game, function, {frame.at(4u), object});
     }
     const u32 slot_8 = frame.at(8u);     // s7
@@ -69,39 +72,39 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
     if (count != 0u) {
         u32 index = 0u;  // s3
         do {
-            object = word(game, pair_value);
+            object = pair_value->f0;
             if (object == 0u) gt_core_null_object_check(game);
             {
-                const u32 vtable = word(game, object);
-                const u32 function = word(game, vtable + 0x84u);
+                const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
+                const u32 function = vtable->f84;
                 call_pointer(game, function, {scratch, object, index});
             }
-            const u32 key = func_0883B7F8(game, 1u, scratch);
+            const Ptr<u8> key = func_0883B7F8(game, 1u, scratch);
             func_08B85EB8(game, frame.at(0x10u), key, frame.at(2u));
-            const u32 listed = word(game, frame.at(4u));  // a0
-            u32 candidate = word(game, frame.at(0x10u));  // s2
-            u32 listed_length = word(game, listed - 0xCu);       // s1
+            const Ptr<Object_08838DA8_1> listed = word(game, frame.at(4u));  // a0
+            Ptr<Object_08838DA8_1> candidate = word(game, frame.at(0x10u));  // s2
+            Ptr<Object_0883FB1C_listed_length> listed_length = word(game, listed - 0xCu);       // s1
             put(game, frame.at(0x14u), listed_length);
             u32 candidate_length = word(game, candidate - 0xCu);  // s0
-            const u32 shorter = (candidate_length < listed_length) ? frame.at(0x18u) : frame.at(0x14u);  // a3 (movz)
+            const Ptr<Object_0883FB1C_shorter> shorter = (candidate_length < listed_length) ? frame.at(0x18u) : frame.at(0x14u);  // a3 (movz)
             put(game, frame.at(0x18u), candidate_length);
-            const u32 answer = gt_libc_memcmp(game, listed, candidate, word(game, shorter));
+            const u32 answer = gt_libc_memcmp(game, listed, candidate, shorter->f0);
             if (answer == 0u) {
-                const u32 previous_length = listed_length;
+                const Ptr<Object_0883FB1C_listed_length> previous_length = listed_length;
                 listed_length = word(game, slot_8);  // s1 (the delay slot loads it on both paths)
                 if (previous_length == candidate_length) {
                     if (listed_length == 0u) gt_core_null_object_check(game);
-                    const u32 entry = listed_length + 0x14u;  // s0
-                    u32 end = word(game, entry + 4u);
-                    const u32 limit = word(game, entry + 8u);
+                    const Ptr<Object_08B8A03C> entry = address_of(listed_length->f14);  // s0
+                    Ptr<Object_08B859C4_1> end = entry->f4;
+                    const u32 limit = entry->f8;
                     if (end == limit) {
-                        func_08B8A03C(game, entry, word(game, listed_length + 0x18u), scratch);
+                        func_08B8A03C(game, entry, listed_length->f14.f4, scratch);
                     } else {
                         if (end != 0u) {
                             func_08A76ABC(game, end, scratch);
-                            end = word(game, entry + 4u);
+                            end = entry->f4;
                         }
-                        put(game, entry + 4u, end + 4u);
+                        entry->f4 = end + 4u;
                     }
                     candidate = word(game, frame.at(0x10u));
                 }

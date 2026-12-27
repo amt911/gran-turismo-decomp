@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -63,12 +64,12 @@ static u32 step_object_146(Game &game, u32 object, u32 request) {
 } // namespace
 
 // One step of the object for the request (see step_object_146).
-GT_FUNCTION(0x08BD6A6Cu, func_08BD6A6C, Word, (Game &game, u32 object, u32 request)) {
+GT_FUNCTION(0x08BD6A6Cu, func_08BD6A6C, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
     return step_object_146(game, object, request);
 }
 
 // One step of the object for the request (see step_object_146).
-GT_FUNCTION(0x08BD7070u, func_08BD7070, Word, (Game &game, u32 object, u32 request)) {
+GT_FUNCTION(0x08BD7070u, func_08BD7070, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
     return step_object_146(game, object, request);
 }
 

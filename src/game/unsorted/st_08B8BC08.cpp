@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B8BC08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
@@ -25,40 +27,41 @@ using namespace st_08B8BC08;
 
 // Looks up the string at [argument 1] in the binary tree of the container (argument 0: header node at +4, root at +8; node
 // text at +0x10, its length at text-0xC). Returns the matching node, or the header when the key is not there.
-GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 container = a0, key_reference = a1;
+GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> a0, Ptr<Object_08B93D94_1> a1)) {
+    const Ptr<Object_08B93D94> container = a0;
+    const Ptr<Object_08B93D94_1> key_reference = a1;
     Frame frame(game, 0x30u);
-    const u32 header = container + 4u;
-    u32 found = header;
-    u32 node = word(game, container + 8u);
+    const Ptr<Object_08B93D94_result> header = address_of(container->f4);
+    Ptr<Object_08B93D94_result> found = header;
+    Ptr<Object_08B93D94_result> node = container->f4.f4;
     if (node != 0u) {
-        const u32 key = word(game, key_reference);
+        const Ptr<Object_08838DA8_1> key = key_reference->f0;
         do {
-            const u32 node_length = word(game, word(game, node + 0x10u) - 0xCu);
+            const u32 node_length = word(game, node->f10 - 0xCu);
             put(game, frame.at(4u), node_length);
             const u32 key_length = word(game, key - 0xCu);
             put(game, frame.at(0u), key_length);
             const u32 shorter = key_length < node_length ? key_length : node_length;
-            u32 order = gt_libc_memcmp(game, word(game, node + 0x10u), key, shorter);
+            u32 order = gt_libc_memcmp(game, node->f10, key, shorter);
             if (order == 0u) order = node_length - key_length;
             if (signed_of(order) < 0) {
-                node = word(game, node + 0xCu);
+                node = node->fC;
             } else {
                 found = node;
-                node = word(game, node + 8u);
+                node = node->f8;
             }
         } while (node != 0u);
     }
-    u32 result = header;
+    Ptr<Object_08B93D94_result> result = header;
     if (found != header) {
-        const u32 key = word(game, key_reference);
+        const Ptr<Object_08838DA8_1> key = key_reference->f0;
         const u32 key_length = word(game, key - 0xCu);
         put(game, frame.at(0u), key_length);
-        const u32 text = word(game, found + 0x10u);
+        const Ptr<Object_08838DA8_1> text = found->f10;
         const u32 node_length = word(game, text - 0xCu);
         put(game, frame.at(4u), node_length);
         const u32 shorter = node_length < key_length ? node_length : key_length;
-        u32 order = gt_libc_memcmp(game, key, word(game, found + 0x10u), shorter);
+        u32 order = gt_libc_memcmp(game, key, found->f10, shorter);
         if (order == 0u) order = key_length - node_length;
         if (signed_of(order) >= 0) result = found;
     }

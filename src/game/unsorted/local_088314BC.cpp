@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0893.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -61,10 +63,10 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 
 // Calls 0x088DF324 with the context's converted value and the virtual +0x3C of the object at a3 (-1 when count (a2) is
 // not positive) and stores the integer answer in the destination (a0).
-GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u32 destination, u32 source, u32 count, u32 pointer)) {
+GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u32 destination, u32 source, u32 count, Ptr<Object_088314BC_3> pointer)) {
     Frame frame(game, 0x30u);
-    const u32 context = script_context_010(game, frame.at(4u), source);
-    const u32 converted = func_0885EDEC(game, context);
+    const Ptr<Object_0885EDEC> context = script_context_010(game, frame.at(4u), source);
+    const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
     u32 value = 0xFFFFFFFFu;
     if (signed_of(count) > 0) {
         const u32 object = checked_object_010(game, pointer);
@@ -77,16 +79,16 @@ GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u3
 
 // Looks up the record of the 64-bit id at self+0xE0/+0xE4, passes its bytes +7 and +8 to 0x089324EC and stores the answer
 // at self+0x14E. Answers 1 when the lookup of the id succeeds, else 0.
-GT_FUNCTION(0x08934090u, func_08934090, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08934090u, func_08934090, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
     Frame frame(game, 0x20u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const u32 key_low = word(game, self + 0xE0u);
     const u32 key_high = word(game, self + 0xE4u);
-    const u32 holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = func_089363FC(game);
     u32 answer = 0u;
     if (func_089368DC(game, holder, 0u, key_low, key_high) != 0u) {
-        const u32 again = func_089363FC(game);
+        const Ptr<Object_089364AC> again = func_089363FC(game);
         func_08936584(game, again, 0u, key_low, key_high, frame.at(0u));
         const u32 first = u8_at(game, frame.at(7u));
         const u32 second = u8_at(game, frame.at(8u));
@@ -98,18 +100,18 @@ GT_FUNCTION(0x08934090u, func_08934090, Word, (Game &game, u32 self)) {
 
 // Looks up the record of the 64-bit id at self+0x68/+0x6C and copies its byte +0x25 to self+0x155. Answers 1 when the
 // lookup of the id succeeds, else 0.
-GT_FUNCTION(0x08934120u, func_08934120, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08934120u, func_08934120, Word, (Game &game, Ptr<Object_08934120> self)) {
     Frame frame(game, 0x40u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    const u32 key_low = word(game, self + 0x68u);
-    const u32 key_high = word(game, self + 0x6Cu);
-    const u32 holder = func_089363FC(game);
+    const u32 key_low = self->f68;
+    const u32 key_high = self->f6C;
+    const Ptr<Object_089364AC> holder = func_089363FC(game);
     u32 answer = 0u;
     if (func_089368DC(game, holder, 0u, key_low, key_high) != 0u) {
-        const u32 again = func_089363FC(game);
+        const Ptr<Object_089364AC> again = func_089363FC(game);
         func_08936584(game, again, 0u, key_low, key_high, frame.at(0u));
-        put8(game, self + 0x155u, u8_at(game, frame.at(0x25u)));
+        self->f155 = u8_at(game, frame.at(0x25u));
         answer = 1u;
     }
     return answer;

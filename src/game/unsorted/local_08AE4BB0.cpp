@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -34,16 +35,16 @@ u32 div_hi(u32 dividend, u32 divisor) {
 } // namespace
 
 // Dispatch a SESQ message object's opcode (a0 = interpreter context, a1 = message object, a2 = unknown-message flag).
-GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, u32 context, u32 message, u32 flag)) {
+GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, Ptr<Object_08AE3158> context, Ptr<Object_08AE3678> message, u32 flag)) {
     Frame frame(game, 0x50u);
-    const u32 saved = word(game, message + 0x48u);  // s4: restored by the arms that keep the message
+    const u32 saved = message->f48;  // s4: restored by the arms that keep the message
 
     u32 token;
     for (;;) {
-        token = call_pointer(game, word(game, message + 0x34u), {message}).v0;
+        token = call_pointer(game, message->f34, {message}).v0;
         if ((token & 0xF0u) >= 0xA0u) break;
         // Below 0xA0 the object is a compound message: expand it through fn_38 while it reports progress, else give up.
-        if (static_cast<s32>(call_pointer(game, word(game, message + 0x38u), {message}).v0) <= 0) {
+        if (static_cast<s32>(call_pointer(game, message->f38, {message}).v0) <= 0) {
             return 0u;
         }
     }
@@ -144,7 +145,7 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, u32 context, u32 mess
         const u32 value2 = evaluate(game, message, 0u);
         if (value2 == 0u) {
             // a0 is the signed halfword at +0x1A of the message object.
-            const u32 half = static_cast<u32>(s16_at(game, message + 0x1Au));
+            const u32 half = static_cast<u32>(message->f1A);
             if ((func_08AE8684(game, half, value1) & 1u) != 0u) {
                 keep_message(game, message, saved);
                 return 0u;
@@ -187,7 +188,7 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, u32 context, u32 mess
     case 0xE8u: {
         // The arithmetical message: fn_34 answer t, fn_08AE3D30(self, t & 0xF) picks the destination, and the two
         // operands come from the evaluations that follow.
-        const u32 t = call_pointer(game, word(game, message + 0x34u), {message}).v0;
+        const u32 t = call_pointer(game, message->f34, {message}).v0;
         const u32 destination = func_08AE3D30(game, message, t & 0xFu);
         const u32 left = evaluate(game, message, 0u);
         const u32 right = evaluate(game, message, 0u);
@@ -273,8 +274,8 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, u32 context, u32 mess
     }
     case 0xF9u: {
         const u32 value1 = evaluate(game, message, 0u);
-        const u32 owner = word(game, message + 0x10u);
-        func_08AE0CD8(game, word(game, word(game, owner + 0x10u) + 8u), value1);
+        const Ptr<Object_08AE3708_current_entry> owner = message->f10;
+        func_08AE0CD8(game, owner->f10->f8, value1);
         return 1u;
     }
     case 0xFAu: {
@@ -298,13 +299,13 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, u32 context, u32 mess
         return 1u;
     }
     case 0xFFu:
-        put8(game, message + 0x55u, 1u);
+        message->f55 = 1u;
         return 1u;
     default: {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x7FFu, 0x08C91550u);
         }
-        if (flag != 0u) put8(game, message + 0x55u, 1u);
+        if (flag != 0u) message->f55 = 1u;
         return 1u;
     }
     }

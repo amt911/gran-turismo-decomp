@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A26E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -12,13 +13,13 @@ using namespace structured;
 // `holder` (a0) points to the record, `out` (a1) is the destination: writes the byte-swapped word at record+4 to out and
 // copies the 0x180-byte block record+0x30+384*(s8)(record+8)+8 to out+4 (word by word when out+4 is 16-byte aligned,
 // otherwise in 16-byte runs of unaligned stores). v0 is left as the last loaded source word.
-GT_FUNCTION(0x088A748Cu, func_088A748C, Void, (Game &game, u32 holder, u32 out)) {
-    const u32 record = word(game, holder);
-    const s32 level = s8_at(game, record + 8u);
+GT_FUNCTION(0x088A748Cu, func_088A748C, Void, (Game &game, Ptr<Object_088A748C> holder, Ptr<Object_088A748C_1> out)) {
+    const Ptr<Object_088A748C_record> record = holder->f0;
+    const s32 level = record->f8;
     const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
     const u32 source = block + 8u;
     const u32 dest = out + 4u;
-    put(game, out, __builtin_bswap32(word(game, record + 4u)));
+    out->f0 = __builtin_bswap32(record->f4);
     u32 last = 0u;
     if (((source | dest) & 3u) == 0u) {
         for (u32 offset = 0u; offset < 0x180u; offset += 0x10u) {

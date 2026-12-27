@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0881.hpp"
+#include "gt/types/08A8.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -40,8 +42,8 @@ GuestResult call_virtual_float(Game &game, u32 object, u32 slot) {
 // at a3, as an integer; a false bool when they name no car.
 GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
     Frame frame(game, 0x40u);
-    const u32 engine = engine_of(game, frame.at(8u), reference);
-    func_0881BF5C(game, engine, count, arguments, frame.at(0x10u), frame.at(0xCu));
+    const Ptr<Object_0881A880> engine = engine_of(game, frame.at(8u), reference);
+    func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
     const u32 code_low = word(game, frame.at(0x10u));
     const u32 code_high = word(game, frame.at(0x14u));
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
@@ -58,25 +60,25 @@ GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32
 
 // Stores the float returned by the object's virtual slot 0x54 into self + 0x14; a1 points to the holder whose object is
 // used, and a null object is reported to 0x08A5BB7C first.
-GT_FUNCTION(0x08A87BD4u, func_08A87BD4, Word, (Game &game, u32 self, u32 holder)) {
-    const u32 object = word(game, holder);
+GT_FUNCTION(0x08A87BD4u, func_08A87BD4, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A87BD4_1> holder)) {
+    const u32 object = holder->f0;
     Frame frame(game, 0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual_float(game, object, 0x54u);
-    put_float(game, self + 0x14u, result.f0);
+    self->f14 = result.f0;
     return result.v0;
 }
 
 // a2 = mode, a3 = out. In mode 1: 0x08A87CD8 fills the text at frame+4, the object at word(out) is checked and its
 // virtual +0x54 called; 0x08A87814(text, f12 = f0) runs; then the text holder is released. Always: 0x08A76AA0 fills
 // frame+0, the holder is copied into self when self is not that slot, and the slot is released.
-GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second, u32 mode, u32 out)) {
+GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second, u32 mode, Ptr<Object_08A87DC4_3> out)) {
     Frame frame(game, 0x30u);
     if (mode == 1u) {
         func_08A87CD8(game, frame.at(4u), second);
-        const u32 text = word(game, frame.at(4u));
+        const Ptr<Object_08A87814> text = word(game, frame.at(4u));
         if (text == 0u) gt_core_null_object_check(game);
-        const u32 object = word(game, out);
+        const u32 object = out->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const float value = call_virtual_float(game, object, 0x54u).f0;
         func_08A87814(game, text, value);

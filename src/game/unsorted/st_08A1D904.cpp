@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A1D904 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A4.hpp"
@@ -43,14 +44,14 @@ GT_FUNCTION(0x08A211B0u, func_08A211B0, Word, (Game &game)) {
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CD0808 at +0, 1.0f at +0x1C and 0 at
 // +0x14 and +0x18.
-GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, Ptr<Object_08A2150C> self)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_08A76ACC(game, self);
-    put_float(game, self + 0x1Cu, 1.0f);
-    put(game, self, 0x08CD0808u);
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x18u, 0u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f1C = 1.0f;
+    self->f0 = 0x08CD0808u;
+    self->f14 = 0u;
+    self->f18 = 0u;
 }
 
 // Tail call to 0x08A21634 with a0 = 1, a1 = 0xFFFF; takes no arguments.

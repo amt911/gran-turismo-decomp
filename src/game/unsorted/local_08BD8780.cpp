@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
@@ -72,7 +79,7 @@ void store_output_shared(Game &game, u32 self, u32 previous_a1) {
 // state word at +4: 0 runs the next step (a flag at +0x158 and a string/shared pair decide whether it schedules a
 // callback or reports a shared object), 0xF5 advances a prepared frame through the graphics library, 0x144 retries a
 // callback, anything else returns. Every exit releases the local copy's control block.
-GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
     Frame frame(game, 0xA0u);
     const auto slot = [&](u32 offset) { return frame.at(offset); };
     const u32 member = self + 0x44u;
@@ -82,11 +89,11 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
     call_virtual(game, self, 0xCu, {self, 0u});
 
     const auto step = [&]() {
-        const u32 state = word(game, self + 4u);
+        const u32 state = self->f4;
 
         if (state == 0x144u) {
-            const u32 key = func_089624EC(game, member);
-            func_08B93CD8(game, slot(0x0Cu), word(game, self + 0x58u), slot(0x4u));
+            const Ptr<Object_08BBCFA0> key = func_089624EC(game, member);
+            func_08B93CD8(game, slot(0x0Cu), pointer_cast<u8>(self->f58.f0), slot(0x4u));
             func_08BC17C8(game, slot(0x4Cu), key, slot(0x0Cu));
             const u32 byte = u8_at(game, slot(0x4Cu));
             const u32 object = word(game, slot(0x50u));
@@ -96,54 +103,54 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
             release_block(game, word(game, slot(0x54u)));
             release_string(game, word(game, slot(0x0Cu)));
             if (u8_at(game, self + 0x158u) != 0u) return;
-            if (word(game, self + 0x15Cu) == 0u) return;
-            const u32 kept = word(game, self + 0x160u);   // s0: the register the release reads after the calls
-            assign_shared(game, self + 0x140u, self + 0x144u, word(game, self + 0x15Cu), kept, true);
+            if (self->f15C.f0 == 0u) return;
+            const u32 kept = self->f15C.f4;   // s0: the register the release reads after the calls
+            assign_shared(game, self + 0x140u, self + 0x144u, self->f15C.f0, kept, true);
             release_block_with_a1(game, kept, self + 0x140u);
             store_output_shared(game, self, self + 0x140u);
             return;
         }
 
         if (state == 0xF5u) {
-            const u32 owner = word(game, self + 0x8u);
+            const Ptr<Object_08AC0248_1> owner = self->f8;
             if (word(game, owner + 0xA8u) != 0u) return;
-            put(game, self + 0x70u, word(game, owner + 0xA8u + 0x10u));
-            const u32 source = self + 0x7Cu;
-            if (func_08AC03E0(game, self, source, 0xC4u, 0u) == 0u) return;
+            self->f58.f18 = word(game, owner + 0xA8u + 0x10u);
+            const Ptr<Object_08BD8780_from> source = address_of(self->f7C);
+            if (func_08AC03E0(game, self, address_of(source->f0), 0xC4u, 0u) == 0u) return;
             // `lw v0, 0xE8(s2)` goes to +0x74 in a delay slot whatever it is; only a zero one is replaced by +0x70.
-            const u32 reserve = word(game, self + 0xE8u);
-            put(game, self + 0x74u, reserve);
-            const u32 base = word(game, self + 0x70u);
-            if (reserve == 0u) put(game, self + 0x74u, base);
-            put(game, self + 0x78u, base - word(game, self + 0x74u));
+            const u32 reserve = self->fE8;
+            self->f58.f1C = reserve;
+            const u32 base = self->f58.f18;
+            if (reserve == 0u) self->f58.f1C = base;
+            self->f58.f20 = base - self->f58.f1C;
 
             // s3 = the answer; its word 0 is the object, word 4 the control.
-            const u32 box = func_089624EC(game, self + 0x44u);
-            const u32 object0 = word(game, box);
-            const u32 length = word(game, self + 0x74u);   // s4, loaded in the delay slot before the calls
+            const Ptr<Object_08BD8780_box> box = func_089624EC(game, self + 0x44u);
+            const Ptr<Object_08BBD3B4> object0 = box->f0;
+            const u32 length = self->f58.f1C;   // s4, loaded in the delay slot before the calls
             u32 control;
             if (object0 == 0u) {
                 put(game, slot(0x2Cu), 0u);
                 put(game, slot(0x30u), 0u);
                 control = 0u;
             } else {
-                func_08B34888(game, object0 + 0x6Cu);
-                const u32 found = func_08B2CB18(game, object0 + 8u, length, 0x80u);
-                (void)func_08B34B24(game, object0 + 0x6Cu);
-                control = word(game, box + 4u);
+                func_08B34888(game, address_of(object0->f6C));
+                const u32 found = func_08B2CB18(game, address_of(object0->f8), length, 0x80u);
+                (void)func_08B34B24(game, address_of(object0->f6C));
+                control = box->f4;
                 if (control != 0u) count_up(game, control + 4u);
                 put(game, slot(0x2Cu), found);
                 if (control != 0u) {
                     count_up(game, control + 4u);
                     count_up(game, control + 4u);
                 }
-                const u32 holder = static_cast<u32>(func_08B62344(game, 0x18u));
-                put(game, holder + 0x00u, 0x08CC2F90u);
-                put(game, holder + 0x04u, 1u);
-                put(game, holder + 0x08u, 1u);
-                put(game, holder + 0x0Cu, found);
-                put(game, holder + 0x10u, object0);
-                put(game, holder + 0x14u, control);
+                const Ptr<Object_08BAEEBC> holder = static_cast<u32>(func_08B62344(game, 0x18u));
+                holder->f0 = 0x08CC2F90u;
+                holder->f4 = 1u;
+                holder->f8 = 1u;
+                holder->fC = found;
+                holder->f10 = object0;
+                holder->f14 = control;
                 if (control != 0u) count_up(game, control + 4u);
                 put(game, slot(0x30u), holder);
                 if (control != 0u) release_block(game, control);
@@ -157,9 +164,9 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
             release_block_with_a1(game, control, self + 0x148u);
             release_block_with_a1(game, word(game, slot(0x30u)), self + 0x148u);
 
-            if (word(game, self + 0x78u) != 0u) {
-                const u32 offset = func_089624F4(game, member);
-                func_08BD75B4(game, slot(0x24u), offset, word(game, self + 0x78u), 0x80u);
+            if (self->f58.f20 != 0u) {
+                const Ptr<Object_08BD75B4_1> offset = func_089624F4(game, member);
+                func_08BD75B4(game, slot(0x24u), offset, self->f58.f20, 0x80u);
                 const u32 object = word(game, slot(0x24u));
                 const u32 control2 = word(game, slot(0x28u));
                 assign_shared(game, self + 0x150u, self + 0x154u, object, control2, false);
@@ -167,35 +174,32 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
             }
 
             // The prepared frame (0xC4 bytes from +0x7C) is copied onto the shared object at +0x148.
-            u32 from = self + 0x7Cu;
-            u32 to = word(game, self + 0x148u);
-            const u32 end = self + 0x13Cu;
-            for (; from != end; from += 0x10u, to += 0x10u) {
-                put(game, to + 0x0u, word(game, from + 0x0u));
-                put(game, to + 0x4u, word(game, from + 0x4u));
-                put(game, to + 0x8u, word(game, from + 0x8u));
-                put(game, to + 0xCu, word(game, from + 0xCu));
+            Ptr<Object_08BD8780_from> from = address_of(self->f7C);
+            u32 to = self->f144.f4;
+            const Ptr<Object_08909FC8_1> end = address_of(self->f13C);
+            for (; from != end; ++from, to += 0x10u) {
+                put(game, to + 0x0u, from->f0);
+                put(game, to + 0x4u, from->f4);
+                put(game, to + 0x8u, from->f8);
+                put(game, to + 0xCu, from->fC);
             }
-            put(game, to, word(game, from));
+            put(game, to, from->f0);
 
-            if (func_08AC03E0(game, self, word(game, self + 0x148u) + 0xC4u,
-                              word(game, self + 0x74u) - 0xC4u, 0u) == 0u)
+            if (func_08AC03E0(game, self, self->f144.f4 + 0xC4u, self->f58.f1C - 0xC4u, 0u) == 0u)
                 return;
-            if (word(game, self + 0x78u) != 0u) {
-                if (func_08AC03E0(game, self, word(game, self + 0x150u), word(game, self + 0x78u), 1u) == 0u)
+            if (self->f58.f20 != 0u) {
+                if (func_08AC03E0(game, self, pointer_cast<u32>(self->f14C.f4), self->f58.f20, 1u) == 0u)
                     return;
             }
             func_08AC0618(game, self);
-            if (word(game, self + 0x6Cu) != 0u) {
-                if (func_0890AE00(game, word(game, self + 0x6Cu), word(game, self + 0x148u),
-                                  word(game, self + 0x74u), word(game, self + 0x150u),
-                                  word(game, self + 0x78u)) == 0u)
+            if (self->f58.f14 != 0u) {
+                if (func_0890AE00(game, self->f58.f14, pointer_cast<u8>(self->f144.f4), self->f58.f1C, pointer_cast<u8>(self->f14C.f4), self->f58.f20) == 0u)
                     return;
             }
-            func_08909FC8(game, word(game, self + 0x140u), self + 0x148u, self + 0x150u);
-            const u32 stale = word(game, self + 0x168u);
+            func_08909FC8(game, pointer_cast<Object_08909FC8>(self->f13C.f4), self + 0x148u, self + 0x150u);
+            const u32 stale = self->f168.f0;
             put(game, self + 0x164u, 0u);
-            put(game, self + 0x168u, 0u);
+            self->f168.f0 = 0u;
             release_block(game, stale);
             store_output_shared(game, self, 0u);
             return;
@@ -204,8 +208,8 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
         if (state != 0u) return;
 
         // state 0: build a {flag, shared_ptr} from the object's +0x58 string, keep it at +0x158/+0x15C.
-        const u32 key = func_089624EC(game, member);
-        func_08B93CD8(game, slot(0x18u), word(game, self + 0x58u), slot(0x8u));
+        const Ptr<Object_08BBCFA0> key = func_089624EC(game, member);
+        func_08B93CD8(game, slot(0x18u), pointer_cast<u8>(self->f58.f0), slot(0x8u));
         func_08BC17C8(game, slot(0x58u), key, slot(0x18u));
         const u32 byte = u8_at(game, slot(0x58u));
         const u32 object = word(game, slot(0x5Cu));
@@ -218,18 +222,18 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
         if (u8_at(game, self + 0x158u) == 0u) {
             // Nothing to report: the object's +0x15C shared object decides between scheduling a callback (state 0x144)
             // and reporting the already-built shared object.
-            if (word(game, self + 0x15Cu) != 0u) {
-                const u32 kept = word(game, self + 0x160u);   // s0: the register the release reads after the calls
-                assign_shared(game, self + 0x140u, self + 0x144u, word(game, self + 0x15Cu), kept, true);
+            if (self->f15C.f0 != 0u) {
+                const u32 kept = self->f15C.f4;   // s0: the register the release reads after the calls
+                assign_shared(game, self + 0x140u, self + 0x144u, self->f15C.f0, kept, true);
                 release_block_with_a1(game, kept, self + 0x140u);
                 store_output_shared(game, self, self + 0x140u);
                 return;
             }
             call_virtual(game, self, 0xCu, {self, slot(0x44u)});
             const u32 string_address = slot(0x10u);
-            put(game, self + 4u, 0x144u);
-            const u32 owner = func_089624EC(game, member);   // s0 took this answer in the next jal's delay slot
-            func_08B93CD8(game, string_address, word(game, self + 0x58u), slot(0x5u));
+            self->f4 = 0x144u;
+            const Ptr<Object_08BBCFA0> owner = func_089624EC(game, member);   // s0 took this answer in the next jal's delay slot
+            func_08B93CD8(game, string_address, pointer_cast<u8>(self->f58.f0), slot(0x5u));
             put(game, slot(0x1Cu), 0x08BD8780u);
             put(game, slot(0x20u), 0u);
             func_08BD5F20(game, owner, string_address, slot(0x1Cu), self);
@@ -238,23 +242,22 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, u32 self)) {
         }
 
         // A value was produced: build the frame at +0x140 and advance the state to 0xF5.
-        const u32 value = func_089624EC(game, member);
-        func_08BC7744(game, slot(0x3Cu), value, self + 0x58u);
+        const Ptr<Object_08BBCFA0> value = func_089624EC(game, member);
+        func_08BC7744(game, slot(0x3Cu), value, address_of(self->f58));
         put(game, self + 0x164u, word(game, slot(0x3Cu)));
-        func_08BAEF98(game, self + 0x168u, slot(0x40u));
+        func_08BAEF98(game, address_of(self->f168), slot(0x40u));
         release_block(game, word(game, slot(0x40u)));
 
-        const u32 source = func_089624EC(game, member);
-        func_08B93CD8(game, slot(0x14u), word(game, self + 0x58u), slot(0x7u));
+        const Ptr<Object_08BBCFA0> source = func_089624EC(game, member);
+        func_08B93CD8(game, slot(0x14u), pointer_cast<u8>(self->f58.f0), slot(0x7u));
         func_08BD837C(game, slot(0x34u), source, slot(0x14u), slot(0x6u), 0x10u);
         const u32 frame_object = word(game, slot(0x34u));
         const u32 frame_control = word(game, slot(0x38u));
         assign_shared(game, self + 0x140u, self + 0x144u, frame_object, frame_control, false);
         release_block(game, word(game, slot(0x38u)));
         release_string(game, word(game, slot(0x14u)));
-        put(game, self + 4u, 0xF5u);
-        (void)func_08AC0764(game, self, 0u, word(game, self + 0x54u), 1u, word(game, self + 0x68u),
-                            slot(0x44u));
+        self->f4 = 0xF5u;
+        (void)func_08AC0764(game, self, 0u, self->f54, 1u, self->f58.f10, slot(0x44u));
     };
     step();
 

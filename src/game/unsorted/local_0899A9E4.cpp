@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089D.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A0.hpp"
@@ -32,22 +37,22 @@ void halfword_outputs(Game &game, u32 object, u32 offset, u32 out0, u32 out1, u3
 } // namespace
 
 // Copies the four signed halfwords at object + 0x120 to the outputs that are not null.
-GT_FUNCTION(0x0899A9E4u, func_0899A9E4, Void, (Game &game, u32 object, u32 out0, u32 out1, u32 out2, u32 out3)) {
+GT_FUNCTION(0x0899A9E4u, func_0899A9E4, Void, (Game &game, Ptr<Object_089699D8> object, u32 out0, u32 out1, u32 out2, u32 out3)) {
     halfword_outputs(game, object, 0x120u, out0, out1, out2, out3);
 }
 
 // Changes the byte at self + 0x8C to flag (low 8 bits) and moves the value of func_089D9B88 to match; returns the byte if unchanged.
-GT_FUNCTION(0x089D9DA4u, func_089D9DA4, Word, (Game &game, u32 self, u32 flag)) {
+GT_FUNCTION(0x089D9DA4u, func_089D9DA4, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
     const u32 wanted = flag & 0xFFu;
     Frame frame(game, 0x20u);
-    const u32 current = u8_at(game, self + 0x8Cu);
+    const u32 current = self->f8C;
     if (current == wanted) return current;
     const float a = func_089D83F4(game, self);
     const float b = func_089D8410(game, self);
-    float value = float_at(game, self + 0x9Cu);
+    float value = self->f9C;
     const float sum = a + b;
-    float other = float_at(game, self + 0x90u);
-    put8(game, self + 0x8Cu, wanted);
+    float other = self->f90;
+    self->f8C = wanted;
     other = other - a;
     value = value - sum;
     value = value - other;
@@ -62,27 +67,27 @@ GT_FUNCTION(0x08A0D048u, func_08A0D048, Void, (Game &game, u32 object, u32 out0,
 }
 
 // Constructor of the object at self: sets its table and members; ends in func_08C22DDC on the member at +0x24.
-GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> self)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, self);
-    put(game, self, 0x08CCB980u);
-    const u32 member = self + 0x24u;
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x18u, 0u);
-    put(game, self + 0x1Cu, 0u);
-    put(game, self + 0x20u, func_08A5CB28(game));
-    put(game, member + 4u, 0u);
-    put(game, member + 8u, 0u);
-    put(game, self + 0x24u, 0u);
-    put(game, self + 0x30u, 0u);
-    put(game, self + 0x34u, 0u);
-    put(game, self + 0x38u, 0u);
-    put(game, self + 0x3Cu, func_08A72818(game, 0u, 0u, 0u, 1u));
-    put(game, self + 0x40u, 0u);
-    put(game, self + 0x44u, 0u);
-    put(game, self + 0x48u, 0u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f0 = 0x08CCB980u;
+    const Ptr<Object_08C22DDC> member = address_of(self->f24);
+    self->f14 = 0u;
+    self->f18 = 0u;
+    self->f1C = 0u;
+    self->f20 = func_08A5CB28(game);
+    member->f4 = 0u;
+    member->f8 = 0u;
+    self->f24.f0 = 0u;
+    self->f30 = 0u;
+    self->f34 = 0u;
+    self->f38 = 0u;
+    self->f3C = func_08A72818(game, 0u, 0u, 0u, 1u);
+    self->f40 = 0u;
+    self->f44 = 0u;
+    self->f48 = 0u;
     func_08A76AA0(game, self + 0x4Cu);
-    put(game, self + 0x50u, 0u);
+    self->f4C.f0[1u] = 0u;
     gt_core_holder_copy_2(game, self + 0x54u, 0x08CF6ED8u);
     put8(game, self + 0x58u, u8_at(game, 0x08CFF20Cu));
     frame.close();
@@ -90,18 +95,18 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, u32 self)) {
 }
 
 // Returns the count at self->0x30->0x30->0x18 and stores it plus one there, reporting null links on the way.
-GT_FUNCTION(0x08A8C384u, func_08A8C384, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A8C384u, func_08A8C384, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
     Frame frame(game, 0x10u);
-    const u32 first = word(game, self + 0x30u);
+    const Ptr<Object_08A8C384_first> first = self->f30;
     report_if_null(game, first);
-    const u32 second = word(game, first + 0x30u);
+    const Ptr<Object_08A8C384_first> second = first->f30;
     report_if_null(game, second);
-    const u32 owner = word(game, self + 0x30u);
-    const u32 count = word(game, second + 0x18u);
+    const Ptr<Object_08A8C384_first> owner = self->f30;
+    const u32 count = second->f18;
     report_if_null(game, owner);
-    const u32 inner = word(game, owner + 0x30u);
+    const Ptr<Object_08A8C384_first> inner = owner->f30;
     report_if_null(game, inner);
-    put(game, inner + 0x18u, count + 1u);
+    inner->f18 = count + 1u;
     return count;
 }
 

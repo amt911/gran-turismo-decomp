@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -59,7 +60,7 @@ bool start_objects(Game &game) {
 
 } // namespace
 
-GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, u32 owner, u32 count)) {
+GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 count)) {
     constexpr u32 kTables = 0x08D41FB0u;
     constexpr u32 kState = 0x08D41AD0u;
     constexpr u32 kLogFlag = 0x08CDFB3Cu;
@@ -72,8 +73,8 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, u32 owner, u32 count)
     func_08AD8960(game, owner, 0x08C92378u, kTables, 0x10u);
     func_08AD8960(game, owner, 0x08C9238Cu, kTables + 4u, 0x4000u);
 
-    const u32 record = kState + 0x514u;  // the last-event record, addressed from its own base
-    put(game, record + 0x1Cu, 0u);
+    const Ptr<Object_08AEE144_record> record = kState + 0x514u;  // the last-event record, addressed from its own base
+    record->f1C = 0u;
     put(game, kState + 0x518u, 0xFFFFFFFFu);
     put(game, kState + 0x4E8u, 1u);
     for (u32 offset = 0x4ECu; offset <= 0x4FCu; offset += 4u) put(game, kState + offset, 0xFFFFFFFFu);
@@ -83,7 +84,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, u32 owner, u32 count)
     put(game, kState + 0x50Cu, 0u);
     put(game, kState + 0x510u, 0u);
     for (u32 offset = 0x8u; offset <= 0x18u; offset += 4u) put(game, record + offset, 0u);
-    put(game, record, 0xFFFFFFFFu);
+    record->f0 = 0xFFFFFFFFu;
     const u32 ring = func_08AD84B4(game, count << 5, 1u);
     put(game, kState + 0x500u, ring);
 

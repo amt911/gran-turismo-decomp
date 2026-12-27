@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088B1550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B7.hpp"
@@ -14,7 +17,7 @@ using namespace structured;
 
 // Hands the two words at record+0 and record+4 to object's virtual 0x30, each with a 4-byte descriptor built from the flag bytes
 // at record+0x14 (bit 0x10 added when record+0xC is 0) and record+0x15. A null object does nothing.
-GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, u32 object, u32 record)) {
+GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> object, Ptr<Object_088B1550_1> record)) {
     u32 result = 0u;
     Frame frame(game, 0x40u);
     const u32 first = frame.at(0u);
@@ -22,18 +25,18 @@ GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, u32 object, u32 recor
     if (object == 0u) {
         return 0x08CC0000u;
     }
-    u32 flags = u8_at(game, record + 0x14u);
-    if (word(game, record + 0xCu) == 0u) flags |= 0x10u;
-    const u32 table = word(game, object);
+    u32 flags = record->f14;
+    if (record->fC == 0u) flags |= 0x10u;
+    const u32 table = object->f0;
     put8(game, first + 8u, flags);
     put(game, first + 4u, 4u);
     put(game, first, 0x08CC3060u);
-    call_virtual(game, object, 0x30u, {object, word(game, record), first, table});
-    const u32 second_flags = u8_at(game, record + 0x15u);
+    call_virtual(game, object, 0x30u, {object, record->f0, first, table});
+    const u32 second_flags = record->f15;
     put(game, second + 4u, 4u);
     put(game, second, 0x08CC3060u);
     put8(game, second + 8u, second_flags);
-    result = call_virtual(game, object, 0x30u, {object, word(game, record + 4u), second}).v0;
+    result = call_virtual(game, object, 0x30u, {object, record->f4, second}).v0;
     put(game, first, 0x08CC3030u);
     put(game, second, 0x08CC3030u);
     return result;
@@ -58,9 +61,9 @@ GT_FUNCTION(0x088B16A4u, func_088B16A4, Word, (Game &, u32 a0)) {
 }
 
 // Entry `index` of the four words at object+0x2CC; an index of 4 or more reads entry 0.
-GT_FUNCTION(0x088B18C0u, func_088B18C0, Word, (Game &game, u32 object, u32 index)) {
+GT_FUNCTION(0x088B18C0u, func_088B18C0, Word, (Game &game, Ptr<Object_088B16E0> object, u32 index)) {
     if (index >= 4u) index = 0u;
-    return word(game, object + 0x2CCu + index * 4u);
+    return object->f2CC[index];
 }
 
 // Asks other (virtual 0x24) for a record and passes its word +0x20, object+4 and 0x4000 on to 0x08AF1DE0.
@@ -72,12 +75,12 @@ GT_FUNCTION(0x088B18D8u, func_088B18D8, Void, (Game &game, u32 object, u32 other
         record = call_virtual(game, other, 0x24u, {other}).v0;
     }
     if (record == 0u) return;
-    func_08AF1DE0(game, word(game, record + 0x20u), object + 4u, 0x4000u);
+    func_08AF1DE0(game, Ptr<Object_088B18D8_record>(record)->f20, object + 4u, 0x4000u);
 }
 
 // 1 when one of the first (at most two) points of other (virtual 0x10) passes a distance test against the segment that object's
 // shape sweeps for that point, else 0.
-GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, u32 object, u32 other)) {
+GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> object, u32 other)) {
     Frame frame(game, 0xB0u);
     if (object == 0u || call_virtual(game, object, 8u, {object}).v0 == 0u || other == 0u) {
         return 0u;
@@ -107,7 +110,7 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, u32 object, u32 other
         const float height = call_slot(game, owner, 8u, {owner, position}).f0;
 
         const float negated_z = -float_at(game, point + 8u);
-        const u32 table = word(game, object);
+        const Ptr<Object_088B1C94_table> table = object->f0;
         const float y = float_at(game, point + 4u);
         put_float(game, query + 0x10u, height);
         const float x = float_at(game, point);
@@ -154,15 +157,15 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, u32 object, u32 other
 
 // When the byte at object+0x328 is set: builds the 48-bit random state from the seed at +0x2FC (srand48 layout, times the 64-bit
 // factor at +0x300 when it is not 0) into +0x308, then resets +0x310 and runs 0x08BB0C98 over the range at +0x2E4..+0x2EC.
-GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     Frame frame(game, 0x30u);
     const u32 armed = u8_at(game, object + 0x328u);
     if (armed == 0u) {
         return 0u;
     }
-    const u32 seed = word(game, object + 0x2FCu);
-    const u32 factor_low = word(game, object + 0x300u);
-    const u32 factor_high = word(game, object + 0x304u);
+    const u32 seed = object->f2FC;
+    const u32 factor_low = object->f300;
+    const u32 factor_high = object->f304;
     const u32 upper = seed >> 16u;
     u32 low = (seed << 16u) | 0x330Eu;
     u32 high = upper;
@@ -172,14 +175,14 @@ GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, u32 object)) {
         low = static_cast<u32>(product);
         high = static_cast<u32>(product >> 32);
     }
-    put(game, object + 0x308u, low);
-    put(game, object + 0x30Cu, high);
-    func_088B4080(game, object + 0x310u, 1u);
-    const u32 end = word(game, object + 0x2ECu);
-    const u32 begin = word(game, object + 0x2E4u);
+    object->f308 = low;
+    object->f30C = high;
+    func_088B4080(game, address_of(object->f310), 1u);
+    const Ptr<Object_08BB0C98_1> end = object->f2EC;
+    const Ptr<Object_08BB0C98_1> begin = object->f2E4.f0;
     put(game, frame.at(0u), 0x088B4938u);
     put(game, frame.at(4u), 0u);
-    return static_cast<u32>(func_08BB0C98(game, begin, end, frame.at(0u)));
+    return static_cast<u32>(func_08BB0C98(game, address_of(begin->f0[0u]), end, frame.at(0u)));
 }
 
 // 0x088B3C40 with (1, 0xFFFF).
@@ -188,18 +191,18 @@ GT_FUNCTION(0x088B3D14u, func_088B3D14, Word, (Game &game)) {
 }
 
 // Forwards to virtual 0x20 of the member object at +0x38, with (member, object+4, value, object).
-GT_FUNCTION(0x088B43A8u, func_088B43A8, Word, (Game &game, u32 object, u32 value)) {
-    const u32 member = word(game, object + 0x38u);
-    const u32 table = word(game, member);
-    const u32 target = word(game, table + 0x20u);
+GT_FUNCTION(0x088B43A8u, func_088B43A8, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
+    const Ptr<Object_088B43A8_member> member = object->f38;
+    const Ptr<Object_088B43A8_table> table = member->f0;
+    const u32 target = table->f20;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
 }
 
 // Forwards to virtual 0x1C of the member object at +0x38, with (member, object+4, value, object).
-GT_FUNCTION(0x088B43C8u, func_088B43C8, Word, (Game &game, u32 object, u32 value)) {
-    const u32 member = word(game, object + 0x38u);
-    const u32 table = word(game, member);
-    const u32 target = word(game, table + 0x1Cu);
+GT_FUNCTION(0x088B43C8u, func_088B43C8, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
+    const Ptr<Object_088B43A8_member> member = object->f38;
+    const Ptr<Object_088B43A8_table> table = member->f0;
+    const u32 target = table->f1C;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
 }
 
@@ -215,14 +218,14 @@ GT_FUNCTION(0x088B5528u, func_088B5528, Word, (Game &game)) {
 
 // Entry for a record {row, count}: rows of 72 bytes start at table+0xA4 and entry count-1 (8 bytes each) is returned; a count
 // of 0 takes the row's word +0x40. Row 0xFF gives table+0x88, or table+0x90 when the record's halfword is 0x1FF.
-GT_FUNCTION(0x088B66E8u, func_088B66E8, Word, (Game &game, u32 table, u32 record)) {
+GT_FUNCTION(0x088B66E8u, func_088B66E8, Word, (Game &game, Ptr<Object_088B5DA4> table, Ptr<Object_088B66E8_1> record)) {
     const u32 row_index = u8_at(game, record);
     if (row_index == 0xFFu) {
-        return u16_at(game, record) != 0x1FFu ? table + 0x88u : table + 0x90u;
+        return record->f0 != 0x1FFu ? table + 0x88u : table + 0x90u;
     }
     u32 count = u8_at(game, record + 1u);
-    const u32 row = table + 0xA4u + row_index * 72u;
-    if (count == 0u) count = word(game, row + 0x40u);
+    const Ptr<Object_088B67DC_2> row = address_of(table->fA4[row_index]);
+    if (count == 0u) count = row->f40;
     return row + (count - 1u) * 8u;
 }
 

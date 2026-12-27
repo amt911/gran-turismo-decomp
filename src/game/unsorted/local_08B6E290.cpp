@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -32,8 +33,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
         if (unbiased < 0) {
             // |x| < 0.5: only the sign of x + 0.5 decides.
             u32 sum_high;
-            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high,
-                                          {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
+            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
             if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) >= 0) {
                     result_low = 0u;
@@ -52,8 +52,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
             const u32 mask = 0x000FFFFFu >> static_cast<u32>(unbiased);
             if (((mask & high) | low) != 0u) {
                 u32 sum_high;
-                const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high,
-                                              {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
+                const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
                 if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
                     if (static_cast<s32>(high) < 0) {
                         result_high = (high + (0x00100000u >> static_cast<u32>(unbiased))) & ~mask;
@@ -69,8 +68,7 @@ GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 hi
         const u32 mask = 0xFFFFFFFFu >> (exponent - 0x413u);
         if ((mask & low) != 0u) {
             u32 sum_high;
-            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high,
-                                          {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
+            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, word(game, 0x08CB68D8u), word(game, 0x08CB68DCu)});
             if (static_cast<s32>(func_08B71A90(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) < 0) {
                     if (unbiased == 0x14) {

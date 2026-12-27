@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC4E60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -13,46 +15,46 @@ using namespace structured;
 
 // Sets up the timer state of self (a0): locks self+8, clears +0x25A0 and +0x25AC, and stores at +0x25A8 the period
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
-GT_FUNCTION(0x08AC4E60u, func_08AC4E60, Void, (Game &game, u32 self, float limit)) {
+GT_FUNCTION(0x08AC4E60u, func_08AC4E60, Void, (Game &game, Ptr<Object_08AC4E60> self, float limit)) {
     Frame frame(game, 0x20u);
     gt_libc_page_heap_heap_lock(game, self + 8u);
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
-    put(game, self + 0x25A0u, 0u);
-    put_float(game, self + 0x25A8u, scale);
-    put(game, self + 0x25ACu, 0u);
+    self->f25A0 = 0u;
+    self->f25A8 = scale;
+    self->f25AC = 0u;
     frame.close();
     gt_libc_page_heap_heap_unlock(game, self + 8u);
 }
 
 // Tail-calls 0x08AC4ED4 with a0 = a1 when a1 is non-zero; otherwise returns immediately.
-GT_FUNCTION(0x08AC4F80u, func_08AC4F80, Void, (Game &game, u32, u32 value, float f0)) {
+GT_FUNCTION(0x08AC4F80u, func_08AC4F80, Void, (Game &game, Ptr<u32>, Ptr<Object_08AC4ED4> value, float f0)) {
     if (value == 0u) return;
     func_08AC4ED4(game, value, f0);
 }
 
 // If a1 (v0) is non-zero, tail-calls 0x08AC4F98(a1, low byte of a2).
-GT_FUNCTION(0x08AC4FF4u, func_08AC4FF4, Word, (Game &game, u32, u32 object, u32 a2)) {
+GT_FUNCTION(0x08AC4FF4u, func_08AC4FF4, Word, (Game &game, Ptr<u32>, Ptr<Object_08AC4F98> object, u32 a2)) {
     if (object == 0u) return object;
     return func_08AC4F98(game, object, a2 & 0xFFu);
 }
 
 // When a1 is non-zero: calls 0x08AC5014(a1), heap_lock(0x08CFFCCC), 0x08AC653C(a1), 0x08B2B800(0x08CFFCF4, a1),
 // then unlocks 0x08CFFCCC; a zero a1 returns at once.
-GT_FUNCTION(0x08AC6590u, func_08AC6590, Void, (Game &game, u32, u32 value)) {
+GT_FUNCTION(0x08AC6590u, func_08AC6590, Void, (Game &game, Ptr<u32>, Ptr<Object_08AC4ED4> value)) {
     Frame frame(game, 0x10u);
     if (value == 0u) return;
     func_08AC5014(game, value);
     gt_libc_page_heap_heap_lock(game, 0x08CFFCCCu);
     func_08AC653C(game, value);
-    func_08B2B800(game, 0x08CFFCF4u, value);
+    func_08B2B800(game, 0x08CFFCF4u, pointer_cast<Object_08B2B800_1>(value));
     frame.close();
     gt_libc_page_heap_heap_unlock(game, 0x08CFFCCCu);
 }
 
 // Stores at self+0x5A4 (a0) the integer part of f12 multiplied by 11250.0.
-GT_FUNCTION(0x08AC69F4u, func_08AC69F4, Void, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x08AC69F4u, func_08AC69F4, Void, (Game &game, Ptr<Object_08AC69F4> self, float f0)) {
     const float scaled = f0 * float_of(0x472C4400u);
-    put(game, self + 0x5A4u, static_cast<u32>(gt::trunc_word(scaled)));
+    self->f5A4 = static_cast<u32>(gt::trunc_word(scaled));
 }
 
 // Tail-calls 0x08AC6C60(1, 0xFFFF).
@@ -67,25 +69,25 @@ GT_FUNCTION(0x08AC6D2Cu, func_08AC6D2C, Word, (Game &game)) {
 
 // Sets up the timer state of self (a0): locks self+8, clears +0x558 and +0x560, and stores at +0x55C the period
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
-GT_FUNCTION(0x08AC75F8u, func_08AC75F8, Void, (Game &game, u32 self, float limit)) {
+GT_FUNCTION(0x08AC75F8u, func_08AC75F8, Void, (Game &game, Ptr<Object_08AC69F4> self, float limit)) {
     Frame frame(game, 0x20u);
-    func_08B34888(game, self + 8u);
+    func_08B34888(game, address_of(self->f8));
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     put(game, self + 0x558u, 0u);
     put_float(game, self + 0x55Cu, scale);
     put(game, self + 0x560u, 0u);
     frame.close();
-    func_08B34B24(game, self + 8u);
+    func_08B34B24(game, address_of(self->f8));
 }
 
 // If a1 (v0) is non-zero, tail-calls 0x08AC766C(a1, low byte of a2).
-GT_FUNCTION(0x08AC76C8u, func_08AC76C8, Word, (Game &game, u32, u32 object, u32 a2)) {
+GT_FUNCTION(0x08AC76C8u, func_08AC76C8, Word, (Game &game, Ptr<Object_08AC6A10>, Ptr<Object_08AC766C> object, u32 a2)) {
     if (object == 0u) return object;
     return func_08AC766C(game, object, a2 & 0xFFu);
 }
 
 // Tail-calls 0x08AC76E8 with a0 = a1 when a1 is non-zero; otherwise returns immediately.
-GT_FUNCTION(0x08AC7798u, func_08AC7798, Void, (Game &game, u32, u32 value, float f0)) {
+GT_FUNCTION(0x08AC7798u, func_08AC7798, Void, (Game &game, Ptr<Object_08AC6A10>, Ptr<Object_08AC766C> value, float f0)) {
     if (value == 0u) return;
     func_08AC76E8(game, value, f0);
 }

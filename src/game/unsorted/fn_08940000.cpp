@@ -1,5 +1,8 @@
 // Functions from 08940000 on, in address order.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -42,9 +45,9 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> main = self->state;      // s0
     const Ptr<CarRecord> other = self->record;   // s3
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Wheel> record = func_08955300(game, self, lane);
+        const Ptr<Object_0893BB3C_wheel> record = func_08955300(game, self, lane);
         record->f7C = 0.0f;
-        record->f28 = 0.0f;
+        record->f28 = 0u;
         record->f70 = 0.0f;
         record->f78 = 0u;
         record->f74 = 0.0f;
@@ -92,19 +95,19 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f6B0 = 0.0f;
     main->f67C = 0.0f;
     main->f680 = 0.0f;
-    main->velocity[0u] = 0.0f;
-    main->velocity[1u] = 0.0f;
-    main->velocity[2u] = 0.0f;
+    main->velocity.f0[0u] = 0.0f;
+    main->velocity.f0[1u] = 0.0f;
+    main->velocity.f0[2u] = 0.0f;
     main->f518 = 0.0f;
     main->f508 = 0u;
     main->throttle = 0.0f;
     main->f534 = 0.0f;
-    main->f5E0 = 0.0f;
+    main->f5E0 = 0u;
     main->brake = 0.0f;
     main->f53C = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Wheel> record = func_08955300(game, self, lane);
-        record->f84 = 0.0f;
+        const Ptr<Object_08940BF8_record> record = func_08955300(game, self, lane);
+        record->f84 = 0u;
     }
     main->f50A = 0u;
     main->f5A4 = 0.0f;
@@ -127,7 +130,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f730 = 0u;
     main->f731 = 0u;
     main->f744 = 0.0f;
-    main->f740 = 0u;
+    main->f740 = 0.0f;
     main->f748 = 0u;
     main->f749 = 0u;
     main->f74A = 0u;
@@ -143,9 +146,9 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f734 = 0x7Fu;
     main->f736 = 0u;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Wheel> record = func_08955300(game, self, lane);
+        const Ptr<Object_0893BB3C_wheel> record = func_08955300(game, self, lane);
         record->f108 = 0.0f;
-        record->f20 = 0.0f;
+        record->f20 = 0u;
         record->f4C = 0.0f;
         record->f24 = 0.0f;
         record->f3C = 0.0f;
@@ -154,11 +157,11 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
         record->fD4 = 0.0f;
         record->fDC = 0.0f;
         record->fE0 = 0.0f;
-        record->fF8 = 0.0f;
+        record->fF8 = 0u;
         record->fFC = 0u;
         record->f6C = 0.0f;
-        record->fF0 = 0.0f;
-        record->fF4 = 0.0f;
+        record->fF0 = 0u;
+        record->fF4 = 0u;
         record->f80 = 0.0f;
         record->f44 = 0.0f;
         record->f48 = 0.0f;
@@ -192,8 +195,8 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f6A4 = 0.0f;
     main->f6AC = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
-        const Ptr<Wheel> record = func_08955300(game, self, lane);
-        record->fA0 = 0.0f;
+        const Ptr<Object_08940BF8_record_v2> record = func_08955300(game, self, lane);
+        record->fA0 = 0u;
     }
     main->f564 = 1.0f;
     main->f74C = 0u;
@@ -208,7 +211,7 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     func_0895F41C(game, self);
     const Ptr<Object_0894CFD8_result> block = self->f14;
     for (u32 i = 0; i < 2u; ++i) block->f0[i] = 0u;
-    for (u32 i = 0; i < 3u; ++i) block->f14[i] = 0u;
+    for (u32 i = 0; i < 3u; ++i) block->f14.f0[i] = 0u;
     block->f8 = 1.0f;
     block->fC = 0u;
     block->f10 = 0u;

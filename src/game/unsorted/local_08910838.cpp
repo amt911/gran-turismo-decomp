@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A9.hpp"
@@ -35,112 +37,112 @@ GT_FUNCTION(0x08910838u, func_08910838, Float, (Game &game, u32 row, u32 a1)) {
 }
 
 // func_08A677E4 with other constants:
-GT_FUNCTION(0x08A677B8u, func_08A677B8, Word, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A677B8u, func_08A677B8, Word, (Game &game, Ptr<Object_08A61820> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x2Bu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD2F48u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD2F48u;
     return 0x08CD2F48u;
 }
 
-GT_FUNCTION(0x08A677E4u, func_08A677E4, Void, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A677E4u, func_08A677E4, Void, (Game &game, Ptr<Object_08A61820> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x2Bu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD2F48u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD2F48u;
 }
 
 // func_08A679B8 with other constants:
-GT_FUNCTION(0x08A6798Cu, func_08A6798C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A6798Cu, func_08A6798C, Word, (Game &game, Ptr<Object_08A61838> self, u32 a1, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x2Du);
-    put8(game, self + 0xCu, a2);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD2F98u);
-    put(game, self + 8u, a1);
+    self->fC = a2;
+    self->f4 = tag;
+    self->f0 = 0x08CD2F98u;
+    self->f8.f0 = a1;
     return 0x08CD2F98u;
 }
 
-GT_FUNCTION(0x08A679B8u, func_08A679B8, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A679B8u, func_08A679B8, Void, (Game &game, Ptr<Object_08A61838> self, u32 a1, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x2Du);
-    put8(game, self + 0xCu, a2);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD2F98u);
-    put(game, self + 8u, a1);
+    self->fC = a2;
+    self->f4 = tag;
+    self->f0 = 0x08CD2F98u;
+    self->f8.f0 = a1;
 }
 
 // func_08A67DB8 with other constants:
-GT_FUNCTION(0x08A67D8Cu, func_08A67D8C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A67D8Cu, func_08A67D8C, Word, (Game &game, Ptr<Object_08A618AC> self, u32 a1, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
-    put(game, self + 0xCu, a2);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD3038u);
-    put(game, self + 8u, a1);
+    self->fC.f0 = a2;
+    self->f4 = tag;
+    self->f0 = 0x08CD3038u;
+    self->f8.f0 = a1;
     return 0x08CD3038u;
 }
 
-GT_FUNCTION(0x08A67DB8u, func_08A67DB8, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A67DB8u, func_08A67DB8, Void, (Game &game, Ptr<Object_08A618AC> self, u32 a1, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
-    put(game, self + 0xCu, a2);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD3038u);
-    put(game, self + 8u, a1);
+    self->fC.f0 = a2;
+    self->f4 = tag;
+    self->f0 = 0x08CD3038u;
+    self->f8.f0 = a1;
 }
 
-GT_FUNCTION(0x08A685F4u, func_08A685F4, Word, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A685F4u, func_08A685F4, Word, (Game &game, Ptr<Object_08A61968> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Bu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD32D8u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD32D8u;
     return 0x08CD32D8u;
 }
 
-GT_FUNCTION(0x08A68620u, func_08A68620, Void, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A68620u, func_08A68620, Void, (Game &game, Ptr<Object_08A61968> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Bu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD32D8u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD32D8u;
 }
 
-GT_FUNCTION(0x08A686D4u, func_08A686D4, Word, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A686D4u, func_08A686D4, Word, (Game &game, Ptr<Object_08A61978> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD3410u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD3410u;
     return 0x08CD3410u;
 }
 
-GT_FUNCTION(0x08A68700u, func_08A68700, Void, (Game &game, u32 self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A68700u, func_08A68700, Void, (Game &game, Ptr<Object_08A61978> self, u32, u32 a2, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    put(game, self + 8u, a2);
-    put(game, self + 0xCu, a3);
-    put(game, self + 4u, tag);
-    put(game, self, 0x08CD3410u);
+    self->f8.f0 = a2;
+    self->f8.f4 = a3;
+    self->f4 = tag;
+    self->f0 = 0x08CD3410u;
 }
 
-GT_FUNCTION(0x08A6986Cu, func_08A6986C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A6986Cu, func_08A6986C, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
     Frame frame(game, 0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return raw & 0xFFFFu;
 }
 
-GT_FUNCTION(0x08A69898u, func_08A69898, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A69898u, func_08A69898, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
     Frame frame(game, 0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return raw & 0xFFu;
 }
 
-GT_FUNCTION(0x08A69914u, func_08A69914, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A69914u, func_08A69914, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
     Frame frame(game, 0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
-GT_FUNCTION(0x08A69940u, func_08A69940, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A69940u, func_08A69940, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
     Frame frame(game, 0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(raw)));

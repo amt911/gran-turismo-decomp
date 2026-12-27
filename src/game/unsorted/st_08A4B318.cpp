@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4B318 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -117,54 +119,54 @@ GT_FUNCTION(0x08A4B940u, pdistd_RemoveDirectory, Void, (Game &game, u32 out, s32
 
 // Packs the data of args[0] into a new buffer (0x08B28AA4) and stores the object made from it in the holder `out`; if packing
 // fails, `out` gets args[0] itself. (out, count, args)
-GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, u32 args)) {
+GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A4BA50_2> args)) {
     Frame frame(game, 0xD0u);
     if (count <= 0) return;
 
     const u32 holder = frame.at(0u);
     const u32 packer = frame.at(4u);
     func_08B27FA8(game, packer);
-    u32 object = word(game, args);
+    u32 object = args->f0;
     put(game, frame.at(8u), 9u);
     put(game, frame.at(0xCu), 3u);
     object = checked_object_092(game.rt, game.ctx, object);
-    const u32 data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_092(game.rt, game.ctx, word(game, args));
+    const Ptr<u8> data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+    object = checked_object_092(game.rt, game.ctx, args->f0);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
 
     const u32 capacity = length + (length + 0xFFFEu) / 0xFFFFu * 8u + 0x20u;
-    const u32 buffer = static_cast<u32>(gt_libc_malloc(game, capacity));
-    const u32 packed = func_08B28AA4(game, packer, data, length, buffer, capacity);
+    const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, capacity));
+    const u32 packed = func_08B28AA4(game, packer, data, length, address_of(buffer->f0[0u]), capacity);
     const u32 packed_size = word(game, frame.at(0x98u));
     if (packed != 0u) {
         func_08A44D9C(game, holder, buffer, packed_size, 1u);
         move_holder_092(game.rt, game.ctx, out, holder);
     } else {
         gt_libc_free(game, buffer);
-        if (args != out) gt_core_holder_reset(game, out, word(game, args));
+        if (args != out) gt_core_holder_reset(game, out, args->f0);
     }
     func_08B27FEC(game, packer);
 }
 
 // Unpacks the data of args[0] when it starts with the tag 0xFFF7EEC5 (then the negated size) and stores the object made from
 // it in the holder `out`; otherwise `out` gets args[0] itself. (out, count, args)
-GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, u32 args)) {
+GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A4BBC0_2> args)) {
     Frame frame(game, 0x1850u);
     if (count <= 0) return;
 
-    u32 object = checked_object_092(game.rt, game.ctx, word(game, args));
+    u32 object = checked_object_092(game.rt, game.ctx, args->f0);
     const u32 data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_092(game.rt, game.ctx, word(game, args));
+    object = checked_object_092(game.rt, game.ctx, args->f0);
     call_virtual(game, object, 0xD8u, {object});
 
     constexpr u32 packed_tag = 0xFFF7EEC5u;
     const u32 tag = unaligned_word(game, data);
     if (tag != packed_tag) {
-        if (args != out) gt_core_holder_reset(game, out, word(game, args));
+        if (args != out) gt_core_holder_reset(game, out, args->f0);
         return;
     }
     const u32 size = 0u - unaligned_word(game, data + 4u);
-    const u32 buffer = static_cast<u32>(gt_libc_malloc(game, size));
+    const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, size));
     const u32 holder = frame.at(0u);
     const u32 unpacker = frame.at(4u);
     func_08B26B74(game, unpacker, buffer, data, 1u);

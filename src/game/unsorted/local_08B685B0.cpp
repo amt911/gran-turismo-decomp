@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -25,7 +26,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
     bool to_sqrt = false;
     {
         Frame frame(game, 0x90u);
-        const auto load = [&](u32 address) { return Dbl{word(game, address), word(game, address + 4u)}; };
+        const auto load = [&](Ptr<Object_08B685B0_address_load> address) { return Dbl{address->f0, address->f4}; };
         const auto op2 = [&](u32 target, const Dbl &a, const Dbl &b) {
             const GuestResult r = call_address(game, target, {a.lo, a.hi, b.lo, b.hi});
             return Dbl{r.v0, r.v1};
@@ -299,8 +300,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
                     const Dbl n_as_double = from_int(n);
                     const Dbl t1 = add(add(add(z_h, z_l), dp_h), n_as_double);
                     const Dbl t1z{0u, t1.hi};
-                    answer = finish(t1z,
-                                    sub(z_l, sub(sub(sub(t1z, n_as_double), dp_h), z_h)));
+                    answer = finish(t1z, sub(z_l, sub(sub(sub(t1z, n_as_double), dp_h), z_h)));
                 }
             }
         }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0883A3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0892.hpp"
@@ -77,17 +79,17 @@ GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 a0, u32 a1,
 
 // With a positive count (a1), assigns the first entry of the list (a2) to the holder `object` (a0): as it is when it is
 // an instance of the 0x08A6BF34 class, otherwise through a new object built from its virtual +0x50 value.
-GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s32 count, u32 list)) {
+GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s32 count, Ptr<Object_0883EB00_2> list)) {
     Frame frame(game, 0xB0u);
     if (count <= 0) return;
-    const u32 first = word(game, list);
+    const u32 first = list->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 wanted_class = func_08A6BF34(game);
     if (gt_game_isInstanceOf(game, first, wanted_class) != 0u) {
-        if (list != object) gt_core_holder_reset(game, object, word(game, list));
+        if (list != object) gt_core_holder_reset(game, object, list->f0);
         return;
     }
-    const u32 element = word(game, list);
+    const u32 element = list->f0;
     if (element == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, element, 0x50u, {element});
     func_0892FFE0(game, both.v0, both.v1, frame.at(0xCu), 0x80u);
@@ -101,18 +103,19 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
 
 // With count (a1) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
 // into `destination` (a0) the string 0x0883F508 formats with the second holder's virtual +0x3C result.
-GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, u32 holders)) {
+GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_0883F73C_2> holders)) {
     GuestResult both{};
     const bool too_few = signed_of(a1) < 2;
     Frame frame(game, 0x50u);
     if (too_few) return;
-    u32 first = word(game, holders);
+    u32 first = holders->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 wanted_class = func_08A6BF34(game);
     const bool is_instance = gt_game_isInstanceOf(game, first, wanted_class) != 0u;
-    first = word(game, holders);
+    first = holders->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    u32 key_low, key_high;
+    u32 key_low;
+    u32 key_high;
     if (is_instance) {
         call_virtual(game, first, 0xCu, {frame.at(8u), first});
         const u64 key = func_08930308(game, word(game, frame.at(8u)));
@@ -126,7 +129,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
     const u32 state = frame.at(0x10u);
     func_08931B74(game, state);
     if (func_08931D70(game, state, 0u, key_low, key_high) != 0u) {
-        const u32 second = word(game, holders + 4u);
+        const u32 second = holders->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;
         const u32 text = frame.at(4u);
@@ -154,17 +157,17 @@ GT_FUNCTION(0x08843464u, func_08843464, Word, (Game &game)) {
 
 // Registers the script class `self` (a0): names it through its virtual +0x108, takes a weak reference of the
 // 0x08A76A94 object into +0x38 and registers its constants, methods and attributes.
-GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     const u32 name = frame.at(4u);
-    const u32 table = word(game, self);
-    const u32 set_name = word(game, table + 0x108u);
+    const Ptr<Object_0880FA20_table> table = self->f0;
+    const u32 set_name = table->f108;
     func_08B85EB8(game, name, 0x08C9C7CCu, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     release_string_707(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const u32 made = func_08A76A94(game);
+    const Ptr<Object_08808D54> made = func_08A76A94(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, made);
     func_08B8850C(game, self, 0x08CF6F14u, 0x08844338u);

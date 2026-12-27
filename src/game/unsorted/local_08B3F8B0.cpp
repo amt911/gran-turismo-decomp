@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
@@ -15,12 +16,12 @@ u32 wsbh(u32 value) {
 } // namespace
 
 // func_08B3FA54 with other constants:
-GT_FUNCTION(0x08B3F8B0u, func_08B3F8B0, Word, (Game &game, u32 a0)) {
-    return wsbh(u16_at(game, a0 + 8u)) & 0xFFFFu;
+GT_FUNCTION(0x08B3F8B0u, func_08B3F8B0, Word, (Game &game, Ptr<Object_08B3F8B0> a0)) {
+    return wsbh(a0->f8) & 0xFFFFu;
 }
 
-GT_FUNCTION(0x08B3FA54u, func_08B3FA54, Word, (Game &game, u32 a0)) {
-    return wsbh(u16_at(game, a0 + 2u)) & 0xFFFFu;
+GT_FUNCTION(0x08B3FA54u, func_08B3FA54, Word, (Game &game, Ptr<Object_08B3FA54> a0)) {
+    return wsbh(a0->f2) & 0xFFFFu;
 }
 
 } // namespace gt::game

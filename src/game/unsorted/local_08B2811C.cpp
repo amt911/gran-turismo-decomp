@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
 
@@ -31,16 +32,16 @@ u32 emit_literal(Game &game, u32 compressor, u32 input, u32 first) {
 
 // One LZ77 step of `compressor` on `input` with `available` bytes: emits a literal or a length/distance pair.
 // Returns the number of input bytes covered, or -1 when the output refused a push.
-GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, u32 compressor, u32 input, u32 available)) {
+GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, Ptr<Object_08B272A0> compressor, Ptr<u8> input, u32 available)) {
     Frame frame(game, 0x20u);
-    const u32 first = u8_at(game, input);
+    const u32 first = *input;
     if (signed_of(available) < 3) return emit_literal(game, compressor, input, first);
-    const u32 heads = word(game, compressor + 0x14u);
-    u32 budget = word(game, compressor + 0x30u);
-    s32 node = s16_at(game, heads + first * 2u);
+    const Ptr<Object_08B27F4C_1> heads = compressor->f14;
+    u32 budget = compressor->f30;
+    s32 node = s16(heads->f0[first]);
     if (node < 0) return emit_literal(game, compressor, input, first);
     const s32 limit = signed_of(available) < 0x102 ? signed_of(available) : 0x102;
-    const u32 position = u16_at(game, compressor + 0x1Cu);
+    const u32 position = compressor->f1C;
     s32 best = 0;
     u32 best_node = 0xFFFFFFFFu;
     do {
@@ -50,25 +51,25 @@ GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, u32 compressor, u32 i
         s32 remaining = length - 1;
         u32 index = (static_cast<u32>(node) + 1u) & 0x7FFFu;
         if (remaining != 0) {
-            const u32 ring = word(game, compressor + 0x10u);
+            const Ptr<u8> ring = compressor->f10;
             u32 cursor = input + 1u;
-            if (u8_at(game, cursor) == u8_at(game, ring + index)) {
+            if (*Ptr<u8>{cursor} == ring[index]) {
                 const u32 end = cursor + static_cast<u32>(remaining);
                 do {
                     index = (index + 1u) & 0x7FFFu;
                     ++cursor;
                     --remaining;
-                } while (cursor != end && u8_at(game, ring + index) == u8_at(game, cursor));
+                } while (cursor != end && u32(ring[index]) == *Ptr<u8>{cursor});
             }
         }
         s32 matched = length - remaining;
         if (remaining == 0) {
             // The whole candidate matched: the run may go on by repeating the input from its start.
             const u32 rest = static_cast<u32>(limit - length);
-            const u32 next = input + static_cast<u32>(length);
-            if (rest != 0u && u8_at(game, next) == first) {
+            const Ptr<u8> next = address_of(input[length]);
+            if (rest != 0u && u32(*next) == first) {
                 u32 extra = 1u;
-                while (extra != rest && u8_at(game, next + extra) == u8_at(game, input + extra)) ++extra;
+                while (extra != rest && u32(next[extra]) == input[extra]) ++extra;
                 matched += signed_of(extra);
             }
         }
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, u32 compressor, u32 i
             if (matched >= 0x102) break;
         }
         if (signed_of(budget) < 0) break;
-        node = s16_at(game, word(game, compressor + 0x18u) + static_cast<u32>(node) * 4u);
+        node = s16(compressor->f18[node].f0);
     } while (node >= 0);
 
     if (best < 3) return emit_literal(game, compressor, input, first);
@@ -96,16 +97,16 @@ GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, u32 compressor, u32 i
     }
 
     // Binary search of the distance in the table of range starts, then the distance symbol and its extra bits.
-    const u32 distance = ((u16_at(game, compressor + 0x1Cu) - best_node) & 0x7FFFu) + 1u;
+    const u32 distance = ((u32(compressor->f1C) - best_node) & 0x7FFFu) + 1u;
     s32 low = 0;
     s32 high = 0x1E;
     s32 middle;
     while (true) {
         middle = static_cast<s8>((low + high) >> 1);
-        const u32 range = 0x08C93900u + static_cast<u32>(middle) * 2u;
-        if (distance < u16_at(game, range)) {
+        const Ptr<Object_08B2811C_range> range = 0x08C93900u + static_cast<u32>(middle) * 2u;
+        if (distance < u32(range->f0)) {
             high = middle;
-        } else if (distance < u16_at(game, range + 2u)) {
+        } else if (distance < u32(range->f2)) {
             break;
         } else {
             low = static_cast<s8>(middle + 1);

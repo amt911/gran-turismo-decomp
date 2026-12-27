@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
 
@@ -10,12 +11,23 @@ using namespace structured;
 namespace {
 
 struct CallRegs {
-    u32 second, third, fourth, fifth, sixth, seventh, eighth;
+    u32 second;
+    u32 third;
+    u32 fourth;
+    u32 fifth;
+    u32 sixth;
+    u32 seventh;
+    u32 eighth;
 };
 struct Reader {
     Game &game;
     u32 obj;
-    u32 buf = 0, ptr = 0, end = 0, window = 0, out = 0, out_end = 0;
+    u32 buf = 0;
+    u32 ptr = 0;
+    u32 end = 0;
+    u32 window = 0;
+    u32 out = 0;
+    u32 out_end = 0;
     s32 count = 0;
     u32 wpos = 0;
     bool explicit_regs = false;
@@ -96,27 +108,27 @@ constexpr u32 kDistBase = 0x08CE0B5Cu;
 
 // Decodes the compressed stream described by the object's reader fields, building and using Huffman tables.
 // Returns 1 after a final block is flushed successfully, or 0 on failure.
-GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> self)) {
     Frame frame(game, 0x1A0u);
     const u32 sp = frame.at(0u);
-    auto set8 = [&](u32 a, u32 v) { put8(game, a, v); };
+    auto set8 = [&](Ptr<u8> a, u32 v) { *a = v; };
     Reader r{game, self};
     u32 result = 0;
 
     r.count = static_cast<std::int16_t>(r.u16at(self + 0x20u));
-    put16(game, self + 0x22u, 0u);
-    r.buf = word(game, self + 4u);
-    r.ptr = word(game, self + 8u);
-    r.end = word(game, self + 0xCu);
-    r.window = word(game, self + 0x10u);
-    r.out = word(game, self + 0x18u);
-    r.out_end = word(game, self + 0x1Cu);
+    self->f22 = 0u;
+    r.buf = self->f4;
+    r.ptr = self->f8;
+    r.end = self->fC;
+    r.window = self->f10;
+    r.out = self->f18;
+    r.out_end = self->f1C;
     r.wpos = 0;
     if (r.count < 0) {
         r.count += 16;
         if (r.ptr == r.end) {
-            put16(game, self + 0x20u, static_cast<std::uint16_t>(r.count));
-            put(game, self + 8u, r.end);
+            self->f20 = static_cast<std::uint16_t>(r.count);
+            self->f8 = r.end;
             r.call_slot_plain(2u);
             r.reload();
         }
@@ -125,7 +137,7 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, u32 self)) {
     }
 
     bool failed = false;
-    if (u8_at(game, self + 0x28u) != 0u) {
+    if (self->f28 != 0u) {
         const u32 first = r.buf & 0xFFFFu;
         r.drop_plain(16);
         if (first == 0x8B1Fu) {
@@ -201,21 +213,21 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, u32 self)) {
                 });
             }
             for (u32 i = hclen; i < 19u; ++i) set8(sp + u8_at(game, kOrderTable + i), 0u);
-            u32 table = word(game, self + 0x24u);
+            Ptr<Object_08B24DF8> table = self->f24;
             r.spill();
             const s32 used = static_cast<s32>(func_08B24DF8(game, table, 0x600u, sp, 0x13u, 7u, 0u, 0u));
             r.explicit_regs = true;
             if (used < 0) { failed = true; break; }
-            const u32 lens = sp + 0x1Eu;
-            const u32 clen_table = table + 4u;
+            const Ptr<u8> lens = sp + 0x1Eu;
+            const Ptr<Object_08B25968_clen_table> clen_table = address_of(table->f4);
             s32 remaining = static_cast<s32>(hlit + hdist);
             r.reload();
-            u32 writer = lens;
+            Ptr<u8> writer = lens;
             u32 prev = 0;
             while (remaining > 0) {
-                const u32 entry = clen_table + ((r.buf & 0x7Fu) << 2);
+                const Ptr<Object_08B25968_clen_table> entry = clen_table + ((r.buf & 0x7Fu) << 2);
                 const u32 sym = r.u16at(entry);
-                const u32 len = u8_at(game, entry + 3u);
+                const u32 len = entry->f3;
                 r.count -= static_cast<s32>(len);
                 r.buf >>= (len & 31u);
                 if (r.count < 0) {
@@ -252,20 +264,20 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, u32 self)) {
                     break;
                 }
                 if (remaining < static_cast<s32>(repeat)) { failed = true; break; }
-                for (u32 k = 0; k < repeat; ++k) set8(writer + k, prev);
+                for (u32 k = 0; k < repeat; ++k) set8(address_of(writer[k]), prev);
                 writer += repeat;
                 remaining -= static_cast<s32>(repeat);
             }
             if (failed) break;
-            table = word(game, self + 0x24u);
+            table = self->f24;
             r.spill();
             const s32 lit_used = static_cast<s32>(func_08B24DF8(game, table, 0x600u, lens, hlit, 9u, kLengthBase, 0x101u));
             if (lit_used < 0) { failed = true; break; }
-            const u32 dist_table = table + (static_cast<u32>(lit_used) << 2);
+            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[lit_used]);
             const s32 dist_used = static_cast<s32>(
-                func_08B24DF8(game, dist_table, 0x600u - static_cast<u32>(lit_used), lens + hlit, hdist, 6u, kDistBase, 0u));
+                func_08B24DF8(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - static_cast<u32>(lit_used), address_of(lens[hlit]), hdist, 6u, kDistBase, 0u));
             if (dist_used < 0) { failed = true; break; }
-            if (func_08B2531C(game, self, table, dist_table) == 0u) { failed = true; break; }
+            if (func_08B2531C(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
             r.reload();
         } else if (kind == 0u) {
             r.drop_regs(static_cast<u32>(r.count) & 7u, [&](u32 old_count, u32 new_count, u32 old_buf, u32) {
@@ -307,13 +319,13 @@ GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, u32 self)) {
             for (; p < sp + 0x136u; ++p) set8(p, 7u);
             for (; p < sp + 0x13Eu; ++p) set8(p, 8u);
             for (u32 q = sp; q < sp + 0x1Eu; ++q) set8(q, 5u);
-            const u32 table = word(game, self + 0x24u);
+            const Ptr<Object_08B24DF8> table = self->f24;
             r.spill();
             const u32 used = func_08B24DF8(game, table, 0x600u, sp + 0x1Eu, 0x120u, 9u, kLengthBase, 0x101u);
             r.explicit_regs = true;
-            const u32 dist_table = table + (used << 2);
-            func_08B24DF8(game, dist_table, 0x600u - used, sp, 0x1Eu, 5u, kDistBase, 0u);
-            if (func_08B2531C(game, self, table, dist_table) == 0u) { failed = true; break; }
+            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[used]);
+            func_08B24DF8(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - used, sp, 0x1Eu, 5u, kDistBase, 0u);
+            if (func_08B2531C(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
             r.reload();
         } else {
             failed = true;

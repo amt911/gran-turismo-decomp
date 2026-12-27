@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A142B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
+#include "gt/types/08C1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -23,23 +26,23 @@ using namespace structured;
 using namespace st_08A142B8;
 
 // Tail call to 0x08B7C830 with a0 = a0 + 0x10D, a1 = *a1 and a2 = 0x80.
-GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, u32 base, u32 a1)) {
-    const u32 entry = word(game, a1);
-    func_08B7C830(game, base + 0x10Du, entry, 0x80u);
+GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> base, Ptr<Object_08A142B8_1> a1)) {
+    const Ptr<u8> entry = a1->f0;
+    func_08B7C830(game, address_of(base->f10D), entry, 0x80u);
 }
 
 // When count > 0, asks the holder's object (null reported through 0x08A5BB7C with class 0x08CA9A08) for virtual slot 0x3C and
 // keeps the flag 1 if it is non-zero; builds a value with 0x08A14610, passes it and the flag to 0x08A14374, then destroys it.
-GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, u32, u32 value_arg, u32 count, u32 holder)) {
+GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, u32, u32 value_arg, u32 count, Ptr<Object_08A14650_3> holder)) {
     Frame frame(game, 0x20u);
     u32 flag = 1u;
     if (signed_of(count) > 0) {
-        const u32 object = word(game, holder);
+        const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
     }
     func_08A14610(game, frame.at(0u), value_arg);
-    const u32 value = word(game, frame.at(0u));
+    const Ptr<Object_08A14374> value = word(game, frame.at(0u));
     if (value == 0u) gt_core_null_object_check(game);
     func_08A14374(game, value, flag);
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -52,8 +55,8 @@ GT_FUNCTION(0x08A14B08u, func_08A14B08, Word, (Game &game)) {
 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any
 // other mode returns 0 (a3 = the mode < 3 test, 0 or 1).
-GT_FUNCTION(0x08A15D54u, func_08A15D54, Word, (Game &game, u32 self, u32 arg1, u32 arg2)) {
-    const s32 mode = s32_at(game, self);
+GT_FUNCTION(0x08A15D54u, func_08A15D54, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Object_08A15800_1> arg1, Ptr<Object_08A15800_1> arg2)) {
+    const s32 mode = signed_of(bits(self->f0.x));
     if (mode != 0 && (mode < 0 || mode >= 3)) {
         return 0u;
     }
@@ -84,18 +87,18 @@ GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
             const u32 object = word(game, 0x08CF6240u);
             if (object != 0u) call_virtual(game, object, 0xCu, {object, 1u});
         } else {
-            const u32 list = func_08A17698(game);
-            if (word(game, list) != list) {
-                const u32 second = func_08A17698(game);
-                u32 node = word(game, second);
+            const Ptr<u32> list = func_08A17698(game);
+            if (*list != list) {
+                const Ptr<Object_08A17A28_second> second = func_08A17698(game);
+                Ptr<Object_08C18DDC_1> node = second->f0;
                 const u32 head = func_08A17698(game);
                 while (node != head) {
-                    if (word(game, node + 0xCu) == key) {
+                    if (node->fC == key) {
                         const u32 holder = func_08A17698(game);
                         func_08C18DDC(game, holder, node);
                         break;
                     }
-                    node = word(game, node);
+                    node = node->f0;
                 }
             }
         }

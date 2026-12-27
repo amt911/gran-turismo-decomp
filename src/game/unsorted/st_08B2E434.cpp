@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2E434 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -27,19 +29,19 @@ GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
     const u32 count = word(game, 0x08D68D88u);
     if (signed_of(position) < signed_of(count)) {
         for (u32 i = count; signed_of(position) < signed_of(i); --i) {
-            const u32 from = 0x08D68DC0u + (i - 1u) * 12u;
-            put(game, from + 12u, word(game, from));
-            put(game, from + 16u, word(game, from + 4u));
-            put(game, from + 20u, word(game, from + 8u));
+            const Ptr<Object_08B2E434_from> from = 0x08D68DC0u + (i - 1u) * 12u;
+            from->fC = from->f0;
+            from->f10 = from->f4;
+            from->f14 = from->f8;
         }
     }
-    const u32 row = 0x08D68DC0u + position * 12u;
+    const Ptr<Object_08B2E434_row> row = 0x08D68DC0u + position * 12u;
     const u32 second = word(game, first_key);
     const u32 third = word(game, second_key);
-    put(game, row + 8u, third + second);
+    row->f8 = third + second;
     put(game, 0x08D68D88u, count + 1u);
-    put(game, row, handle);
-    put(game, row + 4u, second);
+    row->f0 = handle;
+    row->f4 = second;
     call_address(game, 0x08C7A8A8u, {other});
 }
 
@@ -58,7 +60,7 @@ GT_FUNCTION(0x08B2ECF0u, func_08B2ECF0, Word, (Game &game, u32 mode, u32 priorit
 
 // Under the lock at self+0x8FC, builds a 0x18-byte descriptor on the stack (0xE, 0, 0, 0, 4, self+0x12A8) and
 // calls the callback at self+0x14 with it and self+0x18 when that pointer is set, then unlocks.
-GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     const u32 lock = self + 0x8FCu;
     Frame frame(game, 0x30u);
     const u32 descriptor = frame.at(0u);
@@ -69,21 +71,21 @@ GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, u32 self)) {
     put(game, descriptor + 8u, 0u);
     put(game, descriptor + 0xCu, 0u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 callback = word(game, self + 0x14u);
-    if (callback != 0u) call_pointer(game, callback, {descriptor, word(game, self + 0x18u)});
+    const u32 callback = self->f14;
+    if (callback != 0u) call_pointer(game, callback, {descriptor, self->f18});
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
 // When the byte at self+5 is set, calls 0x08B2F44C(self) and sets the byte at self+6; v0 is 1 on the call path.
-GT_FUNCTION(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    const u32 flag = u8_at(game, self + 5u);
+    const u32 flag = self->f5;
     result = flag;
     if (flag != 0u) {
         func_08B2F44C(game, self);
         result = 1u;
-        put8(game, self + 6u, 1u);
+        self->f6 = 1u;
     }
     return result;
 }

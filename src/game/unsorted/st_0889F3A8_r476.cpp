@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0889F3A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -39,21 +40,21 @@ using namespace st_0889F3A8_r476;
 
 // Tells the object 0x088A2364 of `first` and `second`, then, for each that is not -1, stores the other's low byte in the
 // byte table at *(this + 0xC).
-GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    u32 result = 0u;
+GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, Ptr<Object_088A11F8> self, u32 first, u32 second)) {
+    Ptr<u8> result = 0u;
     Frame frame(game, 0x10u);
     func_088A2364(game, self, first);
     result = func_088A2364(game, self, second);
     // v0 is the second call's result unless a store below leaves its address there.
     if (first != 0xFFFFFFFFu) {
-        const u32 address = word(game, self + 0xCu) + first;
+        const Ptr<u8> address = self->fC + first;
         result = address;
-        put8(game, address, second);
+        *address = second;
     }
     if (second != 0xFFFFFFFFu) {
-        const u32 address = word(game, self + 0xCu) + second;
+        const Ptr<u8> address = self->fC + second;
         result = address;
-        put8(game, address, first);
+        *address = first;
     }
     return result;
 }
@@ -61,27 +62,27 @@ GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, u32 self, u32 first, 
 // Initializes the object at a0 for a1 items: vtable 0x08CC27E8, a block holding the count at +0 and a1 0x7C-byte items
 // each set up by 0x088A0F44 (stored at +4), a 0x40-byte table from 0x08B62344 filled by 0x088A10B4 (stored at +8), and
 // an a1-byte array at +0xC set to 0xFF. v0 ends as the address of the last filled byte.
-GT_FUNCTION(0x088A2B1Cu, func_088A2B1C, Word, (Game &game, u32 object, u32 count)) {
+GT_FUNCTION(0x088A2B1Cu, func_088A2B1C, Word, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     Frame frame(game, 0x20u);
     Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
-    put(game, object, 0x08CC27E8u);
-    const u32 block = static_cast<u32>(func_08B6461C(game, count * 0x7Cu + 4u));
-    put(game, block, count);
-    const u32 items = block + 4u;
+    object->f0 = 0x08CC27E8u;
+    const Ptr<Object_088A2B1C_block> block = static_cast<u32>(func_08B6461C(game, count * 0x7Cu + 4u));
+    block->f0 = count;
+    const Ptr<Object_088A0EB4> items = address_of(block->f4);
     if (count != 0u) {
         for (u32 i = 0u; i != count; ++i) func_088A0F44(game, items + i * 0x7Cu);
     }
-    put(game, object + 4u, items);
-    const u32 table = static_cast<u32>(func_08B62344(game, 0x40u));
-    func_088A10B4(game, table, count, word(game, object + 4u));
-    put(game, object + 8u, table);
-    const u32 bytes = static_cast<u32>(func_08B6461C(game, count));
-    put(game, object + 0xCu, bytes);
+    object->f4 = items;
+    const Ptr<Object_088A10B4> table = static_cast<u32>(func_08B62344(game, 0x40u));
+    func_088A10B4(game, table, count, object->f4);
+    object->f8 = table;
+    const Ptr<s8> bytes = static_cast<u32>(func_08B6461C(game, count));
+    object->fC = bytes;
     if (signed_of(count) > 0) {
-        u32 end = bytes;
+        Ptr<s8> end = bytes;
         for (u32 i = 0u; i != count; ++i) {
-            end = word(game, object + 0xCu) + i;
-            put8(game, end, 0xFFu);
+            end = address_of(object->fC[i]);
+            *end = 0xFFu;
         }
         return end;
     }

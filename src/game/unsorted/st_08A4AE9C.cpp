@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A4AE9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -47,8 +51,8 @@ using namespace st_08A4AE9C;
 GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enabled, u32 holder)) {
     Frame frame(game, 0xA0u);
     if (enabled <= 0) return;
-    const u32 source = checked_object_587(game.rt, game.ctx, holder);
-    call_pointer(game, word(game, word(game, source) + 0xCu), {frame.at(8u), source});
+    const Ptr<Object_08A4AE9C_source> source = checked_object_587(game.rt, game.ctx, holder);
+    call_pointer(game, source->f0->fC, {frame.at(8u), source});
     func_08B0EC60(game, frame.at(0x50u), word(game, frame.at(8u)));
     for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(0x10u) + i * 4u, word(game, frame.at(0x50u) + i * 4u));
     const u32 result = frame.at(4u);
@@ -101,7 +105,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
     }
     // Anything else: a buffer (virtual +0xDC) and its length (virtual +0xD8).
     object = checked_object_587(game.rt, game.ctx, holder);
-    const u32 data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+    const Ptr<u8> data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
     object = checked_object_587(game.rt, game.ctx, holder);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
     const u32 hash = gt_game_crc32(game, 0u, data, length);
@@ -112,19 +116,19 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 }
 
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
-GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     Frame frame(game, 0x10u);
     func_08B2EEB8(game, 0x08CF68F0u);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08A50400> member = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_08A50A7C(game, member);
-    put(game, object + 0x78u, member);
+    object->f78 = member;
     func_08A50400(game, member);
     const u32 buffer = static_cast<u32>(func_08B6461C(game, 0x1000u));
-    put(game, object + 0x98u, buffer);
+    object->f98 = buffer;
 }
 
 // Dispatches on the low byte of a3: non-zero goes to 0x08A4E634, zero to 0x08A4E58C; t0's low byte is passed on.
-GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, Ptr<Object_08A4CDD8> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
     const u32 wide = a3 & 0xFFu;
     const u32 flag = a4 & 0xFFu;
     if (wide != 0u) {
@@ -135,18 +139,18 @@ GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // Tears down the object a0: releases what +0x98 and +0x78 hold, clears +0x78 and finishes in 0x08A50AB0.
-GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 buffer = word(game, object + 0x98u);
+        const u32 buffer = object->f98;
         if (buffer != 0u) func_08B61FC0(game, buffer);
-        func_08A5058C(game, word(game, object + 0x78u));
-        const u32 member = word(game, object + 0x78u);
+        func_08A5058C(game, object->f78);
+        const Ptr<Object_08A50400> member = object->f78;
         if (member != 0u) {
-            func_08C1CC2C(game, member + 0x14u, word(game, member + 0x1Cu));
+            func_08C1CC2C(game, address_of(member->f14), pointer_cast<Object_08C1CC2C_1>(member->f14.f4.f4.f0));
             func_08B64654(game, member);
         }
-        put(game, object + 0x78u, 0u);
+        object->f78 = 0u;
         func_08B2EE2C(game, 0x08CF68F0u);
     }
     func_08A50AB0(game);
@@ -154,15 +158,15 @@ GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, u32 object)) {
 
 // Destroys the singleton at 0x08CF68E8 if there is one: stops it, clears the pointer, tears it down and frees it.
 GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
-    constexpr u32 singleton = 0x08CF68E8u;
+    constexpr Ptr<Object_08A4D37C_singleton> singleton = 0x08CF68E8u;
     u32 instance;
     {
         Frame frame(game, 0x10u);
-        instance = word(game, singleton);
+        instance = singleton->f0;
         if (instance == 0u) return;
         func_08A4DD4C(game, instance);
-        instance = word(game, singleton);
-        put(game, singleton, 0u);
+        instance = singleton->f0;
+        singleton->f0 = 0u;
         func_08A4D308(game, instance);
     }
     func_08B64654(game, instance);
@@ -170,17 +174,17 @@ GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
 GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
-    constexpr u32 singleton = 0x08CF68E8u;
+    constexpr Ptr<Object_08A4D508_singleton> singleton = 0x08CF68E8u;
     u32 instance;
     {
         Frame frame(game, 0x10u);
-        const u32 existing = word(game, singleton);
+        const Ptr<Object_08A4CD1C> existing = singleton->f0;
         if (existing != 0u) return;
-        const u32 object = static_cast<u32>(func_08B62344(game, 0xA8u));
+        const Ptr<Object_08A4CD1C> object = static_cast<u32>(func_08B62344(game, 0xA8u));
         func_08A4D420(game, object);
-        put(game, singleton, object);
+        singleton->f0 = object;
         func_08A4CD1C(game, object);
-        instance = word(game, singleton);
+        instance = singleton->f0;
     }
     func_08A4DDB8(game, instance, 0x08CAF14Cu);
 }

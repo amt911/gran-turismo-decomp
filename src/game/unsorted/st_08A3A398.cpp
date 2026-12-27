@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A3A398 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -50,59 +52,59 @@ static void apply_scaled_value_585(Game &game, u32 name, s32 count, u32 objects,
 
 // When the object at a0+0x14 exists and the handle at +0x18 is empty, creates it with 0x08ABC958 from the float at +0x20
 // and the byte at +0x24, and clears the byte at +0x2C.
-GT_FUNCTION(0x08A3A398u, func_08A3A398, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A3A398u, func_08A3A398, Void, (Game &game, Ptr<Object_08A3A398> self, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 owner = word(game, self + 0x14u);
+    const u32 owner = self->f14;
     if (owner == 0u) return;
-    const u32 handle = word(game, self + 0x18u);
+    const u32 handle = self->f18;
     if (handle != 0u) return;
-    const float field_20 = float_at(game, self + 0x20u);
-    const u32 created = func_08ABC958(game, owner, a1, u8_at(game, self + 0x24u), field_20);
-    put(game, self + 0x18u, created);
-    put8(game, self + 0x2Cu, 0u);
+    const float field_20 = self->f20;
+    const u32 created = func_08ABC958(game, owner, a1, self->f24, field_20);
+    self->f18 = created;
+    self->f2C = 0u;
 }
 
 // Like 0x08A3A398, but creates the handle with 0x08ABC9D0, which also receives the word at +0x1C; a1 and f12 pass through.
-GT_FUNCTION(0x08A3A3E4u, func_08A3A3E4, Void, (Game &game, u32 self, u32 a1, float f0)) {
+GT_FUNCTION(0x08A3A3E4u, func_08A3A3E4, Void, (Game &game, Ptr<Object_08A3A3E4> self, Ptr<u8> a1, float f0)) {
     Frame frame(game, 0x10u);
-    const u32 owner = word(game, self + 0x14u);
+    const u32 owner = self->f14;
     if (owner == 0u) return;
-    const u32 handle = word(game, self + 0x18u);
+    const u32 handle = self->f18;
     if (handle != 0u) return;
-    const u32 field_1C = word(game, self + 0x1Cu);
-    const float field_20 = float_at(game, self + 0x20u);
-    const u32 created = func_08ABC9D0(game, owner, a1, field_1C, u8_at(game, self + 0x24u), f0, field_20);
-    put(game, self + 0x18u, created);
-    put8(game, self + 0x2Cu, 0u);
+    const u32 field_1C = self->f1C;
+    const float field_20 = self->f20;
+    const u32 created = func_08ABC9D0(game, owner, a1, field_1C, self->f24, f0, field_20);
+    self->f18 = created;
+    self->f2C = 0u;
 }
 
 // Like 0x08A3A398, but creates the handle with 0x08ABCA10; a1 and f12 pass through.
-GT_FUNCTION(0x08A3A434u, func_08A3A434, Void, (Game &game, u32 self, u32 a1, float f0)) {
+GT_FUNCTION(0x08A3A434u, func_08A3A434, Void, (Game &game, Ptr<Object_08A3A434> self, u32 a1, float f0)) {
     Frame frame(game, 0x10u);
-    const u32 owner = word(game, self + 0x14u);
+    const u32 owner = self->f14;
     if (owner == 0u) return;
-    const u32 handle = word(game, self + 0x18u);
+    const u32 handle = self->f18;
     if (handle != 0u) return;
-    const float field_20 = float_at(game, self + 0x20u);
-    const u32 created = func_08ABCA10(game, owner, a1, u8_at(game, self + 0x24u), f0, field_20);
-    put(game, self + 0x18u, created);
-    put8(game, self + 0x2Cu, 0u);
+    const float field_20 = self->f20;
+    const u32 created = func_08ABCA10(game, owner, a1, self->f24, f0, field_20);
+    self->f18 = created;
+    self->f2C = 0u;
 }
 
 // With a2 > 0, hands the object named a1 to 0x08A3A434 with a value: 3.0, or the second object's when a2 is 2 or more.
-GT_FUNCTION(0x08A3B8C4u, MMusic_fadeinDirect, Void, (Game &game, u32, u32 name, s32 count, u32 objects)) {
+GT_FUNCTION(0x08A3B8C4u, MMusic_fadeinDirect, Void, (Game &game, u32, u32 name, s32 count, Ptr<Object_08A3B8C4_3> objects)) {
     apply_scaled_value_585(game, name, count, objects, 0x08A3A434u);
 }
 
 // With a2 > 0, hands the object named a1 to 0x08A3A3E4 with a value: 3.0, or the second object's when a2 is 2 or more.
-GT_FUNCTION(0x08A3B9E8u, MMusic_fadein, Void, (Game &game, u32, u32 name, s32 count, u32 objects)) {
+GT_FUNCTION(0x08A3B9E8u, MMusic_fadein, Void, (Game &game, u32, u32 name, s32 count, Ptr<Object_08A3B8C4_3> objects)) {
     apply_scaled_value_585(game, name, count, objects, 0x08A3A3E4u);
 }
 
 // Looks up (a1, a2) with 0x08B0B36C and sets the object a0 from what it finds, or from the text at 0x08CF6ED8. Returns a0.
 GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     Frame frame(game, 0x20u);
-    const u32 found = func_08B0B36C(game, a1, a2, frame.at(0u), frame.at(4u));
+    const Ptr<Object_0880D054_2> found = func_08B0B36C(game, a1, a2, frame.at(0u), frame.at(4u));
     if (found != 0u) {
         func_08A44D9C(game, object, found, word(game, frame.at(4u)), u8_at(game, frame.at(0u)));
     } else {
@@ -111,7 +113,7 @@ GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 a1, u
 }
 
 // Initialises the object a0 with 0x08A76AB4 and the text at 0x08CF6ED8, then continues in 0x08A3D804 with the source a1.
-GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, Ptr<Object_08808608> object, u32 source)) {
     {
         Frame frame(game, 0x10u);
         func_08A76AB4(game, object, 0x08CF6ED8u);
@@ -121,68 +123,68 @@ GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, u32 object, u32 sourc
 
 // Destructor of a0: resets its vtable, passes the member at +0x14 to 0x08A3D718, releases it through the helper at +0x18
 // and continues in the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A3DB74u, func_08A3DB74, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3DB74u, func_08A3DB74, Word, (Game &game, Ptr<Object_08A3DB0C> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 member = word(game, self + 0x14u);
-        put(game, self, 0x08CD13B0u);
+        const Ptr<Object_08A3D710> member = self->f14.f0;
+        self->f0 = 0x08CD13B0u;
         func_08A3D718(game, member);
-        const u32 helper = word(game, self + 0x18u);
+        const u32 helper = self->f14.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, word(game, self + 0x14u)});
-            put(game, self + 0x18u, 0u);
-            put(game, self + 0x14u, 0u);
+            call_virtual(game, helper, 0u, {helper, self->f14.f0});
+            self->f14.f4 = 0u;
+            self->f14.f0 = 0u;
         }
     }
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Deleting destructor of a0: the steps of 0x08A3DB74, then 0x08A5BC54(a0, 0x1C, 4).
-GT_FUNCTION(0x08A3DBDCu, func_08A3DBDC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3DBDCu, func_08A3DBDC, Void, (Game &game, Ptr<Object_08A3DB0C> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 member = word(game, self + 0x14u);
-        put(game, self, 0x08CD13B0u);
+        const Ptr<Object_08A3D710> member = self->f14.f0;
+        self->f0 = 0x08CD13B0u;
         func_08A3D718(game, member);
-        const u32 helper = word(game, self + 0x18u);
+        const u32 helper = self->f14.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, word(game, self + 0x14u)});
-            put(game, self + 0x18u, 0u);
-            put(game, self + 0x14u, 0u);
+            call_virtual(game, helper, 0u, {helper, self->f14.f0});
+            self->f14.f4 = 0u;
+            self->f14.f0 = 0u;
         }
-        func_08A780B0(game, self);
+        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
     func_08A5BC54(game, self);
 }
 
 // Constructor of a0: the base 0x08A76ACC, the vtable, then 0x08B215B8 clears the member at +0x18.
-GT_FUNCTION(0x08A3EB50u, func_08A3EB50, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3EB50u, func_08A3EB50, Word, (Game &game, Ptr<Object_08A3EB50> self)) {
     {
         Frame frame(game, 0x10u);
-        func_08A76ACC(game, self);
-        put(game, self, 0x08CD1190u);
+        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        self->f0 = 0x08CD1190u;
     }
     return func_08B215B8(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }
 
 // Constructor of a0 with the same code as 0x08A3EB50: base, vtable, member at +0x18 cleared.
-GT_FUNCTION(0x08A3EB94u, func_08A3EB94, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3EB94u, func_08A3EB94, Word, (Game &game, Ptr<Object_08A3EB50> self)) {
     {
         Frame frame(game, 0x10u);
-        func_08A76ACC(game, self);
-        put(game, self, 0x08CD1190u);
+        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        self->f0 = 0x08CD1190u;
     }
     return func_08B215B8(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }
 
 // Copies the 0xED-byte state of the object at a0+0x14 (its +8 virtual writes it) to a0+0x18; without an object,
 // 0x08B215B8 clears the state.
-GT_FUNCTION(0x08A3EC10u, func_08A3EC10, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3EC10u, func_08A3EC10, Void, (Game &game, Ptr<Object_08A3EC10> self)) {
     Frame frame(game, 0x1F0u);
-    const u32 source = word(game, self + 0x14u);
-    const u32 destination = self + 0x18u;
+    const u32 source = self->f14;
+    const Ptr<Object_08A3EC10_destination> destination = address_of(self->f18);
     if (source == 0u) {
-        func_08B215B8(game, destination, 0u, 0u, 0u, 0u);
+        func_08B215B8(game, pointer_cast<Object_08B215B8>(destination), 0u, 0u, 0u, 0u);
         return;
     }
     const u32 result = frame.at(0xF0u);
@@ -197,11 +199,11 @@ GT_FUNCTION(0x08A3EC10u, func_08A3EC10, Void, (Game &game, u32 self)) {
         const u32 last_word = word(game, state + 0xE8u);
         const u32 last_byte = u8_at(game, state + 0xECu);
         put_unaligned(game, destination + 0xE8u, last_word);
-        put8(game, destination + 0xECu, last_byte);
+        destination->fEC = last_byte;
     } else {
         for (u32 offset = 0u; offset < 0xECu; offset += 4u) put(game, destination + offset, word(game, state + offset));
         const u32 last_byte = u8_at(game, state + 0xECu);
-        put8(game, destination + 0xECu, last_byte);
+        destination->fEC = last_byte;
     }
 }
 

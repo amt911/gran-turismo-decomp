@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,13 +21,13 @@ u32 call_value(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game &game, u32 a0, u32, u32, u32 argv)) {
+GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game &game, u32 a0, u32, u32, Ptr<Object_08850958_3> argv)) {
     Frame frame(game, 0xA0u);
     put(game, frame.at(0x60u), a0);
-    u32 object = word(game, argv);
+    Ptr<Object_08850958_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_value(game, object);
-    func_08A98674(game, frame.at(0x8u), argv + 4u);
+    func_08A98674(game, frame.at(0x8u), address_of(argv->f4));
     const u32 shorts = frame.at(0x18u);
     put16(game, shorts, 0u);
     for (u32 index = 0u; index < 11u; ++index) {

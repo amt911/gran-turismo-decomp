@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B5B3E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C7.hpp"
@@ -47,16 +48,16 @@ using namespace st_08B5B3E4;
 // Sets the vtable word at self (a0) to 0x08CDAE40. The node behind self (link word at +4, less 0xC) is unlinked when it is
 // not the list head 0x08D77498: 0x08B60804(link - 4, -1) runs and, when it returns <= 0, 0x08C74884(node, sp). Then
 // 0x08B640F4(self) and 0x08B64654(self) run; v0 is the last call's.
-GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, Ptr<Object_08B5B3DC> self)) {
     Frame frame(game, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 link = word(game, self + 4u);
+    const u32 link = self->f4;
     const u32 node = link - 0xCu;
-    put(game, self, 0x08CDAE40u);
+    self->f0 = 0x08CDAE40u;
     if (node != 0x08D77498u && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
-    func_08B640F4(game, self);
+    func_08B640F4(game, address_of(self->f0));
     func_08B64654(game, self);
 }
 

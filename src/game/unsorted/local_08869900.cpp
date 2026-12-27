@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088B.hpp"
@@ -24,23 +28,23 @@ namespace {
 
 // Constructor of `self`: builds the sub-objects at +0x28, +0x74, +0x80, +0x90 and +0x1B0, sets the vtable word at +0x1A0,
 // reserves 8 words in the emptied vector at +0x1A4 and sets the byte at +0x1C4. Returns 1.
-GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> self)) {
     Frame frame(game, 0x10u);
     VisibleRegisters visible(game);
     visible.set(0u, self);
-    func_08B28DCC(game, self);
+    func_08B28DCC(game, address_of(self->f0));
     func_088B07B8(game, self + 0x28u);
     func_0887AF08(game, self + 0x74u);
     func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);
     func_0890BD30(game, self + 0x90u);
-    put(game, self + 0x1A0u, 0x08CD70F8u);
-    const u32 words = self + 0x1A4u;
-    put(game, words, 0u);
-    put(game, words + 4u, 0u);
-    put(game, words + 8u, 0u);
+    self->f1A0 = 0x08CD70F8u;
+    const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);
+    words->f0 = 0u;
+    words->f4 = 0u;
+    words->f8 = 0u;
     func_08B8EA8C(game, words, 8u);
-    func_0886A658(game, self + 0x1B0u);
-    put8(game, self + 0x1C4u, 1u);
+    func_0886A658(game, address_of(self->f1B0));
+    self->f1C4 = 1u;
     return 1u;
 }
 
@@ -61,12 +65,11 @@ GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags))
     mode |= flags & 0xE00u;
     const u32 with_bit_2 = mode | 4u;
     if ((flags & 0x4000u) != 0u) mode = with_bit_2;
-    return call_address(game, 0x08C7A870u,
-                        {path, mode, 0x1A4u, with_bit_2, with_bit_9, flags & 0x800u, flags & 0x4000u, flags & 0x400u}).v0;
+    return call_address(game, 0x08C7A870u, {path, mode, 0x1A4u, with_bit_2, with_bit_9, flags & 0x800u, flags & 0x4000u, flags & 0x400u}).v0;
 }
 
 // Heap build over the 8-byte records [start, end): sifts each record from index (count - 2) / 2 down to 0. Under 16 bytes does nothing.
-GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, u32 start, u32 end)) {
+GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const s32 length = signed_of(end - start);
     Frame frame(game, 0x20u);
@@ -75,15 +78,16 @@ GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, u32 start, u32 end)) 
     const s32 top = (count - 2) / 2;
     u32 record = start + static_cast<u32>(top) * 8u;
     for (s32 index = top; index >= 0; --index) {
-        const u32 low = word(game, record), high = word(game, record + 4u);
-        func_08BDB668(game, start, static_cast<u32>(index), count, spare, low, high);
+        const u32 low = Ptr<Object_08BDB740>(record)->f0;
+        const u32 high = Ptr<Object_08BDB740>(record)->f4;
+        func_08BDB668(game, pointer_cast<Object_08BDB598>(start), static_cast<u32>(index), count, spare, low, high);
         spare = 0u;
         record -= 8u;
     }
 }
 
 // Heap sort of the 8-byte records [start, end): the top goes to the end and func_08BDB668 sifts the displaced record into the smaller heap.
-GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, u32 start, u32 end)) {
+GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const u32 length = end - start;
     Frame frame(game, 0x20u);
@@ -93,26 +97,30 @@ GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, u32 start, u32 end)) 
     do {
         record -= 8u;
         left -= 8;
-        const u32 first = word(game, start), second = word(game, start + 4u);
-        const u32 low = word(game, record), high = word(game, record + 4u);
-        put(game, record, first);
-        put(game, record + 4u, second);
-        func_08BDB668(game, start, 0u, left >> 3, spare, low, high);
+        const u32 first = start->f0;
+        const u32 second = start->f4;
+        const u32 low = Ptr<Object_08BDB740_1>(record)->f0;
+        const u32 high = Ptr<Object_08BDB740_1>(record)->f4;
+        Ptr<Object_08BDB740_1>(record)->f0 = first;
+        Ptr<Object_08BDB740_1>(record)->f4 = second;
+        func_08BDB668(game, pointer_cast<Object_08BDB598>(start), 0u, left >> 3, spare, low, high);
         spare = 0u;
     } while (left >= 0x10);
 }
 
 // Heap sort of the 8-byte pairs in [first, last): the top goes to the end and func_08C3E380 sifts the displaced pair into the smaller heap.
-GT_FUNCTION(0x08C3E450u, func_08C3E450, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C3E450u, func_08C3E450, Void, (Game &game, Ptr<Object_08AD6A00> first, u32 last)) {
     Frame frame(game, 0x20u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
         last -= 8u;
-        const u32 top_low = word(game, first), top_high = word(game, first + 4u);
-        const u32 low = word(game, last), high = word(game, last + 4u);
-        put(game, last, top_low);
+        const u32 top_low = first->f0;
+        const u32 top_high = first->f4;
+        const u32 low = Ptr<Object_08AD6A00_1>(last)->f0;
+        const u32 high = Ptr<Object_08AD6A00_1>(last)->f4;
+        Ptr<Object_08AD6A00_1>(last)->f0 = top_low;
         bytes -= 8;
-        put(game, last + 4u, top_high);
+        Ptr<Object_08AD6A00_1>(last)->f4 = top_high;
         // The fourth argument is never set here: it goes on as the previous call left it.
         func_08C3E380(game, first, 0u, static_cast<u32>(bytes >> 3), later_argument(game, 3u), low, high);
     }

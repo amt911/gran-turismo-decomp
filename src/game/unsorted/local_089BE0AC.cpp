@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089B.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B6.hpp"
@@ -38,19 +39,19 @@ u32 make_singleton(Game &game, u32 self, u32 size, void (*init)(Game &, u32), u3
 } // namespace
 
 // Reads a string property from `visitor` and hands it to the virtual +0x108 of `self`.
-GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(4u);
     const u32 descriptor = frame.at(8u);
-    const u32 apply = word(game, word(game, self) + 0x108u);
-    const u32 table = word(game, visitor);
+    const u32 apply = self->f0->f108;
+    const Ptr<Object_089BE0AC_table> table = visitor->f0;
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, 0x08D74FDCu);
     put(game, descriptor, 0x08CCD9D8u);
     put(game, text, 0x08D74FDCu);
     put(game, descriptor + 0xCu, text);
     high_word_before(game, 0xFFFFFFFFu);
-    call_pointer(game, word(game, table + 0x8u), {visitor, descriptor, 0x08D74FDCu, table});
+    call_pointer(game, table->f8, {visitor, descriptor, 0x08D74FDCu, table});
     const u32 data = word(game, descriptor + 0x4u);
     put(game, descriptor, 0x08CCD990u);
     release_string(game, data);
@@ -61,13 +62,13 @@ GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, u32 self, u32 visitor
 // Makes the 0xD4-byte object and its static companion, storing both pointers in `self`.
 GT_FUNCTION(0x08ACC184u, func_08ACC184, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
-    return make_singleton(game, self, 0xD4u, func_08ACB73C, 0x08D77240u, 0x08D77248u, 0x08CD6A70u);
+    return make_singleton(game, self, 0xD4u, with_words<func_08ACB73C>, 0x08D77240u, 0x08D77248u, 0x08CD6A70u);
 }
 
 // Makes the 0x35C-byte object and its static companion, storing both pointers in `self`.
 GT_FUNCTION(0x08ACCA18u, func_08ACCA18, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
-    return make_singleton(game, self, 0x35Cu, func_08ACC2BC, 0x08D77250u, 0x08D77258u, 0x08CD6AF8u);
+    return make_singleton(game, self, 0x35Cu, with_words<func_08ACC2BC>, 0x08D77250u, 0x08D77258u, 0x08CD6AF8u);
 }
 
 } // namespace gt::game

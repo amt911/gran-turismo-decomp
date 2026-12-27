@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08835E1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0893.hpp"
@@ -41,27 +42,29 @@ using namespace st_08835E1C;
 
 // Script accessor of the float at +0x1C of the object 0x08835BD8 holds: with argc > 0 it is set from *args, otherwise it is
 // returned in `out` as a new float object. Arguments: out, context, argc, args.
-GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0, context = a1, args = a3;
+GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 argc, Ptr<Object_08835E1C_3> a3)) {
+    const u32 out = a0;
+    const u32 context = a1;
+    const Ptr<Object_08835E1C_3> args = a3;
     Frame frame(game, 0x20u);
     if (argc > 0) {
         const u32 holder = frame.at(8u);
         func_08835BD8(game, holder, context);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08835E1C_object> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = word(game, args);
+        const Ptr<Object_08835E1C_value> value = args->f0;
         if (value == 0u) gt_core_null_object_check(game);
-        const u32 to_float = word(game, word(game, value) + 0x54u);
+        const u32 to_float = value->f0->f54;
         low_word_before(game, to_float);
-        put_float(game, object + 0x1Cu, call_pointer(game, to_float, {value}).f0);
+        object->f1C = call_pointer(game, to_float, {value}).f0;
         return gt_core_holder_destroy(game, holder);
     } else {
         const u32 holder = frame.at(0u);
         func_08835BD8(game, holder, context);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08835E1C_object_v2> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 result = frame.at(4u);
-        adhoc_new_float_object(game, result, float_at(game, object + 0x1Cu));
+        adhoc_new_float_object(game, result, object->f1C);
         if (out != result) gt_core_holder_reset(game, out, word(game, result));
         gt_core_holder_destroy(game, result);
         return gt_core_holder_destroy(game, holder);
@@ -70,35 +73,37 @@ GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 a
 
 // Script accessor of the float pair at +4/+8 of `target`: with argc > 0 it is set from the first two elements of the array
 // made from args, otherwise `out` receives a new two-element array. Arguments: out, -, argc, args, target.
-GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc, u32 a3, u32 a4)) {
-    const u32 out = a0, args = a3, target = a4;
+GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc, Ptr<Object_0881E0AC_3> a3, Ptr<Object_08836124_4> a4)) {
+    const u32 out = a0;
+    const Ptr<Object_0881E0AC_3> args = a3;
+    const Ptr<Object_08836124_4> target = a4;
     Frame frame(game, 0x30u);
     const u32 array = frame.at(8u);
     if (argc > 0) {
         func_08A98674(game, array, args);
         for (u32 index = 0u; index < 2u; ++index) {
-            const u32 elements = word(game, word(game, array) + 0x14u);
-            const u32 value = word(game, elements + index * 4u);
+            const Ptr<u32> elements = word(game, word(game, array) + 0x14u);
+            const Ptr<Object_08836124_value> value = elements[index];
             if (value == 0u) gt_core_null_object_check(game);
-            const u32 to_float = word(game, word(game, value) + 0x54u);
+            const u32 to_float = value->f0->f54;
             low_word_before(game, to_float);
             put_float(game, target + 4u + index * 4u, call_pointer(game, to_float, {value}).f0);
         }
         return gt_core_holder_destroy(game, array);
     }
     func_08A98C1C(game, array, 2u);
-    const u32 first_array = word(game, array);
-    const float first = float_at(game, target + 4u);
+    const Ptr<Object_08836124_first_array> first_array = word(game, array);
+    const float first = target->f4[0u];
     const u32 first_value = frame.at(4u);
-    const u32 first_slot = word(game, first_array + 0x14u);
+    const u32 first_slot = first_array->f14;
     adhoc_new_float_object(game, first_value, first);
     if (first_slot != first_value) gt_core_holder_reset(game, first_slot, word(game, first_value));
     gt_core_holder_destroy(game, first_value);
 
-    const u32 second_array = word(game, array);
-    const float second = float_at(game, target + 8u);
+    const Ptr<Object_08836124_second_array> second_array = word(game, array);
+    const float second = target->f4[1u];
     const u32 second_value = frame.at(0u);
-    const u32 second_slot = word(game, second_array + 0x14u) + 4u;
+    const u32 second_slot = second_array->f14 + 4u;
     adhoc_new_float_object(game, second_value, second);
     if (second_slot != second_value) gt_core_holder_reset(game, second_slot, word(game, second_value));
     gt_core_holder_destroy(game, second_value);
@@ -109,21 +114,23 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc
 
 // With count > 0, takes a string from the object at *source and stores what 0x08B20A54 makes of it in *number; otherwise turns
 // *number back into a string object in `out`. Arguments: out, name, count, source, number.
-GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 count, u32 a3, u32 a4)) {
-    const u32 out = a0, source = a3, number = a4;
+GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 count, Ptr<Object_08836FD4_3> a3, Ptr<Object_08836FD4_4> a4)) {
+    const u32 out = a0;
+    const Ptr<Object_08836FD4_3> source = a3;
+    const Ptr<Object_08836FD4_4> number = a4;
     Frame frame(game, 0x20u);
     if (count > 0) {
-        const u32 object = word(game, source);
+        const u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
         const u32 parsed = func_08B20A54(game, 0x08CE2BCCu, word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
-        put(game, number, parsed);
+        number->f0 = parsed;
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const u32 formatted = func_08B20968(game, 0x08CE2BCCu, word(game, number));
+    const Ptr<u8> formatted = func_08B20968(game, 0x08CE2BCCu, number->f0);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
     func_08B85EB8(game, text, formatted, frame.at(2u));
@@ -136,23 +143,23 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 coun
 
 // With at least three arguments: looks up the numbers of the first two strings and hands them, with the float of the third
 // object, to 0x089107A0. Arguments: -, argc, args.
-GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, u32 args)) {
+GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
     Frame frame(game, 0x30u);
     if (argc < 3) return;
 
     const u32 first_text = frame.at(4u);
-    u32 object = word(game, args);
+    u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {first_text, object});
     const u32 first = func_08B20A54(game, 0x08CE2BDCu, word(game, first_text), 0xFFFFFFFFu);
 
     const u32 second_text = frame.at(8u);
-    object = word(game, args + 4u);
+    object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {second_text, object});
     const u32 second = func_08B20A54(game, 0x08CE2BD4u, word(game, second_text), 0xFFFFFFFFu);
 
-    object = word(game, args + 8u);
+    object = args->f8;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = call_slot(game, object, 0x54u, {object}).f0;
     func_089107A0(game, first, second, amount);
@@ -166,14 +173,15 @@ GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, u32 ar
 
 // Passes the array made from args, and the flag the second argument gives (0 without one), to 0x08837DB0 on the object found
 // through the context. Arguments: -, context, argc, args.
-GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1, args = a3;
+GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 a1, s32 argc, Ptr<Object_088381F8_3> a3)) {
+    const u32 context = a1;
+    const Ptr<Object_088381F8_3> args = a3;
     Frame frame(game, 0x30u);
     if (argc <= 0) return argc < 2 ? 1u : 0u;
 
     u32 flag = 0u;
     if (argc >= 2) {
-        const u32 value = word(game, args + 4u);
+        const u32 value = args->f4;
         if (value == 0u) gt_core_null_object_check(game);
         flag = call_virtual(game, value, 0x3Cu, {value}).v0;
     }
@@ -192,8 +200,9 @@ GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 a1, 
 
 // Has the object of a new holder fill a value (virtual +0xA0, from index 0 and the list 0x08838380 makes of `input`) and
 // copies that holder to `out`, which is returned. Arguments: out, input.
-GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 out = a0, input = a1;
+GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<Object_08837438> a0, u32 a1)) {
+    const Ptr<Object_08837438> out = a0;
+    const u32 input = a1;
     Frame frame(game, 0x30u);
     const u32 index = frame.at(0u);
     const u32 result = frame.at(4u);
@@ -202,9 +211,9 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, u32 a0, u32 a1)) {
     func_08A813F4(game, result);
     func_08838380(game, list, count, 0u);
 
-    const u32 object = word(game, result);
+    const Ptr<Object_088388BC_object> object = word(game, result);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0xA0u);
+    const u32 method = object->f0->fA0;
     adhoc_new_integer_object(game, index, 0u);
     call_address(game, method, {object, index, list});
 
@@ -218,13 +227,14 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, u32 a0, u32 a1)) {
 // Puts in `out` an array with one integer object for each entry of the table that the descriptor of `input` leads to.
 // Arguments: out, input.
 GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 out = a0, input = a1;
+    const u32 out = a0;
+    const u32 input = a1;
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(4u);
     func_08838FBC(game, holder, input);
-    const u32 descriptor = word(game, holder);
+    const Ptr<Object_08838DC4> descriptor = word(game, holder);
     if (descriptor == 0u) gt_core_null_object_check(game);
-    const u32 table = func_08838DC4(game, descriptor);
+    const Ptr<Object_08838DA8> table = func_08838DC4(game, descriptor);
     gt_core_holder_destroy(game, holder);
 
     const s32 count = signed_of(func_0893205C(game, table));
@@ -248,16 +258,18 @@ GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 a0, u32 a1)) {
 
 // With count > 0, applies (second, third) to the object at *slot: an instance of the class of 0x08A6BF34 goes by its string
 // (virtual +0xC) to 0x08930E68, any other by its 64-bit value (virtual +0x50) to 0x08930EBC. Arguments: count, slot, second, third.
-GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, u32 a1, u32 a2, u32 a3)) {
-    const u32 slot = a1, second = a2, third = a3;
+GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object_0883B6D4_1> a1, Ptr<Object_0883B6D4_2> a2, Ptr<Object_0883B6D4_3> a3)) {
+    const Ptr<Object_0883B6D4_1> slot = a1;
+    const Ptr<Object_0883B6D4_2> second = a2;
+    const Ptr<Object_0883B6D4_3> third = a3;
     Frame frame(game, 0x30u);
     if (count <= 0) return;
 
-    const u32 value = word(game, slot);
+    const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 type = func_08A6BF34(game);
     const u32 is_instance = gt_game_isInstanceOf(game, value, type);
-    const u32 object = word(game, slot);
+    const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     if (is_instance == 0u) {
         const GuestResult both = call_virtual(game, object, 0x50u, {object});
@@ -275,8 +287,9 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, u32 a1, u3
 
 // With count > 0, has 0x0893119C write into a name buffer for the number the object at *slot gives (virtual +0x4C) and puts it
 // in `out` as a string object. Arguments: out, count, slot.
-GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, s32 count, u32 a2)) {
-    const u32 out = a0, slot = a2;
+GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, s32 count, Ptr<Object_0883BD4C_2> a2)) {
+    const u32 out = a0;
+    const Ptr<Object_0883BD4C_2> slot = a2;
     Frame frame(game, 0x130u);
     if (count <= 0) {
           // the upper half of the address of the name's initial text
@@ -292,7 +305,7 @@ GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, 
     put(game, name + 8u, text_2);
     gt_libc_memset(game, frame.at(0x18u), 0u, 0xF4u);
 
-    const u32 object = word(game, slot);
+    const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, object, 0x4Cu, {object}).v0;
     func_0893119C(game, number, name, 0x100u);
@@ -321,10 +334,10 @@ GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
         do {
             if (signed_of(func_0893119C(game, index, name, 0x40u)) >= 0) {
                 const u64 code = func_08930170(game, name);
-                const u32 object = word(game, array);
+                const Ptr<Object_0883BE74_object> object = word(game, array);
                 if (object == 0u) gt_core_null_object_check(game);
                 adhoc_new_long_object(game, value, 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
-                const u32 element = word(game, object + 0x14u) + index * 4u;
+                const u32 element = object->f14 + index * 4u;
                 if (element != value) gt_core_holder_reset(game, element, word(game, value));
                 gt_core_holder_destroy(game, value);
             }

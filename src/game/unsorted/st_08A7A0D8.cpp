@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A7A0D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/game/typed.hpp"
@@ -16,7 +17,7 @@ GT_FUNCTION(0x08A82014u, adhoc_init_27E3E4_erase, Word, (Game &game, u32, u32 a1
     Frame frame(game, 0x20u);
     if (mode == 1u) {
         func_08A810F4(game, frame.at(0u), a1);
-        const u32 value = word(game, frame.at(0u));
+        const Ptr<Object_08A80F84> value = word(game, frame.at(0u));
         if (value == 0u) gt_core_null_object_check(game);
         func_08A81F80(game, value, second);
         return gt_core_holder_destroy(game, frame.at(0u));

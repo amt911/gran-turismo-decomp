@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -41,21 +43,21 @@ using namespace st_08818F28;
 
 // When 0x0881A8C0(object, a1, a2, a3, t0) is positive, stores t0, a2 and a3 at object + 0xC, +0x10 and +0x14 and returns
 // 1 (v1 = 1), otherwise stores nothing and returns 0 (v1 = 0).
-GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, u32 object, u32 a1, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, Ptr<Object_0881A774> object, u32 a1, u32 second, u32 third, u32 fourth)) {
     Frame frame(game, 0x20u);
     const u32 answer = func_0881A8C0(game, object, a1, second, third, fourth);
     if (signed_of(answer) <= 0) {
         return 0u;
     }
-    put(game, object + 0xCu, fourth);
-    put(game, object + 0x10u, second);
-    put(game, object + 0x14u, third);
+    object->f0[0u].fC = fourth;
+    object->f10 = second;
+    object->f14 = third;
     return 1u;
 }
 
 // Removes the last entry (key a2 & 0xFFFF, tag t0 & 0xFF) from the table at a1 (4-byte entries, up to 100, a zero key ends
 // it): the entries after it shift down and the last slot is cleared. Returns 1 (v0 = v1) when one was found, else 0.
-GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, u32, u32 table, u32 a2, u32, u32 a4)) {
+GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, Ptr<Object_0881A880>, Ptr<Object_0881AB64_1> table, u32 a2, Ptr<Object_0881A880>, u32 a4)) {
     const u32 key = a2 & 0xFFFFu;
     const u32 tag = a4 & 0xFFu;
     u32 entry = table;
@@ -80,34 +82,34 @@ GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, u32, u32 table, u32 a
         const u32 after = last + 1u;
         if (static_cast<u32>(found) < after) {
             u32 in = table + (static_cast<u32>(found) * 4u);
-            u32 out = in;
+            Ptr<Object_0881AB64_cleared> out = in;
             const u32 count = after - static_cast<u32>(found);
             for (u32 k = 0u; k < count; ++k) {
                 const u32 next_key = u16_at(game, in + 4u);
                 const u32 next_tag = u16_at(game, in + 6u);
-                put16(game, out, next_key);
+                out->f0 = next_key;
                 put16(game, out + 2u, next_tag);
                 in += 4u;
-                out += 4u;
+                ++out;
             }
         }
-        const u32 cleared = table + (last * 4u);
-        put8(game, cleared + 2u, 0u);
-        put16(game, cleared, 0u);
+        const Ptr<Object_0881AB64_cleared> cleared = address_of(table->f0[last]);
+        cleared->f2 = 0u;
+        cleared->f0 = 0u;
     }
 }
 
 // Scans the 0x1E 8-byte entries at object + 0x354 for the one whose key pair (a2, a3) of 0x088A5EE0 and value of
 // 0x088A6164 equal (a2, a3, t0); returns its index, or -1 when the key pair is (-1, -1) or none matches.
 GT_FUNCTION(0x0881AD9Cu, CarCollection_get_index_favorite, Word,
-            (Game &game, u32 a0, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
+            (Game &game, Ptr<Object_0881A880> a0, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     Frame frame(game, 0x30u);
-    u32 probe = a0 + 0x354u;
+    Ptr<Object_0881AFA0_1> probe = address_of(a0->f354[0u]);
     u32 index = 0u;
     for (;;) {
         const u64 key = CarParameter_car_code(game, probe);
-        const u32 current = probe;
-        probe += 8u;
+        const Ptr<Object_0881AFA0_1> current = probe;
+        ++probe;
         const u32 value = CarParameter_color(game, current);
         if (static_cast<u32>(key) == wanted_key1 && static_cast<u32>(key >> 32) == wanted_key2 && value == wanted_value) break;
         index += 1u;
@@ -125,12 +127,12 @@ GT_FUNCTION(0x0881AD9Cu, CarCollection_get_index_favorite, Word,
 
 // Copies `item` (a1) into the entry of self's table at +0x354 whose key (0x088A5EE0, 0x088A6164) matches item's, using
 // 0x0881AD9C to find it; returns 1 (v0 = v1) when found, else 0.
-GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &game, u32 self, u32 item)) {
+GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881AFA0_1> item)) {
     Frame frame(game, 0x20u);
     const u64 key = CarParameter_car_code(game, item);
     const u32 extra = CarParameter_color(game, item);
     const s32 index = signed_of(CarCollection_get_index_favorite(game, self, item, static_cast<u32>(key), static_cast<u32>(key >> 32), extra));
-    const u32 entry = self + 0x354u + static_cast<u32>(index) * 8u;
+    const Ptr<Object_0881AFA0_1> entry = address_of(self->f354[index]);
     u32 result = 0u;
     if (index >= 0) {
         CarParameter_deep_copy(game, entry, item);
@@ -147,9 +149,9 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     if (signed_of(argc) <= 0) return;
     const u32 owner_slot = frame.at(8u);
     func_0881BD98(game, owner_slot, a1);
-    const u32 owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, owner_slot, 0x08C98F48u));
+    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, owner_slot, 0x08C98F48u));
     gt_core_holder_destroy(game, owner_slot);
-    func_0881BF5C(game, owner, argc, argv, frame.at(0x10u), frame.at(0xCu));
+    func_0881BF5C(game, address_of(owner->f0), argc, argv, frame.at(0x10u), frame.at(0xCu));
     const u32 key_low = word(game, frame.at(0x10u));
     const u32 key_high = word(game, frame.at(0x14u));
     const u32 extra = word(game, frame.at(0xCu));
@@ -159,7 +161,7 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
         move_holder_505(game.rt, game.ctx, result, slot);
         return;
     }
-    const u32 entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
+    const Ptr<Object_08857B24_1> entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
     func_08857EE4(game, frame.at(0u), entry, 0u);
     move_holder_505(game.rt, game.ctx, result, frame.at(0u));
 }

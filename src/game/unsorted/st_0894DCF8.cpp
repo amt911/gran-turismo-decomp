@@ -1,5 +1,9 @@
 // Structured rewrites of functions from 0894DCF8 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -17,15 +21,15 @@ using namespace structured;
 // entry's object through 0x08941D74 and `first` through 0x08942548. Returns 1 when it did, 0 otherwise.
 GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, Ptr<World> table, u32 index, u32 first, Ptr<Object_08941D74_1> second)) {
     Frame frame(game, 0x20u);
-    if (signed_of(index) >= s32_at(game, table + 8u)) {
+    if (signed_of(index) >= signed_of(table->f8)) {
         return 0u;
     }
-    const Ptr<Object_0894CF40_result> entry = func_0894CF40(game, table, index);
+    const Ptr<Object_08BDFFB0> entry = func_0894CF40(game, table, index);
     if (entry->f4 == 0u) {
         return 0u;
     }
-    const Ptr<Car> block = func_0894CFF8(game, table, index);
-    const Ptr<CarRecord> target = block->record;
+    const Ptr<Object_0894DCF8_block> block = func_0894CFF8(game, table, index);
+    const Ptr<CarRecord> target = block->fC;
     func_08941D74(game, target, second, first);
     func_08942548(game, target, first);
     return 1u;
@@ -39,8 +43,8 @@ GT_FUNCTION(0x0894E738u, func_0894E738, Void, (Game &game, Ptr<Car> object)) {
     const float half_pi = float_of(0x3FC90FDBu);
     const float per_step = float_of(0x3E8E38E4u);
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> source = func_08955300(game, object, index);
-        const Ptr<Object_089554A8_result> record = func_089554A8(game, object, index);
+        const Ptr<Object_0894E738_source> source = func_08955300(game, object, index);
+        const Ptr<Object_0894E738_record> record = func_089554A8(game, object, index);
         const u32 fixed = record->f21;
         if (fixed != 0u) {
             record->f1C = source->f40;
@@ -237,14 +241,14 @@ GT_FUNCTION(0x08958E98u, func_08958E98, Void, (Game &game, Ptr<World> self, u32 
         Frame frame(game, 0x20u);
         record = func_08959180(game, self, index);
         block = func_0894CFF8(game, self, index);
-        put8(game, record + 0x74u, 1u);
-        put(game, record + 0x3Cu, 0xFFFFFFFFu);
-        put(game, record, 0xFFFFFFFFu);
-        put(game, record + 0x9Cu, 0xFFFFFFFFu);
-        put8(game, record + 0x78u, 0u);
+        Ptr<Object_089593B8>(record)->f74 = 1u;
+        Ptr<Object_089593B8>(record)->f3C.f0 = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->f0 = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->f9C = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->f78 = 0u;
         setting = func_08958D40(game, self);
     }
-    func_0895A0D8(game, block, record + 4u, setting);
+    func_0895A0D8(game, block, address_of(Ptr<Object_089593B8>(record)->f4), setting);
 }
 
 // For (`self`, `index`): when the kind byte of the 0x0894CFF8 block is 4, runs 0x0895A004 unless the record has byte +0x76 set
@@ -255,12 +259,12 @@ GT_FUNCTION(0x0895A050u, func_0895A050, Void, (Game &game, Ptr<World> self, u32 
     {
         Frame frame(game, 0x10u);
         record = func_08959180(game, self, index);
-        const Ptr<Car> block = func_0894CFF8(game, self, index);
-        const s32 kind = block->state->f3;
+        const Ptr<Object_0895A050_block> block = func_0894CFF8(game, self, index);
+        const s32 kind = block->f8->f3;
         if (kind == 4) {
-            const u32 marked = u8_at(game, record + 0x76u);
+            const u32 marked = Ptr<Object_089593B8>(record)->f76;
             if (marked != 0u) {
-                skipped = word(game, record) == 0xFFFFFFFFu;
+                skipped = Ptr<Object_089593B8>(record)->f0 == 0xFFFFFFFFu;
             }
             if (!skipped) func_0895A004(game, self, index);
         }

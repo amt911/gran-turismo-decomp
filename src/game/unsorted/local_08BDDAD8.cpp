@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
@@ -37,7 +38,7 @@ GT_FUNCTION(0x08BDDAD8u, func_08BDDAD8, Void, (Game &game, u32 object, u32 desti
 }
 
 // As 0x08BDDAD8, callee 0x08B8CFE0.
-GT_FUNCTION(0x08BDDBA0u, func_08BDDBA0, Void, (Game &game, u32 object, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BDDBA0u, func_08BDDBA0, Void, (Game &game, Ptr<Object_0892A2C0> object, u32 destination, Ptr<Object_08BDDBA0_2> source)) {
     copy_pairs_and_trim(game, object, destination, source, 0x08B8CFE0u);
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088F3304 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -12,39 +14,39 @@ using namespace structured;
 // a0 = owner, a1 = output (five floats), a2 = index i: interpolates the 12-byte point record i toward record (i+1) & 3
 // using the coefficients at owner+0x1AC and the 8-byte scale records at owner+0x1A4, writing (x, y, z, scale x, scale y).
 // v0 = scale record i, v1 = scale record (i+1) & 3, f0 = the parameter q.
-GT_FUNCTION(0x088F3304u, func_088F3304, Float, (Game &game, u32 a0, u32 out, u32 i)) {
-    const u32 table = word(game, a0 + 0x1A8u);
-    const u32 coeff = word(game, a0 + 0x1ACu);
-    const u32 scale = word(game, a0 + 0x1A4u);
+GT_FUNCTION(0x088F3304u, func_088F3304, Float, (Game &game, Ptr<Object_088F2BA8> a0, Ptr<Object_088F3304_1> out, u32 i)) {
+    const Ptr<Vector3> table = a0->f1A8;
+    const Ptr<Vector4> coeff = a0->f1AC;
+    const Ptr<Object_088F3304_scale> scale = a0->f1A4;
     const u32 j = (i + 1u) & 3u;
-    const u32 cur = table + 12u * i;
-    const u32 next = table + 12u * j;
-    const u32 scale_cur = scale + 8u * i;
-    const u32 scale_next = scale + 8u * j;
+    const Ptr<Vector3> cur = table + 12u * i;
+    const Ptr<Vector3> next = table + 12u * j;
+    const Ptr<Object_088F3304_scale> scale_cur = scale + 8u * i;
+    const Ptr<Object_088F3304_scale> scale_next = scale + 8u * j;
 
-    const float p0 = float_at(game, cur);
-    const float p4 = float_at(game, cur + 4u);
-    const float p8 = float_at(game, cur + 8u);
-    const float b0 = float_at(game, coeff);
-    const float b4 = float_at(game, coeff + 4u);
-    const float b8 = float_at(game, coeff + 8u);
-    const float b12 = float_at(game, coeff + 0xCu);
+    const float p0 = cur->x;
+    const float p4 = cur->y;
+    const float p8 = cur->z;
+    const float b0 = coeff->x;
+    const float b4 = coeff->y;
+    const float b8 = coeff->z;
+    const float b12 = coeff->w;
 
     const float sum = -(((p0 * b0 + p4 * b4) + p8 * b8) + b12);
-    const float dx = float_at(game, next) - p0;
-    const float dy = float_at(game, next + 4u) - p4;
+    const float dx = next->x - p0;
+    const float dy = next->y - p4;
     const float q = sum / (dx * b0 + dy * b4);
 
-    const float sx = float_at(game, scale_cur);
-    const float sy = float_at(game, scale_cur + 4u);
-    const float ex = float_at(game, scale_next) - sx;
-    const float ey = float_at(game, scale_next + 4u) - sy;
+    const float sx = scale_cur->f0;
+    const float sy = scale_cur->f4;
+    const float ex = scale_next->f0 - sx;
+    const float ey = scale_next->f4 - sy;
 
-    put_float(game, out, p0 + dx * q);
-    put_float(game, out + 4u, float_at(game, cur + 4u) + dy * q);
-    put_float(game, out + 8u, float_at(game, cur + 8u));
-    put_float(game, out + 0xCu, sx + ex * q);
-    put_float(game, out + 0x10u, sy + ey * q);
+    out->f0 = p0 + dx * q;
+    out->f4 = cur->y + dy * q;
+    out->f8 = cur->z;
+    out->fC = sx + ex * q;
+    out->f10 = sy + ey * q;
 
     return q;
 }

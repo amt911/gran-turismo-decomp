@@ -1,6 +1,8 @@
 // Methods of Adhoc's String class (initializer 0x26B010: toInt, toLong, toULong, upcase, substr, ...)
 // and pdistd.AsciiStringHash. A string object keeps a libstdc++ std::string; self is fetched as
 // a string (kSelfAsString) or converted with toString (vslot 3).
+#include "gt/types/08A4.hpp"
+#include "gt/types/08A6.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B1.hpp"
@@ -40,10 +42,10 @@ inline void return_signed_long(Game &game, u32 result, u32 made, u32 low, u32 hi
 
 // String.toLong([base]) -> 64-bit integer: no argument converts self through its toLong vslot,
 // one argument parses self as a string in that base.
-GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result, u32 self_holder, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CD70_3> argv)) {
     Frame frame(game, 0x20u);
     if (argc == 0u) {
-        const u32 self = word(game, self_holder);
+        const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
         high_word_before(game, word(game, self));
         const GuestResult value = call_virtual(game, self, kToLongSlot, {self});
@@ -53,7 +55,7 @@ GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result
         (void)call_address(game, func_08A6C410_address, {self, self_holder});
         const u32 string = word(game, self);
         if (string == 0u) check_null_object(game);
-        const u32 object = word(game, argv);
+        const u32 object = argv->f0;
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
         const GuestResult value = call_pointer(game, func_08A6C248_address, {string, base});
@@ -64,10 +66,10 @@ GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result
 
 // String.toULong([base]) -> 64-bit unsigned integer: no argument converts self through its toULong vslot,
 // one argument parses self as a string in that base.
-GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 result, u32 self_holder, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CE98_3> argv)) {
     Frame frame(game, 0x20u);
     if (argc == 0u) {
-        const u32 self = word(game, self_holder);
+        const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
         high_word_before(game, word(game, self));
         const GuestResult value = call_virtual(game, self, kToULongSlot, {self});
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 resul
         (void)call_address(game, func_08A6C410_address, {self, self_holder});
         const u32 string = word(game, self);
         if (string == 0u) check_null_object(game);
-        const u32 object = word(game, argv);
+        const u32 object = argv->f0;
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
         const GuestResult value = call_pointer(game, func_08A6BFBC_address, {string, base});
@@ -99,7 +101,7 @@ GT_FUNCTION(0x08A6F9ECu, adhoc_init_26B010_upcase, Void, (Game &game, u32 result
 
 // String.substr() -> self; substr(pos) / substr(pos, n) -> the substring (std::string::substr,
 // which throws when pos is past the end).
-GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result, u32 self_holder, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result, Ptr<Object_08A6E0DC_1> self_holder, u32 argc, Ptr<Object_08A6E0DC_3> argv)) {
     Frame frame(game, 0x40u);
     if (argc == 0u) {
         (void)call_address(game, func_08A6C410_address, {frame.at(0x18u), self_holder});
@@ -108,11 +110,11 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
         destroy_holder(game, frame.at(0x18u));
         return;
     }
-    const u32 self_object = word(game, self_holder);
+    const u32 self_object = self_holder->f0;
     if (self_object == 0u) check_null_object(game);
     if (argc == 1u) {
         to_string(game, self_object, frame.at(0x18u));
-        const u32 argument = word(game, argv);
+        const u32 argument = argv->f0;
         if (argument == 0u) check_null_object(game);
         const u32 pos = to_int(game, argument);
         if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
@@ -130,10 +132,10 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
         return;
     }
     to_string(game, self_object, frame.at(0x18u));
-    const u32 first_argument = word(game, argv);
+    const u32 first_argument = argv->f0;
     if (first_argument == 0u) check_null_object(game);
     const u32 pos = to_int(game, first_argument);
-    const u32 second_argument = word(game, argv + 4u);
+    const u32 second_argument = argv->f4;
     if (second_argument == 0u) check_null_object(game);
     const u32 count = to_int(game, second_argument);
     if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
@@ -151,10 +153,10 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
 }
 
 // pdistd.AsciiStringHash(text) -> 64-bit hash. Module function: (result, argc, argv).
-GT_FUNCTION(0x08A4C8D8u, pdistd_AsciiStringHash, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08A4C8D8u, pdistd_AsciiStringHash, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A4C8D8_2> argv)) {
     Frame frame(game, 0x20u);
     if (static_cast<s32>(argc) <= 0) return;
-    const u32 object = word(game, argv);
+    const u32 object = argv->f0;
     if (object == 0u) check_null_object(game);
     to_string(game, object, frame.at(0x8u));
     const u64 hash = func_08B1CE38(game, word(game, frame.at(0x8u)));

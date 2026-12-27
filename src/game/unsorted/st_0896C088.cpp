@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0896C088 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,7 +20,8 @@ namespace {
 
 // An 8-byte member descriptor from the constant data, copied to the stack.
 static void copy_member_465(Runtime &rt, u32 to, u32 from) {
-    const u32 low = word(rt, from), high = word(rt, from + 4u);
+    const u32 low = word(rt, from);
+    const u32 high = word(rt, from + 4u);
     put(rt, to, low);
     put(rt, to + 4u, high);
 }
@@ -42,10 +44,10 @@ using namespace st_0896C088;
 
 // Script binding setup of `object`: names it through its virtual +0x108, takes a weak reference into +0x38 and registers
 // all its methods and properties by name.
-GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x450u);
     const u32 name = frame.at(4u);
-    const u32 get_name = word(game, word(game, object) + 0x108u);
+    const u32 get_name = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA2880u, frame.at(1u));
     call_pointer(game, get_name, {object, name});
 
@@ -59,9 +61,9 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, u32 object)) {
         }
     }
 
-    const u32 reference = func_089BA3DC(game);
+    const Ptr<Object_08808D54> reference = func_089BA3DC(game);
     if (reference != 0u) gt_core_object_retain_weak(game, reference);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, reference);
 

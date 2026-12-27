@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -26,74 +29,74 @@ u32 decrement(Runtime &rt, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> self, Ptr<Object_0889E258_1> source)) {
     const Frame original_frame(game, 0x20u);
-    const u32 control = word(game, source + 4u);
-    const u32 raw = word(game, source);
+    const Ptr<Object_0889E258_control> control = source->f4;
+    const u32 raw = source->f0;
     if (control != 0u) increment(game, control + 4u);
-    const u32 owner = word(game, self + 0x24u);  // read after the first raise: the count word may alias it
+    const Ptr<Object_0889E258_owner> owner = self->f24;  // read after the first raise: the count word may alias it
     if (control != 0u) increment(game, control + 4u);
-    func_08B34888(game, owner);
-    if (word(game, owner + 0x2Cu) == 0u) {
+    func_08B34888(game, address_of(owner->f0));
+    if (owner->f0.f2C.f0 == 0u) {
         func_0889DE18(game, self);
     } else {
-        const u32 slot = owner + 0x34u;
+        const Ptr<Object_0889E258_slot> slot = owner + 0x34u;
         if (control != 0u) increment(game, control + 4u);
-        const u32 node = static_cast<u32>(func_08B62344(game, 0x10u));
-        put(game, node, 0x08CC2530u);
-        put(game, node + 4u, self);
-        put(game, node + 8u, raw);
-        put(game, node + 0xCu, control);
+        const Ptr<Object_08BAD540> node = static_cast<u32>(func_08B62344(game, 0x10u));
+        node->f0 = 0x08CC2530u;
+        node->f4 = self;
+        node->f8 = raw;
+        node->fC = control;
         if (control != 0u) increment(game, control + 4u);
-        if (word(game, slot) != node) {
-            const u32 held = word(game, slot + 4u);
+        if (slot->f0 != node) {
+            const Ptr<Object_0889E258_held> held = slot->f4;
             if (held != 0u) {
-                const u32 vtable = word(game, held);
-                call_method(game, vtable, word(game, vtable), {held});
-                put(game, slot + 4u, 0u);
-                put(game, slot, 0u);
+                const Ptr<Object_0889E258_vtable> vtable = held->f0;
+                call_method(game, vtable, vtable->f0, {held});
+                slot->f4 = 0u;
+                slot->f0 = 0u;
             }
-            put(game, slot, node);
-            const u32 guard = 0x08D75F08u;
-            if (s8_at(game, guard) == 0) {
+            slot->f0 = node;
+            const Ptr<s8> guard = 0x08D75F08u;
+            if (*guard == 0) {
                 if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
                     put(game, 0x08D75F10u, 0x08CC2560u);
-                    func_08B64494(game, guard);
+                    func_08B64494(game, pointer_cast<Object_08B64494>(guard));
                 }
             }
-            put(game, slot + 4u, 0x08D75F10u);
+            slot->f4 = 0x08D75F10u;
         }
         if (control != 0u && decrement(game, control + 4u) == 1u) {
-            const u32 vtable = word(game, control);
-            call_method(game, vtable, word(game, vtable + 8u), {control});
+            const Ptr<Object_0889E258_second> vtable = control->f0;
+            call_method(game, vtable, vtable->f8, {control});
             if (decrement(game, control + 8u) == 1u) {
-                const u32 second = word(game, control);
-                call_method(game, second, word(game, second + 0xCu), {control});
+                const Ptr<Object_0889E258_second> second = control->f0;
+                call_method(game, second, second->fC, {control});
             }
         }
     }
-    func_08B34B24(game, owner);
+    func_08B34B24(game, address_of(owner->f0));
     if (control == 0u) return;
     if (decrement(game, control + 4u) == 1u) {
-        const u32 vtable = word(game, control);
-        call_method(game, vtable, word(game, vtable + 8u), {control});
+        const Ptr<Object_0889E258_second> vtable = control->f0;
+        call_method(game, vtable, vtable->f8, {control});
         if (decrement(game, control + 8u) == 1u) {
-            const u32 second = word(game, control);
-            call_method(game, second, word(game, second + 0xCu), {control});
+            const Ptr<Object_0889E258_second> second = control->f0;
+            call_method(game, second, second->fC, {control});
         }
     }
     if (decrement(game, control + 4u) != 1u) {
         return;
     }
     {
-        const u32 vtable = word(game, control);
-        call_method(game, vtable, word(game, vtable + 8u), {control});
+        const Ptr<Object_0889E258_second> vtable = control->f0;
+        call_method(game, vtable, vtable->f8, {control});
     }
     if (decrement(game, control + 8u) != 1u) {
         return;
     }
-    const u32 vtable = word(game, control);
-    call_address(game, word(game, vtable + 0xCu), {control});
+    const Ptr<Object_0889E258_second> vtable = control->f0;
+    call_address(game, vtable->fC, {control});
 }
 
 } // namespace gt::game

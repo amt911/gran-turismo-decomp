@@ -1,5 +1,9 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -28,7 +32,7 @@ namespace {
 GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
     Frame frame(game, 0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> entry = func_08955300(game, owner, index);
+        const Ptr<Object_0895C0C8_entry> entry = func_08955300(game, owner, index);
         const float value = entry->f90;
         if (!(value == 0.0f)) return 1u;
     }
@@ -38,45 +42,45 @@ GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
 // Destructor of self: sets vtable 0x08CCB980, destroys the elements of the vector at +0x24 from the end down (virtual
 // +0xC then +4 on each), releases the objects at +0x3C, +0x54 and +0x4C, frees the vector storage, releases +0x1C and
 // calls 0x08A780B0(self).
-GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
     Frame frame(game, 0x20u);
-    const u32 vector = self + 0x24u;
-    put(game, self, 0x08CCB980u);
+    const Ptr<Object_08C22DDC> vector = address_of(self->f24);
+    self->f0 = 0x08CCB980u;
     for (;;) {
-        const u32 end = word(game, vector + 4u);
-        const u32 remaining = static_cast<u32>(signed_of(end - word(game, self + 0x24u)) >> 2);
+        const u32 end = vector->f4;
+        const u32 remaining = static_cast<u32>(signed_of(end - self->f24.f0) >> 2);
         if (remaining == 0u) break;
         const u32 element = word(game, end - 4u);
         const GuestResult first = call_slot(game, element, 0xCu, {element, self});
         const u32 left = first.a1;
         call_virtual(game, element, 4u, {element, left});
-        put(game, vector + 4u, word(game, vector + 4u) - 4u);
+        vector->f4 -= 4u;
     }
-    func_08A72B94(game, word(game, self + 0x3Cu));
+    func_08A72B94(game, self->f3C);
     gt_core_holder_destroy(game, self + 0x54u);
-    gt_core_holder_destroy(game, self + 0x4Cu);
-    func_08C1FBC4(game, word(game, self + 0x24u), word(game, vector + 4u));
-    const u32 base = word(game, self + 0x24u);
+    gt_core_holder_destroy(game, address_of(self->f4C));
+    func_08C1FBC4(game, self->f24.f0, vector->f4);
+    const u32 base = self->f24.f0;
     if (base != 0u) func_08A5BC54(game, base);
-    const u32 buffer = word(game, self + 0x1Cu);
+    const u32 buffer = self->f1C;
     if (buffer != 0u) gt_core_object_release_weak(game, buffer);
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
 // 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
-GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> self)) {
     Frame frame(game, 0x20u);
-    const float scale = float_at(game, self + 0x1Cu);
-    const float first = float_at(game, self + 0x20u);
-    const u32 target = word(game, self + 0x10u);
+    const float scale = self->f1C;
+    const float first = self->f20;
+    const u32 target = self->f10;
     func_08AE0520(game, target, ordered_mul(scale, first));
-    func_08AE0620(game, target, ordered_mul(scale, float_at(game, self + 0x24u)));
+    func_08AE0620(game, target, ordered_mul(scale, self->f24));
     const u32 hook = word(game, 0x08CDFA84u);
-    const float amount = float_at(game, self + 0x14u);
+    const float amount = self->f14;
     low_word_before(game, 0x08CE0000u);
     call_address(game, hook, {target}, {ordered_mul(amount, 0.25f)});
-    const float last_value = float_at(game, self + 0x18u);
+    const float last_value = self->f18;
     frame.close();
     return func_08AE06B8(game, target, last_value);
 }
@@ -87,8 +91,8 @@ GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
     Frame frame(game, 0x20u);
     func_08B34888(game, 0x08D47468u);
     u32 found = 0u;
-    for (u32 node = word(game, 0x08D47460u); node != 0u; node = word(game, node + 8u)) {
-        const u32 object = word(game, node);
+    for (Ptr<Object_08B11258_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {
+        const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, value}).v0 != 0u) {
             found = call_virtual(game, object, 0x28u, {object}).v0;
             break;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C426A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C4.hpp"
@@ -51,13 +53,13 @@ using namespace st_08C426A0;
 
 // Runs one opcode of a script: `cursor` points to the script position, `context` holds the owner and the constant pool,
 // `object` and `latch` are used by a few opcodes and `mode` by the built-in selectors. Returns 0 for opcode 0, else 1.
-GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch, u32 extra, u32 context, u32 cursor, u32 mode)) {
+GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08C426A0_1> latch, u32 extra, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C426A0_4> cursor, u32 mode)) {
     Frame frame(game, 0x40u);
-    const u32 at = word(game, cursor);
-    const u32 pool = word(game, context + 0xCu);
-    const u32 opcode = u8_at(game, at);
-    const u32 operand = at + 1u;
-    put(game, cursor, operand);
+    const Ptr<Object_08C426A0_at_> at = cursor->f0;
+    const Ptr<float> pool = context->fC;
+    const u32 opcode = at->f0;
+    const Ptr<Object_08C426A0_at_> operand = at + 1u;
+    cursor->f0 = operand;
     u32 result = 1u;
 
     switch (opcode) {
@@ -66,78 +68,78 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         break;
     case 0x02: {
         const u32 value = halfword_zr921(game, operand);
-        put(game, cursor, at + 3u);
+        cursor->f0 = at + 3u;
         func_08AFA170(game, object, value, context, 0u);
         break;
     }
     case 0x03: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
         func_08AF8BB4(game, object, value);
         break;
     }
     case 0x04: {
         const u32 value = halfword_zr921(game, operand);
-        put(game, cursor, at + 3u);
+        cursor->f0 = at + 3u;
         func_08AF8BB4(game, object, value);
         break;
     }
     case 0x3B: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 3u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 3u;
         func_08AF8BB4(game, object, value);
         break;
     }
     case 0x3C: {
         const u32 value = halfword_zr921(game, operand);
-        put(game, cursor, at + 5u);
+        cursor->f0 = at + 5u;
         func_08AF8BB4(game, object, value);
         break;
     }
     case 0x3E:
         func_08B569A0(game);
-        put(game, cursor, word(game, cursor) + 2u);
+        cursor->f0 = cursor->f0 + 2u;
         break;
     case 0x2B: {
         const float value = float_of(unaligned_word(game, operand));
-        put(game, cursor, at + 5u);
+        cursor->f0 = at + 5u;
         func_08B53844(game, value);
         break;
     }
     case 0x2C:
-        if (u8_at(game, latch + 8u) == 0u) {
-            put8(game, latch + 8u, 1u);
+        if (latch->f8 == 0u) {
+            latch->f8 = 1u;
             func_08AF96C0(game, object, 2u, extra, context);
         }
         break;
     case 0x0B: {
-        const u32 count = u8_at(game, operand);
-        const u32 table = at + 2u;
-        put(game, cursor, table + count * 12u);
-        const bool taken = (word(game, context + 0x28u) & 1u) != 0u || func_08B543B4(game, count, table) != 0u;
-        const u32 next = word(game, cursor);
+        const u32 count = operand->f0;
+        const Ptr<Object_08C426A0_at_> table = at + 2u;
+        cursor->f0 = table + count * 12u;
+        const bool taken = (context->f28 & 1u) != 0u || func_08B543B4(game, count, table) != 0u;
+        const Ptr<Object_08C426A0_at_> next = cursor->f0;
         if (taken) {
-            put(game, cursor, next + 2u);
+            cursor->f0 = next + 2u;
         } else {
-            put(game, cursor, next + 2u + signed_halfword_zr921(game, next));
+            cursor->f0 = next + 2u + signed_halfword_zr921(game, next);
         }
         break;
     }
     case 0x09:
-        put(game, cursor, at + 2u + u8_at(game, operand));
+        cursor->f0 = at + 2u + operand->f0;
         break;
     case 0x0A:
-        put(game, cursor, at + 3u + signed_halfword_zr921(game, operand));
+        cursor->f0 = at + 3u + signed_halfword_zr921(game, operand);
         break;
     case 0x05: {
         // A switch: the selector picks one of `count` jump entries.
         const u32 selector = signed_halfword_zr921(game, operand);
-        put(game, cursor, at + 3u);
-        const s32 count = signed_of(u8_at(game, at + 3u));
-        put(game, cursor, at + 4u);
+        cursor->f0 = at + 3u;
+        const s32 count = signed_of(at->f3);
+        cursor->f0 = at + 4u;
         s32 pick = 0;
         if (signed_of(selector) < 0x2710) {
-            const u32 owner = word(game, context + 4u);
+            const Ptr<Object_08AF6474_2> owner = context->f4;
             pick = signed_of(call_virtual(game, owner, 0x10u, {owner, selector}).v0);
         } else if (selector == 0x2710u) {
             if (word(game, 0x08D472B0u) == 1u) {
@@ -158,25 +160,25 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
                 pick = 2;
             }
         }
-        const u32 entries = word(game, cursor);
+        const Ptr<Object_08C426A0_at_> entries = cursor->f0;
         if (pick < count) {
             follow_jump_zr921(game, cursor, entries + static_cast<u32>(pick) * 2u);
         } else {
-            put(game, cursor, entries + static_cast<u32>(count) * 2u);
+            cursor->f0 = entries + static_cast<u32>(count) * 2u;
         }
         break;
     }
     case 0x06: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
-        const u32 owner = word(game, context + 4u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
+        const Ptr<Object_08AF6474_2> owner = context->f4;
         call_virtual(game, owner, 0x10u, {owner, value});
         break;
     }
     case 0x07: {
         const u32 value = signed_halfword_zr921(game, operand);
-        put(game, cursor, at + 3u);
-        const u32 owner = word(game, context + 4u);
+        cursor->f0 = at + 3u;
+        const Ptr<Object_08AF6474_2> owner = context->f4;
         call_virtual(game, owner, 0x10u, {owner, value});
         break;
     }
@@ -185,8 +187,8 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         float level = 0.0f;
         u32 position = operand;
         if (u8_at(game, 0x08CE0A0Du) != 0u) {
-            const u32 owner = word(game, context + 4u);
-            u32 values = 0u;
+            const Ptr<Object_08AF6474_2> owner = context->f4;
+            Ptr<u32> values = 0u;
             if (owner != 0u) values = call_virtual(game, owner, 0x14u, {owner, extra}, {level}).v0;
             if (values == 0u) {
                 values = frame.at(0u);
@@ -197,15 +199,15 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
             const u32 table = word(game, 0x08CE0A08u);
             const float factor = func_08B5420C(game, values, table);
             level = psp_mul(psp_mul(factor, scale), 1000.0f);
-            position = word(game, cursor);
+            position = cursor->f0;
         }
         position += 0x10u;
-        put(game, cursor, position);
-        const u32 owner = word(game, context + 4u);
+        cursor->f0 = position;
+        const Ptr<Object_08AF6474_2> owner = context->f4;
         u32 index;
         if (owner != 0u) {
             index = call_virtual(game, owner, 0x18u, {owner}, {level}).v0;
-            position = word(game, cursor);
+            position = cursor->f0;
         } else {
             index = func_08AF826C(game, level);
         }
@@ -215,8 +217,8 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         break;
     }
     case 0x0D: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
         func_08B56A00(game, value);
         break;
     }
@@ -228,11 +230,11 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         break;
     case 0x10:
         func_08B568DC(game, operand);
-        put(game, cursor, word(game, cursor) + 0x40u);
+        cursor->f0 = cursor->f0 + 0x40u;
         break;
     case 0x11:
         func_08B565F8(game, operand);
-        put(game, cursor, word(game, cursor) + 0x40u);
+        cursor->f0 = cursor->f0 + 0x40u;
         break;
     case 0x12:
     case 0x13:
@@ -242,7 +244,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         call_address(game, opcode == 0x13u ? 0x08B562E0u : 0x08B56364u, {}, {vector[0], vector[1], vector[2]});
         if (opcode == 0x44u) {
             float second[3];
-            read_floats_zr921(game, cursor, word(game, cursor), second, 3u);
+            read_floats_zr921(game, cursor, cursor->f0, second, 3u);
             func_08B562E0(game, second[0], second[1], second[2]);
         }
         break;
@@ -258,55 +260,55 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
     case 0x16:
     case 0x17: {
         const float value = float_of(unaligned_word(game, operand));
-        put(game, cursor, at + 5u);
+        cursor->f0 = at + 5u;
         const u32 target = opcode == 0x15u ? 0x08B56128u : opcode == 0x16u ? 0x08B5606Cu : 0x08B55FB0u;
         call_address(game, target, {}, {value});
         break;
     }
     case 0x38:
-        put(game, cursor, at + 0x11u);
+        cursor->f0 = at + 0x11u;
         break;
     case 0x39: {
         // Four pool indices.
         u32 index[4];
         for (u32 i = 0u; i < 4u; ++i) {
             index[i] = halfword_zr921(game, at + 1u + 2u * i);
-            put(game, cursor, at + 3u + 2u * i);
+            cursor->f0 = at + 3u + 2u * i;
         }
-        func_08B52E00(game, float_at(game, pool + index[0] * 4u), float_at(game, pool + index[1] * 4u), float_at(game, pool + index[2] * 4u), float_at(game, pool + index[3] * 4u));
+        func_08B52E00(game, pool[index[0]], pool[index[1]], pool[index[2]], pool[index[3]]);
         break;
     }
     case 0x25:
     case 0x3A:
-        put(game, cursor, at + 9u);
+        cursor->f0 = at + 9u;
         break;
     case 0x48: {
         const float unit = float_of(0x3B808081u);  // 1 / 255
-        const u32 red = u8_at(game, operand);
-        put(game, cursor, at + 2u);
-        const u32 green = u8_at(game, at + 2u);
-        put(game, cursor, at + 3u);
-        const u32 blue = u8_at(game, at + 3u);
-        put(game, cursor, at + 4u);
+        const u32 red = operand->f0;
+        cursor->f0 = at + 2u;
+        const u32 green = at->f2;
+        cursor->f0 = at + 3u;
+        const u32 blue = at->f3;
+        cursor->f0 = at + 4u;
         func_08AF7E0C(game, static_cast<float>(signed_of(red)) * unit, static_cast<float>(signed_of(green)) * unit, static_cast<float>(signed_of(blue)) * unit);
         break;
     }
     case 0x2D: {
         const u32 index = halfword_zr921(game, operand);
-        put(game, cursor, at + 3u);
+        cursor->f0 = at + 3u;
         func_08B565F8(game, pool + index * 4u);
         break;
     }
     case 0x2E:
     case 0x2F: {
         const u32 entry = pool + halfword_zr921(game, operand) * 4u;
-        put(game, cursor, at + 3u);
+        cursor->f0 = at + 3u;
         call_address(game, opcode == 0x2Eu ? 0x08B56364u : 0x08B562E0u, {}, {float_at(game, entry), float_at(game, entry + 4u), float_at(game, entry + 8u)});
         break;
     }
     case 0x31: {
         const u32 entry = pool + halfword_zr921(game, operand) * 4u;
-        put(game, cursor, at + 3u);
+        cursor->f0 = at + 3u;
         func_08B56250(game, float_at(game, entry), float_at(game, entry + 4u), float_at(game, entry + 8u), float_at(game, entry + 0xCu));
         break;
     }
@@ -314,46 +316,46 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
     case 0x33:
     case 0x34:
     case 0x35: {
-        const u32 entry = pool + halfword_zr921(game, operand) * 4u;
-        put(game, cursor, at + 3u);
+        const Ptr<float> entry = address_of(pool[halfword_zr921(game, operand)]);
+        cursor->f0 = at + 3u;
         const u32 target = opcode == 0x32u   ? 0x08B56128u
                            : opcode == 0x33u ? 0x08B5606Cu
                            : opcode == 0x34u ? 0x08B55FB0u
                                              : 0x08B53844u;
-        call_address(game, target, {}, {float_at(game, entry)});
+        call_address(game, target, {}, {*entry});
         break;
     }
     case 0x36: {
         // A switch on a pool word.
-        const u32 entry = pool + halfword_zr921(game, operand) * 4u;
-        put(game, cursor, at + 3u);
-        const s32 index = s32_at(game, entry);
-        const s32 count = signed_of(u8_at(game, at + 3u));
-        const u32 entries = at + 4u;
-        put(game, cursor, entries);
+        const Ptr<float> entry = address_of(pool[halfword_zr921(game, operand)]);
+        cursor->f0 = at + 3u;
+        const s32 index = signed_of(bits(*entry));
+        const s32 count = signed_of(at->f3);
+        const Ptr<Object_08C426A0_at_> entries = at + 4u;
+        cursor->f0 = entries;
         if (index < count && index >= 0) {
             follow_jump_zr921(game, cursor, entries + static_cast<u32>(index) * 2u);
         } else {
-            put(game, cursor, entries + static_cast<u32>(count) * 2u);
+            cursor->f0 = entries + static_cast<u32>(count) * 2u;
         }
         break;
     }
     case 0x41: {
-        const u32 packed = u8_at(game, operand);
-        put(game, cursor, at + 2u);
-        const u32 value = u8_at(game, at + 2u);
-        put(game, cursor, at + 3u);
+        const u32 packed = operand->f0;
+        cursor->f0 = at + 2u;
+        const u32 value = at->f2;
+        cursor->f0 = at + 3u;
         func_08B584D0(game, value + 0x400u, (packed & 0xFu) + 0x200u, (packed >> 4) + 0x200u);
         break;
     }
     case 0x42:
     case 0x43: {
-        const u32 first = u8_at(game, operand);
-        put(game, cursor, at + 2u);
-        const u32 second = u8_at(game, at + 2u);
-        put(game, cursor, at + 3u);
-        const u32 third = u8_at(game, at + 3u);
-        put(game, cursor, at + 5u);
+        const u32 first = operand->f0;
+        cursor->f0 = at + 2u;
+        const u32 second = at->f2;
+        cursor->f0 = at + 3u;
+        const u32 third = at->f3;
+        cursor->f0 = at + 5u;
         call_address(game, opcode == 0x42u ? 0x08B584F4u : 0x08B583FCu, {first, second, third});
         break;
     }
@@ -364,8 +366,8 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         func_08B54FB8(game, 0x70u);
         break;
     case 0x1A: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
         func_08B587A8(game, value);
         break;
     }
@@ -376,16 +378,16 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         func_08B54FB8(game, 0x6Fu);
         break;
     case 0x1D: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
-        const u32 amount = u8_at(game, at + 2u);
-        put(game, cursor, at + 3u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
+        const u32 amount = at->f2;
+        cursor->f0 = at + 3u;
         func_08B5877C(game, value, static_cast<float>(signed_of(amount)) / 255.0f);
         break;
     }
     case 0x22: {
-        const u32 flags = u8_at(game, operand);
-        put(game, cursor, at + 2u);
+        const u32 flags = operand->f0;
+        cursor->f0 = at + 2u;
         func_08B58AD0(game, flags & 1u, bit_field(flags, 1u, 1u), bit_field(flags, 2u, 1u), bit_field(flags, 3u, 1u));
         break;
     }
@@ -416,8 +418,8 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, u32 object, u32 latch
         func_08B57074(game);
         break;
     case 0x45: {
-        const u32 value = u8_at(game, operand);
-        put(game, cursor, at + 2u);
+        const u32 value = operand->f0;
+        cursor->f0 = at + 2u;
         func_08AF7CC4(game, value);
         break;
     }

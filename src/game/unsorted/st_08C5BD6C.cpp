@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C5BD6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -11,25 +12,25 @@ namespace gt::game {
 using namespace structured;
 
 // Object setup: vtable 0x08CDB800 at +0, flag (a2 != 0) at +4, a1 at +8; then base constructor 0x08B60C98(object, 0, 0).
-GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> a1, u32 a2)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    put(game, object + 8u, a1);
-    put(game, object + 4u, flag);
-    put(game, object, 0x08CDB800u);
-    return func_08B60C98(game, object);
+    object->f8 = a1;
+    object->f4 = flag;
+    object->f0 = 0x08CDB800u;
+    return func_08B60C98(game, pointer_cast<Object_08B60C98>(object));
 }
 
 // Same object setup as 08C5D538: vtable 0x08CDB800, flag (a2 != 0) at +4, a1 at +8, then 0x08B60C98(object, 0, 0).
-GT_FUNCTION(0x08C5D598u, func_08C5D598, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C5D598u, func_08C5D598, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> a1, u32 a2)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    put(game, object + 8u, a1);
-    put(game, object + 4u, flag);
-    put(game, object, 0x08CDB800u);
-    return func_08B60C98(game, object);
+    object->f8 = a1;
+    object->f4 = flag;
+    object->f0 = 0x08CDB800u;
+    return func_08B60C98(game, pointer_cast<Object_08B60C98>(object));
 }
 
 } // namespace gt::game

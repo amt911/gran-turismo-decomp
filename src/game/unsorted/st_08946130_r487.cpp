@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 08946130 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -38,7 +41,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     float x = 0.0f;
     float y = 0.0f;
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        const float component = state->velocity[axis];
+        const float component = state->velocity.f0[axis];
         const float along_x = float_at(game, state + 0x4Cu + axis * 4u);
         const float along_y = float_at(game, state + 0x58u + axis * 4u);
         x = add_r487(x, mul_r487(component, along_x));
@@ -55,8 +58,8 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
         state->f6DC = 0.0f;
         state->f6D8 = heading;
     } else {
-        const float across = state->velocity[0u];
-        const float ahead = state->velocity[1u];
+        const float across = state->velocity.f0[0u];
+        const float ahead = state->velocity.f0[1u];
         state->f6D8 = func_08B4A430(game, -across, ahead);
     }
 
@@ -85,7 +88,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarRecord> source = car->record;
     const float yaw_rate = block->f6F8;
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Wheel> wheel = func_08955300(game, car, index);
+        const Ptr<Object_08946130_wheel> wheel = func_08955300(game, car, index);
         const float offset_y = mul_r487(source->f40[index], yaw_rate);
         wheel->f2C = block->f6C8 - offset_y;
         const float offset_x = mul_r487(yaw_rate, source->f30[index]);
@@ -124,9 +127,9 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Wheel> wheel = func_08955300(game, car, index);
+        const Ptr<Object_08946130_wheel_v2> wheel = func_08955300(game, car, index);
         if (wheel->f53 == 0u) {
-            const Ptr<Object_089554A8_result> vector = func_089554A8(game, car, index);
+            const Ptr<Object_08946130_vector> vector = func_089554A8(game, car, index);
             const float first = vector->f0;
             const float second = vector->f4;
             const float along_x = wheel->f30;
@@ -144,9 +147,9 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
             const u32 skip = table->f14[axle];
             if (skip != 0u) continue;
         }
-        const Ptr<Wheel> left_wheel = func_08955300(game, car, left);
+        const Ptr<Object_08946130_left_wheel> left_wheel = func_08955300(game, car, left);
         const float left_value = left_wheel->f34;
-        const Ptr<Wheel> right_wheel = func_08955300(game, car, right);
+        const Ptr<Object_08946130_right_wheel> right_wheel = func_08955300(game, car, right);
         const float right_value = right_wheel->f34;
         const u32 shared = table->f4;
         float ratio = specification->f270.fB0[axle];

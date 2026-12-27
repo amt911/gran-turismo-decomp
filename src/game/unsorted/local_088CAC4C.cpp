@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -73,10 +74,10 @@ void write_samples(Game &game, u32 curve, const Frame &frame, u32 difference, u3
 
 // Fills two interleaved runs of 21 points of a spline mesh in the curve (a0) at +0xAB0, for row a1 and column a2, from
 // parameter f12 and from f12 + 0.3. The object at curve+0xC says which interpolation modes it supports.
-GT_FUNCTION(0x088CAC4Cu, func_088CAC4C, Void, (Game &game, u32 curve, u32 row, u32 column, float start)) {
+GT_FUNCTION(0x088CAC4Cu, func_088CAC4C, Void, (Game &game, Ptr<Object_088C969C> curve, u32 row, u32 column, float start)) {
     Frame frame(game, 0x110u);
     const auto supports = [&](u32 mode) {
-        const u32 provider = word(game, curve + 0xCu);
+        const u32 provider = curve->fC;
         return call_virtual(game, provider, 0x18u, {provider, mode}).v0 != 0u;
     };
     put(game, frame.at(0xC4u), 9u);
@@ -92,7 +93,7 @@ GT_FUNCTION(0x088CAC4Cu, func_088CAC4C, Void, (Game &game, u32 curve, u32 row, u
         put(game, frame.at(0xC0u), supported ? word(game, frame.at(0xC0u)) : 6u);
     }
 
-    const u32 samples = curve + 0xAB0u + column * 504u + row * 1008u;
+    const Ptr<Object_088CAC4C_samples> samples = curve + 0xAB0u + column * 504u + row * 1008u;
     load_control_vectors(game, curve, frame, start);
     write_samples(game, curve, frame, 0x50u, 0x30u, 0x40u, samples, row);
     load_control_vectors(game, curve, frame, start + float_of(0x3E99999Au));

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -50,7 +52,7 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 
 } // namespace
 
-GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context, float hold, float reset, float step)) {
+GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
     constexpr u32 kFrameClock = 0x08CF68E8u;
     Frame frame(game, 0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));
@@ -64,7 +66,7 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
             func_0897F134(game, frame.at(4u), self);
             const float now = func_08A4DA48(game, word(game, kFrameClock), word(game, frame.at(4u)));
             own_set(game, self, 0x208u, now);
-            func_0896A35C(game, self, 0u, 0u, self + 0x20Cu, self + 0x210u);
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
         }
         const float width = float_at(game, self + 0x20Cu);
         const float value = float_at(game, self + 0x208u);
@@ -121,7 +123,7 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
         break;
     case 4: {
         const float before = float_at(game, self + 0x214u);
-        float speed = float_at(game, self + 0x234u) * float_at(game, self + 0x238u);
+        float speed = self->f234 * self->f238;
         speed *= func_089A8E8C(game, context);
         const float limit = -(float_at(game, self + 0x208u) - float_at(game, self + 0x20Cu));
         const float moved = before - speed;
@@ -129,7 +131,7 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
         if (moved < limit) {
             next_state(game, self);
             const float width = float_at(game, self + 0x20Cu);
-            own_set(game, self, 0x23Cu, width * 0.75f / float_at(game, self + 0x234u) / float_at(game, self + 0x238u));
+            own_set(game, self, 0x23Cu, width * 0.75f / self->f234 / self->f238);
         }
         break;
     }
@@ -150,10 +152,10 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
             own_set(game, self, 0x214u, leg);
             own_set(game, self, 0x21Cu + 8u, leg);
             own_set(game, self, 0x21Cu + 4u, 0.0f);
-            put(game, self + 0x21Cu, 0u);
+            self->f21C.f0 = 0u;
             own_set(game, self, 0x228u + 8u, float_at(game, self + 0x218u));
             own_set(game, self, 0x228u + 4u, 0.0f);
-            put(game, self + 0x228u, 0u);
+            self->f228.f0 = 0u;
             own_set(game, self, 0x23Cu, reset);
             put8(game, self + 0x206u, 1u);
         }
@@ -162,7 +164,7 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
     case 10:
     case 11: {
         const float before = float_at(game, self + 0x214u);
-        float speed = float_at(game, self + 0x234u) * float_at(game, self + 0x238u);
+        float speed = self->f234 * self->f238;
         speed *= func_089A8E8C(game, context);
         float limit = float_at(game, self + 0x208u);
         if (state == 10) limit -= float_at(game, self + 0x20Cu);
@@ -221,7 +223,7 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
             func_0897F134(game, frame.at(4u), self);
             const float now = func_08A4DA48(game, word(game, kFrameClock), word(game, frame.at(4u)));
             own_set(game, self, 0x208u, now);
-            func_0896A35C(game, self, 0u, 0u, self + 0x20Cu, self + 0x210u);
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
         }
         const float leg = float_at(game, self + 0x20Cu) + 20.0f;
         own_set(game, self, 0x218u, 0.0f);
@@ -242,8 +244,8 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, u32 self, u32 context
     default:
         break;
     }
-    func_08B29034(game, self + 0x21Cu, float_at(game, self + 0x214u), 0.1f);
-    return func_08B29034(game, self + 0x228u, float_at(game, self + 0x218u), 0.3f);
+    func_08B29034(game, address_of(self->f21C), float_at(game, self + 0x214u), 0.1f);
+    return func_08B29034(game, address_of(self->f228), float_at(game, self + 0x218u), 0.3f);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -30,7 +31,7 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
 
 } // namespace
 
-GT_FUNCTION(0x08C5CE48u, func_08C5CE48, Void, (Game &game, u32 self, u32 text, u32 a2)) {
+GT_FUNCTION(0x08C5CE48u, func_08C5CE48, Void, (Game &game, Ptr<Object_08C5CE48> self, Ptr<u8> text, u32 a2)) {
     keyed_constructor_a(game, self, text, a2, 0x08CDB800u, 0x08CDB8C8u, 0x08B60C98u);
 }
 

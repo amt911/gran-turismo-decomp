@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/0899.hpp"
@@ -110,104 +111,104 @@ u32 tree_insert_hint_n_u32(Game &game, u32 tree, u32 hint, u32 value, u32 insert
 
 } // namespace
 
-GT_FUNCTION(0x0896BF44u, func_0896BF44, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0896BF44u, func_0896BF44, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089BCCDCu, 0x08BE8DE8u);
 }
 
-GT_FUNCTION(0x08984358u, func_08984358, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08984358u, func_08984358, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0897D578u, 0x08BEF030u);
 }
 
-GT_FUNCTION(0x0898A958u, func_0898A958, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0898A958u, func_0898A958, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0896BF44u, 0x08BEFCDCu);
 }
 
-GT_FUNCTION(0x089908D8u, func_089908D8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089908D8u, func_089908D8, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089958A0u, 0x08BF087Cu);
 }
 
-GT_FUNCTION(0x089940BCu, func_089940BC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089940BCu, func_089940BC, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A0DF1Cu, 0x08BF0960u);
 }
 
-GT_FUNCTION(0x089958A0u, func_089958A0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089958A0u, func_089958A0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A02C2Cu, 0x08BF0A48u);
 }
 
-GT_FUNCTION(0x0899B04Cu, func_0899B04C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899B04Cu, func_0899B04C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A02C2Cu, 0x08BF346Cu);
 }
 
-GT_FUNCTION(0x0899E074u, func_0899E074, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899E074u, func_0899E074, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A0DF1Cu, 0x08BF409Cu);
 }
 
-GT_FUNCTION(0x089A131Cu, func_089A131C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089A131Cu, func_089A131C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D8F3Cu, 0x08BF4688u);
 }
 
-GT_FUNCTION(0x089A1440u, func_089A1440, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089A1440u, func_089A1440, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D7BE0u, 0x08BF46C8u);
 }
 
-GT_FUNCTION(0x089B4258u, func_089B4258, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089B4258u, func_089B4258, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A02C2Cu, 0x08BFD1E4u);
 }
 
-GT_FUNCTION(0x089D8F3Cu, func_089D8F3C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089D8F3Cu, func_089D8F3C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A10020u, 0x08C0457Cu);
 }
 
-GT_FUNCTION(0x089DBFC8u, func_089DBFC8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089DBFC8u, func_089DBFC8, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0896BF44u, 0x08C06438u);
 }
 
-GT_FUNCTION(0x089E2DB0u, func_089E2DB0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089E2DB0u, func_089E2DB0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A093ECu, 0x08C07FE8u);
 }
 
-GT_FUNCTION(0x089EFD70u, func_089EFD70, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089EFD70u, func_089EFD70, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089E2DB0u, 0x08C0AAA0u);
 }
 
-GT_FUNCTION(0x089F450Cu, func_089F450C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F450Cu, func_089F450C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089E2DB0u, 0x08C0B428u);
 }
 
-GT_FUNCTION(0x089F6F74u, func_089F6F74, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F6F74u, func_089F6F74, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A10020u, 0x08C0B560u);
 }
 
-GT_FUNCTION(0x089F877Cu, func_089F877C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F877Cu, func_089F877C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D8F3Cu, 0x08C0C30Cu);
 }
 
-GT_FUNCTION(0x089FD2C0u, func_089FD2C0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089FD2C0u, func_089FD2C0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089BCCDCu, 0x08C0ECACu);
 }
 
-GT_FUNCTION(0x089FEAE4u, func_089FEAE4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089FEAE4u, func_089FEAE4, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A0DF1Cu, 0x08C0EE58u);
 }
 
-GT_FUNCTION(0x08A05AB0u, func_08A05AB0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A05AB0u, func_08A05AB0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D7BE0u, 0x08C109B4u);
 }
 
-GT_FUNCTION(0x08A19F68u, func_08A19F68, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A19F68u, func_08A19F68, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0897D578u, 0x08C18E94u);
 }
 
-GT_FUNCTION(0x08B940D8u, func_08B940D8, Word, (Game &game, u32 tree, u32 hint, u32 value)) {
+GT_FUNCTION(0x08B940D8u, func_08B940D8, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08B94000u, 0x08B93F38u, true);
 }
 
 // func_08BFEBAC: unsigned keys. func_08C1EEEC / func_08B940D8: signed keys.
-GT_FUNCTION(0x08BFEBACu, func_08BFEBAC, Word, (Game &game, u32 tree, u32 hint, u32 value)) {
+GT_FUNCTION(0x08BFEBACu, func_08BFEBAC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08BFEAD4u, 0x08BFE808u, false);
 }
 
-GT_FUNCTION(0x08C1EEECu, func_08C1EEEC, Word, (Game &game, u32 tree, u32 hint, u32 value)) {
+GT_FUNCTION(0x08C1EEECu, func_08C1EEEC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08C1EE14u, 0x08C1ED4Cu, true);
 }
 

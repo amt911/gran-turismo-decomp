@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0882.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0889.hpp"
@@ -15,16 +18,16 @@ using namespace structured;
 
 // Script property "window_max" of the race operator found through `source`: with arguments, sets it from the first one;
 // without, stores a new integer object with its value into the holder `out`.
-GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u32 source, u32 argc, u32 args)) {
+GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u32 source, u32 argc, Ptr<Object_08828ABC_3> args)) {
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(4u);
     func_088248E4(game, holder, source);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08828ABC_object> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 store = word(game, object + 0x14u);
+    const Ptr<Object_0885BBB0> store = object->f14;
     gt_core_holder_destroy(game, holder);
     if (signed_of(argc) > 0) {
-        const u32 argument = word(game, args);
+        const u32 argument = args->f0;
         if (argument == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, argument, 0x3Cu, {argument}).v0;
         return RaceOperator_set_window_max(game, store, value);
@@ -38,21 +41,21 @@ GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u
 
 // Sets the owner's selector (+0x4C) from the source, blends the two selected slots at the source's weight into a temporary,
 // copies the temporary into the owner's block at +0x3698 and destroys its entries, last first.
-GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, u32 owner, u32 source)) {
+GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, Ptr<Object_0889DD7C> owner, Ptr<Object_0889E534_1> source)) {
     Frame frame(game, 0x100u);
-    const u32 selector = owner + 0x4Cu;
-    func_08B1C218(game, selector, word(game, source + 0x10u));
-    const s32 first_index = s32_at(game, selector + 8u);
-    const s32 second_index = s32_at(game, selector + 0xCu);
-    const u32 first_slot = first_index < 0 ? 0u : owner + static_cast<u32>(first_index) * 0xAD8u + 0x60u;
-    const u32 second_slot = second_index < 0 ? 0u : owner + static_cast<u32>(second_index) * 0xAD8u + 0x60u;
-    const u32 block = owner + 0x3698u;
-    const float weight = float_at(game, source + 0x20u);
+    const Ptr<Object_08B1BE30> selector = address_of(owner->f4C);
+    func_08B1C218(game, selector, source->f10);
+    const s32 first_index = signed_of(selector->f8);
+    const s32 second_index = signed_of(selector->fC);
+    const Ptr<Object_0888233C_1> first_slot = first_index < 0 ? nullptr : address_of(owner->f60[first_index]);
+    const Ptr<Object_0888233C_1> second_slot = second_index < 0 ? nullptr : address_of(owner->f60[second_index]);
+    const Ptr<Object_0886FA90> block = address_of(owner->f3698);
+    const float weight = source->f20;
     const u32 blended = frame.at(0u);
     func_088A0BD8(game, blended, first_slot, second_slot, weight);
 
-    const u32 field_8 = word(game, blended + 8u);
-    const u32 field_10 = word(game, blended + 0x10u);
+    const Ptr<Object_0886AF24> field_8 = word(game, blended + 8u);
+    const Ptr<Object_08870FBC_second_obj> field_10 = word(game, blended + 0x10u);
     const u32 field_14 = word(game, blended + 0x14u);
     put(game, block + 8u, field_8);
     put(game, block + 0xCu, word(game, blended + 0xCu));
@@ -60,33 +63,38 @@ GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, u32 owner, u32 source
     put(game, block + 0x14u, field_14);
 
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 from = blended + 0x18u + i * 0x1Cu, to = block + 0x18u + i * 0x1Cu;
-        const u32 value_18 = word(game, from + 0x18u);
-        const u32 value_4 = word(game, from + 4u), value_8 = word(game, from + 8u);
-        const u32 value_c = word(game, from + 0xCu), value_10 = word(game, from + 0x10u);
-        put(game, to + 4u, value_4);
-        put(game, to + 8u, value_8);
-        put(game, to + 0xCu, value_c);
-        put(game, to + 0x10u, value_10);
-        put(game, to + 0x18u, value_18);
+        const Ptr<Object_0889E534_from> from = blended + 0x18u + i * 0x1Cu;
+        const Ptr<Object_088845A0_second_array> to = block + 0x18u + i * 0x1Cu;
+        const u32 value_18 = from->f18;
+        const u32 value_4 = from->f4;
+        const u32 value_8 = from->f8;
+        const u32 value_c = from->fC;
+        const u32 value_10 = from->f10;
+        to->f4 = value_4;
+        to->f8 = value_8;
+        to->fC = value_c;
+        to->f10 = value_10;
+        to->f18 = value_18;
     }
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 from = blended + 0x88u + i * 0x14u, to = block + 0x88u + i * 0x14u;
-        const u32 value_10 = word(game, from + 0x10u);
-        const u32 value_4 = word(game, from + 4u), value_8 = word(game, from + 8u);
-        const u32 value_c = word(game, from + 0xCu);
-        put(game, to + 4u, value_4);
-        put(game, to + 8u, value_8);
-        put(game, to + 0xCu, value_c);
-        put(game, to + 0x10u, value_10);
+        const Ptr<Object_0889E534_from_v2> from = blended + 0x88u + i * 0x14u;
+        const Ptr<Object_088845A0_element_v2> to = address_of(block->f88[i]);
+        const u32 value_10 = from->f10;
+        const u32 value_4 = from->f4;
+        const u32 value_8 = from->f8;
+        const u32 value_c = from->fC;
+        to->f4 = value_4;
+        to->f8 = value_8;
+        to->fC = value_c;
+        to->f10 = value_10;
     }
 
     put(game, blended, 0x08CC2590u);
     put(game, blended + 4u, 0x08CC26B4u);
     // Virtual slot 0 of each entry; v0 holds the table and v1 the method when the callee starts.
-    const auto destroy = [&](u32 entry) {
-        const u32 table = word(game, entry);
-        const u32 method = word(game, table);
+    const auto destroy = [&](Ptr<Object_0889E534_entry_destroy> entry) {
+        const Ptr<Object_0889E534_table> table = entry->f0;
+        const u32 method = table->f0;
         low_word_before(game, table);
         high_word_before(game, method);
         return call_address(game, method, {entry}).v0;

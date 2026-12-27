@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089D.hpp"
@@ -21,9 +24,9 @@ using namespace structured;
 
 // When the object's +0xC0 source is nonzero, compares the string at the pointer argument with four literals and updates
 // the pair at +0xF0/+0xF4 (toggling byte +0xFB) when it changed.
-GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, u32 object, u32 string_pointer)) {
+GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
     Frame frame(game, 0x50u);
-    const u32 source = word(game, object + 0xC0u);
+    const Ptr<Object_08808D54> source = object->fC0;
     if (source == 0u) return;
     func_089DFAAC(game, source, frame.at(0x18u), frame.at(0x1Cu));
     struct Literal {
@@ -35,14 +38,14 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, u32 object, u32 strin
     };
     const auto compare = [&](const Literal &literal) {
         func_08B85EB8(game, frame.at(literal.slot), literal.text, frame.at(literal.tag));
-        const u32 string = word(game, string_pointer);
-        const u32 built = word(game, frame.at(literal.slot));
+        const Ptr<Object_08838DA8_1> string = string_pointer->f0;
+        const Ptr<Object_08838DA8_1> built = word(game, frame.at(literal.slot));
         const u32 string_length = word(game, string - 0xCu);
         const u32 length_slot = frame.at(literal.swapped ? 0x20u : 0x24u);
         const u32 built_slot = frame.at(literal.swapped ? 0x24u : 0x20u);
         put(game, length_slot, string_length);
-        const u32 header = built - 0xCu;
-        const u32 built_length = word(game, header);
+        const Ptr<Object_089AF334_header> header = built - 0xCu;
+        const u32 built_length = header->f0;
         put(game, built_slot, built_length);
         u32 difference = string_length - built_length;
         const u32 shorter = word(game, built_length < string_length ? built_slot : length_slot);
@@ -71,11 +74,11 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, u32 object, u32 strin
         first = 0u;
         second = 0u;
     }
-    if (first == word(game, object + 0xF0u) && second == word(game, object + 0xF4u)) return;
-    const u32 toggled = u8_at(game, object + 0xFAu) ^ 1u;
-    put(game, object + 0xF0u, first);
-    put8(game, object + 0xFBu, toggled);
-    put(game, object + 0xF4u, second);
+    if (first == object->fF0 && second == object->fF4) return;
+    const u32 toggled = object->fFA ^ 1u;
+    object->fF0 = first;
+    object->fFB = toggled;
+    object->fF4 = second;
 }
 
 // Mode 1 with value 0xFFFF registers two callback sets and eight entries, returning the last registration call's result;
@@ -149,13 +152,13 @@ GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value))
 
 // Walks the list (two virtual dispatch modes) and forwards each item's values to the list's virtual methods; releases
 // temporaries with the holder destroy call.
-GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, u32 list, u32 item_pointer)) {
+GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> list, Ptr<Object_08A77D80_1> item_pointer)) {
     Frame frame(game, 0x50u);
     const auto require = [&](u32 pointer, u32 message) {
         if (pointer == 0u) gt_core_null_object_check(game);
     };
     if (call_virtual(game, list, 0x78u, {list}).v0 != 0u) {
-        u32 item = word(game, item_pointer);
+        u32 item = item_pointer->f0;
         require(item, 0x08CB0E38u);
         const u32 count = call_virtual(game, item, 0x7Cu, {item}).v0;
         const u32 after_prepare = call_virtual(game, list, 0x80u, {list, count}).v0;
@@ -164,8 +167,8 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, u32 list, u32 item_po
         u32 index = 0u;
         u32 last = 0u;
         do {
-            const u32 store = word(game, word(game, list) + 0x88u);
-            item = word(game, item_pointer);
+            const u32 store = list->f0->f88;
+            item = item_pointer->f0;
             require(item, 0x08CB0E38u);
             call_virtual(game, item, 0x84u, {value, item, index});
             call_pointer(game, store, {list, index, value});
@@ -175,7 +178,7 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, u32 list, u32 item_po
         return last;
     }
     if (call_virtual(game, list, 0x90u, {list}).v0 == 0u) return 0u;
-    u32 item = word(game, item_pointer);
+    u32 item = item_pointer->f0;
     require(item, 0x08CB0E38u);
     const u32 first = frame.at(0xCu);
     const u32 second = frame.at(0x10u);
@@ -183,17 +186,17 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, u32 list, u32 item_po
     const u32 scratch = frame.at(0u);
     call_virtual(game, item, 0xA8u, {first, item});
     for (;;) {
-        u32 record = word(game, first);
+        Ptr<Object_08A77D80_record> record = word(game, first);
         require(record, 0x08CB0E90u);
-        u32 member = word(game, record + 0x14u);
+        Ptr<Object_08A77D80_member> member = record->f14;
         if (call_virtual(game, member, 8u, {member}).v0 == 0u) {
             return gt_core_holder_destroy(game, first);
         }
         call_virtual(game, member, 0xCu, {member});
         record = word(game, first);
         require(record, 0x08CB0E90u);
-        func_08A76ABC(game, second, word(game, record + 0x14u) + 4u);
-        const u32 store = word(game, word(game, list) + 0xA0u);
+        func_08A76ABC(game, second, address_of(record->f14->f4));
+        const u32 store = list->f0->fA0;
         item = word(game, second);
         require(item, 0x08CB0E38u);
         call_virtual(game, item, 0x84u, {text, item, 0u});

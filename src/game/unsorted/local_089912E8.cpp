@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0898.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/08A3.hpp"
@@ -24,45 +26,45 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> self)) {
     Frame frame(game, 0x30u);
     const u32 ref = frame.at(0x4u);
-    put(game, self, 0x08CCC840u);
-    put(game, self + 0x38u, 0x08CCCA9Cu);
+    self->f0 = 0x08CCC840u;
+    self->f38.f0 = 0x08CCCA9Cu;
     func_08A399C0(game, ref, 0x08CF6ED8u);
     if (self + 0x12Cu != ref) gt_core_holder_reset(game, self + 0x12Cu, word(game, ref));
     gt_core_holder_destroy(game, ref);
 
-    const u32 first = self + 0x228u;
-    const u32 end = self + 0x428u;
+    const Ptr<Object_08808608> first = self + 0x228u;
+    const Ptr<u32> end = self + 0x428u;
     if (first != 0u && first != end) {
         u32 slot = end;
         do {
             slot -= 4u;
-            release_string(game, word(game, slot), frame.at(0x3u));
+            release_string(game, *Ptr<u32>{slot}, frame.at(0x3u));
         } while (first != slot);
     }
-    put(game, self + 0x130u, 0x08CCE158u);
+    self->f12C.f0[1u] = 0x08CCE158u;
     {
-        u32 vector = self + 0x214u;
+        Ptr<Object_08991140_vector> vector = address_of(self->f214);
         u32 scratch = frame.at(0x2u);
-        func_08BEEA84(game, word(game, vector), word(game, vector + 4u));
-        const u32 begin = word(game, vector);
-        const s32 bytes = static_cast<s32>(word(game, vector + 8u) - begin) >> 2;
+        func_08BEEA84(game, vector->f0, vector->f4);
+        const u32 begin = vector->f0;
+        const s32 bytes = static_cast<s32>(vector->f8 - begin) >> 2;
         if (begin != 0u) func_08A5BC54(game, begin);
     }
     {
-        u32 vector = self + 0x1FCu;
+        Ptr<Object_08991140_vector_v2> vector = address_of(self->f1FC);
         u32 scratch = frame.at(0x1u);
-        func_08BEEA84(game, word(game, vector), word(game, vector + 4u));
-        const u32 begin = word(game, vector);
-        const s32 bytes = static_cast<s32>(word(game, vector + 8u) - begin) >> 2;
+        func_08BEEA84(game, vector->f0, vector->f4);
+        const u32 begin = vector->f0;
+        const s32 bytes = static_cast<s32>(vector->f8 - begin) >> 2;
         if (begin != 0u) func_08A5BC54(game, begin);
     }
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
-    func_0897D548(game, self + 0x130u);
-    gt_core_holder_destroy(game, self + 0x12Cu);
-    return func_08995714(game, self);
+    func_0897D548(game, address_of(self->f12C.f0[1u]));
+    gt_core_holder_destroy(game, address_of(self->f12C));
+    return func_08995714(game, pointer_cast<Object_08994FD4>(self));
 }
 
 } // namespace gt::game

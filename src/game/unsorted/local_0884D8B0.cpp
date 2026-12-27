@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
+#include "gt/types/08A8.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08A5.hpp"
@@ -62,15 +64,15 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 me
 // 0x0884D8B0 (a2 = flag, a3 = holder): with the flag positive, build a handle at sp, unwrap it
 // through 0x0884D3D8, then call the holder object's +0x3C virtual and pass both results to
 // 0x088970A0.
-GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &game, u32, u32 a1, u32 a2, u32 holder)) {
+GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_0884D8B0_3> holder)) {
     Frame frame(game, 0x20u);
     if (static_cast<s32>(a2) <= 0) return;
     func_0884D660(game, frame.at(0), a1);
     const u32 handle = word(game, frame.at(0));
     if (handle == 0u) gt_core_null_object_check(game);
-    const u32 inner = func_0884D3D8(game, handle);
+    const Ptr<Object_088970A0> inner = func_0884D3D8(game, handle);
     gt_core_holder_destroy(game, frame.at(0));
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult value = call_virtual(game, object, 0x3Cu, {object});
     CarDriverParameter_set_rta_unadjustable(game, inner, value.v0);
@@ -78,11 +80,11 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
 
 // 0x08A83824 (a0 = comparison, a1 = result, a3 = holder): 64-bit equality of a0+0x18/+0x1c with the
 // holder object's vtable method at +0x40.
-GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> a3)) {
     Frame frame(game, 0x30u);
-    const u32 object = word(game, a3);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+    const u32 object = a3->f0;
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
@@ -95,11 +97,11 @@ GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, u32 self, u32 destina
 }
 
 // 0x08A838C0: the same pair, inequality.
-GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> a3)) {
     Frame frame(game, 0x30u);
-    const u32 object = word(game, a3);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+    const u32 object = a3->f0;
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = own_call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
@@ -113,11 +115,11 @@ GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, u32 self, u32 destina
 
 // 0x08A8B224..0x08A8B5D4: the pair through a comparison that returns a 64-bit value built by
 // 0x08A8B098.
-GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> self, u32 destination, u32, Ptr<Object_08A8B224_3> a3)) {
     Frame frame(game, 0x30u);
-    const u32 object = word(game, a3);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+    const u32 object = a3->f0;
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = own_call_virtual(game, object, 0x58u, {object});
     const u64 compared = func_08B71328(game, low, high, method.v0, method.v1);
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, u32 self, u32 destina
 // 0x08A8B858: v0 >= 0.
 // 0x08A8B8FC: v0 < 0.
 // 0x08A8B99C: v0 < 1 (signed).
-GT_FUNCTION(0x08A8B99Cu, func_08A8B99C, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A8B99Cu, func_08A8B99C, Word, (Game &game, Ptr<Object_08A8B99C> self, u32 destination, u32, Ptr<Object_08A8B99C_3> a3)) {
     return predicate_pair_compare(game, self, destination, a3, 0x08CB1BE8u, 0x08B71C58u, PairOrder::LessThanOneSigned);
 }
 

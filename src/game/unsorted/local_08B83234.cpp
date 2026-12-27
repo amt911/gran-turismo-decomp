@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -237,15 +238,15 @@ GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
         put(game, row_index_slot, 0u);
         s32 next_row;
         do {
-            const u32 row = word(game, row_offset_slot) + 0x08D72ED4u;
+            const Ptr<Object_08B83234_row> row = word(game, row_offset_slot) + 0x08D72ED4u;
             put(game, playing_slot, 0u);
             for (u32 i = 0u; i < 0x70u; ++i) put8(game, row + i, 0u);
             put(game, cursor_slot, kMixerChannels);
             for (u32 slot = 0u; slot < 8u; ++slot) {
-                const u32 channel = kMixerChannels + slot * 0x40u;
-                if (word(game, channel + 0x1Cu) != 0u) {
+                const Ptr<Object_08B83234_channel> channel = kMixerChannels + slot * 0x40u;
+                if (channel->f1C != 0u) {
                     const u32 playing = word(game, playing_slot);
-                    const u32 flags = word(game, channel + 0x18u);
+                    const u32 flags = channel->f18;
                     put(game, playing_slot, playing + 1u);
                     if ((flags & 0x400u) == 0u) {
                         if ((flags & 0x100u) != 0u) {

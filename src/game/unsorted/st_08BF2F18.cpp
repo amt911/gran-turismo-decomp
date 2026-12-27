@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BF2F18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
@@ -57,39 +58,39 @@ static u32 chain_members_r516(Game &game, u32 binding, u32 object, u32 extra) {
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF2F18u, func_08BF2F18, Word, (Game &game, u32 binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF2F18u, func_08BF2F18, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF34C0u, func_08BF34C0, Word, (Game &game, u32 binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF34C0u, func_08BF34C0, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF6A54u, func_08BF6A54, Word, (Game &game, u32 binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF6A54u, func_08BF6A54, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Chains three bound members of a0 (+0x14, +0x1C) starting on the object *a2; 0x08BF7C30 builds a holder from the
 // last result on the stack, which is then stored into a1 and destroyed.
-GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, u32 binding, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
     Frame frame(game, 0x20u);
-    const u32 adjust = word(game, binding + 0x18u);
-    const u32 object = word(game, source);
-    const u32 function = word(game, binding + 0x14u);
-    const u32 self = object + static_cast<u32>(signed_of(adjust) >> 1);
+    const u32 adjust = binding->f18;
+    const u32 object = source->f0;
+    const u32 function = binding->f14;
+    const Ptr<Object_08BF833C_self> self = object + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = function;
-    if ((adjust & 1u) != 0u) target = word(game, word(game, self) + function);
+    if ((adjust & 1u) != 0u) target = word(game, self->f0 + function);
     const u32 result = call_pointer(game, target, {self, function, object, adjust}).v0;
-    const u32 next_adjust = word(game, binding + 0x20u);
-    const u32 next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+    const u32 next_adjust = binding->f20;
+    const Ptr<Object_08BF833C_next_self> next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target = 0u;
     if ((next_adjust & 1u) != 0u) {
-        const u32 offset = word(game, binding + 0x1Cu);
-        next_target = word(game, word(game, next_self) + offset);
+        const u32 offset = binding->f1C;
+        next_target = word(game, next_self->f0 + offset);
     } else {
-        next_target = word(game, binding + 0x1Cu);
+        next_target = binding->f1C;
     }
     const u32 value = call_pointer(game, next_target, {next_self, result}).v0;
     func_08BF7C30(game, frame.at(0u), value);
@@ -98,29 +99,29 @@ GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, u32 binding, u32 dest
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
-GT_FUNCTION(0x08BF86E8u, func_08BF86E8, Word, (Game &game, u32 binding, u32 object, u32 extra)) {
+GT_FUNCTION(0x08BF86E8u, func_08BF86E8, Word, (Game &game, Ptr<Object_08BF2F18> binding, u32 object, u32 extra)) {
     return chain_members_r516(game, binding, object, extra);
 }
 
 // Calls the member at +0x14 of a0 on the object *a2, then the one at +0x1C, which returns a holder on the stack; a
 // second holder made from it by 0x08BF7CA0 is stored into a1 and both are destroyed.
-GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, u32 binding, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, Ptr<Object_08BF8780> binding, u32 destination, Ptr<Object_08BF8780_2> source)) {
     Frame frame(game, 0x20u);
-    const u32 adjust = word(game, binding + 0x18u);
-    const u32 object = word(game, source);
-    const u32 function = word(game, binding + 0x14u);
-    const u32 self = object + static_cast<u32>(signed_of(adjust) >> 1);
+    const u32 adjust = binding->f18;
+    const u32 object = source->f0;
+    const u32 function = binding->f14;
+    const Ptr<Object_08BF8780_self> self = object + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = function;
-    if ((adjust & 1u) != 0u) target = word(game, word(game, self) + function);
+    if ((adjust & 1u) != 0u) target = word(game, self->f0 + function);
     const u32 result = call_pointer(game, target, {self, function, object, adjust}).v0;
-    const u32 next_adjust = word(game, binding + 0x20u);
-    const u32 next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+    const u32 next_adjust = binding->f20;
+    const Ptr<Object_08BF8780_next_self> next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target = 0u;
     if ((next_adjust & 1u) != 0u) {
-        const u32 offset = word(game, binding + 0x1Cu);
-        next_target = word(game, word(game, next_self) + offset);
+        const u32 offset = binding->f1C;
+        next_target = word(game, next_self->f0 + offset);
     } else {
-        next_target = word(game, binding + 0x1Cu);
+        next_target = binding->f1C;
     }
     call_pointer(game, next_target, {frame.at(0u), next_self});
     func_08BF7CA0(game, frame.at(4u), frame.at(0u));

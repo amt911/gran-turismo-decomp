@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -43,13 +44,13 @@ inline void release_cell(Game &game, u32 data) {
 
 // Splits the text of `source` at every occurrence of the string in `separator_slot` and appends each piece, and the rest
 // after the last separator, to the vector of strings of `self`.
-GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, u32 self, u32 source, u32 separator_slot)) {
+GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08A6BFFC> source, Ptr<Object_08A6F4D8_2> separator_slot)) {
     Frame frame(game, 0x50u);
     func_08A98A70(game, self);
-    const u32 separator = word(game, separator_slot);
-    const u32 text = func_08A6BFFC(game, source);
-    u32 start = text;
-    u32 found = func_08B7CA4C(game, text, separator);
+    const Ptr<s8> separator = separator_slot->f0;
+    const Ptr<u8> text = func_08A6BFFC(game, source);
+    Ptr<u8> start = text;
+    u32 found = func_08B7CA4C(game, pointer_cast<s8>(text), separator);
     if (found != 0u) {
         const u32 separator_length = word(game, separator - 0xCu);
         const u32 piece = frame.at(0x10u);
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, u32 self, u32 source,
             append_copy(game, self, copy, piece);
             start = found + separator_length;
             gt_core_holder_destroy(game, copy);
-            found = func_08B7CA4C(game, start, separator);
+            found = func_08B7CA4C(game, pointer_cast<s8>(start), separator);
             release_cell(game, word(game, piece));
         } while (found != 0u);
     }

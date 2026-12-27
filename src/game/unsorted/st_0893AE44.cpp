@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 0893AE44 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -16,7 +18,7 @@ using namespace structured;
 // Leaves 2 in v0.
 GT_FUNCTION(0x0893AE44u, func_0893AE44, Void, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> object = a0->state;
-    if (object->f748 != 2) object->f740 = 0u;
+    if (object->f748 != 2) object->f740 = 0.0f;
 }
 
 // this: counts down the byte at +0x74A of the object at word(this+8) when it is set, clearing the word at +0x744 when it reaches 0.

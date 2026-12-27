@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B2.hpp"
@@ -25,21 +26,21 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // 0x08B0CE58(sp + 0x80) with word 5 at its head. The block moves to sp + 0x40; self + 0x1B4 becomes 1 when its first
 // word is zero and its second is 3, else 0. The byte at +0x2B5 is cleared and v0 = self[0x1B4] after the lock's
 // release (0x08B3457C).
-GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, u32 self, u32 name)) {
+GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> self, Ptr<u8> name)) {
     Frame frame(game, 0x120u);
-    const u32 string = self + 0x1B6u;
+    const Ptr<u8> string = address_of(self->f1B6);
     gt_libc_page_heap_heap_lock(game, self + 0x18Cu);
     func_08B7C830(game, string, name, 0x80u);
-    put8(game, self + 0x235u, 0u);
-    func_08B7C830(game, self + 0x236u, name, 0x80u);
+    self->f235 = 0u;
+    func_08B7C830(game, address_of(self->f236[0u]), name, 0x80u);
     const u32 length = gt_libc_strlen(game, name) - 1u;
     if (length < 0x7Eu) {
-        if (static_cast<s8>(u8_at(game, (self + 0x236u + length))) != 0x2F) {
-            func_08B7B9AC(game, self + 0x236u, 0x08CB4704u);
+        if (static_cast<s8>(self->f236[length]) != 0x2F) {
+            func_08B7B9AC(game, address_of(self->f236[0u]), 0x08CB4704u);
         }
     }
-    put8(game, self + 0x1B5u, 1u);
-    put8(game, self + 0x2B5u, 0u);
+    self->f1B5 = 1u;
+    self->f2B5 = 0u;
     const u32 opened = func_08B2DE00(game);
     const u32 scratch = frame.at(0u);
     const u32 block_bytes = 0xF0u - 0xC0u;
@@ -58,8 +59,8 @@ GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, u32 self, u32 name)) 
     copy_words(game, frame.at(0x40u) + 0x30u, scratch + 0x30u, 0x0Cu);
     const bool first_empty = word(game, frame.at(0x40u)) == 0u;
     const bool second_three = word(game, frame.at(0x44u)) == 3u;
-    put8(game, self + 0x1B4u, first_empty && second_three ? 1u : 0u);
-    const u32 answer = u8_at(game, self + 0x1B4u);
+    self->f1B4 = first_empty && second_three ? 1u : 0u;
+    const u32 answer = self->f1B4;
     gt_libc_page_heap_heap_unlock(game, self + 0x18Cu);
     return answer;
 }

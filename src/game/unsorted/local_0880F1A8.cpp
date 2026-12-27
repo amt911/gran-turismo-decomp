@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -21,18 +22,18 @@ u32 held_object(Game &game, u32 a1, u32 holder) {
 // func_0880F1A8(): func_0880DE40(object->+0xE8) on the held object.
 GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 a1)) {
     Frame frame(game, 0x20u);
-    const u32 object = held_object(game, a1, frame.at(0u));
-    func_0880DE40(game, word(game, object + 0xE8u));
+    const Ptr<Object_0880F1A8_object> object = held_object(game, a1, frame.at(0u));
+    func_0880DE40(game, object->fE8);
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // func_0880F27C(): clears the byte at (object->+0xE8)+8 on the held object.
 GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 a1)) {
-    u32 answer = 0u;
+    Ptr<Object_0880F27C_answer> answer = 0u;
     Frame frame(game, 0x20u);
-    const u32 object = held_object(game, a1, frame.at(0u));
-    answer = word(game, object + 0xE8u);
-    put8(game, answer + 8u, 0u);
+    const Ptr<Object_0880F27C_object> object = held_object(game, a1, frame.at(0u));
+    answer = object->fE8;
+    answer->f8 = 0u;
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 

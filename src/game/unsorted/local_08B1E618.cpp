@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -24,7 +25,7 @@ void release(Game &game, u32 string, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, u32 value)) {
+GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, Ptr<u8> key, Ptr<u8> value)) {
     constexpr u32 kMutex = 0x08D68B00u;
     constexpr u32 kTable = 0x08D68AE8u;
     constexpr u32 kEnd = 0x08D68AECu;
@@ -36,7 +37,7 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, u32 value)) 
     func_08C74A68(game, key_string, key, frame.at(0xAu));
 
     if (value == 0u) {
-        const u32 found = func_08C4E950(game, kTable, key_string);
+        const Ptr<Object_08B5F174> found = func_08C4E950(game, kTable, key_string);
         if (found != kEnd) {
             const u32 node = func_08B5F444(game, found, kEnd);
             release(game, node + 0x14u, frame.at(2u));
@@ -52,19 +53,19 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, u32 value)) 
     const u32 lookup = frame.at(0x10u);
     func_08C74A68(game, value_string, value, frame.at(9u));
     func_08C74A68(game, lookup, key, frame.at(8u));
-    const u32 hint = func_08C4EF88(game, kTable, lookup);
-    u32 node = 0u;
+    const Ptr<Object_08B5F174> hint = func_08C4EF88(game, kTable, lookup);
+    Ptr<Object_08B5F174> node = 0u;
     bool present = false;
     if (hint != kEnd) {
         node = hint;
-        const u32 key_data = word(game, lookup);
+        const Ptr<Object_08838DA8_1> key_data = word(game, lookup);
         const u32 key_length = word(game, key_data - 0xCu);
-        const u32 node_length = word(game, word(game, hint + 0x10u) - 0xCu);
+        const u32 node_length = word(game, hint->f10.f0 - 0xCu);
         put(game, frame.at(0x1Cu), key_length);
         put(game, frame.at(0x20u), node_length);
         const u32 shortest = node_length < key_length ? node_length : key_length;
         s32 order = static_cast<s32>(key_length - node_length);
-        const u32 compared = gt_libc_memcmp(game, key_data, word(game, hint + 0x10u), shortest);
+        const u32 compared = gt_libc_memcmp(game, key_data, hint->f10.f0, shortest);
         if (compared != 0u) order = static_cast<s32>(compared);
         present = order >= 0;
     }

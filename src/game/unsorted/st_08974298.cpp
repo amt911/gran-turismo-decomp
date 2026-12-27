@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08974298 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08BE.hpp"
@@ -22,35 +24,35 @@ GT_FUNCTION(0x0897454Cu, func_0897454C, Word, (Game &game)) {
 }
 
 // Copies the two floats at `source` to +0x20/+0x24 of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
-GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, Ptr<Object_08974618> object, Ptr<Object_08974618_1> source)) {
     Frame frame(game, 0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
-        const u32 row = word(game, object + 0xA8u) + static_cast<u32>(index) * 0x30u;
-        put_float(game, row + 0x20u, float_at(game, source));
-        put_float(game, row + 0x24u, float_at(game, source + 4u));
+        const Ptr<Object_08974618_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
+        row->f20 = source->f0;
+        row->f24 = source->f4;
     }
     return 0u;
 }
 
 // Copies the two floats at `source` to +0x28/+0x2C of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
-GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, Ptr<Object_08974698> object, Ptr<Object_08974698_1> source)) {
     Frame frame(game, 0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
-        const u32 row = word(game, object + 0xA8u) + static_cast<u32>(index) * 0x30u;
-        put_float(game, row + 0x28u, float_at(game, source));
-        put_float(game, row + 0x2Cu, float_at(game, source + 4u));
+        const Ptr<Object_08974698_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
+        row->f28 = source->f0;
+        row->f2C = source->f4;
     }
     return 0u;
 }
 
 // Passes the object to 0x089D7D14 unless the word at +0x14 of what 0x08BECDA4 returns is set.
-GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, Ptr<Object_0897434C> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 state = func_08BECDA4(game);
-        if (word(game, state + 0x14u) != 0u) return state;
+        const Ptr<Object_089751CC_state> state = func_08BECDA4(game);
+        if (state->f14 != 0u) return state;
     }
-    return func_089D7D14(game, object);
+    return func_089D7D14(game, address_of(object->f0[0u].f0));
 }
 
 // Hands the object held in the global at 0x08CF3FB8 to 0x089757A4.
@@ -79,7 +81,7 @@ GT_FUNCTION(0x089771E8u, func_089771E8, Word, (Game &game)) {
 }
 
 // Returns float `column` of row `row` (0x58 bytes per row) of the table at object+0x94.
-GT_FUNCTION(0x089771F4u, func_089771F4, Float, (Game &game, u32 object, u32 row, u32 column)) {
+GT_FUNCTION(0x089771F4u, func_089771F4, Float, (Game &game, Ptr<Object_089771F4> object, u32 row, u32 column)) {
     return float_at(game, object + row * 0x58u + column * 4u + 0x94u);
 }
 

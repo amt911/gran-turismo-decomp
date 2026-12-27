@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0895.hpp"
@@ -28,7 +30,7 @@ u32 trunc_unsigned(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> a0, Ptr<Car> a1, Ptr<Object_088A4218> a2, Ptr<Object_088AA698> a3)) {
     constexpr u32 kAnswer = 0x6Cu;
     constexpr u32 kFromScene = 0x18u;
     constexpr u32 kVec24 = 0x24u;
@@ -49,16 +51,16 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
     constexpr float kFive = std::bit_cast<float>(0x40A00000u);
     constexpr float kTenth = std::bit_cast<float>(0x3DCCCCCDu);
     constexpr float kTenMillion = std::bit_cast<float>(0x4B189680u);
-    const u32 self = a0;     // s5
-    const u32 scene = a1;    // s0
-    const u32 extra = a2;    // a2: the selector handed to func_088A4264 / 429C / 42A8
-    const u32 list = a3;     // a3: handed to func_088AA6D8
+    const Ptr<Object_088F4AB8> self = a0;     // s5
+    const Ptr<Car> scene = a1;    // s0
+    const Ptr<Object_088A4218> extra = a2;    // a2: the selector handed to func_088A4264 / 429C / 42A8
+    const Ptr<Object_088AA698> list = a3;     // a3: handed to func_088AA6D8
     Frame frame(game, 0x110u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const auto loadf = [&](u32 offset) { return float_at(game, at(offset)); };
     const auto storef = [&](u32 offset, float value) { put_float(game, at(offset), value); };
 
-    if (word(game, self + 0x10u) == 3u) {
+    if (self->f10 == 3u) {
          // v0 holds 3: the word the compare was against
         return;
     }
@@ -92,20 +94,20 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
     put(game, at(kRefAxis + 8u), 0u);
     func_08B4BAA8(game, at(kMatrix1), at(kRefAxis));
 
-    const u32 entries = func_088AA6D8(game, list);
-    const u32 items = word(game, entries + 0x30u); // s3
+    const Ptr<Object_088F4C70_entries> entries = func_088AA6D8(game, list);
+    const u32 items = entries->f30; // s3
     if (static_cast<s32>(items) > 0) {
         const float reach = std::fabs(hot::psp_mul(duration, kThreePointSix)); // f23
-        const u32 self_plus_c = self + 0xCu;
+        const Ptr<Object_08B1ED60> self_plus_c = address_of(self->fC);
         for (u32 index = 0; index != items;) {
-            const u32 item = word(game, entries + 0x34u) + (index << 4);
-            if (static_cast<s32>(word(game, item + 0xCu)) >= 3) {
+            const Ptr<Vector4> item = entries->f34 + (index << 4);
+            if (static_cast<s32>(bits(item->w)) >= 3) {
                 ++index;
                 continue;
             }
-            storef(kScratchIn + 8u, float_at(game, item + 8u));
-            storef(kScratchIn, float_at(game, item));
-            storef(kScratchIn + 4u, float_at(game, item + 4u));
+            storef(kScratchIn + 8u, item->z);
+            storef(kScratchIn, item->x);
+            storef(kScratchIn + 4u, item->y);
             func_08B4BAA8(game, at(kMatrix1), at(kScratchIn));
             func_08B4AA34(game, at(kScratchIn), at(kScratchIn), at(kVec24));
             storef(kScratchOut, loadf(kScratchIn));
@@ -118,15 +120,15 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
                 continue;
             }
             // Only the entries the view sees get a command; the write offset must leave 0x13 words of room.
-            const u32 buffer = word(game, self + 8u);
-            const u32 offset = word(game, buffer + 0x404u);
+            const Ptr<Object_088F4C70_buffer> buffer = self->f8;
+            const u32 offset = buffer->f404;
             if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
                 ++index;
                 continue;
             }
             const u32 command = buffer + (offset << 2);
             const u32 params = command + 8u;
-            put(game, command + 4u, 0x13u);
+            buffer->f4[offset] = 0x13u;
             if (params == 0u) {
                 ++index;
                 continue;
@@ -146,23 +148,23 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
             func_08B4F71C(game, at(kMatrix2));
             func_08B4BAA8(game, at(kMatrix2), at(kScratchIn));
 
-            put_float(game, command + 8u, loadf(kScratchIn));
+            buffer->f8[offset] = loadf(kScratchIn);
             put_float(game, params + 4u, loadf(kScratchIn + 4u));
             put_float(game, params + 8u, loadf(kScratchIn + 8u));
-            put_float(game, command + 0x14u, loadf(kRefAxis));
-            put_float(game, command + 0x18u, loadf(kRefAxis + 4u));
-            put_float(game, command + 0x1Cu, loadf(kRefAxis + 8u));
+            buffer->f10[offset + 1u] = loadf(kRefAxis);
+            buffer->f18[offset] = loadf(kRefAxis + 4u);
+            buffer->f18[offset + 1u] = loadf(kRefAxis + 8u);
             const float drop = func_08B4A9A0(game, at(kRefAxis), at(kVec30));
-            put_float(game, command + 0x20u, -drop);
-            put_float(game, command + 0x24u, loadf(kFromScene));
-            put_float(game, command + 0x28u, loadf(kFromScene + 4u));
-            put_float(game, command + 0x2Cu, loadf(kFromScene + 8u));
-            put(game, command + 0x30u, 0u);
-            put_float(game, command + 0x34u, 0.0f);
-            put(game, command + 0x38u, 0u);
-            put(game, command + 0x3Cu, 0u);
-            put(game, command + 0x40u, 0u);
-            put(game, command + 0x44u, 0u);
+            buffer->f20[offset] = -drop;
+            buffer->f20[offset + 1u] = loadf(kFromScene);
+            buffer->f28[offset] = loadf(kFromScene + 4u);
+            buffer->f28[offset + 1u] = loadf(kFromScene + 8u);
+            buffer->f30[offset] = 0.0f;
+            buffer->f30[offset + 1u] = 0.0f;
+            buffer->f38[offset] = 0.0f;
+            buffer->f38[offset + 1u] = 0.0f;
+            buffer->f40[offset] = 0.0f;
+            buffer->f40[offset + 1u] = 0.0f;
             put8(game, params + 0x42u, 0x80u);
             put8(game, params + 0x41u, 0x1Eu);
             const u32 handle = func_08B1ED60(game, self_plus_c);
@@ -170,40 +172,40 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
             put8(game, params + 0x40u, 1u);
             put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(rate, kThousand)) + 0x708u);
             put_half(game, params + 0x46u, trunc_unsigned(reach));
-            const u32 buffer_after = word(game, self + 8u);
-            const u32 used = word(game, buffer_after + 0x404u);
+            const Ptr<Object_088F4C70_buffer> buffer_after = self->f8;
+            const u32 used = buffer_after->f404;
             const u32 next = buffer_after + (used << 2);
-            put(game, buffer_after + 0x404u, used + u16_at(game, next + 4u));
+            buffer_after->f404 = used + u16_at(game, next + 4u);
             ++index;
         }
     }
 
     // The second entry: func_088A4264 answers the element, whose position and clock go with it.
-    const u32 element = func_088A4264(game, extra);
+    const Ptr<Vector3> element = func_088A4264(game, extra);
     if (element == 0u) {
         return;
     }
-    const u32 buffer = word(game, self + 8u);
-    const u32 offset = word(game, buffer + 0x404u);
+    const Ptr<Object_088F4C70_buffer> buffer = self->f8;
+    const u32 offset = buffer->f404;
     if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
         return;
     }
     const u32 command = buffer + (offset << 2);
-    put(game, command + 4u, 0x13u);
+    buffer->f4[offset] = 0x13u;
     if (command == (0u - 8u)) {
         return;
     }
     const u32 params = command + 8u;
 
-    put_float(game, command + 0x14u, loadf(kRefAxis));
-    put_float(game, command + 0x18u, loadf(kRefAxis + 4u));
-    put_float(game, command + 0x1Cu, loadf(kRefAxis + 8u));
+    buffer->f10[offset + 1u] = loadf(kRefAxis);
+    buffer->f18[offset] = loadf(kRefAxis + 4u);
+    buffer->f18[offset + 1u] = loadf(kRefAxis + 8u);
     const float tilt = func_08B4A9A0(game, at(kRefAxis), at(kVec30));
-    put_float(game, command + 0x20u, -tilt);
-    const u32 answer = func_088A429C(game, extra);
-    storef(kScratchOut, float_at(game, answer));
-    storef(kScratchOut + 4u, float_at(game, answer + 4u));
-    storef(kScratchOut + 8u, float_at(game, answer + 8u));
+    buffer->f20[offset] = -tilt;
+    const Ptr<Vector3> answer = func_088A429C(game, extra);
+    storef(kScratchOut, answer->x);
+    storef(kScratchOut + 4u, answer->y);
+    storef(kScratchOut + 8u, answer->z);
     const float dot = func_08B4A9A0(game, at(kScratchOut), at(kFromScene));
     const float radius = dot + dot; // `add.s f12, f0, f0`
     storef(0x00u, loadf(kScratchOut));
@@ -245,34 +247,34 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
     func_08B4A5E8(game, at(kVec48), hot::psp_mul(std::sqrt(scene_radius), kHalf));
 
     const float clock = loadf(kVec48 + 4u); // `lwc1 f20, 0x4C(sp)` sits in the next call's delay slot
-    const u32 handle = func_08B1ED60(game, self + 0xCu);
+    const u32 handle = func_08B1ED60(game, address_of(self->fC));
     const float speed = func_08B1EFF8(game, handle);
     const float advance = clock + hot::psp_mul(speed, kFive);
     put_float(game, at(kVec48 + 4u), advance);
-    put_float(game, command + 0x24u, loadf(kVec48));
-    put_float(game, command + 0x28u, advance);
-    put_float(game, command + 0x2Cu, loadf(kVec48 + 8u));
+    buffer->f20[offset + 1u] = loadf(kVec48);
+    buffer->f28[offset] = advance;
+    buffer->f28[offset + 1u] = loadf(kVec48 + 8u);
 
     // The three axes of the second matrix: the scene's up, then the two tilt limits.
     put_float(game, at(kMatrix2 + 8u), kNineteenHundredths);
     put_float(game, at(kMatrix2), 0.0f);
     put_float(game, at(kMatrix2 + 4u), 0.0f);
     func_08B4BAA8(game, at(kMatrix3), at(kMatrix2));
-    put_float(game, command + 0x30u, loadf(kMatrix2));
-    put_float(game, command + 0x34u, loadf(kMatrix2 + 4u));
-    put_float(game, command + 0x38u, loadf(kMatrix2 + 8u));
+    buffer->f30[offset] = loadf(kMatrix2);
+    buffer->f30[offset + 1u] = loadf(kMatrix2 + 4u);
+    buffer->f38[offset] = loadf(kMatrix2 + 8u);
     put_float(game, at(kMatrix2), kTenth);
     put_float(game, at(kMatrix2 + 8u), 0.0f);
     put_float(game, at(kMatrix2 + 4u), 0.0f);
     func_08B4BAA8(game, at(kMatrix3), at(kMatrix2));
-    put_float(game, command + 0x3Cu, loadf(kMatrix2));
-    put_float(game, command + 0x40u, loadf(kMatrix2 + 4u));
-    put_float(game, command + 0x44u, loadf(kMatrix2 + 8u));
+    buffer->f38[offset + 1u] = loadf(kMatrix2);
+    buffer->f40[offset] = loadf(kMatrix2 + 4u);
+    buffer->f40[offset + 1u] = loadf(kMatrix2 + 8u);
 
-    put_float(game, command + 8u, float_at(game, element));
-    put_float(game, command + 0xCu, float_at(game, element + 4u));
-    const float element_z = float_at(game, element + 8u);
-    put_float(game, command + 0x10u, element_z);
+    buffer->f8[offset] = element->x;
+    buffer->f8[offset + 1u] = element->y;
+    const float element_z = element->z;
+    buffer->f10[offset] = element_z;
     const float clock_now = func_088A42A8(game, extra);
 
     // The clock, in units of ten million: the minutes digit, then the seconds pair_value.
@@ -297,15 +299,15 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, u32 a0, u32 a1, u32 a
     put8(game, params + 0x41u, pair_digit + 0x1Eu);
 
     put8(game, params + 0x42u, 0x80u);
-    const u32 handle2 = func_08B1ED60(game, self + 0xCu);
+    const u32 handle2 = func_08B1ED60(game, address_of(self->fC));
     const float speed2 = func_08B1EFF8(game, handle2);
     put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(speed2, kThousand)) + 0x7D0u);
     put_half(game, params + 0x46u, trunc_unsigned(std::fabs(hot::psp_mul(duration, kThreePointSix))) + square);
 
-    const u32 buffer_after = word(game, self + 8u);
-    const u32 used = word(game, buffer_after + 0x404u);
+    const Ptr<Object_088F4C70_buffer> buffer_after = self->f8;
+    const u32 used = buffer_after->f404;
     const u32 next = buffer_after + (used << 2);
-    put(game, buffer_after + 0x404u, used + u16_at(game, next + 4u));
+    buffer_after->f404 = used + u16_at(game, next + 4u);
 }
 
 } // namespace gt::game

@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/08B7.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
@@ -27,97 +34,97 @@ u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 resul
 
 // Lookup-or-create of the entry for `key` in `map`, stored in the holder `out`. The key word at 0x08CF6F08 builds from the
 // node at map+0x38 directly; the one at 0x08CF6F14 is never created.
-GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, u32 map, u32 out, u32 key)) {
+GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> map, Ptr<Object_08A92588_1> out, Ptr<u32> key)) {
     Frame frame(game, 0x40u);
-    if (word(game, key) == word(game, 0x08CF6F08u)) {
-        const u32 root = word(game, map + 0x38u);
-        u32 chosen = 0u;
-        if (root != 0u && word(game, root + 4u) != 0u) chosen = root;
+    if (*key == word(game, 0x08CF6F08u)) {
+        const Ptr<Object_08808D54> root = word(game, map + 0x38u);
+        Ptr<Object_08808D54> chosen = 0u;
+        if (root != 0u && root->f4 != 0u) chosen = root;
         put(game, frame.at(0xCu), chosen);
         return build_entry(game, out, key, frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
     }
     func_08A7D708(game, map, out, key);
-    const u32 existing = word(game, out);
+    const u32 existing = out->f0;
     if (existing != 0u) return existing;
-    if (word(game, key) == word(game, 0x08CF6F14u)) return 0x08CF0000u;
-    const u32 node = word(game, map + 0x38u);
+    if (*key == word(game, 0x08CF6F14u)) return 0x08CF0000u;
+    const Ptr<Object_08808D54> node = word(game, map + 0x38u);
     if (node == 0u) return 0x08CF0000u;
-    if (word(game, node + 4u) == 0u) return 0u;
-    const u32 found = func_08A7BCC0(game, node);
-    const u32 found_key = word(game, found);
-    if (word(game, key) != found_key) {
+    if (node->f4 == 0u) return 0u;
+    const Ptr<Object_08A92588_found> found = func_08A7BCC0(game, node);
+    const u32 found_key = found->f0;
+    if (*key != found_key) {
         call_virtual(game, node, 0x10Cu, {node, out, key});
     } else {
         put(game, frame.at(0u), node);
         build_entry(game, out, key, frame.at(0u), frame.at(4u), frame.at(8u));
     }
-    return func_08A7BEBC(game, map, key, out);
+    return func_08A7BEBC(game, pointer_cast<Object_08808D54>(map), key, out);
 }
 
 // Tears down the arena unless it is the main one: frees its chains, tables and buffers, runs its callback and frees the data
 // of the flagged records, then ends in 0x08B7ADCC on the record chain.
-GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, u32 arena)) {
+GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
     Frame frame(game, 0x20u);
     if (word(game, 0x08CE0E60u) == arena) return;
-    const u32 block = word(game, arena + 0x40u);
+    const Ptr<Object_08B7AE14_block> block = arena->f40;
     if (block != 0u) {
-        put(game, block + 4u, word(game, arena + 0x44u));
-        put(game, block + 8u, 1u << (word(game, arena + 0x44u) & 31u));
-        func_08B82318(game, arena, block);
+        block->f4 = arena->f44;
+        block->f8 = 1u << (arena->f44 & 31u);
+        func_08B82318(game, arena, pointer_cast<Object_08B82318_1>(block));
     }
-    u32 node = word(game, arena + 0x48u);
+    Ptr<Object_08B81630_1> node = arena->f48;
     while (node != 0u) {
-        const u32 next = word(game, node);
-        func_08B82318(game, arena, node);
+        const Ptr<Object_08B81630_1> next = node->f0;
+        func_08B82318(game, arena, pointer_cast<Object_08B82318_1>(node));
         node = next;
     }
-    u32 table = word(game, arena + 0x4Cu);
+    Ptr<Object_08B7AE14_table> table = arena->f4C;
     if (table != 0u) {
         for (u32 i = 0u; i < 15u; ++i) {
-            u32 entry = word(game, table + i * 4u);
+            Ptr<Object_08B7AE14_entry> entry = pointer_cast<Object_08B7AE14_entry>(table[i].f0);
             if (entry == 0u) continue;
             do {
-                const u32 next = word(game, entry);
+                const Ptr<Object_08B7AE14_entry> next = entry->f0;
                 func_08B354A4(game, arena, entry);
                 entry = next;
             } while (entry != 0u);
-            table = word(game, arena + 0x4Cu);
+            table = arena->f4C;
         }
         func_08B354A4(game, arena, table);
     }
-    u32 ring = word(game, arena + 0x148u);
+    Ptr<Object_08B7AE14_next> ring = arena->f148;
     const u32 sentinel = arena + 0x14Cu;
     if (ring != 0u && ring != sentinel) {
         do {
-            const u32 next = word(game, ring);
+            const Ptr<Object_08B7AE14_next> next = ring->f0;
             func_08B354A4(game, arena, ring);
             ring = next;
         } while (ring != sentinel);
     }
-    const u32 buffer = word(game, arena + 0x54u);
+    const u32 buffer = arena->f54;
     u32 second = buffer;  // what the second argument register holds when the callback is called
     if (buffer != 0u) second = call_address(game, 0x08B354A4u, {arena, buffer}).a1;
-    if (word(game, arena + 0x38u) == 0u) return;
-    call_pointer(game, word(game, arena + 0x3Cu), {arena, second});
-    for (u32 chain = arena + 0x25Cu; chain != 0u; chain = word(game, chain)) {
-        const u32 count = word(game, chain + 4u);
-        u32 record = word(game, chain + 8u);
+    if (arena->f38 == 0u) return;
+    call_pointer(game, arena->f3C, {arena, second});
+    for (Ptr<Object_08B783B8_result> chain = address_of(arena->f25C); chain != 0u; chain = chain->f0) {
+        const u32 count = chain->f4;
+        Ptr<Object_08B784B0_result> record = chain->f8;
         if (signed_of(count - 1u) < 0) continue;
         u32 done = 0u;
         do {
-            const u32 flag = u16_at(game, record + 0xCu) & 0x80u;
+            const u32 flag = record->fC & 0x80u;
             ++done;
             if (flag != 0u) {
-                const u32 data = word(game, record + 0x10u);
+                const u32 data = record->f10;
                 if (data != 0u) {
                     func_08B354A4(game, arena, data);
-                    put(game, record + 0x10u, 0u);
+                    record->f10 = 0u;
                 }
             }
-            record += 0x5Cu;
+            ++record;
         } while (count != done);
     }
-    const u32 head = word(game, arena + 0x25Cu);
+    const u32 head = arena->f25C.f0;
     if (head == 0u) return;
     frame.close();
     func_08B7ADCC(game, arena, head);

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0890.hpp"
@@ -54,128 +57,128 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 // func_0886FCA4 / func_0887172C (value at this + 0xC, holder at this + 0x10) and func_0887AD7C / func_0887C644 (value at this + 4, holder at this + 8): see release_and_reset.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (no call, the words stay; the final table store and v0 are the same); a set holder is taken.
-GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, u32 self)) {
-    put(game, self, 0x08CBF868u);
-    const u32 holder = word(game, self + 0xCu + 4u);
+GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> self)) {
+    self->f0 = 0x08CBF868u;
+    const u32 holder = self->f10;
     if (holder != 0u) {
         {
             Frame frame(game, 0x10u);
-            (void)release_holder(game, holder, word(game, self + 0xCu));
+            (void)release_holder(game, holder, self->fC);
         }
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0xCu + 4u, 0u);
+        self->fC = 0u;
+        self->f10 = 0u;
     }
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
-GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, u32 self)) {
-    put(game, self, 0x08CBF9A0u);
-    const u32 holder = word(game, self + 0xCu + 4u);
+GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> self)) {
+    self->f0 = 0x08CBF9A0u;
+    const Ptr<u32> holder = self->f10;
     if (holder != 0u) {
         {
             Frame frame(game, 0x10u);
-            (void)release_holder(game, holder, word(game, self + 0xCu));
+            (void)release_holder(game, holder, self->fC);
         }
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0xCu + 4u, 0u);
+        self->fC = 0u;
+        self->f10 = 0u;
     }
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
-GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, u32 self)) {
-    put(game, self, 0x08CBFDA8u);
-    const u32 holder = word(game, self + 4u + 4u);
+GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
+    self->f0 = 0x08CBFDA8u;
+    const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
             Frame frame(game, 0x10u);
-            (void)release_holder(game, holder, word(game, self + 4u));
+            (void)release_holder(game, holder, self->f4);
         }
-        put(game, self + 4u, 0u);
-        put(game, self + 4u + 4u, 0u);
+        self->f4 = 0u;
+        self->f8 = 0u;
     }
-    put(game, self, 0x08CBFDE8u);
+    self->f0 = 0x08CBFDE8u;
     return 0x08CBFDE8u;
 }
 
-GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, u32 self)) {
-    put(game, self, 0x08CBFE88u);
-    const u32 holder = word(game, self + 4u + 4u);
+GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
+    self->f0 = 0x08CBFE88u;
+    const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
             Frame frame(game, 0x10u);
-            (void)release_holder(game, holder, word(game, self + 4u));
+            (void)release_holder(game, holder, self->f4);
         }
-        put(game, self + 4u, 0u);
-        put(game, self + 4u + 4u, 0u);
+        self->f4 = 0u;
+        self->f8 = 0u;
     }
-    put(game, self, 0x08CBFEB0u);
+    self->f0 = 0x08CBFEB0u;
     return 0x08CBFEB0u;
 }
 
 // func_0890AFC0(this): when the holder this[1] is set, vtable[0](holder, this[0]) and both words cleared. v0 = the call's result (untouched without a holder).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (the beqz skips the call and both clears; v0 untouched).
-GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, u32 self)) {
-    const u32 holder = word(game, self + 4u);
+GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> self)) {
+    const Ptr<u32> holder = self->f4;
     if (holder == 0u) return;
     {
         Frame frame(game, 0x10u);
-        (void)(release_holder(game, holder, word(game, self)));
+        (void)(release_holder(game, holder, self->f0));
     }
-    put(game, self, 0u);
-    put(game, self + 4u, 0u);
+    self->f0 = 0u;
+    self->f4 = 0u;
 }
 
 // func_08AD0700(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of func_08B0C808(this + 0x248).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a set holder (the routes see only a null one: the virtual call vtable[0](holder, this[0x360 / 4]) and the two clears are checked against the asm only).
-GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> self)) {
     {
         Frame frame(game, 0x10u);
         func_08B1A3F4(game, self + 0x368u);
-        const u32 holder = word(game, self + 0x364u);
+        const u32 holder = self->f248.f20.fF8.f4;
         if (holder != 0u) {
-            (void)(release_holder(game, holder, word(game, self + 0x360u)));
-            put(game, self + 0x364u, 0u);
-            put(game, self + 0x360u, 0u);
+            (void)(release_holder(game, holder, self->f248.f20.fF8.f0));
+            self->f248.f20.fF8.f4 = 0u;
+            self->f248.f20.fF8.f0 = 0u;
         }
     }
-    func_08B0C808(game, self + 0x248u);
+    func_08B0C808(game, address_of(self->f248));
 }
 
 // func_08BDAF18(a0, this): nothing when this is null; else (for a set holder this[1]) vtable[0](holder, this[0]) and both words cleared, then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (returns, v0 untouched), a null holder (the call and both clears are skipped, then operator delete(this)); the routes always pass a set holder.
-GT_FUNCTION(0x08BDAF18u, func_08BDAF18, Void, (Game &game, u32, u32 self)) {
+GT_FUNCTION(0x08BDAF18u, func_08BDAF18, Void, (Game &game, u32, Ptr<Object_08BDAF18_1> self)) {
     if (self == 0u) return;
-    const u32 holder = word(game, self + 4u);
+    const u32 holder = self->f4;
     if (holder != 0u) {
         {
             Frame frame(game, 0x10u);
-            (void)(release_holder(game, holder, word(game, self)));
+            (void)(release_holder(game, holder, self->f0));
         }
-        put(game, self + 4u, 0u);
-        put(game, self, 0u);
+        self->f4 = 0u;
+        self->f0 = 0u;
     }
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08C4100Cu, func_08C4100C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4100Cu, func_08C4100C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C41074u, func_08C41074, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C41074u, func_08C41074, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C411D4u, func_08C411D4, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C411D4u, func_08C411D4, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C41444u, func_08C41444, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C41444u, func_08C41444, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4199Cu, func_08C4199C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4199Cu, func_08C4199C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 

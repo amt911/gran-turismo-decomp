@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -57,23 +59,23 @@ u32 rescale_and_describe(Game &game, u32 self, u32 destination, u32 transform) {
 // a1 = the object: 0x088C4D28(obj) first; if the word at obj+8 points at a block whose byte +3 is 2, the block at
 // obj+0x18 supplies bytes +0x98 (gate), +0x97 and +0x99; when either of the last two is set, the halfword
 // (+0x99 << 8 | +0x97) is stored at (word obj+0x24) +0x68 and the function tail-calls 0x088BB57C. Otherwise it returns.
-GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, u32, u32 self)) {
-    u32 target = 0u;
+GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> self)) {
+    Ptr<Object_088BB57C> target = 0u;
     u32 high_flag = 0u;
     {
         Frame frame(game, 0x10u);
         func_088C4D28(game, self);
-        const u32 block = word(game, self + 8u);
-        if (sext(u8_at(game, block + 3u), 8) != 2u) return block;
-        const u32 source = word(game, self + 0x18u);
-        const u32 gate = u8_at(game, source + 0x98u);
+        const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.f4);
+        if (sext(u8(block->f3), 8) != 2u) return block;
+        const Ptr<Object_088BB664_1> source = self->f18;
+        const u32 gate = source->f98;
         if (gate == 0u) return gate;
-        high_flag = u8_at(game, source + 0x97u);
-        const u32 other = u8_at(game, source + 0x99u);
+        high_flag = source->f97;
+        const u32 other = source->f99;
         if (high_flag == 0u && other == 0u) return other;
-        target = word(game, self + 0x24u);
+        target = self->f24;
         const u32 value = (other << 8) | high_flag;
-        put16(game, target + 0x68u, value);
+        target->f68 = value;
     }
     return func_088BB57C(game, target);
 }
@@ -84,11 +86,11 @@ GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, u32, u32 self)) {
 // Destructor-like: vtable 0x08CCD748. 0x08C249F8(*(self+0x18), *(self+0x1C), &tmp) runs first; then when the pointer at
 // self+0x18 is set, 0x08A5BC54(it, *(self+0x20) - it, 4). After that 0x08A5B9EC(self+0x14) and 0x08A780B0(self) run, and
 // 0x08A5BC54(self, 0x24, 4) finishes.
-GT_FUNCTION(0x08A8BC0Cu, func_08A8BC0C, Word, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08A8BC0Cu, func_08A8BC0C, Word, (Game &game, Ptr<Object_08A8BC0C> self, u32 destination)) {
     return rescale_and_describe(game, self, destination, 0x08B71328u);
 }
 
-GT_FUNCTION(0x08A8BC94u, func_08A8BC94, Word, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08A8BC94u, func_08A8BC94, Word, (Game &game, Ptr<Object_08A8BC0C> self, u32 destination)) {
     return rescale_and_describe(game, self, destination, 0x08B712B0u);
 }
 
@@ -96,7 +98,7 @@ GT_FUNCTION(0x08C58E34u, func_08C58E34, Word, (Game &game, u32 self)) {
     return release_four_then_base(game, self, 0x08CDBAB8u);
 }
 
-GT_FUNCTION(0x08C58EBCu, func_08C58EBC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C58EBCu, func_08C58EBC, Word, (Game &game, Ptr<Object_08C58EBC> self)) {
     return release_four_then_base(game, self, 0x08CDBAB8u);
 }
 
@@ -104,7 +106,7 @@ GT_FUNCTION(0x08C58FD4u, func_08C58FD4, Word, (Game &game, u32 self)) {
     return release_four_then_base(game, self, 0x08CDBAC8u);
 }
 
-GT_FUNCTION(0x08C5905Cu, func_08C5905C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C5905Cu, func_08C5905C, Word, (Game &game, Ptr<Object_08C5905C> self)) {
     return release_four_then_base(game, self, 0x08CDBAC8u);
 }
 

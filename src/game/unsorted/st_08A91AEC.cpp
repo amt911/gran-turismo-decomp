@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A91AEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AD.hpp"
@@ -13,11 +17,11 @@ using namespace structured;
 
 // Takes the object at self+0x1C (when null, checks the default 0x08CB208C via 0x08A5BB7C),
 // then tail-jumps to its slot 0xD8 with a0 = the object.
-GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<Object_08A93698> self)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, self + 0x1Cu);
+    const Ptr<Object_0881B068> object = self->f1C.f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 target = word(game, word(game, object) + 0xD8u);
+    const u32 target = word(game, object->f0[0u].f0 + 0xD8u);
     frame.close();
     return call_pointer(game, target, {object}).v0;
 }
@@ -26,7 +30,7 @@ GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, u32 self)) {
 // flag word at 0x08CDFB3C is odd. Returns the table slot address in v0.
 GT_FUNCTION(0x08ADEA5Cu, func_08ADEA5C, Void, (Game &game, u32 index, u32 value)) {
     Frame frame(game, 0x10u);
-    const u32 slot = 0x08D40674u + index * 4u;
+    const Ptr<Object_08ADEA5C_slot> slot = 0x08D40674u + index * 4u;
     if (index >= 0x20u) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0x2C9u, 0x08C9101Cu, index);
@@ -34,7 +38,7 @@ GT_FUNCTION(0x08ADEA5Cu, func_08ADEA5C, Void, (Game &game, u32 index, u32 value)
         }
         return;
     }
-    put(game, slot + 0x234u, value);
+    slot->f234 = value;
 }
 
 } // namespace gt::game

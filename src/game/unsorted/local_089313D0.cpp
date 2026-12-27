@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0893.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/0897.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
@@ -34,25 +37,25 @@ void destroy_reader_r2258(Game &game, u32 reader) {
 } // namespace
 
 // Looks the record up (id 0x29), copies its five floats and six fields through out, and answers 1 on success, 0 otherwise.
-GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, u32 out)) {
+GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_089313D0_1> out)) {
     Frame frame(game, 0x50u);
     const GuestResult opened = call_address(game, 0x08930074u, {0x29u, id});
     u32 result = 0u;
     if (opened.v0 != 0xFFFFFFFFu || opened.v1 != 0xFFFFFFFFu) {
-        const u32 context = func_089363FC(game);
+        const Ptr<Object_089364AC> context = func_089363FC(game);
         const u32 found = func_08936584(game, context, opened.a1, opened.v0, opened.v1, frame.at(0u));
         if (found != 0u) {
             const u32 record = word(game, frame.at(0u));
-            put_float(game, out + 4u, float_at(game, frame.at(4u)));
-            put_float(game, out + 8u, float_at(game, frame.at(8u)));
-            put_float(game, out + 0xCu, float_at(game, frame.at(0xCu)));
-            put_float(game, out + 0x10u, float_at(game, frame.at(0x10u)));
-            put_float(game, out + 0x14u, float_at(game, frame.at(0x14u)));
-            put(game, out, record);
+            out->f4 = float_at(game, frame.at(4u));
+            out->f8 = float_at(game, frame.at(8u));
+            out->fC = float_at(game, frame.at(0xCu));
+            out->f10 = float_at(game, frame.at(0x10u));
+            out->f14 = float_at(game, frame.at(0x14u));
+            out->f0 = record;
             for (u32 i = 0u; i < 6u; ++i) {
-                const u32 current = func_089363FC(game);
-                const u32 converted = func_08937D90(game, word(game, current + 0x1ECu), word(game, frame.at(0x18u + 4u * i)));
-                func_08B7BB6C(game, out + 0x18u + 8u * i, converted);
+                const Ptr<Object_089313D0_current> current = func_089363FC(game);
+                const Ptr<u8> converted = func_08937D90(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
+                func_08B7BB6C(game, address_of(out->f18[i].f0), converted);
             }
             const u32 half = u16_at(game, frame.at(0x34u));
             const u32 byte36 = u8_at(game, frame.at(0x36u));
@@ -60,12 +63,12 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, u32 out)) {
             const u32 byte38 = u8_at(game, frame.at(0x38u));
             const u32 byte39 = u8_at(game, frame.at(0x39u));
             const u32 byte3A = u8_at(game, frame.at(0x3Au));
-            put16(game, out + 0x4Eu, half);
-            put8(game, out + 0x48u, byte36);
-            put8(game, out + 0x49u, byte37);
-            put8(game, out + 0x4Au, byte38);
-            put8(game, out + 0x4Bu, byte39);
-            put8(game, out + 0x4Cu, byte3A);
+            out->f4E = half;
+            out->f48 = byte36;
+            out->f49 = byte37;
+            out->f4A = byte38;
+            out->f4B = byte39;
+            out->f4C = byte3A;
             result = 1u;
         }
     }
@@ -73,32 +76,32 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, u32 out)) {
 }
 
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
-GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, u32 stream)) {
+GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970938_1> stream)) {
     const Frame frame(game, 0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 reader = frame.at(8u);
-    const u32 table = word(game, stream);
+    const Ptr<Object_08970938_table> table = stream->f0;
     make_reader_r2258(game, reader, 0x08CCD978u, frame.at(4u));
-    call_pointer(game, word(game, table + 8u), {stream, reader, table});
+    call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
 }
 
 // Reads a word from the stream (a1) through its virtual +8 and passes it to 0x08965DF8(object, 2, value); marks flag 0x20 of
 // object+0xE4, and the first time sets bits 4-7 of object+0xE0. Returns the flags word.
-GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970B80_1> stream)) {
     const Frame frame(game, 0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
-    if ((word(game, object + 0xE4u) & 0x20u) == 0u) {
-        put(game, object + 0xE0u, with_bit_field(word(game, object + 0xE0u), 0xFu, 4u, 4u));
+    if ((object->fE4 & 0x20u) == 0u) {
+        object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const u32 reader = frame.at(8u);
-    const u32 table = word(game, stream);
+    const Ptr<Object_08970B80_table> table = stream->f0;
     make_reader_r2258(game, reader, 0x08CCD978u, frame.at(4u));
-    call_pointer(game, word(game, table + 8u), {stream, reader, table});
+    call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
     func_08965DF8(game, object, 2u, word(game, frame.at(4u)));
-    const u32 flags = word(game, object + 0xE4u) | 0x20u;
-    put(game, object + 0xE4u, flags);
+    const u32 flags = object->fE4 | 0x20u;
+    object->fE4 = flags;
     return flags;
 }
 

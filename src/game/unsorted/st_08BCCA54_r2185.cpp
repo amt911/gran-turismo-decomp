@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089A.hpp"
+#include "gt/types/08B9.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -32,41 +37,41 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     put(game, frame.at(4u), holder);
     Saved(game.rt, game.ctx, frame, {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u},
                            {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 object = static_cast<u32>(func_08B62344(game, 0x4B0u));
+    const Ptr<Object_08BCCA54_object> object = static_cast<u32>(func_08B62344(game, 0x4B0u));
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);
     func_08BA2360(game);
-    put_float(game, object + 4u, 1.0f);
+    object->f4 = 1.0f;
     func_08BA22D4(game);
-    put_float(game, object + 8u, 0.9f);
+    object->f8 = 0.9f;
     func_08BA21E4(game);
-    put_float(game, object + 0xCu, 1000.0f);
+    object->fC = 1000.0f;
     func_08BA20F4(game);
-    put_float(game, object + 0x10u, 1.0f);
+    object->f10 = 1.0f;
     func_08BA2004(game);
-    put(game, object + 0x14u, 0u);
+    object->f14 = 0u;
     func_08BA1F14(game);
-    put_float(game, object + 0x18u, 200.0f);
+    object->f18 = 200.0f;
     func_08BA1E24(game);
-    put(game, object + 0x1Cu, 0u);
+    object->f1C = 0u;
     func_08BA1BA8(game);
     func_08BA1704(game);
     func_08BA1678(game);
-    put_float(game, object + 0x30u, 100.0f);
+    object->f30 = 100.0f;
     func_08BA1588(game);
-    put_float(game, object + 0x34u, 1000.0f);
+    object->f34 = 1000.0f;
     func_08BA1498(game);
-    put(game, object + 0x38u, 0u);
+    object->f38 = 0u;
     func_08BA1AB8(game);
     func_08BA3718(game, object + 0x3Cu);
     func_08B9FE44(game);
     func_08BA1964(game);
     func_08BC624C(game);
-    put_float(game, object + 0x3ECu, 1.0f);
-    put_float(game, object + 0x3F0u, 1.0f);
-    put_float(game, object + 0x3F4u, 1.0f);
-    put_float(game, object + 0x3F8u, 0.5f);
+    object->f3EC = 1.0f;
+    object->f3F0 = 1.0f;
+    object->f3F4 = 1.0f;
+    object->f3F8 = 0.5f;
     put(game, frame.at(0u), object + 0x458u);
     func_08BCC9C8(game);
     func_08BCBD68(game);
@@ -79,24 +84,24 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     func_08BCB73C(game);
     func_08BCB64C(game);
     func_08BCB55C(game);
-    put_float(game, object + 0x420u, 0.1f);
-    put_float(game, object + 0x408u, 0.1f);
-    put_float(game, object + 0x410u, 0.1f);
-    put_float(game, object + 0x418u, 0.1f);
-    put_float(game, object + 0x41Cu, 0.5f);
-    put_float(game, object + 0x3FCu, 1.0f);
-    put_float(game, object + 0x400u, 0.5f);
-    put_float(game, object + 0x404u, 0.5f);
-    put_float(game, object + 0x40Cu, 0.5f);
-    put_float(game, object + 0x414u, 0.5f);
+    object->f420 = 0.1f;
+    object->f408 = 0.1f;
+    object->f410 = 0.1f;
+    object->f418 = 0.1f;
+    object->f41C = 0.5f;
+    object->f3FC = 1.0f;
+    object->f400 = 0.5f;
+    object->f404 = 0.5f;
+    object->f40C = 0.5f;
+    object->f414 = 0.5f;
     func_08BCC93C(game);
     func_08BC5B70(game);
     func_08BC5C54(game);
-    put(game, object + 0x424u, 0u);
-    put_float(game, object + 0x430u, 1.0f);
-    put(game, object + 0x428u, 0u);
-    put(game, object + 0x42Cu, 0u);
-    put_float(game, object + 0x434u, 1.0f);
+    object->f424 = 0u;
+    object->f430 = 1.0f;
+    object->f428 = 0u;
+    object->f42C = 0u;
+    object->f434 = 1.0f;
     func_08BCC84C(game);
     func_08BBA094(game);
     func_08BCC75C(game);
@@ -113,20 +118,20 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     func_08BBA1DC(game);
     func_08BCC1BC(game);
     func_08BC52E0(game);
-    put_float(game, object + 0x49Cu, 100.0f);
+    object->f49C = 100.0f;
     func_08BC53B0(game);
-    put_float(game, object + 0x4A0u, 1000.0f);
+    object->f4A0 = 1000.0f;
     func_08BC5480(game);
-    put(game, object + 0x4A4u, 0u);
+    object->f4A4 = 0u;
     func_08BC5550(game);
-    put8(game, object + 0x4A8u, 0u);
+    object->f4A8 = 0u;
     func_08BCC0CC(game);
-    put(game, object + 0x4ACu, 0u);
-    const u32 target = word(game, frame.at(4u));
-    put(game, target, 0u);
-    const u32 fields = word(game, frame.at(4u));
-    put(game, fields + 4u, 0u);
-    put8(game, fields + 8u, 0u);
+    object->f4AC = 0u;
+    const Ptr<Object_08B9BD70> target = word(game, frame.at(4u));
+    target->f0 = 0u;
+    const Ptr<Object_08BCCA54_fields> fields = word(game, frame.at(4u));
+    fields->f4 = 0u;
+    fields->f8 = 0u;
     func_08BBD0E4(game, target, object, 0u);
     put8(game, word(game, frame.at(4u)) + 8u, 1u);
     return word(game, frame.at(4u));
@@ -135,24 +140,24 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
 // Calls 0x089D76A8 on a scratch object in the frame, then takes the record at index of the vector at self+0xA8 (40-byte records).
 // Below the record count (the exact division by 40) it goes to 0x08BE5DC0, otherwise index minus the count goes to 0x08BE6DB8. The scratch object
 // gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
-GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, u32 self, u32 index)) {
-    const u32 container = self + 0xA8u;
+GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+    const Ptr<Object_08BE5A78> container = address_of(self->fA8);
     const u32 vtable = 0x08CCE6E0u;
     Frame frame(game, 0x40u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);
-    const u32 begin = word(game, self + 0xA8u);
-    const u32 end = word(game, container + 4u);
+    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);
+    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
     const u32 limit = count * 0xCCCCCCCDu;  // the low word: exact division by 5
-    const u32 element = begin + index * 40u;
+    const Ptr<Object_08BE58C0_result> element = begin + index * 40u;
     put(game, temporary, vtable);
     put(game, frame.at(0x20u), 0u);
     put(game, frame.at(0x24u), 0u);
     if (index < limit) {
-        func_08BE5DC0(game, container, element, end);
+        func_08BE5DC0(game, container, pointer_cast<Object_089A0774>(element), pointer_cast<Object_08BE5DC0_2>(end));
     } else {
-        func_08BE6DB8(game, container, end, index - limit, temporary);
+        func_08BE6DB8(game, container, pointer_cast<Object_08BE5DC0_2>(end), index - limit, temporary);
     }
       // v0 holds the vtable when the destroy call starts
     put(game, temporary, vtable);

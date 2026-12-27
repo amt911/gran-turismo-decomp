@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/game/typed.hpp"
 
@@ -23,7 +24,7 @@ void spill_glyph(Game &game, u32 scratch, u64 glyph, u32 record, bool aligned) {
 
 // Lays out the text at `text` with the markup of '%' and '#' (B, C, [C...], [, doubled marker), emitting each glyph into the
 // layout of `self` (+0x20). Returns the number of bytes consumed, or -1 when a glyph cannot be emitted.
-GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> self, Ptr<u8> text)) {
     Frame frame(game, 0x70u);
     const u32 cursor = frame.at(0x20u);
     const u32 length = frame.at(4u);
@@ -32,8 +33,8 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, u32 self, u32 text)) 
 
     u32 current = func_08A4DF6C(game, cursor, frame.at(0u));
     u32 position = word(game, frame.at(0u));
-    const auto layout = [&] { return word(game, self + 0x20u); };
-    const auto flag = [&] { return u8_at(game, self + 0x24u); };
+    const auto layout = [&] { return u32(self->f20); };
+    const auto flag = [&] { return u32(self->f24); };
     const auto read_code = [&] { return func_08A4DF6C(game, cursor, length); };
     const auto set_colour = [&] {
         func_08A4E6F4(game, layout(), 0u, flag());
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, u32 self, u32 text)) 
 
         if (current != 0x25u && current != 0x23u) {
             // An ordinary character.
-            const u32 owner = layout();
+            const Ptr<Object_08A4F3CC> owner = layout();
             const u64 glyph = func_08A4F5C0(game, current);
             spill_glyph(game, scratch, glyph, frame.at(0x14u), true);
             if (func_08A4F3CC(game, owner, frame.at(0x14u), flag()) != 0u) return 0xFFFFFFFFu;
@@ -65,8 +66,8 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, u32 self, u32 text)) 
             position += word(game, length);
             put(game, layout() + 0x70u, next);
         } else if (next == 0x5Bu) {  // '['
-            const u32 bracket = word(game, cursor);
-            if (u8_at(game, bracket) == 0x43u) {
+            const Ptr<u8> bracket = word(game, cursor);
+            if (*bracket == 0x43u) {
                 put(game, cursor, bracket + 1u);
                 set_colour();
                 put(game, cursor, word(game, cursor) + 1u);
@@ -87,13 +88,13 @@ GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, u32 self, u32 text)) 
             next = read_code();
             put(game, layout() + 0x70u, next);
             position += word(game, length);
-            const u32 owner = layout();
+            const Ptr<Object_08A4F3CC> owner = layout();
             const u64 glyph = func_08A4F5C0(game, current);
             spill_glyph(game, scratch, glyph, frame.at(0xEu), false);
             if (func_08A4F3CC(game, owner, frame.at(0xEu), flag()) != 0u) return 0xFFFFFFFFu;
         } else {
             // The marker is an ordinary character; the next one is handled by the loop.
-            const u32 owner = layout();
+            const Ptr<Object_08A4F3CC> owner = layout();
             const u64 glyph = func_08A4F5C0(game, current);
             spill_glyph(game, scratch, glyph, frame.at(8u), true);
             if (func_08A4F3CC(game, owner, frame.at(8u), flag()) != 0u) return 0xFFFFFFFFu;

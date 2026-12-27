@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B3.hpp"
@@ -90,49 +95,49 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
 // 0x08BAC238 over the pair at 0x8E0/0x8E4 and frees 0x8E0, destroys the blocks at 0x60, 0x48, 0x38, 0x28 with 0x08909D98,
 // releases the holders at 0x5C, 0x24, 0x1C, 0x14, 0x0C and 0x04, and ends in 0x08B64654(sub). v0 = that last result; a null
 // sub-object returns without touching v0.
-GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, u32 a0)) {
-    const u32 sub = word(game, a0 + 0xCu);
+GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> a0)) {
+    const Ptr<Object_088737EC> sub = a0->fC;
     if (sub == 0u) return;
     Frame frame(game, 0x20u);
-    const u32 owner = word(game, sub + 0x68u);
+    const Ptr<Object_08AF8590> owner = sub->f60.f8[0u];
     if (owner != 0u) {
-        const u32 holder = word(game, sub + 0x20u);
+        const Ptr<Object_0889A5BC_nested> holder = sub->f20;
         if (holder != 0u) {
-            const u32 other = word(game, holder + 8u);
-            if (other != 0u && word(game, owner + 0x48u) == word(game, other + 0x48u)) put(game, owner + 0x48u, 0u);
+            const Ptr<Object_0889A5BC_inner> other = holder->f8;
+            if (other != 0u && owner->f48 == other->f48) owner->f48 = 0u;
         }
     }
     for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
         put(game, sub + offset, 0x08CC1730u);
         func_08AF20E8(game, sub + offset);
     }
-    put(game, sub + 0xB14u, 0x08CC22B0u);
-    func_08AF86DC(game, sub + 0xB14u);
-    put(game, sub + 0xB0Cu, 0x08CC2288u);
-    func_08AF86DC(game, sub + 0xB0Cu);
-    func_08BAC238(game, word(game, sub + 0x8E0u), word(game, sub + 0x8E4u));
-    const u32 table = word(game, sub + 0x8E0u);
+    sub->fB14.f0 = 0x08CC22B0u;
+    func_08AF86DC(game, address_of(sub->fB14.f0));
+    sub->fB0C.f0 = 0x08CC2288u;
+    func_08AF86DC(game, address_of(sub->fB0C.f0));
+    func_08BAC238(game, sub->f8E0.f0, sub->f8E0.f4);
+    const u32 table = sub->f8E0.f0;
     if (table != 0u) gt_libc_free(game, table);
-    func_08909D98(game, sub + 0x60u);
+    func_08909D98(game, address_of(sub->f60));
     release_holder(game, word(game, sub + 0x5Cu));
     for (u32 block = sub + 0x48u;; block -= 0x10u) {
         func_08909D98(game, block);
         if (block == sub + 0x38u) break;
     }
-    func_08909D98(game, sub + 0x28u);
-    release_holder(game, word(game, sub + 0x24u));
+    func_08909D98(game, address_of(sub->f28));
+    release_holder(game, sub->f24);
     release_holder(game, word(game, sub + 0x1Cu));
-    release_holder(game, word(game, sub + 0x14u));
-    release_holder(game, word(game, sub + 0xCu));
-    release_holder(game, word(game, sub + 4u));
+    release_holder(game, sub->f14.f0);
+    release_holder(game, sub->fC.f0);
+    release_holder(game, sub->f4);
     func_08B64654(game, sub);
 }
 
-GT_FUNCTION(0x08BDA004u, func_08BDA004, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BDA004u, func_08BDA004, Void, (Game &game, Ptr<Object_08BD0B30> self)) {
     destroy_chain_08BD_void(game, self, true);
 }
 
-GT_FUNCTION(0x08BE207Cu, func_08BE207C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE207Cu, func_08BE207C, Word, (Game &game, Ptr<Object_08BE079C_2> self)) {
     return destroy_chain_08BE(game, self);
 }
 

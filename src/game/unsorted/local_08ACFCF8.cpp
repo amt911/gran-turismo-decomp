@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AF.hpp"
@@ -69,37 +71,37 @@ void destroy_container(Game &game, u32 container) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     const Frame original_frame(game, 0x20u);
-    put(game, self, 0x08CD6B38u);
+    self->f0 = 0x08CD6B38u;
     func_08B1BFAC(game, self + 0x5F8u);
     func_08B1BFAC(game, self + 0x528u);
     func_08AFB0F8(game, self + 0x44Cu);
-    const u32 high = self + 0x2A4u;
+    const Ptr<Object_08AFA5C0> high = self + 0x2A4u;
     if (high != 0u && high != self + 0x44Cu) {
-                                                 u32 end = self + 0x44Cu;
+                                                 Ptr<Object_08AFA5C0> end = self + 0x44Cu;
                                                  u32 element = end;
                                                  bool more = true;
                                                  while (more) {
                                                      element -= 0xD4u;
-                                                     const u32 vtable = word(game, element);
-                                                     call_method(game, vtable, word(game, vtable), {element});
+                                                     const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+                                                     call_method(game, vtable, vtable->f0, {element});
                                                      more = element != high;
                                                  }
                                              }
-    const u32 low = self + 0xFCu;
+    const Ptr<Object_08AF4E9C> low = self + 0xFCu;
     if (low != 0u && self + 0x2A4u != low) {
-                                               u32 end = self + 0x2A4u;
+                                               Ptr<Object_08AFA5C0> end = self + 0x2A4u;
                                                u32 element = end;
                                                bool more = true;
                                                while (more) {
                                                    element -= 0xD4u;
-                                                   const u32 vtable = word(game, element);
-                                                   call_method(game, vtable, word(game, vtable), {element});
+                                                   const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+                                                   call_method(game, vtable, vtable->f0, {element});
                                                    more = element != low;
                                                }
                                            }
-    const u32 containers_begin = self + 0xB8u;
+    const Ptr<Object_08ACD7F4_1> containers_begin = address_of(self->fB8);
     const u32 containers_end = self + 0x88u;
     func_08B28DC4(game, containers_begin);
     if (containers_end != 0u && containers_end != containers_begin) {
@@ -111,7 +113,7 @@ GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, u32 self)) {
             container -= 0x18u;
         } while (marker != containers_end);
     }
-    return func_08ABCF2C(game, self);
+    return func_08ABCF2C(game, pointer_cast<Object_08ABCEB4>(self));
 }
 
 } // namespace gt::game

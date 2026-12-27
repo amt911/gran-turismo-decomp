@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -41,7 +42,7 @@ static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
 } // namespace
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08818A04u, func_08818A04, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08818A04u, func_08818A04, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08C98D6Cu);
     func_08B8850C(game, object, 0x08CF6F14u, 0x0881A6C4u);
@@ -62,7 +63,7 @@ GT_FUNCTION(0x08818A04u, func_08818A04, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08837BECu, func_08837BEC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08837BECu, func_08837BEC, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08C9BAB4u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08837A2Cu);
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08837BECu, func_08837BEC, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08839D78u, func_08839D78, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08839D78u, func_08839D78, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08C9BBF8u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x0883A344u);
@@ -100,7 +101,7 @@ GT_FUNCTION(0x08839D78u, func_08839D78, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x088429A0u, func_088429A0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088429A0u, func_088429A0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08C9C584u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08843330u);
@@ -129,7 +130,7 @@ GT_FUNCTION(0x088429A0u, func_088429A0, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x0884CDB8u, func_0884CDB8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0884CDB8u, func_0884CDB8, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     open_script_object(game, frame, object, 0x08C9D094u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x0884CB58u);
@@ -144,7 +145,7 @@ GT_FUNCTION(0x0884CDB8u, func_0884CDB8, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x0884E9D4u, func_0884E9D4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0884E9D4u, func_0884E9D4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08C9D198u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x0884F47Cu);
@@ -176,7 +177,7 @@ GT_FUNCTION(0x0884E9D4u, func_0884E9D4, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x089C7710u, func_089C7710, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089C7710u, func_089C7710, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CA63A0u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x089CA680u);
@@ -204,7 +205,7 @@ GT_FUNCTION(0x089C7710u, func_089C7710, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A24038u, func_08A24038, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A24038u, func_08A24038, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CAACE0u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A25258u);
@@ -228,7 +229,7 @@ GT_FUNCTION(0x08A24038u, func_08A24038, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A33D28u, func_08A33D28, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A33D28u, func_08A33D28, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CACCECu);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08C1B03Cu);
@@ -250,7 +251,7 @@ GT_FUNCTION(0x08A33D28u, func_08A33D28, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A35C30u, func_08A35C30, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A35C30u, func_08A35C30, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CACF04u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A36CECu);
@@ -276,7 +277,7 @@ GT_FUNCTION(0x08A35C30u, func_08A35C30, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A3D1D0u, func_08A3D1D0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A3D1D0u, func_08A3D1D0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CAD754u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A3D0A4u);
@@ -292,7 +293,7 @@ GT_FUNCTION(0x08A3D1D0u, func_08A3D1D0, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A42028u, func_08A42028, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A42028u, func_08A42028, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, 0x08CADBFCu);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A43248u);
@@ -310,7 +311,7 @@ GT_FUNCTION(0x08A42028u, func_08A42028, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A45188u, func_08A45188, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A45188u, func_08A45188, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     open_script_object(game, frame, object, 0x08CADE28u);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A4509Cu);
@@ -327,7 +328,7 @@ GT_FUNCTION(0x08A45188u, func_08A45188, Word, (Game &game, u32 object)) {
 }
 
 // Constructor of a script object: names it, then registers its callbacks on it. Returns what the last registration returns.
-GT_FUNCTION(0x08A58118u, func_08A58118, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A58118u, func_08A58118, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     open_script_object(game, frame, object, 0x08CAF7ECu);
     func_08B87108(game, object, 0x08CAF810u, 0x08A57BD4u);

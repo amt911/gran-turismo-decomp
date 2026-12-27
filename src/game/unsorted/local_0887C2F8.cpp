@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/0898.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/089F.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08B5.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -50,136 +59,136 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // halfword count at +0x366 is below 0x30, stores an entry's three words at object + 0x124 + 12 * count: a virtual +0x10
 // answer from a1, a1 itself and the value at *a2 (the count re-read each time), then answers count + 1 and bumps the
 // halfword. At the limit it answers 0.
-GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, u32 object, u32 argument1, u32 argument2)) {
+GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
     Frame frame(game, 0x20u);
-    const u32 index = sext(u16_at(game, object + 0x366u), 16);
+    const u32 index = sext(object->f366, 16);
     if (static_cast<s32>(index) >= 0x30) {
         return 0u;
     }
-    const u32 answer = call_pointer(game, word(game, word(game, argument1) + 0x10u), {argument1}).v0;
-    put(game, object + 0x124u + index * 12u, answer);
-    put(game, object + 0x128u + sext(u16_at(game, object + 0x366u), 16) * 12u, argument1);
-    put(game, object + 0x12Cu + sext(u16_at(game, object + 0x366u), 16) * 12u, word(game, argument2));
-    const u32 count = u16_at(game, object + 0x366u) + 1u;
-    put16(game, object + 0x366u, count);
+    const u32 answer = call_pointer(game, argument1->f0->f10, {argument1}).v0;
+    object->f124[index].f0 = answer;
+    object->f124[sext(object->f366, 16)].f4 = argument1;
+    object->f124[sext(object->f366, 16)].f8 = *argument2;
+    const u32 count = object->f366 + 1u;
+    object->f366 = count;
     return count;
 }
 
-GT_FUNCTION(0x08973898u, func_08973898, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08973898u, func_08973898, Void, (Game &game, Ptr<Object_08973898> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0xC4u, value);
+    self->fC4 = value;
 }
 
-GT_FUNCTION(0x08985238u, func_08985238, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08985238u, func_08985238, Void, (Game &game, Ptr<Object_08985238> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0x48u, value);
+    self->f48 = value;
 }
 
-GT_FUNCTION(0x0898D328u, func_0898D328, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0898D328u, func_0898D328, Word, (Game &game, Ptr<Object_0898D328> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x1E4u, value);
+    self->f1E4 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899942Cu, func_0899942C, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0899942Cu, func_0899942C, Word, (Game &game, Ptr<Object_0899942C> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x120u, value);
+    self->f120 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899A838u, func_0899A838, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0899A838u, func_0899A838, Word, (Game &game, Ptr<Object_0899A838> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x120u, value);
+    self->f120 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B5DCu, func_0899B5DC, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0899B5DCu, func_0899B5DC, Word, (Game &game, Ptr<Object_0899B5DC> self, u32 a1)) {
     const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
-    put16(game, self + 0x124u, value);
+    self->f124 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B690u, func_0899B690, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0899B690u, func_0899B690, Word, (Game &game, Ptr<Object_0899B690> self, u32 a1)) {
     const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
-    put16(game, self + 0x122u, value);
+    self->f122 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B744u, func_0899B744, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0899B744u, func_0899B744, Word, (Game &game, Ptr<Object_0899B744> self, u32 a1)) {
     const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
-    put16(game, self + 0x120u, value);
+    self->f120 = value;
     return value;
 }
 
-GT_FUNCTION(0x089D82C0u, func_089D82C0, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089D82C0u, func_089D82C0, Word, (Game &game, Ptr<Object_089D82C0> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x8u, value);
+    self->f8 = value;
     return value;
 }
 
-GT_FUNCTION(0x089DF7D4u, func_089DF7D4, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089DF7D4u, func_089DF7D4, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x144u, value);
+    self->f144 = value;
     return value;
 }
 
-GT_FUNCTION(0x089E44A4u, func_089E44A4, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089E44A4u, func_089E44A4, Void, (Game &game, Ptr<Object_089E44A4> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0x1E0u, value);
+    self->f1E0 = value;
 }
 
-GT_FUNCTION(0x089F0650u, func_089F0650, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089F0650u, func_089F0650, Void, (Game &game, Ptr<Object_089F0650> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0x24Cu, value);
+    self->f24C = value;
 }
 
-GT_FUNCTION(0x089F0704u, func_089F0704, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089F0704u, func_089F0704, Void, (Game &game, Ptr<Object_089F0704> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0x248u, value);
+    self->f248 = value;
 }
 
-GT_FUNCTION(0x089F086Cu, func_089F086C, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089F086Cu, func_089F086C, Word, (Game &game, Ptr<Object_089F086C> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x22Cu, value);
+    self->f22C = value;
     return value;
 }
 
-GT_FUNCTION(0x089F0920u, func_089F0920, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089F0920u, func_089F0920, Void, (Game &game, Ptr<Object_089F0920> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD9F0u);
-    put(game, self + 0x254u, value);
+    self->f254 = value;
 }
 
-GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 a1)) {
     const u32 value = extract_value(game, a1, 0x08CCD978u);
-    put(game, self + 0x20u, value);
+    self->f20 = value;
     return value;
 }
 
 // Transform setup of the object at a0: the four 16-bit fields +0x130/+0x132 (scaled by 16 and added to the words at
 // +0xAC/+0xAE) and +0x134/+0x136 become floats at +0x110..+0x124 through the constants at 0x08CB61E0..EC; flags |= 0x18
 // at +0x6C; +0x180/+0x184 cleared. Exit: v0 = 0x08CB0000, v1 = the flags, f0 = the last constant (as the original).
-GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, u32 self)) {
-    const float f136 = static_cast<float>(static_cast<s32>(sext(u16_at(game, self + 0x136u), 16)));
-    const float f134 = static_cast<float>(static_cast<s32>(sext(u16_at(game, self + 0x134u), 16)));
-    const u32 x = u16_at(game, self + 0xACu) + (sext(u16_at(game, self + 0x130u), 16) << 4);
-    const u32 y = u16_at(game, self + 0xAEu) + (sext(u16_at(game, self + 0x132u), 16) << 4);
+GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<Object_08B589A0> self)) {
+    const float f136 = static_cast<float>(static_cast<s32>(sext(self->f136, 16)));
+    const float f134 = static_cast<float>(static_cast<s32>(sext(self->f134, 16)));
+    const u32 x = u32(self->fAC) + (sext(self->f130, 16) << 4);
+    const u32 y = u32(self->fAE) + (sext(self->f132, 16) << 4);
     const float fx = static_cast<float>(static_cast<s32>(x));
     const float fy = static_cast<float>(static_cast<s32>(y));
     const float k0 = float_at(game, 0x08CB61E0u);
     const float k1 = float_at(game, 0x08CB61E4u);
     const float k2 = float_at(game, 0x08CB61E8u);
     const float k3 = float_at(game, 0x08CB61ECu);
-    const u32 flags = word(game, self + 0x6Cu) | 0x18u;
+    const u32 flags = self->f6C | 0x18u;
     const float f110 = hot::psp_mul(f134, k1);
-    put(game, self + 0x6Cu, flags);
-    put_float(game, self + 0x114u, hot::psp_mul(f136, k2));
-    put_float(game, self + 0x120u, hot::psp_mul(fx, k0) + f110);
-    put_float(game, self + 0x124u, hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1));
-    put_float(game, self + 0x174u, k3);
-    put_float(game, self + 0x110u, f110);
-    put_float(game, self + 0x170u, k3);
-    put(game, self + 0x180u, 0u);
-    put(game, self + 0x184u, 0u);
+    self->f6C = flags;
+    self->f114 = hot::psp_mul(f136, k2);
+    self->f120 = hot::psp_mul(fx, k0) + f110;
+    self->f124 = hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1);
+    self->f174 = k3;
+    self->f110 = f110;
+    self->f170 = k3;
+    self->f180 = 0u;
+    self->f184 = 0u;
 }
 
 } // namespace gt::game

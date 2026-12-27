@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0898.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -21,22 +23,22 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
 
 } // namespace
 
-GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, u32 self, u32 lookup)) {
+GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, Ptr<Object_08988264> self, Ptr<Object_08970758_1> lookup)) {
     constexpr u32 kText = 0x08CA3960u;
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     Frame frame(game, 0x40u);
-    func_08B88F44(game, frame.at(0x8u), self + 4u);
+    func_08B88F44(game, frame.at(0x8u), address_of(self->f4));
     func_08B85EB8(game, frame.at(0x4u), kText, frame.at(0x3u));
 
-    const u32 key = word(game, frame.at(0x8u));
-    const u32 text = word(game, frame.at(0x4u));
+    const Ptr<Object_08838DA8_1> key = word(game, frame.at(0x8u));
+    const Ptr<Object_08838DA8_1> text = word(game, frame.at(0x4u));
     const u32 key_length = word(game, key - 0xCu);
     const u32 text_length = word(game, text - 0xCu);
     put(game, frame.at(0xCu), key_length);
     put(game, frame.at(0x10u), text_length);
-    const u32 shorter = text_length < key_length ? frame.at(0x10u) : frame.at(0xCu);
+    const Ptr<Object_08988264_shorter> shorter = text_length < key_length ? frame.at(0x10u) : frame.at(0xCu);
     u32 difference = key_length - text_length;
-    const u32 compared = gt_libc_memcmp(game, key, text, word(game, shorter));
+    const u32 compared = gt_libc_memcmp(game, key, text, shorter->f0);
     if (compared != 0u) difference = compared;
     release(game, text, frame.at(0x2u));
     release(game, word(game, frame.at(0x8u)), frame.at(0x1u));
@@ -46,10 +48,10 @@ GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, u32 self, u32 lookup)
     func_08987A74(game, lookup, frame.at(0x14u));
     const u32 found = func_08987A74(game, lookup, frame.at(0x14u));
     if (found == 0x101u) {
-        const u32 entry = word(game, frame.at(0x14u));
-        const u32 dst = word(game, self + 0xCu);
+        const Ptr<s8> entry = word(game, frame.at(0x14u));
+        const Ptr<u16> dst = self->f4.f8;
         const u32 value = func_08985D80(game, entry);
-        put16(game, dst, value);
+        *dst = value;
     }
     func_0898682C(game, lookup, 1u);
     release(game, word(game, frame.at(0x14u)), frame.at(0x0u));

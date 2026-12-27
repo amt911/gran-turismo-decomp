@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -61,19 +62,19 @@ u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse
 
 } // namespace
 
-GT_FUNCTION(0x08C055B0u, func_08C055B0, Word, (Game &game, u32 self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C055B0u, func_08C055B0, Word, (Game &game, Ptr<Object_08C055B0> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08C2A6F4u, func_08C2A6F4, Void, (Game &game, u32 holder, u32 argument_value, u32 first_pair, u32 second_pair)) {
+GT_FUNCTION(0x08C2A6F4u, func_08C2A6F4, Void, (Game &game, Ptr<Object_08808D54> holder, Ptr<Object_08C2A6F4_1> argument_value, u32 first_pair, u32 second_pair)) {
     new_registered_object(game, holder, argument_value, first_pair, second_pair, 0x08CD4348u);
 }
 
-GT_FUNCTION(0x08C37704u, func_08C37704, Void, (Game &game, u32 holder, u32 argument_value, u32 first_pair, u32 second_pair)) {
+GT_FUNCTION(0x08C37704u, func_08C37704, Void, (Game &game, Ptr<Object_08808D54> holder, u32 argument_value, u32 first_pair, u32 second_pair)) {
     new_registered_object(game, holder, argument_value, first_pair, second_pair, 0x08CD56D8u);
 }
 
-GT_FUNCTION(0x08C3A5A8u, func_08C3A5A8, Word, (Game &game, u32 self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C3A5A8u, func_08C3A5A8, Word, (Game &game, Ptr<Object_08C055B0> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08C314D8u);
 }
 

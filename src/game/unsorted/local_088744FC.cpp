@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/088A.hpp"
@@ -16,7 +18,12 @@ using namespace structured;
 namespace {
 
 struct StaticObjectShape {
-    u32 vtable, size, initialiser, guard, object, object_vtable;
+    u32 vtable;
+    u32 size;
+    u32 initialiser;
+    u32 guard;
+    u32 object;
+    u32 object_vtable;
 };
 
 u32 static_object_constructor(Game &game, u32 self, const StaticObjectShape &shape) {
@@ -83,30 +90,30 @@ u32 lookup_then_apply(Game &game, u32 self, u32 a1, u32 kind) {
 
 // func_088744FC(this): the shape above with vtable 0x08CBFA98, a 28-byte block (func_08874338), guard 0x08D753C8, object 0x08D753D0 (vtable 0x08CBFAC0). v0 as the last instructions leave it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
-GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> a0)) {
     Frame frame(game, 0x10u);
     static_object_constructor(game, a0, {0x08CBFA98u, 0x1Cu, 0x08874338u, 0x08D753C8u, 0x08D753D0u, 0x08CBFAC0u});
 }
 
 // func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then func_088824F8(this, 0) as a tail call.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
-GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         Frame frame(game, 0x20u);
         static_object_constructor(game, self, {0x08CC1460u, 0x1980u, 0x08884314u, 0x08D75E38u, 0x08D75E40u, 0x08CC14C0u});
     }
-    func_088824F8(game, self, 0u);
+    func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
 }
 
-GT_FUNCTION(0x088A6494u, CarParameter_set_front_tire_category, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x088A6494u, CarParameter_set_front_tire_category, Word, (Game &game, Ptr<Object_088A6494> self, u32 a1)) {
     return lookup_then_apply(game, self, a1, 0x19u);
 }
 
-GT_FUNCTION(0x088A6508u, CarParameter_set_rear_tire_category, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x088A6508u, CarParameter_set_rear_tire_category, Word, (Game &game, Ptr<Object_088A6494> self, u32 a1)) {
     return lookup_then_apply(game, self, a1, 0x1Au);
 }
 
-GT_FUNCTION(0x08C40B9Cu, func_08C40B9C, Word, (Game &game, u32 tree, u32 a1, u32 key)) {
+GT_FUNCTION(0x08C40B9Cu, func_08C40B9C, Word, (Game &game, Ptr<Object_08AF92E8_2> tree, u32 a1, u32 key)) {
     return lookup_in_tree(game, tree, a1, key, 0x08C40B10u);
 }
 

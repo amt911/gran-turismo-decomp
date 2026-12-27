@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AD44B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
@@ -47,20 +49,20 @@ using namespace st_08AD44B4;
 
 // Refreshes the cached state of the object (a0) from the table record selected by the byte at +0x85 (object + 0x9C + 16 * byte);
 // nothing is written when the cached floats at +0xDC / +0xE0 and the bytes at +0xE4 / +0xE5 already match it.
-GT_FUNCTION(0x08AD44B4u, func_08AD44B4, Word, (Game &game, u32 self)) {
-    const u32 record = self + u8_at(game, self + 0x85u) * 16u + 0x9Cu;
-    const float wanted = static_cast<float>(s32_at(game, record + 4u));
-    const bool floats_match = float_at(game, self + 0xDCu) == wanted && float_at(game, self + 0xE0u) == float_at(game, record + 0xCu);
-    const u32 flag = u8_at(game, self + 0x84u);
-    if (floats_match && u8_at(game, self + 0xE4u) == word(game, record) && u8_at(game, self + 0xE5u) == flag) {
+GT_FUNCTION(0x08AD44B4u, func_08AD44B4, Word, (Game &game, Ptr<Object_08AD44B4> self)) {
+    const Ptr<Object_08AD45C4_pair_value> record = self + self->f85 * 16u + 0x9Cu;
+    const float wanted = static_cast<float>(signed_of(record->f4));
+    const bool floats_match = self->fDC == wanted && self->fE0 == record->fC;
+    const u32 flag = self->f84;
+    if (floats_match && u32(self->fE4) == record->f0 && u32(self->fE5) == flag) {
         return flag;
     }
-    put_float(game, self + 0xDCu, wanted);
-    put_float(game, self + 0xE0u, float_at(game, record + 0xCu));
-    const u32 state = word(game, record);
-    put(game, self + 0x80u, 0x08AD479Cu);
-    put8(game, self + 0xE4u, state);
-    put8(game, self + 0xE5u, flag);
+    self->fDC = wanted;
+    self->fE0 = record->fC;
+    const u32 state = record->f0;
+    self->f80 = 0x08AD479Cu;
+    self->fE4 = state;
+    self->fE5 = flag;
     return 0x08AD479Cu;
 }
 
@@ -69,29 +71,29 @@ GT_FUNCTION(0x08AD44B4u, func_08AD44B4, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first, u32 second, u32 third, u32 fourth)) {
     Frame frame(game, 0x10u);
     constexpr u32 kTable = 0x08D405D0u;
-    const u32 ring = word(game, kTable + 0x18u) + index * 16u;
+    const Ptr<Object_08AD9A04_ring> ring = word(game, kTable + 0x18u) + index * 16u;
     const u32 enabled = word(game, kTable + 0xCu);
     if (enabled == 0u) {
         func_08AD98F0(game, first, second, third, fourth);
         return;
     }
-    if (!(s32_at(game, ring + 4u) < s32_at(game, kTable + 0x1Cu))) {
+    if (!(signed_of(ring->f4) < s32_at(game, kTable + 0x1Cu))) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9085Cu, 0x58Cu, 0x08C90A34u);
         return;
     }
-    const u32 slot = word(game, ring) + word(game, ring + 8u) * 16u;
-    put(game, slot + 0xCu, fourth);
-    put(game, slot + 4u, second);
-    put(game, slot, first);
-    put(game, slot + 8u, third);
+    const Ptr<Object_08AD9A04_slot> slot = ring->f0 + ring->f8 * 16u;
+    slot->fC = fourth;
+    slot->f4 = second;
+    slot->f0 = first;
+    slot->f8 = third;
     func_08AEB808(game);
-    const s32 next = signed_of(word(game, ring + 8u) + 1u);
+    const s32 next = signed_of(ring->f8 + 1u);
     const s32 limit = s32_at(game, kTable + 0x1Cu);
     const u32 wrapped = static_cast<u32>(remainder(next, limit));
-    const u32 used = word(game, ring + 4u) + 1u;
-    put(game, ring + 4u, used);
-    put(game, ring + 8u, wrapped);
+    const u32 used = ring->f4 + 1u;
+    ring->f4 = used;
+    ring->f8 = wrapped;
     func_08AEB82C(game);
 }
 
@@ -99,11 +101,11 @@ GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first,
 // object are cleared with guest::memset.
 GT_FUNCTION(0x08AE2EB4u, func_08AE2EB4, Void, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 object = 0x08D40930u;
-    if (word(game, object) != 0u) {
-        func_08AD85C8(game, word(game, object + 0x24u));
-        func_08AD85C8(game, word(game, object + 0x3Cu));
-        gt_libc_memset(game, object, 0u, 0x48u);
+    const Ptr<Object_08AE2EB4_object> object = 0x08D40930u;
+    if (object->f0 != 0u) {
+        func_08AD85C8(game, object->f24);
+        func_08AD85C8(game, object->f3C);
+        gt_libc_memset(game, pointer_cast<u8>(object), 0u, 0x48u);
     }
 }
 

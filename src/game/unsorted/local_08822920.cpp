@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
@@ -175,7 +176,7 @@ GT_FUNCTION(0x08822920u, func_08822920, Void, (Game &game, u32 holder)) {
 // func_08828D74(holder): defines a script class (symbol 0x08C9A214; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x1C),
 // held at frame +0x78) with 7 attributes through func_08A535A4 (report 0x08C9A1A8 for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C9A28C), the class kept at 0x08CE2B3C and its handle released.
-GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, Ptr<u32> holder)) {
     Frame frame(game, 0xB0u);
     ClassBuilder builder(game, frame, frame.at(0x78u));
     builder.begin(0x38u, 0x08C9A214u, 0x1Cu, 0x3Cu);
@@ -200,13 +201,13 @@ GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, u32 holder)) {
     builder.define(0x44, 0x08C9A280u, 0x40, 0xFFFFFFFFu, 0x18u, [&] {
         builder.typed(0x38, 0x0, 0x08C9A244u, {{0x0, 0x08CB7B30u}}, 0x4, 0x40);
     });
-    builder.finish(word(game, holder), 0x08CE2B3Cu);
+    builder.finish(*holder, 0x08CE2B3Cu);
 }
 
 // func_08834670(holder): defines a script class (symbol 0x08C9B490; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x8),
 // held at frame +0x58) with 5 attributes through func_08A535A4 (report 0x08C9B1D4 for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B90 and its handle released.
-GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, Ptr<u32> holder)) {
     Frame frame(game, 0x90u);
     ClassBuilder builder(game, frame, frame.at(0x58u));
     builder.begin(0x28u, 0x08C9B490u, 0x8u, 0x2Cu);
@@ -225,7 +226,7 @@ GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, u32 holder)) {
     builder.define(0x34, 0x08C9B4E8u, 0x30, 0xFFFFFFFFu, 0x6u, [&] {
         builder.typed(0x38, 0x0, 0x08C9B4E0u, {{0x0, 0x08CB7F98u}}, 0x4, 0x30);
     });
-    builder.finish(word(game, holder), 0x08CE2B90u);
+    builder.finish(*holder, 0x08CE2B90u);
 }
 
 // func_08834A8C(holder): defines a script class (symbol 0x08C9B500; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x18),

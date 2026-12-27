@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AC1F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/08C3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -18,48 +21,48 @@ using namespace structured;
 // With a3 (the size) under 0x44 clears the two words at a0. Otherwise prepares a2 through 0x08AC1EAC when set, stores a2
 // at a0, takes a 0x14-byte block with vtable 0x08CD65C0 and a2 as its data, links it at a0 + 4 and calls 0x08B8E380 on
 // a0 + 4. Answers a0.
-GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, u32 self, u32 a1, u32 data, u32 size)) {
+GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> a1, Ptr<Object_0887D38C> data, u32 size)) {
     Frame frame(game, 0x10u);
     if (size < 0x44u) {
-        put(game, self, 0u);
-        put(game, self + 4u, 0u);
+        self->f0 = 0u;
+        self->f4 = 0u;
     } else {
         if (data != 0u) func_08AC1EAC(game, data, a1);
-        put(game, self, data);
-        const u32 answer = static_cast<u32>(func_08B62344(game, 0x14u));
-        const u32 block = answer;
-        put(game, block, 0x08CD65C0u);
-        put(game, block + 4u, 1u);
-        put(game, block + 8u, 1u);
-        put(game, block + 0xCu, data);
-        put(game, self + 4u, block);
+        self->f0 = data;
+        const Ptr<Object_08C3C850> answer = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_08C3C850> block = answer;
+        block->f0 = 0x08CD65C0u;
+        block->f4 = 1u;
+        block->f8 = 1u;
+        block->fC = data;
+        self->f4 = block;
         func_08B8E380(game, self + 4u, data, data, 1u);
     }
 }
 
 // When word(a0 + 4) is set, calls virtual +0x34 of the object word(a0) with a1 = word(a0 + 4), then virtual +0x38 of the
 // object word(a0) with a1 = word(a0 + 4), and clears word(a0 + 4). Either way clears the byte at a0 + 8.
-GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> self)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    const u32 pointer = word(game, self + 4u);
+    const u32 pointer = self->f4;
     result = pointer;
     if (pointer != 0u) {
-        const u32 object = word(game, self);
+        const u32 object = self->f0;
         call_virtual(game, object, 0x34u, {object, pointer}, {0.0f});
-        const u32 again = word(game, self);
-        result = call_virtual(game, again, 0x38u, {again, word(game, self + 4u)}).v0;
-        put(game, self + 4u, 0u);
+        const u32 again = self->f0;
+        result = call_virtual(game, again, 0x38u, {again, self->f4}).v0;
+        self->f4 = 0u;
     }
-    put8(game, self + 8u, 0u);
+    self->f8 = 0u;
     return result;
 }
 
 // Pumps up to `count` entries of the stream *self through 0x08C7A858, advancing the cursor at self+8 each time.
 // A negative stream or a non-positive answer gives 0; exhausting the count (or a non-positive count) gives 1.
-GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, u32 self, u32 count)) {
+GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> self, u32 count)) {
     Frame frame(game, 0x170u);
-    const u32 stream = word(game, self);
+    const u32 stream = self->f0;
     if (signed_of(stream) < 0) {
         return 0u;
     }
@@ -69,8 +72,8 @@ GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, u32 self, u32 count))
     }
     u32 done = 0u;
     for (;;) {
-        const u32 answer = call_address(game, 0x08C7A858u, {word(game, self), frame.at(0u)}).v0;
-        put(game, self + 8u, word(game, self + 8u) + 1u);
+        const u32 answer = call_address(game, 0x08C7A858u, {self->f0, frame.at(0u)}).v0;
+        self->f8 += 1u;
         ++done;
         if (signed_of(answer) <= 0) {
             return 0u;
@@ -107,7 +110,7 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
 }
 
 // Runs 0x08AC7140 on self (a0, with the other arguments as they came), then tail-calls 0x08B28DC4(self).
-GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> self)) {
     {
         Frame frame(game, 0x10u);
         func_08AC7140(game, self);
@@ -118,13 +121,13 @@ GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, u32 self)) {
 // (a0 = owner, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
 // available, otherwise takes an object under the heap lock, sets it up with the name and floats and returns it.
 GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
-            (Game &game, u32 owner, u32 name, u32 a2, float first_value, float stored_value, float second_value)) {
+            (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 a2, float first_value, float stored_value, float second_value)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x30u);
     if (name == 0u) {
         return 0u;
     }
-    u32 object = 0u;
+    Ptr<Object_08AC69F4> object = 0u;
     gt_libc_page_heap_heap_lock(game, 0x08CFFD30u);
     if (word(game, 0x08CFFD58u + 0x18u) != 0u) {
         object = func_08B2B7D8(game, 0x08CFFD58u);
@@ -134,11 +137,11 @@ GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
     if (object == 0u) {
         return 0u;
     }
-    put(game, object, owner);
+    object->f0 = owner;
     func_08B7C830(game, object + 0x34u, name, 0x3FFu);
     func_08AC75F8(game, object, first_value);
-    put_float(game, object + 0x550u, stored_value);
-    put8(game, object + 0x564u, flag);
+    object->f438.f20.fF8.f0 = std::bit_cast<u32>(stored_value);
+    object->f438.f20.fF8.f14 = flag;
     func_08AC69F4(game, object, second_value);
     func_08AC7F94(game, object);
     return object;

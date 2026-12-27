@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08825C00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
@@ -40,65 +43,65 @@ using namespace st_08825C00_r2001;
 // result (a0), count (a2), source (a3), values (t0). With a positive count reads the four float children of the
 // source's array into values+0xC..+0x18 (0 for a missing fourth); otherwise creates four float holders and assigns
 // them to the array's children and to result.
-GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 count, u32 source, u32 values)) {
+GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 count, Ptr<Object_0881E0AC_3> source, Ptr<Object_088362AC_4> values)) {
     Frame frame(game, 0x40u);
     const u32 holder = frame.at(0x10u);
     if (count > 0) {
         func_08A98674(game, holder, source);
         const auto read_child = [&](u32 offset) {
-            const u32 array = word(game, holder);
-            const u32 child = word(game, word(game, array + 0x14u) + offset);
+            const Ptr<Object_088362AC_array> array = word(game, holder);
+            const Ptr<Object_088362AC_child> child = word(game, array->f14 + offset);
             if (child == 0u) gt_core_null_object_check(game);
-            const u32 method = word(game, word(game, child) + 0x54u);
+            const u32 method = child->f0->f54;
             low_word_before(game, method);
             return call_pointer(game, method, {child}).f0;
         };
-        put_float(game, values + 0xCu, read_child(0u));
-        put_float(game, values + 0x10u, read_child(4u));
-        put_float(game, values + 0x14u, read_child(8u));
-        const u32 array = word(game, holder);
+        values->fC = read_child(0u);
+        values->f10 = read_child(4u);
+        values->f14 = read_child(8u);
+        const Ptr<Object_088362AC_array_v2> array = word(game, holder);
         if (array == 0u) gt_core_null_object_check(game);
-        const u32 first = word(game, array + 0x14u);
-        const u32 last = word(game, array + 0x18u);
+        const u32 first = array->f14;
+        const u32 last = array->f18;
         float fourth = 0.0f;
         const bool too_short = static_cast<u32>(signed_of(last - first) >> 2) < 4u;
         if (!too_short) fourth = read_child(0xCu);
-        put_float(game, values + 0x18u, fourth);
+        values->f18 = fourth;
         return gt_core_holder_destroy(game, holder);
     }
     func_08A98C1C(game, holder, 4u);
-    const auto assign = [&](u32 target, u32 temporary) {
-        if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
+    const auto assign = [&](u32 target, Ptr<Object_08808608> temporary) {
+        if (target != temporary) gt_core_holder_reset(game, target, temporary->f0[0u]);
         gt_core_holder_destroy(game, temporary);
     };
     const auto make = [&](u32 temporary, float value) {
         adhoc_new_float_object(game, temporary, value);
     };
     {
-        const u32 array = word(game, holder);
-        const float value = float_at(game, values + 0xCu);
-        const u32 target = word(game, array + 0x14u);
+        const Ptr<Object_088362AC_array_v3> array = word(game, holder);
+        const float value = values->fC;
+        const u32 target = array->f14;
         make(frame.at(0xCu), value);
         assign(target, frame.at(0xCu));
     }
     {
-        const u32 array = word(game, holder);
-        const float value = float_at(game, values + 0x10u);
-        const u32 target = word(game, array + 0x14u) + 4u;
+        const Ptr<Object_088362AC_array_v4> array = word(game, holder);
+        const float value = values->f10;
+        const u32 target = array->f14 + 4u;
         make(frame.at(0x8u), value);
         assign(target, frame.at(0x8u));
     }
     {
-        const u32 array = word(game, holder);
-        const float value = float_at(game, values + 0x14u);
-        const u32 target = word(game, array + 0x14u) + 8u;
+        const Ptr<Object_088362AC_array_v5> array = word(game, holder);
+        const float value = values->f14;
+        const u32 target = array->f14 + 8u;
         make(frame.at(0x4u), value);
         assign(target, frame.at(0x4u));
     }
     {
-        const u32 array = word(game, holder);
-        const float value = float_at(game, values + 0x18u);
-        const u32 target = word(game, array + 0x14u) + 0xCu;
+        const Ptr<Object_088362AC_array_v6> array = word(game, holder);
+        const float value = values->f18;
+        const u32 target = array->f14 + 0xCu;
         make(frame.at(0x0u), value);
         assign(target, frame.at(0x0u));
     }
@@ -107,7 +110,7 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
 }
 
 // With a positive count, puts in `target` a new list of the car labels whose maker matches the one given by the object in `*slot`.
-GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, u32 target, s32 argument_count, u32 slot)) {
+GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, u32 target, s32 argument_count, Ptr<Object_0883FD7C_2> slot)) {
     Frame frame(game, 0x250u);
     if (argument_count <= 0) return;
     put(game, frame.at(0x210u), target);
@@ -120,7 +123,7 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
     const u32 record = frame.at(0x90u);
     func_08A98A70(game, list);
     func_0893600C(game, record);
-    const u32 maker_object = word(game, slot);
+    const u32 maker_object = slot->f0;
     if (maker_object == 0u) gt_core_null_object_check(game);
     const u32 maker = call_virtual(game, maker_object, 0x3Cu, {maker_object}).v0;
     const s32 count = signed_of(SpecDB_get_car_label_count(game));
@@ -128,20 +131,20 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
         func_0893119C(game, static_cast<u32>(index), label, 0x80u);
         func_08935B88(game, record, label);
         if (func_08935C2C(game, record) != maker) continue;
-        const u32 entries = word(game, list);
+        const Ptr<Object_0883FD7C_entries> entries = word(game, list);
         if (entries == 0u) gt_core_null_object_check(game);
         func_08B85EB8(game, name, label, allocator);
-        const u32 vector = entries + 0x14u;
+        const Ptr<Object_08B8A03C> vector = address_of(entries->f14);
         func_08A6D2D4(game, item, name);
-        u32 end = word(game, vector + 4u);
-        if (end == word(game, vector + 8u)) {
-            func_08B8A03C(game, vector, word(game, entries + 0x18u), item);
+        Ptr<Object_08B859C4_1> end = vector->f4;
+        if (end == vector->f8) {
+            func_08B8A03C(game, vector, entries->f14.f4, item);
         } else {
             if (end != 0u) {
                 func_08A76ABC(game, end, item);
-                end = word(game, vector + 4u);
+                end = vector->f4;
             }
-            put(game, vector + 4u, end + 4u);
+            vector->f4 = end + 4u;
         }
         gt_core_holder_destroy(game, item);
         const u32 characters = word(game, name);

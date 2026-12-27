@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -22,7 +23,7 @@ u32 run_while_flag_and_take(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACC640u, func_08ACC640, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACC640u, func_08ACC640, Word, (Game &game, Ptr<Object_08ACB30C> self)) {
     return run_while_flag_and_take(game, self);
 }
 

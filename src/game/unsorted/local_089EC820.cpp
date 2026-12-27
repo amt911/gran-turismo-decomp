@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0898.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -37,10 +40,10 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
 
 // Indented printf of the log `self` with `format` and the variadic arguments after it: at a line start it first writes +0x20 tabs;
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
-GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, u32 self, u32 format)) {
+GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, Ptr<u8> format)) {
     Frame frame(game, 0x250u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
-    const u32 line_start = u8_at(game, self + 0x24u);
+    const u32 line_start = self->f24;
     const u32 variadic = frame.at(0x238u);
     for (u32 n = 2u; n < 8u; ++n) put(game, variadic + 4u * (n - 2u), later_argument(game, n));
     VisibleRegisters visible(game);
@@ -48,20 +51,20 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, u32 self, u32 format)
     visible.set(1u, self);
     if (line_start != 0u) {
         visible.set(2u, 0u);
-        if (s32_at(game, self + 0x20u) > 0) {
+        if (self->f20 > 0) {
             visible.set(4u, 0x08CA0000u);
             s32 tabs = 0;
             bool more = true;
             while (more) {
-                const u32 stream = word(game, self + 0x10u);
+                const Ptr<Object_08A71AB8> stream = self->f10;
                 visible.set(0u, stream);
                 ++tabs;
                 visible.set(2u, static_cast<u32>(tabs));
                 if (stream == 0u) gt_core_null_object_check(game);
                 func_08A71AB8(game, stream, 9u);
-                const u32 written = word(game, self + 0x28u) + 1u;
-                more = tabs < s32_at(game, self + 0x20u);
-                put(game, self + 0x28u, written);
+                const u32 written = self->f28 + 1u;
+                more = tabs < self->f20;
+                self->f28 = written;
             }
         }
     }
@@ -69,47 +72,47 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, u32 self, u32 format)
     visible.set(4u, text);
     put(game, frame.at(0u), variadic);
     const u32 length = gt_libc_vsnprintf(game, text, 0x200u, format, variadic);
-    const u32 stream = word(game, self + 0x10u);
+    const Ptr<Object_08A71AB8> stream = self->f10;
     visible.set(0u, stream);
     visible.set(2u, length);
     if (stream == 0u) gt_core_null_object_check(game);
     call_virtual(game, stream, 0x10Cu, {stream, text, length});
-    put(game, self + 0x28u, length + word(game, self + 0x28u));
+    self->f28 = length + self->f28;
     const u32 end = format + gt_libc_strlen(game, format);
-    put8(game, self + 0x24u, s8_at(game, end - 1u) == '\n' ? 1u : 0u);
+    self->f24 = s8_at(game, end - 1u) == '\n' ? 1u : 0u;
     return end;
 }
 
 // When the virtual +0x160 of the +0x14 object holds: self's virtual +0x88 with the result of the virtual +0x4C of the object held by `holder`,
 // and `x`. Else, when the +0x14 object's virtual +0x164 holds: self's virtual +0xA0(holder, x).
-GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, u32 self, u32 holder, u32 x)) {
+GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56CD8_1> holder, u32 x)) {
     Frame frame(game, 0x20u);
     const Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x10u}, {16u, 0x0u}});
     u32 target = 0u;
-    u32 first = holder;
+    Ptr<Object_08A56CD8_1> first = holder;
     {
         VisibleRegisters visible(game);
         visible.set(3u, x);
         visible.set(2u, holder);
-        u32 object = word(game, self + 0x14u);
+        Ptr<Object_08A56358_result> object = self->f14.f0[0u];
         visible.set(0u, object);
         visible.set(1u, self);
         if (object == 0u) gt_core_null_object_check(game);
         if (call_virtual(game, object, 0x160u, {object}).v0 != 0u) {
-            const u32 source = word(game, holder);
-            target = word(game, word(game, self) + 0x88u);
+            const u32 source = holder->f0;
+            target = self->f0->f88;
             visible.set(0u, source);
             visible.set(2u, target);
             if (source == 0u) gt_core_null_object_check(game);
             first = call_virtual(game, source, 0x4Cu, {source}).v0;
         } else {
-            object = word(game, self + 0x14u);
+            object = self->f14.f0[0u];
             visible.set(0u, object);
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x164u, {object}).v0 == 0u) return;
-            const u32 table = word(game, self);
+            const Ptr<Object_08A56CD8_table> table = self->f0;
             low_word_before(game, table);
-            target = word(game, table + 0xA0u);
+            target = table->fA0;
         }
     }
     frame.close();
@@ -118,12 +121,12 @@ GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, u32 self, u32 holder,
 
 // Fills a stack table for `self` with func_08ADE328 and passes it, with `arg`, to func_08ADFD8C.
 GT_FUNCTION(0x08ADFE20u, func_08ADFE20, Void, (Game &game, u32 self, u32 arg)) {
-    fill_stack_table(game, self, arg, func_08ADE328);
+    fill_stack_table(game, self, arg, with_words<func_08ADE328>);
 }
 
 // Fills a stack table for `self` with func_08ADE4AC and passes it, with `arg`, to func_08ADFD8C.
 GT_FUNCTION(0x08ADFF74u, func_08ADFF74, Void, (Game &game, u32 self, u32 arg)) {
-    fill_stack_table(game, self, arg, func_08ADE4AC);
+    fill_stack_table(game, self, arg, with_words<func_08ADE4AC>);
 }
 
 } // namespace gt::game

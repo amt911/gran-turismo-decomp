@@ -40,12 +40,12 @@ void call_bound_with_query(Game &game, u32 source, u32 count, u32 argument, u32 
 
 // Calls the bound member in `holder` on the object built from `source`, with what func_08A6BF80 answers for the object made from `argument`.
 GT_FUNCTION(0x08C196F4u, func_08C196F4, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
-    call_bound_with_query(game, source, count, argument, holder, func_08A23C8C, func_08A6C410, func_08A6BF80);
+    call_bound_with_query(game, source, count, argument, holder, with_words<func_08A23C8C>, with_words<func_08A6C410>, func_08A6BF80);
 }
 
 // Calls the bound member in `holder` on the object built from `source`, with what func_08A855E8 answers for the object made from `argument`.
 GT_FUNCTION(0x08C1AE00u, func_08C1AE00, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
-    call_bound_with_query(game, source, count, argument, holder, func_08A33604, func_08A85940, func_08A855E8);
+    call_bound_with_query(game, source, count, argument, holder, with_words<func_08A33604>, with_words<func_08A85940>, with_words<func_08A855E8>);
 }
 
 } // namespace gt::game

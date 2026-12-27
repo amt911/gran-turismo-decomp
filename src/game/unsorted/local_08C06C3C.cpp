@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -45,7 +46,7 @@ void make_holder_spilled(Game &game, u32 self, u32 text, u32 pair_value, u32 thi
 
 } // namespace
 
-GT_FUNCTION(0x08C06C3Cu, func_08C06C3C, Void, (Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C06C3Cu, func_08C06C3C, Void, (Game &game, u32 self, Ptr<u8> text, Ptr<Object_08C06C3C_2> pair_value, Ptr<Object_08C06C3C_3> third, Ptr<Object_08C06C3C_4> fourth)) {
     make_holder_spilled(game, self, text, pair_value, third, fourth, 0x08CCF6A0u);
 }
 

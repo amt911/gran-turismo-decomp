@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089EDED0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,13 +23,13 @@ GT_FUNCTION(0x089EDED0u, func_089EDED0, Void, (Game &game)) {
 }
 
 // Calls 0x08C0B2D8 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
-GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<Object_089EDA30> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C0B2D8(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);
+        if (answer->f14 != 0u) return answer;
     }
-    return func_089E2EE4(game, self);
+    return func_089E2EE4(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 // Tail-calls 0x089EF278 with the word at 0x08CF57E4 (the base 0x08CF0000 stays in v0 as the asm leaves it).
@@ -51,20 +55,20 @@ GT_FUNCTION(0x089F1AE0u, func_089F1AE0, Word, (Game &game)) {
 // Fills self's eight string slots self[0x24C..0x268] with fresh func_089E4C14(&temporary, 0x08CF6ED8) values, each stored via
 // 0x08A5BAD8 and the temporary destroyed with 0x08A5B9EC, then calls 0x089E1F4C(self, other).
 // When other is non-null, copies its eight strings at 0x22C..0x248 (0x08B855E0) and the floats at 0x26C/0x270.
-GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_0896E9F4_1> other)) {
     Frame frame(game, 0x40u);
     for (u32 i = 0u; i != 8u; ++i) {
         const u32 temporary = frame.at(0x1Cu - 4u * i);
-        const u32 slot = self + 0x24Cu + 4u * i;
+        const Ptr<Object_089F3108_slot> slot = address_of(self->f24C[i]);
         func_089E4C14(game, temporary, 0x08CF6ED8u);
-        if (slot != temporary) gt_core_holder_reset(game, slot, word(game, temporary));
+        if (slot != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temporary));
         gt_core_holder_destroy(game, temporary);
     }
-    func_089E1F4C(game, self, other);
+    func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), other);
     if (other == 0u) return;
     for (u32 offset = 0x22Cu; offset != 0x24Cu; offset += 4u) func_08B855E0(game, self + offset, other + offset);
-    const float high = float_at(game, other + 0x270u);
-    const float low = float_at(game, other + 0x26Cu);
+    const float high = float_of(other->f264.f0[0u].fC);
+    const float low = float_of(other->f264.f0[0u].f8);
     put_float(game, self + 0x270u, high);
     put_float(game, self + 0x26Cu, low);
 }
@@ -75,13 +79,13 @@ GT_FUNCTION(0x089F4500u, func_089F4500, Word, (Game &game)) {
 }
 
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
-GT_FUNCTION(0x089F4640u, func_089F4640, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089F4640u, func_089F4640, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C0B478(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_089F4640_answer> answer = func_08C0B478(game);
+        if (answer->f14 != 0u) return answer;
     }
-    return func_089E2EE4(game, self);
+    return func_089E2EE4(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 // Tail-calls 0x089F54AC with (1, 0xFFFF).

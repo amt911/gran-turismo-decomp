@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B2811C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -56,17 +60,17 @@ using namespace st_08B2811C;
 GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
     u32 result;
     if (hi == 0u) {
-        const u32 table = 0x08C93A00u;
-        if (lo < word(game, table + 0x14u)) {
+        const Ptr<Object_08B29070_table> table = 0x08C93A00u;
+        if (lo < table->f14) {
             if (lo < 100u) result = lo >= 10u ? 1u : 0u;
             else if (lo >= 10000u) result = 4u;
             else result = lo >= 1000u ? 3u : 2u;
-        } else if (lo < word(game, table + 0x1Cu)) {
-            result = lo >= word(game, table + 0x18u) ? 6u : 5u;
-        } else if (lo >= word(game, table + 0x24u)) {
+        } else if (lo < table->f1C) {
+            result = lo >= table->f18 ? 6u : 5u;
+        } else if (lo >= table->f24) {
             result = 9u;
         } else {
-            result = lo >= word(game, table + 0x20u) ? 8u : 7u;
+            result = lo >= table->f20 ? 8u : 7u;
         }
     } else if (below_pair_856(game, hi, lo, 0x70u)) {
         if (!below_pair_856(game, hi, lo, 0x60u)) result = below_pair_856(game, hi, lo, 0x68u) ? 0xCu : 0xDu;
@@ -82,26 +86,26 @@ GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
 }
 
 // CRC a0 updated over the a2 bytes at a1, most significant byte first (table at 0x08CD9E88).
-GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, Ptr<u8> a1, u32 a2)) {
     const u32 end = a1 + a2;
     for (u32 cursor = a1; cursor != end; ++cursor) {
-        crc = word(game, 0x08CD9E88u + (u8_at(game, cursor) ^ (crc >> 24)) * 4u) ^ (crc << 8);
+        crc = word(game, 0x08CD9E88u + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
     }
     return crc;
 }
 
 // Forwards its second and third arguments to the allocator core (memalign).
-GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, u32, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 a1, u32 a2)) {
     return static_cast<u32>(gt_libc_memalign(game, a1, a2));
 }
 
 // Sets the vtable of object a0 and pushes its link at +4 onto the list headed at 0x08D773F4.
-GT_FUNCTION(0x08B2B3F8u, func_08B2B3F8, Void, (Game &game, u32 object)) {
-    put(game, object, 0x08CDA6C0u);
-    const u32 link = object + 4u;
+GT_FUNCTION(0x08B2B3F8u, func_08B2B3F8, Void, (Game &game, Ptr<Object_08B2B080> object)) {
+    object->f0 = 0x08CDA6C0u;
+    const Ptr<Object_08B2B3F8_link> link = address_of(object->f4);
     const u32 head = word(game, 0x08D773F4u);
-    put(game, link + 4u, object);
-    put(game, object + 4u, head);
+    link->f4 = object;
+    object->f4.f0 = head;
     put(game, 0x08D773F4u, link);
 }
 
@@ -116,76 +120,76 @@ GT_FUNCTION(0x08B2B484u, func_08B2B484, Void, (Game &game)) {
 }
 
 // Pops the head of the free list of pool a0 (head +0x10, used count +0x14, free count +0x18) and returns it.
-GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, u32 list)) {
-    const u32 head = word(game, list + 0x10u);
-    const u32 free_count = word(game, list + 0x18u);
-    const u32 used_count = word(game, list + 0x14u);
-    const u32 next = word(game, head);
-    put(game, list + 0x14u, used_count + 1u);
-    put(game, list + 0x10u, next);
-    put(game, list + 0x18u, free_count - 1u);
+GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, Ptr<Object_08AD6334> list)) {
+    const Ptr<Object_08B2B800_1> head = list->f10;
+    const u32 free_count = list->f18;
+    const u32 used_count = list->f14;
+    const Ptr<Object_08B2B800_1> next = head->f0;
+    list->f14 = used_count + 1u;
+    list->f10 = next;
+    list->f18 = free_count - 1u;
     return head;
 }
 
 // Clears the byte map a1 of pool a0 (+0x14 plus +0x18 entries), then sets the byte of each node in the list at +0x10,
 // at the index the pool's virtual +0x10 gives for the node.
-GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, u32 pool, u32 map)) {
+GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> pool, Ptr<u8> map)) {
     Frame frame(game, 0x20u);
-    const u32 total = word(game, pool + 0x18u) + word(game, pool + 0x14u);
+    const u32 total = pool->f18 + pool->f14;
     if (total != 0u) {
         u32 index = 0u;
         do {
-            put8(game, map + index, 0u);
+            map[index] = 0u;
             ++index;
-        } while (index < word(game, pool + 0x14u) + word(game, pool + 0x18u));
+        } while (index < pool->f14 + pool->f18);
     }
-    u32 node = word(game, pool + 0x10u);
+    Ptr<Object_08B2B828_node> node = pool->f10;
     while (node != 0u) {
-        const u32 slot = call_virtual(game, pool, 0x10u, {pool, node}).v0;
+        const Ptr<u8> slot = call_virtual(game, pool, 0x10u, {pool, node}).v0;
         put8(game, slot + map, 1u);
-        node = word(game, node);
+        node = node->f0;
     }
 }
 
 // If the block that follows header a1 (at a1 + 4 + size, size = word(a1) without its low two bits) is a2, a1 takes it
 // in: the size grows and word +4 is taken from it. Returns a1 then, else 0.
-GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, u32, u32 block, u32 a2)) {
-    const u32 size = word(game, block);
-    const u32 next = block + 4u + (size & ~3u);
+GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, Ptr<Object_08B2B918>, Ptr<Object_08B2BEE0_1> block, Ptr<Object_08B2BEE0_1> a2)) {
+    const u32 size = block->f0;
+    const Ptr<Object_08B2BEE0_next> next = block + 4u + (size & ~3u);
     if (next != a2) {
         return 0u;
     }
-    const u32 next_size = word(game, next);
-    const u32 next_link = word(game, next + 4u);
-    put(game, block, size + next_size + 4u);
-    put(game, block + 4u, next_link);
+    const u32 next_size = next->f0;
+    const Ptr<Object_08B2BEE0_1> next_link = next->f4;
+    block->f0 = size + next_size + 4u;
+    block->f4 = next_link;
     return block;
 }
 
 // Inserts free block a1 into the address-ordered list of heap a0 (head +0x38, next at +4), then merges it with its
 // neighbours through 0x08B2BEE0.
-GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, u32 heap, u32 block)) {
+GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, Ptr<Object_08B2B918> heap, Ptr<Object_08B2BEE0_1> block)) {
     u32 following;
     u32 merged;
     {
         Frame frame(game, 0x10u);
-        u32 previous = 0u;
-        following = word(game, heap + 0x38u);
+        Ptr<Object_08B2BEE0_1> previous = 0u;
+        following = heap->f0.f28.f10;
         if (following != 0u && block >= following) {
-            u32 next = word(game, following + 4u);
+            Ptr<Object_08B2BEE0_1> next = Ptr<Object_08B2BEE0_1>(following)->f4;
             while (next != 0u && block >= next) {
                 following = next;
-                next = word(game, next + 4u);
+                next = next->f4;
             }
             previous = following;
             following = next;
         }
-        put(game, block + 4u, following);
+        block->f4 = following;
         if (previous == 0u) {
-            put(game, heap + 0x38u, block);
+            heap->f0.f28.f10 = pointer_cast<Object_08B34748_answer>(block);
             merged = block;
         } else {
-            put(game, previous + 4u, block);
+            previous->f4 = block;
             merged = func_08B2BEE0(game, heap, previous, block);
         }
         if (merged == 0u) return;
@@ -195,40 +199,40 @@ GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, u32 heap, u32 block))
 
 // Allocates a1 bytes (rounded up to 4, plus 0xC of header) from heap a0 under its lock. Returns the address placed,
 // or 0 when there is no room; +0x34 is the count of free bytes.
-GT_FUNCTION(0x08B2BFDCu, func_08B2BFDC, Word, (Game &game, u32 heap, u32 request)) {
+GT_FUNCTION(0x08B2BFDCu, func_08B2BFDC, Word, (Game &game, Ptr<Object_08B2B918> heap, u32 request)) {
     Frame frame(game, 0x20u);
     u32 result = 0u;
     const u32 rounded = (request + 3u) & ~3u;
     gt_libc_page_heap_heap_lock(game, heap);
     const u32 need = rounded + 0xCu;
-    const u32 free_bytes = word(game, heap + 0x34u);
+    const u32 free_bytes = heap->f0.f28.fC;
     if (free_bytes >= need) {
-        put(game, heap + 0x34u, free_bytes - need);
+        heap->f0.f28.fC = free_bytes - need;
         if (signed_of(func_08B2BA24(game, heap)) < 8) {
             func_08B2BC5C(game, heap);
             if (signed_of(func_08B2BA24(game, heap)) < 8) {
-                put(game, heap + 0x34u, need + word(game, heap + 0x34u));
+                heap->f0.f28.fC = need + heap->f0.f28.fC;
                 gt_libc_page_heap_heap_unlock(game, heap);
                 return 0u;
             }
         }
-        u32 entry = func_08B2BA7C(game, heap);
-        result = word(game, entry);
-        u32 placed = func_08B2BE68(game, heap, rounded);
+        Ptr<Object_08B2BA34_1> entry = func_08B2BA7C(game, heap);
+        result = entry->f0;
+        Ptr<Object_08B2BEE0_1> placed = func_08B2BE68(game, heap, rounded);
         if (placed == 0u) {
             func_08B2BC5C(game, heap);
-            const u32 table = word(game, heap + 0x44u);
+            const Ptr<Object_08B2B9BC_entries> table = heap->f0.f28.f1C;
             const u32 index = func_08B2B9BC(game, heap, result);
-            entry = table + index * 8u;
+            entry = address_of(table->f0[index]);
             placed = func_08B2BE68(game, heap, rounded);
             if (placed == 0u) {
                 func_08B2BA34(game, heap, entry);
-                put(game, heap + 0x34u, need + word(game, heap + 0x34u));
+                heap->f0.f28.fC = need + heap->f0.f28.fC;
                 gt_libc_page_heap_heap_unlock(game, heap);
                 return 0u;
             }
         }
-        put(game, entry + 4u, placed);
+        entry->f4 = placed;
     }
     gt_libc_page_heap_heap_unlock(game, heap);
     return result;

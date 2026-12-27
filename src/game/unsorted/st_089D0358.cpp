@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089D0358 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089D.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
@@ -16,26 +18,26 @@ namespace gt::game {
 using namespace structured;
 
 // Asks 0x08C03524 for an object and, while its field_14 is zero, hands self on to 0x089959D4.
-GT_FUNCTION(0x089D0358u, func_089D0358, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089D0358u, func_089D0358, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 object = func_08C03524(game);
-        if (word(game, object + 0x14u) != 0u) return object;
+        const Ptr<Object_089D0358_object> object = func_08C03524(game);
+        if (object->f14 != 0u) return object;
     }
-    return func_089959D4(game, self);
+    return func_089959D4(game, pointer_cast<Object_08994FD4>(self));
 }
 
 // (destination, unused, mode, source handle): mode 0 assigns destination a new float object made from the float at +0x138 of the
 // object from 0x089CD62C; mode 1 stores two virtual +0x54 results of the source object at +0x138 and +0x13C of that object.
-GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 a1, u32 mode, u32 source)) {
+GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_089D15E0_3> source)) {
     Frame frame(game, 0x30u);
     const u32 temporary = frame.at(0u);
     const u32 holder = frame.at(4u);
     if (mode == 0u) {
         func_089CD62C(game, holder, a1);
-        const u32 object = word(game, holder);
+        const Ptr<Object_089D15E0_object> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        adhoc_new_float_object(game, temporary, float_at(game, object + 0x138u));
+        adhoc_new_float_object(game, temporary, object->f138);
         const u32 created = word(game, temporary);
         if (destination != temporary) gt_core_holder_reset(game, destination, created);
         gt_core_holder_destroy(game, temporary);
@@ -48,9 +50,9 @@ GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 
     for (u32 offset = 0x138u; offset <= 0x13Cu; offset += 4u) {
         const u32 owner = word(game, holder);
         if (owner == 0u) gt_core_null_object_check(game);
-        const u32 object = word(game, source);
+        const Ptr<Object_089D15E0_object_v2> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = word(game, word(game, object) + 0x54u);
+        const u32 method = object->f0->f54;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {object}).f0;
         put_float(game, owner + offset, value);
@@ -106,11 +108,11 @@ GT_FUNCTION(0x089D60F4u, func_089D60F4, Word, (Game &game, u32 target, u32 key))
     const u32 node_slot = frame.at(4u);
     const u32 second = frame.at(8u);
     func_089D5DF4(game, first, key);
-    const u32 value = word(game, first);
+    const Ptr<Object_089D60F4_value> value = word(game, first);
     if (value == 0u) gt_core_null_object_check(game);
-    u32 node = word(game, value + 0x24u);
+    Ptr<Object_089D60F4_node> node = value->f24;
     if (node != 0u) {
-        const u32 field_4 = word(game, node + 4u);
+        const u32 field_4 = node->f4;
         if (field_4 == 0u) node = 0u;
     }
     put(game, node_slot, node);

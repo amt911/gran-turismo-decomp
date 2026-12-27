@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/088B.hpp"
@@ -694,31 +695,31 @@ GT_FUNCTION(0x0881D18Cu, MCarCollection_getFlg, Word, (Game &game, u32 destinati
     return format_indexed_entry(game, destination, a1, index, array);
 }
 
-GT_FUNCTION(0x08887678u, func_08887678, Void, (Game &game, u32 container, u32 argument_value, u32 source)) {
+GT_FUNCTION(0x08887678u, func_08887678, Void, (Game &game, Ptr<Object_08887678> container, u32 argument_value, Ptr<Object_08887678_2> source)) {
     notify_container_entries(game, container, argument_value, source);
 }
 
-GT_FUNCTION(0x088B6F80u, func_088B6F80, Void, (Game &game, u32 object, s32 index, u32 point)) {
+GT_FUNCTION(0x088B6F80u, func_088B6F80, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, Ptr<Object_088B6F80_2> point)) {
     range_through_polygon_nearest(game, object, index, point);
 }
 
-GT_FUNCTION(0x088B70DCu, func_088B70DC, Void, (Game &game, u32 object, s32 index, s32 flag, u32 point)) {
+GT_FUNCTION(0x088B70DCu, func_088B70DC, Void, (Game &game, Ptr<Object_088B5DA4> object, s32 index, s32 flag, Ptr<Object_088B6F80_2> point)) {
     range_through_polygon_by_side(game, object, index, flag, point);
 }
 
-GT_FUNCTION(0x088EDEB4u, func_088EDEB4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088EDEB4u, func_088EDEB4, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
     return send_pending_packets(game, self);
 }
 
-GT_FUNCTION(0x089D0704u, func_089D0704, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089D0704u, func_089D0704, Void, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     construct_with_strings(game, self);
 }
 
-GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, u32 self, s32 index)) {
+GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, Ptr<Object_089F78A4> self, s32 index)) {
     return insert_default_record(game, self, index);
 }
 
-GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, u32 owner, u32 request, u32 a2, float first, float second)) {
+GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, Ptr<Object_08ABA43C> owner, Ptr<Object_08ABADE0_1> request, u32 a2, float first, float second)) {
     return make_request_record(game, owner, request, a2, first, second);
 }
 
@@ -728,27 +729,27 @@ GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, u32 owner, u32 reques
 // the integer differences), a ratio of 0 or less (or a NaN) stores 0.0; otherwise (and when there is no ratio: a negative other index, or a value between own.h2 and own.h4, which use pi/2 directly)
 // x = r * pi/2 (pi/2 = 0x3FC90FDB) and the result is |x * (1 + x^2 * (x^2 * (x^2 * 1.6e-6... - 8.3e-5...) + 0.00833...) - 0.16666...)| * (own.h6 * 2^-14) * float(object + 0x3C)): the usual short sine polynomial, with the constants
 // 0x362E9C4A, 0x394FB221, 0x3C08873E, 0x3E2AAAA4, 0x38800000 as the asm has them.
-GT_FUNCTION(0x08ADDF88u, func_08ADDF88, Word, (Game &game, u32 self, u32 flag)) {
+GT_FUNCTION(0x08ADDF88u, func_08ADDF88, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     return store_scaled_values(game, self, flag);
 }
 
-GT_FUNCTION(0x08AE8D50u, func_08AE8D50, Void, (Game &game, u32 object, u32 event)) {
+GT_FUNCTION(0x08AE8D50u, func_08AE8D50, Void, (Game &game, Ptr<Object_08AE8D50> object, Ptr<Object_08AE8D50_1> event)) {
     apply_event_to_slots(game, object, event);
 }
 
-GT_FUNCTION(0x08B0562Cu, func_08B0562C, Void, (Game &game, u32 first, u32 second, u32 result)) {
+GT_FUNCTION(0x08B0562Cu, func_08B0562C, Void, (Game &game, Ptr<Object_08B0562C> first, u32 second, u32 result)) {
     build_basis_vector(game, first, second, result);
 }
 
-GT_FUNCTION(0x08B2A438u, func_08B2A438, Void, (Game &game, u32 block, u32 data, u32 key, u32 a3, float first, float second)) {
+GT_FUNCTION(0x08B2A438u, func_08B2A438, Void, (Game &game, Ptr<Object_08B2A438> block, u32 data, u32 key, u32 a3, float first, float second)) {
     mix_block(game, block, data, key, a3, first, second);
 }
 
-GT_FUNCTION(0x08B7634Cu, func_08B7634C, Word, (Game &game, u32 target, u32 node)) {
+GT_FUNCTION(0x08B7634Cu, func_08B7634C, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node)) {
     return count_values_in_nodes(game, target, node);
 }
 
-GT_FUNCTION(0x08B77E28u, func_08B77E28, Word, (Game &game, u32 stream)) {
+GT_FUNCTION(0x08B77E28u, func_08B77E28, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     return close_stream(game, stream);
 }
 

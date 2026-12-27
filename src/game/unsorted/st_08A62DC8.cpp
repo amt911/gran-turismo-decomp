@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A62DC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
@@ -35,38 +36,38 @@ using namespace st_08A62DC8;
 
 // Appends to the string `out` an escaped copy of the text that `source` (virtual +0xC) hands out: bytes 7..0xD as
 // two-character escapes, printable ASCII as is, anything else formatted; returns `out`.
-GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<Object_08A695FC> out, u32 source)) {
     Frame frame(game, 0x40u);
     call_virtual(game, source, 0xCu, {frame.at(4u), source});
     u32 cursor = word(game, frame.at(4u));
     // The two-character escape of each byte 7..0xD (\a \b \t \n \v \f \r): the strings are stored in the order \a \b \f \n \r \t \v.
     static constexpr u32 kEscapes[7] = {0x08CB04D0u, 0x08CB04D4u, 0x08CB04E4u, 0x08CB04DCu, 0x08CB04E8u, 0x08CB04D8u, 0x08CB04E0u};
-    func_08B85EB8(game, out, 0x08CB04CCu, frame.at(1u));
-    for (; u8_at(game, cursor) != 0u; ++cursor) {
-        const s32 character = s8_at(game, cursor);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(out), 0x08CB04CCu, frame.at(1u));
+    for (; u32(*Ptr<u8>{cursor}) != 0u; ++cursor) {
+        const s32 character = s8(*Ptr<u8>{cursor});
         const u32 escape = static_cast<u32>(character - 7);
         if (escape < 7u) {
-            func_08BEED1C(game, out, kEscapes[escape], 2u);
+            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), kEscapes[escape], 2u);
         } else if (static_cast<u32>(character - 0x20) < 0x5Fu) {
-            u32 data = word(game, out);
-            const u32 header = data - 0xCu;
+            Ptr<u8> data = out->f0;
+            const Ptr<Object_08A6A6F0_header> header = data - 0xCu;
             const u32 length = word(game, data - 0xCu) + 1u;
-            if (word(game, header + 4u) < length || s32_at(game, header + 8u) > 0) {
-                func_08B864EC(game, out, length);
-                data = word(game, out);
+            if (header->f4 < length || header->f8 > 0) {
+                func_08B864EC(game, pointer_cast<Object_08808608>(out), length);
+                data = out->f0;
             }
             put8(game, data + word(game, data - 0xCu), static_cast<u32>(character));
-            data = word(game, out);
+            data = out->f0;
             put(game, data - 4u, 0u);
             put(game, data - 0xCu, length);
-            put8(game, data + length, 0u);
+            data[length] = 0u;
         } else {
             gt_libc_snprintf(game, frame.at(8u), 0xAu, 0x08CB04ECu, static_cast<u32>(character));
             const u32 formatted = gt_libc_strlen(game, frame.at(8u));
-            func_08BEED1C(game, out, frame.at(8u), formatted);
+            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), frame.at(8u), formatted);
         }
     }
-    func_08BEED1C(game, out, 0x08CB04CCu, 1u);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CB04CCu, 1u);
     release_string_r294(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
     return out;
 }

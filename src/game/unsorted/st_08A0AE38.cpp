@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A0AE38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A0.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 a0)) {
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the third replaced by f12.
-GT_FUNCTION(0x08A0AF60u, func_08A0AF60, Word, (Game &game, u32 object, float replacement)) {
+GT_FUNCTION(0x08A0AF60u, func_08A0AF60, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     Frame frame(game, 0x30u);
     func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
     const float first = float_at(game, frame.at(0u));
@@ -68,7 +69,7 @@ GT_FUNCTION(0x08A0AF60u, func_08A0AF60, Word, (Game &game, u32 object, float rep
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the second replaced by f12.
-GT_FUNCTION(0x08A0AFB0u, func_08A0AFB0, Word, (Game &game, u32 object, float replacement)) {
+GT_FUNCTION(0x08A0AFB0u, func_08A0AFB0, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     Frame frame(game, 0x30u);
     func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
     const float first = float_at(game, frame.at(0u));
@@ -77,7 +78,7 @@ GT_FUNCTION(0x08A0AFB0u, func_08A0AFB0, Word, (Game &game, u32 object, float rep
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the first replaced by f12.
-GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, u32 object, float replacement)) {
+GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     Frame frame(game, 0x30u);
     func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
     const float second = float_at(game, frame.at(4u));
@@ -86,7 +87,7 @@ GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, u32 object, float rep
 }
 
 // Converts a1 with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
-GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> object, u32 a1)) {
     u32 value;
     {
         Frame frame(game, 0x10u);
@@ -96,16 +97,16 @@ GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, u32 object, u32 a1)) 
 }
 
 // Allocates a 0x24-byte block, fills it from a1 and a2 (0x08A0BA2C) and hands a pointer to it to 0x08965854 on the object in a0.
-GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, u32 first, u32 second)) {
+GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, Ptr<Object_08809BB0_1> first, u32 second)) {
     Frame frame(game, 0x30u);
-    const u32 block = func_08A5BC20(game, 0x24u, 4u);
+    const Ptr<Object_08A0B9FC> block = func_08A5BC20(game, 0x24u, 4u);
     func_08A0BA2C(game, block, first, second);
     put(game, frame.at(0u), block);
     func_08965854(game, object, frame.at(0u));
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_text_356(game.rt, game.ctx, object, 0x08CA92DCu, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
@@ -115,7 +116,7 @@ GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, u32 object)) {
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
 // five named entries, each with a copy of its 8-byte value on the stack.
-GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
     Frame frame(game, 0x40u);
     apply_text_356(game.rt, game.ctx, object, 0x08CA9454u, frame.at(4u), frame.at(1u), frame.at(0u));
@@ -123,7 +124,10 @@ GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, u32 object)) {
     result = func_08B8A004(game, object, 0x08CF6F24u, 0x08A0CBA4u);
 
     struct Entry {
-        u32 source, name, slot, add;
+        u32 source;
+        u32 name;
+        u32 slot;
+        u32 add;
     };
     const Entry entries[] = {
         {0x08C8DF94u, 0x08CA9464u, 0x28u, 0x08C145E4u},
@@ -144,7 +148,7 @@ GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, u32 object)) {
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers its handlers.
-GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_text_356(game.rt, game.ctx, object, 0x08CA9574u, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A003B4u);
@@ -156,7 +160,7 @@ GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, u32 object)) {
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_text_356(game.rt, game.ctx, object, 0x08CA95E0u, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A76A94u);
@@ -166,30 +170,30 @@ GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, u32 object)) {
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for the low nibble of the byte at a1+0x63,
 // or as the empty string when there is none.
-GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, u32 result, u32 source)) {
+GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0F990_1> source)) {
     Frame frame(game, 0x20u);
     func_08B20920(game, frame.at(4u), 0x08C8E004u);
-    const u32 index = u8_at(game, source + 0x63u) & 0xFu;
-    const u32 text = func_08B20968(game, frame.at(4u), index);
+    const u32 index = source->f63 & 0xFu;
+    const Ptr<u8> text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
-        func_08B85EB8(game, result, text, frame.at(0u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
-        put(game, result, 0x08D74FDCu);
+        *result = 0x08D74FDCu;
     }
     return result;
 }
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for bits 20..23 of the word at a1+0x60,
 // or as the empty string when there is none.
-GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, u32 result, u32 source)) {
+GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0FA1C_1> source)) {
     Frame frame(game, 0x20u);
     func_08B20920(game, frame.at(4u), 0x08C8E004u);
-    const u32 index = bit_field(word(game, source + 0x60u), 20u, 4u);
-    const u32 text = func_08B20968(game, frame.at(4u), index);
+    const u32 index = bit_field(source->f60, 20u, 4u);
+    const Ptr<u8> text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
-        func_08B85EB8(game, result, text, frame.at(0u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
-        put(game, result, 0x08D74FDCu);
+        *result = 0x08D74FDCu;
     }
     return result;
 }

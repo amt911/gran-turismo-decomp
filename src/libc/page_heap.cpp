@@ -1,6 +1,7 @@
 // The helpers of the C library's page heap (layout: src/libc/page_heap.hpp), called by memalign and
 // free (src/libc/memalign.cpp, src/libc/free.cpp). Their names describe what those decompiled
 // callers use them for; the originals' names are unknown.
+#include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
@@ -102,21 +103,21 @@ GT_FUNCTION(0x08B34DE0u, gt_libc_page_heap_size_class, Word, (Game &game, u32 si
 // find_page(table **out, heap, ptr) -> the index of the entry whose [base, end) holds ptr, with *out
 // its table; otherwise ~(where it would be inserted), or -1 with *out = NULL when that is in no
 // table with room.
-GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, u32 out, u32 heap, u32 ptr)) {
-    u32 table = word(game, heap + kFirstTable);
+GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, Ptr<Object_08B34FD4> out, Ptr<Object_08B34FD4_1> heap, u32 ptr)) {
+    Ptr<Object_08B34FD4_table> table = heap->f168;
     // The first table whose last entry ends above ptr.
     while (table != 0u) {
-        const u32 last = word(game, table + kTableCount) - 1u;
+        const u32 last = table->fC - 1u;
         if (ptr < word(game, entry_at(table, last) + kEntryEnd)) {
             s32 low = 0;
             auto high = static_cast<s32>(last);
             for (;;) {
                 const s32 mid = (low + high) >> 1;
-                const u32 entry = entry_at(table, static_cast<u32>(mid));
-                const u32 base = word(game, entry + kEntryBase);
-                const u32 end = word(game, entry + kEntryEnd);
+                const Ptr<Object_08B34FD4_entry> entry = entry_at(table, static_cast<u32>(mid));
+                const u32 base = entry->f14;
+                const u32 end = entry->f18;
                 if (!(ptr < base) && ptr < end) {
-                    put(game, out, table);
+                    out->f0 = table;
                     return static_cast<u32>(mid);
                 }
                 if (low < high) {
@@ -128,123 +129,123 @@ GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, u32 out
                 if (!(ptr < end)) {
                     result = ~static_cast<u32>(mid + 1);
                     if (mid + 1 >= static_cast<s32>(kTableEntries)) {  // past a full table: the next one's start
-                        table = word(game, table + kTableNext);
+                        table = table->f4;
                         result = 0xFFFFFFFFu;
                     }
                 }
-                put(game, out, table);
+                out->f0 = table;
                 return result;
             }
         }
-        table = word(game, table + kTableNext);
+        table = table->f4;
     }
     // Beyond every entry: the end of the last table, if it has room.
-    table = word(game, heap + kLastTable);
+    table = heap->f16C;
     u32 result = 0xFFFFFFFFu;
     if (table != 0u) {
-        const u32 count = word(game, table + kTableCount);
+        const u32 count = table->fC;
         result = ~count;
         if (count >= kTableEntries) {
             table = 0u;
             result = 0xFFFFFFFFu;
         }
     }
-    put(game, out, table);
+    out->f0 = table;
     return result;
 }
 
 // release_page(heap, class, page): frees the page's kernel block, unlinks the page from its class's
 // list and returns its descriptor to its descriptor block — which goes back into the heap's list
 // (by descending address) if it was full, or is freed too once all 145 descriptors are spare.
-GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, u32 heap, u32 cls, u32 page)) {
+GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<Object_08B34E44> heap, u32 cls, Ptr<Object_08B34E44_2> page)) {
     Frame frame(game, 0x20u);
-    const u32 block = word(game, page);
+    const Ptr<Object_08B34E44_after> block = page->f0;
     if (static_cast<s32>(cls) < static_cast<s32>(kSmallClasses)) {
         put(game, kHeap + kPageCount + cls * 4u, word(game, kHeap + kPageCount + cls * 4u) - 1u);
     }
-    (void)call_address(game, kFreeBlock, {word(game, page + kPageBlock)});
-    const u32 prev = word(game, page + kPagePrev);
-    put(game, page + kPageBlock, 0u);
-    put(game, page + kPageFreeList, 0u);
-    const u32 next = word(game, page + kPageNext);
-    if (prev != 0u) put(game, prev + kPageNext, next);
-    else put(game, heap + kPagesWithFree + cls * 4u, next);
-    if (next != 0u) put(game, next + kPagePrev, prev);
+    (void)call_address(game, kFreeBlock, {page->fC});
+    const Ptr<Object_08B34E44_2> prev = page->f4;
+    page->fC = 0u;
+    page->f10 = 0u;
+    const Ptr<Object_08B34E44_2> next = page->f8;
+    if (prev != 0u) prev->f8 = next;
+    else heap->f8[cls] = next;
+    if (next != 0u) next->f4 = prev;
 
-    const u32 spare = word(game, block + kBlockSpare);
-    put(game, block + kBlockSpare, page);
-    put(game, page + kPagePrev, 0u);
-    put(game, page + kPageNext, spare);
-    if (spare != 0u) put(game, spare + kPagePrev, page);
+    const Ptr<Object_08B34E44_2> spare = block->f8;
+    block->f8 = page;
+    page->f4 = 0u;
+    page->f8 = spare;
+    if (spare != 0u) spare->f4 = page;
 
-    const u32 spares = word(game, block + kBlockSpareCount);
-    put(game, block + kBlockSpareCount, spares + 1u);
+    const u32 spares = block->f10;
+    block->f10 = spares + 1u;
     if (spares == 0u) {
         // From the full list back into the list of blocks with spares, by descending address.
-        const u32 full_prev = word(game, block + kBlockPrev);
-        const u32 full_next = word(game, block + kBlockNext);
-        if (full_prev != 0u) put(game, full_prev + kBlockNext, full_next);
-        else put(game, heap + kFullDescriptorBlocks, full_next);
-        if (full_next != 0u) put(game, full_next + kBlockPrev, full_prev);
-        u32 before = word(game, heap + kDescriptorBlocks);
-        u32 after = 0u;
+        const Ptr<Object_08B34E44_after> full_prev = block->f0;
+        const Ptr<Object_08B34E44_after> full_next = block->f4;
+        if (full_prev != 0u) full_prev->f4 = full_next;
+        else heap->f4 = full_next;
+        if (full_next != 0u) full_next->f0 = full_prev;
+        Ptr<Object_08B34E44_after> before = heap->f0;
+        Ptr<Object_08B34E44_after> after = 0u;
         if (before == 0u || before < block) {
             after = before;
             before = 0u;
-            put(game, heap + kDescriptorBlocks, block);
+            heap->f0 = block;
         } else {
-            for (after = word(game, before + kBlockNext); after != 0u && !(after < block);
-                 after = word(game, before + kBlockNext)) {
+            for (after = before->f4; after != 0u && !(after < block);
+                 after = before->f4) {
                 before = after;
             }
-            put(game, before + kBlockNext, block);
+            before->f4 = block;
         }
-        put(game, block + kBlockPrev, before);
-        put(game, block + kBlockNext, after);
-        if (after != 0u) put(game, after + kBlockPrev, block);
+        block->f0 = before;
+        block->f4 = after;
+        if (after != 0u) after->f0 = block;
     } else if (spares + 1u == kDescriptorsPerBlock) {
         // Every descriptor spare: unlink the block and free it (a jump to the import).
-        const u32 block_prev = word(game, block + kBlockPrev);
-        const u32 block_next = word(game, block + kBlockNext);
-        if (block_prev != 0u) put(game, block_prev + kBlockNext, block_next);
-        else put(game, heap + kDescriptorBlocks, block_next);
-        if (block_next != 0u) put(game, block_next + kBlockPrev, block_prev);
+        const Ptr<Object_08B34E44_after> block_prev = block->f0;
+        const Ptr<Object_08B34E44_after> block_next = block->f4;
+        if (block_prev != 0u) block_prev->f4 = block_next;
+        else heap->f0 = block_next;
+        if (block_next != 0u) block_next->f0 = block_prev;
         frame.close();
-        call_address(game, kFreeBlock, {word(game, block + kBlockId)});
+        call_address(game, kFreeBlock, {block->fC});
     }
 }
 
 // remove_page_entry(heap, table, index): removes the entry, pulling every later table's first entry
 // back into the table before it (all tables but the last stay full); an emptied last table is
 // unlinked and its block freed.
-GT_FUNCTION(0x08B350C8u, gt_libc_page_heap_remove_page_entry, Void, (Game &game, u32 heap, u32 table, u32 index)) {
+GT_FUNCTION(0x08B350C8u, gt_libc_page_heap_remove_page_entry, Void, (Game &game, Ptr<Object_08B350C8> heap, Ptr<Object_08B350C8_1> table, u32 index)) {
     u32 count = 0u;
     for (;;) {
-        count = word(game, table + kTableCount);
+        count = table->fC;
         const auto later = static_cast<s32>(count - index - 1u);
         for (s32 i = 0; i < later; ++i) {
-            const u32 entry = entry_at(table, index + static_cast<u32>(i));
+            const Ptr<Object_08B350C8_entry> entry = entry_at(table, index + static_cast<u32>(i));
             copy_entry(game, entry, entry + kEntryStride);
         }
-        const u32 next = word(game, table + kTableNext);
+        const Ptr<Object_08B350C8_1> next = table->f4;
         index = 0u;
         if (next == 0u) break;
         copy_entry(game, entry_at(table, kTableEntries - 1u), entry_at(next, 0u));
         table = next;
     }
-    put(game, table + kTableCount, count - 1u);
+    table->fC = count - 1u;
     if (count - 1u != 0u) return;
-    const u32 prev = word(game, table + kTablePrev);
-    if (prev != 0u) put(game, prev + kTableNext, 0u);
-    else put(game, heap + kFirstTable, 0u);
-    put(game, heap + kLastTable, prev);
-    call_address(game, kFreeBlock, {word(game, table + kTableBlock)});
+    const Ptr<Object_08B350C8_prev> prev = table->f0;
+    if (prev != 0u) prev->f4 = 0u;
+    else heap->f168 = 0u;
+    heap->f16C = prev;
+    call_address(game, kFreeBlock, {table->f8});
 }
 
 // insert_page(heap, table, position, const entry *) -> 1, or 0 when a kernel block can't be had.
 // With no table, a new "PDI:UBLOCK" table is appended; a full table first pushes its last entry into
 // the next table.
-GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, u32 heap, u32 table, u32 position, u32 entry)) {
+GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<Object_08B356C8> heap, Ptr<Object_08B356C8_1> table, u32 position, Ptr<Object_08B356C8_3> entry)) {
     Frame frame(game, 0x30u);
     if (table == 0u) {
         const s32 id = static_cast<s32>(gt_libc_page_heap_alloc_block(game, kTableBlockName, 1u, 0x1000u, 0u));
@@ -256,30 +257,29 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, u32 h
         put(game, word(game, head) + kTableBlock, static_cast<u32>(id));
         table = word(game, head);
         if (table == 0u) return 0u;
-        const u32 last = word(game, heap + kLastTable);
-        put(game, table + kTablePrev, last);
-        if (last != 0u) put(game, last + kTableNext, table);
-        else put(game, heap + kFirstTable, table);
-        put(game, heap + kLastTable, table);
+        const Ptr<Object_08B356C8_1> last = heap->f16C;
+        table->f0 = last;
+        if (last != 0u) last->f4 = table;
+        else heap->f168 = table;
+        heap->f16C = table;
     }
-    const u32 count = word(game, table + kTableCount);
+    const u32 count = table->fC;
     auto later = static_cast<s32>(count - position);
     if (count == kTableEntries) {
-        const u32 pushed = gt_libc_page_heap_insert_page(game, heap, word(game, table + kTableNext), 0u,
-                                                         entry_at(table, kTableEntries - 1u) + kEntryPage);
+        const u32 pushed = gt_libc_page_heap_insert_page(game, heap, table->f4, 0u, entry_at(table, kTableEntries - 1u) + kEntryPage);
         --later;
         if (pushed == 0u) return 0u;
     } else {
-        put(game, table + kTableCount, count + 1u);
+        table->fC = count + 1u;
     }
     for (s32 i = later; i > 0; --i) {
-        const u32 to = entry_at(table, position + static_cast<u32>(i));
+        const Ptr<Object_08B350C8_entry> to = entry_at(table, position + static_cast<u32>(i));
         copy_entry(game, to, to - kEntryStride);
     }
-    const u32 slot = entry_at(table, position);
-    put(game, slot + kEntryEnd, word(game, entry + 0x8u));
-    put(game, slot + kEntryPage, word(game, entry + 0x0u));
-    put(game, slot + kEntryBase, word(game, entry + 0x4u));
+    const Ptr<Object_08B356C8_slot> slot = entry_at(table, position);
+    slot->f18 = entry->f8;
+    slot->f10 = entry->f0;
+    slot->f14 = entry->f4;
     return 1u;
 }
 

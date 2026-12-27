@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0892A924 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0892.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
@@ -38,7 +40,7 @@ using namespace structured;
 using namespace st_0892A924;
 
 // Tail call to 0x08B20BA0 with the fourth argument as the first.
-GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, u32, u32, u32, u32 a3)) {
+GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<u16> a3)) {
     return func_08B20BA0(game, a3);
 }
 
@@ -65,33 +67,33 @@ GT_FUNCTION(0x0892B240u, func_0892B240, Word, (Game &, u32 value)) {
 
 // Unless the kind (+0x98) of the object's record (+0x260) is negative: clears the record's halfwords +0x5E / +0x60 when the
 // kind's flag is clear, calls 0x08B21A4C(object, record) and points object +0x6C at record + 0x40.
-GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> object)) {
     Frame frame(game, 0x10u);
-    const u32 record = word(game, object + 0x260u);
-    const s32 kind = s32_at(game, record + 0x98u);
+    const Ptr<Object_0892BB9C_record> record = object->f260.f0;
+    const s32 kind = signed_of(record->f98);
     if (kind < 0) return;
     if (u8_at(game, 0x08CF2948u + static_cast<u32>(kind)) == 0u) {
-        put16(game, record + 0x5Eu, 0u);
-        put16(game, word(game, object + 0x260u) + 0x60u, 0u);
+        record->f5E = 0u;
+        put16(game, object->f260.f0 + 0x60u, 0u);
     }
-    func_08B21A4C(game, object);
-    put(game, object + 0x6Cu, word(game, object + 0x260u) + 0x40u);
+    func_08B21A4C(game, pointer_cast<Object_08B21A4C>(object));
+    object->f40.f2C = object->f260.f0 + 0x40u;
 }
 
 // Destructor step of the object: sets its class table, hands the value at +0x260 to the owner at +0x264 (first virtual) and
 // clears both, then continues in 0x08B22550.
-GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CC6740u);
-        const u32 owner = word(game, object + 0x264u);
+        object->f0 = 0x08CC6740u;
+        const Ptr<u32> owner = object->f260.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, word(game, object + 0x260u)});
-            put(game, object + 0x264u, 0u);
-            put(game, object + 0x260u, 0u);
+            call_virtual(game, owner, 0u, {owner, object->f260.f0});
+            object->f260.f4 = 0u;
+            object->f260.f0 = 0u;
         }
     }
-    return func_08B22550(game, object);
+    return func_08B22550(game, pointer_cast<Object_08B21A98>(object));
 }
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
@@ -105,34 +107,34 @@ GT_FUNCTION(0x0892C9E4u, func_0892C9E4, Word, (Game &game)) {
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, u32 object)) {
-    put(game, object, 0x08CC6798u);
-    put(game, object + 8u, 0xFFFFFFFFu);
-    put(game, object + 0xCu, 0xFFFFFFFFu);
-    put(game, object + 0x14u, 0u);
-    put(game, object + 0x10u, 0u);
+GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, Ptr<Object_0892C4B8_1> object)) {
+    object->f0 = 0x08CC6798u;
+    object->f8 = 0xFFFFFFFFu;
+    object->fC = 0xFFFFFFFFu;
+    object->f14 = 0u;
+    object->f10 = 0u;
     return 0x08CC6798u;
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
-GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, u32 object)) {
-    put(game, object, 0x08CC6798u);
-    put(game, object + 8u, 0xFFFFFFFFu);
-    put(game, object + 0xCu, 0xFFFFFFFFu);
-    put(game, object + 0x14u, 0u);
-    put(game, object + 0x10u, 0u);
+GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1> object)) {
+    object->f0 = 0x08CC6798u;
+    object->f8 = 0xFFFFFFFFu;
+    object->fC = 0xFFFFFFFFu;
+    object->f14 = 0u;
+    object->f10 = 0u;
 }
 
 // True when the object's pair at +8 / +0xC equals the 64-bit key in a2 / a3.
-GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, u32 object, u32, u32 a2, u32 a3)) {
-    const bool equal = word(game, object + 8u) == a2 && word(game, object + 0xCu) == a3;
+GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 a2, u32 a3)) {
+    const bool equal = object->f8 == a2 && object->fC == a3;
     return equal ? 1u : 0u;
 }
 
 // The first word of what the object's pointer at +0x10 refers to, widened to 64 bits.
-GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, u32 a0)) {
-    const u32 target = word(game, a0 + 0x10u);
-    return word(game, target);
+GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, Ptr<Object_0892C4B8_1> a0)) {
+    const Ptr<Object_0892F868_target> target = a0->f10;
+    return target->f0[0u].f0;
 }
 
 } // namespace gt::game

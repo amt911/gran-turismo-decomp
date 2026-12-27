@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08866A90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0890.hpp"
@@ -73,86 +75,86 @@ GT_FUNCTION(0x088676B0u, func_088676B0, Float, (Game &, float value, float origi
 }
 
 // Destructor body of the object in a0: releases its members and its weak reference.
-GT_FUNCTION(0x088697E8u, func_088697E8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088697E8u, func_088697E8, Void, (Game &game, Ptr<Object_088697E8> self)) {
     destroy_members_715(game, self);
 }
 
 // Destructor body of the object in a0, the same code as 0x088697E8.
-GT_FUNCTION(0x08869A10u, func_08869A10, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08869A10u, func_08869A10, Word, (Game &game, Ptr<Object_088697E8> self)) {
     return destroy_members_715(game, self);
 }
 
 // Whether 0x0886B010 returns nonzero for the member at +0x4238 of the object held at a0+4.
-GT_FUNCTION(0x08869E84u, func_08869E84, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08869E84u, func_08869E84, Word, (Game &game, Ptr<Object_08869D04> self, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 result = func_0886B010(game, word(game, self + 4u) + 0x4238u, a1);
+    const u32 result = func_0886B010(game, address_of(self->f4->f4238), a1);
     return result != 0u ? 1u : 0u;
 }
 
 // Forwards to 0x0886B47C on the member at +0x4238 of the object held at a0+4, with a2 cut to a byte.
-GT_FUNCTION(0x08869F34u, func_08869F34, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 member = word(game, a0 + 4u) + 0x4238u;
+GT_FUNCTION(0x08869F34u, func_08869F34, Word, (Game &game, Ptr<Object_08869F34> a0, u32 a1, u32 a2)) {
+    const u32 member = a0->f4 + 0x4238u;
     return func_0886B47C(game, member, a1, a2 & 0xFFu);
 }
 
 // Forwards to 0x0886B4FC on the member at +0x4238 of the object held at a0+4, with a2 cut to a halfword.
-GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 member = word(game, a0 + 4u) + 0x4238u;
+GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> a0, u32 a1, u32 a2)) {
+    const Ptr<Object_0886AF24> member = address_of(a0->f4->f4238);
     func_0886B4FC(game, member, a1, a2 & 0xFFFFu);
 }
 
 // Constructs the object in a0: vtable, the handle for id 0x4244 at +4, and at +8 the static object at 0x08D752D8,
 // which is set up once behind the guard byte at 0x08D752D0.
-GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CBF680u);
-    const u32 handle = static_cast<u32>(func_08B62344(game, 0x4244u));
+    self->f0 = 0x08CBF680u;
+    const Ptr<Object_0886A5C8> handle = static_cast<u32>(func_08B62344(game, 0x4244u));
     func_0886A5C8(game, handle);
-    put(game, self + 4u, handle);
+    self->f4 = handle;
 
-    const u32 guard = 0x08D752D0u;
-    const u32 shared_object = 0x08D752D8u;
-    if (s8_at(game, guard) != 0) {
+    const Ptr<s8> guard = 0x08D752D0u;
+    const Ptr<u32> shared_object = 0x08D752D8u;
+    if (*guard != 0) {
         result = 0x08D70000u;
     } else if ((result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
-        put(game, shared_object, 0x08CBF690u);
-        result = static_cast<u32>(func_08B64494(game, guard));
+        *shared_object = 0x08CBF690u;
+        result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
     }
-    put(game, self + 8u, shared_object);
+    self->f8 = shared_object;
     return result;
 }
 
 // Entry `index` (a1) of the eight words at +0x24 of the object in a0, or 0 when the index is out of range.
-GT_FUNCTION(0x0886A9C0u, func_0886A9C0, Word, (Game &game, u32 object, u32 index)) {
+GT_FUNCTION(0x0886A9C0u, func_0886A9C0, Word, (Game &game, Ptr<Object_0886A9C0> object, u32 index)) {
     u32 entry = 0u;
-    if (index < 8u) entry = word(game, object + index * 4u + 0x24u);
+    if (index < 8u) entry = object->f24[index];
     return entry;
 }
 
 // Unless the table at a0+4 is flagged at +0x68, stores a2 and a3 in entry a1 of its arrays at +0x50 and +0x58;
 // a null a3 is replaced by the address table+0x60.
-GT_FUNCTION(0x0886AFC8u, func_0886AFC8, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 second)) {
+GT_FUNCTION(0x0886AFC8u, func_0886AFC8, Void, (Game &game, Ptr<Object_0886AF24> self, u32 a1, u32 a2, u32 second)) {
     const u32 offset = a1 * 4u;
-    u32 table = word(game, self + 4u);
-    if (u8_at(game, table + 0x68u) != 0u) {
+    Ptr<Object_0886AF24_inner> table = self->f4;
+    if (table->f68 != 0u) {
         return;
     }
     put(game, table + offset + 0x50u, a2);
-    table = word(game, self + 4u);
+    table = self->f4;
     if (second == 0u) second = table + 0x60u;
     put(game, table + offset + 0x58u, second);
 }
 
 // Forwards to 0x08B7C830 on the member at +0x20C of the object held at a0+4, with 0xFE as third argument.
-GT_FUNCTION(0x0886B30Cu, func_0886B30C, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 member = word(game, a0 + 4u) + 0x20Cu;
+GT_FUNCTION(0x0886B30Cu, func_0886B30C, Void, (Game &game, Ptr<Object_0886AF24> a0, Ptr<u8> a1)) {
+    const Ptr<u8> member = address_of(a0->f4->f20C);
     func_08B7C830(game, member, a1, 0xFEu);
 }
 
 // Forwards to 0x08B7C830 on the member at +0x30C of the object held at a0+4, with 0x1E as third argument.
-GT_FUNCTION(0x0886B328u, func_0886B328, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 member = word(game, a0 + 4u) + 0x30Cu;
+GT_FUNCTION(0x0886B328u, func_0886B328, Word, (Game &game, Ptr<Object_0886B328> a0, Ptr<u8> a1)) {
+    const Ptr<u8> member = address_of(a0->f4->f30C);
     return static_cast<u32>(func_08B7C830(game, member, a1, 0x1Eu));
 }
 

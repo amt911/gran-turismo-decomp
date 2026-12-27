@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0889C2C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0890.hpp"
@@ -19,45 +24,45 @@ using namespace structured;
 // Builds a 0xBA0-byte object into the shared pointer at out, from host, block_a, block_b, a flag byte and user, then
 // creates its named sub-objects (kinds 4/5, 6/7, 10 and, if host's virtual +0xFC says so, 3).
 // When the control block cannot be allocated, the new object is destroyed first.
-GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, u32 out, u32 host, u32 block_a, u32 block_b, u32 a4, u32 user)) {
+GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x80u);
     const u32 buffer = frame.at(0x24u);
-    const u32 object = static_cast<u32>(func_08B62344(game, 0xBA0u));
+    const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);
-    put(game, out, object);
-    const u32 control = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, control + 4u, 1u);
-    put(game, control, 0x08CC23B8u);
-    put(game, control + 8u, 1u);
-    put(game, control + 0xCu, object);
-    put(game, out + 4u, control);
+    out->f0 = object;
+    const Ptr<Object_08BACAE8> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    control->f4 = 1u;
+    control->f0 = 0x08CC23B8u;
+    control->f8 = 1u;
+    control->fC = object;
+    out->f4 = control;
     if (control == 0u && object != 0u) {
-        const u32 entry = word(game, object + 0x68u);
+        const Ptr<Object_08AF8590> entry = object->f60.f8[0u];
         if (entry != 0u) {
-            const u32 owner = word(game, object + 0x20u);
+            const Ptr<Object_0889A5BC_nested> owner = object->f20;
             if (owner != 0u) {
-                const u32 other = word(game, owner + 8u);
-                if (other != 0u && word(game, entry + 0x48u) == word(game, other + 0x48u)) put(game, entry + 0x48u, 0u);
+                const Ptr<Object_0889A5BC_inner> other = owner->f8;
+                if (other != 0u && entry->f48 == other->f48) entry->f48 = 0u;
             }
         }
         for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
             put(game, object + offset, 0x08CC1730u);
             func_08AF20E8(game, object + offset);
         }
-        put(game, object + 0xB14u, 0x08CC22B0u);
-        func_08AF86DC(game, object + 0xB14u);
-        put(game, object + 0xB0Cu, 0x08CC2288u);
-        func_08AF86DC(game, object + 0xB0Cu);
-        func_08BAC238(game, word(game, object + 0x8E0u), word(game, object + 0x8E4u));
-        const u32 memory = word(game, object + 0x8E0u);
+        object->fB14.f0 = 0x08CC22B0u;
+        func_08AF86DC(game, address_of(object->fB14.f0));
+        object->fB0C.f0 = 0x08CC2288u;
+        func_08AF86DC(game, address_of(object->fB0C.f0));
+        func_08BAC238(game, object->f8E0.f0, object->f8E0.f4);
+        const u32 memory = object->f8E0.f0;
         if (memory != 0u) gt_libc_free(game, memory);
-        func_08909D98(game, object + 0x60u);
+        func_08909D98(game, address_of(object->f60));
         release_block(game, word(game, object + 0x5Cu));
         for (u32 entry_offset = 0x48u; entry_offset >= 0x38u; entry_offset -= 0x10u) {
             func_08909D98(game, object + entry_offset);
         }
-        func_08909D98(game, object + 0x28u);
+        func_08909D98(game, address_of(object->f28));
         for (const u32 offset : {0x24u, 0x1Cu, 0x14u, 0xCu, 4u}) release_block(game, word(game, object + offset));
         func_08B64654(game, object);
     }
@@ -65,8 +70,8 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, u32 out, u32 host, u3
 
     const u32 name_owner = call_virtual(game, host, 0x104u, {host}).v0;
     func_088A0DD4(game, flag == 0u ? 4u : 5u, 0u, name_owner, buffer, 0x20u);
-    u32 made = word(game, out);
-    u32 block = word(game, out + 4u);
+    Ptr<Object_088737EC> made = out->f0;
+    Ptr<Object_08BACAE8> block = out->f4;
     put(game, frame.at(0x1Cu), made);
     put(game, frame.at(0x20u), block);
     retain_block(game, block);
@@ -74,8 +79,8 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, u32 out, u32 host, u3
     release_block(game, word(game, frame.at(0x20u)));
 
     func_088A0DD4(game, flag == 0u ? 6u : 7u, 0u, name_owner, buffer, 0x20u);
-    made = word(game, out);
-    block = word(game, out + 4u);
+    made = out->f0;
+    block = out->f4;
     put(game, frame.at(0x14u), made);
     put(game, frame.at(0x18u), block);
     retain_block(game, block);
@@ -83,7 +88,7 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, u32 out, u32 host, u3
     release_block(game, word(game, frame.at(0x18u)));
 
     func_088A0DD4(game, 0xAu, 0u, name_owner, buffer, 0x20u);
-    const u32 target = word(game, out) + 0x58u;
+    const u32 target = out->f0 + 0x58u;
     put(game, frame.at(0xCu), 0u);
     put(game, frame.at(0x10u), 0u);
     func_08BAC9EC(game, target, block_a, buffer, 0x08CA08C4u, user, 0x08BAC228u, 0x10u, frame.at(0xCu));
@@ -91,8 +96,8 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, u32 out, u32 host, u3
 
     if (call_virtual(game, host, 0xFCu, {host}).v0 == 0u) return;
     func_088A0DD4(game, 3u, 0u, name_owner, buffer, 0x20u);
-    made = word(game, out);
-    block = word(game, out + 4u);
+    made = out->f0;
+    block = out->f4;
     put(game, frame.at(8u), block);
     put(game, frame.at(4u), made);
     retain_block(game, block);

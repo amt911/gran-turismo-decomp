@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 0893B6EC on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -67,8 +70,8 @@ GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (func_0893ECA4(game, self) == 0u) return;
-    const Ptr<Object_0893EEC4_record> record = address_of(self->state->f778);
-    record->f0 = 0.0f;
+    const Ptr<Object_0893EEC4_record> record = self->state + 0x778u;
+    record->f0 = 0u;
     record->f4 = 1.0f;
     record->f9 = 0u;
     record->f8 = 0u;
@@ -98,10 +101,10 @@ GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
 }
 
 // Runs 0x0894052C, 0x08940328 and 0x08940290 on (a0, a1, a2) / (a0, a1), then tail-calls 0x08940218(a0, a1, 1).
-GT_FUNCTION(0x089405ACu, func_089405AC, Void, (Game &game, Ptr<Car> a0, Ptr<Object_08940218_1> a1, Ptr<Object_0893C2C0> a2)) {
+GT_FUNCTION(0x089405ACu, func_089405AC, Void, (Game &game, Ptr<Car> a0, Ptr<Object_08940218_1> a1, Ptr<Object_088A6068_1> a2)) {
     const Ptr<Car> self = a0;
     const Ptr<Object_08940218_1> second = a1;
-    const Ptr<Object_0893C2C0> third = a2;
+    const Ptr<Object_088A6068_1> third = a2;
     {
         Frame frame(game, 0x10u);
         func_0894052C(game, self, second);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AFB360 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -27,9 +28,9 @@ using namespace st_08AFB360;
 
 // Initializes the object at a0: its first word is the table 0x08CD7798, the words +4..+0x20 are cleared and +0x24 is 1.0f.
 // v0 = the table address.
-GT_FUNCTION(0x08AFB360u, func_08AFB360, Void, (Game &game, u32 object)) {
-    put(game, object, 0x08CD7798u);
-    put_float(game, object + 0x24u, 1.0f);
+GT_FUNCTION(0x08AFB360u, func_08AFB360, Void, (Game &game, Ptr<Object_08AFB068> object)) {
+    object->f0 = 0x08CD7798u;
+    object->f24 = 1.0f;
     for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);
 }
 
@@ -39,8 +40,8 @@ GT_FUNCTION(0x08AFBD74u, func_08AFBD74, Word, (Game &game)) {
 }
 
 // True when the word at a0 is 0x53584453 (0xACB7BBAD negated) or 0x73484453 (0x8CB7BBAD negated).
-GT_FUNCTION(0x08AFC970u, func_08AFC970, Word, (Game &game, u32 a0)) {
-    const u32 tag = word(game, a0);
+GT_FUNCTION(0x08AFC970u, func_08AFC970, Word, (Game &game, Ptr<Object_08AFC970> a0)) {
+    const u32 tag = a0->f0;
     const u32 first = (tag + 0xACB7BBADu) == 0u ? 1u : 0u;
     const u32 second = (tag + 0x8CB7BBADu) == 0u ? 1u : 0u;
     return first | second;

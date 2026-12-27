@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -120,27 +121,27 @@ GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, 
     forward_converted_text(game, a1, a2, holder, 0x0885EDF8u, 0x3Cu, 0x088E0B78u);
 }
 
-GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
     return make_counted_string(game, a0, a1, 0x08D75298u, 0x08B93B20u, 0x08CBF760u);
 }
 
-GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
     return make_counted_string(game, a0, a1, 0x08D74FD0u, 0x08B8543Cu, 0x08CB7430u);
 }
 
-GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, u32 a0, u32 count, u32 range)) {
+GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, Ptr<Object_08C0DCF0> a0, u32 count, Ptr<Object_08C0E1AC_2> range)) {
     build_blocks(game, a0, count, range);
 }
 
-GT_FUNCTION(0x08C0E30Cu, func_08C0E30C, Void, (Game &game, u32 a0, u32 count, u32 range)) {
+GT_FUNCTION(0x08C0E30Cu, func_08C0E30C, Void, (Game &game, Ptr<Object_08C0DCF0> a0, u32 count, u32 range)) {
     build_blocks(game, a0, count, range);
 }
 
-GT_FUNCTION(0x08C39C2Cu, func_08C39C2C, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C39C2Cu, func_08C39C2C, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
     return read_eight_bytes(game, self);
 }
 
-GT_FUNCTION(0x08C39E0Cu, func_08C39E0C, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C39E0Cu, func_08C39E0C, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {
     return read_eight_bytes(game, self);
 }
 

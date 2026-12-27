@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B6.hpp"
@@ -42,32 +43,32 @@ u32 string_from_key(Game &game, u32 a1, u32 out, u32 lookup, u32 make) {
 
 } // namespace
 
-GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, u32, u32 a1, u32 out)) {
+GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, Ptr<Object_08C313CC>, u32 a1, Ptr<Object_08C32350_2> out)) {
     return string_from_key(game, a1, out, 0x08C319D8u, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, u32, u32 a1, u32 out)) {
+GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>, u32 a1, Ptr<Object_08C32350_2> out)) {
     return string_from_key(game, a1, out, 0x08C31A58u, 0x08BE9040u);
 }
 
 // A key string (empty, then func_08C32AAC(a1, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
 // is released.
-GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, u32, u32 a1, u32 out)) {
+GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> a1, Ptr<Object_08C33268_2> out)) {
     Frame frame(game, 0x30u);
     const u32 key = frame.at(0xCu);
     put(game, key, 0x08D74FDCu);
     func_08C32AAC(game, a1, key);
-    const u32 object = word(game, out);
+    const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {
         func_08A6D2D4(game, frame.at(8u), key);
         {
             u32 local = frame.at(8u);
-            if (out != local) gt_core_holder_reset(game, out, word(game, local));
+            if (out != local) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, local));
             gt_core_holder_destroy(game, local);
         }
     } else {
-        const u32 method = word(game, word(game, object) + 0xF4u);
+        const u32 method = object->f0->fF4;
         func_08A6D2D4(game, frame.at(4u), key);
         call_address(game, method, {object, frame.at(4u)});
         gt_core_holder_destroy(game, frame.at(4u));

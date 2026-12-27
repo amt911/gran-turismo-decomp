@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BF.hpp"
@@ -67,25 +68,25 @@ u64 insert_unique_pair(Game &game, u32 tree, u32 key_pointer, u32 insert, bool s
 
 } // namespace
 
-GT_FUNCTION(0x08B94000u, func_08B94000, DoubleWord, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08B94000u, func_08B94000, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08B93F38u, true);
 }
 
 // 0x08BF98E4: the unique tree insert (insert 0x08BF981C, unsigned keys); see insert_unique.
-GT_FUNCTION(0x08BF98E4u, func_08BF98E4, DoubleWord, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08BF98E4u, func_08BF98E4, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08BF981Cu, false);
 }
 
 // 0x08C01474: the unique tree insert (insert 0x08C013AC, unsigned keys); see insert_unique.
-GT_FUNCTION(0x08C01474u, func_08C01474, DoubleWord, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C01474u, func_08C01474, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C013ACu, false);
 }
 
-GT_FUNCTION(0x08C1EE14u, func_08C1EE14, DoubleWord, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C1EE14u, func_08C1EE14, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C1ED4Cu, true);
 }
 
-GT_FUNCTION(0x08C25D8Cu, func_08C25D8C, DoubleWord, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C25D8Cu, func_08C25D8C, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C25B2Cu, false);
 }
 

@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089E0768 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/089B.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/08C0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
@@ -32,7 +38,9 @@ static float mul_fs_ft_r393(float fs, float ft) { return std::isnan(fs) ? fs + 0
 // Empties a vector of 4-byte elements: moves its three pointers to the stack at `spill`, destroys the elements (0x08C02614)
 // and frees the block.
 static void clear_word_vector_r393(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 spill, u32 tag) {
-    const u32 old_begin = word(rt, vector), old_end = word(rt, vector + 4u), old_capacity = word(rt, vector + 8u);
+    const u32 old_begin = word(rt, vector);
+    const u32 old_end = word(rt, vector + 4u);
+    const u32 old_capacity = word(rt, vector + 8u);
     put(rt, vector, 0u);
     put(rt, vector + 4u, 0u);
     put(rt, vector + 8u, 0u);
@@ -60,54 +68,54 @@ using namespace st_089E0768;
 // Draws the object's textured quad: (object, sprite, texture, quad_argument, blend_argument; float x, float y). When the
 // texture differs from the object's measured one at +0x210, the quad is rescaled and recentred to match.
 GT_FUNCTION(0x089E0768u, func_089E0768, Void,
-            (Game &game, u32 object, u32 sprite, u32 texture, u32 quad_argument, u32 blend_argument, float x, float y)) {
+            (Game &game, Ptr<Object_089BE884> object, Ptr<Object_08809BB0_1> sprite, Ptr<Object_089E02C4_2> texture, u32 quad_argument, u32 blend_argument, float x, float y)) {
     Frame frame(game, 0x80u);
 
     // The four texture corners, in texels of this texture, as an array on the stack.
-    const float width = float_at(game, texture + 0x18u);
-    const float height = float_at(game, texture + 0x1Cu);
+    const float width = texture->f18;
+    const float height = texture->f1C;
     for (u32 corner = 0u; corner < 4u; ++corner) {
-        const float u = float_at(game, object + 0x1E8u + corner * 8u);
-        const float v = float_at(game, object + 0x1ECu + corner * 8u);
+        const float u = object->f1E8[corner].f0;
+        const float v = object->f1E8[corner].f4;
         put_float(game, frame.at(corner * 8u), mul_fs_ft_r393(width, u));
         put_float(game, frame.at(corner * 8u + 4u), mul_fs_ft_r393(height, v));
     }
 
     const float saved_state = func_089A8BF4(game, sprite);
-    u32 measured = word(game, object + 0x210u);
+    Ptr<Object_089E02C4_2> measured = object->f210;
     float shift_x = 0.0f, shift_y = 0.0f;
     float scale_x = 1.0f, scale_y = 1.0f;
     if (measured != 0u && measured != texture) {
         func_089A8C0C(game, sprite, psp_mul(saved_state, saved_state));
-        measured = word(game, object + 0x210u);
-        const s32 texture_width = s16_at(game, texture + 0x12u);
-        u32 previous = measured;
+        measured = object->f210;
+        const s32 texture_width = texture->f12;
+        Ptr<Object_089E02C4_2> previous = measured;
         if (measured == 0u) {
             gt_core_null_object_check(game);
-            measured = word(game, object + 0x210u);
+            measured = object->f210;
         }
-        const s32 width_difference = texture_width - s16_at(game, previous + 0x12u);
-        const s32 texture_height = s16_at(game, texture + 0x14u);
+        const s32 width_difference = texture_width - previous->f12;
+        const s32 texture_height = texture->f14;
         shift_x = static_cast<float>(width_difference) * 0.5f;
         previous = measured;
         if (measured == 0u) {
             gt_core_null_object_check(game);
-            measured = word(game, object + 0x210u);
+            measured = object->f210;
         }
-        const s32 height_difference = texture_height - s16_at(game, previous + 0x14u);
-        const float new_width = static_cast<float>(s16_at(game, texture + 0x12u));
+        const s32 height_difference = texture_height - previous->f14;
+        const float new_width = static_cast<float>(texture->f12);
         shift_y = static_cast<float>(height_difference) * 0.5f;
         previous = measured;
         if (measured == 0u) {
             gt_core_null_object_check(game);
-            measured = word(game, object + 0x210u);
+            measured = object->f210;
         }
-        const s32 old_width = s16_at(game, previous + 0x12u);
-        const float new_height = static_cast<float>(s16_at(game, texture + 0x14u));
+        const s32 old_width = previous->f12;
+        const float new_height = static_cast<float>(texture->f14);
         scale_x = new_width / static_cast<float>(old_width);
         // This last check does not read the object again.
         if (measured == 0u) gt_core_null_object_check(game);
-        scale_y = new_height / static_cast<float>(s16_at(game, measured + 0x14u));
+        scale_y = new_height / static_cast<float>(measured->f14);
     }
 
     float size_x = func_089A8B68(game, sprite);
@@ -125,20 +133,20 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
     }
 
     call_virtual(game, sprite, 0x110u, {sprite, blend_argument});
-    put8(game, sprite + 0x118u, 1u);
-    put8(game, sprite + 0x150u, bit_field(word(game, object + 0x1B0u), 7u, 1u));
-    put8(game, sprite + 0x151u, bit_field(word(game, object + 0x1B0u), 8u, 1u));
-    put8(game, sprite + 0x152u, bit_field(word(game, object + 0x1B0u), 9u, 1u));
+    sprite->f118 = 1u;
+    sprite->f150 = bit_field(object->f1B0, 7u, 1u);
+    sprite->f151 = bit_field(object->f1B0, 8u, 1u);
+    sprite->f152 = bit_field(object->f1B0, 9u, 1u);
     func_089641C4(game, sprite + 0x160u, object + 0x1C0u);
-    put_float(game, sprite + 0x170u, float_at(game, object + 0x1E0u));
-    const float field_1E4 = float_at(game, object + 0x1E4u);
-    put(game, sprite + 0x11Cu, texture);
-    put_float(game, sprite + 0x174u, field_1E4);
+    sprite->f170 = object->f1E0;
+    const float field_1E4 = object->f1E4;
+    sprite->f11C = texture;
+    sprite->f174 = field_1E4;
 
-    if ((word(game, object + 0x1A0u) & 0x20u) != 0u) {
-        const u32 first = func_08A06FA8(game, object);
-        const u32 second = func_08A06FB0(game, object);
-        const u32 third = func_08A06FB8(game, object);
+    if ((object->f1A0 & 0x20u) != 0u) {
+        const Ptr<Object_089ACCA0_1> first = func_08A06FA8(game, object);
+        const Ptr<Object_089ACCA0_1> second = func_08A06FB0(game, object);
+        const Ptr<Object_089ACCA0_3> third = func_08A06FB8(game, object);
         func_089ACCA0(game, sprite, first, second, third, frame.at(0u), size_x, size_y);
     } else {
         func_089A9654(game, sprite, frame.at(0u), quad_argument, size_x, size_y, float_at(game, object + 0x11Cu));
@@ -154,7 +162,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
 
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
-GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, u32 object, u32 extra)) {
+GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> object, Ptr<Object_08809BB0_1> extra)) {
     constexpr u32 source_text = 0x08CF6ED8u;
     Frame frame(game, 0x60u);
     func_08994B6C(game, object, extra);
@@ -184,7 +192,7 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, u32 object, u32 extra
 
     constexpr u32 empty_cell = 0x08D74FD0u;
     put(game, frame.at(4u), empty_cell + 0xCu);
-    func_08BEEF60(game, frame.at(4u), object + 0x1E0u);
+    func_08BEEF60(game, frame.at(4u), address_of(object->f1E0));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
     if (header != empty_cell && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -196,12 +204,13 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, u32 object, u32 extra
 // empties the registry's tree. Returns the tree's header node.
 GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
     Frame frame(game, 0x20u);
-    const u32 container = func_089F9BFC(game);
+    const Ptr<Object_08C0E874> container = func_089F9BFC(game);
     const u32 filler = frame.at(4u);
     put(game, filler + 4u, 0u);
     put(game, filler + 8u, 0u);
     put(game, filler, 0u);
-    const u32 end = word(game, container + 4u), begin = word(game, container);
+    const Ptr<Object_08C0DCF0> end = container->f4;
+    const Ptr<Object_08C0DCF0> begin = container->f0;
     const u32 current = static_cast<u32>(signed_of(end - begin) >> 2) * 0xAAAAAAABu;  // exact division by 3
     if (size < current) {
         func_08C0EBC0(game, container, begin + size * 12u, end);
@@ -211,12 +220,12 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
     func_08BE5888(game, word(game, filler), word(game, filler + 4u));
     const u32 block = word(game, filler);
     if (block != 0u) gt_libc_free(game, block);
-    const u32 tree = func_089F9E54(game);
-    func_08C0DD50(game, tree, word(game, tree + 8u));
-    put(game, tree + 0x10u, tree + 4u);
-    put(game, tree + 0x14u, 0u);
-    put(game, tree + 0xCu, tree + 4u);
-    put(game, tree + 8u, 0u);
+    const Ptr<Object_0896BF44> tree = func_089F9E54(game);
+    func_08C0DD50(game, tree, tree->f4.f4.f0);
+    tree->f4.fC.f0 = address_of(tree->f4);
+    tree->f4.f10.f0 = 0u;
+    tree->f4.f8.f0 = address_of(tree->f4);
+    tree->f4.f4.f0 = 0u;
     return tree + 4u;
 }
 
@@ -224,7 +233,7 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
 // {0x08CCD9F0, empty string 0x08D74FD0+0xC, -1, self+0x11C}; then replaces the record's first word with
 // 0x08CCD990 and releases the record's string (unless it is the empty one, when func_08B60804(text-4, -1) is not
 // positive, func_08B8542C(rep, &record) frees it).
-GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, u32 object)) {
+GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> object)) {
     constexpr u32 kEmpty = 0x08D74FD0u;
     Frame frame(game, 0x30u);
     const u32 record = frame.at(4u);
@@ -232,7 +241,7 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, u32 object)
     put(game, frame.at(8u), kEmpty + 0xCu);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), self + 0x11Cu);
-    call_virtual(game, object, 8u, {object, record, self + 0x11Cu, word(game, object)});
+    call_virtual(game, object, 8u, {object, record, self + 0x11Cu, *object});
     const u32 text = word(game, frame.at(8u));
     put(game, record, 0x08CCD990u);
     const u32 rep = text - 0xCu;
@@ -242,7 +251,7 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, u32 object)
 }
 
 // Calls 0x089670A0(a1) and returns 2 when its result is 2 or 3, else 1.
-GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> a1)) {
     Frame frame(game, 0x10u);
     const u32 result = func_089670A0(game, a1);
     return result - 2u < 2u ? 2u : 1u;

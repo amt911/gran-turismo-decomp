@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088F6A74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/088F.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -10,7 +14,7 @@ namespace gt::game {
 using namespace structured;
 
 // Returns the word at +4 of element ((index * 2 + selector) * 4) of the table at base.
-GT_FUNCTION(0x088F89FCu, func_088F89FC, Word, (Game &game, u32 base, u32 index, u32 selector)) {
+GT_FUNCTION(0x088F89FCu, func_088F89FC, Word, (Game &game, Ptr<Object_08865F04_2> base, u32 index, u32 selector)) {
     const u32 entry = base + ((index << 1) + selector) * 4u;
     return word(game, entry + 4u);
 }
@@ -22,7 +26,7 @@ GT_FUNCTION(0x088F9570u, func_088F9570, Word, (Game &game)) {
 
 // Packs seven virtual answers of src into the bit fields of word *dest: slots 8, 14, 18, 1C, 20 one bit each into
 // bits 0..4, then slots C and 10 eight bits each into bits 5..12 and 13..20. Returns the last answer.
-GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, u32 dest, u32 src)) {
+GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 src)) {
     u32 answer_7 = 0u;
     u32 answer_6 = 0u;
     u32 answer_5 = 0u;
@@ -32,81 +36,81 @@ GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, u32 dest, u32 src)) {
     u32 answer = 0u;
     Frame frame(game, 0x10u);
     answer = call_virtual(game, src, 0x8u, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer, 0u, 1u));
+    *dest = with_bit_field(*dest, answer, 0u, 1u);
     answer_2 = call_virtual(game, src, 0x14u, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_2, 1u, 1u));
+    *dest = with_bit_field(*dest, answer_2, 1u, 1u);
     answer_3 = call_virtual(game, src, 0x18u, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_3, 2u, 1u));
+    *dest = with_bit_field(*dest, answer_3, 2u, 1u);
     answer_4 = call_virtual(game, src, 0x1Cu, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_4, 3u, 1u));
+    *dest = with_bit_field(*dest, answer_4, 3u, 1u);
     answer_5 = call_virtual(game, src, 0x20u, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_5, 4u, 1u));
+    *dest = with_bit_field(*dest, answer_5, 4u, 1u);
     answer_6 = call_virtual(game, src, 0xCu, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_6, 5u, 8u));
+    *dest = with_bit_field(*dest, answer_6, 5u, 8u);
     answer_7 = call_virtual(game, src, 0x10u, {src}).v0;
-    put(game, dest, with_bit_field(word(game, dest), answer_7, 13u, 8u));
+    *dest = with_bit_field(*dest, answer_7, 13u, 8u);
 }
 
 // Returns the word at +0x4C of the second object (this+4), else the halfword at +0x3A of the first (this+0), else 0.
-GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, u32 a0)) {
-    const u32 second = word(game, a0 + 4u);
+GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1> a0)) {
+    const Ptr<Object_08900DE8> second = a0->f4;
     if (second != 0u) {
-        return word(game, second + 0x4Cu);
+        return second->f4C;
     }
-    const u32 first = word(game, a0);
-    return first != 0u ? u16_at(game, first + 0x3Au) : 0u;
+    const Ptr<Object_08903350> first = a0->f0;
+    return first != 0u ? u32(first->f3A) : 0u;
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0x50, else of the first's at +0x5C, else 0.
-GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 second = word(game, a0 + 4u);
+GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> a0, u32 a1)) {
+    const Ptr<Object_08900DE8> second = a0->f4;
     const u32 offset = a1 << 4;
     if (second != 0u) {
-        return word(game, second + 0x50u) + offset;
+        return second->f50 + offset;
     }
-    const u32 first = word(game, a0);
-    return first != 0u ? word(game, first + 0x5Cu) + offset : 0u;
+    const Ptr<Object_08903350> first = a0->f0;
+    return first != 0u ? first->f5C + offset : 0u;
 }
 
 // Returns the word at +0xAC of the second object (this+4), else the halfword at +0x52 of the first (this+0), else 0.
-GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, u32 a0)) {
-    const u32 second = word(game, a0 + 4u);
+GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, Ptr<Object_08898918_1> a0)) {
+    const Ptr<Object_08900DE8> second = a0->f4;
     if (second != 0u) {
-        return word(game, second + 0xACu);
+        return second->fAC;
     }
-    const u32 first = word(game, a0);
-    return first != 0u ? u16_at(game, first + 0x52u) : 0u;
+    const Ptr<Object_08903350> first = a0->f0;
+    return first != 0u ? u32(first->f52) : 0u;
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0xB0, else of the first's at +0x90, else 0x08C8A46C.
-GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 second = word(game, a0 + 4u);
+GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1> a0, u32 a1)) {
+    const Ptr<Object_08900DE8> second = a0->f4;
     const u32 offset = a1 << 4;
     if (second != 0u) {
-        return word(game, second + 0xB0u) + offset;
+        return second->fB0 + offset;
     }
-    const u32 first = word(game, a0);
-    return first != 0u ? word(game, first + 0x90u) + offset : 0x08C8A46Cu;
+    const Ptr<Object_08903350> first = a0->f0;
+    return first != 0u ? first->f90 + offset : 0x08C8A46Cu;
 }
 
 // Returns the float at +0x18 of the second object (this+4), else of the first (this+0), else 0.0.
-GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, u32 a0)) {
-    const u32 second = word(game, a0 + 4u);
+GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, Ptr<Object_08898918_1> a0)) {
+    const Ptr<Object_08900DE8> second = a0->f4;
     if (second != 0u) {
-        return float_at(game, second + 0x18u);
+        return second->f18;
     }
-    const u32 first = word(game, a0);
-    return first != 0u ? float_at(game, first + 0x18u) : 0.0f;
+    const Ptr<Object_08903350> first = a0->f0;
+    return first != 0u ? float(first->f18) : 0.0f;
 }
 
 // Returns element (i, j) of the float matrix at this: row j (8 bytes each) from the table at this+0x14, when
 // j < the u16 count at this+8; otherwise 0.0.
-GT_FUNCTION(0x088FB218u, func_088FB218, Float, (Game &game, u32 self, u32 i, u32 j)) {
-    if (static_cast<s32>(j) >= static_cast<s32>(u16_at(game, self + 8u))) {
+GT_FUNCTION(0x088FB218u, func_088FB218, Float, (Game &game, Ptr<Object_088FB218> self, u32 i, u32 j)) {
+    if (static_cast<s32>(j) >= static_cast<s32>(self->f8)) {
         return 0.0f;
     }
-    const u32 row = word(game, self + 0x14u) + (j << 3);
-    return float_at(game, word(game, row + 4u) + (i << 2));
+    const Ptr<Object_088FB218_row> row = self->f14 + (j << 3);
+    return row->f4[i];
 }
 
 } // namespace gt::game

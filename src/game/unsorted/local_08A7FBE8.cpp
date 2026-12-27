@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destinatio
     const u32 copy = frame.at(0x0Cu);
 
     func_08A7C3A4(game, holder, a1);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08808D54> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     func_08A7F8E8(game, built, object, 0u, 0x08CB14B4u);
     func_08A6D2D4(game, copy, built);

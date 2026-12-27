@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08892C28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B1.hpp"
@@ -44,8 +46,8 @@ using namespace st_08892C28;
 
 // Writes the signed halfword a1 to the bit writer at a0+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
 // then the magnitude in `width` bits. Returns what the final call returns.
-GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 writer = a0 + 0x28u;
+GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> a0, u32 a1)) {
+    const Ptr<Object_08B1C920> writer = address_of(a0->f28);
     s32 magnitude = static_cast<s16>(a1);
     u32 unused_argument = a1;  // what the first call receives in the register the value skips
     u32 width = 1u;
@@ -76,19 +78,19 @@ GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, u32 a0, u32 a1)) {
 
 // Under the lock at this + 4, calls 0x088A1004 on each 0x7C-byte record of the table at *(this + 0x3C) (count at this + 0x38),
 // then unlocks; v0 is the unlock's answer.
-GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, Ptr<Object_088A1128> self)) {
     const u32 lock = self + 4u;
     {
         Frame frame(game, 0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
-        if (s32_at(game, self + 0x38u) > 0) {
+        if (signed_of(self->f38) > 0) {
             s32 index = 0;
             u32 offset = 0u;
             do {
-                func_088A1004(game, word(game, self + 0x3Cu) + offset);
+                func_088A1004(game, self->f3C + offset);
                 ++index;
                 offset += 0x7Cu;
-            } while (index < s32_at(game, self + 0x38u));
+            } while (index < signed_of(self->f38));
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));

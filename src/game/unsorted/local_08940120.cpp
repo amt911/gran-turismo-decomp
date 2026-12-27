@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
@@ -56,13 +58,12 @@ GT_FUNCTION(0x08B28E04u, func_08B28E04, Float, (Game &, u32 a0, float f0, float 
 }
 
 // Stores a non-negative 16-bit value into a per-index halfword table at base+0x948 when index < 0x20; v0 = 1 when stored, else 0.
-GT_FUNCTION(0x08B40B48u, func_08B40B48, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B40B48u, func_08B40B48, Void, (Game &game, Ptr<Object_08B08450> a0, u32 a1, u32 a2)) {
     const u32 index = sext(a1, 16u);
     const u32 value = sext(a2, 16u);
     if (static_cast<s32>(index) < 0x20) {
-        const u32 slot = (index << 1) + a0;
         if (static_cast<s32>(value) >= 0) {
-            put16(game, slot + 0x948u, value);
+            a0->f948[index] = value;
         }
     }
 }

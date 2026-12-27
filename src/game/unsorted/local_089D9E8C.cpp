@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/game/typed.hpp"
 
@@ -30,25 +31,25 @@ u32 flag_then_slot(Game &game, u32 self, u32 index, u32 slot_offset) {
 
 } // namespace
 
-GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, u32 a2)) {
     Frame frame(game, 0x20u);
     {
-        const u32 self = a0;
+        const Ptr<Object_089D9E8C> self = a0;
         const u32 index = a1;
         const u32 extra = a2;
-        const u32 answer = flag_then_slot(game, self, index, 0x1D4u);
+        const Ptr<Object_089D72D0> answer = flag_then_slot(game, self, index, 0x1D4u);
         frame.close();
         return func_089D72D0(game, answer, extra);
     }
 }
 
-GT_FUNCTION(0x089D9FF8u, func_089D9FF8, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089D9FF8u, func_089D9FF8, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, Ptr<Object_089D7530_1> a2)) {
     Frame frame(game, 0x20u);
     {
-        const u32 self = a0;
+        const Ptr<Object_089D9E8C> self = a0;
         const u32 index = a1;
-        const u32 extra = a2;
-        const u32 answer = flag_then_slot(game, self, index, 0x1D4u);
+        const Ptr<Object_089D7530_1> extra = a2;
+        const Ptr<Object_089D7530> answer = flag_then_slot(game, self, index, 0x1D4u);
         frame.close();
         return func_089D7530(game, answer, extra);
     }

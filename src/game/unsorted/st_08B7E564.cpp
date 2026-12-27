@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B7E564 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,7 +12,7 @@ using namespace structured;
 
 // Calls 0x08B80948(self, a1, name, a3), with the default name at 0x08C97584 (a1 = 0, a3 = 1) when name is null.
 // An answer of -1 stores 0 at out (t0) and the error code 0x8A at self; returns the answer.
-GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, u32 self, u32 second, u32 name, u32 fourth, u32 out)) {
+GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
     Frame frame(game, 0x10u);
     if (name == 0u) {
         name = 0x08C97584u;
@@ -20,8 +21,8 @@ GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, u32 self, u32 second,
     }
     const u32 answer = func_08B80948(game, self, second, name, fourth);
     if (answer == 0xFFFFFFFFu) {
-        put(game, out, 0u);
-        put(game, self, 0x8Au);
+        *out = 0u;
+        *self = 0x8Au;
     }
     return answer;
 }
@@ -32,8 +33,8 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
     if (year < 1970) {
         return 0u;
     }
-    constexpr u32 rules = 0x08CE11FCu;
-    constexpr u32 rules_end = 0x08CE1234u;  // the flag "first rule is earlier" follows the two rules
+    constexpr Ptr<Object_08B80990_rule> rules = 0x08CE11FCu;
+    constexpr Ptr<u32> rules_end = 0x08CE1234u;  // the flag "first rule is earlier" follows the two rules
     constexpr u32 month_lengths = 0x08C97588u;  // 12 words for a common year, then 12 for a leap year
 
     // Days from 1970 to the start of the year.
@@ -53,15 +54,15 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
             day = year_days + word(game, rule + 0xCu);
         } else {
             const s32 month = s32_at(game, rule + 4u);
-            const u32 lengths = month_lengths + (leap ? 48u : 0u);
+            const Ptr<u32> lengths = month_lengths + (leap ? 48u : 0u);
             u32 month_start = year_days;
             s32 months = 1;
             if (month >= 2) {
-                u32 cursor = lengths;
+                Ptr<u32> cursor = lengths;
                 do {
-                    month_start += word(game, cursor);
+                    month_start += *cursor;
                     ++months;
-                    cursor += 4u;
+                    ++cursor;
                 } while (month != months);
             }
             const s32 first_weekday = signed_of(month_start + 4u) % 7;
@@ -69,7 +70,7 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
             const u32 week = word(game, rule + 8u);
             s32 offset = signed_of(weekday - static_cast<u32>(first_weekday));
             if (offset < 0) offset = signed_of(static_cast<u32>(offset) + 7u);
-            const s32 length = s32_at(game, lengths + static_cast<u32>(months) * 4u);
+            const s32 length = signed_of(lengths[months]);
             offset = signed_of(static_cast<u32>(offset) + week * 7u - 7u);
             while (offset >= length) offset -= 7;
             day = static_cast<u32>(offset) + month_start;
@@ -78,27 +79,27 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
         const u32 adjustment = word(game, rule + 0x18u);
         put(game, rule + 0x14u, time_of_day + day * 86400u + adjustment);
     }
-    const s32 first_time = s32_at(game, rules + 0x14u);
-    const s32 second_time = s32_at(game, rules + 0x30u);
-    put(game, rules_end, first_time < second_time ? 1u : 0u);
+    const s32 first_time = signed_of(rules->f0[0u].f14);
+    const s32 second_time = rules->f30;
+    *rules_end = first_time < second_time ? 1u : 0u;
     return 1u;
 }
 
 // Big number shift left (context, source, bits): returns a new number (words from +0x14, count at +0x10) and releases source
 // through 0x08B82318.
-GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, u32 context, u32 source, u32 bits)) {
+GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> source, u32 bits)) {
     Frame frame(game, 0x20u);
 
     const s32 zero_words = signed_of(bits) >> 5;
-    const u32 source_count = word(game, source + 0x10u);
-    u32 capacity = word(game, source + 8u);
+    const u32 source_count = source->f10;
+    u32 capacity = source->f8;
     u32 needed = static_cast<u32>(zero_words) + source_count + 1u;
-    u32 size_class = word(game, source + 4u);
+    u32 size_class = source->f4;
     while (signed_of(capacity) < signed_of(needed)) {
         capacity <<= 1;
         ++size_class;
     }
-    const u32 result = func_08B82260(game, context, size_class);
+    const Ptr<Object_08B81630_1> result = func_08B82260(game, context, size_class);
 
     u32 to = result + 0x14u;
     for (s32 index = 0; index < zero_words; ++index) {
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, u32 context, u32 sour
         to += 4u;
     }
     u32 from = source + 0x14u;
-    const u32 end = from + word(game, source + 0x10u) * 4u;
+    const u32 end = from + source->f10 * 4u;
     const u32 shift = bits & 0x1Fu;
     // Both loops test at the bottom: one word is copied even from an empty source.
     if (shift == 0u) {
@@ -126,40 +127,40 @@ GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, u32 context, u32 sour
         put(game, to, carry);
         if (carry != 0u) ++needed;
     }
-    put(game, result + 0x10u, needed - 1u);
-    func_08B82318(game, context, source);
+    result->f10 = needed - 1u;
+    func_08B82318(game, context, pointer_cast<Object_08B82318_1>(source));
     return result;
 }
 
 // Big number difference (context, left, right): returns a new number |left - right| with the sign (1 = negative) at +0xC.
 // Words are subtracted in 16-bit halves; 0x08B81B0C compares the two.
-GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, u32 context, u32 larger, u32 smaller)) {
+GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> larger, Ptr<Object_08B81630_1> smaller)) {
     Frame frame(game, 0x20u);
 
     const s32 order = signed_of(func_08B81B0C(game, larger, smaller));
     if (order == 0) {
-        const u32 zero = func_08B82260(game, context, 0u);
-        put(game, zero + 0x10u, 1u);
-        put(game, zero + 0x14u, 0u);
+        const Ptr<Object_08B81B70_zero> zero = func_08B82260(game, context, 0u);
+        zero->f10 = 1u;
+        zero->f14 = 0u;
         return zero;
     }
     u32 negative = 0u;
     if (order < 0) {
-        const u32 swapped = smaller;
+        const Ptr<Object_08B81630_1> swapped = smaller;
         smaller = larger;
         larger = swapped;
         negative = 1u;
     }
-    const u32 result = func_08B82260(game, context, word(game, larger + 4u));
+    const Ptr<Object_08B81B70_result_v2> result = func_08B82260(game, context, larger->f4);
 
-    u32 count = word(game, larger + 0x10u);
-    const u32 smaller_count = word(game, smaller + 0x10u);
+    u32 count = larger->f10;
+    const u32 smaller_count = smaller->f10;
     u32 from = larger + 0x14u;
     u32 subtrahend = smaller + 0x14u;
-    put(game, result + 0xCu, negative);
+    result->fC = negative;
     const u32 from_end = from + count * 4u;
     const u32 subtrahend_end = subtrahend + smaller_count * 4u;
-    u32 to = result + 0x14u;
+    Ptr<Object_08B81B70_to> to = address_of(result->f14);
     s32 borrow = 0;
     do {
         const u32 value = word(game, from);
@@ -167,29 +168,29 @@ GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, u32 context, u32 larg
         subtrahend += 4u;
         const u32 low = (value & 0xFFFFu) - (taken & 0xFFFFu) + static_cast<u32>(borrow);
         const u32 high = (value >> 16) - (taken >> 16) + static_cast<u32>(signed_of(low) >> 16);
-        put16(game, to + 2u, high);
+        to->f2 = high;
         from += 4u;
         borrow = signed_of(high) >> 16;
-        put16(game, to, low);
-        to += 4u;
+        to->f0 = low;
+        ++to;
     } while (subtrahend < subtrahend_end);
     while (from < from_end) {
         const u32 value = word(game, from);
         from += 4u;
         const u32 low = (value & 0xFFFFu) + static_cast<u32>(borrow);
         const u32 high = (value >> 16) + static_cast<u32>(signed_of(low) >> 16);
-        put16(game, to + 2u, high);
+        to->f2 = high;
         borrow = signed_of(high) >> 16;
-        put16(game, to, low);
-        to += 4u;
+        to->f0 = low;
+        ++to;
     }
     // Drop the leading zero words.
     u32 top = to - 4u;
-    while (word(game, top) == 0u) {
+    while (*Ptr<u32>{top} == 0u) {
         top -= 4u;
         --count;
     }
-    put(game, result + 0x10u, count);
+    result->f10 = count;
     return result;
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BB6BFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BB.hpp"
@@ -15,52 +16,57 @@ using namespace structured;
 // neighbours; the allocator state at 0x08D75F5C is set up on first use.
 GT_FUNCTION(0x08BB6BFCu, func_08BB6BFC, Void, (Game &game, u32 pointer)) {
     Frame frame(game, 0x10u);
-    constexpr u32 guard = 0x08D75F50u, state = 0x08D75F5Cu, sentinel = 0x08D75F68u;
+    constexpr Ptr<s8> guard = 0x08D75F50u;
+    constexpr Ptr<Object_08BB6BFC_state> state = 0x08D75F5Cu;
+    constexpr Ptr<Object_08BB6BFC_block> sentinel = 0x08D75F68u;
       // the `lui` of the guard's address
-    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        put(game, state + 0x18u, 0x1001u);
-        put(game, state + 0xCu, sentinel);
-        put(game, state + 0x10u, 0u);
-        put(game, state + 0x4u, 0u);
-        put(game, state + 0x8u, 0u);
-        put(game, state + 0x14u, sentinel);
-        put(game, state + 0x1Cu, 0u);
-        put(game, state + 0x20u, 0u);
-        put(game, state + 0x24u, 0u);
-        put(game, state, 0u);
-        func_08B64494(game, guard);
+    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        state->f18 = 0x1001u;
+        state->fC = sentinel;
+        state->f10 = 0u;
+        state->f4 = 0u;
+        state->f8 = 0u;
+        state->f14 = sentinel;
+        state->f1C = 0u;
+        state->f20 = 0u;
+        state->f24 = 0u;
+        state->f0 = 0u;
+        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         func_08B77B1C(game, 0x088B8234u);
     }
     if (pointer == 0u) return;
-    u32 ring = word(game, state + 0x14u);
-    const u32 block = pointer - 8u;
+    Ptr<Object_08BB6BFC_block> ring = state->f14;
+    const Ptr<Object_08BB6BFC_block> block = pointer - 8u;
     for (;;) {
-        const u32 next = word(game, ring);
+        const Ptr<Object_08BB6BFC_block> next = ring->f0;
         if (ring < block && block < next) break;
         // The wrap-around of the ring: the block lies past its highest node or before its lowest.
         if (!(ring < next) && (ring < block || block < next)) break;
         ring = next;
     }
-    put(game, state + 0x20u, word(game, state + 0x20u) - word(game, block + 4u));
+    state->f20 -= block->f4;
 
-    const u32 size = word(game, block + 4u), following = word(game, ring);
+    const u32 size = block->f4;
+    const Ptr<Object_08BB6BFC_block> following = ring->f0;
     if (block + size * 8u == following) {
-        const u32 following_size = word(game, following + 4u), following_next = word(game, following);
-        put(game, block + 4u, size + following_size);
-        put(game, block, following_next);
+        const u32 following_size = following->f4;
+        const Ptr<Object_08BB6BFC_block> following_next = following->f0;
+        block->f4 = size + following_size;
+        block->f0 = following_next;
     } else {
-        put(game, block, following);
+        block->f0 = following;
     }
 
-    const u32 ring_size = word(game, ring + 4u);
+    const u32 ring_size = ring->f4;
     if (block == ring + ring_size * 8u) {
-        const u32 block_size = word(game, block + 4u), block_next = word(game, block);
-        put(game, ring + 4u, ring_size + block_size);
-        put(game, ring, block_next);
+        const u32 block_size = block->f4;
+        const Ptr<Object_08BB6BFC_block> block_next = block->f0;
+        ring->f4 = ring_size + block_size;
+        ring->f0 = block_next;
     } else {
-        put(game, ring, block);
+        ring->f0 = block;
     }
-    put(game, state + 0x14u, ring);
+    state->f14 = ring;
 }
 
 } // namespace gt::game

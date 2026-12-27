@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -45,7 +46,7 @@ void make_holder_self_reload(Game &game, u32 self, u32 text, u32 pair_value, u32
 
 } // namespace
 
-GT_FUNCTION(0x08C08314u, func_08C08314, Void, (Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C08314u, func_08C08314, Void, (Game &game, u32 self, Ptr<u8> text, Ptr<Object_08C08314_2> pair_value, Ptr<Object_08C08314_3> third, Ptr<Object_08C08314_4> fourth)) {
     make_holder_self_reload(game, self, text, pair_value, third, fourth, 0x08CCF820u);
 }
 

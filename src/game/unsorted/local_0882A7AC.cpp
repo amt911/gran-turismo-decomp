@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0899.hpp"
+#include "gt/types/08B7.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/08A5.hpp"
@@ -139,11 +141,11 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 
 // Ratio of a0's +0x120 and the scale at +0x134 for the float argument f12 (added to the stored value), through 0x08B664A0; the
 // result goes through store_clamped_field.
-GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float f0)) {
     float answer = 0.0f;
     Frame frame(game, 0x20u);
-    const float base = float_at(game, self + 0x120u);
-    const float divisor = float_at(game, self + 0x134u);
+    const float base = self->f120;
+    const float divisor = self->f134;
     const float next_f0 = (base + f0) / divisor;
     {
         const float result = func_08B664A0(game, next_f0);
@@ -154,11 +156,11 @@ GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, u32 self, float f0)) 
 }
 
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
-GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float f0)) {
     float answer = 0.0f;
     Frame frame(game, 0x20u);
-    const float base = float_at(game, self + 0x120u);
-    const float divisor = float_at(game, self + 0x134u);
+    const float base = self->f120;
+    const float divisor = self->f134;
     const float next_f0 = (base - f0) / divisor;
     {
         const float result = func_08B664A0(game, next_f0);
@@ -168,11 +170,11 @@ GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, u32 self, float f0)) 
     return store_clamped_field(game, self, base, value);
 }
 
-GT_FUNCTION(0x08B785BCu, func_08B785BC, Word, (Game &game, u32 error_out, u32 text, u32 flags_out)) {
+GT_FUNCTION(0x08B785BCu, func_08B785BC, Word, (Game &game, Ptr<u32> error_out, Ptr<Object_08B77F84_2> text, Ptr<u32> flags_out)) {
     u32 result = 0u;
     u32 access = 0u;
     u32 base = 0u;
-    const u32 mode = sext(u8_at(game, text), 8);
+    const u32 mode = sext(text->f0, 8);
     if (mode == 'r') {
         result = 4u;
         access = 0u;
@@ -186,51 +188,51 @@ GT_FUNCTION(0x08B785BCu, func_08B785BC, Word, (Game &game, u32 error_out, u32 te
         access = 1u;
         base = 0x208u;
     } else {
-        put(game, error_out, 0x16u);
+        *error_out = 0x16u;
         return 0u;
     }
-    const u32 second = sext(u8_at(game, text + 1u), 8);
-    if (second != 0u && (second == '+' || sext(u8_at(game, text + 2u), 8) == '+')) {
+    const u32 second = sext(text->f1, 8);
+    if (second != 0u && (second == '+' || sext(text->f2, 8) == '+')) {
         access = 2u;
         result = 0x10u;
     }
-    put(game, flags_out, base | access);
+    *flags_out = base | access;
     return result;
 }
 
 // Lowest tree node whose key is not below the key string (see lower_bound_string); answers the header when none.
-GT_FUNCTION(0x08B93E98u, func_08B93E98, Word, (Game &game, u32 tree, u32 key_ref)) {
+GT_FUNCTION(0x08B93E98u, func_08B93E98, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08BAEE1Cu, func_08BAEE1C, Word, (Game &game, u32 tree, u32 key_ref)) {
+GT_FUNCTION(0x08BAEE1Cu, func_08BAEE1C, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08C039F0u, func_08C039F0, Word, (Game &game, u32 self, u32 bound, u32 base)) {
+GT_FUNCTION(0x08C039F0u, func_08C039F0, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
 // func_08C039F0 with other constants:
-GT_FUNCTION(0x08C08B34u, func_08C08B34, Word, (Game &game, u32 self, u32 bound, u32 base)) {
+GT_FUNCTION(0x08C08B34u, func_08C08B34, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
-GT_FUNCTION(0x08C1568Cu, func_08C1568C, Word, (Game &game, u32 self, u32 bound, u32 base)) {
+GT_FUNCTION(0x08C1568Cu, func_08C1568C, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 
 // Same lower-bound descent as 0x08B93E98 (see lower_bound_string).
-GT_FUNCTION(0x08C1B7ACu, func_08C1B7AC, Word, (Game &game, u32 tree, u32 key_ref)) {
+GT_FUNCTION(0x08C1B7ACu, func_08C1B7AC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
 // Same lower-bound descent as 0x08B93E98 (see lower_bound_string).
-GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, u32 tree, u32 key_ref)) {
+GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
-GT_FUNCTION(0x08C29E44u, func_08C29E44, Word, (Game &game, u32 self, u32 bound, u32 base)) {
+GT_FUNCTION(0x08C29E44u, func_08C29E44, Word, (Game &game, u32 self, Ptr<Object_08C039F0_1> bound, u32 base)) {
     return call_bound_pair(game, self, bound, base);
 }
 

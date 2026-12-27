@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B0F164 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -35,7 +38,7 @@ static void reset_object_406(Game &game, u32 self) {
 GT_FUNCTION(0x08B0F164u, func_08B0F164, Word, (Game &game, u32 name, u32, u32 first, u32 second)) {
     Frame frame(game, 0x120u);
     func_08B0E0CC(game, frame.at(0u));
-    const u32 object = func_08B0EA48(game, frame.at(0u), name);
+    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), name);
     u32 answer = 0x15u;
     if (object != 0u) {
         put(game, object + 0x7Cu, 5u);
@@ -50,14 +53,14 @@ GT_FUNCTION(0x08B0F164u, func_08B0F164, Word, (Game &game, u32 name, u32, u32 fi
 }
 
 // Runs 0x08B1039C on `self`, clears the flag byte at +0x9C and tail-calls 0x08B2E214 with the pointer at +0x90.
-GT_FUNCTION(0x08B10448u, func_08B10448, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B10448u, func_08B10448, Word, (Game &game, Ptr<Object_08B1039C> self)) {
     {
         Frame frame(game, 0x10u);
         func_08B1039C(game, self);
-        const u32 object = word(game, self + 0x90u);
-        put8(game, self + 0x9Cu, 0u);
+        const Ptr<Object_08B1BA0C> object = self->f90;
+        self->f9C = 0u;
         frame.close();
-        return func_08B2E214(game, object);
+        return func_08B2E214(game, address_of(object->f0));
     }
 }
 
@@ -73,9 +76,9 @@ GT_FUNCTION(0x08B105D0u, func_08B105D0, Void, (Game &game, u32 self)) {
 
 // (self, other): locks self + 0x14 and other + 4, moves the pair (self + 0x4C, other + 0x3C) with 0x08B1FCD4, clears
 // other + 0xA4, releases the second lock, runs 0x08B10A7C(self, other) and tails the release of the first lock.
-GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, u32 self, u32 other)) {
-    const u32 first_lock = self + 0x14u;
-    const u32 second_lock = other + 4u;
+GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> other)) {
+    const Ptr<Object_08ACD404_1> first_lock = address_of(self->f14);
+    const Ptr<Object_08ACD404_1> second_lock = address_of(other->f4);
     {
         Frame frame(game, 0x20u);
         func_08B34888(game, first_lock);
@@ -95,15 +98,15 @@ GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
     Frame frame(game, 0x10u);
     func_08B34888(game, 0x08D47468u);
     u32 any = 0u;
-    for (u32 node = word(game, 0x08D47460u); node != 0u; node = word(game, node + 8u)) {
-        const u32 object = word(game, node);
+    for (Ptr<Object_08B113B4_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {
+        const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }
     func_08B34B24(game, 0x08D47468u);
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).
-GT_FUNCTION(0x08B119F8u, func_08B119F8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B119F8u, func_08B119F8, Void, (Game &game, Ptr<Object_08B11830> a0)) {
     reset_object_406(game, a0);
 }
 

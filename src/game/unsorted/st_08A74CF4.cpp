@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A74CF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/08A7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -15,14 +18,14 @@ using namespace structured;
 
 // Looks up the object 0x08A62AB8 returns (asserted non-null), builds the smart-pointer output at `out` from
 // 0x08A64008(&temp, object, self + 0x14, a, b, c), then releases the temporaries. Arguments: self, out, a, b, c.
-GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, u32 self, u32 out, u32 a, u32 b, u32 c)) {
+GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, Ptr<Object_08A74974> self, u32 out, u32 a, u32 b, u32 c)) {
     Frame frame(game, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     func_08A62AB8(game, frame.at(4u));
-    const u32 object = word(game, frame.at(4u));
+    const Ptr<Object_08A61584> object = word(game, frame.at(4u));
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A64008(game, frame.at(0u), object, self + 0x14u, a, b, c);
+    func_08A64008(game, frame.at(0u), object, address_of(self->f14), a, b, c);
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
     gt_core_holder_destroy(game, frame.at(4u));
@@ -56,47 +59,47 @@ GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 
 
 // Installs the vtable 0x08CD3C58, notifies 0x08C25BFC and frees the object at +0x10 if set, then tail-calls
 // 0x08A5BB5C(self). Argument: self.
-GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
         Frame frame(game, 0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = word(game, self + 0x10u);
-        put(game, self, 0x08CD3C58u);
+        const Ptr<Object_089BA6E8_2> object = self->f10;
+        self->f0 = 0x08CD3C58u;
         if (object != 0u) {
-            func_08C25BFC(game, object, word(game, object + 0x8u));
+            func_08C25BFC(game, object, object->f4.f4);
             func_08A5BC54(game, object);
         }
     }
-    return func_08A5BB5C(game, self);
+    return func_08A5BB5C(game, address_of(self->f0));
 }
 
 // Creates an integer object from the word at +4 of the owner held at *owner_slot (asserted non-null), stores it into
 // `out` unless out is the temp slot, and destroys the temp. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, u32 a1)) {
-    const u32 owner = word(game, a1);
+GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> a1)) {
+    const Ptr<Object_08A78B20_owner> owner = a1->f0;
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), word(game, owner + 4u));
+    adhoc_new_integer_object(game, frame.at(0u), owner->f4);
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, u32 a1)) {
-    const u32 owner = word(game, a1);
+GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> a1)) {
+    const Ptr<Object_08A78B84_owner> owner = a1->f0;
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), word(game, owner + 8u));
+    adhoc_new_integer_object(game, frame.at(0u), owner->f8);
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // Wraps the object at *object_slot (asserted non-null) through 0x08A77444(&temp, object) into `destination` unless
 // destination is the temp slot, then destroys the temp. Arguments: destination, object_slot.
-GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, u32 a1)) {
-    const u32 object = word(game, a1);
+GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, Ptr<Object_08A78D20_1> a1)) {
+    const u32 object = a1->f0;
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (object == 0u) gt_core_null_object_check(game);
@@ -107,12 +110,12 @@ GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination,
 
 // Calls 0x08A5CFB8(self, arg1), installs the vtable 0x08CD2758, copies arg2 into self+0x18 via 0x08A76ABC, then
 // tail-calls 0x08A5D424(self + 0x1C, arg3). Arguments: self, arg1, arg2, arg3.
-GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, u32 self, u32 arg1, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<Object_08A7ADD0> self, u32 arg1, Ptr<Object_08808608> arg2, u32 arg3)) {
     {
         Frame frame(game, 0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        func_08A5CFB8(game, self, arg1);
-        put(game, self, 0x08CD2758u);
+        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), arg1);
+        self->f0 = 0x08CD2758u;
         func_08A76ABC(game, self + 0x18u, arg2);
     }
     func_08A5D424(game, self + 0x1Cu, arg3);

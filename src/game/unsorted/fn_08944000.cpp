@@ -1,5 +1,9 @@
 // Functions from 08944000 on, in address order.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -44,8 +48,8 @@ GT_FUNCTION(0x0894419Cu, func_0894419C, Void, (Game &game)) {
         put_float(game, 0x08CF2AF8u + 4u + 4u * index, static_cast<float>(index) / 10.0f);
 }
 
-GT_FUNCTION(0x08944378u, func_08944378, Word, (Game &game, Ptr<Object_0893C2C0> a0)) {
-    return u16_at(game, a0 + 0x128u) == 0x202u ? 1u : 0u;
+GT_FUNCTION(0x08944378u, func_08944378, Word, (Game &game, Ptr<Object_088A6068_1> a0)) {
+    return a0->f128 == 0x202u ? 1u : 0u;
 }
 
 // func_089443BC(u8 *a, u8 *b): both bytes stepped by func_08944388(byte, 5, 50, 5).
@@ -57,7 +61,7 @@ GT_FUNCTION(0x089443BCu, func_089443BC, Void, (Game &game, u32 a, u32 b)) {
 
 // func_08944418(this) -> when func_08944378 allows and the two levels +0x12C / +0x12D differ, func_08944388
 // of +0x12A with them stepped (func_089443BC); else 0.
-GT_FUNCTION(0x08944418u, func_08944418, Word, (Game &game, Ptr<Object_0893C2C0> self)) {
+GT_FUNCTION(0x08944418u, func_08944418, Word, (Game &game, Ptr<Object_088A6068_1> self)) {
     Frame frame(game, 0x20u);
     if (func_08944378(game, self) == 0u) return 0u;
     const u32 second = self->f12D;
@@ -240,7 +244,7 @@ GT_FUNCTION(0x08945E80u, func_08945E80, Void, (Game &game, Ptr<Car> a0, Ptr<u32>
     const Ptr<CarState> target = a0->state;
     u32 words[8];
     for (unsigned i = 0; i < 8; ++i) words[i] = source[i];
-    for (unsigned i = 0; i < 8; ++i) target->f4D0.f0[i] = words[i];
+    for (unsigned i = 0; i < 8; ++i) target->f4D0[i] = words[i];
     target->f72C = 0u;
 }
 
@@ -264,11 +268,11 @@ GT_FUNCTION(0x08945EE8u, func_08945EE8, Void, (Game &game, Ptr<Car> a0)) {
 }
 
 // func_08945EF8(this, k) -> of this->+8's floats a = +0x724, b = +0x728: k 0 -> a - b, k 1 -> b, else a.
-GT_FUNCTION(0x08945EF8u, func_08945EF8, Float, (Game &game, Ptr<Object_08945EF8> a0, u32 k)) {
+GT_FUNCTION(0x08945EF8u, func_08945EF8, Float, (Game &game, Ptr<Car> a0, u32 k)) {
     float kept_f1 = 0.0f;
-    u32 kept_v1 = 0u;
-    kept_v1 = a0->f8;
-    const Ptr<Object_08945EF8_object> object = kept_v1;
+    Ptr<CarState> kept_v1 = 0u;
+    kept_v1 = a0->state;
+    const Ptr<Object_08945EF8_object> object = pointer_cast<Object_08945EF8_object>(kept_v1);
     if (k == 0u) {
         kept_f1 = object->f728;
         return object->f724 - kept_f1;
@@ -287,14 +291,14 @@ GT_FUNCTION(0x08945F6Cu, func_08945F6C, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarRecord> limits = self->record;
     float part[4];
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Wheel> entry = func_08955300(game, self, i);
+        const Ptr<Object_08945F6C_entry> entry = func_08955300(game, self, i);
         part[i] = entry->fBC;
         put_float(game, frame.at(i * 4u), part[i]);
     }
     body->f40 = body->position[0u];
     body->f44 = body->position[1u];
     if (func_0894CCB8(game) != 0u && func_089557BC(game, self) != 0u) {
-        const Ptr<WheelContact> point = func_0893C780(game, self, 0u);
+        const Ptr<Object_08945F6C_point> point = func_0893C780(game, self, 0u);
         body->f48 = point->fC;
     } else {
         const float scale = limits->f20[0u];
@@ -355,7 +359,7 @@ GT_FUNCTION(0x089466A0u, func_089466A0, Void, (Game &game, Ptr<Object_089426C4_5
     if ((a2 & 255u) == 0u && self->f0 != 0u) return;
     Frame frame(game, 0x10u);
     (void)func_089571E0(game, address_of(self->f29C));
-    (void)func_0895FA54(game, self + 4u, value);
+    (void)func_0895FA54(game, address_of(self->f4), value);
     self->f0 = 1u;
 }
 
@@ -545,13 +549,13 @@ GT_FUNCTION(0x08946D80u, func_08946D80, Void, (Game &game, Ptr<Car> self)) {
         const float base = car->f6A0 + car->f684;
         float sum = 0.0f;
         for (u32 i = 0u; i < 4u; ++i) {
-            const Ptr<Wheel> wheel = func_08955300(game, self, i);
-            const Ptr<WheelContact> normal = func_0893C780(game, self, i);
+            const Ptr<Object_08946D80_wheel> wheel = func_08955300(game, self, i);
+            const Ptr<Object_0893CF04_normal> normal = func_0893C780(game, self, i);
             const float nz = normal->f20, ny = normal->f1C, nx = normal->f18;
             const float term = hot::psp_mul(hot::psp_mul(nx, ny), car->forward.x) + hot::psp_mul(hot::psp_mul(-nz, ny), car->forward.y) +
                                hot::psp_mul(hot::psp_mul(ny, ny) - 1.0f, car->forward.z);
             wheel->fA0 = term;
-            sum = sum + hot::psp_mul(term, wheel->load);
+            sum = sum + hot::psp_mul(term, wheel->f54);
         }
         car->f6AC = -(base + sum);
     }
@@ -582,7 +586,7 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
     if ((slip_mode() || lock_mode()) && (constants->fC & 0x10u) == 0u) {
         if (slip_mode()) {
             for (u32 index = 0u; index < 4u; ++index) {
-                const Ptr<Wheel> wheel = wheel_of(index);
+                const Ptr<Object_08946EC0_wheel> wheel = wheel_of(index);
                 const float slip = wheel->fB4;
                 const float top = settings->f18;
                 u32 indicator;
@@ -628,7 +632,7 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
         }
         if (lock_mode()) {
             for (u32 index = 0u; index < 4u; ++index) {
-                const Ptr<Wheel> wheel = wheel_of(index);
+                const Ptr<Object_08946EC0_wheel_v2> wheel = wheel_of(index);
                 const float slip = wheel->fB0;
                 const float start = settings->f58;
                 float factor;
@@ -665,8 +669,8 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
             }
         }
         for (u32 index = 0u; index < 4u; ++index) {
-            const Ptr<Wheel> wheel = wheel_of(index);
-            const Ptr<Object_0894268C_result> tyre = func_0894268C(game, state, index, wheel->fE9);
+            const Ptr<Object_08946EC0_wheel_v3> wheel = wheel_of(index);
+            const Ptr<Object_08946EC0_tyre> tyre = func_0894268C(game, state, index, wheel->fE9);
             const float least = tyre->f68;
             if (wheel->f5C < least) wheel->f5C = least;
         }
@@ -676,17 +680,17 @@ GT_FUNCTION(0x08946EC0u, func_08946EC0, Void, (Game &game, Ptr<Car> car)) {
     const float toe = constants->euler[1u] - constants->f70C;
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 axle = index >> 1;
-        const Ptr<Wheel> wheel = wheel_of(index);
-        const Ptr<Object_089554A8_result> contact = func_089554A8(game, car, index);
+        const Ptr<Object_0893BB3C_wheel> wheel = wheel_of(index);
+        const Ptr<Object_08946EC0_contact> contact = func_089554A8(game, car, index);
         const u32 slot = u8_at(game, state + axle * 24u + wheel->fE9 + 0x1318u);
         contact->f20 = slot % 3u;
         const Ptr<Object_0894268C_result> tyre = address_of(state->f4A8[slot]);
         contact->f21 = (u32(tyre->f251) << 1) | u32(tyre->f250);
-        float force = wheel->load;
+        float force = wheel->f54;
         const float shaped = func_08946C58(game, state, index, force);
         force = hot::psp_mul(force, func_089467AC(game, address_of(tyre->f224), shaped));
-        const Ptr<WheelContact> geometry = func_0893C780(game, car, index);
-        if ((geometry->f2F & 0x40u) != 0u) force = hot::psp_mul(force, float_at(game, car->world + 0x228u));
+        const Ptr<Object_08946EC0_geometry> geometry = func_0893C780(game, car, index);
+        if ((geometry->f2F & 0x40u) != 0u) force = hot::psp_mul(force, car->world->fE0.f4.f144);
         if (grip_scaled) force = hot::psp_mul(force, wheel->f5C);
         if (use_side) force = hot::psp_mul(force, wheel->fA8);
         force = hot::psp_mul(force, state->f1350[axle]);
@@ -922,11 +926,11 @@ GT_FUNCTION(0x08947F70u, func_08947F70, Float, (Game &game, Ptr<Car> car)) {
     const float factor = func_0895549C(game, car);
     float total = 0.0f;
     for (u32 gear = 2u; gear != 4u; ++gear) {
-        const Ptr<Wheel> entry = func_08955300(game, car, gear);
+        const Ptr<Object_08947F70_entry> entry = func_08955300(game, car, gear);
         if (entry->f84 == 0.0f) continue;
-        const Ptr<Wheel> second = func_08955300(game, car, gear);
+        const Ptr<Object_08947F70_second> second = func_08955300(game, car, gear);
         const float level = second->f98;  // the delay slot of the next jal
-        const Ptr<Wheel> third = func_08955300(game, car, gear);
+        const Ptr<Object_08947F70_third> third = func_08955300(game, car, gear);
         float value = level * third->f34;
         if (value < 0.0f) value = -value;
         total = total + value * step;

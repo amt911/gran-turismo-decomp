@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08AB.hpp"
@@ -27,10 +28,10 @@ u32 copy_constant(Game &game, u32 destination, u32 source) {
 
 // Script registration of an object: names it through its virtual method, keeps a weak handle at +0x38,
 // then registers its methods and the named two-word constants.
-GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x70u);
     const u32 text = frame.at(4u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB40B4u, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
@@ -39,9 +40,9 @@ GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, u32 object)) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
     }
-    const u32 handle = func_08A70C44(game);
+    const Ptr<Object_08808D54> handle = func_08A70C44(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08AB63ACu);

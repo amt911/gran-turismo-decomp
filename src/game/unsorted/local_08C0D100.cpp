@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/08C0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
@@ -32,15 +36,15 @@ void element_copy_value(Runtime &rt, u32 dest, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, u32 vector, u32 position, u32 value)) {
+GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089F7908> position, Ptr<Object_08BE5988> value)) {
     constexpr u32 kElementLimit = 0x3FFFFFFu;
     constexpr u32 kElementSize = 0x40u;
     constexpr u32 kElementVtable = 0x08CCFC90u;
     Frame frame(game, 0x80u);
-    u32 end = word(game, vector + 4u);
-    if (end == word(game, vector + 8u)) {
+    Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
+    if (end == vector->f8) {
         // Full: 2 * size elements (0x40 bytes when empty), the element at position, then the tail.
-        const u32 begin = word(game, vector);
+        const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vector->f0);
         s32 size = static_cast<s32>(end - begin) >> 6;
         if (static_cast<u32>(size) == kElementLimit) {
             // std::__throw_length_error("vector::_M_insert_aux"): does not return.
@@ -54,63 +58,63 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, u32 vector, u32 posit
             const u32 doubled = static_cast<u32>(size) << 1;
             bytes = doubled < static_cast<u32>(size) ? 0u - kElementSize : doubled << 6;
         }
-        const u32 fresh = func_08A5BC20(game, bytes, 4u);
-        const u32 constructed = func_08BE8588(game, word(game, vector), position, fresh);
+        const Ptr<Object_08BE5988> fresh = func_08A5BC20(game, bytes, 4u);
+        const Ptr<Object_08C0D100_constructed> constructed = func_08BE8588(game, pointer_cast<Object_08BE7828>(vector->f0), position, fresh);
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
-            put(game, constructed, kElementVtable);  // delay slot of the first call
-            func_089FA280(game, constructed + 0x20u, value + 0x20u);
+            constructed->f0 = kElementVtable;  // delay slot of the first call
+            func_089FA280(game, address_of(constructed->f20), address_of(value->f20));
             func_089FA280(game, constructed + 0x30u, value + 0x30u);
         }
-        const u32 end_stale = word(game, vector + 4u);
-        const u32 copied_to = func_08BE8588(game, position, end_stale, constructed + kElementSize);
-        const u32 begin_again = word(game, vector);
-        func_08BE5988(game, begin_again, word(game, vector + 4u), frame.at(0u));
-        const u32 begin_final = word(game, vector);
+        const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->f4);
+        const Ptr<Object_089F7908> copied_to = func_08BE8588(game, pointer_cast<Object_08BE7828>(position), end_stale, constructed + kElementSize);
+        const Ptr<Object_08BE5988> begin_again = pointer_cast<Object_08BE5988>(vector->f0);
+        func_08BE5988(game, begin_again, vector->f4, frame.at(0u));
+        const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->f0);
         if (begin_final != 0u) {
             func_08A5BC54(game, begin_final);
         }
-        const u32 new_end = fresh + bytes;
-        put(game, vector + 8u, new_end);
-        put(game, vector + 4u, copied_to);
-        put(game, vector, fresh);
+        const Ptr<Object_0897434C> new_end = fresh + bytes;
+        vector->f8 = new_end;
+        vector->f4 = pointer_cast<Object_08BECEAC_2>(copied_to);
+        vector->f0 = pointer_cast<Object_089A0774>(fresh);
         return;
     }
     if (end != 0u) {
         // Move the last element into the slot being appended, so the insert has a hole to shift into.
-        const u32 last = end - kElementSize;
+        const Ptr<Object_08C0D100_last> last = end - kElementSize;
         element_copy_value(game, end, last);
-        put(game, end, kElementVtable);  // delay slot of the first call
-        func_089FA280(game, end + 0x20u, last + 0x20u);
+        end->f0 = kElementVtable;  // delay slot of the first call
+        func_089FA280(game, end + 0x20u, address_of(last->f20));
         func_089FA280(game, end + 0x30u, last + 0x30u);
-        end = word(game, vector + 4u);
+        end = pointer_cast<Object_089F7908>(vector->f4);
     }
-    put(game, vector + 4u, end + kElementSize);
+    vector->f4 = end + kElementSize;
     // The value's own copy on the frame: vtable at +4, its body from +8, members at +0x24 / +0x34.
     put(game, frame.at(4u), kElementVtable);
-    put(game, frame.at(8u), word(game, value + 4u));
-    put(game, frame.at(0xCu), word(game, value + 8u));
+    put(game, frame.at(8u), value->f4);
+    put(game, frame.at(0xCu), value->f8);
     for (u32 index = 0u; index < 5u; ++index)
-        put_float(game, frame.at(0x10u + 4u * index), float_at(game, value + 0xCu + 4u * index));
-    func_089FA280(game, frame.at(0x24u), value + 0x20u);
+        put_float(game, frame.at(0x10u + 4u * index), value->fC[index]);
+    func_089FA280(game, frame.at(0x24u), address_of(value->f20));
     func_089FA280(game, frame.at(0x34u), value + 0x30u);
-    const u32 new_end = word(game, vector + 4u);
+    const Ptr<Object_089F7908> new_end = pointer_cast<Object_089F7908>(vector->f4);
     const u32 hole = new_end - 2u * kElementSize;
     const s32 moves = static_cast<s32>(hole - position) >> 6;
     for (s32 index = 0; index < moves; ++index) {
-        const u32 target = hole - static_cast<u32>(index) * kElementSize;
-        const u32 source = hole - (static_cast<u32>(index) + 1u) * kElementSize;
+        const Ptr<Object_08C0D100_target> target = hole - static_cast<u32>(index) * kElementSize;
+        const Ptr<Object_08C0D100_source> source = hole - (static_cast<u32>(index) + 1u) * kElementSize;
         element_copy_value(game, target, source);
-        func_089FB570(game, target + 0x20u, source + 0x20u);
-        func_089FB570(game, target + 0x30u, source + 0x30u);
+        func_089FB570(game, address_of(target->f20), address_of(source->f20));
+        func_089FB570(game, target + 0x30u, address_of(source->f30));
     }
-    put_float(game, position + 0xCu, float_at(game, frame.at(0x10u)));
-    put_float(game, position + 0x10u, float_at(game, frame.at(0x14u)));
-    put(game, position + 4u, word(game, frame.at(8u)));
-    put_float(game, position + 0x14u, float_at(game, frame.at(0x18u)));
-    put_float(game, position + 0x18u, float_at(game, frame.at(0x1Cu)));
-    put_float(game, position + 0x1Cu, float_at(game, frame.at(0x20u)));
-    put(game, position + 8u, word(game, frame.at(0xCu)));
+    position->fC = float_at(game, frame.at(0x10u));
+    position->f10 = float_at(game, frame.at(0x14u));
+    position->f4 = word(game, frame.at(8u));
+    position->f14 = float_at(game, frame.at(0x18u));
+    position->f18 = float_at(game, frame.at(0x1Cu));
+    position->f1C = float_at(game, frame.at(0x20u));
+    position->f8 = word(game, frame.at(0xCu));
     func_089FB570(game, position + 0x20u, frame.at(0x24u));
     func_089FB570(game, position + 0x30u, frame.at(0x34u));
     put(game, frame.at(4u), kElementVtable);

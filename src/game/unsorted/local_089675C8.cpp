@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08A9.hpp"
@@ -61,10 +62,10 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
             func_08A92114(game, 0x08CF3A64u, 0x08CA24BCu, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
             result = func_0897D534(game, kRegistry, 0x08CA24BCu, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
-                const u32 source = kFirstPair - 8u * index;
+                const Ptr<Object_089675C8_source> source = kFirstPair - 8u * index;
                 const u32 stage = frame.at(kFirstSlot - 8u * index);
-                put(game, stage, word(game, source));
-                put(game, stage + 4u, word(game, source + 4u));
+                put(game, stage, source->f0);
+                put(game, stage + 4u, source->f4);
                 result = func_08BE8E0C(game, kFirstEntry - 16u * index, kDescriptions[index], stage);
             }
             return result;

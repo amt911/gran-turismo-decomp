@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
@@ -45,7 +46,7 @@ u32 rotate_current_matrix(Game &game, u32 block, float f0, u32 identity_column, 
 
 // 0x08B5608C rotates in the plane of the columns 1 and 2 ([0, C, S] and [0, -S, C]); the same routine with columns 0 and 1 is 0x08B55F14,
 // which no synthetic case reached and is left recompiled.
-GT_FUNCTION(0x08B5608Cu, func_08B5608C, Word, (Game &game, u32 block, float f0)) {
+GT_FUNCTION(0x08B5608Cu, func_08B5608C, Word, (Game &game, Ptr<Object_08B5608C> block, float f0)) {
     return rotate_current_matrix(game, block, f0, 0u, 1u, 9u, 2u, 22u);
 }
 

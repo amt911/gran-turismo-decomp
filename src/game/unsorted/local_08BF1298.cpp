@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BF.hpp"
@@ -25,44 +26,44 @@ void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
 // (func_08A5BC20, the length check func_08B5ADDC(0x08CA43C8) beyond 0x071C71C7) receives the prefix (func_08BF0E8C),
 // count copies of the value (func_08BF0EF0) and the tail, the old range is destroyed (func_08BF0F4C) and freed
 // (func_08A5BC54) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
-GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
+GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
     Frame frame(game, 0x70u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
     constexpr u32 kElement = 0x24u;              // 36 bytes
     constexpr u32 kInverseNine = 0x38E38E39u;    // / 9 after an arithmetic >> 2, i.e. / 36 bytes
-    const u32 end = word(game, vector + 4u);
-    const u32 spare = static_cast<u32>(signed_of(word(game, vector + 8u) - end) >> 2) * kInverseNine;
+    const u32 end = vector->f4;
+    const u32 spare = static_cast<u32>(signed_of(vector->f8 - end) >> 2) * kInverseNine;
     if (spare < count) {
         // The full path: a new block of size + max(size, count) elements.
-        const u32 begin = word(game, vector);
+        const Ptr<Object_08BF0E8C> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverseNine;
         put(game, frame.at(8u), size);
         if (0x071C71C7u - size < count) func_08B5ADDC(game, 0x08CA43C8u);
         const u32 grow = count < size ? size : count;  // _M_check_len's max(size, count)
         const u32 length = size + grow;
         u32 bytes = 0u;
-        u32 block = 0u;
-        u32 front = begin;
+        Ptr<Object_08BF0E8C> block = 0u;
+        Ptr<Object_08BF0E8C> front = begin;
         if (length < size) {
             bytes = 0xFFFFFFFCu;
             block = func_08A5BC20(game, bytes, 4u);
-            front = word(game, vector);
+            front = vector->f0;
         } else if (length != 0u) {
             bytes = (length << 5) + (length << 2);  // 36 * length
             block = func_08A5BC20(game, bytes, 4u);
-            front = word(game, vector);
+            front = vector->f0;
         }
-        const u32 prefix_end = func_08BF0E8C(game, front, position, block);
-        func_08BF0EF0(game, prefix_end, count, value);
+        const Ptr<Object_08BF0E8C> prefix_end = func_08BF0E8C(game, front, position, block);
+        func_08BF0EF0(game, address_of(prefix_end->f0), count, value);
         const u32 new_end =
-            func_08BF0E8C(game, position, word(game, vector + 4u), prefix_end + count * kElement);
-        func_08BF0F4C(game, word(game, vector), word(game, vector + 4u));
-        const u32 old = word(game, vector);
+            func_08BF0E8C(game, position, vector->f4, prefix_end + count * kElement);
+        func_08BF0F4C(game, vector->f0, vector->f4);
+        const Ptr<Object_08BF0E8C> old = vector->f0;
         if (old != 0u) func_08A5BC54(game, old);
-        put(game, vector + 8u, block + bytes);
-        put(game, vector + 4u, new_end);
-        put(game, vector, block);
+        vector->f8 = block + bytes;
+        vector->f4 = new_end;
+        vector->f0 = block;
         return;
     }
     // Room: the value goes to a frame temporary first.
@@ -74,7 +75,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, u32 vector, u32 posit
         func_08BF0F5C(game, end - count * kElement, end, end);
         const u32 source_end = end - count * kElement;
         const u32 moved = static_cast<u32>(signed_of(source_end - position) >> 2) * kInverseNine;
-        put(game, vector + 4u, word(game, vector + 4u) + count * kElement);
+        vector->f4 += count * kElement;
         if (signed_of(moved) > 0) {
             u32 from = source_end;
             u32 to = end;
@@ -89,10 +90,10 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, u32 vector, u32 posit
         return;
     }
     func_08BF0FB4(game, end, count - after, temporary);
-    put(game, vector + 4u, word(game, vector + 4u) + (count - after) * kElement);
-    const u32 new_end = word(game, vector + 4u);
+    vector->f4 += (count - after) * kElement;
+    const u32 new_end = vector->f4;
     func_08BF100C(game, position, end, new_end);
-    put(game, vector + 4u, word(game, vector + 4u) + (after_units << 2));
+    vector->f4 += (after_units << 2);
       // 0x08BF147C
     func_08BF0E34(game, position, end, temporary);
 }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AE6920 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -21,20 +22,20 @@ using namespace st_08AE6920;
 
 // a0 = object: walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
 // object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
-GT_FUNCTION(0x08AE91CCu, func_08AE91CC, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AE91CCu, func_08AE91CC, Void, (Game &game, Ptr<Object_08AE8FAC> object)) {
     Frame frame(game, 0x10u);
-    const u32 link = word(game, object + 0x1Cu);
-    u32 flag = s32_at(game, link + 8u) < 0 ? 1u : 0u;
-    u32 node = flag == 0u ? link : 0u;
-    u32 cursor = node;
+    const Ptr<Object_08AE8EAC> link = object->f1C;
+    u32 flag = signed_of(link->f8) < 0 ? 1u : 0u;
+    Ptr<Object_08AE8EAC> node = flag == 0u ? link : nullptr;
+    Ptr<Object_08AE8EAC> cursor = node;
     while (node != 0u) {
         const u32 bits = func_08AE8EAC(game, node);
-        put(game, object + 0xCu, word(game, object + 0xCu) | (bits & 0x160u));
-        const u32 source = word(game, object + 0x10u);
+        object->fC |= (bits & 0x160u);
+        const Ptr<Object_08AE91CC_source> source = object->f10;
         const s32 merged = s16_at(game, source + 0x70u) | s16_at(game, node + 0x5Cu);
-        cursor = word(game, node + 4u);
+        cursor = node->f4;
         put16(game, node + 0x5Cu, static_cast<u32>(merged));
-        flag = s32_at(game, cursor + 8u) < 0 ? 1u : 0u;
+        flag = signed_of(cursor->f8) < 0 ? 1u : 0u;
         if (flag != 0u) cursor = 0u;
         node = cursor;
     }
@@ -42,26 +43,26 @@ GT_FUNCTION(0x08AE91CCu, func_08AE91CC, Void, (Game &game, u32 object)) {
 
 // a0 = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9EB8u, func_08AE9EB8, Word, (Game &game, u32 a0)) {
-    const u32 record = word(game, 0x08D40A3Cu) + a0 * 56u;
-    return static_cast<u32>(s8_at(game, record + 4u));
+    const Ptr<Object_08AE9EB8_record> record = word(game, 0x08D40A3Cu) + a0 * 56u;
+    return static_cast<u32>(record->f4);
 }
 
 // a0 = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9ED8u, func_08AE9ED8, DoubleWord, (Game &game, u32 a0)) {
-    const u32 record = word(game, 0x08D40A3Cu) + a0 * 56u;
-    return pair(word(game, record + 0x28u), word(game, record + 0x2Cu));
+    const Ptr<Object_08AE9ED8_record> record = word(game, 0x08D40A3Cu) + a0 * 56u;
+    return pair(record->f28, record->f2C);
 }
 
 // When the global at 0x08D41AC4 is set: 0x08AD85C8 on the word at its +4, then clear the global and its +4 and +8 words.
 GT_FUNCTION(0x08AEA0A4u, func_08AEA0A4, Void, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 slot = 0x08D41AC4u;
-    const u32 value = word(game, slot);
+    const Ptr<Object_08AEA0A4_slot> slot = 0x08D41AC4u;
+    const u32 value = slot->f0;
     if (value != 0u) {
-        func_08AD85C8(game, word(game, slot + 4u));
-        put(game, slot, 0u);
-        put(game, slot + 8u, 0u);
-        put(game, slot + 4u, 0u);
+        func_08AD85C8(game, slot->f4);
+        slot->f0 = 0u;
+        slot->f8 = 0u;
+        slot->f4 = 0u;
     }
 }
 
@@ -78,11 +79,11 @@ GT_FUNCTION(0x08AEB7E4u, func_08AEB7E4, Word, (Game &game)) {
 }
 
 // For a non-null self whose first word is non-negative, 0x08C7A9E0 runs on that word; then 0x08AD85C8 runs on self.
-GT_FUNCTION(0x08AEB8C8u, func_08AEB8C8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AEB8C8u, func_08AEB8C8, Void, (Game &game, Ptr<Object_08AEB8C8> self)) {
     Frame frame(game, 0x10u);
     if (self != 0u) {
-        const u32 value = word(game, self);
-        if (s32_at(game, self) >= 0) call_address(game, 0x08C7A9E0u, {value});
+        const u32 value = self->f0;
+        if (signed_of(self->f0) >= 0) call_address(game, 0x08C7A9E0u, {value});
         func_08AD85C8(game, self);
     }
 }

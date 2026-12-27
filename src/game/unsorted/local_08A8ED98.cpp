@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -74,7 +75,7 @@ void teardown_chain(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08A8ED98u, func_08A8ED98, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A8ED98u, func_08A8ED98, Void, (Game &game, Ptr<Object_08A8BFFC> self)) {
     teardown_chain(game, self);
 }
 

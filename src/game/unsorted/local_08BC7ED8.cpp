@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0896.hpp"
@@ -364,13 +365,13 @@ void arm_run(Game &game, Frame &frame, u32 self) {
 
 // One step of the driver behind the "coursedata" / "runway" events: the word at self+4 selects the step
 // (0, 0x69, 0x9C, 0xBC, 0xCD, 0xE7). The counted copy made into the frame at entry is dropped at the end.
-GT_FUNCTION(0x08BC7ED8u, func_08BC7ED8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC7ED8u, func_08BC7ED8, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
     func_08BC0DA8(game, frame.at(0x74u), self);
     call_virtual(game, self, 0xCu, {self, 0u});
 
     u32 carried = 0u;  // the word still in the second argument register at the last release
-    switch (word(game, self + 4u)) {
+    switch (self->f4) {
     case 0u: initialise(game, frame, self); break;
     case 0x69u: start_from_record(game, frame, self); break;
     case 0x9Cu: carried = read_course_value(game, frame, self); break;

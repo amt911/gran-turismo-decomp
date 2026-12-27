@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C742D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
@@ -56,7 +57,7 @@ using namespace structured;
 using namespace st_08C742D8;
 
 // Calls guest::strlen(a2) and tail-calls 0x08C752BC with the caller's arguments (a0, a1, a2) and the length as a3.
-GT_FUNCTION(0x08C7546Cu, func_08C7546C, Word, (Game &game, u32 string, u32 position, u32 count)) {
+GT_FUNCTION(0x08C7546Cu, func_08C7546C, Word, (Game &game, u32 string, u32 position, Ptr<u8> count)) {
     u32 length;
     {
         Frame frame(game, 0x10u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08844D1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
@@ -54,18 +55,22 @@ using namespace st_08844D1C;
 // With count (a2) > 0, gives `output` (a0) a pair: the vector of the three floats and the byte at +0xC of the record that
 // the object of `self_handle` (a1) has for the value held by `holder` (a3).
 GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 a3)) {
-    const u32 output = a0, self_handle = a1, holder = a3;
+    const u32 output = a0;
+    const u32 self_handle = a1;
+    const u32 holder = a3;
     Frame frame(game, 0x40u);
     if (count <= 0) return;
-    const u32 vector = frame.at(0x14u), result = frame.at(0x18u), boxed = frame.at(0u);
+    const u32 vector = frame.at(0x14u);
+    const u32 result = frame.at(0x18u);
+    const u32 boxed = frame.at(0u);
     const u32 self = self_object_015(game.rt, game.ctx, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, 0x08C9C948u);
     const u32 key = held_value_015(game.rt, game.ctx, holder, 0x08C9C908u);
-    const u32 record = func_08893D38(game, self, key);
+    const Ptr<Object_08844D1C_record> record = func_08893D38(game, self, key);
     func_08A98C1C(game, vector, 3u);
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 temporary = frame.at(0xCu - i * 4u);
         const u32 data = word(game, word(game, vector) + 0x14u);
-        const float value = float_at(game, record + i * 4u);
+        const float value = record->f0[i];
         const u32 element = data + i * 4u;
         adhoc_new_float_object(game, temporary, value);
         if (element != temporary) gt_core_holder_reset(game, element, word(game, temporary));
@@ -75,7 +80,7 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
     const u32 first = word(game, word(game, result) + 0x14u);
     if (first != vector) gt_core_holder_reset(game, first, word(game, vector));
     const u32 second = word(game, word(game, result) + 0x14u) + 4u;
-    adhoc_new_integer_object(game, boxed, static_cast<u32>(s8_at(game, record + 0xCu)));
+    adhoc_new_integer_object(game, boxed, static_cast<u32>(record->fC));
     if (second != boxed) gt_core_holder_reset(game, second, word(game, boxed));
     gt_core_holder_destroy(game, boxed);
     if (output != result) gt_core_holder_reset(game, output, word(game, result));
@@ -85,10 +90,11 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
 
 // Allocates 0x1C bytes (alignment 4), builds an object there from a1 with 0x088455D4 and passes it to 0x08A76AB4 for the
 // output handle (a0).
-GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 output = a0, source = a1;
+GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+    const Ptr<Object_08808608> output = a0;
+    const u32 source = a1;
     Frame frame(game, 0x20u);
-    const u32 object = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08844BB8> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_088455D4(game, object, source);
     put(game, frame.at(0u), object);
     func_08A76AB4(game, output, frame.at(0u));
@@ -97,7 +103,9 @@ GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, u32 a0, u32 a1)) {
 // Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (a1): with count (a2) > 0 sets it
 // from the value held by `holder` (a3), otherwise gives it to `output` (a0).
 GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 a3)) {
-    const u32 output = a0, self_handle = a1, holder = a3;
+    const u32 output = a0;
+    const u32 self_handle = a1;
+    const u32 holder = a3;
     Frame frame(game, 0x30u);
     if (count > 0) {
         const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, 0x08C9CBBCu);

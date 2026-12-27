@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -86,12 +87,12 @@ u32 convert_number(Game &game, u32 errno_cell, u32 text, u32 end_cell, u32 base,
 } // namespace
 
 // Signed conversion of `text` in `base`; see convert_number.
-GT_FUNCTION(0x08B7DD9Cu, func_08B7DD9C, Word, (Game &game, u32 errno_cell, u32 text, u32 end_cell, u32 base)) {
+GT_FUNCTION(0x08B7DD9Cu, func_08B7DD9C, Word, (Game &game, Ptr<u32> errno_cell, Ptr<s8> text, Ptr<u32> end_cell, u32 base)) {
     return convert_number(game, errno_cell, text, end_cell, base, true);
 }
 
 // Unsigned conversion of `text` in `base`; see convert_number.
-GT_FUNCTION(0x08B7E314u, func_08B7E314, Word, (Game &game, u32 errno_cell, u32 text, u32 end_cell, u32 base)) {
+GT_FUNCTION(0x08B7E314u, func_08B7E314, Word, (Game &game, Ptr<u32> errno_cell, Ptr<s8> text, Ptr<u32> end_cell, u32 base)) {
     return convert_number(game, errno_cell, text, end_cell, base, false);
 }
 

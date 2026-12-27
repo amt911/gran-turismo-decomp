@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
@@ -25,32 +26,32 @@ bool is_space(Runtime &rt, u32 table, u32 character) {
 
 } // namespace
 
-GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, u32 out, u32 text, u32 a2)) {
+GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55DF0_1> text, u32 a2)) {
     constexpr u32 kEof = 0xFFFFFFFFu;
     const u32 noskipws = a2 & 0xFFu;
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
     Frame frame(game, 0x20u);
 
-    u32 vtable = word(game, text);  // a3, read before the store to `out`
-    put8(game, out, 0u);
+    u32 vtable = text->f0;  // a3, read before the store to `out`
+    *out = 0u;
     u32 bits = 0u;                // a1: eofbit (2) when the white-space run ended at end of file
     bool skip = false;
     if (word(game, text + word(game, vtable - 0xCu) + 0x14u) == 0u) {
         const u32 tie = word(game, text + word(game, vtable - 0xCu) + 0x70u);
         if (tie != 0u) {
             func_08C70238(game, tie);
-            vtable = word(game, text);
+            vtable = text->f0;
         }
         if (noskipws == 0u) skip = (word(game, text + word(game, vtable - 0xCu) + 0xCu) & 0x1000u) != 0u;
     }
     if (skip) {
-        const u32 buffer = word(game, text + word(game, vtable - 0xCu) + 0x78u);
+        const Ptr<Object_08C55DF0_buffer> buffer = word(game, text + word(game, vtable - 0xCu) + 0x78u);
         u32 character;
-        if (word(game, buffer + 8u) < word(game, buffer + 0xCu)) {
-            character = u8_at(game, word(game, buffer + 8u));
+        if (buffer->f8 < buffer->fC) {
+            character = buffer->f8->f0;
         } else {
             character = own_call_virtual(game, buffer, 0x24u);
-            vtable = word(game, text);
+            vtable = text->f0;
         }
         const u32 table = word(game, text + word(game, vtable - 0xCu) + 0x7Cu);
         if (table == 0u) {
@@ -62,23 +63,23 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, u32 out, u32 text, u3
         } else if (is_space(game, table, character)) {
             for (;;) {
                 u32 next;
-                const u32 cursor = word(game, buffer + 8u);
-                if (cursor < word(game, buffer + 0xCu)) {
-                    next = u8_at(game, cursor);
-                    put(game, buffer + 8u, cursor + 1u);
+                const Ptr<Object_08C55DF0_cursor> cursor = buffer->f8;
+                if (cursor < buffer->fC) {
+                    next = cursor->f0;
+                    buffer->f8 = cursor + 1u;
                 } else {
                     next = own_call_virtual(game, buffer, 0x28u);
                 }
                 u32 following = kEof;
                 if (next != kEof) {
-                    const u32 peek = word(game, buffer + 8u);
-                    if (peek < word(game, buffer + 0xCu)) {
-                        following = u8_at(game, peek);
+                    const Ptr<Object_08C55DF0_cursor> peek = buffer->f8;
+                    if (peek < buffer->fC) {
+                        following = peek->f0;
                     } else {
                         following = own_call_virtual(game, buffer, 0x24u);
                     }
                 }
-                vtable = word(game, text);
+                vtable = text->f0;
                 if (following == kEof) {
                     bits = 2u;
                     break;
@@ -87,13 +88,13 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, u32 out, u32 text, u3
             }
         }
     }
-    const u32 record = text + word(game, vtable - 0xCu);
-    const u32 held = word(game, record + 0x14u);
+    const Ptr<Object_08C55DF0_record> record = text + word(game, vtable - 0xCu);
+    const u32 held = record->f14;
     if (held != 0u || bits != 0u) {
         frame.close();
-        return func_08C54CFC(game, record, held | bits | 4u);
+        return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(record), held | bits | 4u);
     }
-    put8(game, out, 1u);
+    *out = 1u;
     return 1u;
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088F381C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
@@ -33,11 +34,12 @@ using namespace st_088F381C_r155;
 
 // Finds the wall segment of object a0 that the move from point a2 to point a3 crosses (x/z plane). For a hit, block a1
 // gets the segment's unit normal, -(normal . start) at +0xC, 0.5, 0.5, 0 and t0 is returned; otherwise -1.
-GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, u32 self, u32 out, u32 origin, u32 target, u32 answer)) {
+GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> self, Ptr<Object_088FA60C_1> out, Ptr<Object_088FA60C_2> origin, u32 target, u32 answer)) {
     Frame frame(game, 0xD0u);
 
     const u64 motion = func_08BAC270(game, target, origin);
-    const u32 motion_low = static_cast<u32>(motion), motion_high = static_cast<u32>(motion >> 32);
+    const Ptr<float> motion_low = static_cast<u32>(motion);
+    const Ptr<float> motion_high = static_cast<u32>(motion >> 32);
     put(game, frame.at(0x70u), motion_low);
     put(game, frame.at(0x18u), motion_low);
     put(game, frame.at(0x4u), frame.at(0x18u));
@@ -46,7 +48,7 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, u32 self, u32 out, u3
     func_08BAC428(game, frame.at(0x2Cu), motion_low, motion_high);
 
     const float minus_x = -float_at(game, frame.at(0x2Cu));
-    const u32 segments = word(game, self + 4u);
+    const Ptr<Object_088FAD1C_1> segments = self->f4;
     const float motion_z = float_at(game, frame.at(0x34u));
     put_float(game, frame.at(0x40u), motion_z);
     put_float(game, frame.at(0x44u), minus_x);
@@ -56,8 +58,8 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, u32 self, u32 out, u3
     put(game, frame.at(0x14u), answer);
     func_088FAD1C(game, frame.at(0x80u), segments, frame.at(0x10u));
 
-    const u32 points = word(game, frame.at(0x80u));
-    u32 cursor = word(game, frame.at(0x84u));
+    const Ptr<Object_088FA60C_points> points = word(game, frame.at(0x80u));
+    Ptr<s16> cursor = word(game, frame.at(0x84u));
     const u32 end = word(game, frame.at(0x88u));
     put(game, frame.at(0x20u), points);
     put(game, frame.at(0x24u), cursor);
@@ -65,26 +67,27 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, u32 self, u32 out, u3
 
     u32 result = 0xFFFFFFFFu;
     while (cursor < end && points != 0u) {
-        const s32 index = s16_at(game, cursor);
-        cursor += 2u;
+        const s32 index = *cursor;
+        ++cursor;
         const u32 first = points + static_cast<u32>(index) * 16u;
-        const s32 wrap = s16_at(game, first + 0xCu);
+        const s32 wrap = points->f0[index].fC;
         u32 second = first + 0x10u;
         if (wrap < 0) second += static_cast<u32>(wrap) * 16u;  // a negative link leads back to the start of the loop
 
-        const float origin_z = float_at(game, origin + 8u);
-        const float origin_x = float_at(game, origin);
-        const float first_z = float_at(game, first + 8u);
+        const float origin_z = origin->f8;
+        const float origin_x = origin->f0;
+        const float first_z = points->f0[index].f8;
         const float second_x = float_at(game, second);
         const float second_z = float_at(game, second + 8u);
-        const float first_x = float_at(game, first);
+        const float first_x = points->f0[index].f0;
         put_float(game, frame.at(0x4Cu), first_z - origin_z);
         put_float(game, frame.at(0x48u), first_x - origin_x);
         put_float(game, frame.at(0x50u), second_x - origin_x);
         put_float(game, frame.at(0x54u), second_z - origin_z);
 
         const u64 pair = func_08BBBE54(game, frame.at(0x48u), frame.at(0x38u));
-        const u32 pair_low = static_cast<u32>(pair), pair_high = static_cast<u32>(pair >> 32);
+        const u32 pair_low = static_cast<u32>(pair);
+        const u32 pair_high = static_cast<u32>(pair >> 32);
         put(game, frame.at(0x70u), pair_low);
         put(game, frame.at(0x74u), pair_high);
         put(game, frame.at(0x8u), pair_low);
@@ -102,31 +105,31 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, u32 self, u32 out, u3
         if (cross + difference < 0.0f) continue;
 
         const float end_x = float_at(game, second);
-        const float start_z = float_at(game, first + 8u);
+        const float start_z = points->f0[index].f8;
         const float end_z = float_at(game, second + 8u);
-        const float start_x = float_at(game, first);
+        const float start_x = points->f0[index].f0;
         put_float(game, frame.at(0x30u), 0.0f);
         put_float(game, frame.at(0x2Cu), end_z - start_z);
         put_float(game, frame.at(0x34u), start_x - end_x);
-        const u32 length = func_08BBBE8C(game, frame.at(0x2Cu));
+        const Ptr<Vector3> length = func_08BBBE8C(game, frame.at(0x2Cu));
         put(game, frame.at(0x0u), length);
         func_08BBBEF8(game, frame.at(0x2Cu), length);
 
         const float normal_z = float_at(game, frame.at(0x34u));
         const float normal_x = float_at(game, frame.at(0x2Cu));
         const float normal_y = float_at(game, frame.at(0x30u));
-        put_float(game, out + 8u, normal_z);
-        put_float(game, out, normal_x);
-        put_float(game, out + 4u, normal_y);
-        const float point_z = float_at(game, first + 8u);
-        const float point_x = float_at(game, first);
-        put_float(game, out + 0x18u, 0.0f);
+        out->f8 = normal_z;
+        out->f0 = normal_x;
+        out->f4 = normal_y;
+        const float point_z = points->f0[index].f8;
+        const float point_x = points->f0[index].f0;
+        out->f18 = 0.0f;
         const float along_z = psp_mul(normal_z, point_z);
         const float along_x = psp_mul(normal_x, point_x);
-        put_float(game, out + 0x14u, 0.5f);
+        out->f14 = 0.5f;
         const float distance = along_x + along_z;
-        put_float(game, out + 0x10u, 0.5f);
-        put_float(game, out + 0xCu, -distance);
+        out->f10 = 0.5f;
+        out->fC = -distance;
         result = answer;
         break;
     }

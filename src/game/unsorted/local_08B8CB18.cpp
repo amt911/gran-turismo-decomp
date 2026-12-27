@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
@@ -46,12 +47,12 @@ u32 tagged_int(Game &game, u32 invoker, u32 index_slot, u32 value_argument) {
 } // namespace
 
 // Two-step bound member call: a0 is the invoker, a1 points at the object's address, a2 is the value to convert.
-GT_FUNCTION(0x08B8CB18u, func_08B8CB18, Word, (Game &game, u32 invoker, u32 index_slot, u32 value_argument)) {
+GT_FUNCTION(0x08B8CB18u, func_08B8CB18, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
     return tagged_int(game, invoker, index_slot, value_argument);
 }
 
 // Two-step bound member call: a0 is the invoker, a1 points at the object's address, a2 is the value to convert.
-GT_FUNCTION(0x08BEE09Cu, func_08BEE09C, Word, (Game &game, u32 invoker, u32 index_slot, u32 value_argument)) {
+GT_FUNCTION(0x08BEE09Cu, func_08BEE09C, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
     return tagged_int(game, invoker, index_slot, value_argument);
 }
 

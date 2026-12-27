@@ -8,6 +8,8 @@
 // Name evidence: snprintf from its call sites ("%s/%s/rtext.rt2" into a 0x80 buffer, the catalogue
 // texts "%d kg"); the others are its siblings by shape (the unbounded twin, their v- cores, the
 // sinks those build on the stack).
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -33,59 +35,59 @@ constexpr std::uint32_t kRoomLeft = 0x24u;
 } // namespace
 
 // sink_init(sink): the base sink — its vtable, +0x1C cleared.
-GT_FUNCTION(0x08B36290u, gt_libc_sink_init, Void, (Game &game, u32 sink)) {
-    put(game, sink, kSinkVtable);
-    put(game, sink + 0x1Cu, 0u);
+GT_FUNCTION(0x08B36290u, gt_libc_sink_init, Void, (Game &game, Ptr<Object_08B36290> sink)) {
+    sink->f0 = kSinkVtable;
+    sink->f1C = 0u;
 }
 
 // sink_destroy(sink): the base destructor only resets the vtable, leaving it in v0.
-GT_FUNCTION(0x08B362B8u, gt_libc_sink_destroy, Word, (Game &game, u32 sink)) {
-    put(game, sink, kSinkVtable);
+GT_FUNCTION(0x08B362B8u, gt_libc_sink_destroy, Word, (Game &game, Ptr<u32> sink)) {
+    *sink = kSinkVtable;
     return kSinkVtable;
 }
 
 // string_sink_init(sink, buffer): base constructor, then the write pointer and the string vtable.
-GT_FUNCTION(0x08B37314u, gt_libc_string_sink_init, Void, (Game &game, u32 sink, u32 buffer)) {
+GT_FUNCTION(0x08B37314u, gt_libc_string_sink_init, Void, (Game &game, Ptr<Object_08B37314> sink, u32 buffer)) {
     Frame frame(game, 0x10u);
-    gt_libc_sink_init(game, sink);
-    put(game, sink + kWritePointer, buffer);
-    put(game, sink, kStringSinkVtable);
+    gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
+    sink->f20 = buffer;
+    sink->f0 = kStringSinkVtable;
 }
 
 // bounded_sink_init(sink, buffer, size): base constructor, then room, vtable and write pointer.
-GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, u32 sink, u32 buffer, u32 size)) {
+GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, Ptr<Object_08B3749C> sink, u32 buffer, u32 size)) {
     Frame frame(game, 0x10u);
-    gt_libc_sink_init(game, sink);
-    put(game, sink + kRoomLeft, size);
-    put(game, sink, kBoundedSinkVtable);
-    put(game, sink + kWritePointer, buffer);
+    gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
+    sink->f24 = size;
+    sink->f0 = kBoundedSinkVtable;
+    sink->f20 = buffer;
 }
 
 // string_sink_write(sink, data, length) -> length: appends without a bound.
-GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, u32 sink, u32 data, u32 length)) {
+GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, Ptr<Object_08B372D4> sink, Ptr<u8> data, u32 length)) {
     Frame frame(game, 0x10u);
-    gt_libc_memcpy(game, word(game, sink + kWritePointer), data, length);
-    put(game, sink + kWritePointer, word(game, sink + kWritePointer) + length);
+    gt_libc_memcpy(game, sink->f20, data, length);
+    sink->f20 = sink->f20 + length;
     return length;
 }
 
 // bounded_sink_write(sink, data, length) -> length when it fits; otherwise copies what fits and
 // returns -1 (also with no room at all).
-GT_FUNCTION(0x08B37540u, gt_libc_bounded_sink_write, Word, (Game &game, u32 sink, u32 data, u32 length_word)) {
+GT_FUNCTION(0x08B37540u, gt_libc_bounded_sink_write, Word, (Game &game, Ptr<Object_08B3744C> sink, Ptr<u8> data, u32 length_word)) {
     const s32 length = static_cast<s32>(length_word);
-    const s32 room = static_cast<s32>(word(game, sink + kRoomLeft));
+    const s32 room = static_cast<s32>(sink->f24);
     Frame frame(game, 0x10u);
     if (length < room) {
-        gt_libc_memcpy(game, word(game, sink + kWritePointer), data, length_word);
-        put(game, sink + kWritePointer, word(game, sink + kWritePointer) + length_word);
-        put(game, sink + kRoomLeft, word(game, sink + kRoomLeft) - length_word);
+        gt_libc_memcpy(game, sink->f20, data, length_word);
+        sink->f20 = sink->f20 + length_word;
+        sink->f24 -= length_word;
         return length_word;
     }
     if (room != 0) {
-        gt_libc_memcpy(game, word(game, sink + kWritePointer), data, static_cast<u32>(room));
-        const u32 left = word(game, sink + kRoomLeft);
-        put(game, sink + kRoomLeft, 0u);
-        put(game, sink + kWritePointer, word(game, sink + kWritePointer) + left);
+        gt_libc_memcpy(game, sink->f20, data, static_cast<u32>(room));
+        const u32 left = sink->f24;
+        sink->f24 = 0u;
+        sink->f20 = sink->f20 + left;
     }
     return 0xFFFFFFFFu;
 }
@@ -119,16 +121,16 @@ GT_FUNCTION(0x08B375C8u, gt_libc_vsnprintf, Word, (Game &game, u32 buffer, u32 s
 
 // parse_decimal(const char **cursor) -> the decimal number at *cursor (0 if none); *cursor is left
 // after its last digit. The formatter's width/precision reader.
-GT_FUNCTION(0x08B362F0u, gt_libc_parse_decimal, Word, (Game &game, u32 cursor)) {
-    u32 p = word(game, cursor);
+GT_FUNCTION(0x08B362F0u, gt_libc_parse_decimal, Word, (Game &game, Ptr<Object_08B362F0> cursor)) {
+    u32 p = cursor->f0;
     u32 value = 0u;
-    u32 digit = static_cast<u32>(static_cast<u8>(s8_at(game, p) - '0'));
+    u32 digit = static_cast<u32>(static_cast<u8>(*Ptr<s8>{p} - '0'));
     while (digit < 10u) {
         ++p;
         value = digit + value * 10u;
-        digit = static_cast<u32>(static_cast<u8>(s8_at(game, p) - '0'));
+        digit = static_cast<u32>(static_cast<u8>(*Ptr<s8>{p} - '0'));
     }
-    put(game, cursor, p);
+    cursor->f0 = p;
     return value;
 }
 

@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -32,7 +35,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> obj = self->state;  // s0
     const Ptr<CarRecord> owner0 = self->record;
     const Ptr<Object_0893EB08> cfg = address_of(owner0->f270);  // s1 until the kind test
-    const Ptr<Object_0893EEC4_record> st = address_of(obj->f778);  // s2
+    const Ptr<Object_0893F088_st> st = obj + 0x778u;  // s2
 
     // f30: frame time.
     float f30 = func_0895549C(game, self);

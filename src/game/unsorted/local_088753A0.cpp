@@ -1,5 +1,5 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -50,16 +50,16 @@ float blend_within_keys(Game &game, u32 self, float bias, u32 late, u32 base_off
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852BC.
 GT_FUNCTION(0x088753A0u, func_088753A0, Void, (Game &game, u32, u32 object, u32 extra)) {
     Frame frame(game, 0x10u);
-    const u32 found = query_twice(game, object);
+    const Ptr<Object_088852BC> found = query_twice(game, object);
     if (found == 0u) return;
     frame.close();
     func_088852BC(game, found, extra);
 }
 
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852B4.
-GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, u32, u32 object, u32 extra)) {
+GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, Ptr<Object_088758FC>, u32 object, u32 extra)) {
     Frame frame(game, 0x10u);
-    const u32 found = query_twice(game, object);
+    const Ptr<Object_0886AAA4_1> found = query_twice(game, object);
     if (found == 0u) return;
     frame.close();
     func_088852B4(game, found, extra);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B31AB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -13,7 +14,7 @@ using namespace structured;
 // Tests the object's status: when virtual slot 0x64 answers non-zero, func_08C7AF30 fills a status word and the result is
 // (status == 4); otherwise when slot 0x60 answers non-zero, func_08C7AEF0 fills it and the result is (status == 1);
 // 0 when neither applies or the import call fails.
-GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> object)) {
     Frame frame(game, 0x20u);
     if (call_virtual(game, object, 0x64u, {object}).v0 != 0u) {
         if (signed_of(call_address(game, 0x08C7AF30u, {frame.at(0u)}).v0) < 0) {

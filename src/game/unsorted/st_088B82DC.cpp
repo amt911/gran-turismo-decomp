@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B82DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/game/typed.hpp"
@@ -12,19 +13,19 @@ using namespace structured;
 
 // a0 = self (s = self[0x24]): fills the frame word at sp+0 with 088C50B8(&frame, self[0x1C], s[0x10]), then calls
 // 088C50C4(&frame, 088C5324(&frame, frame.word == s[0x11] ? 0 : s[0x11])).
-GT_FUNCTION(0x088BBDB8u, func_088BBDB8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088BBDB8u, func_088BBDB8, Word, (Game &game, Ptr<Object_088BBC40> self)) {
     Frame frame(game, 0x20u);
-    const u32 s = word(game, self + 0x24u);
+    const Ptr<Object_088BBC70_inner> s = self->f24;
     const u32 frame_word = frame.at(0u);
-    func_088C50B8(game, frame_word, word(game, self + 0x1Cu), u8_at(game, s + 0x10u));
-    const u32 value = word(game, frame_word) == u8_at(game, s + 0x11u) ? 0u : u8_at(game, s + 0x11u);
+    func_088C50B8(game, frame_word, self->f1C, s->f10);
+    const u32 value = word(game, frame_word) == s->f11 ? 0u : u32(s->f11);
     const u32 result = func_088C5324(game, frame_word, value);
     return func_088C50C4(game, frame_word, result);
 }
 
 // (s8 at a0+1 * 0.01 + 1.0, at least 0.1) * f12, returned in f0.
-GT_FUNCTION(0x088BD23Cu, func_088BD23C, Float, (Game &game, u32 self, float scale)) {
-    const s32 raw = s8_at(game, self + 1u);
+GT_FUNCTION(0x088BD23Cu, func_088BD23C, Float, (Game &game, Ptr<Object_088BD23C> self, float scale)) {
+    const s32 raw = self->f1;
     float value = static_cast<float>(raw) * float_of(0x3C23D70Au) + 1.0f;
     if (value < float_of(0x3DCCCCCDu)) value = float_of(0x3DCCCCCDu);
     return value * scale;
@@ -42,15 +43,15 @@ GT_FUNCTION(0x088BA418u, func_088BA418, Word, (Game &game)) {
 }
 
 // a + (u16 at self+0x68 / 32768) * (b - a), floats a = f12, b = f13; returns f0.
-GT_FUNCTION(0x088BB5C4u, func_088BB5C4, Float, (Game &game, u32 self, float a, float b)) {
-    const u32 raw = u16_at(game, self + 0x68u);
+GT_FUNCTION(0x088BB5C4u, func_088BB5C4, Float, (Game &game, Ptr<Object_088BB57C> self, float a, float b)) {
+    const u32 raw = self->f68;
     const float factor = static_cast<float>(raw) * float_of(0x38000000u);
     return a + factor * (b - a);
 }
 
 // a + (u16 at self+0x6A / 32768) * (b - a), floats a = f12, b = f13; returns f0.
-GT_FUNCTION(0x088BB63Cu, func_088BB63C, Float, (Game &game, u32 self, float a, float b)) {
-    const u32 raw = u16_at(game, self + 0x6Au);
+GT_FUNCTION(0x088BB63Cu, func_088BB63C, Float, (Game &game, Ptr<Object_088BB57C> self, float a, float b)) {
+    const u32 raw = self->f6A;
     const float factor = static_cast<float>(raw) * float_of(0x38000000u);
     return a + factor * (b - a);
 }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -69,9 +70,9 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
 
 // (holder, source): asks *source (virtual slot 0xC) for a text, removes at most one character at the match of 0x08CB07C4 and of
 // 0x08CB07C8, and stores the result in *holder.
-GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, Ptr<Object_08A6EB58_1> source)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, source);
+    const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 original = frame.at(8u);
     const u32 text = frame.at(0xCu);

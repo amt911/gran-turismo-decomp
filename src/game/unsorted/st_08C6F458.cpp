@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6F458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C6.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/functions/08C7.hpp"
@@ -96,50 +98,50 @@ using namespace structured;
 using namespace st_08C6F458;
 
 // Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
-GT_FUNCTION(0x08C6F458u, func_08C6F458, Word, (Game &game, u32 self, u32 buffer, u32 a2)) {
+GT_FUNCTION(0x08C6F458u, func_08C6F458, Word, (Game &game, Ptr<Object_08C6F458> self, u32 buffer, u32 a2)) {
     Frame frame(game, 0x10u);
-    const u32 count = func_08B78850(game, buffer, 1u, a2, word(game, self + 0x20u));
+    const u32 count = func_08B78850(game, buffer, 1u, a2, self->f20);
     if (signed_of(count) > 0) {
-        put(game, self + 0x24u, u8_at(game, buffer + count - 1u));
+        self->f24 = u8_at(game, buffer + count - 1u);
     } else {
-        put(game, self + 0x24u, 0xFFFFFFFFu);
+        self->f24 = 0xFFFFFFFFu;
     }
     return count;
 }
 
 // Takes the next byte of the stream buffer a0: virtual +0x24 answering -1 means none. Returns the byte or -1.
-GT_FUNCTION(0x08C72FC4u, func_08C72FC4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C72FC4u, func_08C72FC4, Word, (Game &game, Ptr<Object_08C72FC4> self)) {
     Frame frame(game, 0x10u);
     u32 byte = 0xFFFFFFFFu;
     if (call_virtual(game, self, 0x24u, {self}).v0 != 0xFFFFFFFFu) {
-        const u32 next = word(game, self + 8u);
-        byte = u8_at(game, next);
-        put(game, self + 8u, next + 1u);
+        const Ptr<Object_08C72FC4_next> next = self->f8;
+        byte = next->f0;
+        self->f8 = next + 1u;
     }
     return byte;
 }
 
 // Skips one byte of the stream buffer a0 (cursor +8, end +0xC; virtual +0x28 when empty) and peeks the next (virtual +0x24 when empty).
-GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C733ECu, func_08C733EC, Word, (Game &game, Ptr<Object_08C733EC> self)) {
     u32 underflow = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 next = word(game, self + 8u);
+        const Ptr<Object_08C733EC_next> next = self->f8;
         u32 skipped;
-        if (next < word(game, self + 0xCu)) {
-            skipped = u8_at(game, next);
-            put(game, self + 8u, next + 1u);
+        if (next < self->fC) {
+            skipped = next->f0;
+            self->f8 = next + 1u;
         } else {
             skipped = call_virtual(game, self, 0x28u, {self, next + 1u}).v0;
         }
         if (skipped + 1u == 0u) {
             return 0xFFFFFFFFu;
         }
-        const u32 peeked = word(game, self + 8u);
-        if (peeked < word(game, self + 0xCu)) {
-            return u8_at(game, peeked);
+        const Ptr<Object_08C733EC_next> peeked = self->f8;
+        if (peeked < self->fC) {
+            return peeked->f0;
         }
-        underflow = word(game, word(game, self) + 0x24u);
+        underflow = self->f0->f24;
         low_word_before(game, underflow);
     }
     return call_pointer(game, underflow, {self}).v0;

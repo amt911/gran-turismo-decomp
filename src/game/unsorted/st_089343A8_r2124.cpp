@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
@@ -13,19 +16,19 @@ using namespace structured;
 
 // Looks up the 64-bit id at self (a0) of the given kind (a1); returns 1 when it is not (-1,-1), the lookup finds it,
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
-GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, u32 self, u32 kind)) {
+GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
     Frame frame(game, 0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
-    const u32 manager = func_089363FC(game);
-    func_08936584(game, manager, kind, word(game, self), word(game, self + 4u), frame.at(0u));
+    const Ptr<Object_089364AC> manager = func_089363FC(game);
+    func_08936584(game, manager, kind, self->f0, self->f4, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 owner = func_089363FC(game);
+    const Ptr<Object_089364AC> owner = func_089363FC(game);
     if (func_089368DC(game, owner, kind, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
-    const u32 owner2 = func_089363FC(game);
+    const Ptr<Object_089364AC> owner2 = func_089363FC(game);
     func_08936584(game, owner2, kind, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
     if (kind != 20u) {
         return 0u;
@@ -36,20 +39,20 @@ GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, u32 self, u32 kind)) 
 // Resolves the record (a0) through 0x089363FC / 0x08936584 / 0x089368DC and compares 48 word pairs with the copy;
 // answers 0 when the key is all-ones, the lookup fails, a pair differs, +0xF0 is not -1, the words +0xF4..+0x104 are
 // not all equal to +0xF0, or byte +0x15E is set; else 1.
-GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, u32 record)) {
+GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> record)) {
     Frame frame(game, 0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
-    const u32 reader = func_089363FC(game);
-    func_08936584(game, reader, 0u, word(game, record), word(game, record + 4u), frame.at(0u));
+    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    func_08936584(game, reader, 0u, record->f0, record->f4, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 lookup_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> lookup_reader = func_089363FC(game);
     if (func_089368DC(game, lookup_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
-    const u32 copy_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> copy_reader = func_089363FC(game);
     func_08936584(game, copy_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
 
     static const u32 kPairs[][2] = {
@@ -67,7 +70,7 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, u32 record)) {
             return 1u;
         }
     }
-    const u32 marker = word(game, record + 0xF0u);
+    const u32 marker = record->fF0;
     if (marker != 0xFFFFFFFFu) {
         return 1u;
     }
@@ -76,7 +79,7 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, u32 record)) {
             return 1u;
         }
     }
-    if (u8_at(game, record + 0x15Eu) != 0u) {
+    if (record->f15E != 0u) {
         return 1u;
     }
     return 0u;
@@ -87,13 +90,13 @@ GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> a0)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     const Ptr<CarState> record = a0->state;
-    const Ptr<WheelContact> buffer = func_0893C780(game, a0, 0u);
+    const Ptr<Vector3> buffer = func_0893C780(game, a0, 0u);
     const float x = record->position[0u];
     const float y = record->position[2u] + 0.5f;
     const float z = -record->position[1u];
-    buffer->f0 = x;
-    buffer->f8 = z;
-    buffer->f4 = y;
+    buffer->x = x;
+    buffer->z = z;
+    buffer->y = y;
 }
 
 // Scales the float at +0x4A8 of the 0x268-byte slots of the object (a0): slots 0-2 for mode (a1) 0, 3-5 for mode 1, else all
@@ -108,7 +111,7 @@ GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, Ptr<CarRecord> object
     } else if (mode != 0u) {
         end = 6;
     }
-    Ptr<Object_0894268C_result> tyre = address_of(object->f4A8[first]);
+    Ptr<Object_08942548_tyre> tyre = object + static_cast<u32>(first) * 0x268u + 0x4A8u;
     u32 index = static_cast<u32>(first);
     for (s32 count = first; count != end; ++count, ++index, ++tyre) {
         const float stored = tyre->f0;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -11,23 +12,23 @@ using namespace structured;
 
 // Table of 8-byte entries: inline storage at self+0x24, capacity at self+0x64, pointer at self+0x68.
 // Returns the address of entry `index`; 0x7FFFFFFF picks the spare entry at self+0x1C or +0x20 by the low byte of flag.
-GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, u32 self, u32 index, u32 flag)) {
+GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> self, u32 index, u32 flag)) {
     const u32 flag_byte = flag & 0xFFu;
-    const u32 inline_table = self + 0x24u;
+    const Ptr<Object_08B65728_inline_table> inline_table = address_of(self->f24);
     Frame frame(game, 0x20u);
     u32 capacity = 8u;
-    u32 table = inline_table;
+    Ptr<Object_08B65728_inline_table> table = inline_table;
     if (signed_of(index) >= 8) {
         if (index == 0x7FFFFFFFu) {
-            const u32 state = word(game, self + 0x14u) | 1u;
-            const u32 thrown = state & word(game, self + 0x10u);
-            put(game, self + 0x14u, state);
+            const u32 state = self->f14 | 1u;
+            const u32 thrown = state & self->f10;
+            self->f14 = state;
             if (thrown != 0u) {
                 func_08B5AA30(game, 0x08CB5BA8u);
                 func_08B62198(game, 0x08CB5BA8u);
-                const u32 state2 = word(game, self + 0x14u) | 1u;
-                const u32 thrown2 = state2 & word(game, self + 0x10u);
-                put(game, self + 0x14u, state2);
+                const u32 state2 = self->f14 | 1u;
+                const u32 thrown2 = state2 & self->f10;
+                self->f14 = state2;
                 if (thrown2 != 0u) {
                     func_08B5AA30(game, 0x08CB5B7Cu);
                     func_08B62260(game);
@@ -35,25 +36,25 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, u32 self, u32 index, 
                     func_08B658FC(game, 0x08CB5B7Cu);
                     return static_cast<u32>(result);
                 }
-                if (flag_byte != 0u) put(game, self + 0x20u, 0u);
-                else put(game, self + 0x1Cu, 0u);
+                if (flag_byte != 0u) self->f20 = 0u;
+                else self->f1C = 0u;
                 func_08B62260(game);
                 return self + 0x1Cu;
             }
-            if (flag_byte != 0u) put(game, self + 0x20u, 0u);
-            else put(game, self + 0x1Cu, 0u);
+            if (flag_byte != 0u) self->f20 = 0u;
+            else self->f1C = 0u;
             return self + 0x1Cu;
         }
         capacity = index + 1u;
         table = static_cast<u32>(func_08B6461C(game, capacity << 3u));
         if (index != 0xFFFFFFFFu) {
             for (u32 i = 0u; i != capacity; ++i) {
-                put(game, table + 8u * i, 0u);
-                put(game, table + 8u * i + 4u, 0u);
+                table[i].f0 = 0u;
+                table[i].f4 = 0u;
             }
         }
-        const s32 previous_capacity = s32_at(game, self + 0x64u);
-        const u32 previous = word(game, self + 0x68u);
+        const s32 previous_capacity = signed_of(self->f64);
+        const Ptr<Object_08B65728_inline_table> previous = self->f68;
         if (previous_capacity > 0) {
             for (s32 i = 0; i < previous_capacity; ++i) {
                 const u32 offset = 8u * static_cast<u32>(i);
@@ -63,11 +64,11 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, u32 self, u32 index, 
         }
         if (previous != 0u && previous != inline_table) {
             func_08B61FC0(game, previous);
-            put(game, self + 0x68u, 0u);
+            self->f68 = 0u;
         }
     }
-    put(game, self + 0x64u, capacity);
-    put(game, self + 0x68u, table);
+    self->f64 = capacity;
+    self->f68 = table;
     return table + (index << 3);
 }
 
@@ -110,8 +111,7 @@ GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 hi
         }
         return scaled(word(game, 0x08CB68E8u), word(game, 0x08CB68ECu));
     }
-    multiply(low, (high & ~0x7FF00000u) | (static_cast<u32>(exponent + 54) << 20),
-             word(game, 0x08CB68F8u), word(game, 0x08CB68FCu));
+    multiply(low, (high & ~0x7FF00000u) | (static_cast<u32>(exponent + 54) << 20), word(game, 0x08CB68F8u), word(game, 0x08CB68FCu));
     return pair(low, high);
 }
 

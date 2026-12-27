@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ACBA58 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
@@ -11,10 +14,10 @@ namespace gt::game {
 using namespace structured;
 
 // Returns 1 (in v0 and v1) when the object a0 points to has both bytes +0xA4 and +0xA5 clear; otherwise 0 in both.
-GT_FUNCTION(0x08ACBA58u, func_08ACBA58, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0);
+GT_FUNCTION(0x08ACBA58u, func_08ACBA58, Word, (Game &game, Ptr<Object_08A2AA84> a0)) {
+    const Ptr<Object_08ACBBA8> object = a0->f0;
     u32 result = 1u;
-    if (u8_at(game, object + 0xA4u) != 0u || u8_at(game, object + 0xA5u) != 0u) result = 0u;
+    if (object->fA4 != 0u || object->fA5 != 0u) result = 0u;
     return result;
 }
 
@@ -29,13 +32,13 @@ GT_FUNCTION(0x08ACC44Cu, func_08ACC44C, Word, (Game &game)) {
 }
 
 // Tail call of 0x08ACC8F0 with the word a0 points to.
-GT_FUNCTION(0x08ACC93Cu, func_08ACC93C, Word, (Game &game, u32 a0)) {
-    return func_08ACC8F0(game, word(game, a0));
+GT_FUNCTION(0x08ACC93Cu, func_08ACC93C, Word, (Game &game, Ptr<Object_08ACC6B4> a0)) {
+    return func_08ACC8F0(game, a0->f0);
 }
 
 // Record a0 + index (a1) * 236; if its byte +0x41D is clear, sets it, stores value (a2) at +0x3E0 and tail-calls
 // 0x08ACE96C(a0, record + 0x334, value, record). An already-set record returns v0 = index.
-GT_FUNCTION(0x08ACE9DCu, func_08ACE9DC, Void, (Game &game, u32 base, u32 index, u32 value)) {
+GT_FUNCTION(0x08ACE9DCu, func_08ACE9DC, Void, (Game &game, Ptr<Object_08ACCB50> base, u32 index, Ptr<Object_08ACE9DC_2> value)) {
     const u32 record = base + index * 236u;
     if (u8_at(game, record + 0x41Du) != 0u) {
         return;

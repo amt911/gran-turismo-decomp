@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08B7.hpp"
@@ -19,11 +20,11 @@ GuestResult call_table_a1(Game &game, u32 object, u32 slot) {
 
 } // namespace
 
-GT_FUNCTION(0x08A8B36Cu, func_08A8B36C, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A8B36Cu, func_08A8B36C, Word, (Game &game, Ptr<Object_08A8B36C> self, u32 destination, u32, Ptr<Object_08A8B36C_3> a3)) {
     Frame frame(game, 0x30u);
-    const u32 object = word(game, a3);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+    const Ptr<Object_08A8B36C_object> object = a3->f0;
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_table_a1(game, object, 0x58u);
     const u64 compared = func_08B71394(game, low, high, method.v0, method.v1);

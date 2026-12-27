@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
@@ -52,17 +53,17 @@ u32 tagged_int(Game &game, u32 invoker, u32 pointer, u32 value_argument, u32 sec
 } // namespace
 
 // Dispatches through the invoker's tagged tables and tail-calls the result with the pointer and the value from func_08BE9068.
-GT_FUNCTION(0x08BEB5E0u, func_08BEB5E0, Word, (Game &game, u32 invoker, u32 pointer, u32 value_argument)) {
+GT_FUNCTION(0x08BEB5E0u, func_08BEB5E0, Word, (Game &game, Ptr<Object_08BEB5E0> invoker, u32 pointer, u32 value_argument)) {
     return tagged_int(game, invoker, pointer, value_argument, 0x08BE9068u);
 }
 
 // Dispatches through the invoker's tagged tables and tail-calls the result with the pointer and the value from func_08B8C590.
-GT_FUNCTION(0x08BF41D0u, func_08BF41D0, Word, (Game &game, u32 invoker, u32 pointer, u32 value_argument)) {
+GT_FUNCTION(0x08BF41D0u, func_08BF41D0, Word, (Game &game, Ptr<Object_08BEB5E0> invoker, u32 pointer, u32 value_argument)) {
     return tagged_int(game, invoker, pointer, value_argument, 0x08B8C590u);
 }
 
 // Dispatches through the invoker's tagged tables and tail-calls the result with the pointer and the value from func_08B8C590.
-GT_FUNCTION(0x08BFF398u, func_08BFF398, Word, (Game &game, u32 invoker, u32 pointer, u32 value_argument)) {
+GT_FUNCTION(0x08BFF398u, func_08BFF398, Word, (Game &game, Ptr<Object_08BEB5E0> invoker, u32 pointer, u32 value_argument)) {
     return tagged_int(game, invoker, pointer, value_argument, 0x08B8C590u);
 }
 

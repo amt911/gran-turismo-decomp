@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0891.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
@@ -25,7 +27,7 @@ void tune(Game &game, u32 field, float first, float second, float third) {
 
 // 0x08911FAC (a0 = state object, a1 = owner/context, a2 = source object with a vtable).
 // v0 is 0x08B3457C's answer on both exits.
-GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context, u32 source)) {
+GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1> self, Ptr<Object_08911D88> context, u32 source)) {
     Frame frame(game, 0xB0u);
     gt_libc_page_heap_heap_lock(game, self);
     if (u8_at(game, self + 0x28u) != 0u) {
@@ -38,33 +40,33 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
     const u32 answer = call_virtual(game, source, 0x38u, {source}).v0;
     put8(game, self + 0x2Bu, static_cast<u8>(answer));
     call_virtual(game, source, 0x110u, {source, frame.at(0x24u)});
-    put_float(game, self + 0x198u, float_at(game, frame.at(0x28u)));
-    put_float(game, self + 0x19Cu, float_at(game, frame.at(0x2Cu)));
-    put_float(game, self + 0x1A0u, static_cast<float>(u16_at(game, frame.at(0x30u))));
-    put_float(game, self + 0x1A4u, static_cast<float>(u16_at(game, frame.at(0x32u))));
-    put_float(game, self + 0x1A8u, 1.0f);
+    self->f198 = float_at(game, frame.at(0x28u));
+    self->f19C = float_at(game, frame.at(0x2Cu));
+    self->f1A0 = static_cast<float>(u16_at(game, frame.at(0x30u)));
+    self->f1A4 = static_cast<float>(u16_at(game, frame.at(0x32u)));
+    self->f1A8 = 1.0f;
 
     // 0x08912074: kind 2 or 3 takes the second table and +1.25, anything else the first and -1.25.
     const u32 kind = call_virtual(game, source, 0x88u, {source}).v0;
-    u32 table = 0x08CF1BF0u;
+    Ptr<Vector3> table = 0x08CF1BF0u;
     float first = -1.25f;
     if (kind - 2u < 2u) {
         table = 0x08CF1BFCu;
         first = 1.25f;
     }
-    put(game, self + 0x7B4u, 0u);
-    put_float(game, self + 0x7B8u, 0.5f);
-    put_float(game, self + 0x7BCu, first);
-    put_float(game, self + 0x7C0u, float_at(game, table));
-    put_float(game, self + 0x7C4u, float_at(game, table + 4u));
-    put_float(game, self + 0x7C8u, float_at(game, table + 8u));
+    self->f7B4 = 0u;
+    self->f7B8 = 0.5f;
+    self->f7BC = first;
+    self->f7C0 = table->x;
+    self->f7C4 = table->y;
+    self->f7C8 = table->z;
     put8(game, self + 0x30u, 1u);
-    put(game, self + 0x7CCu, 0u);
-    put_float(game, self + 0x7D0u, 0.25f);
-    put_float(game, self + 0x7D4u, 2.25f);
-    put(game, self + 0x7D8u, 0u);
-    put(game, self + 0x7DCu, 0u);
-    put_float(game, self + 0x7E0u, 1.0f);
+    self->f7CC = 0.0f;
+    self->f7D0 = 0.25f;
+    self->f7D4 = 2.25f;
+    self->f7D8 = 0.0f;
+    self->f7DC = 0.0f;
+    self->f7E0 = 1.0f;
 
     // 0x08912128: the source's element table (six floats each) gives two centres and four maxima.
     const s32 elements = static_cast<s32>(call_virtual(game, source, 0xACu, {source}).v0);
@@ -90,9 +92,9 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
             const float value5 = float_at(game, frame.at(0x20u));
             if (max5 < value5) max5 = value5;
         }
-        put_float(game, self + 0x7CCu, (min0 + max0) * 0.5f);
-        put_float(game, self + 0x7D0u, max1);
-        put_float(game, self + 0x7D4u, max2);
+        self->f7CC = (min0 + max0) * 0.5f;
+        self->f7D0 = max1;
+        self->f7D4 = max2;
         put_float(game, frame.at(0x00u), (min3 + max3) * 0.5f);
         put_float(game, frame.at(0x04u), max4);
         put_float(game, frame.at(0x08u), max5);
@@ -100,9 +102,9 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
         const float dot = func_08B4A720(game, frame.at(0x00u));
         const float inverse_length = 1.0f / std::sqrt(dot);
         func_08B4A5E8(game, frame.at(0x00u), inverse_length);
-        put_float(game, self + 0x7D8u, float_at(game, frame.at(0x00u)));
-        put_float(game, self + 0x7DCu, float_at(game, frame.at(0x04u)));
-        put_float(game, self + 0x7E0u, float_at(game, frame.at(0x08u)));
+        self->f7D8 = float_at(game, frame.at(0x00u));
+        self->f7DC = float_at(game, frame.at(0x04u));
+        self->f7E0 = float_at(game, frame.at(0x08u));
     }
 
     // 0x08912294: the level-dependent pair, the five 0.7 factors and the state's main sub-object.
@@ -115,16 +117,16 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
             low_factor = high_factor;
         }
         put_float(game, self + 0x11Cu, low_factor);
-        put_float(game, self + 0x120u, high_factor);
+        self->f120.f0 = high_factor;
     }
-    put_float(game, self + 0x190u, 0.7f);
-    put_float(game, self + 0x130u, 0.7f);
-    put_float(game, self + 0x148u, 0.7f);
-    put_float(game, self + 0x160u, 0.7f);
-    put_float(game, self + 0x178u, 0.7f);
+    self->f180.f10 = 0.7f;
+    self->f120.f10 = 0.7f;
+    self->f138.f10 = 0.7f;
+    self->f150.f10 = 0.7f;
+    self->f168.f10 = 0.7f;
     func_08911ED8(game, context, self + 0xD4u, self + 0x44u);
     tune(game, self + 0xD4u, 0.5f, 180.0f, 270.0f);
-    if (word(game, self + 0xD4u) != 0u) call_virtual(game, word(game, self + 0xD4u), 0x2Cu, {word(game, self + 0xD4u)}, {2.0f});
+    if (self->f0.f28.fAC != 0u) call_virtual(game, self->f0.f28.fAC, 0x2Cu, {self->f0.f28.fAC}, {2.0f});
 
     // 0x08912370: per-level sub-objects at self + 0xD0 + 8i, tuned with 0.31/135/225 and 2.0.
     const s32 levels = s8_at(game, self + 0x30u);
@@ -144,12 +146,12 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
 
     // 0x08912428: the state's scale from the source's second byte and its 0x08CF1B10 table entry.
     const s32 scale_index = s8_at(game, self + 0x31u);
-    const u32 scale_entry = 0x08CF1B10u + 8u * static_cast<u32>(scale_index);
-    put_float(game, self + 0x114u, float_at(game, scale_entry));
-    put_float(game, self + 0x118u, float_at(game, scale_entry + 4u));
+    const Ptr<Object_08911FAC_scale_entry> scale_entry = 0x08CF1B10u + 8u * static_cast<u32>(scale_index);
+    put_float(game, self + 0x114u, scale_entry->f0);
+    put_float(game, self + 0x118u, scale_entry->f4);
     func_08911ED8(game, context, self + 0xE4u, self + 0x8Cu);
-    if (word(game, self + 0xE4u) != 0u)
-        call_virtual(game, word(game, self + 0xE4u), 0x2Cu, {word(game, self + 0xE4u)}, {0.5f});
+    if (self->f0.f28.fBC != 0u)
+        call_virtual(game, self->f0.f28.fBC, 0x2Cu, {self->f0.f28.fBC}, {0.5f});
 
     // 0x08912480: a curve factor from the source's 0xF0 answer.
     const float curve_source = call_virtual(game, source, 0xF0u, {source}).f0;
@@ -157,26 +159,26 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
     const float curve = func_08B847A8(game, scaled);
     const float squared = scaled * scaled;  // the jal's delay slot
     const float shaped = func_08B84954(game, (curve * 0.3f) * 2.3025851f);
-    put_float(game, self + 0x7B0u, shaped / hot::psp_mul(squared, float_at(game, frame.at(0x34u))));  // mul.s: inf * 0 is the PSP's 0x7FC00000
+    self->f7B0 = shaped / hot::psp_mul(squared, float_at(game, frame.at(0x34u)));  // mul.s: inf * 0 is the PSP's 0x7FC00000
 
     // 0x089124F0 / 0x08912550 / 0x089125C0 / 0x08912630: four sub-objects and their slot tuning.
     {
-        u32 field = self + 0xECu;
+        Ptr<Object_08911D88_1> field = self + 0xECu;
         func_08911F48(game, context, field, 0x08CA19E8u);
     }
     tune(game, self + 0xECu, 0.5f, 90.0f, 270.0f);
     {
-        u32 field = self + 0xF4u;
+        Ptr<Object_08911D88_1> field = self + 0xF4u;
         func_08911F48(game, context, field, 0x08CA19F0u);
     }
     tune(game, self + 0xF4u, 0.5f, 90.0f, 270.0f);
     {
-        u32 field = self + 0xFCu;
+        Ptr<Object_08911D88_1> field = self + 0xFCu;
         func_08911F48(game, context, field, 0x08CA19FCu);
     }
     tune(game, self + 0xFCu, 0.5f, 90.0f, 270.0f);
     {
-        u32 field = self + 0x104u;
+        Ptr<Object_08911D88_1> field = self + 0x104u;
         func_08911F48(game, context, field, 0x08CA1A04u);
     }
     tune(game, self + 0x104u, 0.31f, 135.0f, 225.0f);
@@ -191,14 +193,14 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
         u32 group = self + 0x820u;
         u32 middle = self + 0x810u;
         u32 low = self + 0x800u;
-        u32 high = self + 0x830u;
+        Ptr<Object_08911D88_1> high = self + 0x830u;
         do {
             put(game, owner + 0x838u, 0u);
             func_08911D88(game, context, high);
             func_08911D88(game, context, low + 8u);
             const u32 first = word(game, group - 0x18u);
             ++pass;
-            high += 0x40u;
+            ++high;
             low += 0x40u;
             owner += 0x40u;
             if (first != 0u) {
@@ -223,7 +225,7 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, u32 self, u32 context
     }
 
     put8(game, self + 0x28u, 1u);
-    put8(game, self + 0x1ACu, 0u);
+    self->f1AC = 0u;
     gt_libc_page_heap_heap_unlock(game, self);
 }
 

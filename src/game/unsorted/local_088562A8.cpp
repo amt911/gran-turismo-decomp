@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -36,7 +37,7 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 
 } // namespace
 
-GT_FUNCTION(0x088562A8u, MCarParameter_race_class_id, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x088562A8u, MCarParameter_race_class_id, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_088562A8_3> source)) {
     return convert_from_source(game, out, a1, count, source, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x08C9E14Cu, 0x088A5968u, 0x088A595Cu);
 }
 

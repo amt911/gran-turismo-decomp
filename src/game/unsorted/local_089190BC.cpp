@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0893.hpp"
@@ -14,18 +17,18 @@ namespace gt::game {
 using namespace structured;
 
 // Looks up (first, second), turns the pair found into a float through `object`, stores it at `out` and passes it on with object->0x1F8.
-GT_FUNCTION(0x089190BCu, func_089190BC, Word, (Game &game, u32 object, u32 first, u32 second, u32 out)) {
+GT_FUNCTION(0x089190BCu, func_089190BC, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08865F04_2> first, u32 second, Ptr<float> out)) {
     Frame frame(game, 0x10u);
-    const u32 found = func_088DF13C(game, first, second);
-    const float value = func_08918FB0(game, object, word(game, found + 0x18u), float_at(game, found));
-    put_float(game, out, value);
-    const u32 member = word(game, object + 0x1F8u);
+    const Ptr<Object_089190BC_found> found = func_088DF13C(game, first, second);
+    const float value = func_08918FB0(game, object, found->f18, found->f0);
+    *out = value;
+    const Ptr<Object_08907AA0> member = object->f1F8;
     frame.close();
     return func_08918C84(game, object, member, value);
 }
 
 // Suspension terms of `object` from the setup bytes +0x20..+0x22, stored at +0x78, +0x7C and +0x80; v0 is the byte +0x21.
-GT_FUNCTION(0x0893A9CCu, func_0893A9CC, Word, (Game &game, Ptr<Object_0893A9CC> object, Ptr<Object_0893A9CC_1> setup)) {
+GT_FUNCTION(0x0893A9CCu, func_0893A9CC, Word, (Game &game, Ptr<Object_0893A854> object, Ptr<Object_0893A854_1> setup)) {
     const float hundredth = float_of(0x3C23D70Au);
     const float fifty = float_of(0x42480001u);
     object->f78 = psp_mul(static_cast<float>(setup->f20), hundredth);
@@ -57,25 +60,25 @@ GT_FUNCTION(0x0894BFF4u, func_0894BFF4, Float, (Game &game, Ptr<Object_0894BFA0>
 
 // Stores the vector C000 in record `index` (40 bytes, from +0x190) at +0xC, its transform by the matrix at object->0xFE0 at +0x18,
 // and flags whether its fourth lane is not zero.
-GT_FUNCTION(0x08B57860u, func_08B57860, Void, (Game &game, u32 object, u32 index)) {
-    const u32 slot = object + index * 40u + 0x190u;
-    const u32 entry = slot + 0xCu;
+GT_FUNCTION(0x08B57860u, func_08B57860, Void, (Game &game, Ptr<Object_08B57860> object, u32 index)) {
+    const Ptr<Object_08B57860_slot> slot = object + index * 40u + 0x190u;
+    const Ptr<Object_08B57860_entry> entry = address_of(slot->fC);
     // The fourth lane is read through the first word, which the first lane overwrites at once.
     vfpu::store_scalar(game.rt, game.ctx, 0x60u, entry);
-    const bool is_zero = float_at(game, entry) == 0.0f;
+    const bool is_zero = entry->f0 == 0.0f;
     vfpu::store_scalar(game.rt, game.ctx, 0x00u, entry);
     vfpu::store_scalar(game.rt, game.ctx, 0x20u, slot + 0x10u);
     vfpu::store_scalar(game.rt, game.ctx, 0x40u, slot + 0x14u);
-    const u32 matrix = word(game, object + 0xFE0u);
+    const u32 matrix = object->fFE0;
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     vfpu::transform(game.ctx, 0x01u, 0x24u, 0x00u, 4u, 4u);
     vfpu::store_scalar(game.rt, game.ctx, 0x01u, slot + 0x18u);
     vfpu::store_scalar(game.rt, game.ctx, 0x21u, slot + 0x1Cu);
     vfpu::store_scalar(game.rt, game.ctx, 0x41u, slot + 0x20u);
-    put8(game, entry + 0x26u, 1u);
-    put8(game, entry + 0x24u, is_zero ? 0u : 1u);
-    put8(game, entry + 0x27u, 1u);
-    put(game, object + 0x6Cu, word(game, object + 0x6Cu) | 0x400u);
+    entry->f26 = 1u;
+    entry->f24 = is_zero ? 0u : 1u;
+    entry->f27 = 1u;
+    object->f6C |= 0x400u;
 }
 
 } // namespace gt::game

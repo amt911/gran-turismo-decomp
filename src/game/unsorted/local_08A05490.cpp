@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
@@ -28,27 +30,27 @@ u32 assign_records(Game &game, u32 self, u32 source, u32 member) {
 } // namespace
 
 // Copies the record `source` into the member at +0x20 of each 0x60-byte entry at self+0xA8; the count is virtual slot 0x1C8.
-GT_FUNCTION(0x08A05490u, func_08A05490, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A05490u, func_08A05490, Word, (Game &game, Ptr<Object_08A05490> self, Ptr<Object_08A05490_1> source)) {
     return assign_records(game, self, source, 0x20u);
 }
 
 // Copies the record `source` into the member at +0x40 of each 0x60-byte entry at self+0xA8; the count is virtual slot 0x1C8.
-GT_FUNCTION(0x08A05640u, func_08A05640, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A05640u, func_08A05640, Word, (Game &game, Ptr<Object_08A05490> self, Ptr<Object_08A05490_1> source)) {
     return assign_records(game, self, source, 0x40u);
 }
 
 // 1 when entry `first` sorts before entry `second`. Same owner: signed words at +0x28, then unsigned words at +0. Different
 // owners: the owners' bounds, top then left; on a tie the entries' own bounds, then the words at +0. NaN falls through.
-GT_FUNCTION(0x08A15BA8u, func_08A15BA8, Word, (Game &game, u32, u32 first, u32 second)) {
+GT_FUNCTION(0x08A15BA8u, func_08A15BA8, Word, (Game &game, Ptr<Object_08A15534>, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> second)) {
     Frame frame(game, 0x30u);
-    const u32 owner_first = func_08965CE0(game, word(game, first));
-    const u32 owner_second = func_08965CE0(game, word(game, second));
+    const u32 owner_first = func_08965CE0(game, first->f0);
+    const u32 owner_second = func_08965CE0(game, second->f0);
     if (owner_first == owner_second) {
-        const s32 key_first = s32_at(game, first + 0x28u);
-        const s32 key_second = s32_at(game, second + 0x28u);
+        const s32 key_first = signed_of(first->f28);
+        const s32 key_second = signed_of(second->f28);
         if (key_first < key_second) return 1u;
         if (key_second < key_first) return 0u;
-        return word(game, first) < word(game, second) ? 1u : 0u;
+        return first->f0 < second->f0 ? 1u : 0u;
     }
     const u32 near_pair = frame.at(0u);  // left at +0, top at +4
     const u32 far_pair = frame.at(8u);   // left at +8, top at +0xC
@@ -68,11 +70,11 @@ GT_FUNCTION(0x08A15BA8u, func_08A15BA8, Word, (Game &game, u32, u32 first, u32 s
     };
     const s32 by_owner = compare();
     if (by_owner >= 0) return static_cast<u32>(by_owner);
-    func_08969B98(game, word(game, first), near_pair, near_pair + 4u, 0u, 0u);
-    func_08969B98(game, word(game, second), far_pair, far_pair + 4u, 0u, 0u);
+    func_08969B98(game, pointer_cast<Object_08965BE0>(first->f0), near_pair, near_pair + 4u, 0u, 0u);
+    func_08969B98(game, pointer_cast<Object_08965BE0>(second->f0), far_pair, far_pair + 4u, 0u, 0u);
     const s32 by_entry = compare();
     if (by_entry >= 0) return static_cast<u32>(by_entry);
-    return word(game, first) < word(game, second) ? 1u : 0u;
+    return first->f0 < second->f0 ? 1u : 0u;
 }
 
 } // namespace gt::game

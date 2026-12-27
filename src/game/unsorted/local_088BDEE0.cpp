@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0894.hpp"
@@ -27,61 +29,61 @@ float psp_sub(float a, float b) {
 } // namespace
 
 // a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
-GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
     constexpr u32 kLimitState = 0x08CE3090u;
     constexpr u32 kLowerLimit = 0x08CE30ACu;
     Frame frame(game, 0x50u);
     const u32 holder = frame.at(0u);
-    const u32 link = self + 4u;
-    const u32 car = word(game, self + 0x24u);
-    const u32 source = word(game, self + 0x1Cu);
-    const u32 kind_byte = u8_at(game, car + 0x10u);
-    const u32 point = word(game, self + 0x18u);
+    const Ptr<Object_088BC9A8> link = address_of(self->f4);
+    const Ptr<Object_088BB57C> car = self->f24;
+    const Ptr<Object_088BBED4> source = self->f1C;
+    const u32 kind_byte = car->f10;
+    const Ptr<Object_088BB664_1> point = self->f18;
     func_088C50B8(game, holder, source, kind_byte);
-    const u32 record = func_088C50C4(game, holder, index);
-    const u32 first = word(game, self);
-    const u32 settings = word(game, self + 0x14u);
+    const Ptr<Object_088BB664> record = func_088C50C4(game, holder, index);
+    const Ptr<Object_088984E4> first = self->f0;
+    const Ptr<Object_088BB4B8_1> settings = self->f14;
     const u32 state = func_088B1A0C(game, first);
     u32 selector = 1u;
     if (state != 2u) selector = (state ^ 3u) != 0u ? 0u : 2u;
     const float base = func_088BD6BC(game, record, point, link, settings, selector);
     const float scale = func_088BB664(game, record, point, base);
 
-    const u32 data = word(game, link + 4u);
-    float grip = float_at(game, point + 0xCu);
-    const s32 category = s8_at(game, data + 3u);
-    const float factor = float_at(game, point + 8u);
-    const float offset = float_at(game, point + 0x10u);
+    const Ptr<Object_088BC31C_scale_object> data = link->f4;
+    float grip = point->fC;
+    const s32 category = data->f3;
+    const float factor = point->f8;
+    const float offset = point->f10;
     if (category == 0) grip = 1.0f;
 
-    u32 tune = word(game, self + 0x14u);
-    if (u8_at(game, tune + 0xEu) != 0u && category == 2 && u8_at(game, car + 0xA5u) == 0u) {
-        const float low = func_089468C0(game, tune + 0xB4u, grip);
-        const float high = func_089468C0(game, word(game, self + 0x14u) + 0xC0u, grip);
+    Ptr<Object_088BB4B8_1> tune = self->f14;
+    if (tune->fE != 0u && category == 2 && car->fA5 == 0u) {
+        const float low = func_089468C0(game, address_of(tune->fB4), grip);
+        const float high = func_089468C0(game, address_of(self->f14->fC0), grip);
         grip = psp_add(grip, func_088BB5C4(game, car, low, high));
-        tune = word(game, self + 0x14u);
+        tune = self->f14;
     }
-    const u32 enabled = u8_at(game, tune + 0xDu);
+    const u32 enabled = tune->fD;
     float result = hot::psp_mul(grip, factor);
-    if (enabled != 0u && (u16_at(game, car + 0x48u) & 0x3Eu) != 0u) {
-        const u32 current = word(game, link + 4u);
-        float amount = float_at(game, car + 0x78u);
-        const s32 current_category = s8_at(game, current + 3u);
-        const float weight = float_at(game, tune + 0x98u);
+    if (enabled != 0u && (car->f48 & 0x3Eu) != 0u) {
+        const Ptr<Object_088BC31C_scale_object> current = link->f4;
+        float amount = car->f78;
+        const s32 current_category = current->f3;
+        const float weight = tune->f98;
         if (current_category == 0) amount = 1.0f;
         amount = hot::psp_mul(amount, weight);
         result = hot::psp_mul(result, psp_sub(1.0f, amount));
     }
 
-    const s32 angle = s8_at(game, record + 2u);
+    const s32 angle = s8(record->f2);
     float bias = 0.0f;
     if (angle >= -0x7E) bias = hot::psp_mul(static_cast<float>(angle), std::bit_cast<float>(0x3E8E38E4u));
-    const u32 slot = static_cast<u32>(s8_at(game, record + 0x12u));
-    const u32 shared = word(game, link);
+    const Ptr<Object_088BDEE0_slot> slot = static_cast<u32>(record->f12);
+    const Ptr<CarRecord> shared = link->f0;
     const u32 locked = u8_at(game, slot + shared + 0x1318u);
     const float shift = psp_add(offset, bias);
     if (locked == 0u) {
-        result = hot::psp_mul(result, func_089468C0(game, tune + 0x160u, float_at(game, shared + 0x4B0u)));
+        result = hot::psp_mul(result, func_089468C0(game, address_of(tune->f160), shared->f4A8[0u].f8[0u]));
     }
 
     const float scaled = hot::psp_mul(result, scale);
@@ -93,7 +95,7 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, u32 self, u32 index)
         func_08B64494(game, kLimitState);
     }
 
-    const float upper = float_at(game, word(game, link) + 0x1360u);
+    const float upper = link->f0->f1360;
     if (upper < result) {
         result = upper;
     } else {

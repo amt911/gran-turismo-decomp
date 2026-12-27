@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6D6B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -30,7 +31,7 @@ GT_FUNCTION(0x08B712B0u, func_08B712B0, DoubleWord, (Game &game, u32 a0, u32 a1,
     func_08B72314(game, frame.at(0u), frame.at(0x10u));
     func_08B72314(game, frame.at(8u), frame.at(0x28u));
     put(game, frame.at(0x2Cu), word(game, frame.at(0x2Cu)) ^ 1u);
-    const u32 result = func_08B70F70(game, frame.at(0x10u), frame.at(0x28u), frame.at(0x40u));
+    const Ptr<Object_08B70F70> result = func_08B70F70(game, frame.at(0x10u), frame.at(0x28u), frame.at(0x40u));
     return func_08B72030(game, result);
 }
 
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 a0, u32 a1,
 // (record, out): clears a 0x4E8-byte frame buffer with memset, sets the buffer's +0x4D0 to record + 1, runs 0x08B7394C on
 // the buffer and its 0x4E8 record; returns 0 when that fails or the record kind is 2; else walks the 8-byte entries from
 // sp + 0x4EC to sp + 0xE84 into out (bytes at +0x4E0, words at +0x10) and copies the record's fields into out; returns out.
-GT_FUNCTION(0x08B73CB8u, func_08B73CB8, Word, (Game &game, u32 record, u32 out)) {
+GT_FUNCTION(0x08B73CB8u, func_08B73CB8, Word, (Game &game, u32 record, Ptr<Object_08B73CB8_1> out)) {
     Frame frame(game, 0xEC0u);
     gt_libc_memset(game, frame.at(0u), 0u, 0x4E8u);
     put(game, frame.at(0x4D0u), record + 1u);
@@ -70,11 +71,11 @@ GT_FUNCTION(0x08B73CB8u, func_08B73CB8, Word, (Game &game, u32 record, u32 out))
         cell += 1u;
         slot += 4u;
     } while (source != end);
-    put(game, out + 8u, word(game, frame.at(0xE84u)));
-    put16(game, out + 0x4DCu, word(game, frame.at(0xE88u)));
-    put16(game, out + 0x4DEu, word(game, frame.at(0xEA4u)));
-    put(game, out + 0xCu, word(game, frame.at(0x4E4u)));
-    put(game, out + 4u, word(game, frame.at(0xEACu)));
+    out->f8 = word(game, frame.at(0xE84u));
+    out->f4DC = word(game, frame.at(0xE88u));
+    out->f4DE = word(game, frame.at(0xEA4u));
+    out->fC = word(game, frame.at(0x4E4u));
+    out->f4 = word(game, frame.at(0xEACu));
     return out;
 }
 

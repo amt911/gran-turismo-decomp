@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A9.hpp"
@@ -47,60 +48,60 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
 } // namespace
 
 // Stores in result the bool "object's string compares greater than the member's string".
-GT_FUNCTION(0x08A6DA50u, func_08A6DA50, Void, (Game &game, u32 object, u32 result, u32 passed_on, u32 member_pointer)) {
+GT_FUNCTION(0x08A6DA50u, func_08A6DA50, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
     compare_member_string(game, object, result, passed_on, member_pointer, true);
 }
 
 // Stores in result the bool "object's string compares less than or equal to the member's string".
-GT_FUNCTION(0x08A6DD60u, func_08A6DD60, Void, (Game &game, u32 object, u32 result, u32 passed_on, u32 member_pointer)) {
+GT_FUNCTION(0x08A6DD60u, func_08A6DD60, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
     compare_member_string(game, object, result, passed_on, member_pointer, false);
 }
 
 // Reentrant strtok: the next token of text (null: go on from the saved position), with the state at +0x5C of func_08B796C4()'s block.
 // The original jumps into 08B7DCE4 with "skip leading delimiters" set; its code runs as part of this function.
-GT_FUNCTION(0x08B7DCA4u, func_08B7DCA4, Word, (Game &game, u32 text, u32 delimiters)) {
+GT_FUNCTION(0x08B7DCA4u, func_08B7DCA4, Word, (Game &game, Ptr<Object_08B7DCA4> text, u32 delimiters)) {
     u32 state;
     {
         Frame frame(game, 0x10u);
         state = func_08B796C4(game) + 0x5Cu;
     }
-    u32 token = text;
+    Ptr<Object_08B7DCA4> token = text;
     if (token == 0u) {
-        token = word(game, state);
+        token = Ptr<Object_08B7DCA4_state>(state)->f0;
         if (token == 0u) return 0u;
     }
     s32 first;
     u32 position;
     bool is_delimiter;
     do {
-        first = s8_at(game, token);
+        first = s8(token->f0);
         position = token + 1u;
         is_delimiter = false;
         u32 entry = delimiters;
         for (s32 delimiter = s8_at(game, entry++); delimiter != 0; delimiter = s8_at(game, entry++)) {
             if (first == delimiter) {
                 is_delimiter = true;
-                token = position;
+                token = pointer_cast<Object_08B7DCA4>(Ptr<s8>(position));
                 break;
             }
         }
     } while (is_delimiter);
     if (first == 0) {
-        put(game, state, 0u);
+        Ptr<Object_08B7DCA4_state>(state)->f0 = 0u;
         return 0u;
     }
     while (true) {
-        const s32 current = s8_at(game, position);
+        const s32 current = *Ptr<s8>{position};
         u32 entry = delimiters;
         s32 delimiter = s8_at(game, entry++);
         while (current != delimiter && delimiter != 0) delimiter = s8_at(game, entry++);
         if (current == delimiter) {
-            u32 rest = 0u;
+            Ptr<Object_08B7DCA4> rest = 0u;
             if (delimiter != 0) {
-                put8(game, position, 0u);
+                *Ptr<s8>{position} = 0u;
                 rest = position + 1u;
             }
-            put(game, state, rest);
+            Ptr<Object_08B7DCA4_state>(state)->f0 = rest;
             return token;
         }
         ++position;

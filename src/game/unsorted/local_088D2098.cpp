@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/game/typed.hpp"
 
@@ -20,11 +21,11 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 
 } // namespace
 
-GT_FUNCTION(0x088D2098u, func_088D2098, Void, (Game &game, u32 destination, u32 source)) {
-    put8(game, destination, u8_at(game, source));
+GT_FUNCTION(0x088D2098u, func_088D2098, Void, (Game &game, Ptr<u8> destination, Ptr<Object_088D2098_1> source)) {
+    *destination = source->f0;
     copy_bytes(game, destination + 4u, source + 1u, 4u);
     copy_bytes(game, destination + 8u, source + 5u, 4u);
-    const u32 head = source + 9u;
+    const Ptr<Object_088D2098_head> head = source + 9u;
     copy_bytes(game, destination + 0x0Cu, head, 0xC0u);
     const u32 middle = head + 0xC0u;
     copy_bytes(game, destination + 0xCCu, middle, 0x40u);

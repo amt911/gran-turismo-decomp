@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A242EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -22,29 +24,30 @@ GT_FUNCTION(0x08A242ECu, func_08A242EC, Word, (Game &game)) {
 }
 
 // Tail call to 0x08A24A2C with a0 = the word at a0+0x14, a1 = the incoming a1.
-GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08A24A2C(game, word(game, a0 + 0x14u), a1);
+GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, Ptr<Object_08A24A4C> a0, u32 a1)) {
+    func_08A24A2C(game, a0->f14, a1);
 }
 
 // Tail call to 0x08A24AE4 with a0 = the word at a0+0x14, a1 = the incoming a1.
-GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08A24AE4(game, word(game, a0 + 0x14u), a1);
+GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> a0, u32 a1)) {
+    func_08A24AE4(game, a0->f14, a1);
 }
 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte
 // descriptor at frame+4, passes them to 0x08A76AB4(self, frame+4), releases the string, then registers each
 // (name, handler) pair through 0x08B86FB0(self->vtable, name, handler); returns self.
-GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<Object_08808608> self)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     func_08A69B3C(game, frame.at(0u), 0x08CAAFCCu);
-    const u32 descriptor = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> descriptor = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, descriptor, frame.at(0u));
     put(game, frame.at(4u), descriptor);
     func_08A76AB4(game, self, frame.at(4u));
     func_08A69D68(game, frame.at(0u));
     struct Method {
-        u32 name, handler;
+        u32 name;
+        u32 handler;
     };
     static constexpr Method methods[] = {
         {0x08CAAFDCu, 0x08A26940u}, {0x08CAAFF4u, 0x08A26744u}, {0x08CAB00Cu, 0x08A265F8u}, {0x08CAB020u, 0x08A25428u},
@@ -56,9 +59,9 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, u32 self)) {
         {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u},
     };
     for (const Method &method : methods) {
-        const u32 table = word(game, self);
+        const Ptr<Object_08A8220C> table = self->f0[0u];
         if (table == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, table, method.name, method.handler);
+        func_08B86FB0(game, pointer_cast<Object_08808D54>(table), method.name, method.handler);
     }
 }
 
@@ -85,7 +88,7 @@ GT_FUNCTION(0x08A2811Cu, MProductInformation_GetProductVersion, Word, (Game &gam
     u32 high = 0u;
     bool found = false;
     for (u32 index = 0u; index < 3u; ++index) {
-        const u32 name = func_08ABD974(game);
+        const Ptr<u8> name = func_08ABD974(game);
         if (gt_libc_strcmp(game, name, kNames[index]) == 0u) {
             low = kValues[index];
             high = 0u;

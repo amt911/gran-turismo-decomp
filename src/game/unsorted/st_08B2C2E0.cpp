@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2C2E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -21,27 +23,27 @@ using namespace st_08B2C2E0;
 
 // Inserts the node a1 into the list owned by a0: a0's next (+4) becomes a1, a1's links are set, and the old next's back
 // pointer is rewritten only when it is below the limit at a0+8. Returns whether that back pointer was rewritten.
-GT_FUNCTION(0x08B2C458u, func_08B2C458, Void, (Game &game, u32 self, u32 node)) {
-    const u32 next = word(game, node + 4u);
-    const u32 old_next = word(game, self + 4u);
-    put(game, self + 0xCu, old_next);
-    put(game, old_next, 0u);
-    put(game, old_next + 4u, next);
-    const bool rewritten = next < word(game, self + 8u);
-    if (rewritten) put(game, next, old_next);
+GT_FUNCTION(0x08B2C458u, func_08B2C458, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node)) {
+    const Ptr<Object_08B2C42C_1> next = node->f4;
+    const Ptr<Object_08B2C42C_1> old_next = self->f4;
+    self->fC = old_next;
+    old_next->f0 = 0u;
+    old_next->f4 = next;
+    const bool rewritten = next < self->f8;
+    if (rewritten) next->f0 = old_next;
 }
 
 // Links a1 in front of a2's next: a2+4 becomes a1+4, and a2 is written into a1's old next when it is below the limit at a0+8.
 // Returns whether that write happened.
-GT_FUNCTION(0x08B2C484u, func_08B2C484, Void, (Game &game, u32 self, u32 node, u32 prev)) {
-    const u32 old_next = word(game, prev + 4u);
-    put(game, node + 4u, old_next);
-    const bool rewritten = old_next < word(game, self + 8u);
-    if (rewritten) put(game, old_next, node);
+GT_FUNCTION(0x08B2C484u, func_08B2C484, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node, Ptr<Object_08B2C484_2> prev)) {
+    const Ptr<Object_08B2C42C_1> old_next = prev->f4;
+    node->f4 = old_next;
+    const bool rewritten = old_next < self->f8;
+    if (rewritten) old_next->f0 = node;
 }
 
 // Size-class index of the size a1: bits = 32 - clz(a1 - 1), index = bits - 5 clamped to 0xF, or 0 when a1 == 0 or bits < 5.
-GT_FUNCTION(0x08B2C4A4u, func_08B2C4A4, Word, (Game &, u32, u32 size)) {
+GT_FUNCTION(0x08B2C4A4u, func_08B2C4A4, Word, (Game &, Ptr<Object_08B2C2E0>, u32 size)) {
     const u32 bits = 32u - static_cast<u32>(std::countl_zero(size - 1u));
     u32 index = 0u;
     if (size != 0u && bits >= 5u) {

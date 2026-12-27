@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AE4814 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -13,7 +14,7 @@ using namespace structured;
 // Packs its arguments (a0 object, a1 value, a2 flag, a3 level, t0/t1 amounts, t2 mode, t3 offset and the three words on the
 // caller's stack) into a 0x10 record in the frame and sends it to 0x08AE4568 or 0x08AE85E8.
 GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
-            (Game &game, u32 object, u32 value, u32 a2, s32 level, s32 amount_a, s32 amount_b, u32 mode, s32 offset)) {
+            (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 a2, s32 level, s32 amount_a, s32 amount_b, u32 mode, s32 offset)) {
     Frame frame(game, 0x50u);
     const u32 record = frame.at(0u);
     // The caller's stack words, just above the frame.
@@ -45,7 +46,7 @@ GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
     if (stacked_extra != 0u) {
         func_08AE4568(game, object, record);
     } else {
-        func_08AE85E8(game, static_cast<u32>(s16_at(game, object + 0x1Au)), record);
+        func_08AE85E8(game, static_cast<u32>(object->f1A), record);
     }
 }
 
@@ -56,9 +57,9 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
     bool failed = index >= 0x20u || row_index >= 3u;
     if (!failed && signed_of(high) < signed_of(low)) failed = true;
     if (!failed) {
-        const u32 row = 0x08D40A38u + row_index * 16u;
-        const u32 low_word = word(game, row + 0xCu);
-        const u32 high_word = word(game, row + 0x10u);
+        const Ptr<Object_08AE9630_row> row = 0x08D40A38u + row_index * 16u;
+        const u32 low_word = row->fC;
+        const u32 high_word = row->f10;
         const u32 sum_a2 = low_word + low;
         const u32 sum_a3 = low_word + high;
         const bool bad = signed_of(sum_a2) < signed_of(low_word) || signed_of(high_word) < signed_of(sum_a2) ||
@@ -66,11 +67,11 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
         if (bad) {
             failed = true;
         } else {
-            const u32 base = ((row_index * 32u + index) * 16u) + 0x08D40A38u;
-            put(game, base + 0x98u, sum_a2);
-            put(game, base + 0x90u, sum_a3);
-            put(game, base + 0x94u, sum_a3 - sum_a2 + 1u);
-            put(game, base + 0x8Cu, sum_a2);
+            const Ptr<Object_08AE9630_base> base = ((row_index * 32u + index) * 16u) + 0x08D40A38u;
+            base->f98 = sum_a2;
+            base->f90 = sum_a3;
+            base->f94 = sum_a3 - sum_a2 + 1u;
+            base->f8C = sum_a2;
         }
     }
     if (failed) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
 
@@ -49,17 +50,17 @@ u32 release_request(Game &game, u32 object, u32 request) {
 } // namespace
 
 // Puts the request (value, block) in the object's inactive slot and releases the request's block.
-GT_FUNCTION(0x08B97DE0u, func_08B97DE0, Word, (Game &game, u32 object, u32 request)) {
+GT_FUNCTION(0x08B97DE0u, func_08B97DE0, Word, (Game &game, Ptr<Object_08B97DE0> object, u32 request)) {
     return release_request(game, object, request);
 }
 
 // Puts the request (value, block) in the object's inactive slot and releases the request's block.
-GT_FUNCTION(0x08B97F58u, func_08B97F58, Word, (Game &game, u32 object, u32 request)) {
+GT_FUNCTION(0x08B97F58u, func_08B97F58, Word, (Game &game, Ptr<Object_08B97DE0> object, u32 request)) {
     return release_request(game, object, request);
 }
 
 // Puts the request (value, block) in the object's inactive slot and releases the request's block.
-GT_FUNCTION(0x08B997FCu, func_08B997FC, Word, (Game &game, u32 object, u32 request)) {
+GT_FUNCTION(0x08B997FCu, func_08B997FC, Word, (Game &game, Ptr<Object_08B97DE0> object, u32 request)) {
     return release_request(game, object, request);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
 
@@ -34,7 +35,7 @@ void copy_elements_and_shrink(Game &game, u32 self, u32 destination, u32 source,
 } // namespace
 
 // 0x212 (0x08B895E0) and 0x212 (0x08C0DBBC): the 0x20-byte element twin of 0x08C122C8.
-GT_FUNCTION(0x08C0DBBCu, func_08C0DBBC, Void, (Game &game, u32 self, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C0DBBCu, func_08C0DBBC, Void, (Game &game, Ptr<Object_08C0DBBC> self, Ptr<Object_08C0DBBC_1> destination, Ptr<Object_08BE6028> source)) {
     copy_elements_and_shrink(game, self, destination, source, 0x089641C4u, 0x08C0D870u);
 }
 

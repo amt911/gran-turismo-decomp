@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0A1F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -35,21 +37,21 @@ using namespace st_08B0A1F0;
 
 // For each index below the count at object+0x10 (re-read after every call), tests the bit `index` in the
 // bitmap at *bits and calls 0x08B37C24(object, bits, index) when it is set. Leaves (index < count) in v0 at the end.
-GT_FUNCTION(0x08B37D8Cu, func_08B37D8C, Void, (Game &game, u32 object, u32 bits)) {
+GT_FUNCTION(0x08B37D8Cu, func_08B37D8C, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_08B37C24_1> bits)) {
     Frame frame(game, 0x10u);
-    s32 count = static_cast<s32>(word(game, object + 0x10u));
+    s32 count = static_cast<s32>(object->f10);
     if (count <= 0) return;
     s32 index = 0;
     while (true) {
         const s32 adjust = index < 0 ? 7 : 0;
         const s32 byte_offset = (index + adjust) >> 3;
-        const u32 byte = u8_at(game, word(game, bits) + static_cast<u32>(byte_offset));
+        const u32 byte = bits->f0[byte_offset];
         const s32 shift = ((index + adjust) & 7) - adjust;
         const bool set = ((static_cast<s32>(byte) >> (shift & 31)) & 1) != 0;
         ++index;
         if (set) {
             func_08B37C24(game, object, bits, static_cast<u32>(index - 1));
-            count = static_cast<s32>(word(game, object + 0x10u));
+            count = static_cast<s32>(object->f10);
         }
         if (!(index < count)) {
             return;

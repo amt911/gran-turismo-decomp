@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -52,7 +53,7 @@ u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsign
 
 } // namespace
 
-GT_FUNCTION(0x0884AD3Cu, MRaceParameter_packet_timeout_interval, Word, (Game &game, u32 output, u32 a1, s32 mode, u32 other)) {
+GT_FUNCTION(0x0884AD3Cu, MRaceParameter_packet_timeout_interval, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884AD3C_3> other)) {
     return set_three_halves(game, output, a1, mode, other, 0u, true);
 }
 

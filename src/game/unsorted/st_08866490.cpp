@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08866490 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/game/typed.hpp"
@@ -21,9 +22,9 @@ GT_FUNCTION(0x08866490u, func_08866490, Void, (Game &game, u32 self, u32 index))
 }
 
 // Initialises the object at a0: sets its vtable to 0x08CBFE58, clears +0x14 and fills the four floats at +4 with 1.0; v0 = a0 + 0x10.
-GT_FUNCTION(0x0887BE64u, func_0887BE64, Void, (Game &game, u32 self)) {
-    put(game, self, 0x08CBFE58u);
-    put(game, self + 0x14u, 0u);
+GT_FUNCTION(0x0887BE64u, func_0887BE64, Void, (Game &game, Ptr<Object_0887BE64> self)) {
+    self->f0 = 0x08CBFE58u;
+    self->f14 = 0u;
     u32 cursor = self;
     for (u32 i = 0u; i != 4u; ++i) {
         put_float(game, cursor + 4u, 1.0f);

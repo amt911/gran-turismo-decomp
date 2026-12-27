@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
@@ -117,30 +118,30 @@ GT_FUNCTION(0x08B49D98u, func_08B49D98, Float, (Game &, float x)) {
     return f2;
 }
 
-GT_FUNCTION(0x08BAF940u, func_08BAF940, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08BAF940u, func_08BAF940, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BAF828u);
 }
 
 // func_08BE9D90(tree = a0, key = a1): the same for another instance (node constructor func_08BE9C90).
-GT_FUNCTION(0x08BE9D90u, func_08BE9D90, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08BE9D90u, func_08BE9D90, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BE9C90u);
 }
 
-GT_FUNCTION(0x08BF754Cu, func_08BF754C, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08BF754Cu, func_08BF754C, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BF7448u);
 }
 
 // func_08C1BF48(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor func_08C1BE44).
-GT_FUNCTION(0x08C1BF48u, func_08C1BF48, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08C1BF48u, func_08C1BF48, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1BE44u);
 }
 
 // func_08C1C1A8(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor func_08C1C0A4).
-GT_FUNCTION(0x08C1C1A8u, func_08C1C1A8, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08C1C1A8u, func_08C1C1A8, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1C0A4u);
 }
 
-GT_FUNCTION(0x08C2FD7Cu, func_08C2FD7C, DoubleWord, (Game &game, u32 tree, u32 key)) {
+GT_FUNCTION(0x08C2FD7Cu, func_08C2FD7C, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C2FC7Cu);
 }
 

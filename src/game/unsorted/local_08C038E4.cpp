@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
@@ -53,23 +54,23 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08C038E4u, func_08C038E4, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C038E4u, func_08C038E4, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C06220u, func_08C06220, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C06220u, func_08C06220, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C07C6Cu, func_08C07C6C, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C07C6Cu, func_08C07C6C, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C09090u, func_08C09090, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C09090u, func_08C09090, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C37434u, func_08C37434, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C37434u, func_08C37434, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 

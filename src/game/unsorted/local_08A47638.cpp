@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -195,8 +196,12 @@ void append_converted(Game &game, const Frame &frame) {
 // 0x08A49D5C: with the '#' flag, wrap the converted value as "<number> <unit>(<converted>)" first.
 void finish_conversion(Game &game, const Frame &frame, u32 marker) {
     if (marker != 0u) {
-        const u32 number = frame.at(0x84u), with_space = frame.at(0x88u), with_unit = frame.at(0x8Cu);
-        const u32 opened = frame.at(0x90u), with_value = frame.at(0x94u), closed = frame.at(0x98u);
+        const u32 number = frame.at(0x84u);
+        const u32 with_space = frame.at(0x88u);
+        const u32 with_unit = frame.at(0x8Cu);
+        const u32 opened = frame.at(0x90u);
+        const u32 with_value = frame.at(0x94u);
+        const u32 closed = frame.at(0x98u);
         func_08A473D0(game, number, frame.at(kNumberSlot));
         func_08B89124(game, with_space, number, frame.at(kSpaceSlot));
         func_08B89124(game, with_unit, with_space, frame.at(kUnitSlot));
@@ -223,7 +228,8 @@ void convert_ps(Game &game, const Frame &frame) {
     const bool unit_matches = same_text(game, UnitSystem_get_unit_of_power(game, kUnitSettings), kTextPs);
     u32 marker = word(game, frame.at(kMarkerSlot));  // lw s3 after the strcmp, then movz on its result
     if (unit_matches) marker = 0u;
-    const u32 text = frame.at(0x20Cu), holder = frame.at(0x210u);
+    const u32 text = frame.at(0x20Cu);
+    const u32 holder = frame.at(0x210u);
     const float raw = number_to_float(game, frame, 0x20Cu, 0x7Cu, 0x210u);
     const float value = UnitSystem_get_power_for_display(game, kUnitSettings, raw);
     const u32 number = rounded_int(game, value);
@@ -255,7 +261,8 @@ void convert_torque(Game &game, const Frame &frame) {
         append_converted(game, frame);
         return;
     }
-    const u32 text = frame.at(0x1F0u), holder = frame.at(0x1F4u);
+    const u32 text = frame.at(0x1F0u);
+    const u32 holder = frame.at(0x1F4u);
     const float raw = number_to_float(game, frame, 0x1F0u, 0x7Au, 0x1F4u);
     const float value = UnitSystem_get_torque_for_display(game, kUnitSettings, raw);
     gt_core_holder_destroy(game, holder);
@@ -271,7 +278,8 @@ void convert_fuel(Game &game, const Frame &frame) {
     const bool unit_matches = same_text(game, func_08B48D68(game, kUnitSettings), kTextKmL);
     u32 marker = word(game, frame.at(kMarkerSlot));  // lw s3 after the strcmp, then movz on its result
     if (unit_matches) marker = 0u;
-    const u32 text = frame.at(0x1DCu), holder = frame.at(0x1E0u);
+    const u32 text = frame.at(0x1DCu);
+    const u32 holder = frame.at(0x1E0u);
     const float raw = number_to_float(game, frame, 0x1DCu, 0x78u, 0x1E0u);
     const float value = func_08B48FA0(game, kUnitSettings, raw);
     gt_core_holder_destroy(game, holder);
@@ -287,7 +295,8 @@ void convert_speed(Game &game, const Frame &frame) {
     const bool unit_matches = same_text(game, UnitSystem_get_unit_of_velocity(game, kUnitSettings), kTextKmh);
     u32 marker = word(game, frame.at(kMarkerSlot));  // lw s3 after the strcmp, then movz on its result
     if (unit_matches) marker = 0u;
-    const u32 text = frame.at(0x1C8u), holder = frame.at(0x1CCu);
+    const u32 text = frame.at(0x1C8u);
+    const u32 holder = frame.at(0x1CCu);
     const float raw = number_to_float(game, frame, 0x1C8u, 0x76u, 0x1CCu);
     const float metres_per_second = psp_mul(raw, kThousand) / kSecondsPerHour;
     const float value = UnitSystem_get_velocity_for_display(game, kUnitSettings, metres_per_second);
@@ -304,7 +313,8 @@ void convert_speed(Game &game, const Frame &frame) {
 void convert_per_kilogram(Game &game, const Frame &frame, bool scale, float factor,
                           u32 suffix, u32 suffix_length, u32 text_slot, u32 text_allocator, u32 holder_slot, u32 characters_slot,
                           u32 characters_allocator, u32 normalized_slot, u32 plus_slot) {
-    const u32 text = frame.at(text_slot), holder = frame.at(holder_slot);
+    const u32 text = frame.at(text_slot);
+    const u32 holder = frame.at(holder_slot);
     const float raw = number_to_float(game, frame, text_slot, text_allocator, holder_slot);
     const float scaled = scale ? psp_mul(raw, factor) : raw;
     const float value = 1.0f / scaled;  // the original's div.s of 1.0 by the scaled value
@@ -374,7 +384,8 @@ void convert_rpm(Game &game, const Frame &frame) {
         append_converted(game, frame);
         return;
     }
-    const u32 text = frame.at(0x120u), holder = frame.at(0x124u);
+    const u32 text = frame.at(0x120u);
+    const u32 holder = frame.at(0x124u);
     const float raw = number_to_float(game, frame, 0x120u, 0x68u, 0x124u);
     const u32 number = rounded_int(game, raw);
     print_number(game, frame, number);
@@ -394,7 +405,8 @@ void convert_kilometre(Game &game, const Frame &frame) {
     const bool unit_matches = same_text(game, func_08B48E10(game, kUnitSettings), kTextKm);
     u32 marker = word(game, frame.at(kMarkerSlot));  // lw s3 after the strcmp, then movz on its result
     if (unit_matches) marker = 0u;
-    const u32 text = frame.at(0x110u), holder = frame.at(0x114u);
+    const u32 text = frame.at(0x110u);
+    const u32 holder = frame.at(0x114u);
     const float raw = number_to_float(game, frame, 0x110u, 0x66u, 0x114u);
     const float metres = psp_mul(raw, kThousand);
     const float value = func_08B49150(game, kUnitSettings, metres);
@@ -421,7 +433,8 @@ void convert_metre(Game &game, const Frame &frame) {
         append_converted(game, frame);
         return;
     }
-    const u32 text = frame.at(0xF0u), holder = frame.at(0xF4u);
+    const u32 text = frame.at(0xF0u);
+    const u32 holder = frame.at(0xF4u);
     const float raw = number_to_float(game, frame, 0xF0u, 0x64u, 0xF4u);
     const float value = UnitSystem_get_course_height_for_display(game, kUnitSettings, raw);
     gt_core_holder_destroy(game, holder);
@@ -444,7 +457,8 @@ void convert_centimetre(Game &game, const Frame &frame) {
         append_converted(game, frame);
         return;
     }
-    const u32 text = frame.at(0xDCu), holder = frame.at(0xE0u);
+    const u32 text = frame.at(0xDCu);
+    const u32 holder = frame.at(0xE0u);
     const float raw = number_to_float(game, frame, 0xDCu, 0x62u, 0xE0u);
     const float value = raw / kCmPerInch;
     gt_core_holder_destroy(game, holder);
@@ -469,7 +483,8 @@ void convert_millimetre(Game &game, const Frame &frame) {
         append_converted(game, frame);
         return;
     }
-    const u32 text = frame.at(0xC0u), holder = frame.at(0xC4u);
+    const u32 text = frame.at(0xC0u);
+    const u32 holder = frame.at(0xC4u);
     const float raw = number_to_float(game, frame, 0xC0u, 0x60u, 0xC4u);
     const float value = raw / kMmPerInch;
     gt_core_holder_destroy(game, holder);
@@ -578,15 +593,15 @@ void parse_tag(Game &game, const Frame &frame) {
 
 // The Adhoc TextConv native: every "<number unit>" tag of the text in arguments[0] is converted to the unit the UnitSystem shows and
 // the new string goes to the result holder. A leading '#' in a tag keeps "<number> <unit>(<converted>)".
-GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 result, u32, u32 arguments)) {
+GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 result, u32, Ptr<Object_08A47638_2> arguments)) {
     Frame frame(game, 0x2E0u);
     put(game, frame.at(0x294u), result);
     const u32 input = frame.at(kInputSlot);
     const u32 output = frame.at(kOutputSlot);
 
-    const u32 object = word(game, arguments);
+    const Ptr<Object_08A47638_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 to_string = word(game, word(game, object) + kToStringSlot);
+    const u32 to_string = object->f0->fC;
     call_address(game, to_string, {input, object});
     put(game, frame.at(kMarkerSlot), 0u);
     put(game, output, kEmptyStringChars);

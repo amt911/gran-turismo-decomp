@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B931BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -58,25 +59,26 @@ using namespace st_08B931BC_r2235;
 
 // Makes a 0x2C-byte bound-call object (vtable 0x08CCE4F8) holding the three pairs of words `first`, `second` and `third`, wraps
 // it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
-GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 a1, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, Ptr<u8> a1, Ptr<Object_08BF3EA4_2> first, Ptr<Object_08BF3EA4_3> second, Ptr<Object_08BF3EA4_4> third)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(0x10u), out);
     const u32 record = frame.at(8u);
-    const u32 first_low = word(game, first), first_high = word(game, first + 4u);
-    const u32 second_low = word(game, second);
-    const u32 third_low = word(game, third);
-    const u32 second_high = word(game, second + 4u);
-    const u32 third_high = word(game, third + 4u);
+    const u32 first_low = first->f0;
+    const u32 first_high = first->f4;
+    const u32 second_low = second->f0;
+    const u32 third_low = third->f0;
+    const u32 second_high = second->f4;
+    const u32 third_high = third->f4;
     func_08A69B3C(game, record, a1);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
-    func_08A98220(game, object, record);
-    put(game, object, 0x08CCE4F8u);
-    put(game, object + 0x18u, first_high);
-    put(game, object + 0x14u, first_low);
-    put(game, object + 0x20u, second_high);
-    put(game, object + 0x1Cu, second_low);
-    put(game, object + 0x28u, third_high);
-    put(game, object + 0x24u, third_low);
+    const Ptr<Object_08BF3AF8> object = func_08A5BC20(game, 0x2Cu, 4u);
+    func_08A98220(game, address_of(object->f0), record);
+    object->f0 = 0x08CCE4F8u;
+    object->f18 = first_high;
+    object->f14 = first_low;
+    object->f20 = second_high;
+    object->f1C = second_low;
+    object->f28 = third_high;
+    object->f24 = third_low;
     func_08A69D68(game, record);
     put(game, frame.at(0u), object);
     func_08A5D414(game, frame.at(4u), frame.at(0u));

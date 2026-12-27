@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -41,7 +42,7 @@ void release_string(Game &game, u32 slot) {
 // Builds the destination string from the source string: when mode at 0x08D69524 is below 10 and its bit in 0x3D8 is
 // set, copies the source through a COW string replacing '.' with ',' then rebuilds and assigns it; otherwise assigns the
 // source directly. Finally constructs destination from the result and releases the temporary cell.
-GT_FUNCTION(0x08A473D0u, func_08A473D0, Void, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08A473D0u, func_08A473D0, Void, (Game &game, u32 destination, Ptr<Object_08808608> source)) {
     Frame frame(game, 0x50u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame,
@@ -53,10 +54,10 @@ GT_FUNCTION(0x08A473D0u, func_08A473D0, Void, (Game &game, u32 destination, u32 
     const bool replace_dots = mode < 10u && ((1u << mode) & 0x3D8u) != 0u;
     if (replace_dots) {
         put(game, frame.at(0x10u), empty_data);  // the accumulated copy
-        const u32 text = word(game, source);
+        const Ptr<Object_08A8220C> text = source->f0[0u];
         if (word(game, text - 0xCu) != 0u) {
-            for (u32 index = 0u; index < word(game, word(game, source) - 0xCu); ++index) {
-                const s32 character = s8_at(game, word(game, source) + index);
+            for (u32 index = 0u; index < word(game, source->f0[0u] - 0xCu); ++index) {
+                const s32 character = s8_at(game, source->f0[0u] + index);
                 append_byte(game, frame.at(0x10u), character == 0x2E ? 0x2Cu : static_cast<u32>(character));
             }
         }

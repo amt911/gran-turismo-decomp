@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AA0CAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08AD.hpp"
@@ -65,24 +69,25 @@ using namespace st_08AA0CAC;
 // Otherwise gets r = (*ref)->vtable[0xEC](*ref), handler = 0x08AA9AC8(self, r), calls *ref's vtable +0xEC again
 // (reporting a null *ref through 0x08A5BB7C with 0x08CB30B8), hands that to 0x08AAAB6C(self, r2), and tail-calls
 // handler->vtable[8](handler, self, ref).
-GT_FUNCTION(0x08AAACF4u, func_08AAACF4, Void, (Game &game, u32 self, u32 ref)) {
-    if (word(game, ref) == 0u) {
+GT_FUNCTION(0x08AAACF4u, func_08AAACF4, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08808608> ref)) {
+    if (ref->f0[0u] == 0u) {
         func_08AAAB6C(game, self, word(game, 0x08CDF804u));
         return;
     }
-    u32 target, handler;
+    u32 target;
+    u32 handler;
     {
         Frame frame(game, 0x20u);
         const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        const u32 first = word(game, ref);
-        const u32 value = call_virtual(game, first, 0xECu, {first}).v0;
+        const Ptr<Object_0897783C_object> first = ref->f0[0u];
+        const Ptr<u8> value = call_virtual(game, first, 0xECu, {first}).v0;
         handler = func_08AA9AC8(game, self, value);
-        const u32 second = word(game, ref);
+        const Ptr<Object_0897783C_object> second = ref->f0[0u];
         if (second == 0u) gt_core_null_object_check(game);
-        const u32 again = call_virtual(game, second, 0xECu, {second}).v0;
+        const Ptr<u8> again = call_virtual(game, second, 0xECu, {second}).v0;
         func_08AAAB6C(game, self, again);
-        const u32 table = word(game, handler);
-        target = word(game, table + 8u);
+        const Ptr<Object_08AAACF4_table> table = Ptr<Object_08AAACF4_handler>(handler)->f0;
+        target = table->f8;
     }
     call_address(game, target, {handler, self, ref});
 }
@@ -95,8 +100,8 @@ GT_FUNCTION(0x08ADDD88u, func_08ADDD88, Word, (Game &game, u32 index, u32 report
     Frame frame(game, 0x10u);
     const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(word(game, kPool + 0x28u) - 1u) >= signed_of(index)) {
-        const u32 slot = word(game, kPool + 0x24u) + index * 0x100u;
-        if ((word(game, slot + 0xCu) & 1u) != 0u && (u8_at(game, slot + 0x8Bu) & 2u) == 0u) {
+        const Ptr<Object_08ADDF88> slot = word(game, kPool + 0x24u) + index * 0x100u;
+        if ((slot->fC & 1u) != 0u && (slot->f8A[0u].f1 & 2u) == 0u) {
             return slot;
         }
     }
@@ -108,7 +113,7 @@ GT_FUNCTION(0x08ADDD88u, func_08ADDD88, Word, (Game &game, u32 index, u32 report
 
 // Builds a 3-word block {kind, a1, 0} (kind 9 when a2 is zero, else 6) at the bottom of the frame: a nonzero a3 sends it to
 // 0x08AE4568(object, block, a1, a3), otherwise to 0x08AE85E8(signed half at object+0x1A, block, a1).
-GT_FUNCTION(0x08AE4634u, func_08AE4634, Void, (Game &game, u32 object, u32 value, u32 a2, u32 direct)) {
+GT_FUNCTION(0x08AE4634u, func_08AE4634, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 a2, u32 direct)) {
     const u32 kind = a2 == 0u ? 9u : 6u;
     Frame frame(game, 0x50u);
     const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x40u}});
@@ -119,7 +124,7 @@ GT_FUNCTION(0x08AE4634u, func_08AE4634, Void, (Game &game, u32 object, u32 value
     if (direct != 0u) {
         func_08AE4568(game, object, block);
     } else {
-        func_08AE85E8(game, static_cast<u32>(s16_at(game, object + 0x1Au)), block);
+        func_08AE85E8(game, static_cast<u32>(object->f1A), block);
     }
 }
 
@@ -130,7 +135,7 @@ GT_FUNCTION(0x08AE9CD8u, func_08AE9CD8, Word,
     Frame frame(game, 0x30u);
     const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {30u, 0x20u}, {31u, 0x24u}});
-    const u32 header = ((group * 32u) + column) * 16u + 0x08D40AC4u;
+    const Ptr<Object_08AE9798> header = ((group * 32u) + column) * 16u + 0x08D40AC4u;
     u32 sub = sub_id;
     if (flag != 0u || signed_of(key) < 0) sub = 0u;
     u32 found;
@@ -142,10 +147,10 @@ GT_FUNCTION(0x08AE9CD8u, func_08AE9CD8, Word,
     if (signed_of(found) < 0) {
         return 0xFFFFFFFFu;
     }
-    const u32 table = word(game, 0x08D40A3Cu);
+    const Ptr<Object_08AE9CD8_table> table = word(game, 0x08D40A3Cu);
     u32 entry = table + (found * 8u - found) * 8u;
     const u32 id = word(game, entry);
-    put(game, header + 0xCu, signed_of(word(game, header + 4u)) < signed_of(id + 1u) ? word(game, header) : id + 1u);
+    header->fC = signed_of(header->f4) < signed_of(id + 1u) ? u32(header->f0) : id + 1u;
     u32 flags = u8_at(game, entry + 4u);
     u32 merged = flags | 1u;
     if ((flags & 1u) != 0u) {

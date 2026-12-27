@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -121,7 +122,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
 
 } // namespace
 
-GT_FUNCTION(0x08C614E4u, func_08C614E4, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08C614E4u, func_08C614E4, Word, (Game &game, Ptr<Object_08C58EBC> self, Ptr<Object_08B64C80> source)) {
     return locale_fill(game, self, source, 0x08D77494u);
 }
 

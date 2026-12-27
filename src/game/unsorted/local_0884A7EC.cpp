@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -50,7 +51,7 @@ u32 convert_and_assign(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32
 
 } // namespace
 
-GT_FUNCTION(0x0884A7ECu, MRaceParameter_disable_collision, Word, (Game &game, u32 output, u32 a1, s32 mode, u32 holder)) {
+GT_FUNCTION(0x0884A7ECu, MRaceParameter_disable_collision, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884A7EC_3> holder)) {
     return convert_and_assign(game, output, a1, mode, holder, 0x088D4DE4u, 0x088D4DD4u, true, true);
 }
 

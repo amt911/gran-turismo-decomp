@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/game/typed.hpp"
@@ -25,7 +26,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // Gate detail: "vfpu[0]: original 0xBDDDDCC1, decompiled 0xBDD38504". The earlier draft wrapped the second index the
 // wrong way (the asm's movz subtracts when !(next < count)) and kept the larger answer (bc1fl branches on the false
 // case, so the second answer only wins when it is not larger), which sent a different key pair to 0x088BD8F8.
-GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, u32 self, u32 first, u32 second, u32 holder, float f0_given)) {
+GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float f0_given)) {
     float phase = f0_given;  // the delay slot of the first jalr
     Frame frame(game, 0x40u);
     const float answer = call_slot(game, self, 0x14u, {self}).f0;
@@ -47,8 +48,8 @@ GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, u32 self, u32 first,
     const s32 count = static_cast<s32>(word(game, keys));
     s32 found = count;  // the blez on the count leaves a1 = count
     for (s32 index = 0; index < count; ++index) {
-        const u32 key = func_088C50C4(game, keys, static_cast<u32>(index));
-        if (phase < float_at(game, key + 0x14u)) {
+        const Ptr<Object_088BDA50_key> key = func_088C50C4(game, keys, static_cast<u32>(index));
+        if (phase < key->f14) {
             found = index;
             break;
         }
@@ -59,8 +60,8 @@ GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, u32 self, u32 first,
     s32 next = low + 1;
     if (!(next < count)) next -= count;
     const u32 high = func_088C5324(game, keys, static_cast<u32>(next));
-    const u32 holder_block = word(game, holder);
-    const float step = float_at(game, holder_block + 0x1360u);
+    const Ptr<Object_088BDA50_holder_block> holder_block = holder->f0;
+    const float step = holder_block->f1360;
     const u32 low_key = func_088C50C4(game, keys, static_cast<u32>(low));
     const float near_answer = own_call_float(game, 0x088BD8F8u, {low_key, first, holder, second}, {step});
     const u32 high_key = func_088C50C4(game, keys, high);

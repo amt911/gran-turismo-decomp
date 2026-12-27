@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/08A0.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/game/typed.hpp"
@@ -38,7 +40,7 @@ inline float mul_left(float left, float right) {
 
 // Lays out a grid of nodes behind object->+0xF4: mode selects which axis is the outer one, count sets the division and the
 // two scales give the step lengths; places the corners and each unmarked node with func_0896A9C4 / func_0896A35C.
-GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, u32 object, u32 mode, u32 count, float scale_first, float scale_second)) {
+GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> object, u32 mode, u32 count, float scale_first, float scale_second)) {
     Frame frame(game, 0x60u);
     const bool mode_set = (mode & 0xFFu) != 0u;
     put(game, frame.at(0u), 0u);
@@ -60,16 +62,16 @@ GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, u32 object, u32 mode,
     const float corner_second = add_left(add_left(doubled, along_s2), tail_s2);
     put_float(game, frame.at(8u), corner_first);
     put_float(game, frame.at(0xCu), corner_second);
-    func_0896A9C4(game, object, 0u, 0u, frame.at(8u), frame.at(0xCu));
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(object), 0u, 0u, frame.at(8u), frame.at(0xCu));
     // f21 follows the first word, f20 the second (both start half a step past scale_first).
     float from_first = add_right(scale_first, mul_left(float_at(game, frame.at(0u)), 0.5f));
     float from_second = add_right(scale_first, mul_left(float_at(game, frame.at(4u)), 0.5f));
-    u32 node = word(game, object + 0xF4u);
+    Ptr<Object_08808D54> node = object->fF4;
     if (node == 0u) return;
     s32 step = 0;
     for (;;) {
-        if ((word(game, node + 0xE0u) & 0x1000u) == 0u) {
-            func_0896A35C(game, node, 0u, 0u, frame.at(8u), frame.at(0xCu));
+        if ((node->fE0 & 0x1000u) == 0u) {
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, frame.at(8u), frame.at(0xCu));
             const float offset_second = mul_left(float_at(game, frame.at(0xCu)), -0.5f);
             const float offset_first = mul_left(float_at(game, frame.at(8u)), -0.5f);
             const float out_first = add_left(from_second, offset_second);
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, u32 object, u32 mode,
                 }
             }
         }
-        const u32 next = func_08968A38(game, node);
+        const Ptr<Object_08808D54> next = func_08968A38(game, node);
         if (next == 0u) break;
         node = next;
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -47,18 +48,18 @@ GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source))
         func_08A98C1C(game, array_holder, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 slots = word(game, word(game, array_holder) + 0x14u) + 4u * i;
-            const u32 value = func_089F9B54(game, source, 0u);
-            adhoc_new_integer_object(game, frame.at(0x28u - 4u * i), component_byte(float_at(game, value + 4u * i)));
+            const Ptr<float> value = func_089F9B54(game, source, 0u);
+            adhoc_new_integer_object(game, frame.at(0x28u - 4u * i), component_byte(value[i]));
             hand_back(game, slots, frame.at(0x28u - 4u * i));
         }
     } else {
         func_08A98C1C(game, array_holder, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 inner_holder = frame.at(0x30u);
-            if (static_cast<s32>(word(game, func_089F9B54(game, source, i) + 0x10u)) >= 0) {
+            if (static_cast<s32>(Ptr<Object_089FA8B4_given>(func_089F9B54(game, source, i))->f10) >= 0) {
                 func_08A98C1C(game, inner_holder, 1u);
                 const u32 temp_slot = word(game, word(game, inner_holder) + 0x14u);
-                const u32 value = func_089F9B54(game, source, i);
+                const Ptr<Object_08A0AD70_1> value = func_089F9B54(game, source, i);
                 func_08A0AD70(game, frame.at(0x14u), value);
                 func_08A6D2D4(game, frame.at(0x18u), frame.at(0x14u));
                 hand_back(game, temp_slot, frame.at(0x18u));
@@ -67,8 +68,8 @@ GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source))
                 func_08A98C1C(game, inner_holder, 4u);
                 for (u32 j = 0u; j < 4u; ++j) {
                     const u32 slots = word(game, word(game, inner_holder) + 0x14u) + 4u * j;
-                    const u32 value = func_089F9B54(game, source, i);
-                    adhoc_new_integer_object(game, frame.at(0x10u - 4u * j), component_byte(float_at(game, value + 4u * j)));
+                    const Ptr<float> value = func_089F9B54(game, source, i);
+                    adhoc_new_integer_object(game, frame.at(0x10u - 4u * j), component_byte(value[j]));
                     hand_back(game, slots, frame.at(0x10u - 4u * j));
                 }
             }

@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
@@ -31,7 +38,7 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 } // namespace
 
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
-GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, u32 object, u32 argument)) {
+GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<Object_08808608> object, u32 argument)) {
     Frame frame(game, 0x10u);
     (void)func_08A76AB4(game, object, 0x08CF6ED8u);
     frame.close();
@@ -40,12 +47,12 @@ GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, u32 object, u32 argum
 
 // When a1 >= 0 and 0x088D9F80 answers above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls
 // 0x088F8D58(that word, a1); otherwise returns 0.
-GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, u32 self, u32 limit)) {
+GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 limit)) {
     Frame frame(game, 0x10u);
     if (signed_of(limit) < 0) return 0u;
     const u32 result = func_088D9F80(game, self);
     if (signed_of(limit) < signed_of(result)) {
-        const u32 target = word(game, self + 0x14Cu);
+        const Ptr<Object_08865F04_2> target = word(game, self + 0x14Cu);
         if (target != 0u) {
             frame.close();
             return func_088F8D58(game, target, limit);
@@ -56,15 +63,15 @@ GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, u32 self, u32 limit))
 
 // Calls 0x08A005C0(self, value); if value equals self->+0x120 it calls 0x0896A824(value, 1), 0x089663BC(self->+0x120, 1)
 // and tail-calls 0x089662F8(self->+0x120, 1); otherwise returns self->+0x120.
-GT_FUNCTION(0x0899261Cu, func_0899261C, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x0899261Cu, func_0899261C, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> value)) {
     Frame frame(game, 0x10u);
     func_08A005C0(game, self, value);
-    const u32 current = word(game, self + 0x120u);
+    const Ptr<Object_08808D54> current = self->f120;
     if (value != current) return current;
-    func_0896A824(game, value, 1u);
-    func_089663BC(game, word(game, self + 0x120u), 1u);
+    func_0896A824(game, pointer_cast<Object_08808D54>(value), 1u);
+    func_089663BC(game, self->f120, 1u);
     frame.close();
-    return func_089662F8(game, word(game, self + 0x120u), 1u);
+    return func_089662F8(game, self->f120, 1u);
 }
 
 // The point (s, t) of a 2D quad, written to a0: by s (f12) along the edges from corner 0 to 1 and from corner 3 to 2,
@@ -92,22 +99,22 @@ GT_FUNCTION(0x089A900Cu, func_089A900C, Void, (Game &game, u32 result, u32 corne
 
 // Walks the box list at self+0x3C..0x40 back to its last 16-byte entry. When that box has a positive
 // x extent and then a positive y extent, copies it to dest (four floats, when dest is not the box itself) and returns 1; else 0.
-GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, u32 self, u32 dest)) {
-    const u32 first = word(game, self + 0x3Cu);
-    const u32 last = word(game, self + 0x40u);
-    const u32 box = last - 0x10u;
+GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Vector4> dest)) {
+    const Ptr<Object_08C15F9C> first = self->f3C.f0;
+    const u32 last = self->f3C.f4;
+    const Ptr<Vector4> box = last - 0x10u;
     if (first == last) return 0u;
-    const float x0 = float_at(game, box);
-    const float x1 = float_at(game, box + 8u);
+    const float x0 = box->x;
+    const float x1 = box->z;
     if (!(0.0f < x1 - x0)) return 0u;
-    const float y1 = float_at(game, box + 0xCu);
-    const float y0 = float_at(game, box + 4u);
+    const float y1 = box->w;
+    const float y0 = box->y;
     if (!(0.0f < y1 - y0)) return 0u;
     if (box != dest) {
-        put_float(game, dest + 0xCu, y1);
-        put_float(game, dest, x0);
-        put_float(game, dest + 4u, y0);
-        put_float(game, dest + 8u, x1);
+        dest->w = y1;
+        dest->x = x0;
+        dest->y = y0;
+        dest->z = x1;
     }
     return 1u;
 }
@@ -116,9 +123,9 @@ GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, u32 self, u32 dest)) 
 // 0x08AD96D8(a0, 0.0f) repeatedly.
 GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonzero)) {
     Frame frame(game, 0x10u);
-    const u32 found = func_08ADB278(game, object, 0x08C90EA4u);
+    const Ptr<Object_08ADC27C_found> found = func_08ADB278(game, object, 0x08C90EA4u);
     if (found == 0u) return;
-    while (nonzero != 0u && static_cast<s32>(word(game, found + 0x198u)) > 0) {
+    while (nonzero != 0u && static_cast<s32>(found->f198) > 0) {
         func_08AD96D8(game, 0.0f);
     }
 }
@@ -129,18 +136,18 @@ GT_FUNCTION(0x08B851D0u, func_08B851D0, Word, (Game &game, u32 first, u32 second
 }
 
 // func_08B87514(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
-GT_FUNCTION(0x08B87514u, func_08B87514, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B87514u, func_08B87514, Word, (Game &game, Ptr<Object_08A80F84> first, u32 second)) {
     return virtual_of_second(game, first, second);
 }
 
 // Calls the virtual at +0x24 of a0 on the record at a1 (see call_record_virtual); v0 = its result,
 // v1 = the low byte of its high result word placed in a frame slot and read back as a word.
-GT_FUNCTION(0x08C59DE0u, func_08C59DE0, DoubleWord, (Game &game, u32 object, u32 record, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C59DE0u, func_08C59DE0, DoubleWord, (Game &game, Ptr<Object_08C59DE0> object, Ptr<Object_08C59DE0_1> record, u32 third, u32 fourth)) {
     Frame frame(game, 0x30u);
-    const u32 table = word(game, object);
-    const u32 tag = u8_at(game, record + 4u);
-    const u32 record_word = word(game, record);
-    const u32 target = word(game, table + 0x24u);
+    const Ptr<Object_08C59DE0_table> table = object->f0;
+    const u32 tag = record->f4;
+    const u32 record_word = record->f0;
+    const u32 target = table->f24;
     put8(game, frame.at(0xCu), tag);
     put(game, frame.at(8u), record_word);
     high_word_before(game, tag);

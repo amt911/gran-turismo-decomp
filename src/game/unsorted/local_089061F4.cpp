@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0890.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/game/typed.hpp"
 
@@ -16,7 +17,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x089061F4u, func_089061F4, Void, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x089061F4u, func_089061F4, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     Frame frame(game, 0x20u);
     const u32 scaled = static_cast<u32>(trunc_w_s(hot::psp_mul(value, 1000.0f)));
     put_float(game, 0x08CE9F28u, value);

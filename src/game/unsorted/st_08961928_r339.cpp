@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08961928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B6.hpp"
@@ -75,50 +78,50 @@ using namespace st_08961928_r339;
 // Builds a 0x6C-byte node (class 0x08CC68D0) from the four-word record at `source`, wires it into the control block of
 // `holder`, registers a 0x14-byte counted wrapper around it, then releases the temporary holders. a0 = source, a1..a3 = three
 // words, t0 = holder pointer, t1 = a word, t2 = pair of body and control block.
-GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, u32 source, u32 arg1, u32 arg2, u32 arg3, u32 holder, u32 arg5, u32 pair)) {
-    const u32 body = word(game, pair + 4u);
-    const u32 block = word(game, pair);
+GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1> source, Ptr<u8> arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
+    const u32 body = pair->f4;
+    const u32 block = pair->f0;
     Frame frame(game, 0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                       {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x34u}});
     retain_block(game, body);
-    const u32 self = static_cast<u32>(func_08B62344(game, 0x6Cu));
-    func_08AC0640(game, self);
-    put(game, self + 0x30u, 0x08BE27C4u);
-    put(game, self, 0x08CC68D0u);
-    put(game, self + 0x38u, block);
-    put(game, self + 0x20u, 0u);
-    put(game, self + 0x24u, 0u);
-    put(game, self + 0x28u, 0u);
-    put(game, self + 0x2Cu, 0u);
-    put(game, self + 0x34u, 0u);
-    put(game, self + 0x3Cu, body);
+    const Ptr<Object_08BE0828_2> self = static_cast<u32>(func_08B62344(game, 0x6Cu));
+    func_08AC0640(game, pointer_cast<Object_08AC0640>(self));
+    self->f30 = 0x08BE27C4u;
+    self->f0 = 0x08CC68D0u;
+    self->f38 = block;
+    self->f20 = 0u;
+    self->f24 = 0u;
+    self->f28 = 0u;
+    self->f2C = 0u;
+    self->f34 = 0u;
+    self->f3C = body;
     retain_block(game, body);
-    put(game, self + 0x40u, word(game, source));
-    const u32 second_source = word(game, source + 4u);
-    put(game, self + 0x44u, second_source);
+    self->f40 = source->f0;
+    const Ptr<Object_088D8B20_previous> second_source = source->f4.f0;
+    self->f44 = second_source;
     retain_block(game, second_source);
-    put(game, self + 0x48u, word(game, source + 8u));
-    const u32 fourth_source = word(game, source + 0x0Cu);
-    put(game, self + 0x4Cu, fourth_source);
+    self->f48 = source->f8;
+    const Ptr<Object_088D8B20_previous> fourth_source = source->fC.f0;
+    self->f4C = fourth_source;
     retain_block(game, fourth_source);
-    func_08B93CD8(game, self + 0x50u, arg1, frame.at(0u));
-    put(game, self + 0x54u, arg2);
-    put(game, self + 0x58u, arg3);
-    put(game, self + 0x5Cu, arg5);
-    put(game, self + 0x64u, 0u);
-    put(game, self + 0x68u, 0u);
-    const u32 control = word(game, holder);
+    func_08B93CD8(game, address_of(self->f50), arg1, frame.at(0u));
+    self->f54 = arg2;
+    self->f58 = arg3;
+    self->f5C = arg5;
+    self->f64 = 0u;
+    self->f68 = 0u;
+    const Ptr<Object_0890A188_user> control = holder->f0;
     add_control_reference_r339(game.rt, game.ctx, control);
     put(game, frame.at(4u), self);
     add_control_reference_r339(game.rt, game.ctx, control);
     add_control_reference_r339(game.rt, game.ctx, control);
-    const u32 wrapper = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, wrapper + 4u, 1u);
-    put(game, wrapper + 8u, 1u);
-    put(game, wrapper, 0x08CC6910u);
-    put(game, wrapper + 0x0Cu, self);
-    put(game, wrapper + 0x10u, control);
+    const Ptr<Object_08BE0668> wrapper = static_cast<u32>(func_08B62344(game, 0x14u));
+    wrapper->f4 = 1u;
+    wrapper->f8 = 1u;
+    wrapper->f0 = 0x08CC6910u;
+    wrapper->fC = self;
+    wrapper->f10 = control;
     add_control_reference_r339(game.rt, game.ctx, control);
     put(game, frame.at(8u), wrapper);
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);

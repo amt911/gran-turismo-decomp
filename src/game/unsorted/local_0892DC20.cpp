@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/0892.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08AF.hpp"
@@ -12,31 +15,31 @@ using namespace structured;
 // Copies the section's fields from `buffer` to `out` (+0xE / +0x10 with 0x7C added; +0x1A / +0x1B plus source+0x15E); when
 // func_08932D40(source) / func_08932DA0(source) answer 6..10, bytes +0x18 / +0x19 also go to out+0x1E2 / +0x1E4,
 // respectively out+0x1E3 / +0x1E5.
-GT_FUNCTION(0x0892DC20u, func_0892DC20, Void, (Game &game, u32 source, u32 out, u32 buffer)) {
+GT_FUNCTION(0x0892DC20u, func_0892DC20, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892DC20_2> buffer)) {
     Frame frame(game, 0x10u);
-    put8(game, out + 0x22u, u8_at(game, buffer + 0x14u));
-    put8(game, out + 0x2Au, u8_at(game, buffer + 0xEu) + 0x7Cu);
-    put8(game, out + 0x2Bu, u8_at(game, buffer + 0x10u) + 0x7Cu);
-    put16(game, out + 0x1Au, u16_at(game, buffer + 4u));
-    put16(game, out + 0x20u, u16_at(game, buffer + 6u));
-    put8(game, out + 0x24u, u8_at(game, buffer + 0x15u));
-    put8(game, out + 0x27u, u8_at(game, buffer + 0x16u));
-    put16(game, out + 0x10u, u16_at(game, buffer));
-    put16(game, out + 0x1Au, u16_at(game, buffer + 4u));
-    put16(game, out + 0x20u, u16_at(game, buffer + 6u));
-    put16(game, out + 0x3Au, u16_at(game, buffer + 6u));
-    put8(game, out + 0x27u, u8_at(game, buffer + 0x16u));
-    put16(game, out + 0x10u, u16_at(game, buffer));
-    put8(game, out + 2u, u8_at(game, buffer + 0x17u));
-    put8(game, out + 0x38u, u8_at(game, buffer + 0x1Au) + u8_at(game, source + 0x15Eu));
-    put8(game, out + 0x39u, u8_at(game, buffer + 0x1Bu) + u8_at(game, source + 0x15Eu));
+    out->f22 = buffer->f14;
+    out->f2A = buffer->fE + 0x7Cu;
+    out->f2B = buffer->f10 + 0x7Cu;
+    out->f1A = buffer->f4;
+    out->f20 = buffer->f6;
+    out->f24 = buffer->f15;
+    out->f27 = buffer->f16;
+    out->f10 = buffer->f0;
+    out->f1A = buffer->f4;
+    out->f20 = buffer->f6;
+    out->f3A = buffer->f6;
+    out->f27 = buffer->f16;
+    out->f10 = buffer->f0;
+    out->f2 = buffer->f17;
+    out->f38 = buffer->f1A + u8_at(game, source + 0x15Eu);
+    out->f39 = buffer->f1B + u8_at(game, source + 0x15Eu);
     if (func_08932D40(game, source) - 6u < 5u) {
-        put8(game, out + 0x1E2u, u8_at(game, buffer + 0x18u));
-        put8(game, out + 0x1E4u, u8_at(game, buffer + 0x19u));
+        out->f1E2 = buffer->f18;
+        out->f1E4 = buffer->f19;
     }
     if (func_08932DA0(game, source) - 6u < 5u) {
-        put8(game, out + 0x1E3u, u8_at(game, buffer + 0x18u));
-        put8(game, out + 0x1E5u, u8_at(game, buffer + 0x19u));
+        out->f1E3 = buffer->f18;
+        out->f1E5 = buffer->f19;
     }
 }
 

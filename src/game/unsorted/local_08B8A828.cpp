@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BB.hpp"
@@ -22,11 +23,11 @@ u32 insert_range_move(Game &game, u32 self, u32 start, u32 end, u32 move, unsign
 
 } // namespace
 
-GT_FUNCTION(0x08B8A828u, func_08B8A828, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B8A828u, func_08B8A828, Void, (Game &game, Ptr<Object_088219F8> a0, Ptr<u8> a1, Ptr<u8> a2)) {
     insert_range_move(game, a0, a1, a2, 0x08B8A7C0u, 1u);
 }
 
-GT_FUNCTION(0x08BB1324u, func_08BB1324, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BB1324u, func_08BB1324, Void, (Game &game, Ptr<Object_08BB1324> a0, Ptr<u8> a1, Ptr<u8> a2)) {
     insert_range_move(game, a0, a1, a2, 0x08BB1314u, 2u);
 }
 

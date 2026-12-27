@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6518C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -44,28 +45,28 @@ using namespace st_08B6518C;
 // vtable 0x08CDC170 at +0, the t0 boolean (0/1) at +4, the flag byte at +0xC (only when the pointer is non-null), +0x10 and
 // +0x14 zero, +0x18 = the pointer (or 0x08B64CC0() when it is null) and the two 0x100-byte buffers at +0x1D and +0x11D zeroed
 // with guest::memset, with the bytes at +0x1C and +0x21D cleared. Returns the last memset's answer (v0).
-GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, u32 self, u32 inherited, u32 pointer, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 inherited, u32 pointer, u32 a3, u32 a4)) {
     u32 result = 0u;
     const bool flagged = (a3 & 0xFFu) != 0u;
     const bool word_at_four = a4 != 0u;
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CDC170u);
-    put(game, self + 4u, word_at_four ? 1u : 0u);
+    self->f0 = 0x08CDC170u;
+    self->f4 = word_at_four ? 1u : 0u;
     if (pointer == 0u) {
-        put8(game, self + 0xCu, 0u);
-        put(game, self + 0x10u, 0u);
-        put(game, self + 0x14u, 0u);
-        put(game, self + 0x18u, func_08B64CC0(game));
+        self->fC = 0u;
+        self->f10 = 0u;
+        self->f14 = 0u;
+        self->f18 = func_08B64CC0(game);
     } else {
-        put8(game, self + 0xCu, flagged ? 1u : 0u);
-        put(game, self + 0x10u, 0u);
-        put(game, self + 0x14u, 0u);
-        put(game, self + 0x18u, pointer);
+        self->fC = flagged ? 1u : 0u;
+        self->f10 = 0u;
+        self->f14 = 0u;
+        self->f18 = pointer;
     }
-    gt_libc_memset(game, self + 0x1Du, 0u, 0x100u);
-    put8(game, self + 0x1Cu, 0u);
-    result = gt_libc_memset(game, self + 0x11Du, 0u, 0x100u);
-    put8(game, self + 0x21Du, 0u);
+    gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
+    self->f1C = 0u;
+    result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
+    self->f21D = 0u;
     return result;
 }
 
@@ -112,17 +113,17 @@ GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
     }
     if (ax == 0x7F800000u) {
         if (ay == ax) {
-            u32 constant = kQuarterPi;
+            Ptr<float> constant = kQuarterPi;
             if (m == 1u) constant = kNegativeQuarterPi;
             else if (m == 2u) constant = kThreeQuarterPi;
             else if (m == 3u) constant = kNegativeThreeQuarterPi;
-            return float_at(game, constant);
+            return *constant;
         } else {
-            u32 constant = 0u;
+            Ptr<float> constant = 0u;
             if (m == 1u) constant = kNegativeZero;
             else if (m == 2u) constant = kPi;
             else if (m == 3u) constant = kNegativePi;
-            return m == 0u ? 0.0f : float_at(game, constant);
+            return m == 0u ? 0.0f : float(*constant);
         }
     }
     if (ay == 0x7F800000u) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C2.hpp"
 #include "gt/game/typed.hpp"
 
@@ -26,7 +27,7 @@ u32 copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u
 
 } // namespace
 
-GT_FUNCTION(0x08C2DC4Cu, func_08C2DC4C, Word, (Game &game, u32 begin, u32 end, u32 destination)) {
+GT_FUNCTION(0x08C2DC4Cu, func_08C2DC4C, Word, (Game &game, Ptr<u8> begin, u32 end, u32 destination)) {
     return copy_elements(game, begin, end, destination, 4u, 0x08A76ABCu);
 }
 

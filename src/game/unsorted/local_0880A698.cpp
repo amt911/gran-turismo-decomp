@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/089B.hpp"
@@ -142,11 +143,11 @@ GT_FUNCTION(0x08A0817Cu, func_08A0817C, Word, (Game &game, u32 destination, u32 
     return assign_from_holder(game, destination, source, 0x08A06E50u);
 }
 
-GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<Object_08808608> destination, u32 source)) {
     assign_from_holder_void(game, destination, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A2DDACu, kNilHolder, false); }
 
 GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 a0, u32 a1)) {
@@ -162,17 +163,17 @@ GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A59FC8u, kNilHolder, false); }
 
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
-GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     return holder_cast(game, a0, a1, 0x08A82A68u, 0x08AA23A8u, true);
 }
 
 GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8A178u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8BF90u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A9B7A4u, kNilHolder, false); }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -185,7 +186,7 @@ GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, u32 a0, u32 a1)) {
 // the compare's answer is not re-read where the branch was taken.
 GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float input)) {
     Frame frame(game, 0x20u);
-    const u32 object = func_08ADDCD4(game, a0, 0x08C91180u);
+    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, 0x08C91180u);
     if (object == 0u) return object;
     const float upper = float_at(game, 0x08CB60B0u);
     float value = 0.0f;
@@ -198,7 +199,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32
     }
     const float scaled = hot::psp_mul(value, float_at(game, 0x08CB60B4u));
     const u32 count = static_cast<u32>(trunc_w_s(scaled));
-    return func_08AD8CB0(game, object + 0x3Cu, 0xAu, count);
+    return func_08AD8CB0(game, address_of(object->f3C[0u].f0), 0xAu, count);
 }
 
 } // namespace gt::game

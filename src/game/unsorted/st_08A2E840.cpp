@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A2E840 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/08A2.hpp"
+#include "gt/types/08A3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -56,10 +60,10 @@ using namespace st_08A2E840;
 
 // Destructor of the object: shuts down the global at 0x08CF6648 when its flag at 0x08CF664C is set, then runs the base
 // destructor and frees the 0x14 bytes.
-GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> self)) {
     {
         Frame frame(game, 0x20u);
-        put(game, self, 0x08CBE590u);
+        self->f0 = 0x08CBE590u;
         const u32 owner = word(game, 0x08CF6648u);
         if (owner != 0u) {
             const u32 owned = u8_at(game, 0x08CF664Cu);
@@ -70,7 +74,7 @@ GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, u32 self)) {
                 put8(game, 0x08CF664Cu, 0u);
             }
         }
-        func_08A780B0(game, self);
+        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
     func_08A5BC54(game, self);
 }
@@ -107,11 +111,11 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     if (count >= 4) put(game, frame.at(0x1Cu), integer_argument_362(game.rt, game.ctx, arguments, 3u) * 2u);
     if (count >= 5) put(game, frame.at(0x30u), integer_argument_362(game.rt, game.ctx, arguments, 4u));
 
-    const u32 jobs = func_08B09A04(game, word(game, 0x08CF6648u));
-    const u32 service = word(game, 0x08CF6648u);
-    put(game, jobs + 0x14u, 0x08B0A1F0u);
-    put(game, jobs + 0x18u, service);
-    const u32 job = func_08B09A04(game, service);
+    const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, word(game, 0x08CF6648u));
+    const Ptr<Object_08B0980C> service = word(game, 0x08CF6648u);
+    jobs->f14 = 0x08B0A1F0u;
+    jobs->f18 = service;
+    const Ptr<Object_08B2F44C> job = func_08B09A04(game, service);
     const u32 started = func_08B30284(game, job, request);
 
     const u32 final_mode = word(game, frame.at(0xCu));
@@ -127,9 +131,9 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     }
     u32 succeeded = 0u;
     for (;;) {
-        const s32 state = s32_at(game, job + 0xCu);
+        const s32 state = signed_of(job->fC);
         if (state < 0) break;
-        const s32 progress = s32_at(game, job + 0x12A8u);
+        const s32 progress = signed_of(job->f9D0[14u].f88);
         if (progress > 0) {
             succeeded = 1u;
             break;
@@ -141,15 +145,15 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 }
 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
-GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<Object_08808608> out)) {
     Frame frame(game, 0x20u);
     if (word(game, 0x08D77154u) == 0u) {
-        const u32 created = func_08A5BC20(game, 0x14u, 4u);
+        const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);
         func_08A2DED0(game, created);
         put(game, 0x08D77154u, created);
         gt_core_object_retain(game, created);
         func_08A9DD14(game, frame.at(0u));
-        const u32 pointer = word(game, frame.at(0u));
+        const Ptr<Object_08A9BACC> pointer = word(game, frame.at(0u));
         if (pointer == 0u) gt_core_null_object_check(game);
         func_08A9BACC(game, pointer, 0x08C1A988u);
         gt_core_holder_destroy(game, frame.at(0u));
@@ -183,35 +187,35 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 
 // Destructor of the object: hands the member at +0x18 its value at +0x14 through its first virtual function, clears both,
 // runs the base destructor and frees the 0x1C bytes.
-GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD14C0u);
-        const u32 member = word(game, self + 0x18u);
+        self->f0 = 0x08CD14C0u;
+        const u32 member = self->f18;
         if (member != 0u) {
-            call_virtual(game, member, 0u, {member, word(game, self + 0x14u)});
-            put(game, self + 0x18u, 0u);
-            put(game, self + 0x14u, 0u);
+            call_virtual(game, member, 0u, {member, self->f14});
+            self->f18 = 0u;
+            self->f14 = 0u;
         }
-        func_08A780B0(game, self);
+        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
     func_08A5BC54(game, self);
 }
 
 // Initialises the object: passes a formatted text to its virtual +0x108, takes a weak reference to the handle of
 // 0x08A76A94 into +0x38 and registers its handlers.
-GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
-    const u32 table = word(game, self);
-    const u32 method = word(game, table + 0x108u);
+    const Ptr<Object_0880FA20_table> table = self->f0;
+    const u32 method = table->f108;
     func_08B85EB8(game, text, 0x08CACA44u, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
 
-    const u32 handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
 

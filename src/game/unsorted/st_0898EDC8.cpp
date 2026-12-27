@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0898EDC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0898.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -84,36 +87,36 @@ using namespace st_0898EDC8;
 
 // Script attribute "flag / number" of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0
 // (the number at +0x16C when the flag at +0x168 is set, else -1); mode 1 sets it from the holder at a3 (negative clears).
-GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     Frame frame(game, 0x30u);
     const u32 found = frame.at(8u);
     if (mode == 0u) {
         func_0898E170(game, found, context);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-        const u32 flag = u8_at(game, record + 0x168u);
+        const Ptr<Object_0898EDC8_record> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+        const u32 flag = record->f168;
         u32 made;
         if (flag != 0u) {
-            const u32 target = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+            const Ptr<Object_0898EDC8_target> target = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
             made = frame.at(4u);
-            adhoc_new_integer_object(game, made, word(game, target + 0x16Cu));
+            adhoc_new_integer_object(game, made, target->f16C);
         } else {
             made = frame.at(0u);
             adhoc_new_integer_object(game, made, 0xFFFFFFFFu);
         }
-        if (out != made) gt_core_holder_reset(game, out, word(game, made));
+        if (out != made) gt_core_holder_reset(game, out, Ptr<Object_08808608>(made)->f0[0u]);
         gt_core_holder_destroy(game, made);
     } else {
         if (mode != 1u) return 1u;
         func_0898E170(game, found, context);
-        const u32 object = checked_object_061(game.rt, game.ctx, word(game, source), 0x08CA3C7Cu);
+        const u32 object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
         const s32 number = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+        const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
         if (number < 0) {
-            put8(game, record + 0x168u, 0u);
+            record->f168 = 0u;
         } else {
-            put8(game, record + 0x168u, mode);
-            const u32 target = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-            put(game, target + 0x16Cu, static_cast<u32>(number));
+            record->f168 = mode;
+            const Ptr<Object_0898EDC8_target_v2> target = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+            target->f16C = static_cast<u32>(number);
         }
     }
     return gt_core_holder_destroy(game, found);
@@ -121,13 +124,13 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute, a float at +0x1EC of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0,
 // mode 1 sets it from the object in the holder at a3.
-GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
         const u32 found = frame.at(4u);
         func_0898E170(game, found, context);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-        const float value = float_at(game, record + 0x1ECu);
+        const Ptr<Object_0898F26C_record> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+        const float value = record->f1EC;
         const u32 made = frame.at(8u);
         adhoc_new_float_object(game, made, value);
         if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -137,24 +140,24 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     const u32 found = frame.at(0u);
     func_0898E170(game, found, context);
-    const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-    const u32 object = checked_object_061(game.rt, game.ctx, word(game, source), 0x08CA3C7Cu);
-    const u32 method = word(game, word(game, object) + 0x54u);
+    const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+    const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+    const u32 method = object->f0->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
-    put_float(game, record + 0x1ECu, value);
+    record->f1EC = value;
     return gt_core_holder_destroy(game, found);
 }
 
 // Script attribute of the object found through 0x0898E170: mode (a2) 0 returns in the holder a0 the float that
 // 0x089833AC gives for its member at +0x130; mode 1 only calls slot +0x54 of the object in the holder at a3.
-GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
         const u32 found = frame.at(4u);
         func_0898E170(game, found, context);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-        const float value = func_089833AC(game, record + 0x130u);
+        const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+        const float value = func_089833AC(game, address_of(record->f130));
         const u32 made = frame.at(8u);
         adhoc_new_float_object(game, made, value);
         if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -165,21 +168,21 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
     const u32 found = frame.at(0u);
     func_0898E170(game, found, context);
     checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-    const u32 object = checked_object_061(game.rt, game.ctx, word(game, source), 0x08CA3C7Cu);
+    const u32 object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
     call_virtual(game, object, 0x54u, {object});
     return gt_core_holder_destroy(game, found);
 }
 
 // Script attribute, a string at +0x160 of the object found through 0x0898E170: mode (a2) 0 returns it in the holder a0,
 // mode 1 sets it from the object in the holder at a3 and marks +0x1F4.
-GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     Frame frame(game, 0x40u);
     if (mode == 0u) {
         const u32 found = frame.at(0xCu);
         func_0898E170(game, found, context);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+        const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
         const u32 made = frame.at(0x10u);
-        func_08A6D2D4(game, made, record + 0x160u);
+        func_08A6D2D4(game, made, address_of(record->f160));
         if (out != made) gt_core_holder_reset(game, out, word(game, made));
         gt_core_holder_destroy(game, made);
         return gt_core_holder_destroy(game, found);
@@ -187,44 +190,44 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     const u32 found = frame.at(8u);
     func_0898E170(game, found, context);
-    const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
-    const u32 object = checked_object_061(game.rt, game.ctx, word(game, source), 0x08CA3C7Cu);
-    const u32 table = word(game, object);
+    const Ptr<Object_089905CC_record_v2> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA3CB8u);
+    const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+    const Ptr<Object_089905CC_table> table = object->f0;
     const u32 text = frame.at(4u);
-    const u32 method = word(game, table + 0xCu);
+    const u32 method = table->fC;
     low_word_before(game, table);
     call_address(game, method, {text, object});
-    func_08B855E0(game, record + 0x160u, text);
-    put8(game, record + 0x1F4u, mode);
+    func_08B855E0(game, address_of(record->f160), text);
+    record->f1F4 = mode;
     release_string_061(game.rt, game.ctx, word(game, text), frame.at(0u));
     return gt_core_holder_destroy(game, found);
 }
 
 // Destructor of the object a0: releases its 128 strings at +0x228..+0x424, its two word vectors (+0x214, +0x1FC), the
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
-GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> self)) {
     Frame frame(game, 0x30u);
-    put(game, self, 0x08CCC840u);
-    put(game, self + 0x38u, 0x08CCCA9Cu);
-    const u32 holder = self + 0x12Cu;
+    self->f0 = 0x08CCC840u;
+    self->f38.f0 = 0x08CCCA9Cu;
+    const Ptr<Object_08808608> holder = address_of(self->f12C);
     const u32 empty = frame.at(4u);
     func_08A399C0(game, empty, 0x08CF6ED8u);
-    if (holder != empty) gt_core_holder_reset(game, holder, word(game, empty));
+    if (holder != empty) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), word(game, empty));
     gt_core_holder_destroy(game, empty);
-    const u32 strings = self + 0x228u;
+    const Ptr<Object_08808608> strings = self + 0x228u;
     if (strings != 0u) {
         for (u32 slot = self + 0x428u; slot != strings;) {
             slot -= 4u;
-            release_string_061(game.rt, game.ctx, word(game, slot), frame.at(3u));
+            release_string_061(game.rt, game.ctx, *Ptr<u32>{slot}, frame.at(3u));
         }
     }
-    put(game, self + 0x130u, 0x08CCE158u);
+    self->f12C.f0[1u] = 0x08CCE158u;
     destroy_word_vector_061(game.rt, game.ctx, self + 0x214u, frame.at(2u));
     destroy_word_vector_061(game.rt, game.ctx, self + 0x1FCu, frame.at(1u));
     release_string_061(game.rt, game.ctx, word(game, self + 0x160u), frame.at(0u));
-    func_0897D548(game, self + 0x130u);
+    func_0897D548(game, address_of(self->f12C.f0[1u]));
     gt_core_holder_destroy(game, holder);
-    func_08995714(game, self);
+    func_08995714(game, pointer_cast<Object_08994FD4>(self));
     func_08A5BC54(game, self);
 }
 
@@ -235,7 +238,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
     if (mode == 0u) {
         const u32 found = frame.at(8u);
         func_08994954(game, found, context);
-        const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA41DCu);
+        const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA41DCu);
         const u32 value = func_089948A8(game, record);
         const u32 made = frame.at(0x10u);
         const u32 number = frame.at(0xCu);
@@ -248,7 +251,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     const u32 found = frame.at(4u);
     func_08994954(game, found, context);
-    const u32 record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA41DCu);
+    const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, word(game, found), 0x08CA41DCu);
     const u32 made = frame.at(0u);
     func_08A0EBB4(game, made, source);
     func_08994574(game, record, word(game, made));
@@ -258,51 +261,61 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
 
 // Lays out the widget a0: if it has a child (+0x130), gives it a rectangle inside the parent's size (margins from the
 // child when 0x08A008BC is positive) and keeps the margins (+0x134, +0x138) and the size less the far ones (+0x144, +0x148).
-GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> self)) {
     Frame frame(game, 0x40u);
-    const u32 width = frame.at(0u), height = frame.at(4u);
+    const u32 width = frame.at(0u);
+    const u32 height = frame.at(4u);
     const u32 margins = frame.at(0x10u);
-    const u32 left = frame.at(0x20u), top = frame.at(0x24u), right = frame.at(0x28u), bottom = frame.at(0x2Cu);
-    const u32 child = word(game, self + 0x130u);
+    const u32 left = frame.at(0x20u);
+    const u32 top = frame.at(0x24u);
+    const u32 right = frame.at(0x28u);
+    const u32 bottom = frame.at(0x2Cu);
+    const Ptr<Object_08808D54> child = self->f130;
     if (child == 0u) return;
-    func_0896A35C(game, self, 0u, 0u, width, height);
-    const u32 measured = word(game, self + 0x130u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, width, height);
+    const Ptr<Object_08808D54> measured = self->f130;
     put(game, left, 0u);
     put(game, top, 0u);
     put(game, right, 0u);
     put(game, bottom, 0u);
     if (signed_of(func_08A008BC(game, measured)) > 0) {
-        func_08A00D00(game, margins, word(game, self + 0x130u));
-        const u32 first = word(game, margins), second = word(game, margins + 4u);
+        func_08A00D00(game, margins, self->f130);
+        const u32 first = word(game, margins);
+        const u32 second = word(game, margins + 4u);
         put(game, left, first);
         put(game, top, second);
-        const u32 third = word(game, margins + 8u), fourth = word(game, margins + 0xCu);
+        const u32 third = word(game, margins + 8u);
+        const u32 fourth = word(game, margins + 0xCu);
         put(game, right, third);
         put(game, bottom, fourth);
     } else {
-        const u32 full_width = word(game, width), full_height = word(game, height);
+        const u32 full_width = word(game, width);
+        const u32 full_height = word(game, height);
         put(game, left, 0u);
         put(game, right, full_width);
         put(game, bottom, full_height);
         put(game, top, 0u);
     }
-    func_0896A9C4(game, word(game, self + 0x130u), left, top, right, bottom);
+    func_0896A9C4(game, self->f130, left, top, right, bottom);
     const float inner_width = float_at(game, width) - float_at(game, right);
     const float inner_height = float_at(game, height) - float_at(game, bottom);
     const float origin_y = float_at(game, top);
     const float origin_x = float_at(game, left);
-    put_float(game, self + 0x138u, origin_y);
-    put_float(game, self + 0x134u, origin_x);
-    put_float(game, self + 0x148u, inner_height);
-    put_float(game, self + 0x144u, inner_width);
+    self->f138 = origin_y;
+    self->f134 = origin_x;
+    self->f148 = inner_height;
+    self->f144 = inner_width;
 }
 
 // Point of a cubic Bezier curve (de Casteljau): a0 = out pair, a1 = the four control points, f12 = t. Returns a0.
-GT_FUNCTION(0x08996A18u, func_08996A18, Void, (Game &game, u32 out, u32 points, float t)) {
+GT_FUNCTION(0x08996A18u, func_08996A18, Void, (Game &game, u32 out, Ptr<Object_08995CB0> points, float t)) {
     const float inverse = 1.0f - t;
     Frame frame(game, 0xC0u);
-    const u32 ab = frame.at(0x60u), bc = frame.at(0x68u), cd = frame.at(0x70u);
-    const u32 abc = frame.at(0x78u), bcd = frame.at(0x80u);
+    const u32 ab = frame.at(0x60u);
+    const u32 bc = frame.at(0x68u);
+    const u32 cd = frame.at(0x70u);
+    const u32 abc = frame.at(0x78u);
+    const u32 bcd = frame.at(0x80u);
     blend_pairs_061(game.rt, game.ctx, points, points + 8u, frame.at(0x58u), frame.at(0x50u), ab, t, inverse);
     blend_pairs_061(game.rt, game.ctx, points + 8u, points + 0x10u, frame.at(0x48u), frame.at(0x40u), bc, t, inverse);
     blend_pairs_061(game.rt, game.ctx, points + 0x10u, points + 0x18u, frame.at(0x38u), frame.at(0x30u), cd, t, inverse);

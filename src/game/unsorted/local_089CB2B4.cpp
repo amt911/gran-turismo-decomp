@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -35,12 +36,12 @@ u32 destroy_four_arrays_350(Game &game, u32 object) {
 } // namespace
 
 // Destructor of `object`: releases its four arrays and its base.
-GT_FUNCTION(0x089CB2B4u, func_089CB2B4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089CB2B4u, func_089CB2B4, Word, (Game &game, Ptr<Object_08966DA4> object)) {
     return destroy_four_arrays_350(game, object);
 }
 
 // Destructor of `object`: releases its four arrays and its base.
-GT_FUNCTION(0x089CB3F4u, func_089CB3F4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089CB3F4u, func_089CB3F4, Word, (Game &game, Ptr<Object_08966DA4> object)) {
     return destroy_four_arrays_350(game, object);
 }
 

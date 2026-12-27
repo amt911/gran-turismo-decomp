@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08C4.hpp"
@@ -73,43 +74,43 @@ float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
 
 } // namespace
 
-GT_FUNCTION(0x0880A048u, func_0880A048, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880A048u, func_0880A048, Word, (Game &game, Ptr<Object_08809BB0> self)) {
     return store_vtables_and_release(game, self, 0x118u, 0x08CB9C78u, 0x08CB9ED0u, 0x08A0298Cu);
 }
 
-GT_FUNCTION(0x0880BDC8u, func_0880BDC8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880BDC8u, func_0880BDC8, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
     return store_vtables_and_release(game, self, 0xE8u, 0x08CBA148u, 0x08CBA380u, 0x0896BC0Cu);
 }
 
-GT_FUNCTION(0x089DA768u, func_089DA768, Float, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089DA768u, func_089DA768, Float, (Game &game, Ptr<Object_089DA768> self, u32 index)) {
     return lookup_float(game, self, index, 0x18u);
 }
 
-GT_FUNCTION(0x08C4130Cu, func_08C4130C, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C4130Cu, func_08C4130C, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4130C_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C41374u, func_08C41374, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C41374u, func_08C41374, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C41374_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C415A4u, func_08C415A4, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C415A4u, func_08C415A4, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C415A4_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C4160Cu, func_08C4160C, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C4160Cu, func_08C4160C, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4160C_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C41674u, func_08C41674, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C41674u, func_08C41674, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C41674_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C41934u, func_08C41934, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C41934u, func_08C41934, Void, (Game &game, Ptr<Object_08AF7460_1> table, u32 holder)) {
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C41A04u, func_08C41A04, Void, (Game &game, u32 table, u32 holder)) {
+GT_FUNCTION(0x08C41A04u, func_08C41A04, Void, (Game &game, Ptr<Object_08AF7460_1> table, u32 holder)) {
     advance_in_range(game, table, holder);
 }
 

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AC4B78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/08AF.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
@@ -12,28 +15,28 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls the virtual slot +0x2C of the object at a0 with (object, a1, low byte of a2, 0) and f14 = 0.0; v0 keeps the table.
-GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, u32 object, u32 a1, u32 a2, float f0, float f1)) {
-    const u32 table = word(game, object);
-    const u32 target = word(game, table + 0x2Cu);
+GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, Ptr<Object_08AC6A10> object, u32 a1, u32 a2, float f0, float f1)) {
+    const Ptr<Object_08AC6C48_table> table = object->f0;
+    const u32 target = table->f2C;
     low_word_before(game, table);
     return call_address(game, target, {object, a1, a2 & 0xFFu, 0u}, {f0, f1, 0.0f}).v0;
 }
 
 // Walks from the node at self+4 while its +8 word is non-negative, calling 0x08AE6DCC on it; v0 = 1 when the loop ends.
-GT_FUNCTION(0x08AE6E4Cu, func_08AE6E4C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AE6E4Cu, func_08AE6E4C, Void, (Game &game, Ptr<Object_08AE6DCC> self)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     for (;;) {
-        const u32 node = word(game, self + 0x4u);
-        if (static_cast<s32>(word(game, node + 0x8u)) < 0) break;
+        const Ptr<Object_08AE6DCC> node = self->f4;
+        if (static_cast<s32>(node->f8) < 0) break;
         func_08AE6DCC(game, node);
     }
 }
 
 // (object): tail-jumps to the virtual method at slot +8 of the object's vtable, with the same argument; v0 keeps the table.
-GT_FUNCTION(0x08AF26B0u, func_08AF26B0, Word, (Game &game, u32 object)) {
-    const u32 table = word(game, object);
-    const u32 target = word(game, table + 8u);
+GT_FUNCTION(0x08AF26B0u, func_08AF26B0, Word, (Game &game, Ptr<Object_08AF26B0> object)) {
+    const Ptr<Object_08AF26B0_table> table = object->f0;
+    const u32 target = table->f8;
     low_word_before(game, table);
     return call_address(game, target, {object}).v0;
 }

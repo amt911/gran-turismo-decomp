@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
@@ -38,36 +41,36 @@ static u64 release_children_660(Game &game, u32 object, u32 initial) {
 } // namespace
 
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
-GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> object)) {
     Frame frame(game, 0x10u);
-    put(game, object, 0x08CC6838u);
+    object->f0 = 0x08CC6838u;
     const u32 initial = func_08B28DC4(game, object + 0x18u);
     const u64 released = release_children_660(game, object, initial);
-    const u32 last_block = static_cast<u32>(released >> 32);
+    const Ptr<Object_08BE0010_last_block> last_block = static_cast<u32>(released >> 32);
     if (last_block != 0u) {
-        const u32 vtable = word(game, last_block);
+        const Ptr<Object_08BE0010_vtable> vtable = last_block->f0;
         frame.close();
         low_word_before(game, vtable);
-        return call_address(game, word(game, vtable + 0xCu), {last_block}).v0;
+        return call_address(game, vtable->fC, {last_block}).v0;
     }
     return static_cast<u32>(released);
 }
 
 // Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
-GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, Ptr<Object_0896147C> object)) {
     Frame frame(game, 0x10u);
-    const u32 extra_block = word(game, object + 0x44u);
-    put(game, object, 0x08CC6850u);
+    const u32 extra_block = object->f44;
+    object->f0 = 0x08CC6850u;
     release_block(game, extra_block);
-    put(game, object, 0x08CC6838u);
+    object->f0 = 0x08CC6838u;
     const u32 initial = func_08B28DC4(game, object + 0x18u);
     const u64 released = release_children_660(game, object, initial);
-    const u32 last_block = static_cast<u32>(released >> 32);
+    const Ptr<Object_08BE03BC_last_block> last_block = static_cast<u32>(released >> 32);
     if (last_block != 0u) {
-        const u32 vtable = word(game, last_block);
+        const Ptr<Object_08BE03BC_vtable> vtable = last_block->f0;
         frame.close();
         low_word_before(game, vtable);
-        return call_address(game, word(game, vtable + 0xCu), {last_block}).v0;
+        return call_address(game, vtable->fC, {last_block}).v0;
     }
     return static_cast<u32>(released);
 }

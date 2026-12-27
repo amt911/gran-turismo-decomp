@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088CF168 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088C.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08B2.hpp"
@@ -22,7 +25,7 @@ using namespace st_088CF168;
 
 // (self, other): counts over other's entries the non-zero answers of its virtuals +0x9C/+0x90/+0x94/+0x98 (each one gets the previous answer
 // as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
-GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
     u32 result = 0u;
     Frame frame(game, 0x30u);
     const s32 count = signed_of(call_virtual(game, other, 0x8Cu, {other, other}).v0);
@@ -30,7 +33,10 @@ GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, u32 self, u32 other))
         return 1u;
     }
     s32 index = 0;
-    u32 total_9c = 0u, total_90 = 0u, total_94 = 0u, total_98 = 0u;
+    u32 total_9c = 0u;
+    u32 total_90 = 0u;
+    u32 total_94 = 0u;
+    u32 total_98 = 0u;
     do {
         const u32 entry = static_cast<u32>(index);
         const u32 flag_9c = call_virtual(game, other, 0x9Cu, {other, entry}).v0 != 0u;
@@ -52,50 +58,50 @@ GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, u32 self, u32 other))
     } else if (all == total_98) {
         // v0 stays what the virtual +0x88 returned.
     } else {
-        return float_at(game, self + 0x28u) <= float_at(game, self + 0x140u) ? 2u : 0u;
+        return self->f28 <= self->f140 ? 2u : 0u;
     }
     return result;
 }
 
 // (object: owner at +0, member at +4): clears it, drops the owner's child at +0xA4, calls the member's virtual +4 and
 // ends in the owner's virtual +4; returns 0 when there is no owner.
-GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, u32 object)) {
-    u32 owner_table = 0u;
+GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2> object)) {
+    Ptr<Object_088E444C_table> owner_table = 0u;
     u32 target = 0u;
-    u32 owner = 0u;
+    Ptr<Object_088EB410> owner = 0u;
     {
         Frame frame(game, 0x10u);
         func_088E59A0(game, object);
-        func_088E57CC(game, object);
-        const u32 first_owner = word(game, object);
-        const u32 first_child = word(game, first_owner + 0xA4u);
+        func_088E57CC(game, pointer_cast<u32>(object));
+        const Ptr<Object_088EB410> first_owner = object->f0;
+        const Ptr<Object_088E5A34_child> first_child = first_owner->f28[3u].f4;
         if (first_child != 0u) {
             func_08B2E2B8(game, 0x4E20u);
-            u32 holder = word(game, object);
-            const u32 child = word(game, holder + 0xA4u);
+            Ptr<Object_088EB410> holder = object->f0;
+            const Ptr<Object_088E5A34_child> child = holder->f28[3u].f4;
             if (child != 0u) {
-                const u32 table = word(game, child);
-                const u32 method = word(game, table + 0x2Cu);
+                const Ptr<Object_088E5A34_table> table = child->f0;
+                const u32 method = table->f2C;
                 low_word_before(game, table);
                 call_address(game, method, {child});
-                put(game, word(game, object) + 0xA4u, 0u);
-                holder = word(game, object);
+                object->f0->f28[3u].f4 = 0u;
+                holder = object->f0;
             }
-            put(game, holder + 0xA4u, 0u);
+            holder->f28[3u].f4 = 0u;
         }
-        const u32 member = word(game, object + 4u);
+        const Ptr<Object_088E43D0_helper> member = object->f4;
         if (member != 0u) {
-            const u32 table = word(game, member);
-            const u32 method = word(game, table + 4u);
+            const Ptr<Object_088E43D0_helper_table> table = member->f0;
+            const u32 method = table->f4;
             low_word_before(game, table);
             call_address(game, method, {member});
         }
-        owner = word(game, object);
+        owner = object->f0;
         if (owner == 0u) {
             return;
         }
-        owner_table = word(game, owner);
-        target = word(game, owner_table + 4u);
+        owner_table = owner->f0;
+        target = owner_table->f4;
     }
     call_address(game, target, {owner});
 }

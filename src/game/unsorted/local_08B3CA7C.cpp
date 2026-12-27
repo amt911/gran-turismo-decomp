@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -72,18 +75,18 @@ inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 l
 // A node is 0x1C bytes: next +0, prev +4, flag byte +8, lo +0xC, hi +0x10, bit buffer +0x14, buffer length +0x18.
 // 0x08B35DA0(0x1C) allocates it, 0x08B6461C(n) a buffer, 0x08B5C078(node, header) links it at the end of a list and
 // 0x08C52288(header) destroys one ({next at +0, prev at +4}, the header is its own marker).
-GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 output, u32 mask_holder)) {
+GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_089613A8> output, Ptr<Object_08B3CA7C_2> mask_holder)) {
     Frame frame(game, 0xA0u);
 
     // One bit per gathered id, sized from the global bit count at 0x08D694E4: (count / 8, signed, rounded toward zero)
     // plus one byte, which is also every node's buffer length.
     const s32 bit_count = static_cast<s32>(word(game, 0x08D694E4u));
     const s32 byte_count = ((bit_count < 0 ? bit_count + 7 : bit_count) >> 3) + 1;
-    const u32 buffer_size = static_cast<u32>(byte_count);
-    u32 bits = 0u;
+    const Ptr<Object_088AFB3C_next> buffer_size = static_cast<u32>(byte_count);
+    Ptr<u8> bits = 0u;
     if (byte_count > 0) {
         bits = static_cast<u32>(func_08B6461C(game, buffer_size));
-        for (s32 k = 0; k < byte_count; k++) put8(game, bits + static_cast<u32>(k), 0u);
+        for (s32 k = 0; k < byte_count; k++) bits[k] = 0u;
     }
 
     const u32 list_a = frame.at(0x0Cu);
@@ -98,40 +101,39 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
 
     // The slot loop. The count and the mask word are re-read every iteration, as the asm does.
     for (s32 i = 0;; i++) {
-        if (!(i < static_cast<s32>(word(game, object + 0x10u)))) break;
-        const u32 masks = word(game, mask_holder);
+        if (!(i < static_cast<s32>(object->f10))) break;
+        const Ptr<u8> masks = mask_holder->f0;
         const u32 byte_index = static_cast<u32>((i < 0 ? i + 7 : i) >> 3);
-        if (((u8_at(game, masks + byte_index) >> (static_cast<u32>(i) & 7u)) & 1u) == 0u) continue;
-        for (u32 entry = word(game, word(game, object + 4u) + static_cast<u32>(i) * 4u); entry != 0u;
-             entry = word(game, entry + 0xCu)) {
-            const u32 owner = word(game, entry + 4u);
+        if (((u32(masks[byte_index]) >> (static_cast<u32>(i) & 7u)) & 1u) == 0u) continue;
+        for (Ptr<Object_08B3CA7C_entry> entry = pointer_cast<Object_08B3CA7C_entry>(object->f4[i].f0); entry != 0u;
+             entry = entry->fC) {
+            const Ptr<Object_08B3CA7C_final_owner> owner = entry->f4;
             const u32 shared = word(game, 0x08D694D4u + 4u);
             if (owner == shared) continue;
             // The asm reads the owner's vtable in a delay slot, before the null test, and re-reads the owner (and its
             // vtable) after the calls — a virtual may replace the entry's owner.
-            u32 vtable = word(game, owner);
-            u32 final_owner = owner;
+            Ptr<Object_08B3CA7C_vtable> vtable = owner->f0;
+            Ptr<Object_08B3CA7C_final_owner> final_owner = owner;
             if (owner != 0u && shared != 0u) {
-                const u32 left = call_pointer(game, word(game, vtable + 0x08u), {owner}).v0;
-                const u32 other = word(game, 0x08D694D4u + 4u);
-                const u32 right = call_pointer(game, word(game, word(game, other) + 0x08u), {other}).v0;
-                const u32 refreshed = word(game, entry + 4u);
+                const u32 left = call_pointer(game, vtable->f8, {owner}).v0;
+                const Ptr<Object_08B3CA7C_other> other = word(game, 0x08D694D4u + 4u);
+                const u32 right = call_pointer(game, other->f0->f8, {other}).v0;
+                const Ptr<Object_08B3CA7C_final_owner> refreshed = entry->f4;
                 if (left != right) {
-                    vtable = word(game, refreshed);
+                    vtable = refreshed->f0;
                     final_owner = refreshed;
                 } else {
-                    const u32 verdict = call_pointer(game, word(game, word(game, refreshed) + 0x0Cu),
-                                                     {refreshed, word(game, 0x08D694D4u + 4u)}).v0;
+                    const u32 verdict = call_pointer(game, refreshed->f0->fC, {refreshed, word(game, 0x08D694D4u + 4u)}).v0;
                     if (verdict != 0u) continue;
-                    final_owner = word(game, entry + 4u);
-                    vtable = word(game, final_owner);
+                    final_owner = entry->f4;
+                    vtable = final_owner->f0;
                 }
             }
-            if (call_pointer(game, word(game, vtable + 0x18u), {final_owner}).v0 != 0u) continue;
+            if (call_pointer(game, vtable->f18, {final_owner}).v0 != 0u) continue;
 
             // The survivor's own id (read before the vtable call, as the delay slot does) and, after it, the bit
             // index and mask (signed / 8 and signed % 8, then sign-extended to a byte).
-            const u32 id = word(game, entry + 8u);
+            const u32 id = entry->f8;
             const u32 list_c = frame.at(0x1Cu);
             put(game, list_c, list_c);
             put(game, list_c + 4u, list_c);
@@ -140,7 +142,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
             put(game, gathered + 4u, 0u);
             put(game, gathered + 8u, 0u);
             {
-                const u32 owner_now = word(game, entry + 4u);
+                const Ptr<Object_08B3CA7C_final_owner> owner_now = entry->f4;
                 call_virtual(game, owner_now, 0x14u, {owner_now, frame.at(1u), gathered});
             }
             const s32 id_signed = static_cast<s32>(id);
@@ -151,23 +153,23 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
 
             // Each gathered pair becomes a node with its own buffer; the scratch buffer carries only the survivor's bit.
             for (u32 k = 0;; k++) {
-                const u32 begin = word(game, gathered + 0u);
+                const Ptr<Object_08B3CA7C_begin> begin = word(game, gathered + 0u);
                 const u32 end = word(game, gathered + 4u);
                 const s32 elements = static_cast<s32>(end - begin) >> 3;
                 if (!(k < static_cast<u32>(elements))) break;
-                const u32 element = begin + k * 8u;
-                const u32 low = word(game, element);
-                const u32 high = word(game, element + 4u);
+                const Ptr<Object_08B3CA7C_begin> element = begin + k * 8u;
+                const Ptr<Object_08B5F174> low = element->f0;
+                const Ptr<Object_08838DA8_1> high = element->f4;
                 const u32 flag = u8_at(game, frame.at(1u));
                 const s32 element_bits = static_cast<s32>(word(game, 0x08D694E4u));
                 const u32 element_size = static_cast<u32>(((element_bits < 0 ? element_bits + 7 : element_bits) >> 3) + 1);
-                u32 scratch = 0u;
+                Ptr<u8> scratch = 0u;
                 if (static_cast<s32>(element_size) > 0) {
                     scratch = static_cast<u32>(func_08B6461C(game, element_size));
-                    for (u32 z = 0; z < element_size; z++) put8(game, scratch + z, 0u);
+                    for (u32 z = 0; z < element_size; z++) scratch[z] = 0u;
                 }
-                const u32 at = scratch + static_cast<u32>(id_byte);
-                put8(game, at, u8_at(game, at) | id_mask);
+                const Ptr<u8> at = address_of(scratch[id_byte]);
+                *at |= id_mask;
                 push_node(game, list_c, scratch, static_cast<s32>(element_size), low, high, flag);
                 if (scratch != 0u) func_08B61FC0(game, scratch);
             }
@@ -179,27 +181,26 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
             // Only list C has nodes: its first node's range is the result so far (the asm copies its buffer into a
             // temporary and releases it again).
             if (word(game, list_a) == list_a && word(game, list_b) == list_b && word(game, list_c) != list_c) {
-                const u32 node = word(game, list_c);
-                const s32 size = static_cast<s32>(word(game, node + 0x18u));
-                u32 copy = 0u;
+                const Ptr<Object_08B3CA7C_node> node = word(game, list_c);
+                const s32 size = static_cast<s32>(node->f18);
+                Ptr<u8> copy = 0u;
                 if (size > 0) {
                     copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(size)));
-                    copy_bytes(game, copy, word(game, node + 0x14u), size);
+                    copy_bytes(game, copy, node->f14, size);
                 }
-                bounds_low = static_cast<s32>(word(game, node + 0x0Cu));
-                bounds_high = static_cast<s32>(word(game, node + 0x10u));
+                bounds_low = static_cast<s32>(node->fC);
+                bounds_high = static_cast<s32>(node->f10);
                 if (copy != 0u) func_08B61FC0(game, copy);
             }
 
             // List C's nodes: grow the range with each, and sort each range node into A (flag 0) or B.
-            for (u32 node = word(game, list_c); node != list_c; node = word(game, node)) {
-                const s32 low = static_cast<s32>(word(game, node + 0x0Cu));
-                const s32 high = static_cast<s32>(word(game, node + 0x10u));
-                const u32 flag = u8_at(game, node + 8u);
+            for (Ptr<Object_08B3CA7C_node_v2> node = word(game, list_c); node != list_c; node = node->f0) {
+                const s32 low = static_cast<s32>(node->fC);
+                const s32 high = static_cast<s32>(node->f10);
+                const u32 flag = node->f8;
                 bounds_low = low < bounds_low ? low : bounds_low;
                 bounds_high = high > bounds_high ? high : bounds_high;
-                push_node(game, flag != 0u ? list_b : list_a, word(game, node + 0x14u),
-                          static_cast<s32>(word(game, node + 0x18u)), static_cast<u32>(low), static_cast<u32>(high), flag);
+                push_node(game, flag != 0u ? list_b : list_a, node->f14, static_cast<s32>(node->f18), static_cast<u32>(low), static_cast<u32>(high), flag);
             }
             func_08C52288(game, list_c);
         }
@@ -209,26 +210,24 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
     // buffers are OR-ed into the running one.
     if (word(game, list_b) != list_b) {
         const s32 low_bound = bounds_low;
-        for (u32 node = word(game, list_b); node != list_b; node = word(game, node)) {
-            const s32 node_low = static_cast<s32>(word(game, node + 0x0Cu));
+        for (Ptr<Object_08B3CA7C_node_v3> node = word(game, list_b); node != list_b; node = node->f0) {
+            const s32 node_low = static_cast<s32>(node->fC);
             if (low_bound < node_low) {
-                push_copied_node(game, list_a, word(game, node + 0x14u), static_cast<s32>(word(game, node + 0x18u)),
-                                 static_cast<u32>(low_bound), static_cast<u32>(node_low - 1), 0u);
+                push_copied_node(game, list_a, node->f14, static_cast<s32>(node->f18), static_cast<u32>(low_bound), static_cast<u32>(node_low - 1), 0u);
             }
-            const s32 node_high = static_cast<s32>(word(game, node + 0x10u));
+            const s32 node_high = static_cast<s32>(node->f10);
             const s32 high_bound = bounds_high;
             if (node_high < high_bound) {
-                push_copied_node(game, list_a, word(game, node + 0x14u), static_cast<s32>(word(game, node + 0x18u)),
-                                 static_cast<u32>(node_high + 1), static_cast<u32>(high_bound), 0u);
+                push_copied_node(game, list_a, node->f14, static_cast<s32>(node->f18), static_cast<u32>(node_high + 1), static_cast<u32>(high_bound), 0u);
             }
             // bits = bits | node buffer, through a copy the asm allocates, frees, re-allocates and copies again.
-            u32 merged = 0u;
+            Ptr<u8> merged = 0u;
             if (static_cast<s32>(buffer_size) > 0) {
                 merged = static_cast<u32>(func_08B6461C(game, buffer_size));
                 copy_bytes(game, merged, bits, byte_count);
-                const u32 node_buffer = word(game, node + 0x14u);
+                const Ptr<u8> node_buffer = node->f14;
                 for (u32 z = 0; z < buffer_size; z++)
-                    put8(game, merged + z, u8_at(game, merged + z) | u8_at(game, node_buffer + z));
+                    merged[z] |= node_buffer[z];
             }
             if (bits != 0u) func_08B61FC0(game, bits);
             bits = 0u;
@@ -241,25 +240,25 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, u32 object, u32 outpu
     }
 
     // List A first (0x08B3B900), then list B (0x08B3A778), then the combined range node.
-    for (u32 node = word(game, list_a); node != list_a; node = word(game, node))
-        func_08B3B900(game, output, node + 8u);
-    for (u32 node = word(game, list_b); node != list_b; node = word(game, node))
-        func_08B3A778(game, output, node + 8u);
-    const u32 combined = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
+    for (Ptr<Object_08B3CA7C_node_v4> node = word(game, list_a); node != list_a; node = node->f0)
+        func_08B3B900(game, output, address_of(node->f8));
+    for (Ptr<Object_08B3CA7C_node_v5> node = word(game, list_b); node != list_b; node = node->f0)
+        func_08B3A778(game, output, address_of(node->f8));
+    const Ptr<Object_08B5F174> combined = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
     if (combined + 8u != 0u) {
-        put(game, combined + 0x0Cu, static_cast<u32>(bounds_low));
-        put(game, combined + 0x10u, static_cast<u32>(bounds_high));
+        combined->fC.f0 = static_cast<u32>(bounds_low);
+        combined->f10.f0 = static_cast<u32>(bounds_high);
         put8(game, combined + 8u, combined_flag);
-        put(game, combined + 0x14u, 0u);
+        combined->f10.f4 = 0u;
         // The length store sits in the delay slot of the `blez`: it happens even when no buffer is allocated.
-        put(game, combined + 0x18u, buffer_size);
+        combined->f10.f8 = buffer_size;
         if (static_cast<s32>(buffer_size) > 0) {
-            const u32 copy = static_cast<u32>(func_08B6461C(game, buffer_size));
-            put(game, combined + 0x14u, copy);
+            const Ptr<u8> copy = static_cast<u32>(func_08B6461C(game, buffer_size));
+            combined->f10.f4 = copy;
             copy_bytes(game, copy, bits, byte_count);
         }
     }
-    func_08B5C078(game, combined, output);
+    func_08B5C078(game, pointer_cast<Object_089613A8>(combined), output);
     if (bits != 0u) func_08B61FC0(game, bits);
     func_08C52288(game, list_b);
     func_08C52288(game, list_a);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -39,7 +40,7 @@ static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &s
 // func_0892063C(self): with K = the static float 0x08CF289C (set once to 0x3F860A92, about pi / 3, behind the guard
 // 0x08CF2888) and o = func_089260EC(self->+8): a tail jump to func_089202A0(o; f12 = o's virtual slot 0x10, f13 = -K,
 // f14 = -K when o's virtual slot 8 answers for 0x10, else K when it answers for 8, else 0; f15 = o's virtual slot 0x14).
-GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, u32 self)) {
+GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C> self)) {
     constexpr u32 kGuard = 0x08CF2888u;
     constexpr u32 kAngle = 0x08CF289Cu;
     Frame frame(game, 0x20u);
@@ -47,7 +48,7 @@ GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, u32 self)) {
         put(game, kAngle, 0x3F860A92u);
         func_08B64494(game, kGuard);
     }
-    const u32 object = func_089260EC(game, word(game, self + 8u));
+    const u32 object = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));
     float turn = 0.0f;
     if (call_virtual(game, object, 8u, {object, 8u}).v0 != 0u) turn = float_at(game, kAngle);
     if (call_virtual(game, object, 8u, {object, 0x10u}).v0 != 0u) turn = -float_at(game, kAngle);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -70,7 +71,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
 // up as `sb $v0, 0x138` and `lb $a1, 0x138` here against 0x139 there), so it is the shared body with that field. Its
 // `jalr` goes through the vtable slot as `call_indirect`, which starts the callee with v0 = its own address as the
 // `lw v0, 0x3C(v1); jalr v0` does — through the plain `call` a virtual that never writes v0 returned a stale v0.
-GT_FUNCTION(0x08852598u, func_08852598, Word, (Game &game, u32 text, u32 a1, u32 a2, u32 holder)) {
+GT_FUNCTION(0x08852598u, func_08852598, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852598_3> holder)) {
     return attribute_accessor(game, text, a1, a2, holder, 0x138u, Field::SignedByte);
 }
 

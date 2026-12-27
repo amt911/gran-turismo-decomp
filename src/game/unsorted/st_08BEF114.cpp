@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
+#include "gt/types/08BF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08A0.hpp"
@@ -47,57 +50,57 @@ using namespace structured;
 using namespace st_08BEF114;
 
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BEF114u, func_08BEF114, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
-    for (u32 source = a0; source != last; source += 4u) {
-        if (destination != 0u) put_float(game, destination, float_at(game, source));
-        destination += 4u;
+GT_FUNCTION(0x08BEF114u, func_08BEF114, Void, (Game &game, Ptr<float> a0, u32 last, Ptr<float> destination)) {
+    for (Ptr<float> source = a0; source != last; ++source) {
+        if (destination != 0u) *destination = *source;
+        ++destination;
     }
 }
 
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, u32 a0, u32 last, u32 destination)) {
-    for (u32 source = a0; source != last; source += 4u) {
-        if (destination != 0u) put_float(game, destination, float_at(game, source));
-        destination += 4u;
+GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> a0, u32 last, Ptr<Object_08BEF140> destination)) {
+    for (Ptr<float> source = a0; source != last; ++source) {
+        if (destination != 0u) destination->f0 = *source;
+        ++destination;
     }
     return destination;
 }
 
 // Destructor of an object: sets its table, runs 0x08BEEA84 on the vectors at +0xE4 and +0xCC and frees their storage,
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
-GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
     Frame frame(game, 0x20u);
-    put(game, object, 0x08CCE158u);
-    func_08BEEA84(game, word(game, object + 0xE4u), word(game, object + 0xE8u));
+    object->f0 = 0x08CCE158u;
+    func_08BEEA84(game, object->fE4.f0, object->fE4.f4);
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
-    func_08BEEA84(game, word(game, object + 0xCCu), word(game, object + 0xD0u));
+    func_08BEEA84(game, object->fCC.f0, object->fCC.f4);
     free_storage_886(game.rt, game.ctx, object + 0xCCu);
-    const u32 text = word(game, object + 0x30u);
+    const u32 text = object->f30.f0[0u];
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
-    func_0897D548(game, object);
+    func_0897D548(game, pointer_cast<u32>(object));
     func_08B64654(game, object);
 }
 
 // Builds a local block with 0x0896418C, sets its +0x10 from the holder's +0x10 and hands it to 0x08A044D4 for the object.
 // Returns the object.
-GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, u32 holder)) {
+GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, Ptr<Object_08BEFE64_1> holder)) {
     Frame frame(game, 0x30u);
     func_0896418C(game, frame.at(0u), holder);
-    const u32 field_10 = word(game, holder + 0x10u);
+    const u32 field_10 = holder->f10;
     put(game, frame.at(0x10u), field_10);
     func_08A044D4(game, object, frame.at(0u));
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and
 // the string at +0x10, frees the node and goes on with the child at +8.
-GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, u32 tree, u32 node)) {
+GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, Ptr<Object_08BF738C> tree, Ptr<Object_08BF738C_1> node)) {
     Frame frame(game, 0x30u);
     while (node != 0u) {
-        func_08BF738C(game, tree, word(game, node + 0xCu));
-        const u32 holder = word(game, node + 0x14u);
-        const u32 next = word(game, node + 8u);
+        func_08BF738C(game, tree, node->fC);
+        const u32 holder = node->f14;
+        const Ptr<Object_08BF738C_1> next = node->f8;
         if (holder != 0u) gt_core_object_release_weak(game, holder);
-        const u32 text = word(game, node + 0x10u);
+        const u32 text = node->f10;
         release_string_886(game.rt, game.ctx, text, frame.at(0u));
         func_08A5BC54(game, node);
         node = next;
@@ -115,44 +118,44 @@ GT_FUNCTION(0x08BF8BD4u, func_08BF8BD4, Word, (Game &, s32 value, s32 divisor)) 
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-GT_FUNCTION(0x08BF8D94u, func_08BF8D94, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    for (u32 index = 0u; index != count; ++index, destination += 4u) {
+GT_FUNCTION(0x08BF8D94u, func_08BF8D94, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF8D94_2> source)) {
+    for (u32 index = 0u; index != count; ++index, ++destination) {
         if (destination != 0u) {
-            const u32 value = word(game, source);
-            put(game, destination, value);
+            const u32 value = source->f0;
+            *destination = value;
         }
     }
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BF8DE8u, func_08BF8DE8, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
-    for (u32 source = a0; source != last; source += 4u) {
-        if (destination != 0u) put(game, destination, word(game, source));
-        destination += 4u;
+GT_FUNCTION(0x08BF8DE8u, func_08BF8DE8, Void, (Game &game, Ptr<u32> a0, u32 last, Ptr<u32> destination)) {
+    for (Ptr<u32> source = a0; source != last; ++source) {
+        if (destination != 0u) *destination = *source;
+        ++destination;
     }
 }
 
 // Fills the words of [first, last) with the word at source.
-GT_FUNCTION(0x08BF8E18u, func_08BF8E18, Void, (Game &game, u32 first, u32 last, u32 a2)) {
-    const u32 value = word(game, a2);
+GT_FUNCTION(0x08BF8E18u, func_08BF8E18, Void, (Game &game, Ptr<u32> first, u32 last, Ptr<Object_08BF8E18_2> a2)) {
+    const u32 value = a2->f0;
     if (last == first) return;
-    for (u32 slot = first; slot != last; slot += 4u) put(game, slot, value);
+    for (Ptr<u32> slot = first; slot != last; ++slot) *slot = value;
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BF8E3Cu, func_08BF8E3C, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
-    for (u32 source = a0; source != last; source += 4u) {
-        if (destination != 0u) put(game, destination, word(game, source));
-        destination += 4u;
+GT_FUNCTION(0x08BF8E3Cu, func_08BF8E3C, Void, (Game &game, Ptr<u32> a0, u32 last, Ptr<u32> destination)) {
+    for (Ptr<u32> source = a0; source != last; ++source) {
+        if (destination != 0u) *destination = *source;
+        ++destination;
     }
 }
 
 // Writes the word at source into count consecutive words from destination (a null slot is skipped).
-GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    for (u32 index = 0u; index != count; ++index, destination += 4u) {
+GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08BF9218_2> source)) {
+    for (u32 index = 0u; index != count; ++index, ++destination) {
         if (destination != 0u) {
-            const u32 value = word(game, source);
-            put(game, destination, value);
+            const u32 value = source->f0;
+            *destination = value;
         }
     }
 }

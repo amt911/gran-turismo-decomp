@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -21,19 +22,19 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // row at self + 0x38 + plane * 1000 + (old self[2]) * 0x14C onto the one at (old self[0]) * 0x14C, and finally copies the
 // 0x26D0-byte block at self + 0xFD8 + (old self[2]) * 0x26D0 onto the one at (old self[0]) * 0x26D0. Ends with a tail call
 // of 0x08B34584(self + 4).
-GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, Ptr<Object_088934C4> self)) {
     Frame frame(game, 0x10u);
     (void)own_call(game, 0x08B344ECu, {self + 4u});
-    const u32 old_first = u8_at(game, self);
-    const u32 old_second = u8_at(game, self + 2u);
-    const s32 planes = s8_at(game, self + 3u);
-    put8(game, self + 2u, static_cast<u8>(old_first));
-    put8(game, self, static_cast<u8>(old_second));
+    const u32 old_first = u8(self->f0);
+    const u32 old_second = u8(self->f2);
+    const s32 planes = self->f3;
+    self->f2 = static_cast<u8>(old_first);
+    self->f0 = static_cast<u8>(old_second);
     if (planes <= 0) {
     } else {
-        for (s32 plane = 0; plane < s8_at(game, self + 3u); ++plane) {  // the count is re-read: a copy can overwrite the header
-            const s32 source_index = s8_at(game, self);
-            const s32 target_index = s8_at(game, self + 2u);
+        for (s32 plane = 0; plane < self->f3; ++plane) {  // the count is re-read: a copy can overwrite the header
+            const s32 source_index = self->f0;
+            const s32 target_index = self->f2;
             const u32 row = self + 0x38u + static_cast<u32>(plane) * 1000u;
             const u32 source = row + static_cast<u32>(source_index) * 0x14Cu;
             const u32 target = row + static_cast<u32>(target_index) * 0x14Cu;
@@ -47,8 +48,8 @@ GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, u32 self)) {
             }
         }
     }
-    const s32 source_index = s8_at(game, self);
-    const s32 target_index = s8_at(game, self + 2u);
+    const s32 source_index = self->f0;
+    const s32 target_index = self->f2;
     const u32 source = self + 0xFD8u + static_cast<u32>(source_index) * 0x26D0u;
     const u32 target = self + 0xFD8u + static_cast<u32>(target_index) * 0x26D0u;
     for (u32 offset = 0; offset < 0x26D0u; offset += 0x10u) {
@@ -57,7 +58,7 @@ GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, u32 self)) {
         }
     }
     frame.close();
-    return func_08B34584(game, self + 4u);
+    return func_08B34584(game, address_of(self->f4));
 }
 
 } // namespace gt::game

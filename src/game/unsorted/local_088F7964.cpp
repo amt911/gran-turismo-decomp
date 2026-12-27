@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -23,14 +24,14 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // HSV (hue in degrees, saturation, value) to RGB.
-GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, u32 rgb, u32 hsv)) {
-    const float saturation = float_at(game, hsv + 4u);
-    const float value = float_at(game, hsv + 8u);
-    const float hue = float_at(game, hsv);
+GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, Ptr<Vector3> rgb, Ptr<Vector3> hsv)) {
+    const float saturation = hsv->y;
+    const float value = hsv->z;
+    const float hue = hsv->x;
     if (saturation == 0.0f) {
-        put_float(game, rgb, value);
-        put_float(game, rgb + 8u, value);
-        put_float(game, rgb + 4u, value);
+        rgb->x = value;
+        rgb->z = value;
+        rgb->y = value;
         return;
     }
     float sector = 0.0f;
@@ -42,45 +43,45 @@ GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, u32 rgb, u32 hsv)) {
     const float rising = hot::psp_mul(value, 1.0f - hot::psp_mul(saturation, 1.0f - fraction));
     switch (static_cast<u32>(index)) {
     case 0u:
-        put_float(game, rgb + 8u, low);
-        put_float(game, rgb, value);
-        put_float(game, rgb + 4u, rising);
+        rgb->z = low;
+        rgb->x = value;
+        rgb->y = rising;
         break;
     case 1u:
-        put_float(game, rgb + 8u, low);
-        put_float(game, rgb, falling);
-        put_float(game, rgb + 4u, value);
+        rgb->z = low;
+        rgb->x = falling;
+        rgb->y = value;
         break;
     case 2u:
-        put_float(game, rgb + 8u, rising);
-        put_float(game, rgb, low);
-        put_float(game, rgb + 4u, value);
+        rgb->z = rising;
+        rgb->x = low;
+        rgb->y = value;
         break;
     case 3u:
-        put_float(game, rgb + 8u, value);
-        put_float(game, rgb, low);
-        put_float(game, rgb + 4u, falling);
+        rgb->z = value;
+        rgb->x = low;
+        rgb->y = falling;
         break;
     case 4u:
-        put_float(game, rgb + 8u, value);
-        put_float(game, rgb, rising);
-        put_float(game, rgb + 4u, low);
+        rgb->z = value;
+        rgb->x = rising;
+        rgb->y = low;
         break;
     default:
-        put_float(game, rgb + 8u, falling);
-        put_float(game, rgb, value);
-        put_float(game, rgb + 4u, low);
+        rgb->z = falling;
+        rgb->x = value;
+        rgb->y = low;
         break;
     }
 }
 
 // Quaternion (x, y, z, w) to three Euler angles.
-GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, u32 quaternion, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<float> first, Ptr<float> second, Ptr<float> third)) {
     Frame frame(game, 0x30u);
-    const float w = float_at(game, quaternion + 0xCu);
-    const float y = float_at(game, quaternion + 4u);
-    const float x = float_at(game, quaternion);
-    const float z = float_at(game, quaternion + 8u);
+    const float w = quaternion->w;
+    const float y = quaternion->y;
+    const float x = quaternion->x;
+    const float z = quaternion->z;
     const float yw = hot::psp_mul(y, w);
     float sine = hot::psp_mul(x, z) + yw;
     sine = sine + sine;
@@ -92,7 +93,7 @@ GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, u32 quaternion, u32 f
     const float zz = hot::psp_mul(z, z);
     const float zw = hot::psp_mul(z, w);
     const float angle = own_call_float(game, 0x08C5250Cu, {sine}).f0;
-    put_float(game, second, angle);
+    *second = angle;
     const float cosine = own_call_float(game, 0x08B499B8u, {angle}).f0;
     const float difference = xy - zw;
     const float from_yy = 0.5f - yy;
@@ -103,15 +104,15 @@ GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, u32 quaternion, u32 f
         const float result = own_call_float(game, 0x08B4A430u, {numerator, denominator}).f0;
         const float other = yz - xw;
         const float other_base = 0.5f - xx;
-        put_float(game, third, result);
+        *third = result;
         const float last = own_call_float(game, 0x08B4A430u, {-other, other_base - yy}).f0;
-        put_float(game, first, last);
+        *first = last;
     } else {
         const float sum = xw + yz;
         const float base = from_zz - xx;
-        put_float(game, third, 0.0f);
+        *third = 0.0f;
         const float last = own_call_float(game, 0x08B4A430u, {sum, base}).f0;
-        put_float(game, first, last);
+        *first = last;
     }
 }
 

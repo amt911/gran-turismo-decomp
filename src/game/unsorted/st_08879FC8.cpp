@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08879FC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/game/typed.hpp"
@@ -12,10 +13,10 @@ using namespace structured;
 
 // Looks up the object for self's first word; if 0x0886A950 accepts it for the key at 0x08CA008C, 0x0886AB7C is run on it.
 // Then continues in 0x08879E14 with the same self and second argument.
-GT_FUNCTION(0x08879FC8u, func_08879FC8, Void, (Game &game, u32 self, u32 second)) {
+GT_FUNCTION(0x08879FC8u, func_08879FC8, Void, (Game &game, Ptr<Object_08879FC8> self, u32 second)) {
     {
         Frame frame(game, 0x10u);
-        const u32 found = func_0886B2F4(game, word(game, self));
+        const Ptr<Object_0886AB7C> found = func_0886B2F4(game, self->f0);
         if (found != 0u && func_0886A950(game, found, 0x08CA008Cu) != 0u) {
             func_0886AB7C(game, found);
         }

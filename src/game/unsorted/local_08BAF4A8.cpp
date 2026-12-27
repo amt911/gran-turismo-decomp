@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BC.hpp"
 #include "gt/functions/08BD.hpp"
@@ -55,11 +56,11 @@ GT_FUNCTION(0x08BD3B5Cu, func_08BD3B5C, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, 0x08CC5550u);
 }
 
-GT_FUNCTION(0x08BD6CA4u, func_08BD6CA4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6CA4u, func_08BD6CA4, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
     return release_held_members(game, object, 0x08CC55A8u);
 }
 
-GT_FUNCTION(0x08BD6D84u, func_08BD6D84, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6D84u, func_08BD6D84, Word, (Game &game, Ptr<Object_08BD0B30> object)) {
     return release_held_members(game, object, 0x08CC55A8u);
 }
 

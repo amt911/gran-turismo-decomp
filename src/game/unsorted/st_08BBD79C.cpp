@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BBD79C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BF.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BD.hpp"
@@ -83,36 +84,36 @@ GT_FUNCTION(0x08BBD79Cu, func_08BBD79C, Void, (Game &game, u32 source, u32 targe
 }
 
 // Weak pointer assignment: a0 = where the source block is read, a1 = destination {value, block} (may be null), a2 = value.
-GT_FUNCTION(0x08BD668Cu, func_08BD668C, Void, (Game &game, u32 source, u32 target, u32 value)) {
+GT_FUNCTION(0x08BD668Cu, func_08BD668C, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BD668C_2> value)) {
     assign_weak_r515(game, source, target, value);
 }
 
 // Weak pointer assignment: a0 = where the source block is read, a1 = destination {value, block} (may be null), a2 = value.
-GT_FUNCTION(0x08BE079Cu, func_08BE079C, Void, (Game &game, u32 source, u32 target, u32 value)) {
+GT_FUNCTION(0x08BE079Cu, func_08BE079C, Void, (Game &game, u32 source, u32 target, Ptr<Object_08BE079C_2> value)) {
     assign_weak_r515(game, source, target, value);
 }
 
 // Calls the member function at +0x14/+0x18 of a0 on *a1, then tail-calls the one at +0x24/+0x28 on its result with the float
 // that 0x08B8C5D4 returns for a2.
-GT_FUNCTION(0x08BF2650u, func_08BF2650, Word, (Game &game, u32 object, u32 holder, u32 argument2)) {
-    u32 target = 0u;
+GT_FUNCTION(0x08BF2650u, func_08BF2650, Word, (Game &game, Ptr<Object_08BF2650> object, Ptr<Object_08BF2650_1> holder, u32 argument2)) {
+    Ptr<Object_08BF2650_target> target = 0u;
     u32 function = 0u;
     float value = 0.0f;
     {
         Frame frame(game, 0x10u);
-        const u32 flags = word(game, object + 0x18u);
-        const u32 base = word(game, holder);
-        const u32 entry = word(game, object + 0x14u);
-        const u32 adjusted = base + static_cast<u32>(signed_of(flags) >> 1);
+        const u32 flags = object->f18;
+        const u32 base = holder->f0;
+        const u32 entry = object->f14;
+        const Ptr<Object_08BF2650_adjusted> adjusted = base + static_cast<u32>(signed_of(flags) >> 1);
         u32 getter = entry;
-        if ((flags & 1u) != 0u) getter = word(game, word(game, adjusted) + entry);
+        if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + entry);
         const u32 result = call_pointer(game, getter, {adjusted, base, entry, flags}).v0;
-        const u32 next_flags = word(game, object + 0x28u);
+        const u32 next_flags = object->f28;
         target = result + static_cast<u32>(signed_of(next_flags) >> 1);
-        function = word(game, object + 0x24u);
+        function = object->f24;
         if ((next_flags & 1u) != 0u) {
-            const u32 slot_address = word(game, target) + function;
-            function = word(game, slot_address);
+            const Ptr<Object_08BF2650_slot_address> slot_address = target->f0 + function;
+            function = slot_address->f0;
         }
         value = func_08B8C5D4(game, argument2);
     }

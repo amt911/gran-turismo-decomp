@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -104,15 +105,15 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 } // namespace
 
 // --- the per-function wrappers ------------------------------------------------------------------------------
-GT_FUNCTION(0x08A1B4C4u, func_08A1B4C4, Word, (Game &game, u32 map, u32 holder)) {
+GT_FUNCTION(0x08A1B4C4u, func_08A1B4C4, Word, (Game &game, Ptr<Object_08808608> map, Ptr<Object_08A1B4C4_1> holder)) {
     return map_insert(game, map, holder, 0x08A1B318u);
 }
 
-GT_FUNCTION(0x08A71D64u, func_08A71D64, Void, (Game &game, u32 map, u32 holder)) {
+GT_FUNCTION(0x08A71D64u, func_08A71D64, Void, (Game &game, Ptr<Object_08808608> map, Ptr<Object_08A71D64_1> holder)) {
     map_insert_void(game, map, holder, 0x08A719B8u);
 }
 
-GT_FUNCTION(0x08A83A10u, func_08A83A10, Word, (Game &game, u32 pair_value, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A83A10u, func_08A83A10, Word, (Game &game, Ptr<Object_08A83A10> pair_value, u32 out, u32, Ptr<Object_08A83A10_3> holder_ref)) {
     return pair_compare_emit(game, pair_value, out, holder_ref, 0x08CB168Cu, 0x40u, PairTest::NotLessA, true);
 }
 

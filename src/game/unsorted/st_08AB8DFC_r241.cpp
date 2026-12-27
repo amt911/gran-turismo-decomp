@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AB8DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B4.hpp"
@@ -33,7 +36,7 @@ using namespace st_08AB8DFC_r241;
 // 32 bytes), out_abs = t0, out_ratio = t1. Per row sums the squares of each 8-float group sum into a row total and keeps
 // the best row total; tracks the min (f14) and max (f13) of the eight values of every group. Writes *out_abs =
 // max(|max|, |min|) and *out_ratio = 0x08B49D7C(best / (floats * 8)), leaving the call result in v0.
-GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, u32 blocks, s32 count, u32 floats, u32 a3, u32 out_abs, u32 out_ratio)) {
+GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 a3, Ptr<float> out_abs, Ptr<float> out_ratio)) {
     const u32 stride = a3 * 32u;
     Frame frame(game, 0x10u);
     float min_value = 0.0f;
@@ -41,10 +44,10 @@ GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, u32 blocks, s32 coun
     float best_total = 0.0f;
     if (count > 0) {
         const s32 groups = static_cast<s32>(floats) >> 3;
-        u32 row = blocks;
-        for (s32 r = 0; r != count; ++r, row += 4u) {
+        Ptr<u32> row = blocks;
+        for (s32 r = 0; r != count; ++r, ++row) {
             float total = 0.0f;
-            u32 at = word(game, row);
+            u32 at = *row;
             for (s32 g = 0; g < groups; ++g, at += stride) {
                 const float x0 = float_at(game, at + 0x00u);
                 const float x1 = float_at(game, at + 0x04u);
@@ -77,38 +80,38 @@ GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, u32 blocks, s32 coun
     }
     const float abs_max = std::fabs(max_value);
     const float abs_min = std::fabs(min_value);
-    put_float(game, out_abs, (abs_max < abs_min) ? abs_min : abs_max);
+    *out_abs = (abs_max < abs_min) ? abs_min : abs_max;
     const s32 scaled = static_cast<s32>(floats << 3);
     const float ratio = func_08B49D7C(game, best_total / static_cast<float>(scaled));
-    put_float(game, out_ratio, ratio);
+    *out_ratio = ratio;
     return ratio;
 }
 
 // Calls virtual slot +0x30 of the object (a0) with a1-a3, the low byte of t0, f12 = 0 and the incoming f12 as f13.
-GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, float f0)) {
+GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 a1, u32 a2, u32 a3, u32 a4, float f0)) {
     const u32 flag = a4 & 0xFFu;
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x30u);
+    const Ptr<Object_08ABA600_vtable> table = object->f0;
+    const u32 method = table->f30;
     low_word_before(game, table);  // v0 as the target finds it
     return call_address(game, method, {object, a1, a2, a3, flag}, {0.0f, f0}).v0;
 }
 
 // Stores in out_a/out_b (a2, a3) the word pair at +0x3FC/+0x400 of entry i (a1, 236 bytes each) of table a0
 // when 0 <= i <= the signed count at +0x328; otherwise stores (0, 0). v0 keeps the last load or comparison.
-GT_FUNCTION(0x08ACCB50u, func_08ACCB50, Void, (Game &game, u32 table, s32 index, u32 out_a, u32 out_b)) {
+GT_FUNCTION(0x08ACCB50u, func_08ACCB50, Void, (Game &game, Ptr<Object_08ACCB50> table, s32 index, Ptr<Object_08A13B34_1> out_a, Ptr<u32> out_b)) {
       // left in v0 for a negative index
     if (index >= 0) {
         const u32 entry = table + static_cast<u32>(index) * 236u;
-        if (s32_at(game, table + 0x328u) >= index) {
+        if (signed_of(table->f328) >= index) {
             const u32 first = word(game, entry + 0x3FCu);
-            put(game, out_a, first);
-            put(game, out_b, word(game, entry + 0x400u));
+            out_a->f0 = first;
+            *out_b = word(game, entry + 0x400u);
             return;
         }
           // the failed bound test
     }
-    put(game, out_a, 0u);
-    put(game, out_b, 0u);
+    out_a->f0 = 0u;
+    *out_b = 0u;
 }
 
 } // namespace gt::game

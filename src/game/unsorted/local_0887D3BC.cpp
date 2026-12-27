@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/game/typed.hpp"
@@ -38,29 +42,29 @@ static u32 release_block_result(Game &game, u32 block, u32 current) {
 
 // Releases the shared block at +0x54 of `self` (clearing +0x50 / +0x54), then the block held by the entry of the table at
 // +0x58 that the byte at +0x25 of the table picks. Returns the table offset, 1, or the destroy result.
-GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     Frame frame(game, 0x10u);
-    const u32 block = word(game, self + 0x54u);
-    put(game, self + 0x50u, 0u);
-    put(game, self + 0x54u, 0u);
+    const Ptr<Object_0887D3BC_block> block = self->f54;
+    self->f50 = 0u;
+    self->f54 = 0u;
     release_block(game, block);
-    const u32 table = word(game, self + 0x58u);
+    const Ptr<Object_08BA3B84> table = pointer_cast<Object_08BA3B84>(self->f58.f0);
     const u32 offset = u8_at(game, table + 0x25u) * 8u + 0x10u;
-    const u32 entry = table + offset;
-    const u32 held = word(game, entry + 8u);
-    put(game, entry + 4u, 0u);
-    put(game, entry + 8u, 0u);
+    const Ptr<Object_0887D3BC_entry> entry = table + offset;
+    const u32 held = entry->f8;
+    entry->f4 = 0u;
+    entry->f8 = 0u;
     if (!release_until_destroy(game, held)) return held == 0u ? offset : 1u;
     frame.close();
     return tail_destroy(game, held);
 }
 
 // Runs 0x0887D3BC on `self`, then releases the shared blocks at +0x5C and +0x54.
-GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     Frame frame(game, 0x10u);
     func_0887D3BC(game, self);
-    release_block(game, word(game, self + 0x5Cu));
-    const u32 second = word(game, self + 0x54u);
+    release_block(game, self->f58.f4);
+    const Ptr<Object_0887D3BC_block> second = self->f54;
     if (!release_until_destroy(game, second)) return;
     frame.close();
     tail_destroy(game, second);
@@ -68,7 +72,7 @@ GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, u32 self)) {
 
 // Destructor of `self`: the owned objects at +4 / +8 (virtual +0x2C), 0x08880874, then the shared blocks at +0x34, +0x18
 // and +0x10. Returns what v0 holds at the early return, or the destroy result of the last block.
-GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, Ptr<Object_08880874> self)) {
     Frame frame(game, 0x10u);
     for (u32 offset = 4u; offset <= 8u; offset += 4u) {
         const u32 owned = word(game, self + offset);
@@ -77,11 +81,11 @@ GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, u32 self)) {
         put(game, self + offset, 0u);
     }
     func_08880874(game, self);
-    release_block(game, word(game, self + 0x34u));
-    const u32 block = word(game, self + 0x18u);
-    put(game, self + 0x20u, 0x08CBF368u);
+    release_block(game, self->f34);
+    const u32 block = self->f18;
+    self->f20 = 0x08CBF368u;
     const u32 before = release_block_result(game, block, 0x08CBF368u);
-    const u32 last = word(game, self + 0x10u);
+    const Ptr<Object_088809E8_last> last = self->f10;
     if (!release_until_destroy(game, last)) return last == 0u ? before : 1u;
     frame.close();
     return tail_destroy(game, last);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08BE.hpp"
@@ -105,13 +106,13 @@ u32 vector_assign_row(Game &game, u32 self, u32 other, const VectorAssignRow &ro
 } // namespace
 
 // Reassigns the 0x30-byte row vector at self from other, reallocating with memalign when needed; returns self.
-GT_FUNCTION(0x08BECF40u, func_08BECF40, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BECF40u, func_08BECF40, Word, (Game &game, Ptr<Object_08BE5A78> self, Ptr<Object_08BE5A78> other)) {
     const VectorAssignRow row{4u, 0xAAAAAAABu, 0x30u, 0x2Cu, 0x08BECEACu, 0x08BE5BC0u, 0x08BE58F0u, false};
     return vector_assign_row(game, self, other, row);
 }
 
 // Reassigns the 0x28-byte row vector at self from other, reallocating with the pooled allocator when needed; returns self.
-GT_FUNCTION(0x08BF4CF0u, func_08BF4CF0, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BF4CF0u, func_08BF4CF0, Word, (Game &game, Ptr<Object_08BE5A78> self, Ptr<Object_08BE5A78> other)) {
     const VectorAssignRow row{3u, 0xCCCCCCCDu, 0x28u, 0x24u, 0x08BF4C70u, 0x08BE5C0Cu, 0x08BE593Cu, true};
     return vector_assign_row(game, self, other, row);
 }

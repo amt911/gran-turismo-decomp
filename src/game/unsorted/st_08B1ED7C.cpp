@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B1ED7C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -13,24 +14,24 @@ using namespace structured;
 
 // Seeds the 624-word Mersenne Twister state at a0 with seed a1, stores the seed at +0x9C4 and 624 at +0x9C0, and
 // returns the last state word computed.
-GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, u32 state, u32 seed)) {
-    put(game, state, seed);
-    put(game, state + 0x9C4u, seed);
-    put(game, state + 0x9C0u, 1u);
+GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, Ptr<Object_08B1ED7C> state, u32 seed)) {
+    state->f0[0u] = seed;
+    state->f9C4 = seed;
+    state->f9C0 = 1u;
     u32 mixed = 0u;
     for (u32 index = 1u; index < 624u; ++index) {
         const u32 previous = word(game, state + index * 4u - 4u);
         mixed = previous ^ (previous >> 30);
-        put(game, state + index * 4u, index + 0x6C078965u * mixed);
+        state->f0[index] = index + 0x6C078965u * mixed;
     }
-    put(game, state + 0x9C0u, 624u);
+    state->f9C0 = 624u;
     return mixed;
 }
 
 // When the flag byte at 0x08D6916C is set, runs the per-object cleanup (0x08B324CC, 0x08B322A0) and
 // unregisters the three entries 0x08D690FC, 0x08D69110 and 0x08D69124 through 0x08B2EE2C.
 // The last call is a tail call; the `lui` that builds the flag address leaves 0x08D70000 in v0 when it is clear.
-GT_FUNCTION(0x08B3252Cu, func_08B3252C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B3252Cu, func_08B3252C, Word, (Game &game, Ptr<Object_08B31950> self)) {
     const u32 enabled = u8_at(game, 0x08D6916Cu);
     {
         Frame frame(game, 0x10u);

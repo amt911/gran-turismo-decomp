@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08AA.hpp"
@@ -20,7 +21,7 @@ float to_float(Game &game, u32 argv, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08AA3AF8u, Math_lerp, Word, (Game &game, u32 out, u32, u32 argv)) {
+GT_FUNCTION(0x08AA3AF8u, Math_lerp, Word, (Game &game, u32 out, u32, Ptr<u32> argv)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0u);
     const float first = to_float(game, argv, 0u);

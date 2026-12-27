@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -70,7 +71,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BD6274u, func_08BD6274, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD6274u, func_08BD6274, Word, (Game &game, Ptr<Object_08BD5EFC> self)) {
     return release_shared_object_08BD6274(game, self);
 }
 

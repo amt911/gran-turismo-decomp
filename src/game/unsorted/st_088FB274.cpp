@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088FB274 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08B1.hpp"
@@ -33,17 +36,17 @@ using namespace st_088FB274;
 
 // Gets the object from virtual slot +0x34 of `self` with a and b, then forwards (a, b) to 0x0890640C on its member at
 // +0x34 unless the object is null or its owner's +0x2C is set. v0 is the owner's +0x2C test result on the early exits.
-GT_FUNCTION(0x088FBDC0u, func_088FBDC0, Void, (Game &game, u32 self, u32 a, u32 b)) {
+GT_FUNCTION(0x088FBDC0u, func_088FBDC0, Void, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088FBDC0_1> a, u32 b)) {
     u32 object;
     {
         Frame frame(game, 0x10u);
         object = call_virtual(game, self, 0x34u, {self, a, b}).v0;
     }
     if (object == 0u) return;
-    const u32 owner = word(game, object + 4u);
-    const u32 flag = word(game, owner + 0x2Cu);
+    const Ptr<Object_088FBDC0_owner> owner = Ptr<Object_088FBDC0_object>(object)->f4;
+    const u32 flag = owner->f2C;
     if (flag != 0u) return;
-    func_0890640C(game, object + 0x34u, a);
+    func_0890640C(game, address_of(Ptr<Object_088FBDC0_object>(object)->f34), a);
 }
 
 // Tail call to 0x088FBE8C with (1, 0xFFFF).
@@ -52,14 +55,14 @@ GT_FUNCTION(0x088FBF4Cu, func_088FBF4C, Word, (Game &game)) {
 }
 
 // Reads a big-endian word from the table at global 0x08CE9EF8 indexed by the member at object+0x14.
-GT_FUNCTION(0x088FD9ACu, func_088FD9AC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088FD9ACu, func_088FD9AC, Word, (Game &game, Ptr<Object_088FD9AC> a0)) {
     const u32 index = word(game, 0x08CE9EF8u);
-    const u32 base = byte_swapped_743(word(game, a0 + 0x14u)) + (index << 2);
-    return byte_swapped_743(word(game, base));
+    const Ptr<u32> base = byte_swapped_743(a0->f14) + (index << 2);
+    return byte_swapped_743(*base);
 }
 
 // Calls 0x088FDB9C(self, n - 1) when 0x088FDA84(self, n - 1) is non-zero (n = 0x088FDA60()), else returns 0.0f.
-GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, u32 self)) {
+GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, Ptr<Object_088FD9AC> self)) {
     {
         Frame frame(game, 0x10u);
         const u32 last = func_088FDA60(game, self) - 1u;
@@ -72,10 +75,10 @@ GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, u32 self)) {
 }
 
 // Same lookup as 0x088FD9AC: a big-endian word from the table at 0x08CE9EF8 indexed by object+0x14.
-GT_FUNCTION(0x088FDDD4u, func_088FDDD4, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088FDDD4u, func_088FDDD4, Word, (Game &game, Ptr<Object_088FDDD4> a0)) {
     const u32 index = word(game, 0x08CE9EF8u);
-    const u32 base = byte_swapped_743(word(game, a0 + 0x14u)) + (index << 2);
-    return byte_swapped_743(word(game, base));
+    const Ptr<u32> base = byte_swapped_743(a0->f14) + (index << 2);
+    return byte_swapped_743(*base);
 }
 
 // Tail call to 0x089004E4 with (1, 0xFFFF).
@@ -86,14 +89,14 @@ GT_FUNCTION(0x089005A4u, func_089005A4, Word, (Game &game)) {
 // Builds a message (name at frame+0xC, body at frame+0x18) from self+0xC, sends it through the handler at target (or
 // the static default 0x08D75878, initialised under the guard 0x08D75290), applies the reply, then calls 0x089000CC(self)
 // and destroys the message.
-GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, u32 self, u32 target, u32 payload, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> self, Ptr<Object_089005B0_1> target, Ptr<s8> payload, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x50u);
     const u32 name = frame.at(0xCu);
     const u32 message = frame.at(0x18u);
-    func_08BBD250(game, name, self + 0xCu);
+    func_08BBD250(game, name, address_of(self->fC));
     func_08B196B8(game, message, name, payload, 0u);
     func_08B18A98(game, name);
-    const u32 handler = word(game, target);
+    const u32 handler = target->f0;
     u32 receiver;
     if (handler != 0u) {
         receiver = call_virtual(game, handler, 8u, {handler}).v0;
@@ -108,7 +111,7 @@ GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, u32 self, u32 target,
         }
         receiver = 0x08D75878u;
     }
-    const u32 reply = func_08B18F18(game, receiver);
+    const Ptr<Object_08B19244_1> reply = func_08B18F18(game, receiver);
     if (reply != 0u) {
         const u32 result = frame.at(0u);
         func_08B19244(game, result, reply, target);

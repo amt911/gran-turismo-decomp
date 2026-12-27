@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08811684 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/0892.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A9.hpp"
@@ -38,10 +40,10 @@ GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 cod
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
 // those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
-GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, u32 self, u32 table, u32 a2)) {
+GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 a2)) {
     const u32 limit = a2 & 0xFFu;
     Frame frame(game, 0x40u);
-    const s32 rows = s32_at(game, table);
+    const s32 rows = table->f0;
     put(game, frame.at(8u), limit);
     put(game, frame.at(0u), static_cast<u32>(rows));
     put(game, frame.at(4u), 0u);
@@ -50,9 +52,9 @@ GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, u32 self, u32 table, 
         u32 offset = 0u;
         do {
             for (u32 entry = 0u; entry < 0x20u; ++entry) {
-                const u32 record = word(game, table + 0x30u) + offset;
-                if ((u8_at(game, record + entry + 2u) & 0xFu) == 0u) continue;
-                const u32 key = u16_at(game, record);
+                const Ptr<Object_0892C810_1> record = table->f30 + offset;
+                if ((record->f2[entry] & 0xFu) == 0u) continue;
+                const u32 key = record->f0;
                 // A nonzero answer ends the row.
                 if (func_0892C810(game, 0x08C98F20u, record, key, 0u) != 0u) break;
                 // a1 is left as the previous call left it.

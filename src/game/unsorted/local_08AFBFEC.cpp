@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -31,21 +32,21 @@ inline float original_mul(float a, float b) {
 
 // Whether the point vertices[origin] is inside the tetrahedron of the other four vertices (12 bytes each), from the signs of
 // the triple products of the edges, with a tolerance computed once from the first three.
-GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, u32 vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
-    constexpr u32 guard = 0x08D47308u;
-    constexpr u32 tolerance = 0x08D47310u;
+GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
+    constexpr Ptr<u8> guard = 0x08D47308u;
+    constexpr Ptr<float> tolerance = 0x08D47310u;
     Frame frame(game, 0x60u);
-    const u32 base = vertices + origin * 12u;
-    const float x0 = float_at(game, base);
-    const float y0 = float_at(game, base + 4u);
-    const float z0 = float_at(game, base + 8u);
+    const Ptr<Vector3> base = vertices + origin * 12u;
+    const float x0 = base->x;
+    const float y0 = base->y;
+    const float z0 = base->z;
     const u32 corners[4] = {first, second, third, fourth};
     for (u32 edge = 0u; edge < 4u; ++edge) {
-        const u32 vertex = vertices + corners[edge] * 12u;
+        const Ptr<Vector3> vertex = vertices + corners[edge] * 12u;
         const u32 slot = frame.at(edge * 0xCu);
-        put_float(game, slot, float_at(game, vertex) - x0);
-        put_float(game, slot + 4u, float_at(game, vertex + 4u) - y0);
-        put_float(game, slot + 8u, float_at(game, vertex + 8u) - z0);
+        put_float(game, slot, vertex->x - x0);
+        put_float(game, slot + 4u, vertex->y - y0);
+        put_float(game, slot + 8u, vertex->z - z0);
     }
     const u32 edge1 = frame.at(0x00u);
     const u32 edge2 = frame.at(0x0Cu);
@@ -54,12 +55,12 @@ GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, u32 vertices, u32 ori
     const float side1 = func_08AFBF8C(game, edge1, edge2, edge4);
     const float side2 = func_08AFBF8C(game, edge2, edge3, edge4);
     const float side3 = func_08AFBF8C(game, edge3, edge1, edge4);
-    if (u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
         const float squares = original_add(original_add(original_mul(side1, side1), original_mul(side2, side2)), original_mul(side3, side3));
-        put_float(game, tolerance, original_mul(std::sqrt(squares), float_of(0xB8D1B717u)));
-        func_08B64494(game, guard);
+        *tolerance = original_mul(std::sqrt(squares), float_of(0xB8D1B717u));
+        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
-    const float limit = float_at(game, tolerance);
+    const float limit = *tolerance;
     const float negative = -limit;
     if (!(negative < side1) && !(negative < side2) && side3 <= negative) return 1u;
     if (side1 < limit || side2 < limit) return 0u;

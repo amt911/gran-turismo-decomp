@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0888.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/game/typed.hpp"
 
@@ -16,20 +17,20 @@ u32 decrement_count(Game &game, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x088886F0u, func_088886F0, Void, (Game &game, u32 pair_value)) {
+GT_FUNCTION(0x088886F0u, func_088886F0, Void, (Game &game, Ptr<Object_088886F0> pair_value)) {
     const Frame original_frame(game, 0x10u);
-    const u32 owner = word(game, pair_value);
-    if (owner != 0u) call_pointer(game, word(game, word(game, owner) + 8u), {owner});
+    const Ptr<Object_088886F0_owner> owner = pair_value->f0;
+    if (owner != 0u) call_pointer(game, owner->f0->f8, {owner});
 
-    const u32 control = word(game, pair_value + 4u);
+    const Ptr<Object_088886F0_control> control = pair_value->f4;
     if (control == 0u) return;
     if (decrement_count(game, control + 4u) != 1u) return;
 
-    call_pointer(game, word(game, word(game, control) + 8u), {control});
+    call_pointer(game, control->f0->f8, {control});
     if (decrement_count(game, control + 8u) != 1u) return;
 
-    const u32 vtable = word(game, control);
-    call_address(game, word(game, vtable + 0xCu), {control});
+    const Ptr<Object_088886F0_vtable> vtable = control->f0;
+    call_address(game, vtable->fC, {control});
 }
 
 } // namespace gt::game

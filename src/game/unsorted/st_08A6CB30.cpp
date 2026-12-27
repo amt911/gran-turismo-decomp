@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A6CB30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
@@ -37,10 +40,10 @@ using namespace st_08A6CB30;
 
 // Builds a value into the holder `out` from virtual +0x3C of an object. Mode 0 uses the object in `source`; mode 1 first
 // runs 0x08A6C228 on what 0x08A6C410 returns and the value of the object in `operand`. Other modes do nothing.
-GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, u32 source, u32 mode, u32 operand)) {
+GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Ptr<Object_08808608> source, u32 mode, Ptr<Object_08A6CB30_3> operand)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
-        const u32 object = word(game, source);
+        const Ptr<Object_0897783C_object> object = source->f0[0u];
         require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
         const u32 temporary = frame.at(8u);
@@ -53,9 +56,9 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, u3
     }
     const u32 base_holder = frame.at(0u);
     func_08A6C410(game, base_holder, source);
-    const u32 base = word(game, base_holder);
+    const Ptr<Object_08A6C228> base = word(game, base_holder);
     if (base == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, operand);
+    const u32 object = operand->f0;
     require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(4u);
@@ -66,10 +69,10 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, u3
 }
 
 // Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
-GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, u32 self, u32 out, u32, u32 operand)) {
+GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, Ptr<Object_08A85D78> self, u32 out, u32, Ptr<Object_08A85D78_3> operand)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, operand);
-    const u32 own = word(game, self + 0x14u);
+    const u32 object = operand->f0;
+    const u32 own = self->f14;
     require_object_r512(game.rt, game.ctx, object, 0x08CB181Cu);
     const u32 other = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(0u);

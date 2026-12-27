@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -36,23 +39,23 @@ u32 ready_holder(Game &game, u32 self) {
 
 // After func_08A7F3D0, only with a ready holder: an empty list gets the holder assigned to the value found or inserted in the container;
 // otherwise a first node whose string equals the one at 0x08CB1FD0 is destroyed, the holder is told (+0x11C) and the node is linked back.
-GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, u32 self, u32 first, u32 container, u32 list)) {
+GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> self, u32 first, Ptr<Object_089BA6E8_2> container, Ptr<Object_08A930E8_3> list)) {
     Frame frame(game, 0x70u);
-    func_08A7F3D0(game, self, first, container, list);
-    const u32 node = word(game, list);
+    func_08A7F3D0(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
+    const Ptr<Object_08A930E8_front> node = list->f0;
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
         const u32 key = frame.at(0x20u);
         func_08A6972C(game, key, 0x08CF6F08u);
-        const u32 found = func_08BFE7D0(game, container, key);
-        u32 placed = found;
-        if (found == container + 4u || word(game, key) < word(game, found + 0x10u)) {
+        const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, key);
+        Ptr<Object_08A930E8_found> placed = found;
+        if (found == container + 4u || word(game, key) < found->f10) {
             const u32 spare = frame.at(0xCu);
             const u32 value = frame.at(0x2Cu);
             func_08A5D438(game, spare);
             func_08A6972C(game, value, key);
             func_08A5D424(game, frame.at(0x30u), spare);
-            placed = func_08BFEBAC(game, container, found, value);
+            placed = func_08BFEBAC(game, container, pointer_cast<Object_08B5F174>(found), value);
             gt_core_holder_destroy(game, frame.at(0x30u));
             func_08A69D68(game, value);
             gt_core_holder_destroy(game, spare);
@@ -69,31 +72,31 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, u32 self, u32 first, 
     }
     const u32 temporary = frame.at(8u);
     func_08B85EB8(game, temporary, 0x08CB1FD0u, frame.at(3u));
-    const u32 text = word(game, temporary);
-    const u32 node_text = word(game, node + 8u);
+    const Ptr<Object_08838DA8_1> text = word(game, temporary);
+    const Ptr<Object_08838DA8_1> node_text = node->f0.f8.f0[0u];
     const u32 node_length = word(game, node_text - 0xCu);
     const u32 text_length = word(game, text - 0xCu);
     put(game, frame.at(0x24u), node_length);
     put(game, frame.at(0x28u), text_length);
-    const u32 shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
-    const u32 compare = gt_libc_memcmp(game, word(game, node + 8u), text, word(game, shorter));
+    const Ptr<Object_08A930E8_shorter> shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
+    const u32 compare = gt_libc_memcmp(game, node->f0.f8.f0[0u], text, shorter->f0);
     const u32 difference = compare != 0u ? compare : node_length - text_length;
     drop_string(game, text);
     if (difference != 0u) return;
     if (ready_holder(game, self) == 0u) return;
 
-    const u32 front = word(game, list);
-    func_08B5C094(game, front);
-    drop_string(game, word(game, front + 8u));
+    const Ptr<Object_08A930E8_front> front = list->f0;
+    func_08B5C094(game, pointer_cast<Object_08B5C094>(front));
+    drop_string(game, front->f0.f8.f0[0u]);
     func_08A5BC54(game, front);
-    const u32 holder = ready_holder(game, self);
+    const Ptr<Object_08808D54> holder = ready_holder(game, self);
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
     const u32 name = frame.at(0x10u);
     func_08B85EB8(game, name, 0x08CB1FD0u, frame.at(4u));
-    const u32 head = word(game, list);
+    const Ptr<Object_08A930E8_front> head = list->f0;
     const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
     if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, name);
-    func_08B5C078(game, fresh, head);
+    func_08B5C078(game, fresh, address_of(head->f0));
     drop_string(game, word(game, name));
 }
 

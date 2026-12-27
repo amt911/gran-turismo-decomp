@@ -1,5 +1,12 @@
 // Structured rewrites of functions from 0895DEC8 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0880.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -186,11 +193,11 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
     for (u32 slot = 0u; slot != 4u; ++slot) {
         const bool checked = slot < 2u ? check_first_pair : check_second_pair;
         if (!checked) continue;
-        const Ptr<Wheel> sample = func_08955300(game, self, slot);
-        if (sample->load == 0.0f) {
+        const Ptr<Object_0895DEC8_sample> sample = func_08955300(game, self, slot);
+        if (sample->f54 == 0.0f) {
             return keep;
         }
-        const Ptr<Object_0894268C_result> entry = func_0894268C(game, state, slot, sample->fE9);
+        const Ptr<Object_0895DEC8_entry> entry = func_0894268C(game, state, slot, sample->fE9);
         if (sample->f3C < entry->f164 * sample->f38) {
             return keep;
         }
@@ -200,32 +207,32 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
 
 // Destructor of an object holding two shared pointers (+0 and +8): detaches each one (0x08B34888, 0x08B34B24 on a member
 // of the pointee), clears it and releases its block; the very last destroy is a tail call.
-GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, u32 self)) {
-    u32 last_block = 0u;
+GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1> self)) {
+    Ptr<Object_088D8B20_previous> last_block = 0u;
     u32 destroy = 0u;
     {
         Frame frame(game, 0x10u);
-        if (word(game, self) != 0u) {
-            func_08B34888(game, word(game, self) + 0x6Cu);
-            const u32 object = word(game, self);
-            const u32 block = word(game, self + 4u);
-            put(game, self, 0u);
-            put(game, self + 4u, 0u);
-            func_08B34B24(game, object + 0x6Cu);
+        if (self->f0 != 0u) {
+            func_08B34888(game, address_of(self->f0->f6C));
+            const Ptr<Object_08863348_first_data> object = self->f0;
+            const Ptr<Object_088D8B20_previous> block = self->f4.f0;
+            self->f0 = 0u;
+            self->f4.f0 = 0u;
+            func_08B34B24(game, address_of(object->f6C));
             release_block(game, block);
         }
-        if (word(game, self + 8u) == 0u) return;
-        func_08B34888(game, word(game, self + 8u) + 0x40u);
-        const u32 object = word(game, self + 8u);
-        const u32 block = word(game, self + 0xCu);
-        put(game, self + 8u, 0u);
-        put(game, self + 0xCu, 0u);
-        func_08B34B24(game, object + 0x40u);
+        if (self->f8 == 0u) return;
+        func_08B34888(game, address_of(self->f8->f40));
+        const Ptr<Object_088D8B20_middle> object = self->f8;
+        const Ptr<Object_088D8B20_previous> block = self->fC.f0;
+        self->f8 = 0u;
+        self->fC.f0 = 0u;
+        func_08B34B24(game, address_of(object->f40));
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
-        const u32 table = word(game, block);
-        destroy = word(game, table + 0xCu);
+        const Ptr<Object_0896275C_table> table = block->f0;
+        destroy = table->fC;
         last_block = block;
     }
     call_address(game, destroy, {last_block});
@@ -233,14 +240,14 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, u32 self)) {
 
 // When argument 1 is positive, stores at +0x18 of the manager the answer of virtual +0x3C of the object at *argument 2;
 // puts the value +0x18 had on entry, as an integer object, into the holder at argument 0.
-GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count, u32 reference)) {
+GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
     Frame frame(game, 0x30u);
-    const u32 manager = word(game, 0x08CFFAACu);
-    const u32 previous = word(game, manager + 0x18u);
+    const Ptr<Object_0896444C_manager> manager = word(game, 0x08CFFAACu);
+    const u32 previous = manager->f18;
     if (count > 0) {
-        const u32 object = word(game, reference);
+        const u32 object = reference->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        put(game, manager + 0x18u, call_virtual(game, object, 0x3Cu, {object}).v0);
+        manager->f18 = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
     const u32 result = frame.at(0u);
     adhoc_new_integer_object(game, result, previous);
@@ -250,7 +257,7 @@ GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count
 
 // Accessor of the flag byte at 0x08CF38F0: operation 0 puts it (0 / 1) into the holder at argument 0, operation 1 sets it
 // from virtual +0x3C of the object at *argument 2; other operations only answer 1.
-GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 operation, u32 reference)) {
+GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 operation, Ptr<Object_089644E4_2> reference)) {
     Frame frame(game, 0x20u);
     if (operation == 0u) {
         const u32 result = frame.at(0u);
@@ -261,7 +268,7 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
     if (operation != 1u) {
         return 1u;
     }
-    const u32 object = word(game, reference);
+    const u32 object = reference->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
     put8(game, 0x08CF38F0u, flag);
@@ -270,36 +277,36 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
 
 // If 0x08966174 accepts the object, writes arguments 1-4 (negatives as 0) into the four halfwords at +0x28 of its data
 // block (+0x80) and sets bit 2 of the flags at +0xE4 for each one that changes.
-GT_FUNCTION(0x089668D8u, func_089668D8, Word, (Game &game, u32 self, s32 first, s32 second, s32 third, s32 fourth)) {
+GT_FUNCTION(0x089668D8u, func_089668D8, Word, (Game &game, Ptr<Object_08808D54> self, s32 first, s32 second, s32 third, s32 fourth)) {
     u32 returned = 0u;
     Frame frame(game, 0x20u);
-    if ((returned = func_08966174(game, self)) == 0u) return returned;
+    if ((returned = func_08966174(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
     const s32 values[4] = {first > 0 ? first : 0, second > 0 ? second : 0, third > 0 ? third : 0,
                            fourth > 0 ? fourth : 0};
-    u32 data = word(game, self + 0x80u);
-    u32 result = 0u;
+    Ptr<Object_0896B0E4_result> data = self->f80;
+    Ptr<Object_0896B0E4_result> result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 field = data + 0x28u + i * 2u;
-        const s32 current = s16_at(game, field);
+        const Ptr<s16> field = address_of(data->f28[i]);
+        const s32 current = *field;
         result = static_cast<u32>(current);
         if (values[i] == current) continue;
-        put16(game, field, static_cast<u32>(values[i]));
-        result = word(game, self + 0xE4u) | 4u;
-        if (i < 3u) data = word(game, self + 0x80u);
-        put(game, self + 0xE4u, result);
+        *field = static_cast<u32>(values[i]);
+        result = self->fE4 | 4u;
+        if (i < 3u) data = self->f80;
+        self->fE4 = result;
     }
     return result;
 }
 
 // Script method: argument 2 is the value count (2 or 3), argument 3 the values; calls virtual +0x1C0 of the target object
 // with them. Any other count answers 3.
-GT_FUNCTION(0x08969500u, MWidget_insertActor, Word, (Game &game, u32, u32 a1, u32 mode, u32 source)) {
+GT_FUNCTION(0x08969500u, MWidget_insertActor, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08969500_3> source)) {
     return forward_holders_053(game, a1, mode, source, 0x1C0u);
 }
 
 // Script method: argument 2 is the value count (2 or 3), argument 3 the values; calls virtual +0x1CC of the target object
 // with them. Any other count answers 3.
-GT_FUNCTION(0x08969880u, MWidget_replaceActor, Word, (Game &game, u32, u32 a1, u32 mode, u32 source)) {
+GT_FUNCTION(0x08969880u, MWidget_replaceActor, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08969500_3> source)) {
     return forward_holders_053(game, a1, mode, source, 0x1CCu);
 }
 

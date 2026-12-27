@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -34,7 +35,7 @@ u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 
 } // namespace
 
-GT_FUNCTION(0x089D0D4Cu, MListBox_incIndex, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x089D0D4Cu, MListBox_incIndex, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_089D0D4C_3> source)) {
     return build_through_count(game, out, a1, count, source, 0x089CD62Cu, 0x08CA697Cu, 0x08CA69B8u, 0x089CFAB8u, 0x08A97A6Cu, 1u);
 }
 

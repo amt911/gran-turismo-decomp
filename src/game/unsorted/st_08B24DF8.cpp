@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B24DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -34,7 +35,7 @@ using namespace st_08B24DF8;
 // Builds a multi-level Huffman decoding table at `table` from the `count` code lengths at `symbols`: `limit` entries at most,
 // `root_bits` bits in the first level; symbols from `split` on take op and value from the pairs at `extra`. Returns the entries used, or -1.
 GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
-            (Game &game, u32 table, u32 limit, u32 symbols, s32 count, s32 root_bits, u32 extra, s32 split)) {
+            (Game &game, Ptr<Object_08B24DF8> table, u32 limit, Ptr<u8> symbols, s32 count, s32 root_bits, u32 extra, s32 split)) {
     Frame frame(game, 0x170u);
     Saved saved(game.rt, game.ctx, frame, {{16, 0x140}, {17, 0x144}, {18, 0x148}, {19, 0x14C},
                                  {20, 0x150}, {21, 0x154}, {22, 0x158}, {23, 0x15C}, {30, 0x160}});
@@ -60,13 +61,13 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
     if (count > 0) {
         u32 record = records.at(0u);
         for (s32 i = 0; i != count; ++i, record += 4u) {
-            const u32 length = u8_at(game, symbols + static_cast<u32>(i));
+            const u32 length = symbols[i];
             const u32 index = static_cast<u32>(static_cast<s16>(i));
             const u32 node = locals + length * 16u;
             if (length == 0u) continue;
             const s32 tail = s16_at(game, node + 2u);
             put16(game, record, 0xFFFFu);
-            const u32 tail_record = static_cast<u32>(tail) * 4u + word(game, locals + 0x12Cu);
+            const Ptr<u16> tail_record = static_cast<u32>(tail) * 4u + word(game, locals + 0x12Cu);
             put16(game, record + 2u, 0u);
             put16(game, node + 2u, index);
             if (tail < 0) {
@@ -74,32 +75,31 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
                 put16(game, node, index);
                 continue;
             }
-            put16(game, tail_record, index);
+            *tail_record = index;
             if (i != tail + 1) {
                 const s32 run_start = s16_at(game, node + 4u);
                 put16(game, node + 4u, index);
-                put16(game, static_cast<u32>(run_start) * 4u + word(game, locals + 0x12Cu) + 2u,
-                      static_cast<u32>(tail - run_start + 1));
+                put16(game, static_cast<u32>(run_start) * 4u + word(game, locals + 0x12Cu) + 2u, static_cast<u32>(tail - run_start + 1));
             }
         }
     }
     s32 shortest = 0;
     while (shortest != 17 && s16_at(game, locals + static_cast<u32>(shortest) * 16u + 4u) < 0) ++shortest;
     const s32 root = shortest < root_bits ? root_bits : shortest;
-    const u32 root_node = locals + static_cast<u32>(root) * 16u;
+    const Ptr<Object_08B24DF8_root_node> root_node = locals + static_cast<u32>(root) * 16u;
     // The entries used stay in frame memory, as `shortest` does: a root node of 17 bits or more overlaps them.
-    const u32 used = locals + 0x11Cu;
+    const Ptr<Object_08B24DF8_used> used = locals + 0x11Cu;
     put(game, locals + 0x120u, static_cast<u32>(shortest));
     const u32 first_total = (1u << (root & 31)) + 1u;
     const bool too_small = word(game, locals + 0x124u) < first_total;
-    put(game, used, first_total);
-    put16(game, table, 1u);
-    put16(game, root_node + 8u, 1u << ((root - 1) & 31));
-    put16(game, root_node + 0xCu, 1u << (root & 31));
-    put8(game, table + 2u, static_cast<u32>(root));
-    put8(game, table + 3u, 0u);
-    put16(game, root_node + 6u, 1u);
-    put16(game, root_node + 0xAu, 0u);
+    used->f0 = first_total;
+    table->f0[0u].f0 = 1u;
+    root_node->f8 = 1u << ((root - 1) & 31);
+    root_node->fC = 1u << (root & 31);
+    table->f0[0u].f2 = static_cast<u32>(root);
+    table->f0[0u].f3 = 0u;
+    root_node->f6 = 1u;
+    root_node->fA = 0u;
     if (too_small) {
         return 0xFFFFFFFFu;
     }
@@ -121,41 +121,41 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
                 shift = word(game, locals + 0x110u);
                 parent_index = root;
             }
-            const u32 parent = locals + static_cast<u32>(parent_index) * 16u;
+            const Ptr<Object_08B24DF8_parent> parent = locals + static_cast<u32>(parent_index) * 16u;
             put(game, locals + 0x118u, parent);
-            put(game, locals + 0x114u, static_cast<u32>(s16_at(game, parent + 0xEu)));
-            const u32 run_record = static_cast<u32>(run_start) * 4u + word(game, locals + 0x12Cu);
-            base = s16_at(game, parent + 6u);
-            top_bit = s16_at(game, parent + 8u);
-            code = static_cast<u32>(s16_at(game, parent + 0xAu));
-            free_entries = s16_at(game, parent + 0xCu);
+            put(game, locals + 0x114u, static_cast<u32>(parent->fE));
+            const Ptr<Object_08B24DF8_run_record> run_record = static_cast<u32>(run_start) * 4u + word(game, locals + 0x12Cu);
+            base = parent->f6;
+            top_bit = parent->f8;
+            code = static_cast<u32>(parent->fA);
+            free_entries = parent->fC;
             s32 symbol = s16_at(game, node);
-            put16(game, run_record + 2u, static_cast<u32>(tail - run_start + 1));
+            run_record->f2 = static_cast<u32>(tail - run_start + 1);
             const s32 copies = signed_of(1u << (shift & 31u));
             u32 bits = static_cast<u32>(length) - word(game, locals + 0x114u);
             do {
-                const u32 values = word(game, locals + 0x128u);
+                const Ptr<Object_08B24DF8_pair> values = word(game, locals + 0x128u);
                 const s32 run = s16_at(game, static_cast<u32>(symbol) * 4u + word(game, locals + 0x12Cu) + 2u);
-                u32 pair = values + static_cast<u32>(symbol - split) * 4u;
+                Ptr<Object_08B24DF8_pair> pair = values + static_cast<u32>(symbol - split) * 4u;
                 s32 done = 0;
                 do {
                     if (free_entries == 0) {
                         // Open a sub-table for the codes of this length under the current table.
-                        const u32 current_node = locals + static_cast<u32>(current) * 16u;
-                        const s32 next_code = s16_at(game, current_node + 0xAu);
-                        const s32 current_base = s16_at(game, current_node + 6u);
-                        const u32 link = table + static_cast<u32>(current_base + next_code) * 4u;
-                        const u32 total = word(game, used);
-                        put16(game, link, total);
+                        const Ptr<Object_08B24DF8_current_node> current_node = locals + static_cast<u32>(current) * 16u;
+                        const s32 next_code = current_node->fA;
+                        const s32 current_base = current_node->f6;
+                        const Ptr<Object_08B24DF8_entry> link = address_of(table->f0[current_base + next_code]);
+                        const u32 total = used->f0;
+                        link->f0 = total;
                         const s32 sub_bits = length - current;
                         base = signed_of(total);
                         free_entries = signed_of(1u << (sub_bits & 31));
                         const u32 next_total = total + static_cast<u32>(free_entries);
                         const bool full = word(game, locals + 0x124u) < next_total;
                         top_bit = signed_of(1u << ((sub_bits - 1) & 31));
-                        put(game, used, next_total);
-                        put8(game, link + 3u, 0u);
-                        put8(game, link + 2u, static_cast<u32>(sub_bits));
+                        used->f0 = next_total;
+                        link->f3 = 0u;
+                        link->f2 = static_cast<u32>(sub_bits);
                         if (full) {
                             return 0xFFFFFFFFu;
                         }
@@ -167,16 +167,16 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
                     u32 value = static_cast<u32>(symbol);
                     u32 op = 0u;
                     if (symbol >= split) {
-                        const u32 stored_op = u16_at(game, pair);
-                        value = u16_at(game, pair + 2u);
+                        const u32 stored_op = pair->f0;
+                        value = pair->f2;
                         op = ~stored_op;
                     }
                     if (copies > 0) {
                         for (s32 i = 0; i != copies; ++i) {
-                            const u32 entry = table + (static_cast<u32>(base) + code) * 4u;
-                            put8(game, entry + 3u, bits);
-                            put16(game, entry, value);
-                            put8(game, entry + 2u, op);
+                            const Ptr<Object_08B24DF8_entry> entry = address_of(table->f0[static_cast<u32>(base) + code]);
+                            entry->f3 = bits;
+                            entry->f0 = value;
+                            entry->f2 = op;
                             code = next_reversed_zr463(code, top_bit);
                         }
                     }
@@ -188,11 +188,11 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
                         for (;;) {
                             --level;
                             if (level < root) break;
-                            const s32 left = s16_at(game, left_field) - 1;
+                            const s32 left = Ptr<Object_08B24DF8_left_field>(left_field)->f0 - 1;
                             if (left != -1) {
                                 const s32 bit = s16_at(game, left_field - 4u);
                                 const s32 next_code = s16_at(game, left_field - 2u);
-                                put16(game, left_field, static_cast<u32>(left));
+                                Ptr<Object_08B24DF8_left_field>(left_field)->f0 = static_cast<u32>(left);
                                 put16(game, left_field - 2u, next_reversed_zr463(static_cast<u32>(next_code), bit));
                                 if (left != 0) break;
                             }
@@ -202,21 +202,21 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
                     }
                     ++done;
                     ++symbol;
-                    pair += 4u;
+                    ++pair;
                 } while (done != run);
                 symbol = s16_at(game, static_cast<u32>(symbol) * 4u + word(game, locals + 0x12Cu) - 4u);
             } while (symbol >= 0);
             filled = length;
-            const u32 written = word(game, locals + 0x118u);
-            put16(game, written + 0xEu, word(game, locals + 0x114u));
-            put16(game, written + 6u, static_cast<u32>(base));
-            put16(game, written + 8u, static_cast<u32>(top_bit));
-            put16(game, written + 0xAu, code);
-            put16(game, written + 0xCu, static_cast<u32>(free_entries));
+            const Ptr<Object_08B24DF8_written> written = word(game, locals + 0x118u);
+            written->fE = word(game, locals + 0x114u);
+            written->f6 = static_cast<u32>(base);
+            written->f8 = static_cast<u32>(top_bit);
+            written->fA = code;
+            written->fC = static_cast<u32>(free_entries);
         }
         shortest = s32_at(game, locals + 0x120u);
         if (filled < shortest) {
-            return word(game, used);
+            return used->f0;
         }
     }
     // Mark the entries no code reached as invalid.
@@ -228,15 +228,15 @@ GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
         const s32 top_bit = s16_at(game, node + 8u);
         u32 code = static_cast<u32>(s16_at(game, node + 0xAu));
         for (s32 i = 0; i != left; ++i) {
-            const u32 entry = table + (code + static_cast<u32>(base)) * 4u;
-            put8(game, entry + 3u, 0u);
-            put16(game, entry, 0xFFFFu);
-            put8(game, entry + 2u, 0u);
+            const Ptr<Object_08B24DF8_entry> entry = address_of(table->f0[code + static_cast<u32>(base)]);
+            entry->f3 = 0u;
+            entry->f0 = 0xFFFFu;
+            entry->f2 = 0u;
             code = next_reversed_zr463(code, top_bit);
         }
         ++level;
     } while (filled >= level);
-    return word(game, used);
+    return used->f0;
 }
 
 } // namespace gt::game

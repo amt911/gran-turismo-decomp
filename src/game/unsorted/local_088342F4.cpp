@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -31,7 +32,8 @@ u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
         key = call_pointer(game, function, {object}).v0;
         kept_s1 = key;
     } else {
-        const u32 guard = 0x08D75290u, holder = 0x08D75878u;
+        const u32 guard = 0x08D75290u;
+        const u32 holder = 0x08D75878u;
         kept_s1 = guard;
         key = holder;
         if (s8_at(game, guard) == 0) {
@@ -118,7 +120,7 @@ u32 bool_property_b(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set, u3
 
 } // namespace
 
-GT_FUNCTION(0x088342F4u, MOrganizer_pauseAvailable, Void, (Game &game, u32 out, u32 a1, u32 argc, u32 args)) {
+GT_FUNCTION(0x088342F4u, MOrganizer_pauseAvailable, Void, (Game &game, u32 out, u32 a1, u32 argc, Ptr<Object_088342F4_3> args)) {
     bool_property_a(game, out, a1, argc, args, 0x0885EF50u, 0x0885EF44u, 0x0885EF24u);
 }
 

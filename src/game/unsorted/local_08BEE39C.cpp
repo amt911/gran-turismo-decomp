@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C0.hpp"
@@ -51,11 +52,11 @@ void pair_call_b_void(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pai
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08BEE39Cu, func_08BEE39C, Word, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08BEE39Cu, func_08BEE39C, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     return pair_call_b(game, a0, a1, second, third, 0x08C8BDE0u, 0x08BEE27Cu);
 }
 
-GT_FUNCTION(0x08BF1FB4u, func_08BF1FB4, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF1FB4u, func_08BF1FB4, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     pair_call_b_void(game, a0, a1, second, third, 0x08C8C248u, 0x08BF1E94u);
 }
 
@@ -63,15 +64,15 @@ GT_FUNCTION(0x08BF81FCu, func_08BF81FC, Void, (Game &game, u32 a0, u32 a1, u32 s
     pair_call_b_void(game, a0, a1, second, third, 0x08C8C6DCu, 0x08BF80DCu);
 }
 
-GT_FUNCTION(0x08BFEF50u, func_08BFEF50, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFEF50u, func_08BFEF50, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     pair_call_b_void(game, a0, a1, second, third, 0x08C8CA88u, 0x08BFEE30u);
 }
 
-GT_FUNCTION(0x08C00028u, func_08C00028, Word, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08C00028u, func_08C00028, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     return pair_call_b(game, a0, a1, second, third, 0x08C8CB7Cu, 0x08BFFF08u);
 }
 
-GT_FUNCTION(0x08C02EE0u, func_08C02EE0, Word, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08C02EE0u, func_08C02EE0, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     return pair_call_b(game, a0, a1, second, third, 0x08C8CDB8u, 0x08C02DC0u);
 }
 
@@ -83,15 +84,15 @@ GT_FUNCTION(0x08C04A84u, func_08C04A84, Void, (Game &game, u32 a0, u32 a1, u32 s
     pair_call_b_void(game, a0, a1, second, third, 0x08C8D1E0u, 0x08C04964u);
 }
 
-GT_FUNCTION(0x08C06BE0u, func_08C06BE0, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08C06BE0u, func_08C06BE0, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     pair_call_b_void(game, a0, a1, second, third, 0x08C8D384u, 0x08C06AC0u);
 }
 
-GT_FUNCTION(0x08C06D5Cu, func_08C06D5C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08C06D5Cu, func_08C06D5C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     pair_call_b_void(game, a0, a1, second, third, 0x08C8D38Cu, 0x08C06C3Cu);
 }
 
-GT_FUNCTION(0x08C082B8u, func_08C082B8, Word, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
+GT_FUNCTION(0x08C082B8u, func_08C082B8, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
     return pair_call_b(game, a0, a1, second, third, 0x08C8D528u, 0x08C08198u);
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088B3DE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08BB.hpp"
@@ -78,7 +80,7 @@ using namespace st_088B3DE8;
 // owner->step (+0x12) advances modulo 3 (and +0x13 is set to 1); only when it was 0: rebuild the owner's buffer (+0, size +4)
 // through 0x08BB16EC, clear its bitmap at +8, zero +0x10, call sink's virtual +8 with (sink, owner), then scan the bitmap
 // bits: mark runs, count set bits, and return 1 (fewer than 2 set) or the array address of the first set bit.
-GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, u32 owner, u32 sink)) {
+GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
     Frame frame(game, 0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
 
@@ -90,27 +92,30 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, u32 owner, u32 sink))
         return;
     }
 
-    const u32 size = word(game, owner + 0x4u);
+    const u32 size = owner->f4;
     put(game, frame.at(0x0u), 0xFFFFFFFFu);
-    func_08BB16EC(game, word(game, owner + 0x0u), word(game, owner + 0x0u) + size, frame.at(0x0u));
-    const u32 bytes = ((word(game, owner + 0xCu) + 0x1Fu) >> 5) * 4u;
-    gt_libc_memset(game, word(game, owner + 0x8u), 0u, bytes);
-    put16(game, owner + 0x10u, 0u);
+    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, frame.at(0x0u));
+    const u32 bytes = ((owner->f8.f4 + 0x1Fu) >> 5) * 4u;
+    gt_libc_memset(game, owner->f8.f0, 0u, bytes);
+    owner->f10 = 0u;
 
-    const u32 table = word(game, sink);
-    const u32 method = word(game, table + 8u);
+    const Ptr<Object_088B3DE8_table> table = sink->f0;
+    const u32 method = table->f8;
     low_word_before(game, table);  // an empty method hands the table back
     call_address(game, method, {sink, owner});
 
-    u32 end = word(game, owner + 0x4u);
+    u32 end = owner->f4;
     if (end == 0u) return;
 
-    u32 base = word(game, owner + 0x0u);
-    u32 first_set = 0xFFFFFFFFu, first_zero = 0xFFFFFFFFu;
-    u32 set_count = 0u, zero_runs = 0u;
+    Ptr<s8> base = owner->f0;
+    u32 first_set = 0xFFFFFFFFu;
+    u32 first_zero = 0xFFFFFFFFu;
+    u32 set_count = 0u;
+    u32 zero_runs = 0u;
     for (u32 i = 0u; i < end; ++i) {
-        const u32 bitmap = word(game, owner + 0x8u);
-        u32 word_at, bit;
+        const Ptr<Object_0880D054_2> bitmap = owner->f8.f0;
+        u32 word_at;
+        u32 bit;
         if (static_cast<s32>(i) >= 0) {
             word_at = bitmap + ((i >> 5) * 4u);
             bit = 1u << (i & 31u);
@@ -124,70 +129,70 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, u32 owner, u32 sink))
             if (set_count < 2u) {
                 first_set = i;
             } else {
-                put8(game, base + i, 1u);
-                base = word(game, owner + 0x0u);
-                end = word(game, owner + 0x4u);
+                base[i] = 1u;
+                base = owner->f0;
+                end = owner->f4;
             }
-        } else if (zero_runs < 2u && s8_at(game, base + i) == 0) {
+        } else if (zero_runs < 2u && base[i] == 0) {
             ++zero_runs;
             if (zero_runs == 1u) first_zero = i;
         }
-        if (s8_at(game, base + i) >= 0) put16(game, owner + 0x10u, i + 1u);
+        if (base[i] >= 0) owner->f10 = i + 1u;
     }
 
     if (zero_runs == 1u) {
-        put8(game, base + first_zero, 0xFFu);
-        if (first_zero + 1u == u16_at(game, owner + 0x10u)) put16(game, owner + 0x10u, first_zero);
+        base[first_zero] = 0xFFu;
+        if (first_zero + 1u == owner->f10) owner->f10 = first_zero;
     }
     if (set_count < 2u) {
         return;
     }
-    const u32 marked = word(game, owner + 0x0u) + first_set;
-    put8(game, marked, 1u);
+    const Ptr<u8> marked = owner->f0 + first_set;
+    *marked = 1u;
 }
 
 // Updates the state record at word(object+0x24) from f12: not in state 6 it first runs 0x088BCA5C and 0x088BC000(object, f12)
 // and clears +0x28; then 0x088BC9A8(object+4) decides: a hit with +0x6F clear sets bit 3 of +0x2 and clears +0x2C;
 // otherwise another state sets +0x2C = 0.5, and state 6 fades +0x28/+0x2C towards 0x088BCB80 with the +0x52 countdown.
-GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, Ptr<Object_088BBA00_1> object, float value)) {
     Frame frame(game, 0x20u);
-    const u32 inner = object + 4u;
-    const u32 state = word(game, object + 0x24u);
-    if (u8_at(game, state + 0xA5u) != 6u) {
+    const Ptr<Object_088BC9A8> inner = address_of(object->f4);
+    const Ptr<Object_088BB57C> state = object->f24;
+    if (state->fA5 != 6u) {
         func_088BCA5C(game, object);
         func_088BC000(game, object, value);
-        put(game, state + 0x28u, 0u);
+        state->f28 = 0.0f;
     }
     const u32 hit = func_088BC9A8(game, inner);
-    if (hit != 0u && u8_at(game, state + 0x6Fu) == 0u) {
-        const u32 bits = u16_at(game, state + 2u) | 0x8u;
-        put(game, state + 0x2Cu, 0u);
-        put16(game, state + 2u, bits);
+    if (hit != 0u && state->f6F == 0u) {
+        const u32 bits = state->f2 | 0x8u;
+        state->f2C = 0.0f;
+        state->f2 = bits;
         return;
     }
-    if (u8_at(game, state + 0xA5u) != 6u) {
-        put_float(game, state + 0x2Cu, 0.5f);
+    if (state->fA5 != 6u) {
+        state->f2C = 0.5f;
           // the state test's 6
         return;
     }
     float lower = 0.0f;
     float rise = float_of(0x3F4CCCCDu);
-    if (u8_at(game, state + 0x52u) == 0u) {
+    if (state->f52 == 0u) {
           // the countdown just read
     } else {
-        const float fade_source = float_at(game, word(game, inner + 4u) + 0x6C4u) - float_of(0x3E8E38E4u);
+        const float fade_source = inner->f4->f6C4 - float_of(0x3E8E38E4u);
         lower = func_088BCB80(game, inner, 0u, fade_source);
-        const u32 remaining = u8_at(game, state + 0x52u);
+        const u32 remaining = state->f52;
         rise = 0.0f;
         if (remaining < 0x1Eu) {
             const float fade = psp_mul(static_cast<float>(static_cast<s32>(remaining)), float_of(0x3D08AB7Cu));
             rise = psp_mul(1.0f - fade, float_of(0x3F4CCCCDu));
             lower = psp_mul(lower, fade);
         }
-        put8(game, state + 0x52u, remaining - 1u);
+        state->f52 = remaining - 1u;
     }
-    if (lower < float_at(game, state + 0x28u)) put_float(game, state + 0x28u, lower);
-    if (float_at(game, state + 0x2Cu) < rise) put_float(game, state + 0x2Cu, rise);
+    if (lower < state->f28) state->f28 = lower;
+    if (state->f2C < rise) state->f2C = rise;
 }
 
 } // namespace gt::game

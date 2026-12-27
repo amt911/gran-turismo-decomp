@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ABE3A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,37 +12,37 @@ using namespace structured;
 
 // Relocates the embedded tables of `object` (a0) by delta = object - old word at +4: +0x14 entries (count +0x10,
 // 0x30 bytes each) through 0x08AD3CFC, +0x1C pointers (count +0x18) through 0x08AD3CDC. Stores object at +4 first.
-GT_FUNCTION(0x08AD3D7Cu, func_08AD3D7C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD3D7Cu, func_08AD3D7C, Void, (Game &game, Ptr<Object_08AD3D7C> object)) {
     Frame frame(game, 0x20u);
-    const u32 old = word(game, object + 0x4u);
+    const Ptr<Object_08AD3D7C> old = object->f4;
     const u32 delta = object - old;
-    put(game, object + 0x4u, object);
+    object->f4 = object;
     if (delta == 0u) {
         return;
     }
-    const u32 list = word(game, object + 0x14u);
-    if (list != 0u) put(game, object + 0x14u, list + delta);
-    if (word(game, object + 0x10u) != 0u) {
+    const u32 list = object->f14;
+    if (list != 0u) object->f14 = list + delta;
+    if (object->f10 != 0u) {
         u32 index = 0u;
         do {
-            func_08AD3CFC(game, word(game, object + 0x14u) + index * 0x30u, delta);
+            func_08AD3CFC(game, object->f14 + index * 0x30u, delta);
             ++index;
-        } while (index < word(game, object + 0x10u));  // the count is read again after each call
+        } while (index < object->f10);  // the count is read again after each call
     }
-    const u32 table = word(game, object + 0x1Cu);
-    if (table != 0u) put(game, object + 0x1Cu, table + delta);
-    if (word(game, object + 0x18u) == 0u) {
+    const Ptr<Object_08AD3D7C_relocated> table = object->f1C;
+    if (table != 0u) object->f1C = table + delta;
+    if (object->f18 == 0u) {
         return;
     }
     u32 index = 0u;
     do {
-        const u32 slot = word(game, object + 0x1Cu) + index * 4u;
-        const u32 pointer = word(game, slot);
-        if (pointer != 0u) put(game, slot, pointer + delta);
-        const u32 relocated = word(game, object + 0x1Cu) + index * 4u;
-        func_08AD3CDC(game, word(game, relocated), delta);
+        const Ptr<Object_08AD3D7C_relocated> slot = object->f1C + index * 4u;
+        const Ptr<Object_08AD3CDC> pointer = slot->f0;
+        if (pointer != 0u) slot->f0 = pointer + delta;
+        const Ptr<Object_08AD3D7C_relocated> relocated = object->f1C + index * 4u;
+        func_08AD3CDC(game, relocated->f0, delta);
         ++index;
-    } while (index < word(game, object + 0x18u));
+    } while (index < object->f18);
 }
 
 } // namespace gt::game

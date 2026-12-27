@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C548C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -67,13 +68,13 @@ using namespace st_08C548C4;
 
 // Constructor: vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
 // caller tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> self)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        put(game, self, 0x08CDB174u);
-        put(game, self + 8u, 0x08CDB088u);
-        put(game, self + 4u, 0u);
+        self->f0 = 0x08CDB174u;
+        self->f8.f0 = 0x08CDB088u;
+        self->f4 = 0u;
         func_08B6543C(game, self + 8u);
     }
     func_08B64654(game, self);
@@ -81,45 +82,45 @@ GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, u32 self)) {
 
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
 // conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, a3 and t0. Returns the state's stream.
-GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, u32 state, u32 source, u32 a3, u32 extra, u32 cursor, u32 end)) {
+GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 a3, u32 extra, Ptr<s8> cursor, u32 end)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a3));
     Frame frame(game, 0x70u);
-    const u32 failed = u8_at(game, state + 4u);
-    const u32 first_stream = word(game, state);
+    const u32 failed = state->f4;
+    const u32 first_stream = state->f0;
     put(game, frame.at(0x34u), extra);
     put(game, frame.at(0x30u), fill);
     put8(game, frame.at(0x14u), failed);
     put(game, frame.at(0x10u), first_stream);
-    const u32 facet = func_08B64C80(game, source + 0x6Cu);
+    const u32 facet = func_08B64C80(game, address_of(source->f6C));
     while (cursor != end) {
-        if (narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor)) != '%') {
+        if (narrow_character_r427(game.rt, game.ctx, facet, *cursor) != '%') {
             if (u8_at(game, frame.at(0x14u)) == 0u) {
-                const u32 character = u8_at(game, cursor);
-                const u32 stream = word(game, frame.at(0x10u));
-                const u32 position = word(game, stream + 0x14u);
+                const u32 character = u8(*cursor);
+                const Ptr<Object_08C5BA40_stream> stream = word(game, frame.at(0x10u));
+                const Ptr<Object_08C5BA40_position> position = stream->f14;
                 u32 written;
-                if (position < word(game, stream + 0x18u)) {
-                    put8(game, position, character);
-                    put(game, stream + 0x14u, position + 1u);
+                if (position < stream->f18) {
+                    position->f0 = character;
+                    stream->f14 = position + 1u;
                     written = character;
                 } else {
                     written = call_virtual(game, stream, 0x34u, {stream, character}).v0;
                 }
                 if (written == 0xFFFFFFFFu) put8(game, frame.at(0x14u), 1u);
             }
-            cursor += 1u;
+            ++cursor;
             continue;
         }
         if (cursor + 1u == end) break;
-        s32 conversion = narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor + 1u));
+        s32 conversion = narrow_character_r427(game.rt, game.ctx, facet, cursor[1u]);
         s32 modifier = 0;
         if (conversion == 'E' || conversion == 'O') {
             modifier = conversion;
             cursor += 2u;
             if (cursor == end) break;
-            conversion = narrow_character_r427(game.rt, game.ctx, facet, s8_at(game, cursor));
+            conversion = narrow_character_r427(game.rt, game.ctx, facet, *cursor);
         } else {
-            cursor += 1u;
+            ++cursor;
         }
         const GuestResult both = call_virtual(game, out, 8u, {out, frame.at(0x10u), source, fill, extra, static_cast<u32>(conversion), static_cast<u32>(modifier)});
         const u32 next_stream = both.v0;
@@ -130,7 +131,7 @@ GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, u32 st
         put(game, frame.at(0x20u), next_stream);
         put(game, frame.at(0x8u), next_stream);
         put8(game, frame.at(0xCu), next_failed);
-        cursor += 1u;
+        ++cursor;
     }
     const u32 final_stream = word(game, frame.at(0x10u));
     put8(game, frame.at(0x4u), u8_at(game, frame.at(0x14u)));

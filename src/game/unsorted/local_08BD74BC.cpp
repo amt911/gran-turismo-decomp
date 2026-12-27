@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
@@ -38,11 +39,11 @@ u32 release_counted_and_dispatch(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BD74BCu, func_08BD74BC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD74BCu, func_08BD74BC, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
     return release_counted_and_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08BD787Cu, func_08BD787C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD787Cu, func_08BD787C, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
     return release_counted_and_dispatch(game, self);
 }
 

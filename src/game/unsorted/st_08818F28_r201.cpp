@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -31,13 +32,13 @@ using namespace structured;
 using namespace st_08818F28_r201;
 
 // Calls virtual slot 2 (+8) of `self`, then tail-calls virtual slot 5 (+0x14) of the same object; v0 is left as the table.
-GT_FUNCTION(0x08B10598u, func_08B10598, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B10598u, func_08B10598, Void, (Game &game, Ptr<Object_08B10598> self)) {
     u32 target = 0u;
     {
         Frame frame(game, 0x10u);
         call_virtual(game, self, 8u, {self});
-        const u32 table = word(game, self);
-        target = word(game, table + 0x14u);
+        const Ptr<Object_08B10598_table> table = self->f0;
+        target = table->f14;
     }
     call_address(game, target, {self});
 }

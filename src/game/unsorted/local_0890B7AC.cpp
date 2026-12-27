@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -12,10 +14,10 @@ namespace gt::game {
 using namespace structured;
 
 // Destructor: releases the shared block at +0x100, then destroys the owned members at +0x28, +0x20, +0x18, +0x10, +0x8 and +0.
-GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
     Frame frame(game, 0x10u);
     func_0890B3D0(game, self);
-    release_block(game, word(game, self + 0x100u));
+    release_block(game, self->f100);
     // Each element is destroyed through virtual slot 0 with the member word it came from.
     for (const u32 offset : {0x28u, 0x20u, 0x18u, 0x10u, 0x8u}) {
         const u32 element = word(game, self + offset + 4u);
@@ -25,23 +27,23 @@ GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, u32 self)) {
             put(game, self + offset, 0u);
         }
     }
-    const u32 last = word(game, self + 4u);
+    const u32 last = self->f4;
     if (last != 0u) {
-        call_virtual(game, last, 0u, {last, word(game, self)});
-        put(game, self, 0u);
-        put(game, self + 4u, 0u);
+        call_virtual(game, last, 0u, {last, self->f0});
+        self->f0 = 0u;
+        self->f4 = 0u;
     }
 }
 
 // Converts the iterator ranges at first_range and second_range (the wide reader when the byte `wide` is non-zero) into a temporary
 // string, hands its text to 0x08B61A80 with `out` and `flags`, releases the string and returns the converter's pair.
-GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, u32 self, u32 first_range, u32 second_range, u32 wide, u32 format, u32 flags,
-                                                         u32 out)) {
+GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64BB4_1> first_range, Ptr<Object_08C64BB4_2> second_range, u32 wide, Ptr<Object_08C61C54_3> format, Ptr<u32> flags,
+                                                         Ptr<Object_08B61A80_1> out)) {
     Frame frame(game, 0x60u);
-    const u32 first_position = word(game, first_range + 4u);
-    const u32 first_stream = word(game, first_range);
-    const u32 second_stream = word(game, second_range);
-    const u32 second_position = word(game, second_range + 4u);
+    const u32 first_position = first_range->f4;
+    const u32 first_stream = first_range->f0;
+    const u32 second_stream = second_range->f0;
+    const u32 second_position = second_range->f4;
     put(game, frame.at(0x1Cu), first_stream);
     put(game, frame.at(0x20u), first_position);
     put(game, frame.at(0x18u), second_position);
@@ -56,7 +58,7 @@ GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, u32 self, u32 f
     put(game, frame.at(0x20u), high);
     put(game, frame.at(0x30u), low);
     put(game, frame.at(0x34u), high);
-    const u32 text = word(game, frame.at(8u));
+    const Ptr<u8> text = word(game, frame.at(8u));
     put(game, frame.at(4u), func_08B5C230(game));
     func_08B61A80(game, text, out, flags);
     const u32 stream = word(game, frame.at(0x1Cu));

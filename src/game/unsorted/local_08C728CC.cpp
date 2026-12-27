@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -41,7 +43,7 @@ struct PaddingFrame {
 
 // Formats and writes text to a stream, padding it to the stream's width, then flushes unit-buffered output on exit.
 // Takes the stream and the optional text; returns the stream.
-GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, u32 stream, u32 text)) {
+GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, Ptr<u32> stream, Ptr<u8> text)) {
     Frame frame(game, 0x50u);
     const u32 sentry = frame.at(0u);
     PaddingFrame padding;
@@ -49,36 +51,36 @@ GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, u32 stream, u32 text)
     (void)func_08C70314(game, sentry, stream);
     bool wrote = false;
     if (u8_at(game, sentry) != 0u && text != 0u) {
-        const u32 ios = ios_of(game, stream);
-        const u32 width = word(game, ios + 8u);
+        const Ptr<Object_08B659B4> ios = ios_of(game, stream);
+        const u32 width = ios->f8;
         u32 count = gt_libc_strlen(game, text);
         if (static_cast<s32>(count) < static_cast<s32>(width)) {
             // A narrower text is padded to the width in a frame buffer.
             padding.emplace(game, (width + 0x1Eu) & ~0xFu);
             const u32 buffer = padding.at(0u);
-            if (u8_at(game, ios + 0x75u) == 0u) {
+            if (ios->f75 == 0u) {
                 const u32 fill = func_08C5477C(game, ios, 0x20u);
-                put8(game, ios + 0x74u, fill);
-                put8(game, ios + 0x75u, 1u);
+                ios->f74 = fill;
+                ios->f75 = 1u;
             }
-            const u32 fill_byte = static_cast<u32>(s8_at(game, ios + 0x74u));
+            const u32 fill_byte = static_cast<u32>(ios->f74);
             (void)func_08C5F3E4(game, ios, fill_byte, buffer, text, width, count, 0u);
             text = buffer;
             count = width;
         }
-        const u32 buf = word(game, ios_of(game, stream) + 0x78u);
+        const u32 buf = Ptr<Object_08C728CC_given>(ios_of(game, stream))->f78;
         const u32 written = call_virtual(game, buf, 0x30u, {buf, text, count}).v0;
         if (written != count) set_bad(game, stream);
-        put(game, ios_of(game, stream) + 8u, 0u);
+        Ptr<Object_08C728CC_given_v2>(ios_of(game, stream))->f8 = 0u;
         wrote = true;
     }
     if (!wrote && text == 0u) set_bad(game, stream);
 
     // The sentry's destructor: unit-buffered streams flush unless an exception is in flight.
-    const u32 owner = word(game, sentry + 4u);
-    if ((word(game, ios_of(game, owner) + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
-        const u32 ios = ios_of(game, word(game, sentry + 4u));
-        const u32 buf = word(game, ios + 0x78u);
+    const Ptr<u32> owner = word(game, sentry + 4u);
+    if ((Ptr<Object_08C728CC_given_v3>(ios_of(game, owner))->fC & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+        const Ptr<Object_08C728CC_ios> ios = ios_of(game, word(game, sentry + 4u));
+        const u32 buf = ios->f78;
         if (buf != 0u) {
             const u32 result = call_virtual(game, buf, 0x18u, {buf}).v0;
             if (result == 0xFFFFFFFFu) set_bad(game, word(game, sentry + 4u));

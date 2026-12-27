@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0888.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
@@ -50,30 +53,30 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
 // 0x08BA8AA8 (a0 = object): teardown. Stores 0x08CC18E0 at +0, drops the reference at +0x1C (its +4, then its +8
 // when the first drop emptied it), calling the control block's vtable +8 / +0xC on the last reference, passes
 // word(+0x8) / word(+0xC) / sp to 0x08B8E5D8, frees word(+0x8) through 0x08B35254 and leaves 0x08CBF518 at +0.
-GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, Ptr<Object_088870B8> self)) {
     Frame frame(game, 0x20u);
-    const u32 control = word(game, self + 0x1Cu);
-    put(game, self, 0x08CC18E0u);
+    const Ptr<Object_088877DC_block> control = self->f1C.f0;
+    self->f0 = 0x08CC18E0u;
     if (control != 0u) {
         if (release(game, control + 4u) == 1u) {
-            call_pointer(game, word(game, word(game, control) + 8u), {control});
+            call_pointer(game, control->f0->f8, {control});
             if (release(game, control + 8u) == 1u) {
-                call_pointer(game, word(game, word(game, control) + 0xCu), {control});
+                call_pointer(game, control->f0->fC, {control});
             }
         }
     }
-    func_08B8E5D8(game, word(game, self + 8u), word(game, self + 0xCu), frame.at(0u));
-    const u32 owned = word(game, self + 8u);
+    func_08B8E5D8(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
+    const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
     if (owned != 0u) gt_libc_free(game, owned);
-    put(game, self, 0x08CBF518u);
+    self->f0 = 0x08CBF518u;
     return 0x08CBF518u;
 }
 
-GT_FUNCTION(0x08BEE6ACu, func_08BEE6AC, Word, (Game &game, u32 self, u32 out, u32 holder)) {
+GT_FUNCTION(0x08BEE6ACu, func_08BEE6AC, Word, (Game &game, Ptr<Object_08BEE6AC> self, u32 out, u32 holder)) {
     return member_call_pair(game, self, out, holder, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08BFF2CCu, func_08BFF2CC, Word, (Game &game, u32 self, u32 out, u32 holder)) {
+GT_FUNCTION(0x08BFF2CCu, func_08BFF2CC, Word, (Game &game, Ptr<Object_08BEE6AC> self, u32 out, u32 holder)) {
     return member_call_pair(game, self, out, holder, 0x08B8C564u);
 }
 

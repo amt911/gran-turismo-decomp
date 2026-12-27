@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088CA2BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088C.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08B3.hpp"
@@ -59,28 +62,28 @@ using namespace st_088CA2BC;
 
 // (self, value): scales the float argument by 1/1000 then by 1/0.0167 and adds the increment at +0x154 into +0xCC
 // and, multiplied by the scaled rate, into +0xD4.
-GT_FUNCTION(0x088CF2E0u, func_088CF2E0, Void, (Game &game, u32 self, float scaled)) {
+GT_FUNCTION(0x088CF2E0u, func_088CF2E0, Void, (Game &game, Ptr<Object_088CEA34> self, float scaled)) {
     scaled = scaled / float_of(0x447A0000u);
-    const float increment = float_at(game, self + 0x154u);
-    const float first = float_at(game, self + 0xCCu);
-    const float second = float_at(game, self + 0xD4u);
-    put_float(game, self + 0xCCu, first + increment);
+    const float increment = self->f154;
+    const float first = self->fCC;
+    const float second = self->fD4;
+    self->fCC = first + increment;
     scaled = scaled / float_of(0x3C88AB7Cu);
-    put_float(game, self + 0xD4u, second + increment * scaled);
+    self->fD4 = second + increment * scaled;
 }
 
 // (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then
 // (after re-reading *(self)) 0x20 bytes and two bytes from *(self) to destination; v0 = destination + size.
-GT_FUNCTION(0x088D53FCu, func_088D53FC, Word, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x088D53FCu, func_088D53FC, Word, (Game &game, Ptr<Object_088D53FC> self, Ptr<Object_088D53FC_1> destination)) {
     Frame frame(game, 0x10u);
     const u32 size = func_088D4800(game);
-    if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, destination, 0u, size);
-    u32 source = word(game, self);
+    if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, address_of(destination->f0), 0u, size);
+    Ptr<Object_088D53FC_source> source = self->f0;
     copy_bytes_r276(game, destination, source, 0x60u);
-    source = word(game, self);
+    source = self->f0;
     copy_bytes_r276(game, destination + 0x60u, source + 0x60u, 0x20u);
-    put8(game, destination + 0x80u, u8_at(game, source + 0x80u));
-    put8(game, destination + 0x81u, u8_at(game, source + 0x81u));
+    destination->f80 = source->f80;
+    destination->f81 = source->f81;
     return destination + size;
 }
 

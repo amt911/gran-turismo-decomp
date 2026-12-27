@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089E02C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -37,7 +38,7 @@ using namespace st_089E02C4;
 
 // Composes a value from the field objects of `source` (a0 context, a1 output holder, a2 lookup key, a3 field count,
 // t0 array of objects) and stores it in the holder; with fewer than nine fields it stores the integer 13.
-GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, u32 source)) {
+GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, Ptr<Object_08A1D910_4> source)) {
     Frame frame(game, 0xC0u);
     put(game, frame.at(0x8Cu), out);
     put(game, frame.at(0x88u), context);
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
 
     const u32 lookup = frame.at(0x14u);
     func_08A1D50C(game, lookup, key);
-    const u32 entry = word(game, lookup);
+    const Ptr<Object_08A1CB14> entry = word(game, lookup);
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 catalog = func_08A1CB14(game, entry);
     put(game, frame.at(0x84u), catalog);
@@ -60,50 +61,50 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
 
     // One string from each of the first six objects.
     for (u32 i = 0u; i < 6u; ++i) {
-        const u32 object = word(game, source + i * 4u);
+        const u32 object = source->f0[i];
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x18u + i * 4u), object});
     }
     const u32 title_holder = frame.at(0x30u);
     func_08A85940(game, title_holder, source + 0x18u);
 
-    const u32 title = word(game, title_holder);
+    const Ptr<Object_0881B068> title = word(game, title_holder);
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(0x58u + i * 4u), word(game, frame.at(0x18u + i * 4u)));
     if (title == 0u) gt_core_null_object_check(game);
     put(game, frame.at(0x70u), func_08A855E8(game, title));
 
     // The value (virtual +0xDC) and the unit (virtual +0xD8) of the field object at `offset`, stored as a pair.
-    const auto read_field = [&](u32 offset, u32 destination) {
+    const auto read_field = [&](u32 offset, Ptr<Object_08A1D910_destination_read_field> destination) {
         u32 object = word(game, source + offset);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        put(game, destination, value);
+        destination->f0 = value;
         object = word(game, source + offset);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 unit = call_virtual(game, object, 0xD8u, {object}).v0;
-        put(game, destination + 4u, unit);
+        destination->f4 = unit;
     };
     read_field(0x1Cu, frame.at(0x74u));
 
-    if (word(game, source + 0x20u) != 0u) {
-        const u32 holder = word(game, source + 0x20u);
+    if (source->f20 != 0u) {
+        const u32 holder = source->f20;
         const s32 count = signed_of(call_virtual(game, holder, 0x7Cu, {holder}).v0);
         const u32 buffer = static_cast<u32>(func_08B6461C(game, (static_cast<u32>(count) + 1u) * 20u));
         put(game, frame.at(0x80u), buffer);
         if (count > 0) {
-            u32 cursor = word(game, frame.at(0x80u));
+            Ptr<Object_08A1D910_cursor> cursor = word(game, frame.at(0x80u));
             const u32 scratch = frame.at(0x10u);
             for (s32 index = 0; index != count; ++index) {
-                const u32 field = word(game, source + 0x20u);
+                const u32 field = source->f20;
                 if (field == 0u) gt_core_null_object_check(game);
                 call_virtual(game, field, 0x84u, {scratch, field, static_cast<u32>(index)});
                 const u32 entry = word(game, scratch);
                 if (entry == 0u) gt_core_null_object_check(game);
                 call_virtual(game, entry, 0xCu, {frame.at(0x34u), entry});
                 gt_core_holder_destroy(game, scratch);
-                func_08B7C830(game, cursor, word(game, frame.at(0x34u)), 0x14u);
+                func_08B7C830(game, address_of(cursor->f0), word(game, frame.at(0x34u)), 0x14u);
                 const u32 text = word(game, frame.at(0x34u));
-                cursor += 0x14u;
+                ++cursor;
                 release_text_r2133(game.rt, game.ctx, text, frame.at(6u));
             }
         }

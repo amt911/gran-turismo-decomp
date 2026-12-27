@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEF9CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -38,47 +39,47 @@ GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table
 
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
 // then stores the lazily initialised singleton 0x08D77278 (guard 0x08D77270, first use sets 0x08CD7018) at +8.
-GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
-    put(game, self, 0x08CD7000u);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x330u));
-    put(game, block + 4u, 0u);
-    put(game, block + 8u, 0u);
-    put(game, block + 0xCu, 0u);
-    put(game, block + 0x10u, 0u);
-    put(game, block + 0x14u, 0u);
+    self->f0 = 0x08CD7000u;
+    const Ptr<Object_08AF12D0_result> block = static_cast<u32>(func_08B62344(game, 0x330u));
+    block->f4 = 0u;
+    block->f8 = 0u;
+    block->fC = 0u;
+    block->f10 = 0u;
+    block->f14 = 0u;
     for (u32 index = 0u; index < 0x20u; ++index) {
-        put(game, block + 0x18u + 0x14u * index, 0u);
-        put(game, block + 0x1Cu + 0x14u * index, 0u);
-        put(game, block + 0x20u + 0x14u * index, 0u);
+        block->f18[index].f0 = 0u;
+        block->f18[index].f4.f0 = 0u;
+        block->f18[index].f8 = 0u;
     }
-    put(game, block + 0x2ACu, 0xFFFFFFFFu);
-    put8(game, block + 0x313u, 1u);
-    put(game, block + 0x320u, 0x08CB4AA8u);
-    put(game, block + 0x298u, 0u);
-    put(game, block + 0x29Cu, 0u);
-    put(game, block + 0x2A0u, 0u);
-    put(game, block + 0x2A4u, 0u);
-    put(game, block + 0x2A8u, 0u);
-    put(game, block + 0x2B0u, 0u);
-    put(game, block + 0x2B4u, 0u);
-    put(game, block + 0x2B8u, 0u);
-    put(game, block + 0x2BCu, 0u);
-    put8(game, block + 0x310u, 0u);
-    put8(game, block + 0x311u, 1u);
-    put8(game, block + 0x312u, 1u);
-    put(game, block + 0x31Cu, 0u);
-    put(game, block + 0x318u, 0u);
-    put(game, block + 0x314u, 0u);
-    put(game, self + 4u, block);
+    block->f2AC = 0xFFFFFFFFu;
+    block->f313 = 1u;
+    block->f320 = 0x08CB4AA8u;
+    block->f298 = 0u;
+    block->f29C = 0u;
+    block->f2A0 = 0u;
+    block->f2A4 = 0u;
+    block->f2A8 = 0u;
+    block->f2B0 = 0u;
+    block->f2B4 = 0u;
+    block->f2B8 = 0u;
+    block->f2BC = 0u;
+    block->f310 = 0u;
+    block->f311 = 1u;
+    block->f312 = 1u;
+    block->f314[2u] = 0.0f;
+    block->f314[1u] = 0.0f;
+    block->f314[0u] = 0.0f;
+    self->f4 = block;
     constexpr u32 kGuard = 0x08D77270u;
     constexpr u32 kObject = 0x08D77278u;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
         put(game, kObject, 0x08CD7018u);
         func_08B64494(game, kGuard);
     }
-    put(game, self + 8u, kObject);
+    self->f8 = kObject;
 }
 
 } // namespace gt::game

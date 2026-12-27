@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BADF14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BD.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BD.hpp"
@@ -21,62 +24,62 @@ using namespace structured;
 using namespace st_08BADF14;
 
 // Tail-calls the virtual method at slot 0x80 of the object at *self with (self, 0).
-GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, u32 self)) {
-    const u32 table = word(game, self);
+GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> self)) {
+    const Ptr<Object_08BADF14_table> table = self->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x80u), {self, 0u}).v0;
+    return call_address(game, table->f80, {self, 0u}).v0;
 }
 
 // Assigns the pooled handle *other (count at +0x10 raised when non-null) to *self, releasing the old one through
 // 0x08BB1F48's pool (0x08BB1D0C allocator, node at +0x1C, 0x08BB1FF0) when its count drops to zero. Returns self.
-GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
     Frame frame(game, 0x30u);
-    const u32 incoming = word(game, other);
-    if (incoming != 0u) put(game, incoming + 0x10u, word(game, incoming + 0x10u) + 1u);
-    const u32 old = word(game, self);
-    put(game, self, incoming);
+    const Ptr<Object_08BB2660_head> incoming = other->f0;
+    if (incoming != 0u) incoming->f10 += 1u;
+    const Ptr<Object_08BB2660_head> old = self->f0;
+    self->f0 = incoming;
     if (old != 0u) {
-        const u32 uses = word(game, old + 0x10u) - 1u;
-        put(game, old + 0x10u, uses);
+        const u32 uses = old->f10 - 1u;
+        old->f10 = uses;
         if (uses == 0u) {
-            const u32 link = word(game, old + 0xCu);
-            const u32 pool = func_08BB1F48(game);
+            const Ptr<Object_08BB2660_head> link = old->fC;
+            const Ptr<Object_08BB3B64> pool = func_08BB1F48(game);
             put(game, frame.at(0u), 4u);
-            u32 node = word(game, pool + 0x34u);
-            if (node == 0u || word(game, node + 0x10u) != 4u) {
-                node = word(game, func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u), frame.at(0u), 0x08BB1B40u));
-                put(game, pool + 0x34u, node);
+            Ptr<Object_08BB2660_entry> node = pool->f34;
+            if (node == 0u || node->f10 != 4u) {
+                node = Ptr<Object_08BB2660_given_v2>(func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(0u), 0x08BB1B40u))->f0;
+                pool->f34 = node;
             }
             if (link != 0u) {
-                const u32 count = word(game, node + 0x1Cu) - 1u;
-                const u32 head = word(game, node + 0xCu);
-                put(game, node + 0x1Cu, count);
-                put(game, link, head);
-                put(game, node + 0xCu, link);
+                const u32 count = node->f1C - 1u;
+                const Ptr<Object_08BB2660_head> head = node->fC;
+                node->f1C = count;
+                link->f0 = head;
+                node->fC = link;
             }
-            put(game, old + 0xCu, 0u);
-            func_08BB1FF0(game, old);
-            const u32 handles = func_08BB1F48(game);
+            old->fC = 0u;
+            func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(old));
+            const Ptr<Object_08BB3B64> handles = func_08BB1F48(game);
             put(game, frame.at(0u), 0x14u);
-            u32 entry = word(game, handles + 0x34u);
-            if (entry == 0u || word(game, entry + 0x10u) != 0x14u) {
-                entry = word(game, func_08BB1D0C(game, word(game, handles + 0x24u), word(game, handles + 0x28u), frame.at(0u), 0x08BB1B40u));
-                put(game, handles + 0x34u, entry);
+            Ptr<Object_08BB2660_entry> entry = handles->f34;
+            if (entry == 0u || entry->f10 != 0x14u) {
+                entry = Ptr<Object_08BB2660_given>(func_08BB1D0C(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, frame.at(0u), 0x08BB1B40u))->f0;
+                handles->f34 = entry;
             }
-            const u32 count = word(game, entry + 0x1Cu) - 1u;
-            const u32 head = word(game, entry + 0xCu);
-            put(game, entry + 0x1Cu, count);
-            put(game, old, head);
-            put(game, entry + 0xCu, old);
+            const u32 count = entry->f1C - 1u;
+            const Ptr<Object_08BB2660_head> head = entry->fC;
+            entry->f1C = count;
+            old->f0 = head;
+            entry->fC = old;
         }
     }
 }
 
 // Tail-calls the virtual method at slot +8 of the object in a1 on itself, or returns immediately when it is null.
-GT_FUNCTION(0x08BDAEBCu, func_08BDAEBC, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BDAEBCu, func_08BDAEBC, Void, (Game &game, u32, Ptr<Object_08BDAEBC_1> object)) {
     if (object == 0u) return;
-    const u32 table = word(game, object);
-    call_address(game, word(game, table + 8u), {object, object});
+    const Ptr<Object_08BDAEBC_table> table = object->f0;
+    call_address(game, table->f8, {object, object});
 }
 
 } // namespace gt::game

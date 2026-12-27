@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
@@ -30,16 +32,16 @@ void release_string(Game &game, u32 data, u32 allocator) {
 } // namespace
 
 // ---- 0x089C3E4C ----
-GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> self, Ptr<Object_08970758_1> stream)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kDefaults = 0x08C8CBDCu;
     Frame frame(game, 0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);
-    func_08B88F44(game, name_at, self + 4u);
+    func_08B88F44(game, name_at, address_of(self->f4));
     func_08B85EB8(game, literal_at, 0x08CA62FCu, frame.at(3u));
     u32 name = word(game, name_at);
-    const u32 literal = word(game, literal_at);
+    const Ptr<Object_08838DA8_1> literal = word(game, literal_at);
     const u32 name_length = word(game, name - 0xCu);
     put(game, frame.at(0xCu), name_length);
     const u32 literal_length = word(game, literal - 0xCu);
@@ -58,7 +60,7 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, u32 self, u32 stream)
     put(game, token_at, kEmptyStringRep + 0xCu);
     func_08987A74(game, stream, token_at);
     for (u32 offset = 0u; offset < 0x24u; offset += 4u) put(game, values + offset, word(game, kDefaults + offset));
-    u32 cursor = values;
+    Ptr<u32> cursor = values;
     for (;;) {
         const u32 token = func_08987A74(game, stream, token_at);
         if (token == 0xFFFFFFFFu) {
@@ -68,19 +70,19 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, u32 self, u32 stream)
         if (token == '}') break;
         const u64 parsed = func_08B77BF4(game, word(game, token_at));
         const float answer = func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
-        put(game, cursor, std::bit_cast<u32>(answer));
-        cursor += 4u;
+        *cursor = std::bit_cast<u32>(answer);
+        ++cursor;
         if (cursor == frame.at(0x3Cu)) {
             func_0898682C(game, stream, 1u);
             break;
         }
     }
     // The nine values go transposed into the matrix the object points at (+0xC).
-    u32 destination = 0u;
+    Ptr<u32> destination = 0u;
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            destination = word(game, self + 0xCu) + row * 4u + column * 0xCu;
-            put(game, destination, word(game, values + (row * 3u + column) * 4u));
+            destination = self->f4.f8 + row * 4u + column * 0xCu;
+            *destination = word(game, values + (row * 3u + column) * 4u);
         }
     }
     high_word_before(game, frame.at(0x3Cu));
@@ -88,12 +90,12 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, u32 self, u32 stream)
 }
 
 // ---- 0x089C9F24 ----
-GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, u32 self, u32 holder, u32 source, u32 a3)) {
+GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C9F24_1> holder, u32 source, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x30u);
     // The holder's word, asserting when it is null.
     const auto target = [&]() {
-        const u32 object = word(game, holder);
+        const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
@@ -103,10 +105,10 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, u32 self, u32 holder,
     func_08B2E05C(game);
     u32 result = 0u;
     func_089C843C(game, self);
-    if (func_089C9CE4(game, frame.at(8u), holder) != 0u) {
-        const u32 owner = word(game, self + 0x3Cu);
+    if (func_089C9CE4(game, frame.at(8u), pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
+        const Ptr<Object_08808D54> owner = self->f30.f8.f0[1u];
         if (owner == 0u) gt_core_null_object_check(game);
-        func_08A7CE50(game, owner, holder);
+        func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(holder));
         func_089B47EC(game, target(), frame.at(8u));
         u32 object = target();
         call_virtual(game, object, 0x12Cu, {object});

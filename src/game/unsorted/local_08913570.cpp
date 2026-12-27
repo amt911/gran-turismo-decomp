@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0891.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B2.hpp"
@@ -26,18 +28,18 @@ void release(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, Ptr<Object_08911594_1> self)) {
     Frame frame(game, 0x20u);
     func_0891352C(game, self);
     // Four 0x40-byte elements, each with the four members at +0x34, +0x2C, +0x1C, +0xC.
-    const u32 last = self + 0x800u;
+    const Ptr<Object_08911FAC_low> last = self + 0x800u;
     for (u32 element = self + 0x900u;;) {
         if (element == last) break;
         element -= 0x40u;
-        release(game, word(game, element + 0x34u));
-        release(game, word(game, element + 0x2Cu));
-        release(game, word(game, element + 0x1Cu));
-        release(game, word(game, element + 0x0Cu));
+        release(game, Ptr<Object_08913570_element>(element)->f34);
+        release(game, Ptr<Object_08913570_element>(element)->f2C);
+        release(game, Ptr<Object_08913570_element>(element)->f1C);
+        release(game, Ptr<Object_08913570_element>(element)->fC);
     }
     release(game, word(game, self + 0x110u));
     release(game, word(game, self + 0x108u));
@@ -45,15 +47,15 @@ GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, u32 self)) {
     release(game, word(game, self + 0xF8u));
     release(game, word(game, self + 0xF0u));
     // The two 8-byte records at self + 0xE4 and self + 0xDC: their pointer at +4.
-    release(game, word(game, self + 0xE4u + 4u));
+    release(game, self->f0.f28.fC0);
     release(game, word(game, self + 0xDCu + 4u));
     release(game, word(game, self + 0xD8u));
     func_08AB9194(game, self + 0xB0u);
     func_08AB9194(game, self + 0x8Cu);
     func_08AB9194(game, self + 0x68u);
     func_08AB9194(game, self + 0x44u);
-    release(game, word(game, self + 0x40u));
-    release(game, word(game, self + 0x38u));
+    release(game, self->f0.f28.f18);
+    release(game, self->f0.f28.f10);
     frame.close();
     func_08B28DC4(game, self);
 }

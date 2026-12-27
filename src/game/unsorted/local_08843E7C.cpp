@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -23,9 +24,9 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // goes into func_08A97A6C(string, byte); the string is assigned to target, then both temporaries are destroyed.
 GT_FUNCTION(0x08843E7Cu, func_08843E7C, Word, (Game &game, u32 target, u32)) {
     Frame frame(game, 0x20u);
-    const u32 object = produce(game, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
-    const u32 entry = func_08843404(game, object);
-    adhoc_new_bool_object(game, frame.at(4u), u8_at(game, entry + 0x80u));
+    const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
+    const Ptr<Object_08843E7C_entry> entry = func_08843404(game, object);
+    adhoc_new_bool_object(game, frame.at(4u), entry->f80);
     {
         u32 temporary = frame.at(4u);
         u32 object_address = frame.at(0u);

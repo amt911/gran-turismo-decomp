@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0888.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/game/typed.hpp"
 
@@ -18,25 +21,25 @@ void unswap_sub(Runtime &rt, u32 address, u32 delta) {
 
 } // namespace
 
-GT_FUNCTION(0x08890554u, func_08890554, Void, (Game &game, u32 a0)) {
-    const u32 header = word(game, a0);
-    const u32 stored = swapped(word(game, header + 0x4u));
+GT_FUNCTION(0x08890554u, func_08890554, Void, (Game &game, Ptr<Object_0888F53C> a0)) {
+    const Ptr<Object_0888F53C_1> header = a0->f0;
+    const u32 stored = swapped(header->f4);
     if (stored == 0u) {
         return;
     }
     const u32 delta = 0u - stored;
-    const u32 first = swapped(word(game, header + 0xF4u));
-    put(game, header + 0x4u, 0u);
-    for (s32 i = 0; i < static_cast<s32>(swapped(word(game, header + 0xF0u))); ++i)
+    const u32 first = swapped(header->fF0.f4);
+    header->f4 = 0u;
+    for (s32 i = 0; i < static_cast<s32>(swapped(header->fF0.f0)); ++i)
         unswap_sub(game, first + static_cast<u32>(i) * 0x10u + 0x8u, delta);
-    const u32 second = swapped(word(game, header + 0xECu));
-    for (s32 i = 0; i < static_cast<s32>(swapped(word(game, header + 0xE8u))); ++i)
+    const u32 second = swapped(header->fE8.f4);
+    for (s32 i = 0; i < static_cast<s32>(swapped(header->fE8.f0)); ++i)
         unswap_sub(game, second + static_cast<u32>(i) * 0x20u + 0x8u, delta);
-    const u32 records = swapped(word(game, header + 0xDCu));
-    for (s32 i = 0; i < static_cast<s32>(swapped(word(game, header + 0xD8u))); ++i) {
-        const u32 record = records + static_cast<u32>(i) * 0x20u;
-        const u32 entries = swapped(word(game, record + 0x14u));
-        for (s32 j = 0; j < static_cast<s32>(swapped(word(game, record + 0x10u))); ++j) {
+    const Ptr<Object_08890554_record> records = swapped(header->fDC);
+    for (s32 i = 0; i < static_cast<s32>(swapped(header->fD8)); ++i) {
+        const Ptr<Object_08890554_record> record = records + static_cast<u32>(i) * 0x20u;
+        const u32 entries = swapped(record->f14);
+        for (s32 j = 0; j < static_cast<s32>(swapped(record->f10)); ++j) {
             unswap_sub(game, entries + static_cast<u32>(j) * 0x10u, delta);
             unswap_sub(game, entries + static_cast<u32>(j) * 0x10u + 0x4u, delta);
         }

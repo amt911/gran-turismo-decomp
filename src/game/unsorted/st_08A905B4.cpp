@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A905B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
@@ -37,17 +41,17 @@ using namespace st_08A905B4;
 
 // Walks the owner's table (owner at self+0x30, table at owner+0x1C) downward from entry `steps`: stops at the first node whose
 // key (+4) >> 8 is not 0, or after `steps` steps, and returns that value.
-GT_FUNCTION(0x08A905B4u, func_08A905B4, Word, (Game &game, u32 self, u32 steps)) {
+GT_FUNCTION(0x08A905B4u, func_08A905B4, Word, (Game &game, Ptr<Object_08A905B4> self, u32 steps)) {
     Frame frame(game, 0x20u);
     u32 offset = steps * 4u;
     u32 count = 0u;
     u32 value = 0u;
     do {
-        const u32 owner = word(game, self + 0x30u);
+        const Ptr<Object_08A61DD4_object> owner = self->f30;
         if (owner == 0u) gt_core_null_object_check(game);
-        const u32 node = word(game, word(game, owner + 0x1Cu) + offset);
+        const Ptr<Object_08A905B4_node> node = word(game, owner->f1C + offset);
         offset -= 4u;
-        value = word(game, node + 4u) >> 8;
+        value = node->f4 >> 8;
         if (steps == count) break;
         ++count;
     } while (value == 0u);
@@ -60,9 +64,9 @@ GT_FUNCTION(0x08A907C0u, func_08A907C0, Word, (Game &game)) {
 }
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
-GT_FUNCTION(0x08A91914u, func_08A91914, Word, (Game &game, u32 self, u32 destination)) {
-    const u32 source = self + 0x14u;
-    if (source != destination) return gt_core_holder_reset(game, destination, word(game, source));
+GT_FUNCTION(0x08A91914u, func_08A91914, Word, (Game &game, Ptr<Object_08A91914> self, u32 destination)) {
+    const Ptr<Object_08808608> source = address_of(self->f14);
+    if (source != destination) return gt_core_holder_reset(game, destination, source->f0[0u]);
     return source;
 }
 
@@ -88,22 +92,22 @@ GT_FUNCTION(0x08A94448u, func_08A94448, Word, (Game &game)) {
 
 // Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
 // Returns self; nothing is done when both are the same object.
-GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
     Frame frame(game, 0x10u);
     if (self != other) {
-        func_08A781D4(game, self, other);
-        const u32 old_data = word(game, self + 0x14u);
+        func_08A781D4(game, pointer_cast<Object_08A5B8B0>(self), other);
+        const Ptr<Object_0880D054_2> old_data = self->f14;
         if (old_data != 0u) gt_libc_free(game, old_data);
         const u32 size = word(game, other + 0x1Cu);
-        const u32 alignment = word(game, other + 0x20u);
-        put(game, self + 0x14u, 0u);
-        put(game, self + 0x18u, size);
-        put(game, self + 0x1Cu, size);
-        put(game, self + 0x20u, alignment);
+        const u32 alignment = other->f20;
+        self->f14 = 0u;
+        self->f18 = size;
+        self->f1C = size;
+        self->f20 = alignment;
         if (size != 0u) {
-            const u32 data = static_cast<u32>(gt_libc_memalign(game, alignment, size));
-            put(game, self + 0x14u, data);
-            const u32 source = word(game, other + 0x14u);
+            const Ptr<Object_0880D054_2> data = static_cast<u32>(gt_libc_memalign(game, alignment, size));
+            self->f14 = data;
+            const Ptr<u8> source = pointer_cast<u8>(other->f14.f0);
             if (source != 0u) gt_libc_memcpy(game, data, source, word(game, other + 0x1Cu));
         }
     }
@@ -116,14 +120,14 @@ GT_FUNCTION(0x08A94B18u, func_08A94B18, Word, (Game &game)) {
 }
 
 // Destructor: sets the vtable 0x08CBE0E0, frees the buffer at +0x14 and goes on to 0x08A780B0 with the object.
-GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<Object_08A94498> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 data = word(game, self + 0x14u);
-        put(game, self, 0x08CBE0E0u);
+        const Ptr<Object_0880D054_2> data = self->f14;
+        self->f0 = 0x08CBE0E0u;
         if (data != 0u) gt_libc_free(game, data);
     }
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Calls 0x08A957C4 on the global object at 0x08CFF664.

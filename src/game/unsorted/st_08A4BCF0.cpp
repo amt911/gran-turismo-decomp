@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4BCF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/08C1.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -45,11 +47,11 @@ using namespace st_08A4BCF0;
 
 // With count > 0, asks the source object (*holder_slot) for a string, turns the 64-bit value 0x08B0EA60 reads from it into
 // a new object and stores that in `destination`.
-GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destination, s32 count, u32 holder_slot)) {
+GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A4C1E0_2> holder_slot)) {
     Frame frame(game, 0x20u);
     if (count <= 0) return;
 
-    const u32 source = word(game, holder_slot);
+    const u32 source = holder_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(8u);
     call_virtual(game, source, 0x0Cu, {text, source});
@@ -64,22 +66,22 @@ GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destinat
 
 // With count > 0, asks the source object (*holder_slot) for a string, decodes it with 0x08C1CA2C into a temporary buffer
 // and, if that succeeds, builds an object from a copy of the bytes and stores it in `destination`.
-GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination, s32 count, u32 holder_slot)) {
+GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A4C40C_2> holder_slot)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
 
-    const u32 source = word(game, holder_slot);
+    const u32 source = holder_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(8u);
     call_virtual(game, source, 0x0Cu, {text, source});
 
-    const u32 characters = word(game, text);
+    const Ptr<Object_08C1CA2C_2> characters = word(game, text);
     const u32 length = word(game, characters - 0xCu);
-    const u32 buffer = func_08B2B5E0(game, length);
+    const Ptr<Object_08C1CA2C_1> buffer = func_08B2B5E0(game, length);
     const s32 size = signed_of(func_08C1CA2C(game, frame.at(1u), buffer, characters, length));
     if (size >= 0) {
-        const u32 copy = func_08B2B5E0(game, static_cast<u32>(size));
-        gt_libc_memcpy(game, copy, buffer, static_cast<u32>(size));
+        const Ptr<Object_0880D054_2> copy = func_08B2B5E0(game, static_cast<u32>(size));
+        gt_libc_memcpy(game, copy, address_of(buffer->f0), static_cast<u32>(size));
         const u32 made = frame.at(4u);
         func_08A44D9C(game, made, copy, static_cast<u32>(size), 1u);
         if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
@@ -92,18 +94,18 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
 
 // Runs a state object fed from the source objects in `sources` (one value for count 1; Y/N option letters and a text for
 // count >= 2), waits for its answer and stores the fixed string for that answer in `destination`.
-GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination, s32 count, u32 sources)) {
+GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination, s32 count, Ptr<Object_08A4C9A4_2> sources)) {
     Frame frame(game, 0x40u);
     const u32 state = frame.at(0x14u);
     func_08ACCAB4(game, state);
 
     if (count == 1) {
-        const u32 source = word(game, sources);
+        const u32 source = sources->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, source, 0x3Cu, {source}).v0;
         func_08ACC8C0(game, state, 0u, value);
     } else if (count >= 2) {
-        const u32 first = word(game, sources);
+        const u32 first = sources->f0;
         if (first == 0u) gt_core_null_object_check(game);
         const u32 letters = frame.at(0x0Cu);
         call_virtual(game, first, 0x0Cu, {letters, first});
@@ -119,7 +121,7 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
         if (length >= 2 && letter(1u) == 'Y') flags |= 0x10u;
         if (length >= 3 && letter(2u) == 'N') flags |= 0x100u;
 
-        const u32 second = word(game, sources + 4u);
+        const u32 second = sources->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x10u);
         call_virtual(game, second, 0x0Cu, {text, second});
@@ -157,40 +159,40 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
 }
 
 // Calls 0x08A4D79C on the object with `setting`, then copies the object's floats at +0x34 / +0x38 to *out_x / *out_y.
-GT_FUNCTION(0x08A4D9ECu, func_08A4D9EC, Void, (Game &game, u32 object, u32 out_x, u32 out_y, u32 setting)) {
+GT_FUNCTION(0x08A4D9ECu, func_08A4D9EC, Void, (Game &game, Ptr<Object_08A4D9EC> object, Ptr<float> out_x, Ptr<float> out_y, u32 setting)) {
     Frame frame(game, 0x10u);
-    func_08A4D79C(game, object, setting, 0u, 0u, 1u);
+    func_08A4D79C(game, pointer_cast<Object_08A4CDD8>(object), setting, 0u, 0u, 1u);
     // One at a time: an output may alias the second field.
-    put_float(game, out_x, float_at(game, object + 0x34u));
-    put_float(game, out_y, float_at(game, object + 0x38u));
+    *out_x = object->f34;
+    *out_y = object->f38;
 }
 
 // Reloads the object's handle at +0xA4 from `source`: releases the old one (0x08A4DD4C), reads a record with 0x08B10204
 // and, if its handle is not zero, opens it (0x08A4DD6C) and stores it. Returns 0.
-GT_FUNCTION(0x08A4DDB8u, func_08A4DDB8, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08A4DDB8u, func_08A4DDB8, Void, (Game &game, Ptr<Object_08A4CD1C> object, u32 source)) {
     Frame frame(game, 0x90u);
-    if (word(game, object + 0xA4u) != 0u) func_08A4DD4C(game, object);
+    if (object->fA4 != 0u) func_08A4DD4C(game, object);
 
     const u32 loaded = frame.at(0x40u);
     func_08B10204(game, loaded, source, 1u);
     const u32 record = frame.at(0u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, loaded + offset));
 
-    const u32 handle = word(game, record + 0x20u);
+    const Ptr<Object_08A4DD6C> handle = word(game, record + 0x20u);
     if (handle != 0u) {
         func_08A4DD6C(game, handle);
-        put(game, object + 0xA4u, handle);
+        object->fA4 = handle;
     }
 }
 
 // Builds a scratch context for `object`, makes an item from the string `text` (by 0x08A4E198 when the object's flag 0x1000 is
 // set, else by 0x08A4E084 with its length), hands the object to 0x08A4E6F4 and returns the item.
-GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, u32 object, u32 text, u32 a2)) {
+GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> object, Ptr<u8> text, u32 a2)) {
     const u32 inverted = (a2 & 0xFFu) ^ 1u;
     Frame frame(game, 0x40u);
     const u32 scratch = frame.at(0u);
     func_08A4DEC8(game, scratch, object, inverted);
-    if ((word(game, object + 0x58u) & 0x1000u) != 0u) {
+    if ((object->f58 & 0x1000u) != 0u) {
         func_08A4E198(game, scratch, text);
     } else {
         const u32 length = gt_libc_strlen(game, text);

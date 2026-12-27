@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -40,7 +41,7 @@ u32 flag_or_factor(Game &game, u32 output, u32 a1, s32 mode, u32 source, u32 fin
 
 } // namespace
 
-GT_FUNCTION(0x08981120u, func_08981120, Word, (Game &game, u32 output, u32 a1, s32 mode, u32 source)) {
+GT_FUNCTION(0x08981120u, func_08981120, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_08981120_3> source)) {
     return flag_or_factor(game, output, a1, mode, source, 0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x160u, /*reload_a1=*/true);
 }
 

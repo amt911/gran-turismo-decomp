@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
@@ -275,15 +276,15 @@ void push_string(Game &game, u32 vector, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x088E2F80u, func_088E2F80, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088E2F80u, func_088E2F80, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     destroy_object(game, self);
 }
 
-GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     destroy_object(game, self);
 }
 
-GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kEmptyText = 0x08CF6FDCu;
     Frame frame(game, 0x50u);
@@ -294,25 +295,25 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)
     put(game, vector, 0u);
     put(game, vector + 4u, 0u);
     put(game, vector + 8u, 0u);
-    u32 text = word(game, source);
+    Ptr<s8> text = source->f0;
 
-    while (s8_at(game, text) != 0) {
+    while (*text != 0) {
         put(game, current, kEmptyRep + 0xCu);
-        s32 c = s8_at(game, text);
+        s32 c = *text;
         while ((c == 0xC || c == 0x20 || c == 0xA || c == 0xD || c == 0x9 || c == 0xB)) {
             ++text;
-            c = s8_at(game, text);
+            c = *text;
         }
         if ((static_cast<u32>(c - 'A') < 26u || static_cast<u32>(c - 'a') < 26u) || c == '_') {
             u32 byte = static_cast<u32>(c);
             for (;;) {
                 ++text;
                 {
-                    u32 data = word(game, current);
+                    Ptr<u8> data = word(game, current);
                     const u32 length = word(game, data - 0xCu);
-                    const u32 rep = data - 0xCu;
+                    const Ptr<Object_08A76330_rep> rep = data - 0xCu;
                     const u32 grown = length + 1u;
-                    if (word(game, rep + 4u) < grown || static_cast<s32>(word(game, rep + 8u)) > 0) {
+                    if (rep->f4 < grown || static_cast<s32>(rep->f8) > 0) {
                         func_08B864EC(game, current, grown);
                         data = word(game, current);
                     }
@@ -320,9 +321,9 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)
                     data = word(game, current);
                     put(game, data - 4u, 0u);
                     put(game, data - 0xCu, grown);
-                    put8(game, data + grown, 0u);
+                    data[grown] = 0u;
                 }
-                c = s8_at(game, text);
+                c = *text;
                 if (c == 0 || !(static_cast<u32>(c - '0') < 10u || (static_cast<u32>(c - 'A') < 26u || static_cast<u32>(c - 'a') < 26u) || c == '_')) break;
                 byte = static_cast<u32>(c);
             }
@@ -331,20 +332,20 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)
             func_08A69D68(game, identifier);
         } else if (c == '\'') {
             ++text;
-            c = s8_at(game, text);
+            c = *text;
             while (c != 0 && c != '\'') {
-                if (c == '\\' && s8_at(game, text + 1u) == '\'') {
+                if (c == '\\' && text[1u] == '\'') {
                     ++text;
-                    c = s8_at(game, text);
+                    c = *text;
                 }
                 if (c != 0) {
                     {
                         u32 c_given = static_cast<u32>(c);
-                        u32 data = word(game, current);
+                        Ptr<u8> data = word(game, current);
                         const u32 length = word(game, data - 0xCu);
-                        const u32 rep = data - 0xCu;
+                        const Ptr<Object_08A76330_rep_v2> rep = data - 0xCu;
                         const u32 grown = length + 1u;
-                        if (word(game, rep + 4u) < grown || static_cast<s32>(word(game, rep + 8u)) > 0) {
+                        if (rep->f4 < grown || static_cast<s32>(rep->f8) > 0) {
                             func_08B864EC(game, current, grown);
                             data = word(game, current);
                         }
@@ -352,11 +353,11 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)
                         data = word(game, current);
                         put(game, data - 4u, 0u);
                         put(game, data - 0xCu, grown);
-                        put8(game, data + grown, 0u);
+                        data[grown] = 0u;
                     }
                     ++text;
                 }
-                c = s8_at(game, text);
+                c = *text;
             }
             if (c == '\'') {
                 func_08A69654(game, quoted, current);
@@ -365,7 +366,7 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, u32 self, u32 source)
                 func_08A69D68(game, quoted);
             }
         } else if (c == ':') {
-            if (s8_at(game, text + 1u) != ':') {
+            if (text[1u] != ':') {
                 ++text;
             } else {
                 const u32 end = word(game, vector + 4u);

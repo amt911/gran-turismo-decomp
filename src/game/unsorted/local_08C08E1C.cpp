@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
@@ -36,7 +37,7 @@ u32 tagged_pair_call(Game &game, u32 self, u32 holder, u32 base) {
 
 } // namespace
 
-GT_FUNCTION(0x08C08E1Cu, func_08C08E1C, Word, (Game &game, u32 self, u32 holder, u32 base)) {
+GT_FUNCTION(0x08C08E1Cu, func_08C08E1C, Word, (Game &game, Ptr<Object_08C08E1C> self, Ptr<Object_08C08E1C_1> holder, u32 base)) {
     return tagged_pair_call(game, self, holder, base);
 }
 

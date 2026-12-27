@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 089424EC on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -55,10 +58,10 @@ using namespace st_089424EC;
 
 // Looks something up with 0x08944A70(a0..a3), configures the result and a1 by a3, then continues in 0x089426C4 with a0, a1,
 // the result and a2.
-GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> a0, Ptr<Object_0893C2C0> a1, Ptr<u32> a2, u32 a3)) {
+GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> a0, Ptr<Object_0893C2C0> a1, u32 a2, u32 a3)) {
     const Ptr<CarRecord> first = a0;
     const Ptr<Object_0893C2C0> second = a1;
-    const Ptr<u32> third = a2;
+    const u32 third = a2;
     const u32 kind = a3;
     u32 found;
     {
@@ -77,7 +80,7 @@ GT_FUNCTION(0x08946C70u, func_08946C70, Void, (Game &game, Ptr<Car> object)) {
     const float slope = float_of(0x3ECCCCCDu);  // 0.4
     const float high = float_of(0x4031C71Du);   // 2.7778
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> record = func_08955300(game, object, index);
+        const Ptr<Object_08946C70_record> record = func_08955300(game, object, index);
         const float along = record->f30;
         const float across = record->f2C;
         const float length = func_08B49D7C(game, across * across + along * along);
@@ -100,7 +103,7 @@ GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, Ptr<Car> object, Ptr
     const Ptr<CarState> car = object->state;
     float total = 0.0f;
     for (u32 index = 0u; index != 2u; ++index) {
-        const Ptr<Wheel> record = func_08955300(game, object, index);
+        const Ptr<Object_08947918_record> record = func_08955300(game, object, index);
         float value = record->f34;
         if (value < 0.0f) value = -value;
         total = total + value;
@@ -113,7 +116,7 @@ GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, Ptr<Car> object, Ptr
 // -100..100.
 GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, Ptr<Car> a0, float f0)) {
     const float factor = float_at(game, 0x08CF2EC0u);
-    const Ptr<Object_0893EEC4_record> block = address_of(a0->state->f778);
+    const Ptr<Object_0893F010_base> block = address_of(a0->state->f778);
     const u32 current = static_cast<u32>(s8_at(game, block + 5u));
     const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, f0)));
     const s32 sum = signed_of(current + delta);
@@ -153,17 +156,17 @@ GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, Ptr<Car> object)) {
 
 // Builds the array of a1 elements (0x2100 bytes each, count stored before the first) for the container a0: constructs each
 // element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
-GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container, Ptr<Car> count)) {
+GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container, u32 count)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_0894CD28_block> block = static_cast<u32>(func_08B6461C(game, count * 0x2100u + 8u));
-    const Ptr<Object_0894CF40_result> elements = address_of(block->f8);
+    const Ptr<Object_08BDFFB0> elements = address_of(block->f8);
     block->f4 = count;
     if (count != 0u) {
         for (u32 index = 0u; index != count; ++index) {
-            const Ptr<Object_0894CF40_result> element = elements + index * 0x2100u;
+            const Ptr<Object_08BDFFB0> element = elements + index * 0x2100u;
             element->f0 = 0x08CC6828u;
             element->f8 = 0u;
-            func_08958324(game, address_of(element->f14E0.f4D0));
+            func_08958324(game, element + 0x19B0u);
             for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, address_of(element->f1E70[part]));
             func_08949AEC(game, address_of(element->f2000));
         }
@@ -181,17 +184,17 @@ GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container,
 
 // Updates the type byte (+3 of the record) of entry a1 of the list a0 to what 0x0894D2C0(a2) says, notifying the list when
 // type 4 is left or entered; with a3 != 0 also calls 0x089405AC(entry, a3, t0). Returns 1, or 0 when it cannot.
-GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> a0, u32 a1, u32 a2, Ptr<Object_08940218_1> a3, Ptr<Object_0893C2C0> a4)) {
+GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> a0, u32 a1, u32 a2, Ptr<Object_08940218_1> a3, Ptr<Object_088A6068_1> a4)) {
     const Ptr<World> list = a0;
     const u32 index = a1;
     const u32 source = a2;
     const Ptr<Object_08940218_1> extra = a3;
-    const Ptr<Object_0893C2C0> extra_option = a4;
+    const Ptr<Object_088A6068_1> extra_option = a4;
     Frame frame(game, 0x20u);
-    if (signed_of(index) >= s32_at(game, list + 8u)) {
+    if (signed_of(index) >= signed_of(list->f8)) {
         return 0u;
     }
-    const Ptr<Object_0894CF40_result> system = func_0894CF40(game, a0, a1);
+    const Ptr<Object_08BDFFB0> system = func_0894CF40(game, a0, a1);
     if (system->f4 == 0u) {
         return 0u;
     }

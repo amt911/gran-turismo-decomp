@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088DFF0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B3.hpp"
@@ -22,14 +23,14 @@ using namespace st_088DFF0C;
 
 // Under the lock at self + 0x5E8: 0 unless entry = 0x088FE5B4(self->+0x14, key) and the words at +0x5D0 and +0x5D4 are
 // all set; then 0x088F9CE4(self->+0x5D4, entry, key, a2, a3, t0, t1, 1). Returns that result.
-GT_FUNCTION(0x088E0984u, func_088E0984, Word, (Game &game, u32 self, u32 key, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
-    const u32 lock = self + 0x5E8u;
+GT_FUNCTION(0x088E0984u, func_088E0984, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 key, Ptr<Vector3> third, u32 fourth, Ptr<Vector3> fifth, Ptr<Vector3> sixth)) {
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f5E8);
     Frame frame(game, 0x30u);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 result = 0u;
-    const u32 entry = func_088FE5B4(game, word(game, self + 0x14u), key);
-    if (entry != 0u && word(game, self + 0x5D0u) != 0u && word(game, self + 0x5D4u) != 0u) {
-        result = func_088F9CE4(game, word(game, self + 0x5D4u), entry, key, third, fourth, fifth, sixth, 1u);
+    const Ptr<Object_088A82F8_2> entry = func_088FE5B4(game, word(game, self + 0x14u), key);
+    if (entry != 0u && self->f5D0 != 0u && self->f5D4 != 0u) {
+        result = func_088F9CE4(game, self->f5D4, entry, key, third, fourth, fifth, sixth, 1u);
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
@@ -37,19 +38,19 @@ GT_FUNCTION(0x088E0984u, func_088E0984, Word, (Game &game, u32 self, u32 key, u3
 
 // object = a0: when +0x5D0 and +0x5D4 are both set, locks +0x5E8, runs 0x088F9F00(word at +0x5D4), then tail-calls
 // 0x08B3457C(+0x5E8); otherwise returns 0 with the first zero word in v0.
-GT_FUNCTION(0x088E0C50u, func_088E0C50, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088E0C50u, func_088E0C50, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
     Frame frame(game, 0x10u);
-    const u32 first = word(game, object + 0x5D0u);
+    const Ptr<Object_0887ACD0_1> first = object->f5D0;
     if (first == 0u) {
         return first;
     }
-    const u32 second = word(game, object + 0x5D4u);
+    const Ptr<Object_088DAF78_1> second = object->f5D4;
     if (second == 0u) {
         return second;
     }
-    const u32 part = object + 0x5E8u;
+    const Ptr<Object_08ACD7F4_1> part = address_of(object->f5E8);
     gt_libc_page_heap_heap_lock(game, part);
-    func_088F9F00(game, word(game, object + 0x5D4u));
+    func_088F9F00(game, object->f5D4);
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, part));
 }

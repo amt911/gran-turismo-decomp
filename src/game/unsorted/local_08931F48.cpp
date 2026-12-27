@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
 
@@ -21,11 +22,11 @@ u32 initialise_three_arguments(Game &game, u32 self, u32 first, u32 second, u32 
 
 } // namespace
 
-GT_FUNCTION(0x08931F48u, func_08931F48, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08931F48u, func_08931F48, Word, (Game &game, Ptr<Object_08838DA8> self, u32 first, u32 second, u32 third)) {
     return initialise_three_arguments(game, self, first, second, third);
 }
 
-GT_FUNCTION(0x08931F9Cu, func_08931F9C, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08931F9Cu, func_08931F9C, Word, (Game &game, Ptr<Object_08838DA8> self, u32 first, u32 second, u32 third)) {
     return initialise_three_arguments(game, self, first, second, third);
 }
 

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/08A3.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -51,13 +55,13 @@ GT_FUNCTION(0x088180FCu, func_088180FC, Word, (Game &game, u32 self, u32 block))
 }
 
 // Vtable store, then release of the member at +0x70 and a tail call with this.
-GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CC1058u);
+        self->f0 = 0x08CC1058u;
         release_pair(game, self + 0x70u);
     }
-    return func_0886A858(game, self);
+    return func_0886A858(game, pointer_cast<Object_08854CAC>(self));
 }
 
 GT_FUNCTION(0x089B608Cu, func_089B608C, Word, (Game &game, u32 self, u32 block)) {
@@ -73,14 +77,14 @@ GT_FUNCTION(0x08A39078u, func_08A39078, Word, (Game &game, u32 self, u32 block))
 }
 
 // Vtable store, a call with the member's value at +0x14, release of that member, tail call with this.
-GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<Object_08A3DB0C> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD13B0u);
-        func_08A3D718(game, word(game, self + 0x14u));
+        self->f0 = 0x08CD13B0u;
+        func_08A3D718(game, self->f14.f0);
         release_pair(game, self + 0x14u);
     }
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block)) {
@@ -88,13 +92,13 @@ GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block))
 }
 
 // Call on the member at +0x368, release of the member at +0x360, tail call with this + 0x248.
-GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, Ptr<Object_08AD075C> self)) {
     {
         Frame frame(game, 0x10u);
         func_08B1A3F4(game, self + 0x368u);
         release_pair(game, self + 0x360u);
     }
-    return func_08B0C808(game, self + 0x248u);
+    return func_08B0C808(game, address_of(self->f248));
 }
 
 } // namespace gt::game

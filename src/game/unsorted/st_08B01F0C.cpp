@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B01F0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -15,33 +17,33 @@ using namespace structured;
 // Under the heap lock on 0x08D473C0, reads the record at [a0]+0xD4: when byte +0x29 is set, asks 0x08B09530(record) and
 // 0x08B09530(a1) and, if both answer the same, clears byte +0x28 and answers 1. Otherwise, byte +0x29 still set answers 0;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
-GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
     Frame frame(game, 0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
-    const u32 record = word(game, self) + 0xD4u;
-    if (u8_at(game, record + 0x29u) != 0u) {
-        const u32 first = func_08B09530(game, record);
+    const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
+    if (record->f29 != 0u) {
+        const u32 first = func_08B09530(game, address_of(record->f0));
         const u32 second = func_08B09530(game, key);
         if (first == second) {
-            put8(game, record + 0x28u, 0u);
+            record->f28 = 0u;
             gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
             return 1u;
         }
     }
-    if (u8_at(game, record + 0x29u) != 0u) {
+    if (record->f29 != 0u) {
         gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
         return 0u;
     }
     func_08B09298(game, record, key);
-    put8(game, record + 0x29u, 1u);
-    put8(game, record + 0x28u, 0u);
+    record->f29 = 1u;
+    record->f28 = 0u;
     gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
     return 1u;
 }
 
 // Writes the save of self (a0): copies the file named at self+0xAC to storage in 0x20000-byte chunks, then the 0x40-byte
 // key block. The outcome is left at self+0x278; returns 1 when it is 0 after the key block, else 0.
-GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
     Frame frame(game, 0x50u);
     const u32 save = func_08B1D7F0(game, 0x08CB4BA0u, 0u);
     call_address(game, 0x08C7B218u, {save});
@@ -119,7 +121,8 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, u32 self)) {
     }
 
     const GuestResult both = call_virtual(game, self, 0x24u, {self});
-    const u32 id_low = both.v0, id_high = both.v1;
+    const u32 id_low = both.v0;
+    const u32 id_high = both.v1;
     const u32 key_block = 0x08D47500u;
     if (func_08B136A8(game, key_block, 0u, id_low, id_high) == 0u) {
         put(game, self + 0x278u, 2u);

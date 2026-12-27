@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0892A454 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0893.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
@@ -12,22 +14,22 @@ using namespace structured;
 
 // When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
-GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> self)) {
     Frame frame(game, 0x20u);
-    const u32 field_b0 = word(game, self + 0xB0u);
-    if (field_b0 == 0xFFFFFFFFu && word(game, self + 0xB4u) == field_b0) {
+    const u32 field_b0 = self->fB0;
+    if (field_b0 == 0xFFFFFFFFu && self->fB4 == field_b0) {
         return 0xFFFFFFFFu;
     }
-    const u32 handle = func_089363FC(game);
-    const u32 low = word(game, self + 0xB0u);  // both read again after the call
-    const u32 high = word(game, self + 0xB4u);
+    const Ptr<Object_089364AC> handle = func_089363FC(game);
+    const u32 low = self->fB0;  // both read again after the call
+    const u32 high = self->fB4;
     func_08936584(game, handle, 0u, low, high, frame.at(0u));
     return u8_at(game, frame.at(2u));
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
 // lookup fails or one of the pairs at +0x18..+0x60 is all ones, else whether 0x0892ED70 accepts the object.
-GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, u32 object, u32, u32 id_low, u32 id_high)) {
+GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> object, u32, u32 id_low, u32 id_high)) {
     // {offset in the object, offset in the second record}, in the order they are stored.
     static constexpr u32 kFields[][2] = {
         {0x1Cu, 0x04u}, {0x20u, 0x08u}, {0x24u, 0x0Cu}, {0x28u, 0x28u}, {0x2Cu, 0x2Cu}, {0x30u, 0x58u},
@@ -49,20 +51,20 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, u32 object, u32, u32 
     put(game, saved_low, id_low);
     put(game, saved_high, id_high);
 
-    const u32 holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = func_089363FC(game);
     if (func_089368DC(game, holder, 0u, word(game, saved_low), word(game, saved_high)) == 0u) {
         return 0u;
     }
-    const u32 second_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> second_holder = func_089363FC(game);
     func_08936584(game, second_holder, 0u, word(game, saved_low), word(game, saved_high), first_record);
     if (word(game, first_record + 8u) == 0xFFFFFFFFu && word(game, first_record + 0xCu) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 third_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> third_holder = func_089363FC(game);
     if (func_089368DC(game, third_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu)) == 0u) {
         return 0u;
     }
-    const u32 fourth_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> fourth_holder = func_089363FC(game);
     func_08936584(game, fourth_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu), second_record);
     func_089322CC(game, object);
 
@@ -74,11 +76,11 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, u32 object, u32, u32 
         put(game, frame.at(staged + 4u), word(game, second_record + field + 4u));
         staged += 8u;
     }
-    put(game, object, word(game, first_record));
+    object->f0[0u].f0 = word(game, first_record);
     put(game, object + 4u, word(game, first_record + 4u));
-    put(game, object + 0x18u, word(game, second_record));
-    put(game, object + 8u, word(game, saved_low));
-    put(game, object + 0xCu, word(game, saved_high));
+    object->f0[0u].f8[4u] = word(game, second_record);
+    object->f0[0u].f8[0u] = word(game, saved_low);
+    object->f0[0u].f8[1u] = word(game, saved_high);
     for (const auto &field : kFields) put(game, object + field[0], word(game, second_record + field[1]));
     put(game, object + 0xE8u, 0xFFFFFFFFu);
     put(game, object + 0xECu, 0xFFFFFFFFu);

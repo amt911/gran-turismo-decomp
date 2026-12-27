@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0891.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B1.hpp"
@@ -29,62 +30,62 @@ u32 trunc_word(float value) {
 // then state 3. Any other state: progress 0. Progress is capped at 1, the 0x48-byte table entry
 // (0x08CF22A4 when state[0x228] == 1, else 0x08CF237C, at 0x48 * state[0x224]) is copied to the frame and
 // 0x0891E2A8(output, state, frame, progress) runs; v0 = output.
-GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, u32 output, u32 state, u32 a2)) {
+GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Ptr<Object_0891C6A0> state, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x80u);
     float progress = 0.0f;
-    const u32 mode = word(game, state + 0x21Cu);
+    const u32 mode = state->f21C;
     if (mode == 1u) {
-        if (word(game, state + 0x220u) == 0u) {
-            put8(game, state + 0xC0u, 1u);
-            put(game, state + 0x220u, 1u);
+        if (state->f220 == 0u) {
+            state->fC0 = 1u;
+            state->f220 = 1u;
         }
-        const float elapsed = float_at(game, state + 0x218u);
+        const float elapsed = state->f218;
         progress = (elapsed - 180.0f) / 120.0f;
-        put(game, state + 0x224u, mode);
+        state->f224 = mode;
         if (300.0f <= elapsed) {
-            put(game, state + 0x21Cu, 2u);
-            put(game, state + 0x220u, 0u);
+            state->f21C = 2u;
+            state->f220 = 0u;
         }
     } else if (mode == 2u) {
-        if (word(game, state + 0x220u) == 0u) {
-            put(game, state + 0x220u, 1u);
-            put8(game, state + 0xC0u, 1u);
+        if (state->f220 == 0u) {
+            state->f220 = 1u;
+            state->fC0 = 1u;
         }
-        const float elapsed = float_at(game, state + 0x218u);
+        const float elapsed = state->f218;
         progress = (elapsed - 300.0f) / 180.0f;
-        put(game, state + 0x224u, mode);
+        state->f224 = mode;
         if (480.0f <= elapsed) {
-            func_089281E4(game, word(game, state + 0x1E0u), 3u);
-            put(game, state + 0x220u, 0u);
-            put(game, state + 0x21Cu, word(game, state + 0x21Cu) + 1u);
+            func_089281E4(game, state->f1E0, 3u);
+            state->f220 = 0u;
+            state->f21C += 1u;
         }
     } else if (mode != 0u) {
         progress = 0.0f;
     } else {
-        const float elapsed = float_at(game, state + 0x218u);
-        const s32 pending = signed_of(word(game, state + 0x224u));
+        const float elapsed = state->f218;
+        const s32 pending = signed_of(state->f224);
         progress = elapsed / 180.0f;
         if (pending < 0) {
-            put(game, state + 0x224u, 0u);
+            state->f224 = 0u;
             const u32 seed = func_08B1ED60(game, 0x08CF28A8u);
             float drawn = func_08B1EFF8(game, seed);
             drawn = drawn + drawn;
             const u32 truncated = trunc_word(drawn);
-            put(game, state + 0x228u, truncated);
+            state->f228 = truncated;
             if (flag != 0u) {
-                put(game, state + 0x228u, 1u);
+                state->f228 = 1u;
             }
         }
-        put(game, state + 0x224u, 0u);
+        state->f224 = 0u;
         if (180.0f <= elapsed) {
-            put(game, state + 0x220u, 0u);
-            put(game, state + 0x21Cu, word(game, state + 0x21Cu) + 1u);
+            state->f220 = 0u;
+            state->f21C += 1u;
         }
     }
     if (1.0f < progress) progress = 1.0f;
-    const u32 table = word(game, state + 0x228u) == 1u ? 0x08CF22A4u : 0x08CF237Cu;
-    const u32 entry = table + word(game, state + 0x224u) * 0x48u;
+    const u32 table = state->f228 == 1u ? 0x08CF22A4u : 0x08CF237Cu;
+    const u32 entry = table + state->f224 * 0x48u;
     const u32 buffer = frame.at(0u);
     for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(game, buffer + offset, word(game, entry + offset));
     func_0891E2A8(game, output, state, buffer, progress);

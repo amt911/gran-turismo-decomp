@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AB.hpp"
@@ -138,81 +139,81 @@ GT_FUNCTION(0x08843838u, func_08843838, Void, (Game &game, u32, u32 a1, u32 coun
     store_answer_in_record(game, a1, count, list, 0x3Cu, 0x7Cu, false);
 }
 
-GT_FUNCTION(0x08AB7EC4u, func_08AB7EC4, Word, (Game &game, u32 table, u32 key)) {
+GT_FUNCTION(0x08AB7EC4u, func_08AB7EC4, Word, (Game &game, Ptr<Object_08AB7EC4> table, Ptr<u8> key)) {
     return find_record_member(game, table, key, 0x80u);
 }
 
-GT_FUNCTION(0x08AB7F5Cu, func_08AB7F5C, Word, (Game &game, u32 table, u32 key)) {
+GT_FUNCTION(0x08AB7F5Cu, func_08AB7F5C, Word, (Game &game, Ptr<Object_08AB7EC4> table, Ptr<u8> key)) {
     return find_record_member(game, table, key, 0xA0u);
 }
 
-GT_FUNCTION(0x08B8C4A8u, func_08B8C4A8, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08B8C4A8u, func_08B8C4A8, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
 // func_08B8C4A8 with other constants:
-GT_FUNCTION(0x08BEB1D0u, func_08BEB1D0, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08BEB1D0u, func_08BEB1D0, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08BF0418u, func_08BF0418, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08BF0418u, func_08BF0418, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08BF2794u, func_08BF2794, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08BF2794u, func_08BF2794, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
 // func_08B8C4A8 with other constants:
-GT_FUNCTION(0x08BFC708u, func_08BFC708, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08BFC708u, func_08BFC708, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
 // Scaled member call then tail call (see call_member_scaled_then_tail).
-GT_FUNCTION(0x08BFFE28u, func_08BFFE28, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08BFFE28u, func_08BFFE28, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C03D38u, func_08C03D38, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C03D38u, func_08C03D38, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C05A68u, func_08C05A68, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C05A68u, func_08C05A68, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C0780Cu, func_08C0780C, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C0780Cu, func_08C0780C, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C08A9Cu, func_08C08A9C, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C08A9Cu, func_08C08A9C, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C0A2FCu, func_08C0A2FC, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C0A2FCu, func_08C0A2FC, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
 // Scaled member call then tail call, as 0x08BFFE28 (see call_member_scaled_then_tail).
-GT_FUNCTION(0x08C0B5DCu, func_08C0B5DC, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C0B5DCu, func_08C0B5DC, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C1015Cu, func_08C1015C, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C1015Cu, func_08C1015C, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
-GT_FUNCTION(0x08C13590u, func_08C13590, Word, (Game &game, u32 self, u32 base, float scale)) {
+GT_FUNCTION(0x08C13590u, func_08C13590, Word, (Game &game, Ptr<Object_08B8C4A8> self, u32 base, float scale)) {
     return call_member_scaled_then_tail(game, self, base, scale);
 }
 
 // Builds the chain of objects at a0 (see build_chain).
-GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3)) {
+GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, Ptr<u8> second_arg, u32 a3)) {
     return build_chain(game, object, first_arg, second_arg, a3);
 }
 
 // As 0x08C5DCF8 (same code, another copy in the binary).
-GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3)) {
+GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, Ptr<u8> second_arg, u32 a3)) {
     return build_chain(game, object, first_arg, second_arg, a3);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08C2.hpp"
@@ -67,12 +68,12 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
 } // namespace
 
 // Adds the fixed message to the keyed list at self + 0x3C, using the key at key_pointer.
-GT_FUNCTION(0x08A8CA60u, func_08A8CA60, Word, (Game &game, u32 self, u32 key_pointer)) {
+GT_FUNCTION(0x08A8CA60u, func_08A8CA60, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
     return add_to_keyed_list(game, self, key_pointer, 0x3Cu, 0x08CB1D14u);
 }
 
 // Adds the fixed message to the keyed list at self + 0x34, using the key at key_pointer.
-GT_FUNCTION(0x08A8CBA8u, func_08A8CBA8, Word, (Game &game, u32 self, u32 key_pointer)) {
+GT_FUNCTION(0x08A8CBA8u, func_08A8CBA8, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
     return add_to_keyed_list(game, self, key_pointer, 0x34u, 0x08CB1D38u);
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08C3.hpp"
@@ -38,26 +40,26 @@ static u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, bool key_f
 
 // For a record of kind 0xC with its flag set: finds the used slot keyed by the record's id in the table at self+0x454, stores what
 // the object's method 0x90 gives in that slot's entry and hands both to func_08B43554.
-GT_FUNCTION(0x08B436DCu, func_08B436DC, Void, (Game &game, u32 self, u32, u32, u32 record, u32 kind, u32, u32, u32)) {
+GT_FUNCTION(0x08B436DCu, func_08B436DC, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B436DC_3> record, u32 kind, u32, u32, u32)) {
     Frame frame(game, 0x10u);
-    if (kind != 0xCu || u8_at(game, record + 0xAu) == 0u) return;
-    const u32 table = self + 0x454u;
-    const u32 count = word(game, table + 0x480u);
+    if (kind != 0xCu || record->fA == 0u) return;
+    const Ptr<Object_08B4173C_table> table = address_of(self->f454);
+    const u32 count = table->f480;
     if (count == 0u) return;
-    const u32 wanted = static_cast<u32>(s16_at(game, record + 8u));
+    const u32 wanted = static_cast<u32>(record->f8);
     u32 index = 0u;
-    while (u8_at(game, table + 0x400u + index) == 0u || word(game, table + 0x200u + index * 4u) != wanted) {
+    while (table->f400[index] == 0u || table->f200[index] != wanted) {
         index += 1u;
         if (count == index) return;
     }
     if (static_cast<s32>(index) < 0) return;
-    const u32 slot = word(game, table + (index << 2));
+    const Ptr<Object_08B436DC_slot> slot = table->f0[index];
     if (slot == 0u) return;
-    const u32 entry = word(game, slot);
+    const Ptr<Object_08B436DC_entry> entry = slot->f0;
     if (entry == 0u) return;
     const u32 produced = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(call_virtual(game, self, 0x90u, {self}).v0)));
-    const u32 id = static_cast<u32>(s16_at(game, entry));
-    put16(game, entry + 0x16u, produced);
+    const u32 id = static_cast<u32>(entry->f0);
+    entry->f16 = produced;
     frame.close();
     func_08B43554(game, self, id, produced);
 }
@@ -77,14 +79,14 @@ GT_FUNCTION(0x08C40CF8u, func_08C40CF8, Word, (Game &game, u32 begin, u32 end, u
 }
 
 // Upper bound of the string key at `key_at` in the records [begin, end).
-GT_FUNCTION(0x08C4230Cu, func_08C4230C, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
+GT_FUNCTION(0x08C4230Cu, func_08C4230C, Word, (Game &game, u32 begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, u32 comparator)) {
     Frame frame(game, 0x30u);
     put8(game, frame.at(0u), comparator);
     return search_records(game, begin, end, key_at, true);
 }
 
 // Lower bound of the string key at `key_at` in the records [begin, end).
-GT_FUNCTION(0x08C42398u, func_08C42398, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
+GT_FUNCTION(0x08C42398u, func_08C42398, Word, (Game &game, Ptr<Object_08C42398> begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, Ptr<u8> comparator)) {
     Frame frame(game, 0x30u);
     put8(game, frame.at(0u), comparator);
     return search_records(game, begin, end, key_at, false);

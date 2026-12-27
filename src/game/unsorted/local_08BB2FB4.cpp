@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BB.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 
@@ -49,23 +50,23 @@ void drop_record_field(Game &game, u32 field, u32 key_slot) {
 
 // The teardown of a container `self`: empties its tree (+4..+0x14) and the range at +0x18, then drops the shared records
 // at +0x28, +0x24 and +0x2C (the one at +0x28 is also freed first when its count is already 0). Last +0x30 = 0.
-GT_FUNCTION(0x08BB2FB4u, func_08BB2FB4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB2FB4u, func_08BB2FB4, Void, (Game &game, Ptr<Object_08BB2CFC> self)) {
     Frame frame(game, 0x30u);
-    const u32 header = self + 4u;
+    const Ptr<Object_08BB295C> header = address_of(self->f4);
     func_08BB295C(game, word(game, self + 0xCu), header, 0x08BB1B08u);
     func_08BB2CFC(game, self, word(game, self + 8u));
     put(game, self + 0x10u, header);
     put(game, self + 0xCu, header);
     put(game, self + 8u, 0u);
-    put(game, self + 0x14u, 0u);
-    func_08BB27BC(game, word(game, self + 0x18u), word(game, self + 0x1Cu), 0x08BB1B08u);
-    func_08BB2B00(game, self + 0x18u, word(game, self + 0x18u), word(game, self + 0x1Cu));
-    const u32 record = word(game, self + 0x28u);
-    if (record != 0u && word(game, record + 0x10u) == 0u) free_record(game, record, frame.at(0u));
+    self->f4.f10 = 0u;
+    func_08BB27BC(game, word(game, self + 0x18u), self->f18.f4, 0x08BB1B08u);
+    func_08BB2B00(game, address_of(self->f18), word(game, self + 0x18u), self->f18.f4);
+    const Ptr<Object_08BB2FB4_record> record = self->f28;
+    if (record != 0u && record->f10 == 0u) free_record(game, record, frame.at(0u));
     drop_record_field(game, self + 0x28u, frame.at(0u));
     drop_record_field(game, self + 0x24u, frame.at(0u));
     drop_record_field(game, self + 0x2Cu, frame.at(0u));
-    put(game, self + 0x30u, 0u);
+    self->f30 = 0u;
 }
 
 } // namespace gt::game

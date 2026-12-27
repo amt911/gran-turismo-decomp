@@ -1,5 +1,6 @@
 // STStructure: the scripts' typed record layouts (GT's save data and records are STStructure
 // instances; names from GT's registrations, config/symbol_addrs.txt).
+#include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08C1.hpp"
@@ -22,7 +23,7 @@ constexpr u32 kToSymbol = 0x5Cu;  // symbol toSymbol(this) (into a 16-byte symbo
 
 // STStructure.define(name, type) / define(name, type, count): adds a member (an array of `count`).
 // `self` is the structure's holder, `argc` / `argv` the script's arguments.
-GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_08A53814_3> argv)) {
     if (argc != 2u && argc != 3u) return;
     const bool array = argc == 3u;
     Frame frame(game, 0x40u);
@@ -31,17 +32,17 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
     const u32 symbol = frame.at(array ? 0x0u : 0x8u);
     func_08A52A18(game, type, argv + 4u);
     func_08A5334C(game, structure_holder, self);
-    const u32 structure = word(game, structure_holder);
+    const Ptr<Object_0881B068> structure = word(game, structure_holder);
     if (structure == 0u) {
         gt_core_null_object_check(game);
     }
-    const u32 name = word(game, argv);
+    const u32 name = argv->f0;
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {symbol, name});
     if (!array) {
         func_08C1D7A4(game, structure, symbol, type);
     } else {
-        const u32 count_object = word(game, argv + 8u);
+        const u32 count_object = argv->f8;
         if (count_object == 0u) gt_core_null_object_check(game);
         const u32 count = call_virtual(game, count_object, natives::kToInt, {count_object}).v0;
         func_08A535A4(game, structure, symbol, type, count, 0u);

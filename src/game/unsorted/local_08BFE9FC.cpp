@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C1.hpp"
@@ -51,23 +52,23 @@ static u64 tree_find_or_insert(Game &game, u32 tree, u32 key, u32 (*insert)(Game
 } // namespace
 
 // Find-or-insert of `key` in `tree`, inserting with func_08BFE92C.
-GT_FUNCTION(0x08BFE9FCu, func_08BFE9FC, DoubleWord, (Game &game, u32 tree, u32 key)) {
-    return tree_find_or_insert(game, tree, key, func_08BFE92C);
+GT_FUNCTION(0x08BFE9FCu, func_08BFE9FC, DoubleWord, (Game &game, Ptr<Object_08BFE9FC> tree, u32 key)) {
+    return tree_find_or_insert(game, tree, key, with_words<func_08BFE92C>);
 }
 
 // Find-or-insert of `key` in `tree`, inserting with func_08BFE808.
 GT_FUNCTION(0x08BFEAD4u, func_08BFEAD4, DoubleWord, (Game &game, u32 tree, u32 key)) {
-    return tree_find_or_insert(game, tree, key, func_08BFE808);
+    return tree_find_or_insert(game, tree, key, with_words<func_08BFE808>);
 }
 
 // Find-or-insert of `key` in `tree`, inserting with func_08C1D2DC.
 GT_FUNCTION(0x08C1D458u, func_08C1D458, DoubleWord, (Game &game, u32 tree, u32 key)) {
-    return tree_find_or_insert(game, tree, key, func_08C1D2DC);
+    return tree_find_or_insert(game, tree, key, with_words<func_08C1D2DC>);
 }
 
 // Find-or-insert of `key` in `tree`, inserting with func_08C35280.
 GT_FUNCTION(0x08C35350u, func_08C35350, DoubleWord, (Game &game, u32 tree, u32 key)) {
-    return tree_find_or_insert(game, tree, key, func_08C35280);
+    return tree_find_or_insert(game, tree, key, with_words<func_08C35280>);
 }
 
 } // namespace gt::game

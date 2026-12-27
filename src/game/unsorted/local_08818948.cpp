@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A2.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
@@ -74,7 +76,7 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 holder_ref, u32 vtable_off
 
 } // namespace
 
-GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32 count, u32 holder_ref)) {
+GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32 count, Ptr<Object_08818948_2> holder_ref)) {
     return counted_range(game, out, count, holder_ref, true);
 }
 
@@ -82,7 +84,7 @@ GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32
 // any selector other than 1 answers 1, and 1 releases the holder's object: its virtual +0xC writes into sp + 4,
 // 0x08A4D2F0(0x08CF68E8, sp[1]) runs, and the block at sp[1] (reported through 0x08A5BB7C(0x08CAA480) when the holder is
 // null) is freed through 0x08B60804(-1) and 0x08B8542C unless it is the shared empty 0x08D74FD0 or 0x08B60804 answers > 0.
-GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, u32 which, u32 a2)) {
+GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> a2)) {
     Frame frame(game, 0x20u);
     if (which == 0u) {
         func_08A4D2F0(game, word(game, 0x08CF68E8u), which);
@@ -91,9 +93,9 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
     if (which != 1u) {
         return;
     }
-    const u32 object = word(game, a2);
+    const Ptr<Object_08A1F520_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, word(game, word(game, object) + 0xCu), {frame.at(4u), object});
+    call_pointer(game, object->f0->fC, {frame.at(4u), object});
     func_08A4D2F0(game, word(game, 0x08CF68E8u), word(game, frame.at(4u)));
     own_release_block(game, word(game, frame.at(4u)), frame.at(0u));
 }
@@ -101,28 +103,28 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
 // 0x08A24C50 (a0 = object): 0x08A237A8 runs, the blocks behind the pointers at +0x68 and +0x64 are released (the first
 // with sp + 1 as the release argument, the second with sp), and the two members at +0x34 and +0x10 plus the object go
 // through 0x08AB9194 / 0x08AB9194 / 0x08AB9118.
-GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     Frame frame(game, 0x20u);
     func_08A237A8(game, self);
-    own_release_block(game, word(game, self + 0x68u), frame.at(1u));
-    own_release_block(game, word(game, self + 0x64u), frame.at(0u));
-    func_08AB9194(game, self + 0x34u);
-    func_08AB9194(game, self + 0x10u);
+    own_release_block(game, self->f68.f0, frame.at(1u));
+    own_release_block(game, self->f64.f0, frame.at(0u));
+    func_08AB9194(game, address_of(self->f34));
+    func_08AB9194(game, address_of(self->f10));
     func_08AB9118(game);
 }
 
-GT_FUNCTION(0x08A737ECu, func_08A737EC, Word, (Game &game, u32 self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A737ECu, func_08A737EC, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x38u, 0x08CB0BA8u, Field::SignedHalf);
 }
 
-GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, u32 self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x34u, 0x08CB21E8u, Field::SignedByte);
 }
 
 // 0x08A9FDA0 (a0 = object, a1 = an optional argument): a null argument comes from the word at +4 of the holder at
 // 0x08CF6FDC; 0x08B85EB8(sp + 4, argument, sp + 1) builds a record, 0x08A6D2D4(sp + 8, sp + 4) copies it,
 // 0x08A76ABC(a0, sp + 8) assigns it, 0x08A5B9EC(sp + 8) releases it and the block at sp + 4 is released. v0 = a0.
-GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, Ptr<u8> argument_value)) {
     Frame frame(game, 0x20u);
     if (argument_value == 0u) argument_value = word(game, word(game, 0x08CF6FDCu) + 4u);
     func_08B85EB8(game, frame.at(4u), argument_value, frame.at(1u));

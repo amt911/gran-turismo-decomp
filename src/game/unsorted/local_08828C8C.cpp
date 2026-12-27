@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -35,7 +36,7 @@ void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, 
 
 } // namespace
 
-GT_FUNCTION(0x08828C8Cu, MRaceOperator_with_ghost, Void, (Game &game, u32 out, u32 a1, u32 a2, u32 source)) {
+GT_FUNCTION(0x08828C8Cu, MRaceOperator_with_ghost, Void, (Game &game, u32 out, u32 a1, u32 a2, Ptr<Object_08828C8C_3> source)) {
     property_pair(game, out, a1, a2, source, 0x0885BC9Cu, 0x0885BC90u);
 }
 

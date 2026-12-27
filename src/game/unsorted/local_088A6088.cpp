@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08AB.hpp"
@@ -39,7 +40,7 @@ GT_FUNCTION(0x088A6184u, func_088A6184, Word, (Game &game, u32 a0)) {
     return func_08936268(game, selected_record(game, a0));
 }
 
-GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, Ptr<Object_08A70D40> a0)) {
     u32 answer = 0u;
     {
       Frame frame(game, 0x10u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B503EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -20,7 +21,7 @@ using namespace st_08B503EC;
 
 // Evaluates 0x08B503AC(index, a, b, d) for the two indices (a1, a2): a tail call when their sum is even, else the call
 // with the float result negated.
-GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, u32 a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, Ptr<float> a0, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
         return func_08B503AC(game, a0, index_a, index_b);
     }
@@ -30,7 +31,7 @@ GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, u32 a0, u32 index_a,
 }
 
 // Same as 0x08B503EC with worker 0x08B504F4.
-GT_FUNCTION(0x08B50660u, func_08B50660, Float, (Game &game, u32 a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B50660u, func_08B50660, Float, (Game &game, Ptr<u32> a0, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
         return func_08B504F4(game, a0, index_a, index_b);
     }
@@ -40,7 +41,7 @@ GT_FUNCTION(0x08B50660u, func_08B50660, Float, (Game &game, u32 a0, u32 index_a,
 }
 
 // Same as 0x08B503EC with worker 0x08B507FC.
-GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, u32 a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, Ptr<u32> a0, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
         return func_08B507FC(game, a0, index_a, index_b);
     }
@@ -50,8 +51,8 @@ GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, u32 a0, u32 index_a,
 }
 
 // Classifies the 16-bit value at a1: 0x3C00 -> 3, 0x003C -> 2, 0xFEFF -> 2, 0xFFFE -> 3, anything else -> 1.
-GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, u32, u32 a1)) {
-    const u32 value = u16_at(game, a1);
+GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, Ptr<Object_08B51508>, Ptr<u16> a1)) {
+    const u32 value = *a1;
     if (value == 0x3C00u) {
         return 3u;
     }
@@ -65,9 +66,9 @@ GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, u32, u32 a1)) {
 }
 
 // Calls 0x08B52148 with the word at object+0xC20 and 0x3E; returns its result.
-GT_FUNCTION(0x08B51754u, func_08B51754, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B51754u, func_08B51754, Word, (Game &game, Ptr<Object_08B51508> object)) {
     Frame frame(game, 0x10u);
-    return func_08B52148(game, word(game, object + 0xC20u), 0x3Eu);
+    return func_08B52148(game, object->fC20, 0x3Eu);
 }
 
 // Tail call to 0x08B51898(1, 0xFFFF).
@@ -83,36 +84,36 @@ GT_FUNCTION(0x08B518E8u, func_08B518E8, Word, (Game &game)) {
 // Runs the token loop over state[0xC20] (a0): returns 1 unless state[0x14] == 1; reports text between '<' tokens to
 // state[0xC], dispatches '!' to 0x08B51774, '?' to 0x08B51754 and other tokens to 0x08B51BF8 (depth +-1, 0 -> 5) plus
 // 0x08B518F4; codes 0 (no token), 2 (no token after '<'), 3, 4, 5 as noted.
-GT_FUNCTION(0x08B51D60u, func_08B51D60, Word, (Game &game, u32 state)) {
+GT_FUNCTION(0x08B51D60u, func_08B51D60, Word, (Game &game, Ptr<Object_08B51508> state)) {
     Frame frame(game, 0x20u);
-    if (word(game, state + 0x14u) != 1u) {
+    if (state->f14 != 1u) {
         return 1u;
     }
     u32 fresh = 1u;
     u32 position = 0u;
     s32 depth = 0;
     for (;;) {
-        const u32 token = func_08B51F38(game, word(game, state + 0xC20u));
+        const Ptr<Object_08B51D60_token> token = func_08B51F38(game, state->fC20);
         if (token == 0u) {
             return 0u;
         }
-        const u32 text = word(game, state + 0xC20u);
-        const u32 last = word(game, text + 0x20u) - 1u;
+        const Ptr<Object_08B51EE8> text = state->fC20;
+        const u32 last = text->f20 - 1u;
         s32 kind = 0;
-        if (u8_at(game, token + 0xCu) != 0u) kind = s8_at(game, token + 0x04u);
+        if (token->fC != 0u) kind = token->f4;
         if (fresh != 0u) position = last;
         fresh = 0u;
         if (kind != 0x3C) continue;
         if (depth > 0 && position != last) {
-            const u32 callback = word(game, state + 0xCu);
-            if (callback != 0u) call_pointer(game, callback, {word(game, state + 0x10u), position, last - position});
+            const u32 callback = state->fC;
+            if (callback != 0u) call_pointer(game, callback, {state->f10, position, last - position});
         }
-        const u32 next = func_08B51F38(game, word(game, state + 0xC20u));
+        const Ptr<Object_08B51D60_next> next = func_08B51F38(game, state->fC20);
         if (next == 0u) {
             return 2u;
         }
         s32 next_kind = 0;
-        if (u8_at(game, next + 0xCu) != 0u) next_kind = s8_at(game, next + 0x04u);
+        if (next->fC != 0u) next_kind = next->f4;
         if (next_kind == 0x21) {
             if (func_08B51774(game, state) == 0u) {
                 return 4u;

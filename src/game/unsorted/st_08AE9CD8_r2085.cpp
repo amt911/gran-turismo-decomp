@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AE9CD8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
@@ -14,21 +15,21 @@ using namespace structured;
 
 // Copies the text a0 into a1 (limit a2), skipping leading characters accepted by the set t0 and stopping at one accepted
 // by t1 or a3, then trims trailing characters of set t0 from the copy. Returns the source past the next run of set t0.
-GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, u32 source, u32 dest, u32 limit, u32 end_set, u32 skip_set, u32 abort_set)) {
+GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s8> dest, u32 limit, Ptr<u8> end_set, Ptr<u8> skip_set, Ptr<u8> abort_set)) {
     Frame frame(game, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
-    const auto in_set = [&](u32 set, s32 character) {
+    const auto in_set = [&](Ptr<u8> set, s32 character) {
         return func_08B7BA50(game, set, static_cast<u32>(character)) != 0u;
     };
-    s32 c = s8_at(game, source);
+    s32 c = *source;
     while (c != 0) {
         if (!in_set(skip_set, c)) {
-            c = s8_at(game, source);
+            c = *source;
             break;
         }
         ++source;
-        c = s8_at(game, source);
+        c = *source;
     }
     u32 out = dest;
     s32 written = 0;
@@ -39,8 +40,8 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, u32 source, u32 dest,
                 source = 0x08C91D1Cu;
                 break;
             }
-            if (in_set(end_set, s8_at(game, source))) {
-                source += 1u;
+            if (in_set(end_set, *source)) {
+                ++source;
                 break;
             }
             bool copy = false;
@@ -49,37 +50,37 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, u32 source, u32 dest,
                 ++written;
             }
             if (copy) {
-                const u32 lead = u8_at(game, source);
+                const u32 lead = u8(*source);
                 if (static_cast<s8>(lead) < 0) {
-                    put8(game, out, lead);
+                    *Ptr<s8>{out} = lead;
                     ++out;
                     ++source;
                 }
-                put8(game, out, u8_at(game, source));
+                *Ptr<s8>{out} = u8(*source);
                 ++out;
                 ++source;
             } else {
-                source += s8_at(game, source) < 0 ? 2u : 1u;
+                source += *source < 0 ? 2u : 1u;
             }
-            c = s8_at(game, source);
+            c = *source;
         } while (c != 0);
     }
     if (dest != 0u) {
-        put8(game, out, 0u);
-        u32 keep = dest;
-        if (s8_at(game, dest) != 0) {
-            u32 cursor = dest;
+        *Ptr<s8>{out} = 0u;
+        Ptr<s8> keep = dest;
+        if (*dest != 0) {
+            Ptr<s8> cursor = dest;
             do {
-                const bool trimmed = in_set(skip_set, s8_at(game, cursor));
-                const u32 next = cursor + (s8_at(game, cursor) < 0 ? 2u : 1u);
+                const bool trimmed = in_set(skip_set, *cursor);
+                const Ptr<s8> next = cursor + (*cursor < 0 ? 2u : 1u);
                 if (!trimmed) keep = cursor;
                 cursor = next;
-            } while (s8_at(game, cursor) != 0);
+            } while (*cursor != 0);
         }
-        put8(game, keep + 1u, 0u);
+        keep[1u] = 0u;
     }
     for (;;) {
-        c = s8_at(game, source);
+        c = *source;
         if (c == 0 || !in_set(skip_set, c)) break;
         ++source;
     }
@@ -89,27 +90,27 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, u32 source, u32 dest,
 // Services the subsystem records under the lock G+0x49C: handles each record's flags (0x1800, 0x3C0, 0x400, bit 1
 // mode machine, bit 5), steps the counter, releases the lock, gets a mask (0x08B83C2C when b, else 0x08B83C84),
 // clears byte +0 of the selected records and returns 0.
-GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, u32 a, u32 b)) {
-    constexpr u32 g = 0x08D41AD0u;
+GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> a, u32 b)) {
+    constexpr Ptr<Object_08AEC210_g> g = 0x08D41AD0u;
     Frame frame(game, 0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     put(game, frame.at(0x0u), a);
     put(game, frame.at(0x4u), b);
-    call_address(game, 0x08C7AA20u, {word(game, g + 0x49Cu), 1u, 0u});
-    const s32 total = static_cast<s32>(word(game, g + 0x4B4u));
+    call_address(game, 0x08C7AA20u, {g->f49C, 1u, 0u});
+    const s32 total = static_cast<s32>(g->f4B4);
     if (total > 0) {
         u32 index = 0u;
         u32 offset = 0u;
         do {
-            const u32 record = word(game, g + 0x4B0u) + offset;
-            u32 flags = word(game, record + 0x38u);
+            const Ptr<Object_08AEC210_record> record = g->f4B0 + offset;
+            u32 flags = record->f38.f0;
             if (flags != 0u) {
-                const u32 state = record + 0x38u;
-                put(game, record + 0x38u, 0u);
+                const Ptr<Object_08AEC210_state> state = address_of(record->f38);
+                record->f38.f0 = 0u;
                 if ((flags & 0x1800u) != 0u) {
-                    u32 low = word(game, state + 0x2Cu);
-                    u32 high = word(game, state + 0x30u);
+                    u32 low = state->f2C;
+                    u32 high = state->f30;
                     if ((low | high) == 0u) {
                         low = 0x80FFu;
                         high = 0x9FC3u;
@@ -117,79 +118,79 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, u32 a, u32 b)) {
                     func_08B8421C(game, index, low, high);
                 }
                 if ((flags & 0x3C0u) != 0u) {
-                    func_08B83F40(game, index, word(game, state + 0x18u), word(game, state + 0x1Cu), word(game, state + 0x20u), word(game, state + 0x24u));
+                    func_08B83F40(game, index, state->f18, state->f1C, state->f20, state->f24);
                 }
-                if ((flags & 0x400u) != 0u) func_08B83FA4(game, index, word(game, state + 0x28u));
+                if ((flags & 0x400u) != 0u) func_08B83FA4(game, index, state->f28);
                 if ((flags & 2u) != 0u) {
-                    const u32 mode = word(game, state + 4u);
+                    const u32 mode = state->f4;
                     if (mode == 1u) {
-                        if (s8_at(game, record + 1u) != 0) {
+                        if (record->f1 != 0) {
                             func_08B83E60(game, index, 0u);
-                            put8(game, record + 1u, 0u);
+                            record->f1 = 0u;
                         }
-                        if (s8_at(game, record) != 0) func_08B83E24(game, index);
-                        func_08B840AC(game, index, word(game, state + 0x10u));
+                        if (record->f0 != 0) func_08B83E24(game, index);
+                        func_08B840AC(game, index, state->f10);
                         if (static_cast<s32>(func_08B83DE8(game, index)) < 0) {
                             func_08B83E24(game, index);
                             func_08B83DE8(game, index);
                         }
-                        put8(game, record, mode);
+                        record->f0 = mode;
                     } else if (static_cast<s32>(mode) < 2) {
                         if (mode == 0u) {
-                            if (s8_at(game, record + 1u) != 0) {
+                            if (record->f1 != 0) {
                                 func_08B83E60(game, index, 0u);
-                                put8(game, record + 1u, 0u);
+                                record->f1 = 0u;
                             }
-                            if (s8_at(game, record) != 0) func_08B83E24(game, index);
-                            func_08B83FF4(game, index, word(game, state + 8u), word(game, state + 0xCu), 1u);
+                            if (record->f0 != 0) func_08B83E24(game, index);
+                            func_08B83FF4(game, index, state->f8, state->fC, 1u);
                             if (static_cast<s32>(func_08B83DE8(game, index)) < 0) {
                                 func_08B83E24(game, index);
                                 func_08B83DE8(game, index);
                             }
-                            put8(game, record, 1u);
+                            record->f0 = 1u;
                         }
                     } else if (mode == 2u) {
                         flags &= ~0x20u;
-                        if (s8_at(game, record + 1u) != 0) {
+                        if (record->f1 != 0) {
                             func_08B83F40(game, index, 0u, 0u, 0u, 0u);
                             func_08B83E60(game, index, 0u);
-                            put8(game, record + 1u, 0u);
+                            record->f1 = 0u;
                             func_08B83E24(game, index);
-                            put8(game, record, 0u);
+                            record->f0 = 0u;
                         } else {
                             func_08B83E24(game, index);
                         }
                     } else if (mode == 3u) {
                         flags &= ~0x20u;
-                        if (s8_at(game, record + 1u) != 0) {
+                        if (record->f1 != 0) {
                             func_08B83F40(game, index, 0u, 0u, 0u, 0u);
                             func_08B83E60(game, index, 0u);
-                            put8(game, record + 1u, 0u);
+                            record->f1 = 0u;
                             func_08B83E24(game, index);
-                            put8(game, record, 0u);
+                            record->f0 = 0u;
                         } else {
                             func_08B8421C(game, index, 0x80FFu, 0x9FE6u);
                             func_08B83E24(game, index);
-                            put8(game, record, 0u);
+                            record->f0 = 0u;
                         }
                     }
                 }
                 if ((flags & 0x20u) != 0u) {
-                    const u32 value = word(game, state + 0x14u);
-                    if (static_cast<u32>(s8_at(game, record + 1u)) != value) {
+                    const u32 value = state->f14;
+                    if (static_cast<u32>(record->f1) != value) {
                         func_08B83E60(game, index, value);
-                        put8(game, record + 1u, value);
+                        record->f1 = value;
                     }
                 }
             }
             ++index;
             offset += 0x6Cu;
-        } while (static_cast<s32>(index) < static_cast<s32>(word(game, g + 0x4B4u)));
+        } while (static_cast<s32>(index) < static_cast<s32>(g->f4B4));
     }
-    const u32 counter = word(game, g + 0x4BCu);
-    put(game, g + 0x4BCu, counter + 1u);
-    put(game, g + 0x4C0u, counter);
-    call_address(game, 0x08C7AA08u, {word(game, g + 0x49Cu), 1u, counter});
+    const u32 counter = g->f4BC;
+    g->f4BC = counter + 1u;
+    g->f4C0 = counter;
+    call_address(game, 0x08C7AA08u, {g->f49C, 1u, counter});
     u32 mask;
     if (word(game, frame.at(0x4u)) != 0u) {
         mask = func_08B83C2C(game, word(game, frame.at(0x0u)));
@@ -203,17 +204,17 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, u32 a, u32 b)) {
         }
     }
     const u32 bits = func_08B84270(game);
-    const s32 count = static_cast<s32>(word(game, g + 0x4B4u));
+    const s32 count = static_cast<s32>(g->f4B4);
     if (count <= 0) {
         return;
     }
     u32 index = 0u;
     u32 offset = 0u;
     do {
-        if (((bits >> (index & 31u)) & 1u) != 0u) put8(game, word(game, g + 0x4B0u) + offset, 0u);
+        if (((bits >> (index & 31u)) & 1u) != 0u) g->f4B0[offset] = 0u;
         ++index;
         offset += 0x6Cu;
-    } while (static_cast<s32>(index) < static_cast<s32>(word(game, g + 0x4B4u)));
+    } while (static_cast<s32>(index) < static_cast<s32>(g->f4B4));
 }
 
 } // namespace gt::game

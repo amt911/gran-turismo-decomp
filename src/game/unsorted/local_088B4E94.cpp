@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -53,19 +54,19 @@ GT_FUNCTION(0x088C3548u, func_088C3548, Void, (Game &game)) {
 
 // Compares the string at self+0x14 with the string that the value's method +0xC gives (length word at -0xC), and stores in `out`
 // a bool object: true when self's string is less than the other. `holder` points to the value object.
-GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, u32 self, u32 out, u32 context, u32 holder)) {
+GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> self, u32 out, u32 context, Ptr<Object_08A6DB54_3> holder)) {
     Frame frame(game, 0x40u);
-    const u32 member = word(game, holder);
+    const u32 member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
     call_virtual(game, member, 0xCu, {frame.at(4u), member, context, holder});
-    const u32 other = word(game, frame.at(4u));
-    const u32 own = word(game, self + 0x14u);
+    const Ptr<Object_08838DA8_1> other = word(game, frame.at(4u));
+    const Ptr<Object_08838DA8_1> own = self->f14;
     const u32 own_length = word(game, own - 0xCu);
     put(game, frame.at(0xCu), own_length);
     const u32 other_length = word(game, other - 0xCu);
-    const u32 shorter = other_length < own_length ? frame.at(0x10u) : frame.at(0xCu);
+    const Ptr<Object_08A6DB54_shorter> shorter = other_length < own_length ? frame.at(0x10u) : frame.at(0xCu);
     put(game, frame.at(0x10u), other_length);
-    const u32 answer = gt_libc_memcmp(game, own, other, word(game, shorter));
+    const u32 answer = gt_libc_memcmp(game, own, other, shorter->f0);
     const u32 order = answer != 0u ? answer : own_length - other_length;
     adhoc_new_bool_object(game, frame.at(8u), ~order >> 31);
     if (out != frame.at(8u)) gt_core_holder_reset(game, out, word(game, frame.at(8u)));

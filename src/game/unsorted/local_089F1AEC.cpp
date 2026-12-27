@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0898.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089F.hpp"
@@ -20,15 +25,15 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 
 // Fills four 4-float corner values (sp+0..0x3F) by bilinear interpolation of four source corners over the rectangle
 // `rect` divided by the widget's size, when the widget's kind is 4; then draws through the target's vtable +0x10C.
-GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, u32 widget, u32 target, u32 image, u32 rect)) {
+GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> widget, Ptr<Object_08809BB0_1> target, Ptr<Object_089F1AEC_2> image, Ptr<Object_089F1AEC_3> rect)) {
     Frame frame(game, 0x160u);
     const u32 sp = frame.at(0u);
 
     {
-        const u32 top = word(game, rect + 4u);
-        const u32 left = word(game, rect);
-        const u32 width = word(game, rect + 8u);
-        const u32 height = word(game, rect + 0xCu);
+        const u32 top = bits(rect->f4);
+        const u32 left = bits(rect->f0);
+        const u32 width = bits(rect->f8);
+        const u32 height = bits(rect->fC);
         put(game, sp + 0x4Cu, top);
         put(game, sp + 0x50u, left);
         put(game, sp + 0x58u, width);
@@ -41,16 +46,16 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, u32 widget, u32 targe
 
     bool usable = false;
     if (image != 0u) {
-        const u32 query = word(game, word(game, image) + 0x28u);
+        const u32 query = image->f0->f28;
         usable = call_pointer(game, query, {image}).v0 != 0u;
     }
     u32 coordinates = 0u;
     if (usable) {
         coordinates = sp + 0x60u;
-        put8(game, target + 0x118u, 1u);
-        put(game, target + 0x11Cu, image);
-        const u32 image_height = word(game, image + 0x1Cu);
-        const u32 image_width = word(game, image + 0x18u);
+        target->f118 = 1u;
+        target->f11C = pointer_cast<Object_089E02C4_2>(image);
+        const u32 image_height = image->f1C;
+        const u32 image_width = image->f18;
         put(game, sp + 0x60u, 0u);
         put(game, sp + 0x78u, image_width);
         put(game, sp + 0x7Cu, image_height);
@@ -63,61 +68,61 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, u32 widget, u32 targe
         func_089A8C24(game, target);
     }
 
-    const u32 colors = sp + 0x80u;
-    for (u32 quad = colors; quad != sp + 0xC0u; quad += 0x10u) {
-        put_float(game, quad + 0xCu, 1.0f);
-        put_float(game, quad + 0x8u, 1.0f);
-        put_float(game, quad + 0x4u, 1.0f);
-        put_float(game, quad, 1.0f);
+    const Ptr<Vector4> colors = sp + 0x80u;
+    for (Ptr<Vector4> quad = colors; quad != sp + 0xC0u; ++quad) {
+        quad->w = 1.0f;
+        quad->z = 1.0f;
+        quad->y = 1.0f;
+        quad->x = 1.0f;
     }
 
-    u32 used_colors = 0u;
-    if (func_08A06EC8(game, widget) == 4u) {
+    Ptr<Vector4> used_colors = 0u;
+    if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(widget)) == 4u) {
         const float size_x = own_call_float(game, 0x089A8B68u, {target});
         const float size_y = own_call_float(game, 0x089A8B80u, {target});
-        float u0 = float_at(game, rect);
-        float v0 = float_at(game, rect + 4u);
-        float v1 = float_at(game, rect + 0xCu);
+        float u0 = rect->f0;
+        float v0 = rect->f4;
+        float v1 = rect->fC;
         u0 = u0 / size_x;
-        float u1 = float_at(game, rect + 8u);
+        float u1 = rect->f8;
         v0 = v0 / size_y;
         v1 = v1 / size_y;
-        const u32 c0 = func_08A06E94(game, widget, 0u);
+        const Ptr<Vector4> c0 = func_08A06E94(game, pointer_cast<Object_08A06E94>(widget), 0u);
         u1 = u1 / size_x;
-        const u32 c1 = func_08A06E94(game, widget, 1u);
-        const u32 c3 = func_08A06E94(game, widget, 3u);
-        const u32 c2 = func_08A06E94(game, widget, 2u);
+        const Ptr<Vector4> c1 = func_08A06E94(game, pointer_cast<Object_08A06E94>(widget), 1u);
+        const Ptr<Vector4> c3 = func_08A06E94(game, pointer_cast<Object_08A06E94>(widget), 3u);
+        const Ptr<Vector4> c2 = func_08A06E94(game, pointer_cast<Object_08A06E94>(widget), 2u);
 
-        const float c0_a = float_at(game, c0 + 0xCu);
+        const float c0_a = c0->w;
         put_float(game, sp + 0xF0u, c0_a);
-        const float c3_a = float_at(game, c3 + 0xCu);
-        const float c1_a = float_at(game, c1 + 0xCu);
+        const float c3_a = c3->w;
+        const float c1_a = c1->w;
         const float one = 1.0f;
         const float iu0 = one - u0;
         put_float(game, sp + 0xE4u, c3_a);
         const float u0_c1a = hot::psp_mul(u0, c1_a);
-        const float c3_g = float_at(game, c3 + 4u);
-        const float c2_a = float_at(game, c2 + 0xCu);
-        const float c3_r = float_at(game, c3);
-        const float c0_r = float_at(game, c0);
-        const float c0_g = float_at(game, c0 + 4u);
-        const float c0_b = float_at(game, c0 + 8u);
-        const float c1_r = float_at(game, c1);
-        const float c1_g = float_at(game, c1 + 4u);
-        const float c1_b = float_at(game, c1 + 8u);
+        const float c3_g = c3->y;
+        const float c2_a = c2->w;
+        const float c3_r = c3->x;
+        const float c0_r = c0->x;
+        const float c0_g = c0->y;
+        const float c0_b = c0->z;
+        const float c1_r = c1->x;
+        const float c1_g = c1->y;
+        const float c1_b = c1->z;
         put_float(game, sp + 0xECu, c3_g);
         float low_a = hot::psp_mul(iu0, c3_a);
         float low_r = hot::psp_mul(iu0, c3_r);
-        const float c3_b = float_at(game, c3 + 8u);
+        const float c3_b = c3->z;
         const float c0_a_again = float_at(game, sp + 0xF0u);
         float high_r = hot::psp_mul(iu0, c0_r);
         put_float(game, sp + 0xE8u, c3_b);
         float high_a = hot::psp_mul(iu0, c0_a_again);
         float high_g = hot::psp_mul(iu0, c0_g);
-        const float c2_g = float_at(game, c2 + 4u);
+        const float c2_g = c2->y;
         const float c3_g_again = float_at(game, sp + 0xECu);
-        const float c2_r = float_at(game, c2);
-        const float c2_b = float_at(game, c2 + 8u);
+        const float c2_r = c2->x;
+        const float c2_b = c2->z;
         float low_g = hot::psp_mul(iu0, c3_g_again);
         const float u0_c2g = hot::psp_mul(u0, c2_g);
         const float u0_c2r = hot::psp_mul(u0, c2_r);
@@ -273,9 +278,9 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, u32 widget, u32 targe
         used_colors = colors;
     }
 
-    const u32 vtable = word(game, target);
+    const Ptr<Object_08988F44_answer> vtable = target->f0;
     const u32 shared = word(game, 0x08C8CC14u);
-    const u32 draw = word(game, vtable + 0x10Cu);
+    const u32 draw = vtable->f10C;
     call_pointer(game, draw, {target, shared, 4u, sp + 0x40u, coordinates, used_colors});
 }
 

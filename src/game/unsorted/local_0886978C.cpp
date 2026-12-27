@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089D.hpp"
+#include "gt/types/08A0.hpp"
+#include "gt/types/08B4.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -35,24 +40,24 @@ u32 tail_virtual_578(Game &game, u32 self, u32 slot, u32 argument) {
 
 // Under the lock of `self`: looks up the object for key 0x08C9F650 in the table at self+0x1B0 and, if found, passes `value`
 // to func_0886E008.
-GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, Ptr<Object_0886978C> self, u32 value)) {
     Frame frame(game, 0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const u32 object = func_0886A020(game, self + 0x1B0u, 0x08C9F650u, 0u);
+    const Ptr<Object_0886E008> object = func_0886A020(game, address_of(self->f1B0), 0x08C9F650u, 0u);
     if (object != 0u) func_0886E008(game, object, value);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, self);
 }
 
 // Stores into the float array at base + 0x20, element index, what virtual slot 0x54 of the object in `holder` returns.
-GT_FUNCTION(0x08A03C80u, func_08A03C80, Word, (Game &game, u32 base, u32 index, u32 holder)) {
+GT_FUNCTION(0x08A03C80u, func_08A03C80, Word, (Game &game, Ptr<Object_08A03ABC> base, u32 index, Ptr<Object_08A03C80_2> holder)) {
     Frame frame(game, 0x10u);
     const u32 offset = index * 4u;
-    const u32 element = base + 0x20u + offset;
-    const u32 object = word(game, holder);
+    const Ptr<float> element = base + 0x20u + offset;
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, 0x54u, {object, offset});
-    put_float(game, element, result.f0);
+    *element = result.f0;
     return result.v0;
 }
 
@@ -69,8 +74,8 @@ GT_FUNCTION(0x08A0F15Cu, func_08A0F15C, Word, (Game &game, u32 self)) {
 // (self): reads the kind in bits 20..23 of the word at +0x60; kind 0 returns the jump-table address 0x08C8E090, otherwise
 // runs one of three prefix hooks by the kind's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8 (positions
 // 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
-GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, u32 self)) {
-    const u32 kind = bit_field(word(game, self + 0x60u), 20u, 4u);
+GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+    const u32 kind = bit_field(self->f60, 20u, 4u);
     const u32 address = 0x08C8E090u + kind * 4u;
     if (kind == 0u) return address;
     {
@@ -89,8 +94,8 @@ GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, u32 self)) {
 // (self): reads the mode in the low nibble of the byte at +0x63; mode 0 returns the jump-table address 0x08C8E0D0,
 // otherwise runs one of three prefix hooks by the mode's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8
 // (positions 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
-GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, u32 self)) {
-    const u32 mode = u8_at(game, self + 0x63u) & 0xFu;
+GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, Ptr<Object_08A0F344> self)) {
+    const u32 mode = self->f63 & 0xFu;
     const u32 address = 0x08C8E0D0u + mode * 4u;
     if (mode == 0u) return address;
     {
@@ -98,38 +103,38 @@ GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, u32 self)) {
         const u32 group = (mode - 1u) / 5u;
         if (group == 0u) func_08A0F0BC(game, self);
         else if (group == 1u) func_08A0F15C(game, self);
-        else func_08A0F16C(game, self);
+        else func_08A0F16C(game, pointer_cast<Object_089D83F4>(self));
     }
     const u32 position = (mode - 1u) % 5u;
     if (position < 3u) return tail_virtual_578(game, self, 0x1B0u + position * 4u, self);
-    if (position == 3u) return func_08A0F0CC(game, self);
-    return func_08A0F114(game, self);
+    if (position == 3u) return func_08A0F0CC(game, pointer_cast<Object_089D83F4>(self));
+    return func_08A0F114(game, pointer_cast<Object_089D83F4>(self));
 }
 
 // Builds, once, the table of 14 pairs from the (index, a, b) triples; returns the flag byte if already built, else 1.
 GT_FUNCTION(0x08B4956Cu, func_08B4956C, Word, (Game &game)) {
     if (u8_at(game, 0x08D69598u) != 0u) return 0x08D70000u;
-    u32 triple = 0x08C9550Cu;
-    for (u32 i = 0u; i != 14u; ++i, triple += 0xCu) {
-        const u32 index = word(game, triple);
-        const u32 first = word(game, triple + 4u);
-        const u32 second = word(game, triple + 8u);
-        const u32 entry = index * 8u + 0x08D69528u;
-        put(game, entry + 4u, second);
-        put(game, entry, first);
+    Ptr<Object_08B4956C_triple> triple = 0x08C9550Cu;
+    for (u32 i = 0u; i != 14u; ++i, ++triple) {
+        const u32 index = triple->f0;
+        const u32 first = triple->f4;
+        const u32 second = triple->f8;
+        const Ptr<Object_08B4956C_entry> entry = index * 8u + 0x08D69528u;
+        entry->f4 = second;
+        entry->f0 = first;
     }
     put8(game, 0x08D69598u, 1u);
     return 1u;
 }
 
 // Every 4-byte slot from `first` to `last` goes to func_08A6A23C(slot, argument).
-GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, u32 first, u32 last, u32 argument)) {
+GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, Ptr<Object_08808608> first, u32 last, Ptr<Object_08A6A23C_1> argument)) {
     Frame frame(game, 0x10u);
     for (u32 slot = first; slot != last; slot += 4u) func_08A6A23C(game, slot, argument);
 }
 
 // Calls func_08A69D68 on every 4-byte slot from `first` up to (not including) `last`.
-GT_FUNCTION(0x08C24F98u, func_08C24F98, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C24F98u, func_08C24F98, Void, (Game &game, Ptr<Object_08808608> first, u32 last)) {
     destroy_range(game, first, last, 0x08A69D68u);
 }
 
@@ -139,10 +144,10 @@ GT_FUNCTION(0x08C35154u, func_08C35154, Void, (Game &game, u32 first, u32 last, 
 }
 
 // Every 0x10-byte slot from `first` to `last` whose first word is not null has that word released by func_08B61FC0.
-GT_FUNCTION(0x08C50744u, func_08C50744, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C50744u, func_08C50744, Void, (Game &game, Ptr<Object_08C50744> first, Ptr<Object_08C50744_1> last)) {
     Frame frame(game, 0x10u);
-    for (u32 slot = first; slot != last; slot += 0x10u) {
-        const u32 object = word(game, slot);
+    for (Ptr<Object_08C50744> slot = first; slot != last; ++slot) {
+        const u32 object = slot->f0;
         if (object != 0u) func_08B61FC0(game, object);
     }
 }

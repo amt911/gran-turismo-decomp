@@ -118,7 +118,7 @@ GT_FUNCTION(0x089CCAA4u, func_089CCAA4, Word, (Game &game, u32 mode, u32 tag)) {
     func_08A92114(game, 0x08CF4F78u, 0x08CA67C0u, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
     func_08B2095C(game, 0x08CF5104u, 0x08C8CCC4u, 2u);
     func_0897D534(game, 0x08CF4F68u, 0x08CA67C0u, 0x089D0B80u, 0x089D0398u);
-    return register_scripts(game, frame, func_08C02424, 0xB0u, kScriptEntries1, 23u);
+    return register_scripts(game, frame, with_words<func_08C02424>, 0xB0u, kScriptEntries1, 23u);
 }
 
 // Registers a second class for (1, 0xFFFF): locks 0x08CF55FC, sets up the class table and 23 natives;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089DFAD4u, func_089DFAD4, Word, (Game &game, u32 mode, u32 tag)) {
     func_08B2095C(game, 0x08CF55F4u, 0x08C8D42Cu, 2u);
     func_08B2095C(game, 0x08CF55ECu, 0x08C8D41Cu, 2u);
     func_0897D534(game, 0x08CF5450u, 0x08CA7610u, 0x089E2F68u, 0x089E2F24u);
-    return register_scripts(game, frame, func_08C0800C, 0xB0u, kScriptEntries2, 23u);
+    return register_scripts(game, frame, with_words<func_08C0800C>, 0xB0u, kScriptEntries2, 23u);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -22,30 +24,30 @@ static void retire_top_entry(Game &game, u32 stack, u32 owner) {
 
 // Runs the script of `self` while its stack (at +0x24) is deeper than `limit`: executes items, pops finished entries or
 // expands one, as the state at +0x50 selects through a jump table in memory. Returns that state.
-GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, u32 self, u32 limit)) {
-    constexpr u32 state_table = 0x08CFF278u;
+GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
+    constexpr Ptr<Object_08A63C5C_state_table> state_table = 0x08CFF278u;
     constexpr u32 run_item = 0x08A63CE8u;
     constexpr u32 pop_entry = 0x08A63D90u;
     constexpr u32 drain_entry = 0x08A63DE4u;
     constexpr u32 finish = 0x08A63EF4u;
-    const u32 stack = self + 0x24u;
+    const Ptr<Object_08C22ED8> stack = address_of(self->f24);
     Frame frame(game, 0x30u);
-    const auto deeper = [&] { return limit < static_cast<u32>(signed_of(word(game, stack + 4u) - word(game, stack)) >> 2); };
+    const auto deeper = [&] { return limit < static_cast<u32>(signed_of(stack->f4 - stack->f0) >> 2); };
     // Drops the top slot and tells whether the stack is still deeper than the limit.
     const auto drop_top = [&] {
-        const u32 end = word(game, stack + 4u) - 4u;
-        const u32 depth = static_cast<u32>(signed_of(end - word(game, stack)) >> 2);
-        put(game, stack + 4u, end);
+        const Ptr<Object_08C1FC00_1> end = stack->f4 - 4u;
+        const u32 depth = static_cast<u32>(signed_of(end - stack->f0) >> 2);
+        stack->f4 = end;
         return limit < depth;
     };
 
     u32 step = finish;
     if (deeper()) {
-        if (word(game, state_table) == 0u) {
-            put(game, state_table + 0xCu, run_item);
-            put(game, state_table, pop_entry);
-            put(game, state_table + 4u, drain_entry);
-            put(game, state_table + 8u, finish);
+        if (state_table->f0[0u] == 0u) {
+            state_table->fC = run_item;
+            state_table->f0[0u] = pop_entry;
+            state_table->f0[1u] = drain_entry;
+            state_table->f8 = finish;
         }
         func_08A615D4(game, self, 3u);
         step = run_item;
@@ -54,20 +56,20 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, u32 self, u32 limit))
     while (step != finish) {
         switch (step) {
         case run_item: {
-            const u32 guard = word(game, self + 0x54u);
+            const u32 guard = self->f54;
             if (guard != 0u && call_virtual(game, guard, 0x18u, {guard}).v0 != 0u) {
                 func_08A615D4(game, self, 2u);
                 step = finish;
                 break;
             }
-            const u32 cursor = word(game, self + 0x38u);
-            const u32 item = word(game, cursor);
-            const u32 tag = word(game, item + 4u) >> 8;
-            if (tag != 0u) put(game, self + 0x18u, tag);
-            if (u8_at(game, 0x08CFF20Cu) != 0u && u8_at(game, self + 0x58u) == 0u) put8(game, self + 0x58u, 1u);
-            put(game, self + 0x38u, cursor + 4u);
+            const Ptr<Object_08A61DD4_result> cursor = self->f38;
+            const Ptr<Object_08A63C5C_item> item = cursor->f0;
+            const u32 tag = item->f4 >> 8;
+            if (tag != 0u) self->f18 = tag;
+            if (u8_at(game, 0x08CFF20Cu) != 0u && self->f58 == 0u) self->f58 = 1u;
+            self->f38 = cursor + 4u;
             call_virtual(game, item, 0x14u, {item, self, item});
-            step = word(game, state_table + word(game, self + 0x50u) * 4u);
+            step = state_table->f0[self->f50];
             break;
         }
         case pop_entry:
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, u32 self, u32 limit))
             bool expand = false;
             step = finish;
             do {
-                const u32 entry = word(game, word(game, self + 0x28u) - 4u);
+                const u32 entry = word(game, self->f24.f4 - 4u);
                 if (call_virtual(game, entry, 8u, {entry}).v0 == 0u) {
                     expand = true;
                     break;
@@ -93,13 +95,13 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, u32 self, u32 limit))
             } while (drop_top());
             if (!expand) break;
 
-            const u32 child = self + 0x4Cu;
+            const Ptr<Object_08A61E3C_mine> child = address_of(self->f4C);
             retire_top_entry(game, stack, self);
-            put(game, stack + 4u, word(game, stack + 4u) - 4u);
-            func_08A61584(game, self, child);
+            stack->f4 = stack->f4 - 4u;
+            func_08A61584(game, self, pointer_cast<Object_08A61584_1>(child));
             func_08A76AA0(game, frame.at(0u));
             const u32 held = word(game, frame.at(0u));
-            if (child != frame.at(0u)) gt_core_holder_reset(game, child, held);
+            if (child != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(child), held);
             gt_core_holder_destroy(game, frame.at(0u));
             if (deeper()) {
                 func_08A615D4(game, self, 3u);
@@ -112,7 +114,7 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, u32 self, u32 limit))
             return 0u;
         }
     }
-    return word(game, self + 0x50u);
+    return self->f50;
 }
 
 } // namespace gt::game

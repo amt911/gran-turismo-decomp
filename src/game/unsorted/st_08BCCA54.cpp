@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -80,75 +85,75 @@ static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
 
 // Update of the object at a0: handles the pending flag at +0x538, then sets every not yet set flag byte of the nodes in
 // the list at +0x540 from 0x08BBD828.
-GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> self)) {
     u32 returned = 0u;
     Frame frame(game, 0x30u);
-    const u32 pending = word(game, self + 0x538u);
+    const u32 pending = self->f538;
     if (pending != 0u) {
-        const u32 part = self + 0x78u;
+        const Ptr<Object_089000BC> part = address_of(self->f78);
         put(game, frame.at(0u), pending);
         func_08900148(game, part);
         func_08BCF5D8(game, frame.at(0u), part);
         func_08900350(game, part);
     }
     func_0890633C(game);
-    returned = func_08906378(game, self + 0x34u);
+    returned = func_08906378(game, address_of(self->f34));
 
-    const u32 head = self + 0x540u;
-    for (u32 node = word(game, head); node != head; node = word(game, node)) {
-        const u32 done = u8_at(game, node + 0xCu);
+    const Ptr<Object_08BCF61C_head> head = address_of(self->f540);
+    for (Ptr<Object_08BCF61C_node> node = head->f0; node != head; node = node->f0) {
+        const u32 done = node->fC;
         returned = done;
         if (done != 0u) continue;
-        const u32 object = word(game, node + 8u);
-        const u32 answer = call_virtual(game, object, 8u, {object}).v0;
-        const u32 result = func_08BBD828(game, self, answer, word(game, node + 8u)); returned = result;
-        put8(game, node + 0xCu, result);
+        const u32 object = node->f8;
+        const Ptr<u8> answer = call_virtual(game, object, 8u, {object}).v0;
+        const u32 result = func_08BBD828(game, self, answer, node->f8); returned = result;
+        node->fC = result;
     }
     return returned;
 }
 
 // Destructor of a bound-callback object (vtable 0x08CC53F8) at a0: runs its member function once.
-GT_FUNCTION(0x08BCF86Cu, func_08BCF86C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BCF86Cu, func_08BCF86C, Word, (Game &game, Ptr<Object_08BBBFC4> object)) {
     return destroy_bound_145(game, object, 0x08CC53F8u);
 }
 
 // Fires the callback of the object at a0 while holding a reference, and returns the word it left at +0x1C.
-GT_FUNCTION(0x08BD3DE4u, func_08BD3DE4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD3DE4u, func_08BD3DE4, Word, (Game &game, Ptr<Object_08BD3DE4> self)) {
     Frame frame(game, 0x10u);
-    const u32 block = word(game, self + 0x2Cu);
+    const u32 block = self->f2C;
     retain_block(game, block);
-    const u32 selector = word(game, self + 0x34u);
-    put8(game, self + 0xEu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    const u32 base = word(game, self + 0x28u);
-    const u32 target = base + static_cast<u32>(signed_of(selector) >> 1);
+    const u32 selector = self->f34;
+    self->fE = 0u;
+    self->f1C = 0u;
+    const u32 base = self->f28;
+    const Ptr<Object_08BD3DE4_target> target = base + static_cast<u32>(signed_of(selector) >> 1);
     u32 function;
     if ((selector & 1u) != 0u) {
-        function = word(game, word(game, target) + word(game, self + 0x30u));
+        function = word(game, target->f0 + self->f30);
     } else {
-        function = word(game, self + 0x30u);
+        function = self->f30;
     }
     call_pointer(game, function, {target, selector, base});
-    const u32 result = word(game, self + 0x1Cu);
+    const u32 result = self->f1C;
     release_block(game, block);
     return result;
 }
 
 // When bit 0 of a0+0x26 is set, starts the list at a0+0xC, stores the signed byte a0+0x25 at a2+0x7334 and, if the list
 // accepts it, passes its two handles to 0x08BD3088.
-GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, u32 self, u32 a1, u32 out)) {
+GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, Ptr<Object_08BD343C> self, u32 a1, Ptr<Object_08BD4654_2> out)) {
     u32 result = 0u;
     Frame frame(game, 0x50u);
-    const u32 list = self + 0xCu;
+    const Ptr<Object_089099A0> list = address_of(self->fC);
     const u32 enabled = u16_at(game, self + 0x26u) & 1u;
     if (enabled == 0u) return enabled;
     func_08909B00(game, list, a1);
     const u32 selected = static_cast<u32>(s8_at(game, self + 0x25u));
-    put(game, out + 0x7334u, selected);
-    const u32 flags = word(game, self + 0x24u);
-    const u32 owner = word(game, self + 4u);
+    out->f7334 = selected;
+    const u32 flags = self->f24;
+    const Ptr<Object_08AF7FF8_1> owner = self->f4;
     if ((result = func_089099A0(game, list)) == 0u) return result;
-    const u32 first = func_08909A28(game, list);
+    const Ptr<u16> first = func_08909A28(game, list);
     const u32 second = func_08909A38(game, list);
     put(game, frame.at(0u), out);
     put(game, frame.at(4u), owner);
@@ -158,50 +163,50 @@ GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, u32 self, u32 a1, u32
 }
 
 // Runs 0x08BD5B24(a0, a1, a2), then 0x08908F00 on each of the a2 64-byte entries of the table at *a1 (if any) with a0.
-GT_FUNCTION(0x08BD5C88u, func_08BD5C88, Void, (Game &game, u32 value, u32 table, u32 count)) {
+GT_FUNCTION(0x08BD5C88u, func_08BD5C88, Void, (Game &game, u32 value, Ptr<Object_08BD5B24_1> table, u32 count)) {
     Frame frame(game, 0x20u);
     func_08BD5B24(game, value, table);
-    const u32 entries = word(game, table);
+    const Ptr<Object_08908F00> entries = table->f0;
     if (entries == 0u) return;
     for (u32 index = 0u; index != count; ++index) {
-        const u32 current = word(game, table);
+        const Ptr<Object_08908F00> current = table->f0;
         func_08908F00(game, current + index * 64u, value);
     }
 }
 
 // Looks up the node for key a1 in the object at *a0; either queues the callback {a2[0], a2[1]} on receiver a3 in the node
 // (when its byte +0x14 is set) or calls it at once. Returns 1 if it did either, else 0.
-GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, u32 slot, u32 key, u32 callback, u32 receiver)) {
+GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> slot, u32 key, Ptr<Object_08BD5F20_2> callback, Ptr<Object_088AFBA4> receiver)) {
     Frame frame(game, 0x20u);
-    const u32 head = word(game, slot);
-    const u32 function_field = word(game, callback);
-    const u32 selector = word(game, callback + 4u);
+    const Ptr<Object_08BBD3B4> head = slot->f0;
+    const u32 function_field = callback->f0;
+    const u32 selector = callback->f4;
     if (head != 0u) {
-        func_08B34888(game, head + 0x6Cu);
-        const u32 node = func_08BD5D54(game, word(game, slot), key);
-        const u32 sentinel = word(game, slot) + 0x98u;
+        func_08B34888(game, address_of(head->f6C));
+        const Ptr<Object_08BBEA18> node = func_08BD5D54(game, slot->f0, key);
+        const Ptr<Object_08BBEA18> sentinel = slot->f0 + 0x98u;
         if (sentinel != node) {
-            if (u8_at(game, node + 0x14u) != 0u) {
-                const u32 entry = static_cast<u32>(func_08B62344(game, 0x14u));
-                const u32 list = node + 0x18u;
-                put(game, entry, 0x08CC55F8u);
-                put(game, entry + 8u, receiver);
-                put(game, entry + 0x10u, selector);
-                put(game, entry + 0xCu, function_field);
-                put(game, entry + 4u, 0u);
-                const u32 tail = word(game, list + 4u);
-                put(game, list + 4u, entry);
+            if (node->f14 != 0u) {
+                const Ptr<Object_08BD6054> entry = static_cast<u32>(func_08B62344(game, 0x14u));
+                const Ptr<Object_08BBD1B8> list = address_of(node->f18);
+                entry->f0 = 0x08CC55F8u;
+                entry->f8 = receiver;
+                entry->f10 = selector;
+                entry->fC = function_field;
+                entry->f4 = 0u;
+                const Ptr<Object_08BD6054> tail = pointer_cast<Object_08BD6054>(list->f4);
+                list->f4 = pointer_cast<Object_08BBD5F8>(entry);
                 if (tail != 0u) {
-                    put(game, tail + 4u, entry);
+                    tail->f4 = entry;
                 } else {
-                    put(game, node + 0x18u, entry);
+                    node->f18.f0 = pointer_cast<Object_08BBD5F8>(entry);
                 }
-                put(game, entry + 4u, 0u);
-                put(game, list + 8u, word(game, list + 8u) + 1u);
+                entry->f4 = 0u;
+                list->f8 += 1u;
             } else {
-                const u32 target = receiver + static_cast<u32>(signed_of(selector) >> 1);
+                const Ptr<Object_08BD5F20_target> target = receiver + static_cast<u32>(signed_of(selector) >> 1);
                 u32 function = function_field;
-                if ((selector & 1u) != 0u) function = word(game, word(game, target) + function_field);
+                if ((selector & 1u) != 0u) function = word(game, target->f0 + function_field);
                 call_pointer(game, function, {target});
             }
         }
@@ -210,7 +215,7 @@ GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, u32 slot, u32 key, u3
 }
 
 // Destructor of a bound-callback object (vtable 0x08CC55F8) at a0: runs its member function once.
-GT_FUNCTION(0x08BD6054u, func_08BD6054, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6054u, func_08BD6054, Word, (Game &game, Ptr<Object_08BD6054> object)) {
     return destroy_bound_145(game, object, 0x08CC55F8u);
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BE09C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089F.hpp"
@@ -64,117 +68,117 @@ using namespace st_08BE09C0;
 
 // Runs the bound member function of a0 (+0x28 object, +0x30/+0x34 member pointer) with a1 published at +0x18 meanwhile,
 // holding the shared block at +0x2C. Returns the word at +0x1C as the call left it.
-GT_FUNCTION(0x08BE09C0u, func_08BE09C0, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BE09C0u, func_08BE09C0, Word, (Game &game, Ptr<Object_08BE09C0> self, u32 value)) {
     Frame frame(game, 0x10u);
-    const u32 block = word(game, self + 0x2Cu);
+    const u32 block = self->f2C;
     retain_block(game, block);
-    const u32 flags = word(game, self + 0x34u);
-    put(game, self + 0x18u, value);
-    put8(game, self + 0xEu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    const u32 base = word(game, self + 0x28u);
+    const u32 flags = self->f34;
+    self->f18 = value;
+    self->fE = 0u;
+    self->f1C = 0u;
+    const u32 base = self->f28;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, base, flags});
-    put(game, self + 0x18u, 0u);
-    const u32 result = word(game, self + 0x1Cu);
+    self->f18 = 0u;
+    const u32 result = self->f1C;
     release_block(game, block);
     return result;
 }
 
 // Runs the bound member function of a0 (+0x28 object, +0x30/+0x34 member pointer) with a1 published at +0x18 meanwhile,
 // holding the shared block at +0x2C. Returns the word at +0x1C as the call left it.
-GT_FUNCTION(0x08BE0FC4u, func_08BE0FC4, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BE0FC4u, func_08BE0FC4, Word, (Game &game, Ptr<Object_08BE0FC4> self, u32 value)) {
     Frame frame(game, 0x10u);
-    const u32 block = word(game, self + 0x2Cu);
+    const u32 block = self->f2C;
     retain_block(game, block);
-    const u32 flags = word(game, self + 0x34u);
-    put(game, self + 0x18u, value);
-    put8(game, self + 0xEu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    const u32 base = word(game, self + 0x28u);
+    const u32 flags = self->f34;
+    self->f18 = value;
+    self->fE = 0u;
+    self->f1C = 0u;
+    const u32 base = self->f28;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, base, flags});
-    put(game, self + 0x18u, 0u);
-    const u32 result = word(game, self + 0x1Cu);
+    self->f18 = 0u;
+    const u32 result = self->f1C;
     release_block(game, block);
     return result;
 }
 
 // Runs the bound member function of a0 (+0x28 object, +0x30/+0x34 member pointer), holding the shared block at +0x2C.
 // Returns the word at +0x1C as the call left it.
-GT_FUNCTION(0x08BE16D0u, func_08BE16D0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE16D0u, func_08BE16D0, Word, (Game &game, Ptr<Object_08BE16D0> self)) {
     Frame frame(game, 0x10u);
-    const u32 block = word(game, self + 0x2Cu);
+    const u32 block = self->f2C;
     retain_block(game, block);
-    const u32 flags = word(game, self + 0x34u);
-    put8(game, self + 0xEu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    const u32 base = word(game, self + 0x28u);
+    const u32 flags = self->f34;
+    self->fE = 0u;
+    self->f1C = 0u;
+    const u32 base = self->f28;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, flags, base});
-    const u32 result = word(game, self + 0x1Cu);
+    const u32 result = self->f1C;
     release_block(game, block);
     return result;
 }
 
 // Destructor of a0: drops one use of the object at +0x10 (its count is at +0x2C), tearing it down when it had none,
 // and leaves the base vtable in a0.
-GT_FUNCTION(0x08BE38CCu, func_08BE38CC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE38CCu, func_08BE38CC, Word, (Game &game, Ptr<Object_08BE068C> self)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, self + 0x10u);
-    put(game, self, 0x08CC68A8u);
-    func_08B34888(game, object);
-    if (word(game, object + 0x2Cu) == 0u) {
-        const u32 member = object + 0x34u;
-        func_08B34B24(game, object);
-        const u32 owner = word(game, member + 4u);
+    const Ptr<Object_08961EF0_owner> object = self->f10;
+    self->f0 = 0x08CC68A8u;
+    func_08B34888(game, address_of(object->f0));
+    if (object->f0.f2C.f0 == 0u) {
+        const Ptr<Object_08BE38CC_member> member = object + 0x34u;
+        func_08B34B24(game, address_of(object->f0));
+        const u32 owner = member->f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, word(game, object + 0x34u)});
-            put(game, member + 4u, 0u);
-            put(game, object + 0x34u, 0u);
+            call_virtual(game, owner, 0u, {owner, object->f0.f2C.f8.f0});
+            member->f4 = 0u;
+            object->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         func_08B64654(game, object);
     } else {
         u32 block = 0u;
         u32 owner = 0u;
-        put(game, object + 0x2Cu, word(game, object + 0x2Cu) - 1u);
-        if (word(game, object + 0x2Cu) == 0u) {
-            const u32 held = word(game, object + 0x34u);
+        object->f0.f2C.f0 -= 1u;
+        if (object->f0.f2C.f0 == 0u) {
+            const u32 held = object->f0.f2C.f8.f0;
             if (held != 0u) {
-                owner = word(game, object + 0x38u);
+                owner = object->f0.f2C.f8.f4;
                 block = held;
-                put(game, object + 0x34u, 0u);
-                put(game, object + 0x38u, 0u);
+                object->f0.f2C.f8.f0 = 0u;
+                object->f0.f2C.f8.f4 = 0u;
             }
-            if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, object);
+            if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, address_of(object->f0));
         }
-        func_08B34B24(game, object);
+        func_08B34B24(game, address_of(object->f0));
         if (block != 0u) call_virtual(game, block, 8u, {block});
         if (owner != 0u) call_virtual(game, owner, 0u, {owner, block});
     }
-    put(game, self, 0x08CBF488u);
+    self->f0 = 0x08CBF488u;
     return 0x08CBF488u;
 }
 
 // Builds a 0x6C-byte object (from a record made out of a1, plus a2 and a3) into the shared pointer at a0
 // (object, control block), then releases the temporary record's shared block.
-GT_FUNCTION(0x08BE449Cu, func_08BE449C, Void, (Game &game, u32 out, u32 source, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08BE449Cu, func_08BE449C, Void, (Game &game, Ptr<Object_08BE449C> out, u32 source, u32 third, u32 fourth)) {
     Frame frame(game, 0x30u);
     const u32 record = frame.at(0u);
     func_08BE43B0(game, record, source);
-    const u32 object = static_cast<u32>(func_08B62344(game, 0x6Cu));
+    const Ptr<Object_08962918> object = static_cast<u32>(func_08B62344(game, 0x6Cu));
     func_08962918(game, object, record, third);
-    put(game, out, object);
-    const u32 control = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, control + 4u, 1u);
-    put(game, control, 0x08CC6940u);
-    put(game, control + 8u, 1u);
-    put(game, control + 0xCu, object);
-    put(game, out + 4u, control);
+    out->f0 = object;
+    const Ptr<Object_08BE41F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    control->f4 = 1u;
+    control->f0 = 0x08CC6940u;
+    control->f8 = 1u;
+    control->fC = object;
+    out->f4 = control;
     if (control == 0u && object != 0u) {
         func_08962A20(game, object);
         func_08B64654(game, object);
@@ -185,45 +189,45 @@ GT_FUNCTION(0x08BE449Cu, func_08BE449C, Void, (Game &game, u32 out, u32 source, 
 
 // Sets up a0 from a1 (through a temporary record) and a2, releases the record's shared block and makes the list head
 // at a0 + 0x98 empty. Returns that head.
-GT_FUNCTION(0x08BE45C4u, func_08BE45C4, Void, (Game &game, u32 self, u32 source, u32 third)) {
+GT_FUNCTION(0x08BE45C4u, func_08BE45C4, Void, (Game &game, Ptr<Object_08BE45C4> self, u32 source, u32 third)) {
     Frame frame(game, 0x20u);
     const u32 record = frame.at(0u);
     func_08BE43B0(game, record, source);
-    func_08BE43B0(game, self, record);
-    const u32 member = self + 8u;
-    func_08B2C958(game, member, word(game, self), third);
-    put(game, self + 0x68u, func_08B2D1A8(game, member));
-    func_08B28D34(game, self + 0x6Cu);
+    func_08BE43B0(game, pointer_cast<Object_08BE43B0>(self), record);
+    const Ptr<Object_08B2C2E0> member = address_of(self->f8);
+    func_08B2C958(game, member, self->f0, third);
+    self->f68 = func_08B2D1A8(game, member);
+    func_08B28D34(game, address_of(self->f6C));
     release_block(game, word(game, record + 4u));
-    const u32 head = self + 0x98u;
-    put(game, head, head);
-    put(game, head + 4u, head);
+    const Ptr<Object_08BE427C> head = self + 0x98u;
+    head->f0 = head;
+    head->f4 = head;
 }
 
 // Erase of 0x40-byte records in the vector a0 (end at +4): moves [a2, end) down to a1, finishes with 0x08BE5988 and
 // pulls the end back by the erased bytes. Returns a1.
-GT_FUNCTION(0x08BE5CB8u, func_08BE5CB8, Void, (Game &game, u32 self, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BE5CB8u, func_08BE5CB8, Void, (Game &game, Ptr<Object_08BE5A78> self, Ptr<Object_08BE5988> destination, Ptr<Object_08BE5CB8_2> source)) {
     Frame frame(game, 0x40u);
-    const s32 count = signed_of(word(game, self + 4u) - source) >> 6;
+    const s32 count = signed_of(self->f4 - source) >> 6;
     u32 to = destination;
     if (count > 0) {
-        u32 from = source;
+        Ptr<Object_08BE5CB8_2> from = source;
         for (s32 i = 0; i != count; ++i) {
             copy_record_head_148(game, to, from);
-            func_089FB570(game, to + 0x20u, from + 0x20u);
-            func_089FB570(game, to + 0x30u, from + 0x30u);
-            from += 0x40u;
+            func_089FB570(game, to + 0x20u, address_of(from->f20));
+            func_089FB570(game, to + 0x30u, address_of(from->f30));
+            ++from;
             to += 0x40u;
         }
     }
-    func_08BE5988(game, to, word(game, self + 4u), frame.at(0u));
+    func_08BE5988(game, to, self->f4, frame.at(0u));
     const u32 erased = (source - destination) & ~0x3Fu;
-    put(game, self + 4u, word(game, self + 4u) - erased);
+    self->f4 = self->f4 - erased;
 }
 
 // Fills the 0x30-byte records of [a0, a1) with the record at a2 (+0 is left alone).
-GT_FUNCTION(0x08BE5F04u, func_08BE5F04, Void, (Game &game, u32 first, u32 last, u32 source)) {
-    for (u32 record = first; record != last; record += 0x30u) {
+GT_FUNCTION(0x08BE5F04u, func_08BE5F04, Void, (Game &game, Ptr<Object_08BE5F04> first, Ptr<Object_08BE5F04_1> last, u32 source)) {
+    for (Ptr<Object_08BE5F04> record = first; record != last; ++record) {
         (void)(copy_record_head_148(game, record, source));
         copy_record_tail_148(game, record, source);
     }
@@ -243,13 +247,13 @@ GT_FUNCTION(0x08BE64BCu, func_08BE64BC, Word, (Game &game, u32 from, u32 last, u
 
 // Resizes the vector of 0x30-byte entries at a0 + 0xA8 to a1 entries: 0x08BE5A78 cuts the tail, 0x08BE6708 appends
 // copies of a default entry built on the stack.
-GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, u32 self, u32 size)) {
-    const u32 vector = self + 0xA8u;
+GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, Ptr<Object_089742E8> self, u32 size)) {
+    const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     Frame frame(game, 0x40u);
     const u32 entry = frame.at(0u);
     func_089D76A8(game, entry);
-    const u32 first = word(game, self + 0xA8u);
-    const u32 end = word(game, vector + 4u);
+    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
+    const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->f4);
     // (end - first) / 0x30: an exact division by 3 of the count of 0x10-byte units
     const u32 count = static_cast<u32>(signed_of(end - first) >> 4) * 0xAAAAAAABu;
     put(game, entry, 0x08CCDE00u);
@@ -257,7 +261,7 @@ GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, u32 self, u32 size)) 
     if (size < count) {
         func_08BE5A78(game, vector, first + size * 0x30u, end);
     } else {
-        func_08BE6708(game, vector, end, size - count, entry);
+        func_08BE6708(game, vector, pointer_cast<Object_08BE5F04>(end), size - count, entry);
     }
     put(game, entry, 0x08CCDE00u);
     return func_089D6684(game, entry);
@@ -265,9 +269,9 @@ GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, u32 self, u32 size)) 
 
 // Fills the 0x60-byte records of [a0, a1) with the record at a2: the head fields and the two sub-objects at +0x20 and
 // +0x40.
-GT_FUNCTION(0x08BE7730u, func_08BE7730, Void, (Game &game, u32 first, u32 last, u32 source)) {
+GT_FUNCTION(0x08BE7730u, func_08BE7730, Void, (Game &game, Ptr<Object_08BE7730> first, Ptr<Object_08BE7730_1> last, u32 source)) {
     Frame frame(game, 0x30u);
-    for (u32 record = first; record != last; record += 0x60u) {
+    for (Ptr<Object_08BE7730> record = first; record != last; ++record) {
         (void)(copy_record_head_148(game, record, source));
         assign_member_148(game.rt, game.ctx, record + 0x20u, source + 0x20u);
         assign_member_148(game.rt, game.ctx, record + 0x40u, source + 0x40u);

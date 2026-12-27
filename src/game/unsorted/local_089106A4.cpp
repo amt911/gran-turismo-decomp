@@ -1,5 +1,5 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08B8.hpp"
@@ -31,9 +31,9 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
     kept_f20 = std::bit_cast<float>(0x40135D8Eu);
     for (u32 row = 0; row < 5; ++row) {
         u32 source = 0x08CDD81Cu + row * 0x18u;
-        u32 entry = 0x08CE9FA8u + row * 0x60u;
+        Ptr<float> entry = 0x08CE9FA8u + row * 0x60u;
         for (u32 column = 0; column < 0x18u; ++column) {
-            const s32 value = static_cast<s32>(sext(u8_at(game, source), 8));
+            const s32 value = static_cast<s32>(sext(*Ptr<u8>{source}, 8));
             ++source;
             answer = 0.0f;
             if (value >= -99) {
@@ -45,8 +45,8 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
                     answer = result;
                 }
             }
-            put_float(game, entry, answer);
-            entry += 4u;
+            *entry = answer;
+            ++entry;
         }
     }
 }

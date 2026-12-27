@@ -1,5 +1,5 @@
 # Names, joins and corrections for config/types.tsv (tools/types.py says how). The last column is the reason.
-block	08804000	08C80000	82d7eddd8e32369b26a575425ab9be573fb274a6	the whole game, before its types
+block	08804000	08C80000	7971faa9b3de00a2c14107506e662f37563aabc8	the whole game, before its types
 join	0893A6BC.0->0x4	0893A6BC.0->0x8	docs/FACTS.md "Car body state": both point to the same object in every car seen
 join	08955300.result	0893BCDC.0	it returns one of the four of 0x118 bytes in the state; that function takes each of them
 name	0893A6BC.0	Car	docs/FACTS.md "Car body state": every function of the physics step takes it as its car

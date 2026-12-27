@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
@@ -80,7 +81,7 @@ void scan_records(Game &game, u32 self, u32 owner, u32 key, u32 target) {
 } // namespace
 
 // 0x088D12AC (a0 = self, a1 = owner, a2 = key, a3 = target): see scan_records.
-GT_FUNCTION(0x088D12ACu, func_088D12AC, Void, (Game &game, u32 self, u32 owner, u32 key, u32 target)) {
+GT_FUNCTION(0x088D12ACu, func_088D12AC, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Object_08865F04_2> owner, u32 key, Ptr<Object_08898918_1> target)) {
     Frame frame(game, 0x20u);
     scan_records(game, self, owner, key, target);
 }

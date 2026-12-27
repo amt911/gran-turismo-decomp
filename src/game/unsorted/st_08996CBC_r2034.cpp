@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08996CBC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0899.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -12,14 +13,14 @@ using namespace structured;
 
 // Length of the curve 0x08996A18 evaluates for `self`, summed over 8 chords at t = 0.125 .. 1.0.
 // The total is stored at self + 0x20 and returned in f0.
-GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, Ptr<Object_08995CB0> self)) {
     Frame frame(game, 0x60u);
     const u32 end_point = frame.at(0u);
     const u32 end_delta = frame.at(8u);
     const u32 delta = frame.at(0x10u);
     const u32 previous = frame.at(0x18u);
     const u32 point = frame.at(0x20u);
-    put_float(game, self + 0x20u, 0.0f);
+    self->f20 = 0.0f;
     func_08996A18(game, previous, self, 0.0f);
     float t = 0.0f;
     float total = 0.0f;
@@ -30,7 +31,7 @@ GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, u32 self)) {
         const u32 x = word(game, point);
         put(game, delta + 4u, y);
         put(game, delta, x);
-        const float accumulated = float_at(game, self + 0x20u);
+        const float accumulated = self->f20;
         func_08B4AC30(game, delta, delta, previous);
         const float squared = func_08B4A708(game, delta);
         const float length = std::sqrt(squared);
@@ -39,7 +40,7 @@ GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, u32 self)) {
         put(game, previous, next_x);
         put(game, previous + 4u, next_y);
         total = accumulated + length;
-        put_float(game, self + 0x20u, total);
+        self->f20 = total;
     }
     func_08996A18(game, end_point, self, 1.0f);
     const u32 end_x = word(game, end_point);
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, u32 self)) {
     func_08B4AC30(game, end_delta, end_delta, previous);
     const float squared = func_08B4A708(game, end_delta);
     const float length = total + std::sqrt(squared);
-    put_float(game, self + 0x20u, length);
+    self->f20 = length;
 }
 
 } // namespace gt::game

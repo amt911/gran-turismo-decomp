@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -36,7 +37,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
 
     Frame frame(game, 0x50u);
     const u32 sp = frame.at(0u);
-    u32 text = func_08B807B8(game, reent, 0x08CB6008u);
+    Ptr<u8> text = func_08B807B8(game, reent, 0x08CB6008u);
     if (text == 0u) {
         func_08B7E8C8(game);
         put(game, kTzNames + 4u, 0x08CB600Cu);
@@ -48,18 +49,18 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     }
 
     func_08B7E8C8(game);
-    const u32 previous = word(game, kPrevious);
+    const Ptr<u8> previous = word(game, kPrevious);
     if (previous != 0u && static_cast<u32>(gt_libc_strcmp(game, text, previous)) == 0u) {
         func_08B7E8D0(game);
         return;
     }
     gt_libc_free(game, word(game, kPrevious));
     const u32 size = gt_libc_strlen(game, text) + 1u;
-    const u32 copy = gt_libc_malloc_r(game, reent, size);
+    const Ptr<u8> copy = gt_libc_malloc_r(game, reent, size);
     put(game, kPrevious, copy);
     if (copy != 0u) func_08B7BB6C(game, copy, text);
 
-    if (u8_at(game, text) == ':') text += 1u;
+    if (u32(*text) == ':') ++text;
     s32 matched = signed_of(func_08B7B5D8(game, text, kNameFormat, kZoneName, sp + 0xCu));
     const u32 consumed = word(game, sp + 0xCu);
     if (matched <= 0) {
@@ -69,12 +70,12 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     text += consumed;
 
     s32 sign = 1;
-    const u32 mark = u8_at(game, text);
+    const u32 mark = *text;
     if (mark == '-') {
         sign = -1;
-        text += 1u;
+        ++text;
     } else if (mark == '+') {
-        text += 1u;
+        ++text;
     }
     put16(game, sp + 2u, 0u);
     put16(game, sp + 4u, 0u);
@@ -83,7 +84,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
         return;
     }
     const u32 offset = static_cast<u32>(sign) * seconds_of(game, sp);
-    const u32 after = text + word(game, sp + 0xCu);
+    const Ptr<u8> after = text + word(game, sp + 0xCu);
     put(game, kRules + 0x18u, offset);
     put(game, kTzNames, kZoneName);
     matched = signed_of(func_08B7B5D8(game, after, kNameFormat, kStandardName, sp + 0xCu));
@@ -96,12 +97,12 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     text = after + word(game, sp + 0xCu);
 
     sign = 1;
-    const u32 dst_mark = u8_at(game, text);
+    const u32 dst_mark = *text;
     if (dst_mark == '-') {
         sign = -1;
-        text += 1u;
+        ++text;
     } else if (dst_mark == '+') {
-        text += 1u;
+        ++text;
     }
     put16(game, sp, 0u);
     put16(game, sp + 2u, 0u);
@@ -112,11 +113,11 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
         put(game, kRules + 0x34u, seconds_of(game, sp) * static_cast<u32>(sign));
     }
     text += word(game, sp + 0xCu);
-    if (u8_at(game, text) == ',') text += 1u;
+    if (u32(*text) == ',') ++text;
 
-    u32 rule = kRules;
+    Ptr<Object_08B7E8D8_rule> rule = kRules;
     for (u32 index = 0u; index != 2u; ++index) {
-        const u32 kind = u8_at(game, text);
+        const u32 kind = *text;
         if (kind == 'M') {
             const u32 fields = func_08B7B5D8(game, text, 0x08CB6034u, sp + 6u, sp + 0xCu, sp + 8u, sp + 0xCu, sp + 0xAu, sp + 0xCu);
             const bool parsed = fields == 3u;
@@ -129,20 +130,20 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
                 func_08B7E8D0(game);
                 return;
             }
-            put8(game, rule, kind);
+            rule->f0 = kind;
             const u32 length = word(game, sp + 0xCu);
             put16(game, sp + 2u, 0u);
             text += length;
             put16(game, sp, 2u);
-            put(game, rule + 4u, month);
-            put(game, rule + 8u, week);
-            put(game, rule + 0xCu, day);
+            rule->f4 = month;
+            rule->f8 = week;
+            rule->fC = day;
             put16(game, sp + 4u, 0u);
         } else {
             const u32 letter = kind == 'J' ? u32{'J'} : u32{'D'};
-            const u32 number = kind == 'J' ? text + 1u : text;
-            const u32 value = func_08B7E4CC(game, number, sp + 0x10u, 0xAu) & 0xFFFFu;
-            const u32 end = word(game, sp + 0x10u);
+            const Ptr<u8> number = kind == 'J' ? address_of(text[1u]) : text;
+            const u32 value = func_08B7E4CC(game, pointer_cast<s8>(number), sp + 0x10u, 0xAu) & 0xFFFFu;
+            const Ptr<u8> end = word(game, sp + 0x10u);
             put16(game, sp + 0xAu, value);
             if (number == end) {
                 // Not a number: the default rule of the standard (the US one).
@@ -159,17 +160,17 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
                 }
                 text = number;
             } else {
-                put8(game, rule, letter);
+                rule->f0 = letter;
                 text = end;
-                put(game, rule + 0xCu, value);
+                rule->fC = value;
             }
             put16(game, sp, 2u);
             put16(game, sp + 2u, 0u);
             put16(game, sp + 4u, 0u);
         }
-        if (u8_at(game, text) == '/') scan_time(game, text, sp);
-        put(game, rule + 0x10u, seconds_of(game, sp));
-        rule += 0x1Cu;
+        if (u32(*text) == '/') scan_time(game, text, sp);
+        rule->f10 = seconds_of(game, sp);
+        ++rule;
     }
     func_08B80990(game, s32_at(game, kRuleYear));
     const u32 standard = word(game, kRules + 0x18u);

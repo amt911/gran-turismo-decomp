@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -38,9 +39,9 @@ float unit_value(Game &game, float value) {
 // 0x08A517B4 (out = output, table = float table, index = parameter index): out[0..2] = the three components named by the block's
 // three index bytes, out[3] = 1.0. The block at 0x08C8E910 + 24 * index holds three byte-pairs into the table (a '-' negates),
 // a scale, and two angles; the components come out of a clamp/inverse/atan2 chain (0x08B66FBC) with a +/-pi wrap.
-GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, u32 out, u32 table, u32 index)) {
+GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, Ptr<float> out, Ptr<float> table, u32 index)) {
     Frame frame(game, 0x30u);
-    const u32 field = 0x08C8E910u + index * 24u;
+    const Ptr<Object_08A517B4_field> field = 0x08C8E910u + index * 24u;
 
     // The first angle, clamped and converted to a unit value, then through 0x08B662C4 (kept for the last component).
     const float kept = unit_value(game, table_entry(game, table, field + 3u));
@@ -64,17 +65,14 @@ GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, u32 out, u32 table, u
         if (fourth < 0.0f) {
             // A negative angle turns a half turn before the wrap below.
             const u64 half = func_08B70F28(game, angle);
-            const u64 shifted = func_08B712B0(game, 0x54442D18u, 0x400921FBu,
-                                               static_cast<u32>(half), static_cast<u32>(half >> 32));
+            const u64 shifted = func_08B712B0(game, 0x54442D18u, 0x400921FBu, static_cast<u32>(half), static_cast<u32>(half >> 32));
             angle = func_08B71EC8(game, static_cast<u32>(shifted), static_cast<u32>(shifted >> 32));
         }
         // Wrap into [-pi, pi]: a positive difference from pi gets one 2*pi taken off.
         const u64 pair_bits = func_08B70F28(game, angle);
-        const u32 over_pi = func_08B71A90(game, static_cast<u32>(pair_bits), static_cast<u32>(pair_bits >> 32),
-                                          0x54442D18u, 0x400921FBu);
+        const u32 over_pi = func_08B71A90(game, static_cast<u32>(pair_bits), static_cast<u32>(pair_bits >> 32), 0x54442D18u, 0x400921FBu);
         if (static_cast<s32>(over_pi) > 0) {
-            const u64 wrapped = func_08B712B0(game, static_cast<u32>(pair_bits), static_cast<u32>(pair_bits >> 32),
-                                              0x54442D18u, 0x401921FBu);
+            const u64 wrapped = func_08B712B0(game, static_cast<u32>(pair_bits), static_cast<u32>(pair_bits >> 32), 0x54442D18u, 0x401921FBu);
             angle = func_08B71EC8(game, static_cast<u32>(wrapped), static_cast<u32>(wrapped >> 32));
         }
     } else {
@@ -85,13 +83,13 @@ GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, u32 out, u32 table, u
         polar = func_08B66FBC(game, first, second);
     }
 
-    put_float(game, out + 0x0Cu, f32(0x3F800000u));
-    put(game, out + 0x00u, 0u);
-    put(game, out + 0x04u, 0u);
-    put(game, out + 0x08u, 0u);
-    put_float(game, out + 4u * u8_at(game, field + 0u), angle);
-    put_float(game, out + 4u * u8_at(game, field + 1u), kept);
-    put_float(game, out + 4u * u8_at(game, field + 2u), polar);
+    out[3u] = f32(0x3F800000u);
+    *out = 0.0f;
+    out[1u] = 0.0f;
+    out[2u] = 0.0f;
+    out[field->f0] = angle;
+    out[field->f1] = kept;
+    out[field->f2] = polar;
 }
 
 } // namespace gt::game

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -39,7 +42,7 @@ u64 write_field(Game &game, u32 format, u32 sink, u32 target_element, u32 buffer
 
 // Formats one field (output = {sink, failed byte}, holder = locale holder, value, format letter and modifier) into a scratch buffer and
 // writes it to the sink. Returns the sink in v0 and, in v1, the word holding the failed flag.
-GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, u32 output, u32 holder, u32, u32 value, u32 letter, u32 modifier)) {
+GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, Ptr<Object_08C5F1C8_1> output, Ptr<Object_08C5F1C8_2> holder, u32, u32 value, u32 letter, u32 modifier)) {
     Frame frame(game, 0x160u);
     // The caller's s3 and s7, as the prologue stores them: used only when the missing-element call comes back, which leaves them unset.
     const SavedAndReloaded saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {19u, 0x13Cu}, {20u, 0x140u},
@@ -47,34 +50,34 @@ GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, u32 output
     const u32 entry_s3 = word(game, frame.at(0x13Cu));
     const u32 entry_s7 = word(game, frame.at(0x14Cu));
     const u32 format = frame.at(0u);
-    const u32 sink = word(game, output);
-    const u32 failed_before = u8_at(game, output + 4u);
+    const u32 sink = output->f0;
+    const u32 failed_before = output->f4;
     put(game, format + 0x114u, value);
     put(game, format + 0x118u, static_cast<u32>(static_cast<s8>(letter)));
     put(game, format + 0x11Cu, static_cast<u32>(static_cast<s8>(modifier)));
     put(game, format + 0x110u, failed_before);
-    const u32 facet = func_08B64C80(game, holder + 0x6Cu);
+    const Ptr<Object_08C5F1C8_facet> facet = func_08B64C80(game, address_of(holder->f6C));
     const u32 index = func_08B5C2B0(game, 0x08D77478u);
-    const u32 container = word(game, holder + 0x6Cu);
-    const u32 count = word(game, container + 8u);
-    const u32 items = word(game, container + 4u);
-    const u32 element = index < count ? word(game, items + index * 4u) : 0u;
+    const Ptr<Object_08C5F1C8_container> container = pointer_cast<Object_08C5F1C8_container>(holder->f6C.f0);
+    const u32 count = container->f8;
+    const Ptr<u32> items = container->f4;
+    const Ptr<Object_08B61010> element = index < count ? u32(items[index]) : 0u;
     // The buffer of an element that exists lies below the frame.
     if (element == 0u) {
-        const u32 table = static_cast<u32>(func_08B5A9FC(game) >> 32);  // throws: no such element
-        put8(game, facet + 0x1Cu, 2u);
-        put8(game, format, call_pointer(game, word(game, table + 0x18u), {facet, 0x25u}).v0);
-        return write_field(game, format, sink, index < count ? element : entry_s7, entry_s3);
+        const Ptr<Object_08C5F1C8_table> table = static_cast<u32>(func_08B5A9FC(game) >> 32);  // throws: no such element
+        facet->f1C = 2u;
+        put8(game, format, call_pointer(game, table->f18, {facet, 0x25u}).v0);
+        return write_field(game, format, sink, index < count ? element.address : entry_s7, entry_s3);
     }
     Frame scratch(game, 0x90u);
-    if (s8_at(game, facet + 0x1Cu) != 0) {
-        put8(game, format, u8_at(game, facet + 0x42u));
+    if (facet->f1C != 0) {
+        put8(game, format, facet->f42);
     } else {
-        const u32 identity = format + 0xCu;
+        const Ptr<Object_08C5F1C8_identity> identity = format + 0xCu;
         for (u32 i = 0u; i < 0x100u; ++i) put8(game, identity + i, i);
         call_virtual(game, facet, 0x1Cu, {facet, identity, format + 0x10Cu, facet + 0x1Du});
-        put8(game, facet + 0x1Cu, 1u);
-        if (gt_libc_memcmp(game, identity, facet + 0x1Du, 0x100u) != 0u) put8(game, facet + 0x1Cu, 2u);
+        facet->f1C = 1u;
+        if (gt_libc_memcmp(game, identity, facet + 0x1Du, 0x100u) != 0u) facet->f1C = 2u;
         put8(game, format, call_virtual(game, facet, 0x18u, {facet, 0x25u}).v0);
     }
     return write_field(game, format, sink, element, scratch.at(0u));

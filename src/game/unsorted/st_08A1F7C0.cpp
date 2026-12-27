@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A1F7C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A2.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A4.hpp"
@@ -63,20 +65,20 @@ using namespace st_08A1F7C0;
 
 // (out, count, list): with count > 0, reads the second entry's virtual +0x3C (when count >= 2) and the first entry's
 // virtual +0x40, formats them with 0x08ABE3A4 and assigns the text to `out` as a string.
-GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32 out, s32 count, u32 list)) {
+GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1F7C0_2> list)) {
     Frame frame(game, 0xB0u);
     if (count <= 0) return;
     u32 middle = 0u;
     if (count >= 2) {
-        const u32 second = checked_object_r07(game.rt, game.ctx, word(game, list + 4u), 0x08CAA480u);
-        const u32 second_table = word(game, second);
-        const u32 second_method = word(game, second_table + 0x3Cu);
+        const Ptr<Object_08A1F7C0_second> second = checked_object_r07(game.rt, game.ctx, list->f4, 0x08CAA480u);
+        const Ptr<Object_08A1F7C0_second_table> second_table = second->f0;
+        const u32 second_method = second_table->f3C;
         high_word_before(game, second_table);
         middle = call_pointer(game, second_method, {second}).v0;
     }
-    const u32 first = checked_object_r07(game.rt, game.ctx, word(game, list), 0x08CAA480u);
-    const u32 first_table = word(game, first);
-    const u32 first_method = word(game, first_table + 0x40u);
+    const Ptr<Object_08A1F7C0_first> first = checked_object_r07(game.rt, game.ctx, list->f0, 0x08CAA480u);
+    const Ptr<Object_08A1F7C0_first_table> first_table = first->f0;
+    const u32 first_method = first_table->f40;
     high_word_before(game, first_table);
     const GuestResult both = call_pointer(game, first_method, {first});
     const u32 low = both.v0;
@@ -87,24 +89,25 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
 
 // (out, count, slot): with count > 0, formats the slot object's 64-bit virtual +0x40 value (instance of 0x08A82A5C) or
 // its sign-extended +0x3C value with 0x08ABE8B8 and assigns the text to `out` as a string.
-GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u32 out, s32 count, u32 slot)) {
+GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1FBA0_2> slot)) {
     GuestResult both{};
     Frame frame(game, 0xA0u);
     if (count <= 0) return;
-    const u32 value = word(game, slot);
+    const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 type = func_08A82A5C(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
-    const u32 object = checked_object_r07(game.rt, game.ctx, word(game, slot), 0x08CAA480u);
-    const u32 table = word(game, object);
-    u32 low = 0u, high = 0u;
+    const Ptr<Object_08A1FBA0_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, 0x08CAA480u);
+    const Ptr<Object_08A1FBA0_table> table = object->f0;
+    u32 low = 0u;
+    u32 high = 0u;
     if (is_instance) {
-        const u32 method = word(game, table + 0x40u);
+        const u32 method = table->f40;
         high_word_before(game, table);
         low = (both = call_pointer(game, method, {object})).v0;
         high = both.v1;
     } else {
-        const u32 method = word(game, table + 0x3Cu);
+        const u32 method = table->f3C;
         low = call_pointer(game, method, {object}).v0;
         high = static_cast<u32>(signed_of(low) >> 31);
     }
@@ -114,15 +117,15 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
 
 // (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instance of 0x08A82A5C) or +0x3C (other)
 // value with 0x08ABE178 and assigns the text to `out` as a string.
-GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u32 out, s32 count, u32 slot)) {
+GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1FCEC_2> slot)) {
     Frame frame(game, 0xA0u);
     if (count <= 0) return;
-    const u32 value = word(game, slot);
+    const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 type = func_08A82A5C(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
-    const u32 object = checked_object_r07(game.rt, game.ctx, word(game, slot), 0x08CAA480u);
-    const u32 table = word(game, object);
+    const Ptr<Object_08A1FCEC_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, 0x08CAA480u);
+    const u32 table = object->f0;
     const u32 method = word(game, table + (is_instance ? 0x40u : 0x3Cu));
     const u32 number = call_pointer(game, method, {object}).v0;
     func_08ABE178(game, number, frame.at(0xCu), 0x80u);
@@ -131,7 +134,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
 
 // (out, -, count, args): opens a block from 0x08ABC2B8 filled by 0x08ABC608. With count > 0 looks up the string of
 // args[0] (virtual +0xC) with 0x08B20A54 and stores a found index in the block; else assigns the block's entry name to `out`.
-GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 count, u32 args)) {
+GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 count, Ptr<u32> args)) {
     Frame frame(game, 0x50u);
     const u32 block = frame.at(0x10u);
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, block + offset, 0u);
@@ -141,9 +144,9 @@ GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 cou
     const u32 index = word(game, block);
     if (count > 0) {
         const u32 text_holder = frame.at(0xCu);
-        const u32 object = checked_object_r07(game.rt, game.ctx, word(game, args), 0x08CAAA48u);
-        const u32 table = word(game, object);
-        const u32 method = word(game, table + 0xCu);
+        const Ptr<Object_08A235F8_object> object = checked_object_r07(game.rt, game.ctx, *args, 0x08CAAA48u);
+        const Ptr<Object_08A235F8_table> table = object->f0;
+        const u32 method = table->fC;
         low_word_before(game, table);
         call_address(game, method, {text_holder, object});
         const u32 found = func_08B20A54(game, 0x08CF64CCu, word(game, text_holder), 0xFFFFFFFFu);
@@ -160,12 +163,12 @@ GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 cou
 
 // (out, count, args): builds a default text, replaced by what args[0]'s virtual +0xC writes when count > 0, turns it into
 // a 64-bit number (0x08B0E9B0) and assigns a new object holding it (0x08A83160) to `out`.
-GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, u32 args)) {
+GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, Ptr<u32> args)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0xCu);
     func_08B85EB8(game, text, 0x08CAEFD4u, frame.at(2u));
     if (count > 0) {
-        const u32 source = checked_object_r07(game.rt, game.ctx, word(game, args), 0x08CAED38u);
+        const u32 source = checked_object_r07(game.rt, game.ctx, *args, 0x08CAED38u);
         const u32 written = frame.at(8u);
         call_virtual(game, source, 0xCu, {written, source});
         func_08B855E0(game, text, written);

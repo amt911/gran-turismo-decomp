@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088676F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/0887.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0889.hpp"
@@ -15,20 +20,20 @@ using namespace structured;
 
 // (self, unused, list, counter, voices, skip): per-item voice weights of a sound mixer update; moves each voice float toward
 // the item's clamped weight, bumps *voices and starts new voices (0x088DA588/0x08892F74/0x08892FE4/0x088A3BD0) while they last.
-GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, u32 self, u32, u32 list, u32 counter, u32 voices, u32 skip)) {
+GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32>, Ptr<Object_088676F0_2> list, Ptr<Object_088676F0_3> counter, Ptr<Object_088676F0_4> voices, u32 skip)) {
     Frame frame(game, 0xD0u);
     put(game, frame.at(0x84u), voices);
     put(game, frame.at(0x88u), skip);
-    const u32 base = func_08893788(game, self + 0x600u);
-    u32 begin = word(game, list);
-    const u32 end = word(game, list + 4u);
+    const Ptr<Object_08892F74> base = func_08893788(game, address_of(self->f600));
+    Ptr<Object_088676F0_begin> begin = list->f0;
+    const u32 end = list->f4;
     put(game, frame.at(0x80u), end);
     if (end == begin) return;
     s32 processed = 0;
-    for (u32 item = begin; item != end; item += 8u) {
+    for (Ptr<Object_088676F0_begin> item = begin; item != end; ++item) {
         const s32 remaining = (signed_of(end - begin) >> 3) - processed;
-        const float value = float_at(game, item);
-        const u32 payload = word(game, item + 4u);
+        const float value = item->f0;
+        const u32 payload = item->f4;
         float weight = (std::fabs(value) - 100.0f) * -0.01f + 1.0f;
         if (weight < 0.0f) {
             weight = 0.0f;
@@ -37,55 +42,54 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, u32 self, u32, u32 li
         }
         if (remaining >= 2) weight *= 0.4f;
         if (remaining >= 4) weight = 0.0f;
-        const u32 voice = self + payload * 4u;
-        const float current = float_at(game, voice + 0x4260u);
-        put_float(game, voice + 0x4260u, current + (weight - current) * 0.08f);
-        put(game, voices, word(game, voices) + 1u);
-        const float level = float_at(game, voice + 0x4260u);
+        const float current = self->f4260[payload];
+        self->f4260[payload] = current + (weight - current) * 0.08f;
+        voices->f0 += 1u;
+        const float level = self->f4260[payload];
         ++processed;
         if (level <= 0.0f) continue;
-        if (s32_at(game, counter) >= 6) continue;
+        if (signed_of(counter->f0) >= 6) continue;
         if (remaining >= 5) continue;
-        const u32 object = func_088DA588(game, word(game, self + 0x5ACu), payload);
+        const u32 object = func_088DA588(game, self->f5AC, payload);
         if (object == 0u) continue;
-        const u32 slot = word(game, counter);
-        put_float(game, base + slot * 4u + 0x22C4u, float_at(game, voice + 0x4260u));
-        put(game, base + slot * 4u + 0x22F4u, payload);
-        const u32 opening = call_virtual(game, object, 0x50u, {object}).v0;
-        func_08892F74(game, base, word(game, counter), opening);
-        const u32 closing = call_virtual(game, object, 0x54u, {object}).v0;
-        func_08892FE4(game, base, word(game, counter), closing);
-        const u32 record = func_088DCD28(game, word(game, self + 0x5ACu), payload);
+        const u32 slot = counter->f0;
+        base->f22C4[slot] = self->f4260[payload];
+        base->f22F4[slot] = payload;
+        const Ptr<u8> opening = call_virtual(game, object, 0x50u, {object}).v0;
+        func_08892F74(game, base, counter->f0, opening);
+        const Ptr<u8> closing = call_virtual(game, object, 0x54u, {object}).v0;
+        func_08892FE4(game, base, counter->f0, closing);
+        const Ptr<Object_088A3BD0> record = func_088DCD28(game, self->f5AC, payload);
         if (record != 0u && payload != skip) {
             func_088A3BD0(game, record, frame.at(0u), frame.at(0x40u));
-            const u32 index = word(game, counter);
-            put_float(game, base + index * 4u + 0x2644u, float_at(game, frame.at(0x18u)));
-            put_float(game, base + index * 4u + 0x265Cu, float_at(game, frame.at(0x1Cu)));
-            put_float(game, base + index * 4u + 0x2674u, float_at(game, frame.at(0x14u)));
-            put(game, counter, index + 1u);
+            const u32 index = counter->f0;
+            base->f2644[index] = float_at(game, frame.at(0x18u));
+            base->f265C[index] = float_at(game, frame.at(0x1Cu));
+            base->f2674[index] = float_at(game, frame.at(0x14u));
+            counter->f0 = index + 1u;
         } else {
-            const u32 index = word(game, counter);
-            put(game, base + index * 4u + 0x2644u, 0u);
-            put(game, base + index * 4u + 0x265Cu, 0u);
-            put(game, base + index * 4u + 0x2674u, 0u);
+            const u32 index = counter->f0;
+            base->f2644[index] = 0.0f;
+            base->f265C[index] = 0.0f;
+            base->f2674[index] = 0.0f;
         }
     }
 }
 
 // Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
-GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, Ptr<Object_088738E8> self)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    put(game, self, 0x08CBFA98u);
-    func_088740A8(game, word(game, self + 0xCu));
-    const u32 object = word(game, self + 0x10u);
+    self->f0 = 0x08CBFA98u;
+    func_088740A8(game, self->fC);
+    const u32 object = self->f10;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, word(game, self + 0xCu)});
-        put(game, self + 0xCu, 0u);
-        put(game, self + 0x10u, 0u);
+        call_virtual(game, object, 0u, {object, self->fC});
+        self->fC = 0u;
+        self->f10 = 0u;
     }
-    put(game, self, 0x08CBF428u);
+    self->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089E5B5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
@@ -19,7 +23,9 @@ namespace {
 
 // Empties a vector of 4-byte elements: clears its three pointers, destroys the elements (0x08C02614) and frees the block.
 static void clear_word_vector_783(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 tag) {
-    const u32 begin = word(rt, vector), end = word(rt, vector + 4u), capacity = word(rt, vector + 8u);
+    const u32 begin = word(rt, vector);
+    const u32 end = word(rt, vector + 4u);
+    const u32 capacity = word(rt, vector + 8u);
     put(rt, vector, 0u);
     put(rt, vector + 4u, 0u);
     put(rt, vector + 8u, 0u);
@@ -44,8 +50,8 @@ using namespace st_089E5B5C;
 
 // Next value on the way from `current` to `target`: a proportional step (delta * rate), or with flag 0x10 at object+0x150 and
 // the gap within `limit`, a constant step of |limit| * rate. Snaps to the target when close enough.
-GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, u32 a0, float target, float current, float f2, float rate)) {
-    const u32 flags = word(game, a0 + 0x150u);
+GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8> a0, float target, float current, float f2, float rate)) {
+    const u32 flags = a0->f150.f0;
     const float limit = std::fabs(f2);
     const float delta = target - current;
     if ((flags & 0x10u) != 0u && !(limit < std::fabs(delta))) {
@@ -60,20 +66,20 @@ GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, u32 a0, float target
 
 // In mode 2 builds three temporary strings (from `name` and the two words at `source`), hands them to 0x089E63F0 on the object
 // of the first, and destroys them. Arguments: a1 = name, a2 = mode, a3 = source.
-GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 name, u32 mode, u32 source)) {
+GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 name, u32 mode, Ptr<Object_089E6460_3> source)) {
     Frame frame(game, 0x40u);
     if (mode != 2u) return 2u;
     const u32 text_a = frame.at(8u);
     const u32 text_b = frame.at(0xCu);
     const u32 text_c = frame.at(0x10u);
     func_089E5E50(game, text_a, name);
-    const u32 first = word(game, source);
+    const u32 first = source->f0;
     put(game, frame.at(4u), first);
     func_089AB244(game, text_b, frame.at(4u));
-    const u32 second = word(game, source + 4u);
+    const u32 second = source->f4;
     put(game, frame.at(0u), second);
     func_08969188(game, text_c, frame.at(0u));
-    const u32 object = word(game, text_a);
+    const Ptr<Object_0899AFCC> object = word(game, text_a);
     if (object == 0u) gt_core_null_object_check(game);
     func_089E63F0(game, object, word(game, text_b), word(game, text_c));
     gt_core_holder_destroy(game, text_c);
@@ -82,18 +88,18 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 }
 
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.
-GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<Object_0899AFCC> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 record = func_08C098CC(game);
-        if (word(game, record + 0x14u) != 0u) return record;
+        const Ptr<Object_089E6758_record> record = func_08C098CC(game);
+        if (record->f14 != 0u) return record;
     }
-    return func_0899B180(game, object);
+    return func_0899B180(game, pointer_cast<Object_0899A930>(object));
 }
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
-GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, u32 object)) {
-    const u32 index = word(game, object + 0x180u);
+GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> object)) {
+    const u32 index = object->f180.f0[0u];
     const u32 entry = object + index * 12u + 0x160u;
     const u32 begin = word(game, entry + 8u);
     return static_cast<u32>(signed_of(word(game, entry + 0xCu) - begin) >> 2);
@@ -105,11 +111,11 @@ GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
-GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<Object_089ECFE0> object)) {
     Frame frame(game, 0x10u);
-    func_08993DEC(game, object, 0u);
-    put(game, object + 0x38u, 0x08CC8EA0u);
-    put(game, object, 0x08CC8C48u);
+    func_08993DEC(game, pointer_cast<Object_08993DEC>(object), 0u);
+    object->f38 = 0x08CC8EA0u;
+    object->f0 = 0x08CC8C48u;
     return 0x08CC8EA0u;
 }
 

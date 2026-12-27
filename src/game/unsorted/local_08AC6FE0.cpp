@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -51,15 +52,15 @@ bool probe_record(Game &game, u32 obj, u32 sp, s32 r1) {
 
 } // namespace
 
-GT_FUNCTION(0x08AC6FE0u, func_08AC6FE0, Word, (Game &game, u32 obj, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x08AC6FE0u, func_08AC6FE0, Word, (Game &game, Ptr<Object_08AC6FE0> obj, u32 arg1, u32 arg2)) {
     Frame frame(game, 0x30u);
     const u32 sp = frame.at(0u);
     gt_libc_page_heap_heap_lock(game, obj);
-    put8(game, obj + 0x28u, 1u);
+    obj->f28 = 1u;
     bool ok = false;
     const s32 r1 = static_cast<s32>(call_address(game, 0x08C7AB50u, {arg1, arg2}).v0);
     if (r1 >= 0) ok = probe_record(game, obj, sp, r1);
-    if (ok) put8(game, obj + 0x28u, 0u);
+    if (ok) obj->f28 = 0u;
     gt_libc_page_heap_heap_unlock(game, obj);
     return ok ? 1u : 0u;
 }

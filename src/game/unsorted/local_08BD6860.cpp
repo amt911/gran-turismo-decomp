@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -52,12 +53,12 @@ static u32 run_once(Game &game, u32 object) {
 } // namespace
 
 // Runs the bound method of the object once (see run_once).
-GT_FUNCTION(0x08BD6860u, func_08BD6860, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6860u, func_08BD6860, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_once(game, object);
 }
 
 // Runs the bound method of the object once (see run_once).
-GT_FUNCTION(0x08BD6E64u, func_08BD6E64, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6E64u, func_08BD6E64, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_once(game, object);
 }
 

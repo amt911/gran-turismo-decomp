@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -240,7 +241,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
 
 // 0x08BB4C74: the same body for the other instantiation (its helpers are 0x08BB1B5C / 0x08BB1B4C, its once slot
 // 0x08CB6064).
-GT_FUNCTION(0x08BB4C74u, func_08BB4C74, Void, (Game &game, u32 self, u32 at, u32 value_at)) {
+GT_FUNCTION(0x08BB4C74u, func_08BB4C74, Void, (Game &game, Ptr<Object_08BB4C74> self, Ptr<Object_08BB4C74_1> at, Ptr<Object_08BB4C74_2> value_at)) {
     insert_at(game, self, at, value_at, 0x08BB1B5Cu, 0x08BB1B4Cu, 0x08CB6064u);
 }
 

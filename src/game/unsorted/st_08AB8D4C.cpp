@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB8D4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -16,15 +18,15 @@ using namespace structured;
 // |sample| / threshold through the knee/curve and writes sample / (1 + gain). t0/t1 are the per-element source and
 // destination byte steps in elements (scaled by 4 here); f12 = threshold, f13 = knee, f14 = curve.
 GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
-            (Game &game, u32 sources, u32 destinations, s32 channels, s32 count, u32 a4, u32 a5, float threshold, float knee, float curve)) {
+            (Game &game, Ptr<u32> sources, Ptr<u32> destinations, s32 channels, s32 count, u32 a4, u32 a5, float threshold, float knee, float curve)) {
     const u32 source_step = a4 * 4u;
     const u32 destination_step = a5 * 4u;
     if (channels <= 0) return;
     const float inverse_threshold = 1.0f / threshold;
-    for (s32 channel = 0; channel != channels; ++channel, sources += 4u, destinations += 4u) {
-        u32 source = word(game, sources);
+    for (s32 channel = 0; channel != channels; ++channel, ++sources, ++destinations) {
+        u32 source = *sources;
         if (count <= 0) continue;
-        u32 destination = word(game, destinations);
+        u32 destination = *destinations;
         for (s32 index = 0; index != count; ++index) {
             const float sample = float_at(game, source);
             const float over = inverse_threshold * std::fabs(sample) - 1.0f;
@@ -46,77 +48,77 @@ GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
 }
 
 // Constructor: calls 0x08AB94A4(this), installs vtable 0x08CD5F28, clears +0x10..+0x1C and +0x20; v0 = vtable.
-GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
     Frame frame(game, 0x10u);
-    func_08AB94A4(game, self);
-    put(game, self, 0x08CD5F28u);
-    put(game, self + 0x20u, 0u);
-    put(game, self + 0x10u, 0u);
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x18u, 0u);
-    put(game, self + 0x1Cu, 0u);
+    func_08AB94A4(game, pointer_cast<Object_08AB93B4>(self));
+    self->f0 = 0x08CD5F28u;
+    self->f20 = 0u;
+    self->f10 = 0u;
+    self->f14 = 0u;
+    self->f18 = 0u;
+    self->f1C = 0u;
     return 0x08CD5F28u;
 }
 
 // Clears a byte at a2 and words at a3 and t0 when each pointer is non-null.
-GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, u32, u32, u32 byte_ptr, u32 first_ptr, u32 second_ptr)) {
-    if (byte_ptr != 0u) put8(game, byte_ptr, 0u);
-    if (first_ptr != 0u) put(game, first_ptr, 0u);
-    if (second_ptr != 0u) put(game, second_ptr, 0u);
+GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, Ptr<Object_08AB9E30>, Ptr<Object_08AB9E30>, Ptr<u8> byte_ptr, Ptr<u32> first_ptr, Ptr<u32> second_ptr)) {
+    if (byte_ptr != 0u) *byte_ptr = 0u;
+    if (first_ptr != 0u) *first_ptr = 0u;
+    if (second_ptr != 0u) *second_ptr = 0u;
 }
 
 // Constructor (a0 = this): vtable 0x08CD5FB8, links the node at +4 in front of the list head at 0x08D77180, calls
 // 0x08C3C138(this + 0xC, this, 0x08D70000), stores -1 at +0x18; v0 = -1.
-GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD5FB8u);
-    const u32 node = self + 4u;
+    self->f0 = 0x08CD5FB8u;
+    const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
     const u32 previous = word(game, 0x08D77180u);
-    put(game, node + 4u, self);
-    put(game, node, previous);
+    node->f4 = self;
+    node->f0 = previous;
     put(game, 0x08D77180u, node);
-    func_08C3C138(game, self + 0xCu, self);
-    put(game, self + 0x18u, 0xFFFFFFFFu);
+    func_08C3C138(game, address_of(self->fC), self);
+    self->fC.fC[0u] = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 
 // a1 points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x40(object, node).
-GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, u32, u32 a1)) {
-    const u32 node = word(game, a1 + 8u);
+GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> a1)) {
+    const Ptr<Object_08ABA964_node> node = a1->f8;
     if (node == 0u) {
         return 0u;
     }
-    const u32 object = word(game, node);
+    const Ptr<Object_08ABA964_object> object = node->f0;
     low_word_before(game, object);
-    return call_address(game, word(game, word(game, object) + 0x40u), {object, node}).v0;
+    return call_address(game, object->f0->f40, {object, node}).v0;
 }
 
 // a0 = self, a1 = node: locks self + 0x14 (0x08B34888), and if node+0x10 is clear marks it and appends node to the
 // self+0x44/0x48 list under the lock (0x08B28BE8); then tail-calls 0x08B34B24(self + 0x14).
-GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, u32 self, u32 node)) {
+GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAB9C_1> node)) {
     {
         Frame frame(game, 0x10u);
-        const u32 lock = self + 0x14u;
+        const Ptr<Object_08ACD404_1> lock = address_of(self->f14);
         func_08B34888(game, lock);
-        if (u8_at(game, node + 0x10u) == 0u) {
-            put8(game, node + 0x10u, 1u);
-            const u32 last = word(game, self + 0x48u);
+        if (node->f10 == 0u) {
+            node->f10 = 1u;
+            const Ptr<Object_08ABAB9C_1> last = self->f14.f2C.f8.f0;
             if (last == 0u) {
-                put(game, self + 0x44u, node);
+                self->f14.f2C.f4 = node;
             } else {
-                put(game, last + 4u, node);
+                last->f4 = node;
             }
-            put(game, self + 0x48u, node);
+            self->f14.f2C.f8.f0 = node;
             func_08B28BE8(game, lock);
         }
     }
-    return static_cast<u32>(func_08B34B24(game, self + 0x14u));
+    return static_cast<u32>(func_08B34B24(game, address_of(self->f14)));
 }
 
 // If a0 and *a0 are non-null, tail-calls the virtual slot +0x38 of *a0 with (object, holder).
-GT_FUNCTION(0x08ABB5F0u, func_08ABB5F0, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08ABB5F0u, func_08ABB5F0, Void, (Game &game, Ptr<Object_08ABB5F0> holder)) {
     if (holder == 0u) return;
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) {
         return;
     }

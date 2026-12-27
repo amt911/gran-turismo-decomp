@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088C98E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B3.hpp"
@@ -17,7 +20,8 @@ namespace {
 // Runs 0x088CA2BC three times (mode A at `start`, mode B at `start`, mode A at `start + 1`), each from the curve's current
 // pair at +0x30/+0x34 and storing the next one there; the vectors land at frame 0x70/0x90, 0x80 and 0x60.
 static void load_control_vectors_732(Runtime &rt, AllegrexContext &ctx, u32 curve, const GuestFrame &frame, float start) {
-    const u32 low = word(rt, curve + 0x30u), high = word(rt, curve + 0x34u);
+    const u32 low = word(rt, curve + 0x30u);
+    const u32 high = word(rt, curve + 0x34u);
     const auto first = call_full(rt, ctx, 0x088CA2BCu,
                                  {curve, word(rt, frame.at(0xC4u)), low, high, frame.at(0x70u), frame.at(0x90u)},
                                  {0.0f, start});
@@ -94,22 +98,22 @@ GT_FUNCTION(0x088C98E4u, func_088C98E4, Word, (Game &game)) {
 
 // Under the mutex at object+0x38, when the object is ready and marked dirty (+8) and the code of its +0x10 object is
 // below 10: stores the code at +0x28, refreshes and clears the mark.
-GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, Ptr<Object_088C969C> self)) {
     const u32 mutex = self + 0x38u;
     {
         Frame frame(game, 0x10u);
-        if (word(game, self + 0xCu) == 0u || word(game, self + 0x10u) == 0u || word(game, self + 0x14u) == 0u ||
-            u8_at(game, self + 8u) == 0u) {
+        if (self->fC == 0u || self->f10 == 0u || self->f14 == 0u ||
+            self->f8 == 0u) {
             return 0u;
         }
         gt_libc_page_heap_heap_lock(game, mutex);
-        const u32 source = word(game, self + 0x10u);
+        const Ptr<Object_088FD9AC> source = self->f10;
         if (source != 0u) {
             if (signed_of(func_088FDA60(game, source)) < 10) {
-                put(game, self + 0x28u, func_088FDA60(game, word(game, self + 0x10u)));
+                self->f28 = func_088FDA60(game, self->f10);
                 func_088CAB30(game, self);
                 func_088CB1CC(game, self);
-                put8(game, self + 8u, 0u);
+                self->f8 = 0u;
             }
         }
     }
@@ -127,21 +131,21 @@ GT_FUNCTION(0x088CBE60u, func_088CBE60, Word, (Game &game)) {
 }
 
 // Passes on to 0x088CD208 with the third argument as the second.
-GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, u32 a0, u32, u32 a2)) {
+GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, Ptr<Object_088CB414> a0, u32, Ptr<Object_088CB668_1> a2)) {
     func_088CD208(game, a0, a2);
 }
 
 // Copies what the virtual getters of the source (a1) answer into the record (a0): flags, numbers, a float and, for each
 // of a2 entries, two words.
-GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, u32 record, u32 source, s32 count)) {
+GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, Ptr<Object_088CD9C8> record, Ptr<Object_088CD9C8_1> source, s32 count)) {
     Frame frame(game, 0x20u);
     const auto get = [&](u32 slot) { return call_virtual(game, source, slot, {source}).v0; };
     // These calls also carry the source's table in a1.
     const auto get_with_table = [&](u32 slot) {
-        return call_virtual(game, source, slot, {source, word(game, source)}).v0;
+        return call_virtual(game, source, slot, {source, source->f0}).v0;
     };
 
-    put8(game, record + 1u, get(0x08u));
+    record->f1 = get(0x08u);
     set_flag_732(game, record, 0u, get(0x0Cu));
     set_flag_732(game, record, 1u, get_with_table(0x10u));
     set_flag_732(game, record, 2u, get_with_table(0x14u));
@@ -150,17 +154,17 @@ GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, u32 record, u32 sourc
     set_flag_732(game, record, 5u, get_with_table(0x44u));
     set_flag_732(game, record, 6u, get_with_table(0x48u));
     set_flag_732(game, record, 7u, get_with_table(0x4Cu));
-    put8(game, record + 2u, get_with_table(0x18u));
-    put16(game, record + 4u, get(0x1Cu));
-    put(game, record + 8u, get(0x20u));
-    put(game, record + 0xCu, get(0x24u));
-    put(game, record + 0x10u, get(0x28u));
-    put(game, record + 0x14u, get(0x2Cu));
-    put(game, record + 0x18u, get(0x30u));
-    const u32 float_getter = word(game, word(game, source) + 0x50u);
-    put_float(game, record + 0x9Cu, call_address(game, float_getter, {source}).f0);
+    record->f2 = get_with_table(0x18u);
+    record->f4 = get(0x1Cu);
+    record->f8 = get(0x20u);
+    record->fC = get(0x24u);
+    record->f10 = get(0x28u);
+    record->f14 = get(0x2Cu);
+    record->f18 = get(0x30u);
+    const u32 float_getter = source->f0->f50;
+    record->f9C = call_address(game, float_getter, {source}).f0;
     set_flag_732(game, record + 0xA0u, 0u, get(0x54u));
-    put8(game, record + 0xA1u, get_with_table(0x58u));
+    record->fA1 = get_with_table(0x58u);
     set_flag_732(game, record + 0xA0u, 16u, get(0x5Cu));
     set_flag_732(game, record + 0xA0u, 17u, get_with_table(0x60u));
 
@@ -172,26 +176,26 @@ GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, u32 record, u32 sourc
 }
 
 // The 64-bit field at +8 of the object at a0+4, 0 without one.
-GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 4u);
+GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
+    const Ptr<Object_088CE240_object> object = a0->f4;
     if (object == 0u) {
         return pair(0u, 0u);
     }
-    return pair(word(game, object + 8u), word(game, object + 0xCu));
+    return pair(object->f8, object->fC);
 }
 
 // The 64-bit field at +0x10 of the object at a0+4, 0 without one.
-GT_FUNCTION(0x088CE50Cu, func_088CE50C, DoubleWord, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 4u);
+GT_FUNCTION(0x088CE50Cu, func_088CE50C, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
+    const Ptr<Object_088CE240_object> object = a0->f4;
     if (object == 0u) {
         return pair(0u, 0u);
     }
-    return pair(word(game, object + 0x10u), word(game, object + 0x14u));
+    return pair(object->f10, object->f14);
 }
 
 // The 64-bit field at +0x6C0 of the object at a0+4.
-GT_FUNCTION(0x088CE810u, func_088CE810, DoubleWord, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 4u);
+GT_FUNCTION(0x088CE810u, func_088CE810, DoubleWord, (Game &game, Ptr<Object_08867D0C_1> a0)) {
+    const Ptr<Object_08865F04_2> object = a0->f4;
     return pair(word(game, object + 0x6C0u), word(game, object + 0x6C4u));
 }
 

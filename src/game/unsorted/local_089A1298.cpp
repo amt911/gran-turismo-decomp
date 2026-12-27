@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -16,26 +21,25 @@ using namespace structured;
 
 // 0x089A1298 (object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; resets the shared range (constructor 0x08BE5C0C),
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
-GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> object)) {
     Frame frame(game, 0x20u);
-    put(game, object, 0x08CCB3F0u);
-    put(game, object + 0x38u, 0x08CCB5DCu);
-    func_08BE5C0C(game, word(game, object + 0xA8u), word(game, object + 0xACu), frame.at(0u));
-    const u32 begin = word(game, object + 0xA8u);
+    object->f0 = 0x08CCB3F0u;
+    object->f38 = 0x08CCB5DCu;
+    func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
+    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
     if (begin != 0u) func_08A5BC54(game, begin);
-    return func_089D8D30(game, object);
+    return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
 }
 
 // (a, b, round, limit, scale): 64-bit integer of the entry's word +0xC times `scale` (soft double), passed through 0x08ADCF48
 // when `round` is set; -1 when there is no entry.
 GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u32 round, u32 limit, u32, u32, u32, u32, float scale)) {
     Frame frame(game, 0x30u);
-    const u32 entry = func_08ADBE98(game, a, b, 0u);
+    const Ptr<Object_08ADCF48> entry = func_08ADBE98(game, a, b, 0u);
     if (entry == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const u64 value = func_08B71CE0(game, word(game, entry + 0xCu));
+    const u64 value = func_08B71CE0(game, entry->fC);
     const u64 factor = func_08B70F28(game, scale);
-    const u64 product = func_08B71394(game, static_cast<u32>(value), static_cast<u32>(value >> 32),
-                                       static_cast<u32>(factor), static_cast<u32>(factor >> 32));
+    const u64 product = func_08B71394(game, static_cast<u32>(value), static_cast<u32>(value >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
     const GuestResult integer = call_address(game, 0x08B6F300u, {static_cast<u32>(product), static_cast<u32>(product >> 32)});
     u32 low = integer.v0;
     u32 high = integer.v1;
@@ -50,23 +54,23 @@ GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u
 // built by 0x08B28DCC, the two arguments at +0x2C / +0x30, the members at +0x34 (0x08C4FB18 with the object) and +0x40
 // (0x08C4FB30), the vtable words 0x08D68B7C at +0x5C / +0x60 and zeros at +0x64..+0x6C. With a non-zero member at
 // +0x30 the work ends in the tail call 0x08B221B4(member, self); otherwise v0 = 0x08D68B7C.
-GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, u32 self, u32 first, u32 second)) {
+GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD9538u);
-    func_08B28DCC(game, self + 4u);
-    put(game, self + 0x2Cu, first);
-    put(game, self + 0x30u, second);
+    self->f0 = 0x08CD9538u;
+    func_08B28DCC(game, address_of(self->f4));
+    self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
+    self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
     func_08C4FB18(game, self + 0x34u, self);
     func_08C4FB30(game, self + 0x40u);
-    const u32 member = word(game, self + 0x30u);
-    put(game, self + 0x60u, 0x08D68B7Cu);
-    put(game, self + 0x5Cu, 0x08D68B7Cu);
-    put(game, self + 0x64u, 0u);
+    const Ptr<Object_0892B9DC_1> member = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
+    self->f4.f28.f2C.f8.f0 = 0x08D68B7Cu;
+    self->f4.f28.f2C.f4 = 0x08D68B7Cu;
+    self->f4.f28.f2C.f8.f4 = 0u;
     put(game, self + 0x68u, 0u);
     put(game, self + 0x6Cu, 0u);
     if (member != 0u) {
         frame.close();
-        return func_08B221B4(game, member, self);
+        return func_08B221B4(game, pointer_cast<Object_08B21AAC>(member), pointer_cast<Object_08A18764>(self));
     }
     return 0x08D68B7Cu;
 }

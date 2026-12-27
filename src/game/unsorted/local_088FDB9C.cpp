@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/game/typed.hpp"
 
@@ -29,12 +30,12 @@ float tagged_float(Game &game, u32 block, u32 index, u32 field) {
 } // namespace
 
 // func_088FDB9C(block, index) -> tagged_float over +4.
-GT_FUNCTION(0x088FDB9Cu, func_088FDB9C, Float, (Game &game, u32 block, u32 index)) {
+GT_FUNCTION(0x088FDB9Cu, func_088FDB9C, Float, (Game &game, Ptr<Object_088FD9AC> block, u32 index)) {
     return tagged_float(game, block, index, 4u);
 }
 
 // func_088FDC78(block, index) -> tagged_float over +0.
-GT_FUNCTION(0x088FDC78u, func_088FDC78, Float, (Game &game, u32 block, u32 index)) {
+GT_FUNCTION(0x088FDC78u, func_088FDC78, Float, (Game &game, Ptr<Object_088FD9AC> block, u32 index)) {
     return tagged_float(game, block, index, 0u);
 }
 

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B032A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08BA.hpp"
@@ -40,19 +43,19 @@ using namespace st_08B032A8;
 // point), n = 0x08BBBEC4(0x08C45D7C(&cursor), direction); n == 0 rejects when d >= 0, else t = -d / n raises the entry when
 // n < 0 or lowers the exit when n >= 0, and an entry at or above the exit rejects. Stores entry/exit when non-null; returns
 // 1 when accepted, 0 when rejected.
-GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, u32 object, u32 point, u32 direction, u32 entry_out, u32 exit_out)) {
+GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, Ptr<Object_08B032A8> object, Ptr<Vector4> point, Ptr<Object_08B032A8_2> direction, Ptr<float> entry_out, Ptr<float> exit_out)) {
     Frame frame(game, 0x40u);
     const u32 begin = object + 0xE0u;
     float entry = 0.0f;
     float exit = 1.0f;
-    const u32 end = object + 0xE0u + bit_field(word(game, object + 0x1FCu), 12u, 4u) * 16u;
+    const u32 end = object + 0xE0u + bit_field(object->f1FC, 12u, 4u) * 16u;
     put(game, frame.at(0u), begin);
     if (end != begin) {
         for (;;) {
-            const u32 plane = func_08C45D84(game, frame.at(0u));
+            const Ptr<Vector4> plane = func_08C45D84(game, frame.at(0u));
             const float distance = func_08C46364(game, plane, point);
-            const u32 normal = func_08C45D7C(game, frame.at(0u));
-            const float slope = func_08BBBEC4(game, normal, direction);
+            const Ptr<Object_08B032A8_normal> normal = func_08C45D7C(game, frame.at(0u));
+            const float slope = func_08BBBEC4(game, address_of(normal->f0), address_of(direction->f0));
             if (slope == 0.0f) {
                 if (0.0f <= distance) {
                     return 0u;
@@ -73,8 +76,8 @@ GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, u32 object, u32 point
             if (end == next) break;
         }
     }
-    if (entry_out != 0u) put_float(game, entry_out, entry);
-    if (exit_out != 0u) put_float(game, exit_out, exit);
+    if (entry_out != 0u) *entry_out = entry;
+    if (exit_out != 0u) *exit_out = exit;
     return 1u;
 }
 
@@ -82,76 +85,78 @@ GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, u32 object, u32 point
 // other->0 + 240*index with the records of self+0xC (stride 0x18) and marks the record's halfword 0xE4 as -1; then for each
 // row at self+0x18 (weight, count) it copies `count` floats from self+0 (stride 0x70) to other->0x60 + 84*weight + 0x34.
 // v0 ends as 4*rows without rows, 84*weight of the last row when its count is not positive, else 0.
-GT_FUNCTION(0x08B058A0u, func_08B058A0, Void, (Game &game, u32 self, u32 other, float scale)) {
+GT_FUNCTION(0x08B058A0u, func_08B058A0, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> other, float scale)) {
     Frame frame(game, 0x30u);
-    u32 cursor = word(game, self + 0x24u);
-    const u32 cursor_end = cursor + 2u * word(game, self + 0x34u);
-    u32 record = word(game, self + 0xCu);
+    Ptr<s16> cursor = word(game, self + 0x24u);
+    const Ptr<s16> cursor_end = address_of(cursor[self->f34]);
+    Ptr<Object_08AFEC54_1> record = self->fC;
     while (cursor != cursor_end) {
-        const u32 index = static_cast<u32>(s16_at(game, cursor));
-        const u32 base = word(game, other) + index * 240u;
+        const u32 index = static_cast<u32>(*cursor);
+        const Ptr<Object_08AFD524> base = other->f0.f0 + index * 240u;
         func_08AFEC54(game, base, record, record + 0xCu, scale);
-        cursor += 2u;
-        record += 0x18u;
-        put16(game, base + 0xE4u, 0xFFFFu);
+        ++cursor;
+        ++record;
+        base->fE4 = 0xFFFFu;
     }
-    u32 row = word(game, self + 0x18u);
-    const u32 rows_end = row + word(game, self + 0x38u) * 4u;
-    u32 source = word(game, self);
+    Ptr<Object_08B058A0_row> row = self->f18;
+    const Ptr<Object_08B058A0_row> rows_end = row + self->f38 * 4u;
+    Ptr<Object_08B00E90_base> source = pointer_cast<Object_08B00E90_base>(self->f0);
     while (row != rows_end) {
-        const s32 weight = s16_at(game, row);
-        u32 out = word(game, other + 0x60u) + static_cast<u32>(weight) * 84u + 0x34u;
-        if (s16_at(game, row + 2u) > 0) {
+        const s32 weight = row->f0;
+        Ptr<float> out = address_of(other->f60.f0->f0[weight].f34[0u]);
+        if (row->f2 > 0) {
             // The count is read again after every store.
-            for (s32 k = 0; k < s16_at(game, row + 2u); ++k) {
-                const float value = float_at(game, source + 0x60u);
-                source += 0x70u;
-                put_float(game, out, value);
-                out += 4u;
+            for (s32 k = 0; k < row->f2; ++k) {
+                const float value = source->f0[0u].f60;
+                ++source;
+                *out = value;
+                ++out;
             }
         }
-        row += 4u;
+        ++row;
     }
 }
 
 // Builds the three 0x70-byte blocks of the object (a0), one per axis, from the two sources a2 and a3; a1 and t0 go into
 // the blocks' packed words and calls, f12 / f13 to 0x08B05F9C. Returns 3.
 GT_FUNCTION(0x08B063FCu, func_08B063FC, Word,
-            (Game &game, u32 object, u32 extra, u32 source, u32 other, u32 middle, float scale, float cap)) {
+            (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFEC54_1> extra, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> other, u32 middle, float scale, float cap)) {
     Frame frame(game, 0x90u);
 
     const u64 difference = func_08BAC270(game, source + 0x18u, other + 0x20u);
-    const u32 difference_low = static_cast<u32>(difference), difference_high = static_cast<u32>(difference >> 32);
+    const u32 difference_low = static_cast<u32>(difference);
+    const u32 difference_high = static_cast<u32>(difference >> 32);
     put(game, frame.at(0x18u), difference_low);
     put(game, frame.at(0x1Cu), difference_high);
     put(game, frame.at(0x40u), difference_low);
     put(game, frame.at(0x44u), difference_high);
     const u64 projected = func_08C4AC98(game, frame.at(0x18u), source + 0xCu);
-    const u32 pair = static_cast<u32>(projected);
+    const Ptr<Object_08B063FC_pair> pair = static_cast<u32>(projected);
     const u32 third = static_cast<u32>(projected >> 32);
     put(game, frame.at(0x24u), third);
     put(game, frame.at(0x40u), pair);
     put(game, frame.at(0x44u), third);
     put(game, frame.at(0x20u), pair);
-    func_08BAC428(game, frame.at(0x34u), word(game, pair), word(game, pair + 4u));
+    func_08BAC428(game, frame.at(0x34u), pair->f0, pair->f4);
     func_08BAC428(game, frame.at(0x28u), frame.at(0x34u), word(game, frame.at(0x24u)));
 
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        const u32 block = object + axis * 0x70u;
+        const Ptr<Object_08B057F0_1> block = object + axis * 0x70u;
         for (u32 i = 0u; i < 3u; ++i) put_float(game, block + i * 4u, i == axis ? 1.0f : 0.0f);
         const u64 vector = func_08BAE264(game, source + 0xCu, block);
-        const u32 low = static_cast<u32>(vector), high = static_cast<u32>(vector >> 32);
+        const Ptr<Vector3> low = static_cast<u32>(vector);
+        const Ptr<Vector3> high = static_cast<u32>(vector >> 32);
         put(game, frame.at(0x40u), low);
         put(game, frame.at(0x44u), high);
         put(game, frame.at(0x10u - axis * 8u), low);
         put(game, frame.at(0x14u - axis * 8u), high);
-        func_08BAE2B0(game, block + 0xCu, low, high);
-        const float sample = float_at(game, source + 0x34u + axis * 4u);
+        func_08BAE2B0(game, address_of(block->fC), low, high);
+        const float sample = source->f0[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x28u + axis * 4u));
-        put_float(game, block + 0x68u, float_of(0xFF7FFFFFu));
-        put_float(game, block + 0x60u, sample);
+        block->f68 = float_of(0xFF7FFFFFu);
+        block->f60 = sample;
         const float result = func_08B05F9C(game, block, other, scale, cap, weight);
-        put_float(game, block + 0x64u, result);
+        block->f64 = result;
         put_packed_word_r177(game, block, 0xFFFu, middle);
         func_08B062BC(game, block, other, extra);
     }
@@ -163,54 +168,57 @@ GT_FUNCTION(0x08B063FCu, func_08B063FC, Word,
 // at src+0x28 is non-zero it also builds two sub-objects at self+0x70 and self+0xE0 from 0x08B0562C's triples, each with
 // the copy, two 0x08BBBEC4 heights summed at +0x64 and the packed word from t1/t0. Returns 3 then, else 1.
 GT_FUNCTION(0x08B066B8u, func_08B066B8, Word,
-            (Game &game, u32 self, u32 array, u32 src, u32 other, u32 field0, u32 field1, float first, float second)) {
+            (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFEC54_1> array, Ptr<Object_08B014BC_1> src, Ptr<Object_08AFD524> other, u32 field0, u32 field1, float first, float second)) {
     Frame frame(game, 0x90u);
-    const u32 x = word(game, src), y = word(game, src + 4u), z = word(game, src + 8u);
-    put(game, self, x);
-    put(game, self + 4u, y);
+    const u32 x = word(game, src);
+    const u32 y = word(game, src + 4u);
+    const u32 z = word(game, src + 8u);
+    bits(self->f0.f0) = x;
+    bits(self->f0.f4) = y;
     put(game, frame.at(0x44u), array);
-    put(game, self + 8u, z);
+    bits(self->f0.f8) = z;
     put(game, frame.at(0x48u), field0);
     put(game, frame.at(0x4Cu), field1);
     // Converts the triple at `triple` into base+0xC; the two words pass through the frame, the second copy at `slot`.
-    const auto convert = [&](u32 base, u64 value, u32 slot) {
-        const u32 low = static_cast<u32>(value), high = static_cast<u32>(value >> 32);
+    const auto convert = [&](Ptr<Object_08B057F0_1> base, u64 value, u32 slot) {
+        const Ptr<Vector3> low = static_cast<u32>(value);
+        const Ptr<Vector3> high = static_cast<u32>(value >> 32);
         put(game, frame.at(0x30u), low);
         put(game, frame.at(0x34u), high);
         put(game, frame.at(slot), low);
         put(game, frame.at(slot + 4u), high);
-        func_08BAE2B0(game, base + 0x0Cu, low, high);
+        func_08BAE2B0(game, address_of(base->fC), low, high);
     };
     convert(self, func_08BAE264(game, src + 0xCu, src), 0x10u);
-    const float top = float_at(game, src + 0x34u);
-    put(game, self + 0x68u, 0u);
-    put_float(game, self + 0x60u, top);
+    const float top = src->f0[0u].f34[0u];
+    self->f68 = 0.0f;
+    self->f60 = top;
     const float scored = func_08B0603C(game, self, src, other, first, second);
-    put_float(game, self + 0x64u, scored);
+    self->f64 = scored;
     put_packed_word_r177(game, self, 0xFFFu, word(game, frame.at(0x48u)));
     func_08B062BC(game, self, other, word(game, frame.at(0x44u)));
-    const float scale = float_at(game, src + 0x28u);
+    const float scale = src->f0[0u].f28;
     if (scale == 0.0f) {
         return 1u;
     }
-    func_08B0562C(game, src, frame.at(0x18u), frame.at(0x24u));
+    func_08B0562C(game, pointer_cast<Object_08B0562C>(src), frame.at(0x18u), frame.at(0x24u));
     // One sub-object from the triple in the frame at `triple`, with its top value from src+`top_offset`.
-    const auto build_extra = [&](u32 base, u32 triple, u32 top_offset, u32 slot) {
+    const auto build_extra = [&](Ptr<Object_08B057F0_1> base, u32 triple, u32 top_offset, u32 slot) {
         const u32 point_x = word(game, frame.at(triple));
         const u32 point_z = word(game, frame.at(triple + 8u));
         const u32 point_y = word(game, frame.at(triple + 4u));
-        put(game, base, point_x);
-        put(game, base + 8u, point_z);
-        put(game, base + 4u, point_y);
+        bits(base->f0.f0) = point_x;
+        bits(base->f0.f8) = point_z;
+        bits(base->f0.f4) = point_y;
         if (top_offset == 0x38u) put(game, frame.at(0x40u), other + 0x38u);
         convert(base, func_08BAE264(game, src + 0xCu, frame.at(triple)), slot);
         const float height = float_at(game, src + top_offset);
-        put_float(game, base + 0x68u, scale);
-        put_float(game, base + 0x60u, height);
-        const float one = func_08BBBEC4(game, base, word(game, frame.at(0x40u)));
-        const float two = func_08BBBEC4(game, base + 0x0Cu, other + 0x50u);
+        base->f68 = scale;
+        base->f60 = height;
+        const float one = func_08BBBEC4(game, address_of(base->f0), word(game, frame.at(0x40u)));
+        const float two = func_08BBBEC4(game, address_of(base->fC), address_of(other->f50));
         const u32 low = word(game, frame.at(0x4Cu));
-        put_float(game, base + 0x64u, one + two);
+        base->f64 = one + two;
         put_packed_word_r177(game, base, low, word(game, frame.at(0x48u)));
         func_08B062BC(game, base, other, word(game, frame.at(0x44u)));
     };

@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
+#include "gt/types/089F.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
@@ -35,11 +41,11 @@ GT_FUNCTION(0x088F10BCu, func_088F10BC, Word, (Game &game, u32 value, u32 count)
 }
 
 // Constructor: builds the base from (self, source), sets the table 0x08CCFB80 and copies the word at source + 0x14C to self + 0x20.
-GT_FUNCTION(0x089F51E4u, func_089F51E4, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089F51E4u, func_089F51E4, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
     Frame frame(game, 0x10u);
-    func_089E4AEC(game, self, source);
-    put(game, self, 0x08CCFB80u);
-    put(game, self + 0x20u, word(game, source + 0x14Cu));
+    func_089E4AEC(game, pointer_cast<Object_089E4AEC>(self), source);
+    self->f0 = 0x08CCFB80u;
+    self->f20 = source->f14C;
 }
 
 // func_08AE0244 with x folded into [-0.25, 0.25]: -0.5 - x below -0.25, 0.5 - x above 0.25. The other arguments pass through.
@@ -54,7 +60,7 @@ GT_FUNCTION(0x08AC88A0u, func_08AC88A0, Void, (Game &game, u32 b, u32 c, u32 d, 
 }
 
 // Takes self and three floats x, y, z: func_08B847A8 gets y / z, then func_08AD77F0 gets (self, x, sqrt(y * z), that result).
-GT_FUNCTION(0x08AD78C8u, func_08AD78C8, Void, (Game &game, u32 self, float x, float y, float z)) {
+GT_FUNCTION(0x08AD78C8u, func_08AD78C8, Void, (Game &game, Ptr<Object_08AD77F0> self, float x, float y, float z)) {
     const float root = std::sqrt(psp_mul(y, z));
     float result = 0.0f;
     {
@@ -66,17 +72,17 @@ GT_FUNCTION(0x08AD78C8u, func_08AD78C8, Void, (Game &game, u32 self, float x, fl
 
 // Walks the list after `list` (node: +4 next, +8 a signed value; a negative value ends the walk). When `buffer` is set, stores
 // each node's value there in turn. Returns the number of nodes.
-GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, u32 list, u32 buffer)) {
-    u32 node = word(game, list + 4u);
-    if (s32_at(game, node + 8u) < 0) node = 0u;
+GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> list, Ptr<u32> buffer)) {
+    Ptr<Object_08AD8C5C_node> node = list->f4;
+    if (signed_of(node->f8) < 0) node = 0u;
     u32 count = 0u;
-    u32 out = buffer;
+    Ptr<u32> out = buffer;
     while (node != 0u) {
         ++count;
-        if (buffer != 0u) put(game, out, word(game, node + 8u));
-        node = word(game, node + 4u);
-        out += 4u;
-        if (s32_at(game, node + 8u) < 0) node = 0u;
+        if (buffer != 0u) *out = node->f8;
+        node = node->f4;
+        ++out;
+        if (signed_of(node->f8) < 0) node = 0u;
     }
     return count;
 }
@@ -111,14 +117,14 @@ GT_FUNCTION(0x08AFA9F8u, func_08AFA9F8, Void, (Game &game, u32 value)) {
 }
 
 // Sets the global at 0x08D472A0.
-GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, u32 value)) {
+GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, Ptr<Object_08AFA5C0> value)) {
     store_global(game, 0x08D472A0u, value);
 }
 
 // Looks up the object for the handle and calls its method at table +0x8C with (object, handle); -1 (both words) when there is none.
-GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
     Frame frame(game, 0x10u);
-    const u32 object = func_08B0C43C(game, handle);
+    const u32 object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
     if (object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     frame.close();
     const GuestResult result = call_virtual(game, object, 0x8Cu, {object, handle});
@@ -126,12 +132,12 @@ GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, u32 handle)) {
 }
 
 // Stores at self + 0x14 the float that the object held by `holder` answers through slot 0x54.
-GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08B889D4_1> holder)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, 0x54u, {object});
-    put_float(game, self + 0x14u, result.f0);
+    self->f14 = result.f0;
     return result.v0;
 }
 

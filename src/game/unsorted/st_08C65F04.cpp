@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C65F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C6.hpp"
@@ -16,14 +17,14 @@ using namespace structured;
 // first), hands its text to 0x08B61BD8 with t1 and t0 and the first half of the reader's pair, releases the string and
 // returns that pair.
 GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
-            (Game &game, u32 self, u32 first_range, u32 second_range, u32 format, u32 flags, u32 last_value)) {
+            (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C69534_1> first_range, Ptr<Object_08C69534_2> second_range, Ptr<Object_08C684A4_3> format, Ptr<Object_08B61BD8_2> flags, Ptr<float> last_value)) {
     Frame frame(game, 0x70u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u},
                                           {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
-    const u32 second_stream = word(game, second_range);
-    const u32 first_position = word(game, first_range + 4u);
-    const u32 first_stream = word(game, first_range);
-    const u32 second_position = word(game, second_range + 4u);
+    const u32 second_stream = second_range->f0;
+    const u32 first_position = first_range->f4;
+    const u32 first_stream = first_range->f0;
+    const u32 second_position = second_range->f4;
     put(game, frame.at(0x20u), first_position);
     put(game, frame.at(0x18u), second_position);
     put(game, frame.at(0x1Cu), first_stream);
@@ -35,7 +36,7 @@ GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
     put(game, frame.at(0x20u), static_cast<u32>(converted >> 32));
     put(game, frame.at(0x30u), static_cast<u32>(converted));
     put(game, frame.at(0x34u), static_cast<u32>(converted >> 32));
-    const u32 text = word(game, frame.at(8u));
+    const Ptr<u8> text = word(game, frame.at(8u));
     put(game, frame.at(4u), func_08B5C230(game));
     func_08B61BD8(game, text, last_value, flags);
     const u32 stream = word(game, frame.at(0x1Cu));

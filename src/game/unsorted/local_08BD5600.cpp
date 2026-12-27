@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BD.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -36,15 +37,15 @@ void release_shared(Game &game, u32 object) {
 // (func_08AF75A0), +0x144 destroyed (func_08909D98), +0x140 released as a shared pointer; eight members (+0x110, +0xE4,
 // +0xC8, +0x9C, +0x80, +0x64, +0x48, +0x1C) get the vtable 0x08CC1730 and func_08AF20E8; then the shared pointers at
 // +0x18, +0x10 and +8 are released; the vtable 0x08CD7118 goes in and it tail-calls func_08B64654(self).
-GT_FUNCTION(0x08BD5600u, func_08BD5600, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD5600u, func_08BD5600, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     {
         Frame frame(game, 0x10u);
         (void)frame;
-        put(game, self, 0x08CC5488u);
-        const u32 member = word(game, self + 0x13Cu);
+        self->f0 = 0x08CC5488u;
+        const Ptr<Object_0890153C> member = self->f13C;
         if (member != 0u) func_08AF75A0(game, member);
-        func_08909D98(game, self + 0x144u);
-        u32 shared = word(game, self + 0x140u);
+        func_08909D98(game, address_of(self->f144));
+        Ptr<Object_08BD5600_shared> shared = self->f140;
         if (shared != 0u) release_shared(game, shared);
         static constexpr u32 kOffsets[8] = {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu};
         const u32 vtable = 0x08CC1730u;
@@ -52,13 +53,13 @@ GT_FUNCTION(0x08BD5600u, func_08BD5600, Void, (Game &game, u32 self)) {
             put(game, self + offset, vtable);
             func_08AF20E8(game, self + offset);
         }
-        shared = word(game, self + 0x18u);
+        shared = self->f18;
         if (shared != 0u) release_shared(game, shared);
-        shared = word(game, self + 0x10u);
+        shared = self->f10;
         if (shared != 0u) release_shared(game, shared);
-        shared = word(game, self + 8u);
+        shared = self->f8;
         if (shared != 0u) release_shared(game, shared);
-        put(game, self, 0x08CD7118u);
+        self->f0 = 0x08CD7118u;
     }
     func_08B64654(game, self);
 }

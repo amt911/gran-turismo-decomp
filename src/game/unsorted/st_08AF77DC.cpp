@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AF77DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0888.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
@@ -71,119 +75,119 @@ static void forward_through_virtual_114(Game &game, u32 self, u32 first, u32 sec
 
 // Advances a runner by the frame delta (f12) over the 8-byte segments of the table at +8, forwards or backwards; a0 = its
 // state block. +0x10 = distance in the segment, +0xC/+0xE = indices, +0x14 = settle count, +0x16 = direction, +1 = mode.
-GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, u32 self, float f0)) {
-    s32 settle = s16_at(game, self + 0x14u);
+GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> self, float f0)) {
+    s32 settle = self->f14;
     if (settle > 0) {
         return;
     }
-    u32 index = u16_at(game, self + 0xCu);
-    const u32 table = word(game, self + 8u);
-    float last = float_at(game, self + 0x10u);
+    u32 index = self->fC;
+    const Ptr<Object_08AF77DC_table> table = self->f8;
+    float last = self->f10;
     float remaining = last + f0;
-    put_float(game, self + 0x10u, remaining);
+    self->f10 = remaining;
     for (;;) {
-        const float length = std::fabs(float_at(game, table + (index & 0xFFFFu) * 8u));
+        const float length = std::fabs(float(table[index & 0xFFFFu].f0));
         if (!(length <= remaining)) break;
         // The segment is used up: the next index becomes the current one and the mode picks the one after it.
         remaining -= length;
-        index = u16_at(game, self + 0xEu);
-        const u32 mode = u8_at(game, self + 1u);
-        put_float(game, self + 0x10u, remaining);
-        put16(game, self + 0xCu, index);
+        index = self->fE;
+        const u32 mode = self->f1;
+        self->f10 = remaining;
+        self->fC = index;
         if (mode == 1u) {
             if (index == 0u) {
-                put8(game, self + 0x16u, 1u);
-            } else if (index == u16_at(game, self + 4u) - 1u) {
-                put8(game, self + 0x16u, 0xFFFFFFFFu);
+                self->f16 = 1u;
+            } else if (index == self->f4 - 1u) {
+                self->f16 = 0xFFFFFFFFu;
             }
-            const s32 direction = s8_at(game, self + 0x16u);
-            put16(game, self + 0xEu, u16_at(game, self + 0xCu) + static_cast<u32>(direction));
+            const s32 direction = self->f16;
+            self->fE = u32(self->fC) + static_cast<u32>(direction);
         } else if (mode == 0u) {
-            put16(game, self + 0xEu, index == u16_at(game, self + 4u) - 1u ? 0u : index + 1u);
+            self->fE = index == self->f4 - 1u ? 0u : index + 1u;
         } else if (mode == 2u) {
-            if (index == u16_at(game, self + 4u) - 1u) {
-                put_float(game, self + 0x10u, 0.0f);
+            if (index == self->f4 - 1u) {
+                self->f10 = 0.0f;
             } else {
-                put16(game, self + 0xEu, index + 1u);
+                self->fE = index + 1u;
             }
         }
-        if (float_at(game, table + (index & 0xFFFFu) * 8u) < 0.0f) {
+        if (table[index & 0xFFFFu].f0 < 0.0f) {
             ++settle;
-            put16(game, self + 0x14u, static_cast<u32>(settle));
+            self->f14 = static_cast<u32>(settle);
         }
         if (static_cast<s16>(settle) > 0) {
             remaining = 0.0f;
-            put_float(game, self + 0x10u, remaining);
+            self->f10 = remaining;
         } else {
-            remaining = float_at(game, self + 0x10u);
+            remaining = self->f10;
         }
     }
     // Run backwards while the distance is negative.
     while (remaining < 0.0f) {
-        if (float_at(game, table + (index & 0xFFFFu) * 8u) < 0.0f && 0.0f <= last) {
+        if (table[index & 0xFFFFu].f0 < 0.0f && 0.0f <= last) {
             ++settle;
-            put16(game, self + 0x14u, static_cast<u32>(settle));
+            self->f14 = static_cast<u32>(settle);
         }
         if (static_cast<s16>(settle) > 0) {
-            put_float(game, self + 0x10u, 0.0f);
+            self->f10 = 0.0f;
             break;
         }
-        const u32 mode = u8_at(game, self + 1u);
-        put16(game, self + 0xEu, index);
+        const u32 mode = self->f1;
+        self->fE = index;
         if (mode == 1u) {
             const u32 current = index & 0xFFFFu;
             if (current == 0u) {
-                put8(game, self + 0x16u, 0xFFFFFFFFu);
-            } else if (current == u16_at(game, self + 4u) - 1u) {
-                put8(game, self + 0x16u, 1u);
+                self->f16 = 0xFFFFFFFFu;
+            } else if (current == self->f4 - 1u) {
+                self->f16 = 1u;
             }
-            index -= static_cast<u32>(s8_at(game, self + 0x16u));
-            put16(game, self + 0xCu, index);
+            index -= static_cast<u32>(self->f16);
+            self->fC = index;
         } else if (mode == 0u) {
-            index = (index & 0xFFFFu) != 0u ? (index & 0xFFFFu) - 1u : u16_at(game, self + 4u) - 1u;
-            put16(game, self + 0xCu, index);
+            index = (index & 0xFFFFu) != 0u ? (index & 0xFFFFu) - 1u : u32(self->f4) - 1u;
+            self->fC = index;
         } else if (mode == 2u) {
             if ((index & 0xFFFFu) != 0u) {
                 index = (index & 0xFFFFu) - 1u;
-                put16(game, self + 0xCu, index);
+                self->fC = index;
             } else {
-                put16(game, self + 0xEu, u16_at(game, self + 4u) < 2u ? 0u : 1u);
+                self->fE = self->f4 < 2u ? 0u : 1u;
                 remaining = 0.0f;
-                put_float(game, self + 0x10u, remaining);
+                self->f10 = remaining;
             }
         }
-        remaining += std::fabs(float_at(game, table + (index & 0xFFFFu) * 8u));
-        put_float(game, self + 0x10u, remaining);
+        remaining += std::fabs(float(table[index & 0xFFFFu].f0));
+        self->f10 = remaining;
         last = remaining;
     }
-    put8(game, self + 0x17u, 1u);
+    self->f17 = 1u;
 }
 
 // For every entry (0x30 bytes, table at self + 0x30) runs 0x08AF6474 on its non-negative id number `kind` (a1).
 // a0 = self, a2 = the source (nothing happens when null).
-GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, u32 self, u32 kind, u32 source)) {
+GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 kind, Ptr<Object_08AF7FF8_1> source)) {
     Frame frame(game, 0x30u);
     if (source == 0u) return;
-    const u32 field_64 = word(game, self + 0x64u);
+    const u32 field_64 = self->f64;
     put(game, frame.at(0u), field_64);
     func_08AF80A8(game, frame.at(0u), source);
-    u32 count = u16_at(game, self + 0x10u);
+    u32 count = self->f10;
     if (count == 0u) return;
     u32 index = 0u;
     do {
-        const u32 entry = word(game, self + 0x30u) + index * 0x30u;
-        const s32 id = s32_at(game, kind * 4u + entry + 0x20u);
+        const Ptr<Object_08AF8CAC> entry = self->f30 + index * 0x30u;
+        const s32 id = entry->f20[kind];
         ++index;
         if (id >= 0) {
-            func_08AF6474(game, frame.at(0u), static_cast<u32>(id), word(game, source + 4u));
-            count = u16_at(game, self + 0x10u);
+            func_08AF6474(game, frame.at(0u), static_cast<u32>(id), source->f4);
+            count = self->f10;
         }
     } while (signed_of(index) < signed_of(count));
 }
 
 // Releases the object (a1) through 0x08B567F4; when the manager at 0x08D472AC is active it first locks it, drops the
 // id of self's (a0) record number a2 (-1 when negative) and ends in 0x08B56940.
-GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, u32 self, u32 object, s32 index)) {
+GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> self, u32 object, s32 index)) {
     bool active = false;
     {
         Frame frame(game, 0x10u);
@@ -203,31 +207,31 @@ GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, u32 self, u32 object,
 
 // Runs 0x08AF9784(self, source, flag); with the flag set, fills self + 0x30 from the source and, when that is non-zero,
 // passes it with the source's four words to 0x08B5379C.
-GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, u32 self, u32 source, u32 a2)) {
+GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> self, Ptr<Object_08AF7460_1> source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    u32 value = 0u;
+    Ptr<Object_08B53258> value = 0u;
     {
         Frame frame(game, 0x10u);
         func_08AF9784(game, self, source);
         if (flag == 0u) return;
         func_08C4199C(game, source, self + 0x30u);
-        value = word(game, self + 0x30u);
+        value = self->f30;
         if (value == 0u) return;
     }
-    func_08B5379C(game, word(game, source), value, word(game, source + 4u), word(game, source + 8u), word(game, source + 0xCu));
+    func_08B5379C(game, source->f0, value, source->f4, source->f8, source->fC);
 }
 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
-GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, u32 self, u32 source, u32 a2, u32 extra)) {
+GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 a2, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x20u);
-    for (s32 index = 0; index < signed_of(u16_at(game, self + 0x10u)); ++index) {
+    for (s32 index = 0; index < signed_of(self->f10); ++index) {
         func_08AFA208(game, self, source, flag, static_cast<u32>(index), extra);
     }
 }
 
 // Asks the object in t1 (virtual +0x40), then forwards all arguments, with the answer as t1, to 0x08B52B00 on self + 0x2C.
-GT_FUNCTION(0x08AFA4B8u, func_08AFA4B8, Void, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
+GT_FUNCTION(0x08AFA4B8u, func_08AFA4B8, Void, (Game &game, Ptr<Object_08AFA3F0> self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
     forward_through_virtual_114(game, self, first, second, third, fourth, object, sixth, seventh);
 }
 

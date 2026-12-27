@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
@@ -43,12 +45,12 @@ void construct_element(Game &game, u32 destination, u32 source) {
 } // namespace
 
 // 0x08864B60(a0 = state object, a1 = count, a2 + a3 = the words the first element is built from).
-GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, u32 self, u32 count, u32 first_word, u32 second_word)) {
+GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 first_word, u32 second_word)) {
     Frame frame(game, 0xE0u);
-    const u32 state = self + 0x44CCu;
+    const Ptr<Object_08864B60_state> state = address_of(self->f44CC);
 
     // 0x089624FC(&state): the pair is already built (either pointer word set) -> nothing to do.
-    if (func_089624FC(game, state) != 0u) return;
+    if (func_089624FC(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
 
     // 0x08864BA8: the element {a2, a3} built into the local at sp+0x74 and copied into the pair at +0x44CC.
     put(game, frame.at(0x30u), second_word);
@@ -84,8 +86,8 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, u32 self, u32 count, 
 
     if (!build) {
         // 0x08864D9C: the two temporaries take copies of the pair at +0x44CC, then straight to the members.
-        assign_pair(game, frame.at(0x84u), word(game, state), word(game, state + 4u));
-        assign_pair(game, frame.at(0x8Cu), word(game, state + 8u), word(game, state + 0xCu));
+        assign_pair(game, frame.at(0x84u), state->f0, state->f4);
+        assign_pair(game, frame.at(0x8Cu), state->f8, state->fC);
     } else {
         // 0x08865940: the element built from {0x69000, 0x113000} fills the two temporaries.
         put(game, frame.at(0x34u), 0x00069000u);
@@ -119,7 +121,7 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, u32 self, u32 count, 
                 // _M_finish while there is room, else 0x08B8F81C (the reallocating insert) does it.
                 put(game, frame.at(0x3Cu), 0x0002BC00u);
                 func_08962AC0(game, frame.at(0x54u), state, frame.at(0x3Cu));
-                const u32 finish = word(game, frame.at(0xA8u));
+                const Ptr<Object_08B8F81C_1> finish = word(game, frame.at(0xA8u));
                 if (finish != word(game, frame.at(0xACu))) {
                     if (finish != 0u) construct_element(game, finish, frame.at(0x54u));
                     put(game, frame.at(0xA8u), word(game, frame.at(0xA8u)) + 0x10u);
@@ -152,12 +154,12 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, u32 self, u32 count, 
 
     // 0x088654D8: the four members of the sub-object at self+0x44DC take the temporaries in order, the
     // vector is copied into the member at +0x20, the local vector's elements are destroyed and its buffer freed.
-    const u32 members = self + 0x44DCu;
+    const Ptr<Object_088D8CA8_1> members = address_of(self->f44DC);
     assign_pair(game, members, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)));
     assign_pair(game, members + 8u, word(game, frame.at(0x8Cu)), word(game, frame.at(0x90u)));
     assign_pair(game, members + 0x10u, word(game, frame.at(0x94u)), word(game, frame.at(0x98u)));
     assign_pair(game, members + 0x18u, word(game, frame.at(0x9Cu)), word(game, frame.at(0xA0u)));
-    func_08B90024(game, members + 0x20u, frame.at(0xA4u));
+    func_08B90024(game, address_of(members->f20), frame.at(0xA4u));
     func_08B8FE44(game, word(game, frame.at(0xA4u)), word(game, frame.at(0xA8u)), frame.at(0u));
     if (word(game, frame.at(0xA4u)) != 0u) gt_libc_free(game, word(game, frame.at(0xA4u)));
 

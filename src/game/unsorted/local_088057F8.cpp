@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/088E.hpp"
+#include "gt/types/089D.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/089D.hpp"
@@ -32,7 +35,8 @@ void release_name(Game &game, u32 slot, u32 base) {
 }
 
 struct NamedHandler {
-    u32 name, entry;
+    u32 name;
+    u32 entry;
 };
 
 // Makes a 0x38-byte entry named `title`, registers it on `object`, then adds every handler to the object's first word.
@@ -58,7 +62,11 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
     Frame frame(game, 0x50u);
     func_08A9DD14(game, frame.at(0x24u));
     struct Registration {
-        u32 slot, format, tag, handler, base;
+        u32 slot;
+        u32 format;
+        u32 tag;
+        u32 handler;
+        u32 base;
     };
     const Registration registrations[6] = {
         {0x20u, 0x08C97D34u, 0xBu, 0x08A2C2B4u, 0x5u}, {0x1Cu, 0x08C97D3Cu, 0xAu, 0x08A1AC08u, 0x4u},
@@ -66,7 +74,7 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
         {0x10u, 0x08C97D58u, 0x7u, 0x08809650u, 0x1u}, {0x0Cu, 0x08C97D60u, 0x6u, 0x08805D60u, 0x0u},
     };
     for (const Registration &entry : registrations) {
-        const u32 holder = word(game, frame.at(0x24u));
+        const Ptr<Object_08A9CB38> holder = word(game, frame.at(0x24u));
         if (holder == 0u) gt_core_null_object_check(game);
         func_08B85EB8(game, frame.at(entry.slot), entry.format, frame.at(entry.tag));
         func_08A9CB38(game, holder, frame.at(entry.slot), entry.handler);
@@ -76,9 +84,9 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
 }
 
 // Submits six commands for `object` once, storing each answer and stopping at the first negative one; +0x588 marks success.
-GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> object)) {
     Frame frame(game, 0x40u);
-    const u32 done = u8_at(game, object + 0x588u);
+    const u32 done = object->f588;
     if (done != 0u) return done;
     func_08B3E73C(game, frame.at(0x0u));
     const auto fill = [&](u32 first, u32 second, u32 flag) {
@@ -89,7 +97,7 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, u32 object)) {
     };
     const auto send = [&](u32 name, u32 second_name) -> u32 {
         func_08B3E778(game, frame.at(0x0u), name, second_name, object);
-        const u32 container = word(game, object + 0x538u);
+        const Ptr<Object_08B08450> container = object->f538;
         return call_virtual(game, container, 0x64u, {container, frame.at(0x0u)}).v0;
     };
     const auto submit = [&](u32 name, u32 second_name, u32 first, u32 second) -> u32 {
@@ -98,16 +106,16 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, u32 object)) {
         return send(name, second_name);
     };
     const u32 first_id = submit(0x088EC56Cu, 0x088EC61Cu, 0x40u, 0x3E8u);
-    put(game, object + 0x578u, first_id);
+    object->f578 = first_id;
     if (static_cast<s32>(first_id) < 0) return first_id;
     const u32 second_id = submit(0x088EBCBCu, 0u, 0x120u, 0x3E8u);
-    put(game, object + 0x580u, second_id);
+    object->f580 = second_id;
     if (static_cast<s32>(second_id) < 0) return second_id;
     const u32 third_id = submit(0x088EBCFCu, 0u, 0x1Cu, 0x3E8u);
-    put(game, object + 0x57Cu, third_id);
+    object->f57C = third_id;
     if (static_cast<s32>(third_id) < 0) return third_id;
     const u32 fourth_id = submit(0x088EC328u, 0x088EC3C4u, 0x40u, 0x1F4u);
-    put(game, object + 0x584u, fourth_id);
+    object->f584 = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
     func_08B3E714(game, frame.at(0x0u));
     fill(word(game, 0x08CE9C54u), 0x3E8u, 1u);
@@ -115,37 +123,41 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, u32 object)) {
     put(game, 0x08CDD3ACu, fifth_id);
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
     func_08B3E714(game, frame.at(0x0u));
-    const u32 sixth_first = word(game, object + 0x590u);
-    const u32 sixth_second = word(game, object + 0x594u);
+    const u32 sixth_first = object->f590;
+    const u32 sixth_second = object->f594;
     fill(sixth_first, sixth_second, 0u);
     const u32 sixth_id = send(0u, 0u);
-    put(game, object + 0x58Cu, sixth_id);
+    object->f58C = sixth_id;
     if (static_cast<s32>(sixth_id) < 0) return sixth_id;
-    put8(game, object + 0x588u, 1u);
+    object->f588 = 1u;
     return sixth_id;
 }
 
 // Names `object` through its virtual +0x108, replaces the reference at +0x38 and makes twenty registrations with table values.
-GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x110u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(0x4u), 0x08CA72D4u, frame.at(0x1u));
     call_pointer(game, method, {object, frame.at(0x4u)});
     release_name(game, frame.at(0x4u), frame.at(0x0u));
-    const u32 sound = func_08A0F03C(game);
+    const Ptr<Object_08808D54> sound = func_08A0F03C(game);
     if (sound != 0u) gt_core_object_retain_weak(game, sound);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, sound);
 
-    const auto copy_pair = [&](u32 source, u32 slot) {
-        const u32 low = word(game, source);
-        const u32 high = word(game, source + 4u);
+    const auto copy_pair = [&](Ptr<Object_089D9080_source_copy_pair> source, u32 slot) {
+        const u32 low = source->f0;
+        const u32 high = source->f4;
         put(game, frame.at(slot), low);
         put(game, frame.at(slot + 4u), high);
     };
     struct Double {
-        u32 first_source, second_source, first_slot, second_slot, name;
+        u32 first_source;
+        u32 second_source;
+        u32 first_slot;
+        u32 second_slot;
+        u32 name;
         void (*target)(Game &, u32, u32, u32, u32);
     };
     const Double doubles[10] = {
@@ -190,7 +202,7 @@ GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, u32 object)) {
 }
 
 // Registers the set named at 0x08CA9EC8 on `object` with its nineteen handlers.
-GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<Object_08808608> object)) {
     register_handler_set(game, object, 0x08CA9EC8u, {
         {0x08CA9EE0u, 0x08A2AB38u}, {0x08CA9EF8u, 0x08A2ABF0u}, {0x08CA9F14u, 0x08A2ACA8u}, {0x08CA9F2Cu, 0x08A2AD60u},
         {0x08CA9F48u, 0x08A2ADB4u}, {0x08CA9F58u, 0x08A2AEDCu}, {0x08CA9F64u, 0x08A2B004u}, {0x08CA9F70u, 0x08A2B5DCu},
@@ -201,7 +213,7 @@ GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, u32 object)) {
 }
 
 // Registers the set named at 0x08CAC870 on `object` with its ten handlers.
-GT_FUNCTION(0x08A30AC8u, func_08A30AC8, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A30AC8u, func_08A30AC8, Void, (Game &game, Ptr<Object_08808608> object)) {
     register_handler_set(game, object, 0x08CAC870u, {
         {0x08CAC88Cu, 0x08A30D18u}, {0x08CAC8A0u, 0x08A30D5Cu}, {0x08CAC8A8u, 0x08A314B0u}, {0x08CAC8B8u, 0x08A31244u},
         {0x08CAC8C8u, 0x08A30DACu}, {0x08CAC8DCu, 0x08A30E48u}, {0x08CAC8F0u, 0x08A3119Cu}, {0x08CAC8FCu, 0x08A30F24u},

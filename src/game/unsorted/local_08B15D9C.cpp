@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/game/typed.hpp"
 
@@ -29,12 +30,12 @@ u32 fill_and_copy(Game &game, u32 out, u32 source, u32 first_word, u32 second_wo
 } // namespace
 
 // Copies the block produced by func_08B15CB8 into `out` using `source` and the two words `first_word`/`second_word`.
-GT_FUNCTION(0x08B15D9Cu, func_08B15D9C, Word, (Game &game, u32 out, u32 source, u32 first_word, u32 second_word)) {
+GT_FUNCTION(0x08B15D9Cu, func_08B15D9C, Word, (Game &game, Ptr<Object_08B15D9C> out, u32 source, u32 first_word, u32 second_word)) {
     return fill_and_copy(game, out, source, first_word, second_word);
 }
 
 // Copies the block produced by func_08B15CB8 into `out` using `source` and two zero words.
-GT_FUNCTION(0x08B15E2Cu, func_08B15E2C, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08B15E2Cu, func_08B15E2C, Word, (Game &game, Ptr<Object_08B15D9C> out, u32 source)) {
     return fill_and_copy(game, out, source, 0u, 0u);
 }
 

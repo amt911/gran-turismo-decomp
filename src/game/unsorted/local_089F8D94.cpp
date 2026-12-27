@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -10,32 +12,32 @@ using namespace structured;
 
 // Sends `value` to the callback (+0x20) of the 64-byte record `index` of the table at self+0xA8, also to the previous record (state 1)
 // when this one is in state 0, and to the next one (state 0) when this one is in state 1.
-GT_FUNCTION(0x089F8D94u, func_089F8D94, Word, (Game &game, u32 self, u32 index, u32 value)) {
+GT_FUNCTION(0x089F8D94u, func_089F8D94, Word, (Game &game, Ptr<Object_089F8D94> self, u32 index, Ptr<Object_089F7BD4_1> value)) {
     Frame frame(game, 0x20u);
     const u32 offset = index * 64u;
-    func_089FB570(game, word(game, self + 0xA8u) + offset + 0x20u, value);
-    const u32 table = word(game, self + 0xA8u);
+    func_089FB570(game, self->fA8 + offset + 0x20u, value);
+    const Ptr<Object_089F8D94_base> table = self->fA8;
     if (word(game, table + offset + 8u) == 0u) {
         const s32 previous = signed_of(index - 1u);
         if (previous >= 0) {
-            const u32 record = table + static_cast<u32>(previous) * 64u;
-            if (word(game, record + 8u) == 1u) func_089FB570(game, record + 0x20u, value);
+            const Ptr<Object_089F8D94_base> record = table + static_cast<u32>(previous) * 64u;
+            if (record->f8 == 1u) func_089FB570(game, address_of(record->f20), value);
         }
     }
-    const u32 base = word(game, self + 0xA8u);
+    const Ptr<Object_089F8D94_base> base = self->fA8;
     if (word(game, base + offset + 8u) != 1u) return base + offset;
     const s32 next = signed_of(index + 1u);
-    const s32 count = signed_of(word(game, self + 0xACu) - base) >> 6;
+    const s32 count = signed_of(self->fAC - base) >> 6;
     if (next >= count) return 0u;
-    const u32 next_record = base + static_cast<u32>(next) * 64u;
-    const u32 state = word(game, next_record + 8u);
+    const Ptr<Object_089F8D94_base> next_record = base + static_cast<u32>(next) * 64u;
+    const u32 state = next_record->f8;
     if (state != 0u) return state;
     frame.close();
-    return func_089FB570(game, next_record + 0x20u, value);
+    return func_089FB570(game, address_of(next_record->f20), value);
 }
 
 // Takes the four elements of a 3x3 float matrix that remain without `row` and `column` (its cofactor) and returns their determinant.
-GT_FUNCTION(0x08B507FCu, func_08B507FC, Float, (Game &game, u32 matrix, u32 row, u32 column)) {
+GT_FUNCTION(0x08B507FCu, func_08B507FC, Float, (Game &game, Ptr<u32> matrix, u32 row, u32 column)) {
     const s32 next_column = static_cast<s32>(column + 1u) % 3;
     const s32 last_column = static_cast<s32>(column + 2u) % 3;
     const s32 next_row = static_cast<s32>(row + 1u) % 3;

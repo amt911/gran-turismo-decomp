@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -28,7 +29,7 @@ u64 call_through_pair(Game &game, u32 self, u32 pair_value, u32 third, u32 a3, u
 
 } // namespace
 
-GT_FUNCTION(0x08C67778u, func_08C67778, DoubleWord, (Game &game, u32 self, u32 pair_value, u32 third, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08C67778u, func_08C67778, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67778_1> pair_value, u32 third, u32 a3, u32 a4)) {
     return call_through_pair(game, self, pair_value, third, a3, a4, 0x08C67404u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AF.hpp"
@@ -64,25 +65,25 @@ void destroy_container(Game &game, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     {
         Frame frame(game, 0x20u);
-        put(game, self, 0x08CD6B38u);
+        self->f0 = 0x08CD6B38u;
         func_08B1BFAC(game, self + 0x5F8u);
         func_08B1BFAC(game, self + 0x528u);
         func_08AFB0F8(game, self + 0x44Cu);
         for (u32 element = self + 0x44Cu - 0xD4u;; element -= 0xD4u) {
             {
-                const u32 vtable = word(game, element);
-                const u32 target = word(game, vtable + 0u);
+                const Ptr<Object_08ACFAF0_vtable> vtable = Ptr<Object_08ACFAF0_element>(element)->f0;
+                const u32 target = vtable->f0;
                 call_pointer(game, target, {element});
             }
             if (element == self + 0x2A4u) break;
         }
         for (u32 element = self + 0x2A4u - 0xD4u;; element -= 0xD4u) {
             {
-                const u32 vtable = word(game, element);
-                const u32 target = word(game, vtable + 0u);
+                const Ptr<Object_08ACFAF0_vtable_v2> vtable = Ptr<Object_08ACFAF0_element_v2>(element)->f0;
+                const u32 target = vtable->f0;
                 call_pointer(game, target, {element});
             }
             if (element == self + 0xFCu) break;
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, u32 self)) {
         destroy_container(game, self + 0xACu);
         destroy_container(game, self + 0x94u);
     }
-    return func_08ABCF2C(game, self);
+    return func_08ABCF2C(game, pointer_cast<Object_08ABCEB4>(self));
 }
 
 } // namespace gt::game

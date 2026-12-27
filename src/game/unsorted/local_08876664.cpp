@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/08B9.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -30,57 +32,57 @@ void release_shared(Game &game, u32 object) {
 // object (vtable 0x08CBFCF8, the empty wide-string data 0x08D7529C at +0xC / +0x10 / +0x30) and a 0x10-byte
 // control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; func_08B8E380 links the pair, the previous
 // pair is released. v0 = 5.
-GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
     Frame frame(game, 0x40u);
     constexpr u32 kEmptyData = 0x08D75298u + 0xCu;
 
-    put(game, self, 0u);
+    self->f0 = 0u;
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, self + offset, 0u);
 
-    u32 pair_value = self + 4u;
+    Ptr<Object_08876664_pair_value> pair_value = address_of(self->f4);
     u32 index = 0;
     do {
-        const u32 object = static_cast<u32>(func_08B62344(game, 0x38u));
-        put(game, object, 0x08CBFD38u);
-        put(game, object + 0x04u, 0u);
-        put(game, object + 0x08u, 0u);
-        put(game, object + 0x0Cu, kEmptyData);
-        put(game, object + 0x10u, kEmptyData);
-        put(game, object + 0x14u, 0u);
-        put(game, object + 0x18u, 0u);
-        put(game, object + 0x1Cu, 0u);
-        put(game, object + 0x20u, 0u);
+        const Ptr<Object_088756C8> object = static_cast<u32>(func_08B62344(game, 0x38u));
+        object->f0 = 0x08CBFD38u;
+        object->f4 = 0u;
+        object->f8 = 0u;
+        object->fC = kEmptyData;
+        object->f10 = kEmptyData;
+        object->f14 = 0u;
+        object->f18 = 0u;
+        object->f1C = 0u;
+        object->f20 = 0u;
         put8(game, object + 0x24u, 0u);
         put8(game, object + 0x25u, 0u);
-        const u32 flags = word(game, object + 0x24u);
-        put(game, object, 0x08CBFCF8u);
-        put(game, object + 0x24u, flags & ~0x00010000u);  // ins v0, zero, 16, 1
-        put(game, object + 0x30u, kEmptyData);
+        const u32 flags = object->f24;
+        object->f0 = 0x08CBFCF8u;
+        object->f24 = flags & ~0x00010000u;  // ins v0, zero, 16, 1
+        object->f30 = kEmptyData;
 
         put(game, frame.at(0u), object);
-        const u32 control = static_cast<u32>(func_08B62344(game, 0x10u));
-        put(game, control, 0x08CBFD78u);
-        put(game, control + 0x04u, 1u);
-        put(game, control + 0x08u, 1u);
-        put(game, control + 0x0Cu, object);
+        const Ptr<Object_08B995F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
+        control->f0 = 0x08CBFD78u;
+        control->f4 = 1u;
+        control->f8 = 1u;
+        control->fC = object;
         put(game, frame.at(4u), control);
         func_08B8E380(game, frame.at(4u), object, object);
 
         // Both new words are read back from the frame: func_08B8E380 gets its address and can change them.
-        const u32 old_control = word(game, pair_value + 4u);
+        const u32 old_control = pair_value->f4;
         const u32 new_object = word(game, frame.at(0u));
-        const u32 old_object = word(game, pair_value);
+        const u32 old_object = pair_value->f0;
         const u32 new_control = word(game, frame.at(4u));
         put(game, frame.at(0u), old_object);
-        put(game, pair_value, new_object);
-        put(game, pair_value + 4u, new_control);
+        pair_value->f0 = new_object;
+        pair_value->f4 = new_control;
         put(game, frame.at(4u), old_control);
         if (old_control != 0u && own_count_down(game, old_control + 4u)) {
             call_virtual(game, old_control, 8u, {old_control, old_control});
             if (own_count_down(game, old_control + 8u)) call_virtual(game, old_control, 0xCu, {old_control});
         }
         index += 1;
-        pair_value += 8u;
+        ++pair_value;
     } while (index != 5u);
     return 5u;
 }
@@ -88,21 +90,21 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, u32 self)) {
 // func_08B905CC(self = a0): destructor of the shared-pointer list: func_08B8FE44(self + 0x20 word, self + 0x24 word,
 // frame) runs first, func_08B35254 frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
-GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
     Frame frame(game, 0x20u);
     const u32 sp = frame.at(0u);
 
-    func_08B8FE44(game, word(game, self + 0x20u), word(game, self + 0x24u), sp);
-    const u32 object = word(game, self + 0x20u);
+    func_08B8FE44(game, self->f20, self->f24, sp);
+    const Ptr<Object_088E884C_1> object = self->f20;
     if (object != 0u) gt_libc_free(game, object);
 
-    u32 owned = word(game, self + 0x1Cu);
+    u32 owned = self->f1C;
     if (owned != 0u) release_shared(game, owned);
-    owned = word(game, self + 0x14u);
+    owned = self->f14;
     if (owned != 0u) release_shared(game, owned);
-    owned = word(game, self + 0x0Cu);
+    owned = self->fC;
     if (owned != 0u) release_shared(game, owned);
-    owned = word(game, self + 0x04u);
+    owned = self->f4;
     if (owned != 0u) release_shared(game, owned);
 }
 

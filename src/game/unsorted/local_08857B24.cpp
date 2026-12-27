@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0881.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A7.hpp"
@@ -31,17 +33,17 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // 0x08857B24 (a0 = object, a1 = argument, a2 = a byte): the same constructor shape as 0x088452D4: base init, vtable
 // 0x08CBD238, an 8-byte node initialised by func_088A7B3C(node, argument, byte) at +0x14, and the function-local static
 // (guard 0x08D751E0, storage 0x08D751E8, vtable 0x08CBF2D8) at +0x18.
-GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, u32 self, u32 argument_value, u32 a2)) {
+GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> argument_value, u32 a2)) {
     u32 result = 0u;
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x20u);
-    func_08A76ACC(game, self);
-    put(game, self, 0x08CBD238u);
-    const u32 node = static_cast<u32>(func_08B62344(game, 8u));
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f0[0u].f0 = 0x08CBD238u;
+    const Ptr<Object_0881AFA0_1> node = static_cast<u32>(func_08B62344(game, 8u));
     func_088A7B3C(game, node, argument_value, flag);
-    put(game, self + 0x14u, node);
+    self->f0[1u].f0 = pointer_cast<Object_08808608>(node);
     (void)(result = singleton_once(game, 0x08D751E0u, 0x08D751E8u, 0x08CBF2D8u));
-    put(game, self + 0x14u + 4u, 0x08D751E8u);
+    self->f0[1u].f4 = 0x08D751E8u;
     return result;
 }
 

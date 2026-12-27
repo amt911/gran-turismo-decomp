@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A3.hpp"
@@ -87,15 +88,15 @@ u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u
 
 } // namespace
 
-GT_FUNCTION(0x08835B2Cu, func_08835B2C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08835B2Cu, func_08835B2C, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     return map_insert(game, a0, a1, 0x08835940u);
 }
 
-GT_FUNCTION(0x088434FCu, func_088434FC, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x088434FCu, func_088434FC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     return map_insert(game, a0, a1, 0x088433FCu);
 }
 
-GT_FUNCTION(0x08A324ECu, func_08A324EC, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A324ECu, func_08A324EC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     return map_insert(game, a0, a1, 0x08A32270u);
 }
 
@@ -103,15 +104,15 @@ GT_FUNCTION(0x08A93B7Cu, func_08A93B7C, Void, (Game &game, u32 a0, u32 a1)) {
     map_insert(game, a0, a1, 0x08A93690u);
 }
 
-GT_FUNCTION(0x08B854DCu, func_08B854DC, Word, (Game &game, u32 self, u32 value, u32 offset)) {
+GT_FUNCTION(0x08B854DCu, func_08B854DC, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
     return string_assign(game, self, value, offset, 0x08B8543Cu, 0x08CB7430u);
 }
 
-GT_FUNCTION(0x08B94288u, func_08B94288, Word, (Game &game, u32 self, u32 value, u32 offset)) {
+GT_FUNCTION(0x08B94288u, func_08B94288, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
     return string_assign(game, self, value, offset, 0x08B93B20u, 0x08CBF760u);
 }
 
-GT_FUNCTION(0x08C3253Cu, func_08C3253C, Word, (Game &game, u32, u32 argument_value, u32 holder)) {
+GT_FUNCTION(0x08C3253Cu, func_08C3253C, Word, (Game &game, Ptr<Object_08C313F4>, u32 argument_value, Ptr<Object_08C3253C_2> holder)) {
     return map_erase(game, argument_value, holder, 0x08C31954u, 0x08C3150Cu);
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0897D864 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/0898.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -21,24 +23,24 @@ GT_FUNCTION(0x0897D864u, func_0897D864, Word, (Game &game)) {
 
 // Tail call to 0x0897E0AC with a0 = *(0x08CF40BC); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897E21Cu, func_0897E21C, Word, (Game &game)) {
-    const u32 table = 0x08CF0000u;
-    const u32 value = word(game, table + 0x40BCu);
+    const Ptr<Object_0897E21C_table> table = 0x08CF0000u;
+    const Ptr<Object_08808D54> value = table->f40BC;
     return func_0897E0AC(game, value);
 }
 
 // (a0 = object): returns 1 when float_at(a0 + 0x20C) * 0.9f < float_at(a0 + 0x208), else 0.
-GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, u32 self)) {
-    const float scaled = float_at(game, self + 0x20Cu) * 0.9f;
-    const float limit = float_at(game, self + 0x208u);
+GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, Ptr<Object_0897E39C> self)) {
+    const float scaled = self->f20C * 0.9f;
+    const float limit = self->f208;
     return scaled < limit ? 1u : 0u;
 }
 
 // Calls 0x089BD4DC and, when the result is non-null, tail-calls 0x089A2BF8(result, 0); returns otherwise.
-GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<Object_0897E2E0> a0)) {
     u32 result;
     {
         Frame frame(game, 0x10u);
-        result = func_089BD4DC(game, a0);
+        result = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(a0));
     }
     if (result != 0u) func_089A2BF8(game, result, 0u);
 }
@@ -55,27 +57,27 @@ GT_FUNCTION(0x0897E698u, func_0897E698, Word, (Game &game)) {
 
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897F128u, func_0897F128, Word, (Game &game)) {
-    const u32 table = 0x08CF0000u;
-    const u32 value = word(game, table + 0x40E8u);
+    const Ptr<Object_0897F128_table> table = 0x08CF0000u;
+    const Ptr<Object_08808D54> value = table->f40E8;
     return func_0897EBCC(game, value);
 }
 
 // (a0 = object): calls 0x08BEEFA0(); if the word at result + 0x14 is zero, tail-calls 0x0896BA38(object).
-GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
     u32 result = 0u;
     u32 field_14;
     {
         Frame frame(game, 0x10u);
         field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
-    if (field_14 == 0u) return func_0896BA38(game, self);
+    if (field_14 == 0u) return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
     return result;
 }
 
 // (a0 = object): returns f0 = (float_at(a0 + 0xA0) + 21.0f) * float_at(a0 + 0xC0).
-GT_FUNCTION(0x089833ACu, func_089833AC, Float, (Game &game, u32 self)) {
-    const float base = float_at(game, self + 0xA0u);
-    const float scale = float_at(game, self + 0xC0u);
+GT_FUNCTION(0x089833ACu, func_089833AC, Float, (Game &game, Ptr<Object_089833AC> self)) {
+    const float base = self->fA0;
+    const float scale = self->fC0;
     return psp_mul(base + 21.0f, scale);
 }
 
@@ -85,7 +87,7 @@ GT_FUNCTION(0x08983A0Cu, func_08983A0C, Word, (Game &game)) {
 }
 
 // (a0 = object): calls 0x08BEF7E8(); if the word at result + 0x14 is zero, tail-calls 0x0897D66C(object).
-GT_FUNCTION(0x089842D4u, func_089842D4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089842D4u, func_089842D4, Word, (Game &game, Ptr<Object_0897D5D0> self)) {
     u32 result = 0u;
     u32 field_14;
     {

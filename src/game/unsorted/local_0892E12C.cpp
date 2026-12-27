@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
@@ -37,12 +38,12 @@ void load_blocks(Game &game, u32 source, u32 out, u32 buffer, u32 base, const u3
 } // namespace
 
 // Loads the blocks of `buffer` for `source` into out+0x450.., the last bytes to out+0x1CB, +0x1C9, +0x1CD, +0x1CF.
-GT_FUNCTION(0x0892E12Cu, func_0892E12C, Void, (Game &game, u32 source, u32 out, u32 buffer)) {
+GT_FUNCTION(0x0892E12Cu, func_0892E12C, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, u32 buffer)) {
     load_blocks(game, source, out, buffer, 0x450u, {0x1CBu, 0x1C9u, 0x1CDu, 0x1CFu});
 }
 
 // Loads the blocks of `buffer` for `source` into out+0x210.., the last bytes to out+0x1CA, +0x1C8, +0x1CC, +0x1CE.
-GT_FUNCTION(0x0892E2A4u, func_0892E2A4, Void, (Game &game, u32 source, u32 out, u32 buffer)) {
+GT_FUNCTION(0x0892E2A4u, func_0892E2A4, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, u32 buffer)) {
     load_blocks(game, source, out, buffer, 0x210u, {0x1CAu, 0x1C8u, 0x1CCu, 0x1CEu});
 }
 

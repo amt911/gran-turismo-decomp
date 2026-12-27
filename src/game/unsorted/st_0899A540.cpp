@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0899A540 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0899.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
@@ -103,16 +105,16 @@ static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects
 
 // Registration step of the object `self`: runs its virtual +0x108 on a temporary string, stores a new weakly held object
 // at +0x38 and registers three tables.
-GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    const u32 method = word(game, word(game, self) + 0x108u);
+    const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA4598u, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
-    const u32 made = func_089FB8D4(game);
+    const Ptr<Object_08808D54> made = func_089FB8D4(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
-    const u32 old = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
     func_08B8850C(game, self, 0x08CF6F14u, 0x0899A3B0u);
@@ -121,19 +123,19 @@ GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, u32 self)) {
 }
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
-GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, u32 self, u32 item)) {
+GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
     Frame frame(game, 0x30u);
-    const u32 table = word(game, item);
+    const Ptr<Object_0899B7F8_table> table = item->f0;
     put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
     put(game, frame.at(8u), 0x08CCD978u);
-    call_pointer(game, word(game, table + 8u), {item, frame.at(8u), table});
+    call_pointer(game, table->f8, {item, frame.at(8u), table});
     const u32 name = word(game, frame.at(0xCu));
     put(game, frame.at(8u), 0x08CCD990u);
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
     const u32 result = static_cast<u32>(s16_at(game, frame.at(4u)));
-    put16(game, self + 0x126u, result);
+    self->f126 = result;
     return result;
 }
 
@@ -150,16 +152,16 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
 }
 
 // Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
-GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    const u32 method = word(game, word(game, self) + 0x108u);
+    const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA482Cu, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
-    const u32 made = func_089B9E60(game);
+    const Ptr<Object_08808D54> made = func_089B9E60(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
-    const u32 old = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
     func_08B8850C(game, self, 0x08CF6F14u, 0x0899CD50u);
@@ -167,31 +169,31 @@ GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, u32 self)) {
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 
 // Constructor (self, a1, object, params, source); ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, Ptr<Object_0899C4F4> self, Ptr<Object_08809BB0_1> a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 
 // Script method (-, -, argc, argv), needs 3 arguments: sets a unit's value (+0x1C), its weakly held object (+0x20) and the
 // setting built from argv[2]; a fourth argument is applied through 0x0899C2B0.
-GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 count, u32 values)) {
+GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899CE20_3> values)) {
     if (count < 3) {
         return 1u;
     }
     Frame frame(game, 0x50u);
     func_0899C4B4(game, frame.at(0xCu), a1);
-    func_089AB370(game, frame.at(0x10u), values);
+    func_089AB370(game, frame.at(0x10u), pointer_cast<Object_089AB2C4_1>(values));
     u32 unit = word(game, frame.at(0xCu));
     u32 number = word(game, frame.at(0x10u));
     if (unit == 0u) {
         gt_core_null_object_check(game);
         number = word(game, frame.at(0x10u));
     }
-    put(game, unit + 0x1Cu, number);
+    Ptr<Object_0899CE20_unit>(unit)->f1C = number;
     func_089BB3A8(game, frame.at(0x14u), values + 4u);
     unit = word(game, frame.at(0xCu));
     u32 held = word(game, frame.at(0x14u));
@@ -200,13 +202,13 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
         held = word(game, frame.at(0x14u));
     }
     if (held != 0u) gt_core_object_retain_weak(game, held);
-    const u32 old = word(game, unit + 0x20u);
+    const u32 old = Ptr<Object_0899CE20_unit_v2>(unit)->f20;
     if (old != 0u) gt_core_object_release_weak(game, old);
-    put(game, unit + 0x20u, held);
+    Ptr<Object_0899CE20_unit_v2>(unit)->f20 = held;
 
     const u32 target = word(game, frame.at(0xCu));
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 source = word(game, values + 8u);
+    const u32 source = values->f8;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
     func_0899C2CC(game, target, frame.at(8u));
@@ -216,7 +218,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
     const u32 last = word(game, frame.at(0xCu));
     if (count >= 4) {
         if (last == 0u) gt_core_null_object_check(game);
-        func_08A98674(game, frame.at(4u), values + 0xCu);
+        func_08A98674(game, frame.at(4u), address_of(values->fC));
         func_0899C2B0(game, last, frame.at(4u));
         gt_core_holder_destroy(game, frame.at(4u));
     }
@@ -226,22 +228,22 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
 }
 
 // (-, -, count, objects): gets a number (argument when count > 0, current one otherwise) and sets it with 0x0899D214.
-GT_FUNCTION(0x0899DDA0u, MScaleBar_decValue, Word, (Game &game, u32, u32 a1, s32 count, u32 objects)) {
+GT_FUNCTION(0x0899DDA0u, MScaleBar_decValue, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899DDA0_3> objects)) {
     return apply_number_063(game, a1, count, objects, 0x0899D214u);
 }
 
 // (-, -, count, objects): as 0x0899DDA0, with the setter 0x0899D174.
-GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 a1, s32 count, u32 objects)) {
+GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899DDA0_3> objects)) {
     return apply_number_063(game, a1, count, objects, 0x0899D174u);
 }
 
 // Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
 // the virtual +0x3C of *objects to 0x0899D050.
-GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
         func_0899DD60(game, frame.at(4u), a1);
-        const u32 holder = word(game, frame.at(4u));
+        const Ptr<Object_0899D044> holder = word(game, frame.at(4u));
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 number = func_0899D044(game, holder);
         adhoc_new_integer_object(game, frame.at(0u), number);
@@ -252,9 +254,9 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 
     }
     if (mode != 1u) return 1u;
     func_0899DD60(game, frame.at(4u), a1);
-    const u32 holder = word(game, frame.at(4u));
+    const Ptr<Object_0899D050> holder = word(game, frame.at(4u));
     if (holder == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, objects);
+    const u32 object = objects->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
     func_0899D050(game, holder, answer != 0u ? 1u : 0u);
@@ -262,12 +264,12 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D064 and setter 0x0899D06C.
-GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
     return float_property_063(game, out, a1, mode, objects, 0x0899D064u, 0x0899D06Cu);
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D0C8 and setter 0x0899D0D0.
-GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 objects)) {
+GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
     return float_property_063(game, out, a1, mode, objects, 0x0899D0C8u, 0x0899D0D0u);
 }
 

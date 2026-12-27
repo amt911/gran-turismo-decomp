@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B0.hpp"
@@ -57,33 +58,33 @@ GT_FUNCTION(0x08ABD724u, func_08ABD724, DoubleWord, (Game &game)) {
 }
 
 // Copies the chain at the global 0x08D40638 into the array at out; returns the count.
-GT_FUNCTION(0x08ADB39Cu, func_08ADB39C, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08ADB39Cu, func_08ADB39C, Word, (Game &game, Ptr<u32> out)) {
     return copy_chain(game, out, 0x08D40638u);
 }
 
 // Copies the chain at the global 0x08D4067C into the array at out; returns the count.
-GT_FUNCTION(0x08ADE268u, func_08ADE268, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08ADE268u, func_08ADE268, Word, (Game &game, Ptr<u32> out)) {
     return copy_chain(game, out, 0x08D4067Cu);
 }
 
 // Calls 0x08B84BF4(self, a1), then stores a2 at self + 0x10 and 0x08CB6AF8 at self; returns the vtable.
 GT_FUNCTION(0x08B84C84u, func_08B84C84, Word, (Game &game, u32 self, u32 other, u32 value)) {
-    return base_then_stores(game, func_08B84BF4, 0x08CB6AF8u, self, other, value, 0x10u);
+    return base_then_stores(game, with_words<func_08B84BF4>, 0x08CB6AF8u, self, other, value, 0x10u);
 }
 
 // Calls 0x08B84E14(self, a1), then stores a2 at self + 0x10 and 0x08CB6B28 at self; returns the vtable.
 GT_FUNCTION(0x08B84E84u, func_08B84E84, Word, (Game &game, u32 self, u32 other, u32 value)) {
-    return base_then_stores(game, func_08B84E14, 0x08CB6B28u, self, other, value, 0x10u);
+    return base_then_stores(game, with_words<func_08B84E14>, 0x08CB6B28u, self, other, value, 0x10u);
 }
 
 // Calls 0x08B84E44(self, a1), then stores a2 at self + 0x10 and 0x08CB6B58 at self; returns the vtable.
 GT_FUNCTION(0x08B84ED4u, func_08B84ED4, Word, (Game &game, u32 self, u32 other, u32 value)) {
-    return base_then_stores(game, func_08B84E44, 0x08CB6B58u, self, other, value, 0x10u);
+    return base_then_stores(game, with_words<func_08B84E44>, 0x08CB6B58u, self, other, value, 0x10u);
 }
 
 // Calls 0x08B88C94(self, a1), then stores a2 at self + 0x10 and 0x08CBCD48 at self; returns the vtable.
 GT_FUNCTION(0x08B88CD4u, func_08B88CD4, Word, (Game &game, u32 self, u32 other, u32 value)) {
-    return base_then_stores(game, func_08B88C94, 0x08CBCD48u, self, other, value, 0x10u);
+    return base_then_stores(game, with_words<func_08B88C94>, 0x08CBCD48u, self, other, value, 0x10u);
 }
 
 } // namespace gt::game

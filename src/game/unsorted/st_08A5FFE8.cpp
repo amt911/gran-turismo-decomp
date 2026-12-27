@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A5FFE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -84,10 +88,10 @@ static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32
 
 // Stores into the holder `out` (a1) the wrapped 0x08B67720 of the count at self+0x14 and the virtual +0x4C answer of the
 // object held by a3, both as floats. a0 is self.
-GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, u32 self, u32 out, u32, u32 holder)) {
+GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> self, u32 out, u32, Ptr<Object_08A5FFE8_3> holder)) {
     Frame frame(game, 0x30u);
-    const float total = static_cast<float>(word(game, self + 0x14u));
-    const u32 object = word(game, holder);
+    const float total = static_cast<float>(self->f14);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float part = static_cast<float>(call_virtual(game, object, 0x4Cu, {object}).v0);
     const float ratio = func_08B67720(game, total, part);
@@ -103,13 +107,13 @@ GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, u32 self, u32 out, u3
 
 // Builds a temporary string from `value` (a1), passes its 0x08AAB540 result to 0x08B88F44 on `self` (a0), releases the
 // temporary's block and returns self.
-GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_08A6222C_1> value)) {
     Frame frame(game, 0x20u);
     const u32 temporary = frame.at(4u);
     func_08AAB5DC(game, temporary);
-    const u32 field_8 = word(game, value + 8u);
-    func_08AABA8C(game, temporary, word(game, field_8 + 4u));
-    const u32 converted = func_08AAB540(game, temporary);
+    const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
+    func_08AABA8C(game, temporary, field_8->f4);
+    const Ptr<Object_08808608> converted = func_08AAB540(game, temporary);
     func_08B88F44(game, self, converted);
     const u32 text = word(game, temporary);
     const u32 block = text - 0xCu;
@@ -122,13 +126,13 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, u32 value))
 }
 
 // Allocates a 0x18-byte object, copies the part at +0x14 of `source` (a1) into it, and stores it in the holder `out` (a0).
-GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<Object_08A695FC> out, Ptr<Object_08A6AC10_1> source)) {
     Frame frame(game, 0x30u);
     const u32 temporary = frame.at(4u);
-    const u32 object = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, object);
-    put(game, object, 0x08CB6B88u);
-    func_08A6972C(game, object + 0x14u, source + 0x14u);
+    const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f0 = 0x08CB6B88u;
+    func_08A6972C(game, address_of(object->f14), address_of(source->f14));
     put(game, frame.at(0u), object);
     func_08A76AB4(game, temporary, frame.at(0u));
     func_08A76ABC(game, out, temporary);
@@ -148,27 +152,27 @@ GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 
 
 // Reads up to `count` (a2) bytes from the string stream `self` (a0) into `destination` (a1) and returns how many were read.
 // Starting at or past the end sets the flag at +0x14.
-GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, u32 self, u32 destination, u32 count)) {
+GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, Ptr<u8> destination, u32 count)) {
     Frame frame(game, 0x20u);
-    const u32 buffer = self + 0x1Cu;
-    u32 text = word(game, buffer);
-    u32 position = word(game, self + 0x20u);
+    const Ptr<Object_08808608> buffer = address_of(self->f1C);
+    Ptr<Object_0897783C_object> text = buffer->f0[0u];
+    u32 position = self->f1C.f0[1u];
     u32 copied = 0u;
     if (position >= word(game, text - 0xCu)) {
-        put(game, self + 0x14u, 1u);
+        self->f14 = 1u;
     } else if (count != 0u) {
         while (true) {
-            put(game, self + 0x20u, position + 1u);
-            text = word(game, buffer);
+            self->f1C.f0[1u] = position + 1u;
+            text = buffer->f0[0u];
             if (s32_at(game, text - 4u) >= 0) {
                 func_08B88FF8(game, buffer);
-                text = word(game, buffer);
+                text = buffer->f0[0u];
             }
-            put8(game, destination + copied, u8_at(game, text + position));
+            destination[copied] = u8_at(game, text + position);
             ++copied;
             if (count == copied) break;
-            text = word(game, buffer);
-            position = word(game, self + 0x20u);
+            text = buffer->f0[0u];
+            position = self->f1C.f0[1u];
             if (position >= word(game, text - 0xCu)) break;
         }
     }
@@ -177,21 +181,21 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, u32 self, u32 destina
 
 // Copies `size` (a3) bytes from `source` (a2) to `offset` (a1) of the string at self+0x1C (a0), growing and unsharing it
 // first; ends in memcpy.
-GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, u32 self, u32 offset, u32 source, u32 size)) {
+GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 offset, Ptr<u8> source, u32 size)) {
     u32 text;
     {
         Frame frame(game, 0x20u);
         const u32 end = offset + size;
-        const u32 buffer = self + 0x1Cu;
-        text = word(game, buffer);
+        const Ptr<Object_08808608> buffer = address_of(self->f1C);
+        text = buffer->f0[0u];
         if (word(game, text - 0xCu) < end) {
-            func_08B86674(game, buffer, end, 0u);
-            text = word(game, buffer);
+            func_08B86674(game, address_of(buffer->f0[0u]), end, 0u);
+            text = buffer->f0[0u];
         }
         const s32 references = s32_at(game, text - 4u);
         if (references >= 0) {
             func_08B88FF8(game, buffer);
-            text = word(game, buffer);
+            text = buffer->f0[0u];
         }
     }
     return gt_libc_memcpy(game, text + offset, source, size);

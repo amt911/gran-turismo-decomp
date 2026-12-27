@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A9E8E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -35,21 +36,49 @@ constexpr u32 kPowersOfTen = 0x08C93940u;      // 64-bit 10^0 .. 10^18
 constexpr u32 kPowerDoubles = 0x08C93D10u;     // the doubles 10^-324 .. 10^308 (entry 0x144 is 1.0)
 
 // The stream object's fields and virtual slots.
-constexpr u32 kWriteStart = 0x4u, kSearchFrom = 0x8u, kFlagsField = 0xCu, kWidthField = 0x10u, kPrecisionField = 0x14u,
-              kLengthField = 0x18u, kCountField = 0x1Cu;
-constexpr u32 kSlotGetInt = 0x8u, kSlotGetLong = 0xCu, kSlotGetDouble = 0x14u, kSlotGetString = 0x18u,
-              kSlotPutChar = 0x1Cu, kSlotWrite = 0x24u;
+constexpr u32 kWriteStart = 0x4u;
+constexpr u32 kSearchFrom = 0x8u;
+constexpr u32 kFlagsField = 0xCu;
+constexpr u32 kWidthField = 0x10u;
+constexpr u32 kPrecisionField = 0x14u;
+constexpr u32 kLengthField = 0x18u;
+constexpr u32 kCountField = 0x1Cu;
+constexpr u32 kSlotGetInt = 0x8u;
+constexpr u32 kSlotGetLong = 0xCu;
+constexpr u32 kSlotGetDouble = 0x14u;
+constexpr u32 kSlotGetString = 0x18u;
+constexpr u32 kSlotPutChar = 0x1Cu;
+constexpr u32 kSlotWrite = 0x24u;
 
 // Frame slots.
-constexpr u32 kCursor = 0x8u, kText = 0xCu, kTemporary = 0x4u, kExponentInt = 0x10u, kValue = 0x18u, kMantissa = 0x20u,
-              kPrefix = 0x28u, kFloatDigits = 0x38u, kIntegerEnd = 0x2B2u;
+constexpr u32 kCursor = 0x8u;
+constexpr u32 kText = 0xCu;
+constexpr u32 kTemporary = 0x4u;
+constexpr u32 kExponentInt = 0x10u;
+constexpr u32 kValue = 0x18u;
+constexpr u32 kMantissa = 0x20u;
+constexpr u32 kPrefix = 0x28u;
+constexpr u32 kFloatDigits = 0x38u;
+constexpr u32 kIntegerEnd = 0x2B2u;
 
 // The original's spills. The callees see the frame, and the strlen() of the integer digits can run on into it, so each
 // one is stored where the original stores it.
-constexpr u32 kSignSlot = 0x2C0u, kEmittedSlot = 0x2C4u, kPointSlot = 0x2C8u, kExponentSlot = 0x2CCu, kNotationSlot = 0x2D0u,
-              kPrefixWordSlot = 0x2D4u, kTrailingSlot = 0x2D8u, kPrecisionSlot = 0x2DCu, kFlagsSlot = 0x2E0u;
+constexpr u32 kSignSlot = 0x2C0u;
+constexpr u32 kEmittedSlot = 0x2C4u;
+constexpr u32 kPointSlot = 0x2C8u;
+constexpr u32 kExponentSlot = 0x2CCu;
+constexpr u32 kNotationSlot = 0x2D0u;
+constexpr u32 kPrefixWordSlot = 0x2D4u;
+constexpr u32 kTrailingSlot = 0x2D8u;
+constexpr u32 kPrecisionSlot = 0x2DCu;
+constexpr u32 kFlagsSlot = 0x2E0u;
 
-constexpr u32 kFlagLeft = 1u, kFlagPlus = 2u, kFlagZero = 4u, kFlagSpace = 8u, kFlagAlternate = 0x10u, kFlagGeneral = 0x40u;
+constexpr u32 kFlagLeft = 1u;
+constexpr u32 kFlagPlus = 2u;
+constexpr u32 kFlagZero = 4u;
+constexpr u32 kFlagSpace = 8u;
+constexpr u32 kFlagAlternate = 0x10u;
+constexpr u32 kFlagGeneral = 0x40u;
 
 struct Printer_r2262 {
     Runtime &rt;
@@ -158,7 +187,8 @@ enum class Base_r2262 { Octal = 0, Decimal = 1, Hex = 2 };
 static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, s32 precision, u32 length_modifier, Base_r2262 base,
                                 bool sign_marker, u32 prefix_word, u32 point_digits) {
     Runtime &rt = p.rt;
-    u32 low = 0u, high = 0u;  // the value the sign test reads
+    u32 low = 0u;
+    u32 high = 0u;  // the value the sign test reads
     put(rt, p.at(kPrefixWordSlot), prefix_word);
     if (length_modifier == 0u) {
         low = p.virtual_call(kSlotGetInt, {p.stream});
@@ -192,7 +222,8 @@ static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width
 
     u32 digits = 0u;
     if (base == Base_r2262::Decimal) {
-        const u32 value_low = word(rt, p.at(kValue)), value_high = word(rt, p.at(kValue + 4u));
+        const u32 value_low = word(rt, p.at(kValue));
+        const u32 value_high = word(rt, p.at(kValue + 4u));
         put(rt, p.at(kPointSlot), 0u);
         digits = p.call(kDecimalDigits, {value_low, value_high}) + 1u;
         u32 point = 0u;  // where the decimal point goes
@@ -305,7 +336,8 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
         sign = 0x2Du;
         put(rt, p.at(kSignSlot), sign);
     }
-    const u32 value_low = word(rt, p.at(kValue)), value_high = word(rt, p.at(kValue + 4u));
+    const u32 value_low = word(rt, p.at(kValue));
+    const u32 value_high = word(rt, p.at(kValue + 4u));
 
     // The largest table entry not above the value: its index - 0x144 is the decimal exponent.
     s32 exponent = 0;
@@ -361,7 +393,8 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
         u32 entry = kPowerDoubles + static_cast<u32>(table_index) * 8u;
         s32 out = 0, done = 0;
         do {
-            const u32 power_low = word(rt, entry), power_high = word(rt, entry + 4u);
+            const u32 power_low = word(rt, entry);
+            const u32 power_high = word(rt, entry + 4u);
             const s32 power_exponent = static_cast<s32>((power_high >> 20) & 0x7FFu);
             u32 power_mantissa_high = power_high & 0xFFFFFu;
             if (power_exponent != 0) power_mantissa_high |= 0x100000u;
@@ -376,7 +409,8 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
                 put(rt, p.at(kMantissa + 4u), static_cast<u32>(mantissa >> 32));
                 digit = p.call(kDigitOfMantissa, {p.at(kMantissa), static_cast<u32>(shift) & 0x20u, power_low, power_mantissa_high});
                 digit_signed = static_cast<std::int8_t>(digit);
-                u32 rest_low = word(rt, p.at(kMantissa)), rest_high = word(rt, p.at(kMantissa + 4u));
+                u32 rest_low = word(rt, p.at(kMantissa));
+                u32 rest_high = word(rt, p.at(kMantissa + 4u));
                 if ((rest_low | rest_high) != 0u && !(0xFFFFFu < rest_high)) {
                     do {  // shift the remainder up until its high word is above 0xFFFFF
                         rest_high = (rest_high << 1) | (rest_low >> 31);
@@ -652,7 +686,7 @@ using namespace st_08A9E8E8;
 
 // printf of the game's output stream: a0 = the stream object (its virtual methods supply the arguments and take the
 // text; +4..+0x1C hold the printf state), a1 = the format. Returns the number of bytes written, -1 when a write failed.
-GT_FUNCTION(0x08A9E8E8u, func_08A9E8E8, Word, (Game &game, u32 stream, u32 format)) {
+GT_FUNCTION(0x08A9E8E8u, func_08A9E8E8, Word, (Game &game, u32 stream, Ptr<Object_08838DA8_1> format)) {
     Frame frame(game, 0x320u);
     // The prologue's register slots (s0-s7, fp, ra): later code reads these stack words.
     const Saved saved(game.rt, game.ctx, frame,

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08810FAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/089D.hpp"
@@ -14,37 +17,37 @@ using namespace structured;
 
 // Redraws the display object a1 for the owner a0 (glyph table at +0x224): builds the fixed label slots and the
 // digit slots for the capped magnitude of a2, then tail-calls 0x089DB5CC(object, owner's block).
-GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, u32 owner, u32 object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
+GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<Object_0880E024_1> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
     const s32 value = static_cast<s32>(raw_value);
     Frame frame(game, 0x80u);
     if (object == 0u) return;
     const s32 digits = highest - lowest - 1;
     if (digits <= 0) {
-        const u32 flags = word(game, object + 0xE0u) & ~0x4000u;
-        put(game, object + 0xE0u, flags);
+        const u32 flags = object->fE0 & ~0x4000u;
+        object->fE0 = flags;
         return;
     }
 
-    const u32 table = word(game, owner + 0x224u);
-    const float width_scale = float_at(game, table);
-    const float height_scale = float_at(game, table + 4u);
-    const u32 count = static_cast<u32>(gt::trunc_word(float_at(game, table + 8u)));
+    const Ptr<Object_08810FAC_table> table = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+    const float width_scale = table->f0[0u].x;
+    const float height_scale = table->f0[0u].y;
+    const u32 count = static_cast<u32>(gt::trunc_word(table->f0[0u].z));
     const float lift = psp_mul(float_at(game, table - ((count - 1u) << 4) + 0x30Cu), height_scale);
     const u32 magnitude = static_cast<u32>(std::max<s32>(value, static_cast<s32>(0u - raw_value)));
-    const s32 glyph_count = gt::trunc_word(float_at(game, table + 8u));
+    const s32 glyph_count = gt::trunc_word(table->f0[0u].z);
 
     if (func_089DDC94(game, object) != 0x14u) {
-        put(game, object + 0xE8u, 6u);
+        object->fE8 = 6u;
         func_089DE054(game, object, 0x14u);
         func_089DE1BC(game, object, 0x14u);
 
         // Seven fixed slots, all drawing record 0.
         const auto fixed_slot = [&](u32 slot, float x) -> float {
-            const u32 table_now = word(game, owner + 0x224u);
-            const u32 count_now = static_cast<u32>(gt::trunc_word(float_at(game, table_now + 8u)));
-            const u32 glyph_record = table_now - ((count_now - 1u) << 4) + 0x300u;
-            func_089DB078(game, object, slot, float_at(game, glyph_record), float_at(game, glyph_record + 4u), 0.0f, 0.0f);
-            const float scaled = width_scale * float_at(game, glyph_record + 8u);
+            const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+            const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
+            const Ptr<Vector3> glyph_record = table_now - ((count_now - 1u) << 4) + 0x300u;
+            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
+            const float scaled = width_scale * glyph_record->z;
             func_089DAEA0(game, object, slot, x, 0.0f, scaled, lift);
             return scaled;
         };
@@ -56,14 +59,14 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, u32 owner, u32 object
         const float last_width = fixed_slot(2u, offset);
         (void)fixed_slot(0u, offset + last_width);
 
-        float answer = func_0880E0F8(game, owner + 0x224u, object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
-        answer = func_0880E0F8(game, owner + 0x224u, object, 0x0Eu, 0x30u, answer, 1.0f, 0.9f);
-        func_0880E0F8(game, owner + 0x224u, object, 0x12u, 0x3Au, answer, 1.0f, 0.9f);
+        float answer = func_0880E0F8(game, address_of(owner->f224), object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
+        answer = func_0880E0F8(game, address_of(owner->f224), object, 0x0Eu, 0x30u, answer, 1.0f, 0.9f);
+        func_0880E0F8(game, address_of(owner->f224), object, 0x12u, 0x3Au, answer, 1.0f, 0.9f);
     }
 
     // Mark the display as shown.
-    const u32 shown = word(game, object + 0xE0u) | 0x4000u;
-    put(game, object + 0xE0u, shown);
+    const u32 shown = object->fE0 | 0x4000u;
+    object->fE0 = shown;
 
     // The value shown, capped at 9999999.
     u32 capped = 9999999u;
@@ -79,13 +82,13 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, u32 owner, u32 object
         const u32 quotient = static_cast<u32>(both);
         const u32 digit = static_cast<u32>(both >> 32);
         number = quotient;
-        const u32 table_now = word(game, owner + 0x224u);
-        const u32 count_now = static_cast<u32>(gt::trunc_word(float_at(game, table_now + 8u)));
-        const u32 glyph_record = table_now + ((digit - (count_now - 1u)) << 4) + 0x300u;
+        const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+        const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
+        const Ptr<Vector4> glyph_record = address_of(table_now->f300[digit - (count_now - 1u)]);
         if (reached_last) {
-            func_089DB078(game, object, slot, float_at(game, glyph_record), float_at(game, glyph_record + 4u), 0.0f, 0.0f);
+            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
         } else {
-            func_089DB078(game, object, slot, float_at(game, glyph_record), float_at(game, glyph_record + 4u), float_at(game, glyph_record + 8u), float_at(game, glyph_record + 0xCu));
+            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
         }
         if (!(static_cast<s32>(quotient) > 0)) reached_last = true;
     }
@@ -98,28 +101,27 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, u32 owner, u32 object
         units = digits - tens * 10;
     }
     {
-        const u32 table_now = word(game, owner + 0x224u);
-        const u32 count_now = static_cast<u32>(gt::trunc_word(float_at(game, table_now + 8u)));
-        const u32 glyph_record = table_now + ((static_cast<u32>(units) - (count_now - 1u)) << 4) + 0x300u;
-        func_089DB078(game, object, 0xEu, float_at(game, glyph_record), float_at(game, glyph_record + 4u), float_at(game, glyph_record + 8u), float_at(game, glyph_record + 0xCu));
+        const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+        const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
+        const Ptr<Vector4> glyph_record = address_of(table_now->f300[static_cast<u32>(units) - (count_now - 1u)]);
+        func_089DB078(game, object, 0xEu, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
     {
-        const u32 table_now = word(game, owner + 0x224u);
-        const u32 count_now = static_cast<u32>(gt::trunc_word(float_at(game, table_now + 8u)));
-        const u32 glyph_record = tens != 0 ? table_now + ((static_cast<u32>(tens) - (count_now - 1u)) << 4) + 0x300u
-                                           : 0x08CE29F0u;
-        func_089DB078(game, object, 0x10u, float_at(game, glyph_record), float_at(game, glyph_record + 4u), float_at(game, glyph_record + 8u), float_at(game, glyph_record + 0xCu));
+        const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+        const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
+        const Ptr<Vector4> glyph_record = tens != 0 ? address_of(table_now->f300[static_cast<u32>(tens) - (count_now - 1u)]) : Ptr<Vector4>(0x08CE29F0u);
+        func_089DB078(game, object, 0x10u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
     {
         // The mark after the digits comes from the table at +0 (no +0x300 offset).
-        const u32 table_now = word(game, owner + 0x224u);
-        const u32 count_now = static_cast<u32>(gt::trunc_word(float_at(game, table_now + 8u)));
-        const u32 glyph_record = table_now + ((0x3Bu - count_now) << 4);
-        func_089DB078(game, object, 0x12u, float_at(game, glyph_record), float_at(game, glyph_record + 4u), float_at(game, glyph_record + 8u), float_at(game, glyph_record + 0xCu));
+        const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
+        const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
+        const Ptr<Vector4> glyph_record = address_of(table_now->f0[0x3Bu - count_now]);
+        func_089DB078(game, object, 0x12u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
 
     // Tail call: the owner's block, or +0x60 into it when both numbers are the same positive one.
-    u32 block = word(game, owner + 0x23Cu);
+    u32 block = owner->f23C;
     if (value > 0 && raw_value == other) {
         block += 0x60u;
     }

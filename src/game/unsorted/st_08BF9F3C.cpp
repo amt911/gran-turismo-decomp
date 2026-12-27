@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BF9F3C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C4.hpp"
@@ -53,14 +54,14 @@ using namespace st_08BF9F3C;
 // visit(object, count, source, visitor): fills a temporary table of count - 1 halfwords from the source, calls
 // visitor(object, index, table[index - 1]) for index 1 .. count - 1, releases the table and returns what the last
 // call left in v0.
-GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count, u32 source, u32 visitor)) {
+GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
     Frame frame(game, 0x40u);
     const u32 size = count - 1u;
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0xCu), 0u);
     u32 bytes = 0u;
-    u32 table = 0u;
+    Ptr<u16> table = 0u;
     if (size != 0u) {
         bytes = size * 2u;
         table = static_cast<u32>(gt_libc_malloc(game, bytes));
@@ -76,18 +77,18 @@ GT_FUNCTION(0x08C50034u, func_08C50034, Void, (Game &game, u32 object, u32 count
         u32 factor = count;
         u32 remaining = size * 2u - 2u;
         for (u32 index = 0u; index != size; ++index) {
-            const u32 slot = remaining + word(game, frame.at(4u));
+            const Ptr<u16> slot = remaining + word(game, frame.at(4u));
             const float scale = func_08B1EF70(game, source);
             remaining -= 2u;
             const float product = psp_mul(scale, unsigned_to_float_zr469(factor));
             --factor;
-            put16(game, slot, static_cast<u32>(gt::trunc_word(product)));
+            *slot = static_cast<u32>(gt::trunc_word(product));
         }
     }
     if (!(count < 2u)) {
         for (u32 index = 1u; index != count; ++index) {
-            const u32 entry = word(game, frame.at(4u)) + (index - 1u) * 2u;
-            const u32 value = u16_at(game, entry);
+            const Ptr<u16> entry = word(game, frame.at(4u)) + (index - 1u) * 2u;
+            const u32 value = *entry;
             low_word_before(game, entry);
             call_address(game, visitor, {object, index, value});
         }

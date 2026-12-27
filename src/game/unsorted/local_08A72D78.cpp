@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
@@ -45,59 +46,59 @@ u32 copy_ctor(Game &game, u32 self, u32 other, u32 base, u32 vtable, u32 offset,
 } // namespace
 
 // --- copy constructors (a0 = this, a1 = the object copied) ---------------------------------------------------------
-GT_FUNCTION(0x08A72D78u, func_08A72D78, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A72D78u, func_08A72D78, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD1FB0u, 0x14u, Field::Half);
 }
 
-GT_FUNCTION(0x08A72DBCu, func_08A72DBC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A72DBCu, func_08A72DBC, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD1FB0u, 0x14u, Field::Half);
 }
 
-GT_FUNCTION(0x08A8550Cu, func_08A8550C, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A8550Cu, func_08A8550C, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CB8578u, 0x14u, Field::Word);
 }
 
-GT_FUNCTION(0x08A85550u, func_08A85550, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A85550u, func_08A85550, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CB8578u, 0x14u, Field::Word);
 }
 
-GT_FUNCTION(0x08A87748u, func_08A87748, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A87748u, func_08A87748, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CBBF20u, 0x14u, Field::Float);
 }
 
-GT_FUNCTION(0x08A8778Cu, func_08A8778C, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A8778Cu, func_08A8778C, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CBBF20u, 0x14u, Field::Float);
 }
 
-GT_FUNCTION(0x08A95AECu, func_08A95AEC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A95AECu, func_08A95AEC, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD21A8u, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08A95B30u, func_08A95B30, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A95B30u, func_08A95B30, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD21A8u, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08A973FCu, func_08A973FC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A973FCu, func_08A973FC, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CBCC00u, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08A97440u, func_08A97440, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A97440u, func_08A97440, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CBCC00u, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08AAFC38u, func_08AAFC38, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08AAFC38u, func_08AAFC38, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD3838u, 0x14u, Field::Half);
 }
 
-GT_FUNCTION(0x08AAFC7Cu, func_08AAFC7C, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08AAFC7Cu, func_08AAFC7C, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD3838u, 0x14u, Field::Half);
 }
 
-GT_FUNCTION(0x08AB13BCu, func_08AB13BC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08AB13BCu, func_08AB13BC, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD3728u, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08AB1400u, func_08AB1400, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08AB1400u, func_08AB1400, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, 0x08CD3728u, 0x14u, Field::Byte);
 }
 

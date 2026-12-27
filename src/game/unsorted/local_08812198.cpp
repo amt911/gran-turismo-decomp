@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08B7.hpp"
@@ -28,29 +31,29 @@ float sum(float first, float second) {
 // Lays out a number of up to seven digits in the text object `text` (nothing without one) with the font at self+0x224, building
 // the 14-slot layout first if needed. A negative value shows dashes and ends with self+0x23C; otherwise the unused leading
 // digits are drawn flat and it ends with `tail`.
-GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, u32 self, u32 text, u32 number, u32 tail)) {
+GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> text, u32 number, Ptr<Object_08811684_3> tail)) {
     if (text == 0u) return;
     const s32 value = signed_of(number);
     Frame frame(game, 0x70u);
-    const u32 font = self + 0x224u;
-    const auto first_code = [&](u32 data) { return truncated_word(float_at(game, data + 8u)); };
+    const Ptr<Object_0880E0F8> font = address_of(self->f224);
+    const auto first_code = [&](Ptr<Object_0880E0F8_row> data) { return truncated_word(data->f0[0u].z); };
     if (func_089DDC94(game, text) != 0xEu) {
-        const u32 table = word(game, font);
-        const float height_scale = float_at(game, table + 4u);
-        const float scale = float_at(game, table);
-        const u32 zero = table - (first_code(table) - 1u) * 16u;
-        const float glyph_height = product(float_at(game, zero + 0x30Cu), height_scale);
-        put(game, text + 0xE8u, 6u);
+        const Ptr<Object_0880E0F8_row> table = font->f0;
+        const float height_scale = table->f0[0u].y;
+        const float scale = table->f0[0u].x;
+        const Ptr<Object_08812198_zero> zero = table - (first_code(table) - 1u) * 16u;
+        const float glyph_height = product(zero->f30C, height_scale);
+        text->fE8 = 6u;
         func_089DE054(game, text, 0xEu);
         func_089DE1BC(game, text, 0xEu);
         float x = 0.0f;
         float before_last = 0.0f;
         for (u32 slot = 0xEu; slot != 0u;) {
             slot -= 2u;
-            const u32 data = word(game, font);
-            const u32 record = data - (first_code(data) - 1u) * 16u + 0x300u;
-            func_089DB078(game, text, slot, float_at(game, record), float_at(game, record + 4u), 0.0f, 0.0f);
-            const float width = product(scale, float_at(game, record + 8u));
+            const Ptr<Object_0880E0F8_row> data = font->f0;
+            const Ptr<Vector3> record = data - (first_code(data) - 1u) * 16u + 0x300u;
+            func_089DB078(game, text, slot, record->x, record->y, 0.0f, 0.0f);
+            const float width = product(scale, record->z);
             if (slot == 0xCu) {
                 func_089DAEA0(game, text, slot, 0.0f, 0.0f, width, glyph_height);
                 x = width + 0.0f;
@@ -64,21 +67,21 @@ GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, u32 self, u32 text, u
                 x = sum(x, width);
             }
         }
-        put(game, text + 0xE0u, word(game, text + 0xE0u) | 0x4000u);
+        text->fE0 |= 0x4000u;
     }
     if (value < 0) {
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
-            const u32 data = word(game, font);
-            const u32 record = data + (0x2Du - (first_code(data) - 1u)) * 16u;
-            const float u = float_at(game, record);
-            const float v = float_at(game, record + 4u);
+            const Ptr<Object_0880E0F8_row> data = font->f0;
+            const Ptr<Vector4> record = address_of(data->f0[0x2Du - (first_code(data) - 1u)]);
+            const float u = record->x;
+            const float v = record->y;
             if (slot < 6u) {
-                func_089DB078(game, text, slot, u, v, float_at(game, record + 8u), float_at(game, record + 0xCu));
+                func_089DB078(game, text, slot, u, v, record->z, record->w);
             } else {
                 func_089DB078(game, text, slot, u, v, 0.0f, 0.0f);
             }
         }
-        const u32 dash_end = word(game, self + 0x23Cu);
+        const Ptr<Object_08811684_3> dash_end = self->f23C;
         frame.close();
         func_089DB5CC(game, text, dash_end);
         return;
@@ -90,14 +93,14 @@ GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, u32 self, u32 text, u
         const u32 quotient_left = static_cast<u32>(division);
         const u32 digit = static_cast<u32>(division >> 32);
         rest = quotient_left;
-        const u32 data = word(game, font);
-        const u32 record = data + (digit - (first_code(data) - 1u)) * 16u + 0x300u;
-        const float u = float_at(game, record);
-        const float v = float_at(game, record + 4u);
+        const Ptr<Object_0880E0F8_row> data = font->f0;
+        const Ptr<Vector4> record = address_of(data->f300[digit - (first_code(data) - 1u)]);
+        const float u = record->x;
+        const float v = record->y;
         if (leading) {
             func_089DB078(game, text, slot, u, v, 0.0f, 0.0f);
         } else {
-            func_089DB078(game, text, slot, u, v, float_at(game, record + 8u), float_at(game, record + 0xCu));
+            func_089DB078(game, text, slot, u, v, record->z, record->w);
         }
         if (!(0 < signed_of(quotient_left))) leading = true;
     }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE94E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B6.hpp"
@@ -14,15 +15,15 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08B88F44(self, 0) and returns self.
-GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
     Frame frame(game, 0x10u);
-    func_08B88F44(game, self, 0u);
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(self), 0u);
     return self;
 }
 
 // Fills the word at sp+4 through 0x08B88F44 and 0x08AA2D50, then, unless the object read back is 0x08D74FD0 + 0xC, calls
 // 0x08B60804 with (object - 4, -1) and, when its result is <= 0, 0x08B8542C with (object - 0xC, sp). Returns the entry a0.
-GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, u32 a1)) {
+GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<Object_08808608> a1)) {
     Frame frame(game, 0x20u);
     const u32 local = frame.at(4u);
     func_08B88F44(game, local, a1);
@@ -37,20 +38,20 @@ GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, u32 a1)) {
 
 // Prepares through 0x08AA2A30(t0) and 0x089761DC(sp, t0+4), makes two virtual calls from the self tables at +0x14/+0x18 and
 // +0x1C/+0x20, the last with (target, prepared, sp) and returns its result.
-GT_FUNCTION(0x08BECB24u, func_08BECB24, Word, (Game &game, u32 self, u32, u32 pointer, u32, u32 argument_word)) {
+GT_FUNCTION(0x08BECB24u, func_08BECB24, Word, (Game &game, Ptr<Object_08BECB24> self, u32, Ptr<Object_08BECB24_2> pointer, u32, Ptr<Object_08BECB24_4> argument_word)) {
     Frame frame(game, 0x30u);
     const u32 prepared = func_08AA2A30(game, argument_word);
-    func_089761DC(game, frame.at(0u), argument_word + 4u);
-    const u32 member = word(game, self + 0x18u);
-    const u32 object = word(game, pointer);
-    const u32 adjust = word(game, self + 0x14u);
-    const u32 target = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, word(game, target) + adjust) : adjust;
+    func_089761DC(game, frame.at(0u), address_of(argument_word->f4));
+    const u32 member = self->f18;
+    const u32 object = pointer->f0;
+    const u32 adjust = self->f14;
+    const Ptr<Object_08BECB24_target> target = object + static_cast<u32>(static_cast<s32>(member) >> 1);
+    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
     const u32 answer = call_address(game, function, {target, member, adjust, function}).v0;
-    const u32 second_member = word(game, self + 0x20u);
-    const u32 second_offset = word(game, self + 0x1Cu);
-    const u32 second_target = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, word(game, second_target) + second_offset) : second_offset;
+    const u32 second_member = self->f20;
+    const u32 second_offset = self->f1C;
+    const Ptr<Object_08BECB24_second_target> second_target = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_offset) : second_offset;
     return call_pointer(game, second_function, {second_target, prepared, frame.at(0u)}).v0;
 }
 

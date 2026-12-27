@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -83,8 +85,8 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
             driven = index >= 2u;
         }
         if (!driven) continue;
-        const Ptr<Wheel> wheel = func_08955300(game, car, index);
-        const Ptr<Object_0894268C_result> tyre_state = func_0894268C(game, state, index, wheel->fE9);
+        const Ptr<Object_08945664_wheel> wheel = func_08955300(game, car, index);
+        const Ptr<Object_08945664_tyre_state> tyre_state = func_0894268C(game, state, index, wheel->fE9);
         const float ratio = wheel->f3C;
         bool loaded;
         if (word(game, limit_slip_slot) != 0u) {
@@ -94,15 +96,15 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
                 const float target = static_cast<float>(u8_at(game, kRace + 0x167u));
                 speed = times(times(target, float_of(0x3E8E38E4u)), factor);
             } else {
-                const Ptr<Object_089554A8_result> velocity = func_089554A8(game, car, index);
-                const float along = times(velocity->f10, wheel->f2C);
-                speed = plus(times(velocity->fC, wheel->f30), along);
+                const u32 velocity = func_089554A8(game, car, index);
+                const float along = times(Ptr<Object_08945664_velocity>(velocity)->f10, wheel->f2C);
+                speed = plus(times(Ptr<Object_08945664_velocity>(velocity)->fC, wheel->f30), along);
             }
             if (speed < 0.0f) speed = -speed;
-            loaded = 0.0f < wheel->load;
+            loaded = 0.0f < wheel->f54;
             if (loaded && slip < speed) slip = speed;
         } else {
-            loaded = 0.0f < wheel->load;
+            loaded = 0.0f < wheel->f54;
         }
         if (loaded && ratio < grip) {
             grip = ratio;

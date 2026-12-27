@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B0.hpp"
@@ -13,19 +15,19 @@ using namespace structured;
 // Calls the virtual slot 0x28 of the object at a0. When it answers nonzero, 0x08A56884 yields an item (0x08CAF778 is the name
 // used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
 // the object. Answers v0 and v1 of that last result.
-GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
     Frame frame(game, 0x20u);
     const GuestResult answered = call_virtual(game, self, 0x28u, {self});
     if (answered.v0 == 0u) return func_08A76E00(game);
     high_word_before(game, answered.v1);
     GuestResult last = call_address(game, 0x08A56884u, {frame.at(0u), self});
-    const u32 item = word(game, frame.at(0u));
+    const Ptr<Object_08A575DC_item> item = word(game, frame.at(0u));
     if (item == 0u) {
         high_word_before(game, last.v1);
         last = call_address(game, 0x08A5BB7Cu, {});
     }
-    const u32 item_vtable = word(game, item);
-    const u32 method = word(game, item_vtable + 0x58u);
+    const Ptr<Object_08A575DC_item_vtable> item_vtable = item->f0;
+    const u32 method = item_vtable->f58;
     low_word_before(game, item_vtable);
     high_word_before(game, last.v1);
     low_word_before(game, item_vtable);
@@ -41,7 +43,7 @@ GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priorit
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        for (u32 object = 0x08D63C88u; object != 0x08D68888u; object += 0x130u) result = func_08B0DC34(game, object);
+        for (Ptr<Object_08B0DC34> object = 0x08D63C88u; object != 0x08D68888u; ++object) result = func_08B0DC34(game, object);
         return result;
     }
     if (mode != 0u) return 0xFFFFu;

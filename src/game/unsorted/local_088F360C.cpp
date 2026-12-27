@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B7.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08AE.hpp"
@@ -455,46 +456,46 @@ void release_shared_members(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x088F360Cu, func_088F360C, Void, (Game &game, u32 object, u32 base, s32 low, s32 high)) {
+GT_FUNCTION(0x088F360Cu, func_088F360C, Void, (Game &game, Ptr<Object_088F2BA8> object, Ptr<Object_088F360C_1> base, s32 low, s32 high)) {
     sort_records_by_float(game, object, base, low, high);
 }
 
-GT_FUNCTION(0x088FDDF8u, func_088FDDF8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088FDDF8u, func_088FDDF8, Void, (Game &game, Ptr<Object_088FDA54> self)) {
     rebase_big_endian_object(game, self);
 }
 
-GT_FUNCTION(0x08915E94u, func_08915E94, Void, (Game &game, u32 object, u32 source, u32 a2)) {
+GT_FUNCTION(0x08915E94u, func_08915E94, Void, (Game &game, Ptr<Object_08915E94> object, Ptr<Object_08898918_1> source, u32 a2)) {
     init_float_pair(game, object, source, a2);
 }
 
-GT_FUNCTION(0x08AE9798u, func_08AE9798, Word, (Game &game, u32 self, s32 key)) {
+GT_FUNCTION(0x08AE9798u, func_08AE9798, Word, (Game &game, Ptr<Object_08AE9798> self, s32 key)) {
     return pick_record_by_priority(game, self, key);
 }
 
-GT_FUNCTION(0x08B43E44u, func_08B43E44, Word, (Game &game, u32 object, u32 kind, u32 argument_value, u32 halfword, u32 payload, u32 length)) {
+GT_FUNCTION(0x08B43E44u, func_08B43E44, Word, (Game &game, Ptr<Object_08B08450> object, u32 kind, u32 argument_value, u32 halfword, Ptr<u8> payload, u32 length)) {
     return send_message_record(game, object, kind, argument_value, halfword, payload, length);
 }
 
-GT_FUNCTION(0x08B441C4u, func_08B441C4, Void, (Game &game, u32 object, u32, u32 key, u32 record, u32 kind, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x08B441C4u, func_08B441C4, Void, (Game &game, Ptr<Object_08B08450> object, u32, u32 key, Ptr<Object_08B441C4_3> record, u32 kind, u32, u32 low, u32 high)) {
     announce_list_node(game, object, key, record, kind, low, high);
 }
 
-GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, u32 object, u32 first, u32 second, u32 a3)) {
+GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, Ptr<Object_08B46270> object, u32 first, u32 second, u32 a3)) {
     return start_transfer(game, object, first, second, a3);
 }
 
-GT_FUNCTION(0x08B72564u, func_08B72564, Float, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B72564u, func_08B72564, Float, (Game &game, Ptr<Object_08B72564> self)) {
     float result = 0.0f;
-    const PackedFloat packed = pack_soft_float(word(game, self), word(game, self + 4u), static_cast<s32>(word(game, self + 8u)), word(game, self + 0xCu));
+    const PackedFloat packed = pack_soft_float(self->f0, self->f4, static_cast<s32>(self->f8), self->fC);
     result = std::bit_cast<float>(packed.bits);
     return result;
 }
 
-GT_FUNCTION(0x08B764ACu, func_08B764AC, Word, (Game &game, u32 target, u32 node, u32 limit)) {
+GT_FUNCTION(0x08B764ACu, func_08B764AC, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node, u32 limit)) {
     return find_node_covering(game, target, node, limit);
 }
 
-GT_FUNCTION(0x08BE0238u, func_08BE0238, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE0238u, func_08BE0238, Void, (Game &game, Ptr<Object_0896147C> self)) {
     release_shared_members(game, self);
 }
 

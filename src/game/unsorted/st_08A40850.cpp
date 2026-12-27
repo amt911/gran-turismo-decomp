@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A40850 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -60,14 +62,14 @@ GT_FUNCTION(0x08A42364u, func_08A42364, Word, (Game &game)) {
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
 // and stores the holder that 0x08A6D2D4 makes from it in the owner (argument 0). The temporaries are released.
-GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 a1, s32 count, u32 object_slot)) {
+GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 a1, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
     Frame frame(game, 0x40u);
     if (count <= 0) return;
     const u32 holder = frame.at(0x8u);
     func_08A40CF8(game, holder, a1);
-    const u32 entry = word(game, holder);
+    const Ptr<Object_08A40BF8> entry = word(game, holder);
     if (entry == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, object_slot);
+    const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(0x4u);
     call_virtual(game, object, 0xCu, {text, object});
@@ -96,18 +98,18 @@ GT_FUNCTION(0x08A443D4u, func_08A443D4, Word, (Game &game)) {
 
 // Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not
 // fit, a block of the needed size takes the old bytes and 0x08A44598 adopts it.
-GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, u32 buffer, u32 offset, u32 source, u32 length)) {
+GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<Object_08A44424> buffer, u32 offset, Ptr<u8> source, u32 length)) {
     {
         Frame frame(game, 0x20u);
         const u32 needed = offset + length;
-        const bool grow = word(game, buffer + 0x18u) < needed;
+        const bool grow = buffer->f18 < needed;
         if (grow) {
-            const u32 new_data = func_08B2B5E0(game, needed);
-            gt_libc_memcpy(game, new_data, word(game, buffer + 0x14u), word(game, buffer + 0x18u));
+            const Ptr<Object_0880D054_2> new_data = func_08B2B5E0(game, needed);
+            gt_libc_memcpy(game, new_data, address_of(buffer->f14->f0[0u]), buffer->f18);
             func_08A44598(game, buffer, new_data, length, 1u);
         }
     }
-    return gt_libc_memcpy(game, word(game, buffer + 0x14u) + offset, source, length);
+    return gt_libc_memcpy(game, buffer->f14 + offset, source, length);
 }
 
 // Calls 0x08A446B4 with the fixed arguments (1, 0xFFFF).
@@ -117,10 +119,10 @@ GT_FUNCTION(0x08A44704u, func_08A44704, Word, (Game &game)) {
 
 // For a buffer (argument 0) with data at +0x14, hands the data, argument 1 and the size at +0x18 less one to 0x08B7C830.
 // Without data it returns 0.
-GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, u32 buffer, u32 a1)) {
-    const u32 data = word(game, buffer + 0x14u);
+GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> a1)) {
+    const Ptr<u8> data = buffer->f14;
     if (data == 0u) return;
-    func_08B7C830(game, data, a1, word(game, buffer + 0x18u) - 1u);
+    func_08B7C830(game, data, a1, buffer->f18 - 1u);
 }
 
 } // namespace gt::game

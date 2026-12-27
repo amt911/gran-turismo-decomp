@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
+#include "gt/types/08B1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -55,16 +57,16 @@ GT_FUNCTION(0x08A2F858u, MPDINetwork_isOnline, Word, (Game &game, u32 self)) {
 // Stores into the holder `self` a new integer object with the field +0x12A8 of the service's job data.
 GT_FUNCTION(0x08A30418u, MPDINetwork_getAdHocMatchingMyIndex, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
-    const u32 jobs = func_08B09A04(game, word(game, 0x08CF6648u));
-    adhoc_new_integer_object(game, frame.at(0u), word(game, jobs + 0x12A8u));
+    const Ptr<Object_08A30418_jobs> jobs = func_08B09A04(game, word(game, 0x08CF6648u));
+    adhoc_new_integer_object(game, frame.at(0u), jobs->f12A8);
     return assign_and_destroy_362(game, self, frame.at(0u));
 }
 
 // Stores into the holder `self` a new boolean object with the flag byte +5 of the service's job data.
 GT_FUNCTION(0x08A30870u, MPDINetwork_isAdHocMatchingHost, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
-    const u32 jobs = func_08B09A04(game, word(game, 0x08CF6648u));
-    adhoc_new_bool_object(game, frame.at(0u), u8_at(game, jobs + 5u));
+    const Ptr<Object_08A30870_jobs> jobs = func_08B09A04(game, word(game, 0x08CF6648u));
+    adhoc_new_bool_object(game, frame.at(0u), jobs->f5);
     return assign_and_destroy_362(game, self, frame.at(0u));
 }
 
@@ -95,43 +97,43 @@ GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x4C of the object held by a1; func_08B86B68 with other constants.
-GT_FUNCTION(0x08A5F7ACu, func_08A5F7AC, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A5F7ACu, func_08A5F7AC, Word, (Game &game, Ptr<Object_08A5F3B8> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x4Cu, Store::Word);
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
-GT_FUNCTION(0x08A8583Cu, func_08A8583C, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A8583Cu, func_08A8583C, Word, (Game &game, Ptr<Object_08A8548C> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
 }
 
 // Updates the timing state of `self`, clamps and stores the quantised value, then finishes and returns the unlock result.
-GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, Ptr<Object_08B1BD50> self)) {
     Frame frame(game, 0x20u);
     gt_libc_page_heap_heap_lock(game, self);
-    const float value = func_08B1B0F4(game, self + 0x98u);
-    func_08B1BBEC(game, self + 0x28u);
-    const float pending = float_at(game, self + 0x90u);
-    const float previous = float_at(game, self + 0x84u);
+    const float value = func_08B1B0F4(game, address_of(self->f98));
+    func_08B1BBEC(game, address_of(self->f28));
+    const float pending = self->f90;
+    const float previous = self->f84;
     const float scaled = psp_mul(value, 64.0f);
     const float quantised = psp_mul(static_cast<float>(static_cast<s32>(truncated_word(scaled))), 0.015625f);
-    put_float(game, self + 0x8Cu, (value + pending) - previous);
+    self->f8C = (value + pending) - previous;
     if (1.0f <= pending || previous < value) {
         float clamped = quantised;
         if (clamped < 0.0f) clamped = 0.0f;
         else if (!(clamped < 1.0f)) clamped = 1.0f;
-        put_float(game, self + 0x88u, clamped);
+        self->f88 = clamped;
     } else {
-        put(game, self + 0x8Cu, 0u);
+        self->f8C = 0.0f;
     }
-    put_float(game, self + 0x84u, value);
-    put(game, self + 0x90u, 0u);
-    func_08B1BC8C(game, self + 0x78u);
+    self->f84 = value;
+    self->f90 = 0.0f;
+    func_08B1BC8C(game, address_of(self->f78));
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; func_08A5F7AC with other constants.
-GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, Ptr<Object_08A8548C> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
 }
 

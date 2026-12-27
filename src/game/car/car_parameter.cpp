@@ -14,6 +14,9 @@
 // Modding: this is where a car's parameters are read and written; a mod that wants, say, every car to
 // report another PP or weight can change the getters. Keep the original behaviour for the differential
 // gate and make such changes opt-in.
+#include "gt/types/088A.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
@@ -62,14 +65,14 @@ static u32 copy_to_other_blocks(Game &game, u32 handle, Test test) {
 } // namespace
 
 // Script attribute target (setter). Returns the data pointer.
-GT_FUNCTION(0x088A5938u, CarParameter_set_target, Word, (Game &game, u32 handle, u32 target)) {
+GT_FUNCTION(0x088A5938u, CarParameter_set_target, Word, (Game &game, Ptr<Object_0881AFA0_1> handle, u32 target)) {
     const View<CarParameterData> car = data_of(game, handle);
     car.target() = static_cast<std::int8_t>(target);
     return car.address();
 }
 
 // target: the original's getter answers whether the byte is non-zero.
-GT_FUNCTION(0x088A5928u, CarParameter_target, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x088A5928u, CarParameter_target, Word, (Game &game, Ptr<Object_088A5928> handle)) {
     return data_of(game, handle).target().value() != 0 ? 1u : 0u;
 }
 
@@ -118,9 +121,9 @@ GT_FUNCTION(0x088A7608u, CarParameter_power_scratch, Word, (Game &game, u32 hand
 }
 
 // getPower(handle, &value, &half): writes the float and the half of the selected spec.
-GT_FUNCTION(0x088A5A48u, CarParameter_power, Void, (Game &game, u32 handle, u32 value_out, u32 half_out)) {
-    put(game, value_out, std::bit_cast<u32>(data_of(game, handle).spec()->power().value()));
-    put(game, half_out, data_of(game, handle).spec()->unk_1B38());
+GT_FUNCTION(0x088A5A48u, CarParameter_power, Void, (Game &game, u32 handle, Ptr<u32> value_out, Ptr<u32> half_out)) {
+    *value_out = std::bit_cast<u32>(data_of(game, handle).spec()->power().value());
+    *half_out = data_of(game, handle).spec()->unk_1B38();
 }
 
 // getPP and getGTPerformanceIndex (and getPP1000 through the script): the spec's PP.
@@ -140,10 +143,10 @@ GT_FUNCTION(0x088A5EE0u, CarParameter_car_code, DoubleWord, (Game &game, u32 han
 }
 
 // getTireCategories(handle, &front, &rear).
-GT_FUNCTION(0x088A6414u, CarParameter_tire_categories, Void, (Game &game, u32 handle, u32 front_out, u32 rear_out)) {
+GT_FUNCTION(0x088A6414u, CarParameter_tire_categories, Void, (Game &game, u32 handle, Ptr<Object_088A6414_1> front_out, Ptr<Object_088A6414_2> rear_out)) {
     Frame frame(game, 0x10u);
-    put(game, front_out, func_08932D40(game, selected_block(data_of(game, handle)).address()));
-    put(game, rear_out, func_08932DA0(game, selected_block(data_of(game, handle)).address()));
+    front_out->f0 = func_08932D40(game, selected_block(data_of(game, handle)).address());
+    rear_out->f0 = func_08932DA0(game, selected_block(data_of(game, handle)).address());
 }
 
 // endPartsChange: forwards the data to func_088A5748 (tail call).
@@ -163,19 +166,19 @@ GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) 
 }
 
 // deepCopy(handle, other): func_088A5450 on the two data pointers.
-GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, u32 handle, u32 other)) {
+GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, Ptr<Object_0881AFA0_1> handle, Ptr<Object_0881AFA0_1> other)) {
     Frame frame(game, 0x10u);
-    func_088A5450(game, word(game, handle), word(game, other));
+    func_088A5450(game, handle->f0[0u].f0, other->f0[0u].f0);
 }
 
 // setChangeableParams(a, b): func_088A5580(*a, *b) (tail call).
-GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, u32 first, u32 second)) {
-    return func_088A5580(game, word(game, first), word(game, second));
+GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, Ptr<Object_0881AFA0_1> first, Ptr<Object_0881AFA0_1> second)) {
+    return func_088A5580(game, first->f0[0u].f0, second->f0[0u].f0);
 }
 
 // set_changeable_params with another target: func_08B08B60(*a, *b) (tail call).
-GT_FUNCTION(0x08B08D48u, func_08B08D48, Void, (Game &game, u32 first, u32 second)) {
-    func_08B08B60(game, word(game, first), word(game, second));
+GT_FUNCTION(0x08B08D48u, func_08B08D48, Void, (Game &game, Ptr<Object_08B08D48> first, Ptr<Object_08B08D48_1> second)) {
+    func_08B08B60(game, first->f0, second->f0);
 }
 
 // The selected block's address (what isCVT and isATOnly inspect through func_08932598 / func_089325E0).
@@ -189,7 +192,7 @@ GT_FUNCTION(0x088A58A4u, func_088A58A4, Word, (Game &game, u32 handle, u32 extra
 }
 
 // setCarCode helper: func_08935B88 on block 0 and, when non-zero, copies block 0 to blocks 1 and 2.
-GT_FUNCTION(0x088A5820u, func_088A5820, Word, (Game &game, u32 handle, u32 argument)) {
+GT_FUNCTION(0x088A5820u, func_088A5820, Word, (Game &game, u32 handle, Ptr<Object_08838DA8_1> argument)) {
     return copy_to_other_blocks(game, handle, [&](u32 block) { return func_08935B88(game, block, argument); });
 }
 

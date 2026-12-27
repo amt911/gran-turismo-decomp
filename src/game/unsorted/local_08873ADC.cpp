@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/game/typed.hpp"
@@ -49,18 +51,18 @@ void clear_pending_bit(Game &game, u32 owner) { put(game, owner + 0x24u, word(ga
 
 // Advances the slots of the two owners held by `self` (+0xC, then +0x14), passing `argument` to func_0886BAF8 after each one that was ready.
 // Returns 1 when the second owner is not flagged, 0 when its entry is not ready, else what the last call returns.
-GT_FUNCTION(0x08873ADCu, func_08873ADC, Word, (Game &game, u32 self, u32 argument, float)) {
+GT_FUNCTION(0x08873ADCu, func_08873ADC, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> argument, float)) {
     Frame frame(game, 0x10u);
-    if (pending_entry_ready(game, word(game, self + 0xCu))) {
+    if (pending_entry_ready(game, self->fC.f0)) {
         advance_slots(game, self + 0xCu);
-        clear_pending_bit(game, word(game, self + 0xCu));
+        clear_pending_bit(game, self->fC.f0);
         func_0886BAF8(game, argument);
     }
-    const u32 node = word(game, self + 0x14u);
+    const Ptr<Object_08873ADC_node> node = pointer_cast<Object_08873ADC_node>(self->f14.f0);
     if ((u16_at(game, node + 0x26u) & 1u) == 0u) return 1u;
     if (!pending_entry_ready(game, node)) return 0u;
     advance_slots(game, self + 0x14u);
-    clear_pending_bit(game, word(game, self + 0x14u));
+    clear_pending_bit(game, self->f14.f0);
     frame.close();
     return func_0886BAF8(game, argument);
 }

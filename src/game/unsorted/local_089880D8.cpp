@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -26,8 +27,10 @@ template <typename Apply>
 void keyword_property(Game &game, Frame &frame, u32 self, u32 parser, u32 keyword, u32 token, Apply apply) {
     (void)func_08B88F44(game, frame.at(8u), self + 4u);
     (void)func_08B85EB8(game, frame.at(4u), keyword, frame.at(3u));
-    const u32 mine = word(game, frame.at(8u)), theirs = word(game, frame.at(4u));
-    const u32 mine_length = word(game, mine - 12u), their_length = word(game, theirs - 12u);
+    const u32 mine = word(game, frame.at(8u));
+    const u32 theirs = word(game, frame.at(4u));
+    const u32 mine_length = word(game, mine - 12u);
+    const u32 their_length = word(game, theirs - 12u);
     put(game, frame.at(12u), mine_length);
     put(game, frame.at(16u), their_length);
     const u32 shorter = their_length < mine_length ? their_length : mine_length;
@@ -48,7 +51,7 @@ void keyword_property(Game &game, Frame &frame, u32 self, u32 parser, u32 keywor
 
 // func_089880D8(this, parser): keyword_property for 0x08CA3960: a number (257) becomes the target's half
 // (func_08985D5C).
-GT_FUNCTION(0x089880D8u, func_089880D8, Void, (Game &game, u32 self, u32 parser)) {
+GT_FUNCTION(0x089880D8u, func_089880D8, Void, (Game &game, Ptr<Object_089880D8> self, Ptr<Object_08970758_1> parser)) {
     Frame frame(game, 0x40u);
     keyword_property(game, frame, self, parser, 0x08CA3960u, 257u, [&](u32 target, u32 text) {
         put16(game, target, func_08985D5C(game, word(game, text)));

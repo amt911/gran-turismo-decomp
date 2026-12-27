@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -42,7 +43,7 @@ u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 tabl
 } // namespace
 
 // func_08A46598(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
-GT_FUNCTION(0x08A46598u, func_08A46598, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08A46598u, func_08A46598, Word, (Game &game, Ptr<Object_08A46598> holder)) {
     return build_list_08A46598(game, holder, 0x08CAE3C4u, 0x08CDEFA0u, 0x08CDEFD8u);
 }
 

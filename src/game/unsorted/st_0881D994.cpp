@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881D994 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0893.hpp"
@@ -59,21 +61,21 @@ using namespace st_0881D994;
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACA0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, u32 object, u32 base)) {
+GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACA0> base)) {
     Frame frame(game, 0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
-        const u32 entry = func_0881ACA0(game, base, slot);
-        const u32 id = u16_at(game, entry);
+        const Ptr<Object_0881ACA0_result> entry = func_0881ACA0(game, base, slot);
+        const u32 id = entry->f0;
         if (id == 0u) continue;
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, u8_at(game, entry + 2u));
-        const u32 target = word(game, object);
+        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
+        const Ptr<Object_08A8220C> target = object->f0[0u];
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, item, 0u, code_low, code_high, u8_at(game, entry + 2u), record);
+        func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, item);
         gt_core_holder_destroy(game, item);
     }
@@ -81,21 +83,21 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, u32 object, u32 base)
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACB0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, u32 object, u32 base)) {
+GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACB0> base)) {
     Frame frame(game, 0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
-        const u32 entry = func_0881ACB0(game, base, slot);
-        const u32 id = u16_at(game, entry);
+        const Ptr<Object_0881ACB0_result> entry = func_0881ACB0(game, base, slot);
+        const u32 id = entry->f0;
         if (id == 0u) continue;
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, u8_at(game, entry + 2u));
-        const u32 target = word(game, object);
+        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
+        const Ptr<Object_08A8220C> target = object->f0[0u];
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, item, 0u, code_low, code_high, u8_at(game, entry + 2u), record);
+        func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, item);
         gt_core_holder_destroy(game, item);
     }
@@ -103,22 +105,22 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, u32 object, u32 base)
 
 // When the count (a2) is positive, gives `out` (a0) a new list with the index of every entry, of the car named by *a3, whose
 // byte at +2 has a non-zero low nibble. a1 refers to the car collection.
-GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u32 out, u32 reference, s32 requested, u32 name_pointer)) {
+GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u32 out, u32 reference, s32 requested, Ptr<Object_0881DF14_3> name_pointer)) {
     Frame frame(game, 0x30u);
     if (requested <= 0) return;
     const u32 item = frame.at(0u);
     const u32 list_holder = frame.at(8u);
     const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(4u), reference);
-    const u32 name_object = word(game, name_pointer);
+    const u32 name_object = name_pointer->f0;
     if (name_object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
     const u32 code_low = both.v0;
     const u32 code_high = both.v1;
     func_08A98A70(game, list_holder);
     const s32 count = signed_of(func_08930458(game, code_low, code_high));
-    const u32 entries = func_0881A840(game, engine, 0u, code_low, code_high);
+    const Ptr<Object_0881DF14_entries> entries = func_0881A840(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {
-        if ((u8_at(game, entries + static_cast<u32>(index) + 2u) & 0xFu) == 0u) {
+        if ((entries->f2[index] & 0xFu) == 0u) {
             continue;
         }
         const u32 list = word(game, list_holder);
@@ -141,8 +143,8 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     const u32 first_count = frame.at(0x10u);
     const u32 second_count = frame.at(0x14u);
     const u32 result = frame.at(0x18u);
-    const u32 first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
-    const u32 second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
+    const Ptr<Object_0881A880> first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
+    const Ptr<Object_0881A880> second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
     func_0881B950(game, first, second, first_count, second_count);
     func_08A98C1C(game, result, 2u);
     const u32 first_member = word(game, word(game, result) + 0x14u);
@@ -159,8 +161,8 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
 GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
     Frame frame(game, 0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, engine, count, arguments, frame.at(0x10u), frame.at(0xCu));
+    const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
+    func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
     const u32 code_low = word(game, frame.at(0x10u));
     const u32 code_high = word(game, frame.at(0x14u));
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
@@ -181,8 +183,8 @@ GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 o
 GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
     Frame frame(game, 0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, engine, count, arguments, frame.at(0x10u), frame.at(0xCu));
+    const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
+    func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
     const u32 code_low = word(game, frame.at(0x10u));
     const u32 code_high = word(game, frame.at(0x14u));
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {

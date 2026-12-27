@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -42,20 +43,20 @@ GT_FUNCTION(0x0882897Cu, MRaceOperator_representative_slot_id, Word, (Game &game
 
 // func_08B7C830(dst, src, count): strncpy-like copy; writes `count` bytes and returns dst in v0.
 // The high word v1 is dst + count except when the aligned zero fill ends on a single byte, where it is dst + count - 1.
-GT_FUNCTION(0x08B7C830u, func_08B7C830, DoubleWord, (Game &game, u32 dst, u32 src, u32 count)) {
+GT_FUNCTION(0x08B7C830u, func_08B7C830, DoubleWord, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 count)) {
     const u32 full = count - (count & 3u);
     bool ended = false;
     u32 zero_at = count;
     for (u32 i = 0u; i != count; ++i) {
         u32 c = 0u;
         if (!ended) {
-            c = u8_at(game, src + i);
+            c = src[i];
             if (c == 0u) {
                 ended = true;
                 zero_at = i;
             }
         }
-        put8(game, dst + i, c);
+        dst[i] = c;
     }
     u32 high = dst + count;
     if (ended && zero_at < full) {

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/08BE.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B2.hpp"
@@ -58,82 +61,82 @@ void drop_owner_reference(Game &game, u32 owner) {
 
 // Constructs a 0x88-byte job from the source record and the context, wraps it in a counted handle, hands it to the owner's
 // queue under the owner's lock and drops the local references. A ninth argument on the stack points to a counted pair.
-GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, u32 source, u32 name, u32 word_a2, u32 word_a3,
+GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2> source, Ptr<u8> name, u32 word_a2, u32 word_a3,
             u32 value_58, u32 value_5c, u32 value_60, u32 value_64)) {
     Frame frame(game, 0x50u);
-    const u32 pair_argument = word(game, frame.at(0x50u));
-    const u32 counted = word(game, pair_argument + 0x4u);
+    const Ptr<Object_08961EF0_pair_argument> pair_argument = word(game, frame.at(0x50u));
+    const u32 counted = pair_argument->f4;
     put(game, frame.at(0x10u), word_a2);
     put(game, frame.at(0x14u), word_a3);
-    const u32 first = word(game, pair_argument);
+    const u32 first = pair_argument->f0;
     retain_block(game, counted);
 
-    const u32 job = static_cast<u32>(func_08B62344(game, 0x88u));
-    func_08AC0640(game, job);
-    put(game, job + 0x30u, 0x08BE2F7Cu);
-    put(game, job, 0x08CC6868u);
-    put(game, job + 0x38u, first);
-    put(game, job + 0x20u, 0u);
-    put(game, job + 0x24u, 0u);
-    put(game, job + 0x28u, 0u);
-    put(game, job + 0x2Cu, 0u);
-    put(game, job + 0x34u, 0u);
-    put(game, job + 0x3Cu, counted);
+    const Ptr<Object_08BE079C_2> job = static_cast<u32>(func_08B62344(game, 0x88u));
+    func_08AC0640(game, pointer_cast<Object_08AC0640>(job));
+    job->f30 = 0x08BE2F7Cu;
+    job->f0 = 0x08CC6868u;
+    job->f38 = first;
+    job->f20 = 0u;
+    job->f24 = 0u;
+    job->f28 = 0u;
+    job->f2C = 0u;
+    job->f34 = 0u;
+    job->f3C = counted;
     retain_block(game, counted);
 
-    put(game, job + 0x40u, word(game, source));
-    const u32 shared_a = word(game, source + 0x4u);
-    put(game, job + 0x44u, shared_a);
+    job->f40 = source->f0;
+    const Ptr<Object_08873ADC_node> shared_a = source->f4;
+    job->f44 = shared_a;
     retain_block(game, shared_a);
-    put(game, job + 0x48u, word(game, source + 0x8u));
-    const u32 shared_b = word(game, source + 0xCu);
-    put(game, job + 0x4Cu, shared_b);
+    job->f48 = source->f8;
+    const Ptr<Object_08873ADC_node> shared_b = source->fC;
+    job->f4C = shared_b;
     retain_block(game, shared_b);
 
-    func_08B93CD8(game, job + 0x50u, name, frame.at(0u));
-    put(game, job + 0x58u, value_58);
-    put(game, job + 0x54u, word(game, frame.at(0x10u)));
-    put(game, job + 0x5Cu, value_5c);
-    put(game, job + 0x60u, value_60);
-    put(game, job + 0x64u, value_64);
-    put(game, job + 0x70u, 0u);
-    put(game, job + 0x74u, 0u);
-    put(game, job + 0x78u, 0u);
-    put(game, job + 0x7Cu, 0u);
-    put(game, job + 0x80u, 0u);
-    put(game, job + 0x84u, 0u);
-    const u32 owner = word(game, word(game, frame.at(0x14u)));
+    func_08B93CD8(game, address_of(job->f50), name, frame.at(0u));
+    job->f58 = value_58;
+    job->f54 = word(game, frame.at(0x10u));
+    job->f5C = value_5c;
+    job->f60 = value_60;
+    job->f64 = value_64;
+    job->f70 = 0u;
+    job->f74 = 0u;
+    job->f78 = 0u;
+    job->f7C = 0u;
+    job->f80 = 0u;
+    job->f84 = 0u;
+    const Ptr<Object_08961EF0_owner> owner = word(game, word(game, frame.at(0x14u)));
 
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     add_owner_reference(game, owner);
     put(game, frame.at(0x4u), job);
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     add_owner_reference(game, owner);
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     add_owner_reference(game, owner);
 
-    const u32 handle = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, handle + 0x4u, 1u);
-    put(game, handle + 0x8u, 1u);
-    put(game, handle, 0x08CC68A8u);
-    put(game, handle + 0xCu, job);
-    put(game, handle + 0x10u, owner);
-    func_08B34888(game, owner);
+    const Ptr<Object_08BE068C> handle = static_cast<u32>(func_08B62344(game, 0x14u));
+    handle->f4 = 1u;
+    handle->f8 = 1u;
+    handle->f0 = 0x08CC68A8u;
+    handle->fC = job;
+    handle->f10 = owner;
+    func_08B34888(game, address_of(owner->f0));
     add_owner_reference(game, owner);
     put(game, frame.at(0x8u), handle);
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
 
     drop_owner_reference(game, owner);
     if (word(game, frame.at(0x8u)) == 0u) call_virtual(game, job, 0x4u, {job});
 
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     drop_owner_reference(game, owner);
 
     func_08BE079C(game, frame.at(0x8u), job + 0x20u, job);
     func_08BE2F7C(game, word(game, frame.at(0x4u)));
     release_block(game, word(game, frame.at(0x8u)));
 
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
     drop_owner_reference(game, owner);
 
     release_block(game, counted);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C121C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089C.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,15 +16,15 @@ using namespace structured;
 
 // The 4th argument points to a source object. Its virtual +0xC fills a temporary string, which 0x08B855E0 applies to the
 // field at +0x230 of the holder built by 0x089BEE4C; then the string is released and the holder destroyed.
-GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 a1, u32, u32 source)) {
+GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 a1, u32, Ptr<Object_089C121C_3> source)) {
     Frame frame(game, 0x30u);
     func_089BEE4C(game, frame.at(8u), a1);
-    const u32 target = word(game, frame.at(8u));
+    const Ptr<Object_089C121C_target> target = word(game, frame.at(8u));
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, source);
+    const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(4u), object});
-    func_08B855E0(game, target + 0x230u, frame.at(4u));
+    func_08B855E0(game, address_of(target->f230), frame.at(4u));
     const u32 text = word(game, frame.at(4u));
     const u32 head = text - 0xCu;
     const u32 empty_head = 0x08D74FD0u;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
@@ -42,32 +44,32 @@ void assign_block(Game &game, u32 slot, u32 block) {
 // func_08B35254); otherwise the elements are assigned in place and either the destination's tail is destroyed
 // (func_08B8F680) or the source's remainder is copied into the buffer (func_08B8FFA8). Every path leaves the end at
 // begin + count * 0x10 and v0 = self. The flags at sp+0..3 are the callees' outputs.
-GT_FUNCTION(0x08B90024u, func_08B90024, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08B90024u, func_08B90024, Void, (Game &game, Ptr<Object_088D8F8C_1> self, Ptr<Object_088D8F8C_1> source)) {
     Frame frame(game, 0x50u);
     if (source == self) {
         return;
     }
-    const u32 source_begin = word(game, source);
-    const u32 source_end = word(game, source + 4u);
+    const Ptr<Object_088E884C_1> source_begin = source->f0;
+    const Ptr<Object_08B8F680> source_end = source->f4;
     const s32 count = static_cast<s32>(source_end - source_begin) >> 4;
-    const s32 capacity = static_cast<s32>(word(game, self + 8u) - word(game, self)) >> 4;
+    const s32 capacity = static_cast<s32>(self->f8 - self->f0) >> 4;
     if (static_cast<u32>(capacity) < static_cast<u32>(count)) {
         u32 bytes = 0u;
-        u32 fresh = 0u;
+        Ptr<Object_088E884C_1> fresh = 0u;
         if (count != 0) {
             bytes = static_cast<u32>(count) << 4;
             fresh = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
         func_08B8FFA8(game, source_begin, source_end, fresh);
-        func_08B8FE44(game, word(game, self), word(game, self + 4u), frame.at(3u));
-        if (word(game, self) != 0u) (void)gt_libc_free(game, word(game, self));
-        put(game, self + 8u, fresh + bytes);
-        put(game, self, fresh);
-        put(game, self + 4u, fresh + bytes);
+        func_08B8FE44(game, self->f0, self->f4, frame.at(3u));
+        if (self->f0 != 0u) (void)gt_libc_free(game, self->f0);
+        self->f8 = fresh + bytes;
+        self->f0 = fresh;
+        self->f4 = fresh + bytes;
         return;
     }
-    const s32 size = static_cast<s32>(word(game, self + 4u) - word(game, self)) >> 4;
-    u32 position = word(game, self);
+    const s32 size = static_cast<s32>(self->f4 - self->f0) >> 4;
+    u32 position = self->f0;
     u32 from = source_begin;
     if (static_cast<u32>(size) >= static_cast<u32>(count)) {
         // Everything is assigned in place; the destination's tail past the new size is destroyed.
@@ -81,15 +83,15 @@ GT_FUNCTION(0x08B90024u, func_08B90024, Void, (Game &game, u32 self, u32 source)
             position += 0x10u;
             from += 0x10u;
         }
-        func_08B8F680(game, position, word(game, self + 4u), frame.at(2u));
-        put(game, self + 4u, word(game, self) + (static_cast<u32>(count) << 4));
+        func_08B8F680(game, position, self->f4, frame.at(2u));
+        self->f4 = self->f0 + (static_cast<u32>(count) << 4);
         return;
     }
     // The destination is shorter than the source: the delay slot of the branch keeps `size` at sp+0x10, and the loop
     // reads it back each time round.
     put(game, frame.at(0x10u), static_cast<u32>(size));
-    u32 remainder_begin = source_begin;
-    u32 remainder_end = source_end;
+    Ptr<Object_088E884C_1> remainder_begin = source_begin;
+    Ptr<Object_08B8F680> remainder_end = source_end;
     if (size > 0) {
         s32 done = 0;
         do {
@@ -103,15 +105,15 @@ GT_FUNCTION(0x08B90024u, func_08B90024, Void, (Game &game, u32 self, u32 source)
             from += 0x10u;
             position += 0x10u;
         } while (static_cast<u32>(done) != word(game, frame.at(0x10u)));
-        remainder_begin = word(game, source);
-        remainder_end = word(game, source + 4u);
+        remainder_begin = source->f0;
+        remainder_end = source->f4;
     }
     // The source's remainder starts at the byte offset the destination's end sits at (the low four bits of that
     // difference are cleared by the original's `ins`).
-    const u32 end_now = word(game, self + 4u);
-    const u32 offset = (end_now - word(game, self)) & ~0xFu;
+    const Ptr<Object_08B8F680> end_now = self->f4;
+    const u32 offset = (end_now - self->f0) & ~0xFu;
     func_08B8FFA8(game, remainder_begin + offset, remainder_end, end_now);
-    put(game, self + 4u, word(game, self) + (static_cast<u32>(count) << 4));
+    self->f4 = self->f0 + (static_cast<u32>(count) << 4);
 }
 
 } // namespace gt::game

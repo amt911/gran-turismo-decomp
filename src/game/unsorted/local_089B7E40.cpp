@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A1.hpp"
@@ -230,7 +231,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
 
 } // namespace
 
-GT_FUNCTION(0x089B7E40u, MOptionMenu_setInsensitive, Void, (Game &game, u32, u32 argument_value, u32 count, u32 holder)) {
+GT_FUNCTION(0x089B7E40u, MOptionMenu_setInsensitive, Void, (Game &game, u32, u32 argument_value, u32 count, Ptr<Object_089B7E40_3> holder)) {
     collect_flags(game, argument_value, count, holder);
 }
 
@@ -239,7 +240,7 @@ GT_FUNCTION(0x08A1BA98u, MVoucher_indexLoadFile, Void, (Game &game, u32 out, u32
 }
 
 // 0x08A3DC54: registers a script object (builds its string 0x08CAD8CC, then ten `target(object, name, callback)` registrations: 0x08B8850C, 0x08B8A004 and eight 0x08B87108).
-GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, Ptr<Object_08A3DC54> a0)) {
     constexpr Step steps[] = {
         {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A3E6BCu, 0u},
         {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A3E424u, 0u},
@@ -256,7 +257,7 @@ GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, u32 a0)) {
 }
 
 // 0x08A7EF54: registers a script object (builds its string 0x08CB13D8, then twelve registrations: 0x08B8850C, 0x08B8A004, one 0x08B878E8 with the callback also as a3, nine 0x08B87108).
-GT_FUNCTION(0x08A7EF54u, func_08A7EF54, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A7EF54u, func_08A7EF54, Word, (Game &game, Ptr<Object_08A3DC54> a0)) {
     constexpr Step steps[] = {
         {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A7FCD0u, 0u},
         {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A7D140u, 0u},
@@ -274,7 +275,7 @@ GT_FUNCTION(0x08A7EF54u, func_08A7EF54, Word, (Game &game, u32 a0)) {
     return register_script_object(game, a0, 0x20u, 0x08CB13D8u, steps, std::size(steps));
 }
 
-GT_FUNCTION(0x08B78180u, func_08B78180, Void, (Game &game, u32 buffer, u32 size, u32 reader)) {
+GT_FUNCTION(0x08B78180u, func_08B78180, Void, (Game &game, Ptr<u8> buffer, u32 size, Ptr<Object_08B6197C_1> reader)) {
     read_line(game, buffer, size, reader);
 }
 

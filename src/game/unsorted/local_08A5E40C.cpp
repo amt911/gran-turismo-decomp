@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/game/typed.hpp"
@@ -33,13 +34,12 @@ u32 build_from_two_virtuals(Game &game, u32 self, u32 out, u32 source, u32 asser
 
 } // namespace
 
-GT_FUNCTION(0x08A5E40Cu, func_08A5E40C, Word, (Game &game, u32 self, u32 out, u32, u32 source)) {
+GT_FUNCTION(0x08A5E40Cu, func_08A5E40C, Word, (Game &game, Ptr<Object_08A5E40C> self, u32 out, u32, u32 source)) {
     return build_from_two_virtuals(game, self, out, source, 0x08CB0080u, 0x50u, 0x08B708C4u, 0x08A5DEE8u);
 }
 
-GT_FUNCTION(0x08A8B410u, func_08A8B410, Word, (Game &game, u32 self, u32 out, u32, u32 source)) {
-    return build_from_two_virtuals(game, self, out, source, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u,
-                            false);
+GT_FUNCTION(0x08A8B410u, func_08A8B410, Word, (Game &game, Ptr<Object_08A5E40C> self, u32 out, u32, u32 source)) {
+    return build_from_two_virtuals(game, self, out, source, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u, false);
 }
 
 } // namespace gt::game

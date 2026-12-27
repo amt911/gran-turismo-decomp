@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089DBB5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A0.hpp"
@@ -50,42 +52,42 @@ GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
 // Constructor of the object `self`: runs the base constructor 0x08A08C20, installs the vtables at +0 and +0x38, sets
 // the flag word +0x1B0, the shared pointers +0x1A4..+0x1AC, the block +0x1C0, the string members +0x20C..+0x220 and the
 // default fields; returns 1.
-GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> self)) {
     Frame frame(game, 0x10u);
-    func_08A08C20(game, self);
-    put(game, self + 0x0u, 0x08CBC4E0u);
-    u32 flags = word(game, self + 0x1B0u);
+    func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
+    self->f0 = 0x08CBC4E0u;
+    u32 flags = self->f1B0;
     flags = with_bit_field(flags, 0u, 3u, 3u);
     flags |= 0x46u;
     flags = with_bit_field(flags, 0u, 7u, 3u);
-    put(game, self + 0x38u, 0x08CBC71Cu);
+    self->f38 = 0x08CBC71Cu;
     const u32 shared = 0x08D74FD0u + 0xCu;
-    put(game, self + 0x1ACu, shared);
-    put(game, self + 0x1B0u, flags);
-    put(game, self + 0x1A4u, shared);
-    put(game, self + 0x1A8u, shared);
-    put(game, self + 0x1C0u, 0u);
-    put(game, self + 0x1D0u, 0xFFFFFFFFu);
-    put_float(game, self + 0x1CCu, 1.0f);
-    put(game, self + 0x1C4u, 0u);
-    put(game, self + 0x1C8u, 0u);
-    put(game, self + 0x1E0u, 0u);
-    put(game, self + 0x1E4u, 0u);
-    put8(game, self + 0x209u, 1u);
-    put8(game, self + 0x208u, 1u);
-    put8(game, self + 0x20Au, 0u);
-    put8(game, self + 0x20Bu, 0u);
+    self->f1AC = shared;
+    self->f1B0 = flags;
+    self->f1A4 = shared;
+    self->f1A8 = shared;
+    self->f1C0 = 0u;
+    self->f1D0 = 0xFFFFFFFFu;
+    self->f1CC = 1.0f;
+    self->f1C4 = 0u;
+    self->f1C8 = 0u;
+    self->f1E0 = 0u;
+    self->f1E4 = 0u;
+    self->f209 = 1u;
+    self->f208 = 1u;
+    self->f20A = 0u;
+    self->f20B = 0u;
     for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, 0x08CF6ED8u);
-    put_float(game, self + 0x204u, 1.0f);
-    put(game, self + 0x224u, 1u);
-    put(game, self + 0x228u, 0u);
-    put(game, self + 0x1E8u, 0u);
-    put(game, self + 0x1ECu, 0u);
-    put_float(game, self + 0x1F0u, 1.0f);
-    put(game, self + 0x1F4u, 0u);
-    put_float(game, self + 0x1F8u, 1.0f);
-    put_float(game, self + 0x1FCu, 1.0f);
-    put(game, self + 0x200u, 0u);
+    self->f204 = 1.0f;
+    self->f224 = 1u;
+    self->f228 = 0u;
+    self->f1E8[0u].f0 = 0.0f;
+    self->f1E8[0u].f4 = 0.0f;
+    self->f1F0 = 1.0f;
+    self->f1F4 = 0.0f;
+    self->f1F8 = 1.0f;
+    self->f1FC = 1.0f;
+    self->f200 = 0.0f;
 }
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
@@ -104,17 +106,17 @@ GT_FUNCTION(0x089E5560u, func_089E5560, Word, (Game &game)) {
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
-GT_FUNCTION(0x089E5814u, func_089E5814, Word, (Game &game, u32 self, u32 index)) {
-    const u32 slot = word(game, self + 0x180u);
-    const u32 array = word(game, self + slot * 12u + 0x168u);
-    return word(game, array + index * 4u);
+GT_FUNCTION(0x089E5814u, func_089E5814, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+    const u32 slot = self->f180.f0[0u];
+    const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
+    return array[index];
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
-GT_FUNCTION(0x089E5A1Cu, func_089E5A1C, Word, (Game &game, u32 self, u32 index)) {
-    const u32 slot = word(game, self + 0x180u);
-    const u32 array = word(game, self + slot * 12u + 0x168u);
-    return word(game, array + index * 4u);
+GT_FUNCTION(0x089E5A1Cu, func_089E5A1C, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+    const u32 slot = self->f180.f0[0u];
+    const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
+    return array[index];
 }
 
 } // namespace gt::game

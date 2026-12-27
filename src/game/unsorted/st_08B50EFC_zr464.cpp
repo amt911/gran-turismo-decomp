@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B50EFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -15,44 +16,45 @@ using namespace structured;
 // Compares two string records (each starting with a data pointer): 1 when equal, 0 when not. Equal data pointers answer 1
 // at once; otherwise the blocks behind them (+0x10) are compared (a null one answering 0), then the temporaries at sp+8 / sp+4
 // take both strings (0x08B5C4B0), are compared over the shorter length (0x08B36170) and released.
-GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 left = a0, right = a1;
+GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> a0, Ptr<Object_08B5C7D0_1> a1)) {
+    const Ptr<Object_08B5C7D0> left = a0;
+    const Ptr<Object_08B5C7D0_1> right = a1;
     Frame frame(game, 0x40u);
     u32 equal;
     {
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                      {21u, 0x34u}, {22u, 0x38u}, {31u, 0x3Cu}});
-        const u32 left_data = word(game, left);
-        const u32 right_data = word(game, right);
+        const Ptr<Object_08B5C7D0_left_data> left_data = left->f0;
+        const Ptr<Object_08B5C7D0_right_data> right_data = right->f0;
         if (left_data == right_data) {
             return 1u;
         }
-        const u32 left_rep = word(game, left_data + 0x10u);
-        const u32 left_string = word(game, left_rep);
+        const Ptr<Object_08B5C7D0_left_rep> left_rep = left_data->f10;
+        const Ptr<u8> left_string = left_rep->f0;
         if (left_string == 0u) {
             return 0u;
         }
-        const u32 right_rep = word(game, right_data + 0x10u);
-        const u32 right_string = word(game, right_rep);
+        const Ptr<Object_08B5C7D0_right_rep> right_rep = right_data->f10;
+        const Ptr<u8> right_string = right_rep->f0;
         if (right_string == 0u) {
             return 0u;
         }
         if (gt_libc_strcmp(game, left_string, right_string) != 0u) {
             return 0u;
         }
-        if (word(game, left_rep + 4u) == 0u && word(game, right_rep + 4u) == 0u) {
+        if (left_rep->f4 == 0u && right_rep->f4 == 0u) {
             return 1u;
         }
-        func_08B5C4B0(game, frame.at(0x8u), left);
-        func_08B5C4B0(game, frame.at(0x4u), right);
-        const u32 second = word(game, frame.at(0x4u));
-        u32 first = word(game, frame.at(0x8u));
+        func_08B5C4B0(game, frame.at(0x8u), pointer_cast<Object_08B5C4B0_1>(left));
+        func_08B5C4B0(game, frame.at(0x4u), pointer_cast<Object_08B5C4B0_1>(right));
+        const Ptr<Object_08838DA8_1> second = word(game, frame.at(0x4u));
+        Ptr<Object_08838DA8_1> first = word(game, frame.at(0x8u));
         const u32 second_length = word(game, second - 0xCu);
         const u32 first_length = word(game, first - 0xCu);
         put(game, frame.at(0x10u), second_length);
         put(game, frame.at(0xCu), first_length);
-        const u32 shorter = second_length < first_length ? frame.at(0x10u) : frame.at(0xCu);
-        const u32 compared = gt_libc_memcmp(game, first, second, word(game, shorter));
+        const Ptr<Object_08B5C7D0_shorter> shorter = second_length < first_length ? frame.at(0x10u) : frame.at(0xCu);
+        const u32 compared = gt_libc_memcmp(game, first, second, shorter->f0);
         u32 difference = first_length - second_length;
         if (compared != 0u) difference = compared;
         equal = difference < 1u ? 1u : 0u;

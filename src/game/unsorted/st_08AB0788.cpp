@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB0788 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -34,14 +36,14 @@ using namespace st_08AB0788;
 // Sets the holder `target` (a1) to an integer object holding the value that 0x08B67720 gives for the float of the
 // unsigned halfword at holder+0x14 and the signed virtual +0x48 of the object at *other (null fails through
 // 0x08A5BB7C with 0x08CB3A78). Returns the holder's last v0 (the release count).
-GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, u32 holder, u32 target, u32, u32 other)) {
+GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> holder, u32 target, u32, Ptr<Object_08AB0788_3> other)) {
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(0u);
-    const float number = static_cast<float>(u16_at(game, holder + 0x14u));
-    const u32 object = word(game, other);
+    const float number = static_cast<float>(holder->f14);
+    const Ptr<Object_08AB0788_object> object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x48u);
+    const Ptr<Object_08AB0788_table> table = object->f0;
+    const u32 method = table->f48;
     const u32 scaled = call_pointer(game, method, {object}).v0;
     const float answer = func_08B67720(game, number, static_cast<float>(signed_of(scaled)));
     adhoc_new_integer_object(game, slot, static_cast<u32>(gt::trunc_word(answer)));
@@ -51,10 +53,10 @@ GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, u32 holder, u32 targe
 
 // Initialiser for the object at `object`: formats 0x08CB3DA8 into a text, passes it to the object's virtual +0x108,
 // releases the text, stores a fresh handle at +0x38 and registers the six callbacks.
-GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB3DA8u, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 header = word(game, text) - 0xCu;
@@ -64,9 +66,9 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, u32 object)) {
             func_08B8542C(game, header_hold);
         }
     }
-    const u32 handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
-    const u32 old = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08AB4910u);
@@ -79,17 +81,17 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, u32 object)) {
 
 // object: if object and *object are set, calls the virtual slot +0x1C of *object with it and returns its answer;
 // returns 0 when null. The frame stays open during the call and closes before the return.
-GT_FUNCTION(0x08ABBB20u, func_08ABBB20, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08ABBB20u, func_08ABBB20, Word, (Game &game, Ptr<Object_08ABBB20> object, u32 a1)) {
     Frame frame(game, 0x10u);
     if (object == 0u) {
         return 0u;
     }
-    const u32 inner = word(game, object);
+    const Ptr<Object_08ABBB20_inner> inner = object->f0;
     if (inner == 0u) {
         return 0u;
     }
-    const u32 table = word(game, inner);
-    const u32 target = word(game, table + 0x1Cu);
+    const Ptr<Object_08ABBB20_table> table = inner->f0;
+    const u32 target = table->f1C;
     return call_pointer(game, target, {inner, a1}).v0;
 }
 

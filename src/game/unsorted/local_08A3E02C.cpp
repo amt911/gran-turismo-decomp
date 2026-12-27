@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -34,13 +35,13 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
 
     func_08A3D8B0(game, self, self_ref);
     if (word(game, self) == 0u) (void)gt_core_null_object_check(game);
-    const u32 table = word(game, word(game, self) + 0x14u);
+    const Ptr<Object_08A3E02C_table> table = word(game, word(game, self) + 0x14u);
     gt_core_holder_destroy(game, self);
 
-    const u32 native_table = word(game, table);
+    const Ptr<Object_08A3E02C_native_table> native_table = table->f0;
     u32 count;
-    if (native_table != 0u) count = word(game, native_table + 0xCu);
-    else count = swap_bytes(word(game, word(game, table + 4u) + 0xCu));
+    if (native_table != 0u) count = native_table->fC;
+    else count = swap_bytes(table->f4->fC);
 
     func_08A98C1C(game, outer, count);
     if (static_cast<s32>(count) > 0) {
@@ -49,8 +50,8 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             const u32 first_slot = word(game, word(game, pair_value) + 0x14u);
             const u32 entry_offset = index << 4;
             u32 name;
-            if (word(game, table) != 0u) name = word(game, word(game, table) + entry_offset + 0x10u);
-            else name = swap_bytes(word(game, word(game, table + 4u) + entry_offset + 0x20u));
+            if (table->f0 != 0u) name = word(game, table->f0 + entry_offset + 0x10u);
+            else name = swap_bytes(word(game, table->f4 + entry_offset + 0x20u));
             func_08B85EB8(game, text, name, allocator);
             func_08A6D2D4(game, text_cell, text);
             if (first_slot != text_cell) (void)gt_core_holder_reset(game, first_slot, word(game, text_cell));
@@ -64,8 +65,8 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
 
             const u32 second_slot = word(game, word(game, pair_value) + 0x14u) + 4u;
             u32 number;
-            if (word(game, table) != 0u) number = word(game, word(game, table) + entry_offset + 0x18u);
-            else number = swap_bytes(word(game, word(game, table + 4u) + entry_offset + 0x28u));
+            if (table->f0 != 0u) number = word(game, table->f0 + entry_offset + 0x18u);
+            else number = swap_bytes(word(game, table->f4 + entry_offset + 0x28u));
             func_08A83160(game, int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
             if (second_slot != int_cell) (void)gt_core_holder_reset(game, second_slot, word(game, int_cell));
             gt_core_holder_destroy(game, int_cell);

@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08A1.hpp"
@@ -152,15 +154,15 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
 
 // Builds an integer object into the holder `out` (a1) from the catalog found by `key` (a2): a0 is passed on to the
 // composer, a3 is the object count and t0 the objects (two names, and with three an optional list of names).
-GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, u32 objects)) {
+GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, Ptr<Object_08A1E0BC_4> objects)) {
     Frame frame(game, 0x80u);
     put(game, frame.at(0x40u), context);
     put(game, frame.at(0x44u), out);
     const u32 lookup = frame.at(0xCu);
     func_08A1D50C(game, lookup, key);
-    const u32 entry = word(game, lookup);
+    const Ptr<Object_08A1CB14> entry = word(game, lookup);
     if (entry == 0u) gt_core_null_object_check(game);
-    const u32 catalog = func_08A1CB14(game, entry);
+    const Ptr<Object_08A1CB1C> catalog = func_08A1CB14(game, entry);
     gt_core_holder_destroy(game, lookup);
 
     u32 composed;
@@ -168,7 +170,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
         composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), 0u, 0u);
     } else {
         for (u32 i = 0u; i < 2u; ++i) {
-            const u32 object = word(game, objects + i * 4u);
+            const u32 object = objects->f0[i];
             if (object == 0u) gt_core_null_object_check(game);
             call_virtual(game, object, 0xCu, {frame.at(0x10u + i * 4u), object});
         }
@@ -176,22 +178,22 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
         const u32 second_name = word(game, frame.at(0x14u));
         put(game, frame.at(0x1Cu), first_name);
         put(game, frame.at(0x20u), second_name);
-        u32 records = 0u;
-        const u32 name_list = word(game, objects + 8u);
+        Ptr<Object_08A1CECC_3> records = 0u;
+        const u32 name_list = objects->f8;
         if (count == 3 && name_list != 0u) {
             const u32 list = frame.at(0x8u);
             const s32 name_count = static_cast<s32>(call_virtual(game, name_list, 0x7Cu, {name_list}).v0);
             const u32 bytes = static_cast<u32>(name_count + 1) * 0x14u;
             records = static_cast<u32>(func_08B6461C(game, bytes));
             for (s32 i = 0; i < name_count; ++i) {
-                const u32 item = word(game, objects + 8u);
+                const u32 item = objects->f8;
                 if (item == 0u) gt_core_null_object_check(game);
                 call_virtual(game, item, 0x84u, {list, item, static_cast<u32>(i)});
                 const u32 name = word(game, list);
                 if (name == 0u) gt_core_null_object_check(game);
                 call_virtual(game, name, 0xCu, {frame.at(0x18u), name});
                 gt_core_holder_destroy(game, list);
-                func_08B7C830(game, records + static_cast<u32>(i) * 0x14u, word(game, frame.at(0x18u)), 0x14u);
+                func_08B7C830(game, address_of(records[i].f0), word(game, frame.at(0x18u)), 0x14u);
                 const u32 string = word(game, frame.at(0x18u));
                 if (string - 0xCu != 0x08D74FD0u) {
                     if (signed_of(func_08B60804(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -199,7 +201,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
                     }
                 }
             }
-            put8(game, records + static_cast<u32>(name_count) * 0x14u, 0u);
+            records[name_count].f0 = 0u;
         }
         composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
         func_08B64654(game, records);

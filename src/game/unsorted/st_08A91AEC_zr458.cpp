@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A91AEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08C3.hpp"
@@ -23,7 +24,7 @@ using namespace st_08A91AEC_zr458;
 // Inserts `value` (a0) into the list header at `list` (a1): when a temporary of the value is not null, a second
 // temporary (null fails through 0x08A5BB7C) is inserted recursively and released; then the value is pushed at the finish
 // pointer (0x08C3548C reallocates when it is at the end) and its temporary is released.
-GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, u32 list)) {
+GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object_08AAE4E4_1> list)) {
     Frame frame(game, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     const u32 first_slot = frame.at(0xCu);
@@ -45,17 +46,17 @@ GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, u32 list))
     put(game, value_slot, value);
     func_08AAE20C(game, third_slot, value_slot);
 
-    const u32 finish = word(game, list + 4u);
-    const u32 end = word(game, list + 8u);
+    const Ptr<Object_08808608> finish = list->f4;
+    const u32 end = list->f8;
     if (finish == end) {
         func_08C3548C(game, list, finish, third_slot);
     } else {
-        u32 next = finish;
+        Ptr<Object_08808608> next = finish;
         if (finish != 0u) {
             func_08AAE214(game, finish, third_slot);
-            next = word(game, list + 4u);
+            next = list->f4;
         }
-        put(game, list + 4u, next + 4u);
+        list->f4 = next + 4u;
     }
     gt_core_holder_destroy(game, third_slot);
 }

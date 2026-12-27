@@ -1,5 +1,6 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -78,8 +79,8 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
     const s32 budget = static_cast<s32>(u8_at(game, 0x08CDE1F6u)) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
-    const float side = source->f14[0u];
-    const float forward = source->f14[1u];
+    const float side = source->f14;
+    const float forward = source->f18;
     const float cross = float_at(game, frame.at(0u));
     const float along = float_at(game, frame.at(4u));
     const float heading = ordered_sub(ordered_mul(forward, cross), ordered_mul(along, side));

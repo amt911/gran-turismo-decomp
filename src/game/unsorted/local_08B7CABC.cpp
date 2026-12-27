@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -558,7 +559,7 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
 
 // strtod: converts the decimal text to a double, correctly rounded with big numbers. `context` receives the error code (0x22 when
 // out of range) and owns the big numbers; `end_out`, if not null, receives where the reading stopped.
-GT_FUNCTION(0x08B7CABCu, func_08B7CABC, DoubleWord, (Game &game, u32 context, u32 text, u32 end_out)) {
+GT_FUNCTION(0x08B7CABCu, func_08B7CABC, DoubleWord, (Game &game, Ptr<Object_08B35E30> context, Ptr<u8> text, u32 end_out)) {
     Frame frame(game, 0x80u);
     const Decimal number = read_decimal(game, text);
     put(game, frame.at(0x2Cu), number.end);
@@ -566,8 +567,8 @@ GT_FUNCTION(0x08B7CABCu, func_08B7CABC, DoubleWord, (Game &game, u32 context, u3
     keep(game, frame.at(0u), {0u, 0u});
     put(game, frame.at(0x40u), end_out);
     if (number.has_value) convert_decimal(game, context, number, frame.at(0u));
-    const u32 out = word(game, frame.at(0x40u));
-    if (out != 0u) put(game, out, word(game, frame.at(0x2Cu)));
+    const Ptr<u32> out = word(game, frame.at(0x40u));
+    if (out != 0u) *out = word(game, frame.at(0x2Cu));
     const u32 sign = word(game, frame.at(0x34u));
     const Double value = kept_value(game, frame.at(0u));
     return pair(value.low, sign != 0u ? (value.high ^ 0x80000000u) : value.high);

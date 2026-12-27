@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C28D70 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A9.hpp"
+#include "gt/types/08C2.hpp"
+#include "gt/types/08C3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B6.hpp"
@@ -25,46 +29,46 @@ using namespace st_08C28D70;
 
 // Destructor of an object (a0): stores vtable 0x08CD41C8 at +0, destroys the holder at +8, stores vtable 0x08CD1F30
 // at +0 and tail-calls the holder destructor on +4.
-GT_FUNCTION(0x08C29860u, func_08C29860, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C29860u, func_08C29860, Word, (Game &game, Ptr<Object_08C28634> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD41C8u);
+        self->f0 = 0x08CD41C8u;
         gt_core_holder_destroy(game, self + 8u);
-        put(game, self, 0x08CD1F30u);
+        self->f0 = 0x08CD1F30u;
     }
-    return gt_core_holder_destroy(game, self + 4u);
+    return gt_core_holder_destroy(game, address_of(self->f4));
 }
 
 // Copies the words in [first, last) (a0, a1) to the address at cursor (a2), advancing the cursor; a null cursor skips the
 // stores; returns the advanced cursor.
-GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, u32 first, u32 last, u32 cursor)) {
+GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 last, Ptr<u32> cursor)) {
     while (first != last) {
-        if (cursor != 0u) put(game, cursor, word(game, first));
-        first += 4u;
-        cursor += 4u;
+        if (cursor != 0u) *cursor = *first;
+        ++first;
+        ++cursor;
     }
     return cursor;
 }
 
 // Destructor of an object (a0): stores vtable 0x08CD48A8 at +0, destroys the holder at +4, stores vtable 0x08CBE7C8
 // at +0 and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, Ptr<Object_08C2DE50> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD48A8u);
-        gt_core_holder_destroy(game, self + 4u);
-        put(game, self, 0x08CBE7C8u);
+        self->f0 = 0x08CD48A8u;
+        gt_core_holder_destroy(game, address_of(self->f4));
+        self->f0 = 0x08CBE7C8u;
     }
     func_08B64654(game, self);
 }
 
 // Destroys a circular list whose head is a0 (the last node points back at the head): every node but the head is
 // released with 0x08A5BC54(node, 0xC, 4), reading the next node before the call.
-GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, u32 head)) {
+GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> head)) {
     Frame frame(game, 0x10u);
-    u32 node = word(game, head);
+    Ptr<Object_08A9CEFC_end> node = head->f0;
     while (node != head) {
-        const u32 next = word(game, node);
+        const Ptr<Object_08A9CEFC_end> next = node->f0;
         func_08A5BC54(game, node);
         node = next;
     }
@@ -72,12 +76,12 @@ GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, u32 head)) {
 
 // Divides the 64-bit value out[4]:out[0] by d = hi:lo (a3:a2) in steps of 4d, 4d, 2d and d: writes the remainder
 // back to out[0] and out[4] and returns the quotient (v0) and the high word of the remainder (v1).
-GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, u32 out, u32, u32 lo, u32 hi)) {
+GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> out, u32, u32 lo, u32 hi)) {
     u32 result = 0u;
     const u64 d = (static_cast<u64>(hi) << 32) | lo;
     const u64 d4 = d << 2;
     const u64 d2 = d << 1;
-    u64 n = (static_cast<u64>(word(game, out + 4u)) << 32) | word(game, out);
+    u64 n = (static_cast<u64>(out->f4) << 32) | out->f0;
     u32 quotient = 0u;
     if (n >= d4) {
         n -= d4;
@@ -96,14 +100,14 @@ GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, u32 out, u32, u32 lo,
         quotient += 1u;
     }
     result = quotient;
-    put(game, out, static_cast<u32>(n));
-    put(game, out + 4u, static_cast<u32>(n >> 32));
+    out->f0 = static_cast<u32>(n);
+    out->f4 = static_cast<u32>(n >> 32);
     return result;
 }
 
 // For count (a1) entries 4 bytes apart starting at address (a0), calls 0x08B88F44(entry, argument a2) for each non-null
 // entry; a zero count returns at once.
-GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, u32 argument_value)) {
+GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<Object_08808608> argument_value)) {
     Frame frame(game, 0x20u);
     if (count == 0u) return;
     u32 index = 0u;
@@ -115,7 +119,7 @@ GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count,
 }
 
 // Tail jump to 0x08AA195C(a0, sign-extended low byte of a1).
-GT_FUNCTION(0x08C31304u, func_08C31304, Void, (Game &game, u32 a0, u32 value)) {
+GT_FUNCTION(0x08C31304u, func_08C31304, Void, (Game &game, Ptr<Object_08AA195C> a0, u32 value)) {
     func_08AA195C(game, a0, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
 }
 

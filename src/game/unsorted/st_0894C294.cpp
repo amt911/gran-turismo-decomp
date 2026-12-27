@@ -1,5 +1,10 @@
 // Structured rewrites of functions from 0894C294 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -99,11 +104,11 @@ GT_FUNCTION(0x0894D094u, func_0894D094, Void, (Game &game, Ptr<World> object, u3
 // Returns 1 when it did, else 0.
 GT_FUNCTION(0x0894D63Cu, func_0894D63C, Word, (Game &game, Ptr<World> object, u32 index)) {
     Frame frame(game, 0x10u);
-    if (signed_of(index) < s32_at(game, object + 8u)) {
-        const Ptr<Object_0894CF40_result> record = func_0894CF40(game, object, index);
+    if (signed_of(index) < signed_of(object->f8)) {
+        const Ptr<Object_08BDFFB0> record = func_0894CF40(game, object, index);
         if (record->f4 != 0u) {
             record->f8 = 0u;
-            const Ptr<Object_0894CF40_result> again = func_0894CF40(game, object, index);
+            const Ptr<Object_08BDFFB0> again = func_0894CF40(game, object, index);
             again->f4 = 0u;
             func_08959F1C(game, object, index);
             func_08958D50(game, object, index);
@@ -211,9 +216,9 @@ GT_FUNCTION(0x08952A5Cu, func_08952A5C, Void, (Game &game, Ptr<Car> object, Ptr<
 GT_FUNCTION(0x08955AD0u, func_08955AD0, Word, (Game &game, Ptr<Car> object, Ptr<Vector3> out, u32 index, float blend)) {
     Frame frame(game, 0x30u);
     const float weight = func_089559C4(game, object) + blend;
-    const Ptr<Object_089551B0_result> records = func_089551B0(game, object);
-    const Ptr<WheelContact> vector = func_0893C780(game, object, index);
-    const Ptr<Wheel> other = func_08955300(game, object, index);
+    const Ptr<Object_08955AD0_records> records = func_089551B0(game, object);
+    const Ptr<Object_08955AD0_vector> vector = func_0893C780(game, object, index);
+    const Ptr<Object_088A3EF0_result> other = func_08955300(game, object, index);
     const float rest = 1.0f - weight;
     out->x = weight * records->fC8[index].f0 + vector->f0 * rest;
     out->y = weight * records->fC8[index].f4 + rest * other->fBC;
@@ -245,8 +250,8 @@ GT_FUNCTION(0x08956930u, func_08956930, Void, (Game &game, Ptr<Car> object)) {
                 if (!start && value < float_of(0x3E19999Au)) {
                     float sum = 0.0f;
                     for (u32 index = 0u; index != 4u; ++index) {
-                        const Ptr<Wheel> entry = func_08955300(game, object, index);
-                        sum = sum + entry->load;
+                        const Ptr<Object_08956930_entry> entry = func_08955300(game, object, index);
+                        sum = sum + entry->f54;
                     }
                     flags = *flags_address;
                     start = sum == 0.0f;
@@ -288,7 +293,7 @@ GT_FUNCTION(0x08958974u, func_08958974, Void, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x20u);
     if (func_08958904(game, object) == 0u) return;
     const Ptr<CarState> state = object->state;
-    const Ptr<Object_0893EEC4_record> motion = address_of(state->f778);
+    const Ptr<Object_08958974_motion> motion = state + 0x778u;
     if (motion->f8 == 0u) {
         return;
     }

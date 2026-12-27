@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B2.hpp"
@@ -60,7 +63,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
 // (self, mode): mode 0 empties the slot self[record.index] of every record in the table at 0x08CDF80C and drops the node
 // at +0x80. Any other mode creates a node per record, plus one for the string at 0x08CB3374 kept at +0x80, and files
 // each in the map at +0x68 (the end marker is self+0x6C).
-GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, u32 self, u32 mode)) {
+GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> self, u32 mode)) {
     constexpr u32 kRecordTable = 0x08CDF80Cu;
     Frame frame(game, 0xB0u);
 
@@ -78,26 +81,26 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, u32 self, u32 mode)) 
                 if (next_name == 0u) break;
             }
         }
-        func_08A69D3C(game, word(game, self + 0x80u));
+        func_08A69D3C(game, self->f68.f4.f10.f4);
         return;
     }
 
-    const u32 map = self + 0x68u;
+    const Ptr<Object_08C345A8> map = address_of(self->f68);
     const u32 map_end = self + 0x6Cu;
     const u32 end_slot = frame.at(0x70u);
     put(game, end_slot, map_end);
-    u32 name = word(game, kRecordTable + 4u);
+    Ptr<u8> name = word(game, kRecordTable + 4u);
     if (name != 0u) {
         const u32 holder = frame.at(0x24u);
         const u32 key = frame.at(0x3Cu);
         u32 record = kRecordTable;
         do {
             func_08B85EB8(game, frame.at(0x28u), name, frame.at(0xFu));
-            const u32 created = func_08A69520(game, 0xCu);
+            const Ptr<Object_08A69798_1> created = func_08A69520(game, 0xCu);
             const u32 record_index = word(game, record);
-            put(game, created, 0u);
+            created->f0 = 0u;
             func_08B88F44(game, created + 4u, frame.at(0x28u));
-            put(game, created + 8u, record_index);
+            created->f8 = record_index;
             release_string_r2277(game, word(game, frame.at(0x28u)));
             const u32 slot = self + word(game, record) * 4u;
             func_08A69798(game, holder, created);
@@ -106,20 +109,20 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, u32 self, u32 mode)) 
 
             func_08B85EB8(game, frame.at(0x20u), word(game, record + 4u), frame.at(0xEu));
             func_08B88F44(game, key, frame.at(0x20u));
-            const u32 first_data = word(game, frame.at(0x20u));
+            const Ptr<u8> first_data = word(game, frame.at(0x20u));
             put(game, frame.at(0x40u), gt_game_crc32(game, 0u, first_data, word(game, first_data - 0xCu)));
             release_string_r2277(game, word(game, frame.at(0x20u)));
-            const u32 first_node = map_node_r2277(game, map, end_slot, key, frame.at(0x40u), frame.at(0x5Cu), frame.at(0x2Cu), frame.at(0x30u));
-            put(game, first_node + 0x18u, created);
+            const Ptr<Object_08AACE40_first_node> first_node = map_node_r2277(game, map, end_slot, key, frame.at(0x40u), frame.at(0x5Cu), frame.at(0x2Cu), frame.at(0x30u));
+            first_node->f18 = created;
             release_string_r2277(game, word(game, key));
 
             func_08B85EB8(game, frame.at(0x1Cu), word(game, record + 8u), frame.at(0xDu));
             func_08B88F44(game, key, frame.at(0x1Cu));
-            const u32 second_data = word(game, frame.at(0x1Cu));
+            const Ptr<u8> second_data = word(game, frame.at(0x1Cu));
             put(game, frame.at(0x40u), gt_game_crc32(game, 0u, second_data, word(game, second_data - 0xCu)));
             release_string_r2277(game, word(game, frame.at(0x1Cu)));
-            const u32 second_node = map_node_r2277(game, map, end_slot, key, frame.at(0x40u), frame.at(0x50u), frame.at(0x30u), frame.at(0x2Cu));
-            put(game, second_node + 0x18u, created);
+            const Ptr<Object_08AACE40_second_node> second_node = map_node_r2277(game, map, end_slot, key, frame.at(0x40u), frame.at(0x50u), frame.at(0x30u), frame.at(0x2Cu));
+            second_node->f18 = created;
             release_string_r2277(game, word(game, key));
 
             name = word(game, record + 0x10u);
@@ -128,23 +131,23 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, u32 self, u32 mode)) 
     }
 
     func_08B85EB8(game, frame.at(0x18u), 0x08CB3374u, frame.at(0xCu));
-    const u32 extra = func_08A69520(game, 0xCu);
-    put(game, extra, 0u);
+    const Ptr<Object_08AACE40_extra> extra = func_08A69520(game, 0xCu);
+    extra->f0 = 0u;
     func_08B88F44(game, extra + 4u, frame.at(0x18u));
-    put(game, extra + 8u, 0x1Au);
+    extra->f8 = 0x1Au;
     const u32 extra_name = word(game, frame.at(0x18u));
-    put(game, self + 0x80u, extra);
+    self->f68.f4.f10.f4 = extra;
     release_string_r2277(game, extra_name);
-    func_08A69638(game, word(game, self + 0x80u));
+    func_08A69638(game, self->f68.f4.f10.f4);
 
     const u32 extra_key = frame.at(0x34u);
     func_08B85EB8(game, frame.at(0x14u), 0x08CB3374u, frame.at(0xBu));
     func_08B88F44(game, extra_key, frame.at(0x14u));
-    const u32 extra_data = word(game, frame.at(0x14u));
+    const Ptr<u8> extra_data = word(game, frame.at(0x14u));
     put(game, frame.at(0x38u), gt_game_crc32(game, 0u, extra_data, word(game, extra_data - 0xCu)));
     release_string_r2277(game, word(game, frame.at(0x14u)));
-    const u32 extra_node = map_node_r2277(game, map, end_slot, extra_key, frame.at(0x38u), frame.at(0x44u), frame.at(0x2Cu), frame.at(0x30u));
-    put(game, extra_node + 0x18u, word(game, self + 0x80u));
+    const Ptr<Object_08AACE40_extra_node> extra_node = map_node_r2277(game, map, end_slot, extra_key, frame.at(0x38u), frame.at(0x44u), frame.at(0x2Cu), frame.at(0x30u));
+    extra_node->f18 = self->f68.f4.f10.f4;
     release_string_r2277(game, word(game, extra_key));
 }
 

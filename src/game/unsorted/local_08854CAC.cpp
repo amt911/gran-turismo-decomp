@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -67,106 +68,106 @@ u32 construct(Game &game, u32 self, u32 base, u32 vtable, u32 zero_high, u32 zer
 } // namespace
 
 // Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
-GT_FUNCTION(0x08854CACu, func_08854CAC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08854CACu, func_08854CAC, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, 0x08CBD238u, 0x18u, 0x14u, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x0886FA20u, func_0886FA20, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886FA20u, func_0886FA20, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF840u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x0886FBCCu, func_0886FBCC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886FBCCu, func_0886FBCC, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF868u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x0886FD78u, func_0886FD78, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886FD78u, func_0886FD78, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF890u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x0886FF24u, func_0886FF24, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886FF24u, func_0886FF24, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF8B8u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x0886FF5Cu, func_0886FF5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886FF5Cu, func_0886FF5C, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF8B8u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x088700D0u, func_088700D0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088700D0u, func_088700D0, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF8E0u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
-GT_FUNCTION(0x08870108u, func_08870108, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08870108u, func_08870108, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x0887E1E0u, 0x08CBF8E0u, 0x10u, 0x0Cu, false);
 }
 
 // The 0x0886AD04 family: vtable at +0, members at +0x74 / +0x70 zeroed; name and index go to the base constructor.
-GT_FUNCTION(0x0887E528u, func_0887E528, Word, (Game &game, u32 self, u32 name, u32 index)) {
+GT_FUNCTION(0x0887E528u, func_0887E528, Word, (Game &game, Ptr<Object_08854CAC> self, u32 name, u32 index)) {
     return construct(game, self, 0x0886AD04u, 0x08CC1020u, 0x74u, 0x70u, false, name, index);
 }
 
 // The 0x0886AD04 family: vtable at +0, members at +0x74 / +0x70 zeroed; name and index go to the base constructor.
-GT_FUNCTION(0x0887E560u, func_0887E560, Word, (Game &game, u32 self, u32 name, u32 index)) {
+GT_FUNCTION(0x0887E560u, func_0887E560, Word, (Game &game, Ptr<Object_08854CAC> self, u32 name, u32 index)) {
     return construct(game, self, 0x0886AD04u, 0x08CC0FE8u, 0x74u, 0x70u, false, name, index);
 }
 
 // The 0x0886AD04 family: vtable at +0, members at +0x74 / +0x70 zeroed; name and index go to the base constructor.
-GT_FUNCTION(0x0887E598u, func_0887E598, Word, (Game &game, u32 self, u32 name, u32 index)) {
+GT_FUNCTION(0x0887E598u, func_0887E598, Word, (Game &game, Ptr<Object_08854CAC> self, u32 name, u32 index)) {
     return construct(game, self, 0x0886AD04u, 0x08CC0FE8u, 0x74u, 0x70u, false, name, index);
 }
 
 // The 0x0886AD04 family: vtable at +0, members at +0x74 / +0x70 zeroed; name and index go to the base constructor.
-GT_FUNCTION(0x0887E788u, func_0887E788, Word, (Game &game, u32 self, u32 name, u32 index)) {
+GT_FUNCTION(0x0887E788u, func_0887E788, Word, (Game &game, Ptr<Object_08854CAC> self, u32 name, u32 index)) {
     return construct(game, self, 0x0886AD04u, 0x08CC1058u, 0x74u, 0x70u, false, name, index);
 }
 
 // The 0x0886AD04 family: vtable at +0, members at +0x74 / +0x70 zeroed; name and index go to the base constructor.
-GT_FUNCTION(0x0887E8B8u, func_0887E8B8, Word, (Game &game, u32 self, u32 name, u32 index)) {
+GT_FUNCTION(0x0887E8B8u, func_0887E8B8, Word, (Game &game, Ptr<Object_08854CAC> self, u32 name, u32 index)) {
     return construct(game, self, 0x0886AD04u, 0x08CC1090u, 0x74u, 0x70u, false, name, index);
 }
 
 // A bigger object, members at +0x1FC / +0x1E0 zeroed; base constructor func_08926D60.
-GT_FUNCTION(0x0891C5DCu, func_0891C5DC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0891C5DCu, func_0891C5DC, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08926D60u, 0x08CC5D18u, 0x1FCu, 0x1E0u, false);
 }
 
 // The +0x18 member is a byte (sb), +0x14 a word; base constructor func_08A76ACC.
-GT_FUNCTION(0x08991634u, func_08991634, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08991634u, func_08991634, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, 0x08CCC620u, 0x18u, 0x14u, true);
 }
 
 // Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
-GT_FUNCTION(0x089FD9B0u, func_089FD9B0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089FD9B0u, func_089FD9B0, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, 0x08CB8D28u, 0x18u, 0x14u, false);
 }
 
 // func_08991634 with other constants: +0x24 member is a byte, +0x20 a word; argument goes to func_089E4AEC.
-GT_FUNCTION(0x08A124FCu, func_08A124FC, Word, (Game &game, u32 self, u32 argument)) {
+GT_FUNCTION(0x08A124FCu, func_08A124FC, Word, (Game &game, Ptr<Object_08854CAC> self, u32 argument)) {
     return construct(game, self, 0x089E4AECu, 0x08CD03E0u, 0x24u, 0x20u, true, argument);
 }
 
 // Constructs the object: base constructor func_08A76ACC, vtable at +0, members +0x18 and +0x14 zeroed.
-GT_FUNCTION(0x08A31848u, func_08A31848, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A31848u, func_08A31848, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     return construct(game, self, 0x08A76ACCu, 0x08CD14C0u, 0x18u, 0x14u, false);
 }
 
 // The holder's string (word at +0 with its length at -0xC) is scanned backwards from min(bound, length - 1).
 // func_08B79998(object, the byte, argument) answers 0 for the character looked for, and the position found is returned.
 // A zero-length string or no match answers -1.
-GT_FUNCTION(0x08C7366Cu, func_08C7366C, Word, (Game &game, u32 self, u32 object, u32 bound, u32 argument)) {
+GT_FUNCTION(0x08C7366Cu, func_08C7366C, Word, (Game &game, u32 self, Ptr<u8> object, u32 bound, u32 argument)) {
     return find_byte_backward(game, self, object, bound, argument, false, true);
 }
 
 // Scans the byte base at word(self) backwards from min(start, count - 1), where the count is at base - 0xC.
 // func_08B79998(value, byte, context) returning non-zero yields that index; a zero count or null context answers -1.
 // The base pointer is re-read from the object every step.
-GT_FUNCTION(0x08C73B40u, func_08C73B40, Word, (Game &game, u32 self, u32 value, u32 start, u32 context)) {
+GT_FUNCTION(0x08C73B40u, func_08C73B40, Word, (Game &game, u32 self, Ptr<u8> value, u32 start, u32 context)) {
     return find_byte_backward(game, self, value, start, context, true, false);
 }
 

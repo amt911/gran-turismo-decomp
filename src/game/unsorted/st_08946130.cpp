@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 08946130 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -79,8 +81,8 @@ GT_FUNCTION(0x089481FCu, func_089481FC, Float, (Game &game, Ptr<Car> object)) {
     if (magnitude < 0.0f) magnitude = -magnitude;
 
     const u32 side = 0.0f < state->f520 ? 1u : 0u;
-    const Ptr<Wheel> wheel = func_08955300(game, object, side);
-    const Ptr<Object_0894268C_result> target = func_0894268C(game, table, side, wheel->fE9);
+    const Ptr<Object_089481FC_wheel> wheel = func_08955300(game, object, side);
+    const Ptr<Object_089481FC_target> target = func_0894268C(game, table, side, wheel->fE9);
     float slip = state->f520 * 1.5f;
     if (slip < 0.0f) slip = -slip;
     const float curve = func_089467AC(game, address_of(target->f6C), slip);

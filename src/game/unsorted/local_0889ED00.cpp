@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/089F.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/08C0.hpp"
+#include "gt/types/08C1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
@@ -60,51 +69,52 @@ u32 release_counted(Game &game, u32 counted) {
 // func_08B28BE0(m), func_08B64654(m); else m[0x2C] is decremented and, when it reaches 0, a pending pair (m[0x34], m[0x38]) is taken out (both cleared) and func_08B34C1C(m) runs when the byte m[0x30] is set; func_08B34B24(m); the taken pair's slot 8 / slot 0 (when not null) run. Then the counted blocks self[0x20], self[0x18], self[0x10] and self[8] are released (release_counted), self[0] = 0x08CC24F0 and
 // the tail call func_08B64654(self).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> self)) {
     const Frame original_frame(game, 0x20u);
-    put(game, self, 0x08CC2420u);
-    const u32 listener = word(game, self + 0x34u);
+    self->f0 = 0x08CC2420u;
+    const Ptr<Object_0889ED00_listener> listener = self->f30.f4;
     if (listener != 0u) {
-        call_pointer(game, word(game, word(game, listener) + 0u), {listener, word(game, self + 0x30u)});
-        put(game, self + 0x34u, 0u);
-        put(game, self + 0x30u, 0u);
+        call_pointer(game, *listener->f0, {listener, self->f30.f0});
+        self->f30.f4 = 0u;
+        self->f30.f0 = 0u;
     }
-    func_0889A4F0(game, self + 0x28u);
-    const u32 record = word(game, self + 0x24u);
-    func_08B34888(game, record);
-    if (word(game, record + 0x2Cu) == 0u) {
-        func_08B34B24(game, record);
-        const u32 pending = word(game, record + 0x38u);
+    func_0889A4F0(game, address_of(self->f28));
+    const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->f24.f0);
+    func_08B34888(game, address_of(record->f0));
+    if (record->f0.f2C.f0 == 0u) {
+        func_08B34B24(game, address_of(record->f0));
+        const Ptr<Object_0889ED00_pending> pending = record->f0.f2C.f8.f4;
         if (pending != 0u) {
-            call_pointer(game, word(game, word(game, pending) + 0u), {pending, word(game, record + 0x34u)});
-            put(game, record + 0x38u, 0u);
-            put(game, record + 0x34u, 0u);
+            call_pointer(game, *pending->f0, {pending, record->f0.f2C.f8.f0});
+            record->f0.f2C.f8.f4 = 0u;
+            record->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         func_08B64654(game, record);
     } else {
-        const u32 remaining = word(game, record + 0x2Cu) - 1u;
-        put(game, record + 0x2Cu, remaining);
-        u32 first = 0u, second = 0u;
-        if (word(game, record + 0x2Cu) == 0u) {
-            const u32 pair = word(game, record + 0x34u);
+        const u32 remaining = record->f0.f2C.f0 - 1u;
+        record->f0.f2C.f0 = remaining;
+        Ptr<Object_0889ED00_first> first = 0u;
+        Ptr<Object_0889ED00_pending> second = 0u;
+        if (record->f0.f2C.f0 == 0u) {
+            const Ptr<Object_0889ED00_first> pair = record->f0.f2C.f8.f0;
             if (pair != 0u) {
-                second = word(game, record + 0x38u);
+                second = record->f0.f2C.f8.f4;
                 first = pair;
-                put(game, record + 0x34u, 0u);
-                put(game, record + 0x38u, 0u);
+                record->f0.f2C.f8.f0 = 0u;
+                record->f0.f2C.f8.f4 = 0u;
             }
-            if (u8_at(game, record + 0x30u) != 0u) (void)func_08B34C1C(game, record);
+            if (u8_at(game, record + 0x30u) != 0u) (void)func_08B34C1C(game, address_of(record->f0));
         }
-        func_08B34B24(game, record);
-        if (first != 0u) (void)call_pointer(game, word(game, word(game, first) + 8u), {first});
-        if (second != 0u) (void)call_pointer(game, word(game, word(game, second) + 0u), {second, first});
+        func_08B34B24(game, address_of(record->f0));
+        if (first != 0u) (void)call_pointer(game, first->f0->f8, {first});
+        if (second != 0u) (void)call_pointer(game, *second->f0, {second, first});
     }
     for (const u32 offset : {0x20u, 0x18u, 0x10u, 8u}) {
-        const u32 counted = word(game, self + offset);
+        const Ptr<Object_0889ED00_counted> counted = word(game, self + offset);
         if (counted != 0u) release_counted(game, counted);
     }
-    put(game, self, 0x08CC24F0u);
+    self->f0 = 0x08CC24F0u;
     func_08B64654(game, self);
 }
 
@@ -112,11 +122,11 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, u32 self)) {
 // then for every i below n the descriptor {0x08CCDE38, the empty string data, -1, v[0] + 48 i} goes to the slot 8 of target's vtable (target, descriptor) and is released. n <= 0: v is made one element long (count below 2: func_08BE6708(v, end, 1 - count, t); else func_08BE5A78(v, begin + 0x30, end)) and func_08975314(descriptor with v[0], target, v[0]) runs once, then the descriptor is released.
 // v0 is what the last release leaves: 0x08D74FD0 (loop) / 0x08CCD990 (single) for the empty string, else the last call's.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, Ptr<Object_08BED9A0> self, Ptr<Object_08970758_1> target)) {
     Frame frame(game, 0xB0u);
-    const u32 n = word(game, self + 8u);
+    const u32 n = self->f8;
     if (signed_of(n) > 0) {
-        const u32 vec = word(game, self + 0xCu);
+        const Ptr<Object_08BE5A78> vec = self->fC;
         const u32 temp = frame.at(0x44u);
         func_089D76A8(game, temp);
         put(game, temp, 0x08CCDE00u);
@@ -124,26 +134,26 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, u32 self, u32 target)
         put(game, frame.at(0x68u), 0u);
         put(game, frame.at(0x6Cu), 0u);
         put(game, frame.at(0x70u), 0u);
-        const u32 end = word(game, vec + 4u);
-        const u32 begin = word(game, vec);
+        const Ptr<Object_08BE5F04_1> end = pointer_cast<Object_08BE5F04_1>(vec->f4);
+        const Ptr<Object_0897434C> begin = pointer_cast<Object_0897434C>(vec->f0);
         const u32 count = element_count(begin, end, 4u, true);
         if (n < count) {
-            func_08BE5A78(game, vec, begin + n * 0x30u, end);
+            func_08BE5A78(game, vec, address_of(begin->f0[n]), end);
         } else {
-            func_08BE6708(game, vec, end, n - count, temp);
+            func_08BE6708(game, vec, pointer_cast<Object_08BE5F04>(end), n - count, temp);
         }
         put(game, temp, 0x08CCDE00u);
         func_089D6684(game, temp);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
-            const u32 vtable = word(game, target);
-            descriptor_init(game, desc, 0x08CCDE38u, word(game, word(game, self + 0xCu)) + 0x30u * i);
-            call_pointer(game, word(game, vtable + 8u), {target, desc, vtable});
+            const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
+            descriptor_init(game, desc, 0x08CCDE38u, self->fC->f0 + 0x30u * i);
+            call_pointer(game, vtable->f8, {target, desc, vtable});
             descriptor_release(game, desc, 0x08D74FD0u, frame.at(1u));
         }
         return;
     }
-    const u32 vec = word(game, self + 0xCu);
+    const Ptr<Object_08BE5A78> vec = self->fC;
     const u32 temp = frame.at(0x14u);
     func_089D76A8(game, temp);
     put(game, temp, 0x08CCDE00u);
@@ -151,18 +161,18 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, u32 self, u32 target)
     put(game, frame.at(0x38u), 0u);
     put(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x40u), 0u);
-    const u32 end = word(game, vec + 4u);
-    const u32 begin = word(game, vec);
+    const Ptr<Object_08BE5F04_1> end = pointer_cast<Object_08BE5F04_1>(vec->f4);
+    const Ptr<Object_0897434C> begin = pointer_cast<Object_0897434C>(vec->f0);
     const u32 count = element_count(begin, end, 4u, true);
     if (count >= 2u) {
-        func_08BE5A78(game, vec, begin + 0x30u, end);
+        func_08BE5A78(game, vec, address_of(begin->f0[1u]), end);
     } else {
-        func_08BE6708(game, vec, end, 1u - count, temp);
+        func_08BE6708(game, vec, pointer_cast<Object_08BE5F04>(end), 1u - count, temp);
     }
     put(game, temp, 0x08CCDE00u);
     func_089D6684(game, temp);
     const u32 desc = frame.at(4u);
-    const u32 first = word(game, word(game, self + 0xCu));
+    const Ptr<Object_0897434C> first = pointer_cast<Object_0897434C>(self->fC->f0);
     descriptor_init(game, desc, 0x08CCDE38u, first);
     func_08975314(game, desc, target);
     descriptor_release(game, desc, 0x08CCD990u, frame.at(0u));
@@ -171,23 +181,23 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, u32 self, u32 target)
 // func_08C0D538(self, target): the same with elements of 0x40 bytes (count = (end - begin) >> 6): the default element t has the vtable 0x08CCFC90 and two sub-objects at t + 0x20 / t + 0x30 (func_089FA09C each; destroyed after the resize by func_089F9B74 in reverse order),
 // the erase is func_08BE5CB8(v, begin + 64 n, end), the append func_08BE8700(v, end, n - count, t), the descriptor vtable 0x08CCFCE0, the element pointer v[0] + 64 i, and for n <= 0 the single call is func_089F8B2C(descriptor, target, v[0]) after v is made one element long (func_08BE8700(v, end, 1 - count, t) when it had fewer than 2, else func_08BE5CB8(v, begin + 0x40, end)).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> self, Ptr<Object_08970758_1> target)) {
     Frame frame(game, 0xD0u);
-    const u32 n = word(game, self + 8u);
+    const u32 n = self->f8;
     if (signed_of(n) > 0) {
-        const u32 vec = word(game, self + 0xCu);
+        const Ptr<Object_08BE5A78> vec = self->fC;
         const u32 temp = frame.at(0x54u);
         func_089D76A8(game, temp);
         put(game, temp, 0x08CCFC90u);
         func_089FA09C(game, frame.at(0x74u));
         func_089FA09C(game, frame.at(0x84u));
-        const u32 end = word(game, vec + 4u);
-        const u32 begin = word(game, vec);
+        const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vec->f4);
+        const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vec->f0);
         const u32 count = element_count(begin, end, 6u, false);
         if (n < count) {
-            func_08BE5CB8(game, vec, begin + (n << 6u), end);
+            func_08BE5CB8(game, vec, begin + (n << 6u), pointer_cast<Object_08BE5CB8_2>(end));
         } else {
-            func_08BE8700(game, vec, end, n - count, temp);
+            func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), n - count, temp);
         }
         put(game, temp, 0x08CCFC90u);
         func_089F9B74(game, frame.at(0x84u));
@@ -195,33 +205,33 @@ GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, u32 self, u32 target)
         func_089D6684(game, temp);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
-            const u32 vtable = word(game, target);
-            descriptor_init(game, desc, 0x08CCFCE0u, word(game, word(game, self + 0xCu)) + (i << 6u));
-            call_pointer(game, word(game, vtable + 8u), {target, desc, vtable});
+            const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
+            descriptor_init(game, desc, 0x08CCFCE0u, self->fC->f0 + (i << 6u));
+            call_pointer(game, vtable->f8, {target, desc, vtable});
             descriptor_release(game, desc, 0x08D74FD0u, frame.at(1u));
         }
         return;
     }
-    const u32 vec = word(game, self + 0xCu);
+    const Ptr<Object_08BE5A78> vec = self->fC;
     const u32 temp = frame.at(0x14u);
     func_089D76A8(game, temp);
     put(game, temp, 0x08CCFC90u);
     func_089FA09C(game, frame.at(0x34u));
     func_089FA09C(game, frame.at(0x44u));
-    const u32 end = word(game, vec + 4u);
-    const u32 begin = word(game, vec);
+    const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vec->f4);
+    const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vec->f0);
     const u32 count = element_count(begin, end, 6u, false);
     if (count >= 2u) {
-        func_08BE5CB8(game, vec, begin + 0x40u, end);
+        func_08BE5CB8(game, vec, begin + 0x40u, pointer_cast<Object_08BE5CB8_2>(end));
     } else {
-        func_08BE8700(game, vec, end, 1u - count, temp);
+        func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), 1u - count, temp);
     }
     put(game, temp, 0x08CCFC90u);
     func_089F9B74(game, frame.at(0x44u));
     func_089F9B74(game, frame.at(0x34u));
     func_089D6684(game, temp);
     const u32 desc = frame.at(4u);
-    const u32 first = word(game, word(game, self + 0xCu));
+    const Ptr<Object_08BE5988> first = pointer_cast<Object_08BE5988>(self->fC->f0);
     descriptor_init(game, desc, 0x08CCFCE0u, first);
     func_089F8B2C(game, desc, target);
     descriptor_release(game, desc, 0x08CCD990u, frame.at(0u));
@@ -230,61 +240,61 @@ GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, u32 self, u32 target)
 // func_08C11D08(self, target): the same with elements of 0x60 bytes (count = ((end - begin) >> 5) * 0xAAAAAAAB): the default element t has the vtable 0x08CCFF88, t[0x30] = t[0x50] = -1 and 1.0f at t + 0x20 / 0x24 / 0x28 / 0x2C / 0x40 / 0x44 / 0x48 / 0x4C, the erase is func_08BE6244(v, begin + 96 n, end), the append func_08BE7DCC(v, end, n - count, t),
 // the descriptor vtable 0x08CCFFC0 with element v[0] + 96 i, and for n <= 0 the single call is func_08A05D3C(descriptor, target, v[0]).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-GT_FUNCTION(0x08C11D08u, func_08C11D08, Void, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08C11D08u, func_08C11D08, Void, (Game &game, Ptr<Object_08C11D08> self, Ptr<Object_08970758_1> target)) {
     Frame frame(game, 0x110u);
-    const auto fill_default = [&](u32 temp) {
+    const auto fill_default = [&](Ptr<Object_089D76A8> temp) {
         func_089D76A8(game, temp);
-        put_float(game, temp + 0x40u, 1.0f);
-        put(game, temp, 0x08CCFF88u);
-        put(game, temp + 0x50u, 0xFFFFFFFFu);
-        put(game, temp + 0x30u, 0xFFFFFFFFu);
-        put_float(game, temp + 0x2Cu, 1.0f);
-        put_float(game, temp + 0x28u, 1.0f);
-        put_float(game, temp + 0x24u, 1.0f);
-        put_float(game, temp + 0x20u, 1.0f);
-        put_float(game, temp + 0x4Cu, 1.0f);
-        put_float(game, temp + 0x48u, 1.0f);
-        put_float(game, temp + 0x44u, 1.0f);
+        temp->f0[0u].f40 = 1.0f;
+        temp->f0[0u].f0 = 0x08CCFF88u;
+        temp->f0[0u].f50 = 0xFFFFFFFFu;
+        temp->f0[0u].f30 = 0xFFFFFFFFu;
+        temp->f0[0u].f2C = 1.0f;
+        temp->f0[0u].f28 = 1.0f;
+        temp->f0[0u].f24 = 1.0f;
+        temp->f0[0u].f20 = 1.0f;
+        temp->f0[0u].f4C = 1.0f;
+        temp->f0[0u].f48 = 1.0f;
+        temp->f0[0u].f44 = 1.0f;
     };
-    const u32 n = word(game, self + 8u);
+    const u32 n = self->f8;
     if (signed_of(n) > 0) {
-        const u32 vec = word(game, self + 0xCu);
+        const Ptr<Object_08BE6244> vec = self->fC;
         const u32 temp = frame.at(0x80u);
         fill_default(temp);
-        const u32 end = word(game, vec + 4u);
-        const u32 begin = word(game, vec);
+        const Ptr<Object_08BE7730_1> end = vec->f4;
+        const Ptr<Object_08BE7730> begin = vec->f0;
         const u32 count = element_count(begin, end, 5u, true);
         if (n < count) {
             func_08BE6244(game, vec, begin + n * 0x60u, end);
         } else {
-            func_08BE7DCC(game, vec, end, n - count, temp);
+            func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), n - count, temp);
         }
         put(game, temp, 0x08CCFF88u);
         func_089D6684(game, temp);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
-            const u32 vtable = word(game, target);
-            descriptor_init(game, desc, 0x08CCFFC0u, word(game, word(game, self + 0xCu)) + 0x60u * i);
-            call_pointer(game, word(game, vtable + 8u), {target, desc, vtable});
+            const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
+            descriptor_init(game, desc, 0x08CCFFC0u, self->fC->f0 + 0x60u * i);
+            call_pointer(game, vtable->f8, {target, desc, vtable});
             descriptor_release(game, desc, 0x08D74FD0u, frame.at(1u));
         }
         return;
     }
-    const u32 vec = word(game, self + 0xCu);
+    const Ptr<Object_08BE6244> vec = self->fC;
     const u32 temp = frame.at(0x20u);
     fill_default(temp);
-    const u32 end = word(game, vec + 4u);
-    const u32 begin = word(game, vec);
+    const Ptr<Object_08BE7730_1> end = vec->f4;
+    const Ptr<Object_08BE7730> begin = vec->f0;
     const u32 count = element_count(begin, end, 5u, true);
     if (count >= 2u) {
         func_08BE6244(game, vec, begin + 0x60u, end);
     } else {
-        func_08BE7DCC(game, vec, end, 1u - count, temp);
+        func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), 1u - count, temp);
     }
     put(game, temp, 0x08CCFF88u);
     func_089D6684(game, temp);
     const u32 desc = frame.at(4u);
-    const u32 first = word(game, word(game, self + 0xCu));
+    const Ptr<Object_08BE7730> first = self->fC->f0;
     descriptor_init(game, desc, 0x08CCFFC0u, first);
     func_08A05D3C(game, desc, target);
     descriptor_release(game, desc, 0x08CCD990u, frame.at(0u));

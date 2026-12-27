@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -25,7 +26,7 @@ GT_FUNCTION(0x089BFEF0u, MMovieFace_getStartPts, Word, (Game &game, u32 a0, u32 
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);
+        const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);
         const u64 value = func_089BF1B0(game, object);
         func_08A83160(game, frame.at(4u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
         {

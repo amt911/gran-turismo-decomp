@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/08A8.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -14,18 +16,18 @@ namespace gt::game {
 using namespace structured;
 
 // Stores the byte `value` at +0x198 of the current record (0x180 bytes each; the signed index is at +8 of the table).
-GT_FUNCTION(0x088A63F4u, CarParameter_set_quicktune_chassis_performance, Void, (Game &game, u32 self, u32 value)) {
-    const u32 table = word(game, self);
-    const u32 index = static_cast<u32>(s8_at(game, table + 8u));
-    const u32 record = table + (index << 9) - (index << 7);
-    put8(game, record + 0x198u, value);
+GT_FUNCTION(0x088A63F4u, CarParameter_set_quicktune_chassis_performance, Void, (Game &game, Ptr<Object_088A63F4> self, u32 value)) {
+    const Ptr<Object_088A63F4_table> table = self->f0;
+    const u32 index = static_cast<u32>(table->f8);
+    const Ptr<Object_088A63F4_record> record = table + (index << 9) - (index << 7);
+    record->f198 = value;
 }
 
 // Calls 0x08A7A3D4(self, source); when source is set, copies its float at +0x14 to self's +0x14.
-GT_FUNCTION(0x08A879A8u, func_08A879A8, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A879A8u, func_08A879A8, Void, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A879A8_1> source)) {
     Frame frame(game, 0x10u);
-    func_08A7A3D4(game, self, source);
-    if (source != 0u) put_float(game, self + 0x14u, float_at(game, source + 0x14u));
+    func_08A7A3D4(game, pointer_cast<Object_08A7A3D4>(self), pointer_cast<Object_0896E9F4_1>(source));
+    if (source != 0u) self->f14 = source->f14;
 }
 
 // Fills a local through virtual +8, takes a float from virtual +0x20 and passes both to 0x08AF4918.

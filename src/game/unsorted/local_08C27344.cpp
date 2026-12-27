@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -39,12 +40,12 @@ void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u
 } // namespace
 
 // Makes the paired object with table 0x08CD3F18 and gives it to `self`; `first` and `second` point at two words each.
-GT_FUNCTION(0x08C27344u, func_08C27344, Void, (Game &game, u32 self, u32 text, u32 first, u32 second)) {
+GT_FUNCTION(0x08C27344u, func_08C27344, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> text, u32 first, u32 second)) {
     make_paired_object(game, self, text, first, second, 0x08CD3F18u);
 }
 
 // Makes the paired object with table 0x08CD3DB0 and gives it to `self`; `first` and `second` point at two words each.
-GT_FUNCTION(0x08C27B50u, func_08C27B50, Void, (Game &game, u32 self, u32 text, u32 first, u32 second)) {
+GT_FUNCTION(0x08C27B50u, func_08C27B50, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> text, u32 first, u32 second)) {
     make_paired_object(game, self, text, first, second, 0x08CD3DB0u);
 }
 

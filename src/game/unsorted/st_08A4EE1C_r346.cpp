@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4EE1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -16,33 +18,33 @@ using namespace structured;
 
 // Per-frame update of a row object (a0) for the two-word kind descriptor a1, with flag byte a2: advances the row at +0x90 and,
 // for ordinary kinds, appends a 16-byte entry to the list at +0x98. Returns 1 only when that entry did not fit and the mode is not 0x200.
-GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, u32 self, u32 info, u32 a2)) {
+GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x40u);
-    const float extra_width = float_at(game, self + 0x64u);
-    const u32 kind = u16_at(game, info);
+    const float extra_width = self->f64;
+    const u32 kind = info->f0;
 
     if (kind == 10u) {
-        if (float_at(game, self + 0x28u) != 0.0f) {
+        if (self->f28 != 0.0f) {
             func_08A4EE08(game, self, flag);
         } else {
-            const float step = psp_mul(psp_mul(float_at(game, self + 0x68u) + 14.0f, float_at(game, self + 0x24u)), 0.5f);
+            const float step = psp_mul(psp_mul(self->f68 + 14.0f, self->f24), 0.5f);
             func_08A4CF24(game, self, step);
         }
         return 0u;
     }
 
     if (kind == 0x20u || kind == 0x3000u) {
-        const u32 mode = word(game, self + 0x58u);
+        const u32 mode = self->f58;
         if ((mode & 0x300u) == 0x200u) {
-            const u32 row_kind = u16_at(game, self + 0x90u);
-            if (row_kind != 0u && row_kind != 10u && float_at(game, self + 0x28u) == 0.0f) {
+            const u32 row_kind = self->f90.f0;
+            if (row_kind != 0u && row_kind != 10u && self->f28 == 0.0f) {
                 return 0u;
             }
         }
         const float advance = kind == 0x20u && (mode & 0x400u) != 0u ? 5.6f : 14.0f;
-        const float step = psp_mul(advance + extra_width, float_at(game, self + 0x20u));
-        if (func_08A4CEDC(game, self, step) != 0u) {
+        const float step = psp_mul(advance + extra_width, self->f20);
+        if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
             func_08A4E6F4(game, self, 0u, flag);
         } else {
             func_08A4EE08(game, self, flag);
@@ -51,24 +53,24 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, u32 self, u32 info, u
     }
 
     if (kind == 0xB6u || kind == 0xA0u) {
-        const float advance = (word(game, self + 0x58u) & 0x400u) != 0u ? 5.6f : 14.0f;
-        const float step = psp_mul(advance + extra_width, float_at(game, self + 0x20u));
-        if (func_08A4CEDC(game, self, step) == 0u) func_08A4E6F4(game, self, 1u, flag);
+        const float advance = (self->f58 & 0x400u) != 0u ? 5.6f : 14.0f;
+        const float step = psp_mul(advance + extra_width, self->f20);
+        if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) == 0u) func_08A4E6F4(game, self, 1u, flag);
         return 0u;
     }
 
     // Every other kind: look the row and the descriptor up in the character tables to decide whether to reset the row.
-    const u32 row = self + 0x90u;
-    if ((word(game, self + 0x58u) & 0x300u) == 0x200u && u16_at(game, row) != 0u) {
+    const Ptr<Object_08A4EE1C_row> row = address_of(self->f90);
+    if ((self->f58 & 0x300u) == 0x200u && row->f0 != 0u) {
         bool reset = false;
-        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, row) == 0u && u16_at(game, row + 4u) != 0u) {
-            reset = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, info) != 0u || u16_at(game, info + 4u) == 0u;
+        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(row->f0)) == 0u && row->f4 != 0u) {
+            reset = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u || info->f4 == 0u;
         } else {
-            const u32 found = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, info);
-            if (found == 0u && u16_at(game, info + 4u) != 0u) {
-                put(game, self + 0xA0u, 0u);
+            const u32 found = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0));
+            if (found == 0u && info->f4 != 0u) {
+                self->fA0 = 0.0f;
             } else {
-                reset = func_08C1CCD0(game, 0x08CDF4F0u, 0x08CDF56Cu, row) != 0u;
+                reset = func_08C1CCD0(game, 0x08CDF4F0u, 0x08CDF56Cu, address_of(row->f0)) != 0u;
             }
         }
         if (reset) func_08A4E6F4(game, self, 0u, flag);
@@ -79,30 +81,30 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, u32 self, u32 info, u
     float across = 0.0f;
     float width = 0.0f;
     float advance = 0.0f;
-    if (u16_at(game, info + 4u) == 2u && word(game, self + 0xA4u) != 0u) {
+    if (info->f4 == 2u && self->fA4 != 0u) {
         across = 13.6f;
         along = 0.7f;
-        const u32 record = func_08A4DC8C(game, word(game, self + 0xA4u), u16_at(game, info));
-        advance = static_cast<float>(s16_at(game, record + 6u)) * 0.7f;
+        const Ptr<Object_08A4EE1C_record> record = func_08A4DC8C(game, self->fA4, info->f0);
+        advance = static_cast<float>(record->f6) * 0.7f;
         width = advance;
     } else {
-        const u32 font = word(game, self + 0x78u);
-        func_08A50634(game, font, info, frame.at(0u), frame.at(4u));
-        const u32 record = func_08A50288(game, font, info);
+        const Ptr<Object_08A50288> font = self->f78;
+        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), frame.at(0u), frame.at(4u));
+        const Ptr<Object_08A4EE1C_record_v2> record = func_08A50288(game, font, info);
         const float scale = 14.0f / static_cast<float>(s32_at(game, frame.at(4u)));
-        const float record_advance = psp_mul(static_cast<float>(s16_at(game, record + 4u)), 0.015625f);
-        along = psp_mul(scale, static_cast<float>(s8_at(game, record)));
+        const float record_advance = psp_mul(static_cast<float>(record->f4), 0.015625f);
+        along = psp_mul(scale, static_cast<float>(record->f0));
         advance = psp_mul(scale, record_advance);
-        across = psp_mul(scale, static_cast<float>(s8_at(game, record + 1u)));
-        width = psp_mul(scale, static_cast<float>(s8_at(game, record + 2u)));
+        across = psp_mul(scale, static_cast<float>(record->f1));
+        width = psp_mul(scale, static_cast<float>(record->f2));
     }
 
     // With mode 0x400 an ASCII digit without mode 0x800 is centred in a full cell; without 0x400 everything is,
     // except a digit with mode 0x800.
-    const u32 mode = word(game, self + 0x58u);
+    const u32 mode = self->f58;
     const bool high = (mode & 0x400u) != 0u;
     const bool top = (mode & 0x800u) != 0u;
-    const bool digit = u16_at(game, info) - 0x30u < 10u;
+    const bool digit = info->f0 - 0x30u < 10u;
     float cell;
     if (digit ? !top : !high) {
         along = psp_mul(14.0f - width, 0.5f);
@@ -110,63 +112,63 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, u32 self, u32 info, u
     } else {
         cell = advance + extra_width;
     }
-    const float scale_x = float_at(game, self + 0x20u);
-    const float limit = (float_at(game, self + 0x50u) - float_at(game, self + 0x48u)) - psp_mul(scale_x, 14.0f);
+    const float scale_x = self->f20;
+    const float limit = (self->f50 - self->f48) - psp_mul(scale_x, 14.0f);
     const float step = psp_mul(cell, scale_x);
-    const float next_x = step + float_at(game, self + 0x28u);
+    const float next_x = step + self->f28;
     if (limit <= next_x && (mode & 0x300u) == 0x200u) {
-        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, info) != 0u) {
+        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
-            put(game, frame.at(4u), word(game, self + 0x70u));
+            put(game, frame.at(4u), self->f70);
             if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, frame.at(4u)) != 0u) {
                 func_08A4E6F4(game, self, 1u, flag);
             }
         }
     }
 
-    s32 count = s32_at(game, self + 0x9Cu);
+    s32 count = signed_of(self->f9C);
     if (count >= 0x100) {
         func_08A4E6F4(game, self, 0u, flag);
-        count = s32_at(game, self + 0x9Cu);
+        count = signed_of(self->f9C);
     }
-    const float x = float_at(game, self + 0x28u) + psp_mul(along, float_at(game, self + 0x20u));
-    const u32 entry = word(game, self + 0x98u) + static_cast<u32>(count) * 16u;
-    put(game, self + 0x9Cu, static_cast<u32>(count) + 1u);
-    put_float(game, entry, x);
-    const float scale_y = float_at(game, self + 0x24u);
-    put_float(game, entry + 4u, float_at(game, self + 0x2Cu) - psp_mul(across, scale_y));
-    put(game, entry + 8u, unaligned_word(game, info));
-    put16(game, entry + 0xCu, u16_at(game, info + 4u));
-    if (func_08A4CEDC(game, self, step) != 0u) {
+    const float x = self->f28 + psp_mul(along, self->f20);
+    const Ptr<Object_08A4EE1C_entry> entry = self->f98 + static_cast<u32>(count) * 16u;
+    self->f9C = static_cast<u32>(count) + 1u;
+    entry->f0 = x;
+    const float scale_y = self->f24;
+    entry->f4 = self->f2C - psp_mul(across, scale_y);
+    entry->f8 = unaligned_word(game, info);
+    entry->fC = info->f4;
+    if (func_08A4CEDC(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {
         return 0u;
     }
     func_08A4E6F4(game, self, 1u, flag);
-    return (word(game, self + 0x58u) & 0x300u) != 0x200u ? 1u : 0u;
+    return (self->f58 & 0x300u) != 0x200u ? 1u : 0u;
 }
 
 // When the 4-byte range `range` (begin +0, end +4, capacity +8) holds exactly one element, appends a second one:
 // tail-calls 0x08C25730(range, end, begin) at capacity, else calls 0x08A6972C on the old element if end is set and
 // advances end. v0 is the count when it is not one.
-GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, u32 range)) {
-    const u32 begin = word(game, range);
-    u32 tail_end = 0u;
+GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> range)) {
+    const Ptr<Object_08808608> begin = range->f0;
+    Ptr<Object_08808608> tail_end = 0u;
     {
         Frame frame(game, 0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        u32 end = word(game, range + 4u);
+        u32 end = range->f4;
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 2);
         if (count != 1u) {
             return;
         }
-        const u32 capacity = word(game, range + 8u);
+        const u32 capacity = range->f8;
         if (end != capacity) {
             if (end != 0u) {
                 func_08A6972C(game, end, begin);
-                end = word(game, range + 4u);
+                end = range->f4;
             }
             end += 4u;
-            put(game, range + 4u, end);
+            range->f4 = end;
             return;
         }
         tail_end = end;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0882C2A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,10 +16,12 @@ using namespace structured;
 
 // Set-up of the object in argument 0: it asks its virtual at table +0x108 to fill a temporary string, replaces the weak
 // reference at +0x38 with a new object and registers its handlers by name (some names with a pair of handlers).
-GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> self)) {
     u32 result = 0u;
     struct Registration {
-        u32 name, handler, second_handler;  // second_handler 0: the name has one handler only
+        u32 name;
+        u32 handler;
+        u32 second_handler;  // second_handler 0: the name has one handler only
     };
     static constexpr Registration registrations[] = {
         {0x08C9A37Cu, 0x0882A638u, 0u},
@@ -198,7 +201,7 @@ GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
 
-    const u32 fill = word(game, word(game, self) + 0x108u);
+    const u32 fill = self->f0->f108;
     func_08B85EB8(game, text, 0x08C9A2F8u, frame.at(1u));
     call_pointer(game, fill, {self, text});
 
@@ -209,9 +212,9 @@ GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, u32 self)) {
             func_08B8542C(game, header);
     }
 
-    const u32 created = func_08A2A110(game);
+    const Ptr<Object_08808D54> created = func_08A2A110(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 

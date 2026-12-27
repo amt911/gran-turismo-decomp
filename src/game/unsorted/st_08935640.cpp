@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 08935640 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -36,7 +39,7 @@ using namespace st_08935640;
 // Writes the text a2 into entry a1 of the table at owner (a0): the entry's word +0x10 (or -1 when out of range) is tried
 // under the owner's lock (0x08B344E0) with 0x0893A61C; a zero answer copies the text and commits with 0x0893A4AC.
 // Returns the table's writer handle at +0xC, or 0 when the index is past the count.
-GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<u8> text)) {
+GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<Object_0880D054_2> text)) {
     Frame frame(game, 0x20u);
     const Ptr<Object_08938AA4_1> table = owner->f4;
     const u32 count = table->f8;
@@ -51,13 +54,13 @@ GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> 
     gt_libc_page_heap_heap_lock(game, lock);
     if (func_0893A61C(game, slot, record, index, text) == 0u) {
         const Ptr<Object_08938AA4_1> table_now = owner->f4;
-        const Ptr<Object_08938428_1> target = owner->f24 + table_now->f10[index].f4;
+        const Ptr<u8> target = owner->f24 + table_now->f10[index].f4;
         if ((table_now->f4 & 1u) != 0u) {
             func_08938940(game, owner, target, text);
         } else {
             gt_libc_memcpy(game, text, target, writer);
         }
-        func_0893A4AC(game, slot, record, index, text);
+        func_0893A4AC(game, slot, record, index, address_of(text->f0[0u]));
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }
@@ -77,7 +80,7 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
     state->f6E8 = 0.0f;
     state->f6EC = 0u;
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        state->velocity[axis] = mul_r157(scale, float_at(game, state + 0x1Cu + axis * 4u));
+        state->velocity.f0[axis] = mul_r157(scale, float_at(game, state + 0x1Cu + axis * 4u));
     }
     bits(state->f6D8) = bits(state->euler[2u]);
     const Ptr<Object_0893EB08> group = address_of(table->f270);
@@ -130,7 +133,7 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
     state->f6C8 = 0.0f;
     state->f733 = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Wheel> record = func_08955300(game, self, index);
+        const Ptr<Object_08940610_record> record = func_08955300(game, self, index);
         record->f30 = scale;
         record->f34 = scale;
     }

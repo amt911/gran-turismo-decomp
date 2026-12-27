@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C4DCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089C.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A0.hpp"
@@ -37,7 +38,7 @@ GT_FUNCTION(0x089C4DCCu, func_089C4DCC, Word, (Game &game)) {
 }
 
 // Calls 0x089C4FD4, then tail-calls 0x089785BC with its result as a0 and a1 = -1.
-GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, Ptr<Object_089C4FD4> a0)) {
     u32 value;
     {
         Frame frame(game, 0x10u);
@@ -47,7 +48,7 @@ GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, u32 a0)) {
 }
 
 // Calls 0x089C6610 with the caller's a0-a2 and a3 = its own stack pointer; returns the call's result.
-GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, u32 arg0, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, Ptr<Object_089C6610> arg0, u32 arg1, Ptr<u8> arg2)) {
     Frame frame(game, 0x20u);
     return func_089C6610(game, arg0, arg1, arg2, frame.at(0u));
 }
@@ -67,11 +68,11 @@ GT_FUNCTION(0x089C8674u, func_089C8674, Word, (Game &game)) {
     return func_089C85AC(game, word(game, 0x08CF4E60u));
 }
 
-GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, u32 result, u32, u32 name)) {
+GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
     const u32 empty_text = 0x08D74FD0u + 0xCu;
     Frame frame(game, 0xB0u);
     put(game, frame.at(8u), empty_text);
-    func_08B10204(game, frame.at(0x50u), word(game, name), 1u);
+    func_08B10204(game, frame.at(0x50u), name->f0, 1u);
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
         put(game, frame.at(0x10u) + offset, word(game, frame.at(0x50u) + offset));
         put(game, frame.at(0x14u) + offset, word(game, frame.at(0x54u) + offset));
@@ -82,14 +83,14 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, u32 result, u32, u32 
     put(game, frame.at(0x40u), word(game, frame.at(0x80u)));
     put(game, frame.at(0x44u), word(game, frame.at(0x84u)));
     if (word(game, frame.at(0x10u)) != 0u) {
-        put(game, result, empty_text);
+        result->f0 = empty_text;
     } else {
-        const u32 found = word(game, frame.at(0x30u));
+        const Ptr<u8> found = word(game, frame.at(0x30u));
         func_08C00AD4(game, frame.at(4u), found, word(game, frame.at(0x20u)), frame.at(2u));
         func_08B855E0(game, frame.at(8u), frame.at(4u));
         release_text_778(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(1u));
         gt_libc_free(game, found);
-        func_08B88F44(game, result, frame.at(8u));
+        func_08B88F44(game, pointer_cast<Object_08B88F44>(result), frame.at(8u));
     }
     release_text_778(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
     return result;
@@ -106,11 +107,11 @@ GT_FUNCTION(0x089CAF80u, func_089CAF80, Word, (Game &game)) {
 }
 
 // Calls 0x08C021D0; when the word at result + 0x14 is zero, tail-calls 0x08A0E050 with a0 (self). Otherwise returns.
-GT_FUNCTION(0x089CB0C0u, func_089CB0C0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089CB0C0u, func_089CB0C0, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 found = func_08C021D0(game);
-        if (word(game, found + 0x14u) != 0u) return found;
+        const Ptr<Object_089CB0C0_found> found = func_08C021D0(game);
+        if (found->f14 != 0u) return found;
     }
     return func_08A0E050(game, self);
 }

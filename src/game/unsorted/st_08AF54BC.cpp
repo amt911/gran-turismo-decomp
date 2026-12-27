@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AF54BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -15,14 +18,18 @@ namespace {
 // Copies the 15 words at `from` to `to`: three blocks of four words, then the last three.
 static void copy_fifteen_words_r354(Runtime &rt, u32 to, u32 from) {
     for (u32 block = 0u; block != 3u; ++block, to += 0x10u, from += 0x10u) {
-        const u32 first = word(rt, from), second = word(rt, from + 4u);
-        const u32 third = word(rt, from + 8u), fourth = word(rt, from + 0xCu);
+        const u32 first = word(rt, from);
+        const u32 second = word(rt, from + 4u);
+        const u32 third = word(rt, from + 8u);
+        const u32 fourth = word(rt, from + 0xCu);
         put(rt, to, first);
         put(rt, to + 4u, second);
         put(rt, to + 8u, third);
         put(rt, to + 0xCu, fourth);
     }
-    const u32 last = word(rt, from + 8u), head = word(rt, from), middle = word(rt, from + 4u);
+    const u32 last = word(rt, from + 8u);
+    const u32 head = word(rt, from);
+    const u32 middle = word(rt, from + 4u);
     put(rt, to + 8u, last);
     put(rt, to, head);
     put(rt, to + 4u, middle);
@@ -40,16 +47,16 @@ using namespace st_08AF54BC;
 
 // If the handler at 0x08D47348 is set, stores the word at 0x08D47344 at a0+0x1C and tail-calls the handler with a0.
 // v0 is 0x08D40000 (the address half) on both paths.
-GT_FUNCTION(0x08B09538u, func_08B09538, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B09538u, func_08B09538, Word, (Game &game, Ptr<Object_08B09538> a0)) {
     const u32 handler = word(game, 0x08D47348u);
     if (handler == 0u) return 0x08D40000u;
-    put(game, a0 + 0x1Cu, word(game, 0x08D47344u));
+    a0->f1C = word(game, 0x08D47344u);
     return call_address(game, word(game, 0x08D47348u), {a0}).v0;
 }
 
 // (self): when the callback at +0x48 is set, clears it and calls it with (word at +0x4C, self); then, when the
 // function pointer at +0x30 is set, clears it and tail-calls it with (word at +0x34, self).
-GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     u32 result = 0u;
     u32 target;
     {
@@ -62,23 +69,23 @@ GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, u32 self)) {
         } else {
             result = callback;
         }
-        target = word(game, self + 0x30u);
-        put(game, self + 0x30u, 0u);
+        target = self->f4.f2C.f0;
+        self->f4.f2C.f0 = 0u;
     }
     low_word_before(game, result);
-    if (target != 0u) return call_address(game, target, {word(game, self + 0x34u), self}).v0;
+    if (target != 0u) return call_address(game, target, {self->f4.f2C.f4, self}).v0;
     return result;
 }
 
 // (out, a1, a2, a3, t0 = a 2-word value, t1 = mode byte): stores the pair at t0 in a 2-word option block on the frame,
 // calls 0x08B0F264 with (frame + 0x10, a1, a2, a3, option block, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out`
 // and returns `out`.
-GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, u32 a2, u32 a3, u32 source, u32 a5)) {
+GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0F3A4_4> source, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(game, source + 4u);
-    const u32 low = word(game, source);
+    const u32 high = source->f4;
+    const u32 low = source->f0;
     put(game, frame.at(0xCu), high);
     put(game, frame.at(8u), low);
     put(game, frame.at(0u), 0u);
@@ -90,7 +97,7 @@ GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, u32 
 
 // (out, a1, a2, a3, t0, t1 = mode byte): stores the pair (a3, t0) on the frame, calls 0x08B0F920 with (frame + 0x10, a1, a2,
 // frame, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out` and returns `out`.
-GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
@@ -102,7 +109,7 @@ GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, u32 
 }
 
 // (out, a1, a2, a3 = mode byte): as 0x08B0F9C0 with the pair (0, 0) on the frame.
-GT_FUNCTION(0x08B0FA54u, func_08B0FA54, Word, (Game &game, u32 out, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B0FA54u, func_08B0FA54, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -80,51 +81,51 @@ u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
 
 } // namespace
 
-GT_FUNCTION(0x089E6C80u, func_089E6C80, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089E6C80u, func_089E6C80, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x100000u);
 }
 
-GT_FUNCTION(0x089E6E60u, func_089E6E60, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089E6E60u, func_089E6E60, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x80000u);
 }
 
-GT_FUNCTION(0x089E7340u, func_089E7340, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089E7340u, func_089E7340, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x40000u);
 }
 
-GT_FUNCTION(0x089E7520u, func_089E7520, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089E7520u, func_089E7520, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x20000u);
 }
 
-GT_FUNCTION(0x089E7700u, func_089E7700, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089E7700u, func_089E7700, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x10000u);
 }
 
-GT_FUNCTION(0x08A57034u, func_08A57034, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A57034u, func_08A57034, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DA8u, 0x30u);
 }
 
-GT_FUNCTION(0x08A570C0u, func_08A570C0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A570C0u, func_08A570C0, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DB0u, 0x34u);
 }
 
-GT_FUNCTION(0x08A5714Cu, func_08A5714C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A5714Cu, func_08A5714C, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DB8u, 0x38u);
 }
 
-GT_FUNCTION(0x08A571D8u, func_08A571D8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A571D8u, func_08A571D8, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DC0u, 0x3Cu);
 }
 
-GT_FUNCTION(0x08A57304u, func_08A57304, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A57304u, func_08A57304, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DD4u, 0x44u);
 }
 
-GT_FUNCTION(0x08A57390u, func_08A57390, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A57390u, func_08A57390, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DDCu, 0x48u);
 }
 
-GT_FUNCTION(0x08A5741Cu, func_08A5741C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A5741Cu, func_08A5741C, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     return answer_virtual(game, self, 0x08A76DE4u, 0x4Cu);
 }
 
