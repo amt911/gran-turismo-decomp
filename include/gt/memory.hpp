@@ -306,6 +306,9 @@ struct Bits {
         std::memcpy(field, &value, sizeof(value));
         return *this;
     }
+    Bits(float *at) : field(at) {}
+    Bits(const Bits &) = default;
+    const Bits &operator=(const Bits &other) const { return *this = static_cast<u32>(other); }  // the word, not which field it is
 };
 
 }  // namespace detail

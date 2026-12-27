@@ -148,6 +148,11 @@ int main() {
     check(gt::bits(body->ratio) == 0x3FC00000u, "the bits of a float field");
     gt::bits(body->ratio) = 0x40000000u;
     check(body->ratio == 2.0f, "and written");
+    body->position.y = 7.0f;
+    gt::bits(body->ratio) = gt::bits(body->position.y);
+    check(body->ratio == 7.0f && body->position.y == 7.0f, "the bits of one field into another");
+    body->ratio = 2.0f;
+    body->position.y = 2.0f;
 
     const Ptr<Node> first = base + 0x100u, second = base + 0x200u;
     body->node.next = first;
