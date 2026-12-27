@@ -63,20 +63,21 @@ GT_FUNCTION(0x08A783B4u, func_08A783B4, Word, (Game &game, u32 self, u32 src)) {
     Frame frame(game, 0x10u);
     func_08A5B860(game, self);
     put(game, self + 0x10u, 0u);
-    put(game, self, 0x08CD3C58u);
     const u32 srcC = word(game, src + 0xCu);
+    const u32 first = word(game, src + 0x10u);
+    put(game, self, 0x08CD3C58u);
     put(game, self + 0xCu, srcC);
-    const u32 head = word(game, src + 0x10u);
     u32 v0 = srcC;
-    if (head != 0u) {
+    if (first != 0u) {
         const u32 s0 = func_08A5BC20(game, 0x240u, 4u);
+        const u32 head = word(game, src + 0x10u);  // read again: the allocation can change it
         put(game, s0 + 8u, 0u);
+        const u32 link = word(game, head + 8u);
         put(game, s0 + 0x14u, 0u);
         put(game, s0 + 4u, 0u);
         put(game, s0 + 0xCu, s0 + 4u);
         put(game, s0 + 0x10u, s0 + 4u);
         v0 = s0;
-        const u32 link = word(game, head + 8u);
         if (link != 0u) {
             const u32 ret = func_08C2605C(game, s0, link, s0 + 4u);
             put(game, s0 + 8u, ret);

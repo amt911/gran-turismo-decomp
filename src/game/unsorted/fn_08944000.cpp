@@ -888,18 +888,17 @@ GT_FUNCTION(0x08947CF0u, func_08947CF0, Float, (Game &game, u32 self)) {
     return difference;
 }
 
-// --- 0x08947F70 ---
 // a0 = a car. Asks three per-gear objects for their ratios (08955300(car, 2) and (car, 3), skipping the gear whose
-// +0x84 is zero, multiplying the +0x98 of the second answer by the +0x34 of the third), scales the global at
-// 0x08CF2EB4 by the sum and hands it to 08947C74; then, from the gear count at +0x58E of the car's +8 object, the
-// per-gear level (0x08CF2EA4 / 0x08CF2EB0 or 0x08CF2EAC) either drives 08947C04 and divides by its answer, or, when
-// 08947E60's answer is not positive, drives 08947C74 again and multiplies. The answer is in $f0.
+// +0x84 is zero, multiplying the +0x98 of the second answer by the +0x34 of the third), takes the smaller of the global at
+// 0x08CF2EB4 and the sum, scales it by 0895549C's answer and hands it to 08947C74; then, from the gear count at +0x58E of
+// the car's +8 object, the per-gear level (0x08CF2EA4 / 0x08CF2EB0 or 0x08CF2EAC) either drives 08947C04 and divides by its
+// answer, or, when 08947E60's answer is not positive, drives 08947C74 again and multiplies. The answer is in $f0.
 GT_FUNCTION(0x08947F70u, func_08947F70, Float, (Game &game, u32 car)) {
     Frame frame(game, 0x40u);
     const float step = std::bit_cast<float>(0x3A832920u);   // 0.00100068
     const float scale = std::bit_cast<float>(0x46151B5Eu);  // 9542.84
-    const u32 gears = word(game, car + 8u);
     const float base = func_08947E60(game, car);
+    const u32 gears = word(game, car + 8u);  // the delay slot of the next jal
     const float factor = func_0895549C(game, car);
     float total = 0.0f;
     for (u32 gear = 2u; gear != 4u; ++gear) {
@@ -913,7 +912,7 @@ GT_FUNCTION(0x08947F70u, func_08947F70, Float, (Game &game, u32 car)) {
         total = total + value * step;
     }
     float ratio = float_at(game, 0x08CF2EB4u);
-    if (ratio < total) ratio = total;
+    if (!(ratio < total)) ratio = total;
     func_08947C74(game, car, ratio * factor);
     if (!(0.0f < base)) {
         // No positive answer from 08947E60: the level drives the writer with a negative sign and multiplies.

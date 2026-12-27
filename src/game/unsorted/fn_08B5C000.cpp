@@ -18,8 +18,9 @@ GT_FUNCTION(0x08B5C018u, func_08B5C018, Void, (Game &game, u32 first, u32 other,
     const u32 other_next = word(game, other + 4u);
     const u32 first_next = word(game, first + 4u);
     put(game, first + 4u, last_next);
+    const u32 other_link = word(game, other + 4u);  // read again: the store above can change it
     put(game, last_next, first);
-    put(game, last + 4u, other_next);
+    put(game, last + 4u, other_link);
     put(game, other_next, last);
     put(game, other + 4u, first_next);
     put(game, first_next, other);

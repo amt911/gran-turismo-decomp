@@ -325,7 +325,8 @@ GT_FUNCTION(0x0892D794u, func_0892D794, Void, (Game &game, u32 source, u32 out, 
 }
 
 // func_0892D898(source, out, buffer): the per-corner settings: 44 fields copied from the section and from source+0x131..
-// +0x13D, ten func_089324F8(source, b, c, a, d) answers (in pairs sharing `a`, with d = source+0x13E .. +0x147), the
+// +0x13D, ten func_089324F8(source, b, c, a, d) answers (the first eight in pairs sharing `a`,
+// read once before the pair; d = source+0x13E .. +0x147), the
 // section's byte +0x7A, source's halfwords +0x134 / +0x136 unless the section's byte +0x7D is set and its bytes +0x13A /
 // +0x13B (widened) unless its byte +0x7B is set, then the byte +0x90 and source's halfwords +0x164 / +0x166.
 GT_FUNCTION(0x0892D898u, func_0892D898, Void, (Game &game, u32 source, u32 out, u32 buffer)) {
@@ -376,18 +377,22 @@ GT_FUNCTION(0x0892D898u, func_0892D898, Void, (Game &game, u32 source, u32 out, 
     put8(game, out + 0x8Du, u8_at(game, source + 0x13Du));
     const auto b = [&](u32 offset) { return u8_at(game, buffer + offset); };
     const auto rate = [&](u32 target, u32 first, u32 second, u32 shared, u32 own) {
-        put8(game, out + target, func_089324F8(game, source, b(first), b(second), b(shared), u8_at(game, source + own)));
+        put8(game, out + target, func_089324F8(game, source, b(first), b(second), shared, u8_at(game, source + own)));
     };
-    rate(0x5Du, 0x55u, 0x56u, 0x54u, 0x13Eu);
-    rate(0x5Fu, 0x58u, 0x59u, 0x54u, 0x13Fu);
-    rate(0x61u, 0x5Cu, 0x5Du, 0x5Bu, 0x13Eu);
-    rate(0x63u, 0x5Fu, 0x60u, 0x5Bu, 0x13Fu);
-    rate(0x75u, 0x63u, 0x64u, 0x62u, 0x142u);
-    rate(0x77u, 0x66u, 0x67u, 0x62u, 0x143u);
-    rate(0x79u, 0x6Au, 0x6Bu, 0x69u, 0x144u);
-    rate(0x7Bu, 0x6Du, 0x6Eu, 0x69u, 0x145u);
-    rate(0x59u, 0x73u, 0x74u, 0x72u, 0x146u);
-    rate(0x71u, 0x77u, 0x78u, 0x76u, 0x147u);
+    const u32 first_shared = b(0x54u);
+    rate(0x5Du, 0x55u, 0x56u, first_shared, 0x13Eu);
+    rate(0x5Fu, 0x58u, 0x59u, first_shared, 0x13Fu);
+    const u32 second_shared = b(0x5Bu);
+    rate(0x61u, 0x5Cu, 0x5Du, second_shared, 0x13Eu);
+    rate(0x63u, 0x5Fu, 0x60u, second_shared, 0x13Fu);
+    const u32 third_shared = b(0x62u);
+    rate(0x75u, 0x63u, 0x64u, third_shared, 0x142u);
+    rate(0x77u, 0x66u, 0x67u, third_shared, 0x143u);
+    const u32 fourth_shared = b(0x69u);
+    rate(0x79u, 0x6Au, 0x6Bu, fourth_shared, 0x144u);
+    rate(0x7Bu, 0x6Du, 0x6Eu, fourth_shared, 0x145u);
+    rate(0x59u, 0x73u, 0x74u, b(0x72u), 0x146u);
+    rate(0x71u, 0x77u, 0x78u, b(0x76u), 0x147u);
     put8(game, out + 0xA8u, b(0x7Au));
     if (b(0x7Du) == 0u) {
         put16(game, out + 0x9Au, u16_at(game, source + 0x134u));

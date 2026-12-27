@@ -645,8 +645,9 @@ GT_FUNCTION(0x08A8E640u, func_08A8E640, Word, (Game &game, u32 object)) {
     put(game, object + 0x74u, 0x08D74FDCu);
     put(game, object + 0x78u, 1u);
     func_08AAE320(game, frame.at(0x4u), 0x08CF6ED8u);
+    const u32 kind = word(game, object + 0x78u);  // read before the allocation
     const u32 made = func_08A5BC20(game, 0x48u, 0x4u);
-    func_08AAEBF0(game, made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, word(game, object + 0x78u));
+    func_08AAEBF0(game, made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, kind);
     put(game, made + 0x0u, 0x08CD5618u);
     put(game, made + 0x34u, made + 0x28u);
     put(game, made + 0x38u, 0u);
@@ -667,8 +668,8 @@ GT_FUNCTION(0x08A8E640u, func_08A8E640, Word, (Game &game, u32 object)) {
     return func_08B5C078(game, footer, object + 0x6Cu);
 }
 
-// 0x08A8E85C (a0 = the object; v0 = 0x08B5C078's): an object constructor. 0x08A76ACC(a0) runs first, then the vtable 0x08CDD480
-// (0x08CCD480) is stored and the fields at +0x14 .. +0x1C are cleared. 0x08AAE204(+0x20, 0x08CF6ED8) and (+0x24, same) build two
+// 0x08A8E85C (a0 = the object; v0 = 0x08B5C078's): an object constructor. 0x08A76ACC(a0) runs first, then the vtable
+// 0x08CCD480 is stored and the fields at +0x14 .. +0x1C are cleared. 0x08AAE204(+0x20, 0x08CF6ED8) and (+0x24, same) build two
 // node objects, +0x28 and +0x34 and +0x3C become self-linked pairs, +0x44 .. +0x50 are zero, +0x54 / +0x5C / +0x64 / +0x6C become
 // self-linked pairs, and +0x74 gets the empty string header 0x08D74FDC with count 1 at +0x78. 0x08AAE320(sp + 4, 0x08CF6ED8) is a
 // local node; a 0x48-byte object is made (0x08A5BC20(0x48, 4)) and built by 0x08AAEBF0(it, sp + 4, 0x08CF6F04, 5, +0x74, 1), given
@@ -707,8 +708,9 @@ GT_FUNCTION(0x08A8E85Cu, func_08A8E85C, Void, (Game &game, u32 object)) {
     put(game, object + 0x74u, 0x08D74FDCu);
     put(game, object + 0x78u, 1u);
     func_08AAE320(game, frame.at(0x4u), 0x08CF6ED8u);
+    const u32 count = word(game, object + 0x78u);  // read before the allocation
     const u32 made = func_08A5BC20(game, 0x48u, 0x4u);
-    func_08AAEBF0(game, made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, word(game, object + 0x78u));
+    func_08AAEBF0(game, made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, count);
     put(game, made + 0x0u, 0x08CD5618u);
     put(game, made + 0x34u, made + 0x28u);
     put(game, made + 0x38u, 0u);

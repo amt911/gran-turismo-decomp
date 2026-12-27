@@ -652,7 +652,7 @@ GT_FUNCTION(0x088FA074u, func_088FA074, Word, (Game &game, u32 a0)) {
 
 // 0x088FA08C (a0 = out pointer, a1 = value): allocates 0x20 bytes, vtable 0x08CC40C0 at +0, clears +4/+8/+0xC/+0x10/
 // +0x14/+0x18, stores a1 at +0x1C, *a0 = it, then the 0x08D76150 one-time init (table 0x08D76158, 0x08CC40E0, hook
-// 0x08B64494) at out+4. v0 = the flag byte when set, else 0x08B6441C's answer / 0x08B64494's result.
+// 0x08B64494) at out+4. v0 = the flag byte, sign-extended, when set, else 0x08B6441C's answer / 0x08B64494's result.
 GT_FUNCTION(0x088FA08Cu, func_088FA08C, Word, (Game &game, u32 out, u32 value)) {
     Frame frame(game, 0x20u);
     const u32 allocated = static_cast<u32>(func_08B62344(game, 0x20u));
@@ -667,7 +667,7 @@ GT_FUNCTION(0x088FA08Cu, func_088FA08C, Word, (Game &game, u32 out, u32 value)) 
     put(game, second + 4u, 0u);
     put(game, allocated + 0x1Cu, value);
     put(game, out, allocated);
-    u32 result = u8_at(game, 0x08D76150u);
+    u32 result = static_cast<u32>(s8_at(game, 0x08D76150u));
     if (result == 0u) {
         result = static_cast<u32>(func_08B6441C(game, 0x08D76150u));
         if (result != 0u) {

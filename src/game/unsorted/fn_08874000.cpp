@@ -293,7 +293,7 @@ GT_FUNCTION(0x08875108u, func_08875108, Void, (Game &game, u32 self, u32 value))
 GT_FUNCTION(0x08875114u, func_08875114, Word, (Game &game, u32 self, u32 value)) {
     const u32 inner = word(game, self);
     put(game, inner + 8u, value);
-    return word(game, self);
+    return inner;
 }
 
 GT_FUNCTION(0x08875120u, func_08875120, Word, (Game &game, u32 self)) {
