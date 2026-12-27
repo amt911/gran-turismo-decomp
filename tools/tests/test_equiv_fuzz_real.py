@@ -28,7 +28,11 @@ def scratch_recomp(tmp_path: Path) -> Path:
 
 
 def test_a_proven_function_is_fuzzed(tmp_path):
-    verdict = fuzz.fuzz_function(0x08911B80, REPO, scratch_recomp(tmp_path), None, 60, None)
+    """The inputs are random: on a busy machine a minute can end with a branch not taken (15 of 16 in a verdict). That is tried again; a difference is not."""
+    for attempt in range(3):
+        verdict = fuzz.fuzz_function(0x08911B80, REPO, scratch_recomp(tmp_path / str(attempt)), None, 60, None)
+        if verdict.verdict != "UNKNOWN":
+            break
     assert verdict.verdict == "FUZZED", verdict
     assert verdict.sabotage_caught and verdict.covered == verdict.branches
     assert len(verdict.digest) == 64
