@@ -290,12 +290,13 @@ T *host(u32 address) {
     return reinterpret_cast<T *>(host_elsewhere(address, bytes_of<T>));
 }
 
-template <u32 Bytes>
+// What is before a field. Of no bytes it is empty, and two empty objects of one type may not share an address: each struct has its own type.
+template <u32 Bytes, typename Of>
 struct Gap {
     u8 unknown[Bytes];
 };
-template <>
-struct Gap<0u> {};
+template <typename Of>
+struct Gap<0u, Of> {};
 
 // The word that holds a float.
 struct Bits {
@@ -382,12 +383,13 @@ Ptr<Ptr<T>> address_of(const detail::Link<T> &field) {
 #define GT_STRUCT_DECLARE(Name) union Name
 #define GT_STRUCT(Name, bytes) union alignas((bytes) % 4u == 0u ? 4u : (bytes) % 2u == 0u ? 2u : 1u) Name
 #define GT_STRUCT_BEGIN(Name, bytes)                \
+    using gt_self = Name;                           \
     static constexpr ::gt::u32 gt_bytes = bytes;    \
     ::gt::u8 gt_whole[bytes];
 #define GT_MEMBER(T, name, offset)                                \
     GT_MEMBER_CHECK(T, name, offset);                             \
     __extension__ struct {                                        \
-        [[no_unique_address]] ::gt::detail::Gap<offset> gt_gap_##name; \
+        [[no_unique_address]] ::gt::detail::Gap<offset, gt_self> gt_gap_##name; \
         typename ::gt::detail::Stored<T>::type name;              \
     }
 

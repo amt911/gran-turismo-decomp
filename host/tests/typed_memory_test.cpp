@@ -41,6 +41,22 @@ GT_STRUCT(Node, 0x10) {
     GT_MEMBER(Ptr<Body>, body, 0x8);
 };
 
+// A struct that starts with another one, which starts with an array of a third.
+GT_STRUCT(Entry, 0x8) {
+    GT_STRUCT_BEGIN(Entry, 0x8)
+    GT_MEMBER(u32, key, 0x0);
+};
+GT_STRUCT(List, 0x10) {
+    GT_STRUCT_BEGIN(List, 0x10)
+    GT_MEMBER(Entry[2], entries, 0x0);
+};
+GT_STRUCT(Table, 0x24) {
+    GT_STRUCT_BEGIN(Table, 0x24)
+    GT_MEMBER(List, first, 0x0);
+    GT_MEMBER(List, second, 0x10);
+    GT_MEMBER(u32, last, 0x20);
+};
+
 GT_STRUCT(Body, 0x80) {
     GT_STRUCT_BEGIN(Body, 0x80)
     GT_MEMBER(gt::u8, flag, 0x0);
@@ -177,6 +193,12 @@ int main() {
     check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
 #endif
     check(!thrown([&] { null->count = 1u; }).empty(), "and so does a store");
+
+    const Ptr<Table> table = 0x08800100u;
+    table->first.entries[1u].key = 5u;
+    table->second.entries[1u].key = 6u;
+    table->last = 7u;
+    check(memory.load32(0x08800108u) == 5u && memory.load32(0x08800118u) == 6u && memory.load32(0x08800120u) == 7u, "structs that start with another struct");
 
     static_assert(gt::detail::fits(0x4u, 4u, 4u, 0x10u) && !gt::detail::fits(0xEu, 4u, 4u, 0x10u) && !gt::detail::fits(0x2u, 4u, 4u, 0x10u),
                   "a field outside its struct, or not aligned, does not compile");
