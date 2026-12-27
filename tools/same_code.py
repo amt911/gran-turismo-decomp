@@ -1,0 +1,328 @@
+"""Compare the instructions of each decompiled function before and after a change that must not change them.
+
+Typing the memory only changes how a field is written (`word(game, self + 0x14u)` becomes `self->f14`), so most functions compile to the
+same instructions, and one that does cannot behave differently (docs/superpowers/specs/2026-12-27-typed-memory-design.md).
+
+    .venv/bin/python -m tools.same_code --base origin/main [FILE.cpp ...]     # default: the sources that differ from the commit
+
+Prints one line per function: `same`; `moved` (the same blocks and jumps, laid out in another order: still to be checked by other means);
+`different`; or `missing` (in one side only, an error). A helper counts for every function that calls it.
+
+Both sides are compiled with the memory behind one pointer (gt/game_memory.hpp), so an access through the `game` parameter and one through a
+Ptr<T> can come out equal.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import subprocess
+import sys
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FRAMEWORK = ROOT / "tools/src/lcs-recomp/include"
+CACHE = Path.home() / ".cache/gt-same-code"
+FLAGS = ["-std=c++20", "-O2", "-fwrapv", "-w", "-S", "-g0"]
+JOBS = 4
+
+_REGISTERED = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,\s*(\w+)", re.MULTILINE)
+_ACCESSOR = re.compile(r"(\bmemory\(\) (?:const )?noexcept \{ return )memory_;")
+_LABEL = re.compile(r"^([\w.$]+):")
+_LOCAL = re.compile(r"\.L[\w.$]+")
+_BLOCK = re.compile(r"\.LBB\d+_\d+")
+_SYMBOL = re.compile(r"\b_Z\w+|(?<![\w.%$])[A-Za-z_]\w*")
+_CONDITION = re.compile(r"j(?!mp)(\w+)\s+(\.LBB\w+)$")
+_NOT = {"ne": "e", "ge": "l", "g": "le", "ae": "b", "a": "be", "ns": "s", "np": "p", "no": "o"}  # the condition kept → its opposite
+RANK = {"same": 0, "moved": 1, "different": 2, "missing": 3}
+
+
+@dataclass
+class Code:
+    """One function: its instructions and block labels in order, with the constants it reads written out."""
+
+    lines: list[str] = field(default_factory=list)
+    marks: dict[str, int] = field(default_factory=dict)  # labels of the exception table → instruction they stand before
+    handlers: list[str] = field(default_factory=list)
+    calls: set[str] = field(default_factory=set)
+
+    def linear(self) -> list[str]:
+        number = {line[:-1]: f"B{i}" for i, line in enumerate(x for x in self.lines if _is_block(x))}
+        others: dict[str, str] = {}
+
+        def name(m: re.Match[str]) -> str:
+            if m[0] in number:
+                return number[m[0]]
+            return f"@{self.marks[m[0]]}" if m[0] in self.marks else others.setdefault(m[0], f"L{len(others)}")
+
+        return [_LOCAL.sub(name, line) for line in [*self.lines, *self.handlers]]
+
+    def graph(self) -> list[str]:
+        """The blocks in the order the jumps reach them, so that it does not depend on where they are placed."""
+        blocks: dict[str, tuple[list[str], str]] = {}  # name → instructions, what follows
+        name, body = "entry", []
+        for n, line in enumerate([*self.lines, "end:"]):
+            following = f"after {n}"
+            if _is_block(line) or line == "end:":
+                blocks[name] = (body, line[:-1])
+                name, body = line[:-1], []
+            elif m := _CONDITION.match(line):
+                kept, (yes, no) = (m[1], (m[2], following)) if m[1] not in _NOT else (_NOT[m[1]], (following, m[2]))
+                blocks[name] = ([*body, f"if {kept} \0{yes}\0"], no)
+                name, body = following, []
+            elif m := re.match(r"jmp\s+(\.LBB\w+)$", line):
+                blocks[name] = (body, m[1])
+                name, body = following, []
+            elif re.match(r"(jmp|ret)", line):
+                blocks[name] = ([*body, line], "")
+                name, body = following, []
+            else:
+                body.append(line)
+
+        def forward(name: str) -> str:
+            seen = set()
+            while name in blocks and not blocks[name][0] and blocks[name][1] and name not in seen:
+                seen.add(name)
+                name = blocks[name][1]
+            return name
+
+        number: dict[str, int] = {}
+        order: list[str] = []
+
+        def visit(name: str) -> str:
+            name = forward(name)
+            if name not in number:
+                number[name] = len(number)
+                order.append(name)
+            return f"B{number[name]}"
+
+        out: list[str] = []
+        for root in ["entry", *(x for x in blocks if x.startswith(".LBB"))]:
+            if forward(root) in number:
+                continue
+            visit(root)
+            while len(out) < len(order):
+                block = order[len(out)]
+                body, following = blocks.get(block, ([block], ""))
+                text = "\n".join(body)
+                text = re.sub(r"\0([^\0]+)\0|(\.LBB\d+_\d+)", lambda m: visit(m[1] or m[2]), text)
+                out.append(text + (f"\n-> {visit(following)}" if following else ""))
+        return out
+
+
+def _is_block(line: str) -> bool:
+    return line.startswith(".LBB") and line.endswith(":")
+
+
+def _demangled(text: str) -> str:
+    names = sorted(set(re.findall(r"\b_Z\w+", text)))
+    if not names:
+        return text
+    plain, full = (subprocess.run(["c++filt", *flag], input="\n".join(names), capture_output=True, text=True, check=True).stdout.splitlines()
+                   for flag in (["-p"], []))
+
+    def readable(name: str, whole: str) -> str:
+        parameters = whole.replace(name, "", 1)
+        while (typed := re.sub(r"\bgt::Ptr<[^<>]*>", "unsigned int", parameters)) != parameters:
+            parameters = typed
+        return "__of__".join(re.sub(r"\W+", "_", x.replace("(anonymous namespace)", "anon")).strip("_") for x in (name, parameters))
+
+    table = {m: readable(p, f) for m, p, f in zip(names, plain, full, strict=True)}
+    return re.sub(r"\b_Z\w+", lambda m: table[m[0]], text)
+
+
+def parse(assembly: str) -> dict[str, Code]:
+    """The functions of clang's assembly by name. A Ptr<T> parameter counts as the address it was, so giving it a type is not a change."""
+    text = _demangled(assembly)
+    objects = set(re.findall(r"\.type\s+([\w.$]+),@object", text))
+    functions: dict[str, Code] = {}
+    data: dict[str, list[str]] = {}
+    tables: dict[str, str] = {}  # function → label of its exception table
+    code: Code | None = None
+    content: list[str] | None = None
+    name = ""
+    for raw in text.splitlines():
+        line = raw.strip() if ".asci" in raw else raw.split("#")[0].strip()
+        if not line:
+            continue
+        if m := _LABEL.match(line):
+            label = m[1]
+            if label.startswith(".L") and code is not None and content is None:
+                if label.startswith(".LBB"):
+                    code.lines.append(f"{label}:")
+                elif not label.startswith(".Lfunc_end"):
+                    code.marks[label] = len(code.lines)
+                continue
+            if label.startswith(".L") and content is not None and label.startswith((".Lcst", ".Lttbase")):
+                content.append(label)
+            elif label.startswith(".L") or label in objects or label.startswith("GCC_except_table"):
+                content = data.setdefault(label, [])
+            else:
+                name, code, content = label, functions.setdefault(label, Code()), None
+        elif line.startswith((".section", ".text", ".data", ".bss")):
+            if line.startswith(".text") or ".text" in line:
+                content = None
+            else:
+                content = []
+        elif line.startswith(".cfi_lsda"):
+            tables[name] = line.split()[-1]
+        elif content is not None:
+            if not line.startswith((".p2align", ".size", ".type", ".globl", ".weak", ".hidden", ".local")):
+                content.append(re.sub(r"\s+", " ", line))
+        elif code is not None and not line.startswith("."):
+            code.lines.append(re.sub(r"\s+", " ", line))
+    for name, code in functions.items():
+        lines = []
+        for line in code.lines:
+            if _is_block(line):
+                lines.append(line)
+                continue
+            for symbol in _SYMBOL.findall(line):
+                if symbol in functions:
+                    code.calls.add(symbol)
+            lines.append(_written_out(line, data))
+        code.lines = lines
+        code.handlers = [x.replace(tables[name], "table") for x in data.get(tables[name], [])] if name in tables else []
+    return functions
+
+
+def _written_out(line: str, data: Mapping[str, list[str]], within: tuple[str, ...] = ()) -> str:
+    """The line with what each constant, text or table it reads holds."""
+
+    def content(m: re.Match[str]) -> str:
+        label = m[0]
+        if label not in data or label in within:
+            return "self" if label in within else label
+        held = "; ".join(_written_out(x, data, (*within, label)) for x in data[label])
+        return f"{'' if label.startswith('.L') else label}{{{held}}}"
+
+    return re.sub(r"(?<![\w%$\"])\.?[A-Za-z_][\w.$]*", content, line)
+
+
+def _find(functions: Mapping[str, Code], name: str) -> str | None:
+    """The symbol of a registered function: the macro calls its body NAME_body."""
+    wanted = re.compile(rf"(?:\w+_)?{name}(?:_body)?(?:__of__\w*)?$")
+    return next((x for x in functions if wanted.match(x)), None)
+
+
+def compare(old: Mapping[str, Code], new: Mapping[str, Code], names: Iterable[str]) -> dict[str, str]:
+    names = list(names)
+    pairs = {name: (_find(old, name), _find(new, name)) for name in names}
+    own = {b for _, b in pairs.values() if b}
+    direct = {}
+    for symbol in new:
+        before = next((a for a, b in pairs.values() if b == symbol), symbol) if symbol in own else symbol
+        if before not in old:
+            direct[symbol] = "missing"
+        elif old[before].linear() == new[symbol].linear():
+            direct[symbol] = "same"
+        else:
+            direct[symbol] = "moved" if old[before].graph() == new[symbol].graph() else "different"
+
+    def judged(symbol: str) -> str:
+        seen, todo, worst = {symbol}, [symbol], direct[symbol]
+        while todo:
+            for callee in new[todo.pop()].calls - seen - own:
+                seen.add(callee)
+                todo.append(callee)
+                worst = max(worst, "different" if direct[callee] == "missing" else direct[callee], key=RANK.__getitem__)
+        return worst
+
+    return {name: judged(b) if a and b else "missing" for name, (a, b) in pairs.items()}
+
+
+def registered(source: str) -> dict[str, int]:
+    return {m[2]: int(m[1], 16) for m in _REGISTERED.finditer(source)}
+
+
+def overlay(framework: Path, destination: Path) -> None:
+    """The runtime's header with its memory behind the pointer of gt/game_memory.hpp."""
+    text, found = _ACCESSOR.subn(r"\1*::gt::detail::memory;", (framework / "psprecomp/runtime.hpp").read_text())
+    if not found:
+        raise ValueError("runtime.hpp has no `memory() noexcept { return memory_; }` to replace")
+    target = destination / "psprecomp/runtime.hpp"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    text = text.replace("#pragma once\n", '#pragma once\n#include "gt/game_memory.hpp"\n', 1)
+    if not target.exists() or target.read_text() != text:
+        target.write_text(text)
+
+
+def _git(*arguments: str) -> bytes:
+    return subprocess.run(["git", "-C", str(ROOT), *arguments], check=True, capture_output=True).stdout
+
+
+def _tree(base: str) -> Path:
+    """The sources and headers of a commit, unpacked once."""
+    commit = _git("rev-parse", f"{base}^{{commit}}").decode().strip()
+    tree = CACHE / commit
+    if not (tree / "ready").exists():
+        tree.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["tar", "-x", "-C", str(tree)], input=_git("archive", commit, "src", "include", "host"), check=True)
+        (tree / "ready").touch()
+    return tree
+
+
+def _assembly(tree: Path, source: str, keep: bool) -> str:
+    includes = [CACHE / "overlay", tree / "host", tree / "include", ROOT / "include", FRAMEWORK, FRAMEWORK.parents[1] / "stb", FRAMEWORK.parents[1] / "xxhash"]
+    command = ["clang++", *FLAGS, *(f"-I{x}" for x in includes), str(tree / source), "-o", "-"]
+    kept = tree / "assembly" / (hashlib.sha256(repr(command).encode()).hexdigest()[:20] + ".s")
+    if keep and kept.exists():
+        return kept.read_text()
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"{tree / source} does not compile:\n{done.stderr[:2000]}")
+    if keep:
+        kept.parent.mkdir(exist_ok=True)
+        kept.write_text(done.stdout)
+    return done.stdout
+
+
+def compare_file(base: Path, source: str) -> list[tuple[int, str]]:
+    names = registered((base / source).read_text()) if (base / source).exists() else {}
+    names |= registered((ROOT / source).read_text())
+    if not (base / source).exists():
+        return [(address, "missing") for address in names.values()]
+    old, new = parse(_assembly(base, source, True)), parse(_assembly(ROOT, source, False))
+    return [(names[name], verdict) for name, verdict in compare(old, new, names).items()]
+
+
+def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], list[tuple[int, str]]] = compare_file) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base", required=True, help="commit to compare with")
+    parser.add_argument("files", nargs="*")
+    options = parser.parse_args(argv)
+    files = options.files or [x for x in _git("diff", "--name-only", options.base, "--", "src").decode().split() if x.endswith(".cpp") and (ROOT / x).exists()]
+    if not files:
+        print("nothing to compare: no source differs from the commit", file=sys.stderr)
+        return 2
+    base = _tree(options.base)
+    overlay(FRAMEWORK, CACHE / "overlay")
+    total: Counter[str] = Counter()
+    failed = False
+
+    def one(source: str) -> list[tuple[int, str]] | RuntimeError:
+        try:
+            return compare_one(base, source)
+        except RuntimeError as error:
+            return error
+
+    with ThreadPoolExecutor(JOBS) as pool:
+        for source, result in zip(files, pool.map(one, files), strict=True):
+            if isinstance(result, RuntimeError):
+                print(result, file=sys.stderr)
+                failed = True
+                continue
+            for address, verdict in result:
+                print(f"{address:08X} {verdict} {source}")
+                total[verdict] += 1
+    print(f"{total.total()} functions: " + ", ".join(f"{total[x]} {x}" for x in RANK))
+    return 1 if failed or total["missing"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

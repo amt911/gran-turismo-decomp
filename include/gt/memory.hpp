@@ -20,7 +20,7 @@
 // In the checked form a field is a reference to memory, not its value: `auto x = p->load;` does not compile, write the type.
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/game_memory.hpp"
 
 #include <bit>
 #include <concepts>
@@ -44,8 +44,6 @@ template <typename T>
 struct Ptr;
 
 namespace detail {
-
-inline psprecomp::GuestMemory *memory = nullptr;
 
 template <typename V>
 constexpr V swapped(V value) {
