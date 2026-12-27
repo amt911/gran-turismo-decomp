@@ -866,9 +866,16 @@ class Builder:
                 continue
             if not self._used(inner) or self.names.get(inner) is None:
                 continue
+            if number := self._number(inner):  # it points at that number and at nothing around it
+                if stride == WIDTH[number]:
+                    kinds, many = arrays.get((offset, stride), (Counter(), 0))
+                    arrays[offset, stride] = (kinds + Counter({number: 1}), max(many, count))
+                else:
+                    own.setdefault(offset, Counter())[number] += 1
+                continue
             extent = stride * max(count, 1) if stride else s.extent(inner)
             each = stride or extent
-            plain = self.names[inner] in VECTORS or self._number(inner)
+            plain = self.names[inner] in VECTORS
             for at in [x for x in own if offset <= x < offset + extent]:
                 if plain:
                     own.pop(at)
@@ -885,9 +892,6 @@ class Builder:
             parts.append((offset, stride, count, inner))
         fields: dict[int, Field] = {}
         for offset, stride, count, inner in parts:
-            if number := self._number(inner):
-                own.setdefault(offset, Counter())[number] += 1
-                continue
             built = self._struct(inner)
             if built is None:
                 continue
@@ -899,15 +903,25 @@ class Builder:
             fields[offset] = Field(offset, built.name + (f"[{max(count, 1)}]" if stride else ""), f"f{offset:X}")
         for offset, stride in sorted(arrays):  # nobody counts one thing: what follows it is its second element
             kinds, count = arrays.get((offset, stride), (Counter(), 0))
-            kind, _ = _usual(kinds) if kinds else ("", False)
-            if not kinds or stride != WIDTH[kind] or offset + stride in fields:
+            if not kinds or stride != WIDTH[_usual(kinds)[0]]:
                 continue
-            after = arrays.get((offset + stride, stride))
-            if after is not None and _usual(after[0])[0] == kind:
-                more, many = arrays.pop((offset + stride, stride))
-                arrays[offset, stride] = (kinds + more, max(count, many + 1) if count and many else 0)
-            elif (alone := own.get(offset + stride)) is not None and _usual(alone)[0] == kind and (offset + stride, stride) not in arrays:
-                arrays[offset, stride] = (kinds + own.pop(offset + stride), max(count, 2))
+            total, reach, unknown = kinds, max(count, 1), not count
+            n = 1
+            while n < max(reach, 2) and (at := offset + n * stride) not in fields:
+                inner_kinds, many = arrays.get((at, stride), (Counter(), 0))
+                found = [x for x in (inner_kinds, own.get(at)) if x]
+                if any(_usual(x)[0] != _usual(kinds)[0] for x in found) or not (found or n < reach):
+                    break
+                if inner_kinds:  # another array starts inside: this one goes as far
+                    del arrays[at, stride]
+                    unknown |= not many
+                    reach = max(reach, n + many)
+                elif unknown and n >= reach:
+                    unknown = False
+                total = sum((own.pop(at, Counter()), inner_kinds), total)
+                n += 1
+                reach = max(reach, n)
+            arrays[offset, stride] = (total, 0 if unknown else reach)
         for (offset, stride), (kinds, count) in sorted(arrays.items()):
             kind, _ = _usual(kinds)
             if stride != WIDTH[kind]:

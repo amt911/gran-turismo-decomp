@@ -347,6 +347,24 @@ def test_each_life_of_a_variable_is_judged_alone():
     assert kinds(t, element) == {8: "float", 0xC: "u32", 0x10: "u32"} and t.lives[A, "axle"] == {0: element, 1: None}
 
 
+def test_arrays_that_start_inside_another():
+    loop = "for (u32 i = 0u; i < 5u; ++i) put_float(game, self + 0x58u + i * 4u, 1.0f);\n"
+    t = types(function(A, ["self", "n"], loop + "put_float(game, self + n * 4u + 0x5Cu, 1.0f);\nput_float(game, self + n * 4u + 0x60u, 1.0f);\nput_float(game, self + 0x5Cu, 1.0f);\nput(game, self + 0x80u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x58: "float[10]", 0x80: "u32"}
+
+
+def test_a_counted_array_stays_as_long_as_counted():
+    loop = "for (u32 i = 0u; i < 3u; ++i) put_float(game, self + 0x58u + i * 4u, 1.0f);\n"
+    t = types(function(A, ["self"], loop + "put_float(game, self + 0x5Cu, 1.0f);\nput_float(game, self + 0x64u, 1.0f);\nput(game, self + 0x80u, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x58: "float[3]", 0x64: "float", 0x80: "u32"}
+
+
+def test_a_pointer_to_a_number_takes_no_more_than_the_number():
+    t = types(function(A, ["self", "i"], "put(game, self + 0x40u, 1u);\nconst u32 slot = self + 0x10u + i * 4u;\nput_float(game, slot, 1.0f);\nput_float(game, self + 0x14u, 2.0f);\nput(game, self + 0x18u, 1u);\n"
+                                         "const u32 kind = self + 0x27u;\nput8(game, kind, 1u);\nput8(game, self + 0x28u, 1u);\nput8(game, self + 0x29u, 1u);\n"))
+    assert kinds(t, t.parameter(A, 0)) == {0x10: "float[2]", 0x18: "u32", 0x27: "u8", 0x28: "u8", 0x29: "u8", 0x40: "u32"}
+
+
 def test_elements_that_no_pointer_names_get_a_struct():
     t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nput(game, self + i * 8u + 0x10u, 0u);\nput_float(game, self + i * 8u + 0x14u, 1.0f);\n}\nput(game, self + 0x30u, 1u);"))
     name = t.parameter(A, 0)
