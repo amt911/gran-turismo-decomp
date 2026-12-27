@@ -38,6 +38,7 @@ from tools.progress import LOAD_BASE
 ROOT = Path(__file__).resolve().parents[1]
 TABLE = Path("config/types.tsv")
 BY_HAND = Path("config/types_by_hand.tsv")
+SEEN = Path("config/types_seen.txt")
 ELF = Path("extracted/EBOOT.elf")
 
 WIDTH = {"u8": 1, "s8": 1, "byte": 1, "u16": 2, "s16": 2, "half": 2, "be16": 2, "u32": 4, "s32": 4, "float": 4, "be32": 4}
@@ -267,6 +268,7 @@ class Solver:
         self.pending: dict[tuple[str, int], list[Place]] = defaultdict(list)
         self.stores: list[tuple[str, Node, int]] = []  # function, object, the table it gets
         self.report: list[str] = []
+        self.disagree: list[tuple[tuple[str, int], int]] = []
 
     # objects and their joins
 
@@ -602,6 +604,22 @@ class Solver:
             return "Vector4" if 0xC in fields else "Vector3"
         return None
 
+    def join_seen(self, seen: Seen, generic: set[tuple[str, int]]) -> None:
+        """What the running game says: functions that got objects of the same table take the same class."""
+        ours = {self.find(("t", table)): table for _, _, table in self.stores}
+        for (address, number), found in sorted(seen.items()):
+            one = (f"{address:08X}", number)
+            if one[0] not in self.by_key or one in generic or number >= sum(kind in ("u32", "s32") for kind, _ in self.by_key[one[0]].parameters):
+                continue
+            if len(found) > 1:
+                self.report.append(f"{one[0]}.{number} gets objects of {len(found)} tables: it is of a base class")
+                continue
+            here, there = self.find(("p", *one)), self.find(("t", next(iter(found))))
+            if here != there and here in ours and there in ours:
+                self.disagree.append((one, next(iter(found))))
+            else:
+                self.union(there, here)
+
     def _others(self, one: tuple[str, int], places: Iterable[Place]) -> list[Node]:
         """The different objects a parameter gets that have more fields than the function knows of. Two that agree on another field are one."""
         own = self.find(("p", *one))
@@ -677,6 +695,9 @@ class Builder:
         s.first_elements()
         self._name()
         self.kinds = {(self.reference(of), int(offset, 0)): kind for of, offset, kind in self.hand.of("kind")}
+        for (key, number), table in s.disagree:
+            here, there = self.names.get(s.find(("p", key, number))), self.names.get(s.find(("t", table)))
+            s.report.append(f"{key}.{number} is {here}, but it gets objects of table {table:08X}, which is {there}")
         given = {self.reference(o): name for o, name in self.hand.of("name")}
         self.names |= given
         for root in sorted(self.names, key=lambda r: self.names[r]):
@@ -893,13 +914,25 @@ class Builder:
         t.locals = {one: next(iter(names)) if len(names) == 1 else None for one, names in lives.items()}
 
 
-def solve(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand()) -> Types:
+Seen = Mapping[tuple[int, int], Mapping[int, int]]  # (function, parameter) → {method table: how many times an object of it}
+
+
+def read_seen(text: str) -> dict[tuple[int, int], dict[int, int]]:
+    """The lines that a run with GT_TYPE_NOTES writes (host/type_notes.hpp): `function parameter table count`."""
+    out: dict[tuple[int, int], dict[int, int]] = {}
+    for function, parameter, table, count in (line.split() for line in text.splitlines() if not line.startswith("#")):
+        out.setdefault((int(function, 16), int(parameter)), {})[int(table, 16)] = int(count)
+    return out
+
+
+def solve(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Types:
     solver = Solver(read_functions(sources))
     split = []
     for (one,) in hand.of("split"):
         address, _, number = one.partition(".")
         split.append((address, int(number)))
     generic = solver.solve(tables or {}, split)
+    solver.join_seen(seen or {}, generic)
     types = Builder(solver, hand).build()
     types.generic = {(address, number) for key, number in generic if (address := solver.by_key[key].address) is not None}
     return types
@@ -986,7 +1019,8 @@ def sources_of(hand: Hand) -> dict[str, str]:
 def compute(by_hand: Path, rodata: Rodata) -> Types:
     hand = parse_hand(by_hand.read_text())
     sources = sources_of(hand)
-    return solve(sources, method_tables(sources, rodata), hand)
+    seen = ROOT / SEEN
+    return solve(sources, method_tables(sources, rodata), hand, read_seen(seen.read_text()) if seen.exists() else {})
 
 
 def main(argv: Sequence[str] | None = None) -> int:

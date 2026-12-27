@@ -14,8 +14,8 @@ def function(address, parameters, body, kind="Void", name=None):
     return f"GT_FUNCTION(0x{address:08X}u, {name or f'func_{address:08X}'}, {kind}, (Game &game{listed})) {{\n{body}\n}}\n\n"
 
 
-def types(*functions, tables=(), hand=""):
-    return solve({"src/a.cpp": "".join(functions)}, dict(tables), parse_hand(hand))
+def types(*functions, tables=(), hand="", seen=()):
+    return solve({"src/a.cpp": "".join(functions)}, dict(tables), parse_hand(hand), dict(seen))
 
 
 def kinds(result, name):
@@ -23,6 +23,7 @@ def kinds(result, name):
 
 
 A, B, C, D = 0x08940000, 0x08940100, 0x08940200, 0x08940300
+TABLE = 0x08CC0000
 
 
 def test_a_field_through_a_parameter():
@@ -353,6 +354,20 @@ def test_the_table_goes_to_a_file_and_back(tmp_path):
 
 def test_nothing_by_hand():
     assert parse_hand("") == Hand()
+
+
+def test_the_running_game_joins_functions_that_get_the_same_objects():
+    code = [function(A, ["self"], "put(game, self + 4u, 1u);"), function(B, ["self"], "put(game, self + 8u, 1u);"), function(C, ["other"], "put(game, other + 0xCu, 1u);")]
+    t = types(*code, seen={(A, 0): {TABLE: 3}, (B, 0): {TABLE: 9}, (C, 0): {TABLE: 1, TABLE + 0x40: 1}})
+    assert t.parameter(A, 0) == t.parameter(B, 0) != t.parameter(C, 0) and kinds(t, t.parameter(A, 0)) == {4: "u32", 8: "u32"}
+    assert t.report == [f"{C:08X}.0 gets objects of 2 tables: it is of a base class"]
+
+
+def test_the_running_game_does_not_agree_with_a_struct():
+    code = [function(A, ["self"], f"put(game, self, 0x{TABLE:08X}u); put(game, self + 4u, 1u);"), function(B, ["self"], f"put(game, self, 0x{TABLE + 0x40:08X}u); put(game, self + 8u, 1u);")]
+    t = types(*code, tables={TABLE: [C], TABLE + 0x40: [D]}, seen={(B, 0): {TABLE: 2}})
+    assert t.parameter(A, 0) != t.parameter(B, 0)
+    assert t.report == [f"{B:08X}.0 is Object_{B:08X}, but it gets objects of table {TABLE:08X}, which is Object_{A:08X}"]
 
 
 def pointer_section(at: int, *words: int) -> Rodata:

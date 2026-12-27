@@ -114,6 +114,7 @@ add_library(gt_host_objs OBJECT
     host/psp_savedata_crypto.cpp
     host/main.cpp
     host/diff_harness.cpp
+    host/type_notes.cpp
     host/synth_case.cpp
     host/synth_report.cpp
     host/import_replay.cpp
@@ -339,6 +340,10 @@ add_executable(dirty_pages_tests host/tests/dirty_pages_test.cpp host/dirty_page
 target_include_directories(dirty_pages_tests PRIVATE host)
 target_link_libraries(dirty_pages_tests PRIVATE Threads::Threads)
 add_test(NAME dirty_pages COMMAND dirty_pages_tests)
+add_executable(type_notes_tests host/tests/type_notes_test.cpp host/type_notes.cpp)
+target_include_directories(type_notes_tests PRIVATE host)
+target_link_libraries(type_notes_tests PRIVATE psprecomp_core)
+add_test(NAME type_notes COMMAND type_notes_tests)
 add_executable(unwind_input_tests host/tests/unwind_input_test.cpp host/unwind_input.cpp)
 target_include_directories(unwind_input_tests PRIVATE host)
 add_test(NAME unwind_input COMMAND unwind_input_tests)

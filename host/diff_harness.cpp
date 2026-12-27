@@ -6,6 +6,7 @@
 #include "guest_call.hpp"
 #include "import_replay.hpp"
 #include "terminal_stop.hpp"
+#include "type_notes.hpp"
 #include "unwind_input.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
@@ -729,6 +730,8 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     Entry &entry = *found;
+    static const bool notes = type_notes::enabled();
+    if (notes) type_notes::note(rt.memory(), entry.info.address, argument_registers(ctx));
     if (g_mode == DecompMode::On) {
         fiber::run(rt, ctx, entry.info.fn, entry.info.address);  // may block: see host/fiber.hpp
         return;
@@ -1754,6 +1757,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
 }
 
 int decomp_report() {
+    type_notes::save();
     if (g_mode == DecompMode::Off) return 0;
     int status = 0;
     if (g_mode == DecompMode::On)
