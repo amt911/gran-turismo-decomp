@@ -12,33 +12,6 @@ namespace st_08B18C78 {
 
 using namespace gt::game::structured;
 
-// Teardown with vtable 0x08CD9340: 0x08B1C68C(object, a1, -1, -1), 0x08B34DA0 on object+4, then 0x08B64654 on the object.
-void func_08B1C764(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CD9340u);
-        give(ctx, 0x08CD9340u);
-        call(rt, ctx, 0x08B1C68Cu, {object, second, 0xFFFFFFFFu, 0xFFFFFFFFu});
-        call(rt, ctx, 0x08B34DA0u, {object + 4u});
-    }
-    tail_call(ctx, 0x08B64654u, {object});
-}
-
-// Stores vtable 0x08CD9340, runs 0x08B1C68C(object, a1, -1, -1), then 0x08B34DA0 on object+4.
-void func_08B1C7E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, object, 0x08CD9340u);
-        give(ctx, 0x08CD9340u);
-        call(rt, ctx, 0x08B1C68Cu, {object, second, 0xFFFFFFFFu, 0xFFFFFFFFu});
-    }
-    tail_call(ctx, 0x08B34DA0u, {object + 4u});
-}
-
 } // namespace st_08B18C78
 } // namespace gt::game
 
@@ -192,5 +165,3 @@ GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, u32 object, u32 first
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B1C764u, gt::game::st_08B18C78::func_08B1C764, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1C7E4u, gt::game::st_08B18C78::func_08B1C7E4, gt::ReturnKind::Word);

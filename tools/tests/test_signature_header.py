@@ -104,5 +104,7 @@ def test_a_function_with_more_arguments_after_its_parameters():
     printf = Signature(0x08850000, "void", 2, 0, 8, 0, "-", True, variadic=True)
     page = pages({0x08850000: printf}, {0x08850000: "print_it"}, {})["0885.hpp"]
     assert "GT_DECLARE_GUEST(0x08850000u, print_it, Void, (Game &game, u32 a0, u32 a1, auto... more), (game, a0, a1, more...))" in page
-    with pytest.raises(ValueError, match="cannot read"):
-        pages({0x08850000: printf}, {0x08850000: "print_it"}, {0x08850000: Definition(0x08850000, "print_it", "Void", (("u32", "a"), ("u32", "b")))})
+    page = pages({0x08850000: printf}, {0x08850000: "print_it"},
+                 {0x08850000: Definition(0x08850000, "print_it", "Void", (("u32", "out"), ("u32", "format")))})["0885.hpp"]
+    assert ("GT_DECLARE_VARIADIC(0x08850000u, print_it, Void, (Game &game, u32 out, u32 format, auto... more), (game, out, format, more...), "
+            "(Game &game, u32 out, u32 format), (game, out, format))") in page

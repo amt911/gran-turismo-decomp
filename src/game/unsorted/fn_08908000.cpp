@@ -98,7 +98,7 @@ GT_FUNCTION(0x08909038u, func_08909038, Word, (Game &game, u32 mesh, u32 point, 
 
     u32 best = 0u;
     float best_distance = kFloatMax;
-    const u32 count = u16_at(game, mesh + 4u);
+    u32 count = u16_at(game, mesh + 4u);
     for (u32 i = 0u; i < count; ++i) {
         const u32 face = word(game, mesh + 0x24u) + i * 16u;
         const u32 plane = word(game, mesh + 0x1Cu) + u16_at(game, face) * 16u;
@@ -109,6 +109,7 @@ GT_FUNCTION(0x08909038u, func_08909038, Word, (Game &game, u32 mesh, u32 point, 
         side = hot::psp_mul(sign, side);
         if (!(0.0f < side)) continue;
         const float distance = func_08908DD0(game, face, point);
+        count = u16_at(game, mesh + 4u);  // read again after each call
         if (distance < best_distance) {
             best_distance = distance;
             best = plane;

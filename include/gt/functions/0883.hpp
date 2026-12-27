@@ -292,7 +292,7 @@ GT_DECLARE(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targe
 GT_DECLARE(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u32 target, s32 count, u32 slot), (game, target, count, slot))
 GT_DECLARE(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 target, s32 count, u32 slots), (game, target, count, slots))
 GT_DECLARE(0x0883F40Cu, MSpecDB_getRaceCodeFromCar, Void, (Game &game, u32 target, s32 level, u32 source), (game, target, level, source))
-GT_DECLARE_GUEST(0x0883F508u, func_0883F508, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x0883F508u, func_0883F508, Void, (Game &game, u32 self, u32 source, u32 requested), (game, self, source, requested))
 GT_DECLARE(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, s32 count, u32 holder), (game, slot, count, holder))
 GT_DECLARE(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, u32 holders), (game, destination, a1, holders))
 GT_DECLARE(0x0883F8E8u, MSpecDB_getCourseMaxEntry, Void, (Game &game, u32 destination, u32 count, u32 key), (game, destination, count, key))

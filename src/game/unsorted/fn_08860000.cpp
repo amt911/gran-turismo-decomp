@@ -40,6 +40,120 @@ GT_FUNCTION(0x0886006Cu, func_0886006C, Word, (Game &game, u32 a0)) {
     return call_address(game, target, {object}).v0;
 }
 
+// Rebuilds the halfword entry list at object + 0x3E7C. Bit 0 of the flags picks the record (word +0x3E78, complemented when set)
+// and whether preferred entries go first, sorted by their 64-bit key (+0x20); bit 1 reverses the list.
+GT_FUNCTION(0x08860080u, func_08860080, Void, (Game &game, u32 object, u32 flags)) {
+    const Frame fixed(game, 0x50u);
+    const SavedAndReloaded saved(game, fixed,
+                                 {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+                                  {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
+    VariableFrame frame(game, 0u);  // the same base: only for the alloca below
+    const bool primary = (flags & 1u) == 0u;
+    const u32 reverse = bit_field(flags, 1u, 1u);
+    const u32 side = primary ? word(game, object + 0x3E78u) : word(game, object + 0x3E78u) ^ 1u;
+    const u32 record = object + side * 7224u + 0x608u;
+    put(game, frame.at(4u), reverse);
+    const s32 entries = signed_of(func_088D9F80(game, word(game, object + 0x5ACu)));
+    const s32 name_count = s16_at(game, record + 0x1C32u);
+    const u32 names = record + 0x1C2Au;
+    const u32 list = object + 0x3E7Cu;
+    for (u32 i = 0u; i < 4u; ++i) put16(game, list + i * 2u, 0xFFFFu);
+    u32 listed = 0u;
+
+    if (u8_at(game, record + 0x1C34u) != 0u) {
+        // One halfword per entry on the stack: set when the entry is already in the list.
+        const u32 used = frame.alloca_bytes(static_cast<u32>(entries) * 2u, 0x1Eu, 4u);
+        put(game, frame.at(8u), used);
+        for (s32 i = 0; i < entries; ++i) put16(game, used + static_cast<u32>(i) * 2u, 0u);
+
+        if (!primary) {
+            for (s32 i = 0; i < name_count; ++i) {
+                const s32 name = s16_at(game, names + static_cast<u32>(i) * 2u);
+                const u32 answer = func_088DC90C(game, word(game, object + 0x5ACu), static_cast<u32>(name));
+                if (answer == 1u) {
+                    put16(game, word(game, frame.at(8u)) + static_cast<u32>(name) * 2u, answer);
+                    put16(game, list + listed * 2u, static_cast<u32>(name));
+                    ++listed;
+                }
+            }
+        } else {
+            const s32 preferred_count = s16_at(game, record + 0x1C28u);
+            put(game, frame.at(0u), static_cast<u32>(preferred_count));
+            if (preferred_count > 0) {
+                // The count and the block of marks are read back from the frame after the calls.
+                for (s32 i = 0; i != s32_at(game, frame.at(0u)); ++i) {
+                    const s32 index = s16_at(game, record + 0x1C20u + static_cast<u32>(i) * 2u);
+                    const u32 answer = func_088DC90C(game, word(game, object + 0x5ACu), static_cast<u32>(index));
+                    const u32 entry = record + static_cast<u32>(index) * 168u;
+                    if (answer == 1u && u8_at(game, entry + 0x102Au) != 0u) {
+                        put16(game, word(game, frame.at(8u)) + static_cast<u32>(index) * 2u, answer);
+                        put16(game, list + static_cast<u32>(i) * 2u, static_cast<u32>(index));  // at the preference's own position
+                        ++listed;
+                    }
+                }
+            }
+            // Exchange sort by the key at +0x20 of each entry; the byte at +0x1C35 picks the direction.
+            const s32 length = signed_of(listed);
+            for (s32 outer = 0; outer < length - 1; ++outer) {
+                const u32 outer_slot = list + static_cast<u32>(outer) * 2u;
+                s32 chosen = s16_at(game, outer_slot);
+                u32 chosen_entry = record + static_cast<u32>(chosen) * 168u + 0x1018u;
+                for (s32 inner = outer + 1; inner < length; ++inner) {
+                    const u32 inner_slot = list + static_cast<u32>(inner) * 2u;
+                    const s32 candidate = s16_at(game, inner_slot);
+                    const u64 chosen_key = pair(word(game, chosen_entry + 0x20u), word(game, chosen_entry + 0x24u));
+                    const u32 candidate_entry = record + static_cast<u32>(candidate) * 168u + 0x1018u;
+                    const u64 candidate_key = pair(word(game, candidate_entry + 0x20u), word(game, candidate_entry + 0x24u));
+                    const u32 direction = u8_at(game, record + 0x1C35u);
+                    if (candidate_key != chosen_key && direction != (candidate_key < chosen_key ? 1u : 0u)) {
+                        put16(game, inner_slot, static_cast<u32>(chosen));
+                        chosen_entry = candidate_entry;
+                        chosen = candidate;
+                        put16(game, outer_slot, static_cast<u32>(candidate));
+                    }
+                }
+            }
+        }
+
+        // Then every other entry that answers.
+        if (entries > 0) {
+            const u32 marks = word(game, frame.at(8u));
+            u32 slot = list + listed * 2u;
+            for (s32 i = 0; i < entries; ++i) {
+                const u32 answer = func_088DC90C(game, word(game, object + 0x5ACu), static_cast<u32>(i));
+                if (answer == 1u && s16_at(game, marks + static_cast<u32>(i) * 2u) == 0) {
+                    put16(game, slot, static_cast<u32>(i));
+                    ++listed;
+                    slot += 2u;
+                }
+            }
+        }
+    } else if (entries > 0) {
+        u32 slot = list;
+        for (s32 i = 0; i < entries; ++i) {
+            const u32 answer = func_088DC90C(game, word(game, object + 0x5ACu), static_cast<u32>(i));
+            if (answer == 1u) {
+                put16(game, slot, static_cast<u32>(i));
+                ++listed;
+                slot += 2u;
+            }
+        }
+    }
+
+    if (word(game, frame.at(4u)) == 0u) return;
+    const s32 half = (static_cast<s32>(listed) + static_cast<s32>(listed >> 31)) >> 1;
+    u32 front = list;
+    u32 back = list + listed * 2u - 2u;
+    for (s32 i = 0; i < half; ++i) {
+        const u32 back_value = u16_at(game, back);
+        const u32 front_value = u16_at(game, front);
+        put16(game, back, front_value);
+        back -= 2u;
+        put16(game, front, back_value);
+        front += 2u;
+    }
+}
+
 // 0x08860484: sets the busy byte at *a0+0x3FDB, calls 0x08860080, then 0x088D7DFC with the object's field at +0x5AC and a3 = *a0 + 0x3E7C,
 // clears the busy byte again and leaves *a0 in v1.
 GT_FUNCTION(0x08860484u, func_08860484, Word, (Game &game, u32 holder, u32 a1, u32 a2_given)) {
@@ -321,9 +435,11 @@ GT_FUNCTION(0x088616A8u, func_088616A8, Void, (Game &game, u32 self)) {
         u32 k = 0u;
         do {
             const u32 value = func_088DA170(game, word(game, self + 0x5ACu), k);
+            const s32 count = s16_at(game, record + 0x1C32u);  // read before the store, which reaches this halfword at k = 4
             put16(game, record + 0x1C2Au + 2u * k, value);
             ++k;
-        } while (signed_of(k) < s16_at(game, record + 0x1C32u));
+            if (signed_of(k) >= count) break;
+        } while (true);
     }
     put16(game, record + 0x1C28u, 0u);
     const s32 slots = signed_of(func_088D9F80(game, word(game, self + 0x5ACu)));

@@ -300,7 +300,7 @@ GT_DECLARE(0x08A76744u, func_08A76744, Void, (Game &game, u32 a0, u32 a1), (game
 GT_DECLARE(0x08A76754u, func_08A76754, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x08A76764u, func_08A76764, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x08A7677Cu, func_08A7677C, Void, (Game &game, u32 self, u32 arg), (game, self, arg))
-GT_DECLARE_GUEST(0x08A767ECu, func_08A767EC, Word, (Game &game, u32 a0, u32 a1, auto... more), (game, a0, a1, more...))
+GT_DECLARE_VARIADIC(0x08A767ECu, func_08A767EC, Word, (Game &game, u32 object, u32 text, auto... more), (game, object, text, more...), (Game &game, u32 object, u32 text), (game, object, text))
 GT_DECLARE(0x08A768CCu, func_08A768CC, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08A768E0u, func_08A768E0, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08A768F4u, func_08A768F4, Void, (Game &game, u32 self, u32 str, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7), (game, self, str, a2, a3, a4, a5, a6, a7))

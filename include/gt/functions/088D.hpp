@@ -504,7 +504,7 @@ GT_DECLARE(0x088DEA1Cu, func_088DEA1C, Word, (Game &game, u32 self, u32 word1, u
 GT_DECLARE(0x088DEC58u, func_088DEC58, Word, (Game &game, u32 device, s32 limit), (game, device, limit))
 GT_DECLARE(0x088DECFCu, func_088DECFC, Word, (Game &game, u32 self, u32 first, u32 count_bits, u32 mode, float scale), (game, self, first, count_bits, mode, scale))
 GT_DECLARE(0x088DEDE0u, func_088DEDE0, Word, (Game &game, u32 object, u32 index, u32 a2), (game, object, index, a2))
-GT_DECLARE_GUEST(0x088DEF1Cu, func_088DEF1C, Void, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x088DEF1Cu, func_088DEF1C, Void, (Game &game, u32 object), (game, object))
 GT_DECLARE(0x088DF13Cu, func_088DF13C, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x088DF160u, func_088DF160, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x088DF180u, func_088DF180, Word, (Game &game, u32 self), (game, self))

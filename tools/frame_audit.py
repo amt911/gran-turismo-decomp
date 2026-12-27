@@ -29,18 +29,19 @@ PROLOGUE_WORDS = 12
 _BODY = re.compile(r"^(?:void func_([0-9A-F]{8})\((?:psprecomp::)?Runtime &rt, (?:psprecomp::)?AllegrexContext &ctx\)"
                    r"|GT_FUNCTION\(0x([0-9A-F]{8})u, \w+, \w+,\s*\([^()]*\)\)) \{", re.MULTILINE)
 _NEXT_BODY = re.compile(r"^(?:void func_[0-9A-F]{8}\(|GT_FUNCTION\()", re.MULTILINE)
-_FRAME = re.compile(r"(?:Guest(Var)?)?Frame frame\((?:ctx|game), (0x[0-9A-F]+)u\)")
+_FRAME = re.compile(r"\b(?:Guest)?(?:Var|Variable)?Frame (?:frame|fixed)\((?:ctx|game), (0x[0-9A-F]+)u\)")
+_VARIABLE = re.compile(r"\b(?:GuestVar|Variable)Frame \w+\(")
 _SP_WRITE = re.compile(r"(?:gpr\[29\]|\bG\[29\])\s*(?:[-+]=|=(?!=))")
 # A frame after the first whose size is computed: `GuestFrame list(ctx, <expression>)`, or `.emplace(ctx, <expression>)` of an optional one.
 _RUN_TIME_FRAME = re.compile(r"(?:\b(?:Guest(?:Var)?)?Frame \w+|\.emplace)\((?:ctx|game), (?!(?:0x[0-9A-Fa-f]+|\d+)u?\))")
-_ALLOCA = re.compile(r"\bframe\.alloca_bytes\(\s*[^,()]*(?:\([^()]*\))?[^,()]*,\s*(0x[0-9A-Fa-f]+|\d+)u?\s*,\s*(\d+)u?\s*\)")
+_ALLOCA = re.compile(r"\b\w+\.alloca_bytes\(\s*[^,()]*(?:\([^()]*\))?[^,()]*,\s*(0x[0-9A-Fa-f]+|\d+)u?\s*,\s*(\d+)u?\s*\)")
 
 
 @dataclass(frozen=True)
 class Body:
     size: int                                     # the first frame's `ctx, 0xN` size
-    variable: bool                                # declared as GuestVarFrame
-    allocas: tuple[tuple[int, int], ...] = ()     # (ADD, BITS) of each `frame.alloca_bytes(n, ADD, BITS)`, in source order
+    variable: bool                                # has a GuestVarFrame / VariableFrame
+    allocas: tuple[tuple[int, int], ...] = ()     # (ADD, BITS) of each `NAME.alloca_bytes(n, ADD, BITS)`, in source order
     run_time_frame: bool = False                  # opens a further frame of computed size: the block, written with GuestFrame
     moves_sp: bool = False                        # the body writes the stack pointer itself (an emitter-style body): not audited here
 
@@ -68,7 +69,7 @@ def declared_bodies(source: str) -> dict[int, Body]:
         frame = _FRAME.search(text)
         if frame:
             allocas = tuple((int(add, 0), int(bits)) for add, bits in _ALLOCA.findall(text))
-            bodies[int(match.group(1) or match.group(2), 16)] = Body(int(frame.group(2), 16), frame.group(1) is not None, allocas,
+            bodies[int(match.group(1) or match.group(2), 16)] = Body(int(frame.group(1), 16), _VARIABLE.search(text) is not None, allocas,
                                                      _RUN_TIME_FRAME.search(text, frame.end()) is not None,
                                                      _SP_WRITE.search(text) is not None)
     return bodies

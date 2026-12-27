@@ -6,6 +6,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -97,6 +98,77 @@ GT_FUNCTION(0x088EC61Cu, func_088EC61C, Word, (Game &game, u32, u32 argument_val
     }
     if (word(game, guard) == 2u) put(game, guard, 0u);
     return 1u;
+}
+
+// The object's +0x538 holder runs virtual 0xD4, registers the record's text (when there is one) and a second name (ids to *first_out / *second_out
+// through virtual 0x74), then submits a 0x40-byte request record built in the frame. Returns the 0x74 result for that last id.
+// record: {text, length, .., byte +9, word +0x1C}.
+GT_FUNCTION(0x088EC7D8u, func_088EC7D8, Word, (Game &game, u32 self, u32 record, u32 first_out, u32 second_out)) {
+    Frame frame(game, 0x70u);
+    const u32 request = frame.at(0u);
+    // The prologue's saves: callees see them, and the epilogue reloads the registers from the frame.
+    const SavedAndReloaded saved(game, frame,
+                                 {{16u, 0x50u}, {17u, 0x54u}, {18u, 0x58u}, {19u, 0x5Cu}, {20u, 0x60u}, {21u, 0x64u}, {30u, 0x68u}, {31u, 0x6Cu}});
+    VariableFrame stack(game, 0u);  // for the alloca below
+    const u32 holder = word(game, self + 0x538u);
+    call_virtual(game, holder, 0xD4u, {holder, record, first_out, second_out});
+    s32 first_id = -1;
+    if (word(game, record) != 0u && word(game, record + 4u) != 0u) {
+        const u32 length = word(game, record + 4u);
+        const u32 buffer = stack.alloca_bytes(word(game, 0x08CE9C54u), 0x1Eu, 4u);
+        const u32 tail = buffer + length;
+        put8(game, buffer + 0u, 0u);
+        put8(game, buffer + 1u, 0u);
+        put8(game, buffer + 2u, 0u);
+        put8(game, buffer + 3u, 0u);
+        put(game, tail, 3u);
+        put8(game, tail + 5u, 0u);
+        put8(game, tail + 4u, 0u);
+        gt_libc_memcpy(game, buffer, word(game, record), length);
+        const u32 writer = word(game, self + 0x538u);
+        const u32 kind = static_cast<u32>(s16_at(game, 0x08CDD3ACu));
+        first_id = static_cast<s32>(call_virtual(game, writer, 0x68u, {writer, kind, 0x08CA0B44u, 0u, buffer, 0u}).v0);
+        const u32 answerer = word(game, self + 0x538u);
+        put(game, first_out, call_virtual(game, answerer, 0x74u, {answerer, static_cast<u32>(first_id)}).v0);
+    }
+    const u32 id_writer = word(game, self + 0x538u);
+    const u32 second_kind = static_cast<u32>(s16_at(game, self + 0x58Cu));
+    const u32 second_id = call_virtual(game, id_writer, 0x68u, {id_writer, second_kind, 0x08CA0B34u, 0u, 0u, 0u}).v0;
+    const u32 id_answerer = word(game, self + 0x538u);
+    put(game, second_out, call_virtual(game, id_answerer, 0x74u, {id_answerer, second_id}).v0);
+
+    gt_libc_memset(game, request, 0u, 0x40u);
+    put8(game, request + 0x00u, 0xFFFFFFFFu);
+    const u32 source = word(game, self + 0x538u);
+    // a1 still holds the holder; a2 = 0x40 and a3 = 0 are left over.
+    const u32 flag = call_virtual(game, source, 0x90u, {source, source, 0x40u, 0u}).v0;
+    put8(game, request + 0x02u, flag);
+    put(game, request + 0x18u, 0u);
+    put(game, request + 0x1Cu, 0u);
+    put(game, request + 0x08u, second_id);
+    put(game, request + 0x0Cu, static_cast<u32>(first_id));
+    put(game, request + 0x10u, word(game, record + 4u));
+    put(game, request + 0x38u, 9u);
+    put8(game, request + 0x3Du, 0xFFFFFFFFu);
+    put8(game, request + 0x3Fu, 1u);
+    put8(game, request + 0x03u, 0u);
+    put(game, request + 0x14u, 0u);
+    put8(game, request + 0x35u, 1u);
+    put8(game, request + 0x34u, 0u);
+    put(game, request + 0x30u, 0u);
+    put8(game, request + 0x3Cu, 0xFFFFFFFFu);
+    put8(game, request + 0x3Eu, 0u);
+    if (u8_at(game, record + 9u) != 0u) put(game, request + 0x30u, word(game, record + 0x1Cu));
+
+    const u32 final_writer = word(game, self + 0x538u);
+    const u32 final_kind = static_cast<u32>(s16_at(game, self + 0x578u));
+    const u32 final_id = call_virtual(game, final_writer, 0x68u, {final_writer, final_kind, 0x08CA0B5Cu, 0u, request, 0u}).v0;
+    const u32 final_answerer = word(game, self + 0x538u);
+    const u32 answer = call_virtual(game, final_answerer, 0x74u, {final_answerer, final_id}).v0;
+    if (answer != 0u) put(game, answer + 4u, final_id);
+    const u32 last = word(game, self + 0x538u);
+    call_virtual(game, last, 0xD8u, {last, final_id, 0x08CA0B5Cu, 0u, request, 0u});  // a1..t1 left from the 0x68 call
+    return answer;
 }
 
 GT_FUNCTION(0x088ECA38u, func_088ECA38, Word, (Game &game, u32 a0)) {

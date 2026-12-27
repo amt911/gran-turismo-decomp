@@ -11,18 +11,6 @@ namespace st_08ADB508 {
 
 using namespace gt::game::structured;
 
-// Builds a stack array of (word at 0x08D4069C) words rounded up to 16 bytes, fills it with 0x08ADE2B4(buffer, 0) (which
-// returns the count) and hands buffer, count, self to 0x08ADFD8C, all under 0x08AEB808 / 0x08AEB82C.
-void func_08ADFFF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AEB808u);
-    const u32 buffer = frame.alloca_bytes(word(rt, 0x08D4069Cu) * 4u, 0xFu, 4);
-    const u32 count = call(rt, ctx, 0x08ADE2B4u, {buffer, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    call(rt, ctx, 0x08ADFD8Cu, {buffer, count, self});
-}
-
 } // namespace st_08ADB508
 } // namespace gt::game
 
@@ -109,4 +97,3 @@ GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, u32 self, u32 flag, f
 
 } // namespace gt::game
 
-GT_DECOMP(0x08ADFFF4u, gt::game::st_08ADB508::func_08ADFFF4, gt::ReturnKind::Word);

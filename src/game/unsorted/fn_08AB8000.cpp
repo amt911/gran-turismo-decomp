@@ -699,9 +699,9 @@ GT_FUNCTION(0x08AB95FCu, func_08AB95FC, DoubleWord, (Game &game, u32 a0, u32 a1)
     return func_08B1C590(game, 0x08CFF9F0u, a1, a0, a1);
 }
 
-// func_08B1C47C with other constants:
+// func_08B1C47C with other constants; a1 is not set, the caller's goes on.
 GT_FUNCTION(0x08AB9610u, func_08AB9610, Void, (Game &game)) {
-    func_08B1C820(game, 0x08CFF9F0u, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
+    func_08B1C820(game, 0x08CFF9F0u, later_argument(game, 1), 0xFFFFFFFFu, 0xFFFFFFFFu);
 }
 
 // Stores two words and initialises the member at +8 from the object.

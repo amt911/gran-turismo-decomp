@@ -35,96 +35,9 @@ void func_08B17104(Runtime &rt, AllegrexContext &ctx) {
     gt::throw_call(frame, ctx, 0x08B7B34Cu, 0x08B17118u, {self + 0x2Cu, 1u});  // longjmp: never back, so no host frame of this call is left
 }
 
-// ---- 0x08B77D5C ---- exit(): runs the registered exit handlers, newest first, then calls 0x08B77654 with the status.
-// ---- 0x08804220 ---- The main thread: splits the argument block, sets up the C library's per-thread data and the
-// constructors, runs main and exits with its result.
-void func_08804220(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = ctx.gpr[4];
-    const u32 block = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x3F0u);
-    const u32 argv = frame.at(0u);
-    const u32 reent = frame.at(0x50u);
-    const u32 exit_hook = 0u;  // weak symbol, absent in this file
-    if (exit_hook == 0u || word(rt, 0u) == 0u) (void)call(rt, ctx, 0x08B7771Cu, {0u, block, exit_hook});
-
-    u32 argc = 0u;
-    if (static_cast<s32>(size) > 0) {
-        u32 text = block;
-        do {
-            put(rt, argv + argc * 4u, text);
-            const u32 length = call(rt, ctx, 0x08B35F60u, {text});
-            ++argc;
-            text = text + length + 1u;
-        } while (static_cast<s32>(argc) < 20 && static_cast<s32>(text - block) < static_cast<s32>(size));
-    }
-    put(rt, argv + argc * 4u, 0u);
-
-    const u32 init_reent = 0x08B7A13Cu;
-    if (init_reent != 0u) {
-        (void)call(rt, ctx, 0x08B7A13Cu, {reent});
-        const u32 thread = call(rt, ctx, 0x08C7A8D8u, {0x0880410Cu});
-        if (static_cast<s32>(call(rt, ctx, 0x08B79F58u, {thread, reent})) < 0) {
-            (void)call(rt, ctx, 0x08C7AAA8u, {1u});
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    } else {
-        put(rt, reent + 8u, reent + 0x2C4u);
-        put(rt, reent + 0xCu, reent + 0x320u);
-        put(rt, reent, 0u);
-        put(rt, reent + 4u, reent + 0x268u);
-        put(rt, reent + 0x10u, 0u);
-        for (u32 i = 0u; i < 25u; ++i) rt.memory().store8(reent + 0x14u + i, 0u);
-        put(rt, reent + 0x34u, 0x08C87C84u);
-        put(rt, reent + 0x30u, 0u);
-        for (u32 offset = 0x38u; offset <= 0x5Cu; offset += 4u) put(rt, reent + offset, 0u);
-        rt.memory().store8(reent + 0x60u, 0u);
-        for (u32 i = 0u; i < 36u; ++i) rt.memory().store8(reent + 0x7Cu + i, 0u);
-        put(rt, reent + 0xA8u, 1u);
-        put(rt, reent + 0xACu, 0u);
-        rt.memory().store16(reent + 0xB0u, 0x330Eu);
-        rt.memory().store16(reent + 0xB2u, 0xABCDu);
-        rt.memory().store16(reent + 0xB4u, 0x1234u);
-        rt.memory().store16(reent + 0xB6u, 0xE66Du);
-        rt.memory().store16(reent + 0xB8u, 0xDEECu);
-        rt.memory().store16(reent + 0xBAu, 5u);
-        rt.memory().store16(reent + 0xBCu, 0xBu);
-        put(rt, reent + 0xA0u, 0u);
-        for (u32 offset = 0xC0u; offset <= 0xD4u; offset += 4u) put(rt, reent + offset, 0u);
-        for (u32 offset = 0xFCu; offset <= 0x120u; offset += 4u) put(rt, reent + offset, 0u);
-        rt.memory().store8(reent + 0xD8u, 0u);
-        rt.memory().store8(reent + 0xE0u, 0u);
-        put(rt, reent + 0xF8u, 0u);
-        for (u32 offset = 0x148u; offset <= 0x154u; offset += 4u) put(rt, reent + offset, 0u);
-        put(rt, reent + 0x254u, 0u);
-        put(rt, reent + 0x1D4u, 0u);
-        for (u32 offset = 0x258u; offset <= 0x264u; offset += 4u) put(rt, reent + offset, 0u);
-        (void)call(rt, ctx, 0x08B36018u, {reent + 0x268u, 0u, 0x114u});
-        put(rt, reent + 0x37Cu, 0u);
-    }
-
-    put(rt, ctx.gpr[26] + 4u, reent);  // k0: the running thread's control block
-    (void)call(rt, ctx, 0x08B77B1Cu, {0x08C7A7DCu});  // atexit(destructors)
-    (void)call(rt, ctx, 0x08804000u);
-
-    const u32 init_hook = 0u;  // weak symbols, absent in this file
-    const u32 fini_hook = 0u;
-    if (init_hook != 0u && fini_hook != 0u) {
-        (void)call(rt, ctx, 0x08B77B1Cu, {fini_hook});
-        (void)call(rt, ctx, 0x08804000u);
-    }
-    for (;;) {
-        const u32 result = call(rt, ctx, 0x08804628u, {argc, argv});
-        (void)call(rt, ctx, 0x08B77D5Cu, {result});  // exit: does not return
-        (void)call(rt, ctx, 0x08B77B1Cu);
-        (void)call(rt, ctx, 0x08804000u);
-    }
-}
-
 } // namespace shape_batch_61
 } // namespace gt::game
 
 #define SHAPE61(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_61::name, gt::ReturnKind::kind)
 
 SHAPE61(0x08B17104u, func_08B17104, Void);
-SHAPE61(0x08804220u, func_08804220, Word);

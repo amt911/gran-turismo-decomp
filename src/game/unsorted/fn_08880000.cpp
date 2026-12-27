@@ -377,6 +377,69 @@ GT_FUNCTION(0x08881F18u, func_08881F18, Void, (Game &game, u32 self, u32 other))
     func_08881E10(game, word(game, self + 0xCu), query, (record_word >> 2) & 1u);
 }
 
+// (state, context, holder): fills the holder's free 38-byte record at state+0x1710 with an id per name of the table at 0x08C8994C,
+// then applies each non-negative id of the first record: entry 0 goes to 0x08B4E9D4(context), 1 and 2 set state+0x16E4, 2..5 set angles.
+GT_FUNCTION(0x08882030u, func_08882030, Void, (Game &game, u32 state, u32 context, u32 holder)) {
+    Frame frame(game, 0x40u);
+    // The name walk below can run past the seven names into these slots (s0-s6, ra), so it reads the caller's registers.
+    const Saved saved(game, frame,
+                      {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {21u, 0x34u}, {22u, 0x38u}, {31u, 0x3Cu}});
+    if (holder == 0u) return;
+    const u32 object = func_0886F8D4(game);
+    if (object == 0u) return;
+
+    u32 names[7];
+    for (u32 i = 0u; i < 7u; ++i) names[i] = word(game, 0x08C8994Cu + i * 4u);
+    for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(i * 4u), names[i]);
+
+    const u32 kind = func_0886F8DC(game);
+    const u32 ids = state + 0x1710u + kind * 38u + 0xCu;
+    if (u8_at(game, ids) == 0u) {
+        const u32 record = state + 0x1710u + func_0886F8DC(game) * 38u;
+        if (u8_at(game, record + 0xCu) == 0u) {
+            put8(game, record + 0xCu, 1u);
+            u32 lookup = 0u;  // the object's slot that turns a name into an id
+            if (signed_of(call_virtual(game, object, 0x40u, {object}).v0) > 0) {
+                lookup = 0x54u;
+            } else if (signed_of(call_virtual(game, object, 0x44u, {object}).v0) > 0) {
+                lookup = 0x60u;
+            }
+            if (lookup != 0u) {
+                u32 out = record + 0xCu;
+                for (u32 offset = 0u; offset != 0x48u; offset += 4u) {
+                    const u32 name = word(game, frame.at(offset));
+                    if (name == 0u || s8_at(game, name) == 0) break;
+                    put16(game, out + 2u, call_virtual(game, object, lookup, {object, name}).v0);
+                    out += 2u;
+                }
+            }
+        }
+    }
+
+    for (u32 index = 0u; index < 7u; ++index) {
+        const u32 entry = ids + 2u + index * 2u;
+        const s32 id = s16_at(game, entry);
+        if (id < 0) continue;
+        const u32 first = call_virtual(game, object, 0x94u, {object, static_cast<u32>(id)}).v0;
+        const u32 values = call_virtual(game, object, 0xC4u, {object, 0u, static_cast<u32>(s16_at(game, entry))}).v0;
+        if (index >= 6u) continue;
+        if (index == 0u) {
+            func_08B4E9D4(game, context, first);
+        } else if (index == 1u) {
+            put(game, state + 0x16E4u, word(game, context + 0x30u));
+        } else {
+            if (index == 2u) put(game, state + 0x16E4u, word(game, values + 4u));
+            const float radians_per_degree = float_of(0x3C8EFA35u);
+            const u32 angles = state + index * 0x24u;
+            put(game, state + 0x16E0u, word(game, state + 0x16E0u) | 8u);
+            put_float(game, angles + 0x1018u, float_at(game, values) * radians_per_degree);
+            const float second_angle = float_at(game, values + 4u);
+            put(game, angles + 0x101Cu, 0u);
+            put_float(game, angles + 0x1020u, second_angle * radians_per_degree);
+        }
+    }
+}
+
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 GT_FUNCTION(0x088824F8u, func_088824F8, Word, (Game &game, u32 self, u32 source)) {

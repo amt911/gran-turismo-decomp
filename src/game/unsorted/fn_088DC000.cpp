@@ -589,6 +589,61 @@ GT_FUNCTION(0x088DECFCu, func_088DECFC, Word, (Game &game, u32 self, u32 first, 
     return 1u;
 }
 
+// Steps every 0x2F8-byte slot of the object: accepted slots advance by their state (+0x2C8: 1 starts, 3 and others step),
+// rejected ones may get an answer recorded while the object is online. Ends in 0x088DD8E0(object).
+// The a1 given to 0x088E88C4 and 0x088D9C24 is never set here: it is what the register holds at that call.
+GT_FUNCTION(0x088DEF1Cu, func_088DEF1C, Void, (Game &game, u32 object)) {
+    Frame frame(game, 0x30u);
+    const bool waiting = RaceParameter_online_on(game, object + 4u) != 0u && u8_at(game, object + 0x5BCu) == 0u;
+    for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
+        const u32 number = static_cast<u32>(index);
+        const u32 slot = word(game, object + 0xC0u) + number * 0x2F8u;
+        const u32 field_90 = word(game, object + 0x90u);
+        const u32 field_94 = word(game, object + 0x94u);
+        const bool unused = word(game, slot + 0x1Cu) < 1u;
+        if (func_088E88C4(game, slot, later_argument(game, 1u), field_90, field_94) != 0u) {
+            const u32 state = word(game, slot + 0x2C8u);
+            if (state == 1u) {
+                if (func_088DE24C(game, object, 0u, 0u) == 0u) continue;
+                const u32 listener = word(game, object + 0x5CCu);
+                if (listener != 0u) call_virtual(game, listener, 0x18u, {listener, number});
+                const bool accepted = func_088E85E8(game, slot) != 0u;
+                u32 handler = word(game, object + 0x148u);
+                if (accepted) {
+                    call_virtual(game, handler, 0x38u, {handler, number});
+                    handler = word(game, object + 0x148u);
+                }
+                call_virtual(game, handler, 0x28u, {handler, number});
+                const u32 observer = word(game, object + 0x14Cu);
+                call_virtual(game, observer, 0xCu, {observer, number});
+                func_088E82AC(game, slot);
+                func_088D9BBC(game, object, 0u, 0u);
+            } else if (state == 3u) {
+                if (func_088DEDE0(game, object, number, unused ? 1u : 0u) == 0u) continue;
+            } else {
+                if (func_088DE3F0(game, object, number) == 0u) continue;
+            }
+            put(game, slot + 0x2D0u, 0u);
+            put(game, slot + 0x2D4u, 0u);
+            put8(game, slot + 0x2B4u, 1u);
+        } else if (waiting && func_088D9E58(game, object) == 0u && word(game, slot + 4u) != 3u) {
+            gt_libc_page_heap_heap_lock(game, object + 0xC8u);
+            if (u8_at(game, slot + 0x2B4u) != 0u) {
+                put(game, slot + 0x2C8u, 3u);
+                const u64 answer =
+                    func_088D9C24(game, object, later_argument(game, 1u), word(game, object + 0x90u), word(game, object + 0x94u));
+                put(game, slot + 0x2D0u, static_cast<u32>(answer));
+                put(game, slot + 0x2D4u, static_cast<u32>(answer >> 32));
+                put8(game, slot + 0x2B4u, 0u);
+            }
+            gt_libc_page_heap_heap_unlock(game, object + 0xC8u);
+        }
+    }
+    frame.close();
+    low_word_before(game, 0u);  // the failed `index < count` test
+    func_088DD8E0(game, object);
+}
+
 GT_FUNCTION(0x088DF13Cu, func_088DF13C, Word, (Game &game, u32 a0, u32 a1)) {
     return (word(game, (a0) + 0xC0u) + (a1) * 0x2F8u) + 0x30u;
 }

@@ -18,73 +18,6 @@ namespace st_088819D0 {
 
 using namespace gt::game::structured;
 
-// (state, context, holder): fills the holder's free 38-byte record at state+0x1710 with an id per name of the table at 0x08C8994C,
-// then applies each non-negative id of the first record: entry 0 goes to 0x08B4E9D4(context), 1 and 2 set state+0x16E4, 2..5 set angles.
-void func_08882030(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    if (holder == 0u) return;
-    const u32 object = call(rt, ctx, 0x0886F8D4u, {holder});
-    if (object == 0u) return;
-
-    u32 names[7];
-    for (u32 i = 0u; i < 7u; ++i) names[i] = word(rt, 0x08C8994Cu + i * 4u);
-    for (u32 i = 0u; i < 7u; ++i) put(rt, frame.at(i * 4u), names[i]);
-    // The name walk below can run past the seven names into the prologue's saved registers (s0-s6, ra), so they are stored too.
-    for (u32 i = 0u; i < 7u; ++i) put(rt, frame.at(0x20u + i * 4u), argument(ctx, 12u + i));
-    put(rt, frame.at(0x3Cu), argument(ctx, 27u));
-
-    const u32 kind = call(rt, ctx, 0x0886F8DCu, {holder, names[0], names[1], names[3], names[4], names[5], names[6]});
-    const u32 ids = state + 0x1710u + kind * 38u + 0xCu;
-    if (u8_at(rt, ids) == 0u) {
-        const u32 record = state + 0x1710u + call(rt, ctx, 0x0886F8DCu, {holder}) * 38u;
-        if (u8_at(rt, record + 0xCu) == 0u) {
-            put8(rt, record + 0xCu, 1u);
-            u32 lookup = 0u;  // the object's slot that turns a name into an id
-            if (signed_of(call_virtual(rt, ctx, object, 0x40u, {object})) > 0) {
-                lookup = 0x54u;
-            } else if (signed_of(call_virtual(rt, ctx, object, 0x44u, {object})) > 0) {
-                lookup = 0x60u;
-            }
-            if (lookup != 0u) {
-                u32 out = record + 0xCu;
-                for (u32 offset = 0u; offset != 0x48u; offset += 4u) {
-                    const u32 name = word(rt, frame.at(offset));
-                    if (name == 0u || s8_at(rt, name) == 0) break;
-                    put16(rt, out + 2u, call_virtual(rt, ctx, object, lookup, {object, name}));
-                    out += 2u;
-                }
-            }
-        }
-    }
-
-    for (u32 index = 0u; index < 7u; ++index) {
-        const u32 entry = ids + 2u + index * 2u;
-        const s32 id = s16_at(rt, entry);
-        if (id < 0) continue;
-        const u32 first = call_virtual(rt, ctx, object, 0x94u, {object, static_cast<u32>(id)});
-        const u32 values = call_virtual(rt, ctx, object, 0xC4u, {object, 0u, static_cast<u32>(s16_at(rt, entry))});
-        if (index >= 6u) continue;
-        if (index == 0u) {
-            call(rt, ctx, 0x08B4E9D4u, {context, first});
-        } else if (index == 1u) {
-            put(rt, state + 0x16E4u, word(rt, context + 0x30u));
-        } else {
-            if (index == 2u) put(rt, state + 0x16E4u, word(rt, values + 4u));
-            const float radians_per_degree = float_of(0x3C8EFA35u);
-            const u32 angles = state + index * 0x24u;
-            put(rt, state + 0x16E0u, word(rt, state + 0x16E0u) | 8u);
-            put_float(rt, angles + 0x1018u, float_at(rt, values) * radians_per_degree);
-            const float second_angle = float_at(rt, values + 4u);
-            put(rt, angles + 0x101Cu, 0u);
-            put_float(rt, angles + 0x1020u, second_angle * radians_per_degree);
-        }
-    }
-    give(ctx, 7u);
-}
-
 } // namespace st_088819D0
 } // namespace gt::game
 
@@ -364,4 +297,3 @@ GT_FUNCTION(0x0888531Cu, func_0888531C, Void, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08882030u, gt::game::st_088819D0::func_08882030, gt::ReturnKind::Word);

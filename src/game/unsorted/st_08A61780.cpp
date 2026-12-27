@@ -26,16 +26,6 @@ struct KeptRegisters_r20 {
     void saved(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
 };
 
-// Drops one reference on the text whose header is 0xC bytes before `data`; the shared empty string (0x08D74FD0) is never
-// counted. v0 is the empty string's header address when nothing was called.
-static void release_text_r20(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    const u32 header = data - 0xCu;
-    give(ctx, kEmptyString);
-    if (header == kEmptyString) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
 } // namespace
 
 // Constructs the base at self+8 from `other`, then tail-calls 0x08AA6404(other, self+0x14) to read the member there.
@@ -68,84 +58,8 @@ void func_08A617C4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
 }
 
-// Reads `self` (and its member at +8) from the stream, then the text member at +0x14 and, when the stream version at
-// stream+0x28 is 10 or more, the text member at +0x18.
-void func_08A625E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    Saved prologue(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    KeptRegisters_r20 kept(ctx);
-    const u32 text = frame.at(0xCu);
-    kept.saved(1, self + 0x14u);
-    kept.saved(2, stream);
-    kept.saved(3, self + 0x18u);
-    kept.saved(4, text);
-    call(rt, ctx, 0x08A75F54u, {self + 8u, stream});
-    kept.saved(5, 0x08D74FD0u);
-    put(rt, text, 0x08D74FD0u + 0xCu);
-    const u32 first = frame.at(8u);
-    kept.saved(0, first);
-    call(rt, ctx, 0x08AA69A0u, {stream, text});
-    call(rt, ctx, 0x08A69654u, {first, text});
-    call(rt, ctx, 0x08A6A23Cu, {self + 0x14u, first});
-    call(rt, ctx, 0x08A69D68u, {first});
-    const u32 second = frame.at(4u);
-    kept.saved(0, second);
-    if (s32_at(rt, stream + 0x28u) >= 10) {
-        call(rt, ctx, 0x08AA69A0u, {stream, text});
-        call(rt, ctx, 0x08A69654u, {second, text});
-        call(rt, ctx, 0x08A6A23Cu, {self + 0x18u, second});
-        call(rt, ctx, 0x08A69D68u, {second});
-    }
-    const u32 data = word(rt, text);
-    kept.saved(0, data - 0xCu);
-    release_text_r20(rt, ctx, data, frame.at(0u));
-}
-
-// Reads a text from the source in *a2 (virtual +0xC into a text slot) and, when it is non-empty, stores its first byte
-// at offset a1 of the text at self+0x14, making either text unique with 0x08B88FF8 first; releases the read text.
-void func_08A6FD00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 offset = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    Saved prologue(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    KeptRegisters_r20 kept(ctx);
-    const u32 text_slot = frame.at(4u);
-    const u32 source = word(rt, holder);
-    kept.saved(0, source);
-    kept.saved(1, self);
-    kept.saved(2, offset);
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    kept.saved(3, text_slot);
-    call_virtual(rt, ctx, source, 0xCu, {text_slot, source});
-    u32 text = word(rt, text_slot);
-    if (word(rt, text - 0xCu) != 0u) {
-        u32 table = word(rt, self + 0x14u);
-        u32 left = self + 0x14u;
-        if (s32_at(rt, table - 4u) >= 0) {
-            left = call_full(rt, ctx, 0x08B88FF8u, {self + 0x14u, self + 0x14u}).a1;
-            table = word(rt, self + 0x14u);
-            text = word(rt, text_slot);
-        }
-        const u32 target = table + offset;
-        kept.saved(0, target);
-        if (s32_at(rt, text - 4u) >= 0) {
-            call(rt, ctx, 0x08B88FF8u, {text_slot, left});
-            text = word(rt, text_slot);
-        }
-        put8(rt, target, static_cast<u32>(s8_at(rt, text)));
-        text = word(rt, text_slot);
-    }
-    kept.saved(0, text - 0xCu);
-    release_text_r20(rt, ctx, text, frame.at(0u));
-}
-
 } // namespace st_08A61780
 } // namespace gt::game
 
 GT_DECOMP(0x08A61780u, gt::game::st_08A61780::func_08A61780, gt::ReturnKind::Word);
 GT_DECOMP(0x08A617C4u, gt::game::st_08A61780::func_08A617C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A625E8u, gt::game::st_08A61780::func_08A625E8, gt::ReturnKind::Void);
-GT_DECOMP(0x08A6FD00u, gt::game::st_08A61780::func_08A6FD00, gt::ReturnKind::Word);

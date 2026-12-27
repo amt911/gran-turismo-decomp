@@ -731,13 +731,14 @@ GT_FUNCTION(0x08931F04u, func_08931F04, Word, (Game &game, u32 self, u32 argumen
 }
 
 GT_FUNCTION(0x0893205Cu, func_0893205C, Word, (Game &game, u32 self)) {
+    const u32 a1 = later_argument(game, 1);
     Frame frame(game, 0x10u);
     const u32 cached = word(game, self + 0x18u);
     if (cached != 0u) {
         return word(game, cached);
     }
     u32 result = 0xFFFFFFFFu;
-    if (func_08931FF0(game, self, 0u, word(game, self + 8u), word(game, self + 0xCu)) != 0u)
+    if (func_08931FF0(game, self, a1, word(game, self + 8u), word(game, self + 0xCu)) != 0u)
         result = word(game, word(game, self + 0x18u));
     return result;
 }
@@ -980,10 +981,9 @@ GT_FUNCTION(0x08932AB0u, func_08932AB0, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08932AECu, func_08932AEC, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x30u);
     {
-        u32 key_a = word(game, self + 40u);
-        u32 key_b = word(game, self + 44u);
         const u32 registry = func_089363FC(game);
-        (void)func_08936584(game, registry, 0u, key_a, key_b, frame.at(0u));
+        const u32 a1 = later_argument(game, 1);
+        (void)func_08936584(game, registry, a1, word(game, self + 40u), word(game, self + 44u), frame.at(0u));
     }
     return u16_at(game, frame.at(12u));
 }
@@ -1043,6 +1043,27 @@ GT_FUNCTION(0x08932DA0u, func_08932DA0, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x089335E0u, func_089335E0, Word, (Game &game, u32 a0)) {
     const u32 value = u8_at(game, a0 + 0x15Eu);
     return value != 0u ? value : 0xFFFFFFFFu;
+}
+
+// Checks the fifteen (first, second) word pairs at +0x18, +0x20, +0x28, +0x30, +0x38, +0x40, +0x48, +0x50,
+// +0x58, +0x60, +0x68, +0x78, +0xA8, +0xD8 and +0xE0 of the object through func_089368DC, passing on the caller's a1;
+// the first false answer gives 0, all fifteen true give 1.
+GT_FUNCTION(0x089335F0u, func_089335F0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 caller = later_argument(game, 1);
+    static constexpr u32 kOffsets[] = {0x18u, 0x20u, 0x28u, 0x30u, 0x38u, 0x40u, 0x48u, 0x50u,
+                                       0x58u, 0x60u, 0x68u, 0x78u, 0xA8u, 0xD8u, 0xE0u};
+    u32 answer = 1u;
+    for (const u32 offset : kOffsets) {
+        const u32 first = word(game, object + offset);
+        const u32 second = word(game, object + offset + 4u);
+        const u32 table = func_089363FC(game);
+        if (func_089368DC(game, table, caller, first, second) == 0u) {
+            answer = 0u;
+            break;
+        }
+    }
+    return answer;
 }
 
 // 0x0893389C: v0 = the word at +0xC0 and v1 = the word at +0xC4 of the object the global pointer 0x08CF2968 holds.

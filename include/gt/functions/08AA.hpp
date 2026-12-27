@@ -30,7 +30,7 @@ GT_DECLARE(0x08AA0C8Cu, adhoc_init_29CDAC_getMemoryDebugPoolWork, Void, (Game &g
 GT_DECLARE(0x08AA0C94u, adhoc_init_29CDAC_getMemoryDebugPoolCode, Void, (Game &game), (game))
 GT_DECLARE(0x08AA0C9Cu, adhoc_init_29CDAC_SetDebugLevel, Void, (Game &game), (game))
 GT_DECLARE(0x08AA0CA4u, adhoc_init_29CDAC_MemoryBlockDump, Void, (Game &game), (game))
-GT_DECLARE_GUEST(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32 a0, u32 mode, u32 object_pointer), (game, a0, mode, object_pointer))
 GT_DECLARE(0x08AA0D0Cu, adhoc_init_29CDAC_nilp, Word, (Game &game, u32 self, u32 a1, u32 a2), (game, self, a1, a2))
 GT_DECLARE(0x08AA0D94u, adhoc_init_29CDAC_sym_id, Void, (Game &game, u32 self, u32 a1, u32 source), (game, self, a1, source))
 GT_DECLARE(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, u32 self), (game, self))

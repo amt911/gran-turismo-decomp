@@ -42,24 +42,6 @@ void func_08C73530(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, position);
 }
 
-// a0 = string object (data pointer at +0), a1 = position, a2 = count, a3 = helper argument: returns 0 when
-// 0x3FFFFFFC - (length - position) is not below count, else calls the length-error helper 0x08B5ADDC(a3) (v0 = a3).
-void func_08C73EFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    const u32 remaining = length - argument(ctx, 1);
-    const bool too_long = 0x3FFFFFFCu - remaining < argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    give(ctx, 0u);
-    if (too_long) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5ADDCu, {argument(ctx, 3)});
-        call(rt, ctx, 0x08C73F3Cu);  // no epilogue: falls into the next function
-        frame.release();            // and sp stays lowered
-    }
-}
-
 // Compares a2 characters from position a1 of the string *a0 (length at -0xC) with the string *a3 (lengths at -0xC); throws if a1 is past the end.
 void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
     const u32 position = argument(ctx, 1);
@@ -86,47 +68,6 @@ void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
     const u32 answer = call(rt, ctx, guest::memcmp, {data + position, other, shorter});
     const u32 difference = cut - other_length;
     give(ctx, answer == 0u ? difference : answer);
-}
-
-// Compares a substring of the string a0 points to (offset a1, at most a2 bytes) with one of the string a3 points to
-// (offset t0, at most t1 bytes): memcmp (0x08B36170) of the common part, else the difference of the two lengths.
-// An offset past the end calls 0x08B5AEDC with the text at 0x08CB5830.
-void func_08C74068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left_offset = argument(ctx, 1);
-    const u32 left_limit = argument(ctx, 2);
-    const u32 right_offset = argument(ctx, 4);
-    const u32 right_limit = argument(ctx, 5);
-    const u32 left = word(rt, argument(ctx, 0));
-    GuestFrame frame(ctx, 0x20u);
-    Saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    put(rt, frame.at(0x0u), left_limit);
-    put(rt, frame.at(0x4u), right_limit);
-    const u32 left_length = word(rt, left - 0xCu);
-    if (left_length < left_offset) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        call(rt, ctx, 0x08C74110u);  // no epilogue: falls into the next function
-        frame.release();            // and sp stays lowered
-        return;
-    }
-    const u32 right = word(rt, argument(ctx, 3));
-    const u32 right_length = word(rt, right - 0xCu);
-    if (right_length < right_offset) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        call(rt, ctx, 0x08C74110u);  // no epilogue: falls into the next function
-        frame.release();            // and sp stays lowered
-        return;
-    }
-    const u32 left_room = left_length - left_offset;
-    const u32 right_room = right_length - right_offset;
-    const u32 left_count = left_limit < left_room ? left_limit : left_room;
-    const u32 right_count = right_limit < right_room ? right_limit : right_room;
-    put(rt, frame.at(0x0u), left_count);
-    put(rt, frame.at(0x4u), right_count);
-    const u32 common = right_count < left_count ? right_count : left_count;
-    const u32 order = call(rt, ctx, 0x08B36170u, {left + left_offset, right + right_offset, common});
-    give(ctx, order != 0u ? order : left_count - right_count);
 }
 
 } // namespace st_08C6A6C0_r2071
@@ -330,6 +271,4 @@ GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, u32 a0, u32 text)) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C73530u, gt::game::st_08C6A6C0_r2071::func_08C73530, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73EFCu, gt::game::st_08C6A6C0_r2071::func_08C73EFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73FE0u, gt::game::st_08C6A6C0_r2071::func_08C73FE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74068u, gt::game::st_08C6A6C0_r2071::func_08C74068, gt::ReturnKind::Word);

@@ -159,7 +159,7 @@ GT_DECLARE(0x08A622CCu, func_08A622CC, Void, (Game &game, u32 self, u32 stream),
 GT_DECLARE(0x08A623B8u, func_08A623B8, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
 GT_DECLARE(0x08A62468u, func_08A62468, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
 GT_DECLARE(0x08A62518u, func_08A62518, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
-GT_DECLARE_GUEST(0x08A625E8u, func_08A625E8, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08A625E8u, func_08A625E8, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
 GT_DECLARE(0x08A626F8u, func_08A626F8, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
 GT_DECLARE(0x08A627A8u, func_08A627A8, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
 GT_DECLARE(0x08A62858u, func_08A62858, Void, (Game &game, u32 self, u32 stream), (game, self, stream))
@@ -840,7 +840,7 @@ GT_DECLARE(0x08A6F9ECu, adhoc_init_26B010_upcase, Void, (Game &game, u32 result,
 GT_DECLARE(0x08A6FA6Cu, func_08A6FA6C, Void, (Game &game, u32 out, u32 source), (game, out, source))
 GT_DECLARE(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 target, u32 a1), (game, target, a1))
 GT_DECLARE(0x08A6FC50u, func_08A6FC50, Word, (Game &game, u32 destination, u32 table, u32 index), (game, destination, table, index))
-GT_DECLARE_GUEST(0x08A6FD00u, func_08A6FD00, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x08A6FD00u, func_08A6FD00, Void, (Game &game, u32 self, u32 offset, u32 holder), (game, self, offset, holder))
 GT_DECLARE(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, u32 out, u32 object), (game, out, object))
 
 } // namespace gt::game

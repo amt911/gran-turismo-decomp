@@ -567,4 +567,126 @@ GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self))
     return func_08A2BA74(game, self);
 }
 
+// Lists up to 0x40 ids of wait records (0x08C7A8F0), builds a name string for each in an alloca'd array, looks up each record (0x08C7A8F8)
+// and adds its fields as (key, integer object) entries to a list in a new object; stores that object's holder into `self` on success.
+GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x120u);
+    const SavedAndReloaded saved(game, frame,
+                      {{30u, 0x110u}, {21u, 0x104u}, {31u, 0x114u}, {23u, 0x10Cu}, {22u, 0x108u}, {20u, 0x100u},
+                       {19u, 0xFCu}, {18u, 0xF8u}, {17u, 0xF4u}, {16u, 0xF0u}});
+    VariableFrame below(game, 0u);  // where the alloca'd names go
+    const u32 base = frame.at(0u);  // the fixed frame, which stays put when the alloca lowers sp
+    const auto local = [base](u32 offset) { return base + offset; };
+    VisibleRegisters visible(game);
+    visible.set(8u, local(0u));
+    visible.set(5u, self);
+    const u32 holder = local(0x2Cu);
+    put(game, local(0xD4u), local(0u));
+    func_08A98A70(game, holder);
+    if (self != holder) gt_core_holder_reset(game, self, word(game, holder));
+
+    const u32 ids = local(0x30u);
+    visible.set(4u, ids);
+    const s32 listed = signed_of(call_address(game, 0x08C7A8F0u, {ids, 0x40u, local(0x28u)}).v0);
+    u32 count = word(game, local(0x28u));
+    visible.set(2u, count);
+    if (listed >= 0) {
+        const u32 names_bytes = (count - 1u) * 4u;
+        put(game, local(0xD8u), names_bytes);
+        const u32 names = below.alloca_bytes(names_bytes, 0x22u, 4u);
+        visible.set(3u, names);
+        if (count != 0u) {
+            u32 name = names;
+            u32 built = 0u;
+            do {
+                visible.set(0u, name);
+                visible.set(1u, ++built);
+                func_08A6BA44(game, name);
+                name += 4u;
+                visible.set(0u, name);
+            } while (count != built);
+            count = word(game, local(0x28u));
+            visible.set(2u, count);
+        }
+
+        bool failed = false;
+        if (signed_of(count) > 0) {
+            u32 id = ids;
+            u32 name = names;
+            visible.set(2u, id);
+            put(game, local(0xD0u), 0u);
+            visible.set(6u, local(0xCu));
+            visible.set(7u, local(0x8u));
+            visible.set(4u, local(0x4u));
+            visible.set(1u, name);
+            while (true) {
+                put(game, local(0x70u), 0x60u);
+                if (signed_of(call_address(game, 0x08C7A8F8u, {word(game, id), local(0x70u)}).v0) < 0) {
+                    failed = true;
+                    break;
+                }
+                // Stores the integer object made from `value` (made in the frame slot `slot`) into the holder `field`.
+                const auto assign = [&](u32 field, u32 slot, u32 value) {
+                    visible.set(0u, field);
+                    adhoc_new_integer_object(game, local(slot), value);
+                    if (field != local(slot)) gt_core_holder_reset(game, field, word(game, local(slot)));
+                    gt_core_holder_destroy(game, local(slot));
+                };
+                const u32 id_field = func_08A6BBE8(game, name, 0x08CAC04Cu);
+                assign(id_field, 0x24u, word(game, id));
+                const u32 status_field = func_08A6BBE8(game, name, 0x08CAC050u);
+                assign(status_field, 0x20u, static_cast<u32>(s8_at(game, local(0x74u))));
+                const u32 field_58 = func_08A6BBE8(game, name, 0x08CAC058u);
+                assign(field_58, 0x1Cu, word(game, local(0x78u)));
+                const u32 field_60 = func_08A6BBE8(game, name, 0x08CAC060u);
+                assign(field_60, 0x18u, word(game, local(0x7Cu)));
+                const u32 field_68 = func_08A6BBE8(game, name, 0x08CAC068u);
+                assign(field_68, 0x14u, word(game, local(0x88u)));
+                const u32 field_70 = func_08A6BBE8(game, name, 0x08CAC070u);
+                assign(field_70, 0x10u, word(game, local(0x8Cu)));
+                const u32 field_78 = func_08A6BBE8(game, name, 0x08CAC078u);
+                assign(field_78, 0xCu, word(game, local(0xA4u)));
+                const u32 field_80 = func_08A6BBE8(game, name, 0x08CAC080u);
+                assign(field_80, 0x8u, word(game, local(0xA8u)));
+                const u32 field_88 = func_08A6BBE8(game, name, 0x08CAC088u);
+                assign(field_88, 0x4u, word(game, local(0xACu)));
+
+                u32 list = word(game, holder);
+                visible.set(0u, list);
+                if (list == 0u) gt_core_null_object_check(game);
+                list += 0x14u;
+                visible.set(0u, list);
+                func_08A76ABC(game, local(0u), name);
+                const u32 end = word(game, list + 4u);
+                if (end == word(game, list + 8u)) {
+                    func_08B8A03C(game, list, end, local(0u));
+                } else if (end != 0u) {
+                    func_08A76ABC(game, end, local(0u));
+                    put(game, list + 4u, word(game, list + 4u) + 4u);
+                } else {
+                    put(game, list + 4u, 4u);
+                }
+                gt_core_holder_destroy(game, local(0u));
+                const u32 index = word(game, local(0xD0u)) + 1u;
+                const u32 total = word(game, local(0x28u));
+                name += 4u;
+                visible.set(1u, name);
+                put(game, local(0xD0u), index);
+                id += 4u;
+                visible.set(2u, id);
+                if (!(signed_of(index) < signed_of(total))) break;
+            }
+        }
+
+        if (!failed && self != holder) gt_core_holder_reset(game, self, word(game, holder));
+        const u32 past = names + word(game, local(0xD8u)) + 4u;
+        for (u32 name = past; name != names;) {
+            name -= 4u;
+            visible.set(0u, name);
+            gt_core_holder_destroy(game, name);
+        }
+    }
+    gt_core_holder_destroy(game, holder);
+}
+
 } // namespace gt::game

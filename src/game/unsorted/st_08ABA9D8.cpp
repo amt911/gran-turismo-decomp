@@ -35,9 +35,6 @@ struct KeptRegisters_r2260 {
     float callers_float() const { return kept_float; }
 };
 
-// The float argument of a tail call.
-static void set_float_argument_r2260(AllegrexContext &ctx, float value) { ctx.fpr[12] = value; }
-
 // A NaN operand wins in the order of the asm: the first one, else the second one.
 static bool nan_operand_r2260(float a, float b, float &result) {
     if (std::isnan(a)) { result = float_of(bits_of(a) | 0x00400000u); return true; }
@@ -48,30 +45,7 @@ static float add_r2260(float a, float b) { float r; return nan_operand_r2260(a, 
 static float subtract_r2260(float a, float b) { float r; return nan_operand_r2260(a, b, r) ? r : a - b; }
 static float multiply_r2260(float a, float b) { float r; return nan_operand_r2260(a, b, r) ? r : psp_mul(a, b); }
 
-// object->vtable[slot / 4](object, second); returns the second argument register as the callee leaves it.
-static u32 virtual_keeping_second_r2260(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, u32 second) {
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + slot);
-    give_pair(ctx, method, table);
-    return call_full(rt, ctx, method, {object, second}).a1;
-}
-
 } // namespace
-
-// Hands the 16-bit value (argument 1) to 0x08B41E58 as signed, then tail-calls 0x08B3F4D0 on the sub-object at +0x8DC with it unsigned.
-void func_08B41F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1) & 0xFFFFu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        KeptRegisters_r2260 kept(ctx);
-        kept.hold_second(value);
-        kept.hold_first(self);
-        call(rt, ctx, 0x08B41E58u, {self, static_cast<u32>(static_cast<s16>(value))});
-    }
-    tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, value});
-}
 
 } // namespace st_08ABA9D8
 } // namespace gt::game
@@ -155,4 +129,3 @@ GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B41F70u, gt::game::st_08ABA9D8::func_08B41F70, gt::ReturnKind::Word);

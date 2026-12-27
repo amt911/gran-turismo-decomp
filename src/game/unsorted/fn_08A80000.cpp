@@ -717,14 +717,15 @@ GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32
 // func_08A8220C(self, key): map lookup with refresh. The key value made by func_08A818A0 is looked up in the map at
 // self+0x14 (func_08C287AC). A hit is checked first: (self+0x14)'s object +0x2C gets slot 0xCC(fresh, 2, {key, entry
 // value}) and the fresh value's slot 0x30 decides; zero keeps the hit. A miss, or a non-zero answer, inserts {key, empty}
-// at the found place (func_08C28D70). Returns the node's value address (+0x14). Null objects go to func_08A5BB7C(0x08CB15A0).
+// at the found place (func_08C28D70). Both calls on the map take it
+// from frame+0x20. Returns the node's value address (+0x14). Null objects go to func_08A5BB7C(0x08CB15A0).
 GT_FUNCTION(0x08A8220Cu, func_08A8220C, Word, (Game &game, u32 self, u32 key)) {
     Frame frame(game, 0x60u);
     const u32 map = self + 0x14u;
     const u32 made = frame.at(4u);
     put(game, frame.at(0x20u), map);
     func_08A818A0(game, made, self, key);
-    const u32 place = func_08C287AC(game, map, made);
+    const u32 place = func_08C287AC(game, word(game, frame.at(0x20u)), made);
     const auto checked = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
         return object;

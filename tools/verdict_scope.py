@@ -138,7 +138,7 @@ def _gained(head, base):
 
 
 DECLARATIONS = re.compile(r"^include/gt/functions/[0-9A-F]{4}\.hpp$")
-DECLARATION = re.compile(r"^GT_DECLARE(?:_GUEST)?\(0x([0-9A-F]{8})u, \w+, (\w+), \(([^()]*)\)")
+DECLARATION = re.compile(r"^GT_DECLARE(?:_GUEST|_VARIADIC)?\(0x([0-9A-F]{8})u, \w+, (\w+), \(([^()]*)\)")
 
 
 def _declared(source):

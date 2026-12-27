@@ -1,0 +1,138 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0896.hpp"
+#include "gt/functions/0897.hpp"
+#include "gt/functions/089B.hpp"
+#include "gt/functions/08A0.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A6.hpp"
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Reads one byte from the stream (a1) through its vtable slot +8 and hands it with bit 0 flipped to 0x0896A7B0 for the
+// object (a0), after releasing the temporary std::string the reader left in the frame.
+GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, u32 object, u32 stream)) {
+    Frame frame(game, 0x30u);
+    const u32 empty_rep = 0x08D74FD0u;
+    VisibleRegisters visible(game);
+    visible.set(0u, empty_rep);
+    visible.set(2u, object);
+    put(game, frame.at(8u), empty_rep + 0x0Cu);
+    put(game, frame.at(12u), 0xFFFFFFFFu);
+    put(game, frame.at(16u), frame.at(1u));
+    put(game, frame.at(4u), 0x08CCD9C0u);
+    const u32 vtable = word(game, stream);
+    call_pointer(game, word(game, vtable + 8u), {stream, frame.at(4u), vtable});
+    const u32 data = word(game, frame.at(8u));
+    put(game, frame.at(4u), 0x08CCD990u);
+    const u32 owner = data - 0xCu;
+    visible.set(1u, owner);
+    if (owner != empty_rep) {
+        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+            func_08B8542C(game, owner);
+    }
+    const u32 value = u8_at(game, frame.at(1u));
+    func_0896A7B0(game, object, value ^ 1u);
+}
+
+// After 0x08A02218(object, parameter), creates the children at +0x120 / +0x124 / +0x128 that are still missing; with flag 4 at
+// +0x60 binds three named slots (+0x12C..+0x134). Ends in the object's virtual +0x250(object, parameter).
+GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, u32 object, u32 parameter)) {
+    Frame frame(game, 0x50u);
+    const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {21u, 0x44u}, {31u, 0x48u}});
+    VisibleRegisters visible(game);
+    visible.set(2u, object);
+    visible.set(3u, parameter);
+    func_08A02218(game, object, parameter);
+
+    if (word(game, object + 0x120u) == 0u) {
+        const u32 found = frame.at(0x18u), name = frame.at(0x14u), wrapped = frame.at(0x1Cu);
+        visible.set(4u, found);
+        func_08A76AA0(game, found);
+        visible.set(0u, name);
+        func_08A69B3C(game, name, 0x08CA5978u);
+        func_08A7BFD0(game, object, found, name);
+        func_08A69D68(game, name);
+        const u32 value = word(game, found);
+        if (value != 0u) {
+            visible.set(5u, wrapped);
+            func_08969244(game, wrapped, found);
+            const u32 child = word(game, wrapped);
+            put(game, object + 0x120u, child);
+            put(game, frame.at(0x20u), 0u);
+            func_0896A9C4(game, child, 0u, frame.at(0x20u), 0u, 0u);
+            func_08966818(game, word(game, object + 0x120u), 0u);
+            gt_core_holder_destroy(game, wrapped);
+        }
+        gt_core_holder_destroy(game, found);
+    }
+    if (word(game, object + 0x120u) != 0u && word(game, object + 0x124u) == 0u) {
+        const u32 found = frame.at(0x1Cu), name = frame.at(0x10u), wrapped = frame.at(0x18u);
+        visible.set(5u, found);
+        func_08A76AA0(game, found);
+        const u32 owner = word(game, object + 0x120u);
+        visible.set(1u, owner);
+        visible.set(0u, name);
+        func_08A69B3C(game, name, 0x08CA5980u);
+        func_08A7BFD0(game, owner, found, name);
+        func_08A69D68(game, name);
+        const u32 value = word(game, found);
+        if (value != 0u) {
+            visible.set(4u, wrapped);
+            func_08976F68(game, wrapped, found);
+            const u32 child = word(game, wrapped);
+            put(game, object + 0x124u, child);
+            put(game, frame.at(0x20u), 0u);
+            func_0896A9C4(game, child, 0u, frame.at(0x20u), 0u, 0u);
+            func_0896A824(game, word(game, object + 0x124u), 1u);
+            gt_core_holder_destroy(game, wrapped);
+        }
+        gt_core_holder_destroy(game, found);
+    }
+    if (word(game, object + 0x120u) != 0u && word(game, object + 0x128u) == 0u) {
+        const u32 found = frame.at(0x18u), name = frame.at(0xCu), wrapped = frame.at(0x1Cu);
+        visible.set(4u, found);
+        func_08A76AA0(game, found);
+        const u32 owner = word(game, object + 0x120u);
+        visible.set(1u, owner);
+        visible.set(0u, name);
+        func_08A69B3C(game, name, 0x08CA5988u);
+        func_08A7BFD0(game, owner, found, name);
+        func_08A69D68(game, name);
+        const u32 value = word(game, found);
+        visible.set(5u, wrapped);
+        if (value != 0u) {
+            func_08969244(game, wrapped, found);
+            const u32 child = word(game, wrapped);
+            put(game, object + 0x128u, child);
+            put(game, frame.at(0x20u), 0u);
+            func_0896A9C4(game, child, 0u, frame.at(0x20u), 0u, 0u);
+            gt_core_holder_destroy(game, wrapped);
+        }
+        gt_core_holder_destroy(game, found);
+    }
+
+    if ((word(game, object + 0x60u) & 4u) != 0u) {
+        const u32 first_name = frame.at(8u), second_name = frame.at(4u), third_name = frame.at(0u);
+        visible.set(0u, first_name);
+        func_08A69B3C(game, first_name, 0x08CA5990u);
+        func_08A7BFD0(game, object, object + 0x12Cu, first_name);
+        func_08A69D68(game, first_name);
+        visible.set(0u, second_name);
+        func_08A69B3C(game, second_name, 0x08CA599Cu);
+        func_08A7BFD0(game, object, object + 0x130u, second_name);
+        func_08A69D68(game, second_name);
+        func_08A69B3C(game, third_name, 0x08CA59ACu);
+        func_08A7BFD0(game, object, object + 0x134u, third_name);
+        func_08A69D68(game, third_name);
+    }
+    return call_virtual(game, object, 0x250u, {object, parameter}).v0;
+}
+
+} // namespace gt::game

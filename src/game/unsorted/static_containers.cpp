@@ -1,0 +1,47 @@
+// Ten empty ordered containers that live as long as the game (statics of a function in the original): each accessor builds its container the
+// first time it is asked for, and has it destroyed at exit.
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08BE.hpp"
+#include "gt/functions/08BF.hpp"
+#include "gt/functions/08C0.hpp"
+#include "gt/functions/08C1.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// The container: words +4 and +8 are clear, +0xC and +0x10 point at its header (+4), +0x14 is the number of elements. While the byte `guard` is 0,
+// func_08B6441C(guard) says whether this caller is the one to build it, and func_08B64494(guard) lets the others go on.
+u32 empty_container(Game &game, u32 guard, u32 container, u32 destructor) {
+    Frame frame(game, 0x10u);
+    if (u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        const u32 header = container + 4u;
+        put(game, container + 0x10u, header);
+        put(game, container + 0x14u, 0u);
+        put(game, header, 0u);
+        put(game, container + 8u, 0u);
+        put(game, container + 0xCu, header);
+        func_08B64494(game, guard);
+        func_08B77B1C(game, destructor);
+    }
+    return container;
+}
+
+} // namespace
+
+GT_FUNCTION(0x08BEF7E8u, func_08BEF7E8, Word, (Game &game)) { return empty_container(game, 0x08D76AE0u, 0x08D76AECu, 0x089842C4u); }
+GT_FUNCTION(0x08BF0630u, func_08BF0630, Word, (Game &game)) { return empty_container(game, 0x08D76B08u, 0x08D76B14u, 0x0898AA7Cu); }
+GT_FUNCTION(0x08BF4B68u, func_08BF4B68, Word, (Game &game)) { return empty_container(game, 0x08D76C48u, 0x08D76C60u, 0x089A1574u); }
+GT_FUNCTION(0x08BF4BE8u, func_08BF4BE8, Word, (Game &game)) { return empty_container(game, 0x08D76C50u, 0x08D76C78u, 0x089A1564u); }
+GT_FUNCTION(0x08C0919Cu, func_08C0919C, Word, (Game &game)) { return empty_container(game, 0x08D76E70u, 0x08D76E7Cu, 0x089E2ED4u); }
+GT_FUNCTION(0x08C0B478u, func_08C0B478, Word, (Game &game)) { return empty_container(game, 0x08D76EE8u, 0x08D76EF4u, 0x089F4630u); }
+GT_FUNCTION(0x08C0EEA8u, func_08C0EEA8, Word, (Game &game)) { return empty_container(game, 0x08D76FA8u, 0x08D76FB4u, 0x089FEC08u); }
+GT_FUNCTION(0x08C0FAF0u, func_08C0FAF0, Word, (Game &game)) { return empty_container(game, 0x08D76FF8u, 0x08D77004u, 0x08A027B8u); }
+GT_FUNCTION(0x08C12FF8u, func_08C12FF8, Word, (Game &game)) { return empty_container(game, 0x08D77068u, 0x08D77074u, 0x08A08EE8u); }
+GT_FUNCTION(0x08C14764u, func_08C14764, Word, (Game &game)) { return empty_container(game, 0x08D77090u, 0x08D7709Cu, 0x08A0E040u); }
+
+} // namespace gt::game

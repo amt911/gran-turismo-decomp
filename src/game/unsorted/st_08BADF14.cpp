@@ -12,54 +12,6 @@ namespace st_08BADF14 {
 
 using namespace gt::game::structured;
 
-// Heap build over 8-byte records [start, end) (a0, a1): under 16 bytes does nothing and returns 1; otherwise calls
-// 0x08BDB668(start, index, count) for index from (count - 2) / 2 down to 0 with the record at that index in t0:t1.
-void func_08BDB740(Runtime &rt, AllegrexContext &ctx) {
-    const u32 start = argument(ctx, 0);
-    const s32 length = signed_of(argument(ctx, 1) - start);
-    GuestFrame frame(ctx, 0x20u);
-    if (length < 0x10) {
-        give(ctx, 1u);
-        return;
-    }
-    const s32 count = length >> 3;
-    const s32 top = (count - 2) / 2;
-    u32 record = start + static_cast<u32>(top) * 8u;
-    u32 spare = argument(ctx, 3);
-    for (s32 index = top; index >= 0; --index) {
-        const u32 low = word(rt, record), high = word(rt, record + 4u);
-        call(rt, ctx, 0x08BDB668u, {start, static_cast<u32>(index), static_cast<u32>(count), spare, low, high});
-        spare = 0u;
-        record -= 8u;
-    }
-}
-
-// Heap-sort step over 8-byte records [start, end) (a0, a1): under 16 bytes returns 1; otherwise moves the first record over the
-// top one and sifts with 0x08BDB668(start, 0, left / 8) while 16 bytes or more remain, ending with v0 = 1.
-void func_08BDB9EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 start = argument(ctx, 0), end = argument(ctx, 1);
-    const u32 length = end - start;
-    GuestFrame frame(ctx, 0x20u);
-    if (signed_of(length) < 0x10) {
-        give(ctx, 1u);
-        return;
-    }
-    u32 record = end;
-    s32 left = signed_of(length);
-    u32 spare = argument(ctx, 3);
-    do {
-        record -= 8u;
-        left -= 8;
-        const u32 first = word(rt, start), second = word(rt, start + 4u);
-        const u32 low = word(rt, record), high = word(rt, record + 4u);
-        put(rt, record, first);
-        put(rt, record + 4u, second);
-        call(rt, ctx, 0x08BDB668u, {start, 0u, static_cast<u32>(left >> 3), spare, low, high});
-        spare = 0u;
-    } while (left >= 0x10);
-    give(ctx, 1u);
-}
-
 } // namespace st_08BADF14
 } // namespace gt::game
 
@@ -129,5 +81,3 @@ GT_FUNCTION(0x08BDAEBCu, func_08BDAEBC, Void, (Game &game, u32, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BDB740u, gt::game::st_08BADF14::func_08BDB740, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDB9ECu, gt::game::st_08BADF14::func_08BDB9EC, gt::ReturnKind::Word);

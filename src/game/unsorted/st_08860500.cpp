@@ -46,29 +46,6 @@ static void counted_assign_r2002(Runtime &rt, AllegrexContext &ctx, u32 slot, u3
 
 } // namespace
 
-// Sets the busy byte +0x3FDB of *a0, rebuilds the list (0x08860080, flags a3), hands it to 0x088D7DFC with a1 and a2,
-// then clears the byte.
-void func_08860500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2) & 0xFFu;
-    const u32 flags = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, self);
-    put8(rt, data + 0x3FDBu, 1u);
-    const u32 rebuilt = word(rt, self);
-    const u32 handle = word(rt, data + 0x5ACu);
-    KeptRegisters_r2002 kept(ctx);
-    kept.saved(0, handle);
-    kept.saved(1, self);
-    kept.saved(2, second);
-    kept.saved(3, first);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08860080u, {rebuilt, flags, argument(ctx, 2), argument(ctx, 3)});
-    call(rt, ctx, 0x088D7DFCu, {handle, first, second, word(rt, self) + 0x3E7Cu});
-    put8(rt, word(rt, self) + 0x3FDBu, 0u);
-}
-
 } // namespace st_08860500
 } // namespace gt::game
 
@@ -172,4 +149,3 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, u32 self, u32 count, 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08860500u, gt::game::st_08860500::func_08860500, gt::ReturnKind::Word);

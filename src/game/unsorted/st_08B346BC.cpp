@@ -31,18 +31,6 @@ static void take_value_125(Runtime &rt, AllegrexContext &ctx, u32 target, u32 so
 
 } // namespace
 
-// Variadic front end: spills arguments 1-7 to the stack and calls 0x08B3A710 with argument 0, a pointer to them and the rest.
-void func_08B376B4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    for (u32 i = 1u; i < 8u; ++i) put(rt, frame.at(0x20u + i * 4u), argument(ctx, i));
-    const u32 list = frame.at(0x24u);
-    put(rt, frame.at(0u), list);
-    give(ctx, list);
-    call(rt, ctx, 0x08B3A710u,
-         {argument(ctx, 0), list, argument(ctx, 2), argument(ctx, 3), argument(ctx, 4), argument(ctx, 5), argument(ctx, 6),
-          argument(ctx, 7)});
-}
-
 } // namespace st_08B346BC
 } // namespace gt::game
 
@@ -335,4 +323,3 @@ GT_FUNCTION(0x08B3A480u, func_08B3A480, Void, (Game &game, u32 destination, u32 
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B376B4u, gt::game::st_08B346BC::func_08B376B4, gt::ReturnKind::Word);

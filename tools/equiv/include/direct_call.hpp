@@ -135,6 +135,10 @@ void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, 
     ::gt::Result<::gt::ReturnKind::kind> name##_body parameters;                   \
     inline ::gt::Result<::gt::ReturnKind::kind> name parameters { return ::gt::Through<::gt::ReturnKind::kind>{address} arguments; }
 #define GT_DECLARE_GUEST(address, name, kind, parameters, arguments) GT_DECLARE(address, name, kind, parameters, arguments)
+#define GT_DECLARE_VARIADIC(address, name, kind, parameters, arguments, named_parameters, named_arguments) \
+    inline constexpr std::uint32_t name##_address = (address);                     \
+    ::gt::Result<::gt::ReturnKind::kind> name##_body named_parameters;             \
+    inline ::gt::Result<::gt::ReturnKind::kind> name parameters { return ::gt::Through<::gt::ReturnKind::kind>{address} arguments; }
 #define GT_FUNCTION(address, name, kind, parameters)                                                              \
     static_assert(name##_address == (address), "the address of " #name " is not the declared one");               \
     static void name##_entry(::psprecomp::Runtime &rt, ::psprecomp::AllegrexContext &ctx) { ::gt::enter(&name##_body, rt, ctx); } \

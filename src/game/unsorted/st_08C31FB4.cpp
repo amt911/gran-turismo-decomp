@@ -27,12 +27,6 @@ static u32 member_function_669(Runtime &rt, AllegrexContext &ctx, u32 object, u3
     give(ctx, slot);
     return word(rt, slot);
 }
-// Compares two reference-counted strings (length at data - 0xC): negative when left sorts before right.
-static s32 compare_strings_669(Runtime &rt, AllegrexContext &ctx, u32 left, u32 right, u32 left_length, u32 right_length) {
-    const u32 shorter = right_length < left_length ? right_length : left_length;
-    const s32 difference = signed_of(call(rt, ctx, guest::memcmp, {left, right, shorter}));
-    return difference != 0 ? difference : signed_of(left_length - right_length);
-}
 
 } // namespace
 
@@ -150,6 +144,8 @@ GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, u32 self, u32, u32 ho
         const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
         next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
+        if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
     return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
@@ -171,6 +167,8 @@ GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, u32 self, u32, u32 ho
         const u32 next_adjust = word(game, self + 0x20u);
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
         next = member_function_669(game.rt, game.ctx, next_object, next_adjust, word(game, self + 0x1Cu));
+        // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
+        if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
     return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }

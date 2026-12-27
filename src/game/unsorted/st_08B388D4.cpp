@@ -11,23 +11,6 @@ namespace st_08B388D4 {
 
 using namespace gt::game::structured;
 
-// Copies the argument registers a1-t3 into a block on the frame (sp+0x24), stores the block address at sp, and forwards
-// to 0x08B3A6AC(a0, block).
-void func_08B3A3D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 block = frame.at(0x24u);
-    put(rt, block, argument(ctx, 1));
-    put(rt, block + 4u, argument(ctx, 2));
-    put(rt, block + 8u, argument(ctx, 3));
-    put(rt, block + 0xCu, argument(ctx, 4));
-    put(rt, block + 0x10u, argument(ctx, 5));
-    put(rt, block + 0x14u, argument(ctx, 6));
-    put(rt, block + 0x18u, argument(ctx, 7));
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08B3A6ACu, {first, block});
-}
-
 } // namespace st_08B388D4
 } // namespace gt::game
 
@@ -165,4 +148,3 @@ GT_FUNCTION(0x08B3F75Cu, func_08B3F75C, Void, (Game &game, u32 object, u32 secon
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B3A3D0u, gt::game::st_08B388D4::func_08B3A3D0, gt::ReturnKind::Word);

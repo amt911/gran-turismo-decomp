@@ -176,6 +176,78 @@ GT_FUNCTION(0x08A4CFACu, func_08A4CFAC, Word, (Game &game, u32 self)) {
     return flags;
 }
 
+// Lays out `lines` lines of `text` with `printer`: each line is copied to the stack, measured, aligned by the low bits
+// of +0x58 and, unless `measure_only`, drawn at `scale`; `color` and `style` go to the drawing calls.
+GT_FUNCTION(0x08A4D0E8u, func_08A4D0E8, Void, (Game &game, u32 printer, u32 text, u32 color, u32 lines, u32 style, u32 measure_only, float scale)) {
+    const s32 line_count = signed_of(lines);
+    const u32 style_bits = style & 0xFFu;
+    const u32 measure_flag = measure_only & 0xFFu;
+    Frame frame(game, 0x60u);
+    VariableFrame buffers(game, 0u);  // the line buffers, one below the other
+    const SavedAndReloaded callers(game, frame,
+                        {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+                         {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
+    VisibleRegisters registers(game);
+    save_floats(game, frame, 0x50u, 1u);  // the caller's f20
+    const u32 locals = buffers.base();
+    auto &context = (&game)->ctx;
+    context.fpr[20] = scale;
+    // Both stay in memory: the line buffers lie right below, and the original reloads them after each line.
+    put(game, locals, static_cast<u32>(line_count));
+    put(game, locals + 4u, measure_flag);
+    if (line_count <= 0) {
+        context.fpr[20] = float_at(game, locals + 0x50u);
+        return;
+    }
+    // The callees see the caller's s-registers.
+    registers.set(0, printer);
+    registers.set(4, text);
+    registers.set(6, style_bits);
+    registers.set(7, color);
+    registers.set(8, locals);
+    u32 line = 0u;
+    do {
+        registers.set(5, line);
+        u32 length = 0u;
+        if (text != 0u) {
+            const s32 first = s8_at(game, text);
+            if (first != 0 && first != '\n') {
+                u32 cursor = text + 1u;
+                s32 character;
+                do {
+                    character = s8_at(game, cursor);
+                    ++cursor;
+                    ++length;
+                } while (character != 0 && character != '\n');
+            }
+        }
+        registers.set(1, length);
+        registers.set(3, length);
+        const u32 buffer = buffers.alloca_bytes(length + 1u, 0x1Eu, 4);
+        func_08B7C830(game, buffer, text, length + 1u);
+        put(game, printer + 0x28u, 0u);
+        put8(game, buffer + length, 0u);
+        text += length + 1u;
+        registers.set(4, text);
+        func_08A4CFCC(game, printer, buffer, color, style_bits, 1u);
+        registers.set(2, buffer);
+        const float width = float_at(game, printer + 0x28u);
+        if (float_at(game, printer + 0x34u) < width) put_float(game, printer + 0x34u, width);
+        const u32 alignment = u8_at(game, printer + 0x58u) & 3u;
+        const float room = float_at(game, printer + 0x50u) - float_at(game, printer + 0x48u);
+        if (alignment == 1u) {
+            put_float(game, printer + 0x28u, (room - width) * 0.5f);
+        } else if (alignment == 2u) {
+            put_float(game, printer + 0x28u, room - width);
+        }
+        if (word(game, locals + 4u) == 0u) func_08A4CFCC(game, printer, buffer, color, style_bits, 0u);
+        ++line;
+        registers.set(5, line);
+        func_08A4CF24(game, printer, scale);
+    } while (word(game, locals) != line);
+    context.fpr[20] = float_at(game, locals + 0x50u);
+}
+
 // 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
 GT_FUNCTION(0x08A4D2D4u, func_08A4D2D4, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
     Frame frame(game, 0x10u);

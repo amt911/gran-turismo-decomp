@@ -14,103 +14,7 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The epilogue's reload: the saved registers come back from their frame slots, which a callee may have rewritten.
-static void restore_saved_r2277(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame,
-                                std::initializer_list<std::pair<unsigned, u32>> slots) {
-    for (const auto &[reg, offset] : slots) ctx.gpr[reg] = word(rt, frame.at(offset));
-}
-
-// The libstdc++ string release idiom: data points into a rep whose header sits at data-0xC; the shared empty rep
-// (its address stays in v0) skips it, otherwise 0x08B60804(data-4, -1) drops the count and 0x08B8542C frees the rep.
-static void release_string_r2277(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    give(ctx, 0x08D74FD0u);
-    if (data - 0xCu == 0x08D74FD0u) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {data - 0xCu, scratch});
-}
-
-// The node of `key` in the map: the one found, or a new copy of the key (hash at +4, zero at +8) inserted when the
-// hash and the string compare say it is absent. The end marker is read from `end_slot`.
-static u32 map_node_r2277(Runtime &rt, AllegrexContext &ctx, u32 map, u32 end_slot, u32 key, u32 hash_slot,
-                          u32 copy_slot, u32 length_slot, u32 node_length_slot, u32 release_scratch) {
-    const u32 found = call(rt, ctx, 0x08C34770u, {map, key});
-    bool insert = found == word(rt, end_slot);
-    if (!insert) {
-        const u32 hash = word(rt, hash_slot);
-        const u32 node_hash = word(rt, found + 0x14u);
-        if (hash < node_hash) {
-            insert = true;
-        } else if (!(node_hash < hash)) {
-            const u32 key_data = word(rt, key);
-            const u32 key_length = word(rt, key_data - 0xCu);
-            put(rt, length_slot, key_length);
-            const u32 node_key = word(rt, found + 0x10u);
-            const u32 node_length = word(rt, node_key - 0xCu);
-            put(rt, node_length_slot, node_length);
-            const u32 shortest = node_length < key_length ? node_length : key_length;
-            const s32 compared = signed_of(call(rt, ctx, 0x08B36170u, {key_data, node_key, shortest}));
-            const s32 order = compared != 0 ? compared : signed_of(key_length - node_length);
-            insert = order < 0;
-        }
-    }
-    if (!insert) return found;
-    call(rt, ctx, 0x08B88F44u, {copy_slot, key});
-    put(rt, copy_slot + 4u, word(rt, hash_slot));
-    put(rt, copy_slot + 8u, 0u);
-    const u32 node = call(rt, ctx, 0x08C34C58u, {map, found, copy_slot});
-    release_string_r2277(rt, ctx, word(rt, copy_slot), release_scratch);
-    return node;
-}
-
 } // namespace
-
-// self (a0). If word(self) is set: builds a stream at self+8 from the two words at self, reads `count` entries of the
-// object at self+0x94 into a stack array and for each calls 0x08890C5C and 0x08890B20 with its index and hands the
-// entry with both answers to 0x08896040; then virtual +0x1C on that object, sets byte self+0xA0 and calls 0x088910B8.
-// Returns 1 (0 when word(self) is clear).
-void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                       {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
-    const auto restore = [&] {
-        restore_saved_r2277(rt, ctx, frame,
-                            {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                             {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
-    };
-    if (word(rt, self) == 0u) {
-        restore();
-        give(ctx, 0u);
-        return;
-    }
-    const u32 count = call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
-    call(rt, ctx, 0x0888F53Cu, {self + 8u, word(rt, self), word(rt, self + 4u)});
-    const u32 stream = self + 8u;
-    const u32 last = u8_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
-    call(rt, ctx, 0x0888FBF8u,
-         {stream, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u), word(rt, self + 0x98u),
-          word(rt, self + 0x9Cu), count, last});
-    {
-        // variable-size stack array: the stack stays lowered for the calls that follow
-        GuestFrame array(ctx, (count * 4u + 0x1Eu) & ~0xFu);
-        const u32 entries = array.at(0u);
-        call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), entries, count});
-        if (signed_of(count) > 0) {
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 entry = word(rt, entries + index * 4u);
-                const u32 first = call(rt, ctx, 0x08890C5Cu, {stream, index});
-                const u32 second = call(rt, ctx, 0x08890B20u, {stream, index});
-                call(rt, ctx, 0x08896040u, {entry, first, second});
-            }
-        }
-        const u32 object = word(rt, self + 0x94u);
-        call_virtual(rt, ctx, object, 0x1Cu, {object});
-        put8(rt, self + 0xA0u, 1u);
-        call(rt, ctx, 0x088910B8u, {self + 0x14u});
-    }
-    restore();
-    give(ctx, 1u);
-}
 
 } // namespace st_08891F04_r2277
 } // namespace gt::game
@@ -173,4 +77,3 @@ GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s3
 
 } // namespace gt::game
 
-GT_DECOMP(0x08891F04u, gt::game::st_08891F04_r2277::func_08891F04, gt::ReturnKind::Word);

@@ -56,8 +56,38 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
 
 } // namespace
 
+// (the end of the copy comes from the begin that the vector holds after the fill, read before the end is stored; written without copy_vector)
 GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, u32 out, u32 source)) {
-    return copy_vector(game, out, source);
+    Frame frame(game, 0x30u);
+    put(game, out, word(game, source));
+    const u32 begin = word(game, source + 4u);
+    const u32 end = word(game, source + 8u);
+    put(game, out + 4u, 0u);
+    put(game, out + 8u, 0u);
+    put(game, out + 0xCu, 0u);
+    const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
+    if (0x3FFFFFFFu < count) {
+        func_08B5A9C8(game);
+    }
+    const u32 bytes = count << 2;
+    const u32 block = static_cast<u32>(func_08B62344(game, bytes));
+    put(game, out + 0xCu, block + bytes);
+    put(game, out + 4u, block);
+    put(game, out + 8u, block);
+    put(game, frame.at(4u), 0u);
+    func_08C503D4(game, block, count, frame.at(4u));
+    u32 dest = word(game, out + 4u);
+    u32 src = word(game, source + 4u);
+    put(game, out + 8u, dest + bytes);
+    const u32 last = dest + bytes - 4u;
+    for (;;) {
+        if (last < dest) break;
+        const u32 next = word(game, src);
+        src += 4u;
+        put(game, dest, next);
+        dest += 4u;
+    }
+    return 1u;
 }
 
 GT_FUNCTION(0x08B2AEC4u, func_08B2AEC4, Word, (Game &game, u32 out, u32 source)) {

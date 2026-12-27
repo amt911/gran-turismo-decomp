@@ -10,13 +10,6 @@ using namespace structured;
 
 namespace {
 
-GuestResult own_call_virtual(Game &game, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(game, object);
-    const u32 function = word(game, table + offset);
-    low_word_before(game, table);
-    return call_address(game, function, arguments);
-}
-
 } // namespace
 
 // 0x08A7210C (a0 = destination, a1 = name, a2 = mode, a3 = pair of objects): mode 3 clamps the length of one object (+4's virtual
@@ -31,22 +24,22 @@ GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destina
     func_08A76ABC(game, source_slot, pair_value);
     u32 first = word(game, pair_value + 4u);
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 start = own_call_virtual(game, first, 0x3Cu, {first}).v0;
+    const u32 start = call_virtual(game, first, 0x3Cu, {first}).v0;
     u32 second = word(game, pair_value + 8u);
     if (second == 0u) gt_core_null_object_check(game);
-    u32 length = own_call_virtual(game, second, 0x3Cu, {second}).v0;
+    u32 length = call_virtual(game, second, 0x3Cu, {second}).v0;
     u32 source = word(game, source_slot);
     if (source == 0u) gt_core_null_object_check(game);
-    u32 size = own_call_virtual(game, source, 0xD8u, {source}).v0;
+    u32 size = call_virtual(game, source, 0xD8u, {source}).v0;
     u32 value = 0u;
     if (start < size) {
         source = word(game, source_slot);
         if (source == 0u) gt_core_null_object_check(game);
-        size = own_call_virtual(game, source, 0xD8u, {source, 0u}).v0;  // a1 = 0 from the delay slot at 0x08A721D8
+        size = call_virtual(game, source, 0xD8u, {source, 0u}).v0;  // a1 = 0 from the delay slot at 0x08A721D8
         if (size < start + length) {
             source = word(game, source_slot);
             if (source == 0u) gt_core_null_object_check(game);
-            length = own_call_virtual(game, source, 0xD8u, {source, 0u}).v0 - start;
+            length = call_virtual(game, source, 0xD8u, {source}).v0 - start;
         }
         const u32 builder_slot = frame.at(4);
         func_08A71E70(game, builder_slot, name);
@@ -55,7 +48,7 @@ GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destina
         const u32 build = word(game, word(game, builder) + 0x10Cu);
         source = word(game, source_slot);
         if (source == 0u) gt_core_null_object_check(game);
-        const u32 piece = own_call_virtual(game, source, 0xDCu, {source, start}).v0;
+        const u32 piece = call_virtual(game, source, 0xDCu, {source, start}).v0;
         value = call_address(game, build, {builder, piece, length}).v0;
         gt_core_holder_destroy(game, builder_slot);
     }

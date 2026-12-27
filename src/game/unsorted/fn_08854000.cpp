@@ -28,7 +28,6 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, u32 self, u32 table))
     if (type == 2u) {
         return;
     }
-    u32 next_type = word(game, table + 0xCu);
     u32 entry = table;
     for (;;) {
         const u32 field4 = word(game, entry + 4u);
@@ -62,10 +61,10 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, u32 self, u32 table))
             gt_core_holder_destroy(game, frame.at(0x10u));
             func_08A69D68(game, frame.at(0x14u));
         }
-        if (next_type == 2u) break;
+        // The next type is read after this entry's calls.
         entry += 0xCu;
-        type = next_type;
-        next_type = word(game, entry + 0xCu);
+        type = word(game, entry);
+        if (type == 2u) break;
     }
 }
 
@@ -317,8 +316,8 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
     u32 high;
     if (is_kind == 0u) {
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 table = word(game, object);
-        low = (both = call_pointer(game, word(game, table + 0x50u), {object})).v0;
+        // A silent method leaves the table in v1.
+        low = (both = call_virtual(game, object, 0x50u, {object})).v0;
         high = both.v1;
     } else {
         if (object == 0u) gt_core_null_object_check(game);

@@ -11,35 +11,6 @@ namespace st_08B73D9C {
 
 using namespace gt::game::structured;
 
-// Looks up the current thread's record (key at +0x37C of $k0's object) in the 32-bucket table 0x08D72D1C and returns its
-// +4 word; with no context or no record it reports through 0x08C7A960 and returns the global 0x08CE0E60.
-void func_08B79E68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 kernel = argument(ctx, 22u);  // $k0
-    GuestFrame frame(ctx, 0x10u);
-    const u32 thread = kernel != 0u ? word(rt, kernel + 4u) : 0u;
-    u32 message = 0x08CB5E9Cu;
-    if (thread != 0u) {
-        const u32 token = call(rt, ctx, 0x08C7A888u);
-        const u32 key = word(rt, thread + 0x37Cu);
-        const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
-        u32 chain = 0x08D72D1Cu;
-        do {
-            const u32 entry = chain + offset;
-            if (word(rt, entry + 0x84u) == key) {
-                const u32 record = word(rt, entry + 4u);
-                call(rt, ctx, 0x08C7A8A8u, {token});
-                give(ctx, record);
-                return;
-            }
-            chain = word(rt, chain);
-        } while (chain != 0u);
-        call(rt, ctx, 0x08C7A8A8u, {token});
-        message = 0x08CB5EBCu;
-    }
-    call(rt, ctx, 0x08C7A960u, {message, 0x08C96E90u});
-    give(ctx, word(rt, 0x08CE0E60u));
-}
-
 } // namespace st_08B73D9C
 } // namespace gt::game
 
@@ -346,4 +317,3 @@ GT_FUNCTION(0x08B7A13Cu, func_08B7A13C, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B79E68u, gt::game::st_08B73D9C::func_08B79E68, gt::ReturnKind::Word);

@@ -955,8 +955,8 @@ GT_FUNCTION(0x088B3D38u, func_088B3D38, Void, (Game &game, u32 self, u32 sink)) 
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), word(game, self + 4u));  // the delay slot of the call below
     func_08BB15E4(game, sink, frame.at(0u));
-    const u32 count = word(game, self + 4u);
-    for (u32 index = 0u; index < count; ++index) func_08BB1610(game, sink, word(game, self) + index);
+    // the count is read again after each call
+    for (u32 index = 0u; index < word(game, self + 4u); ++index) func_08BB1610(game, sink, word(game, self) + index);
     const u32 span = word(game, self + 0xCu);
     func_088BA424(game, sink, word(game, self + 8u), ((span + 0x1Fu) >> 5) << 2);
     const u32 record = func_08BB1610(game, sink, self + 0x12u);

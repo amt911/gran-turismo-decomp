@@ -114,8 +114,13 @@ GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, u32 binding, u32, u32
     const u32 first_field = word(game, binding + 0x14u);
     const u32 first_self = base + static_cast<u32>(signed_of(first_adjust) >> 1);
     u32 first_function = first_field;
-    if ((first_adjust & 1u) != 0u) first_function = word(game, word(game, first_self) + first_field);
-    const u32 middle = call_pointer(game, first_function, {first_self, first_adjust, first_field, first_function}).v0;
+    // v0 at the first call is not the target: the slot of a virtual member function, else what 0x08A76ABC left.
+    if ((first_adjust & 1u) != 0u) {
+        const u32 slot = word(game, first_self) + first_field;
+        first_function = word(game, slot);
+        low_word_before(game, slot);
+    }
+    const u32 middle = call_address(game, first_function, {first_self, first_adjust, first_field, first_function}).v0;
     const s32 second_adjust = s32_at(game, binding + 0x20u);
     const u32 second_self = middle + static_cast<u32>(second_adjust >> 1);
     u32 second_function;

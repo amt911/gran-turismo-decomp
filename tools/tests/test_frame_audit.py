@@ -166,6 +166,21 @@ def test_var_frame_size_is_checked_like_a_fixed_frame():
     assert frame_audit.mismatches(frame_audit.declared_frames(source), words.get) == [(0x08804028, 0x30, 0x40)]
 
 
+def test_the_frames_of_functions_with_real_parameters_are_read_whatever_their_names():
+    words = {0x08804028: ALLOCA_ORIGINAL}
+
+    def problems(*lines: str):
+        source = "GT_FUNCTION(0x08804028u, func_08804028, Word, (Game &game, u32 size)) {\n" + "\n".join(lines) + "\n}\n"
+        bodies = frame_audit.declared_bodies(source)
+        return [bodies[0x08804028].size, *(what for _, what in frame_audit.alloca_problems(bodies, words.get))]
+
+    fixed = "    const Frame fixed(game, 0x30u);"
+    assert problems(fixed, "    VariableFrame stack(game, 0u);", "    stack.alloca_bytes(size, 0x1Eu, 4u);") == [0x30]
+    assert problems("    VariableFrame frame(game, 0x30u);", "    frame.alloca_bytes(size, 0x1Eu, 4u);") == [0x30]
+    assert "ADD 0x20" in problems(fixed, "    VariableFrame stack(game, 0u);", "    stack.alloca_bytes(size, 0x20u, 4u);")[1]
+    assert "0 frame.alloca_bytes" in problems(fixed, "    VariableFrame stack(game, 0u);")[1]
+
+
 def test_main_reports_alloca_problems(tmp_path: Path, capsys):
     text = pack(*ALLOCA_ORIGINAL)
     elf = tmp_path / "EBOOT.elf"

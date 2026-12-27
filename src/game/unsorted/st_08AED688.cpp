@@ -11,27 +11,6 @@ namespace st_08AED688 {
 
 using namespace gt::game::structured;
 
-// Looks up the record word(0x08D41AD0 + 0x478) + 0x60B0 * index when 0 <= index < count (0x08D41AD0 + 0x47C)
-// and its byte +0x3A is zero, and answers it; otherwise logs when complain is set and bit 0 of 0x08CDFB3C is set, and answers 0.
-void func_08AEDA20(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kBlock = 0x08D41AD0u;
-    const s32 index = signed_of(argument(ctx, 0));
-    const u32 complain = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (index >= 0 && index <= signed_of(word(rt, kBlock + 0x47Cu) - 1u)) {
-        const u32 record = word(rt, kBlock + 0x478u) + static_cast<u32>(index) * 0x60B0u;
-        if (record != 0u && u8_at(rt, record + 0x3Au) == 0u) {
-            give(ctx, record);
-            return;
-        }
-    }
-    if (complain != 0u && (word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0x9D4u, 0x08C92334u, complain,
-                                    static_cast<u32>(index), argument(ctx, 6), argument(ctx, 7)});
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08AED688
 } // namespace gt::game
 
@@ -147,4 +126,3 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AEDA20u, gt::game::st_08AED688::func_08AEDA20, gt::ReturnKind::Word);

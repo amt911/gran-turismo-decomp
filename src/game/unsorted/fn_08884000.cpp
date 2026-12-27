@@ -575,10 +575,13 @@ GT_FUNCTION(0x08886B00u, func_08886B00, Word, (Game &game, u32 self, u32 source,
 
     const u32 record = word(game, holder);
     put(game, record + 0x24u, word(game, record + 0x24u) | 0x00010000u);
+    // The record is read before each call (the delay slot of its jal).
+    const u32 first_record = word(game, holder);
     const u32 first = func_0886B0A4(game, source);
-    put(game, word(game, holder) + 8u, first);
+    put(game, first_record + 8u, first);
+    const u32 second_record = word(game, holder);
     const u32 second = func_0886B0C8(game, source);
-    put(game, word(game, holder) + 4u, second);
+    put(game, second_record + 4u, second);
     const u32 target = word(game, holder);
     if (variant != 0u) {
         put8(game, target + 0x24u, 2u);

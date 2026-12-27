@@ -44,7 +44,10 @@ static u32 forward_to_object_605(Game &game, u32 holder, u32 value, u32 slot, u3
     if (holder == 0u) return 0u;
     const u32 object = word(game, holder);
     if (object == 0u) return 0u;
-    return call_virtual(game, object, slot, {object, holder, value, last}).v0;
+    const u32 table = word(game, object);
+    low_word_before(game, table);  // what a method that returns nothing hands back
+    high_word_before(game, value);
+    return call_address(game, word(game, table + slot), {object, holder, value, last}).v0;
 }
 
 // Forwards to virtual +0x60 of the object *a0 as (object, a0, a1, a2).

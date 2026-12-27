@@ -1,13 +1,20 @@
 // Functions from 08B90000 on, in address order.
+#include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
+#include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
+#include "gt/functions/088C.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
+#include "gt/functions/0892.hpp"
 #include "gt/functions/08AC.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
@@ -19,6 +26,190 @@ using namespace structured;
 
 GT_FUNCTION(0x08B907C4u, func_08B907C4, Void, (Game &game, u32 base)) {
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, base + offset, 0u);
+}
+
+// Constructor of a large object at `self`: sets its tables and default values, builds its members and registers the
+// scheduler sources in the list at +0x4584. Takes the object pointer and returns nothing.
+GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    func_08AD023C(game, self);
+    put(game, self, 0x08CBF5E8u);
+    put(game, self + 0x64u, 0x08CBF654u);
+    put(game, self + 0x68u, 0x00996000u);
+    put(game, self + 0x6Cu, 0x00065800u);
+    put(game, self + 0x70u, 0x00010000u);
+    put(game, self + 0x74u, 0x80u);
+    put(game, self + 0x78u, 0x000F0000u);
+    put(game, self + 0x8Cu, 0x00020000u);
+    put(game, self + 0x7Cu, 0u);
+    put(game, self + 0x80u, 0u);
+    put(game, self + 0x84u, 0u);
+    put(game, self + 0x88u, 0u);
+    put(game, self + 0x90u, 0u);
+    put(game, self + 0x94u, 0u);
+    put(game, self + 0x98u, 0u);
+    put8(game, self + 0x9Cu, 0u);
+    func_08B22A74(game, self + 0xA0u);
+    func_0892BE4C(game, self + 0xD8u);
+    func_08B225C8(game, self + 0x340u);
+    put(game, self + 0x5A0u, 0u);
+    put(game, self + 0x5A4u, 0u);
+    put8(game, self + 0x5A8u, 0u);
+    put8(game, self + 0x5A9u, 0u);
+    put8(game, self + 0x5AAu, 0u);
+    put(game, self + 0x5ACu, 0u);
+    put(game, self + 0x5B0u, 0u);
+    put(game, self + 0x5B8u, 0u);
+    func_08896CB0(game, self + 0x5BCu);
+    func_089187BC(game, self + 0x5CCu);
+    put(game, self + 0x5F0u, 0u);
+    put(game, self + 0x5F4u, 0u);
+    put(game, self + 0x5F8u, 0u);
+    put(game, self + 0x5FCu, 0u);
+    func_08893A2C(game, self + 0x600u);
+    for (u32 unit = 0u; unit < 2u; ++unit) func_0888AC24(game, self + 0x608u + unit * 0x1C38u);
+    put(game, self + 0x3E78u, 0u);
+    put(game, self + 0x3F50u, 0u);
+    put(game, self + 0x3F54u, 0u);
+    func_08865E94(game, self + 0x3F58u);
+    func_08892A7C(game, self + 0x3F80u);
+    func_08894444(game, self + 0x3F88u);
+    func_08893F7C(game, self + 0x3F90u);
+    put8(game, self + 0x3FB9u, 1u);
+    put(game, self + 0x3FC8u, 1u);
+    put_float(game, self + 0x3FC4u, 1.0f);
+    put_float(game, self + 0x3FACu, 1.0f);
+    put_float(game, self + 0x3FB0u, 1.0f);
+    put_float(game, self + 0x3FBCu, 1.0f);
+    put_float(game, self + 0x3FC0u, 1.0f);
+    put(game, self + 0x3F98u, 0u);
+    put(game, self + 0x3F9Cu, 0u);
+    put(game, self + 0x3FA0u, 0u);
+    put(game, self + 0x3FA4u, 0u);
+    put8(game, self + 0x3FA8u, 0u);
+    put(game, self + 0x3FB4u, 0u);
+    put8(game, self + 0x3FB8u, 0u);
+    put8(game, self + 0x3FCCu, 0u);
+    put(game, self + 0x3FD0u, 0u);
+    put8(game, self + 0x3FD8u, 0u);
+    put8(game, self + 0x3FD9u, 0u);
+    put8(game, self + 0x3FDAu, 0u);
+    put8(game, self + 0x3FDBu, 0u);
+    {
+        VisibleRegisters visible(game);
+        visible.set(0u, self + 0x3FDCu);
+        visible.set(1u, 0u);
+        visible.set(6u, self);
+        func_08B04D98(game, self + 0x3FDCu, 0u, 0u, 0u);
+    }
+    func_088FA158(game, self + 0x3FE4u, self + 0x3FDCu);
+    for (u32 record = 0u; record < 4u; ++record) {
+        put(game, self + 0x3FECu + record * 8u, 0u);
+        put(game, self + 0x3FF0u + record * 8u, 0u);
+    }
+    put(game, self + 0x400Cu, 0u);
+    put(game, self + 0x4010u, 0u);
+    put8(game, frame.at(0u), 0u);
+    func_08B8E4E0(game, self + 0x4014u, self + 0x4018u, frame.at(0u));
+    put8(game, self + 0x4018u, 0u);
+    put8(game, self + 0x4019u, 0u);
+    func_08866388(game, self + 0x401Cu);
+    put(game, self + 0x4274u, 0u);
+    put(game, self + 0x4278u, 0u);
+    put(game, self + 0x4270u, 0u);
+    put(game, self + 0x427Cu, 0u);
+    put(game, self + 0x4280u, 0u);
+    put(game, self + 0x4284u, 0u);
+    func_08B8ED84(game, self + 0x4490u);
+    put(game, self + 0x44A8u, 0u);
+    put(game, self + 0x44A4u, 0u);
+    put(game, self + 0x44A0u, 0u);
+    func_08B8ED84(game, self + 0x44ACu);
+    func_08B8ED84(game, self + 0x44BCu);
+    func_08B8ED84(game, self + 0x44CCu);
+    func_08B907C4(game, self + 0x44DCu);
+    func_08B8ED84(game, self + 0x4508u);
+    func_0890F1B0(game, self + 0x4518u);
+    put(game, self + 0x4524u, 0x08CD70F8u);
+    put(game, self + 0x452Cu, 0u);
+    put(game, self + 0x4530u, 0u);
+    put(game, self + 0x4528u, 0u);
+    func_08B8EA8C(game, self + 0x4528u, 8u);
+    put(game, self + 0x4534u, 0x08CBF440u);
+    func_08889A14(game, self + 0x4538u, self + 0x4534u);
+    put(game, self + 0x4554u, 0x08CBF4B8u);
+    put(game, self + 0x4558u, 0x08CBF4E8u);
+    func_08888370(game, self + 0x455Cu, self + 0x4554u, self + 0x4558u, self + 0x4540u);
+    const u32 list = self + 0x4584u;
+    func_0888A600(game, list);
+    put(game, self + 0x4594u, 0x08CC4250u);
+    put(game, self + 0x4598u, 0x08CC4264u);
+    put(game, self + 0x4590u, 0u);
+    put(game, self + 0x458Cu, 0x08CC4200u);
+    put(game, self + 0x459Cu, 0u);
+    put(game, self + 0x45A0u, 0u);
+    func_088F2AF8(game, self + 0x45A4u);
+    func_088F9970(game, self + 0x45B4u, self + 0x4598u);
+    func_088F2728(game, self + 0x45C4u);
+    put(game, self + 0x45D4u, 0x08CC3660u);
+    put(game, self + 0x45D8u, 0u);
+    func_089170E0(game, self + 0x45DCu, 1u);
+    put8(game, self + 0x4620u, 1u);
+    put_float(game, self + 0x4624u, 52.0f);
+    put_float(game, self + 0x462Cu, float_of(0x3FE38E39u));  // 16/9
+    put(game, self + 0x4658u, 0x08CC6838u);
+    put8(game, self + 0x45F8u, 0u);
+    put8(game, self + 0x45F9u, 0u);
+    put8(game, self + 0x45FAu, 0u);
+    put(game, self + 0x460Cu, 0u);
+    put(game, self + 0x4610u, 0u);
+    put(game, self + 0x4614u, 0u);
+    put8(game, self + 0x4618u, 0u);
+    put(game, self + 0x461Cu, 0u);
+    put8(game, self + 0x4628u, 0u);
+    put(game, self + 0x4630u, 0u);
+    put(game, self + 0x4634u, 0u);
+    put(game, self + 0x4638u, 0u);
+    put8(game, self + 0x463Cu, 0u);
+    put(game, self + 0x4640u, 0u);
+    put(game, self + 0x4644u, 0u);
+    put(game, self + 0x4648u, 0u);
+    put(game, self + 0x464Cu, 0u);
+    put8(game, self + 0x4650u, 0u);
+    put8(game, self + 0x4651u, 0u);
+    put8(game, self + 0x4652u, 0u);
+    put8(game, self + 0x4653u, 0u);
+    put8(game, self + 0x4654u, 0u);
+    put(game, self + 0x465Cu, 0u);
+    put(game, self + 0x4660u, 0u);
+    put(game, self + 0x4664u, 0u);
+    put(game, self + 0x4668u, 0u);
+    func_08B28DCC(game, self + 0x4670u);
+    put(game, self + 0x4658u, 0x08CC6850u);
+    put(game, self + 0x4698u, 0u);
+    put(game, self + 0x469Cu, 0u);
+    put(game, self + 0x46A4u, 0u);
+    func_08889BB4(game, list, self + 0x4594u);
+    for (const u32 member : {0x458Cu, 0x4538u, 0x45B4u, 0x45A4u, 0x45C4u}) func_08889D4C(game, list, self + member);
+    const u32 source_a = func_088CBFD4(game);
+    func_08889D4C(game, list, source_a);
+    const u32 source_b = func_088CA548(game);
+    func_08889D4C(game, list, source_b);
+    const u32 source_c = func_088C7F64(game);
+    func_08889D4C(game, list, source_c);
+    const u32 source_d = func_08916474(game);
+    func_08889D4C(game, list, source_d);
+    gt_libc_memset(game, self + 0x4120u, 0u, 0x140u);
+    put8(game, self + 0x45FBu, 0u);
+    for (u32 index = 0u; index < 4u; ++index) {
+        put(game, self + 0x4260u + index * 4u, 0u);
+        put16(game, self + 0x3E7Cu + index * 2u, 0u);
+        put16(game, self + 0x3E84u + index * 2u, 0xFFFFFFFFu);
+        put8(game, self + 0x3E8Cu + index, 0u);
+    }
+    func_0885DD70(game, self);
+    func_08B8E998(game, self + 0x4270u, 4u);
+    func_08B8E998(game, self + 0x427Cu, 4u);
 }
 
 GT_FUNCTION(0x08B90D88u, func_08B90D88, Word, (Game &game, u32)) {
@@ -393,6 +584,87 @@ GT_FUNCTION(0x08B92BC0u, func_08B92BC0, Void, (Game &game, u32 src, u32 end, u32
         src = next;
         dst += 8u;
     }
+}
+
+// Inserts `count` copies of the 8-byte value at `value` before `position` in the vector at `vector`
+// (begin, end, end of storage). Shifts the tail in place when there is room; otherwise reallocates,
+// copies the parts across, frees the old block and updates the vector. Returns the new storage end.
+GT_FUNCTION(0x08B931BCu, func_08B931BC, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
+    Frame frame(game, 0x50u);
+    const u32 count_slot = frame.at(0x20u);
+    put(game, count_slot, count);
+    if (count == 0u) return;
+
+    const u32 finish = word(game, vector + 4u);
+    const u32 room = static_cast<u32>(signed_of(word(game, vector + 8u) - finish) >> 3);
+    if (room >= count) {
+        const u32 value_copy = frame.at(0xCu);
+        const u32 value_low = word(game, value);
+        const u32 value_high = word(game, value + 4u);
+        const u32 after = static_cast<u32>(signed_of(finish - position) >> 3);
+        put(game, value_copy, value_low);
+        put(game, frame.at(0x10u), value_high);
+        if (count < after) {
+            func_08B8E770(game, finish - count * 8u, finish, finish);
+            const u32 inserted = word(game, count_slot);
+            const u32 tail_start = finish - inserted * 8u;
+            const u32 new_finish = word(game, vector + 4u) + inserted * 8u;
+            const s32 moved = signed_of(tail_start - position) >> 3;
+            put(game, vector + 4u, new_finish);
+            u32 from = tail_start;
+            u32 to = finish;
+            for (s32 copied = 0; copied < moved; ++copied) {
+                from -= 8u;
+                to -= 8u;
+                put(game, to, word(game, from));
+                put(game, to + 4u, word(game, from + 4u));
+            }
+            func_08B92974(game, position, position + word(game, count_slot) * 8u, value_copy);
+        } else {
+            func_08B92BF8(game, finish, count - after, value_copy);
+            const u32 added = (word(game, count_slot) - after) * 8u;
+            const u32 new_finish = word(game, vector + 4u) + added;
+            put(game, vector + 4u, new_finish);
+            func_08B92BC0(game, position, finish, new_finish);
+            put(game, vector + 4u, word(game, vector + 4u) + after * 8u);
+            func_08B92974(game, position, finish, value_copy);
+        }
+        return;
+    }
+
+    u32 start = word(game, vector);
+    u32 size = static_cast<u32>(signed_of(finish - start) >> 3);
+    put(game, frame.at(8u), size);
+    u32 requested = count;
+    if (0x1FFFFFFFu - size < count) {
+        func_08B5ADDC(game, 0x08C9F600u);
+    }
+    const u32 grow = word(game, size < requested ? count_slot : frame.at(8u));
+    const u32 length = size + grow;
+    u32 bytes = 0u;
+    u32 block = 0u;
+    u32 old_start = start;
+    if (length < size) {
+        bytes = 0xFFFFFFF8u;
+    } else if (length != 0u) {
+        bytes = length * 8u;
+    }
+    if (length < size || length != 0u) {
+        block = gt_libc_malloc(game, bytes);
+        old_start = word(game, vector);
+    }
+    const u32 copied = func_08B92B58(game, old_start, position, block);
+    func_08B92B90(game, copied, word(game, count_slot), value);
+    const u32 inserted_end = word(game, count_slot) * 8u + copied;
+    const u32 new_finish = func_08B92B58(game, position, word(game, vector + 4u), inserted_end);
+    func_08B8E584(game, word(game, vector), word(game, vector + 4u));
+    const u32 storage_end = block + bytes;
+    if (word(game, vector) != 0u) {
+        gt_libc_free(game, word(game, vector));
+    }
+    put(game, vector + 8u, storage_end);
+    put(game, vector + 4u, new_finish);
+    put(game, vector, block);
 }
 
 GT_FUNCTION(0x08B934E0u, func_08B934E0, Word, (Game &game)) {

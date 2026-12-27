@@ -20,16 +20,8 @@ bool own_count_down(Game &game, u32 address) {
 
 void release_shared(Game &game, u32 object) {
     if (!own_count_down(game, object + 4u)) return;
-    {
-        const u32 table = word(game, object);
-        const u32 function = word(game, table + 8u);
-        const GuestResult result = call_pointer(game, function, {object});
-    }
-    if (own_count_down(game, object + 8u)) {
-                                                  const u32 table = word(game, object);
-                                                  const u32 function = word(game, table + 0xCu);
-                                                  const GuestResult result = call_pointer(game, function, {object});
-                                              }
+    call_virtual(game, object, 8u, {object});
+    if (own_count_down(game, object + 8u)) call_virtual(game, object, 0xCu, {object});
 }
 
 } // namespace
@@ -74,25 +66,18 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, u32 self)) {
         put(game, frame.at(4u), control);
         func_08B8E380(game, frame.at(4u), object, object);
 
-        const u32 old_object = word(game, pair_value);
+        // Both new words are read back from the frame: func_08B8E380 gets its address and can change them.
         const u32 old_control = word(game, pair_value + 4u);
-        put(game, pair_value, object);
-        put(game, pair_value + 4u, control);
+        const u32 new_object = word(game, frame.at(0u));
+        const u32 old_object = word(game, pair_value);
+        const u32 new_control = word(game, frame.at(4u));
         put(game, frame.at(0u), old_object);
+        put(game, pair_value, new_object);
+        put(game, pair_value + 4u, new_control);
         put(game, frame.at(4u), old_control);
-        if (old_control != 0u) {
-            if (own_count_down(game, old_control + 4u)) {
-                {
-                    const u32 table = word(game, old_control);
-                    const u32 function = word(game, table + 8u);
-                    const u32 result = call_pointer(game, function, {old_control}).v0;
-                }
-                if (own_count_down(game, old_control + 8u)) {
-                                                                   const u32 table = word(game, old_control);
-                                                                   const u32 function = word(game, table + 0xCu);
-                                                                   const u32 result = call_pointer(game, function, {old_control}).v0;
-                                                               }
-            }
+        if (old_control != 0u && own_count_down(game, old_control + 4u)) {
+            call_virtual(game, old_control, 8u, {old_control, old_control});
+            if (own_count_down(game, old_control + 8u)) call_virtual(game, old_control, 0xCu, {old_control});
         }
         index += 1;
         pair_value += 8u;

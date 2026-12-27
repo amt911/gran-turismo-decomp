@@ -43,15 +43,6 @@ using namespace gt::game::hot;
 // ---- the graphics library's display-list writers ---------------------------------------------------------------------------------------
 // (kGuState = 0x08D6CE00: write pointer +0x5C, flag word +0x6C; each command word is the opcode in the top byte.)
 
-// func_08B590D0(): func_08C7AC48(0) (an import); then, when the state's word +0x34 is non-zero, func_08C7AC20(it, 0); the word is cleared.
-void func_08B590D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)call_guest(rt, ctx, 0x08C7AC48u, {0u});
-    const std::uint32_t handle = word(rt, kGuState + 0x34u);
-    ctx.gpr[2] = handle;
-    if (handle != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08C7AC20u, {handle, 0u});
-    put(rt, kGuState + 0x34u, 0u);
-}
-
 // func_08B0C650(a0, a1): n = func_08B0C43C(a0, a1); -1 when n is 0, else a tail call to n->vtable[0x84 / 4](n, a0, a1, 1).
 void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5];
@@ -109,40 +100,6 @@ void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     tail_call(ctx, 0x08B64494u, {guard});
 }
 
-// func_XXXXXXXX (handle wrapper): see handle_wrapper (maker).
-void func_08B9BD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9BCB8u); }
-void func_08B9CF6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9CEBCu); }
-void func_08B9DE60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9DDB0u); }
-void func_08BB9718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BB964Cu); }
-void func_08BB992C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BB9860u); }
-void func_08BBD0E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BBD034u); }
-// Batch 140 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-void func_08B9D15C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9D090u); }
-void func_08B9D388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9D2BCu); }
-void func_08B9D5B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9D4E8u); }
-void func_08B9D7E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9D714u); }
-void func_08B9DA24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9D958u); }
-void func_08B9DC50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9DB84u); }
-void func_08B9E2D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9E208u); }
-void func_08B9E548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9E47Cu); }
-void func_08B9E774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9E6A8u); }
-void func_08B9E984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08B9E8D4u); }
-void func_08BC4094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC3FE4u); }
-void func_08BC420C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC415Cu); }
-void func_08BC4384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC42D4u); }
-void func_08BC44FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC444Cu); }
-void func_08BC4674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC45C4u); }
-void func_08BC47EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC473Cu); }
-void func_08BC4964(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC48B4u); }
-void func_08BC4ADC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4A2Cu); }
-void func_08BC4C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4BA4u); }
-void func_08BC4F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC4EB4u); }
-void func_08BC5178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC50ACu); }
-void func_08BC5A08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC593Cu); }
-void func_08BC5E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC5DA8u); }
-void func_08BC60E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08BC6018u); }
-void func_08C4D23C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_wrapper(rt, ctx, 0x08C4D18Cu); }
-
 } // namespace hot_batch_76
 } // namespace gt::game
 
@@ -150,38 +107,9 @@ void func_08C4D23C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ha
 // HOT76(0x08B590D0u, func_08B590D0, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B58E84u, func_08B58E84, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B0C650u, func_08B0C650, Word);  // not comparable: kernel isolation (LwMutex contention) in func_08B0C43C (69 cases)
-HOT76(0x08B9BD70u, func_08B9BD70, Word);
-HOT76(0x08B9CF6Cu, func_08B9CF6C, Word);
-HOT76(0x08B9DE60u, func_08B9DE60, Word);
-HOT76(0x08BB9718u, func_08BB9718, Word);
-HOT76(0x08BB992Cu, func_08BB992C, Word);
-HOT76(0x08BBD0E4u, func_08BBD0E4, Word);
 
 // Batch 140 (2026-10-25): the rows above, verified by synthetic cases; a commented registration had no comparable
 // synthetic case (every one faulted in the original), so its row runs as the recompiled original.
-HOT76(0x08B9D15Cu, func_08B9D15C, Word);
-HOT76(0x08B9D388u, func_08B9D388, Word);
-HOT76(0x08B9D5B4u, func_08B9D5B4, Word);
-HOT76(0x08B9D7E0u, func_08B9D7E0, Word);
-HOT76(0x08B9DA24u, func_08B9DA24, Word);
-HOT76(0x08B9DC50u, func_08B9DC50, Word);
-HOT76(0x08B9E2D4u, func_08B9E2D4, Word);
-HOT76(0x08B9E548u, func_08B9E548, Word);
-HOT76(0x08B9E774u, func_08B9E774, Word);
-HOT76(0x08B9E984u, func_08B9E984, Word);
-HOT76(0x08BC4094u, func_08BC4094, Word);
-HOT76(0x08BC420Cu, func_08BC420C, Word);
-HOT76(0x08BC4384u, func_08BC4384, Word);
-HOT76(0x08BC44FCu, func_08BC44FC, Word);
-HOT76(0x08BC4674u, func_08BC4674, Word);
-HOT76(0x08BC47ECu, func_08BC47EC, Word);
-HOT76(0x08BC4964u, func_08BC4964, Word);
-HOT76(0x08BC4ADCu, func_08BC4ADC, Word);
-HOT76(0x08BC4C54u, func_08BC4C54, Word);
 // HOT76(0x08BC4DDCu, func_08BC4DDC, Word);  // compared equal but the synthetic sabotage was not detected: not verified
-HOT76(0x08BC4F64u, func_08BC4F64, Word);
 // HOT76(0x08BC5178u, func_08BC5178, Word);  // compared equal but the synthetic sabotage was not detected: not verified
-HOT76(0x08BC5A08u, func_08BC5A08, Word);
-HOT76(0x08BC5E74u, func_08BC5E74, Word);
 // HOT76(0x08BC60E4u, func_08BC60E4, Word);  // compared equal but the synthetic sabotage was not detected: not verified
-HOT76(0x08C4D23Cu, func_08C4D23C, Word);

@@ -190,7 +190,6 @@ GT_FUNCTION(0x08A988B4u, func_08A988B4, Void, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     (void)func_08B856B0(game, word(game, self + 0x14u), word(game, self + 0x18u), frame.at(0u));
     if (const u32 data = word(game, self + 0x14u); data != 0u) {
-        const auto bytes = static_cast<u32>((static_cast<s32>(word(game, self + 0x1Cu) - data) >> 2) << 2);
         (void)func_08A5BC54(game, data);
     }
     (void)func_08A780B0(game, self);
@@ -285,8 +284,10 @@ GT_FUNCTION(0x08A98CDCu, func_08A98CDC, Word, (Game &game, u32 object, u32 key, 
         call_pointer(game, word(game, word(game, entry) + 0xCu), {frame.at(0x4u), entry});
         entry = word(game, frame.at(0x4u));
         const s32 cmp = static_cast<s32>(gt_libc_strcmp(game, key, entry));
-        if (cmp > 0) found = func_08A98CDC(game, object, key, mid + 1u, hi);
-        else if (cmp < 0) found = func_08A98CDC(game, object, key, lo, mid);
+        if (cmp != 0) {
+            found = cmp > 0 ? func_08A98CDC(game, object, key, mid + 1u, hi) : func_08A98CDC(game, object, key, lo, mid);
+            entry = word(game, frame.at(0x4u));  // read again after the search
+        }
         const u32 header = entry - 0xCu;
         if (header != 0x08D74FD0u) {
             const u32 count = func_08B60804(game, entry - 0x4u, 0xFFFFFFFFu);

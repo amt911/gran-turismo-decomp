@@ -33,58 +33,7 @@ static void release_string_374(Runtime &rt, AllegrexContext &ctx, u32 characters
     }
 }
 
-// Formats a text on the frame and passes it to the object's virtual +0x108, then releases it.
-static void format_and_send_374(Runtime &rt, AllegrexContext &ctx, u32 object, u32 format, u32 text, u32 allocator) {
-    call(rt, ctx, 0x08B85EB8u, {text, format, allocator + 1u});
-    call_pointer(rt, ctx, word(rt, word(rt, object) + 0x108u), {object, text});
-    release_string_374(rt, ctx, word(rt, text), allocator);
-}
-
-// Replaces the handle at object + 0x38 by a new one from 0x08A76A94, retained and stored.
-static void replace_handle_374(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 handle = call(rt, ctx, 0x08A76A94u, {});
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 previous = word(rt, object + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, handle);
-}
-
 } // namespace
-
-// (object, text, a2-t3 variadic): formats `text` with the variadic arguments (spilled at frame + 0x428, passed as
-// frame + 0) into the buffer at frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes
-// the buffer to 0x08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns
-// the end of the formatted text.
-void func_08A767EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x440u);
-    put(rt, frame.at(0x428u), argument(ctx, 2));
-    put(rt, frame.at(0x42Cu), argument(ctx, 3));
-    put(rt, frame.at(0x430u), argument(ctx, 4));
-    put(rt, frame.at(0x434u), argument(ctx, 5));
-    put(rt, frame.at(0x438u), argument(ctx, 6));
-    put(rt, frame.at(0x43Cu), argument(ctx, 7));
-    put(rt, frame.at(0u), frame.at(0x428u));
-    const u32 buffer = frame.at(4u);
-    u32 start = buffer;
-    if (u8_at(rt, object + 4u) != 0u) {
-        const s32 count = signed_of(word(rt, object) << 2);
-        if (count > 0) {
-            s32 index = 0;
-            do {
-                put8(rt, buffer + static_cast<u32>(index), 0x20u);
-                ++index;
-            } while (index < count);
-            start = buffer + static_cast<u32>(index);
-        }
-    }
-    call(rt, ctx, guest::vsprintf, {start, text, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A7677Cu, {object, buffer});
-    const u32 end = text + call(rt, ctx, guest::strlen, {text});
-    put8(rt, object + 4u, s8_at(rt, end - 1u) == 0xA ? 1u : 0u);
-    give(ctx, end);
-}
 
 } // namespace st_08A71844
 } // namespace gt::game
@@ -206,4 +155,3 @@ GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, u32 a1, u32 mode
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A767ECu, gt::game::st_08A71844::func_08A767EC, gt::ReturnKind::Word);

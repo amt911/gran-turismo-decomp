@@ -149,23 +149,15 @@ void bind_member_pair(Game &game, u32 out, u32 kind, u32 holder, u32 build) {
 // each, builds the object into the slot at sp (0x08847008 from a1, null message 0x08C9CBBC), takes its handle (0x08846E50), releases
 // the slot (0x08A5B9EC) and calls `apply` with the handle and both values.
 void apply_two_member_values(Game &game, u32 argument_value, u32 count, u32 holder, u32 apply) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(0u);
-    const u32 next_a2 = static_cast<s32>(count) < 2 ? 1u : 0u;
-    if (next_a2 != 0u) return;
+    if (static_cast<s32>(count) < 2) return;
     const u32 first = word(game, holder);
     if (first == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, first);
-    answer = word(game, kept_v1 + 0x3Cu);
-    const u32 first_value = call_pointer(game, answer, {first, 0u, next_a2}).v0;
+    const u32 first_value = call_virtual(game, first, 0x3Cu, {first, argument_value, 0u}).v0;
     const u32 second = word(game, holder + 4u);
     if (second == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, second);
-    answer_2 = word(game, kept_v1 + 0x3Cu);
-    const u32 second_value = call_pointer(game, answer_2, {second}).v0;
+    const u32 second_value = call_virtual(game, second, 0x3Cu, {second}).v0;
     func_08847008(game, slot, argument_value);
     const u32 object = word(game, slot);
     if (object == 0u) gt_core_null_object_check(game);

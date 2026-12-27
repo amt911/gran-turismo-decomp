@@ -236,7 +236,7 @@ GT_FUNCTION(0x0885D07Cu, func_0885D07C, Word, (Game &game, u32 owner)) {
                 container = word(game, owner);
             }
         }
-        answer = index < word(game, container + 4u) ? 1u : 0u; result = answer;
+        answer = static_cast<s32>(index) < static_cast<s32>(word(game, container + 4u)) ? 1u : 0u; result = answer;
         if (answer == 0u) break;
     }
     return result;

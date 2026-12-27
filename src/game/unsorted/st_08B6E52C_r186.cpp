@@ -50,28 +50,6 @@ void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
     frame.release();  // no epilogue on this path: sp stays lowered
 }
 
-// Translates the open flags `a1` into the system's ones and opens the path `a0` with permissions 0644.
-void func_08B7748C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 path = argument(ctx, 0);
-    const u32 flags = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    // The variadic tail is spilled into the frame.
-    for (u32 index = 2u; index < 8u; ++index) put(rt, frame.at(0x18u + (index - 2u) * 4u), argument(ctx, index));
-    u32 mode = 0u;
-    switch (flags & 3u) {
-    case 0u: mode = 1u; break;
-    case 1u: mode = 2u; break;
-    case 2u: mode = 3u; break;
-    default: break;
-    }
-    if ((flags & 8u) != 0u) mode |= 0x100u;
-    const u32 with_bit_9 = mode | (flags & 0x200u);
-    mode |= flags & 0xE00u;
-    const u32 with_bit_2 = mode | 4u;
-    if ((flags & 0x4000u) != 0u) mode = with_bit_2;
-    call(rt, ctx, 0x08C7A870u, {path, mode, 0x1A4u, with_bit_2, with_bit_9, flags & 0x800u, flags & 0x4000u, flags & 0x400u});
-}
-
 } // namespace st_08B6E52C_r186
 } // namespace gt::game
 
@@ -138,4 +116,3 @@ GT_FUNCTION(0x08B6E52Cu, func_08B6E52C, DoubleWord, (Game &game, u32 low, u32 hi
 } // namespace gt::game
 
 GT_DECOMP(0x08B729C4u, gt::game::st_08B6E52C_r186::func_08B729C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7748Cu, gt::game::st_08B6E52C_r186::func_08B7748C, gt::ReturnKind::Word);

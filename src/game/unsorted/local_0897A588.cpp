@@ -65,8 +65,8 @@ void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 em
         const u32 second_holder = frame.at(8u);
         call_address(game, pair_ctor, {pair_value, a1});
         const u32 pair_word = word(game, pair_value);
-        const u32 first = word(game, objects);
         if (pair_word == 0u) (void)gt_core_null_object_check(game);
+        const u32 first = word(game, objects);
         if (first == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, word(game, word(game, first) + 0xCu), {first_holder, first});
         const u32 second = word(game, objects + 4u);

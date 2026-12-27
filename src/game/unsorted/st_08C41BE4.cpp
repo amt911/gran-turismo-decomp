@@ -48,22 +48,6 @@ static void release_text_447(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
 
 } // namespace
 
-// Forwards to 0x08C46DA4 with the second argument sign-extended from 16 bits and the arguments from the fourth on also
-// stored in the frame.
-void func_08C46DAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 1))));
-    const u32 third = argument(ctx, 2), fourth = argument(ctx, 3), fifth = argument(ctx, 4), sixth = argument(ctx, 5);
-    const u32 seventh = argument(ctx, 6), eighth = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x1Cu), fourth);
-    put(rt, frame.at(0x20u), fifth);
-    put(rt, frame.at(0x24u), sixth);
-    put(rt, frame.at(0x28u), seventh);
-    put(rt, frame.at(0x2Cu), eighth);
-    call(rt, ctx, 0x08C46DA4u, {first, second, third, fourth, fifth, sixth, seventh, eighth});
-}
-
 } // namespace st_08C41BE4
 } // namespace gt::game
 
@@ -292,4 +276,3 @@ GT_FUNCTION(0x08C50E40u, func_08C50E40, Void, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C46DACu, gt::game::st_08C41BE4::func_08C46DAC, gt::ReturnKind::Word);

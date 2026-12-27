@@ -77,9 +77,6 @@ namespace gt::game {
 namespace {
 
 constexpr std::uint32_t kBigRecords = 0x08CE6E10u;      // 0xB60-byte records
-std::uint32_t slot(psprecomp::Runtime &rt, std::uint32_t self, std::uint32_t i) {
-    return word(rt, self + 0xC0u) + i * 0x2F8u;
-}
 
 } // namespace
 
@@ -497,21 +494,6 @@ namespace {
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kReleaseLocal = 0x08A5B9ECu;     // destroys a temporary (as with_temporary)
-constexpr std::uint32_t kAssignValue = 0x08A76ABCu;      // (this, &temporary): assigns a built value
-// `this = value built by build(&local, args...)`: built, assigned (kAssignValue), released; returns this.
-void assign_built(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t build,
-                  std::initializer_list<std::uint32_t> args, std::initializer_list<float> floats = {}) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    psprecomp::AllegrexContext call = ctx;
-    unsigned reg = 5u;
-    for (const std::uint32_t value : args) call.gpr[reg++] = value;
-    (void)call_guest(rt, call, build, {frame.at(0u)}, floats);
-    (void)call_guest(rt, ctx, kAssignValue, {self, frame.at(0u)});
-    (void)call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
-    ctx.gpr[2] = self;
-}
 
 } // namespace
 
@@ -657,11 +639,6 @@ namespace {
 namespace gt::game {
 namespace {
 
-// func_08A5BB7C(message) when `object` is null (the original's null-object assert).
-void null_check(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t message) {
-    if (object == 0u) (void)call_guest(rt, ctx, 0x08A5BB7Cu, {message});
-}
-
 } // namespace
 
 } // namespace gt::game
@@ -730,40 +707,7 @@ namespace {
 
 } // namespace
 
-// func_08A56CD8(this, holder, x): this's method +0x88 of the held object's virtual +0x4C when the +0x14 object's
-// virtual +0x160 holds; else this's virtual +0xA0(holder, x) when its virtual +0x164 does.
-void func_08A56CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t holder = ctx.gpr[5], x = ctx.gpr[6];
-    std::uint32_t target, first;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        std::uint32_t object = word(rt, self + 20u);
-        const HeldValues held(ctx, {object, self, holder, x});
-        null_check(rt, ctx, object, 0x08CAF798u);
-        if (gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 0x160u), {object}) != 0u) {
-            const std::uint32_t source = word(rt, holder);
-            target = word(rt, word(rt, self) + 136u);
-            ctx.gpr[16] = source;
-            ctx.gpr[18] = target;
-            null_check(rt, ctx, source, 0x08CAF778u);
-            first = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, source) + 0x4Cu), {source});
-        } else {
-            object = word(rt, self + 20u);
-            ctx.gpr[16] = object;
-            null_check(rt, ctx, object, 0x08CAF798u);
-            ctx.gpr[2] = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 0x164u), {object});
-            if (ctx.gpr[2] == 0u) return;
-            target = word(rt, word(rt, self) + 160u);
-            first = holder;
-        }
-    }
-    tail_call(ctx, target, {self, first, x});
-}
-
 } // namespace gt::game
-
-GT_DECOMP(0x08A56CD8u, gt::game::func_08A56CD8, gt::ReturnKind::Void);
 
 // --- batch 49 ---
 

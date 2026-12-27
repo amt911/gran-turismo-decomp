@@ -15,23 +15,6 @@ namespace st_08AF7C8C {
 
 using namespace gt::game::structured;
 
-// Counts v1 up past the halfword at arg0+0x1E: returns v1 = count + 1 and v0 = 0. When the count is 0, v1 = 0 and v0 is
-// left alone.
-void func_08AF9298(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = u16_at(rt, argument(ctx, 0) + 0x1Eu);
-    if (count == 0u) {
-        give_pair(ctx, given(ctx), 0u);
-        return;
-    }
-    u32 next = 1u;
-    bool more = true;
-    while (more) {
-        more = next < count;
-        next += 1u;
-    }
-    give_pair(ctx, 0u, next);
-}
-
 } // namespace st_08AF7C8C
 } // namespace gt::game
 
@@ -148,4 +131,3 @@ GT_FUNCTION(0x08B08D54u, func_08B08D54, Void, (Game &game, u32 a0)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AF9298u, gt::game::st_08AF7C8C::func_08AF9298, gt::ReturnKind::DoubleWord);

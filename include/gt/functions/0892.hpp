@@ -174,7 +174,7 @@ GT_DECLARE(0x08927904u, func_08927904, Word, (Game &game, u32 self), (game, self
 GT_DECLARE(0x0892795Cu, func_0892795C, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x089279B4u, func_089279B4, Void, (Game &game, u32 self, u32 value), (game, self, value))
 GT_DECLARE(0x089279E0u, func_089279E0, Word, (Game &game, u32 a0), (game, a0))
-GT_DECLARE_GUEST(0x08927A0Cu, func_08927A0C, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08927A0Cu, func_08927A0C, Void, (Game &game, u32 self, u32 value), (game, self, value))
 GT_DECLARE(0x08927A88u, func_08927A88, Void, (Game &game, u32 self, u32 source), (game, self, source))
 GT_DECLARE(0x08927AC0u, func_08927AC0, Word, (Game &game, u32 a0, float scale), (game, a0, scale))
 GT_DECLARE(0x08927B04u, func_08927B04, Word, (Game &game, u32 self, float amount), (game, self, amount))

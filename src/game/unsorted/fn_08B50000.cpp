@@ -362,6 +362,101 @@ GT_FUNCTION(0x08B51774u, func_08B51774, Word, (Game &game, u32 self)) {
     }
 }
 
+// Tokenises the command record (command: text at +0x20, lengths at +0x1C/+0x14, kind at +0x18, context at +0x10, callbacks at +4/+8)
+// with 0x08B52238/0x08B51F38 into records at fp+0x28, copies the prefix and the C-string table to stack allocations and
+// invokes the callbacks the kind selects (1: +4, 2: +8, 3: both).
+GT_FUNCTION(0x08B518F4u, func_08B518F4, Void, (Game &game, u32 command)) {
+    Frame fixed(game, 0x880u);
+    const SavedAndReloaded saved(game, fixed, {{16u, 0x850u}, {17u, 0x854u}, {18u, 0x858u}, {19u, 0x85Cu}, {20u, 0x860u}, {21u, 0x864u},
+                                    {22u, 0x868u}, {23u, 0x86Cu}, {30u, 0x870u}, {31u, 0x874u}});
+    VariableFrame frame(game, 0u);  // the alloca's below the fixed frame
+    const u32 fp = frame.base();
+    u32 records = 0u;
+    u32 previous = 0u;
+    u32 state = 0u;
+    u32 counter = 0xFFFFFFFFu;
+    u32 cursor = fp + 0x28u;
+    u32 quoted = 0u;
+    put(game, fp + 0x834u, command + 0x20u);
+    func_08B52238(game, fp, command + 0x20u, word(game, command + 0x1Cu), word(game, command + 0x14u));
+    put(game, fp + 0x830u, word(game, command + 0x18u) == 2u ? 1u : 0u);
+    u32 limit = word(game, command + 0x1Cu) - 1u;
+    for (;;) {
+        const u32 token = func_08B51F38(game, fp);
+        if (token == 0u) break;
+        const u32 text = word(game, fp + 0x20u);
+        s32 first = 0;
+        if (u8_at(game, token + 0xCu) != 0u) first = s8_at(game, token + 0x04u);
+        const u32 toggle = quoted ^ 1u;
+        if (state == 1u && first == 0x3D) {
+            put(game, cursor + 4u, previous);
+            cursor += 8u;
+            records += 1u;
+            put(game, cursor, text);
+            state = 2u;
+        }
+        if (first == 0x22) quoted = toggle;
+        if (quoted != 0u) {
+            counter += 1u;
+            previous = text;
+            continue;
+        }
+        if (first == 0x20 || first == 0x09 || first == 0x0D || first == 0x0A) {
+            if (limit == word(game, command + 0x1Cu) - 1u) limit = counter;
+            if (state >= 2u) {
+                put(game, cursor + 4u, previous);
+                records += 1u;
+                cursor += 8u;
+            }
+            put(game, cursor, text);
+            state = 1u;
+        }
+        counter += 1u;
+        previous = text;
+    }
+    if (state >= 2u) {
+        put(game, fp + 0x28u + records * 8u + 4u, previous);
+        records += 1u;
+    }
+    const u32 length = limit - word(game, fp + 0x830u);
+    const u32 prefix = frame.alloca_bytes(length, 0x20u, 4u);
+    gt_libc_memset(game, prefix, 0u, length + 2u);
+    const u32 source_text = word(game, fp + 0x834u);
+    gt_libc_memcpy(game, prefix, source_text + word(game, fp + 0x830u), length + 1u);
+    const u32 words = records * 4u;
+    const u32 table = frame.alloca_bytes(words, 0x22u, 4u);
+    put(game, table + words, 0u);
+    u32 pointer_cursor = table;
+    u32 record_cursor = fp + 0x2Cu;
+    for (u32 index = 0u; index < records; ++index) {
+        const u32 start = word(game, record_cursor - 4u);
+        const u32 end = word(game, record_cursor);
+        const u32 span = end - start;
+        const u32 entry = frame.alloca_bytes(span, 0x1Fu, 4u);
+        put(game, pointer_cursor, entry);
+        u32 copy_length = span;
+        u32 source = start;
+        if (s8_at(game, start) == 0x22) {
+            copy_length = span - 2u;
+            source = start + 1u;
+        }
+        gt_libc_memcpy(game, entry, source, copy_length);
+        record_cursor += 8u;
+        put8(game, word(game, pointer_cursor) + copy_length, 0u);
+        pointer_cursor += 4u;
+    }
+    const u32 kind = word(game, command + 0x18u);
+    if (kind == 1u || kind == 3u) {
+        const u32 callback = word(game, command + 0x04u);
+        if (callback != 0u) call_pointer(game, callback, {word(game, command + 0x10u), prefix, table});
+    }
+    if (kind == 2u || kind == 3u) {
+        const u32 callback = word(game, command + 0x08u);
+        if (callback != 0u) call_pointer(game, callback, {word(game, command + 0x10u), prefix, table});
+    }
+    func_08B52284(game, fp);
+}
+
 // --- 0x08B51BF8: the next path segment of a character lexer ---------------------------------------------------------------
 // The lexer at this + 0xC20 (0x08B51EE8 advances it: text at +0x18, length at +0x1C, position at +0x20, current character at +8,
 // a has-character flag at +0xC, an ASCII flag at +0x10). 0x08B51F38 answers the current character entry (lexer + 4), or 0 at the end.

@@ -147,6 +147,99 @@ GT_FUNCTION(0x08B30284u, func_08B30284, Word, (Game &game, u32 object, u32 confi
     return loaded;
 }
 
+// A read/write request at the 64-bit offset: with the caller's direct byte (entry sp +0) it goes to 0x08B30538; otherwise 0x08B2F704 is
+// asked first, then a message built on the stack is sent on the handle at self+0xC and the offset noted in the first free of 16 slots at
+// self+0x95B8. The caller's word at entry sp +4 points to a byte set when the send answers 0x80410818 and `flag` is clear.
+GT_FUNCTION(0x08B30660u, func_08B30660, Word, (Game &game, u32 self, u32, u32 low, u32 high, u32 data, u32 size, u32 extra, u32 flag_word)) {
+    VariableFrame frame(game, 0x60u);
+    const Frame slots(game, 0u);  // the fixed frame again, as the type that the saved registers take
+    const SavedAndReloaded saved(
+        game, slots,
+        {{30u, 0x4Cu}, {22u, 0x48u}, {21u, 0x44u}, {20u, 0x40u}, {19u, 0x3Cu}, {18u, 0x38u}, {31u, 0x50u}, {17u, 0x34u}, {16u, 0x30u}});
+    u32 flag = flag_word & 0xFFu;
+    const u32 handle = word(game, self + 0xCu);
+    const u32 done = word(game, frame.at(0x64u));
+    put(game, frame.at(0x18u), extra);
+    put(game, frame.at(0x10u), low);
+    put(game, frame.at(0x14u), high);
+    const u32 direct = u8_at(game, frame.at(0x60u));
+    if (signed_of(handle) < 0) return 0u;
+    u32 second = 0u;
+    put(game, frame.at(8u), 0u);
+    put(game, frame.at(0xCu), 0u);
+    if ((low & 1u) != 0u) {
+        second = 0xFFFFFFFFu;
+        put(game, frame.at(8u), 0xFFFFFFFFu);
+        put(game, frame.at(0xCu), 0xFFFFFFFFu);
+        put(game, frame.at(0x10u), low & ~1u);
+        put(game, frame.at(0x14u), high);
+    } else if (u8_at(game, self + 5u) == 0u) {
+        const u32 next_low = word(game, self + 0xA8u);
+        const u32 next_high = word(game, self + 0xACu);
+        put(game, frame.at(8u), low);
+        put(game, frame.at(0xCu), high);
+        put(game, frame.at(0x10u), next_low);
+        put(game, frame.at(0x14u), next_high);
+    }
+    const u32 position = word(game, frame.at(0x10u));
+    const bool fits = signed_of(size) < 0x401;
+    VisibleRegisters visible(game);
+    visible.set(0u, position);
+    visible.set(2u, self);
+    visible.set(3u, flag);
+    visible.set(4u, size);
+    visible.set(5u, data);
+    visible.set(6u, done);
+    visible.set(8u, frame.at(0u));
+    if (direct != 0u) {
+        if (!fits) return 0u;
+        return func_08B30538(game, self, second, position, word(game, frame.at(0x14u)), data, size, word(game, frame.at(0x18u)));
+    }
+    const u32 position_high = word(game, frame.at(0x14u));
+    if (flag != 0u) flag = fits ? 1u : 0u;
+    visible.set(1u, position_high);
+    visible.set(3u, flag);
+    // 0x08B2F704 reads its arguments from the registers
+    if (call_address(game, 0x08B2F704u, {self, second, position, position_high}).v0 != 0u) {
+        if (flag == 0u) return 0u;
+        return func_08B30538(game, self, later_argument(game, 1u), position, position_high, data, size, word(game, frame.at(0x18u)));
+    }
+    const u32 mode = word(game, frame.at(0x18u));
+    const u32 message = frame.alloca_bytes(size, 0x2Au, 4u);  // from here on the callees run below the message
+    const u32 key_low = word(game, frame.at(8u));
+    put(game, message, mode);
+    const u32 key_high = word(game, frame.at(0xCu));
+    put(game, message + 4u, key_low);
+    put(game, message + 8u, key_high);
+    const u32 length = size + 0xCu;
+    visible.set(1u, length);
+    put(game, frame.at(0u), word(game, frame.at(0x10u)));
+    put16(game, frame.at(4u), u16_at(game, frame.at(0x14u)));
+    gt_libc_memcpy(game, message + 0xCu, data, size);
+    const GuestResult sent = call_address(game, 0x08C7AEC0u, {word(game, self + 0xCu), frame.at(0u), length, message});
+    if (signed_of(sent.v0) < 0) {
+        if (sent.v0 != 0x80410818u) return 0u;
+        if (flag != 0u) {
+            return func_08B30538(game, self, sent.a1, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), data, size,
+                                 word(game, frame.at(0x18u)));
+        }
+        if (done != 0u) put8(game, done, 1u);
+        return 0u;
+    }
+    if (flag != 0u) gt_libc_page_heap_heap_lock(game, self + 0x8FCu);
+    for (u32 index = 0u; index != 0x10u; ++index) {
+        const u32 slot = self + 0x95B8u + index * 8u;
+        if ((word(game, slot) | word(game, slot + 4u)) != 0u) continue;
+        const u32 noted_low = word(game, frame.at(0x10u));
+        const u32 noted_high = word(game, frame.at(0x14u));
+        put(game, slot, noted_low);
+        put(game, slot + 4u, noted_high);
+        break;
+    }
+    if (flag != 0u) gt_libc_page_heap_heap_unlock(game, self + 0x8FCu);
+    return 1u;
+}
+
 // 0x08B31328 (a0 = the object, a1 = a 6-byte record): the record's word at +0 and its bytes at +4 and +5 are packed into the frame; for each
 // of the object's entries (count at +0x8F8) 0x08B2F948 gives the entry, its text is copied to frame + 0x28 by 0x08B79A88 when its word at +4
 // is set, and 0x08B30660 is called with the packed record. Returns 0 when the loop ran, else the packed word.

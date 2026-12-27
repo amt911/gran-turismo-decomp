@@ -63,7 +63,7 @@ GT_DECLARE(0x08A01780u, MComposite_insertChild, Word, (Game &game, u32 a0, u32 s
 GT_DECLARE(0x08A018D8u, MComposite_clearChild, Word, (Game &game, u32 a0, u32 a1, u32 mode, u32 argument_value), (game, a0, a1, mode, argument_value))
 GT_DECLARE(0x08A019A0u, MComposite_clearWindow, Void, (Game &game, u32 a0, u32 self, u32 argc, u32 argv), (game, a0, self, argc, argv))
 GT_DECLARE(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32 a0, u32 a1, u32 mode, u32 args), (game, a0, a1, mode, args))
-GT_DECLARE_GUEST(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, u32 object, u32 value, u32 child), (game, object, value, child))
 GT_DECLARE(0x08A01C30u, func_08A01C30, Void, (Game &game, u32 self, u32 arg), (game, self, arg))
 GT_DECLARE(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, u32 object, u32 mode, u32 count, float scale_first, float scale_second), (game, object, mode, count, scale_first, scale_second))
 GT_DECLARE(0x08A01EE8u, MComposite_arrangeRowAuto, Void, (Game &game, u32 a0, u32 script, s32 count, u32 values), (game, a0, script, count, values))

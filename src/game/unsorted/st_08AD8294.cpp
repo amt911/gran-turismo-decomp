@@ -36,49 +36,6 @@ static void move_to_front_109(Runtime &rt, u32 node, u32 anchor) {
 
 } // namespace
 
-// Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
-// if there is none), expands it with the values at sp+0x820 and hands the result to 0x08AD8464.
-void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = argument(ctx, 0);
-    const u32 path = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 extra_a = argument(ctx, 6);
-    const u32 extra_b = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x830u);
-    put(rt, frame.at(0x820u), argument(ctx, 4));
-    put(rt, frame.at(0x824u), argument(ctx, 5));
-    put(rt, frame.at(0x828u), extra_a);
-    put(rt, frame.at(0x82Cu), extra_b);
-    const u32 slash = call(rt, ctx, 0x08B7C9E4u, {path, 0x2Fu});
-    const u32 name = slash != 0u ? slash + 1u : path;
-    call(rt, ctx, guest::sprintf, {frame.at(0u), 0x08C9084Cu, buffer, name, first, second});
-    call(rt, ctx, guest::vsprintf, {frame.at(0x400u), frame.at(0u), frame.at(0x820u)});
-    // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
-    call(rt, ctx, 0x08AD8464u,
-         {frame.at(0x400u), frame.at(0u), frame.at(0x820u), name, first, second, extra_a, extra_b});
-}
-
-// Looks `name` up among the entries listed by 0x08ADB39C (into a stack array): returns word +8 of the first entry whose name
-// (+0x18) is equal, or 0.
-void func_08ADBD84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AEB808u);
-    const u32 entries = frame.alloca_bytes(word(rt, 0x08D40630u) * 4u, 0xFu, 4);
-    const s32 total = signed_of(call(rt, ctx, 0x08ADB39Cu, {entries}));
-    call(rt, ctx, 0x08AEB82Cu);
-    for (s32 index = 0; index < total; ++index) {
-        const u32 entry = word(rt, entries + static_cast<u32>(index) * 4u);
-        const u32 entry_name = word(rt, entry + 0x18u);
-        if (entry_name != 0u && call(rt, ctx, guest::strcmp, {entry_name, name}) == 0u) {
-            give(ctx, word(rt, entry + 8u));
-            return;
-        }
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08AD8294
 } // namespace gt::game
 
@@ -226,5 +183,3 @@ GT_FUNCTION(0x08ADB138u, func_08ADB138, Word, (Game &game, u32 id)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD83B8u, gt::game::st_08AD8294::func_08AD83B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADBD84u, gt::game::st_08AD8294::func_08ADBD84, gt::ReturnKind::Word);

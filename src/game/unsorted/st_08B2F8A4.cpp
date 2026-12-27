@@ -14,101 +14,7 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Address of the caller's frame (the argument registers do not carry it).
-static u32 frame_pointer(const AllegrexContext &ctx) { return ctx.gpr[29]; }
-
 } // namespace
-
-// A read/write request: (this, a1, offset = a2:a3, data = t0, size = t1, extra = t2, flag = t3; caller frame +0x60 =
-// direct byte, +0x64 = done byte pointer). With the direct byte set it goes to 0x08B30538; otherwise 0x08B2F704 is asked
-// first, a message on the stack is sent through the import 0x08C7AEC0 on the handle at this+0xC, and on success the
-// offset is noted in the first free of 16 slots at this+0x95B8. v0 = v1 = the answer.
-void func_08B30660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 low = argument(ctx, 2);
-    const u32 high = argument(ctx, 3);
-    const u32 data = argument(ctx, 4);
-    const u32 size = argument(ctx, 5);
-    const u32 extra = argument(ctx, 6);
-    u32 flag = argument(ctx, 7) & 0xFFu;
-    const u32 incoming = frame_pointer(ctx);
-    GuestVarFrame frame(ctx, 0x60u);
-    const u32 handle = word(rt, self + 0xCu);
-    const u32 direct = u8_at(rt, incoming + 0x60u);
-    const u32 done = word(rt, incoming + 0x64u);
-    put(rt, frame.at(0x18u), extra);
-    put(rt, frame.at(0x10u), low);
-    put(rt, frame.at(0x14u), high);
-    u32 answer = 0u;
-    if (signed_of(handle) >= 0) {
-        u32 second = 0u;
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), 0u);
-        if ((low & 1u) != 0u) {
-            second = 0xFFFFFFFFu;
-            put(rt, frame.at(8u), 0xFFFFFFFFu);
-            put(rt, frame.at(0xCu), 0xFFFFFFFFu);
-            put(rt, frame.at(0x10u), low & ~1u);
-        } else if (u8_at(rt, self + 5u) == 0u) {
-            put(rt, frame.at(8u), low);
-            put(rt, frame.at(0xCu), high);
-            put(rt, frame.at(0x10u), word(rt, self + 0xA8u));
-            put(rt, frame.at(0x14u), word(rt, self + 0xACu));
-        }
-        const u32 position = word(rt, frame.at(0x10u));
-        const u32 position_high = word(rt, frame.at(0x14u));
-        const u32 mode = word(rt, frame.at(0x18u));
-        const bool fits = signed_of(size) < 0x401;
-        if (direct != 0u) {
-            if (fits) {
-                answer = call(rt, ctx, 0x08B30538u, {self, second, position, position_high, data, size, mode});
-            }
-        } else {
-            if (flag != 0u) flag = fits ? 1u : 0u;
-            const GuestResult cached = call_full(rt, ctx, 0x08B2F704u, {self, second, position, position_high});
-            if (cached.v0 != 0u) {
-                if (flag != 0u) {
-                    answer = call(rt, ctx, 0x08B30538u, {self, cached.a1, position, position_high, data, size, mode});
-                }
-            } else {
-                const u32 message = frame.alloca_bytes(size, 0x2Au, 4u);  // from here on the callees run below the message
-                const u32 key_low = word(rt, frame.at(8u));
-                const u32 key_high = word(rt, frame.at(0xCu));
-                put(rt, message, mode);
-                put(rt, message + 4u, key_low);
-                put(rt, message + 8u, key_high);
-                const u32 length = size + 0xCu;
-                put(rt, frame.at(0u), position);
-                put16(rt, frame.at(4u), u16_at(rt, frame.at(0x14u)));
-                call(rt, ctx, guest::memcpy, {message + 0xCu, data, size});
-                const GuestResult sent = call_full(rt, ctx, 0x08C7AEC0u, {handle, frame.at(0u), length, message});
-                if (signed_of(sent.v0) < 0) {
-                    if (sent.v0 == 0x80410818u) {
-                        if (flag != 0u) {
-                            answer = call(rt, ctx, 0x08B30538u,
-                                          {self, sent.a1, word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), data, size,
-                                           word(rt, frame.at(0x18u))});
-                        } else if (done != 0u) {
-                            put8(rt, done, 1u);
-                        }
-                    }
-                } else {
-                    if (flag != 0u) call(rt, ctx, guest::heap_lock, {self + 0x8FCu});
-                    for (u32 index = 0u; index != 0x10u; ++index) {
-                        const u32 at = self + 0x95B8u + index * 8u;
-                        if ((word(rt, at) | word(rt, at + 4u)) != 0u) continue;
-                        put(rt, at, word(rt, frame.at(0x10u)));
-                        put(rt, at + 4u, word(rt, frame.at(0x14u)));
-                        break;
-                    }
-                    if (flag != 0u) call(rt, ctx, guest::heap_unlock, {self + 0x8FCu});
-                    answer = 1u;
-                }
-            }
-        }
-    }
-    give(ctx, answer);
-}
 
 } // namespace st_08B2F8A4
 } // namespace gt::game
@@ -227,4 +133,3 @@ GT_FUNCTION(0x08B325E0u, func_08B325E0, Word, (Game &game, u32 object)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B30660u, gt::game::st_08B2F8A4::func_08B30660, gt::ReturnKind::Word);

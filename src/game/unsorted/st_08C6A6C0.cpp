@@ -16,60 +16,7 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The character a stream node {vtable, -, cursor at +8, end at +0xC} is on: the byte at the cursor, or virtual 0x24 past the end.
-static u32 peek_character_679(Runtime &rt, AllegrexContext &ctx, u32 node) {
-    const u32 cursor = word(rt, node + 8u);
-    if (cursor < word(rt, node + 0xCu)) return u8_at(rt, cursor);
-    return call_virtual(rt, ctx, node, 0x24u, {node});
-}
-
 } // namespace
-
-// Stream output of the string `other` to the stream `self`, padded to the field width when that is larger than the string.
-// A short write sets the stream's bad bit; the flush-each-output flag (0x2000) is honoured at the end. Returns self.
-void func_08C6F818(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), other = argument(ctx, 1);
-    gt::GuestVarFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08C70314u, {frame.at(0u), self});  // the sentry: {ok byte, stream}
-    if (u8_at(rt, frame.at(0u)) != 0u) {
-        u32 source = word(rt, other);
-        u32 length = word(rt, source - 0xCu);
-        const u32 record = self + word(rt, word(rt, self) - 0xCu);
-        const u32 width = word(rt, record + 8u);
-        if (signed_of(length) < signed_of(width)) {
-            const u32 has_fill = u8_at(rt, record + 0x75u);
-            const u32 buffer = frame.alloca_bytes(width, 0x1Eu, 4u);
-            if (has_fill == 0u) {
-                put8(rt, record + 0x74u, call(rt, ctx, 0x08C5477Cu, {record, 0x20u}));
-                put8(rt, record + 0x75u, 1u);
-            }
-            const u32 fill = static_cast<u32>(s8_at(rt, record + 0x74u));
-            call(rt, ctx, 0x08C5F3E4u, {record, fill, buffer, source, width, length, 0u});
-            source = buffer;
-            length = width;
-        }
-        const u32 info = self + word(rt, word(rt, self) - 0xCu);
-        const u32 sink = word(rt, info + 0x78u);
-        if (call_virtual(rt, ctx, sink, 0x30u, {sink, source, length}) != length) {
-            const u32 bad = self + word(rt, word(rt, self) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {bad, word(rt, bad + 0x14u) | 1u});
-        }
-        put(rt, self + word(rt, word(rt, self) - 0xCu) + 8u, 0u);
-    }
-    const u32 stream = word(rt, frame.at(4u));
-    const u32 state = stream + word(rt, word(rt, stream) - 0xCu);
-    if ((word(rt, state + 0xCu) & 0x2000u) != 0u && call(rt, ctx, 0x08B62318u) == 0u) {
-        const u32 holder = word(rt, frame.at(4u));
-        const u32 info = holder + word(rt, word(rt, holder) - 0xCu);
-        const u32 sink = word(rt, info + 0x78u);
-        if (sink != 0u && call_virtual(rt, ctx, sink, 0x18u, {sink}) == 0xFFFFFFFFu) {
-            const u32 again = word(rt, frame.at(4u));
-            const u32 bad = again + word(rt, word(rt, again) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {bad, word(rt, bad + 0x14u) | 1u});
-        }
-    }
-    give(ctx, self);
-}
 
 } // namespace st_08C6A6C0
 } // namespace gt::game
@@ -205,4 +152,3 @@ GT_FUNCTION(0x08C70444u, func_08C70444, Word, (Game &game, u32 a0, u32 a1)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C6F818u, gt::game::st_08C6A6C0::func_08C6F818, gt::ReturnKind::Word);

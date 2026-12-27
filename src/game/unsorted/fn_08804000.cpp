@@ -24,6 +24,88 @@ namespace gt::game {
 
 using namespace structured;
 
+// The main thread: splits the argument block (`size` bytes of strings at `block`) into argv, sets up the C library's per-thread data
+// and the constructors, runs main and exits with its result. Returns 1 only when the per-thread data cannot be registered.
+GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block)) {
+    Frame frame(game, 0x3F0u);
+    const u32 argv = frame.at(0u);
+    const u32 reent = frame.at(0x50u);
+    const u32 exit_hook = 0u;  // weak symbol, absent in this file
+    if (exit_hook == 0u || word(game, 0u) == 0u) func_08B7771C(game, 0u);
+
+    u32 argc = 0u;
+    if (static_cast<s32>(size) > 0) {
+        u32 text = block;
+        do {
+            put(game, argv + argc * 4u, text);
+            const u32 length = gt_libc_strlen(game, text);
+            ++argc;
+            text = text + length + 1u;
+        } while (static_cast<s32>(argc) < 20 && static_cast<s32>(text - block) < static_cast<s32>(size));
+    }
+    put(game, argv + argc * 4u, 0u);
+
+    const u32 init_reent = 0x08B7A13Cu;
+    if (init_reent != 0u) {
+        func_08B7A13C(game, reent);
+        const u32 thread = call_address(game, 0x08C7A8D8u, {0x0880410Cu}).v0;
+        if (static_cast<s32>(func_08B79F58(game, thread, reent)) < 0) {
+            call_address(game, 0x08C7AAA8u, {1u});
+            return 1u;
+        }
+    } else {
+        put(game, reent + 8u, reent + 0x2C4u);
+        put(game, reent + 0xCu, reent + 0x320u);
+        put(game, reent, 0u);
+        put(game, reent + 4u, reent + 0x268u);
+        put(game, reent + 0x10u, 0u);
+        for (u32 i = 0u; i < 25u; ++i) put8(game, reent + 0x14u + i, 0u);
+        put(game, reent + 0x34u, 0x08C87C84u);
+        put(game, reent + 0x30u, 0u);
+        for (u32 offset = 0x38u; offset <= 0x5Cu; offset += 4u) put(game, reent + offset, 0u);
+        put8(game, reent + 0x60u, 0u);
+        for (u32 i = 0u; i < 36u; ++i) put8(game, reent + 0x7Cu + i, 0u);
+        put(game, reent + 0xA8u, 1u);
+        put(game, reent + 0xACu, 0u);
+        put16(game, reent + 0xB0u, 0x330Eu);
+        put16(game, reent + 0xB2u, 0xABCDu);
+        put16(game, reent + 0xB4u, 0x1234u);
+        put16(game, reent + 0xB6u, 0xE66Du);
+        put16(game, reent + 0xB8u, 0xDEECu);
+        put16(game, reent + 0xBAu, 5u);
+        put16(game, reent + 0xBCu, 0xBu);
+        put(game, reent + 0xA0u, 0u);
+        for (u32 offset = 0xC0u; offset <= 0xD4u; offset += 4u) put(game, reent + offset, 0u);
+        for (u32 offset = 0xFCu; offset <= 0x120u; offset += 4u) put(game, reent + offset, 0u);
+        put8(game, reent + 0xD8u, 0u);
+        put8(game, reent + 0xE0u, 0u);
+        put(game, reent + 0xF8u, 0u);
+        for (u32 offset = 0x148u; offset <= 0x154u; offset += 4u) put(game, reent + offset, 0u);
+        put(game, reent + 0x254u, 0u);
+        put(game, reent + 0x1D4u, 0u);
+        for (u32 offset = 0x258u; offset <= 0x264u; offset += 4u) put(game, reent + offset, 0u);
+        gt_libc_memset(game, reent + 0x268u, 0u, 0x114u);
+        put(game, reent + 0x37Cu, 0u);
+    }
+
+    put(game, thread_block(game) + 4u, reent);  // the running thread's control block
+    func_08B77B1C(game, 0x08C7A7DCu);           // atexit(destructors)
+    call_address(game, 0x08804000u, {});
+
+    const u32 init_hook = 0u;  // weak symbols, absent in this file
+    const u32 fini_hook = 0u;
+    if (init_hook != 0u && fini_hook != 0u) {
+        func_08B77B1C(game, fini_hook);
+        call_address(game, 0x08804000u, {});
+    }
+    for (;;) {
+        const u32 status = func_08804628(game, argc, argv);
+        func_08B77D5C(game, status);  // exit: does not return
+        func_08B77B1C(game, later_argument(game, 0u));  // passes on what exit left in the first argument register
+        call_address(game, 0x08804000u, {});
+    }
+}
+
 // Runs the callback stored at 08C96BC8, passing it its own address; returns 0.
 GT_FUNCTION(0x088044E4u, func_088044E4, Word, (Game &game)) {
     Frame frame(game, 0x10u);
@@ -33,6 +115,9 @@ GT_FUNCTION(0x088044E4u, func_088044E4, Word, (Game &game)) {
     }
     return 0u;
 }
+
+// Nothing at all: whoever calls it gets back what v0 held.
+GT_FUNCTION(0x08804514u, func_08804514, Word, (Game &game)) { return low_word_left(game); }
 
 GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 priority)) {
     // Static constructor/destructor pair for two globals (a0: 1 construct, 0 destroy; a1: 0xFFFF priority).
@@ -566,11 +651,13 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
-// 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder; v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
-// with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50; 0x08930204(that, the answer's v1) gives an
-// index (negative: nothing, 90 or more: v0 = 0). Otherwise the key is wrapped by 0x08A57854, the wrapped object's virtual +0x9C is called with a new 0x18-byte object
-// (vtable 0x08CB6B88, a string at +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the destination
-// (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
+// 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder;
+// v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
+// with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50;
+// 0x08930204(that, the answer's v1) gives an index (negative: nothing, 90 or more: v0 = 0). Otherwise the key is wrapped by
+// 0x08A57854, the wrapped object's virtual +0x9C is called with a new 0x18-byte object (vtable 0x08CB6B88, a string at
+// +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the
+// destination (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
 GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 destination, u32 key, u32 a2, u32 a3)) {
     Frame frame(game, 0x50u);
     if (static_cast<s32>(a2) <= 0) return;
@@ -579,7 +666,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     };
     const u32 holder = word(game, a3);
     checked(holder, 0x08C97DA8u);
-    const GuestResult both = call_pointer(game, word(game, word(game, holder) + 0x50u), {holder});
+    const GuestResult both = call_virtual(game, holder, 0x50u, {holder});
     const u32 index = func_08930204(game, both.v0, both.v1);
     if (static_cast<s32>(index) < 0) return;
     const bool in_range = static_cast<s32>(index) < 90;

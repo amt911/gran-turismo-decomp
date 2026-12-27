@@ -13,29 +13,6 @@ namespace st_08C501E0 {
 
 using namespace gt::game::structured;
 
-// Calls virtual +0x1C of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4 and a5 go on, with the
-// object's table and the record's first word after them.
-void func_08C59D38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, object);
-    const u32 tag = u8_at(rt, record + 4u);
-    const u32 value = word(rt, record);
-    const u32 method = word(rt, table + 0x1Cu);
-    put8(rt, frame.at(0xCu), tag);
-    put(rt, frame.at(8u), value);
-    give_pair(ctx, method, tag);  // what a method that leaves v0 / v1 alone gives back
-    const GuestResult result = call_full(rt, ctx, method,
-                                         {object, frame.at(8u), argument(ctx, 2), mode, argument(ctx, 4),
-                                          argument(ctx, 5), table, value});
-    put(rt, frame.at(0x14u), result.v1);
-    const u32 low_byte = u8_at(rt, frame.at(0x14u));
-    put8(rt, frame.at(4u), low_byte);
-    give_pair(ctx, result.v0, word(rt, frame.at(4u)));
-}
-
 } // namespace st_08C501E0
 } // namespace gt::game
 
@@ -156,4 +133,3 @@ GT_FUNCTION(0x08C5693Cu, func_08C5693C, Word, (Game &game, u32 object, u32 desti
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C59D38u, gt::game::st_08C501E0::func_08C59D38, gt::ReturnKind::DoubleWord);

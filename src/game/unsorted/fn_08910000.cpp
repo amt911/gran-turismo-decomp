@@ -10,17 +10,110 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BC.hpp"
+#include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
 
 #include <bit>
+#include <cmath>
 
 namespace gt::game {
 
 using namespace structured;
+
+// Ranks `count` 20-byte records seen from `view`: each gets a key from its distance to the view's one or two points and its weight (+0xC),
+// the (index, key) pairs on the stack are sorted, and record bytes +0x10 / +0x11 receive the rank and the value of the table for that rank.
+GT_FUNCTION(0x089101F0u, func_089101F0, Void, (Game &game, u32 view, u32 records, u32 count)) {
+    Frame fixed(game, 0xA0u);
+    const SavedAndReloaded saved(game, fixed,
+                      {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u}, {23u, 0x7Cu},
+                       {30u, 0x80u}, {31u, 0x84u}});
+    const SavedFloats floats(game, fixed, 0x90u, 4u);
+    VariableFrame frame(game, 0u);  // stays where the fixed frame is while the alloca lowers sp
+    put(game, frame.at(0x44u), records);
+    if (signed_of(count) <= 0) return;
+
+    float second_distance = 0.0f;
+    put(game, frame.at(0x10u), 0u);
+    put_float(game, frame.at(0x14u), 0.0f);
+    put_float(game, frame.at(0x18u), 0.0f);
+    u32 vector = func_08AB8940(game, view);
+    for (u32 axis = 0u; axis < 3u; ++axis) put(game, frame.at(4u + 4u * axis), word(game, vector + 4u * axis));
+    const float first_distance = func_08AB8990(game, view, 0u, 0u);
+    if (signed_of(func_08AB8718(game)) >= 2) {
+        vector = func_08AB8940(game, view);
+        for (u32 axis = 0u; axis < 3u; ++axis) put(game, frame.at(0x10u + 4u * axis), word(game, vector + 4u * axis));
+        second_distance = func_08AB8990(game, view, 1u, 0u);
+    }
+
+    put(game, frame.at(0x40u), count * 8u);
+    const u32 elements = frame.alloca_bytes(count * 8u, 0x26u, 4u);
+    u32 record = word(game, frame.at(0x44u));
+    u32 slot = elements;
+    for (u32 index = 0u;;) {
+        const u32 x = word(game, record);
+        const u32 y = word(game, record + 4u);
+        const u32 z = word(game, record + 8u);
+        put(game, frame.at(0x1Cu), x);
+        put(game, frame.at(0x20u), y);
+        put(game, frame.at(0x24u), z);
+        put(game, frame.at(0u), 0u);
+        func_08B4AA68(game, frame.at(0x28u), frame.at(0x1Cu), frame.at(0x10u));
+        func_08B4AA68(game, frame.at(0x1Cu), frame.at(0x1Cu), frame.at(4u));
+        float first_length = std::sqrt(func_08B4A720(game, frame.at(0x1Cu)));
+        if (first_length < 1.0f) first_length = 1.0f;
+        float second_length = std::sqrt(func_08B4A720(game, frame.at(0x28u)));
+        const float first_ratio = first_distance / first_length;
+        if (second_length < 1.0f) second_length = 1.0f;
+        const float second_ratio = second_distance / second_length;
+        // A NaN keeps the bits of the first operand, as in the original's add and multiplications.
+        const float ratio = std::isnan(first_ratio) ? first_ratio : first_ratio + second_ratio;
+        const float weight = float_at(game, record + 0xCu);
+        const float weighted = std::isnan(ratio) ? ratio : psp_mul(ratio, weight);
+        record += 0x14u;
+        put_float(game, frame.at(0u), std::isnan(ratio) ? ratio : psp_mul(ratio, weighted));
+        const u32 key = word(game, frame.at(0u));
+        put(game, slot, index);
+        put(game, slot + 4u, key);
+        ++index;
+        if (count == index) break;
+        slot += 8u;
+    }
+
+    const u32 end = elements + word(game, frame.at(0x40u));
+    if (elements != end) {
+        const s32 length = signed_of(end - elements) >> 3;
+        u32 depth = 0u;
+        if (length != 1) {
+            s32 rest = length;
+            do {
+                rest >>= 1;
+                ++depth;
+            } while (rest != 1);
+            depth <<= 1;
+        }
+        func_08BDBB44(game, elements, end, depth);
+        func_08BDB970(game, elements, end);
+    }
+
+    u32 cursor = elements + (count - 1u) * 8u;
+    u32 table = 0x08C8A5F4u;
+    for (u32 rank = 0u;;) {
+        const u32 ranked = u8_at(game, cursor) * 20u + word(game, frame.at(0x44u));
+        cursor -= 8u;
+        put8(game, ranked + 0x10u, rank);
+        u32 value = 3u;
+        if (signed_of(rank) < 4) value = static_cast<u32>(s8_at(game, table));
+        put8(game, ranked + 0x11u, value);
+        ++rank;
+        ++table;
+        if (count == rank) break;
+    }
+}
 
 // Registers one 0x40-byte record from the table, then the same record on the second chain.
 GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, u32 s3, u32 s2, u32 s6)) {
@@ -700,15 +793,15 @@ GT_FUNCTION(0x08912C0Cu, func_08912C0C, Void, (Game &game, u32 self)) {
     put(game, self + 0x34u, 0u);
     put(game, self + 0x38u, 0u);
     put(game, self + 0x3Cu, 0u);
-    func_08AB9284(game, self + 0x44u);
     put(game, self + 0x40u, 0u);
+    func_08AB9284(game, self + 0x44u);
     func_08AB9284(game, self + 0x68u);
     func_08AB9284(game, self + 0x8Cu);
     func_08AB9284(game, self + 0xB0u);
     for (u32 offset = 0xD4u; offset <= 0x110u; offset += 4u) put(game, self + offset, 0u);
     put_float(game, self + 0x114u, 1.0f);
-    func_0891156C(game, self + 0x120u, 0.0f);
     put_float(game, self + 0x118u, 1.0f);
+    func_0891156C(game, self + 0x120u, 0.0f);
     func_0891156C(game, self + 0x138u, 0.0f);
     func_0891156C(game, self + 0x150u, 0.0f);
     func_0891156C(game, self + 0x168u, 0.0f);

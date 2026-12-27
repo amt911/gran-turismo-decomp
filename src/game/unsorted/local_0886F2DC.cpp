@@ -1,0 +1,114 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0886.hpp"
+#include "gt/functions/0888.hpp"
+#include "gt/functions/0889.hpp"
+#include "gt/functions/088F.hpp"
+#include "gt/functions/08AC.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+namespace {
+
+// Releases the tagged text resource at `data`: the empty text sentinel is left alone, otherwise the count at data-4 is
+// queried and when not positive the header at data-0xC is passed to func_08B93554.
+static void release_text_514(Game &game, u32 data) {
+    constexpr u32 kEmptyText = 0x08D75298u;
+    const u32 header = data - 0xCu;
+    low_word_before(game, kEmptyText);
+    if (header == kEmptyText) return;
+    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, header);
+}
+
+} // namespace
+
+// Reads the resource tagged 0x52455346 ("FSER") named by `key` through the handle slots in the frame of `object`:
+// when the tagged text 0x08C9F7B0 is missing, builds a record from the object's field at +0x1C, binds it and releases it
+// through 0x08B60804 / 0x08B93554. The slot at frame+0x10 is destroyed on every path.
+GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, u32 object, u32 key)) {
+    Frame frame(game, 0x40u);
+    const SavedAndReloaded saved(game, frame,
+        {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
+         {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
+    const u32 slot4 = frame.at(0x4u);
+    const u32 slot8 = frame.at(0x8u);
+    const u32 slot12 = frame.at(0xCu);
+    const u32 slot16 = frame.at(0x10u);
+    const u32 slot20 = frame.at(0x14u);
+    func_08AC26D4(game, slot16, 0u);
+    const u32 tag = func_08AC2690(game, key);
+    if (tag == 0x52455346u) {
+        func_08AC2730(game, slot12, key, 0u);
+        const u32 path = func_08AC2900(game, slot12);
+        func_08AC26DC(game);
+        const u32 other = static_cast<u32>(func_08B7B8C4(game, path, 0x08C9F7B0u));
+        if (other == 0u) {
+            func_08AC2730(game, slot8, key, 2u);
+            put(game, slot16, word(game, slot8));
+            func_08AC26DC(game);
+            const u32 field = word(game, object + 0x1Cu);
+            const u32 size = func_08AC2900(game, slot16);
+            func_0886C798(game, slot20, field, size);
+            const u32 record = word(game, slot20);
+            func_08AC2730(game, slot4, key, 1u);
+            const u32 value = func_08AC28B8(game, slot4);
+            func_0886EB48(game, object, record, value);
+            func_08AC26DC(game);
+            release_text_514(game, word(game, slot20));
+        }
+    }
+    func_08AC26DC(game);
+}
+
+// self (a0). If word(self) is set: builds a stream at self+8 from the two words at self, reads `count` entries of the
+// object at self+0x94 into a stack array and for each calls 0x08890C5C and 0x08890B20 with its index and hands the
+// entry with both answers to 0x08896040; then virtual +0x1C on that object, sets byte self+0xA0 and calls 0x088910B8.
+// Returns 1 (0 when word(self) is clear).
+GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    const SavedAndReloaded saved(game, frame,
+        {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+         {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
+    VisibleRegisters visible(game);
+    visible.set(8u, frame.at(0u));
+    if (word(game, self) == 0u) return;
+    visible.set(2u, self);
+    const u32 count = func_088F8BAC(game, word(game, self + 0x94u), 0u, 0u);
+    visible.set(5u, self + 8u);
+    visible.set(6u, count);
+    func_0888F53C(game, self + 8u, word(game, self), word(game, self + 4u));
+    const u32 stream = self + 8u;
+    const u32 last = u8_at(game, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
+    func_0888FBF8(game, stream, word(game, self + 0x8Cu), word(game, self + 0x90u), word(game, self + 0x94u),
+                   word(game, self + 0x98u), word(game, self + 0x9Cu), count, last);
+    {
+        VariableFrame array(game, 0u);
+        const u32 entries = array.alloca_bytes(count * 4u, 0x1Eu, 4u);
+        func_088F8BAC(game, word(game, self + 0x94u), entries, count);
+        if (signed_of(count) > 0) {
+            visible.set(3u, entries);
+            visible.set(4u, 0u);
+            for (u32 index = 0u; index != count; ++index) {
+                const u32 entry = word(game, entries + index * 4u);
+                visible.set(1u, entry);
+                const u32 first = func_08890C5C(game, stream, index);
+                visible.set(0u, first);
+                const u32 second = func_08890B20(game, stream, index);
+                visible.set(4u, index + 1u);
+                func_08896040(game, entry, first, second);
+            }
+        }
+        const u32 object = word(game, self + 0x94u);
+        call_virtual(game, object, 0x1Cu, {object});
+        put8(game, self + 0xA0u, 1u);
+        func_088910B8(game, self + 0x14u);
+    }
+}
+
+} // namespace gt::game

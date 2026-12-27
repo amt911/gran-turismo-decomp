@@ -50,40 +50,6 @@ static void require_object_078(Runtime &rt, AllegrexContext &ctx, u32 object, u3
 
 } // namespace
 
-// Indented printf of the log `self` (a0) with `format` (a1) and the variadic a2..t3: at a line start it first writes
-// +0x20 tabs; +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
-void func_089EC820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 format = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x250u);
-    const u32 line_start = u8_at(rt, self + 0x24u);
-    const u32 variadic = frame.at(0x238u);
-    for (u32 i = 0u; i < 6u; ++i) put(rt, variadic + i * 4u, argument(ctx, 2u + i));
-    if (line_start != 0u && s32_at(rt, self + 0x20u) > 0) {
-        s32 tabs = 0;
-        bool more = true;
-        while (more) {
-            const u32 stream = word(rt, self + 0x10u);
-            ++tabs;
-            require_object_078(rt, ctx, stream, 0x08CA7CD0u);
-            call(rt, ctx, 0x08A71AB8u, {stream, 9u});
-            const u32 written = word(rt, self + 0x28u) + 1u;
-            more = tabs < s32_at(rt, self + 0x20u);
-            put(rt, self + 0x28u, written);
-        }
-    }
-    const u32 text = frame.at(4u);
-    put(rt, frame.at(0u), variadic);
-    const u32 length = call(rt, ctx, guest::vsnprintf, {text, 0x200u, format, variadic});
-    const u32 stream = word(rt, self + 0x10u);
-    require_object_078(rt, ctx, stream, 0x08CA7CD0u);
-    call_virtual(rt, ctx, stream, 0x10Cu, {stream, text, length});
-    put(rt, self + 0x28u, length + word(rt, self + 0x28u));
-    const u32 end = format + call(rt, ctx, guest::strlen, {format});
-    put8(rt, self + 0x24u, s8_at(rt, end - 1u) == '\n' ? 1u : 0u);
-    give(ctx, end);
-}
-
 } // namespace st_089EB064
 } // namespace gt::game
 
@@ -356,4 +322,3 @@ GT_FUNCTION(0x089F14D0u, func_089F14D0, Word, (Game &game, u32 owner, u32 parent
 
 } // namespace gt::game
 
-GT_DECOMP(0x089EC820u, gt::game::st_089EB064::func_089EC820, gt::ReturnKind::Word);
